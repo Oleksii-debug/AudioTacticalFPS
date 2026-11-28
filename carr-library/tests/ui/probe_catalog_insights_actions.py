@@ -111,11 +111,6 @@ class Dialogs:
             self.during['destination']()
         return self.path
 
-    def approve_export(self, parent, path, *, private_root):
-        self._main()
-        from carr_library.ui.research_actions import NativeDialogs
-        return NativeDialogs().approve_export(parent, path, private_root=private_root)
-
     def show(self, parent, title, value):
         self._main()
         self.shown.append((title, value))
@@ -125,6 +120,9 @@ class Dialogs:
 
 class CatalogInsightsActionsTests(unittest.TestCase):
     def setUp(self):
+        consent = patch('carr_library.ui.export_destination._confirm_replace', return_value=True)
+        consent.start()
+        self.addCleanup(consent.stop)
         temporary = TemporaryDirectory(prefix='catalog-insights-actions-')
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
@@ -145,22 +143,6 @@ class CatalogInsightsActionsTests(unittest.TestCase):
         self.other_workspace = other
         self.frame = Frame(self.library, self.workspace, self.topic)
         self.destination = self.root / 'matrix.csv'
-        self.approve_overwrite = True
-        owner = self
-        def confirmation(*args, **kwargs):
-            assert threading.get_ident() == owner.frame.main_thread
-            return 1 if owner.approve_overwrite else 0
-        wx = SimpleNamespace(MessageBox=confirmation, YES=1, NO=0,
-                             YES_NO=2, NO_DEFAULT=4, ICON_QUESTION=8)
-        missing = object()
-        previous_wx = sys.modules.get('wx', missing)
-        sys.modules['wx'] = wx
-        def restore_wx():
-            if previous_wx is missing:
-                sys.modules.pop('wx', None)
-            else:
-                sys.modules['wx'] = previous_wx
-        self.addCleanup(restore_wx)
 
     def actions(self, answers=(0,), *, during=None, destination=None):
         dialogs = Dialogs(self.frame, answers,
@@ -432,34 +414,6 @@ class CatalogInsightsActionsTests(unittest.TestCase):
         self.assertEqual(self.destination.read_text(encoding='utf-8'), 'Keep existing')
         self.assertIn('cancelled', self.frame.messages[-1])
 
-    def test_matrix_render_cannot_replace_competing_destination_bytes(self):
-        from carr_library.research import literature_matrix
-        original = literature_matrix.render_literature_matrix
-        def competing(*args, **kwargs):
-            value = original(*args, **kwargs)
-            self.destination.write_bytes(b'Newer independently saved matrix')
-            return value
-        for existing in (False, True):
-            with self.subTest(existing=existing):
-                self.destination.unlink(missing_ok=True)
-                if existing:
-                    self.destination.write_bytes(b'Previously approved matrix')
-                actions, _ = self.actions((0, 0))
-                with patch.object(literature_matrix, 'render_literature_matrix', competing):
-                    actions.export_matrix()
-                self.assertEqual(self.destination.read_bytes(), b'Newer independently saved matrix')
-                self.assertIn('destination changed', self.frame.messages[-1])
-                self.assertEqual(list(self.root.glob('.research-export-*')), [])
-
-    def test_matrix_overwrite_decline_prevents_worker_and_restores_focus(self):
-        self.destination.write_bytes(b'Keep existing matrix')
-        self.approve_overwrite = False
-        actions, _ = self.actions((0, 0))
-        actions.export_matrix()
-        self.assertEqual(self.frame.jobs, [])
-        self.assertEqual(self.destination.read_bytes(), b'Keep existing matrix')
-        self.assertTrue(self.frame.origin.focused)
-
     def test_cancellation_after_publication_is_reported_as_saved(self):
         original = ui.write_export
 
@@ -515,6 +469,21 @@ class CatalogInsightsActionsTests(unittest.TestCase):
         self.assertFalse(protected.exists())
         self.assertIn('outside the private library', self.frame.messages[-1])
 
+    def test_matrix_keeps_a_destination_changed_before_the_worker(self):
+        self.destination.write_bytes(b'Approved previous matrix')
+        self.frame.before_worker = lambda: self.destination.write_bytes(b'Newer external matrix')
+        actions, _ = self.actions((0, 0))
+        actions.export_matrix()
+        self.assertEqual(self.destination.read_bytes(), b'Newer external matrix')
+        self.assertIn('destination changed', self.frame.messages[-1])
+
+    def test_matrix_new_filename_cannot_clobber_a_file_that_appears_before_worker(self):
+        self.frame.before_worker = lambda: self.destination.write_bytes(b'Competing new matrix')
+        actions, _ = self.actions((0, 0))
+        actions.export_matrix()
+        self.assertEqual(self.destination.read_bytes(), b'Competing new matrix')
+        self.assertIn('destination changed', self.frame.messages[-1])
+
     def test_checked_export_failure_keeps_existing_destination(self):
         self.destination.write_text('Keep existing', encoding='utf-8')
         actions, _ = self.actions((0, 0))
@@ -530,6 +499,23 @@ class CatalogInsightsActionsTests(unittest.TestCase):
         actions.overview()
         self.assertFalse(self.frame.origin.focused)
         self.assertEqual(self.frame.jobs, [])
+
+
+    def test_matrix_saved_receipt_preserves_cleanup_notice_after_late_cancel(self):
+        from carr_library.research.export_file import ExportReceipt
+        writer, receipts = ui.write_export, []
+        def saved(*args, **kwargs):
+            receipt = writer(*args, **kwargs)
+            receipts.append(receipt)
+            return ExportReceipt(receipt.path, 'Saved; temporary cleanup needs attention.')
+        self.frame.after_worker = self.frame.cancel_event.set
+        actions, _ = self.actions((0, 0))
+        with patch.object(ui, 'write_export', saved):
+            actions.export_matrix()
+        self.assertEqual(len(receipts), 1)
+        self.assertTrue(self.destination.is_file())
+        self.assertIn('saved before cancellation', self.frame.messages[-1])
+        self.assertIn('Saved; temporary cleanup needs attention.', self.frame.messages[-1])
 
 
 class MenuRegistrationTests(unittest.TestCase):

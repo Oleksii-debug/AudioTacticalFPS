@@ -1,9 +1,7 @@
 """Explicit native controls for the optional current-schema Word working copy."""
 import threading
 
-from ..academic_integration.formatting import CitationRequest
-from ..academic_integration.regeneration import _references
-from ..academic_integration.word_com import WordBridge
+from ..citations.word_com import CitationRequest, WordBridge
 from ..research.export_file import capture_export_destination
 
 
@@ -26,19 +24,20 @@ def _live(window, identity):
         return False
 
 
-def create_word_citations_dialog(parent, controller, snapshot, result, *, host=None, bridge=None):
+def create_word_citations_dialog(parent, workbench, preview, *, host=None, bridge=None):
     import wx
     host = host or _host(parent)
+    controller = workbench.controller
     library, workspace = controller.library, controller.workspace
     def scope_current():
         active = getattr(host, 'active', None)
         return (getattr(host, 'library', None) is library
                 and active is not None and active[0] == workspace)
     host_id, parent_id = host.GetId(), parent.GetId()
-    # Default construction initializes the lazy comtypes import on this main
-    # thread. It neither attaches to Word nor performs a library read.
-    bridge = bridge or WordBridge(controller, snapshot, result)
-    rows = tuple(_references(snapshot.references))
+    # Explicit construction rechecks the current preview and initializes COM
+    # on this main thread. It never activates or starts Word.
+    bridge = bridge or WordBridge(workbench, preview)
+    rows = tuple(bridge.records)
 
     class WordCitationsDialog(wx.Dialog):
         def __init__(self):
@@ -223,8 +222,7 @@ def create_word_citations_dialog(parent, controller, snapshot, result, *, host=N
                         chooser.Destroy()
                 if not self.context_alive():
                     return
-                approval = capture_export_destination(destination, private_root=library.root,
-                    _reject_existing=FileExistsError('Choose a new Word filename.'))
+                approval = capture_export_destination(destination, private_root=library.root)
                 if not approval.require_absent:
                     raise FileExistsError('Choose a new filename; existing documents are never overwritten.')
                 def connect(cancelled):
@@ -253,7 +251,7 @@ def create_word_citations_dialog(parent, controller, snapshot, result, *, host=N
                         raise ValueError('Check this exact locator in the selected source before continuing.')
                     arguments['items'] = (CitationRequest(rows[index]['id'], locator or None,
                         ('page', 'chapter', 'section', 'paragraph')[label],
-                        locator_verified=bool(locator)),)
+                        locator_reviewed=bool(locator)),)
                     if insert:
                         arguments['insert'] = True
                     else:
@@ -348,20 +346,30 @@ def create_word_citations_dialog(parent, controller, snapshot, result, *, host=N
     return WordCitationsDialog()
 
 
-def show_word_citations(frame, controller, snapshot, result):
-    """Open only after the formatter's modal loop has returned."""
-    from .citation_formatting import _guard
-    frame_id = frame.GetId()
+def show_word_citations(parent, workbench, preview):
+    """Open after the formatting modal returns and its native window is gone."""
+    controller = workbench.controller
+    host = _host(parent)
+    host_id, parent_id = host.GetId(), parent.GetId()
     dialog = None
     dialog_id = None
     try:
-        _guard(frame, controller.library, controller.workspace)
-        dialog = create_word_citations_dialog(frame, controller, snapshot, result, host=frame)
+        active = getattr(host, 'active', None)
+        if (not _live(host, host_id) or not _live(parent, parent_id)
+                or getattr(host, '_closing', False)
+                or getattr(host, 'library', None) is not controller.library
+                or active is None or active[0] != controller.workspace):
+            raise ValueError('The original library window is no longer active.')
+        dialog = create_word_citations_dialog(parent, workbench, preview, host=host)
         dialog_id = dialog.GetId()
         dialog.ShowModal()
     except Exception as error:
-        if _live(frame, frame_id) and not getattr(frame, '_closing', False):
-            frame.report('Word controls could not open: ' + str(error)[:2000])
+        if _live(parent, parent_id) and _live(host, host_id) and not getattr(host, '_closing', False):
+            status = getattr(parent, 'status', None)
+            if status is not None:
+                status.SetValue('Word controls could not open: ' + str(error)[:2000])
+            else:
+                host.report('Word controls could not open: ' + str(error)[:2000])
     finally:
         if dialog is not None and _live(dialog, dialog_id):
             dialog.Destroy()

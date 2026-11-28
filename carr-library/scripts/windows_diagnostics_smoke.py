@@ -19,13 +19,38 @@ from types import SimpleNamespace
 import traceback
 
 def _acceptance_bindings():
-    # Use the checked-in gate helper by explicit sibling path, never product sys.path.
+    # Execute only the current committed CI helper, outside product sys.path.
     import importlib.util
-    path = Path(__file__).with_name('windows_publishing_smoke.py')
-    spec = importlib.util.spec_from_file_location('_reader_acceptance_bindings', path)
+    path = Path(__file__).with_name('ci_check.py')
+    spec = importlib.util.spec_from_file_location('_diagnostic_acceptance_bindings', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    return module
+    namespace = {}
+    exec(compile(module.INSTALLED_IDENTITY, str(path), 'exec'), namespace)
+    verify_packaged_python = namespace['verify_packaged_python']
+
+    def verify_installed_sources(*modules):
+        import carr_library
+        import bootstrap
+        checkout = Path(__file__).resolve().parents[1]
+        roots = {package.__name__: Path(package.__file__).resolve().parent
+                 for package in (carr_library, bootstrap)}
+        count = verify_packaged_python(checkout, roots)
+        identities = {}
+        for selected in modules:
+            origin = Path(selected.__file__).resolve(strict=True)
+            name = selected.__name__
+            if not name.startswith('carr_library.') or not origin.is_relative_to(roots['carr_library']):
+                raise AssertionError('A selected diagnostic module is outside the installed package.')
+            relative = origin.relative_to(roots['carr_library'])
+            source = checkout / 'src' / 'carr_library' / relative
+            digest = sha256(origin.read_bytes()).hexdigest()
+            if digest != sha256(source.read_bytes()).hexdigest():
+                raise AssertionError('A selected diagnostic module differs from its committed source.')
+            identities[name] = {'path': str(origin), 'sha256': digest}
+        return {'packaged_python_count': count, 'selected_modules': identities}
+
+    return SimpleNamespace(verify_installed_sources=verify_installed_sources)
 
 
 class _OwnedModalAbort:
@@ -155,8 +180,8 @@ def _nested_modal_failure_acceptance(wx, app, check, select_failure_handler):
 
 
 def _run_owned_native():
-    from carr_library.audio.models import AudioBudget
-    from carr_library.audio.process import run_process
+    from carr_library.audio.capture_types import AudioBudget
+    from carr_library.audio.capture_process import run_process
     result = run_process(
         [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()), '--native-child'],
         budget=AudioBudget(timeout=270, max_log_bytes=2 * 1024 * 1024),
@@ -194,19 +219,20 @@ def _run_native():
     import ctypes
     from ctypes import wintypes
     import wx
-    from carr_library import application, support_diagnostics, durable_state
+    from carr_library import application, support_diagnostics
+    from carr_library.operations import _state
     from carr_library.application import LibraryApp
     from carr_library.operations import broker, models
     from carr_library.research import export_file
     from carr_library.ui import desktop_app, diagnostics_dialog, command_registry, keyboard_settings
-    from carr_library.audio import cleanup, process
+    from carr_library.audio import cleanup, capture_process
 
-    modules = (application, support_diagnostics, durable_state, broker, models,
+    modules = (application, support_diagnostics, _state, broker, models,
                export_file, desktop_app, diagnostics_dialog, command_registry,
-               keyboard_settings, cleanup, process)
+               keyboard_settings, cleanup, capture_process)
     binding = _acceptance_bindings()
     identities = binding.verify_installed_sources(*modules)
-    sibling = Path(__file__).with_name('windows_publishing_smoke.py')
+    sibling = Path(__file__).with_name('ci_check.py')
     scripts = {str(p.resolve()): sha256(p.read_bytes()).hexdigest() for p in (Path(__file__), sibling)}
     checks, errors, jobs, callbacks, peers, choices = [], [], [], [], [], []
     frame, timer, failure_handler = None, None, None
@@ -582,7 +608,10 @@ def _run_native():
             frame._closing = True
             frame.cancel_event.set()
         executor.shutdown(wait=True, cancel_futures=False)
-        library.close_search()
+        close_search = getattr(library, 'close_search', None)
+        if close_search is not None:
+            if not callable(close_search) or close_search() is not True:
+                raise RuntimeError('The owned search cursor did not confirm cleanup.')
         if frame:
             if getattr(frame, 'progress_panel', None) is not None:
                 frame.progress_panel.close()

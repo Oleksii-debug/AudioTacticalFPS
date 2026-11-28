@@ -10,10 +10,8 @@ import re
 import stat
 from tempfile import TemporaryDirectory
 
+from bootstrap.vendor.cairn_extractors.hasher import hash_file
 from ..extract.document_formats import MIME_SUFFIXES
-from ..catalog.intake import (AssetSnapshot, FileSnapshot, source_snapshot, source_limit,
-                              _hash_stream, _stamp)
-from .resource_budget import effective_budget
 
 MAX_BYTES = 64 * 1024 * 1024
 SUFFIXES = dict(MIME_SUFFIXES)
@@ -36,77 +34,109 @@ class RetainedAssets:
             raise RetentionError('invalid asset digest')
         return [self.root / (digest + suffix) for suffix in SUFFIXES.values()]
 
-    def resolve(self, digest, *, cancelled=lambda: False, max_bytes=MAX_BYTES):
-        """Verify a current original within its scoped caller's byte allowance."""
-        if cancelled():
-            raise InterruptedError('Original verification cancelled.')
+    def resolve(self, digest, *, profile=None, cancelled=lambda: False):
+        """Internal verified lookup; never expose directly to unscoped UI."""
+        maximum = MAX_BYTES
+        if profile is not None:
+            from .historical_text import HistoricalTextProfile, retained_profile
+            from .source_profiles import profile_from_value
+            profile = (retained_profile(profile) if type(profile) is HistoricalTextProfile
+                       else profile_from_value(profile))
+            maximum = profile.maximum_bytes
         paths = [p for p in self._paths(digest) if os.path.lexists(p)]
         if len(paths) != 1:
             raise RetentionError('missing or ambiguous retained asset')
         path = paths[0]
         info = path.lstat()
-        mime = next(mime for mime, suffix in SUFFIXES.items() if suffix == path.suffix)
         if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or
                 getattr(info, 'st_file_attributes', 0) & 0x400 or
-                not 0 < info.st_size <= source_limit(mime, max_bytes)):
+                not 0 < info.st_size <= maximum or
+                profile is not None and path.suffix != profile.suffix):
             raise RetentionError('invalid retained asset file')
-        if self._digest(path, info, cancelled=cancelled) != digest:
+        if profile is None:
+            actual = hash_file(path)
+        else:
+            from ..audio.jobs import sha256_file
+            from .streamed_text import check_cancelled
+            def stopping():
+                check_cancelled(cancelled)
+                return False
+            actual = sha256_file(path, cancelled=stopping)
+        if actual != digest:
             raise RetentionError('retained asset digest mismatch')
         return path
 
-    @staticmethod
-    def _digest(path, expected=None, *, cancelled=lambda: False):
-        from ..durable_state import _open_json_file, local_path, regular
-        path = Path(path)
-        # This helper also verifies fully accounted staging twins. It never
-        # authorizes a link count different from the caller's original sample.
-        regular(local_path(path.parent, exists=True), directory=True)
-        before = path.lstat() if expected is None else expected
-        if (not stat.S_ISREG(before.st_mode) or before.st_nlink < 1
-                or getattr(before, 'st_file_attributes', 0) & 0x400
-                or not 0 < before.st_size <= 2 ** 63 - 1):
-            raise RetentionError('invalid retained asset file')
-        if cancelled():
-            raise InterruptedError('Original verification cancelled.')
-        with _open_json_file(path) as stream:
-            if _stamp(os.fstat(stream.fileno())) != _stamp(before):
-                raise RetentionError('retained asset changed while opening')
-            regular(local_path(path.parent, exists=True), directory=True)
-            digest, size = _hash_stream(stream, cancelled=cancelled, maximum=before.st_size)
-            if (size != before.st_size or _stamp(os.fstat(stream.fileno())) != _stamp(before)
-                    or _stamp(path.lstat()) != _stamp(before)):
-                raise RetentionError('retained asset changed during verification')
-        return digest
+    def retain_file(self, source, mime, digest, size, *, profile=None,
+                    expected_identity=None, cancelled=lambda: False):
+        """Stream a validated source into the existing immutable original store.
 
-    def retain_snapshot(self, asset, *, cancelled=lambda: False, max_bytes=MAX_BYTES):
-        """Use the same create-only retained-original publication for streams."""
-        if type(asset) is AssetSnapshot:
-            if asset.size > source_limit(asset.mime, max_bytes):
-                raise RetentionError('Original exceeds the reviewed byte allowance.')
-            return self.retain(asset.data, asset.mime, asset.digest, cancelled=cancelled)
-        if (type(asset) is not FileSnapshot or asset.mime not in SUFFIXES
-                or not 0 < asset.size <= source_limit(asset.mime, max_bytes)):
-            raise RetentionError('unsupported or oversized file-backed original')
-        paths = self._paths(asset.digest)
-        target = self.root / (asset.digest + SUFFIXES[asset.mime])
+        Larger admission requires an explicit typed TXT/PDF source profile. Generic
+        callers keep the old byte ceiling. No caller-supplied executable or
+        alternate original namespace is introduced by this file-backed API.
+        """
+        from ..audio.jobs import (file_identity, publish_noreplace, regular_file,
+                                  verified_reader, _sync_directory)
+        from .streamed_text import check_cancelled
+        from .source_profiles import profile_from_value
+        import shutil
+        maximum = MAX_BYTES
+        if profile is not None:
+            from .historical_text import HistoricalTextProfile, retained_profile
+            profile = (retained_profile(profile) if type(profile) is HistoricalTextProfile
+                       else profile_from_value(profile))
+            maximum = profile.maximum_bytes
+        if (mime not in SUFFIXES or type(size) is not int or not 0 < size <= maximum
+                or profile is not None and mime != profile.mime):
+            raise RetentionError('unsupported or oversized streamed asset')
+        paths = self._paths(digest)
+        source = Path(source)
+        before = regular_file(source)
+        if before.st_nlink != 1 or before.st_size != size:
+            raise RetentionError('invalid streamed source identity')
+        identity = file_identity(before)
+        if expected_identity is not None and tuple(expected_identity) != identity:
+            raise RetentionError('streamed source changed after validation')
+        target = self.root / (digest + SUFFIXES[mime])
         existing = [path for path in paths if os.path.lexists(path)]
         if existing:
-            if len(existing) != 1 or existing[0] != target:
-                raise RetentionError('missing, ambiguous or differently typed retained original')
-            asset.verify(cancelled=cancelled)
-            self._recover_staged_publication(target, asset.digest,
-                                            max_bytes=max_bytes, cancelled=cancelled)
-            return self.resolve(asset.digest, cancelled=cancelled, max_bytes=max_bytes)
+            if existing != [target]:
+                raise RetentionError('missing or ambiguous retained asset')
+            self._recover_staged_publication(target, digest, maximum_bytes=maximum, cancelled=cancelled)
+            result = self.resolve(digest, profile=profile, cancelled=cancelled)
+            if result.stat().st_size != size:
+                raise RetentionError('retained asset size changed')
+            # A previous no-replace move may have succeeded before directory
+            # synchronization failed. Do not acknowledge that entry until this
+            # retry has durably confirmed the directory too.
+            _sync_directory(self.root)
+            return result
+        check_cancelled(cancelled)
+        if shutil.disk_usage(self.root).free < size + 16 * 1024**2:
+            raise RetentionError('not enough disk space to retain the selected original')
         with TemporaryDirectory(prefix='.carr-original-', dir=self.root) as tmp:
             stage = Path(tmp) / 'original'
-            asset.copy_to(stage, cancelled=cancelled)
-            if cancelled():
-                raise InterruptedError('Original retention cancelled before publication.')
-            # The existing target/staging-twin protocol is unchanged.
-            os.link(stage, target)
-        return self.resolve(asset.digest, cancelled=cancelled, max_bytes=max_bytes)
+            hashed, copied = sha256(), 0
+            with verified_reader(source, expected_identity=identity) as incoming, stage.open('xb') as output:
+                while True:
+                    check_cancelled(cancelled)
+                    block = incoming.read(min(1024 * 1024, size + 1 - copied))
+                    if not block:
+                        break
+                    copied += len(block)
+                    if copied > size:
+                        raise RetentionError('streamed source grew during retention')
+                    hashed.update(block)
+                    output.write(block)
+                if (copied != size or hashed.hexdigest() != digest
+                        or os.fstat(incoming.fileno()).st_nlink != 1):
+                    raise RetentionError('streamed source checksum changed during retention')
+                output.flush()
+                os.fsync(output.fileno())
+            check_cancelled(cancelled)
+            publish_noreplace(stage, target, cancelled=cancelled)
+        return self.resolve(digest, profile=profile, cancelled=lambda: False)
 
-    def _recover_staged_publication(self, target, digest, *, max_bytes=MAX_BYTES,
+    def _recover_staged_publication(self, target, digest, *, maximum_bytes=MAX_BYTES,
                                     cancelled=lambda: False):
         """Finish only a fully accounted link publication under the writer guard.
 
@@ -118,14 +148,18 @@ class RetainedAssets:
         published = target.lstat()
         if (not stat.S_ISREG(published.st_mode) or
                 getattr(published, 'st_file_attributes', 0) & 0x400 or
-                not 0 < published.st_size <= source_limit(
-                    next(mime for mime, suffix in SUFFIXES.items() if suffix == target.suffix), max_bytes)):
+                not 0 < published.st_size <= maximum_bytes):
             raise RetentionError('invalid retained asset file')
         if published.st_nlink == 1:
             return
         if published.st_nlink < 2 or not published.st_ino:
             raise RetentionError('invalid retained asset links')
-        if self._digest(target, published, cancelled=cancelled) != digest:
+        from ..audio.jobs import sha256_file
+        from .streamed_text import check_cancelled
+        def stopping():
+            check_cancelled(cancelled)
+            return False
+        if sha256_file(target, cancelled=stopping) != digest:
             raise RetentionError('retained asset digest mismatch')
 
         def private_directory(path):
@@ -144,31 +178,43 @@ class RetainedAssets:
                                      'st_size', 'st_mtime_ns', 'st_ctime_ns',
                                      'st_uid', 'st_file_attributes'))
 
+        def stage_children(directory):
+            entries = []
+            with os.scandir(directory) as children:
+                for child in children:
+                    if entries:
+                        raise RetentionError('ambiguous retained asset staging directory')
+                    entries.append(directory / child.name)
+            return tuple(entries)
+
         twins = []
-        for directory in self.root.iterdir():
-            if cancelled():
-                raise InterruptedError('Original recovery cancelled.')
-            # The fixed prefix and eight-character suffix are the namespace
-            # created by this module's TemporaryDirectory, not arbitrary paths.
-            if not re.fullmatch(r'\.carr-original-[a-z0-9_]{8}', directory.name):
-                continue
-            directory_info = private_directory(directory)
-            entries = tuple(directory.iterdir())
-            if not entries:
-                # A recovery itself may die after unlinking its original.
-                # Empty directories have no proven target binding; leave them.
-                continue
-            if len(entries) != 1 or entries[0].name != 'original':
-                raise RetentionError('ambiguous retained asset staging directory')
-            original = entries[0]
-            original_info = original.lstat()
-            if (not stat.S_ISREG(original_info.st_mode) or
-                    getattr(original_info, 'st_file_attributes', 0) & 0x400):
-                raise RetentionError('invalid retained asset staging original')
-            if os.path.samestat(published, original_info):
-                if not unchanged(published, original_info):
-                    raise RetentionError('retained asset changed during recovery')
-                twins.append((directory, directory_info, original, original_info))
+        with os.scandir(self.root) as inventory:
+            for index, entry in enumerate(inventory, 1):
+                directory = Path(entry.path)
+                check_cancelled(cancelled)
+                if index > 100032:
+                    raise RetentionError('retained asset recovery inventory exceeds its bound')
+                # The fixed prefix and eight-character suffix are the namespace
+                # created by this module's TemporaryDirectory, not arbitrary paths.
+                if not re.fullmatch(r'\.carr-original-[a-z0-9_]{8}', directory.name):
+                    continue
+                directory_info = private_directory(directory)
+                entries = stage_children(directory)
+                if not entries:
+                    # A recovery itself may die after unlinking its original.
+                    # Empty directories have no proven target binding; leave them.
+                    continue
+                if len(entries) != 1 or entries[0].name != 'original':
+                    raise RetentionError('ambiguous retained asset staging directory')
+                original = entries[0]
+                original_info = original.lstat()
+                if (not stat.S_ISREG(original_info.st_mode) or
+                        getattr(original_info, 'st_file_attributes', 0) & 0x400):
+                    raise RetentionError('invalid retained asset staging original')
+                if os.path.samestat(published, original_info):
+                    if not unchanged(published, original_info):
+                        raise RetentionError('retained asset changed during recovery')
+                    twins.append((directory, directory_info, original, original_info))
         if len(twins) != published.st_nlink - 1:
             raise RetentionError('unaccounted retained asset links')
 
@@ -178,19 +224,16 @@ class RetainedAssets:
             raise RetentionError('retained asset changed during recovery')
         for directory, directory_info, original, original_info in twins:
             if (not unchanged(directory_info, private_directory(directory)) or
-                    tuple(directory.iterdir()) != (original,) or
+                    stage_children(directory) != (original,) or
                     not unchanged(original_info, original.lstat())):
                 raise RetentionError('retained asset staging changed during recovery')
-        if cancelled():
-            raise InterruptedError('Original recovery cancelled before cleanup.')
+        check_cancelled(cancelled)
         for directory, _, original, _ in twins:
             original.unlink()
             directory.rmdir()
 
-    def retain(self, data, mime, digest, *, cancelled=lambda: False):
+    def retain(self, data, mime, digest):
         """Preserve source bytes; recover only proven abandoned staging links."""
-        if cancelled():
-            raise InterruptedError('Original retention cancelled.')
         paths = self._paths(digest)
         if mime not in SUFFIXES or not isinstance(data, bytes) or not 0 < len(data) <= MAX_BYTES:
             raise RetentionError('unsupported or oversized asset')
@@ -203,39 +246,33 @@ class RetainedAssets:
                 raise RetentionError('missing or ambiguous retained asset')
             if existing[0] != target:
                 raise RetentionError('retained asset type mismatch')
-            self._recover_staged_publication(target, digest, cancelled=cancelled)
-            return self.resolve(digest, cancelled=cancelled)
+            self._recover_staged_publication(target, digest)
+            return self.resolve(digest)
         with TemporaryDirectory(prefix='.carr-original-', dir=self.root) as tmp:
             stage = Path(tmp) / 'original'
             with stage.open('xb') as stream:
                 stream.write(data)
                 stream.flush()
                 os.fsync(stream.fileno())
-            if self._digest(stage, cancelled=cancelled) != digest:
+            if hash_file(stage) != digest:
                 raise RetentionError('staged asset digest mismatch')
-            if cancelled():
-                raise InterruptedError('Original retention cancelled before publication.')
             # Same-filesystem atomic publication, never replace. A crashed
             # publication is recoverable by retain after exact link accounting.
             os.link(stage, target)
-        return self.resolve(digest, cancelled=cancelled)
+        return self.resolve(digest)
 
     def start(self, ingest, workspace, edition, source_root, relative, **kwargs):
-        """Reuse the same journal and selected resource allowance."""
-        budget = effective_budget(kwargs.get('import_budget'))
-        cancelled = kwargs.get('cancelled', lambda: False)
-        asset = source_snapshot(source_root, relative, max_bytes=budget.source_bytes,
-                                cancelled=cancelled, file_backed=kwargs.get('import_budget') is not None)
-        retained = self.retain_snapshot(asset, cancelled=cancelled, max_bytes=budget.source_bytes)
+        """Reuse bounded catalog intake and existing Ingest.start."""
+        from carr_library.catalog.intake import snapshot
+        asset = snapshot(source_root, relative)
+        retained = self.retain(asset.data, asset.mime, asset.digest)
         job = ingest.start(workspace, edition, self.root, retained.name, **kwargs)
         if ingest.inspect(workspace, job)['asset'] != asset.digest:
             raise RetentionError('job asset mismatch')
         return job
 
     def run(self, ingest, workspace, job, **kwargs):
-        """Scope-check via the existing journal before reading retained bytes."""
+        """Scope-check via existing journal first; resume from original bytes."""
         record = ingest.inspect(workspace, job)
-        budget = effective_budget(kwargs.get('import_budget'))
-        retained = self.resolve(record['asset'], max_bytes=budget.source_bytes,
-                                cancelled=kwargs.get('cancelled', lambda: False))
+        retained = self.resolve(record['asset'])
         return ingest.run(workspace, job, self.root, retained.name, **kwargs)

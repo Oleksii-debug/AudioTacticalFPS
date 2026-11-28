@@ -28,7 +28,8 @@ import time
 from typing import Callable, Iterator
 from uuid import uuid4
 
-from carr_library.durable_state import _open_json_file, local_path
+from carr_library.audio.jobs import _open_json_file
+from carr_library.backup_files import local_path
 
 MIB = 1024 ** 2
 GIB = 1024 ** 3

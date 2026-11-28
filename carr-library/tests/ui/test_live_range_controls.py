@@ -1,297 +1,283 @@
-"""Actual LiveReader handlers with disclosed native widgets and PCM output.
+"""Current live-reader handlers with genuine worker, PCM and source ownership.
 
-No physical output, native key focus, timing quality or NVDA claim is made here.
-The same source/core/executor remains responsible for every audible operation.
+Native controls/player progress are explicit observation boundaries here.
+Installed wx/SAPI keyboard execution is qualified separately.
 """
-from pathlib import Path
-import runpy
-from types import SimpleNamespace as N
+from threading import Event
+from time import monotonic
+from types import SimpleNamespace
 
 import pytest
 
-from carr_library.reader.live_reading import SourceSequence
-from carr_library.ui import live_range_controls as ui
-from carr_library.ui.live_reading import LiveReadingControls, native_cursor_position
-
-_root = Path(__file__).resolve().parents[1]
-_live = runpy.run_path(str(_root / 'reader' / 'test_live_reading.py'))
-_controls = runpy.run_path(str(_root / 'ui' / 'test_live_reading_controls.py'))
-_widgets = runpy.run_path(str(_root / 'speech' / 'test_pronunciation_handlers.py'))
-source, make_reader = _live['source'], _live['make_reader']
-SyntheticPlayer, VOICE, until = _live['SyntheticPlayer'], _live['VOICE'], _live['until']
-BaseWidget, Sizer = _widgets['Widget'], _widgets['Sizer']
+from carr_library.application import LibraryApp
+from carr_library.reader.reading_desk import ReadingDesk
+from carr_library.ui.live_reading import LiveReadingDialog, native_offset
+from tests.ui.test_live_reading import NativeText, window, drain
 
 
-class Widget(BaseWidget):
-    def SetEscapeId(self, value):
-        self.native()
-        self.escape_id = value
+class CursorText(NativeText):
+    def __init__(self, source):
+        super().__init__(source, 'utf16', '\r\n')
+        self.selection = (0, 0)
 
-    def _delete_native(self):
-        self.native()
-        for child in tuple(self.children):
-            Widget._delete_native(child)
-        for callback in tuple(self.handlers.values()):
-            if getattr(callback, '__name__', '') in ('on_destroy', 'parent_destroyed'):
-                callback(N(GetId=lambda: id(self), Skip=lambda: None))
-        if self.parent is not None:
-            self.parent.children.remove(self)
-        self.destroyed = True
+    def GetInsertionPoint(self):
+        return self.selection[1]
 
-    def Destroy(self):
-        if self.destroyed:
-            return False
-        Widget._delete_native(self)
-        return True
+    def place(self, source, offset):
+        point = native_offset(self, source, offset)
+        self.selection = point, point
 
 
-def native():
-    names = ('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'TAB_TRAVERSAL', 'VSCROLL',
-        'VERTICAL', 'HORIZONTAL', 'ALL', 'EXPAND', 'TE_READONLY', 'TE_MULTILINE',
-        'ALIGN_RIGHT', 'EVT_BUTTON', 'EVT_CLOSE', 'EVT_WINDOW_DESTROY', 'ID_CANCEL')
-    return N(**{name: index + 1 for index, name in enumerate(names)},
-        NOT_FOUND=-1, Dialog=Widget, ScrolledWindow=Widget, StaticText=Widget,
-        TextCtrl=Widget, Button=Widget, BoxSizer=Sizer, WrapSizer=Sizer)
+def field(value):
+    return SimpleNamespace(GetValue=lambda: value)
 
 
 @pytest.fixture
-def opened(source, make_reader, monkeypatch):
-    app, workspace, book, desk, pages = source
-    def authorized():
-        # The existing source reader's guard is a fresh current workspace read.
-        with app.read(workspace):
-            pass
-    core, renderer, player = make_reader(SourceSequence(desk, authorized),
-        player=SyntheticPlayer(automatic=False))
-    owner = _controls['controls']()
-    owner.core, owner.source = core, core.source
-    owner._media_indicator.core = core
-    owner.dialog, owner.wx = Widget(), native()
-    owner._range_listeners = set()
-    owner._voices = (VOICE,)
-    owner.voice.SetSelection(0)
-    owner.current_calls = 0
-    state = N(ordinal=1, raw=pages[0], on_current=None)
-    def current():
-        owner.current_calls += 1
-        if state.on_current is not None:
-            state.on_current()
-        return state.ordinal, state.raw
-    owner.current = current
-    owner.text = _controls['NativeText'](state.raw)
-    first, last = state.raw.index('🚂'), len(state.raw) - 4
-    owner.text.selection = (native_cursor_position(owner.text, state.raw, first),
-                            native_cursor_position(owner.text, state.raw, last))
-    views, captured = [], []
-    def show(parent, **options):
-        # Only the outer native modal loop is controlled. Construct and invoke
-        # the actual new view and its handlers against this real current core.
-        captured.append(options)
-        views.append(ui.create_live_range_controls(parent, **options))
-    monkeypatch.setattr(ui, 'show_live_range_controls', show)
-    owner.repeat_and_sleep()
-    assert len(views) == 1, owner.status.value
-    view = views[0]
+def navigation(window):
+    view, registry, broker, queue, messages, selected, disposed = window
+    view.session.close()
+    view.session = None
+    view.source = 'Prefix. Перший 😀 sentence. Druhá veta! Last suffix.'
+    view.text = CursorText(view.source)
+    view.registry = registry
+    view.voice_rows = list(registry.voices(cancelled=lambda: False))
+    view.voice = SimpleNamespace(GetSelection=lambda: 0)
+    view.language, view.rate, view.pitch, view.volume = field('en'), field('0'), field('0'), field('.8')
+    view.playback_speed, view.playback_pitch = field('1'), field('0')
+    view.playback_volume, view.playback_pan = field('1'), field('0')
+    view.playback_mib, view.playback_timeout = field('64'), field('120')
+    view.sleep_seconds = field('0')
+    view.modes = ['cursor']
+    view.mode = SimpleNamespace(GetSelection=lambda: 0, SetSelection=lambda index: None)
+    spoken, resumed = [], []
+    synthesize = registry.synthesize
+    def observed(text, output, **kwargs):
+        spoken.append(text)
+        return synthesize(text, output, **kwargs)
+    registry.synthesize = observed
+    play, stop = view.player.play, view.player.stop
+    def playing(path, **kwargs):
+        play(path, **kwargs)
+        view.player.state = 'playing'
+    def stopped():
+        stop()
+        view.player.state = 'stopped'
+    def resume():
+        resumed.append(True)
+        view.player.state = 'playing'
+    view.player.play, view.player.stop, view.player.resume = playing, stopped, resume
     try:
-        yield N(app=app, workspace=workspace, book=book, desk=desk, pages=pages,
-            core=core, renderer=renderer, player=player, owner=owner, state=state,
-            view=view, views=views, captured=captured, first=first, last=last)
+        yield view, registry, broker, queue, messages, selected, disposed, spoken, resumed
     finally:
-        owner.close()
-        if core._future is not None:
-            core._future.result(5)
-        for item in views:
-            if not item.destroyed:
-                item.Destroy()
-        if not owner.dialog.destroyed:
-            owner.dialog.Destroy()
+        view.player.refuse_stop = False
+        if view.native_alive and not view.closed:
+            view.close()
+            drain(view, queue, predicate=lambda item: item.closed)
+        elif view._native_cleanup is not None:
+            view._native_cleanup.close()
+            assert view._native_cleanup.quiescent_event.wait(5)
+        view.executor.shutdown(wait=True, cancel_futures=True)
+
+
+def mark(view):
+    first = view.source.index('Перший')
+    last = view.source.index(' Last suffix.')
+    view.text.place(view.source, first)
+    view.mark_range('a')
+    view.text.place(view.source, last)
+    view.mark_range('b')
+    assert (view.range_a, view.range_b) == (first, last)
+    return first, last
+
+
+def test_actual_mark_repeat_wrap_and_next_ordinary_read_keep_one_worker_player(navigation):
+    view, registry, broker, queue, messages, selected, disposed, spoken, resumed = navigation
+    first, last = mark(view)
+    executor, player, source = view.executor, view.player, view.source
+    view.read(repeat=True)
+    drain(view, queue)
+    session = view.session
+    assert session.repeat and session.selection.start == first and session.selection.end == last
+    first_path = session.current.path
+    assert view.playing and first_path.exists() and session._playback_reader is not None
+    for _ in range(2):
+        view.player.state = 'completed'
+        view.tick()
+        drain(view, queue)
+    assert session.navigation_status().pass_number == 2
+    assert spoken == ['Перший 😀 sentence.', 'Druhá veta!', 'Перший 😀 sentence.']
+    assert view.session is session and view.executor is executor and view.player is player
+    assert not first_path.exists()
+    assert all(first <= a < b <= last for a, b in selected)
+    view.stop()
+    drain(view, queue, predicate=lambda item: item.session is None)
+    assert session.closed and not session.directory.exists() and not player.path
+    assert not session.repeat and session.navigation_status().sleep_remaining is None
+    assert view.source == source and broker.snapshot()['leases'] == []
+    view.text.place(view.source, 0)
+    view.read(play=False)
+    drain(view, queue)
+    assert view.session is not session and not view.session.repeat
+    assert view.session.navigation_status().pass_number == 1
+    assert view.executor is executor and view.player is player and not view.playing
+
+
+def test_stale_source_markers_refuse_before_new_worker_or_audio_admission(navigation):
+    view, registry, broker, queue, messages, selected, disposed, spoken, resumed = navigation
+    mark(view)
+    view.source = view.source.replace('Prefix', 'PREFIX')
+    view.text = CursorText(view.source)
+    view.read(repeat=True)
+    assert view.session is None and view.future is None and not spoken and not view.player.calls
+    assert 'Set A and B in this exact source' in messages[-1]
+    assert broker.snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('value', ['nan', 'inf', '-1', '86401'])
+def test_invalid_sleep_is_refused_before_reading(navigation, value):
+    view, registry, broker, queue, messages, selected, disposed, spoken, resumed = navigation
+    view.sleep_seconds = field(value)
+    view.read()
+    assert view.session is None and view.future is None and not spoken
+    assert not view.player.calls and 'sleep timer' in messages[-1]
+
+
+def test_paused_sleep_stops_actual_current_utterance_and_preserves_completed_cursor(navigation):
+    view, registry, broker, queue, messages, selected, disposed, spoken, resumed = navigation
+    view.read()
+    drain(view, queue)
+    session, excerpt = view.session, view.session.current
+    view.player.state = 'paused'
+    view.sleep_seconds = field('.02')
+    view.apply_sleep()
+    Event().wait(.05)
+    view.tick()
+    drain(view, queue, predicate=lambda item: item.session is None)
+    assert view.sleep_expired and session.cancel.is_set() and not session.repeat
+    assert session.closed and session.cursor == 0
+    assert not excerpt.path.exists() and not session.directory.exists() and view.player.path is None
+    assert resumed == [] and len(spoken) == 1
+    assert broker.snapshot()['leases'] == []
+
+
+def test_timer_reaches_sleep_deadline_while_actual_synthesis_future_is_held(navigation):
+    view, registry, broker, queue, messages, selected, disposed, spoken, resumed = navigation
+    entered, release = Event(), Event()
+    def hold():
+        entered.set()
+        if not release.wait(5):
+            raise TimeoutError('Held real PCM was not released.')
+    registry.hook = hold
+    view.read()
+    try:
+        assert entered.wait(5)
+        session, future = view.session, view.future
+        view.sleep_seconds = field('.02')
+        view.apply_sleep()
+        Event().wait(.05)
+        view.tick()
+        assert view.sleep_expired and view.cleanup_pending and not future.done()
+        assert session.directory.exists() and list(session.directory.glob('*.wav'))
+        assert not view.player.calls
+    finally:
+        release.set()
+    drain(view, queue, predicate=lambda item: item.session is None)
+    assert session.closed and session.cursor == 0 and not session.directory.exists()
+    assert broker.snapshot()['leases'] == [] and resumed == []
+
+
+def test_paused_resume_reads_actual_current_original_before_reusing_owned_pcm(navigation):
+    view, registry, broker, queue, messages, selected, disposed, spoken, resumed = navigation
+    app = LibraryApp(view.root)
+    workspace = app.create_workspace('Paused source proof')
+    book = app.add_text(workspace, 'Actual paused text', view.source)
+    desk = ReadingDesk(app, workspace, book['edition'])
+    page = desk.page(1)
+    view.location = page.location
+    def load(ordinal, cancelled):
+        desk.cancelled = cancelled
+        return desk.page(ordinal)
+    view.source_loader = load
+    view.read()
+    drain(view, queue)
+    session, excerpt = view.session, view.session.current
+    view.player.state = 'paused'
+    original = app.assets.resolve(book['asset'])
+    old = original.read_bytes()
+    original.write_bytes(old.replace(b'Prefix', b'PREFIX', 1))
+    view.pause()
+    drain(view, queue)
+    assert resumed == [] and session.current is excerpt and session.cursor == 0
+    assert excerpt.path.exists() and session._playback_reader is not None
+    assert any('digest' in str(message) or 'original' in str(message) for message in messages)
+    view.close()
+    drain(view, queue, predicate=lambda item: item.closed)
+    assert not excerpt.path.exists() and broker.snapshot()['leases'] == []
+    if hasattr(app, 'close_search'):
         assert app.close_search()
 
 
-def press(view, name):
-    button = view.buttons[name]
-    assert button.enabled, name
-    callback = next(callback for callback in button.handlers.values())
-    callback()
+@pytest.mark.parametrize('boundary', ['worker-held', 'callback-queued'])
+def test_native_death_retains_real_completed_result_without_using_dead_widgets(navigation, boundary):
+    view, registry, broker, queue, messages, selected, disposed, spoken, resumed = navigation
+    view.read(play=False)
+    drain(view, queue)
+    session = view.session
+    excerpt = session.current
+    session.release(completed=False)
+    entered, release = Event(), Event()
+    completions = []
+    def work():
+        result = session.render_next()
+        entered.set()
+        if boundary == 'worker-held' and not release.wait(5):
+            raise TimeoutError('The actual returned result was not released.')
+        return result
+    view._work(work, completions.append)
+    try:
+        assert entered.wait(5)
+        if boundary == 'callback-queued':
+            deadline = monotonic() + 5
+            while not queue:
+                if monotonic() >= deadline:
+                    raise AssertionError('The genuine completion did not queue.')
+                Event().wait(.001)
+        current = session.current
+        assert current is not None and current.path.exists()
+        skipped = []
+        view._native_destroyed(SimpleNamespace(GetId=lambda: 9999, Skip=lambda: skipped.append('foreign')))
+        assert view.native_alive and view._native_cleanup is None
+        view._native_destroyed(SimpleNamespace(GetId=lambda: view._native_id,
+                                               Skip=lambda: skipped.append('owned')))
+        assert not view.native_alive and view.close_pending and view.destroyed
+        assert session.cancel.is_set() and view._native_cleanup is not None
+        if boundary == 'worker-held':
+            assert not view._native_cleanup.quiescent and current.path.exists()
+        assert skipped == ['foreign', 'owned']
+    finally:
+        release.set()
+    assert view._native_cleanup.quiescent_event.wait(5)
+    while queue:
+        queue.popleft()()
+    assert view.closed and view.player.closed and view.session is None and view.future is None
+    assert completions == [] and not current.path.exists() and not session.directory.exists()
+    assert broker.snapshot()['leases'] == []
+    assert disposed.count('timer stopped') == 1
 
 
-def started(opened):
-    press(opened.view, 'repeat')
-    until(lambda: opened.core.status().state == 'playing')
-    opened.owner.tick()
-    assert opened.core.navigation_status()['repeat_range'] == (1, opened.first, opened.last)
-
-
-def test_open_is_passive_and_exact_native_unicode_selection_repeats_across_real_chunks(opened):
-    before = opened.desk.page(1)
-    assert opened.view.a.value == str(opened.first)
-    assert opened.view.b.value == str(opened.last)
-    assert not opened.core.busy and opened.player.play_count == 0 and not opened.renderer.requests
-    assert opened.view.buttons['repeat'].enabled and not opened.view.buttons['sleep'].enabled
-    started(opened)
-    while opened.core.navigation_status()['repeat_pass'] < 2:
-        count = opened.player.play_count
-        opened.player.advance(.2)
-        until(lambda: opened.player.play_count != count or
-              opened.core.navigation_status()['repeat_pass'] >= 2)
-    until(lambda: opened.core.status().state == 'playing')
-    opened.owner.tick()
-    assert opened.player.play_count >= 3
-    assert 'pass 2' in opened.view.status.value
-    first_pass = ''.join(request.text for request in opened.renderer.requests[:-1])
-    assert first_pass == opened.state.raw[opened.first:opened.last]
-    press(opened.view, 'stop')
-    opened.core._future.result(5)
-    assert opened.core.status().state == 'stopped' and opened.core.quiescent
-    assert opened.player.handle is None and all(not path.exists() for path in opened.player.paths)
-    assert opened.desk.page(1) == before
-
-
-def test_current_selected_range_is_read_from_real_unicode_control_only_when_explicit(opened):
-    first = opened.state.raw.index('Literal')
-    last = first + len('Literal')
-    opened.owner.text.selection = (
-        native_cursor_position(opened.owner.text, opened.state.raw, first),
-        native_cursor_position(opened.owner.text, opened.state.raw, last))
-    assert opened.view.a.value == str(opened.first)
-    press(opened.view, 'selection')
-    assert (opened.view.a.value, opened.view.b.value) == (str(first), str(last))
-    assert not opened.renderer.requests and not opened.core.busy
-
-
-@pytest.mark.parametrize('change', ['text', 'ordinal', 'voice', 'rate', 'volume', 'archived'])
-def test_changed_source_or_voice_never_arms_an_old_repeat_view(opened, change):
-    if change == 'text':
-        opened.state.raw += ' an explicit changed reading copy'
-    elif change == 'ordinal':
-        opened.state.ordinal = 2
-    elif change == 'voice':
-        opened.owner.voice.SetSelection(-1)
-    elif change == 'rate':
-        opened.owner.rate.SetValue(25)
-    elif change == 'volume':
-        opened.owner.volume.SetValue(50)
-    else:
-        opened.app.archive_workspace(opened.workspace)
-    press(opened.view, 'repeat')
-    assert not opened.core.busy and not opened.renderer.requests and not opened.player.paths
-    assert 'changed' in opened.view.status.value.lower() or 'explicitly' in opened.view.status.value.lower() or 'archived' in opened.view.status.value.lower()
-
-
-@pytest.mark.parametrize('boundary', ['current', 'quiet'])
-def test_stop_during_the_same_real_start_callback_revokes_its_generation(opened, boundary):
-    if boundary == 'current':
-        opened.state.on_current = opened.owner.stop
-    else:
-        actual = opened.owner._quiet_begin
-        def interrupted():
-            actual()
-            opened.owner.stop()
-        opened.owner._quiet_begin = interrupted
-    press(opened.view, 'repeat')
-    assert not opened.core.busy and not opened.renderer.requests and not opened.player.paths
-    assert 'cancelled' in opened.view.status.value
-
-
-@pytest.mark.parametrize('a,b', [('', '1'), ('-1', '1'), ('0', '0'), ('2', '1'),
-    ('0', '9999999999999'), ('０', '2'), ('1.0', '2'), ('1', 'not a number')])
-def test_invalid_character_boundaries_never_start_the_owned_core(opened, a, b):
-    opened.view.a.ChangeValue(a); opened.view.b.ChangeValue(b)
-    press(opened.view, 'repeat')
-    assert not opened.core.busy and not opened.renderer.requests
-
-
-@pytest.mark.parametrize('seconds', ['nan', 'inf', '0', '.5', '86401', '9' * 65])
-def test_bad_sleep_input_cannot_stop_or_rearm_the_real_playing_chunk(opened, seconds):
-    started(opened)
-    opened.view.seconds.ChangeValue(seconds)
-    press(opened.view, 'sleep')
-    assert opened.core.navigation_status()['sleep_remaining'] is None
-    assert opened.core.busy and opened.player.play_count == 1
-
-
-def test_existing_timer_delivery_updates_sleep_and_real_paused_deadline_stops_same_owner(opened):
-    started(opened)
-    opened.core.toggle_pause()
-    until(lambda: opened.core.status().state == 'paused')
-    opened.view.seconds.ChangeValue('1')
-    press(opened.view, 'sleep')
-    opened.owner.tick()
-    assert 'Sleep in at most' in opened.view.status.value
-    assert opened.view.buttons['clear_sleep'].enabled
-    opened.core._future.result(5)
-    opened.owner.tick()
-    assert opened.core.status().state == 'stopped' and opened.core.quiescent
-    assert opened.player.handle is None and opened.player.resume_count == 0
-    assert opened.player.play_count == 1 and len(opened.renderer.requests) == 1
-    assert opened.core.navigation_status()['repeat_range'] is None
-
-
-def test_cancel_sleep_keeps_actual_playing_owner_without_restart(opened):
-    started(opened)
-    opened.view.seconds.ChangeValue('60')
-    press(opened.view, 'sleep')
-    press(opened.view, 'clear_sleep')
-    assert opened.core.navigation_status()['sleep_remaining'] is None
-    assert opened.player.play_count == 1 and opened.core.busy
-
-
-def test_opening_controls_while_reading_never_reprepares_or_replaces_the_source(opened):
-    started(opened)
-    opened.owner.current = lambda: pytest.fail('Active reading must use the current immutable source section.')
-    opened.owner.repeat_and_sleep()
-    assert len(opened.views) == 2
-    assert not opened.views[-1].buttons['repeat'].enabled
-    assert opened.views[-1].buttons['sleep'].enabled
-    assert opened.player.play_count == 1 and opened.core.busy
-
-
-def test_closing_only_the_controls_leaves_owned_reading_active_and_unsubscribes(opened):
-    started(opened)
-    retained = opened.view.refresh
-    opened.view.close()
-    assert not opened.view.alive and not opened.owner._range_listeners
-    opened.view.Destroy()
-    retained()  # Queued pre-close delivery may not touch a deleted native peer.
-    opened.owner.tick()
-    assert opened.core.busy and opened.player.play_count == 1 and opened.player.handle is not None
-
-
-@pytest.mark.parametrize('kind', ['direct', 'parent', 'rewrapped', 'foreign-child'])
-def test_native_owner_identity_releases_only_its_observer_and_never_touches_dead_controls(opened, kind):
-    started(opened)
-    retained = opened.view.refresh
-    if kind == 'direct':
-        opened.view.Destroy()
-        assert opened.view.Destroy() is False
-    elif kind == 'parent':
-        opened.owner.dialog.Destroy()
-    elif kind == 'rewrapped':
-        opened.view.on_destroy(N(GetId=lambda: opened.view._native_id, Skip=lambda: None,
-            GetEventObject=lambda: pytest.fail('Use cached native identity.')))
-        Widget._delete_native(opened.view)
-    else:
-        opened.view.on_destroy(N(GetId=lambda: opened.view._native_id + 99, Skip=lambda: None))
-        assert opened.view.alive and opened.view.refresh in opened.owner._range_listeners
-        return
-    assert not opened.view.alive and not opened.owner._range_listeners
-    retained()
-    assert opened.core.busy and opened.player.play_count == 1
-    # Actual parent owner closure, not the child view, cancels the reader.
-    opened.owner.close()
-    opened.core._future.result(5)
-    assert opened.core.quiescent and opened.player.handle is None
-
-
-def test_actual_host_close_cancels_repeat_and_sleep_before_any_late_view_event(opened):
-    started(opened)
-    opened.view.seconds.ChangeValue('60')
-    press(opened.view, 'sleep')
-    retained = opened.view.refresh
-    opened.owner.close()
-    opened.core._future.result(5)
-    opened.owner.dialog.Destroy()
-    retained()
-    assert opened.core.quiescent and opened.player.handle is None
-    assert not opened.owner._range_listeners and not opened.view.alive
-    assert opened.core.navigation_status()['sleep_remaining'] is None
+def test_failed_native_audio_close_retains_same_cleanup_owner_and_pcm_until_real_retry(navigation):
+    view, registry, broker, queue, messages, selected, disposed, spoken, resumed = navigation
+    view.read()
+    drain(view, queue)
+    session, path = view.session, view.session.current.path
+    view.player.refuse_stop = True
+    view._native_destroyed(SimpleNamespace(GetId=lambda: view._native_id, Skip=lambda: None))
+    owner = view._native_cleanup
+    assert owner is not None and not owner.close()
+    assert not owner.quiescent and not view.closed and path.exists()
+    view.player.refuse_stop = False
+    owner.close()
+    assert owner.quiescent_event.wait(5)
+    assert view._native_cleanup is owner and view.closed and view.player.closed
+    assert not path.exists() and not session.directory.exists()
+    assert broker.snapshot()['leases'] == []

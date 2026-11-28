@@ -3,12 +3,12 @@ from hashlib import sha256
 import io
 import json
 import threading
-import time
+from types import SimpleNamespace
 import zipfile
 
 import pytest
 
-from carr_library.security import installation
+from carr_library.security import installation, refresh
 from carr_library.security._files import TrustError, json_bytes
 from carr_library.security.anchors import Anchor, WindowsVaultAnchor
 from carr_library.security.entitlements import EntitlementStore
@@ -126,24 +126,36 @@ def test_source_receipt_cannot_be_added_outside_verified_inventory(tmp_path):
 
 @pytest.mark.parametrize('stop', ['close', 'deadline'])
 def test_stop_during_final_canonical_vault_compare_prevents_protected_put(
-        tmp_path, signer, policy, clock, stop):
+        tmp_path, signer, policy, clock, stop, monkeypatch):
     entered, release = threading.Event(), threading.Event()
+    deadline_reached, expired_observed = threading.Event(), threading.Event()
+
+    def monotonic():
+        if deadline_reached.is_set():
+            expired_observed.set()
+            return .05
+        return 0.0
+
+    if stop == 'deadline':
+        # Advance only this worker's deadline at the actual final vault read;
+        # native waits and the rest of the process retain their real clocks.
+        monkeypatch.setattr(refresh, 'time', SimpleNamespace(monotonic=monotonic))
 
     class BarrierVault(CanonicalVault):
         refresh_reads = 0
 
-        def get(self, profile_id, reference):
+        def get(self, reference, binding):
             if threading.current_thread().name == 'carr-entitlement-refresh':
                 self.refresh_reads += 1
                 if self.refresh_reads == 2:
                     entered.set()
                     assert release.wait(2)
-            return super().get(profile_id, reference)
+            return super().get(reference, binding)
 
     vault = BarrierVault()
     anchor = WindowsVaultAnchor(REFERENCE, '1' * 64, product='carr-test',
                                profile_id='trust-test', vault=vault)
-    vault.put(anchor.profile_id, anchor.encode(Anchor()), reference=anchor.reference)
+    vault.put(anchor.vault_reference, anchor.vault_binding, anchor.encode(Anchor()))
     store = EntitlementStore(tmp_path / 'client', policy, anchor, clock=clock)
     original = envelope(signer, grant(clock))
     accept(store, original)
@@ -161,12 +173,19 @@ def test_stop_during_final_canonical_vault_compare_prevents_protected_put(
         if stop == 'close':
             worker.close(0)
         else:
-            time.sleep(.07)
+            deadline_reached.set()
     finally:
         release.set()
-        if worker._thread is not None:
-            worker._thread.join(2)
-        worker.close()
+        try:
+            if worker._thread is not None:
+                worker._thread.join(2)
+            if stop == 'deadline' and deadline_reached.is_set():
+                assert expired_observed.is_set()
+                assert worker._thread is not None and not worker._thread.is_alive()
+                assert not worker._stop.is_set()
+                assert worker._cancel is not None and not worker._cancel.is_set()
+        finally:
+            worker.close()
     assert not worker.running
     assert anchor.load().sequence == 1
     assert store.current_path.read_bytes() == original
@@ -226,7 +245,7 @@ def test_program_only_updater_refuses_managed_installer_ownership_before_verifyi
 
 
 def test_update_native_runner_uses_the_shared_owned_tree_and_fixed_diagnostic_budget(tmp_path, monkeypatch):
-    from carr_library.audio import process as capture_process
+    from carr_library.audio import capture_process
     calls = []
     def run(arguments, **options):
         calls.append((arguments, options))
@@ -245,11 +264,13 @@ def test_update_native_runner_uses_the_shared_owned_tree_and_fixed_diagnostic_bu
 
 
 def test_update_cannot_return_to_rollback_while_native_cleanup_is_unconfirmed(tmp_path, monkeypatch):
-    from carr_library.audio import process as capture_process
-    from carr_library.audio.models import AudioCleanupPending
+    from carr_library.audio import capture_process
+    from carr_library.audio.capture_types import AudioCleanupPending
     entered, quiescent = threading.Event(), threading.Event()
     class Owner:
         quiescent_event = quiescent
+        def close(self):
+            return quiescent.is_set()
     def run(*args, **kwargs):
         entered.set()
         raise AudioCleanupPending('Private native details must not escape', cleanup_owner=Owner())
@@ -272,3 +293,67 @@ def test_update_cannot_return_to_rollback_while_native_cleanup_is_unconfirmed(tm
     assert not thread.is_alive() and len(outcomes) == 1
     assert isinstance(outcomes[0], TrustError)
     assert 'Private native' not in str(outcomes[0])
+
+
+@pytest.mark.parametrize('interruption_type', [KeyboardInterrupt, SystemExit])
+def test_native_cleanup_defers_interrupt_and_retries_without_background_thread(tmp_path, monkeypatch, interruption_type):
+    from filelock import FileLock, Timeout
+    from carr_library.audio import capture_process
+    from carr_library.audio.cleanup import pending_cleanup
+    attempted, release = threading.Event(), threading.Event()
+    lock_path = tmp_path / 'maintenance.lock'
+    native_file = tmp_path / 'program-still-owned'
+    native_file.write_bytes(b'Owned native program')
+    real_start = threading.Thread.start
+    def start(thread):
+        if thread.name == 'audio-cleanup':
+            raise RuntimeError('Synthetic background cleanup admission failure')
+        return real_start(thread)
+    monkeypatch.setattr(threading.Thread, 'start', start)
+    owners, outcomes, released = [], [], []
+    def run(*args, **kwargs):
+        pending = pending_cleanup(lambda: release.is_set(), message='Synthetic pending family')
+        owner = pending.cleanup_owner
+        owners.append(owner)
+        native_event = owner.quiescent_event
+        class InterruptedEvent:
+            interrupted = False
+            def is_set(self):
+                return native_event.is_set()
+            def set(self):
+                native_event.set()
+            def wait(self, timeout=None):
+                if not self.interrupted:
+                    self.interrupted = True
+                    attempted.set()
+                    raise interruption_type('Synthetic stop while family remains owned')
+                return native_event.wait(min(timeout or .01, .01))
+        owner.quiescent_event = InterruptedEvent()
+        raise pending
+    monkeypatch.setattr(capture_process, 'run_process', run)
+    adapter = installation.WindowsBundleAdapter(lambda root: None)
+    def work():
+        with FileLock(lock_path, timeout=0):
+            try:
+                adapter._run_owned([tmp_path / 'python.exe'], root=tmp_path, timeout=1)
+            except BaseException as error:
+                outcomes.append(error)
+            finally:
+                released.append(owners[0].quiescent_event.is_set())
+    thread = threading.Thread(target=work, name='maintenance-fixture')
+    thread.start()
+    try:
+        assert attempted.wait(2)
+        assert thread.is_alive() and outcomes == [] and released == []
+        assert owners[0].last_error is not None
+        with pytest.raises(Timeout):
+            with FileLock(lock_path, timeout=0):
+                pytest.fail('Maintenance lease released before native cleanup.')
+        assert native_file.read_bytes() == b'Owned native program'
+    finally:
+        release.set()
+        thread.join(3)
+    assert not thread.is_alive() and released == [True]
+    assert len(outcomes) == 1 and isinstance(outcomes[0], interruption_type)
+    with FileLock(lock_path, timeout=0):
+        assert owners[0].quiescent_event.is_set()

@@ -15,7 +15,8 @@ import stat
 from pathlib import Path
 import tempfile
 
-from ..durable_state import local_path, regular, _open_json_file
+from ..backup_files import local_path, regular
+from ..audio.jobs import _open_json_file
 
 VERSION = '0.4.0'
 POLICY = 'py3langid-0.4.0-unrestricted-v1'

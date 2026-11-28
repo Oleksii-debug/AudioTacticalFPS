@@ -7,7 +7,6 @@ archive format. No microphone, model, driver or network fallback is selected.
 
 Upstream device contract: https://ffmpeg.org/ffmpeg-devices.html#dshow
 """
-from contextlib import ExitStack
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -15,180 +14,53 @@ import os
 from pathlib import Path
 import re
 import shutil
-import stat
+from tempfile import mkdtemp
 import threading
 import time
 import wave
 from uuid import uuid4
 
-from .models import AudioBudget, AudioCancelled, AudioCleanupPending, AudioError, AudioUnavailable, integer
-from .process import publish_file, run_process
-from ..durable_state import atomic_json, local_path, read_json, regular, state_lock, sync_directory
+from .capture_types import AudioBudget, AudioCancelled, AudioCleanupPending, AudioError, AudioUnavailable, integer
+from .capture_process import publish_file, run_process
+from ..operations._state import atomic_json, local_path, regular
+from .jobs import read_json, sha256_file, file_identity, RenderCancelled, verified_reader
+from ..operations import ResourceBroker, ResourceRequest
+from ..operations.models import ResourceUnavailable, ResourceCancelled
+from .runtime import resolve_ffmpeg
+from ..backup_files import optional_present
 
 _CAPTURE = threading.Lock()
 _ID = re.compile(r'[0-9a-f]{32}')
 _HASH = re.compile(r'[0-9a-f]{64}')
-_MAX_RECORDINGS = 10000
-_MAX_RECORDING_ENTRIES = 30000
+_SEGMENT = re.compile(r'segment-(?:00[0-9]|0[1-9][0-9]|1[01][0-9]|12[0-7])\.wav\Z')
 MAX_RECORDING_SEGMENTS = 128
 MAX_PAUSED_SECONDS = 3600
 _FRAME_NOTICE = 'Retained PCM frames only; paused wall time is omitted. Review joins before use.'
 
 
-def _notice(result, message):
-    result.setdefault('warnings', []).append(message)
-
-
-def _stage_entries(directory):
-    # A capture owns only one known basename. Never enumerate an unbounded
-    # injected directory or recursively remove unrelated entries.
-    with os.scandir(directory) as listing:
-        names = []
-        for item in listing:
-            names.append(item.name)
-            if len(names) > 1:
-                break
-    return names
-
-
-def _cleanup_recording_stage(root, directory, owner, completed):
-    observed = regular(local_path(directory, exists=True), directory=True)
-    if (observed.st_dev, observed.st_ino) != (owner.st_dev, owner.st_ino):
-        raise ValueError('The capture staging directory changed; all entries were preserved.')
-    entries = _stage_entries(directory)
-    if entries == ['capture.wav']:
-        if completed.get('status') == 'complete':
-            raise OSError('The owned capture staging link still needs receipt recovery.')
-        regular(directory / 'capture.wav')
-        (directory / 'capture.wav').unlink()
-    elif entries:
-        raise ValueError('Unexpected capture staging entries were preserved.')
-    directory.rmdir()
-    sync_directory(root)
-
-
-def _audio_stamp(value):
-    return (value.st_dev, value.st_ino, value.st_size, value.st_mtime_ns,
-            value.st_ctime_ns, value.st_nlink)
-
-
-def _read_recording(path, expected, maximum, cancelled=lambda: False, *, owner=None):
-    """Bounded receipt-specific PCM verification; ordinary source guards stay strict."""
-    path = Path(path)
-    parent = local_path(path.parent, exists=True)
-    parent_owner = regular(parent, directory=True)
-
-    def check():
-        if cancelled():
-            raise AudioCancelled('Recording verification cancelled.')
-
-    def validate(info):
-        if (not stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode)
-                or getattr(info, 'st_file_attributes', 0) & 0x400
-                or info.st_nlink not in (1, 2) or info.st_size != expected['size_bytes']
-                or not 44 <= info.st_size <= maximum
-                or (owner is not None and ((info.st_dev, info.st_ino) !=
-                    (owner.st_dev, owner.st_ino) or info.st_nlink != 2))):
-            raise ValueError('The retained recording differs from its verified receipt or publication identity.')
-        return _audio_stamp(info)
-
-    before = validate(path.lstat())
-
-    def stable(stream):
-        observed = regular(local_path(parent, exists=True), directory=True)
-        if ((observed.st_dev, observed.st_ino) != (parent_owner.st_dev, parent_owner.st_ino)
-                or validate(path.lstat()) != before or validate(os.fstat(stream.fileno())) != before):
-            raise ValueError('The retained recording changed during verification.')
-
-    def digest(stream):
-        stream.seek(0)
-        hasher, count = sha256(), 0
-        while block := stream.read(1024 * 1024):
-            check()
-            count += len(block)
-            if count > expected['size_bytes']:
-                raise ValueError('The retained recording grew during verification.')
-            hasher.update(block)
-        if count != expected['size_bytes'] or hasher.hexdigest() != expected['sha256']:
-            raise ValueError('The retained recording differs from its verified receipt.')
-        stable(stream)
-
-    check()
-    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
-    flags |= getattr(os, 'O_NONBLOCK', 0)
-    with os.fdopen(os.open(path, flags), 'rb') as stream:
-        stable(stream)
-        digest(stream)
-        stream.seek(0)
-        with wave.open(stream, 'rb') as audio:
-            if (audio.getcomptype() != 'NONE'
-                    or (audio.getframerate(), audio.getnchannels(), audio.getnframes(), audio.getsampwidth()) !=
-                       (expected['sample_rate'], expected['channels'], expected['frames'], expected['sample_width'])):
-                raise ValueError('The retained PCM format differs from its verified receipt.')
-            count = 0
-            pcm_bytes = expected['frames'] * expected['channels'] * expected['sample_width']
-            while block := audio.readframes(65536):
-                check()
-                count += len(block)
-                if count > pcm_bytes:
-                    raise ValueError('The retained PCM exceeds its verified frame count.')
-            if count != pcm_bytes:
-                raise ValueError('The retained recording contains truncated PCM.')
-        digest(stream)
-        check()
-    return before
-
-
-def _recording_result(value):
-    return dict(value, output_verified=True,
-                receipt_status=value.get('status', 'complete'),
-                receipt_finalized=value.get('status', 'complete') == 'complete')
-
-
-def _complete_recording(path, previous):
-    complete_receipt = dict(previous, status='complete')
-    completed = _recording_result(complete_receipt)
-    try:
-        saved = read_json(path)
-        if saved not in (previous, complete_receipt):
-            raise ValueError('The prepared recording receipt changed before finalization.')
-        if saved != complete_receipt:
-            atomic_json(path, complete_receipt, replace=True)
-    except (Exception, KeyboardInterrupt) as exc:
-        saved = None
-        try:
-            saved = read_json(path)
-        except (ValueError, OSError):
-            pass
-        known = saved == previous or saved == complete_receipt
-        completed['receipt_status'] = saved.get('status', 'complete') if known else 'unconfirmed'
-        completed['receipt_finalized'] = saved == complete_receipt
-        _notice(completed, 'The recorded WAV is saved and verified, but receipt finalization '
-                'needs attention: ' + str(exc)[:1000] + '. Reopen this saved recording; do not record it again.')
-    return completed
-
+def is_recording_stage_name(name):
+    return name == 'capture.wav' or type(name) is str and _SEGMENT.fullmatch(name) is not None
 
 
 def _text(value, label, maximum=512):
     if (not isinstance(value, str) or not value.strip() or len(value) > maximum
             or any(ord(char) < 32 for char in value)):
         raise ValueError(f'Invalid {label}.')
+    try:
+        value.encode('utf-8')
+    except UnicodeError as exc:
+        raise ValueError(f'Invalid Unicode in {label}.') from exc
     return value
 
 
 def _digest(path, cancelled=lambda: False):
     before = regular(path)
-    digest = sha256()
-    with Path(path).open('rb') as stream:
-        while block := stream.read(1024 * 1024):
-            if cancelled():
-                raise AudioCancelled('Recording verification cancelled.')
-            digest.update(block)
-        after = os.fstat(stream.fileno())
-    stamp = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
-    if stamp(before) != stamp(after) or stamp(before) != stamp(regular(path)):
-        raise ValueError('Recording input changed while being verified.')
-    return digest.hexdigest()
+    if before.st_size > 2 * 1024**3:
+        raise ValueError('Recording input exceeds its bounded byte allowance.')
+    try:
+        return sha256_file(path, cancelled=cancelled, expected_identity=file_identity(before))
+    except RenderCancelled as exc:
+        raise AudioCancelled('Recording verification cancelled.') from exc
 
 
 @dataclass(frozen=True)
@@ -271,13 +143,12 @@ def validate_recording_receipt(value, *, recording_id=None):
     if (type(identity) is not str or _ID.fullmatch(identity) is None
             or (recording_id is not None and recording_id != identity)):
         raise ValueError('Invalid recording receipt identity.')
-    fields = {'schema', 'id', 'filename', 'title', 'created',
-              'source', 'ffmpeg_sha256', 'audio', 'limits', 'completion'}
     version = value.get('schema')
+    expected = {'schema', 'id', 'filename', 'title', 'created',
+                'source', 'ffmpeg_sha256', 'audio', 'limits', 'completion'}
     if version == 'carr-recording/2':
-        fields |= {'segments', 'monitoring', 'timeline'}
-    if (set(value) - {'status', 'retake_of'} != fields
-            or value.get('status', 'complete') not in ('prepared', 'complete')
+        expected |= {'segments', 'monitoring', 'timeline'}
+    if (set(value) != expected
             or version not in ('carr-recording/1', 'carr-recording/2')
             or value['filename'] != identity + '.wav'
             or type(value['limits']) is not dict
@@ -286,13 +157,6 @@ def validate_recording_receipt(value, *, recording_id=None):
             or _HASH.fullmatch(value['ffmpeg_sha256']) is None
             or value['completion'] not in ('stopped', 'duration-limit', 'device-ended')):
         raise ValueError('Invalid recording receipt.')
-    if 'retake_of' in value:
-        previous = value['retake_of']
-        if (type(previous) is not dict or set(previous) != {'id', 'audio_sha256'}
-                or type(previous['id']) is not str or _ID.fullmatch(previous['id']) is None
-                or previous['id'] == identity or type(previous['audio_sha256']) is not str
-                or _HASH.fullmatch(previous['audio_sha256']) is None):
-            raise ValueError('Invalid prior recording identity for this take.')
     _text(value['title'], 'recording title')
     source = value['source']
     if (type(source) is not dict or set(source) != {'kind', 'backend', 'device_id', 'name'}
@@ -352,30 +216,96 @@ def validate_recording_receipt(value, *, recording_id=None):
     return value
 
 
+def verify_recording_segments(path, value, *, cancelled=lambda: False):
+    """Validate exact retained PCM ranges without activating a runtime/device."""
+    from .ffmpeg import wav_info
+    validate_recording_receipt(value)
+    if value['schema'] == 'carr-recording/1':
+        return
+    with verified_reader(path) as stream:
+        audio, info = value['audio'], wav_info(path)
+        if (info.rate, info.channels, info.frames) != (
+                audio['sample_rate'], audio['channels'], audio['frames']):
+            raise ValueError('Recording segment format differs from its retained PCM.')
+        stream.seek(info.data_offset)
+        width = info.channels * 2
+        for segment in value['segments']:
+            digest, remaining = sha256(), segment['frames']
+            while remaining:
+                if cancelled():
+                    raise AudioCancelled('Recording segment verification cancelled.')
+                count = min(remaining, 32768)
+                data = stream.read(count * width)
+                if len(data) != count * width:
+                    raise ValueError('A retained recording segment is truncated.')
+                digest.update(data)
+                remaining -= count
+            if digest.hexdigest() != segment['pcm_sha256']:
+                raise ValueError('A retained recording segment differs from its frame hash.')
+
+
+REFERENCE_KIND = 'microphone-recording'
+
+
+def recording_reference(value):
+    receipt = {key: item for key, item in value.items() if key != 'path'}
+    validate_recording_receipt(receipt)
+    return {'kind': REFERENCE_KIND, 'asset': 'recording-' + receipt['id'] + '.wav',
+            'receipt': receipt}
+
+
+def validate_recording_reference(value, *, original_text=None, source_id=None):
+    if (type(value) is not dict or set(value) != {'kind', 'asset', 'receipt'}
+            or value['kind'] != REFERENCE_KIND):
+        raise ValueError('Invalid retained microphone source reference.')
+    receipt = validate_recording_receipt(value['receipt'])
+    expected = 'recording-' + receipt['id'] + '.wav'
+    if value['asset'] != expected:
+        raise ValueError('The recording source must use its owned relative WAV asset.')
+    if original_text is not None and original_text != '[sound ' + expected + ']\n':
+        raise ValueError('The Studio original differs from its retained recording source.')
+    expected_source = 'recording:' + receipt['id'] + ':' + receipt['audio']['sha256']
+    if source_id is not None and source_id != expected_source:
+        raise ValueError('The Studio source identity differs from its recording receipt.')
+    return value
+
+
 def unverified_recording_files(library_root, *, cancelled=lambda: False):
-    """List owned final WAVs without receipts; never inspect or activate audio."""
+    """List inert final/crash originals without opening or activating audio."""
     library = local_path(library_root, exists=True)
     root = local_path(library / 'state' / 'studio' / 'recordings', root=library)
-    if not root.exists():
+    if not optional_present(root):
         return ()
     regular(root, directory=True)
-    result = []
-    with os.scandir(root) as listing:
-        for count, entry in enumerate(listing, 1):
+    result, count = [], 0
+    with os.scandir(root) as entries:
+        for entry in entries:
             if cancelled():
-                raise AudioCancelled('Recording inventory cancelled.')
-            if count > _MAX_RECORDING_ENTRIES:
-                raise ValueError('The recording inventory exceeds its total entry allowance.')
-            name = entry.name
-            if not name.endswith('.wav') or _ID.fullmatch(name[:-4]) is None:
+                raise AudioCancelled('Recording recovery inventory cancelled.')
+            count += 1
+            if count > 40000:
+                raise ValueError('The recording inventory exceeds its item allowance.')
+            if re.fullmatch(r'\.pending-recording-[a-z0-9_]{8}', entry.name):
+                directory = local_path(entry.path, root=root, exists=True)
+                regular(directory, directory=True)
+                with os.scandir(directory) as children:
+                    for index, child in enumerate(children, 1):
+                        if cancelled():
+                            raise AudioCancelled('Recording recovery inventory cancelled.')
+                        if index > MAX_RECORDING_SEGMENTS + 1 or not is_recording_stage_name(child.name):
+                            raise ValueError('An unfinished recording contains an unsupported artifact.')
+                        path = local_path(child.path, root=root, exists=True)
+                        regular(path)
+                        result.append(path)
                 continue
-            if os.path.lexists(root / (name[:-4] + '.json')):
+            path = Path(entry.path)
+            if path.suffix != '.wav' or _ID.fullmatch(path.stem) is None:
                 continue
-            path = local_path(root / name, root=root, exists=True)
+            if os.path.lexists(root / (path.stem + '.json')):
+                continue
+            path = local_path(path, root=root, exists=True)
             regular(path)
             result.append(path)
-            if len(result) > _MAX_RECORDINGS:
-                raise ValueError('The recording inventory exceeds its item allowance.')
     return tuple(sorted(result))
 
 
@@ -391,54 +321,102 @@ class _CaptureReservation:
     submitting executor worker has returned. This is the same recording lock
     path and global admission lock used for ordinary captures.
     """
-    def __init__(self, root, completed):
-        from filelock import FileLock, Timeout
+    def __init__(self, root):
+        from ..operations._locks import NativeLock
         self.root = local_path(root, exists=True)
+        root_info = regular(self.root, directory=True)
+        self.root_identity = (root_info.st_dev, root_info.st_ino)
         self.directory = None
-        self.directory_owner = None
-        self.completed = completed
+        self.directory_identity = None
         self.owner = None
         self.deferred = False
         self.closed = False
         self.cleanup_error = None
+        self.release_retry_required = False
         self._guard = threading.Lock()
-        self.lock = self.state_lock = None
+        self.lock = None
+        self.resource_context = self.resource_lease = None
+        self.runtime_context = None
+        # Retry only a failed admission release, and only for a new explicit
+        # capture request. An active capture without a native owner must never
+        # be mistaken for an abandoned reservation.
+        with _PENDING_CAPTURE_LOCK:
+            retained = tuple(_PENDING_CAPTURES)
+        release_pending = False
+        for reservation in retained:
+            if reservation.release_retry_required and not reservation.close():
+                release_pending = True
         if not _CAPTURE.acquire(blocking=False):
+            if release_pending:
+                raise RuntimeError('Previous recording cleanup could not release its admission lock. '
+                                   'Retry Start; no microphone was opened.')
             raise RuntimeError('Another microphone recording or cleanup is active. Confirm it has stopped first.')
         try:
             path = self.root / '.recording.lock'
             if os.path.lexists(path):
                 regular(path)
-            self.lock = FileLock(path, timeout=0, mode=0o600, thread_local=False)
-            try:
-                self.lock.acquire()
-            except Timeout:
-                raise RuntimeError('Another microphone recording or cleanup owns this library.') from None
-            state_path = self.root.parent.parent / '.studio-recording.lock'
-            if os.path.lexists(state_path):
-                regular(state_path)
-            self.state_lock = FileLock(state_path, timeout=0, mode=0o600, thread_local=False)
-            try:
-                self.state_lock.acquire()
-            except Timeout:
-                raise RuntimeError('This project is already being changed by another operation.') from None
+            self.lock = NativeLock(path)
+            if not self.lock.acquire():
+                raise RuntimeError('Another microphone recording or cleanup owns this library.')
         except BaseException:
-            if self.state_lock is not None:
-                self.state_lock.release()
-            if self.lock is not None:
-                self.lock.release()
             _CAPTURE.release()
             raise
         with _PENDING_CAPTURE_LOCK:
             _PENDING_CAPTURES.add(self)
 
-    def staging(self, identity):
+    def admit_resources(self, library, identity, device, options, cancelled, stopped, broker=None,
+                        *, controlled=False, monitor_output=None):
+        """The lease follows this reservation, including deferred native cleanup."""
+        selected = broker or ResourceBroker.for_app(library, cancelled=cancelled)
+        if (selected.root != library / 'runtime' / 'resources'
+                or selected.policy_path != library / 'state' / 'operations' / 'resources.json'):
+            raise ValueError('The recording resource coordinator belongs to another library.')
+        limits = selected.limits
+        if limits.memory_bytes <= 0:
+            raise ResourceUnavailable('Configure a positive declared memory allowance before recording.')
+        # RAM is an unmeasured cooperative allowance, not a physical peak claim.
+        devices = ('dshow:' + device.id,)
+        if monitor_output is not None:
+            from .recording_monitor import output_identity
+            devices += ('waveout:' + output_identity(monitor_output),)
+        # Paused takes keep source parts until an independent joined original is
+        # finalized. This is an explicit disk allowance, not measured usage.
+        working_bytes = (2 * options.max_bytes + MAX_RECORDING_SEGMENTS * 4096
+                         if controlled else options.max_bytes)
+        request = ResourceRequest(cpu_slots=1, memory_bytes=limits.memory_bytes,
+            disk_bytes=working_bytes + 32 * 1024**2, disk_path=self.root, devices=devices)
+        waiting = [True]
+        stopped_while_waiting = lambda: cancelled() or (waiting[0] and stopped())
+        context = selected.reserve(request, operation_id='recording:' + identity,
+            cancelled=stopped_while_waiting, timeout=30,
+            run_timeout=options.max_seconds + 600 + (MAX_PAUSED_SECONDS if controlled else 0))
+        try:
+            lease = context.__enter__()
+        except ResourceCancelled as exc:
+            raise AudioCancelled('Recording stopped before opening the microphone.') from exc
+        # Preserve the broker's public cancellation callback. The graceful stop
+        # bit ceases to be a cancellation condition after admission.
+        waiting[0] = False
+        self.resource_context, self.resource_lease = context, lease
+        return lease
+
+    def bind_runtime(self, path):
+        if self.runtime_context is not None:
+            raise RuntimeError('The capture runtime is already retained.')
+        context = verified_reader(path)
+        context.__enter__()
+        self.runtime_context = context
+
+    def release_runtime(self):
+        context, self.runtime_context = self.runtime_context, None
+        if context is not None:
+            context.__exit__(None, None, None)
+
+    def staging(self):
         if self.directory is None:
-            if _ID.fullmatch(identity) is None:
-                raise ValueError('Invalid capture staging identity.')
-            directory = self.root / ('.pending-recording-' + identity)
-            directory.mkdir(mode=0o700)
-            self.directory, self.directory_owner = directory, regular(directory, directory=True)
+            self.directory = Path(mkdtemp(prefix='.pending-recording-', dir=self.root))
+            info = regular(self.directory, directory=True)
+            self.directory_identity = (info.st_dev, info.st_ino)
         return self.directory
 
     def retain(self, owner):
@@ -447,38 +425,53 @@ class _CaptureReservation:
             self.deferred = True
         # Register only a plain callback. The process runner owns every native
         # termination attempt; neither wx nor the capture executor waits here.
-        # Native closure is confirmed before this callback runs. The owner's
-        # public event also covers the remaining callback drain, so waiting for
-        # that event from inside the drain would retain this reservation forever.
-        # Bind the exact owner: a superseded callback cannot release a newer one.
-        owner.add_quiescent_callback(lambda: self._close(confirmed_owner=owner))
+        owner.add_quiescent_callback(self.close)
 
     def close(self):
-        return self._close()
-
-    def _close(self, *, confirmed_owner=None):
         with self._guard:
             if self.closed:
                 return True
-            if confirmed_owner is not None and confirmed_owner is not self.owner:
-                return False
-            if (self.owner is not None and not self.owner.quiescent
-                    and confirmed_owner is not self.owner):
+            if self.owner is not None and not self.owner.quiescent:
                 return False
             try:
+                self.release_runtime()
+            except (OSError, RuntimeError, ValueError) as exc:
+                # No publication follows this deferred/failed cleanup path.
+                # The actual child is quiet; keep releasing its owned resources.
+                self.cleanup_error = str(exc)
+            try:
                 if self.directory is not None and os.path.lexists(self.directory):
-                    _cleanup_recording_stage(self.root, self.directory,
-                                             self.directory_owner, self.completed)
-            except (OSError, ValueError, KeyboardInterrupt) as exc:
+                    root_info = regular(local_path(self.root, exists=True), directory=True)
+                    local_path(self.directory, root=self.root, exists=True)
+                    info = regular(self.directory, directory=True)
+                    if ((root_info.st_dev, root_info.st_ino) != self.root_identity
+                            or (info.st_dev, info.st_ino) != self.directory_identity):
+                        raise ValueError('The private recording stage changed identity; its current path was retained.')
+                    children = []
+                    with os.scandir(self.directory) as entries:
+                        for entry in entries:
+                            if not is_recording_stage_name(entry.name) or len(children) >= MAX_RECORDING_SEGMENTS + 1:
+                                raise ValueError('The private capture stage contains an unknown file; it was retained.')
+                            regular(entry.path)
+                            children.append(Path(entry.path))
+                    for path in children:
+                        path.unlink()
+                    self.directory.rmdir()
+            except (OSError, ValueError) as exc:
                 # Native silence is already established. Leave failed cleanup
                 # exact and inert; it must not erase a committed original.
                 self.cleanup_error = str(exc)
             try:
+                if self.resource_context is not None:
+                    self.resource_lease.release()
+                    self.resource_context.__exit__(None, None, None)
+                    self.resource_context = self.resource_lease = None
                 self.lock.release()
-                self.state_lock.release()
-            except (Exception, KeyboardInterrupt) as exc:
+            except Exception as exc:
                 self.cleanup_error = str(exc)
+                self.release_retry_required = True
                 return False
+            self.release_retry_required = False
             self.closed = True
             _CAPTURE.release()
         with _PENDING_CAPTURE_LOCK:
@@ -486,74 +479,40 @@ class _CaptureReservation:
         return True
 
 
-def verify_recording_segments(path, value, *, cancelled=lambda: False):
-    """Verify retained PCM ranges without opening an engine or native device."""
-    validate_recording_receipt(value, recording_id=value['id'])
-    if value['schema'] == 'carr-recording/1':
-        return
-    before = regular(path)
-    stamp = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
-    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
-    with os.fdopen(os.open(path, flags), 'rb') as stream, wave.open(stream, 'rb') as reader:
-        if stamp(os.fstat(stream.fileno())) != stamp(before):
-            raise ValueError('The recording changed before segment verification.')
-        audio = value['audio']
-        if (reader.getcomptype() != 'NONE' or reader.getnframes() != audio['frames']
-                or reader.getframerate() != audio['sample_rate'] or reader.getnchannels() != audio['channels']
-                or reader.getsampwidth() != 2):
-            raise ValueError('Recording segment format differs from its retained PCM.')
-        width = audio['channels'] * 2
-        for segment in value['segments']:
-            digest, remaining = sha256(), segment['frames']
-            while remaining:
-                if cancelled():
-                    raise AudioCancelled('Recording segment verification cancelled.')
-                count = min(remaining, 32768)
-                data = reader.readframes(count)
-                if len(data) != count * width:
-                    raise ValueError('A retained recording segment is truncated.')
-                digest.update(data)
-                remaining -= count
-            if digest.hexdigest() != segment['pcm_sha256']:
-                raise ValueError('A retained recording segment differs from its frame hash.')
-        after = os.fstat(stream.fileno())
-    if stamp(before) != stamp(after) or stamp(before) != stamp(regular(path)):
-        raise ValueError('The recording changed during segment verification.')
-
-
 class RecordingService:
-    def __init__(self, library_root, *, runtime=None, broker=None):
+    def __init__(self, library_root, *, ffmpeg=None, broker=None):
         self.library_root = local_path(library_root, exists=True)
+        library_info = regular(self.library_root, directory=True)
         self.root = local_path(self.library_root / 'state' / 'studio' / 'recordings')
         self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.runtime = runtime
-        self._broker = broker
+        directory_info = regular(self.root, directory=True)
+        self._roots = ((library_info.st_dev, library_info.st_ino),
+                       (directory_info.st_dev, directory_info.st_ino))
+        self.selected_ffmpeg, self.ffmpeg, self.broker = ffmpeg, None, broker
         self._devices, self._engine_hash = {}, None
 
-    def _admission_broker(self, cancelled=lambda: False):
-        from ..operations import ResourceBroker, ResourceStateError
-        if self._broker is None:
-            self._broker = ResourceBroker.for_app(self.library_root, cancelled=cancelled)
-        if (self._broker.root != self.library_root / 'runtime' / 'resources'
-                or self._broker.policy_path != self.library_root / 'state' / 'operations' / 'resources.json'):
-            raise ResourceStateError('The recording resource policy belongs to another data folder.')
-        return self._broker
+    def _validate_root(self):
+        library = regular(local_path(self.library_root, exists=True), directory=True)
+        directory = regular(local_path(self.root, root=self.library_root, exists=True), directory=True)
+        if ((library.st_dev, library.st_ino), (directory.st_dev, directory.st_ino)) != self._roots:
+            raise ValueError('The recording library changed. Reopen the recording window.')
 
     def _runtime(self):
-        if self.runtime is None:
-            from ..runtime_settings import load_settings
-            from .dsp import AudioRuntime
-            settings = load_settings(self.library_root / 'state')
-            self.runtime = AudioRuntime(self.root, ffmpeg=settings['ffmpeg'], ffprobe=settings['ffprobe'])
-        return self.runtime
+        self._validate_root()
+        selected = resolve_ffmpeg(self.selected_ffmpeg)
+        if selected is None:
+            raise AudioUnavailable('Choose an installed local FFmpeg build before refreshing microphones.')
+        regular(selected)
+        self.ffmpeg = str(selected)
+        return self.ffmpeg
 
     def devices(self, *, cancelled=lambda: False):
         self._devices, self._engine_hash = {}, None
         if os.name != 'nt':
             raise AudioUnavailable('Microphone recording currently requires Windows DirectShow and a configured local FFmpeg build.')
         self._runtime()
-        identity = _digest(self.runtime.ffmpeg, cancelled)
-        result = run_process([self.runtime.ffmpeg, '-hide_banner', '-nostdin', '-list_devices', 'true',
+        identity = _digest(self.ffmpeg, cancelled)
+        result = run_process([self.ffmpeg, '-hide_banner', '-nostdin', '-list_devices', 'true',
                               '-f', 'dshow', '-i', 'dummy'],
             budget=AudioBudget(timeout=15, max_log_bytes=512 * 1024),
             cancelled=cancelled, allow_failure=True, owned_tree=True)
@@ -562,7 +521,7 @@ class RecordingService:
         devices = parse_devices(result.stderr)
         if not devices:
             raise AudioUnavailable('No identifiable microphone was reported. Check Windows microphone permission and the FFmpeg DirectShow build, then refresh devices.')
-        if _digest(self.runtime.ffmpeg, cancelled) != identity:
+        if _digest(self.ffmpeg, cancelled) != identity:
             raise ValueError('The FFmpeg runtime changed during device discovery. Refresh devices.')
         self._devices, self._engine_hash = {item.id: item for item in devices}, identity
         return devices
@@ -574,150 +533,69 @@ class RecordingService:
 
     @staticmethod
     def monitoring_outputs(*, cancelled=lambda: False):
-        from .output_devices import output_devices
-        if cancelled():
-            raise AudioCancelled('Monitoring output discovery cancelled.')
-        outputs = output_devices()
-        if cancelled():
-            raise AudioCancelled('Monitoring output discovery cancelled.')
-        return outputs
+        from .playback_devices import output_devices
+        return output_devices(cancelled=cancelled)
 
     def capture(self, device_id, *, title='Microphone recording', options=None,
                 stop_requested=lambda: False, cancelled=lambda: False, progress=None,
-                pause_requested=None, state_changed=None, monitor_output=None, retake_of=None):
+                pause_requested=None, state_changed=None, monitor_output=None):
         options = options or RecordingOptions()
         if not isinstance(options, RecordingOptions):
             raise ValueError('Validated recording options are required.')
         _text(title, 'recording title')
         if not callable(stop_requested) or not callable(cancelled):
             raise ValueError('Recording requires explicit stop and cancel callbacks.')
+        controlled = pause_requested is not None or state_changed is not None or monitor_output is not None
         if pause_requested is not None and not callable(pause_requested):
-            raise ValueError('Recording pause requires an explicit request callback.')
+            raise ValueError('Pause requires an explicit control callback.')
         if state_changed is not None and not callable(state_changed):
-            raise ValueError('Recording state feedback must be a callback.')
+            raise ValueError('Recording state feedback requires a callable.')
         if monitor_output is not None:
-            from .output_devices import OutputDevice
-            if type(monitor_output) is not OutputDevice:
-                raise ValueError('Monitoring requires an explicitly selected identifiable output.')
-        controlled = pause_requested is not None or monitor_output is not None
+            from .recording_monitor import output_identity
+            output_identity(monitor_output)  # Typed explicit identity before admission.
         device = self._devices.get(device_id)
         if device is None or self._engine_hash is None:
             raise ValueError('Refresh microphones and explicitly select a current device before Start.')
         if cancelled() or stop_requested():
             raise AudioCancelled('Recording stopped before opening the microphone.')
-        # A retake is a new capture. Verify the explicitly selected completed
-        # original before acquiring the capture lock; get() owns that same lock.
-        previous_take = self._prepare_retake(retake_of, cancelled=cancelled)
-        completed = {}
-        reservation = _CaptureReservation(self.root, completed)
-        from ..operations import ResourceCancelled, ResourceRequest
-        waiting, lease = True, None
-        def admission_cancelled():
-            return bool(cancelled()) or (waiting and bool(stop_requested()))
-        try:
-            with ExitStack() as admission:
-                try:
-                    broker = self._admission_broker(admission_cancelled)
-                    budget = AudioBudget(threads=1)
-                    pcm = options.max_seconds * options.sample_rate * options.channels * 2 + 4096
-                    request = ResourceRequest(cpu_slots=1,
-                        memory_bytes=max(512 * 1024**2, 2 * budget.max_alloc_bytes),
-                        disk_bytes=2 * pcm + budget.reserve_disk_bytes + (MAX_RECORDING_SEGMENTS * 4096 if controlled else 0), disk_path=self.root,
-                        devices=('microphone:' + device.id,))
-                    lease = admission.enter_context(broker.reserve(request,
-                        operation_id='recording:' + uuid4().hex, cancelled=admission_cancelled,
-                        timeout=60, run_timeout=options.max_seconds + (MAX_PAUSED_SECONDS if controlled else 0) + 20))
-                    if admission_cancelled():
-                        raise AudioCancelled('Recording stopped before opening the microphone.')
-                    waiting = False  # Stop now finalizes PCM; cancellation still discards.
-                    self._capture(device, title, options, stop_requested,
-                                  lease.cancelled, progress, reservation, completed,
-                                  pause_requested, state_changed, monitor_output, previous_take)
-                except AudioCleanupPending as exc:
-                    reservation.retain(exc.cleanup_owner)
-                    exc.recording_reservation = reservation
-                    retained = admission.pop_all()
-                    exc.cleanup_owner.add_quiescent_callback(retained.close)
-                    raise
-                except ResourceCancelled as exc:
-                    raise AudioCancelled('Recording cancelled while waiting for shared local resources.') from exc
-                finally:
-                    if not reservation.deferred:
-                        released = reservation.close()
-                        if completed.get('status') == 'complete':
-                            if released is False:
-                                completed['state_release_confirmed'] = False
-                            if reservation.cleanup_error is not None:
-                                completed['cleanup_pending'] = True
-                                _notice(completed, 'The recorded WAV is saved and verified. Capture cleanup '
-                                        'or state lock release needs attention: ' + reservation.cleanup_error[:1000])
-        except (Exception, KeyboardInterrupt) as exc:
-            if completed.get('status') != 'complete':
-                raise
-            completed['resource_release_confirmed'] = False
-            _notice(completed, 'The recorded WAV is saved and verified. Shared resource release '
-                    'or final notification was not confirmed: ' + type(exc).__name__ + ': ' + str(exc)[:1000])
-        finally:
-            if lease is not None and lease.cleanup_pending and completed.get('status') == 'complete':
-                completed['resource_cleanup_pending'] = True
-                _notice(completed, 'The microphone resource lock was released; stale coordination '
-                        'metadata awaits normal cleanup.')
-        return completed
-
-    def _prepare_retake(self, identity, *, cancelled):
-        if identity is None:
-            return None
-        value = self._receipt(identity)
-        if value.get('status', 'complete') != 'complete':
-            raise ValueError('Open and finish recovery of the prior recording before making another take.')
-        receipt = self.root / (identity + '.json')
-        output = self.root / value['filename']
-        # Ordinary single-link originals only: taking another recording must not
-        # finalize an old intent or clean any old staging alias as a side effect.
-        receipt_stamp = _audio_stamp(regular(receipt))
-        audio_stamp = _audio_stamp(regular(output))
-        verified = self.get(identity, cancelled=cancelled)
-        if (not verified.get('output_verified') or not verified.get('receipt_finalized')
-                or self._receipt(identity) != value
-                or _audio_stamp(regular(receipt)) != receipt_stamp
-                or _audio_stamp(regular(output)) != audio_stamp):
-            raise ValueError('The selected prior recording changed before the new take.')
-        return value, receipt_stamp, audio_stamp
-
-    def _check_retake(self, previous, *, cancelled):
-        if previous is None:
-            return None
-        value, receipt_stamp, audio_stamp = previous
-        identity = value['id']
-        receipt, output = self.root / (identity + '.json'), self.root / value['filename']
-        def unchanged():
-            if cancelled():
-                raise AudioCancelled('New take cancelled while checking the prior recording.')
-            if (self._receipt(identity) != value
-                    or _audio_stamp(regular(receipt)) != receipt_stamp
-                    or _audio_stamp(regular(output)) != audio_stamp):
-                raise ValueError('The selected prior recording changed; no new take was published.')
-        unchanged()
-        # The capture reservation already owns studio-recording. Reuse the
-        # read-only PCM validators here, never recursively acquire get()'s lock.
-        _read_recording(output, value['audio'], value['limits']['max_bytes'], cancelled)
-        verify_recording_segments(output, value, cancelled=cancelled)
-        unchanged()
-        return {'id': identity, 'audio_sha256': value['audio']['sha256']}
-
-    def _capture(self, device, title, options, stop_requested, cancelled, progress, reservation, completed,
-                 pause_requested=None, state_changed=None, monitor_output=None, previous_take=None):
+        self._validate_root()
         identity = uuid4().hex
+        if os.path.lexists(self.root / (identity + '.wav')) or os.path.lexists(self.root / (identity + '.json')):
+            raise FileExistsError('The recording identity already exists; no microphone was opened.')
+        reservation = _CaptureReservation(self.root)
+        try:
+            lease = reservation.admit_resources(self.library_root, identity, device, options,
+                cancelled, stop_requested, self.broker,
+                controlled=controlled, monitor_output=monitor_output)
+            self._validate_root()
+            if cancelled() or stop_requested():
+                raise AudioCancelled('Recording stopped before opening the microphone.')
+            return self._capture(identity, device, title, options, stop_requested,
+                                 lease.cancelled, progress, reservation,
+                                 pause_requested=pause_requested, state_changed=state_changed,
+                                 monitor_output=monitor_output)
+        except AudioCleanupPending as exc:
+            reservation.retain(exc.cleanup_owner)
+            exc.recording_reservation = reservation
+            raise
+        finally:
+            if not reservation.deferred:
+                reservation.close()
+
+    def _capture(self, identity, device, title, options, stop_requested, cancelled, progress, reservation,
+                 *, pause_requested=None, state_changed=None, monitor_output=None):
         output, receipt = self.root / (identity + '.wav'), self.root / (identity + '.json')
         if os.path.lexists(output) or os.path.lexists(receipt):
             raise FileExistsError('The recording identity already exists; no microphone was opened.')
-        if _digest(self.runtime.ffmpeg, cancelled) != self._engine_hash:
+        reservation.bind_runtime(self.ffmpeg)
+        if _digest(self.ffmpeg, cancelled) != self._engine_hash:
             raise ValueError('The FFmpeg runtime changed. Refresh microphones before recording.')
         budget = AudioBudget(timeout=options.max_seconds + 20, max_output_bytes=options.max_bytes,
                              max_log_bytes=512 * 1024, max_staging_files=4, threads=1)
-        controlled = pause_requested is not None or monitor_output is not None
-        needed = options.max_seconds * options.sample_rate * options.channels * 2 * (2 if controlled else 1)
-        if shutil.disk_usage(self.root).free < needed + budget.reserve_disk_bytes + (MAX_RECORDING_SEGMENTS * 4096 if controlled else 0):
+        controlled = pause_requested is not None or state_changed is not None or monitor_output is not None
+        predicted_pcm = options.max_seconds * options.sample_rate * options.channels * 2
+        working_pcm = 2 * predicted_pcm + MAX_RECORDING_SEGMENTS * 4096 if controlled else predicted_pcm
+        if shutil.disk_usage(self.root).free < working_pcm + budget.reserve_disk_bytes:
             raise AudioError('There is not enough free space for the selected recording allowance.')
 
         def report(seconds):
@@ -728,77 +606,55 @@ class RecordingService:
                 except Exception:
                     progress = None  # An observer cannot destroy captured audio.
 
-        self._check_retake(previous_take, cancelled=cancelled)
-        parent_owner = regular(self.root, directory=True)
-        temporary = reservation.staging(identity)
-        staged = temporary / 'capture.wav'
+        temporary = reservation.staging()
+        staged = Path(temporary) / 'capture.wav'
+        controlled = pause_requested is not None or state_changed is not None or monitor_output is not None
         extra = {}
         if controlled:
             completion, extra = self._capture_segments(device, staged, options, stop_requested,
                 cancelled, report, pause_requested or (lambda: False), state_changed, monitor_output)
         else:
-            result = run_process(self._command(device, staged, options, budget, options.max_seconds),
-                budget=budget, cancelled=cancelled, stop_requested=stop_requested,
-                watch=(staged,), progress=report, cwd=temporary, owned_tree=True)
+            command = self._command(device, staged, options, budget, options.max_seconds)
+            result = run_process(command, budget=budget, cancelled=cancelled,
+                stop_requested=stop_requested, watch=(staged,), progress=report,
+                cwd=temporary, owned_tree=True)
+            completion = 'stopped' if result.stopped else None
+        self._validate_root()
         audio = self._audio(staged, options, cancelled)
-        if not controlled:
-            completion = ('stopped' if result.stopped else 'duration-limit'
-                          if audio['duration_seconds'] >= options.max_seconds - .1 else 'device-ended')
-        if _digest(self.runtime.ffmpeg, cancelled) != self._engine_hash:
+        if _digest(self.ffmpeg, cancelled) != self._engine_hash:
             raise ValueError('The FFmpeg runtime changed during recording; no result was published.')
+        reservation.release_runtime()  # Final immutable check before publication.
         value = {'schema': 'carr-recording/2' if controlled else 'carr-recording/1', 'id': identity, 'filename': output.name,
             'title': title, 'created': datetime.now(timezone.utc).isoformat(),
             'source': {'kind': 'microphone', 'backend': 'dshow', 'device_id': device.id, 'name': device.name},
             'ffmpeg_sha256': self._engine_hash, 'audio': audio, 'limits': asdict(options),
-            'completion': completion, 'status': 'prepared', **extra}
-        if previous_take is not None:
-            previous = previous_take[0]
-            value['retake_of'] = {'id': previous['id'], 'audio_sha256': previous['audio']['sha256']}
-        # Prepared metadata precedes the create-only publication. Process
-        # death can leave it prepared, but never invents a completed WAV.
+            'completion': completion or ('duration-limit' if audio['duration_seconds'] >= options.max_seconds - .1
+                                         else 'device-ended'), **extra}
+        # This is the commit boundary. A late Stop/Cancel cannot erase a
+        # validated published original. A receipt failure leaves that WAV
+        # available for explicit recovery, never claims successful capture.
         validate_recording_receipt(value, recording_id=identity)
         verify_recording_segments(staged, value, cancelled=cancelled)
-        atomic_json(receipt, value)
-        owner = regular(staged)
-        observed_parent = regular(local_path(self.root, exists=True), directory=True)
-        if (observed_parent.st_dev, observed_parent.st_ino) != (parent_owner.st_dev, parent_owner.st_ino):
-            raise ValueError('The recording directory changed before publication.')
-        self._check_retake(previous_take, cancelled=cancelled)
-        publication_error = None
+        self._validate_root()
+        publish_file(staged, output, cancelled=cancelled)
+        staged.unlink(missing_ok=True)
         try:
-            publish_file(staged, output, cancelled=cancelled)
-        except (AudioCancelled, FileExistsError):
-            raise
-        except (Exception, KeyboardInterrupt) as exc:
-            publication_error = exc
-        try:
-            stamp = _read_recording(output, audio, options.max_bytes, owner=owner)
-            current_parent = regular(local_path(self.root, exists=True), directory=True)
-            if (current_parent.st_dev, current_parent.st_ino) != (parent_owner.st_dev, parent_owner.st_ino):
-                raise ValueError('The recording directory changed during publication.')
-            if _audio_stamp(staged.lstat()) != stamp:
-                raise ValueError('The retained WAV is not this capture attempt\'s linked staging file.')
-        except Exception:
-            if publication_error is not None:
-                raise publication_error
-            raise
-        completed.update(_complete_recording(receipt, value))
-        completed['path'] = str(output)
-        if publication_error is not None:
-            _notice(completed, 'The recorded WAV was published and its exact PCM verified, '
-                    'but the writer reported a later interruption: ' + str(publication_error)[:1000])
-        try:
-            staged.unlink()
-        except (OSError, KeyboardInterrupt) as exc:
-            completed['cleanup_pending'] = True
-            _notice(completed, 'The recorded WAV is saved and verified. Its known temporary '
-                    'link needs cleanup: ' + str(exc)[:1000])
-        return completed
+            # Publication moves the owned file. Recheck its actual retained
+            # bytes before acknowledging a receipt, even if an outside writer
+            # touched the stage around that boundary. A late user cancellation
+            # cannot erase this already-published original.
+            if self._audio(output, options, lambda: False) != audio:
+                raise ValueError('The recorded original changed during publication.')
+            verify_recording_segments(output, value)
+            self._validate_root()
+            atomic_json(receipt, value)
+        except (OSError, ValueError, RuntimeError) as exc:
+            raise AudioError('The recorded WAV was retained, but its receipt could not be saved. The saved-input recovery list and complete backup preserve its original bytes.') from exc
+        return {**value, 'path': str(output)}
 
     def _command(self, device, staged, options, budget, seconds, *, streaming=False):
-        return [self.runtime.ffmpeg, '-hide_banner', '-loglevel', 'error', '-n', '-nostats',
-            '-max_alloc', str(budget.max_alloc_bytes), '-threads', '1',
-            '-filter_threads', '1', '-filter_complex_threads', '1', '-stats_period', '0.1',
+        return [self.ffmpeg, '-hide_banner', '-loglevel', 'error', '-n', '-nostats',
+            '-max_alloc', str(budget.max_alloc_bytes), '-threads', '1', '-stats_period', '0.1',
             '-progress', 'pipe:1', *self._input_arguments(device), '-map', '0:a:0', '-vn',
             '-c:a', 'pcm_s16le', '-ar', str(options.sample_rate), '-ac', str(options.channels),
             '-t', str(seconds), *(['-flush_packets', '1'] if streaming else []),
@@ -806,14 +662,8 @@ class RecordingService:
 
     def _capture_segments(self, device, staged, options, stop_requested, cancelled,
                           progress, pause_requested, state_changed, monitor_output):
-        from .cleanup import retained_temporary_directory
-        with retained_temporary_directory(prefix='.segments-', dir=staged.parent) as segment_root:
-            return self._capture_segments_owned(device, staged, options, stop_requested, cancelled,
-                progress, pause_requested, state_changed, monitor_output, Path(segment_root))
-
-    def _capture_segments_owned(self, device, staged, options, stop_requested, cancelled,
-                                progress, pause_requested, state_changed, monitor_output, segment_root):
-        """Close each owned capture before acknowledging Pause or opening another."""
+        """Acknowledge Pause only after the exact input tree and output are quiet."""
+        from .cleanup import pending_cleanup
         from .recording_monitor import DryMonitor, RecordingMonitorTap, output_identity
 
         parts, frames, paused_seconds, attempts = [], 0, 0.0, 0
@@ -824,6 +674,7 @@ class RecordingService:
         completion, last_reported, last_notice = 'device-ended', 0.0, None
 
         def check():
+            self._validate_root()
             if cancelled():
                 raise AudioCancelled('Recording cancelled; unfinished segments discarded.')
 
@@ -851,32 +702,34 @@ class RecordingService:
                 started = time.monotonic()
                 while pause_requested() and not stop_requested():
                     check()
-                    if paused_seconds + time.monotonic() - started > MAX_PAUSED_SECONDS:
+                    if paused_seconds + time.monotonic() - started >= MAX_PAUSED_SECONDS:
                         raise AudioError('The take exceeded its one-hour total pause allowance; no recording was published.')
                     time.sleep(.025)
                 paused_seconds += time.monotonic() - started
                 check()
+                if paused_seconds >= MAX_PAUSED_SECONDS:
+                    raise AudioError('The take exceeded its one-hour total pause allowance; no recording was published.')
                 if stop_requested():
                     completion = 'stopped'
                     break
             if attempts >= MAX_RECORDING_SEGMENTS:
                 raise AudioError('The take exceeded its 128-segment allowance; stop and review a shorter take.')
-            # Device alternative identity is never replaced by a display name.
-            # FFmpeg must reopen that exact input; unplugging cannot select another.
-            if _digest(self.runtime.ffmpeg, cancelled) != self._engine_hash:
+            # The original runtime reader remains held across every segment and
+            # paused interval. A resume never chooses a replacement by display name.
+            if _digest(self.ffmpeg, cancelled) != self._engine_hash:
                 raise ValueError('The FFmpeg runtime changed before a recording segment.')
             check()
             if stop_requested():
                 completion = 'stopped'
                 break
-            segment_path = segment_root / f'segment-{attempts:03d}.wav'
+            segment_path = staged.with_name(f'segment-{attempts:03d}.wav')
             attempts += 1
             remaining = maximum - frames
             budget = AudioBudget(timeout=remaining / options.sample_rate + 20,
                 max_output_bytes=options.max_bytes + MAX_RECORDING_SEGMENTS * 4096,
                 max_log_bytes=512 * 1024, max_staging_files=MAX_RECORDING_SEGMENTS + 1, threads=1)
             pause_seen, live_state = False, 'opening'
-            monitor = tap = None
+            monitor = tap = pending_child = None
             notify('opening')
 
             def finish_segment():
@@ -887,7 +740,8 @@ class RecordingService:
                     pause_seen = True
                     if live_state != 'pausing':
                         live_state = 'pausing'
-                        notify('pausing', live_frames=max(frames, int(last_reported * options.sample_rate)))
+                        notify('pausing', live_frames=min(maximum, max(frames,
+                               int(last_reported * options.sample_rate))))
                 return pause_seen
 
             def measured(seconds):
@@ -902,7 +756,26 @@ class RecordingService:
                 last_reported = max(last_reported, actual / options.sample_rate)
                 progress(last_reported)
 
-            pending_process = None
+            def close_segment():
+                """Compose actual existing owners, never infer native shutdown."""
+                errors, quiet = [], True
+                for owner in (tap, monitor):
+                    if owner is not None:
+                        try:
+                            owner.close()
+                        except (Exception, KeyboardInterrupt, SystemExit) as exc:
+                            errors.append(exc)
+                if pending_child is not None:
+                    try:
+                        pending_child.close()
+                        quiet = pending_child.quiescent_event.is_set()
+                    except (Exception, KeyboardInterrupt, SystemExit) as exc:
+                        errors.append(exc)
+                        quiet = False
+                if errors:
+                    raise AudioError('An owned recording resource has not confirmed cleanup.') from errors[0]
+                return quiet
+
             try:
                 if monitor_output is not None:
                     monitor = DryMonitor()
@@ -914,45 +787,32 @@ class RecordingService:
                     completion = 'stopped'
                     break
                 if pause_requested():
-                    continue  # No microphone is opened for an already requested pause.
-                result = run_process(self._command(device, segment_path, options, budget,
+                    continue  # Do not open input for an already requested pause.
+                run_process(self._command(device, segment_path, options, budget,
                     remaining / options.sample_rate, streaming=monitor is not None),
                     budget=budget, cancelled=cancelled, stop_requested=finish_segment,
-                    watch=(segment_root,), progress=measured, cwd=segment_root, owned_tree=True)
+                    watch=(staged.parent,), progress=measured, cwd=staged.parent, owned_tree=True)
+                if tap is not None:
+                    tap.poll(cancelled=cancelled)
             except AudioCleanupPending as exc:
-                pending_process = exc.cleanup_owner
+                pending_child = exc.cleanup_owner
                 raise
             finally:
-                close_errors = []
-                for owned in (tap, monitor):
-                    if owned is not None:
-                        try:
-                            owned.close()
-                        except (Exception, KeyboardInterrupt) as exc:
-                            close_errors.append(exc)
+                try:
+                    if close_segment() is False:
+                        raise AudioError('A recording segment still owns its native child.')
+                except (Exception, KeyboardInterrupt, SystemExit) as exc:
+                    # The reservation retains its stage, runtime reader, device
+                    # and resource lease until this compound owner is quiescent.
+                    raise pending_cleanup(close_segment,
+                        message='Microphone or monitoring cleanup is still pending; its admission remains reserved.') from exc
                 if tap is not None:
                     monitoring['submitted_frames'] += tap.submitted_frames
                     monitoring['dropped_frames'] += tap.dropped_frames
-                if close_errors:
-                    from .cleanup import pending_cleanup
-                    def release_capture_outputs(tap=tap, monitor=monitor, process_owner=pending_process):
-                        stopped = process_owner.close() if process_owner is not None else True
-                        retry_errors = []
-                        for owned in (tap, monitor):
-                            if owned is not None:
-                                try:
-                                    owned.close()
-                                except (Exception, KeyboardInterrupt) as error:
-                                    retry_errors.append(error)
-                        if retry_errors:
-                            raise retry_errors[0]
-                        return stopped is not False
-                    raise pending_cleanup(release_capture_outputs,
-                        message='Monitoring cleanup is unconfirmed; capture files and resource ownership remain retained.') from close_errors[0]
-            # run_process has now acknowledged the whole owned tree's exit,
-            # and monitoring has confirmed buffer/handle release.
             check()
-            with wave.open(str(segment_path), 'rb') as reader:
+            # Count zero-frame pauses without claiming an original. Nonempty
+            # segments additionally pass the strict complete RIFF/RF64 validator.
+            with verified_reader(segment_path) as stream, wave.open(stream, 'rb') as reader:
                 count = reader.getnframes()
                 if (reader.getcomptype() != 'NONE' or reader.getsampwidth() != 2
                         or reader.getframerate() != options.sample_rate
@@ -965,6 +825,8 @@ class RecordingService:
                 parts.append((segment_path, audio, ended_by))
                 frames += count
             else:
+                if regular(segment_path).st_size > 4096:
+                    raise ValueError('An empty recording segment exceeds its header allowance.')
                 segment_path.unlink()
             if monitoring['submitted_frames'] + monitoring['dropped_frames'] > frames:
                 raise ValueError('Monitoring observed frames outside the finalized recording.')
@@ -982,44 +844,35 @@ class RecordingService:
 
     @staticmethod
     def _join_segments(parts, staged, options, cancelled):
-        """Stream unchanged sample frames, with a hash for every final range."""
+        """Copy unchanged PCM under native immutable readers, hash each final range."""
+        from .ffmpeg import wav_info
         ranges, position = [], 0
         width = options.channels * 2
-        stamp = lambda info: (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
         with Path(staged).open('xb') as output:
             with wave.open(output, 'wb') as writer:
                 writer.setparams((options.channels, 2, options.sample_rate, 0, 'NONE', 'PCM'))
                 for path, audio, ended_by in parts:
-                    # The identity interval must cover both verification and
-                    # copying; a post-hash replacement cannot acquire a fresh
-                    # baseline and mint a new retained-frame receipt.
-                    before = regular(path)
-                    if _digest(path, cancelled) != audio['sha256']:
-                        raise ValueError('A completed recording segment changed before assembly.')
-                    digest, remaining = sha256(), audio['frames']
-                    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
-                    with os.fdopen(os.open(path, flags), 'rb') as source, wave.open(source, 'rb') as reader:
-                        if stamp(os.fstat(source.fileno())) != stamp(before):
-                            raise ValueError('A recording segment changed before assembly.')
+                    with verified_reader(path) as source:
+                        if _digest(path, cancelled) != audio['sha256']:
+                            raise ValueError('A completed recording segment changed before assembly.')
+                        info = wav_info(path)
+                        if (info.rate, info.channels, info.frames) != (
+                                options.sample_rate, options.channels, audio['frames']):
+                            raise ValueError('A recording segment changed its PCM format before assembly.')
+                        source.seek(info.data_offset)
+                        digest, remaining = sha256(), info.frames
                         while remaining:
                             if cancelled():
                                 raise AudioCancelled('Recording assembly cancelled; no take was published.')
-                            if shutil.disk_usage(staged.parent).free < 32 * 1024 * 1024:
+                            if shutil.disk_usage(staged.parent).free < 32 * 1024**2:
                                 raise AudioError('Recording assembly stopped to preserve its disk reserve.')
                             count = min(remaining, 32768)
-                            data = reader.readframes(count)
+                            data = source.read(count * width)
                             if len(data) != count * width:
                                 raise ValueError('A completed recording segment is truncated.')
                             digest.update(data)
                             writer.writeframesraw(data)
                             remaining -= count
-                        after = os.fstat(source.fileno())
-                    # Windows timestamps alone can remain unchanged across a short
-                    # same-size write. Recheck exact verified source bytes after
-                    # copying, before a new PCM-range receipt can be admitted.
-                    if (_digest(path, cancelled) != audio['sha256']
-                            or stamp(before) != stamp(after) or stamp(before) != stamp(regular(path))):
-                        raise ValueError('A recording segment changed during assembly.')
                     ranges.append({'start_frame': position, 'frames': audio['frames'],
                                    'pcm_sha256': digest.hexdigest(), 'ended_by': ended_by})
                     position += audio['frames']
@@ -1029,18 +882,20 @@ class RecordingService:
 
     @staticmethod
     def _audio(path, options, cancelled):
-        from ..speech.runtime import _wave_info
+        from .ffmpeg import wav_info
+        if cancelled():
+            raise AudioCancelled('Recording PCM verification cancelled.')
         info = regular(path)
         if info.st_size > options.max_bytes:
             raise ValueError('The recording exceeds its byte allowance.')
-        try:
-            rate, channels, frames, width = _wave_info(path, cancelled=cancelled, max_output_bytes=options.max_bytes)
-        except InterruptedError as exc:
-            raise AudioCancelled('Recording PCM verification cancelled.') from exc
-        if (rate != options.sample_rate or channels != options.channels or width != 2
-                or frames > options.max_seconds * rate):
-            raise ValueError('The recorded PCM does not match the selected format or duration allowance.')
-        return {'sha256': _digest(path, cancelled), 'size_bytes': info.st_size,
+        with verified_reader(path, expected_identity=file_identity(info)):
+            pcm = wav_info(path)
+            rate, channels, frames, width = pcm.rate, pcm.channels, pcm.frames, 2
+            if (rate != options.sample_rate or channels != options.channels or width != 2
+                    or not 0 < frames <= options.max_seconds * rate):
+                raise ValueError('The recorded PCM does not match the selected format or duration allowance.')
+            digest = _digest(path, cancelled)
+        return {'sha256': digest, 'size_bytes': info.st_size,
                 'sample_rate': rate, 'channels': channels, 'frames': frames,
                 'sample_width': width, 'duration_seconds': frames / rate}
 
@@ -1048,93 +903,38 @@ class RecordingService:
         if not isinstance(identity, str) or _ID.fullmatch(identity) is None:
             raise ValueError('Invalid recording identity.')
         return validate_recording_receipt(
-            read_json(self.root / (identity + '.json')), recording_id=identity)
-
-    def _recover_owned_stage(self, identity, output, stamp, *, cancelled=lambda: False):
-        """Only a UUID-named, otherwise empty capture staging directory is owned.
-
-        The receipt provides no cleanup path. A foreign alias, extra directory
-        entry or equal-byte different inode cannot grant deletion authority.
-        """
-        if stamp[-1] == 1:
-            return
-        directory = self.root / ('.pending-recording-' + identity)
-        if not directory.exists():
-            raise ValueError('The recorded WAV bytes are verified, but its other link is not '
-                             'the known capture staging file. All names were preserved.')
-        parent = regular(local_path(directory, exists=True), directory=True)
-        staged = directory / 'capture.wav'
-        if _stage_entries(directory) != ['capture.wav']:
-            raise ValueError('The recording staging directory has unrelated entries; all names were preserved.')
-        info = staged.lstat()
-        if (not stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode)
-                or getattr(info, 'st_file_attributes', 0) & 0x400
-                or _audio_stamp(info) != stamp):
-            raise ValueError('The retained recording and known staging file have different identities; '
-                             'all names were preserved.')
-        if cancelled():
-            raise AudioCancelled('Recording recovery cancelled before staging cleanup.')
-        observed = regular(local_path(directory, exists=True), directory=True)
-        if ((observed.st_dev, observed.st_ino) != (parent.st_dev, parent.st_ino)
-                or _audio_stamp(output.lstat()) != stamp or _audio_stamp(staged.lstat()) != stamp
-                or _stage_entries(directory) != ['capture.wav']):
-            raise ValueError('The recording staging identity changed; all names were preserved.')
-        staged.unlink()
-        directory.rmdir()
-        sync_directory(self.root)
-        info = regular(output)
-        if (info.st_dev, info.st_ino, info.st_size) != stamp[:3]:
-            raise ValueError('The retained recording changed during staging recovery.')
+            read_json(self.root / (identity + '.json'), limit=65536), recording_id=identity)
 
     def get(self, identity, *, cancelled=lambda: False):
-        with state_lock(self.library_root / 'state', 'studio-recording'):
-            value = self._receipt(identity)
-            options = RecordingOptions(**value['limits'])
-            output = self.root / value['filename']
-            stamp = _read_recording(output, value['audio'], options.max_bytes, cancelled)
-            result = _recording_result(value)
-            try:
-                self._recover_owned_stage(identity, output, stamp, cancelled=cancelled)
-            except OSError as exc:
-                result['cleanup_pending'] = True
-                _notice(result, 'The recorded WAV is verified, but its owned temporary link '
-                        'cleanup needs another attempt: ' + str(exc)[:1000])
-            # Recovery only removes the known staging alias. Re-read the same
-            # retained bytes after any cleanup attempt before finalizing metadata.
-            _read_recording(output, value['audio'], options.max_bytes, cancelled)
-            verify_recording_segments(output, value, cancelled=cancelled)
-            # Source metadata was valid before publication; a prepared receipt
-            # is finalized only after reading the actual exact PCM again.
-            if value.get('status') == 'prepared':
-                finalized = _complete_recording(self.root / (identity + '.json'), value)
-                for key in ('cleanup_pending', 'warnings'):
-                    if key in result:
-                        if key == 'warnings':
-                            finalized.setdefault(key, []).extend(result[key])
-                        else:
-                            finalized[key] = result[key]
-                result = finalized
-            return {**result, 'path': str(output)}
+        self._validate_root()
+        value = self._receipt(identity)
+        options = RecordingOptions(**value['limits'])
+        output = self.root / value['filename']
+        if self._audio(output, options, cancelled) != value['audio']:
+            raise ValueError('The retained recording differs from its verified receipt.')
+        verify_recording_segments(output, value, cancelled=cancelled)
+        return {**value, 'path': str(output)}
 
     def list(self, *, cancelled=lambda: False):
+        self._validate_root()
         paths = []
-        with os.scandir(self.root) as listing:
-            for count, entry in enumerate(listing, 1):
+        with os.scandir(self.root) as entries:
+            for count, entry in enumerate(entries):
                 if cancelled():
                     raise AudioCancelled('Recording list cancelled.')
-                if count > _MAX_RECORDING_ENTRIES:
-                    raise ValueError('The recording directory exceeds its total entry allowance.')
-                if entry.name.casefold().endswith('.json'):
-                    paths.append(self.root / entry.name)
-                    if len(paths) > _MAX_RECORDINGS:
+                if count >= 30000:
+                    raise ValueError('The recording list exceeds its item allowance.')
+                if entry.name.endswith('.json'):
+                    if _ID.fullmatch(entry.name[:-5]) is None:
+                        raise ValueError('An unrecognized recording receipt needs review.')
+                    paths.append(Path(entry.path))
+                    if len(paths) > 10000:
                         raise ValueError('The recording list exceeds its item allowance.')
-        paths.sort(key=lambda path: path.name)
         records = []
-        for path in paths:
+        for path in sorted(paths):
             if cancelled():
                 raise AudioCancelled('Recording list cancelled.')
             value = self._receipt(path.stem)
-            # Listing receipts does not rehash hours of audio. Opening or
-            # attaching a selected recording uses get() and verifies its bytes.
+            # Listing never reads or activates the saved PCM or a runtime.
             records.append({**value, 'path': str(self.root / value['filename'])})
         return tuple(records)

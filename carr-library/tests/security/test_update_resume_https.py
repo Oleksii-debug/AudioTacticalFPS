@@ -258,9 +258,9 @@ def test_actual_tls_cancel_waits_for_owned_exit_before_discarding_the_fragment(r
 
 def test_pending_real_https_cleanup_keeps_cache_lock_and_forbids_partial_consumption(
         repository, tmp_path, monkeypatch):
-    from carr_library import durable_state
-    from carr_library.audio import process as owned_process
-    from carr_library.audio.models import AudioCleanupPending
+    from carr_library.audio import jobs
+    from carr_library.audio import capture_process as owned_process
+    from carr_library.audio.capture_types import AudioCleanupPending
     from carr_library.security._files import BusyError
     permit, hold = threading.Event(), threading.Event()
     attempted, consumed = [], []
@@ -276,19 +276,19 @@ def test_pending_real_https_cleanup_keeps_cache_lock_and_forbids_partial_consump
             return real_cleanup(owner)
         monkeypatch.setattr(JobProcess, 'close', cleanup)
     else:
-        real_cleanup = owned_process._wait_posix_group
-        def cleanup(group, *args, **kwargs):
+        real_cleanup = owned_process._close_owned_family
+        def cleanup(owner, *args, **kwargs):
             if hold.is_set() and not permit.is_set():
-                attempted.append(group)
+                attempted.append(owner.pid)
                 raise OSError('The selected real HTTPS group has not confirmed cleanup.')
-            return real_cleanup(group, *args, **kwargs)
-        monkeypatch.setattr(owned_process, '_wait_posix_group', cleanup)
-    actual_open = durable_state._open_json_file
+            return real_cleanup(owner, *args, **kwargs)
+        monkeypatch.setattr(owned_process, '_close_owned_family', cleanup)
+    actual_open = jobs._open_json_file
     def opened(path):
         if hold.is_set() and not permit.is_set() and Path(path).name == 'response.bin':
             consumed.append(str(path))
         return actual_open(path)
-    monkeypatch.setattr(durable_state, '_open_json_file', opened)
+    monkeypatch.setattr(jobs, '_open_json_file', opened)
     pending = None
     with range_repository(repository, tmp_path) as (source, control):
         raw = bytes(range(256)) * 4096
@@ -322,7 +322,7 @@ def test_pending_real_https_cleanup_keeps_cache_lock_and_forbids_partial_consump
             permit.set(); control.release.set(); control.mode = 'normal'
             if pending is not None:
                 assert pending.quiescent_event.wait(15), 'Release the same retained native owner before fixture cleanup.'
-                # Its native event precedes its bounded consumer cleanup callbacks.
+                # Completion includes the current owner's bounded retained callbacks.
                 from time import monotonic
                 deadline = monotonic() + 5
                 while tuple(client.cache.glob('.https-*')):

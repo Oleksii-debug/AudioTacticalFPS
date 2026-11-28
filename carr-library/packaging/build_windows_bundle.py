@@ -13,11 +13,13 @@ from pathlib import Path
 import re
 import shutil
 import stat
+import subprocess
 import tempfile
 import tarfile
 import sys
 from zipfile import ZipFile
 from email.parser import BytesParser
+from io import BytesIO
 
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
@@ -42,33 +44,6 @@ def regular(path):
             or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
         raise ValueError(f"expected a regular file: {path.name}")
     return path
-
-
-def launcher_bytes(path, expected_sha256):
-    """Capture the explicitly selected unsigned launcher without executing it."""
-    if not isinstance(expected_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_sha256):
-        raise ValueError("native launcher requires its expected lowercase SHA256")
-    path = regular(Path(path))
-    with path.open("rb") as stream:
-        raw = stream.read(2 * 1024 * 1024 + 1)
-    if len(raw) > 2 * 1024 * 1024:
-        raise ValueError("native launcher exceeds its size budget")
-    if hashlib.sha256(raw).hexdigest() != expected_sha256:
-        raise ValueError("native launcher checksum mismatch")
-    return raw
-
-
-def inspect_launcher(path):
-    # Parse the copied bytes with the existing trusted PE probe. Never load or
-    # execute the supplied executable during bundle assembly.
-    spec = importlib.util.spec_from_file_location(
-        "carr_bundle_launcher_pe", HERE / "native-launcher" / "probe_pe.py")
-    probe = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(probe)
-    try:
-        return probe.inspect_pe(path)
-    except (ValueError, probe.struct.error, IndexError, UnicodeDecodeError) as exc:
-        raise ValueError("invalid unsigned native launcher PE: " + str(exc)) from exc
 
 
 def read_lock(path):
@@ -110,11 +85,11 @@ def read_lock(path):
     return pins
 
 
-def wheel_metadata(path):
+def wheel_metadata(path, *, raw=None):
     name, version, _build, tags = parse_wheel_filename(path.name)
     if not tags.intersection(TAGS):
         raise ValueError(f"wheel does not target {TARGET}: {path.name}")
-    with ZipFile(path) as archive:
+    with ZipFile(BytesIO(raw) if raw is not None else path) as archive:
         metadata = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
         if len(metadata) != 1 or archive.getinfo(metadata[0]).file_size > 4 * 1024 * 1024:
             raise ValueError("invalid wheel metadata")
@@ -133,61 +108,140 @@ def verify_application_source(wheel, source_commit):
     return verifier.verify_application_wheel(wheel, HERE.parent.parent, source_commit)
 
 
-def verify_dependency_closure(selected):
-    """Check the exact Windows dependency graph without invoking a resolver."""
-    environment = default_environment()
-    environment.update(os_name="nt", sys_platform="win32", platform_system="Windows",
-                       platform_machine="AMD64", python_version="3.11",
-                       python_full_version="3.11.0", implementation_name="cpython",
-                       platform_python_implementation="CPython", extra="")
-    for _path, _version, metadata in selected.values():
-        for raw in metadata.get_all("Requires-Dist", []):
-            req = Requirement(raw)
-            if req.marker and not req.marker.evaluate(environment):
-                continue
-            dependency = selected.get(canonicalize_name(req.name))
-            if req.url or dependency is None or dependency[1] not in req.specifier:
-                raise ValueError(f"unsatisfied Windows dependency: {req}")
+def verify_native_launcher(directory, source_commit, *, receipt_name="build-evidence.json"):
+    """Bind a private candidate's PE and build receipt to committed C sources.
 
-
-def verify_portable_entry_sources(wheel):
-    """Bind the opt-in owner contract to the exact wheel and reviewed native build."""
-    import ast
-    package = HERE.parent / "src" / "carr_library"
-    entry = regular(package / "portable_entry.py").read_bytes()
-    syntax = ast.parse(entry)
-    declared = [node.value for node in syntax.body if isinstance(node, ast.Assign)
-                and any(isinstance(target, ast.Name) and target.id == "OWNED_SOURCES"
-                        for target in node.targets)]
-    if len(declared) != 1:
-        raise ValueError("portable ownership source inventory is ambiguous")
-    sources = ast.literal_eval(declared[0])
-    if (type(sources) is not tuple or not 1 <= len(sources) <= 64
-            or len(sources) != len(set(sources))
-            or any(not isinstance(item, str) or not item.endswith(".py")
-                   or item.startswith("/") or "\\" in item or ".." in item.split("/")
-                   for item in sources)):
-        raise ValueError("invalid portable ownership source inventory")
-    with ZipFile(wheel) as archive:
-        for relative in sources:
-            current = regular(package / relative).read_bytes()
-            name = "carr_library/" + relative
-            names = [info for info in archive.infolist() if info.filename.casefold() == name.casefold()]
-            if (len(names) != 1 or names[0].filename != name
-                    or names[0].file_size != len(current) or archive.read(names[0]) != current):
-                raise ValueError("portable ownership code differs from the exact application wheel")
-    return tuple(sources)
-
-
-def reviewed_portable_launcher(native_launcher, build_evidence, native_probe, source_commit):
-    """Reuse the existing exact source/build/native-process evidence verifier."""
+    This verifies the source and build inventory, not Authenticode signatures or
+    Windows/NVDA execution. Those remain separate native acceptance gates.
+    """
+    directory = Path(directory)
+    if (directory.is_symlink() or not directory.is_dir()
+            or not isinstance(source_commit, str)
+            or not re.fullmatch(r"[0-9a-f]{40}", source_commit)):
+        raise ValueError("native launcher requires a plain build folder and exact source commit")
+    executable = regular(directory / "ResearchLibrary.exe")
+    if receipt_name not in {"build-evidence.json", "native-launcher-build.json"}:
+        raise ValueError("unsupported native launcher receipt name")
+    evidence = regular(directory / receipt_name)
+    if executable.stat().st_size > 2 * 1024 * 1024 or evidence.stat().st_size > 1024 * 1024:
+        raise ValueError("native launcher build inputs exceed their bounds")
+    binary, receipt = executable.read_bytes(), evidence.read_bytes()
+    if len(binary) > 2 * 1024 * 1024 or len(receipt) > 1024 * 1024:
+        raise ValueError("native launcher build inputs changed or exceed their bounds")
+    report = json.loads(receipt.decode("utf-8-sig"))
+    if (not isinstance(report, dict) or type(report.get("schema")) is not int or report["schema"] != 1
+            or report.get("release_status") != "unsigned-private-candidate"):
+        raise ValueError("unsupported native launcher build receipt")
+    identities = report.get("source_sha256")
+    required = {"launcher.c", "launcher_core.h", "launcher.rc", "launcher.manifest"}
+    allowed = required | {"windows_child_probe.c", "build_msvc.ps1", "probe_pe.py",
+                          "build_launcher.py", "toolchain.lock.json"}
+    if (not isinstance(identities, dict) or not required <= identities.keys()
+            or not identities.keys() <= allowed):
+        raise ValueError("incomplete or unexpected native launcher source inventory")
+    for name, expected in identities.items():
+        try:
+            source = subprocess.check_output([
+                "git", "--no-replace-objects", "-C", str(HERE.parent.parent), "show",
+                f"{source_commit}:carr-library/packaging/native-launcher/{name}"],
+                stderr=subprocess.PIPE, timeout=30)
+        except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
+            raise ValueError("native launcher source commit cannot be verified locally") from None
+        if hashlib.sha256(source).hexdigest() != expected:
+            raise ValueError("native launcher source differs from the selected commit")
     spec = importlib.util.spec_from_file_location(
-        "carr_portable_launcher_admission", HERE / "native-launcher" / "verify_launcher.py")
-    if spec is None or spec.loader is None:
-        raise ValueError("reviewed native launcher admission helper is unavailable")
+        "carr_launcher_pe", HERE / "native-launcher" / "probe_pe.py")
     verifier = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(verifier)
-    return verifier.verify_launcher(native_launcher, build_evidence, native_probe, source_commit)
+    pe = verifier.inspect_pe(executable)
+    expected = hashlib.sha256(binary).hexdigest()
+    recorded_pe = report.get("pe")
+    if (pe["sha256"] != expected or not isinstance(recorded_pe, dict)
+            or recorded_pe.get("sha256") != expected):
+        raise ValueError("native launcher differs from its build receipt")
+    return binary, receipt
+
+
+
+SPELLCHECK_NAME = "spylls-0.1.7+carr.1-py2.py3-none-any.whl"
+SPELLCHECK_SHA256 = "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66"
+SPELLCHECK_SIZE = 224323
+
+
+def _component_bytes(path, maximum=65536):
+    path = regular(Path(path))
+    with path.open("rb") as stream:
+        raw = stream.read(maximum + 1)
+    if not 0 < len(raw) <= maximum:
+        raise ValueError("optional spelling metadata exceeds its byte bound")
+    return raw
+
+
+def spellcheck_snapshot(wheel):
+    """Admit one exact code-only component before any bundle is sealed."""
+    wheel = regular(Path(wheel))
+    raw = _component_bytes(wheel, SPELLCHECK_SIZE)
+    if (wheel.name != SPELLCHECK_NAME or len(raw) != SPELLCHECK_SIZE
+            or hashlib.sha256(raw).hexdigest() != SPELLCHECK_SHA256):
+        raise ValueError("spelling requires the exact reviewed code-only wheel")
+    name, version, metadata = wheel_metadata(wheel, raw=raw)
+    if (name != "spylls" or str(version) != "0.1.7+carr.1"
+            or metadata.get_all("Requires-Dist", []) or metadata["License"] != "MPL-2.0"):
+        raise ValueError("the optional spelling wheel metadata changed")
+    expected = {"spylls": ("0.1.7+carr.1", {SPELLCHECK_SHA256})}
+    if read_lock(HERE / "spellcheck.lock") != expected:
+        raise ValueError("the optional spelling component lock changed")
+    manifest_raw = _component_bytes(HERE.parent / "src/carr_library/reader/spellcheck_backend.json")
+    manifest = json.loads(manifest_raw)
+    if (set(manifest) != {"wheel", "size", "sha256", "provenance"}
+            or manifest["wheel"] != SPELLCHECK_NAME or manifest["size"] != SPELLCHECK_SIZE
+            or manifest["sha256"] != SPELLCHECK_SHA256):
+        raise ValueError("the optional spelling source manifest changed")
+    prefix = "spylls-0.1.7+carr.1.dist-info/"
+    with ZipFile(BytesIO(raw)) as archive:
+        names = archive.namelist()
+        if any(value.endswith((".aff", ".dic")) for value in names):
+            raise ValueError("a language dictionary must not be included in the code-only component")
+        provenance = json.loads(archive.read(prefix + "CARR_REPACK.json"))
+        if provenance != manifest["provenance"] or provenance["license"] != "MPL-2.0":
+            raise ValueError("spelling source provenance differs from the reviewed wheel")
+        sources = provenance["unchanged_python_sha256"]
+        if len(sources) != 21 or set(sources) != {value for value in names if value.endswith(".py")}:
+            raise ValueError("the optional spelling source inventory changed")
+        if any(hashlib.sha256(archive.read(path)).hexdigest() != expected for path, expected in sources.items()):
+            raise ValueError("the optional spelling source checksum changed")
+        notice = archive.read(prefix + "LICENSE")
+    component_raw = _component_bytes(HERE / "spellcheck-sbom.json")
+    component_bom = json.loads(component_raw)
+    components, dependencies = component_bom.get("components"), component_bom.get("dependencies")
+    if (component_bom.get("bomFormat") != "CycloneDX" or component_bom.get("specVersion") != "1.5"
+            or type(components) is not list or len(components) != 1
+            or type(dependencies) is not list or len(dependencies) != 1):
+        raise ValueError("the optional spelling SBOM is invalid")
+    component, dependency = components[0], dependencies[0]
+    if (component.get("name") != "spylls" or component.get("version") != "0.1.7+carr.1"
+            or component.get("licenses") != [{"license": {"id": "MPL-2.0"}}]
+            or component.get("hashes") != [{"alg": "SHA-256", "content": SPELLCHECK_SHA256}]
+            or component.get("bom-ref") != "pypi:spylls@0.1.7+carr.1"
+            or dependency != {"ref": component["bom-ref"], "dependsOn": []}):
+        raise ValueError("the optional spelling SBOM differs from its exact code pin")
+    return dict(wheel=wheel, version=version, metadata=metadata, manifest=manifest_raw,
+                sbom=component_raw, component=component, dependency=dependency, notice=notice)
+
+
+
+def spellcheck_sbom_bytes(bom, spelling):
+    """Extend a validated base inventory without editing its source objects."""
+    reference = spelling["component"]["bom-ref"]
+    components, dependencies = bom["components"], bom.get("dependencies", [])
+    refs = [item["bom-ref"] for item in components if "bom-ref" in item]
+    if (type(dependencies) is not list or reference in refs
+            or any(canonicalize_name(item["name"]) == "spylls" for item in components)
+            or any(type(row) is not dict or row.get("ref") == reference for row in dependencies)):
+        raise ValueError("the runtime SBOM already has an ambiguous spelling reference")
+    result = dict(bom, components=components + [spelling["component"]],
+                  dependencies=dependencies + [spelling["dependency"]])
+    return (json.dumps(result, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
 
 VENDORED_NUM2WORDS_COMPONENT = json.loads(r'''{
@@ -355,34 +409,25 @@ def verify_runtime_sbom(bom, pins, *, vendor_files):
 
 def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                  model_dir=None, model_manifest=None, sbom=None, source_commit=None, ocr_dir=None,
-                 ocr_source_archive=None, native_launcher=None, native_launcher_sha256=None,
-                 *, portable_updates=False, native_launcher_build=None, native_launcher_probe=None):
+                 ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None):
     wheel, wheelhouse, lock, output = map(Path, (wheel, wheelhouse, lock, output))
     if output.exists() or output.is_symlink():
         raise ValueError("output must be a new directory")
     if source_commit is not None and not re.fullmatch(r"[0-9a-f]{40}", source_commit):
         raise ValueError("source commit must be a full lowercase Git SHA")
-    if (native_launcher is None) != (native_launcher_sha256 is None):
-        raise ValueError("supply both native launcher and its expected SHA256")
-    native_bytes = (launcher_bytes(native_launcher, native_launcher_sha256)
-                    if native_launcher is not None else None)
-    if native_bytes is not None and (python_archive is None or source_commit is None):
-        raise ValueError("native launcher requires bundled Python and an exact source commit")
-    if type(portable_updates) is not bool:
-        raise ValueError("portable_updates must be an explicit boolean")
-    if portable_updates:
-        if native_bytes is None or native_launcher_build is None or native_launcher_probe is None:
-            raise ValueError("portable updates require the exact launcher and build/native-process evidence")
-        verify_portable_entry_sources(wheel)
-        reviewed = reviewed_portable_launcher(
-            native_launcher, native_launcher_build, native_launcher_probe, source_commit)
-        if reviewed != native_bytes:
-            raise ValueError("native launcher changed between capture and portable admission")
-    elif native_launcher_build is not None or native_launcher_probe is not None:
-        raise ValueError("portable launcher evidence requires --portable-updates")
+    launcher_snapshot = None
+    if launcher_dir is not None:
+        if python_archive is None:
+            raise ValueError("native launcher requires the complete bundled Python runtime")
+        launcher_snapshot = verify_native_launcher(launcher_dir, source_commit)
     if wheelhouse.is_symlink() or not wheelhouse.is_dir():
         raise ValueError("expected a dedicated wheel directory")
     pins = read_lock(lock)
+    if 'spylls' in pins:
+        raise ValueError('Select the separate reviewed spelling component; keep the base lock unchanged.')
+    spelling = spellcheck_snapshot(spellcheck_wheel) if spellcheck_wheel is not None else None
+    if spelling is not None and sbom is None:
+        raise ValueError('Optional spelling requires the matching base runtime SBOM.')
     if sbom is not None:
         sbom = regular(Path(sbom))
         # Seal the very bytes whose dependency inventory was validated.
@@ -391,6 +436,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         bom = json.loads(sbom_bytes.decode("utf-8"))
         vendor_files, sbom_wheel_sha256 = vendored_sources_from_wheel(wheel)
         verify_runtime_sbom(bom, pins, vendor_files=vendor_files)
+        if spelling is not None:
+            sbom_bytes = spellcheck_sbom_bytes(bom, spelling)
     selected = {}
     inventory = {}
     for path in sorted(wheelhouse.iterdir()):
@@ -407,6 +454,9 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         inventory[path.name] = digest
     if set(selected) != set(pins):
         raise ValueError("incomplete wheelhouse")
+    if spelling is not None:
+        selected["spylls"] = (spelling["wheel"], spelling["version"], spelling["metadata"])
+        inventory[SPELLCHECK_NAME] = SPELLCHECK_SHA256
     regular(wheel)
     name, version, metadata = wheel_metadata(wheel)
     if name != "universal-research-library" or name in selected:
@@ -466,18 +516,38 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
     elif ocr_source_archive is not None:
         raise ValueError("OCR source archive requires the OCR runtime")
 
+    if audio_dir is not None:
+        source_root = str(HERE.parent / "src")
+        if source_root not in sys.path:
+            sys.path.insert(0, source_root)
+        from carr_library.audio.runtime import ARCHIVE_MEMBERS, verify_runtime
+        audio_dir = Path(audio_dir)
+        verify_runtime(audio_dir)
+        # Preserve these exact bytes; the copied snapshot is independently
+        # verified again before the final bundle inventory is sealed.
+        audio_manifest_bytes = regular(audio_dir / "ffmpeg-runtime.json").read_bytes()
+        if len(audio_manifest_bytes) > 1024 * 1024:
+            raise ValueError("audio runtime manifest exceeds its build budget")
+
     # Validate active Windows requirements from every wheel. Pip performs the
     # actual offline resolution again at install time; this is a build preflight.
-    verify_dependency_closure(selected)
+    environment = default_environment()
+    environment.update(os_name="nt", sys_platform="win32", platform_system="Windows",
+                       platform_machine="AMD64", python_version="3.11",
+                       python_full_version="3.11.0", implementation_name="cpython",
+                       platform_python_implementation="CPython", extra="")
+    for _path, _version, metadata in selected.values():
+        for raw in metadata.get_all("Requires-Dist", []):
+            req = Requirement(raw)
+            if req.marker and not req.marker.evaluate(environment):
+                continue
+            dependency = selected.get(canonicalize_name(req.name))
+            if req.url or dependency is None or dependency[1] not in req.specifier:
+                raise ValueError(f"unsatisfied Windows dependency: {req}")
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="carr-bundle-", dir=output.parent) as scratch:
         staged = Path(scratch)
-        if native_bytes is not None:
-            launcher = staged / "ResearchLibrary.exe"
-            launcher.write_bytes(native_bytes)
-            if inspect_launcher(launcher)["sha256"] != native_launcher_sha256:
-                raise ValueError("native launcher changed during bundle assembly")
         staged_wheels = staged / "wheelhouse"
         staged_wheels.mkdir()
         install = []
@@ -504,6 +574,9 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             unpacked.rmdir()
             shutil.copyfile(HERE / "windows-python.json", staged / "python-provenance.json")
             shutil.copytree(HERE / "runtime-notices", staged / "notices" / "python")
+        if launcher_snapshot is not None:
+            (staged / "ResearchLibrary.exe").write_bytes(launcher_snapshot[0])
+            (staged / "native-launcher-build.json").write_bytes(launcher_snapshot[1])
         if model_dir is not None:
             destination = staged / "models" / "minilm"
             destination.mkdir(parents=True)
@@ -538,55 +611,51 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                 shutil.copyfile(ocr_source_archive, source_destination)
                 if sha256(source_destination) != source_identity["sha256"]:
                     raise ValueError("OCR source archive changed during bundle assembly")
-        for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd"):
+        if audio_dir is not None:
+            destination = staged / "audio-runtime"
+            destination.mkdir()
+            for name in ARCHIVE_MEMBERS:
+                (destination / name).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(regular(audio_dir / name), destination / name)
+            (destination / "ffmpeg-runtime.json").write_bytes(audio_manifest_bytes)
+            verify_runtime(destination)
+        for name in ("install_windows.py", "Install.cmd", "ResearchLibrary.cmd", "CheckInstallation.cmd",
+                     "SetupLocalAudio.cmd"):
             shutil.copyfile(regular(HERE / name), staged / name)
-        # Setup helpers are source only. A user may explicitly acquire and
-        # prepare the pinned runtime on their own machine; transfer archives
-        # never include that runtime. Copy only this reviewed file inventory.
-        shutil.copyfile(regular(HERE / "SetupLocalAudio.cmd"), staged / "SetupLocalAudio.cmd")
-        for relative in (
-            "setup_local_audio.py",
-            "acquire_audio_runtime.py",
-            "prepare_audio_runtime.py",
-            "audio-runtime/README.txt",
-            "audio-runtime/licenses/BUILD_RECIPES_LICENSE",
-            "audio-runtime/licenses/COPYING.GPLv2",
-            "audio-runtime/licenses/COPYING.GPLv3",
-            "audio-runtime/licenses/COPYING.LGPLv2.1",
-            "audio-runtime/licenses/COPYING.LGPLv3",
-            "audio-runtime/licenses/LICENSE.md",
-            "audio-runtime/provenance/build-configuration.txt",
-            "audio-runtime/provenance/checksums.sha256",
-            "audio-runtime/provenance/dependency-source-index.json",
-            "audio-runtime/source-lock.json",
-        ):
-            target = staged / "tools" / "audio-setup" / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(regular(HERE / relative), target)
+        # This adds only the explicit local setup source flow. Runtime archives
+        # and audio payloads remain outside transferable core bundles.
+        audio_setup = staged / "tools" / "audio-setup"
+        (audio_setup / "audio-runtime").mkdir(parents=True)
+        for name in ("setup_local_audio.py", "prepare_ffmpeg_runtime.py"):
+            shutil.copyfile(regular(HERE / name), audio_setup / name)
+        shutil.copyfile(regular(HERE / "audio-runtime" / "source-lock.json"),
+                        audio_setup / "audio-runtime" / "source-lock.json")
+        shutil.copyfile(regular(HERE.parent / "docs" / "LOCAL_AUDIO_SETUP.md"),
+                        staged / "LOCAL_AUDIO_SETUP.txt")
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
+        if spelling is not None:
+            (staged / "spelling-component.json").write_bytes(spelling["manifest"])
+            spelling_notice = staged / "notices" / "spelling"
+            spelling_notice.mkdir(parents=True)
+            (spelling_notice / "LICENSE").write_bytes(spelling["notice"])
+            (spelling_notice / "spellcheck-sbom.json").write_bytes(spelling["sbom"])
         if sbom is not None:
             (staged / "runtime-sbom.cdx.json").write_bytes(sbom_bytes)
         if source_evidence is not None:
             # Retain the verifier's exact commit/tree/wheel binding inside the
-            # sealed payload, so installed acceptance can attest those same
-            # bytes. Use deterministic LF bytes on both build platforms.
+            # sealed payload. Use deterministic LF bytes on either build host.
             (staged / "application-source.json").write_bytes(
                 (json.dumps(source_evidence, indent=2, sort_keys=True) + "\n").encode("utf-8"))
-        if portable_updates:
-            (staged / "portable-update.ini").write_bytes(
-                b"[Resonance portable updates]\nProtocol=2\nOwner=windows-job-receipt-v1\n")
         files = {p.relative_to(staged).as_posix(): sha256(p)
                  for p in sorted(staged.rglob("*")) if p.is_file()}
-        if native_bytes is not None and files["ResearchLibrary.exe"] != native_launcher_sha256:
-            raise ValueError("native launcher changed before bundle sealing")
         manifest = {"schema": 1, "target": TARGET, "bundled_python": python_archive is not None,
+                    "bundled_launcher": launcher_snapshot is not None,
                     "bundled_model": model_dir is not None,
                     "bundled_ocr": ocr_dir is not None,
+                    "bundled_audio_runtime": audio_dir is not None,
                     "files": files}
-        if portable_updates:
-            manifest["bundled_launcher"] = True
         if source_commit is not None:
             manifest["source_commit"] = source_commit
             manifest["source_tree"] = source_evidence["source_tree"]
@@ -617,22 +686,17 @@ def main():
                         help="Verified portable Windows Tesseract runtime and language models")
     parser.add_argument("--ocr-source-archive", type=Path,
                         help="Corresponding-source archive pinned by the OCR runtime manifest")
-    parser.add_argument("--native-launcher", type=Path,
-                        help="Optional explicitly built unsigned ResearchLibrary.exe")
-    parser.add_argument("--native-launcher-sha256",
-                        help="Expected SHA256 from this launcher's build and native process evidence")
-    parser.add_argument("--portable-updates", action="store_true",
-                        help="Seal reviewed portable child ownership; requires matching launcher evidence")
-    parser.add_argument("--native-launcher-build", type=Path)
-    parser.add_argument("--native-launcher-probe", type=Path)
+    parser.add_argument("--audio-dir", type=Path,
+                        help="Optional hash-verified private Windows FFmpeg runtime with notices")
+    parser.add_argument("--launcher-dir", type=Path,
+                        help="Private source-bound native build with ResearchLibrary.exe and build-evidence.json")
+    parser.add_argument("--spellcheck-wheel", type=Path,
+                        help="Optional exact code-only Spylls wheel; base lock and wheelhouse remain unchanged")
     args = parser.parse_args()
     print(json.dumps(build_bundle(args.wheel, args.wheelhouse, args.lock, args.output,
                                   args.python_archive, args.model_dir, args.model_manifest,
                                   args.sbom, args.source_commit, args.ocr_dir, args.ocr_source_archive,
-                                  args.native_launcher, args.native_launcher_sha256,
-                                  portable_updates=args.portable_updates,
-                                  native_launcher_build=args.native_launcher_build,
-                                  native_launcher_probe=args.native_launcher_probe)))
+                                  args.audio_dir, args.launcher_dir, spellcheck_wheel=args.spellcheck_wheel)))
 
 
 if __name__ == "__main__":

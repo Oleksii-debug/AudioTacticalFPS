@@ -14,9 +14,13 @@ import sys
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.audio.models import AudioBudget
-from carr_library.audio.process import run_process
-from carr_library.durable_state import read_json
+from carr_library.audio.capture_types import AudioBudget
+from carr_library.audio.capture_process import run_process
+from carr_library.audio.jobs import read_json as current_read_json
+
+
+def read_json(path, *, maximum=65536):
+    return current_read_json(path, limit=maximum)
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "benchmark_library_catalog.py"
 
@@ -41,9 +45,9 @@ def generated(adapter, tmp_path, *, books=3, segments=3, segment_bytes=256):
     return directory, result
 
 
-def initialize(adapter, directory, *, steps=2):
-    state = adapter.initialize(directory, page_files=2, slice_items=2,
-        steps=steps, slice_seconds=60, memory_bytes=512*adapter.MIB,
+def initialize(adapter, directory):
+    state = adapter.initialize(directory, page_files=2, slice_items=1,
+        slice_seconds=60, memory_bytes=3*adapter.GIB,
         search_disk_bytes=32*adapter.MIB, reserve_bytes=0, foreign_libraries=2)
     assert state.get("schema") == adapter.SCHEMA and "workspace" in state, state
     return state
@@ -67,7 +71,7 @@ def invoke(directory, command, *options):
                            max_output_bytes=32*1024**2, reserve_disk_bytes=0))
 
 
-def test_real_public_pages_partial_source_raw_catalog_and_complete_scoped_search(adapter, tmp_path):
+def test_real_public_pages_pause_between_sources_and_preserve_complete_catalog_search(adapter, tmp_path):
     directory, generation = generated(adapter, tmp_path)
     state = initialize(adapter, directory)
     app = LibraryApp(directory / "library")
@@ -78,16 +82,39 @@ def test_real_public_pages_partial_source_raw_catalog_and_complete_scoped_search
     partial = adapter.run_import(directory, seconds=180, stop_after_slices=1)
     assert partial["status"] == "PAUSED_BETWEEN_REAL_SLICES"
     saved = LibraryApp(app.root).import_batch(state["workspace"], state["first_batch"])
-    assert saved["rows"][0]["state"] == "queued"
-    assert saved["rows"][0]["result"]["state"] == "pending"
-    assert saved["rows"][0]["result"]["completed"] == 2
+    assert saved["rows"][0]["state"] == "complete"
+    assert saved["rows"][0]["result"]["state"] == "complete"
+    assert saved["rows"][0]["result"]["completed"] == 3
+    assert saved["rows"][1]["state"] == "queued" and saved["rows"][1]["result"] is None
+    # The current public worker completes one original. The caller pauses only
+    # at the next durable row boundary; partial-source recovery has its own
+    # genuine current profiled-batch and streamed-original contract suites.
+    with app.read(state["workspace"]) as db:
+        assert db.execute("SELECT count(*) FROM active_page WHERE workspace=?",
+                          (state["workspace"],)).fetchone()[0] == 3
     assert [(r["row_id"], r["request_id"], r["edition_id"]) for r in saved["rows"]] == identities
     complete = adapter.run_import(directory, seconds=180)
     assert complete["status"] == "IMPORT_COMPLETE"
     proof = adapter.verify_catalog(directory, seconds=180)
     assert proof["source_books"] == 3 and proof["source_segments"] == 9
     assert proof["durable_scan_pages"] == 2 and proof["implementation_unchanged"]
-    assert proof["worker_peaks"]["measured_worker_exits"] >= 3
+    assert proof["worker_peaks"]["measured_worker_exits"] == 3
+    events = [read_json(path, maximum=adapter.MAX_EVENT_BYTES)
+              for path in sorted((directory / "benchmark" / "events").glob("*.json"))]
+    workers = [worker for event in events if event["kind"] == "import_slice"
+               for worker in event["workers"]]
+    assert len(workers) == 3
+    assert all(worker["pid"] != os.getpid() and worker["returncode"] == 0
+               and worker["peak_bytes"] > 0 and worker["elapsed_seconds"] > 0
+               and len(worker["result_sha256"]) == 64 for worker in workers)
+    peaks = [read_json(path) for path in (directory / "benchmark" / "worker-peaks").glob("*.json")]
+    assert sorted((worker["pid"], worker["peak_bytes"]) for worker in workers) == sorted(
+        (peak["pid"], peak["peak_bytes"]) for peak in peaks)
+    assert sum(event.get("completed_this_call", 0) for event in events) == 3
+    assert state["resource_limits"]["memory_bytes"] == 3*adapter.GIB
+    assert state["admission"]["worker_request"]["memory_bytes"] == 3*adapter.GIB
+    assert state["admission"]["worker_request"]["additional_disks"][0][1] == 512*adapter.MIB
+    assert state["source_profile"]["maximum_segments"] == 3
     assert proof["worker_peaks"]["maximum_worker_own_peak_bytes"] > 0
     assert proof["worker_peaks"]["simultaneous_family_peak_bytes"] is None
     assert proof["operations"]["measured_import_seconds"] > 0
@@ -142,12 +169,26 @@ def test_actual_postcommit_process_death_resumes_same_queue_without_duplicate_re
     assert adapter.fixture.verify_originals(directory, generation)["verified_sources"] == 3
 
 
-def test_real_resource_preflight_cannot_turn_impossible_admission_into_a_benchmark(adapter, tmp_path):
+def test_real_resource_preflight_cannot_turn_impossible_admission_into_a_benchmark(
+        adapter, tmp_path, monkeypatch):
     directory, generation = generated(adapter, tmp_path, books=1, segments=1)
-    result = adapter.initialize(directory, memory_bytes=2**62, reserve_bytes=0,
+    actual_memory = adapter.fixture.available_memory
+    observations = []
+
+    def constrained_observation():
+        observed = actual_memory()
+        observations.append(observed)
+        # Only lower the actual measured available RAM; no filesystem or
+        # successful admission result is substituted.
+        return {**observed, "available_bytes": min(observed["available_bytes"], 3*adapter.GIB-1),
+                "method": "controlled lower allowance after actual memory observation"}
+
+    monkeypatch.setattr(adapter.fixture, "available_memory", constrained_observation)
+    result = adapter.initialize(directory, memory_bytes=3*adapter.GIB, reserve_bytes=0,
                                 foreign_libraries=1)
-    assert result["status"] == "NOT_RUN"
-    assert result["admission"]["memory"]["required_headroom_bytes"] > 2**62
+    assert observations and result["status"] == "NOT_RUN"
+    assert result["admission"]["memory"]["required_headroom_bytes"] == 3*adapter.GIB+256*adapter.MIB
+    assert result["admission"]["memory"]["available_bytes"] < 3*adapter.GIB
     assert not (directory / "library").exists() and not (directory / "benchmark").exists()
     assert adapter.fixture.verify_originals(directory, generation)["verified_sources"] == 1
 
@@ -197,8 +238,8 @@ def test_external_original_mutation_fails_final_independent_verification(adapter
 def test_real_multi_mib_segment_uses_the_explicit_search_window_memory_allowance(adapter, tmp_path):
     directory, _ = generated(adapter, tmp_path, books=1, segments=1,
                              segment_bytes=3*adapter.MIB)
-    state = adapter.initialize(directory, page_files=2, slice_items=2, steps=2,
-        slice_seconds=60, memory_bytes=512*adapter.MIB,
+    state = adapter.initialize(directory, page_files=2, slice_items=2,
+        slice_seconds=60, memory_bytes=3*adapter.GIB,
         search_disk_bytes=128*adapter.MIB, reserve_bytes=0, foreign_libraries=1)
     assert state["search_memory_bytes"] == 97*adapter.MIB + 3*32
     assert adapter.run_import(directory, seconds=180)["status"] == "IMPORT_COMPLETE"
@@ -214,8 +255,9 @@ def test_real_multi_mib_segment_uses_the_explicit_search_window_memory_allowance
 
 
 @pytest.mark.parametrize("kind", ["corpus", "large_text"])
-def test_authored_bom_is_counted_in_the_original_record_allowance(adapter, tmp_path, kind):
-    from carr_library.catalog.intake import file_snapshot, TextSegments, IntakeError
+def test_authored_bom_is_counted_in_the_original_byte_allowance(adapter, tmp_path, kind):
+    from dataclasses import replace
+    from carr_library.ingest.streamed_text import fragments, inspect_text
 
     directory = tmp_path / "actual-bom-profile"
     spec = (adapter.fixture.CorpusSpec(1, 1, 256) if kind == "corpus"
@@ -227,23 +269,29 @@ def test_authored_bom_is_counted_in_the_original_record_allowance(adapter, tmp_p
     source = directory / "sources" / "book-00000.txt"
     original = source.read_bytes()
     assert len(original) == 259 and original[:3] == b"\xef\xbb\xbf"
-    budget = adapter._profile(generation, seconds=60, steps=2, memory_bytes=512*adapter.MIB)
-    assert budget.source_bytes == len(original) and budget.segment_bytes == len(original)
-    captured = file_snapshot(source.parent, source.name, max_bytes=budget.source_bytes)
-    with pytest.raises(IntakeError, match="segment exceeds the selected allowance"):
-        TextSegments(captured, max_segments=1, max_segment_bytes=budget.segment_bytes-1)
-    segments = TextSegments(captured, max_segments=1, max_segment_bytes=budget.segment_bytes)
-    assert len(segments) == 1 and segments[0].encode("utf-8") == original[3:]
+    profile = adapter._profile(generation)
+    assert profile.maximum_bytes == len(original)
+    assert profile.maximum_segment_bytes == len(original)
+    with pytest.raises(ValueError, match="selected byte limit"):
+        inspect_text(source, replace(profile, maximum_bytes=len(original)-1))
+    with pytest.raises(ValueError, match="segment exceeds its selected byte limit"):
+        inspect_text(source, replace(profile, maximum_segment_bytes=len(original[3:])-1))
+    snapshot = inspect_text(source, profile)
+    segments = tuple(fragments(source, profile, expected_digest=snapshot.digest,
+                              expected_size=snapshot.size, expected_identity=snapshot.identity))
+    assert snapshot.digest == sha256(original).hexdigest() and snapshot.size == len(original)
+    assert len(segments) == 1 and segments[0].text.encode("utf-8") == original[3:]
+    assert segments[0].field == 1 and segments[0].offset == 0
     assert source.read_bytes() == original
 
 
 def test_actual_last_unicode_quote_is_beyond_the_first_large_source_window(adapter, tmp_path):
-    from carr_library.search.paging import SearchResources
+    from carr_library.search.ranking import SearchResources
 
     directory, generation = generated(adapter, tmp_path, books=1, segments=3,
                                       segment_bytes=3*adapter.MIB)
-    state = adapter.initialize(directory, page_files=2, slice_items=2, steps=4,
-        slice_seconds=60, memory_bytes=512*adapter.MIB,
+    state = adapter.initialize(directory, page_files=2, slice_items=2,
+        slice_seconds=60, memory_bytes=3*adapter.GIB,
         search_disk_bytes=128*adapter.MIB, reserve_bytes=0, foreign_libraries=1)
     assert adapter.run_import(directory, seconds=180)["status"] == "IMPORT_COMPLETE"
     assert adapter.verify_catalog(directory, seconds=180)["raw_utf8_bytes"] == 9*adapter.MIB
@@ -254,12 +302,13 @@ def test_actual_last_unicode_quote_is_beyond_the_first_large_source_window(adapt
     app = LibraryApp(directory / "library")
     try:
         first = app.search_page(state["workspace"], query, mode="phrase", title="book-00000",
-            collection=state["collection"],
+            collection=state["collection"], limit=100, page_budget=100,
+            character_budget=state["search_memory_bytes"]//32,
             resources=SearchResources(timeout=120, memory_bytes=state["search_memory_bytes"],
                                       disk_bytes=state["search_disk_bytes"]))
         assert first.results == ()
-        assert first.next_source_cursor is not None and not first.has_more_results
-        assert first.source_pages == 1
+        assert type(first.next_cursor) is str and first.scanned_segments == 1
+        assert first.scope_editions == 1 and first.ordering == "Source edition, segment and raw offset."
     finally:
         assert app.close_search()
     measured = adapter.search_catalog(directory, seconds=180, query_seconds=120, query_samples=2)
@@ -305,17 +354,17 @@ def test_explicit_search_memory_uses_the_same_prewrite_measured_admission(adapte
         # function. Disk checks and all filesystem operations remain actual.
         observed = actual_memory()
         observations.append(observed)
-        return {**observed, "available_bytes": min(observed["available_bytes"], 768*adapter.MIB-1),
+        return {**observed, "available_bytes": min(observed["available_bytes"], 4*adapter.GIB+256*adapter.MIB-1),
                 "method": "controlled lower allowance after actual memory observation"}
 
     monkeypatch.setattr(adapter.fixture, "available_memory", constrained_observation)
-    result = adapter.initialize(directory, memory_bytes=128*adapter.MIB,
-        search_memory_bytes=512*adapter.MIB, search_disk_bytes=32*adapter.MIB,
+    result = adapter.initialize(directory, memory_bytes=3*adapter.GIB,
+        search_memory_bytes=4*adapter.GIB, search_disk_bytes=32*adapter.MIB,
         reserve_bytes=0, foreign_libraries=1)
     assert observations
     assert result["status"] == "NOT_RUN" and result["stage"] == "application admission"
-    assert result["admission"]["memory"]["required_headroom_bytes"] == 768*adapter.MIB
-    assert result["admission"]["memory"]["available_bytes"] <= 768*adapter.MIB-1
+    assert result["admission"]["memory"]["required_headroom_bytes"] == 4*adapter.GIB+256*adapter.MIB
+    assert result["admission"]["memory"]["available_bytes"] <= 4*adapter.GIB+256*adapter.MIB-1
     assert result["admission"]["disk"]["free_bytes"] > 0
     assert not (directory / "library").exists() and not (directory / "benchmark").exists()
     assert adapter.fixture.verify_originals(directory, generation)["verified_sources"] == 1
@@ -324,25 +373,25 @@ def test_explicit_search_memory_uses_the_same_prewrite_measured_admission(adapte
 def test_actual_isolated_cli_persists_the_exact_explicit_search_memory(adapter, tmp_path):
     directory, generation = generated(adapter, tmp_path, books=1, segments=1)
     process = invoke(directory, "init", "--search-memory-mib", "128",
-        "--memory-mib", "512", "--search-disk-mib", "32", "--reserve-mib", "0",
+        "--memory-mib", "3072", "--search-disk-mib", "32", "--reserve-mib", "0",
         "--foreign-libraries", "1", "--page-files", "2", "--slice-items", "2",
-        "--slice-seconds", "60", "--steps", "2")
+        "--slice-seconds", "60")
     assert process.returncode == 0, process.stderr
     replies = [json.loads(line) for line in process.stdout.decode("utf-8").splitlines() if line]
     state = read_json(directory / "benchmark" / "state.json")
     assert replies[-1]["search_memory_bytes"] == state["search_memory_bytes"] == 128*adapter.MIB
-    assert state["import_budget"]["memory_bytes"] == 512*adapter.MIB
-    assert state["admission"]["memory"]["required_headroom_bytes"] == 768*adapter.MIB
+    assert state["resource_limits"]["memory_bytes"] == 3*adapter.GIB
+    assert state["admission"]["memory"]["required_headroom_bytes"] == 3*adapter.GIB+256*adapter.MIB
     assert adapter.fixture.verify_originals(directory, generation)["verified_sources"] == 1
 
 
 def test_actual_explicit_larger_memory_groups_source_rows_without_losing_any_oracle(adapter, tmp_path):
-    from carr_library.search.paging import SearchResources
+    from carr_library.search.ranking import SearchResources
 
     directory, generation = generated(adapter, tmp_path, books=1, segments=3,
                                       segment_bytes=3*adapter.MIB)
-    state = adapter.initialize(directory, page_files=2, slice_items=2, steps=4,
-        slice_seconds=60, memory_bytes=512*adapter.MIB,
+    state = adapter.initialize(directory, page_files=2, slice_items=2,
+        slice_seconds=60, memory_bytes=3*adapter.GIB,
         search_memory_bytes=384*adapter.MIB, search_disk_bytes=128*adapter.MIB,
         reserve_bytes=0, foreign_libraries=1)
     assert state["search_memory_bytes"] == 384*adapter.MIB
@@ -357,11 +406,12 @@ def test_actual_explicit_larger_memory_groups_source_rows_without_losing_any_ora
     app = LibraryApp(directory / "library")
     try:
         first = app.search_page(state["workspace"], query, mode="phrase", title="book-00000",
-            collection=state["collection"],
+            collection=state["collection"], limit=100, page_budget=100,
+            character_budget=state["search_memory_bytes"]//32,
             resources=SearchResources(timeout=120, memory_bytes=state["search_memory_bytes"],
                                       disk_bytes=state["search_disk_bytes"]))
-        assert len(first.results) == 1 and first.next_source_cursor is None
-        assert not first.has_more_results and first.source_pages == 3
+        assert len(first.results) == 1 and first.next_cursor is None
+        assert first.scanned_segments == 3 and first.scope_editions == 1
         hit = first.results[0]
         assert app.copy(state["workspace"], hit.ref, hit.revision, "quote") == query
     finally:
@@ -379,3 +429,40 @@ def test_actual_explicit_larger_memory_groups_source_rows_without_losing_any_ora
     assert measured["federated_cleanup_confirmed"] is True
     assert adapter.fixture.digest_file(original) == original_digest
     assert adapter.fixture.verify_originals(directory, generation)["verified_sources"] == 1
+
+@pytest.mark.parametrize("memory", [True, 0, 3*1024**3-1, 16*1024**3+1, 2**62])
+def test_worker_policy_cannot_understate_current_admission_or_escape_the_finite_profile(
+        adapter, tmp_path, memory):
+    directory, generation = generated(adapter, tmp_path, books=1, segments=1)
+    with pytest.raises(ValueError, match="Invalid explicit benchmark profile"):
+        adapter.initialize(directory, memory_bytes=memory, reserve_bytes=0,
+                           foreign_libraries=1)
+    assert not (directory / "library").exists() and not (directory / "benchmark").exists()
+    assert adapter.fixture.verify_originals(directory, generation)["verified_sources"] == 1
+
+
+def test_actual_complete_rank_pages_use_current_opaque_cursors_and_all_results(adapter, tmp_path):
+    directory, generation = generated(adapter, tmp_path, books=1, segments=205)
+    state = initialize(adapter, directory)
+    assert adapter.run_import(directory, seconds=180)["status"] == "IMPORT_COMPLETE"
+    assert adapter.verify_catalog(directory, seconds=180)["source_segments"] == 205
+    measured = adapter.search_catalog(directory, seconds=180, query_seconds=60, query_samples=2)
+    assert measured["source_segments"] == 205
+    assert measured["source_windows"] >= 3
+    assert measured["source_segments_inspected_with_continuation_overlap"] >= 205
+    for ranking in measured["complete_scope_ranking"]:
+        assert ranking["source_pages"] == ranking["total_results"] == ranking["traversed_results"] == 205
+        assert ranking["traversed_result_pages"] == 3
+        assert ranking["full_traversal_seconds"] >= ranking["first_page_seconds"] > 0
+        assert ranking["navigation"] == "actual public opaque next_cursor only"
+    assert measured["complete_scope_ranking"][1]["updated_index_rows"] == 0
+    assert measured["unicode_quotations"][0]["last_segment"] == 205
+    assert measured["federated_cleanup_confirmed"] is True
+    assert adapter.fixture.verify_originals(directory, generation)["verified_sources"] == 1
+    app = LibraryApp(directory / "library")
+    try:
+        with app.read(state["workspace"]) as db:
+            assert db.execute("SELECT count(*) FROM active_page WHERE workspace=?",
+                              (state["workspace"],)).fetchone()[0] == 205
+    finally:
+        assert app.close_search()

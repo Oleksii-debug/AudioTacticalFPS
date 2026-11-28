@@ -460,84 +460,18 @@ def test_status_from_previous_operation_cannot_overwrite_new_operation(state):
 
 def test_native_forced_destroy_ignores_child_events_and_disposes_own_window(state):
     native = object.__new__(NativePortableSync)
-    native.window = SimpleNamespace()
-    native._native_id = 41
+    native.window = object()
     native.controller = state.controller
     native._window_alive, native._notified = True, False
     native.on_closed = Mock()
-    event = SimpleNamespace(GetId=lambda: 42, GetEventObject=lambda: object(), Skip=Mock())
+    event = SimpleNamespace(GetEventObject=lambda: object(), Skip=Mock())
     native._destroyed(event)
     assert native._window_alive and state.controller.alive
-    event.GetId = lambda: 41  # Native deletion may provide a different wrapper.
+    event.GetEventObject = lambda: native.window
     native._destroyed(event)
     native._destroyed(event)
     assert not native._window_alive and not state.controller.alive
     native.on_closed.assert_called_once_with(native)
-
-
-@pytest.mark.parametrize('path', ['direct', 'native_parent'])
-@pytest.mark.parametrize('completion', ['pending', 'queued'])
-def test_actual_native_disposal_drops_real_worker_completion(state, path, completion):
-    import ast
-    import inspect
-    import textwrap
-    entered, release, finished = Event(), Event(), Event()
-    touches = []
-    previous_touch = state.view._touch
-
-    def touch():
-        if state.view.dead:
-            touches.append('dead control')
-        previous_touch()
-    state.view._touch = touch
-
-    def hold(name, values):
-        entered.set()
-        assert release.wait(5)
-        finished.set()
-    state.service.on_call = hold
-    native = object.__new__(NativePortableSync)
-    native._native_id, native._window_alive, native._notified = 41, True, False
-    native.controller, native.on_closed = state.controller, Mock()
-
-    class DeferredDialog:
-        def Destroy(self):
-            self.destroy_requested = True
-            return True
-    constructor = ast.parse(textwrap.dedent(inspect.getsource(NativePortableSync.__init__)))
-    actual_class = next((node for node in ast.walk(constructor)
-                         if isinstance(node, ast.ClassDef) and node.name == 'SnapshotWindow'), None)
-    namespace = dict(wx=SimpleNamespace(Dialog=DeferredDialog), owner=native)
-    if actual_class is not None:
-        exec(compile(ast.Module(body=[actual_class], type_ignores=[]), '<actual-snapshot-window>', 'exec'), namespace)
-        native.window = namespace['SnapshotWindow']()
-    else:
-        native.window = DeferredDialog()
-    state.controller.verify(state.folder, TOKEN)
-    assert entered.wait(5)
-    if completion == 'queued':
-        release.set()
-        assert finished.wait(5)
-        deadline = time.monotonic() + 5
-        while state.dispatcher.queue.empty() and time.monotonic() < deadline:
-            time.sleep(.005)
-        assert not state.dispatcher.queue.empty()
-    if path == 'direct':
-        assert native.window.Destroy() is True
-        assert native.window.Destroy() is False
-    else:
-        native._destroyed(SimpleNamespace(GetId=lambda: 41,
-                                         GetEventObject=lambda: object(), Skip=lambda: None))
-        assert native.window.Destroy() is False
-    assert not native._window_alive and not state.controller.alive
-    state.view.dead = True
-    before = state.view.preview, tuple(state.view.messages)
-    release.set()
-    assert finished.wait(5)
-    state.controller.executor.shutdown(wait=True)
-    finish(state)
-    assert (state.view.preview, tuple(state.view.messages)) == before
-    assert touches == []
 
 
 def test_native_options_change_during_password_prompt_does_not_start_stale_verification(state):

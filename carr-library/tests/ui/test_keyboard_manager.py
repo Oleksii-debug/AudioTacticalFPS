@@ -4,9 +4,9 @@ Actual OS key dispatch is covered by the separate native keyboard probe. These
 tests exercise persistence failure, rejected imports and late module wiring.
 """
 from pathlib import Path
+import json
 import sys
 from types import SimpleNamespace
-from unittest.mock import Mock
 
 import pytest
 
@@ -118,20 +118,6 @@ class Frame:
     def IsEnabled(self):
         return self.enabled
 
-    @property
-    def menu_bar(self):
-        return self.menu
-
-    def SetAcceleratorTable(self, entries):
-        self.accelerators = entries
-
-
-@pytest.fixture(autouse=True)
-def native_key_parser(monkeypatch):
-    # Native key parsing itself is checked by the installed wx acceptance.
-    monkeypatch.setattr('carr_library.ui.keyboard_settings.accelerator_tuple',
-                        lambda key, identity: (0, key, int(identity)))
-
 
 @pytest.fixture
 def registry():
@@ -157,6 +143,41 @@ def snapshot(manager):
     return (dict(manager.overrides), path.read_bytes() if path.exists() else None,
             tuple(item.GetItemLabel() for item in manager.frame.items), manager.registry.commands(),
             tuple(manager.bindings))
+
+
+@pytest.mark.parametrize('existing', [False, True], ids=['new', 'confirmed-existing'])
+def test_keymap_export_keeps_file_changed_during_validation(manager, monkeypatch, tmp_path, existing):
+    from unittest.mock import Mock
+    private = tmp_path / 'private'
+    private.mkdir()
+    manager.store = KeymapStore(private / 'keyboard-shortcuts.json')
+    target = tmp_path / 'exported-keymap.json'
+    if existing:
+        target.write_bytes(b'Approved previous keymap')
+    chooser = Mock()
+    chooser.ShowModal.return_value = 1
+    chooser.GetPath.return_value = str(target)
+    view = KeyboardSettingsDialog.__new__(KeyboardSettingsDialog)
+    view.wx = SimpleNamespace(ID_OK=1, FD_SAVE=2, FD_OVERWRITE_PROMPT=4,
+                              FileDialog=Mock(return_value=chooser))
+    view.dialog, view.manager, view.draft = object(), manager, {'library.import': 'Ctrl+K'}
+    messages = []
+    view._message = messages.append
+    before = snapshot(manager)
+    monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
+    original = manager.validate
+
+    def changed_during_validation(values):
+        result = original(values)
+        target.write_bytes(b'Newer keymap from another application')
+        return result
+
+    monkeypatch.setattr(manager, 'validate', changed_during_validation)
+    view.export_map()
+    assert target.read_bytes() == b'Newer keymap from another application'
+    assert 'destination changed' in messages[-1]
+    assert snapshot(manager) == before
+    chooser.Destroy.assert_called_once()
 
 
 def test_apply_and_reopen_preserve_semantic_bindings_and_menu_display(manager):
@@ -326,8 +347,6 @@ def test_root_change_loads_the_new_folders_map_without_overwriting_either(manage
 def dialog_double(manager):
     dialog = object.__new__(KeyboardSettingsDialog)
     dialog.manager = manager
-    dialog.closed = False
-    dialog.conversion = None
     dialog.original_store = manager.store
     dialog.draft = dict(manager.overrides)
     dialog.dialog = SimpleNamespace(EndModal=lambda result: None)
@@ -486,7 +505,7 @@ def test_registration_queued_before_installation_preserves_saved_module_profile(
     register_menu_command(frame, spec, item)
     with pytest.raises(ValueError, match='already waiting'):
         register_menu_command(frame, spec, item)
-    fake_wx = SimpleNamespace(Menu=Menu, ID_ANY=-1, EVT_MENU=object(), AcceleratorTable=tuple,
+    fake_wx = SimpleNamespace(Menu=Menu, ID_ANY=-1, EVT_MENU=object(),
                               CallAfter=lambda callback, *args: callback(*args))
     monkeypatch.setitem(sys.modules, 'wx', fake_wx)
     manager = install_keyboard_settings(frame)
@@ -497,286 +516,145 @@ def test_registration_queued_before_installation_preserves_saved_module_profile(
     assert not frame._pending_keyboard_commands
 
 
-def test_optional_late_shortcut_conflict_preserves_stable_default_and_user_file(manager):
-    manager.apply_overrides({'library.import': 'Ctrl+Shift+Q'})
-    before = manager.store.path.read_bytes()
-    item = MenuItem(91, 'Query current progress\tCtrl+Shift+Q')
-    manager.frame.items.append(item)
-    spec = CommandSpec('progress.query', 'Query current progress', default_shortcut='Ctrl+Shift+Q')
-    manager.register_menu_command(spec, item, fallback_unassigned=True)
-    assert manager.registry.get('progress.query') == spec
-    assert manager.shortcut('library.import') == 'Ctrl+Shift+Q'
-    assert manager.shortcut('progress.query') == ''
-    assert item.GetItemLabel() == 'Query current progress'
-    assert manager.load_notice and 'new command' in manager.load_notice
-    assert manager.store.path.read_bytes() == before
-    # Reset remains predictable: the declared default is unchanged.
-    manager.apply_overrides({})
-    assert manager.shortcut('library.import') == 'Ctrl+I'
-    assert manager.shortcut('progress.query') == 'Ctrl+Shift+Q'
+def test_legacy_menu_map_migrates_once_without_changing_original(manager):
+    from carr_library.keybindings import Command, KeybindingStore
+    from carr_library.ui.keyboard_settings import migrate_legacy_keymap
+    old = KeybindingStore(manager.store.path.parent)
+    old.save((Command('Library/Import books', 'Import books', 'Ctrl+I'),),
+             {'Library/Import books': 'Ctrl+Shift+K'})
+    before = old.path.read_bytes()
+    mapping = {'Library/Import books': 'library.import'}
+    assert migrate_legacy_keymap(manager, mapping)
+    assert manager.overrides == {'library.import': 'Ctrl+Shift+K'}
+    assert manager.frame.items[1].GetItemLabel() == 'Import books\tCtrl+Shift+K'
+    assert old.path.read_bytes() == before
+    # A later valid modern preference is never replaced by an old profile.
+    manager.apply_overrides({'library.import': 'Ctrl+J'})
+    assert not migrate_legacy_keymap(manager, mapping)
+    assert KeymapStore(manager.store.path).load() == {'library.import': 'Ctrl+J'}
+    assert old.path.read_bytes() == before
 
 
-def test_optional_fallback_does_not_hide_an_unrelated_existing_conflict(manager):
-    manager.apply_overrides({'library.import': 'Ctrl+K'})
-    manager.frame.items.append(MenuItem(91, 'Unrelated unregistered action\tCtrl+K'))
-    item = MenuItem(92, 'New extension\tCtrl+J')
-    manager.frame.items.append(item)
-    before = snapshot(manager)
-    with pytest.raises(ValueError, match='Unrelated'):
-        manager.register_menu_command(CommandSpec('extension.action', 'New extension',
-                                                  default_shortcut='Ctrl+J'), item, fallback_unassigned=True)
-    assert snapshot(manager) == before
-
-
-def test_late_profile_recovery_does_not_announce_a_stale_startup_warning(tmp_path, monkeypatch):
-    from carr_library.ui.builtin_keyboard_commands import builtin_commands
-    frame = Frame()
-    frame.library = SimpleNamespace(root=tmp_path)
-    frame.menu = DynamicMenuBar([('&Library', Menu(frame.items), True)])
-    frame.Bind = lambda *args, **kwargs: None
-    spec = CommandSpec('extension.action', 'Extension action', default_shortcut='Ctrl+J')
-    path = tmp_path / 'keyboard-shortcuts.json'
-    KeymapStore(path).save({'extension.action': 'Ctrl+Shift+J'},
-                          CommandRegistry((*builtin_commands(), spec)))
-    deferred = []
-    fake_wx = SimpleNamespace(Menu=Menu, ID_ANY=-1, EVT_MENU=object(), AcceleratorTable=tuple,
-                              CallAfter=lambda callback, *args: deferred.append(lambda: callback(*args)))
-    monkeypatch.setitem(sys.modules, 'wx', fake_wx)
-    manager = install_keyboard_settings(frame)
-    assert manager.load_notice and deferred
-    item = frame.menu.GetMenu(0).Append(-1, 'Extension action\tCtrl+J')
-    register_menu_command(frame, spec, item)
-    assert not manager.load_notice
-    for callback in deferred:
-        callback()
-    assert frame.notices == []
-
-
-def export_form(manager, tmp_path):
-    private = tmp_path / 'private-keymaps'
-    private.mkdir()
-    manager.change_root(private)
-    destination = tmp_path / 'exported-keymap.json'
-    dialog = dialog_double(manager)
-    dialog.draft['library.import'] = 'Ctrl+K'
-    native = file_dialog_wx(destination)
-    native.FD_SAVE, native.FD_OVERWRITE_PROMPT = 8, 16
-    native.YES_NO, native.NO_DEFAULT, native.ICON_QUESTION = 32, 64, 128
-    native.YES, native.NO = 256, 512
-    native.ID_YES, native.ID_NO = native.YES, native.NO
-    native.confirmation = Mock(return_value=native.ID_YES)
-    class Confirmation:
-        def __init__(self, *args, **kwargs): self.live = True
-        def __bool__(self): return self.live
-        def ShowModal(self):
-            assert self.live
-            return native.confirmation()
-        def Destroy(self):
-            assert self.live
-            self.live = False
-    native.MessageDialog = Confirmation
-    dialog.wx = native
-    return dialog, destination
-
-
-@pytest.mark.parametrize('existing', [False, True])
-def test_keymap_export_preserves_other_work_written_during_validation(
-        manager, tmp_path, monkeypatch, existing):
-    dialog, destination = export_form(manager, tmp_path)
-    if existing:
-        destination.write_bytes(b'Previously approved export')
-    before = snapshot(manager)
-    validate = manager.validate
-    independent = b'Independent work saved while the draft was validated'
-
-    def validate_then_external_write(draft):
-        normalized = validate(draft)
-        destination.write_bytes(independent)
-        return normalized
-
-    monkeypatch.setattr(manager, 'validate', validate_then_external_write)
-    dialog.export_map()
-    assert destination.read_bytes() == independent
-    assert 'destination changed' in dialog.messages[-1]
-    assert dialog.wx.confirmation.call_count == int(existing)
-    assert snapshot(manager) == before
-    assert not list(tmp_path.glob('.research-export-*'))
-
-
-def test_declined_keymap_replacement_never_validates_or_writes(
-        manager, tmp_path, monkeypatch):
-    dialog, destination = export_form(manager, tmp_path)
-    destination.write_bytes(b'Keep existing keymap')
-    dialog.wx.confirmation.return_value = dialog.wx.ID_NO
-    validate = Mock(side_effect=AssertionError('Declined export must not validate or write'))
-    monkeypatch.setattr(manager, 'validate', validate)
-    dialog.export_map()
-    validate.assert_not_called()
-    assert destination.read_bytes() == b'Keep existing keymap'
-    assert 'cancelled' in dialog.messages[-1].lower()
-
-
-@pytest.mark.parametrize('existing', [False, True])
-def test_confirmed_keymap_export_keeps_the_live_shortcuts_unchanged(manager, tmp_path, existing):
-    import json
-
-    dialog, destination = export_form(manager, tmp_path)
-    if existing:
-        destination.write_bytes(b'Previously approved export')
-    before = snapshot(manager)
-    dialog.export_map()
-    assert json.loads(destination.read_text()) == {'version': 1, 'bindings': dialog.draft}
-    assert snapshot(manager) == before
-    assert dialog.wx.confirmation.call_count == int(existing)
-    assert 'was exported' in dialog.messages[-1]
-
-
-def earlier_keymap(manager, *, overrides=None, originals=None, encoding='utf-8'):
-    import json
-    from carr_library.durable_state import atomic_json
-    manager.frame.library = SimpleNamespace(root=manager.store.path.parent)
-    path = manager.store.path.parent / 'state' / 'ui' / 'shortcuts.json'
-    value = dict(schema=1,
-        overrides={'library/new library': 'F9'} if overrides is None else overrides,
-        originals={'library/new library': 'Ctrl+N'} if originals is None else originals)
-    atomic_json(path, value)
-    if encoding != 'utf-8':
-        path.write_bytes(json.dumps(value, ensure_ascii=False).encode(encoding))
-    return path
-
-
-@pytest.mark.parametrize('encoding', ['utf-8', 'utf-16', 'utf-32'])
-def test_earlier_keymap_is_reviewed_then_saved_only_through_canonical_writer(manager, encoding):
-    import json
-    path = earlier_keymap(manager, encoding=encoding)
-    original = path.read_bytes()
-    before = snapshot(manager)
-    manager._load()
-    assert manager.overrides == {} and 'earlier keyboard map' in manager.load_notice
-    assert not manager.store.path.exists() and path.read_bytes() == original
-    dialog = dialog_double(manager)
-    dialog.rows = []
-    dialog.wx = SimpleNamespace(ID_OK=1)
-    dialog.dialog.EndModal = Mock()
-    dialog.import_earlier_map()
-    assert dialog.draft == {'library.new': 'F9'}
-    assert snapshot(manager) == before
-    assert path.read_bytes() == original and 'review draft only' in dialog.messages[-1]
-    dialog.save()
-    dialog.dialog.EndModal.assert_called_once_with(1)
-    assert manager.overrides == {'library.new': 'F9'}
-    assert json.loads(manager.store.path.read_bytes()) == {'version': 1, 'bindings': {'library.new': 'F9'}}
-    assert path.read_bytes() == original
-
-
-def test_earlier_explicit_choice_keeps_its_key_and_new_default_is_only_unassigned_in_draft(manager):
-    path = earlier_keymap(manager, overrides={'library/new library': 'Ctrl+I'})
-    original = path.read_bytes()
-    before = snapshot(manager)
-    dialog = dialog_double(manager)
-    dialog.import_earlier_map()
-    assert dialog.draft == {'library.new': 'Ctrl+I', 'library.import': ''}
-    assert 'Import books' in dialog.messages[-1] and 'unassigned in this draft' in dialog.messages[-1]
-    assert snapshot(manager) == before and path.read_bytes() == original
-
-
-@pytest.mark.parametrize('case', [
-    'unknown-action', 'ambiguous-action', 'changed-default', 'protected-key',
-    'explicit-conflict', 'duplicate-json', 'hardlink', 'oversized', 'unsupported-old-key',
-    'reused-native-id',
+@pytest.mark.parametrize('old_id,shortcut', [
+    ('Removed/Command', 'Ctrl+K'), ('Library/Import books', 'Ctrl+N'),
 ])
-def test_earlier_map_rejection_preserves_every_draft_live_binding_and_file(manager, case):
-    import json
-    import os
-    path = earlier_keymap(manager)
-    value = json.loads(path.read_bytes())
-    if case == 'unknown-action':
-        value['overrides'], value['originals'] = {'missing/action': 'F9'}, {'missing/action': ''}
-    elif case == 'ambiguous-action':
-        manager.frame.items.append(MenuItem(13, 'New library'))
-    elif case == 'reused-native-id':
-        replacement = MenuItem(manager.frame.items[0].GetId(), 'New library')
-        manager.frame.items[0] = replacement
-    elif case == 'changed-default':
-        value['originals']['library/new library'] = 'Ctrl+P'
-    elif case == 'protected-key':
-        value['overrides']['library/new library'] = 'Ctrl+C'
-    elif case == 'explicit-conflict':
-        value['overrides']['library/import books'] = 'F9'
-        value['originals']['library/import books'] = 'Ctrl+I'
-    elif case == 'unsupported-old-key':
-        value['overrides']['library/new library'] = 'F24'
-    raw = json.dumps(value).encode('utf-8')
-    if case == 'duplicate-json':
-        raw = b'{"schema":1,"schema":1,"overrides":{},"originals":{}}'
-    elif case == 'oversized':
-        raw = b' ' * (128 * 1024 + 1)
+def test_incompatible_legacy_map_preserves_bytes_and_current_defaults(manager, old_id, shortcut):
+    from carr_library.keybindings import Command, KeybindingStore
+    from carr_library.ui.keyboard_settings import migrate_legacy_keymap
+    old = KeybindingStore(manager.store.path.parent)
+    old.save((Command(old_id, 'Legacy command'),), {old_id: shortcut})
+    before = old.path.read_bytes()
+    assert not migrate_legacy_keymap(manager, {'Library/Import books': 'library.import'})
+    assert manager.overrides == {}
+    assert not manager.store.path.exists()
+    assert old.path.read_bytes() == before
+    assert 'kept unchanged' in manager.load_notice
+
+
+def canonical_shortcuts(manager, overrides=None, originals=None):
+    path = manager.store.path.parent / 'state' / 'ui' / 'shortcuts.json'
+    path.parent.mkdir(parents=True, exist_ok=True)
+    raw = (json.dumps({'schema': 1,
+        'overrides': overrides if overrides is not None else {'library/import books': 'F24'},
+        'originals': originals if originals is not None else {'library/import books': 'Ctrl+I'}},
+        ensure_ascii=False, indent=2) + '\r\n').encode('utf-8')
     path.write_bytes(raw)
-    if case == 'hardlink':
-        os.link(path, path.with_name('linked-copy.json'))
+    return path, raw
+
+
+def test_canonical_menu_preferences_migrate_by_current_path_and_original_default(manager):
+    from carr_library.ui.keyboard_settings import migrate_legacy_keymap
+    path, raw = canonical_shortcuts(manager)
+    assert migrate_legacy_keymap(manager, {})
+    assert manager.overrides == {'library.import': 'F24'}
+    assert manager.frame.items[1].GetItemLabel() == 'Import books\tF24'
+    assert KeymapStore(manager.store.path).load() == {'library.import': 'F24'}
+    assert path.read_bytes() == raw and 'original file was kept' in manager.load_notice
+    manager.apply_overrides({'library.import': 'Ctrl+J'})
+    assert not migrate_legacy_keymap(manager, {})
+    assert KeymapStore(manager.store.path).load() == {'library.import': 'Ctrl+J'}
+    assert path.read_bytes() == raw
+
+
+@pytest.mark.parametrize('overrides,originals', [
+    ({'library/import books': 'Ctrl+J'}, {'library/import books': 'Ctrl+Shift+I'}),
+    ({'removed/import books': 'Ctrl+J'}, {'removed/import books': 'Ctrl+I'}),
+    ({'library/import books': 'Ctrl+N'}, {'library/import books': 'Ctrl+I'}),
+    ({'library/import books': 'Ctrl+C'}, {'library/import books': 'Ctrl+I'}),
+])
+def test_incompatible_canonical_shortcuts_preserve_defaults_and_source(manager, overrides, originals):
+    from carr_library.ui.keyboard_settings import migrate_legacy_keymap
+    path, raw = canonical_shortcuts(manager, overrides, originals)
     before = snapshot(manager)
-    dialog = dialog_double(manager)
-    dialog.draft = {'reader.next': 'Ctrl+Shift+J'}
-    previous_draft = dict(dialog.draft)
-    dialog.import_earlier_map()
-    assert dialog.draft == previous_draft
-    assert snapshot(manager) == before and path.read_bytes() == raw
-    assert 'not imported' in dialog.messages[-1]
+    assert not migrate_legacy_keymap(manager, {})
+    assert snapshot(manager) == before
+    assert path.read_bytes() == raw and 'kept unchanged' in manager.load_notice
 
 
-def test_earlier_map_scope_change_does_not_read_or_write_another_library(manager, tmp_path):
-    path = earlier_keymap(manager)
-    raw = path.read_bytes()
-    dialog = dialog_double(manager)
-    dialog.draft = {'library.import': 'Ctrl+K'}
-    manager.change_root(tmp_path / 'another-library')
-    other = snapshot(manager)
-    dialog.import_earlier_map()
-    assert dialog.draft == {'library.import': 'Ctrl+K'}
-    assert 'folder changed' in dialog.messages[-1]
-    assert snapshot(manager) == other and path.read_bytes() == raw
-
-
-def test_earlier_named_action_alias_remains_explicit_under_a_longer_visible_caption(manager):
-    item = MenuItem(71, 'Publish synchronized EPUB3 / DAISY...')
-    item.carr_command_name = 'publish synchronized epub3'
-    manager.frame.items.append(item)
-    manager.register_menu_command(
-        CommandSpec('audio.publish', 'Publish synchronized EPUB3 and DAISY'), item)
-    path = earlier_keymap(manager,
-        overrides={'library/publish synchronized epub3': 'Ctrl+Shift+P'},
-        originals={'library/publish synchronized epub3': ''})
-    raw = path.read_bytes()
+def test_migration_rechecks_canonical_source_under_its_native_lock(manager, monkeypatch):
+    from carr_library.ui.keyboard_settings import migrate_legacy_keymap
+    path, _ = canonical_shortcuts(manager)
     before = snapshot(manager)
-    dialog = dialog_double(manager)
-    dialog.import_earlier_map()
-    assert dialog.draft == {'audio.publish': 'Ctrl+Shift+P'}
-    assert snapshot(manager) == before and path.read_bytes() == raw
+    actual = manager.store.save
+    changed = None
+    def interleaved(*args, **kwargs):
+        nonlocal changed
+        _, changed = canonical_shortcuts(manager, {'library/import books': 'Ctrl+J'})
+        return actual(*args, **kwargs)
+    monkeypatch.setattr(manager.store, 'save', interleaved)
+    assert not migrate_legacy_keymap(manager, {})
+    assert changed and path.read_bytes() == changed
+    assert snapshot(manager) == before
+    assert 'changed after migration' in manager.load_notice
 
 
-def test_two_earlier_actions_cannot_silently_collapse_into_one_installed_command(manager):
-    from carr_library.keyboard_preferences import import_legacy_keymap
-    path = earlier_keymap(manager,
-        overrides={'library/new library': 'F9', 'legacy/alias': 'F12'},
-        originals={'library/new library': 'Ctrl+N', 'legacy/alias': 'Ctrl+N'})
-    raw = path.read_bytes()
-    before = snapshot(manager)
-    with pytest.raises(KeymapError, match='same installed command'):
-        import_legacy_keymap(path, manager.registry,
-            {'library/new library': ['library.new'], 'legacy/alias': ['library.new']})
-    assert snapshot(manager) == before and path.read_bytes() == raw
+def test_canonical_migration_does_not_overwrite_late_current_settings(manager, monkeypatch):
+    from carr_library.ui.keyboard_settings import migrate_legacy_keymap
+    path, raw = canonical_shortcuts(manager)
+    actual = manager.store.save
+    def interleaved(*args, **kwargs):
+        KeymapStore(manager.store.path).save({'library.import': 'Ctrl+J'}, manager.registry)
+        return actual(*args, **kwargs)
+    monkeypatch.setattr(manager.store, 'save', interleaved)
+    assert not migrate_legacy_keymap(manager, {})
+    assert manager.overrides == {} and 'changed in another window' in manager.load_notice
+    assert KeymapStore(manager.store.path).load() == {'library.import': 'Ctrl+J'}
+    assert path.read_bytes() == raw
 
 
-def test_earlier_help_palette_mapping_follows_its_explicit_canonical_identity(manager):
-    item = MenuItem(81, 'Find a command...')
-    manager.frame.items.append(item)
-    manager.register_menu_command(
-        CommandSpec('commands.find', 'Find a command', default_shortcut='Ctrl+Shift+P'), item)
-    path = earlier_keymap(manager, overrides={'help/find a command': 'F9'},
-                          originals={'help/find a command': 'Ctrl+Shift+P'})
-    raw = path.read_bytes()
-    before = snapshot(manager)
-    dialog = dialog_double(manager)
-    dialog.import_earlier_map()
-    assert dialog.draft == {'commands.find': 'F9'}
-    assert snapshot(manager) == before and path.read_bytes() == raw
+def test_two_older_formats_require_review_instead_of_guessing_which_to_keep(manager):
+    from carr_library.keybindings import Command, KeybindingStore
+    from carr_library.ui.keyboard_settings import migrate_legacy_keymap
+    path, raw = canonical_shortcuts(manager)
+    old = KeybindingStore(manager.store.path.parent)
+    old.save((Command('Library/Import books', 'Import books', 'Ctrl+I'),),
+             {'Library/Import books': 'Ctrl+J'})
+    previous = old.path.read_bytes()
+    assert not migrate_legacy_keymap(manager, {'Library/Import books': 'library.import'})
+    assert not manager.store.path.exists() and manager.overrides == {}
+    assert 'Two older shortcut formats' in manager.load_notice
+    assert path.read_bytes() == raw and old.path.read_bytes() == previous
+
+
+def test_canonical_menu_paths_keep_escaped_ampersands_and_nested_menu_identity(manager):
+    from carr_library.legacy_ui_preferences import current_menu_map, menu_part
+    assert menu_part('&R&&D…\tCtrl+J') == 'r&d'
+    item = MenuItem(81, '&First && second...\tCtrl+J')
+    parent = MenuItem(82, '&Nested…')
+    parent.GetSubMenu = lambda: Menu([item])
+    manager.frame.menu = DynamicMenuBar([('&R&&D', Menu([parent]), True)])
+    manager.register_menu_command(CommandSpec('extension.nested', 'Nested', default_shortcut='Ctrl+J'), item)
+    assert current_menu_map(manager) == {'r&d/nested/first & second': ('extension.nested', 'Ctrl+J')}
+
+
+def test_change_library_migrates_canonical_map_and_keeps_original(manager, tmp_path, monkeypatch):
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(CallAfter=lambda callback, *args: callback(*args)))
+    another = tmp_path / 'another'
+    another.mkdir()
+    old_store = manager.store
+    manager.store = KeymapStore(another / 'keyboard-shortcuts.json')
+    path, raw = canonical_shortcuts(manager)
+    manager.store = old_store
+    manager.change_root(another)
+    assert manager.overrides == {'library.import': 'F24'}
+    assert path.read_bytes() == raw

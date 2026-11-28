@@ -1,4 +1,4 @@
-"""Optional, explicitly approved DOI/ISBN metadata and source acquisition.
+"""Optional, explicitly approved public DOI acquisition.
 
 Importing this package performs no network request and changes no offline policy.
 """

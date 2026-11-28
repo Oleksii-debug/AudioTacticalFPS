@@ -3,8 +3,6 @@
 A separately loaded, approved local tokenizer must have padding and truncation
 disabled. Only the prefixless 128-token MiniLM contract is supported here.
 """
-from .paging import MAX_TIMEOUT_SECONDS
-
 from dataclasses import replace
 from hashlib import sha256
 from time import monotonic
@@ -64,7 +62,6 @@ def source_windows(tokenizer, raw, *, max_windows=MAX_WINDOWS, check=lambda: Non
     return tuple(result)
 
 
-
 def iter_source_windows(tokenizer, raw, *, check=lambda: None, chunk_characters=16_384):
     """Stream complete existing-tokenizer windows without a total count limit.
 
@@ -108,6 +105,7 @@ def iter_source_windows(tokenizer, raw, *, check=lambda: None, chunk_characters=
         begin = end
 
 
+
 def search_windowed(workspace, passages, query, *, tokenizer=None,
                     semantic_ranker=None, limit=20, timeout=5.0,
                     cancelled=lambda: False):
@@ -126,7 +124,7 @@ def search_windowed(workspace, passages, query, *, tokenizer=None,
     if (tokenizer is None or not callable(semantic_ranker) or not callable(cancelled)
             or not isinstance(workspace, str) or not workspace
             or type(limit) is not int or not 1 <= limit <= 100
-            or type(timeout) not in (int, float) or not 0 < timeout <= MAX_TIMEOUT_SECONDS):
+            or type(timeout) not in (int, float) or not 0 < timeout <= 60):
         raise ValueError('invalid semantic window scope or budget')
     deadline = monotonic() + timeout
     latched = False

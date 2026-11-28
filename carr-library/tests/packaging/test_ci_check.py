@@ -3,7 +3,6 @@ import contextlib
 import ctypes
 import importlib.util
 import io
-import json
 import os
 import shutil
 import subprocess
@@ -18,48 +17,30 @@ SCRIPT = Path(__file__).resolve().parents[2] / 'scripts' / 'ci_check.py'
 
 
 class CIEntrypointTests(unittest.TestCase):
-    def run_fixture(self, source, *suites, extra_env=None):
+    def run_fixture(self, source, *suites, extra_env=None, fixture_path='test_sample.py'):
         with tempfile.TemporaryDirectory(prefix='Research Ž ') as temp:
             root = Path(temp) / 'Дослідження'
             (root / 'scripts').mkdir(parents=True)
             shutil.copyfile(SCRIPT, root / 'scripts' / SCRIPT.name)
-            (root / 'test_sample.py').write_text(source, encoding='utf-8')
+            # The standalone runner reuses these exact stdlib-only helpers;
+            # it never imports a source carr_library over an installed package.
+            owners = root / 'src/carr_library/audio'
+            owners.mkdir(parents=True)
+            for name in ('capture_process.py', 'capture_types.py', 'cleanup.py', 'windows_job.py'):
+                shutil.copyfile(SCRIPT.parents[1] / 'src/carr_library/audio' / name,
+                                owners / name)
+            fixture = root / fixture_path
+            fixture.parent.mkdir(parents=True, exist_ok=True)
+            fixture.write_text(source, encoding='utf-8')
             env = dict(os.environ)
             env.update(extra_env or {})
-            return subprocess.run([sys.executable, '-B', str(root / 'scripts' / SCRIPT.name), *suites],
+            return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],
                                   cwd=root, env=env, capture_output=True, text=True, timeout=60)
 
     def test_pass(self):
         result = self.run_fixture('def test_ok(): assert True\n', 'test_sample.py')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('passed=1, failed=0, skipped=0', result.stdout)
-
-    def test_selected_node_executes_actual_case_without_running_other_cases(self):
-        result = self.run_fixture(
-            'def test_selected(): assert True\ndef test_unselected(): assert False\n',
-            'test_sample.py::test_selected')
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn('junit_passed=1, failed=0, skipped=0', result.stdout)
-
-    def test_selected_parameter_keeps_its_identity_and_does_not_collect_all_parameters(self):
-        source = ("import pytest\n@pytest.mark.parametrize('value', [1, 2], ids=['keep', 'reject'])\n"
-                  "def test_parameter(value): assert value == 1\n")
-        result = self.run_fixture(source, 'test_sample.py::test_parameter[keep]')
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn('junit_passed=1, failed=0, skipped=0', result.stdout)
-
-    def test_missing_selected_node_remains_failed_beside_actual_passing_node(self):
-        result = self.run_fixture('def test_ok(): assert True\n',
-                                  'test_sample.py::test_ok', 'test_sample.py::test_missing')
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertIn('Required suites complete: 2; passed=1; failed=1', result.stdout)
-
-    def test_selected_node_cannot_authorize_outside_tree_or_empty_file(self):
-        for selector in ('..::test_ok', '::test_ok', 'test_sample.py::'):
-            with self.subTest(selector=selector):
-                result = self.run_fixture('def test_ok(): assert True\n', selector)
-                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn('missing or out-of-tree', result.stdout)
 
     def test_offline_gate_blocks_connections_and_name_resolution(self):
         source = '''import socket
@@ -168,6 +149,7 @@ def test_parallel_barrier():
                                           '--jobs', workers, 'test_sample.py')
                 self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
 
+
     def _run_report_cleanup_fixture(self, failures, *, timed_out=False):
         spec = importlib.util.spec_from_file_location('cleanup_ci_check', SCRIPT)
         runner = importlib.util.module_from_spec(spec)
@@ -203,7 +185,8 @@ def test_parallel_barrier():
             try:
                 with (mock.patch.object(runner, 'ROOT', root),
                       mock.patch.object(runner, 'tempfile',
-                          types.SimpleNamespace(TemporaryDirectory=report_directory)),
+                          types.SimpleNamespace(TemporaryDirectory=report_directory,
+                                                TemporaryFile=tempfile.TemporaryFile)),
                       mock.patch.object(runner, '_run_test_process', side_effect=completed_child) as child,
                       mock.patch.object(runner, 'sleep'),
                       contextlib.redirect_stdout(output)):
@@ -238,151 +221,15 @@ def test_parallel_barrier():
         self.assertIn('PermissionError', output)
         self.assertNotIn('PASS:', output)
 
-    def test_windows_delayed_descendant_exit_precedes_temporary_cleanup(self):
-        spec = importlib.util.spec_from_file_location('reviewed_ci_check', SCRIPT)
+    def _assert_real_owned_suite_family(self, *, timed_out):
+        spec = importlib.util.spec_from_file_location('reviewed_owned_ci_check', SCRIPT)
         runner = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(runner)
-        held = {'locked': True}
-        closed = []
-        process = types.SimpleNamespace(pid=2468, returncode=None)
-
-        def wait_parent(timeout):
-            if process.returncode is None:
-                raise subprocess.TimeoutExpired('synthetic-suite', timeout)
-            return process.returncode
-
-        def request_termination(*args, **kwargs):
-            self.assertIsNone(process.returncode, 'Capture/termination must precede parent exit')
-            process.returncode = -9
-            # Native termination has been requested, but the descendant still
-            # owns the library handle until its process object is signalled.
-            self.assertTrue(held['locked'])
-            return types.SimpleNamespace(returncode=0)
-
-        def wait_descendant(handle, milliseconds):
-            self.assertEqual(handle, 42)
-            self.assertGreaterEqual(milliseconds, 0)
-            self.assertLessEqual(milliseconds, 10000)
-            self.assertIsNotNone(process.returncode)
-            held['locked'] = False
-            return 0
-
-        process.wait = wait_parent
-        process.kill = lambda: setattr(process, 'returncode', -9)
-        descendants = runner._WindowsDescendants.__new__(runner._WindowsDescendants)
-        descendants._handles = [42]
-        descendants._kernel = types.SimpleNamespace(
-            WaitForSingleObject=wait_descendant,
-            CloseHandle=lambda handle: closed.append(handle) or True,
-        )
-        api = types.SimpleNamespace(**vars(subprocess))
-        api.CREATE_NEW_PROCESS_GROUP = 0x200
-        api.Popen = lambda *args, **kwargs: process
-        api.run = request_termination
-        original_temp = tempfile.TemporaryDirectory
-        directories = []
-
-        @contextlib.contextmanager
-        def temporary_with_open_file_guard(suite):
-            with original_temp(prefix='carr-ci-') as name:
-                directories.append(Path(name))
-                try:
-                    yield name
-                finally:
-                    if held['locked']:
-                        raise PermissionError('A descendant still owns held-library.lock')
-                    self.assertEqual(closed, [42], 'Close wait handles before library removal')
-
-        with original_temp(prefix='CARR delayed exit ') as name:
-            root = Path(name).resolve(strict=True)
-            (root / 'test_wait.py').write_text('def test_wait(): pass\n', encoding='utf-8')
-            output = io.StringIO()
-            with (mock.patch.object(runner, 'ROOT', root),
-                  mock.patch.object(runner, 'os', types.SimpleNamespace(name='nt', environ=os.environ)),
-                  mock.patch.object(runner, 'subprocess', api),
-                  mock.patch.object(runner, '_WindowsDescendants', return_value=descendants),
-                  mock.patch.object(runner, '_report_directory', temporary_with_open_file_guard),
-                  contextlib.redirect_stdout(output)):
-                self.assertFalse(runner.run_suite('test_wait.py'))
-            self.assertIn('TimeoutExpired', output.getvalue())
-            self.assertNotIn('PermissionError', output.getvalue())
-            self.assertTrue(all(not directory.exists() for directory in directories))
-
-    def test_windows_venv_owns_base_interpreter_without_mutating_launch_inputs(self):
-        spec = importlib.util.spec_from_file_location('reviewed_ci_check', SCRIPT)
-        runner = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(runner)
-        selected = r'C:\selected venv\Scripts\python.exe'
-        base = r'C:\Python311\python.exe'
-        environment = {'PYTHONEXECUTABLE': 'unrelated', 'SELECTED': 'preserved'}
-        command = [selected, '-B', '-c', 'pass']
-        process = mock.Mock()
-        process.wait.return_value = 0
-        api = types.SimpleNamespace(**vars(subprocess))
-        api.CREATE_NEW_PROCESS_GROUP = 0x200
-        api.Popen = mock.Mock(return_value=process)
-        with (mock.patch.object(runner, 'os', types.SimpleNamespace(name='nt')),
-              mock.patch.object(runner, 'sys', types.SimpleNamespace(executable=selected,
-                  _base_executable=base, prefix=r'C:\selected venv', base_prefix=r'C:\Python311')),
-              mock.patch.object(runner, 'subprocess', api)):
-            self.assertEqual(runner._run_test_process(command, env=environment), 0)
-        api.Popen.assert_called_once_with([base, '-B', '-c', 'pass'], cwd=runner.ROOT,
-            env={'SELECTED': 'preserved', '__PYVENV_LAUNCHER__': selected}, creationflags=0x200)
-        self.assertEqual(command, [selected, '-B', '-c', 'pass'])
-        self.assertEqual(environment, {'PYTHONEXECUTABLE': 'unrelated', 'SELECTED': 'preserved'})
-        process.wait.assert_called_once_with(timeout=runner.SUITE_TIMEOUT_SECONDS)
-
-    def test_windows_failed_descendant_wait_reaps_parent_closes_all_handles_and_fails(self):
-        spec = importlib.util.spec_from_file_location('reviewed_ci_check', SCRIPT)
-        runner = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(runner)
-        for wait_result in (258, 0xFFFFFFFF):  # timeout and failed native wait
-            with self.subTest(wait_result=wait_result):
-                closed = []
-                process = mock.Mock(pid=2468)
-                descendants = runner._WindowsDescendants.__new__(runner._WindowsDescendants)
-                descendants._handles = [42, 43]
-                descendants._ctypes = types.SimpleNamespace(
-                    WinError=lambda code: OSError(code, 'Native wait failed'), get_last_error=lambda: 6)
-                descendants._kernel = types.SimpleNamespace(
-                    WaitForSingleObject=lambda *args: wait_result,
-                    CloseHandle=lambda handle: closed.append(handle) or True,
-                )
-                api = types.SimpleNamespace(**vars(subprocess))
-                api.run = mock.Mock(return_value=types.SimpleNamespace(returncode=0))
-                with (mock.patch.object(runner, 'os', types.SimpleNamespace(name='nt', environ=os.environ)),
-                      mock.patch.object(runner, 'subprocess', api),
-                      mock.patch.object(runner, '_WindowsDescendants', return_value=descendants)):
-                    with self.assertRaisesRegex(OSError, 'process-tree cleanup failed'):
-                        runner._terminate_process_tree(process)
-                process.wait.assert_called_once_with(timeout=10)
-                self.assertEqual(closed, [42, 43])
-
-    def test_windows_failed_descendant_capture_still_terminates_parent_and_fails(self):
-        spec = importlib.util.spec_from_file_location('reviewed_ci_check', SCRIPT)
-        runner = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(runner)
-        process = mock.Mock(pid=2468)
-        api = types.SimpleNamespace(**vars(subprocess))
-        api.run = mock.Mock(return_value=types.SimpleNamespace(returncode=0))
-        with (mock.patch.object(runner, 'os', types.SimpleNamespace(name='nt', environ=os.environ)),
-              mock.patch.object(runner, 'subprocess', api),
-              mock.patch.object(runner, '_WindowsDescendants', side_effect=OSError('Capture denied'))):
-            with self.assertRaisesRegex(OSError, 'process-tree cleanup failed'):
-                runner._terminate_process_tree(process)
-        api.run.assert_called_once()
-        process.kill.assert_called_once()
-        process.wait.assert_called_once_with(timeout=10)
-
-    def test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed(self):
-        spec = importlib.util.spec_from_file_location('reviewed_ci_check', SCRIPT)
-        runner = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(runner)
-        original_popen = subprocess.Popen
+        owner = runner._process_owner()
+        original_start = owner.start_owned_process
         original_temp = tempfile.TemporaryDirectory
         processes, directories, observed = [], [], {}
-        kernel = None
-        previous_subreaper = None
+        kernel, libc, previous_subreaper = None, None, None
         if os.name == 'nt':
             from ctypes import wintypes
             kernel = ctypes.WinDLL('kernel32', use_last_error=True)
@@ -390,84 +237,63 @@ def test_parallel_barrier():
             kernel.OpenProcess.restype = wintypes.HANDLE
             kernel.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
             kernel.WaitForSingleObject.restype = wintypes.DWORD
-            kernel.TerminateProcess.argtypes = [wintypes.HANDLE, wintypes.UINT]
-            kernel.TerminateProcess.restype = wintypes.BOOL
             kernel.CloseHandle.argtypes = [wintypes.HANDLE]
             kernel.CloseHandle.restype = wintypes.BOOL
         elif sys.platform.startswith('linux'):
-            # Adopt/reap this synthetic grandchild even in containers whose
-            # PID1 does not promptly reap orphans. Restore the previous setting.
             libc = ctypes.CDLL(None, use_errno=True)
             previous_subreaper = ctypes.c_int()
             self.assertEqual(libc.prctl(37, ctypes.byref(previous_subreaper), 0, 0, 0), 0)
-        with original_temp(prefix='CARR timeout Ž ') as temporary:
-            root = Path(temporary).resolve(strict=True)
+        with original_temp(prefix='CARR owned suite Україна ') as temporary:
+            root = Path(temporary).resolve()
             marker = root / 'descendant.pid'
+            # Existence acknowledges a complete, closed PID record. A direct
+            # write_text exposes an empty marker before its first write.
             (root / 'descendant.py').write_text(
                 "from pathlib import Path\nimport os,sys,time\n"
                 "held = open(sys.argv[1], 'wb')\n"
                 "marker = Path(sys.argv[2])\n"
-                "staged = marker.with_suffix('.pending')\n"
+                "staged = marker.with_name(marker.name + '.pending')\n"
                 "with staged.open('x', encoding='ascii') as stream:\n"
-                "    marker.with_suffix('.starting').touch()\n"
-                "    deadline = time.monotonic() + 30\n"
-                "    while not marker.with_suffix('.publish').exists():\n"
-                "        if time.monotonic() >= deadline: raise TimeoutError('Readiness was not acknowledged')\n"
-                "        time.sleep(.01)\n"
                 "    stream.write(str(os.getpid()))\n"
-                "    stream.flush()\n"
-                "    os.fsync(stream.fileno())\n"
+                "    stream.flush(); os.fsync(stream.fileno())\n"
                 "os.replace(staged, marker)\n"
                 "while True: time.sleep(1)\n", encoding='utf-8')
-            (root / 'test_timeout.py').write_text(
-                "from pathlib import Path\nimport json,os,pytest,subprocess,sys,time\n"
-                "def test_wait(tmp_path):\n"
-                "    (Path.cwd()/'suite-owner.json').write_text(json.dumps(dict(pid=os.getpid(),\n"
-                "        executable=sys.executable, prefix=sys.prefix, pytest=pytest.__file__)), encoding='utf-8')\n"
-                "    subprocess.Popen([sys.executable, '-B', str(Path.cwd()/'descendant.py'),\n"
+            wait = ("    while True: time.sleep(1)\n" if timed_out else
+                    "    while not (Path.cwd()/'descendant.pid').exists(): time.sleep(.01)\n")
+            (root / 'test_owned.py').write_text(
+                "from pathlib import Path\nimport subprocess,sys,time\n"
+                "def test_worker(tmp_path):\n"
+                "    subprocess.Popen([sys.executable, str(Path.cwd()/'descendant.py'),\n"
                 "        str(tmp_path/'held-library.lock'), str(Path.cwd()/'descendant.pid')],\n"
                 "        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)\n"
-                "    while True: time.sleep(1)\n", encoding='utf-8')
+                + wait, encoding='utf-8')
             (root / 'test_ok.py').write_text('def test_ok(): assert True\n', encoding='utf-8')
 
-            def observe_started_descendant(*args, **kwargs):
-                process = original_popen(*args, **kwargs)
+            def observe_started_descendant(command, **kwargs):
+                process = original_start(command, **kwargs)
                 processes.append(process)
-                if Path(args[0][-1]).name != 'test_timeout.py':
-                    return process
                 try:
+                    if Path(command[-1]).name != 'test_owned.py':
+                        return process
                     deadline = time.monotonic() + 30
-                    # Exercise the real creation/write gap deterministically. The
-                    # PID is published only after its staged stream is closed; mere
-                    # existence of that empty staging file cannot admit the suite.
-                    while not marker.with_suffix('.starting').exists():
-                        self.assertIsNone(process.poll(), 'Synthetic pytest exited before starting its child')
-                        self.assertLess(time.monotonic(), deadline, 'Synthetic child did not stage readiness')
-                        time.sleep(.02)
-                    self.assertEqual(marker.with_suffix('.pending').read_bytes(), b'')
-                    self.assertFalse(marker.exists())
-                    marker.with_suffix('.publish').touch()
                     while not marker.exists():
-                        self.assertIsNone(process.poll(), 'Synthetic pytest exited before starting its child')
-                        self.assertLess(time.monotonic(), deadline, 'Synthetic child did not start')
-                        time.sleep(.02)
+                        self.assertIsNone(process.poll(), 'Pytest exited before its descendant started')
+                        self.assertLess(time.monotonic(), deadline, 'Synthetic descendant did not start')
+                        time.sleep(.01)
                     pid = int(marker.read_text(encoding='ascii'))
                     observed['pid'] = pid
-                    observed['suite'] = json.loads((root / 'suite-owner.json').read_text(encoding='utf-8'))
                     if kernel is not None:
-                        handle = kernel.OpenProcess(0x100001, False, pid)  # SYNCHRONIZE | TERMINATE
+                        handle = kernel.OpenProcess(0x100000, False, pid)  # SYNCHRONIZE only
                         self.assertTrue(handle, ctypes.get_last_error())
                         observed['handle'] = handle
-                        self.assertEqual(kernel.WaitForSingleObject(handle, 0), 258)  # alive
+                        self.assertEqual(kernel.WaitForSingleObject(handle, 0), 258)
                     else:
-                        self.assertEqual(os.getpgid(process.pid), process.pid)
                         self.assertEqual(os.getpgid(pid), process.pid)
+                        self.assertEqual(os.getpgid(process.pid), process.pid)
+                    return process
                 except BaseException:
-                    # The observing Popen wrapper has not transferred ownership
-                    # to the runner yet. Clean up its real tree on setup errors.
-                    runner._terminate_process_tree(process)
+                    owner.stop_owned_process(process)
                     raise
-                return process
 
             def tracked_temporary(*args, **kwargs):
                 directory = original_temp(*args, dir=root, **kwargs)
@@ -476,236 +302,431 @@ def test_parallel_barrier():
 
             real_run_suite = runner.run_suite
 
-            def with_test_deadline(suite):
-                if suite == 'test_timeout.py':
-                    # Startup is acknowledged by the real descendant first;
-                    # only the wait budget is shortened, never termination.
+            def with_test_deadline(suite, **kwargs):
+                if suite == 'test_owned.py' and timed_out:
+                    # The observer acknowledges a live real descendant before
+                    # this wait starts; cancellation cannot preempt admission.
                     with mock.patch.object(runner, 'SUITE_TIMEOUT_SECONDS', .15):
-                        return real_run_suite(suite)
-                return real_run_suite(suite)
+                        return real_run_suite(suite, **kwargs)
+                return real_run_suite(suite, **kwargs)
 
-            subprocess_api = types.SimpleNamespace(**vars(subprocess))
-            subprocess_api.Popen = observe_started_descendant
+            observed_owner = types.SimpleNamespace(
+                start_owned_process=observe_started_descendant,
+                stop_owned_process=owner.stop_owned_process)
             output = io.StringIO()
             try:
                 if previous_subreaper is not None:
                     self.assertEqual(libc.prctl(36, 1, 0, 0, 0), 0)
                 with (mock.patch.object(runner, 'ROOT', root),
-                      mock.patch.object(runner, 'subprocess', subprocess_api),
-                      mock.patch.object(runner, 'tempfile', types.SimpleNamespace(TemporaryDirectory=tracked_temporary)),
+                      mock.patch.object(runner, '_process_owner', return_value=observed_owner),
+                      mock.patch.object(runner, 'tempfile',
+                          types.SimpleNamespace(TemporaryDirectory=tracked_temporary,
+                                                TemporaryFile=tempfile.TemporaryFile)),
                       mock.patch.object(runner, 'run_suite', side_effect=with_test_deadline),
-                      mock.patch.object(sys, 'argv', ['ci_check.py', 'test_timeout.py', 'test_ok.py']),
+                      mock.patch.object(sys, 'argv', ['ci_check.py', 'test_owned.py', 'test_ok.py']),
                       contextlib.redirect_stdout(output)):
                     result = runner.main()
-                self.assertEqual(result, 1, output.getvalue())
-                self.assertIn('TimeoutExpired', output.getvalue())
-                self.assertIn('Required suites complete: 2; passed=1; failed=1', output.getvalue())
+                self.assertEqual(result, 1 if timed_out else 0, output.getvalue())
+                if timed_out:
+                    self.assertIn('TimeoutExpired', output.getvalue())
+                    self.assertIn('Required suites complete: 2; passed=1; failed=1', output.getvalue())
+                else:
+                    self.assertIn('Required suites complete: 2; passed=2; failed=0', output.getvalue())
                 self.assertEqual(len(directories), 2)
                 self.assertTrue(all(not directory.exists() for directory in directories))
-                self.assertTrue(all(process.returncode is not None for process in processes))
-                import pytest
-                self.assertEqual(observed['suite']['pid'], processes[0].pid)
-                self.assertEqual(os.path.normcase(observed['suite']['executable']), os.path.normcase(sys.executable))
-                self.assertEqual(os.path.normcase(observed['suite']['prefix']), os.path.normcase(sys.prefix))
-                self.assertEqual(os.path.normcase(observed['suite']['pytest']), os.path.normcase(pytest.__file__))
+                self.assertTrue(all(process.poll() is not None for process in processes))
+                self.assertTrue(all(process._carr_family_quiescent for process in processes))
                 if kernel is not None:
-                    self.assertEqual(kernel.WaitForSingleObject(observed['handle'], 5000), 0)
-                elif previous_subreaper is not None:
-                    deadline = time.monotonic() + 5
-                    while True:
-                        pid, status = os.waitpid(observed['pid'], os.WNOHANG)
-                        if pid:
-                            observed['reaped'] = True
-                            self.assertTrue(os.WIFSIGNALED(status))
-                            break
-                        self.assertLess(time.monotonic(), deadline, 'Descendant survived suite timeout')
-                        time.sleep(.02)
+                    # Cleanup promised quiescence before returning, not eventual
+                    # disappearance after the report/library has been removed.
+                    self.assertEqual(kernel.WaitForSingleObject(observed['handle'], 0), 0)
                 else:
-                    deadline = time.monotonic() + 5
-                    while True:
-                        try:
-                            os.kill(observed['pid'], 0)
-                        except ProcessLookupError:
-                            break
-                        self.assertLess(time.monotonic(), deadline, 'Descendant survived suite timeout')
-                        time.sleep(.02)
+                    self.assertTrue(owner._posix_group_quiescent(processes[0].pid))
+                    if previous_subreaper is not None:
+                        pid, status = os.waitpid(observed['pid'], 0)
+                        observed['reaped'] = True
+                        self.assertEqual(pid, observed['pid'])
+                        self.assertTrue(os.WIFSIGNALED(status))
             finally:
-                # A failing regression must not leave its own synthetic worker.
-                if kernel is not None and observed.get('handle'):
-                    if kernel.WaitForSingleObject(observed['handle'], 0) == 258:
-                        kernel.TerminateProcess(observed['handle'], 1)
-                        kernel.WaitForSingleObject(observed['handle'], 5000)
-                    kernel.CloseHandle(observed['handle'])
-                elif observed.get('pid') and not observed.get('reaped'):
-                    try:
-                        os.kill(observed['pid'], 9)
-                    except ProcessLookupError:
-                        pass
+                # Use the same private-family owners on assertion failure too.
                 for process in processes:
-                    if process.poll() is None:
-                        process.kill()
-                    process.wait(timeout=5)
+                    owner.stop_owned_process(process)
+                if kernel is not None and observed.get('handle'):
+                    kernel.CloseHandle(observed['handle'])
                 if previous_subreaper is not None:
-                    if observed.get('pid') and not observed.get('reaped'):
-                        os.waitpid(observed['pid'], 0)
-                    libc.prctl(36, previous_subreaper.value, 0, 0, 0)
+                    try:
+                        if observed.get('pid') and not observed.get('reaped'):
+                            os.waitpid(observed['pid'], 0)
+                    finally:
+                        libc.prctl(36, previous_subreaper.value, 0, 0, 0)
+
+    def test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed(self):
+        self._assert_real_owned_suite_family(timed_out=True)
+
+    def test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup(self):
+        self._assert_real_owned_suite_family(timed_out=False)
+
+    def test_numeric_loopback_requires_the_explicit_fixture_path(self):
+        result = self.run_fixture('def test_ok(): assert True\n',
+                                  '--allow-loopback', 'test_sample.py')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('limited to the explicit local planning/translation and signed-update TLS fixtures', result.stdout)
+
+    def test_inherited_loopback_environment_does_not_change_default_offline_policy(self):
+        source = """import socket,pytest
+def test_offline():
+    with pytest.raises(OSError, match='disabled during offline verification'):
+        socket.create_connection(('127.0.0.1', 1))
+"""
+        result = self.run_fixture(source, 'test_sample.py', extra_env={'CARR_CI_ALLOW_LOOPBACK': '1'})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings(self):
+        source = """import socket,pytest
+def test_local_only():
+    with socket.socket() as server:
+        server.bind(('127.0.0.1', 0))
+        server.listen(1)
+        with socket.create_connection(server.getsockname(), timeout=2) as client:
+            with server.accept()[0] as accepted:
+                client.sendall(b'fixture')
+                assert accepted.recv(7) == b'fixture'
+    for denied in (
+            lambda: socket.getaddrinfo('example.invalid', 443),
+            lambda: socket.getaddrinfo('localhost', 80),
+            lambda: socket.gethostbyname('127.0.0.1'),
+            lambda: socket.socket().bind(('0.0.0.0', 0)),
+            lambda: socket.create_connection(('192.0.2.1', 80), timeout=.1)):
+        with pytest.raises(OSError, match='disabled during offline verification'):
+            denied()
+"""
+        for path in ('tests/loopback/test_local_planning.py',
+                     'tests/loopback/test_translation_local_adapter.py'):
+            with self.subTest(path=path):
+                result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
-class CISuiteTimeoutTests(unittest.TestCase):
-    @staticmethod
-    def runner():
-        spec = importlib.util.spec_from_file_location('budget_ci_check', SCRIPT)
+    def test_owned_runner_accepts_probe_directory_and_explicit_timeout(self):
+        spec = importlib.util.spec_from_file_location('explicit_probe_ci_check', SCRIPT)
         runner = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(runner)
-        return runner
-
-    def test_only_the_exact_selected_node_receives_its_explicit_budget(self):
-        selected = 'test_sample.py::test_parameter[value=long]'
-        other = 'test_sample.py::test_parameter[value=short]'
-        for jobs in (1, 2):
-            with self.subTest(jobs=jobs):
-                runner = self.runner()
-                self.assertEqual(runner.SUITE_TIMEOUT_SECONDS, 600)
-                argv = ['ci_check.py', '--jobs', str(jobs), '--diagnostics',
-                        '--suite-timeout', selected + '=900', selected, other]
-                with (mock.patch.object(sys, 'argv', argv),
-                      mock.patch.object(runner, 'run_suite', return_value=True) as run,
-                      contextlib.redirect_stdout(io.StringIO())):
-                    self.assertEqual(runner.main(), 0)
-                self.assertCountEqual(run.call_args_list, [
-                    mock.call(selected, diagnostics=True, timeout_seconds=900),
-                    mock.call(other, diagnostics=True),
-                ])
-                self.assertEqual(runner.SUITE_TIMEOUT_SECONDS, 600)
-
-    def test_invalid_or_unselected_overrides_never_start_a_suite(self):
-        invalid = [
-            ['--suite-timeout', 'test_sample.py=0'],
-            ['--suite-timeout', 'test_sample.py=-1'],
-            ['--suite-timeout', 'test_sample.py=1801'],
-            ['--suite-timeout', 'test_sample.py=1.5'],
-            ['--suite-timeout', 'test_sample.py=nan'],
-            ['--suite-timeout', 'test_sample.py='],
-            ['--suite-timeout', '=900'],
-            ['--suite-timeout', 'test_sample.py'],
-            ['--suite-timeout', 'missing.py=900'],
-            ['--suite-timeout', 'test_sample.py::test_one=900'],
-            ['--suite-timeout', 'test_sample.py=900', '--suite-timeout', 'test_sample.py=900'],
-        ]
-        for options in invalid:
-            with self.subTest(options=options):
-                runner = self.runner()
-                argv = ['ci_check.py', *options, 'test_sample.py']
-                with (mock.patch.object(sys, 'argv', argv),
-                      mock.patch.object(runner, 'run_suite') as run,
-                      contextlib.redirect_stderr(io.StringIO()),
-                      self.assertRaises(SystemExit) as error):
-                    runner.main()
-                self.assertEqual(error.exception.code, 2)
-                run.assert_not_called()
-
-    def test_invalid_direct_budget_never_creates_a_process(self):
-        runner = self.runner()
-        for value in (True, False, 0, -1, 1801, .5, float('inf'), '900'):
-            with self.subTest(value=value), mock.patch.object(runner.subprocess, 'Popen') as popen:
-                with self.assertRaises(ValueError):
-                    runner._run_test_process([sys.executable, '-c', 'pass'],
-                                             env=os.environ, timeout_seconds=value)
-                popen.assert_not_called()
-
-    def test_override_preserves_actual_skip_failure_empty_and_xfail_refusals(self):
-        cases = [
-            ('import pytest\n@pytest.mark.skip\ndef test_skip(): pass\n', 'skipped=1'),
-            ('def test_bad(): assert False\n', 'failed=1'),
-            ('# no tests\n', 'pytest_exit=5'),
-            ("import pytest\n@pytest.mark.xfail(reason='unfinished')\ndef test_xfail(): assert False\n",
-             'FAIL: pytest reported XFAIL or XPASS'),
-        ]
-        fixture = CIEntrypointTests()
-        for source, expected in cases:
-            with self.subTest(expected=expected):
-                result = fixture.run_fixture(source, '--suite-timeout',
-                                             'test_sample.py=10', 'test_sample.py')
-                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-                self.assertIn(expected, result.stdout + result.stderr)
-
-    def test_actual_selected_budget_preserves_other_deadlines_and_owned_cleanup(self):
-        import threading
-
-        runner = self.runner()
-        original_popen = subprocess.Popen
-        processes, release_threads = [], []
-        with tempfile.TemporaryDirectory(prefix='CARR suite budgets Ž ') as temporary:
-            root = Path(temporary).resolve(strict=True)
-            for name in ('default', 'allowed', 'expired'):
-                (root / f'test_{name}.py').write_text(
-                    "from pathlib import Path\nimport time\n"
-                    "def test_wait():\n"
-                    f"    ready = Path.cwd() / '{name}.ready'\n"
-                    f"    release = Path.cwd() / '{name}.release'\n"
-                    f"    done = Path.cwd() / '{name}.done'\n"
-                    "    ready.write_text('actual pytest case', encoding='utf-8')\n"
-                    "    while not release.exists(): time.sleep(.01)\n"
-                    "    done.write_text('actual completion', encoding='utf-8')\n",
-                    encoding='utf-8')
-
-            def observed_popen(command, *args, **kwargs):
-                process = original_popen(command, *args, **kwargs)
+        owner = runner._process_owner()
+        observed, processes = {}, []
+        with tempfile.TemporaryDirectory(prefix='CARR probe Україна ') as temporary:
+            root = Path(temporary).resolve()
+            marker = root / 'actual-working-directory.txt'
+            def started(command, **options):
+                observed['cwd'] = options['cwd']
+                process = owner.start_owned_process(command, **options)
                 processes.append(process)
-                name = Path(command[-1]).stem.removeprefix('test_')
-                ready = root / f'{name}.ready'
-                try:
-                    deadline = time.monotonic() + 20
-                    while not ready.exists():
-                        self.assertIsNone(process.poll(), 'The actual case exited before its readiness marker')
-                        self.assertLess(time.monotonic(), deadline, 'The actual case never became ready')
-                        time.sleep(.01)
-                    if name == 'allowed':
-                        def release():
-                            # The unchanged default budget is shorter than this
-                            # real wait. Only the exact selected case may finish.
-                            time.sleep(.4)
-                            (root / 'allowed.release').touch()
-                        thread = threading.Thread(target=release)
-                        release_threads.append(thread)
-                        thread.start()
-                    return process
-                except BaseException:
-                    runner._terminate_process_tree(process)
-                    raise
+                def wait(*, timeout):
+                    observed['timeout'] = timeout
+                    return process.wait(timeout=timeout)
+                return types.SimpleNamespace(process=process, wait=wait)
+            def stopped(wrapper):
+                owner.stop_owned_process(wrapper.process)
+            instrumented = types.SimpleNamespace(start_owned_process=started,
+                                                  stop_owned_process=stopped)
+            command = [sys.executable, '-I', '-B', '-c',
+                       'from pathlib import Path; import sys; '
+                       'Path(sys.argv[1]).write_text(str(Path.cwd().resolve()), encoding="utf-8")',
+                       str(marker)]
+            original_deadline = runner.SUITE_TIMEOUT_SECONDS
+            with mock.patch.object(runner, '_process_owner', return_value=instrumented):
+                result = runner._run_test_process(command, env=dict(os.environ),
+                                                  cwd=root, timeout=20)
+            self.assertEqual(result, 0)
+            self.assertEqual(marker.read_text(encoding='utf-8'), str(root))
+            self.assertEqual(observed['cwd'], root)
+            self.assertGreater(observed['timeout'], 0)
+            self.assertLessEqual(observed['timeout'], runner.PROCESS_LOG_POLL_SECONDS)
+            self.assertEqual(runner.SUITE_TIMEOUT_SECONDS, original_deadline)
+            self.assertEqual(len(processes), 1)
+            self.assertTrue(processes[0]._carr_family_quiescent)
 
-            api = types.SimpleNamespace(**vars(subprocess))
-            api.Popen = observed_popen
-            output = io.StringIO()
-            argv = ['ci_check.py',
-                    '--suite-timeout', 'test_allowed.py=5',
-                    '--suite-timeout', 'test_expired.py=1',
-                    'test_default.py', 'test_allowed.py', 'test_expired.py']
+
+
+    def _actual_pipe_parent(self, mode):
+        """The outer real child has PIPE handles, as pwsh Tee/GitHub do."""
+        spec = importlib.util.spec_from_file_location('spool_parent_ci_check', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        owner = runner._process_owner()
+        program = r"""
+import importlib.util, json, os, stat, subprocess, sys, time, types
+from pathlib import Path
+spec = importlib.util.spec_from_file_location('actual_pipe_ci_check', sys.argv[1])
+runner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(runner)
+root, mode = Path(sys.argv[2]).resolve(), sys.argv[3]
+assert not stat.S_ISREG(os.fstat(1).st_mode)
+assert not stat.S_ISREG(os.fstat(2).st_mode)
+actual = runner._process_owner()
+marker = root / 'worker-ready'
+spools, children, relays = [], [], []
+quiet = [False]
+if mode.startswith('close-'):
+    create_spool = runner.tempfile.TemporaryFile
+    class CloseFailure:
+        def __init__(self, stream):
+            self.stream = stream
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+        def close(self):
+            self.stream.close()
+            raise PermissionError('fixture after actual spool close')
+    runner.tempfile = types.SimpleNamespace(
+        TemporaryFile=lambda *args, **kwargs: CloseFailure(create_spool(*args, **kwargs)))
+child = root / 'worker.py'
+child.write_text(
+    "import os,stat,sys,time\nfrom pathlib import Path\n"
+    "assert stat.S_ISREG(os.fstat(1).st_mode)\n"
+    "assert stat.S_ISREG(os.fstat(2).st_mode)\n"
+    "Path(sys.argv[1]).write_text('ready', encoding='ascii')\n"
+    "mode = sys.argv[2]\n"
+    "if mode in ('success', 'close-success'):\n"
+    "    os.write(1, b'owned stdout\\n'); os.write(2, b'owned stderr\\n')\n"
+    "elif mode.startswith('grow-'):\n"
+    "    descriptor = 1 if mode == 'grow-stdout' else 2\n"
+    "    while True:\n"
+    "        os.write(descriptor, b'x' * 64); time.sleep(.001)\n"
+    "else:\n"
+    "    while True: time.sleep(.05)\n",
+    encoding='utf-8')
+
+def started(command, **options):
+    selected = (options['stdout'], options['stderr'])
+    assert all(stat.S_ISREG(os.fstat(item.fileno()).st_mode) for item in selected)
+    spools.extend(selected)
+    process = actual.start_owned_process(command, **options)
+    children.append(process)
+    try:
+        deadline = time.monotonic() + 20
+        while not marker.exists():
+            assert process.poll() is None
+            assert time.monotonic() < deadline
+            time.sleep(.005)
+    except BaseException:
+        actual.stop_owned_process(process)
+        raise
+    if mode in ('keyboard', 'exit', 'close-keyboard', 'close-exit'):
+        def interrupted(*, timeout):
+            if mode in ('keyboard', 'close-keyboard'):
+                raise KeyboardInterrupt('fixture interrupted wait')
+            raise SystemExit(73)
+        return types.SimpleNamespace(real=process, wait=interrupted)
+    return process
+
+def stopped(process):
+    real = getattr(process, 'real', process)
+    assert all(not item.closed for item in spools)
+    actual.stop_owned_process(real)
+    assert real._carr_family_quiescent
+    assert all(not item.closed for item in spools)
+    quiet[0] = True
+
+relay = runner._relay_process_log
+def relayed(stream, descriptor):
+    assert quiet[0], 'Output was read before the owned family settled.'
+    assert not stream.closed
+    relays.append(descriptor)
+    return relay(stream, descriptor)
+
+runner._process_owner = lambda: types.SimpleNamespace(
+    start_owned_process=started, stop_owned_process=stopped)
+runner._relay_process_log = relayed
+runner.PROCESS_LOG_LIMIT_BYTES = 512
+runner.PROCESS_LOG_POLL_SECONDS = .01
+expected_error = {'grow-stdout': RuntimeError, 'grow-stderr': RuntimeError,
+                  'deadline': subprocess.TimeoutExpired,
+                  'keyboard': KeyboardInterrupt, 'exit': SystemExit,
+                  'close-deadline': subprocess.TimeoutExpired,
+                  'close-keyboard': KeyboardInterrupt, 'close-exit': SystemExit,
+                  'close-success': PermissionError}.get(mode)
+try:
+    try:
+        result = runner._run_test_process(
+            [sys.executable, '-I', '-B', str(child), str(marker), mode],
+            env=dict(os.environ), cwd=root, timeout=.15 if mode in ('deadline', 'close-deadline') else 10)
+    except BaseException as error:
+        assert expected_error is not None and isinstance(error, expected_error), repr(error)
+        if mode.startswith('grow-'):
+            assert mode[5:] in str(error) and 'bounded output' in str(error)
+        if mode in ('deadline', 'close-deadline'):
+            assert error.timeout == .15
+        if mode in ('exit', 'close-exit'):
+            assert error.code == 73
+        if mode.startswith('close-') and mode != 'close-success':
+            assert any('log close also failed' in note for note in error.__notes__)
+    else:
+        assert expected_error is None and result == 0
+    assert quiet[0] and len(children) == 1
+    assert all(item.closed for item in spools)
+    assert children[0].poll() is not None and children[0]._carr_family_quiescent
+    assert relays == ([] if mode in ('keyboard', 'exit', 'close-keyboard', 'close-exit') else [1, 2])
+    print('\nSPOOL_RESULT=' + json.dumps({'mode': mode, 'quiet': True, 'closed': True}))
+finally:
+    for process in children:
+        actual.stop_owned_process(process)
+"""
+        with tempfile.TemporaryDirectory(prefix='CARR pipe parent Україна ') as temporary:
             try:
-                with (mock.patch.object(runner, 'ROOT', root),
-                      mock.patch.object(runner, 'SUITE_TIMEOUT_SECONDS', .1),
-                      mock.patch.object(runner, 'subprocess', api),
-                      mock.patch.object(sys, 'argv', argv),
-                      contextlib.redirect_stdout(output)):
-                    result = runner.main()
-                self.assertEqual(result, 1, output.getvalue())
-                self.assertEqual(len(processes), 3)
-                self.assertTrue(all(process.returncode is not None for process in processes))
-                self.assertTrue((root / 'allowed.done').is_file())
-                self.assertFalse((root / 'default.done').exists())
-                self.assertFalse((root / 'expired.done').exists())
-                self.assertEqual(output.getvalue().count('TimeoutExpired:'), 2)
-                self.assertIn('PASS: test_allowed.py: junit_passed=1, failed=0, skipped=0',
-                              output.getvalue())
-                self.assertIn('Required suites complete: 3; passed=1; failed=2', output.getvalue())
-            finally:
-                for thread in release_threads:
-                    thread.join(timeout=5)
-                    self.assertFalse(thread.is_alive())
-                for process in processes:
-                    if process.poll() is None:
-                        runner._terminate_process_tree(process)
-                    process.wait(timeout=5)
+                result = owner.run_process(
+                    [sys.executable, '-I', '-B', '-c', program, str(SCRIPT),
+                     str(Path(temporary).resolve()), mode],
+                    env=dict(os.environ), cwd=temporary, owned_tree=True,
+                    allow_failure=True,
+                    budget=owner.AudioBudget(timeout=45, max_log_bytes=1024 * 1024))
+            except BaseException as error:
+                if getattr(error, 'cleanup_owner', None) is not None:
+                    owner.wait_for_cleanup(error)
+                raise
+            self.assertEqual(result.returncode, 0,
+                             result.stdout.decode('utf-8', 'backslashreplace') +
+                             result.stderr.decode('utf-8', 'backslashreplace'))
+            self.assertIn(b'SPOOL_RESULT=', result.stdout)
+            self.assertLess(len(result.stdout) + len(result.stderr), 4096)
+            return result
+
+    def test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence(self):
+        result = self._actual_pipe_parent('success')
+        self.assertIn(b'owned stdout\n', result.stdout)
+        self.assertIn(b'owned stderr\n', result.stderr)
+
+    def test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close(self):
+        for mode in ('grow-stdout', 'grow-stderr'):
+            with self.subTest(mode=mode):
+                self._actual_pipe_parent(mode)
+
+    def test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup(self):
+        self._actual_pipe_parent('deadline')
+
+    def test_control_signals_propagate_only_after_real_spooled_child_quiescence(self):
+        for mode in ('keyboard', 'exit'):
+            with self.subTest(mode=mode):
+                self._actual_pipe_parent(mode)
+
+
+
+    def test_actual_spool_close_errors_preserve_timeout_and_control_signals(self):
+        for mode in ('close-deadline', 'close-keyboard', 'close-exit'):
+            with self.subTest(mode=mode):
+                self._actual_pipe_parent(mode)
+
+    def test_actual_spool_close_error_cannot_turn_success_into_a_pass(self):
+        self._actual_pipe_parent('close-success')
+
+
+class InstalledIdentityTests(unittest.TestCase):
+    def setUp(self):
+        import runpy
+        self.temporary = tempfile.TemporaryDirectory(prefix='CARR identity Україна ')
+        self.addCleanup(self.temporary.cleanup)
+        root = Path(self.temporary.name)
+        self.checkout, self.installed = root / 'checkout', root / 'installed'
+        self.checkout.mkdir()
+        self.selected = {'carr_library': self.installed / 'carr_library',
+                         'bootstrap': self.installed / 'bootstrap'}
+        (self.checkout / 'pyproject.toml').write_text(
+            '[tool.setuptools]\npackages = ["carr_library", "carr_library.ingest", '
+            '"bootstrap", "bootstrap.vendor"]\n', encoding='utf-8')
+        modules = {'src/carr_library/__init__.py': '',
+                   'src/carr_library/ingest/__init__.py': '',
+                   'src/carr_library/ingest/actual.py': 'VALUE = 7\n',
+                   'bootstrap/__init__.py': '',
+                   'bootstrap/vendor/__init__.py': ''}
+        for name, content in modules.items():
+            source = self.checkout / name
+            source.parent.mkdir(parents=True, exist_ok=True)
+            source.write_text(content, encoding='utf-8')
+            relative = name.removeprefix('src/')
+            target = self.installed / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+        probe = self.checkout / 'bootstrap/semantic_compat/probe.py'
+        probe.parent.mkdir()
+        probe.write_text('raise AssertionError("developer probe is not shipped")\n', encoding='utf-8')
+        namespace = {}
+        exec(runpy.run_path(str(SCRIPT))['INSTALLED_IDENTITY'], namespace)
+        self.verify = namespace['verify_packaged_python']
+
+    def test_declared_wheel_python_excludes_unshipped_developer_probe(self):
+        self.assertEqual(self.verify(self.checkout, self.selected), 5)
+
+    def test_changed_shipped_python_is_rejected(self):
+        path = self.selected['carr_library'] / 'ingest/actual.py'
+        path.write_text('VALUE = 8\n', encoding='utf-8')
+        with self.assertRaisesRegex(SystemExit, 'differs from the tested source'):
+            self.verify(self.checkout, self.selected)
+
+    def test_missing_shipped_python_is_rejected(self):
+        (self.selected['carr_library'] / 'ingest/actual.py').unlink()
+        with self.assertRaisesRegex(SystemExit, 'inventory differs'):
+            self.verify(self.checkout, self.selected)
+
+    def test_unexpected_installed_python_is_rejected(self):
+        extra = self.selected['bootstrap'] / 'semantic_compat/probe.py'
+        extra.parent.mkdir()
+        extra.write_text('VALUE = 7\n', encoding='utf-8')
+        with self.assertRaisesRegex(SystemExit, 'unexpected='):
+            self.verify(self.checkout, self.selected)
+
+    def test_source_shadowing_is_rejected(self):
+        self.selected['carr_library'] = self.checkout / 'src/carr_library'
+        with self.assertRaisesRegex(SystemExit, 'source-shadowed'):
+            self.verify(self.checkout, self.selected)
+
+    def test_missing_application_root_cannot_shrink_installed_verification(self):
+        del self.selected['bootstrap']
+        with self.assertRaisesRegex(SystemExit, 'both application package roots'):
+            self.verify(self.checkout, self.selected)
+
+
+    def _sync_probe_child(self, *, change_installed=False):
+        import runpy
+        import xml.etree.ElementTree as ET
+        namespace = runpy.run_path(str(SCRIPT.with_name('installed_sync_probe.py')))
+        runner = runpy.run_path(str(SCRIPT))['PYTEST_CHILD']
+        target = self.checkout.parent / 'isolated-sync-Україна'
+        (target / 'tests').mkdir(parents=True)
+        (target / 'pytest.ini').write_text('[pytest]\n', encoding='utf-8')
+        (target / 'tests/test_origin.py').write_text(
+            "import socket, pytest\n"
+            "def test_actual_installed_offline_contract():\n"
+            "    with pytest.raises(OSError, match='disabled during offline verification'):\n"
+            "        socket.create_connection(('example.invalid', 443))\n",
+            encoding='utf-8')
+        if change_installed:
+            (self.selected['carr_library'] / 'ingest/actual.py').write_text('VALUE = 8\n', encoding='utf-8')
+        report = target / 'results.xml'
+        # Only these explicit synthetic installed roots are placed before the
+        # real child policy. Source roots remain distinct and fully hashed by
+        # the unchanged INSTALLED_IDENTITY code before pytest can run.
+        runner = 'import sys\nsys.path.insert(0, ' + repr(str(self.installed)) + ')\n' + runner
+        command = namespace['_command'](self.checkout, target, report, runner)
+        env = {key: value for key, value in os.environ.items()
+               if key.upper() not in ('PYTHONPATH', 'PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'CARR_CI_ALLOW_LOOPBACK')}
+        env['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'
+        result = subprocess.run(command, cwd=target, env=env, capture_output=True,
+                                text=True, encoding='utf-8', errors='backslashreplace',
+                                timeout=60, check=False)
+        cases = list(ET.parse(report).iter('testcase')) if report.is_file() else []
+        return result, cases
+
+    def test_installed_sync_caller_runs_real_origin_and_offline_child_contract(self):
+        result, cases = self._sync_probe_child()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('isolated installed package bytes match this exact source checkout', result.stdout)
+        self.assertEqual(len(cases), 1)
+        self.assertFalse(any(case.find(tag) is not None
+                             for case in cases for tag in ('failure', 'error', 'skipped')))
+
+    def test_installed_sync_caller_cannot_bypass_changed_installed_bytes(self):
+        result, cases = self._sync_probe_child(change_installed=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('differs from the tested source', result.stdout + result.stderr)
+        self.assertEqual(cases, [])
 
 
 if __name__ == '__main__':

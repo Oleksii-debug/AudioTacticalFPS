@@ -450,20 +450,6 @@ class WindowsConfirmations:
 
 
 def run_native(source=None, *, encrypted=False):
-    if source is not None:
-        sys.path[:0] = [str(source), str(source / 'src')]
-    elif not sys.flags.isolated or not sys.dont_write_bytecode:
-        raise RuntimeError('Use the installed interpreter with -I -B.')
-    from carr_library.native_runtime import activate_bundled_runtime
-    runtime = activate_bundled_runtime()
-    try:
-        return _run_native(source, encrypted=encrypted)
-    finally:
-        if runtime is not None:
-            runtime.close()
-
-
-def _run_native(source=None, *, encrypted=False):
     if sys.platform not in ('win32', 'darwin') and not (
             os.environ.get('DISPLAY') or os.environ.get('WAYLAND_DISPLAY')):
         return not_run('A native display is unavailable.')
@@ -479,20 +465,11 @@ def _run_native(source=None, *, encrypted=False):
     from carr_library.ui import portable_sync
     from carr_library.sync import service as service_module
 
-    import runpy
-    import traceback
-    from carr_library.sync import archive, crypto, vault
-    verify_sources = runpy.run_path(str(Path(__file__).resolve().parents[2] / 'scripts' / 'windows_local_planning_smoke.py'))['verify_installed_sources']
-    bindings = verify_sources(portable_sync, service_module, archive, crypto, vault) if source is None else {}
-    checks, errors = [], []
-    class ProbeApp(wx.App):
-        def OnExceptionInMainLoop(self):
-            errors.append(traceback.format_exc())
-            return False
     try:
-        application = ProbeApp(False)
+        application = wx.App(False)
     except (Exception, SystemExit):
         return not_run('A native wx application could not open.')
+    checks, errors = [], []
     origins = {module.__name__: str(Path(module.__file__).resolve())
                for module in (portable_sync, service_module)}
     timers = []
@@ -526,314 +503,247 @@ def _run_native(source=None, *, encrypted=False):
         check('modules are loaded from the installed distribution',
               all(not Path(path).is_relative_to(checkout) for path in origins.values()))
 
-    def exercise():
-        try:
-            with TemporaryDirectory(prefix='carr-native-portable-') as temporary:
-                root = Path(temporary)
-                library = LibraryApp(root / 'library')
-                workspace = library.create_workspace('Native snapshot current library')
-                archived = library.create_workspace('Native snapshot archived library')
-                library.add_text(workspace, 'Synthetic portable source', 'Exact synthetic source for portable transfer.')
-                library.archive_workspace(archived)
-                frame = DesktopFrame(library)
-                frame.Show()
-                actions = portable_sync.install_portable_sync_actions(frame)
-                active, notebook = frame.active, frame.book
-                native = None
-                release = Event()
+    with TemporaryDirectory(prefix='carr-native-portable-') as temporary:
+        root = Path(temporary)
+        library = LibraryApp(root / 'library')
+        workspace = library.create_workspace('Native snapshot current library')
+        archived = library.create_workspace('Native snapshot archived library')
+        library.add_text(workspace, 'Synthetic portable source', 'Exact synthetic source for portable transfer.')
+        library.archive_workspace(archived)
+        frame = DesktopFrame(library)
+        frame.Show()
+        actions = portable_sync.install_portable_sync_actions(frame)
+        active, notebook = frame.active, frame.book
+        native = None
+        release = Event()
 
-                def descendant(window, parent):
-                    current = window.GetParent()
-                    while current is not None:
-                        if current is parent:
-                            return True
-                        current = current.GetParent()
-                    return False
+        def descendant(window, parent):
+            current = window.GetParent()
+            while current is not None:
+                if current is parent:
+                    return True
+                current = current.GetParent()
+            return False
 
-                def owned_wx_dialog(title):
-                    return next((window for window in wx.GetTopLevelWindows()
-                                 if isinstance(window, wx.Dialog) and window.IsModal()
-                                 and window.GetTitle() == title and descendant(window, native.window)), None)
+        def owned_wx_dialog(title):
+            return next((window for window in wx.GetTopLevelWindows()
+                         if isinstance(window, wx.Dialog) and window.IsModal()
+                         and window.GetTitle() == title and descendant(window, native.window)), None)
 
-                def answer_password(dialog, password):
-                    fields = [child for child in dialog.GetChildren() if isinstance(child, wx.TextCtrl)]
-                    check('password entry uses named native masked controls', bool(fields) and all(
-                        field.GetWindowStyleFlag() & wx.TE_PASSWORD and field.GetName() for field in fields))
-                    for field in fields:
-                        field.SetValue(password or '')
-                    dialog.EndModal(wx.ID_OK)
+        def answer_password(dialog, password):
+            fields = [child for child in dialog.GetChildren() if isinstance(child, wx.TextCtrl)]
+            check('password entry uses named native masked controls', bool(fields) and all(
+                field.GetWindowStyleFlag() & wx.TE_PASSWORD and field.GetName() for field in fields))
+            for field in fields:
+                field.SetValue(password or '')
+            dialog.EndModal(wx.ID_OK)
 
-                def dismiss_one_modal():
-                    # A successor wx modal may itself keep UIA Invoke waiting. Release it
-                    # before polling or changing the pending confirmation operation.
-                    modals = []
-                    for window in wx.GetTopLevelWindows():
-                        try:
-                            if isinstance(window, wx.Dialog) and window.IsModal() and descendant(window, frame):
-                                depth, current = 0, window
-                                while current is not frame:
-                                    depth += 1
-                                    current = current.GetParent()
-                                modals.append((depth, window))
-                        except RuntimeError:
-                            continue
-                    if modals:
-                        max(modals, key=lambda item: item[0])[1].EndModal(wx.ID_CANCEL)
+        def dismiss_one_modal():
+            # A successor wx modal may itself keep UIA Invoke waiting. Release it
+            # before polling or changing the pending confirmation operation.
+            modals = []
+            for window in wx.GetTopLevelWindows():
+                try:
+                    if isinstance(window, wx.Dialog) and window.IsModal() and descendant(window, frame):
+                        depth, current = 0, window
+                        while current is not frame:
+                            depth += 1
+                            current = current.GetParent()
+                        modals.append((depth, window))
+                except RuntimeError:
+                    continue
+            if modals:
+                max(modals, key=lambda item: item[0])[1].EndModal(wx.ID_CANCEL)
+                return True
+            if windows is not None and native is not None and native._window_alive:
+                if windows.pending is not None:
+                    unused_operation, (owner, title, accept) = windows.pending
+                    return not windows.reply(owner, title, accept=accept)
+                for title in confirmation_titles:
+                    answered = windows.reply(native.window.GetHandle(), title, accept=False)
+                    if answered or windows.pending is not None:
+                        # Do not retarget a just-started async No operation to the
+                        # other confirmation title in the same cleanup pass.
                         return True
-                    if windows is not None and native is not None and native._window_alive:
-                        if windows.pending is not None:
-                            unused_operation, (owner, title, accept) = windows.pending
-                            return not windows.reply(owner, title, accept=accept)
-                        for title in confirmation_titles:
-                            answered = windows.reply(native.window.GetHandle(), title, accept=False)
-                            if answered or windows.pending is not None:
-                                # Do not retarget a just-started async No operation to the
-                                # other confirmation title in the same cleanup pass.
-                                return True
-                    return False
+            return False
 
-                def answer_modals(responses):
-                    responses = list(responses)
-                    deadline = monotonic() + 12
+        def answer_modals(responses):
+            responses = list(responses)
+            deadline = monotonic() + 12
 
-                    def answer():
-                        if state['finished'] or not responses:
-                            return
-                        try:
-                            title, password = responses[0]
-                            if windows is not None and title in confirmation_titles:
-                                answer_successor_password(
-                                    responses, confirmation_gone=windows.pending_dialog_is_gone(
-                                        native.window.GetHandle(), title, accept=True),
-                                    find_dialog=owned_wx_dialog, answer=answer_password)
-                                if windows.reply(native.window.GetHandle(), title, accept=True):
-                                    responses.pop(0)
-                                    if responses:
-                                        timers.append(wx.CallLater(20, answer))
-                                elif monotonic() >= deadline:
-                                    raise AssertionError('Expected owned Windows confirmation was not shown')
-                                else:
-                                    timers.append(wx.CallLater(20, answer))
-                                return
-                            dialog = owned_wx_dialog(title)
-                            if dialog is None:
-                                if monotonic() >= deadline:
-                                    raise AssertionError('Expected native dialog was not shown: ' + title)
-                                timers.append(wx.CallLater(20, answer))
-                                return
-                            if title == 'Snapshot password':
-                                answer_password(dialog, password)
-                            else:
-                                dialog.EndModal(wx.ID_YES)
+            def answer():
+                if state['finished'] or not responses:
+                    return
+                try:
+                    title, password = responses[0]
+                    if windows is not None and title in confirmation_titles:
+                        answer_successor_password(
+                            responses, confirmation_gone=windows.pending_dialog_is_gone(
+                                native.window.GetHandle(), title, accept=True),
+                            find_dialog=owned_wx_dialog, answer=answer_password)
+                        if windows.reply(native.window.GetHandle(), title, accept=True):
                             responses.pop(0)
                             if responses:
                                 timers.append(wx.CallLater(20, answer))
-                        except BaseException as error:
-                            errors.append(type(error).__name__ + ': native modal interaction failed')
-                            print(json.dumps(dict(status='FAIL', error=errors[-1], nvda='NOT_RUN')), flush=True)
-                            # Only this already-failed standalone synthetic probe can be
-                            # terminated; production windows and results are not involved.
-                            def abort_failed_modal():
-                                Event().wait(5)
-                                if not state['finished']:
-                                    print('FAIL: native confirmation could not be released after failure', flush=True)
-                                    os._exit(1)
-                            Thread(target=abort_failed_modal, name='failed-modal-watchdog', daemon=True).start()
-                            if windows is not None:
-                                try:
-                                    windows.close()
-                                except Exception:
-                                    print('Native confirmation helper cleanup failed', flush=True)
-                            try:
-                                dismiss_one_modal()
-                            except BaseException:
-                                # Preserve the original failed check instead of raising
-                                # a second exception from the timer's cleanup callback.
-                                print('Native confirmation cleanup also failed', flush=True)
-
-                    timers.append(wx.CallLater(20, answer))
-
-                def click(button):
-                    check('native command is enabled: ' + button.GetLabel(), button.IsEnabled())
-                    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
-                    event.SetEventObject(button)
-                    check('native button event: ' + button.GetLabel(), button.GetEventHandler().ProcessEvent(event))
-                    if errors:
-                        raise AssertionError(errors[0])
-
-                def finish_job():
-                    check('snapshot worker finishes through the event loop', pump(lambda: not native.controller.running
-                          and (windows is None or windows.pending is None)))
-
-                password = 'Synthetic native snapshot password!' if encrypted else None
-                try:
-                    library_menu = next(frame.menu_bar.GetMenu(index) for index in range(frame.menu_bar.GetMenuCount())
-                                        if frame.menu_bar.GetMenuLabel(index).replace('&', '') == 'Library')
-                    item = next(item for item in library_menu.GetMenuItems()
-                                if item.GetItemLabelText() == 'Portable snapshots and transfer…')
-                    event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
-                    check('real desktop Library menu opens the snapshot window', frame.GetEventHandler().ProcessEvent(event))
-                    native = actions.window
-                    check('snapshot window is modeless and parent-owned', native is not None
-                          and native.window.GetParent() is frame and not native.window.IsModal())
-                    check('paths, code, history, preview and status have accessible names', all(control.GetName()
-                          for control in (native.folder, native.token, native.destination, native.history,
-                                          native.preview, native.status)))
-                    native.folder.SetValue(str(root / 'portable'))
-                    native.label.SetValue('Native portable checkpoint')
-                    native.encrypt.SetValue(encrypted)
-                    click(native.refresh_button)
-                    finish_job()
-                    dialogs = [('Publish all saved libraries in this data folder?', None)]
-                    if encrypted:
-                        dialogs.append(('Snapshot password', password))
-                    answer_modals(dialogs)
-                    click(native.publish_button)
-                    finish_job()
-                    token = native.controller.expected_head
-                    check('real service publishes a transfer receipt', isinstance(token, str) and len(token) == 64
-                          and token in native.preview.GetValue())
-                    check('publication and listing never autofill the trust code', native.token.GetValue() == '')
-                    native.token.SetValue(token)  # Explicitly enter the separately retained publication receipt.
-                    answer_modals([('Snapshot password', password)])
-                    click(native.verify_button)
-                    finish_job()
-                    check('verified scope includes the archived library', native.controller.inspection is not None
-                          and 'Native snapshot archived library' in native.preview.GetValue())
-                    check('restore becomes available only after verification', native.restore_button.IsEnabled())
-                    native.destination.SetValue(str(root / 'restored'))
-                    dialogs = [('Restore the verified snapshot into a new folder?', None)]
-                    if encrypted:
-                        dialogs.append(('Snapshot password', password))
-                    answer_modals(dialogs)
-                    click(native.restore_button)
-                    finish_job()
-                    check('real verified library exists at the new destination', (root / 'restored' / 'library.sqlite').is_file())
-                    restored = LibraryApp(root / 'restored')
-                    check('restored library retains archived scope', len(restored.workspaces(include_archived=True)) == 2)
-                    check('current library and notebook never switch', frame.library is library
-                          and frame.active == active and frame.book is notebook)
-                    check('main frame stays available', frame.choice.IsEnabled() and frame.book.IsEnabled() and not frame.working)
-
-                    # A deterministic pause before the real service establishes the
-                    # cancellation boundary; no synthetic result is ever returned.
-                    entered = Event()
-                    real_inspect = native.controller.service.inspect
-
-                    def held_inspect(*args, **kwargs):
-                        entered.set()
-                        if not release.wait(10):
-                            raise TimeoutError('Native cancellation probe timed out')
-                        if kwargs['cancelled']():
-                            raise InterruptedError('Native cancellation probe')
-                        return real_inspect(*args, **kwargs)
-
-                    native.controller.service.inspect = held_inspect
-                    answer_modals([('Snapshot password', password)])
-                    click(native.verify_button)
-                    check('worker reaches cancellation boundary', pump(entered.is_set))
-                    click(native.cancel_button)
-                    release.set()
-                    finish_job()
-                    check('cancelled work never accepts a verification preview', native.controller.inspection is None)
-
-                    release.clear()
-                    entered.clear()
-                    answer_modals([('Snapshot password', password)])
-                    click(native.verify_button)
-                    check('second worker reaches close boundary', pump(entered.is_set))
-                    click(native.close_button)
-                    check('normal close waits for worker cancellation', native._window_alive and native.controller.running
-                          and native.controller.cancel_event.is_set())
-                    release.set()
-                    check('window closes after safe worker completion', pump(lambda: not native._window_alive))
-                    check('parent drops the closed modeless window', actions.window is None)
-                    for termination in ('direct', 'native_parent'):
-                        owner = wx.Frame(frame, title='Synthetic snapshot owner')
-                        owner.library, owner.active, owner._closing = library, frame.active, False
-                        detached = portable_sync.NativePortableSync(owner)
-                        native_id, destroyed, delivered, forbidden = detached.window.GetId(), [], [], []
-                        held, release_late = Event(), Event()
-                        actual_inspect = detached.controller.service.inspect
-                        def held_inspect(*args, **kwargs):
-                            held.set()
-                            if not release_late.wait(10):
-                                raise TimeoutError('Pending snapshot owner test did not release')
-                            return actual_inspect(*args, **kwargs)
-                        detached.controller.service.inspect = held_inspect
-                        for name in ('report', 'set_busy', 'show_preview', 'show_history'):
-                            original_method = getattr(detached, name)
-                            def observed_method(*args, _method=original_method, _name=name, **kwargs):
-                                if not detached._window_alive:
-                                    forbidden.append(_name)
-                                return _method(*args, **kwargs)
-                            setattr(detached, name, observed_method)
-                        def dispatch(callback, *args):
-                            def apply():
-                                if callback.__name__ == '_complete':
-                                    delivered.append(not bool(detached.window))
-                                callback(*args)
-                            wx.CallAfter(apply)
-                        detached.controller.dispatch = dispatch
-                        def observed_destroy(event):
-                            if event.GetId() == native_id:
-                                destroyed.append(event.GetId())
-                            event.Skip()
-                        detached.window.Bind(wx.EVT_WINDOW_DESTROY, observed_destroy)
-                        owner.Show()
-                        detached.show()
-                        try:
-                            detached.controller.verify(root / 'portable', token, password=password)
-                            check('Real snapshot worker reaches owned destruction boundary: ' + termination, pump(held.is_set))
-                            if termination == 'direct':
-                                check('Direct snapshot Destroy immediately detaches', detached.window.Destroy()
-                                      and not detached._window_alive and not detached.controller.alive)
-                            else:
-                                wx.Window.DestroyChildren(owner)
-                            check('Snapshot actual native deletion observed once: ' + termination,
-                                  pump(lambda: not detached.window) and destroyed == [native_id]
-                                  and not detached._window_alive and not detached.controller.alive)
-                            release_late.set()
-                            check('Actual late snapshot completion delivered after native deletion: ' + termination,
-                                  pump(lambda: delivered == [True]) and forbidden == []
-                                  and detached.window.Destroy() is False)
-                        finally:
-                            release_late.set()
-                            detached.controller.dispose()
-                            detached.controller.executor.shutdown(wait=True)
-                            if detached.window:
-                                detached.window.Destroy()
-                            if owner:
-                                owner.Destroy()
-                finally:
-                    state['finished'] = True
-                    for timer in timers:
-                        timer.Stop()
-                    while dismiss_one_modal():
-                        application.Yield()
-                    release.set()
-                    if native is not None:
-                        native.controller.cancel_event.set()
-                        deadline = monotonic() + 10
-                        while native.controller.running and monotonic() < deadline:
-                            application.Yield()
-                            wx.MilliSleep(10)
-                        native.close_window()
+                        elif monotonic() >= deadline:
+                            raise AssertionError('Expected owned Windows confirmation was not shown')
+                        else:
+                            timers.append(wx.CallLater(20, answer))
+                        return
+                    dialog = owned_wx_dialog(title)
+                    if dialog is None:
+                        if monotonic() >= deadline:
+                            raise AssertionError('Expected native dialog was not shown: ' + title)
+                        timers.append(wx.CallLater(20, answer))
+                        return
+                    if title == 'Snapshot password':
+                        answer_password(dialog, password)
+                    else:
+                        dialog.EndModal(wx.ID_YES)
+                    responses.pop(0)
+                    if responses:
+                        timers.append(wx.CallLater(20, answer))
+                except BaseException as error:
+                    errors.append(type(error).__name__ + ': native modal interaction failed')
+                    print(json.dumps(dict(status='FAIL', error=errors[-1], nvda='NOT_RUN')), flush=True)
+                    # Only this already-failed standalone synthetic probe can be
+                    # terminated; production windows and results are not involved.
+                    def abort_failed_modal():
+                        Event().wait(5)
+                        if not state['finished']:
+                            print('FAIL: native confirmation could not be released after failure', flush=True)
+                            os._exit(1)
+                    Thread(target=abort_failed_modal, name='failed-modal-watchdog', daemon=True).start()
                     if windows is not None:
-                        windows.close()
-                    frame.Close()
-                    application.Yield()
-                    password = None
-        except BaseException:
-            errors.append(traceback.format_exc())
+                        try:
+                            windows.close()
+                        except Exception:
+                            print('Native confirmation helper cleanup failed', flush=True)
+                    try:
+                        dismiss_one_modal()
+                    except BaseException:
+                        # Preserve the original failed check instead of raising
+                        # a second exception from the timer's cleanup callback.
+                        print('Native confirmation cleanup also failed', flush=True)
+
+            timers.append(wx.CallLater(20, answer))
+
+        def click(button):
+            check('native command is enabled: ' + button.GetLabel(), button.IsEnabled())
+            event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+            event.SetEventObject(button)
+            check('native button event: ' + button.GetLabel(), button.GetEventHandler().ProcessEvent(event))
+            if errors:
+                raise AssertionError(errors[0])
+
+        def finish_job():
+            check('snapshot worker finishes through the event loop', pump(lambda: not native.controller.running
+                  and (windows is None or windows.pending is None)))
+
+        password = 'Synthetic native snapshot password!' if encrypted else None
+        try:
+            library_menu = next(frame.menu_bar.GetMenu(index) for index in range(frame.menu_bar.GetMenuCount())
+                                if frame.menu_bar.GetMenuLabel(index).replace('&', '') == 'Library')
+            item = next(item for item in library_menu.GetMenuItems()
+                        if item.GetItemLabelText() == 'Portable snapshots and transfer…')
+            event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+            check('real desktop Library menu opens the snapshot window', frame.GetEventHandler().ProcessEvent(event))
+            native = actions.window
+            check('snapshot window is modeless and parent-owned', native is not None
+                  and native.window.GetParent() is frame and not native.window.IsModal())
+            check('paths, code, history, preview and status have accessible names', all(control.GetName()
+                  for control in (native.folder, native.token, native.destination, native.history,
+                                  native.preview, native.status)))
+            native.folder.SetValue(str(root / 'portable'))
+            native.label.SetValue('Native portable checkpoint')
+            native.encrypt.SetValue(encrypted)
+            click(native.refresh_button)
+            finish_job()
+            dialogs = [('Publish all saved libraries in this data folder?', None)]
+            if encrypted:
+                dialogs.append(('Snapshot password', password))
+            answer_modals(dialogs)
+            click(native.publish_button)
+            finish_job()
+            token = native.controller.expected_head
+            check('real service publishes a transfer receipt', isinstance(token, str) and len(token) == 64
+                  and token in native.preview.GetValue())
+            check('publication and listing never autofill the trust code', native.token.GetValue() == '')
+            native.token.SetValue(token)  # Explicitly enter the separately retained publication receipt.
+            answer_modals([('Snapshot password', password)])
+            click(native.verify_button)
+            finish_job()
+            check('verified scope includes the archived library', native.controller.inspection is not None
+                  and 'Native snapshot archived library' in native.preview.GetValue())
+            check('restore becomes available only after verification', native.restore_button.IsEnabled())
+            native.destination.SetValue(str(root / 'restored'))
+            dialogs = [('Restore the verified snapshot into a new folder?', None)]
+            if encrypted:
+                dialogs.append(('Snapshot password', password))
+            answer_modals(dialogs)
+            click(native.restore_button)
+            finish_job()
+            check('real verified library exists at the new destination', (root / 'restored' / 'library.sqlite').is_file())
+            restored = LibraryApp(root / 'restored')
+            check('restored library retains archived scope', len(restored.workspaces(include_archived=True)) == 2)
+            check('current library and notebook never switch', frame.library is library
+                  and frame.active == active and frame.book is notebook)
+            check('main frame stays available', frame.choice.IsEnabled() and frame.book.IsEnabled() and not frame.working)
+
+            # A deterministic pause before the real service establishes the
+            # cancellation boundary; no synthetic result is ever returned.
+            entered = Event()
+            real_inspect = native.controller.service.inspect
+
+            def held_inspect(*args, **kwargs):
+                entered.set()
+                if not release.wait(10):
+                    raise TimeoutError('Native cancellation probe timed out')
+                if kwargs['cancelled']():
+                    raise InterruptedError('Native cancellation probe')
+                return real_inspect(*args, **kwargs)
+
+            native.controller.service.inspect = held_inspect
+            answer_modals([('Snapshot password', password)])
+            click(native.verify_button)
+            check('worker reaches cancellation boundary', pump(entered.is_set))
+            click(native.cancel_button)
+            release.set()
+            finish_job()
+            check('cancelled work never accepts a verification preview', native.controller.inspection is None)
+
+            release.clear()
+            entered.clear()
+            answer_modals([('Snapshot password', password)])
+            click(native.verify_button)
+            check('second worker reaches close boundary', pump(entered.is_set))
+            click(native.close_button)
+            check('normal close waits for worker cancellation', native._window_alive and native.controller.running
+                  and native.controller.cancel_event.is_set())
+            release.set()
+            check('window closes after safe worker completion', pump(lambda: not native._window_alive))
+            check('parent drops the closed modeless window', actions.window is None)
         finally:
-            application.ExitMainLoop()
-    wx.CallAfter(exercise)
-    application.MainLoop()
-    if errors:
-        raise AssertionError('\n'.join(errors))
+            state['finished'] = True
+            for timer in timers:
+                timer.Stop()
+            while dismiss_one_modal():
+                application.Yield()
+            release.set()
+            if native is not None:
+                native.controller.cancel_event.set()
+                deadline = monotonic() + 10
+                while native.controller.running and monotonic() < deadline:
+                    application.Yield()
+                    wx.MilliSleep(10)
+                native.close_window()
+            if windows is not None:
+                windows.close()
+            frame.Close()
+            application.Yield()
+            password = None
     print(json.dumps(dict(status='PASS', checks=checks, python=platform.python_version(), wx=wx.version(),
-                          encrypted=encrypted, modules=origins, installed_sources=bindings, nvda='NOT_RUN')), flush=True)
+                          encrypted=encrypted, modules=origins, nvda='NOT_RUN')), flush=True)
     return 0
 
 

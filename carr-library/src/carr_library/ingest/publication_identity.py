@@ -3,7 +3,7 @@
 This module stores no receipts and defines no schema. The canonical
 import_publication row remains the sole committed publication authority.
 """
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 import json
 import re
 
@@ -28,12 +28,12 @@ def _hex(value, length):
     return value
 
 
-def _manifest(value, import_budget=None):
-    from ..ingest.retained_assets import SUFFIXES
-    from .resource_budget import source_limit
+def _manifest(value, profile=None):
+    from ..ingest.retained_assets import MAX_BYTES, SUFFIXES
     if (not isinstance(value, dict) or set(value) != {'sha256', 'mime', 'size'}
             or value['mime'] not in SUFFIXES or type(value['size']) is not int
-            or not 0 < value['size'] <= source_limit(value['mime'], import_budget)):
+            or not 0 < value['size'] <= (profile.maximum_bytes if profile is not None else MAX_BYTES)
+            or profile is not None and value['mime'] != profile.mime):
         raise ValueError('Invalid publication source manifest.')
     _hex(value['sha256'], 64)
     return dict(value)
@@ -57,34 +57,47 @@ def _registration(value):
     return result
 
 
-def _request(value):
+
+def validate_configuration(value):
+    """Read exact released/current shapes without rewriting their frozen fields."""
     from ..extract.page_ocr import config_from_dict
-    from .resource_budget import ImportBudget
-    if (type(value) is not dict or type(value.get('version')) is not int
-            or value['version'] not in (1, 2)
-            or set(value) != (REQUEST_FIELDS if value['version'] == 1
-                              else REQUEST_FIELDS | {'import_budget'})):
+    return config_from_dict(value)
+
+
+def _request(value):
+    if (not isinstance(value, dict) or type(value.get('version')) is not int
+            or value['version'] not in (1, 2, 3)):
         raise ValueError('Invalid publication request schema.')
-    budget = ImportBudget.from_dict(value['import_budget']) if value['version'] == 2 else None
+    fields = REQUEST_FIELDS if value['version'] == 1 else REQUEST_FIELDS | {'source_profile'}
+    if 'historical_origin' in value and value['version'] >= 2:
+        fields = fields | {'historical_origin'}
+    if set(value) != fields:
+        raise ValueError('Invalid publication request schema.')
     result = dict(value)
-    if budget is not None:
-        result['import_budget'] = budget.to_dict()
+    profile = None
+    if value['version'] >= 2:
+        from .source_profiles import profile_from_value, is_large
+        profile = profile_from_value(value['source_profile'])
+        if is_large(profile) != (value['version'] == 3):
+            raise ValueError('Publication profile does not match its request version.')
+        result['source_profile'] = profile.to_dict()
     _hex(value['request_id'], 32)
     _identity(value['workspace'])
     for name in ('data_dir', 'source'):
         if not isinstance(value[name], str) or not value[name] or '\x00' in value[name]:
             raise ValueError('Invalid publication launch path.')
     result['metadata'] = _registration(value['metadata'])
-    if not isinstance(value['config'], dict):
-        raise ValueError('Invalid publication configuration.')
-    result['config'] = asdict(config_from_dict(value['config']))
-    if result['config'] != value['config']:
-        raise ValueError('Incomplete publication configuration.')
+    validate_configuration(value['config'])
+    result['config'] = dict(value['config'])
     if value['expected_manifest'] is not None:
-        result['expected_manifest'] = _manifest(value['expected_manifest'], budget)
+        result['expected_manifest'] = _manifest(value['expected_manifest'], profile)
     for name in ('pinned_asset', 'resume_job'):
         if value[name] is not None:
             _hex(value[name], 64)
+    if 'historical_origin' in value:
+        from .historical_identity import request_origin
+        result['historical_origin'] = request_origin(value['historical_origin'],
+            result['expected_manifest'], result['pinned_asset'])
     return result
 
 
@@ -95,10 +108,10 @@ def request_identity(record):
                  workspace=record['workspace'], metadata=record['metadata'],
                  config=record['config'], expected_manifest=record.get('expected_manifest'),
                  pinned_asset=record.get('asset_sha256'), resume_job=record.get('job'))
-    if record['version'] == 2:
-        value['import_budget'] = record['import_budget']
-    elif 'import_budget' in record:
-        raise ValueError('A legacy publication request cannot acquire an unreviewed budget.')
+    if record['version'] >= 2:
+        value['source_profile'] = record.get('source_profile')
+    if 'historical_origin' in record:
+        value['historical_origin'] = record['historical_origin']
     result = _canonical(_request(value))
     if len(result.encode('utf-8')) > MAX_IDENTITY:
         raise ValueError('Publication request identity exceeds its limit.')

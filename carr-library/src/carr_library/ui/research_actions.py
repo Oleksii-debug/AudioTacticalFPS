@@ -13,25 +13,6 @@ from .scope_bindings import scope_labels
 class NativeDialogs:
     """Small keyboard-accessible dialogs, imported lazily for headless tests."""
 
-    def approve_export(self, parent, path, *, private_root, wx_module=None):
-        """Capture the real final path before the one replacement question.
-
-        Save pickers using this method must omit FD_OVERWRITE_PROMPT. Its earlier
-        confirmation cannot be bound to a file appearing or changing on return.
-        The same captured state is passed through queued work to the publisher.
-        """
-        from ..research.export_file import capture_export_destination
-        approval = capture_export_destination(path, private_root=private_root)
-        if not approval.require_absent:
-            if wx_module is None:
-                import wx as wx_module
-            wx = wx_module
-            if wx.MessageBox(f'Replace the existing export {approval.target.name}?',
-                             'Replace export', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
-                             parent) != wx.YES:
-                return None
-        return approval
-
     def fields(self, parent, title, fields, explanation=''):
         import wx
 
@@ -59,13 +40,11 @@ class NativeDialogs:
             first = next(iter(controls.values()))
             first.SetFocus()
             first.SetInsertionPoint(0)
-            answer = dialog.ShowModal()
-            if not dialog or (parent is not None and not parent) or answer != wx.ID_OK:
+            if dialog.ShowModal() != wx.ID_OK:
                 return None
             return {key: control.GetValue() for key, control in controls.items()}
         finally:
-            if dialog:
-                dialog.Destroy()
+            dialog.Destroy()
 
     def text(self, parent, title, label, value='', *, multiline=False):
         result = self.fields(parent, title, (('value', label, value, multiline),))
@@ -76,16 +55,14 @@ class NativeDialogs:
 
         dialog = wx.SingleChoiceDialog(parent, label, title, list(choices))
         try:
-            answer = dialog.ShowModal()
-            if not dialog or (parent is not None and not parent) or answer != wx.ID_OK:
+            if dialog.ShowModal() != wx.ID_OK:
                 return None
             index = dialog.GetSelection()
             if not 0 <= index < len(choices):
                 raise ValueError('Choose one item from the list.')
             return index
         finally:
-            if dialog:
-                dialog.Destroy()
+            dialog.Destroy()
 
     def show(self, parent, title, value):
         import wx
@@ -103,8 +80,7 @@ class NativeDialogs:
             reader.SetFocus()
             dialog.ShowModal()
         finally:
-            if dialog:
-                dialog.Destroy()
+            dialog.Destroy()
 
 
 def _tag_lines(value):

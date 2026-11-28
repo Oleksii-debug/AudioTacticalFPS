@@ -1,7 +1,10 @@
 """Real admitted FFmpeg segments and retained PCM, without a hardware claim."""
 from dataclasses import asdict, replace
 from hashlib import sha256
+import os
 from pathlib import Path
+import subprocess
+import sys
 import shutil
 import threading
 import time
@@ -11,20 +14,22 @@ import wave
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.audio import AudioCancelled, AudioError, AudioRuntime
+from carr_library.audio.capture_types import AudioCancelled, AudioError, AudioCleanupPending
+from carr_library.audio.runtime import resolve_ffmpeg
 from carr_library.audio import recording, recording_monitor
-from carr_library.audio.models import AudioCleanupPending
+from carr_library.audio.cleanup import CleanupOwner
 from carr_library.audio.recording import RecordingDevice, RecordingOptions, RecordingService
 from carr_library.library_backup import restore_backup
-from carr_library.audio.output_devices import OutputDevice
+from carr_library.audio.playback_devices import PlaybackDevice
 
 
 @pytest.fixture
 def capture(tmp_path, monkeypatch):
-    ffmpeg, ffprobe = shutil.which('ffmpeg'), shutil.which('ffprobe')
-    assert ffmpeg and ffprobe, 'This required actual-media suite needs FFmpeg and FFprobe.'
+    ffmpeg = resolve_ffmpeg()
+    assert ffmpeg is not None and ffmpeg.is_file(), 'This required actual-media suite needs selected FFmpeg.'
     app = LibraryApp(tmp_path / 'library')
-    service = RecordingService(app.root, runtime=AudioRuntime(tmp_path / 'runtime', ffmpeg=ffmpeg, ffprobe=ffprobe))
+    service = RecordingService(app.root, ffmpeg=ffmpeg)
+    service._runtime()
     alternative = '@device_synthetic_controlled_capture'
     device = RecordingDevice(sha256(alternative.encode()).hexdigest(), 'Synthetic PCM', alternative)
     service._devices, service._engine_hash = {device.id: device}, recording._digest(ffmpeg)
@@ -145,7 +150,6 @@ def test_stop_while_paused_publishes_retained_frames_without_reopening_input(cap
 def test_cancel_while_paused_discards_only_unfinished_take(capture):
     original = capture.service.capture(capture.device.id, options=replace(capture.options, max_seconds=1))
     original_bytes = Path(original['path']).read_bytes()
-    original_inventory = capture.service.list()
     capture.runs.clear()
     with Session(capture) as session:
         session.cancel.set()
@@ -153,8 +157,7 @@ def test_cancel_while_paused_discards_only_unfinished_take(capture):
     assert isinstance(session.error, AudioCancelled) and session.result is None
     assert len(capture.runs) == 1 and not capture.runs[0]['active']
     assert Path(original['path']).read_bytes() == original_bytes
-    assert capture.service.list() == original_inventory
-    assert capture.service.get(original['id']) == original
+    assert capture.service.list() == (original,)
     assert not list(capture.service.root.glob('.pending-*'))
 
 
@@ -169,15 +172,24 @@ def test_changed_runtime_while_paused_refuses_before_second_input(capture):
 
 def test_initial_pause_never_opens_input_and_has_bounded_wait(capture, monkeypatch):
     monkeypatch.setattr(recording, 'MAX_PAUSED_SECONDS', .02)
-    started = time.monotonic()
+    paused_at = []
+
+    def state_changed(state):
+        if state.state == 'paused' and not paused_at:
+            # Admission and immutable runtime validation precede the pause budget.
+            paused_at.append(time.monotonic())
+
     with pytest.raises(AudioError, match='pause allowance'):
-        capture.service.capture(capture.device.id, options=capture.options, pause_requested=lambda: True)
-    assert time.monotonic() - started < 1 and capture.runs == []
+        capture.service.capture(capture.device.id, options=capture.options,
+                                pause_requested=lambda: True, state_changed=state_changed)
+    assert capture.runs == []
+    assert paused_at, 'The real capture must acknowledge Pause before its allowance expires.'
+    assert time.monotonic() - paused_at[0] < 1
     assert not list(capture.service.root.glob('.pending-*'))
 
 
 def test_controlled_default_never_opens_monitor_and_legacy_receipt_stays_v1(capture, monkeypatch):
-    monkeypatch.setattr(recording_monitor, '_api', lambda: pytest.fail('Default capture opened an output.'))
+    monkeypatch.setattr(recording_monitor.DryMonitor, 'open', lambda *a, **k: pytest.fail('Default capture opened an output.'))
     result = capture.service.capture(capture.device.id, options=replace(capture.options, max_seconds=1),
                                      pause_requested=lambda: False)
     assert result['schema'] == 'carr-recording/2' and result['monitoring'] == {
@@ -188,8 +200,7 @@ def test_controlled_default_never_opens_monitor_and_legacy_receipt_stays_v1(capt
 
 
 def selected_output():
-    return OutputDevice(0, 'test-output-interface', 'Explicit test output', channels=2,
-                        manufacturer=1, product=2, driver_version=3)
+    return PlaybackDevice(0, 'Explicit test output', 'test-output-interface', 1, 2, 3, 2)
 
 
 def test_monitor_taps_actual_same_pcm_with_bounded_blocks_and_no_second_input(capture, monkeypatch):
@@ -225,38 +236,37 @@ def test_monitor_taps_actual_same_pcm_with_bounded_blocks_and_no_second_input(ca
 
 
 def test_unconfirmed_monitor_close_retains_owned_state_and_blocks_another_capture(capture, monkeypatch):
-    lock, released = threading.Lock(), threading.Event()
-    monkeypatch.setattr(recording, '_CAPTURE', lock)
+    allowed = threading.Event()
     class Sink:
         def open(self, *args, **kwargs): pass
         def submit(self, data): return True
         def close(self):
-            if not released.is_set():
-                raise AudioError('Synthetic unacknowledged driver close')
+            if not allowed.is_set():
+                raise OSError('Synthetic unacknowledged native output close')
     monkeypatch.setattr(recording_monitor, 'DryMonitor', Sink)
-    owner = None
+    owner = reservation = None
     try:
-        with pytest.raises(AudioCleanupPending, match='unconfirmed') as raised:
+        with pytest.raises(AudioCleanupPending) as failure:
             capture.service.capture(capture.device.id, options=replace(capture.options, max_seconds=1),
                                     monitor_output=selected_output())
-        owner = raised.value.cleanup_owner
-        assert len(capture.runs) == 1 and not capture.runs[0]['active'] and lock.locked()
+        owner, reservation = failure.value.cleanup_owner, failure.value.recording_reservation
+        assert len(capture.runs) == 1 and not capture.runs[0]['active']
+        assert recording._CAPTURE.locked() and not owner.quiescent
+        assert reservation.runtime_context is not None
         pending = list(capture.service.root.glob('.pending-*'))
-        assert len(pending) == 1 and list(pending[0].glob('.segments-*/segment-*.wav'))
+        assert len(pending) == 1 and list(pending[0].glob('segment-*.wav'))
         assert not list(capture.service.root.glob('*.json'))
+        assert reservation.resource_lease is not None
         with pytest.raises(RuntimeError, match='Another microphone'):
             capture.service.capture(capture.device.id, options=capture.options)
     finally:
-        released.set()
+        allowed.set()
         if owner is not None:
             owner.close()
-            deadline = time.monotonic() + 3
-            while (not owner.quiescent or lock.locked()) and time.monotonic() < deadline:
-                time.sleep(.01)
-            assert owner.quiescent
-    assert not lock.locked() and not list(capture.service.root.glob('.pending-*'))
-    assert not capture.service._broker.snapshot()['leases']
-
+            assert owner.quiescent_event.wait(5)
+            assert reservation.close()
+    assert not recording._CAPTURE.locked()
+    assert not list(capture.service.root.glob('.pending-*'))
 
 def test_changed_completed_segment_refuses_assembly_and_publication(capture, monkeypatch):
     original = capture.service._join_segments
@@ -273,29 +283,43 @@ def test_changed_completed_segment_refuses_assembly_and_publication(capture, mon
     assert not list(capture.service.root.glob('*.wav'))
 
 
-def test_segment_changed_immediately_after_genuine_hash_cannot_mint_new_frame_receipt(capture, monkeypatch):
+def test_real_child_cannot_change_and_restore_segment_after_genuine_hash(capture, monkeypatch):
     actual_digest, actual_join = recording._digest, capture.service._join_segments
-    boundary = {'assembling': False, 'changed': False}
+    boundary = {'assembling': False, 'result': None}
     def join(*args):
         boundary['assembling'] = True
         return actual_join(*args)
     def verified_then_changed(path, cancelled=lambda: False):
         digest = actual_digest(path, cancelled)
-        if boundary['assembling'] and Path(path).name.startswith('segment-') and not boundary['changed']:
-            data = bytearray(Path(path).read_bytes())
-            data[-1] ^= 1
-            Path(path).write_bytes(data)
-            boundary['changed'] = True
+        if boundary['assembling'] and Path(path).name.startswith('segment-') and boundary['result'] is None:
+            result = subprocess.run([sys.executable, '-I', '-B', '-c', (
+                "import os,sys; from pathlib import Path\n"
+                "p=Path(sys.argv[1]); before=p.stat(); data=p.read_bytes()\n"
+                "try:\n"
+                " with p.open('r+b') as f:\n"
+                "  f.seek(len(data)-1); f.write(bytes([data[-1]^1])); f.flush(); os.fsync(f.fileno())\n"
+                "  f.seek(len(data)-1); f.write(data[-1:]); f.flush(); os.fsync(f.fileno())\n"
+                " os.utime(p,ns=(before.st_atime_ns,before.st_mtime_ns)); print('changed-restored')\n"
+                "except PermissionError: print('blocked')\n"), str(path)],
+                capture_output=True, check=True, timeout=10)
+            boundary['result'] = result.stdout.strip()
         return digest
     monkeypatch.setattr(capture.service, '_join_segments', join)
     monkeypatch.setattr(recording, '_digest', verified_then_changed)
-    with pytest.raises(ValueError, match='segment changed (?:before|during) assembly'):
-        capture.service.capture(capture.device.id, options=replace(capture.options, max_seconds=1),
-                                pause_requested=lambda: False)
-    assert boundary['changed'] and len(capture.runs) == 1 and not capture.runs[0]['active']
-    assert not list(capture.service.root.glob('*.wav')) and not list(capture.service.root.glob('*.json'))
+    if os.name == 'nt':
+        result = capture.service.capture(capture.device.id,
+            options=replace(capture.options, max_seconds=1), pause_requested=lambda: False)
+        assert boundary['result'] == b'blocked'
+        assert pcm(result['path']) == capture.runs[0]['pcm']
+    else:
+        with pytest.raises(RuntimeError, match='changed'):
+            capture.service.capture(capture.device.id,
+                options=replace(capture.options, max_seconds=1), pause_requested=lambda: False)
+        assert boundary['result'] == b'changed-restored'
+        assert not list(capture.service.root.glob('*.wav'))
+        assert not list(capture.service.root.glob('*.json'))
+    assert len(capture.runs) == 1 and not capture.runs[0]['active']
     assert not list(capture.service.root.glob('.pending-*'))
-
 
 def test_late_cancel_after_controlled_publication_retains_committed_receipt(capture, monkeypatch):
     cancelled, actual = threading.Event(), recording.publish_file
@@ -318,9 +342,9 @@ def test_v2_backup_restore_verifies_retained_frames_without_engine_or_input_auth
     shutil.rmtree(capture.app.root)
     destination = tmp_path / 'restored'
     restore_backup(archive, destination, expected_manifest_sha256=manifest)
-    service = RecordingService(destination, runtime=capture.service.runtime)
+    service = RecordingService(destination, ffmpeg=capture.service.ffmpeg)
     monkeypatch.setattr(recording, 'run_process', lambda *args, **kwargs: pytest.fail('Restore opened an input.'))
-    monkeypatch.setattr(recording_monitor, '_api', lambda: pytest.fail('Restore opened an output.'))
+    monkeypatch.setattr(recording_monitor.DryMonitor, 'open', lambda *a, **k: pytest.fail('Restore opened an output.'))
     item = service.get(result['id'])
     assert item['segments'] == result['segments'] and item['audio'] == result['audio']
     assert service._devices == {} and service._engine_hash is None
@@ -382,399 +406,92 @@ def test_unchanged_v1_receipt_remains_passively_readable(receipt):
     recording.verify_recording_segments(path, value)
 
 
-def test_passive_backup_rejects_changed_segment_even_when_whole_file_digest_is_updated(receipt, tmp_path):
-    from carr_library.backup_recordings import validate_collection
-    from carr_library.durable_state import atomic_json
-    from carr_library.ingest.restore import RestoreError
-    path, value = receipt
-    root = tmp_path / 'stage' / 'state' / 'studio' / 'recordings'
-    root.mkdir(parents=True)
-    target = root / path.name
-    shutil.copyfile(path, target)
-    data = bytearray(target.read_bytes())
-    data[-1] ^= 1
-    target.write_bytes(data)
-    value['audio']['sha256'] = sha256(data).hexdigest()
-    atomic_json(root / (value['id'] + '.json'), value)
-    entries = [{'filename': 'state/studio/recordings/' + value['id'] + suffix}
-               for suffix in ('.json', '.wav')]
-    with pytest.raises(RestoreError, match='segment'):
-        validate_collection(tmp_path / 'stage', entries)
-
-
-def test_passive_backup_keeps_receiptless_original_and_rejects_receipt_without_pcm(receipt, tmp_path):
-    from carr_library.backup_recordings import validate_collection
-    from carr_library.ingest.restore import RestoreError
-    from carr_library.durable_state import atomic_json
-    _, value = receipt
-    stem = 'state/studio/recordings/' + value['id']
-    (tmp_path / 'state/studio/recordings').mkdir(parents=True)
-    atomic_json(tmp_path / (stem + '.json'), value)
-    validate_collection(tmp_path, [{'filename': stem + '.wav'}])
-    with pytest.raises(RestoreError, match='missing its exact PCM'):
-        validate_collection(tmp_path, [{'filename': stem + '.json'}])
-
-
-def test_passive_backup_preserves_prepared_intent_without_claiming_audio_authority(receipt, tmp_path, monkeypatch):
-    from carr_library.backup_recordings import validate_collection
-    from carr_library.durable_state import atomic_json
-    _, value = receipt
-    value['status'] = 'prepared'
-    name = 'state/studio/recordings/' + value['id'] + '.json'
-    (tmp_path / 'state/studio/recordings').mkdir(parents=True)
-    atomic_json(tmp_path / name, value)
-    monkeypatch.setattr(recording, '_read_recording',
-                        lambda *args, **kwargs: pytest.fail('Prepared metadata opened missing audio.'))
-    monkeypatch.setattr(recording, 'run_process',
-                        lambda *args, **kwargs: pytest.fail('Passive restore started capture.'))
-    validate_collection(tmp_path, [{'filename': name}])
-    assert not list((tmp_path / 'state/studio/recordings').glob('*.wav'))
-
-
-@pytest.mark.parametrize('release_first', ['process', 'monitor'])
-def test_pending_process_and_monitor_keep_one_combined_owner_until_both_confirm_cleanup(capture, monkeypatch, release_first):
-    from carr_library.audio.cleanup import CleanupOwner
-    process_done, monitor_done = threading.Event(), threading.Event()
-    process_owner = CleanupOwner(process_done.is_set)
-    actual = recording.run_process
-    def incomplete_process(*args, **kwargs):
-        actual(*args, **kwargs)
-        raise AudioCleanupPending('Controlled pending process cleanup', cleanup_owner=process_owner)
+def test_input_and_output_pending_owners_both_hold_stage_until_quiescent(capture, monkeypatch):
+    input_quiet, output_quiet = threading.Event(), threading.Event()
+    child = CleanupOwner(lambda: input_quiet.is_set())
     class Sink:
         def open(self, *args, **kwargs): pass
         def submit(self, data): return True
         def close(self):
-            if not monitor_done.is_set():
-                raise AudioError('Controlled pending output cleanup')
-    monkeypatch.setattr(recording, 'run_process', incomplete_process)
+            if not output_quiet.is_set():
+                raise OSError('Actual controlled output owner remains retained')
+    def pending(command, **kwargs):
+        with wave.open(command[-1], 'wb') as writer:
+            writer.setparams((1, 2, 24000, 0, 'NONE', 'PCM'))
+            writer.writeframes(b'\0\0' * 100)
+        raise AudioCleanupPending('Actual controlled child owner remains retained', cleanup_owner=child)
     monkeypatch.setattr(recording_monitor, 'DryMonitor', Sink)
-    owner = None
+    monkeypatch.setattr(recording, 'run_process', pending)
+    owner = reservation = None
     try:
-        with pytest.raises(AudioCleanupPending) as raised:
-            capture.service.capture(capture.device.id, options=replace(capture.options, max_seconds=1),
+        with pytest.raises(AudioCleanupPending) as failure:
+            capture.service.capture(capture.device.id, options=capture.options,
                                     monitor_output=selected_output())
-        owner = raised.value.cleanup_owner
-        assert owner is not process_owner and not owner.quiescent
-        pending = list(capture.service.root.glob('.pending-*'))
-        assert len(pending) == 1 and capture.service._broker.snapshot()['leases']
-        (process_done if release_first == 'process' else monitor_done).set()
+        owner, reservation = failure.value.cleanup_owner, failure.value.recording_reservation
+        assert owner is not child and not owner.quiescent
+        input_quiet.set()
+        child.close()
         owner.close()
-        assert not owner.quiescent and pending[0].exists()
-        assert capture.service._broker.snapshot()['leases']
+        assert child.quiescent and not owner.quiescent
+        assert reservation.runtime_context is not None and reservation.directory.is_dir()
+        assert reservation.resource_lease is not None and recording._CAPTURE.locked()
+        output_quiet.set()
+        owner.close()
+        assert owner.quiescent_event.wait(5)
+        assert reservation.close()
     finally:
-        process_done.set()
-        monitor_done.set()
+        input_quiet.set()
+        output_quiet.set()
+        child.close()
         if owner is not None:
             owner.close()
-            deadline = time.monotonic() + 3
-            while (not owner.quiescent or list(capture.service.root.glob('.pending-*'))) and time.monotonic() < deadline:
-                time.sleep(.01)
-            assert owner.quiescent and process_owner.quiescent
-    assert not list(capture.service.root.glob('.pending-*'))
-    assert not capture.service._broker.snapshot()['leases']
+            assert owner.quiescent_event.wait(5)
+            assert reservation.close()
+    assert not recording._CAPTURE.locked()
 
 
-def _retake_saved(capture, *, controlled=False):
-    options = replace(capture.options, max_seconds=1)
-    arguments = {'pause_requested': lambda: False} if controlled else {}
-    result = capture.service.capture(capture.device.id, options=options, **arguments)
-    receipt = capture.service.root / (result['id'] + '.json')
-    path = Path(result['path'])
-    info = path.stat()
-    return result, path.read_bytes(), receipt.read_bytes(), (info.st_dev, info.st_ino)
-
-
-def _assert_original_take(capture, original, audio, receipt, identity):
-    path = Path(original['path'])
-    info = path.stat()
-    assert path.read_bytes() == audio and (info.st_dev, info.st_ino) == identity
-    assert (capture.service.root / (original['id'] + '.json')).read_bytes() == receipt
-    assert capture.service.get(original['id']) == original
-
-
-@pytest.mark.parametrize('old_controlled,new_controlled', [(False, False), (False, True), (True, False), (True, True)])
-def test_actual_retake_is_a_distinct_verified_capture_and_never_replaces_original(capture, monkeypatch,
-                                                                              old_controlled, new_controlled):
-    original, audio, receipt, identity = _retake_saved(capture, controlled=old_controlled)
-    monkeypatch.setattr(capture.service, '_input_arguments', lambda selected: [
-        '-re', '-f', 'lavfi', '-i', 'sine=frequency=880:sample_rate=24000'])
-    arguments = {'pause_requested': lambda: False} if new_controlled else {}
-    result = capture.service.capture(capture.device.id, title='Explicit new take',
-        options=replace(capture.options, max_seconds=1), retake_of=original['id'], **arguments)
-    assert result['id'] != original['id'] and result['path'] != original['path']
-    assert result['schema'] == ('carr-recording/2' if new_controlled else 'carr-recording/1')
-    assert result['retake_of'] == {'id': original['id'], 'audio_sha256': sha256(audio).hexdigest()}
-    assert result['audio']['sha256'] != original['audio']['sha256']
+def test_controlled_receipt_checks_range_hash_before_studio_backup(capture, monkeypatch):
+    from carr_library.audio import backup
+    from carr_library.audio.jobs import read_json
+    from carr_library.operations._state import atomic_json
+    from carr_library.ui.recording_dialog import create_recording_project
+    result = capture.service.capture(capture.device.id,
+        options=replace(capture.options, max_seconds=1), pause_requested=lambda: False)
+    controller = create_recording_project(capture.app.root, result['id'], title='Retained paused take')
+    payload = read_json(controller.project_path)
+    payload['source_reference']['receipt']['segments'][0]['pcm_sha256'] = '0' * 64
+    atomic_json(controller.project_path, payload, replace=True)
+    with pytest.raises(ValueError, match='segment'):
+        backup.input_assets(controller.project_path, controller.output_dir)
     assert capture.service.get(result['id']) == result
-    _assert_original_take(capture, original, audio, receipt, identity)
-    assert len(capture.runs) == 2 and all(not row['active'] for row in capture.runs)
-    assert {row['id'] for row in capture.service.list()} == {original['id'], result['id']}
-    assert not list(capture.service.root.glob('.pending-*'))
+
+@pytest.mark.parametrize('name,accepted', [
+    ('capture.wav', True), ('segment-000.wav', True), ('segment-127.wav', True),
+    ('segment-128.wav', False), ('segment-0.wav', False), ('segment-999.wav', False),
+    ('../segment-000.wav', False), ('segment-000.wav.exe', False),
+], ids=['joined','first','last','overflow','short','oversized','parent','suffix'])
+def test_only_bounded_owned_segment_stage_names_are_registered(name, accepted):
+    from carr_library.audio import recording_backup
+    relative = 'state/studio/recordings/.pending-recording-abcdefgh/' + name
+    assert recording.is_recording_stage_name(name) is accepted
+    assert recording_backup.is_state_path(relative) is accepted
 
 
-def test_cancel_actual_retake_discards_only_new_unfinished_pcm(capture):
-    original, audio, receipt, identity = _retake_saved(capture)
-    cancelled = threading.Event()
-    with pytest.raises(AudioCancelled):
-        capture.service.capture(capture.device.id, options=capture.options,
-            retake_of=original['id'], pause_requested=lambda: False,
-            cancelled=cancelled.is_set,
-            progress=lambda seconds: cancelled.set() if seconds >= .15 else None)
-    assert cancelled.is_set() and len(capture.runs) == 2
-    assert all(not row['active'] for row in capture.runs)
-    _assert_original_take(capture, original, audio, receipt, identity)
-    assert [row['id'] for row in capture.service.list()] == [original['id']]
-    assert not list(capture.service.root.glob('.pending-*'))
-
-
-@pytest.mark.parametrize('changed', ['pcm', 'declared_hash'])
-def test_changed_prior_take_is_refused_before_new_microphone_process(capture, monkeypatch, changed):
-    original, audio, receipt, identity = _retake_saved(capture)
-    from carr_library.durable_state import atomic_json, read_json
-    path = Path(original['path'])
-    saved = capture.service.root / (original['id'] + '.json')
-    if changed == 'pcm':
-        value = bytearray(audio)
-        value[-1] ^= 1
-        path.write_bytes(value)
-    else:
-        value = read_json(saved)
-        value['audio']['sha256'] = '0' * 64
-        atomic_json(saved, value, replace=True)
-    before = path.read_bytes(), saved.read_bytes()
-    with pytest.raises(ValueError):
-        capture.service.capture(capture.device.id, options=capture.options, retake_of=original['id'])
-    assert len(capture.runs) == 1 and (path.read_bytes(), saved.read_bytes()) == before
-    assert set(item.name for item in capture.service.root.glob('*.wav')) == {path.name}
-    assert not list(capture.service.root.glob('.pending-*'))
-
-
-def test_prior_take_changed_during_real_resource_admission_never_opens_input(capture, monkeypatch):
-    from contextlib import contextmanager
-    original, audio, receipt, identity = _retake_saved(capture)
-    broker = capture.service._admission_broker()
-    reserve = broker.reserve
-    changed = bytearray(audio)
-    changed[-1] ^= 1
-    @contextmanager
-    def admitted(*args, **kwargs):
-        with reserve(*args, **kwargs) as lease:
-            Path(original['path']).write_bytes(changed)
-            yield lease
-    monkeypatch.setattr(broker, 'reserve', admitted)
-    with pytest.raises(ValueError, match='prior recording changed'):
-        capture.service.capture(capture.device.id, options=capture.options, retake_of=original['id'])
-    assert len(capture.runs) == 1
-    assert Path(original['path']).read_bytes() == changed
-    assert (capture.service.root / (original['id'] + '.json')).read_bytes() == receipt
-    assert not list(capture.service.root.glob('.pending-*'))
-    assert 'microphone:' + capture.device.id not in broker.snapshot()['exclusive_devices']
-
-
-@pytest.mark.parametrize('changed', ['pcm', 'receipt', 'equal_byte_replacement'])
-def test_prior_take_is_rechecked_after_new_receipt_staging_before_publication(capture, monkeypatch, changed):
-    import os
-    original, audio, receipt, identity = _retake_saved(capture)
-    path = Path(original['path'])
-    saved = capture.service.root / (original['id'] + '.json')
-    actual = recording.atomic_json
-    prepared = []
-    def stage_receipt(target, value, **kwargs):
-        result = actual(target, value, **kwargs)
-        if value.get('retake_of') and value.get('status') == 'prepared':
-            prepared.append(value['id'])
-            if changed == 'pcm':
-                altered = bytearray(audio)
-                altered[-1] ^= 1
-                path.write_bytes(altered)
-            elif changed == 'receipt':
-                saved.write_bytes(receipt + b'\n')
-            else:
-                replacement = path.with_suffix('.replacement')
-                replacement.write_bytes(audio)
-                os.replace(replacement, path)
-        return result
-    monkeypatch.setattr(recording, 'atomic_json', stage_receipt)
-    with pytest.raises(ValueError, match='prior recording changed'):
-        capture.service.capture(capture.device.id, options=replace(capture.options, max_seconds=1),
-            retake_of=original['id'], pause_requested=lambda: False)
-    assert len(prepared) == 1 and len(capture.runs) == 2
-    assert not (capture.service.root / (prepared[0] + '.wav')).exists()
-    pending = recording.read_json(capture.service.root / (prepared[0] + '.json'))
-    assert pending['status'] == 'prepared' and pending['retake_of']['id'] == original['id']
-    assert not list(capture.service.root.glob('.pending-*'))
-    if changed == 'pcm':
-        expected = bytearray(audio)
-        expected[-1] ^= 1
-        assert path.read_bytes() == expected and saved.read_bytes() == receipt
-    elif changed == 'receipt':
-        assert path.read_bytes() == audio and saved.read_bytes() == receipt + b'\n'
-    else:
-        assert path.read_bytes() == audio and saved.read_bytes() == receipt
-        info = path.stat()
-        assert (info.st_dev, info.st_ino) != identity
-
-
-def test_late_cancel_cannot_erase_a_verified_retake_or_change_its_original(capture, monkeypatch):
-    original, audio, receipt, identity = _retake_saved(capture)
-    cancelled, actual = threading.Event(), recording.publish_file
-    def publish(*args, **kwargs):
-        actual(*args, **kwargs)
-        cancelled.set()
-    monkeypatch.setattr(recording, 'publish_file', publish)
-    result = capture.service.capture(capture.device.id, options=replace(capture.options, max_seconds=1),
-        retake_of=original['id'], pause_requested=lambda: False, cancelled=cancelled.is_set)
-    assert cancelled.is_set() and result['status'] == 'complete' and result['output_verified']
-    assert result['retake_of']['audio_sha256'] == sha256(audio).hexdigest()
-    assert capture.service.get(result['id']) == result
-    _assert_original_take(capture, original, audio, receipt, identity)
-
-
-def test_prepared_prior_take_is_not_finalized_by_the_new_take_action(capture):
-    original, audio, receipt, identity = _retake_saved(capture)
-    from carr_library.durable_state import atomic_json, read_json
-    path = capture.service.root / (original['id'] + '.json')
-    value = read_json(path)
-    value['status'] = 'prepared'
-    atomic_json(path, value, replace=True)
-    before = path.read_bytes()
-    with pytest.raises(ValueError, match='finish recovery'):
-        capture.service.capture(capture.device.id, retake_of=original['id'])
-    assert path.read_bytes() == before and Path(original['path']).read_bytes() == audio
-    assert len(capture.runs) == 1
-
-
-def test_extra_alias_on_prior_take_is_preserved_and_never_used_for_capture(capture):
-    import os
-    original, audio, receipt, identity = _retake_saved(capture)
-    alias = capture.service.root / 'foreign-alias.wav'
-    os.link(original['path'], alias)
-    with pytest.raises(ValueError):
-        capture.service.capture(capture.device.id, retake_of=original['id'])
-    assert len(capture.runs) == 1
-    assert alias.samefile(original['path']) and alias.read_bytes() == audio
-    assert (capture.service.root / (original['id'] + '.json')).read_bytes() == receipt
-
-
-def test_common_backup_restores_both_takes_without_reselecting_devices_or_starting_capture(capture, tmp_path, monkeypatch):
-    from carr_library.library_backup import restore_backup
-    original, audio, receipt, identity = _retake_saved(capture)
-    result = capture.service.capture(capture.device.id, options=replace(capture.options, max_seconds=1),
-        retake_of=original['id'], pause_requested=lambda: False)
-    second_audio = Path(result['path']).read_bytes()
-    second_receipt = (capture.service.root / (result['id'] + '.json')).read_bytes()
-    def forbidden(*args, **kwargs):
-        pytest.fail('Passive recording backup or restore activated a capture or output.')
-    monkeypatch.setattr(recording, 'run_process', forbidden)
-    monkeypatch.setattr(recording_monitor, '_api', forbidden)
-    monkeypatch.setattr(RecordingService, 'devices', forbidden)
-    archive = tmp_path / 'both-takes.carrbackup'
-    digest = capture.app.backup(archive)
-    shutil.rmtree(capture.app.root)
-    destination = tmp_path / 'restored-takes'
-    restore_backup(archive, destination, expected_manifest_sha256=digest)
-    service = RecordingService(destination)
-    assert service.runtime is None and service._devices == {} and service._engine_hash is None
-    recovered = {value['id']: service.get(value['id']) for value in service.list()}
-    assert set(recovered) == {original['id'], result['id']}
-    assert recovered[result['id']]['retake_of'] == result['retake_of']
-    assert Path(recovered[original['id']]['path']).read_bytes() == audio
-    assert Path(recovered[result['id']]['path']).read_bytes() == second_audio
-    assert (service.root / (original['id'] + '.json')).read_bytes() == receipt
-    assert (service.root / (result['id'] + '.json')).read_bytes() == second_receipt
-    assert service.runtime is None and service._devices == {} and service._engine_hash is None
-
-
-@pytest.mark.parametrize('previous', [
-    None, {}, {'id': 'b' * 32}, {'id': 'a' * 32, 'audio_sha256': 'c' * 64},
-    {'id': '../outside', 'audio_sha256': 'c' * 64},
-    {'id': 'B' * 32, 'audio_sha256': 'c' * 64},
-    {'id': True, 'audio_sha256': 'c' * 64},
-    {'id': 'b' * 32, 'audio_sha256': 'unknown'},
-    {'id': 'b' * 32, 'audio_sha256': 'c' * 64, 'path': '/external.wav'},
-])
-def test_retake_receipt_rejects_malformed_self_and_external_authority(receipt, previous):
-    _, value = receipt
-    value['retake_of'] = previous
-    with pytest.raises(ValueError, match='prior recording identity'):
-        recording.validate_recording_receipt(value)
-
-
-@pytest.mark.parametrize('identity', ['../outside', 'A' * 32, True, 'a' * 31])
-def test_retake_api_rejects_nonlocal_identity_before_any_capture(capture, identity):
-    with pytest.raises(ValueError, match='recording identity'):
-        capture.service.capture(capture.device.id, retake_of=identity)
-    assert capture.runs == [] and capture.service.list() == ()
-
-
-def test_capture_reservation_releases_real_locks_before_owner_completion(tmp_path, monkeypatch):
-    from filelock import FileLock, Timeout
-    from carr_library.audio.cleanup import CleanupOwner
-
-    root = tmp_path / 'library' / 'voice-state' / 'recordings'
-    root.mkdir(parents=True)
-    capture_lock, native_done = threading.Lock(), threading.Event()
-    monkeypatch.setattr(recording, '_CAPTURE', capture_lock)
-    reservation = recording._CaptureReservation(root, {})
-    owner = CleanupOwner(native_done.is_set)
-    snapshots = []
-    try:
-        stage = reservation.staging('b' * 32)
-        (stage / 'capture.wav').write_bytes(b'owned pending capture')
-        reservation.retain(owner)
-
-        def inspect_before_public_completion():
-            available = []
-            for path in (root / '.recording.lock', root.parent.parent / '.studio-recording.lock'):
-                contender = FileLock(path, timeout=0, thread_local=False)
-                try:
-                    with contender:
-                        available.append(True)
-                except Timeout:
-                    available.append(False)
-            snapshots.append((owner.quiescent, reservation.closed, capture_lock.locked(),
-                              stage.exists(), tuple(available)))
-
-        owner.add_quiescent_callback(inspect_before_public_completion)
-        assert reservation.close() is False
-        assert owner.close() is False
-        assert capture_lock.locked() and stage.exists() and not snapshots
-        native_done.set()
-        assert owner.close() is True
-        assert snapshots == [(False, True, False, False, (True, True))]
-        assert owner.quiescent and reservation.close() is True
-    finally:
-        native_done.set()
-        owner.close()
-        reservation.close()
-
-
-def test_superseded_native_callback_preserves_current_capture_owner(tmp_path, monkeypatch):
-    from carr_library.audio.cleanup import CleanupOwner
-
-    root = tmp_path / 'library' / 'voice-state' / 'recordings'
-    root.mkdir(parents=True)
-    capture_lock = threading.Lock()
-    monkeypatch.setattr(recording, '_CAPTURE', capture_lock)
-    reservation = recording._CaptureReservation(root, {})
-    first_done, current_done = threading.Event(), threading.Event()
-    first, current = CleanupOwner(first_done.is_set), CleanupOwner(current_done.is_set)
-    try:
-        stage = reservation.staging('c' * 32)
-        (stage / 'capture.wav').write_bytes(b'owned current capture')
-        reservation.retain(first)
-        reservation.retain(current)
-        first_done.set()
-        assert first.close() is True and first.quiescent
-        assert not current.quiescent and not reservation.closed
-        assert capture_lock.locked() and stage.exists()
-        assert reservation.close() is False
-        current_done.set()
-        assert current.close() is True
-        assert reservation.closed and not capture_lock.locked() and not stage.exists()
-    finally:
-        first_done.set()
-        current_done.set()
-        first.close()
-        current.close()
-        reservation.close()
+def test_crash_segment_bytes_are_retained_in_typed_backup_without_device_authority(tmp_path, monkeypatch):
+    app = LibraryApp(tmp_path / 'library')
+    stage = app.root / 'state' / 'studio' / 'recordings' / '.pending-recording-abcdefgh'
+    stage.mkdir(parents=True)
+    (stage / 'segment-000.wav').write_bytes(b'partial-owned-pcm')
+    (stage / 'segment-127.wav').write_bytes(b'')
+    archive, restored = tmp_path / 'snapshot', tmp_path / 'restored'
+    digest = app.backup(archive)
+    restore_backup(archive, restored, expected_manifest_sha256=digest)
+    relative = stage.relative_to(app.root)
+    assert (restored / relative / 'segment-000.wav').read_bytes() == b'partial-owned-pcm'
+    assert (restored / relative / 'segment-127.wav').read_bytes() == b''
+    paths = recording.unverified_recording_files(restored)
+    assert {path.name for path in paths} == {'segment-000.wav', 'segment-127.wav'}
+    (restored / relative / 'segment-128.wav').write_bytes(b'not-admitted')
+    with pytest.raises(ValueError, match='unsupported'):
+        restored_app = LibraryApp(restored)
+        restored_app.backup(tmp_path / 'rejected')

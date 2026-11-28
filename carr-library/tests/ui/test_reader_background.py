@@ -34,17 +34,23 @@ class Dialog:
 class Controls:
     def __init__(self):
         self.dialog = Dialog()
-        self.core = SimpleNamespace(busy=False, status=lambda: SimpleNamespace(state='idle'))
+        self.player = SimpleNamespace(native=object(), status=lambda: SimpleNamespace(state='idle'))
+        self.executor = object()
+        self.session = self.future = None
+        self.source, self.location, self.ordinal = 'Current source', None, 1
+        self.playing = False
+        self.native_alive = True
+        self.close_pending = False
+        self.guard = lambda: None
         self.closed = False
-        self._start_generation = 0
-        self._host = SimpleNamespace()
+        self._session_host = SimpleNamespace()
         self.calls = []
     def pause(self):
         self.calls.append('pause')
     def stop(self):
-        self._start_generation += 1
+        self.session = None
         self.calls.append('stop')
-    def _report(self, value):
+    def _say(self, value):
         self.calls.append(('report', str(value)))
 
 
@@ -121,10 +127,11 @@ def test_explicit_current_owner_uses_existing_actions_and_show_never_reads():
     epoch = owner.epoch
     assert owner.invoke('show', epoch) is True
     assert controls.dialog.calls == ['show', 'restore', 'raise']
-    assert controls.calls == [] and not controls.core.busy
+    assert controls.calls == [] and not controls.playing
     assert owner.invoke('pause', epoch) is False
-    controls.core.busy = True
-    controls.core.status = lambda: SimpleNamespace(state='playing')
+    controls.session = object()
+    controls.playing = True
+    controls.player.status = lambda: SimpleNamespace(state='playing')
     assert owner.invoke('pause', epoch) is True
     assert owner.invoke('stop', epoch) is True
     assert controls.calls == ['pause', 'stop']
@@ -136,17 +143,17 @@ def test_active_canonical_keymap_collision_never_rewrites_or_registers():
     controls, slot, owner, created = session()
     overrides = {'command': 'Ctrl+Alt+Q'}
     registry = SimpleNamespace(effective=lambda saved: dict(saved))
-    controls._host.keyboard_commands = SimpleNamespace(registry=registry, overrides=overrides)
+    controls._session_host.keyboard_commands = SimpleNamespace(registry=registry, overrides=overrides)
     with pytest.raises(ValueError, match='keymap'):
         owner.configure(SessionOptions(show='Ctrl+Alt+Q'))
-    assert controls._host.keyboard_commands.overrides == overrides
+    assert controls._session_host.keyboard_commands.overrides == overrides
     assert not created and slot.owner is None
 
 
 def test_changed_local_keymap_revokes_existing_global_callbacks():
     controls, slot, owner, created = session()
     overrides = {}
-    controls._host.keyboard_commands = SimpleNamespace(
+    controls._session_host.keyboard_commands = SimpleNamespace(
         registry=SimpleNamespace(effective=lambda saved: dict(saved)), overrides=overrides)
     owner.configure(SessionOptions(show='Ctrl+Alt+Q'))
     epoch = owner.epoch
@@ -172,16 +179,16 @@ def test_another_reader_is_never_silently_substituted():
     assert slot.owner is replacement and second.calls == []
 
 
-@pytest.mark.parametrize('change', ['closed-controls', 'dead-native', 'different-core', 'different-dialog'])
-def test_exact_reader_lifetime_and_core_are_rechecked(change):
+@pytest.mark.parametrize('change', ['closed-controls', 'dead-native', 'different-player', 'different-dialog'])
+def test_exact_reader_lifetime_and_player_are_rechecked(change):
     controls, slot, owner, _ = session()
     owner.configure(SessionOptions(tray=True))
     if change == 'closed-controls':
         controls.closed = True
     elif change == 'dead-native':
         controls.dialog.alive = False
-    elif change == 'different-core':
-        controls.core = SimpleNamespace(busy=True)
+    elif change == 'different-player':
+        controls.player = SimpleNamespace(native=object())
     else:
         controls.dialog = Dialog()
     assert all(owner.invoke(action, owner.epoch) is False for action in ('show', 'pause', 'stop'))
@@ -192,10 +199,10 @@ def test_exact_reader_lifetime_and_core_are_rechecked(change):
 def test_old_config_and_old_popup_generation_cannot_control_new_work():
     controls, slot, owner, _ = session()
     owner.configure(SessionOptions(tray=True))
-    old_epoch, generation = owner.epoch, controls._start_generation
+    old_epoch, generation = owner.epoch, module._session_identity(controls)
     owner.configure(SessionOptions(show='Ctrl+Alt+Shift+Q'))
     assert owner.invoke('stop', old_epoch) is False
-    controls._start_generation += 1
+    controls.session = object()
     assert owner.invoke('stop', owner.epoch, generation=generation) is False
     assert controls.calls == []
 
@@ -220,7 +227,7 @@ def test_unconfirmed_release_keeps_exact_owner_and_blocks_replacement(returned):
     assert slot.owner is next_owner
 
 
-@pytest.mark.parametrize('error', [OSError, KeyboardInterrupt])
+@pytest.mark.parametrize('error', [OSError, KeyboardInterrupt, SystemExit])
 def test_partial_native_start_rolls_back_and_retains_failed_cleanup(error):
     controls, slot, owner, _ = session()
     native = Native(owner, 0)
@@ -467,8 +474,8 @@ def native_dialog_fixture(monkeypatch):
     monkeypatch.setitem(sys.modules, 'wx', wx)
     monkeypatch.setattr(module.sys, 'platform', 'win32')
     controls = Controls()
-    controls._host = UIWindow()
-    controls.dialog = UIWindow(controls._host)
+    controls._session_host = UIWindow()
+    controls.dialog = UIWindow(controls._session_host)
     dialog = module.create_session_dialog(controls)
     owner = controls._background_controls
     created = []
@@ -489,7 +496,7 @@ def test_actual_apply_handler_stops_between_native_reads_after_owner_deletion(mo
         if destroy == 'settings':
             dialog.native_delete()  # native deletion bypasses Python Destroy
         else:
-            controls._host.native_delete()
+            controls._session_host.native_delete()
         return True
     dialog.hotkeys.GetValue = value_then_delete
     dialog.apply(None)
@@ -507,7 +514,7 @@ def test_reader_native_deletion_latches_before_deferred_cleanup_and_late_actions
     dialog.apply(None)
     assert owner.enabled and len(created) == 1
     epoch, held_apply, held_disable = owner.epoch, dialog.apply, dialog.disable
-    controls._host.native_delete()
+    controls._session_host.native_delete()
     assert owner.closed and not owner.enabled and created[0].released == 0
     assert owner.invoke('show', epoch) is False
     held_apply(None)
@@ -548,3 +555,53 @@ def test_hotkeys_cannot_silently_become_thread_wide_without_a_native_receiver(mo
     monkeypatch.setattr(ctypes, 'WinDLL', forbidden, raising=False)
     with pytest.raises(ValueError, match='receiver'):
         module._WindowsHotKeys(handle)
+
+
+@pytest.mark.parametrize('change', ['executor', 'native-latch', 'closing'])
+def test_current_executor_and_native_close_latches_revoke_callbacks(change):
+    controls, slot, owner, _ = session()
+    owner.configure(SessionOptions(tray=True))
+    if change == 'executor':
+        controls.executor = object()
+    elif change == 'native-latch':
+        controls.native_alive = False
+    else:
+        controls.close_pending = True
+    assert all(owner.invoke(action, owner.epoch) is False for action in ('show', 'pause', 'stop'))
+    assert controls.calls == []
+    assert owner.close() and slot.owner is None
+
+
+def test_pause_defers_to_existing_worker_and_native_player_readiness():
+    controls, _, owner, _ = session()
+    owner.configure(SessionOptions(tray=True))
+    controls.session = object()
+    controls.player.status = lambda: SimpleNamespace(state='paused')
+    controls.future = object()
+    assert owner.invoke('pause', owner.epoch) is False
+    controls.future = None
+    controls.player.native = None
+    assert owner.invoke('pause', owner.epoch) is False
+    controls.player.native = object()
+    assert owner.invoke('pause', owner.epoch) is True
+    assert controls.calls == ['pause']
+
+
+def test_queued_popup_cannot_target_a_new_source_on_the_same_reader():
+    controls, _, owner, _ = session()
+    owner.configure(SessionOptions(tray=True))
+    captured = module._session_identity(controls)
+    controls.source = 'Different source'
+    assert owner.invoke('stop', owner.epoch, generation=captured) is False
+    assert controls.calls == []
+
+
+def test_active_keyboard_manager_is_found_through_current_modal_parent():
+    controls, slot, owner, created = session()
+    top = SimpleNamespace(keyboard_commands=SimpleNamespace(
+        registry=SimpleNamespace(effective=lambda value: value),
+        overrides={'other': 'Ctrl+Alt+Shift+Q'}))
+    controls._session_host = SimpleNamespace(GetParent=lambda: top)
+    with pytest.raises(ValueError, match='keymap'):
+        owner.configure(SessionOptions(show='Ctrl+Alt+Shift+Q'))
+    assert not created and slot.owner is None

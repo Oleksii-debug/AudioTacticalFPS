@@ -21,16 +21,6 @@ It does not contact a package index and does not require administrator access.
 The smaller wheel-only variant requires CPython 3.11 through the Windows `py`
 launcher. Its manifest identifies whether Python is included.
 
-If the package contains `ResearchLibrary.exe`, you may open it after extracting
-the complete package. With bundled Python, it runs the existing offline installer
-when needed and then opens the application. It preserves an incomplete environment;
-use a new program folder if installation was interrupted. In the wheel-only
-variant, run `Install.cmd` first. This private native launcher is unsigned.
-
-After installation, `ResearchLibrary.exe --self-test` runs the isolated application
-check and `ResearchLibrary.exe --check-installation` checks the installed runtime.
-Use `CheckInstallation.cmd` for the detailed text diagnostics.
-
 After installation, open `ResearchLibrary.cmd`. The terminal stays visible if
 startup fails, so a screen reader can read the error. Installation and
 `CheckInstallation.cmd` verify that native desktop and document components can
@@ -42,13 +32,6 @@ The launchers require the installation-complete marker created after all install
 checks succeed. If installation fails or is interrupted, extract the package to
 a fresh program folder and run `Install.cmd` there. Keep research data in its
 existing separate location; the installer does not overwrite an environment.
-
-Every installation attempt creates its own `installation-*.log` text file in
-the program folder. Output is shown in the console and kept as readable UTF-8;
-each log retains the beginning and latest diagnostics within a 256 KiB limit.
-If the first-launch window closes after a failure, open `CheckInstallation.cmd`
-to read the latest log. This also works when installation stopped before the
-application environment became usable. Earlier attempt logs are retained.
 
 A private complete package may include the verified Microsoft C++ runtime
 supplement required by wxPython and ONNX Runtime. Its original licenses and
@@ -79,20 +62,14 @@ move existing data. The installer refuses to replace an existing environment.
 
 ## Optional local audio setup
 
-The transferable library archive excludes the reviewed FFmpeg binary runtime.
-Windows voice reading and WAV synthesis remain available. Audio Studio needs
-local FFmpeg and ffprobe. After installing the library, open `SetupLocalAudio.cmd`
-to review and explicitly confirm acquisition of the three pinned public inputs.
-Without confirmation the helper only displays its plan. It prepares a fresh
-folder outside the program installation; it does not modify the bundle seal,
-select engines, download voices or download models.
-
-In **Local audio, voice and music engines**, use **Choose FFmpeg executable**
-and **Choose FFprobe executable** to select the two paths printed by setup.
-Reopen the studio after saving those choices. Existing intentionally installed
-tools may be selected through the same controls. The preparation helper checks
-integrity, not audio quality or a redistribution grant. New delivery archives
-must continue to exclude these locally prepared audio payloads.
+The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd**
+to review the current pinned FFmpeg 9.1 FULL archive, its exact checksum and a new
+external destination. Only explicit confirmation starts preparation. This flow
+keeps the installation seal and library unchanged and downloads no voices or
+models. After successful verification, choose the reported executable through
+**Audio Studio → Production → Choose FFmpeg executable** and retain the whole
+runtime directory with its notices. Existing configured runtimes can be selected
+through the same current owner. See [local audio setup](LOCAL_AUDIO_SETUP.md).
 
 ## Installation from a source checkout
 
@@ -234,12 +211,12 @@ be restored into a new folder and upgraded on opening.
 
 Choose **Library, Back up all libraries** to save all libraries, including archived ones,
 their registered originals, immutable source revisions, research evidence,
-notes, topics, tags, saved queries and academic references. The current common
-backup format is 4; it also includes the supported typed application state and
-pending-import recovery records. Catalog schema 5 retains the transaction-owned
-import publication receipts. Reading state, introduced in backup format 3,
-includes page bookmarks and resume positions in `reading-state.json`. If no
-reading state has been saved, the manifest records its absence explicitly.
+notes, topics, tags, saved queries and academic references. Current typed backups
+include saved page bookmarks and resume positions, managed reading/audio state
+and retained pending-import recovery. Normal populated libraries use format 5;
+the explicitly selected large-source profile uses format 6. Simpler libraries
+may retain an earlier supported shape. If a component is absent, its exact
+manifest declares that absence; restore does not invent missing work.
 
 The database and reading state are captured under the same library writer lock.
 Each included file is bound by size and SHA256, and saved reading places are
@@ -256,14 +233,15 @@ does not overwrite or merge an existing library. Formats 1 and 2 remain
 compatible but do not contain reading state. Their separately exported reading
 bookmarks can be imported after restoring the matching library.
 
-Format 4 additionally preserves its supported application settings, reading
-copies, audio projects, assistant job state and pending-import journals under
-explicit typed sidecar rules. Restored work is not started automatically;
-process-specific worker attempt hints are discarded before an explicit resume.
-Audio exported outside the library data directory needs its own copy. Model
-installations outside that directory and Windows Credential Manager secrets
-are not transferred as ordinary application state. Historical backup formats
-remain readable only with the data that their own manifests declared.
+The typed producers also preserve managed Audio Studio projects and queues,
+reading copies, supported settings, assistant jobs/templates, translation and
+transcription recovery, and retained import journals. Restore validates each
+schema, exact bytes and source references before publishing a new destination.
+Historical state stays inert until explicitly reviewed. Machine-local engine
+installations, model weights, vault credentials and arbitrary neighboring files
+remain separate. See [complete backups](COMPLETE_BACKUP.md) for exact supported
+layouts and [legacy queue migration](LEGACY_PLAYBACK_QUEUE_MIGRATION.md) for
+explicit import into the current player.
 
 ## Review the source catalog
 
@@ -296,6 +274,32 @@ See [catalog insights](ACADEMIC_CATALOG_INSIGHTS.md) for report limits and
 interchange details.
 
 ## Research from the keyboard
+
+### Save work and prepare a reading copy
+
+**File, Save current changes**, or **Ctrl+S**, saves a pending research note.
+**Ctrl+Shift+S** saves all main-window changes. Dialogs keep their own contextual
+Save commands. The application reports an unsuccessful save and retains the
+draft instead of reporting completion.
+
+**File, New reading copy** opens an editable text project. Use **Import text as
+a reading copy** for a UTF-8 text file or **Open saved reading copy** to continue
+saved work. In the full-source reader, **Create editable reading copy** starts
+a separate project from the displayed page or segment. Its original text,
+source identity and revision are preserved. Normalization and pronunciation
+replacements require preview and explicit application; edited reading text is
+never approved as a quotation. See [reading copies](READING_COPIES.md).
+
+**Options, Keyboard shortcuts** changes main-window assignments and checks
+conflicts. **List current keyboard shortcuts** shows the active assignments;
+the guide below describes defaults. Preferences can be reset, exported and
+imported. See [keyboard settings](KEYBOARD_SETTINGS.md).
+
+Complete backups now include page bookmarks, resume positions, saved reading
+projects and recovery drafts, OCR language presets and keyboard settings when
+present. The manifest checks each file and its source bindings before restore.
+See [complete backup](COMPLETE_BACKUP.md) for the exact included state and the
+remaining exclusions.
 
 ### Search several libraries and manage saved criteria
 
@@ -443,7 +447,7 @@ x64 and CPython 3.11. A native Windows test is still required before release.
 ```console
 python -m build
 python -m pip download --only-binary=:all: --platform win_amd64 --python-version 3.11 --implementation cp --abi cp311 --require-hashes -r packaging/windows-cp311.lock -d wheelhouse
-python packaging/build_windows_bundle.py --wheel dist/universal_research_library-0.3.0.dev1-py3-none-any.whl --wheelhouse wheelhouse --lock packaging/windows-cp311.lock --output dist/windows-offline
+python packaging/build_windows_bundle.py --wheel dist/universal_research_library-0.2.0.dev3-py3-none-any.whl --wheelhouse wheelhouse --lock packaging/windows-cp311.lock --output dist/windows-offline
 ```
 
 For the complete package add `--python-archive path-to-pinned-python.tar.gz`.

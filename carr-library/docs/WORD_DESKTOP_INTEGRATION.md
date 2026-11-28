@@ -1,67 +1,144 @@
 # Desktop Word citation working copies
 
-CARR can connect its current reviewed bibliography to desktop Microsoft Word on Windows. The connection is optional: the ordinary offline formatter, editable DOCX exports and DOCX regeneration work without Word or an Office account. The existing Windows package supplies the pinned comtypes runtime; Word itself must be installed separately.
+The current **Citation styles and bibliography** window can connect a reviewed
+bibliography to desktop Microsoft Word on Windows. Word is optional. Local
+formatting, editable DOCX export and saved-document regeneration work without
+Office. The Windows desktop package includes the exact pinned `comtypes==1.5.0`
+dependency; Microsoft Word is installed separately.
 
-## Open a reviewed working copy
+## Start from the current library
 
-1. In the current library and workspace, open the bibliography/citation formatter. Review the reference metadata and any source locators. Choose the style and locale and format the current citations.
-2. Export that result as a citation DOCX. Open the exported file in desktop Word, save it, and leave that document active. Keep ordinary prose and the CARR citation metadata intact.
-3. In the formatter's Preview tab, choose **Open Word controls...**. The formatter closes before the **Word citation working copy** window opens.
-4. Choose **Connect and create working copy...** and select a new local `.docx` filename. The destination must be absent. CARR copies the exact reviewed original, opens that new copy in Word, and binds its citation controls. It does not overwrite the original.
-5. Keep that same working-copy Word window active for every subsequent action. A different document, changed library/workspace, revised source metadata, or altered managed citation data requires a fresh review rather than silent rebinding.
+1. Open the academic library, choose **Citation styles and bibliography**, and
+   review the references. Choose a bundled style and locale, then select
+   **Preview formatting**.
+2. Use **Export bibliography** to create a citation DOCX from that preview. Open
+   the exported file in desktop Word, save it, and leave it as the active
+   document. Keep its citation metadata and citation order intact.
+3. Return to the same formatter and choose **Open Word citation controls...**.
+   Its native window and modal handler finish closing before the **Word citation
+   working copy** window opens.
+4. Choose **Connect and create working copy...** and a new local `.docx`
+   filename. The destination must not exist. The action copies the exact saved
+   source, opens the copy in the existing Word session, and binds its controls.
+5. Keep that working copy active in Word. Changes to the reviewed references,
+   library, source bindings, active document or managed citation data require
+   another explicit review.
 
-Use one Word session for this workflow. Word's running-object registration may require switching focus away from Word once after opening it. If CARR reports that Word is unavailable, leave the saved document open, return to CARR and retry only after the previous action has finished. CARR refuses a COM runtime whose first initialization cannot be assigned to the current desktop main thread; in that case restart CARR and open Word controls before another COM-based action.
+Use one Word session. If Word is unavailable, leave the saved document open,
+return to the application, and retry after the previous action has finished.
+The connection attaches to a running Word application; it does not launch one.
+An incompatible earlier COM initialization is refused with restart guidance.
 
-## Insert, edit and regenerate
+Word controls currently accept bundled styles. Custom CSL files continue to
+work through the ordinary formatter and [saved-document regeneration](WORD_CITATION_REGENERATION.md).
+A single preview retains the existing bounded CSL limits; a Word input is
+limited to 32 MiB and is read through the current retained-file boundary.
 
-**Insert at Word caret** inserts the selected current reference at a collapsed caret in ordinary managed body text. For a pinpoint, enter the exact locator, select its type and tick **I checked this exact locator in the selected source**. Changing the reference, locator or locator type clears that confirmation. A saved metadata flag alone never approves a new locator.
+## Insert, edit and refresh
 
-**Edit selected citation** replaces the selected stable citation occurrence using those same current controls. **Refresh bibliography** regenerates the managed citations and bibliography with the current reviewed CSL result. Note styles use native Word endnotes. Occurrence and reference identifiers remain editable in the embedded current CARR data.
+**Insert at Word caret** inserts the selected current reference at a collapsed
+caret in ordinary managed body text. For a pinpoint, enter its locator, choose
+page/chapter/section/paragraph, and check **I checked this exact locator in the
+selected source**. Changing the reference, locator or locator type clears that
+confirmation.
 
-The visible text remains subject to review. Formatting a citation does not establish that its quotation is exact, that a page contains the claimed passage, or that missing metadata is known. Enter and review missing facts yourself. Source changes invalidate the captured formatting result.
+**Edit selected citation** replaces an existing occurrence selected by its stable
+identifier. **Refresh bibliography** regenerates the managed citations and
+bibliography with the same reviewed local CSL result. Note styles use native
+Word endnotes. Stable occurrence and reference identities remain in the current
+embedded document data.
 
-Save the working copy explicitly in Word. CARR does not automatically save, close or quit Word. A completed mutation uses a named Word Undo record; use Word's normal Undo control if you deliberately want to undo it, then **Inspect working copy** before continuing. Live Word Undo and custom-XML behavior require actual Office qualification; controlled protocol tests do not prove those host behaviors.
+The controls have native names, keyboard access keys, visible focus and a
+read-only status field. Insert, edit, refresh and inspect share the existing
+Desktop worker. The reference and locator values are captured before work
+starts, so later GUI edits cannot change a pending request.
 
-## Cancellation and uncertain host results
+The exported bibliography follows the existing export policy: personal research
+notes are excluded; other exported bibliographic fields, including an abstract
+when present, remain in the local document. A formatted locator is a review
+statement, not independent proof of a quotation. The current snapshot keeps
+`quotation_verified=false` and `visible_edits_verified=false`.
 
-The same desktop worker handles the operation. Closing the controls requests cancellation and waits for the actual Word call to return. An external COM call may remain blocked by a Word dialog; dismiss that dialog in Word. CARR does not terminate Word or claim that cancellation rolled back an already completed edit.
+## Save, Undo and interrupted work
 
-If the result is uncertain, editing controls stay blocked. Choose **Inspect working copy** to reconcile the actual managed data with a previously issued state. Do not repeat an uncertain Insert. An unknown foreign state requires a new explicit review; it is not adopted automatically. The original exported file remains the recovery copy even if opening or binding the newly created copy was interrupted.
+Save the working copy explicitly in Word. The production bridge does not save,
+close or quit Word. A confirmed edit uses one named native Word Undo group.
+After deliberately using Word's Undo, choose **Inspect working copy** before
+another edit.
 
-A working-copy capability lasts only for the dialog that issued it. Restoring files or reopening the application does not restore permission to write to an arbitrary Word document. Re-export/review and connect a new copy when a prior capability is no longer available.
+Closing the controls requests cancellation and retains their operation owner
+until the actual Word call returns. If Word displays a dialog, resolve that
+dialog in Word. A blocked external COM call cannot be reported as stopped merely
+because cancellation was requested.
 
-## Qualification and scope
+If the outcome is uncertain, further edits stay blocked. **Inspect working copy**
+compares the actual managed document with the issued states. Do not repeat an
+uncertain Insert. An unknown state requires fresh review. The original exported
+file remains unchanged, and an already created working copy is retained even
+when its later opening or binding was not confirmed.
 
-The automated source and isolated-installed suites exercise the current library, source binding, bundled CSL processor, real DOCX files, create-only publication, typed requests and worker lifetime. Their external Word boundary is controlled and is reported as such.
+A working-copy permission belongs to the dialog that created it. Restarting the
+application or restoring a file does not grant permission to write to an
+arbitrary Word document. Re-export the current preview and connect a new copy
+when that permission has ended.
 
-The separate Windows desktop-controls probe uses actual wx windows, keyboard events and the existing desktop executor while controlling only Word and picker answers. It is not a real Office or real picker-dialog test.
+## Current data and implementation
 
-The completed [native component run 46126241176](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46126241176)
-qualified commit `429a5e60685b4c4ac38efd204d8fb4d57a6604c5` with **128 required
-native assertions passed**. Its before/after proof covered all 408 package Python
-files, 20 CSL/runtime/notice assets and 19 named module origins. The retained
-record is `8264ac4a6aa227d0e86b7d7041fe16476de1125d`. Office was not installed
-on that runner; the separate optional Office probe reported `NOT_RUN` with zero
-checks and the explicit availability reason. This result belongs to the recorded
-component head and does not qualify a later composed application.
+The feature uses the existing `citations.bibliography_workbench`,
+`citations.csl`, `citations.documents` and bounded export writer. It keeps
+`carr-citation-document/1`; it does not introduce an older citation schema or
+another formatter. Word may rename a custom XML part while saving, so reading
+finds its unique supported namespace and validates its schema, checksum and
+duplicate-field limits. A part name or XML datastore identifier never grants
+source authority.
 
-The optional actual Office command is:
+The optional bridge is `citations.word_com`; the native controls are
+`ui.word_citations_dialog`. The original regeneration command remains
+available and preserves its explicit saved-snapshot behavior.
+
+## Qualification
+
+Each result belongs to its exact tested commit. The reusable
+`carr-component-word.yml` gate requires both ordinary source and isolated
+installed contracts on Windows and Linux, complete before/after package,
+resource and distribution metadata identity, and actual Windows controls.
+
+| Check | Actual execution and boundary |
+| --- | --- |
+| Library, CSL, DOCX and file publication | Current real library, actual CSL processor and authored DOCX files; source and installed contracts |
+| File identity and special-file races | Held current reader; real Linux FIFO and equal-byte inode replacement controls |
+| Native controls and modal lifetime | Actual wx windows, keyboard events and Desktop executor; external Word host and file-picker answers are controlled |
+| Actual Office | Separate optional synthetic Office probe; absence is `NOT_RUN` with zero checks |
+| Production COM attachment | Explicit main-thread initialization, worker STA lifetime and refusal contracts; a controlled host does not qualify every installed Word version |
+| NVDA, physical keyboard and Office add-ins | Separate manual qualification against the exact installed build |
+
+The actual Office command is:
 
 ```text
 python -I -B -X utf8 scripts/windows_word_citations_smoke.py
 python -I -B -X utf8 scripts/windows_word_citations_smoke.py --require-word --seconds 240
 ```
 
-It must run on an otherwise idle Windows desktop with no existing Word process. It creates new synthetic documents in its own new Word instance and refuses to close any unowned document. It never kills Word. Its final JSON distinguishes `PASS`, `FAIL` and `NOT_RUN`; missing Office yields zero completed checks and `NOT_RUN`, while `--require-word` makes that a nonzero exit. The timeout is cooperative between COM calls, not an interruption guarantee. Unconfirmed cleanup retains the synthetic files for inspection.
+Run it on an otherwise idle Windows desktop with no existing Word process. It
+creates a new empty Word instance and synthetic documents only, holds that
+process identity, and refuses to close a foreign document. Its twenty named
+checks cover APA and Chicago note insertion, editing, refresh, one-step Undo,
+saved current-schema readback, unchanged original prose and active-document
+refusal. A missing or already occupied host returns `NOT_RUN`; `--require-word`
+turns that into a nonzero exit. A failed check returns `FAIL`.
 
-That probe uses its directly owned COM instance, so it reports production running-instance/worker attachment separately from actual host mutation. Neither native probe establishes NVDA behavior, physical speech, arbitrary third-party add-in compatibility, or compatibility with every Word release.
+The probe's budget is cooperative between COM calls. It never kills Word or
+claims an unconfirmed external call has stopped. Failed cleanup retains the
+synthetic fixture for inspection. Its directly owned COM instance is recorded
+separately from production running-instance attachment.
 
-## Interface references
+## Host interface references
 
 - [Microsoft Word UndoRecord](https://learn.microsoft.com/en-us/office/vba/api/word.undorecord)
-- [Microsoft Word Window.Hwnd](https://learn.microsoft.com/en-us/office/vba/api/word.window.hwnd)
-- [Microsoft CustomXMLPart.LoadXML](https://learn.microsoft.com/en-us/office/vba/api/office.customxmlpart.loadxml)
-- [Microsoft Office automation server behavior](https://learn.microsoft.com/en-us/troubleshoot/microsoft-365-apps/office-suite-issues/getobject-createobject-behavior)
-- [comtypes 1.5.0 initialization source](https://github.com/enthought/comtypes/blob/1.5.0/comtypes/__init__.py)
+- [Microsoft Document.CustomXMLParts](https://learn.microsoft.com/en-us/office/vba/api/word.document.customxmlparts)
+- [Microsoft COM initialization](https://learn.microsoft.com/en-us/windows/win32/learnwin32/initializing-the-com-library)
+- [comtypes client documentation](https://comtypes.readthedocs.io/en/stable/client.html)
+- [Pinned comtypes release and wheel integrity](https://pypi.org/project/comtypes/1.5.0/)
 
-These links describe host interfaces. They are not execution evidence for this build. Actual Office, keyboard and accessibility results must be recorded against the exact tested build.
+These interface references describe the host contract; they are separate from
+execution evidence for any particular installed build.

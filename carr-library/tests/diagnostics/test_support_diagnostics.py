@@ -133,7 +133,7 @@ def test_existing_destination_is_refused_before_any_content_read(tmp_path, monke
     target.write_bytes(b'existing-private-output')
     def forbidden(*args, **kwargs):
         raise AssertionError('A create-only conflict must not hash existing output.')
-    monkeypatch.setattr(export_file, '_existing_digest', forbidden)
+    monkeypatch.setattr(export_file, '_content_fingerprint', forbidden)
     with pytest.raises(diagnostics.DiagnosticError) as error:
         diagnostics.prepare_destination(report, target)
     assert error.value.code == 'DESTINATION_EXISTS'

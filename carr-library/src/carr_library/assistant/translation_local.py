@@ -6,6 +6,7 @@ or server process is embedded/launched. A response is a provider declaration,
 not proof of installed model identity, offline egress or translation quality.
 """
 import json
+import math
 import re
 
 from .models import text
@@ -15,15 +16,9 @@ LANGUAGE = r'[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8}){0,3}'
 
 
 def language(value, *, auto=False):
-    if type(value) is str:
-        # Automatic detection is a request sentinel, never a declared language.
-        # The ordinary language regex would otherwise accept this four-letter token.
-        if value.casefold() == 'auto':
-            if auto and value == 'auto':
-                return value
-        elif re.fullmatch(LANGUAGE, value):
-            return value
-    raise ValueError('Choose an explicit declared local translation language.')
+    if type(value) is not str or not (auto and value == 'auto' or re.fullmatch(LANGUAGE, value)):
+        raise ValueError('Choose an explicit declared local translation language.')
+    return value
 
 
 def request(operation, payload):
@@ -99,11 +94,26 @@ def response(raw, operation, body, *, maximum):
     if body['source'] == 'auto':
         if (type(detected) is not dict or set(detected) != {'language', 'confidence'}
                 or type(detected['confidence']) not in (int, float)
-                # Compare bounds directly: huge JSON integers cannot be converted to float.
-                # The inclusive comparison also rejects NaN and infinities.
+                or not math.isfinite(detected['confidence'])
                 or not 0 <= detected['confidence'] <= 100):
             raise ValueError('The local automatic translation omitted a valid detected-language receipt.')
         detected = language(detected['language'])
     elif detected is not None:
         raise ValueError('The local server returned unrequested language detection.')
     return {'text': output, 'detected_source': detected}
+
+
+def require_pair(rows, source, target, *, detected=None):
+    """A target list is directional; it is never an all-to-all promise."""
+    validate_languages(rows)
+    language(source, auto=True)
+    language(target)
+    directions = {row['language']: frozenset(row['targets']) for row in rows}
+    if source == 'auto':
+        if not any(code != target and target in targets for code, targets in directions.items()):
+            raise ValueError('No installed source language declares this automatic target direction.')
+        if detected is not None and (detected == target or target not in directions.get(detected, ())):
+            raise ValueError('The detected source does not declare this selected target direction.')
+    elif source == target or target not in directions.get(source, ()):
+        raise ValueError('This local source-to-target direction is not declared supported.')
+    return rows

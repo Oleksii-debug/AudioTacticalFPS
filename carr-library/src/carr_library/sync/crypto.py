@@ -69,8 +69,6 @@ class CryptoReceipt:
     plaintext_size: int
     encrypted: bool
     format_version: int = FORMAT_VERSION
-    cleanup_warning: str | None = None
-    directory_synced: bool = False
 
 
 def _load_crypto():
@@ -222,10 +220,6 @@ class _Output:
         self.stream = None
         self.digest = sha256()
         self.size = 0
-        self.staged = None
-        self.published = False
-        self.directory_synced = False
-        self.warnings = []
         self.check()
 
     def check(self):
@@ -254,7 +248,6 @@ class _Output:
             self.name = name  # Only our successfully created entry may be removed.
             try:
                 self.stream = os.fdopen(fd, 'wb')
-                self.staged = os.fstat(self.stream.fileno())
             except BaseException:
                 os.close(fd)
                 raise
@@ -272,7 +265,6 @@ class _Output:
         self.stream.flush()
         os.fsync(self.stream.fileno())
         staged = os.fstat(self.stream.fileno())
-        self.staged = staged
         self.stream.close()
         control.check()
         source.check()
@@ -293,112 +285,24 @@ class _Output:
             else:
                 os.link(self.name, self.path.name, src_dir_fd=self.dir_fd,
                         dst_dir_fd=self.dir_fd, follow_symlinks=False)
-        except (Exception, KeyboardInterrupt) as error:
-            try:
-                self.verify_published()
-            except (Exception, KeyboardInterrupt):
-                if isinstance(error, FileExistsError):
-                    raise CryptoError('The destination appeared during publication; it was preserved.') from error
-                if isinstance(error, OSError):
-                    raise CryptoError('This destination does not support exclusive atomic snapshot publication.') from error
-                raise error
-            self.warnings.append('The file was saved and its exact bytes verified, but publication reported a late interruption.')
-        else:
-            self.verify_published()
-        self.published = True
+        except FileExistsError:
+            raise CryptoError('The destination appeared during publication; it was preserved.') from None
+        except OSError:
+            raise CryptoError('This destination does not support exclusive atomic snapshot publication.') from None
 
-    def verify_published(self):
-        """Accept only this operation's captured inode and complete byte digest."""
-        _check_parents(self.parents)
-        before = self.path.lstat()
-        if (self.staged is None or _linked(before) or not stat.S_ISREG(before.st_mode)
-                or _identity(before) != _identity(self.staged) or before.st_size != self.size
-                or before.st_nlink not in (1, 2)):
-            raise CryptoError('The published snapshot does not match the verified staging file.')
-        alias = None
-        if self.name is not None:
-            try:
-                alias = os.stat(self._relative(self.name), follow_symlinks=False, **self._kwargs())
-            except FileNotFoundError:
-                pass
-        if (before.st_nlink != (2 if alias is not None else 1)
-                or (alias is not None and (_linked(alias) or _state(alias) != _state(before)))):
-            raise CryptoError('The published snapshot has an unexpected file alias.')
-        flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
-        flags |= getattr(os, 'O_NONBLOCK', 0)
-        with os.fdopen(os.open(self.path, flags), 'rb') as stream:
-            if _state(os.fstat(stream.fileno())) != _state(before):
-                raise CryptoError('The published snapshot changed before verification.')
-            digest, remaining = sha256(), self.size
-            while remaining:
-                block = stream.read(min(CHUNK_SIZE, remaining))
-                if not block:
-                    raise CryptoError('The published snapshot is incomplete.')
-                digest.update(block)
-                remaining -= len(block)
-            if (stream.read(1) or digest.hexdigest() != self.digest.hexdigest()
-                    or _state(os.fstat(stream.fileno())) != _state(before)):
-                raise CryptoError('The published snapshot bytes changed.')
-        _check_parents(self.parents)
-        if _state(self.path.lstat()) != _state(before):
-            raise CryptoError('The published snapshot changed during verification.')
-
-    def __exit__(self, exc_type, *_):
-        errors = []
-
-        def attempt(operation):
-            try:
-                operation()
-            except (Exception, KeyboardInterrupt) as error:
-                errors.append(error)
-
-        if self.stream is not None and not self.stream.closed:
-            attempt(self.stream.close)
-        if self.name is not None:
-            def remove_owned_alias():
+    def __exit__(self, *_):
+        try:
+            if self.stream is not None and not self.stream.closed:
+                self.stream.close()
+            if self.name is not None:
                 try:
-                    current = os.stat(self._relative(self.name), follow_symlinks=False, **self._kwargs())
+                    os.unlink(self._relative(self.name), **self._kwargs())
                 except FileNotFoundError:
-                    return
-                if (self.staged is None or _linked(current)
-                        or _identity(current) != _identity(self.staged)):
-                    raise CryptoError('The private staging entry changed; it was preserved.')
-                if self.dir_fd is None:
-                    _check_parents(self.parents)
-                os.unlink(self._relative(self.name), **self._kwargs())
-            attempt(remove_owned_alias)
-        if self.published and self.dir_fd is not None:
-            def sync_parent():
-                os.fsync(self.dir_fd)
-                self.directory_synced = True
-            attempt(sync_parent)
-        if self.dir_fd is not None:
-            descriptor, self.dir_fd = self.dir_fd, None
-            attempt(lambda: os.close(descriptor))
-        if errors:
-            if self.published:
-                self.warnings.append('The file was saved, but private cleanup or directory durability was not fully confirmed.')
-            elif exc_type is None:
-                raise errors[0]
-
-    def receipt(self, length, encrypted):
-        return CryptoReceipt(self.path, self.digest.hexdigest(), self.size, length, encrypted,
-                             cleanup_warning=' '.join(self.warnings) or None,
-                             directory_synced=self.directory_synced)
-
-
-@contextmanager
-def _publication_input(source, maximum, destination):
-    output = None
-    try:
-        with _input(source, maximum) as original:
-            output = _Output(destination)
-            yield original, output
-    except (Exception, KeyboardInterrupt):
-        if output is None or not output.published:
-            raise
-        output.verify_published()
-        output.warnings.append('The file was saved and verified; closing the source reported a late interruption.')
+                    pass
+        finally:
+            if self.dir_fd is not None:
+                os.close(self.dir_fd)
+                self.dir_fd = None
 
 
 def _count(length):
@@ -466,7 +370,8 @@ def encrypt_file(source, new_destination, passphrase, *, cancelled=lambda: False
     control.check()
     password = _password(passphrase)
     backend = _load_crypto()
-    with _publication_input(source, MAX_PLAINTEXT_SIZE, new_destination) as (original, destination):
+    with _input(source, MAX_PLAINTEXT_SIZE) as original:
+        destination = _Output(new_destination)
         length = original.before.st_size
         salt, prefix = os.urandom(16), os.urandom(4)
         header = _HEADER.pack(_MAGIC, FORMAT_VERSION, 1, 1, _LOG_N, _R, _P,
@@ -496,7 +401,8 @@ def encrypt_file(source, new_destination, passphrase, *, cancelled=lambda: False
             output.write(control_cipher.encrypt(_nonce(prefix, _count(length) + 1), b'',
                          _final_aad(header, tag, _count(length), length)))
             output.publish(original, control)
-    return destination.receipt(length, True)
+            receipt = CryptoReceipt(output.path, output.digest.hexdigest(), output.size, length, True)
+        return receipt
 
 
 def decrypt_file(source, new_destination, passphrase, *, cancelled=lambda: False, on_progress=None):
@@ -509,7 +415,8 @@ def decrypt_file(source, new_destination, passphrase, *, cancelled=lambda: False
     control = _Control(cancelled, on_progress)
     control.check()
     password = _password(passphrase)
-    with _publication_input(source, _MAX_CIPHERTEXT_SIZE, new_destination) as (original, destination):
+    with _input(source, _MAX_CIPHERTEXT_SIZE) as original:
+        destination = _Output(new_destination)
         header = original.stream.read(_HEADER.size)
         length, salt, prefix = _parse_header(header, original.before.st_size)
         backend = _load_crypto()
@@ -540,6 +447,7 @@ def decrypt_file(source, new_destination, passphrase, *, cancelled=lambda: False
                 if original.stream.read(1):
                     raise CryptoError(_AUTH_ERROR)
                 output.publish(original, control)
+                receipt = CryptoReceipt(output.path, output.digest.hexdigest(), output.size, length, False)
+            return receipt
         except backend[4]:
             raise CryptoError(_AUTH_ERROR) from None
-    return destination.receipt(length, False)

@@ -1,5 +1,6 @@
 """Actual native task controls and responsive host-executor initialization."""
 import json
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import threading
@@ -11,7 +12,7 @@ def run_native_operations(frame, directory):
     """Use an installed host; does not certify manual NVDA or hardware capacity."""
     import wx
     from carr_library.operations import ResourceBroker
-    from carr_library.ui.operations_dialog import OperationsController, create_operations_dialog
+    from carr_library.ui.operations_dialog import OperationsController, create_operations_dialog, policy_from_fields
 
     Path(directory).mkdir(parents=True, exist_ok=True)
     entered = threading.Event()
@@ -103,10 +104,26 @@ def run_native_operations(frame, directory):
                 return
             assert actual.controller.policy is not None, actual.controller.status
             assert actual.pages.GetPageCount() == 2
+            assert isinstance(actual.pages.GetPage(1), wx.ScrolledWindow)
+            assert actual.pages.GetPage(1).GetScrollPixelsPerUnit() == (0, 12)
             assert actual.cpu.GetName() == 'Allowed CPU slots'
             assert actual.buttons['save'].IsEnabled()
-            state['saved_limits'] = actual.controller.policy.to_dict()
+            assert actual.maximum.GetName() == 'Maximum live reservations'
+            assert actual.reservations.GetName() == 'Current resource reservations'
             actual.pages.SetSelection(1)
+            before = ResourceBroker.for_app(frame.library.root).limits
+            actual.gpu.ChangeValue('cuda:0=not-a-number')
+            click(actual.buttons['save'])
+            assert not actual.controller.busy
+            assert ResourceBroker.for_app(frame.library.root).limits == before
+            actual.cpu.SetValue(1)
+            actual.memory.SetValue(128)
+            actual.disk.SetValue(1)
+            actual.free.SetValue(0)
+            actual.maximum.SetValue(3)
+            actual.gpu.ChangeValue('')
+            state['saved_limits'] = policy_from_fields(cpu=1, memory_mib=128, disk_gib=1,
+                free_mib=0, gpu='', max_leases=3, previous=actual.controller.policy).to_dict()
             click(actual.buttons['save'])
             wx.CallLater(25, saved)
         except BaseException:
@@ -157,14 +174,14 @@ def run_native_operations(frame, directory):
     wx.YieldIfNeeded()
     assert not controller.closed, 'A child destruction detached the whole task view.'
     before_status = controller.status
-    detached_id = detached.GetId()
-    destroyed, late_reports = [], []
+    destroyed, late_reports, destroy_ids = [], [], []
+    detached_id, detached_handle = detached.GetId(), detached.GetHandle()
     deletion_loop = wx.GUIEventLoop()
 
     def observed_destruction(event):
-        # SIP may invalidate the original Python wrapper before the native
-        # base destructor sends this event. The live window's captured ID
-        # identifies its actual notification without depending on that wrapper.
+        # Top-level destruction is sent after the derived C++/Python wrapper
+        # lifetime. Correlate the captured native ID, not Python ``is``.
+        destroy_ids.append(event.GetId())
         if event.GetId() == detached_id:
             destroyed.append(True)
             wx.CallAfter(deletion_loop.Exit)
@@ -182,57 +199,34 @@ def run_native_operations(frame, directory):
         # Native top-level deletion happens on a later idle pass. Detachment
         # must already protect queued callbacks before that event is delivered.
         assert controller.closed and controller._token is None
+        # This probe runs before App.MainLoop. Service a real wx idle pass
+        # after the queued late callback, including native pending deletion.
+        # ProcessIdle belongs to EventLoopBase in the pinned wxPython API.
+        # https://docs.wxpython.org/wx.EventLoopBase.html#wx.EventLoopBase.ProcessIdle
+        wx.CallAfter(deletion_loop.ProcessIdle)
         deletion_loop.Run()
     finally:
         watchdog.Stop()
-    assert destroyed == [True], 'The native task-view destruction event was not observed.'
-    assert not detached, 'The destroyed task view still has a live native window.'
+    assert destroyed == [True], ('The native task-view destruction event was not observed: '
+                                  + repr({'expected_id': detached_id, 'observed_ids': destroy_ids}))
+    import ctypes
+    from ctypes import wintypes
+    is_window = ctypes.WinDLL('user32', use_last_error=True).IsWindow
+    is_window.argtypes, is_window.restype = [wintypes.HWND], wintypes.BOOL
+    assert not is_window(detached_handle), 'The destroyed task view retained its native HWND.'
     assert late_reports == [True] and controller.status == before_status
     assert controller.closed and controller._token is None
-
-    native_parent = wx.Dialog(frame, title='Native task-view parent deletion')
-    try:
-        native_child = create_operations_dialog(native_parent, controller_factory=lambda _parent, **kwargs:
-            OperationsController(frame, **kwargs))
-        native_controller = native_child.controller
-        native_controller._token = object()
-        child_id, child_events = native_child.GetId(), []
-        child_status = native_controller.status
-
-        def child_destroyed(event):
-            if event.GetId() == child_id:
-                child_events.append(True)
-            event.Skip()
-
-        def forbidden_python_destroy():
-            raise AssertionError('Native parent deletion must bypass the Python Destroy override.')
-
-        native_child.Bind(wx.EVT_WINDOW_DESTROY, child_destroyed)
-        native_child.Destroy = forbidden_python_destroy
-        # wxWindowBase::DestroyChildren calls the native base Destroy directly.
-        assert native_parent.DestroyChildren()
-        assert child_events == [True] and not native_child
-        assert native_controller.closed and native_controller._token is None
-        assert native_controller.cancelled()
-        parent_late_reports = []
-        def late_parent_report():
-            parent_late_reports.append(True)
-            native_controller.report('Late task-view report after native parent deletion.', focus=True)
-        wx.CallAfter(late_parent_report)
-        wx.GetApp().ProcessPendingEvents()
-        assert parent_late_reports == [True] and native_controller.status == child_status
-    finally:
-        native_parent.Destroy()
-        wx.YieldIfNeeded()
     return {'status': 'PASS', 'host_executor_initialization': 'PASS',
             'native_close_during_initialization': 'PASS',
             'named_controls_and_policy_save': 'PASS', 'native_destruction': 'PASS',
-            'native_parent_destruction': 'PASS',
             'manual_nvda': 'NOT_RUN', 'measured_hardware_capacity': 'NOT_RUN'}
 
 
 def main():
     """Launch against the installed package; never add a source checkout to sys.path."""
+    if sys.platform != 'win32':
+        print(json.dumps({'status': 'NOT_RUN', 'reason': 'Windows native wx controls are required.'}))
+        return 77
     import wx
     from carr_library.application import LibraryApp
     from carr_library.ui.desktop_app import DesktopFrame

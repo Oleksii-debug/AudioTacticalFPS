@@ -9,10 +9,11 @@ import os
 from pathlib import Path
 import re
 import shutil
+import threading
 import time
 from uuid import uuid4
 
-from ..durable_state import atomic_json, local_path, read_json, regular, sync_directory
+from ._state import atomic_json, local_path, read_json, regular, sync_directory
 from ._locks import NativeLock
 from .models import (ResourceLimits, ResourceRequest, ResourceError, ResourceCancelled,
                      ResourceTimeout, ResourceUnavailable, ResourceConflict, ResourceStateError,
@@ -24,6 +25,8 @@ _POLL_SECONDS = .05
 _MAX_RECORDS = 8192
 _MAX_RECORD_BYTES = 32768
 _PROCESS_ID, _PROCESS_TOKEN = os.getpid(), uuid4().hex
+# Nested current-owner snapshot validation may borrow only this thread's gate.
+_GATES = threading.local()
 
 
 def _process_token():
@@ -85,9 +88,9 @@ class ResourceLease:
                             path.unlink()
                             sync_directory(path.parent)
                         except OSError:
-                            # Only the disposable metadata cleanup is deferred.
-                            # Identity validation and native-lock release remain
-                            # strict, and the next admission can reap this record.
+                            # Only disposable metadata cleanup is deferred.
+                            # The validated reservation is released below; a
+                            # later admission reaps any remaining stale record.
                             self.cleanup_pending = True
                     # Other callers must not observe a live lock after its
                     # corresponding record has been removed.
@@ -102,7 +105,8 @@ class ResourceLease:
 
 
 class ResourceBroker:
-    def __init__(self, directory, *, limits=None, policy_path=None, cancelled=lambda: False):
+    def __init__(self, directory, *, limits=None, policy_path=None, cancelled=lambda: False,
+                 _application_policy=False):
         if limits is not None and not isinstance(limits, ResourceLimits):
             raise TypeError('A typed resource policy is required.')
         self.root = local_path(directory)
@@ -112,16 +116,40 @@ class ResourceBroker:
         self.leases_root.mkdir(mode=0o700, exist_ok=True)
         local_path(self.leases_root, exists=True)
         self.policy_path = local_path(policy_path or self.root / 'resources.json')
+        if type(_application_policy) is not bool:
+            raise TypeError('The application policy mode must be explicit.')
+        if _application_policy and self.policy_path != (
+                self.root.parent.parent / 'state' / 'operations' / 'resources.json'):
+            raise ResourceConflict('Application resources require the canonical policy location.')
         binding = self.root / '.policy-location.json'
         if self.policy_path in (binding, self.root / '.admission.lock') or self.policy_path.is_relative_to(self.leases_root):
             raise ValueError('Resource policy must not replace coordinator or live-lease files.')
         self.policy_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with self._gate(time.monotonic() + 5, cancelled):
-            location = {'schema': 'carr-resource-policy-location/1', 'path': str(self.policy_path)}
-            if not os.path.lexists(binding):
+            location = ({'schema': 'carr-application-resource-policy/1',
+                         'path': 'state/operations/resources.json'} if _application_policy else
+                        {'schema': 'carr-resource-policy-location/1', 'path': str(self.policy_path)})
+            binding_exists = os.path.lexists(binding)
+            previous = _read(binding) if binding_exists else None
+            if not binding_exists:
                 atomic_json(binding, location)
-            elif _read(binding) != location:
-                raise ResourceConflict('This runtime coordinator is already bound to another policy path.')
+            elif previous != location:
+                # Runtime coordination is not part of typed backup. If an owner
+                # copies a complete library directory, the application policy
+                # remains relative to that library; never open the old root.
+                # Migrate only the older exact application-policy shape while
+                # no reservation in THIS coordinator holds a native lock.
+                legacy = (type(previous) is dict
+                          and set(previous) == {'schema', 'path'}
+                          and previous['schema'] == 'carr-resource-policy-location/1'
+                          and isinstance(previous['path'], str))
+                legacy_path = Path(previous['path']) if legacy else None
+                if (not _application_policy or not legacy
+                        or not legacy_path.is_absolute()
+                        or legacy_path.parts[-3:] != ('state', 'operations', 'resources.json')
+                        or self._active()):
+                    raise ResourceConflict('This runtime coordinator is already bound to another policy path.')
+                atomic_json(binding, location, replace=True)
             if not os.path.lexists(self.policy_path):
                 atomic_json(self.policy_path, {'schema': 'carr-resource-policy/1',
                             'limits': (limits or ResourceLimits()).to_dict()})
@@ -134,7 +162,8 @@ class ResourceBroker:
         root = local_path(root, exists=True)
         regular(root, directory=True)
         return cls(root / 'runtime' / 'resources', limits=limits,
-                   policy_path=root / 'state' / 'operations' / 'resources.json', cancelled=cancelled)
+                   policy_path=root / 'state' / 'operations' / 'resources.json', cancelled=cancelled,
+                   _application_policy=True)
 
     @property
     def limits(self):
@@ -149,7 +178,28 @@ class ResourceBroker:
 
     @contextmanager
     def _gate(self, deadline, cancelled):
-        lock = NativeLock(self.root / '.admission.lock')
+        path = self.root / '.admission.lock'
+        held = getattr(_GATES, 'held', None)
+        if held is None:
+            held = _GATES.held = {}
+        key = str(path)
+        previous = held.get(key)
+        if previous is not None and key in getattr(_GATES, 'borrowable', ()):
+            if cancelled():
+                raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+            lock, pid, root_identity = previous
+            current_root = regular(local_path(self.root, exists=True), directory=True)
+            current = regular(local_path(path, exists=True))
+            descriptor = lock.lock._context.lock_file_fd
+            opened = os.fstat(descriptor) if descriptor is not None else None
+            if (pid != os.getpid() or not lock.held
+                    or (current_root.st_dev, current_root.st_ino) != root_identity
+                    or opened is None
+                    or (current.st_dev, current.st_ino) != (opened.st_dev, opened.st_ino)):
+                raise ResourceStateError('The retained admission root or native lock changed.')
+            yield
+            return
+        lock = NativeLock(path)
         attempted = False
         while True:
             if cancelled():
@@ -159,15 +209,36 @@ class ResourceBroker:
             attempted = True
             if lock.acquire():
                 try:
-                    if cancelled():
-                        raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
-                    yield
+                    root_info = regular(local_path(self.root, exists=True), directory=True)
+                    held[key] = (lock, os.getpid(), (root_info.st_dev, root_info.st_ino))
+                    try:
+                        if cancelled():
+                            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+                        yield
+                    finally:
+                        del held[key]
                 finally:
                     lock.release()
                 return
             if time.monotonic() >= deadline:
                 raise ResourceTimeout('Timed out waiting for the shared resource coordinator.')
             time.sleep(min(_POLL_SECONDS, max(0, deadline - time.monotonic())))
+
+    @contextmanager
+    def _maintenance_gate(self, deadline, cancelled):
+        """Borrow only a newly acquired maintenance owner's native admission."""
+        key = str(self.root / '.admission.lock')
+        permitted = getattr(_GATES, 'borrowable', None)
+        if permitted is None:
+            permitted = _GATES.borrowable = set()
+        if key in permitted:
+            raise ResourceConflict('Another maintenance operation owns this admission gate.')
+        with self._gate(deadline, cancelled):
+            permitted.add(key)
+            try:
+                yield
+            finally:
+                permitted.remove(key)
 
     def _active(self):
         """Called under the coordinator lock; native lock ownership is decisive."""

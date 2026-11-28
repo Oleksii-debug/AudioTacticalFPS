@@ -18,6 +18,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
         def __init__(self):
             super().__init__(parent, title='Citation styles and bibliography', size=(860, 800),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self._native_id = self.GetId()
+            self.word_request = None
             self.workbench = BibliographyWorkbench(controller)
             self.selected_identity = selected_identity
             self.styles = available_styles()
@@ -76,6 +78,14 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 button.Enable(False)
                 actions.Add(button, 0, wx.ALL, 4)
             layout.Add(actions, 0, wx.ALL, 4)
+            self.regenerate_button = wx.Button(self, label='Regenerate saved citation document...')
+            self.regenerate_button.Bind(wx.EVT_BUTTON, self.on_regenerate)
+            layout.Add(self.regenerate_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            self.word_button = wx.Button(self, label='Open &Word citation controls...')
+            self.word_button.SetName('Open optional desktop Word citation working copy controls')
+            self.word_button.Bind(wx.EVT_BUTTON, self.on_word)
+            self.word_button.Enable(False)
+            layout.Add(self.word_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             self.status = wx.TextCtrl(self, value='Choose a style and preview the selected references.',
                                       style=wx.TE_MULTILINE | wx.TE_READONLY)
             self.status.SetName('Citation formatting status')
@@ -92,7 +102,6 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             self.SetMinSize((720, 650))
             self.SetEscapeId(wx.ID_CANCEL)
             self.Bind(wx.EVT_CLOSE, self.on_close)
-            self._native_id = self.GetId()
             self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
             self.options = (self.style_choice, self.scope_choice, self.names_choice,
                             self.locale_choice, self.custom_style_button)
@@ -105,10 +114,12 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 self.status.SetFocus()
 
         def controls(self, *, pending):
-            for control in (*self.options, self.generate):
+            for control in (*self.options, self.generate, self.regenerate_button):
                 control.Enable(not pending)
             for control in (self.copy_bibliography, self.copy_citations, self.export_button):
                 control.Enable(not pending and self.preview is not None)
+            self.word_button.Enable(not pending and self.preview is not None
+                                    and type(self.preview.style) is str)
 
         def on_options_changed(self, event=None):
             self.cancelled.set()
@@ -211,6 +222,95 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 self.report('Bibliography copied.' if part == 'bibliography' else 'Citation examples copied.')
             except Exception as exc:
                 self.report(f'Text not copied: {exc}')
+
+        def on_word(self, event=None):
+            if not self.alive or self.pending is not None:
+                return
+            try:
+                from .word_citations_dialog import _host, _live
+                if not _live(self, self._native_id):
+                    return
+                host = _host(parent)
+                active = getattr(host, 'active', None)
+                if (getattr(host, 'library', None) is not controller.library
+                        or active is None or active[0] != controller.workspace
+                        or getattr(host, '_closing', False)
+                        or getattr(host, 'working', False) or getattr(host, 'busy', False)):
+                    raise ValueError('Finish the current operation in this library before opening Word controls.')
+                self.workbench.check(self.preview)
+                if self.preview is not self.workbench._last_preview or type(self.preview.style) is not str:
+                    raise ValueError('Preview one bundled citation style before opening Word controls.')
+                self.word_request = (self.workbench, self.preview)
+                # The parent owns the actual native-destruction handoff. No
+                # second modal loop is entered from this event handler.
+                if self.IsModal():
+                    self.EndModal(wx.ID_OK)
+                else:
+                    self.SetReturnCode(wx.ID_OK)
+                    self.Hide()
+            except Exception as error:
+                self.report('Word controls could not open: ' + str(error)[:2000])
+
+        def on_regenerate(self, event=None):
+            if self.pending is not None:
+                return
+            try:
+                question = wx.MessageDialog(self,
+                    'Create a NEW Word document from its saved citation snapshot?\n'
+                    'Visible edits made in Word are kept in the original file and are not imported. '
+                    'The original style and processor must still match. This does not verify source quotations.',
+                    'Regenerate citation document', style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+                try:
+                    if question.ShowModal() != wx.ID_YES:
+                        return
+                finally:
+                    question.Destroy()
+                picker = wx.FileDialog(self, 'Open a saved citation document',
+                    wildcard='Word document (*.docx)|*.docx', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+                try:
+                    if picker.ShowModal() != wx.ID_OK:
+                        return
+                    source = picker.GetPath()
+                finally:
+                    picker.Destroy()
+                chooser = wx.FileDialog(self, 'Save regenerated document to a NEW file',
+                    defaultFile='regenerated-citations.docx',
+                    wildcard='Word document (*.docx)|*.docx', style=wx.FD_SAVE)
+                try:
+                    if chooser.ShowModal() != wx.ID_OK:
+                        return
+                    destination = chooser.GetPath()
+                finally:
+                    chooser.Destroy()
+                approval = capture_export_destination(destination, private_root=controller.library.root)
+                if not approval.require_absent:
+                    raise FileExistsError('Choose a new filename; regeneration never replaces an existing document.')
+                selected_style = self.custom_style if self.style_choice.GetSelection() == len(self.styles) else None
+                self.cancelled = threading.Event()
+                self.controls(pending=True)
+                self.report('Regenerating the saved citation snapshot locally. The original document stays unchanged.',
+                            focus=False)
+                future = self.executor.submit(self.workbench.regenerate_document, source, destination,
+                    custom_style=selected_style, cancelled=self.cancelled.is_set, approval=approval)
+                self.pending = future
+                future.add_done_callback(
+                    lambda completed: wx.CallAfter(self.on_regenerate_ready, completed, destination))
+            except Exception as exc:
+                self.pending = None
+                self.controls(pending=False)
+                self.report(f'Citation document not regenerated: {exc}')
+
+        def on_regenerate_ready(self, future, destination):
+            if not self.alive or self.cancelled.is_set() or self.pending is not future:
+                return
+            self.pending = None
+            try:
+                future.result()
+                self.report(f'Regenerated citation snapshot saved to {destination}. '
+                            'Original document and its visible edits were kept.')
+            except Exception as exc:
+                self.report(f'Citation document not regenerated: {exc}')
+            self.controls(pending=False)
 
         def on_export(self, event=None):
             if self.pending is not None:

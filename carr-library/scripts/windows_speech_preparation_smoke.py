@@ -1,32 +1,41 @@
-"""Actual installed speech-preparation controls on the existing reader and Studio.
+"""Native preparation on the current Desktop and narration owners.
 
-The authored source, three enumeration-only voices, unsaved-close answer and a
-hold after genuine preparation are disclosed fixtures. All selected text rules,
-history maps, recovery, Studio revisions, controls, keys and host workers are
-real. This qualifies neither speech acoustics, native file pickers nor NVDA.
+Uses real named controls, native key events, the actual Desktop executor,
+canonical narration saves and source maps. Only an authored source and a hold
+after genuine preparation are controlled. No voice, recording, file picker or
+NVDA quality is qualified.
 """
 import argparse
-from dataclasses import replace
 import faulthandler
 from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import sys
+import sysconfig
 import threading
 from tempfile import mkdtemp
 from time import monotonic, sleep
 from types import SimpleNamespace
 import traceback
 
-def _acceptance_bindings():
-    # Use the checked-in gate helper by explicit sibling path, never product sys.path.
-    import importlib.util
-    path = Path(__file__).with_name('windows_publishing_smoke.py')
-    spec = importlib.util.spec_from_file_location('_reader_acceptance_bindings', path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+
+def _installed_sources(*modules):
+    package = (Path(sysconfig.get_path('purelib')) / 'carr_library').resolve(strict=True)
+    rows = {}
+    for module in modules:
+        name = module.__name__
+        if not name.startswith('carr_library.'):
+            raise AssertionError('The selected origin is not a product module.')
+        suffix = Path(*name.split('.')[1:])
+        target = package / suffix.with_suffix('.py')
+        if not target.is_file():
+            target = package / suffix / '__init__.py'
+        actual = Path(module.__file__).resolve(strict=True)
+        if actual != target.resolve(strict=True) or not actual.is_relative_to(package):
+            raise AssertionError('The selected module is not the exact installed package path: ' + name)
+        rows[name] = {'path': str(actual), 'sha256': sha256(actual.read_bytes()).hexdigest()}
+    return rows
 
 
 class _OwnedModalAbort:
@@ -157,8 +166,8 @@ def _nested_modal_failure_acceptance(wx, app, check, select_failure_handler):
 
 
 def _run_owned_native():
-    from carr_library.audio.models import AudioBudget
-    from carr_library.audio.process import run_process
+    from carr_library.audio.capture_types import AudioBudget
+    from carr_library.audio.capture_process import run_process
     result = run_process(
         [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()), '--native-child'],
         budget=AudioBudget(timeout=360, max_log_bytes=2 * 1024 * 1024),
@@ -194,36 +203,33 @@ def _run_native():
     import ctypes
     from ctypes import wintypes
     import wx
-    from carr_library import application, durable_state
+    from carr_library import application, backup_files
+    from carr_library.ingest import retained_assets
     from carr_library.application import LibraryApp
-    from carr_library.reader import live_reading, speech_normalization
+    from carr_library.reader import narration, narration_changes, speech_normalization, reading_desk
     from carr_library.reader._vendor_num2words import lang_SK, base, utils, compat, currency
-    from carr_library.reader.reading_desk import ReadingDesk
-    from carr_library.speech import reading, preparation, session, source, Voice, VoiceRegistry
-    from carr_library import runtime_settings
-    from carr_library.studio import project as model, pronunciation
-    from carr_library.ui import desktop_app, speech_dialog, speech_preparation, studio_pronunciation
+    from carr_library.ui import desktop_app, narration_editor, speech_preparation, transcription_dialog
+    from carr_library.audio import capture_process, capture_types
 
-    selected = (application, durable_state, live_reading, speech_normalization,
-                lang_SK, base, utils, compat, currency, reading, preparation,
-                session, source, runtime_settings, model, pronunciation,
-                desktop_app, speech_dialog, speech_preparation, studio_pronunciation)
-    binding = _acceptance_bindings()
-    identities = binding.verify_installed_sources(*selected)
-    sibling = Path(__file__).with_name('windows_publishing_smoke.py')
-    scripts = {str(p.resolve()): sha256(p.read_bytes()).hexdigest() for p in (Path(__file__), sibling)}
+    selected = (application, backup_files, retained_assets, narration, narration_changes,
+                speech_normalization, reading_desk, lang_SK, base, utils, compat, currency,
+                desktop_app, narration_editor, speech_preparation, transcription_dialog,
+                capture_process, capture_types)
+    identities = _installed_sources(*selected)
+    script = Path(__file__).resolve(strict=True)
+    script_hash = sha256(script.read_bytes()).hexdigest()
     vendor = Path(lang_SK.__file__).parent
     licenses = {name: sha256((vendor / name).read_bytes()).hexdigest()
                 for name in ('COPYING', 'UPSTREAM.json')}
-    checks, errors, jobs, peers = [], [], [], []
+    checks, criteria, errors, jobs, peers = [], [], [], [], []
     frame, timer, failure_handler = None, None, None
     hold = SimpleNamespace(armed=False, ready=threading.Event(), release=threading.Event(), result=None)
     hold.release.set()
-    state = SimpleNamespace(reader=None, view=None, reader_returned=True, waiting=None,
-                            description='', entered=False, finished=False, started=monotonic())
+    state = SimpleNamespace(reader=None, controller=None, controls=None, reader_returned=True,
+                            waiting=None, description='', entered=False, finished=False,
+                            started=monotonic(), reader_deaths=[], closing=False)
     original_factory = speech_preparation.create_speech_preparation
     original_prepare = speech_preparation.prepare_selection
-    original_registry, original_message = runtime_settings.voice_registry, wx.MessageBox
 
     def check(label, condition):
         if not condition:
@@ -231,9 +237,13 @@ def _run_native():
         checks.append(label)
         print('PASS:', label, flush=True)
 
+    def criterion(label, condition):
+        check(label, condition)
+        criteria.append(label)
+
     def failed(detail):
         errors.append(detail)
-        print('FAIL: speech preparation\n' + detail, file=sys.stderr, flush=True)
+        print('FAIL: canonical speech preparation\n' + detail, file=sys.stderr, flush=True)
 
     class ProbeApp(wx.App):
         def OnExceptionInMainLoop(self):
@@ -268,16 +278,16 @@ def _run_native():
         windows = tuple(wx.GetTopLevelWindows())
         if len(windows) > 256:
             raise ValueError('Native owner inventory exceeds its bound.')
-        modals = [p for p in windows if p and isinstance(p, wx.Dialog) and p.IsModal()
-                  and frame and inside(p, frame)]
-        hidden = [p for p in modals if not p.IsShown()]
+        modals = [peer for peer in windows if peer and isinstance(peer, wx.Dialog) and peer.IsModal()
+                  and frame and inside(peer, frame)]
+        hidden = [peer for peer in modals if not peer.IsShown()]
         if hidden:
             selected_modal = hidden[0]
         elif modals:
             focused = wx.Window.FindFocus()
             top = wx.GetTopLevelParent(focused) if focused else None
-            active = [p for p in modals if p.IsEnabled()]
-            selected_modal = next((p for p in active if p is top), None)
+            active = [peer for peer in modals if peer.IsEnabled()]
+            selected_modal = next((peer for peer in active if peer is top), None)
             if selected_modal is None:
                 if len(active) != 1:
                     raise RuntimeError('The current owned modal is still returning.')
@@ -288,6 +298,7 @@ def _run_native():
             close=lambda value=selected_modal: value.EndModal(wx.ID_CANCEL)),)
 
     abort = _OwnedModalAbort(wx, gui, owners, failed)
+
     def select_failure_handler(value):
         nonlocal failure_handler
         failure_handler = value
@@ -305,7 +316,7 @@ def _run_native():
 
     def focus(control):
         check('named control is alive, visible and enabled',
-              bool(control) and control.IsShownOnScreen() and control.IsEnabled())
+              bool(control) and control.IsShownOnScreen() and control.IsEnabled() and bool(control.GetName()))
         top = wx.GetTopLevelParent(control)
         top.Raise()
         user32.SetForegroundWindow(top.GetHandle())
@@ -333,27 +344,28 @@ def _run_native():
 
     def choose(control, index):
         focus(control)
+        top = wx.GetTopLevelParent(control)
         raw_key(wx.WXK_HOME)
         for _ in range(index):
             raw_key(wx.WXK_DOWN)
         raw_key(wx.WXK_TAB)
-        pump(lambda: control.GetSelection() == index, 'Native choice did not accept the selected index.')
+        pump(lambda: control.GetSelection() == index and wx.Window.FindFocus() is not control
+             and wx.Window.FindFocus() and wx.GetTopLevelParent(wx.Window.FindFocus()) is top,
+             'Native choice or its queued Tab event did not settle.')
 
     def waiting(predicate, message, seconds=20):
         return predicate, message, monotonic() + seconds
 
-    def titled(title):
-        rows = [p for p in wx.GetTopLevelWindows() if p and isinstance(p, wx.Dialog)
-                and p.GetTitle() == title and p.IsShown() and p.IsModal()]
-        if len(rows) > 1:
-            raise ValueError('Native dialog title is ambiguous.')
-        return rows[0] if rows else None
-
     def current_child():
-        return titled('Prepare reading copy for speech')
+        rows = [peer for peer in wx.GetTopLevelWindows() if peer and isinstance(peer, wx.Dialog)
+                and peer.GetTitle() == 'Prepare reading copy for speech' and peer.IsShown() and peer.IsModal()]
+        if len(rows) > 1:
+            raise ValueError('Native preparation dialog title is ambiguous.')
+        return rows[0] if rows else None
 
     def observe_factory(parent, **kwargs):
         actual_run = kwargs['run']
+        record_cancel = kwargs['cancel']
         def run(operation, done, *, on_failed, **options):
             record = SimpleNamespace(thread=None, returned=False, delivered=False,
                                      result=None, done=done, failed=on_failed)
@@ -384,7 +396,7 @@ def _run_native():
                 deaths.append(event.GetId())
             event.Skip()
         dialog.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
-        peers.append(SimpleNamespace(dialog=dialog, deaths=deaths))
+        peers.append(SimpleNamespace(dialog=dialog, deaths=deaths, cancel=record_cancel))
         return dialog
 
     def held_prepare(*args, **kwargs):
@@ -397,39 +409,24 @@ def _run_native():
                 raise TimeoutError('The genuine preparation hold was not released.')
         return result
 
-    class EnumerationOnly:
-        name = 'Authored speech-preparation enumeration; no synthesis'
-        def voices(self):
-            return (Voice('fixture:preparation-en', 'English enumeration', 'fixture', 'en-US'),
-                    Voice('fixture:preparation-uk', 'Ukrainian enumeration', 'fixture', 'uk-UA'),
-                    Voice('fixture:preparation-sk', 'Slovak enumeration', 'fixture', 'sk-SK'))
-        def synthesize(self, *args, **kwargs):
-            raise AssertionError('This text-preparation probe must not synthesize or qualify a voice.')
-        def close(self):
-            pass
-
-    raw_root = Path(mkdtemp(prefix='resonance-native-preparation-'))
+    raw_root = Path(mkdtemp(prefix='resonance-canonical-preparation-'))
     raw_identity = raw_root.lstat()
-    root = durable_state.local_path(raw_root, exists=True)
+    root = backup_files.local_path(raw_root, exists=True)
     current_identity = root.lstat()
     check('the canonical authored root is the same ordinary directory',
           (raw_identity.st_dev, raw_identity.st_ino) == (current_identity.st_dev, current_identity.st_ino))
     library = LibraryApp(root / 'private-library')
-    workspace = library.create_workspace('Synthetic speech preparation')
+    workspace = library.create_workspace('Synthetic canonical preparation')
     original = '😀 retained\r\n12 middle 5 kg.\r\nUnchanged end.'
     imported = library.add_text(workspace, 'Synthetic source text', original)
-    desk = ReadingDesk(library, workspace, imported['edition'])
-    retained = source.read_source_range(desk, 1, 1)
+    desk = reading_desk.ReadingDesk(library, workspace, imported['edition'])
+    page = desk.page(1)
     asset = library.assets.resolve(imported['asset'])
     asset_bytes = asset.read_bytes()
-    check('the actual imported source retains every Unicode and CRLF byte', retained.text == original)
-    studio = pronunciation.StudioPronunciations(library.root)
-    project = model.Project('native-speech-preparation', 'Synthetic preparation project',
-        (model.Role('narrator', 'Narrator', 'fixture:preparation-en', 'en-US'),),
-        (model.Scene('scene', 'Scene', (model.Line('first', 'narrator', original, source_ref='retained-original'),
-            model.Line('second', 'narrator', 'Untouched second line.'))),),
-        original_script=original, mode='authored')
-    studio.projects.save(project)
+    check('the actual imported source retains every Unicode and CRLF byte', page.raw_text == original)
+    store = narration.NarrationStore(library.root)
+    initial = narration.new_project(original, title='Native canonical preparation', source_location=page.location)
+    store.save(initial)
     frame = desktop_app.DesktopFrame(library)
     frame.SetSize((1180, 980))
     frame.Show()
@@ -437,39 +434,42 @@ def _run_native():
     desktop_executor = frame.executor
     speech_preparation.create_speech_preparation = observe_factory
     speech_preparation.prepare_selection = held_prepare
-    runtime_settings.voice_registry = lambda *args, **kwargs: VoiceRegistry((EnumerationOnly(),))
-    wx.MessageBox = lambda *args, **kwargs: wx.NO
-    menu_state = SimpleNamespace(opened=0, highlighted=None)
-    def menu_opened(event):
-        menu_state.opened += 1
-        event.Skip()
-    def highlighted(event):
-        menu_state.highlighted = event.GetId()
-        event.Skip()
-    frame.Bind(wx.EVT_MENU_OPEN, menu_opened)
-    frame.Bind(wx.EVT_MENU_HIGHLIGHT_ALL, highlighted)
+
+    def source_guard():
+        if frame.library is not library or frame._closing:
+            raise InterruptedError('The authored Desktop source owner changed.')
+        current = desk.page(1)
+        if current.location != page.location or current.raw_text != original:
+            raise ValueError('The current source identity or text changed.')
 
     def open_reader():
-        check('the previous actual reader has returned', state.reader_returned)
-        state.reader, state.view, state.reader_returned = None, None, False
+        check('the previous actual reading editor has returned', state.reader_returned)
+        state.reader, state.controller, state.controls, state.reader_returned = None, None, None, False
+        project, digest = store.load(initial.id)
+        def ready(dialog, controller, controls):
+            state.reader, state.controller, state.controls = dialog, controller, controls
+            identity = dialog.GetId()
+            def destroyed(event):
+                if event.GetId() == identity:
+                    state.reader_deaths.append(identity)
+                event.Skip()
+            dialog.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
         def launch():
             try:
-                speech_dialog.show_speech_reader(frame, title='Synthetic preparation source',
-                    recovery_slot='speech-preparation-native',
-                    source_loader=lambda cancelled: source.read_source_range(desk, 1, 1, cancelled=cancelled),
-                    on_ready=lambda dialog, view: (setattr(state, 'reader', dialog), setattr(state, 'view', view)))
+                narration_editor.open_narration_editor(frame, store, project,
+                    expected_digest=digest, guard=source_guard, on_ready=ready)
             finally:
                 state.reader_returned = True
         wx.CallAfter(launch)
 
     def loaded():
-        return (state.reader and state.view is not None
-                and state.view['document']().source_text == original
-                and len(state.view['live']._voices) == 3 and not state.view['live'].core.busy)
+        return (state.reader and state.reader.IsModal() and state.controller is not None
+                and state.controls is not None)
 
     def prepare_reader():
-        press(state.view['buttons']['prepare_speech'])
-        yield waiting(lambda: current_child() is not None, 'The actual reader preparation button did not open its dialog')
+        press(state.controls['speech_preparation'])
+        yield waiting(lambda: current_child() is not None,
+                      'The actual reading editor button did not open speech preparation.')
 
     def configure(dialog, locale):
         choose(dialog.mode, 1)
@@ -483,191 +483,162 @@ def _run_native():
     def preview(dialog):
         press(dialog.buttons['preview'])
         yield waiting(lambda: not dialog.busy and dialog.proposal is not None,
-                      'The real preparation worker did not publish a reviewed proposal')
+                      'The genuine Desktop preparation worker did not publish its proposal.')
 
     def close_child(dialog):
         press(dialog.buttons['close'])
         yield waiting(lambda: not dialog and current_child() is None,
-                      'The active preparation modal did not return before its parent')
+                      'The active preparation modal did not return before its parent.')
 
-    def command(label):
-        check('Studio command starts from the same idle desktop',
-              not frame.working and not owners() and frame.executor is desktop_executor)
-        bar = frame.GetMenuBar()
-        matches = [(index, menu, item) for index in range(bar.GetMenuCount())
-                   for menu in (bar.GetMenu(index),) for item in menu.GetMenuItems()
-                   if not item.IsSeparator() and item.GetItemLabelText() == label]
-        check('the actual Studio command exists once', len(matches) == 1)
-        index, menu, selected_item = matches[0]
-        caption = bar.GetMenuLabel(index)
-        marker = caption.find('&')
-        check('the actual menu has a native mnemonic', 0 <= marker < len(caption) - 1)
-        items = [item for item in menu.GetMenuItems() if not item.IsSeparator() and item.IsEnabled()]
-        target = [number for number, item in enumerate(items) if item.GetId() == selected_item.GetId()]
-        check('the exact command is enabled', len(target) == 1)
-        focus(frame.status)
-        before = menu_state.opened
-        raw_key(ord(caption[marker + 1].upper()), (wx.WXK_ALT,))
-        yield waiting(lambda: menu_state.opened > before, 'The actual Studio menu did not open', 8)
-        raw_key(wx.WXK_HOME)
-        yield waiting(lambda: menu_state.highlighted == items[0].GetId(),
-                      'The menu did not highlight its first actual command', 8)
-        for item in items[1:target[0] + 1]:
-            raw_key(wx.WXK_DOWN)
-            yield waiting(lambda selected=item.GetId(): menu_state.highlighted == selected,
-                          'The actual Studio command was not highlighted', 8)
-        raw_key(wx.WXK_RETURN)
+    def save_reader():
+        press(state.controls['save'])
+        yield waiting(lambda: not state.controller.dirty and state.controller.draft_digest is None,
+                      'The actual Save action did not commit and retire its exact draft.')
+
+    def close_reader():
+        press(state.controls['close'])
+        yield waiting(lambda: state.reader_returned and not state.reader,
+                      'The actual saved reading editor did not return.')
+
+    def unchanged_source():
+        current = desk.page(1)
+        return (asset.read_bytes() == asset_bytes and current.raw_text == original
+                and current.location == page.location)
 
     def scenario():
-        check('installed Windows controls are active', wx.Platform == '__WXMSW__' and bool(identities))
+        criterion('current_desktop_owner', wx.Platform == '__WXMSW__' and bool(identities))
         open_reader()
-        yield waiting(loaded, 'The actual source reader and enumeration did not load')
-        current = state.view['document']
-        check('opening preparation did not edit the source', current().text == original)
-        cases = ((0, 2, 'twelve middle five kilograms.'),
-                 (1, 1, "дванадцять middle п'ять кілограмів."),
-                 (2, 3, 'dvanásť middle päť kilogramov.'))
-        for number, (voice_index, locale_index, expected_passage) in enumerate(cases):
-            choose(state.view['live'].voice, voice_index)
-            state.view['editor'].SetInsertionPoint(0)
+        yield waiting(loaded, 'The actual canonical reading editor did not open.')
+        check('every existing reading action remains reachable', all(name in state.controls for name in
+              ('normalize', 'pronunciation', 'spelling', 'appearance', 'paced_reading',
+               'live_reading', 'speech_preparation', 'audio_studio', 'save')))
+        cases = ((2, 'twelve middle five kilograms.'),
+                 (1, "дванадцять middle п'ять кілограмів."),
+                 (3, 'dvanásť middle päť kilogramov.'))
+        for number, (locale, passage) in enumerate(cases):
             yield from prepare_reader()
             dialog = current_child()
-            check('preparation defaults to exact verbatim', dialog.mode.GetSelection() == 0)
+            check('the actual preparation modal is owned by this reading editor',
+                  dialog.GetParent() is state.reader and dialog.scope.GetSelection() == 0)
+            check('preparation defaults to verbatim without a selected locale',
+                  dialog.mode.GetSelection() == 0 and dialog.locale.GetSelection() == 0)
             if number == 0:
-                initial = current().to_dict()
+                before = narration.encode_project(state.controller.project)
                 yield from preview(dialog)
-                check('native verbatim preview creates no derivative history',
-                      dialog.proposal.result.text == original and not dialog.buttons['apply'].IsEnabled()
-                      and current().to_dict() == initial)
-            configure(dialog, locale_index)
+                criterion('verbatim_is_exact', dialog.proposal.result.text == original
+                    and not dialog.buttons['apply'].IsEnabled()
+                    and narration.encode_project(state.controller.project) == before)
+            configure(dialog, locale)
             yield from preview(dialog)
-            expected = original.replace('12 middle 5 kg.', expected_passage)
-            check('the actual explicit locale proposal is exact', dialog.proposal.result.text == expected)
-            before_history = current().to_dict()['revision']
+            expected = original.replace('12 middle 5 kg.', passage)
+            check('the explicit locale produces the exact reviewed proposal',
+                  dialog.proposal.result.text == expected and state.controller.pending_text == original)
+            before_count = len(state.controller.project.revisions[:state.controller.project.cursor + 1])
             press(dialog.buttons['apply'])
-            yield waiting(lambda: current().text == expected, 'Apply did not change the actual reading document')
-            document = current()
-            middle = document.text.index('middle')
-            span = document.source_span(middle, middle + len('middle'))
-            check('one compound edit retains exact untouched interior positions',
-                  document.to_dict()['revision'] == before_history + 1
-                  and 'changes' in document.to_dict()['edits'][before_history] and span.exact
-                  and (span.start, span.end) == (original.index('middle'), original.index('middle') + len('middle'))
-                  and not document.source_span(document.text.index(expected_passage), document.text.index(expected_passage) + 2).exact)
-            check('the original and retained file remain byte exact',
-                  document.source_text == original and asset.read_bytes() == asset_bytes)
-            check('the derivative records strict v3 and passive source lineage',
-                  document.to_dict()['schema'] == 'carr.reading-copy.v3' and document.source_anchor['quotation_authority'] is False)
+            yield waiting(lambda: state.controller.pending_text == expected and dialog.applied is not None,
+                          'Apply did not change the actual current reading project.')
+            project = state.controller.project
+            middle = expected.index(' middle ')
+            source_middle = original.index(' middle ')
+            spans = narration.source_spans(project)
+            check('one compound revision preserves exact untouched interior coordinates',
+                  project.cursor + 1 == before_count + 1
+                  and project.revisions[project.cursor].changes is not None
+                  and ('unchanged', source_middle, source_middle + 8, middle, middle + 8) in spans
+                  and any(kind == 'derived' for kind, *_ in spans))
+            check('the actual derivative is strict v5 with unchanged source provenance',
+                  json.loads(narration.encode_project(project))['version'] == 5
+                  and project.original_text == original and project.source_location == page.location
+                  and unchanged_source())
+            draft, _ = store.load(initial.id, draft=True)
+            check('the genuine canonical recovery draft contains exact text, history and source maps',
+                  narration.encode_project(draft) == narration.encode_project(project)
+                  and narration.source_spans(draft) == spans)
             if number < 2:
                 press(dialog.buttons['undo'])
-                yield waiting(lambda: current().text == original, 'The same preparation Undo did not restore exact text')
-                check('Undo restored the original source map', current().source_span(0, len(original)).exact)
+                yield waiting(lambda: state.controller.pending_text == original,
+                              'The same preparation Undo did not restore the exact source.')
+                check('Undo restores exact original source mapping',
+                      narration.source_spans(state.controller.project)
+                      == (('unchanged', 0, len(original), 0, len(original)),))
             yield from close_child(dialog)
-        accepted = current().to_dict()
-        saved = session.ReaderDraftStore(library.root, slot='speech-preparation-native').for_source(retained).load()
-        check('actual recovery saves the exact compound history and current source anchor',
-              saved is not None and saved.document.to_dict() == accepted)
+        criterion('three_explicit_locales', state.controller.pending_text == expected)
+        accepted = narration.encode_project(state.controller.project)
+        accepted_spans = narration.source_spans(state.controller.project)
+        yield from save_reader()
+        saved, _ = store.load(initial.id)
+        criterion('compound_save_and_draft', narration.encode_project(saved) == accepted
+                  and narration.source_spans(saved) == accepted_spans)
+        yield from close_reader()
+        open_reader()
+        yield waiting(loaded, 'The actual reading editor did not reopen its saved project.')
+        criterion('save_reopen_exact', narration.encode_project(state.controller.project) == accepted
+                  and narration.source_spans(state.controller.project) == accepted_spans)
+        focus(state.controls['editor'])
+        raw_key(ord('Z'), (wx.WXK_CONTROL,))
+        yield waiting(lambda: state.controller.pending_text == original,
+                      'The native editor Undo shortcut did not restore the earlier revision.')
+        focus(state.controls['editor'])
+        raw_key(ord('Y'), (wx.WXK_CONTROL,))
+        yield waiting(lambda: narration.encode_project(state.controller.project) == accepted,
+                      'The native editor Redo shortcut did not restore exact compound history.')
+        criterion('one_revision_undo_redo', narration.source_spans(state.controller.project) == accepted_spans)
+        focus(state.controls['editor'])
+        raw_key(ord('Z'), (wx.WXK_CONTROL,))
+        yield waiting(lambda: state.controller.pending_text == original,
+                      'The source revision was not restored before held-result controls.')
+        yield from save_reader()
+        unchanged = narration.encode_project(state.controller.project)
 
-        # A real completed proposal is held; the dialog cancellation and
-        # subsequent direct native deletion use the existing reader worker.
         for action in ('cancel', 'direct_destroy'):
             yield from prepare_reader()
             dialog = current_child()
             configure(dialog, 2)
-            hold.ready.clear(); hold.release.clear(); hold.result = None; hold.armed = True
+            hold.ready.clear()
+            hold.release.clear()
+            hold.result = None
+            hold.armed = True
             press(dialog.buttons['preview'])
-            yield waiting(hold.ready.is_set, 'The genuine preparation did not reach its completion hold')
-            record = jobs[-1]
-            peer = peers[-1]
-            check('the held result belongs to the observed native preparation owner', peer.dialog is dialog)
+            yield waiting(hold.ready.is_set, 'The genuine preparation did not reach its completion hold.')
+            record, peer = jobs[-1], peers[-1]
+            check('the held genuine result contains actual changes on the same owner',
+                  peer.dialog is dialog and hold.result.result.changed and dialog.busy
+                  and record.thread != threading.get_ident() and frame.executor is desktop_executor)
             if action == 'cancel':
                 press(dialog.buttons['cancel'])
-                yield waiting(dialog._withdrawn.is_set, 'The native Cancel event did not reach its owner')
-                check('native Cancel is acknowledged before releasing the genuine completed proposal',
+                yield waiting(peer.cancel.is_set, 'The native Cancel event did not reach its private owner.')
+                check('Cancel is acknowledged before the completed proposal is released',
                       dialog.busy and dialog.proposal is None and not record.returned)
             else:
-                withdrawn = dialog._withdrawn
                 dialog.Destroy()
-                check('direct destruction immediately withdraws the logical preparation owner',
-                      withdrawn.is_set() and not dialog.alive)
-                check('direct destruction preserves the document before genuine worker delivery',
-                      current().to_dict() == accepted)
+                check('direct destruction immediately withdraws its private logical owner',
+                      peer.cancel.is_set() and not dialog.alive
+                      and narration.encode_project(state.controller.project) == unchanged)
             hold.release.set()
-            # Worker delivery can precede wx's idle-time native deletion. Require
-            # the existing cached-ID destruction observation in this same wait.
-            yield waiting(lambda: record.returned and record.delivered
+            # Native deletion is deferred to idle; it must really happen before
+            # the unchanged-source and genuine late-completion assertions.
+            yield waiting(lambda: record.returned and (record.delivered or action == 'direct_destroy')
+                          and not frame.working
                           and (action == 'cancel' or (not dialog and len(peer.deaths) == 1)),
-                          'The same reader worker and requested native destruction did not settle')
+                          'The actual Desktop worker and requested native destruction did not settle.')
             if action == 'cancel':
-                check('native cancellation does not grant a stale proposal',
-                      dialog.proposal is None and not dialog.busy and current().to_dict() == accepted)
+                criterion('native_cancel_completed_proposal', dialog.proposal is None and not dialog.busy
+                          and narration.encode_project(state.controller.project) == unchanged)
                 yield from close_child(dialog)
             else:
-                check('direct destruction withdraws the genuine worker result',
-                      not dialog and current().to_dict() == accepted)
+                check('the current session may withdraw delivery only after genuine work returns',
+                      not dialog and record.returned
+                      and narration.encode_project(state.controller.project) == unchanged)
                 record.done(hold.result)
-                check('a replayed genuine late callback cannot edit a closed owner',
-                      not dialog and current().to_dict() == accepted)
-        press(state.view['buttons']['close'])
-        yield waiting(lambda: state.reader_returned and not state.reader,
-                      'The source reader did not close after its active child returned')
-        open_reader()
-        yield waiting(loaded, 'The actual source reader did not reopen its saved draft')
-        check('native reopen restores exact compound history without applying a new proposal',
-              state.view['document']().to_dict() == accepted)
-        press(state.view['buttons']['undo'])
-        yield waiting(lambda: state.view['document']().text == original,
-                      'The ordinary reader Undo did not undo the recovered compound')
-        press(state.view['buttons']['close'])
-        yield waiting(lambda: state.reader_returned and not state.reader,
-                      'The recovered reader did not finish its real owned cleanup')
-
-        yield from command('Review spoken-line pronunciation...')
-        yield waiting(lambda: titled('Studio spoken-line pronunciation') is not None,
-                      'The actual Studio command did not open its line editor')
-        line = titled('Studio spoken-line pronunciation')
-        yield waiting(lambda: not line.pending and len(line.projects) == 1,
-                      'The current Studio service did not list the authored project')
-        press(line.buttons['open'])
-        yield waiting(lambda: not line.pending and line.draft is not None,
-                      'The real selected spoken line did not open')
-        check('Studio preserves the selected role and source-bound line',
-              line.draft.project == project and line.draft.role.voice_id == 'fixture:preparation-en')
-        press(line.buttons['prepare'])
-        yield waiting(lambda: current_child() is not None, 'The actual Studio preparation button was unreachable')
-        dialog = current_child()
-        configure(dialog, 2)
-        yield from preview(dialog)
-        expected_line = original.replace('12 middle 5 kg.', cases[0][2])
-        check('Studio uses the same exact reviewed text rules', dialog.proposal.result.text == expected_line)
-        press(dialog.buttons['apply'])
-        yield waiting(lambda: line.draft.document.text == expected_line,
-                      'Studio preparation did not apply to the opened local draft')
-        check('draft application does not publish a project revision',
-              studio.projects.load(project.id) == project and line.draft.dirty)
-        yield from close_child(dialog)
-        press(line.buttons['save'])
-        yield waiting(lambda: not line.pending and line.last_saved is not None,
-                      'The actual Studio Save did not return its canonical receipt')
-        changed_line = replace(project.scenes[0].lines[0], text=expected_line)
-        expected_project = replace(project, revision=2, scenes=(replace(project.scenes[0],
-            lines=(changed_line, project.scenes[0].lines[1])),))
-        check('explicit Studio Save changes only the one spoken line revision',
-              studio.projects.load(project.id) == expected_project
-              and line.last_saved.after == expected_project and frame.executor is desktop_executor)
-        press(line.buttons['undo'])
-        yield waiting(lambda: not line.pending and line.last_saved is None,
-                      'Studio saved Undo did not finish on the same executor')
-        check('saved Undo preserves the original script and untouched line',
-              studio.projects.load(project.id) == replace(project, revision=3))
-        press(line.buttons['close'])
-        yield waiting(lambda: not line, 'The Studio line modal did not return')
-        check('every actual preparation worker ran away from the GUI thread',
-              jobs and all(job.thread != threading.get_ident() and job.returned and job.delivered for job in jobs))
-        check('every preparation dialog received one actual native destruction',
-              peers and all(not peer.dialog and len(peer.deaths) == 1 for peer in peers))
-        check('all original bytes survive native preparation and Studio history',
-              asset.read_bytes() == asset_bytes)
+                criterion('direct_destroy_and_late_callback', not dialog
+                          and narration.encode_project(state.controller.project) == unchanged)
+        yield from close_reader()
+        criterion('one_existing_executor', jobs and all(job.thread != threading.get_ident()
+                  and job.returned for job in jobs) and frame.executor is desktop_executor)
+        criterion('native_owner_cleanup', len(state.reader_deaths) == 2
+                  and peers and all(not peer.dialog and len(peer.deaths) == 1 for peer in peers))
+        criterion('original_source_unchanged', unchanged_source()
+                  and narration.encode_project(store.load(initial.id)[0]) == unchanged)
         state.finished = True
 
     sequence = scenario()
@@ -707,11 +678,10 @@ def _run_native():
         timer.Start(30)
         gui.MainLoop()
         if errors or not state.finished:
-            raise RuntimeError('Native speech preparation failed; see bounded diagnostic records.')
-        check('all selected installed module bytes remain exact', binding.verify_installed_sources(*selected) == identities)
-        check('the selected probe and sibling helper remain exact',
-              {str(p.resolve()): sha256(p.read_bytes()).hexdigest() for p in (Path(__file__), sibling)} == scripts)
-        check('the shipped exact license and upstream record remain intact',
+            raise RuntimeError('Native preparation failed; see retained diagnostic records.')
+        check('all selected installed module bytes remain exact', _installed_sources(*selected) == identities)
+        check('the selected native probe remains exact', sha256(script.read_bytes()).hexdigest() == script_hash)
+        check('the shipped complete license and upstream record remain exact',
               {name: sha256((vendor / name).read_bytes()).hexdigest() for name in licenses} == licenses)
         successful = True
     finally:
@@ -721,16 +691,17 @@ def _run_native():
         hold.release.set()
         speech_preparation.create_speech_preparation = original_factory
         speech_preparation.prepare_selection = original_prepare
-        runtime_settings.voice_registry, wx.MessageBox = original_registry, original_message
         if frame:
             frame._closing = True
             frame.cancel_event.set()
         desktop_executor.shutdown(wait=True, cancel_futures=False)
-        if not library.close_search():
+        close_search = getattr(library, 'close_search', None)
+        if close_search is not None and not close_search():
             raise RuntimeError('The actual search owner has not confirmed cleanup.')
         if frame:
-            if getattr(frame, 'progress_panel', None) is not None:
-                frame.progress_panel.close()
+            progress = getattr(frame, 'operation_progress', None)
+            if progress is not None:
+                progress.close()
             frame.Destroy()
         gui.Yield()
         if successful:
@@ -738,14 +709,13 @@ def _run_native():
             shutil.rmtree(root)
         else:
             print('RETAINED_FAILED_NATIVE_FIXTURE ' + str(root), file=sys.stderr, flush=True)
-    print(json.dumps({'result': 'PASS', 'checks': len(checks), 'native_keyboard_automation': 'PASS',
-        'three_explicit_text_locales': ['en-US', 'uk-UA', 'sk-SK'], 'compound_source_maps': 'PASS',
-        'actual_reader_recovery': 'PASS', 'actual_studio_save_undo': 'PASS',
-        'existing_host_workers': 'PASS', 'held_cancel_direct_deletion_late_callback': 'PASS',
-        'source_identity': identities, 'probe_and_binding': scripts, 'license_identity': licenses,
+    print(json.dumps({'result': 'PASS', 'checks': criteria, 'native_key_checks': len(checks),
+        'native_keyboard_automation': 'PASS', 'three_explicit_text_locales': ['en-US', 'uk-UA', 'sk-SK'],
+        'compound_source_maps': 'PASS', 'canonical_saved_and_recovery_projects': 'PASS',
+        'existing_desktop_worker': 'PASS', 'held_cancel_direct_deletion_late_callback': 'PASS',
+        'source_identity': identities, 'probe_sha256': script_hash, 'license_identity': licenses,
         'speech_quality': 'NOT_RUN', 'physical_audio': 'NOT_RUN', 'native_file_picker': 'NOT_RUN',
-        'NVDA': 'NOT_RUN', 'controlled_seams': ['enumeration-only voices', 'unsaved-close answer NO',
-                                              'hold after genuine preparation']},
+        'NVDA': 'NOT_RUN', 'controlled_seams': ['authored imported text', 'hold after genuine preparation']},
         ensure_ascii=False), flush=True)
     return 0
 

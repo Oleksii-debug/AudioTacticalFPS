@@ -1,276 +1,499 @@
-"""Real typed plan/job reuse; templates never become execution authority."""
-from contextlib import contextmanager
+"""Actual scoped plans, filesystem state, import/export and passive recovery."""
 from dataclasses import replace
+from hashlib import sha256
 import json
+import os
+from threading import Event, Thread
+
 import pytest
 
 from carr_library.application import LibraryApp
 from carr_library.assistant import AssistantService, Plan, Scope, Step
-from carr_library.assistant import templates as module
-from carr_library.assistant.templates import (TemplateStore, WorkflowTemplate, definition_from_plan,
-    definition_from_project, instantiate_plan, review_request, batch_settings)
-from carr_library.studio.project import parse_script, Project
+from carr_library.assistant import templates
+from carr_library.assistant.templates import (WorkflowTemplate, WorkflowTemplateStore,
+    TemplateChangeCommittedError, combine_instructions, draft_from_plan)
+from carr_library.assistant.templates import encode, read_json
+from carr_library.library_backup import create_backup, restore_backup, verify_backup, RestoreError
 
 
 @pytest.fixture
-def library(tmp_path):
+def environment(tmp_path):
     app = LibraryApp(tmp_path / 'library')
-    inputs = tmp_path / 'inputs'; inputs.mkdir()
-    outputs = tmp_path / 'outputs'; outputs.mkdir()
-    workspace = app.create_workspace('Current explicit scope')
-    return app, inputs, outputs, workspace
-
-
-def recipe(store, *, tool='library.search', argument='query'):
-    return store.save('Named query', 'assistant',
-        {'steps': [{'tool': tool, 'arguments': {argument: {'$parameter': 'value'}}}]},
-        {'value': {'kind': 'text', 'label': 'Current value', 'example': 'railway'}})
-
-
-def test_real_per_item_plan_preview_submit_run_and_restart_are_separate(library):
-    app, inputs, outputs, workspace = library
-    app.add_text(workspace, 'Retained source', 'railway harbours')
-    service, store = AssistantService(app), TemplateStore(app.root)
-    saved = recipe(store)
-    raw = (store.root / (saved.id + '.json')).read_bytes()
-    request = review_request(saved, {}, items=[{'value': 'railway'}, {'value': 'harbours'}])
-    assert service.jobs() == ()
-    plan = service.preview(json.dumps(request), Scope(workspace, (inputs,), outputs))
-    assert [step.arguments['query'] for step in plan.steps] == ['railway', 'harbours']
-    assert service.jobs() == () and not list(outputs.iterdir())
-    job = service.submit(plan)
-    assert service.get(job).status == 'queued'
-    result = service.run(job)
-    assert result.status == 'complete' and result.completed == 2
-    assert len(result.results[0]['results']) == len(result.results[1]['results']) == 1
-    reopened = AssistantService(LibraryApp(app.root))
-    newer = reopened.submit(reopened.preview(json.dumps(request), Scope(workspace, (), outputs)))
-    assert newer != job and reopened.get(newer).status == 'queued'
-    assert (store.root / (saved.id + '.json')).read_bytes() == raw
-
-
-def test_saved_plan_scope_approval_and_completed_receipts_are_not_template_data(library):
-    app, inputs, outputs, workspace = library
+    workspace = app.create_workspace('Original scope')
+    other = app.create_workspace('Fresh chosen scope')
+    app.add_text(workspace, 'First source', 'Shared word, first library.')
+    app.add_text(other, 'Second source', 'Shared word, second library.')
+    inputs, outputs = tmp_path / 'inputs', tmp_path / 'outputs'
+    inputs.mkdir()
+    outputs.mkdir()
     service = AssistantService(app)
-    original = Plan(Scope(workspace, (inputs,), outputs, allow_full_backup=True),
-                    (Step('library.backup', {'name': 'old-backup'}),))
-    body = definition_from_plan(original)
-    assert set(body) == {'steps'} and 'scope' not in body
-    saved = TemplateStore(app.root).save('Full backup recipe', 'assistant', body)
-    request = json.dumps(review_request(saved, {}))
-    with pytest.raises(PermissionError):
-        service.preview(request, Scope(workspace, (inputs,), outputs))
-    assert service.jobs() == () and not (outputs / 'old-backup').exists()
+    plan = service.preview('Search "Shared"\nList books', Scope(workspace, (inputs,), outputs))
+    return app, workspace, other, inputs, outputs, service, plan
 
 
-def test_template_cannot_expand_new_input_scope_or_escape_output(library):
-    app, inputs, outputs, workspace = library
-    private = outputs / 'outside.txt'; private.write_text('not selected', encoding='utf-8')
-    store, service = TemplateStore(app.root), AssistantService(app)
-    saved = recipe(store, tool='library.import', argument='path')
-    request = json.dumps(review_request(saved, {'value': str(private)}))
-    with pytest.raises(PermissionError):
-        service.preview(request, Scope(workspace, (inputs,), outputs))
-    raw = {'steps': [{'tool': 'library.extract', 'arguments': {'edition': 'not-read', 'name': '../escape'}}]}
-    other = store.save('Escaping output', 'assistant', raw)
-    with pytest.raises(PermissionError):
-        service.preview(json.dumps(review_request(other, {})), Scope(workspace, (), outputs))
-    assert private.read_text(encoding='utf-8') == 'not selected' and not service.jobs()
+def test_reading_empty_templates_never_creates_a_store_or_job(environment):
+    app, _, _, _, _, service, _ = environment
+    store = service.workflow_templates()
+    assert store.list() == () and not store.root.exists()
+    assert service.jobs() == ()
 
 
-@pytest.mark.parametrize('payload', [
-    {'steps': [{'tool': 'shell', 'arguments': {'command': 'whoami'}}]},
-    {'steps': [{'tool': 'library.list', 'arguments': {'code': 'print(1)'}}]},
-    {'steps': [{'tool': {'$parameter': 'operation'}, 'arguments': {}}]},
-    {'steps': [{'tool': 'library.list', 'arguments': {}}], 'scope': {'allow_create': True}},
-])
-def test_only_fixed_allowlisted_typed_operations_can_be_saved(library, payload):
-    store = TemplateStore(library[0].root)
-    parameters = ({'operation': {'kind': 'text', 'label': 'Operation', 'example': 'library.list'}}
-                  if isinstance(payload['steps'][0]['tool'], dict) else {})
-    with pytest.raises(ValueError):
-        store.save('Rejected macro', 'assistant', payload, parameters)
+def test_loaded_workflow_requires_fresh_preview_and_separate_actual_run(environment):
+    app, workspace, other, inputs, outputs, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Пошук і каталог', plan)
+    instruction = saved.instruction()
+    assert set(json.loads(instruction)) == {'schema', 'steps', 'summary'}
+    assert 'scope' not in saved.to_dict()['draft']
+    assert str(inputs) not in instruction and str(outputs) not in instruction
+    assert service.jobs() == ()
+    fresh = service.preview(instruction, Scope(other))
+    assert fresh.scope.workspace_id == other
+    assert service.jobs() == ()
+    identity = service.submit(fresh)
+    report = service.run(identity)
+    assert report.status == 'complete' and report.completed == 2
+    assert all(hit['workspace'] == other for hit in report.results[0]['results'])
+    assert service.store.load(identity)['plan']['scope']['workspace_id'] == other
+    assert workspace != other
+
+
+def test_saved_and_returned_arguments_do_not_alias_the_input_plan(environment):
+    _, _, _, _, _, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Immutable settings', plan)
+    original = saved.fingerprint
+    plan.steps[0].arguments['query'] = 'changed source object'
+    payload = saved.to_dict()
+    payload['draft']['steps'][0]['arguments']['query'] = 'changed exported object'
+    assert store.get(saved.id).fingerprint == original
+    assert saved.steps[0].arguments['query'] == 'Shared'
+
+
+def test_two_instances_require_exact_revision_for_save_remove_and_export(environment):
+    app, *_, service, plan = environment
+    store = service.workflow_templates()
+    old = store.save('First name', plan)
+    second = WorkflowTemplateStore(app.root)
+    current = second.save('Renamed', old.draft, previous=old)
+    assert current.id == old.id and current.revision == 2
+    for change in (lambda: store.save('Stale', old.draft, previous=old),
+                   lambda: store.remove(old), lambda: store.export_json(old)):
+        with pytest.raises(ValueError, match='changed after review'):
+            change()
+    assert store.get(old.id) == current
+    store.remove(current)
     assert store.list() == ()
+    assert service.jobs() == ()
 
 
-@pytest.mark.parametrize('change', ['scope', 'approval', 'status', 'job_id', 'callback', 'schema'])
-def test_template_record_rejects_authority_or_future_fields(library, change):
-    saved = recipe(TemplateStore(library[0].root))
-    raw = saved.to_dict(); raw[change] = 'untrusted'
+def test_name_collision_cannot_overwrite_another_template(environment):
+    _, *_, service, plan = environment
+    store = service.workflow_templates()
+    first = store.save('Reviewed batch', plan)
+    before = (store.root / (first.id + '.json')).read_bytes()
+    with pytest.raises(ValueError, match='distinct name'):
+        store.save('REVIEWED BATCH', plan)
+    assert (store.root / (first.id + '.json')).read_bytes() == before
+    assert len(store.list()) == 1
+
+
+def test_export_import_creates_new_identity_without_saved_scope(environment, tmp_path):
+    _, *_, service, plan = environment
+    store = service.workflow_templates()
+    first = store.save('First batch', plan)
+    second_revision = store.save('First batch', first.draft, previous=first)
+    path = tmp_path / 'workflow.json'
+    path.write_text(store.export_json(second_revision), encoding='utf-8')
+    imported = store.import_file(path, name='Imported batch')
+    assert imported.id != first.id and imported.revision == 1
+    assert imported.draft == second_revision.draft
+    assert service.jobs() == ()
+    assert set(json.loads(path.read_text(encoding='utf-8'))) == {
+        'schema', 'id', 'name', 'revision', 'draft'}
+
+
+@pytest.mark.parametrize('change', [
+    'scope', 'approval', 'unknown_record', 'shell', 'unknown_argument',
+    'boolean_revision', 'control_name', 'wrong_id', 'empty_steps', 'wrong_schema',
+])
+def test_import_rejects_authority_or_invalid_shape_before_saving(environment, tmp_path, change):
+    _, *_, service, plan = environment
+    store = service.workflow_templates()
+    first = store.save('Existing', plan)
+    value = first.to_dict()
+    if change == 'scope': value['draft']['scope'] = plan.scope.to_dict()
+    elif change == 'approval': value['draft']['approved'] = True
+    elif change == 'unknown_record': value['credential'] = 'never-authority'
+    elif change == 'shell': value['draft']['steps'][0]['tool'] = 'shell'
+    elif change == 'unknown_argument': value['draft']['steps'][0]['arguments']['command'] = 'echo ignored'
+    elif change == 'boolean_revision': value['revision'] = True
+    elif change == 'control_name': value['name'] = 'name\nsecond line'
+    elif change == 'wrong_id': value['id'] = '../outside'
+    elif change == 'empty_steps': value['draft']['steps'] = []
+    elif change == 'wrong_schema': value['schema'] = 'unknown/99'
+    path = tmp_path / 'untrusted.json'
+    path.write_text(json.dumps(value), encoding='utf-8')
+    with pytest.raises((ValueError, TypeError)):
+        store.import_file(path, name='Imported')
+    assert store.list() == (first,) and service.jobs() == ()
+
+
+@pytest.mark.parametrize('raw', [
+    '{"schema":"one","schema":"two"}',
+    '{"schema":NaN}', '{"schema":Infinity}', '{"schema":-Infinity}',
+])
+def test_import_uses_shared_strict_json_parser(environment, tmp_path, raw):
+    _, *_, service, _ = environment
+    path = tmp_path / 'untrusted.json'
+    path.write_text(raw)
     with pytest.raises(ValueError):
-        WorkflowTemplate.from_dict(raw)
+        service.workflow_templates().import_file(path)
+    assert not service.workflow_templates().root.exists()
 
 
-@pytest.mark.parametrize('values', [None, [], {'wrong': 'x'}, {'value': 1}, {'value': 'x', 'extra': 'y'}])
-def test_parameters_are_explicit_exact_and_typed(library, values):
-    saved = recipe(TemplateStore(library[0].root))
-    with pytest.raises(ValueError):
-        instantiate_plan(saved, Scope(), values)
+def test_batch_expands_only_selected_typed_steps_in_reviewed_order(environment):
+    _, _, other, _, _, service, plan = environment
+    store = service.workflow_templates()
+    first = store.save('Search', Plan(plan.scope, (plan.steps[0],)))
+    second = store.save('Catalog', Plan(plan.scope, (plan.steps[1],)))
+    instruction = combine_instructions((first, second, first))
+    draft = json.loads(instruction)
+    assert [step['tool'] for step in draft['steps']] == [
+        'library.search', 'library.catalog', 'library.search']
+    assert 'scope' not in draft and service.jobs() == ()
+    actual = service.preview(instruction, Scope(other))
+    result = service.run(service.submit(actual))
+    assert result.status == 'complete' and result.completed == 3
+    with pytest.raises(ValueError, match='128 steps'):
+        combine_instructions((first,) * 129)
 
 
-def test_parameter_text_is_literal_data_not_a_second_instruction(library):
-    app, _, _, workspace = library
-    saved = recipe(TemplateStore(app.root))
-    supplied = 'railway"\nCreate library "Injected"\n__import__("os")'
-    plan = instantiate_plan(saved, Scope(workspace), {'value': supplied})
-    assert len(plan.steps) == 1 and plan.steps[0].tool == 'library.search'
-    assert plan.steps[0].arguments == {'query': supplied}
-    assert len(app.workspaces()) == 1
+def test_cancellation_after_inventory_refuses_a_real_state_write(environment, monkeypatch):
+    _, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Before cancellation', plan)
+    before = (store.root / (saved.id + '.json')).read_bytes()
+    stop = Event()
+    original = store.list
+    def list_then_cancel(**kwargs):
+        result = original(**kwargs)
+        stop.set()
+        return result
+    monkeypatch.setattr(store, 'list', list_then_cancel)
+    with pytest.raises(InterruptedError):
+        store.save('Not published', plan, previous=saved, cancelled=stop.is_set)
+    assert (store.root / (saved.id + '.json')).read_bytes() == before
+    with pytest.raises(InterruptedError):
+        store.remove(saved, cancelled=stop.is_set)
+    assert (store.root / (saved.id + '.json')).read_bytes() == before
 
 
-def test_expansion_obeys_current_budget_and_rejects_arbitrary_iterators(library):
-    saved = recipe(TemplateStore(library[0].root))
-    with pytest.raises(ValueError, match='step budget'):
-        instantiate_plan(saved, Scope(max_steps=1), {}, items=[{'value': 'a'}, {'value': 'b'}])
-    consumed = []
-    def rows():
-        consumed.append(True); yield {'value': 'a'}
-    with pytest.raises(ValueError, match='plain JSON'):
-        instantiate_plan(saved, Scope(), {}, items=rows())
-    assert consumed == []
+def test_collection_budget_counts_real_file_bytes_and_record_count(environment, monkeypatch):
+    _, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Real byte accounting', plan)
+    path = store.root / (saved.id + '.json')
+    raw = path.read_bytes()
+    path.write_bytes(raw + b' ' * 2048)
+    monkeypatch.setattr(templates, 'MAX_COLLECTION_BYTES', len(raw) + 1024)
+    with pytest.raises(ValueError, match='64 MiB'):
+        store.list()
+    with pytest.raises(ValueError, match='64 MiB'):
+        templates.validate_template_collection([{
+            'filename': templates.PREFIX + saved.id + '.json', 'size_bytes': path.stat().st_size}])
+    path.write_bytes(raw)
+    monkeypatch.setattr(templates, 'MAX_COLLECTION_BYTES', 64 * 1024 * 1024)
+    monkeypatch.setattr(templates, 'MAX_TEMPLATES', 1)
+    with pytest.raises(ValueError, match='256 records'):
+        store.save('Second exceeds configured count', plan)
+    assert store.list() == (saved,)
 
 
-def test_project_template_has_fresh_ids_and_no_reused_source_authority(library):
-    app, inputs, outputs, _ = library
-    original = parse_script('Narrator: Original words.', voice_ids=('selected:voice',))
-    scene = original.scenes[0]
-    old_line = replace(scene.lines[0], source_ref='old-workspace:old-revision:0')
-    original = replace(original, scenes=(replace(scene, lines=(old_line,)),))
-    old = original.to_dict()
-    saved = TemplateStore(app.root).save('Narration layout', 'project', definition_from_project(original))
-    first = instantiate_plan(saved, Scope(input_roots=(inputs,), output_root=outputs), {})
-    second = instantiate_plan(saved, Scope(input_roots=(inputs,), output_root=outputs), {})
-    p1, p2 = [Project.from_dict(plan.steps[0].arguments['script']) for plan in (first, second)]
-    assert len({original.id, p1.id, p2.id}) == 3 and p1.revision == p2.revision == 1
-    assert p1.roles == original.roles and p1.scenes[0].lines[0].text == old_line.text
-    assert p1.scenes[0].lines[0].source_ref == p2.scenes[0].lines[0].source_ref == ''
-    assert original.to_dict() == old
+def test_real_hard_link_is_refused_before_template_import(environment, tmp_path):
+    _, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Original', plan)
+    target = tmp_path / 'linked.json'
+    os.link(store.root / (saved.id + '.json'), target)
+    with pytest.raises(ValueError, match='without links'):
+        store.import_file(target)
+    target.unlink()
+    assert store.get(saved.id) == saved
 
 
-def test_project_cue_paths_need_the_new_scope(library):
-    from carr_library.studio.project import Cue
-    app, inputs, outputs, _ = library
-    cue = inputs / 'local.wav'; cue.write_bytes(b'only a path-admission fixture')
-    project = parse_script('Narrator: data', voice_ids=('local:voice',))
-    project = replace(project, scenes=(replace(project.scenes[0], cues=(Cue('local', str(cue)),)),))
-    saved = TemplateStore(app.root).save('Clip template', 'project', definition_from_project(project))
-    with pytest.raises(PermissionError):
-        instantiate_plan(saved, Scope(output_root=outputs), {})
-    actual = instantiate_plan(saved, Scope(input_roots=(inputs,), output_root=outputs), {})
-    assert actual.steps[0].arguments['script']['scenes'][0]['cues'][0]['path'] == str(cue)
-
-
-def test_store_revision_cas_and_defensive_json_preserve_exact_existing_bytes(library):
-    store = TemplateStore(library[0].root); first = recipe(store)
-    changed = first.definition; changed['steps'][0]['tool'] = 'shell'
-    assert first.definition['steps'][0]['tool'] == 'library.search'
-    second = store.save('Updated query', first.kind, first.definition, first.parameters, previous=first)
-    raw = (store.root / (first.id + '.json')).read_bytes()
-    assert second.id == first.id and second.revision == 2
-    with pytest.raises(ValueError, match='changed after review'):
-        store.save('Stale update', first.kind, first.definition, first.parameters, previous=first)
-    assert (store.root / (first.id + '.json')).read_bytes() == raw
-
-
-@pytest.mark.parametrize('where', ['publication', 'lock-exit'])
-@pytest.mark.parametrize('error', [OSError, KeyboardInterrupt])
-def test_late_save_error_reports_checked_presence_without_false_execution(library, monkeypatch, where, error):
-    store = TemplateStore(library[0].root)
-    original_write, original_lock = module.atomic_json, module.state_lock
-    if where == 'publication':
-        def publish(path, value, **kwargs):
-            original_write(path, value, **kwargs); raise error('after publication')
-        monkeypatch.setattr(module, 'atomic_json', publish)
+@pytest.mark.parametrize('operation', ['save', 'remove'])
+def test_post_commit_directory_sync_failure_preserves_exact_change_receipt(
+        environment, monkeypatch, operation):
+    _, *_, service, plan = environment
+    store = service.workflow_templates()
+    old = store.save('Original', plan)
+    def fail_sync(path):
+        raise OSError('synthetic directory sync failure after actual publication')
+    monkeypatch.setattr(templates, 'sync_directory', fail_sync)
+    if operation == 'save':
+        change = lambda: store.save('Published successor', old.draft, previous=old)
     else:
-        @contextmanager
-        def lock(*args, **kwargs):
-            with original_lock(*args, **kwargs):
-                yield
-            raise error('after actual release')
-        monkeypatch.setattr(module, 'state_lock', lock)
-    saved = recipe(store)
-    assert store.get(saved.id).fingerprint == saved.fingerprint
-    assert 'present' in store.warning and 'could not be confirmed' in store.warning
-    assert AssistantService(library[0]).jobs() == ()
+        change = lambda: store.remove(old)
+    with pytest.raises(TemplateChangeCommittedError) as captured:
+        change()
+    receipt = captured.value
+    assert receipt.durability_confirmed is False
+    if operation == 'save':
+        assert store.get(old.id) == receipt.template
+        assert receipt.template.name == 'Published successor' and receipt.template.revision == 2
+    else:
+        assert receipt.template == old and store.list() == ()
 
 
-@pytest.mark.parametrize('foreign', [False, True])
-def test_prepublication_or_foreign_bytes_cannot_be_reported_as_saved(library, monkeypatch, foreign):
-    store = TemplateStore(library[0].root); actual = module.atomic_json
-    def fail(path, value, **kwargs):
-        if foreign:
-            actual(path, {**value, 'name': 'Foreign current value'}, **kwargs)
-        raise OSError('publication failed')
-    monkeypatch.setattr(module, 'atomic_json', fail)
-    with pytest.raises(OSError):
-        recipe(store)
-    assert store.warning == ''
-
-
-def test_bounded_reader_uses_the_actual_record_allowance(library, monkeypatch):
-    store = TemplateStore(library[0].root); saved = recipe(store)
-    actual, budgets = module.read_json, []
-    def read(path, *, maximum):
-        budgets.append(maximum); return actual(path, maximum=maximum)
-    monkeypatch.setattr(module, 'read_json', read)
-    assert store.get(saved.id) == saved and budgets == [module.MAX_TEMPLATE_BYTES]
-
-
-def test_batch_preset_reuses_actual_split_and_name_validators():
-    from dataclasses import asdict
-    from carr_library.conversion.planning import SplitOptions
-    settings = dict(options=asdict(SplitOptions(mode='blank-lines')), template='{source}-{part:03d}',
-                    combined=False, action='text', voice_id='', language='', format='wav')
-    assert batch_settings(settings) == settings
-    for changed in ({**settings, 'destination': '/old/output'}, {**settings, 'job_id': 'old'},
-                    {**settings, 'template': '../escape'}, {**settings, 'format': 'arbitrary-filter'}):
-        with pytest.raises(ValueError):
-            batch_settings(changed)
-
-
-def test_real_document_preset_still_requires_capture_prepare_preview_approval_and_run(library):
-    from dataclasses import asdict
-    from carr_library.conversion.batches import DocumentBatches
-    from carr_library.conversion.planning import SplitOptions
-    app, inputs, outputs, _ = library
+def test_saved_job_reuse_discards_old_approval_without_opening_old_paths(environment):
+    app, workspace, _, inputs, outputs, service, _ = environment
     source = inputs / 'retained.txt'
-    original = 'Перший рядок.\n\nSecond paragraph.'.encode('utf-8')
-    source.write_bytes(original)
-    settings = dict(options=asdict(SplitOptions(mode='blank-lines')), template='{source}-{part:03d}',
-        combined=False, action='text', voice_id='', language='', format='wav')
-    saved = TemplateStore(app.root).save('Split text batch', 'document-batch', settings)
-    batch = DocumentBatches(app.root)
-    identity = batch.create([source]); batch.prepare(identity)
-    selected = saved.resolve({})
-    preview = batch.preview(identity, outputs, SplitOptions(**selected['options']),
-        **{key: value for key, value in selected.items() if key != 'options'})
-    assert batch.get(identity)['review'] is None and not list(outputs.iterdir())
-    batch.approve(preview)
-    assert not list(outputs.iterdir())
-    result = batch.run(identity)
-    assert result['status'] == 'complete'
-    assert b''.join((outputs / row['name']).read_bytes() for row in result['outputs']) == original
-    assert source.read_bytes() == original
-    assert batch.close() is not False
+    source.write_text('Exact retained source.', encoding='utf-8')
+    job = service.submit(service.preview('Import "' + str(source) + '"',
+                                        Scope(workspace, (inputs,), outputs)))
+    record = service.store.load(job)
+    record['data_dir'] = str(app.root.parent / 'old-machine')
+    service.store.save(record)
+    assert service.get(job).status == 'attention'
+    raw = service.store.path(job).read_bytes()
+    draft = service.review_instruction(job)
+    assert 'scope' not in json.loads(draft)
+    assert service.store.path(job).read_bytes() == raw
+    with pytest.raises(PermissionError):
+        service.preview(draft, Scope(workspace))
+    current = service.preview(draft, Scope(workspace, (inputs,), outputs))
+    fresh_job = service.submit(current)
+    assert fresh_job != job and service.run(fresh_job).status == 'complete'
 
 
-def test_project_item_overrides_preserve_typed_voice_and_format_choices(library):
-    app, inputs, outputs, _ = library
-    project = parse_script('Narrator: Explicit per-item text', voice_ids=('example:voice',))
-    body = definition_from_project(project)
-    body['project']['roles'][0]['voice_id'] = {'$parameter': 'voice'}
-    body['format'] = {'$parameter': 'format'}
-    parameters = {
-        'voice': {'kind': 'voice', 'label': 'Current voice', 'example': 'example:voice'},
-        'format': {'kind': 'text', 'label': 'Current format', 'example': 'wav'},
-    }
-    saved = TemplateStore(app.root).save('Per-item narration', 'project', body, parameters)
-    plan = instantiate_plan(saved, Scope(input_roots=(inputs,), output_root=outputs), {},
-        items=[{'voice': 'selected:first', 'format': 'wav'},
-               {'voice': 'selected:second', 'format': 'flac'}])
-    assert [step.arguments['format'] for step in plan.steps] == ['wav', 'flac']
-    assert [step.arguments['script']['roles'][0]['voice_id'] for step in plan.steps] == [
-        'selected:first', 'selected:second']
+def test_complete_backup_restores_inert_templates_without_inspecting_literal_paths(
+        environment, tmp_path, monkeypatch):
+    app, workspace, _, inputs, outputs, service, _ = environment
+    source = inputs / 'private-source.txt'
+    source.write_text('Literal source.', encoding='utf-8')
+    plan = service.preview('Import "' + str(source) + '"', Scope(workspace, (inputs,), outputs))
+    saved = service.workflow_templates().save('Pending import settings', plan)
+    relative = templates.PREFIX + saved.id + '.json'
+    before = (app.root / relative).read_bytes()
+    from carr_library.assistant import models
+    with monkeypatch.context() as patch:
+        patch.setattr(models, 'local_path',
+                      lambda *args, **kwargs: pytest.fail('template restore opened plan paths'))
+        folder = tmp_path / 'backup'
+        checksum = create_backup(app, folder)
+        target = restore_backup(folder, tmp_path / 'restored', checksum)
+    recovered = AssistantService(LibraryApp(target))
+    assert (target / relative).read_bytes() == before
+    restored = recovered.workflow_templates().get(saved.id)
+    assert restored == saved and recovered.jobs() == ()
+    with pytest.raises(PermissionError):
+        recovered.preview(restored.instruction(), Scope(workspace))
+
+
+def test_rehashed_backup_cannot_import_template_scope(environment, tmp_path):
+    app, *_, service, plan = environment
+    saved = service.workflow_templates().save('Inert', plan)
+    folder = tmp_path / 'backup'
+    create_backup(app, folder)
+    relative = templates.PREFIX + saved.id + '.json'
+    backup_file = folder / 'sidecars' / relative
+    value = json.loads(backup_file.read_bytes())
+    value['draft']['scope'] = plan.scope.to_dict()
+    raw = encode(value)
+    backup_file.write_bytes(raw)
+    manifest_path = folder / 'manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    entry = next(item for item in manifest['sidecars'] if item['path'] == relative)
+    entry.update(size_bytes=len(raw), sha256=sha256(raw).hexdigest())
+    manifest_raw = encode(manifest)
+    manifest_path.write_bytes(manifest_raw)
+    target = tmp_path / 'rejected'
+    with pytest.raises(ValueError, match='workflow|Workflow'):
+        restore_backup(folder, target, sha256(manifest_raw).hexdigest())
+    assert not target.exists()
+
+
+def test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_locks(
+        environment, tmp_path):
+    app, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Canonical compatible settings', plan)
+    path = store.root / (saved.id + '.json')
+    # The donor's exact schema is accepted. Formatting is not rewritten by the
+    # snapshot or restore route, and no old scope is inferred from literal data.
+    raw = json.dumps(saved.to_dict(), ensure_ascii=False, indent=4).encode('utf-8') + b'\n  '
+    path.write_bytes(raw)
+    backup = tmp_path / 'full-backup'
+    pin = create_backup(app, backup)
+    verify_backup(backup, pin)
+    manifest = read_json(backup / 'manifest.json')
+    relative = templates.PREFIX + saved.id + '.json'
+    assert any(row['path'] == relative for row in manifest['sidecars'])
+    assert all(not row['path'].endswith('.lock') for row in manifest['sidecars'])
+    restored = restore_backup(backup, tmp_path / 'restored-full', pin)
+    assert (restored / relative).read_bytes() == raw
+    restored_service = AssistantService(LibraryApp(restored))
+    assert restored_service.workflow_templates().get(saved.id) == saved
+    assert restored_service.jobs() == ()
+    second = tmp_path / 'rebackup'
+    verify_backup(second, create_backup(restored_service.app, second))
+    assert (second / 'sidecars' / relative).read_bytes() == raw
+
+
+def test_create_only_racing_same_bytes_remain_another_publishers_change(environment, monkeypatch):
+    _, *_, service, plan = environment
+    store = service.workflow_templates()
+    real_publish = templates.atomic_json
+    competing = []
+    def race(path, value, *, replace=False, cancelled=lambda: False):
+        assert not replace and not path.exists()
+        real_publish(path, value, replace=False)
+        competing.append(path.read_bytes())
+        return real_publish(path, value, replace=False)
+    monkeypatch.setattr(templates, 'atomic_json', race)
+    with pytest.raises(FileExistsError) as captured:
+        store.save('Competing exact bytes', plan)
+    assert not isinstance(captured.value, TemplateChangeCommittedError)
+    remaining = store.list()
+    assert len(remaining) == 1
+    assert (store.root / (remaining[0].id + '.json')).read_bytes() == competing[0]
+
+
+@pytest.mark.parametrize('operation', ['save', 'backup'])
+def test_exact_legacy_template_native_lock_prevents_concurrent_publication_or_snapshot(
+        environment, tmp_path, operation):
+    from carr_library.assistant.state import _native_guard
+    app, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Original locked settings', plan)
+    before = (store.root / (saved.id + '.json')).read_bytes()
+    ready, release, errors = Event(), Event(), []
+    def hold():
+        try:
+            with _native_guard(store.root / '.workflow-templates.lock'):
+                ready.set()
+                if not release.wait(10):
+                    raise TimeoutError('Template native lock test did not release its owner.')
+        except BaseException as exc:
+            errors.append(exc)
+            ready.set()
+    owner = Thread(target=hold)
+    owner.start()
+    try:
+        assert ready.wait(10) and not errors
+        expected = RuntimeError if operation == 'save' else RestoreError
+        with pytest.raises(expected, match='already running|being saved|being updated'):
+            if operation == 'save':
+                store.save('Must remain unpublished', plan, previous=saved)
+            else:
+                create_backup(app, tmp_path / 'busy-snapshot')
+        assert (store.root / (saved.id + '.json')).read_bytes() == before
+        assert not (tmp_path / 'busy-snapshot' / 'manifest.json').exists()
+    finally:
+        release.set()
+        owner.join(timeout=10)
+    assert not owner.is_alive() and not errors
+
+
+@pytest.mark.parametrize('damage', ['unknown-file', 'unknown-directory', 'oversized-lock', 'aliased-stage'])
+def test_template_inventory_never_ignores_unrecognized_or_aliased_state(
+        environment, tmp_path, damage):
+    app, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Kept original', plan)
+    path = store.root / (saved.id + '.json')
+    before = path.read_bytes()
+    if damage == 'unknown-file':
+        (store.root / '.unreviewed').write_bytes(b'opaque')
+    elif damage == 'unknown-directory':
+        (store.root / '.pending-12345678').mkdir()
+    elif damage == 'oversized-lock':
+        (store.root / '.workflow-templates.lock').write_bytes(b'not a native lock byte')
+    else:
+        os.link(path, store.root / '.pending-12345678')
     with pytest.raises(ValueError):
-        instantiate_plan(saved, plan.scope, {'voice': 'selected:first', 'format': 'custom-shell'})
-    assert AssistantService(app).jobs() == ()
+        store.list()
+    with pytest.raises(ValueError):
+        create_backup(app, tmp_path / 'invalid-snapshot')
+    assert path.read_bytes() == before
+    assert not (tmp_path / 'invalid-snapshot' / 'manifest.json').exists()
+
+
+def test_denied_optional_template_root_is_not_treated_as_absent(environment, monkeypatch):
+    from pathlib import Path
+    app, *_, service, _ = environment
+    store = service.workflow_templates()
+    original = Path.lstat
+    def denied(path, *args, **kwargs):
+        if path == store.root:
+            raise PermissionError('synthetic denied template namespace')
+        return original(path, *args, **kwargs)
+    monkeypatch.setattr(Path, 'lstat', denied)
+    with pytest.raises(PermissionError, match='denied'):
+        store.list()
+    assert service.jobs() == ()
+
+
+def test_schedule_review_does_not_interpret_template_ids_as_jobs(environment):
+    from carr_library.assistant.scheduling import ScheduleManager
+    app, *_, service, plan = environment
+    saved = service.workflow_templates().save('Only inert settings', plan)
+    before = (app.root / templates.PREFIX / (saved.id + '.json')).read_bytes()
+    assert ScheduleManager(service).review() == ()
+    assert service.jobs() == ()
+    assert (app.root / templates.PREFIX / (saved.id + '.json')).read_bytes() == before
+
+
+def test_draft_budget_is_checked_before_building_the_complete_expansion(monkeypatch):
+    from carr_library.assistant import validation
+    calls, original = [], validation.validate_arguments
+    def checked(step):
+        calls.append(step.tool)
+        return original(step)
+    monkeypatch.setattr(validation, 'validate_arguments', checked)
+    monkeypatch.setattr(templates, 'MAX_TEMPLATE_BYTES', 512)
+    row = {'tool': 'library.list', 'arguments': {}}
+    draft = {'schema': 'carr-assistant-plan/1', 'summary': '', 'steps': [row] * 128}
+    with pytest.raises(ValueError, match='budget'):
+        templates.checked_draft(draft)
+    assert 0 < len(calls) < 128
+
+
+def test_cancelled_template_snapshot_does_not_publish_completion(environment, tmp_path):
+    app, *_, service, plan = environment
+    service.workflow_templates().save('Current settings', plan)
+    with pytest.raises(InterruptedError):
+        create_backup(app, tmp_path / 'cancelled', cancelled=lambda: True)
+    assert not (tmp_path / 'cancelled' / 'manifest.json').exists()
+
+
+@pytest.mark.parametrize('operation', ['save', 'remove'])
+def test_native_guard_release_failure_keeps_exact_committed_receipt(
+        environment, monkeypatch, operation):
+    from contextlib import contextmanager
+    _, *_, service, plan = environment
+    store = service.workflow_templates()
+    old = store.save('Actual prior value', plan)
+    guard = store._writer
+    @contextmanager
+    def released_then_failed():
+        with guard():
+            yield
+        # The actual product guards have settled; the mutation must never be
+        # reported absent or retried because later cleanup reports an error.
+        raise RuntimeError('synthetic error after actual native guard release')
+    monkeypatch.setattr(store, '_writer', released_then_failed)
+    with pytest.raises(TemplateChangeCommittedError) as captured:
+        if operation == 'save':
+            store.save('Actual published successor', old.draft, previous=old)
+        else:
+            store.remove(old)
+    assert captured.value.durability_confirmed is False
+    assert captured.value.operation == ('save' if operation == 'save' else 'removal')
+    if operation == 'save':
+        actual = store.get(old.id)
+        assert actual == captured.value.template
+        assert actual.name == 'Actual published successor' and actual.revision == 2
+    else:
+        assert captured.value.template == old and store.list() == ()

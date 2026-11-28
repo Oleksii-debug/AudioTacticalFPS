@@ -1,4 +1,4 @@
-"""Measure common4 backup, verification and fresh restore of a real imported corpus.
+"""Measure current research-profile backup, verification and fresh restore of a real imported corpus.
 
 The adjacent catalog benchmark creates the genuine library through public import
 pages and owned workers. This adapter adds no importer, database writer or backup
@@ -24,11 +24,13 @@ from tempfile import gettempdir
 import time
 
 from carr_library.application import LibraryApp
-from carr_library.backup_budget import BackupBudget
-from carr_library.durable_state import atomic_json, local_path, read_json, regular
+from carr_library.backup_capacity import RESEARCH_LIBRARY_PROFILE, capacity
+from carr_library.backup_files import local_path, regular
+from carr_library.operations._state import atomic_json
+from carr_library.ingest.writer_guard import exclusive_writer
 from carr_library import library_backup
 
-SCHEMA = "carr-library-backup-benchmark/1"
+SCHEMA = "carr-library-backup-benchmark/2"
 MIB, GIB = 1024**2, 1024**3
 MAX_ROW_BYTES = 64*MIB
 
@@ -54,12 +56,12 @@ catalog = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = catalog
 _spec.loader.exec_module(catalog)
 fixture = catalog.fixture
+read_json = catalog.read_json
 
 _ORIGINS = (
-    "backup_budget", "library_backup", "pending_backup", "backup_sidecars",
-    "backup_current", "backup_producers", "backup_transcription",
-    "ingest.catalog_asset_copy", "ingest.restore", "storage.revisions",
-    "search.paging",
+    "backup_capacity", "backup_files", "library_backup", "pending_backup",
+    "backup_historical", "backup_legacy_state", "ingest.catalog_asset_copy",
+    "ingest.restore", "ingest.snapshot_guard", "storage.revisions", "search.ranking",
 )
 
 
@@ -193,36 +195,63 @@ def _quoted(identifier):
     return '"' + identifier.replace('"', '""') + '"'
 
 
-def _catalog_digest(app, deadline):
-    """Compare every persisted canonical table, including real FTS storage."""
+def _table_digest(db, deadline):
+    """Hash every persisted table and value in bounded, deterministic order."""
     digest, tables = sha256(), {}
-    with app.read(budget=deadline) as db:
-        db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_ROW_BYTES)
-        selected = list(db.execute("SELECT name,sql FROM sqlite_master WHERE type='table' ORDER BY name LIMIT 257"))
-        _require(len(selected) <= 256, "The actual canonical table inventory exceeds its bound.")
-        for name, sql in selected:
+    db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_ROW_BYTES)
+    selected = list(db.execute("SELECT name,sql FROM sqlite_master WHERE type='table' ORDER BY name LIMIT 257"))
+    _require(len(selected) <= 256, "The actual canonical table inventory exceeds its bound.")
+    for name, sql in selected:
+        deadline.check()
+        _feed(digest, name)
+        _feed(digest, sql)
+        columns = list(db.execute("PRAGMA table_info(" + _quoted(name) + ")"))
+        _require(0 < len(columns) <= 128, "The actual canonical column inventory is invalid.")
+        for column in columns:
+            for value in column:
+                _feed(digest, value)
+        primary = [row[1] for row in sorted(columns, key=lambda row: row[5]) if row[5]]
+        order = ",".join(_quoted(column) for column in primary) if primary else "rowid"
+        rows = 0
+        for row in db.execute("SELECT * FROM " + _quoted(name) + " ORDER BY " + order):
             deadline.check()
-            _feed(digest, name)
-            _feed(digest, sql)
-            columns = list(db.execute("PRAGMA table_info(" + _quoted(name) + ")"))
-            _require(0 < len(columns) <= 128, "The actual canonical column inventory is invalid.")
-            for column in columns:
-                for value in column:
-                    _feed(digest, value)
-            primary = [row[1] for row in sorted(columns, key=lambda row: row[5]) if row[5]]
-            order = ",".join(_quoted(column) for column in primary) if primary else "rowid"
-            rows = 0
-            for row in db.execute("SELECT * FROM " + _quoted(name) + " ORDER BY " + order):
-                deadline.check()
-                _feed(digest, rows)
-                for value in row:
-                    _feed(digest, value)
-                rows += 1
-                if rows > 100_000_000:
-                    raise ValueError("An actual catalog table exceeds the finite benchmark row bound.")
             _feed(digest, rows)
-            tables[name] = rows
+            for value in row:
+                _feed(digest, value)
+            rows += 1
+            if rows > 100_000_000:
+                raise ValueError("An actual catalog table exceeds the finite benchmark row bound.")
+        _feed(digest, rows)
+        tables[name] = rows
     return dict(sha256=digest.hexdigest(), tables=tables)
+
+
+def _catalog_digest(app, deadline):
+    """Compare every canonical table, including actual FTS storage."""
+    with app.read(budget=deadline) as db:
+        return _table_digest(db, deadline)
+
+
+def _journal_digest(app, deadline):
+    """Compare the actual complete import journal, including every checkpoint."""
+    path = local_path(app.root / "imports.sqlite", exists=True)
+    before = regular(path)
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True,
+                                 isolation_level=None, timeout=0)) as db:
+        db.set_progress_handler(lambda: int(deadline.stopped()), 1000)
+        try:
+            db.execute("PRAGMA query_only=ON")
+            db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("BEGIN")
+            result = _table_digest(db, deadline)
+        finally:
+            db.set_progress_handler(None, 0)
+            db.rollback()
+    after = regular(path)
+    _require((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) ==
+             (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns),
+             "The measured journal changed around its actual logical digest.")
+    return result
 
 
 def _raw_catalog(app, directory, state, generation, editions, deadline):
@@ -263,7 +292,8 @@ def _raw_catalog(app, directory, state, generation, editions, deadline):
                 raw_bytes += len(encoded)
                 characters += len(row["raw"])
             _require(observed == len(source["segments"]), "The final original segment is missing.")
-            retained = app.assets.resolve(source["source_sha256"], max_bytes=source["size_bytes"],
+            retained = app.assets.resolve(source["source_sha256"],
+                                          profile=catalog.profile_from_value(state["source_profile"]),
                                           cancelled=deadline.stopped)
             _require(fixture.digest_file(retained, cancelled=deadline.stopped) ==
                      (source["source_sha256"], source["size_bytes"]), "A retained original changed.")
@@ -277,7 +307,8 @@ def _raw_catalog(app, directory, state, generation, editions, deadline):
 
 
 def _policy(app, state, measured, seconds, memory_bytes, deadline):
-    """Finite allowances from the current live library, never from an archive."""
+    """Select finite current-profile resources from live inputs before any archive."""
+    limits = capacity(RESEARCH_LIBRARY_PROFILE)
     with app.read(budget=deadline) as db:
         assets, asset_bytes, original = db.execute(
             "SELECT count(*),coalesce(sum(size),0),coalesce(max(size),1) FROM catalog_asset").fetchone()
@@ -296,41 +327,59 @@ def _policy(app, state, measured, seconds, memory_bytes, deadline):
             db.set_progress_handler(None, 0)
             db.rollback()
     fields = measured["categories"]
-    original = max(original, state["import_budget"]["source_bytes"])
+    original = max(original, state["source_profile"]["maximum_bytes"])
     database_bytes = _round_mib(max(database_bytes, fields["database"]["bytes"]) + MIB)
     journal_bytes = _round_mib(max(journal_bytes, fields["journal"]["bytes"]) + MIB)
     retained_bytes = fields["originals"]["bytes"]
     pending_files = fields["pending_records"]["files"] + fields["originals"]["files"] + 16
-    # Every request and batch binding has one path from this authored fixture.
-    # This is a conservative known-record estimate; the unchanged core enforces
-    # its exact manifest and metadata bounds while constructing the real archive.
-    path_bound = max(measured["maximum_absolute_path_characters"], len(str(app.root)) + 96)
+    # Current v6 metadata lists files and source bindings, not every checkpoint.
+    # The complete checkpoint population remains inside the real SQLite journal.
+    path_bound = 4 * max(measured["maximum_absolute_path_characters"], len(str(app.root)) + 96)
     manifest_bytes = _round_mib(max(8*MIB,
         256 * (assets + pending_files) + (2*state["books"] + 64) * (path_bound + 768) + MIB))
     pending_bytes = _round_mib(journal_bytes + fields["pending_records"]["bytes"] + retained_bytes + MIB)
-    # Restore keeps one independently verified pending copy while projecting
-    # the current paths into its fresh root. Staged/final hard links share bytes.
-    staging_bytes = _round_mib(database_bytes + retained_bytes + fields["other"]["bytes"]
+    sidecar_bytes = max(MIB, _round_mib(fields["other"]["bytes"] + MIB))
+    sidecar_files = max(16, fields["other"]["files"] + 16)
+    # The restore keeps the verified pending copy while projecting request paths.
+    # Its final publication uses hard links, not a second independent data copy.
+    staging_bytes = _round_mib(database_bytes + retained_bytes + sidecar_bytes
                               + 2*pending_bytes + 2*manifest_bytes + 64*MIB)
+    verify_bytes = _round_mib(database_bytes + journal_bytes + 64*MIB)
     required_metadata_memory = max(512*MIB + 8*manifest_bytes,
         512*MIB + 8*(fields["pending_records"]["bytes"] + 2048*jobs)
         + 1024*(fields["pending_records"]["files"] + jobs))
-    if manifest_bytes > 256*MIB or memory_bytes < required_metadata_memory:
-        raise _PolicyCapacity(dict(manifest_estimate_bytes=manifest_bytes,
-            maximum_manifest_bytes=256*MIB, selected_memory_bytes=memory_bytes,
-            required_metadata_memory_bytes=required_metadata_memory))
-    policy = BackupBudget(database_bytes=database_bytes, original_bytes=original,
+    measured_bounds = dict(database=database_bytes, journal=journal_bytes,
+        assets=max(asset_bytes, retained_bytes), pending=pending_bytes,
+        manifest=manifest_bytes, asset_count=assets, jobs=jobs,
+        checkpoints=checkpoints, pending_files=pending_files)
+    violations = [name for name, value in measured_bounds.items() if value > limits[name]]
+    if (violations or memory_bytes < required_metadata_memory
+            or sidecar_files > library_backup.MAX_SIDECAR_FILES
+            or sidecar_bytes > library_backup.MAX_SIDECAR_BYTES):
+        raise _PolicyCapacity(dict(profile=RESEARCH_LIBRARY_PROFILE,
+            measured_bounds=measured_bounds, profile_limits=limits,
+            exceeded_profile_fields=violations, selected_memory_bytes=memory_bytes,
+            required_metadata_memory_bytes=required_metadata_memory,
+            selected_sidecar_files=sidecar_files, selected_sidecar_bytes=sidecar_bytes))
+    policy = dict(capacity_profile=RESEARCH_LIBRARY_PROFILE, profile_limits=limits,
+        database_bytes=database_bytes, original_bytes=original,
         assets=max(1, assets), asset_bytes=max(1, asset_bytes), journal_bytes=journal_bytes,
         pending_files=max(1, pending_files), pending_bytes=pending_bytes,
         jobs=max(1, jobs), checkpoints=max(1, checkpoints), segments=max(1, maximum_segments),
         manifest_bytes=manifest_bytes, seconds=seconds, memory_bytes=memory_bytes,
-        staging_bytes=staging_bytes)
-    archive_bound = database_bytes + retained_bytes + fields["other"]["bytes"] + pending_bytes + manifest_bytes
+        staging_bytes=staging_bytes, max_sidecar_files=sidecar_files,
+        max_sidecar_bytes=sidecar_bytes)
+    archive_bound = database_bytes + retained_bytes + sidecar_bytes + pending_bytes + manifest_bytes
+    # This reproduces the unchanged core create preflight conservatively.
+    create_free = 2*database_bytes + 2*max(asset_bytes, retained_bytes) + journal_bytes + sidecar_bytes + 128*MIB
     return policy, dict(archive_upper_bytes=archive_bound,
-        restore_or_verify_staging_upper_bytes=staging_bytes,
+        restore_staging_upper_bytes=staging_bytes, verifier_staging_upper_bytes=verify_bytes,
+        core_create_free_space_upper_bytes=create_free,
         measured_catalog_assets=assets, measured_journal_jobs=jobs,
         measured_journal_checkpoints=checkpoints,
-        note="Conservative caller-selected accounting, not an enforced OS disk or memory quota.")
+        required_metadata_memory_bytes=required_metadata_memory,
+        note="Conservative caller-selected admission; neither a measured peak nor an OS quota. "
+             "The source inventory categories are disjoint; archive, pending and final fixture totals overlap.")
 
 
 def _admission(directory, existing, policy, estimate, reserve_bytes):
@@ -340,10 +389,13 @@ def _admission(directory, existing, policy, estimate, reserve_bytes):
     fixture_info = regular(directory, directory=True)
     temporary_info = regular(temporary, directory=True)
     same_volume = fixture_info.st_dev == temporary_info.st_dev
-    additional = estimate["archive_upper_bytes"] + policy.staging_bytes + 64*MIB + reserve_bytes
-    temporary_required = policy.staging_bytes + 64*MIB + reserve_bytes
+    create_peak = estimate["core_create_free_space_upper_bytes"]
+    restore_peak = estimate["archive_upper_bytes"] + estimate["restore_staging_upper_bytes"]
+    verify_peak = estimate["archive_upper_bytes"] + (estimate["verifier_staging_upper_bytes"] if same_volume else 0)
+    additional = max(create_peak, restore_peak, verify_peak) + 64*MIB + reserve_bytes
+    temporary_required = estimate["verifier_staging_upper_bytes"] + 64*MIB + reserve_bytes
     memory = fixture.available_memory()
-    required_memory = policy.memory_bytes + 64*MIB
+    required_memory = policy["memory_bytes"] + 64*MIB
     reasons = []
     if usage.free < additional:
         reasons.append("insufficient current fixture-volume free space")
@@ -354,6 +406,7 @@ def _admission(directory, existing, policy, estimate, reserve_bytes):
     return dict(status="READY_FOR_BACKUP" if not reasons else "NOT_RUN", reasons=reasons,
         existing_fixture=existing, additional_peak_estimate_bytes=additional,
         combined_existing_and_additional_estimate_bytes=existing["logical_bytes"]+additional,
+        sequential_phase_estimates=dict(create=create_peak, verify=verify_peak, restore=restore_peak),
         disk=dict(path=str(directory), total_bytes=usage.total, used_bytes=usage.used,
             free_bytes=usage.free, device=fixture_info.st_dev, inode=fixture_info.st_ino,
             required_additional_bytes=additional),
@@ -361,21 +414,100 @@ def _admission(directory, existing, policy, estimate, reserve_bytes):
             total_bytes=temp_usage.total, used_bytes=temp_usage.used, free_bytes=temp_usage.free,
             device=temporary_info.st_dev, inode=temporary_info.st_ino, required_bytes=temporary_required),
         memory={**memory, "required_headroom_bytes": required_memory},
-        reserve_bytes=reserve_bytes, estimate=estimate)
+        reserve_bytes=reserve_bytes, estimate=estimate,
+        boundary="before first-use guard preparation and before archive creation")
+
+
+
+class _PhaseCapacity(ValueError):
+    def __init__(self, phase, observation):
+        super().__init__("Current measured resources cannot admit the next backup phase.")
+        self.phase, self.observation = phase, observation
+
+
+def _phase_admission(directory, policy, estimate, phase, reserve_bytes):
+    """Refresh actual availability; earlier completed phases are not charged twice."""
+    temporary = local_path(Path(gettempdir()), exists=True)
+    target = temporary if phase == "verify" else directory
+    info = regular(target, directory=True)
+    usage, memory = shutil.disk_usage(target), fixture.available_memory()
+    staging = {"create": estimate["core_create_free_space_upper_bytes"],
+               "verify": estimate["verifier_staging_upper_bytes"],
+               "restore": estimate["restore_staging_upper_bytes"]}[phase]
+    required_disk = staging + 64*MIB + reserve_bytes
+    required_memory = policy["memory_bytes"] + 64*MIB
+    reasons = []
+    if usage.free < required_disk:
+        reasons.append("insufficient current phase-volume free space")
+    if memory["available_bytes"] is None or memory["available_bytes"] < required_memory:
+        reasons.append("insufficient measured current physical/cgroup memory")
+    return dict(status="READY" if not reasons else "NOT_RUN", phase=phase, reasons=reasons,
+        disk=dict(path=str(target), device=info.st_dev, inode=info.st_ino,
+            total_bytes=usage.total, used_bytes=usage.used, free_bytes=usage.free,
+            required_additional_bytes=required_disk),
+        memory={**memory, "required_headroom_bytes": required_memory},
+        accounting="Only the next phase's additional staging; existing archive is already in used bytes.")
+
+
+def _require_phase(directory, policy, estimate, phase, reserve_bytes, observations):
+    observation = _phase_admission(directory, policy, estimate, phase, reserve_bytes)
+    observations[phase] = observation
+    if observation["status"] != "READY":
+        raise _PhaseCapacity(phase, observation)
+
+
+def _prepare_guards(app, deadline, maximum, before):
+    """Run only existing writer/sidecar admission before the immutable baseline."""
+    began = time.perf_counter()
+    with exclusive_writer(app.root):
+        with library_backup._locked_sidecars(app.root, cancelled=deadline.stopped) as check:
+            deadline.check()
+            check()
+    guard_seconds = time.perf_counter() - began
+    after = _inventory(app.root, deadline, maximum, identities=True)
+    elapsed = time.perf_counter() - began
+    _require(after["logical_bytes"] == before["logical_bytes"]
+        and all(after["categories"][name]["bytes"] == value["bytes"]
+                for name, value in before["categories"].items()),
+        "First-use admission changed source content bytes.")
+    return after, dict(scope="existing exclusive_writer plus _locked_sidecars only",
+        elapsed_seconds=elapsed, guard_admission_seconds=guard_seconds,
+        inventory_seconds=elapsed-guard_seconds, before=before, after=after,
+        immutable_baseline="after this explicit preparation",
+        measured_roundtrip_uses_full_inventory=True, ignored_paths=[])
+
+
+def _manifest_policy(archive, checksum, policy, deadline):
+    """Bind the actual v6 manifest to the independently selected caller policy."""
+    path = archive / "manifest.json"
+    actual_hash, size = fixture.digest_file(path, cancelled=deadline.stopped)
+    _require(actual_hash == checksum and size <= policy["manifest_bytes"],
+             "The actual backup manifest exceeds its independently selected bound.")
+    manifest = read_json(path, maximum=policy["manifest_bytes"])
+    _require(manifest.get("version") == 6 and manifest.get("kind") == "carr-library"
+        and manifest.get("capacity_profile") == policy["capacity_profile"]
+        and type(manifest.get("pending")) is dict
+        and manifest["pending"].get("version") == 4
+        and manifest["pending"].get("capacity_profile") == policy["capacity_profile"],
+        "The archive differs from the explicit current research capacity profile.")
+    _require(fixture.digest_file(path, cancelled=deadline.stopped) == (checksum, size),
+             "The actual manifest changed around its policy binding.")
+    return dict(version=6, pending_version=4, capacity_profile=policy["capacity_profile"],
+                manifest_bytes=size, manifest_sha256=checksum)
 
 
 def _passive_restore(source, restored, state, deadline):
     """Use the existing validated batch views; only documented rebasing differs."""
-    identity, previous, page_number, rows = state["first_batch"], None, 0, 0
+    identity, previous, page_number, rows = state["first_batch"], None, 1, 0
     while True:
         deadline.check()
         old = source.import_batch(state["workspace"], identity)
         new = restored.import_batch(state["workspace"], identity)
         _require(old["version"] == new["version"] == 3 and new["data_dir"] == str(restored.root)
-            and new["scan"]["review_required"] is True
-            and new["scan"]["page"] == page_number and new["scan"]["previous"] == previous
-            and new["scan"]["next"] == old["scan"]["next"]
-            and new["import_budget"] == old["import_budget"] == state["import_budget"]
+            and new["scan"]["resumable"] is False
+            and new["scan"]["page"] == page_number and new["scan"]["previous_batch"] == previous
+            and new["scan"]["next_batch"] == old["scan"]["next_batch"]
+            and new["source_profile"] == old["source_profile"] == state["source_profile"]
             and len(new["rows"]) == len(old["rows"]),
             "Restored saved scan identity or explicit review revocation differs.")
         for prior, current in zip(old["rows"], new["rows"]):
@@ -391,22 +523,23 @@ def _passive_restore(source, restored, state, deadline):
             request = read_json(restored.root / "import-requests" / (current["request_id"] + ".json"),
                                 maximum=256*1024)
             _require(request["data_dir"] == str(restored.root) and Path(request["source"]) == expected
+                and request["source_profile"] == state["source_profile"]
                 and all(key not in request for key in ("attempt", "publication_candidate", "publication_watermark")),
                 "A restored request retained old execution authority.")
             rows += 1
-        if old["scan"]["cursor"]["complete"]:
+        if old["scan"]["next_cursor"] is None:
             break
-        _require(old["scan"]["next"] is not None and page_number < state["books"] + 1000,
+        _require(old["scan"]["next_batch"] is not None and page_number < state["books"] + 1000,
                  "Restored scan traversal does not make bounded progress.")
-        previous, identity, page_number = identity, old["scan"]["next"], page_number + 1
+        previous, identity, page_number = identity, old["scan"]["next_batch"], page_number + 1
     _require(rows == state["books"], "A restored saved source page was omitted.")
-    return dict(completed_rows=rows, scan_pages=page_number+1,
+    return dict(completed_rows=rows, scan_pages=page_number,
                 fresh_scan_review_required=True, old_attempts_removed=True, automatic_resume=False)
 
 
 def _last_copy(app, state, generation, editions, deadline):
     """Reach the last original logical segment through the actual bounded reader."""
-    from carr_library.search.paging import SearchResources
+    from carr_library.search.ranking import SearchResources
     book = state["books"] - 1
     count = (generation["spec"]["segments_per_book"]
              if generation["spec"]["kind"] == "corpus" else generation["spec"]["segments"])
@@ -414,27 +547,25 @@ def _last_copy(app, state, generation, editions, deadline):
              "Київ — Žilina; cafe\u0301; літо")
     resources = SearchResources(timeout=max(.1, min(86400, deadline.remaining())),
         memory_bytes=state["search_memory_bytes"], disk_bytes=state["search_disk_bytes"])
-    cursor, offset, windows, matched = None, 0, 0, 0
+    cursor, windows, matched = None, 0, 0
     while True:
         deadline.check()
         page = app.search_page(state["workspace"], query, mode="phrase", title=f"book-{book:05d}",
             collection=state["collection"], limit=100, resources=resources,
-            cursor=cursor, offset=offset, cancelled=deadline.stopped)
-        if offset == 0:
-            windows += 1
+            cursor=cursor, page_budget=100,
+            character_budget=state["search_memory_bytes"]//32, cancelled=deadline.stopped)
+        windows += 1
         _require(windows <= state["segments"] + 1, "Restored source navigation repeated without progress.")
         for hit in page.results:
             matched += 1
             _require(matched == 1 and hit.quote == query, "The final exact Unicode quotation changed.")
             catalog._checked_hit(app, state, generation, editions, hit, copy=True,
                                  cancelled=deadline.stopped)
-        if page.has_more_results:
-            _require(bool(page.results), "A restored result cursor made no progress.")
-            cursor, offset = page.cursor, page.offset + len(page.results)
-        elif page.next_source_cursor is not None:
-            cursor, offset = page.next_source_cursor, 0
-        else:
+        if page.next_cursor is None:
             break
+        _require(type(page.next_cursor) is str and page.next_cursor != cursor,
+                 "A restored source continuation made no progress.")
+        cursor = page.next_cursor
     _require(matched == 1 and app.close_search(), "The last source copy or current cursor cleanup failed.")
     return dict(book=book, last_segment=count, source_windows=windows,
                 quote_sha256=sha256(query.encode("utf-8")).hexdigest(),
@@ -450,7 +581,7 @@ def _report(directory, value):
 
 def backup_restore(directory, *, seconds=3600.0, memory_bytes=2*GIB,
                    reserve_bytes=GIB, cancelled=lambda: False):
-    """Use the current common4 path with explicit external resources and a fresh root."""
+    """Use current complete v6 backup with explicit resources and a fresh root."""
     deadline = catalog.Deadline(seconds, cancelled)
     stopped = deadline.stopped
     if (type(memory_bytes) is not int or not 0 < memory_bytes <= 2**63-1
@@ -475,7 +606,9 @@ def backup_restore(directory, *, seconds=3600.0, memory_bytes=2*GIB,
         measured_existing = fixture.tree_bytes(directory, maximum_entries=maximum,
                                                 cancelled=deadline.stopped)
         source, restored = LibraryApp(directory / "library"), None
-        times = {}
+        times, phase_admissions = {}, {}
+        preparation = None
+        checksum = None
         try:
             source_before = _inventory(source.root, deadline, maximum, identities=True)
             try:
@@ -488,7 +621,7 @@ def backup_restore(directory, *, seconds=3600.0, memory_bytes=2*GIB,
                     archive_created=False, restore_created=False)
                 _report(directory, result)
                 return result
-            selected_policy = policy.to_dict()
+            selected_policy = json.loads(json.dumps(policy))
             admission = _admission(directory, measured_existing, policy, estimate, reserve_bytes)
             if admission["status"] == "NOT_RUN":
                 result = dict(schema=SCHEMA, status="NOT_RUN", stage="backup resource admission",
@@ -496,36 +629,48 @@ def backup_restore(directory, *, seconds=3600.0, memory_bytes=2*GIB,
                     policy=selected_policy, admission=admission, archive_created=False, restore_created=False)
                 _report(directory, result)
                 return result
-            # Every following operation uses the same already selected typed
-            # allowance and the same outer deadline/cancellation callback.
+            # First-use lock creation is explicit, timed preparation, never an
+            # ignored difference inside the measured backup/restore interval.
+            source_before, preparation = _prepare_guards(source, deadline, maximum, source_before)
+            times["guard_preparation_seconds"] = preparation["elapsed_seconds"]
+            # Every measured operation retains the same caller policy and deadline.
             began = time.perf_counter()
             editions, scan_pages = catalog._edition_map(source, state, deadline)
             original_raw = _raw_catalog(source, directory, state, generation, editions, deadline)
             original_catalog = _catalog_digest(source, deadline)
+            original_journal = _journal_digest(source, deadline)
             _require(source.close_search(), "The source library retains a live search owner.")
             times["source_oracle_seconds"] = time.perf_counter()-began
+            _require_phase(directory, policy, estimate, "create", reserve_bytes, phase_admissions)
             began = time.perf_counter()
-            checksum = source.backup(archive, include_generated=False,
-                backup_budget=policy, cancelled=stopped)
+            checksum = library_backup.create_backup(source, archive, capacity_profile=policy["capacity_profile"],
+                max_sidecar_files=policy["max_sidecar_files"],
+                max_sidecar_bytes=policy["max_sidecar_bytes"], cancelled=stopped)
             times["backup_seconds"] = time.perf_counter()-began
             deadline.check()
             _require(type(checksum) is str and len(checksum) == 64
                 and fixture.digest_file(archive / "manifest.json", cancelled=deadline.stopped)[0] == checksum,
                 "The actual backup receipt differs from its published manifest.")
+            manifest_binding = _manifest_policy(archive, checksum, policy, deadline)
             archive_before = _inventory(archive, deadline, maximum)
+            _require_phase(directory, policy, estimate, "verify", reserve_bytes, phase_admissions)
             began = time.perf_counter()
             verified = library_backup.verify_backup(archive, checksum,
-                backup_budget=policy, cancelled=stopped)
+                max_sidecar_files=policy["max_sidecar_files"],
+                max_sidecar_bytes=policy["max_sidecar_bytes"], cancelled=stopped)
             times["verify_seconds"] = time.perf_counter()-began
-            _require(verified["version"] == 4 and verified["kind"] == "carr-library",
-                     "The real verifier did not accept the existing common4 format.")
+            _require(verified["version"] == 6 and verified["kind"] == "carr-library"
+                and verified["capacity_profile"] == policy["capacity_profile"],
+                     "The real verifier did not accept the selected current research format.")
             # The verifier's manifest is evidence only. Its values never enter
-            # policy construction, which completed before source.backup above.
+            # policy construction, which completed before create_backup above.
             del verified
             deadline.check()
+            _require_phase(directory, policy, estimate, "restore", reserve_bytes, phase_admissions)
             began = time.perf_counter()
             actual_root = library_backup.restore_backup(archive, restored_path, checksum,
-                backup_budget=policy, cancelled=stopped)
+                max_sidecar_files=policy["max_sidecar_files"],
+                max_sidecar_bytes=policy["max_sidecar_bytes"], cancelled=stopped)
             times["restore_seconds"] = time.perf_counter()-began
             _require(actual_root == restored_path and restored_path != source.root
                 and not (restored_path / ".restore-incomplete").exists(),
@@ -535,6 +680,8 @@ def backup_restore(directory, *, seconds=3600.0, memory_bytes=2*GIB,
             restored = LibraryApp(restored_path)
             restored_raw = _raw_catalog(restored, directory, state, generation, editions, deadline)
             restored_catalog = _catalog_digest(restored, deadline)
+            restored_journal = _journal_digest(restored, deadline)
+            _require(restored_journal == original_journal, "The restored import journal or checkpoints differ.")
             _require(restored_raw == original_raw, "The entire restored raw-source oracle differs.")
             _require(restored_catalog == original_catalog, "The full canonical catalog or FTS bytes differ logically.")
             passive = _passive_restore(source, restored, state, deadline)
@@ -544,6 +691,8 @@ def backup_restore(directory, *, seconds=3600.0, memory_bytes=2*GIB,
             began = time.perf_counter()
             _require(_catalog_digest(source, deadline) == original_catalog,
                      "The source canonical catalog changed during backup or restore.")
+            _require(_journal_digest(source, deadline) == original_journal,
+                     "The source import journal changed during backup or restore.")
             _require(catalog._edition_map(source, state, deadline)[0] == editions,
                      "The source completed-row identities changed.")
             _require(source.close_search(), "The source owner did not close before final comparison.")
@@ -560,18 +709,21 @@ def backup_restore(directory, *, seconds=3600.0, memory_bytes=2*GIB,
             _require(catalog._implementation_bytes(after_implementation) ==
                      catalog._implementation_bytes(implementation),
                      "The selected implementation changed during the actual roundtrip.")
-            _require(policy.to_dict() == selected_policy, "The selected external resource policy changed.")
+            _require(policy == selected_policy, "The selected external resource policy changed.")
             deadline.check()
             times["final_independent_comparison_seconds"] = time.perf_counter()-began
             result = dict(schema=SCHEMA, status="BACKUP_RESTORE_VERIFIED", pid=os.getpid(),
                 source_books=state["books"], source_segments=state["segments"],
                 durable_scan_pages=scan_pages, policy=selected_policy, admission=admission,
+                phase_admissions=phase_admissions,
                 archive_path=str(archive), restored_root=str(restored_path), manifest_sha256=checksum,
                 source_inventory_equal=True, archive_inventory_equal=True,
                 catalog_equal=True, raw_equal=True, external_originals_equal=True,
                 implementation_unchanged=True, passive_restore=passive,
                 source_oracle=original_raw, restored_oracle=restored_raw,
-                canonical_catalog=original_catalog, source_inventory=source_before,
+                canonical_catalog=original_catalog, pending_journal=original_journal,
+                pending_journal_equal=True, guard_preparation=preparation,
+                manifest_binding=manifest_binding, source_inventory=source_before,
                 archive_inventory=archive_before, originals=external_after,
                 last_verified_source_copy=quotation,
                 measured_restored=fixture.tree_bytes(restored_path, maximum_entries=maximum,
@@ -579,12 +731,26 @@ def backup_restore(directory, *, seconds=3600.0, memory_bytes=2*GIB,
                 measured_final_fixture=fixture.tree_bytes(directory, maximum_entries=maximum,
                                                            cancelled=deadline.stopped),
                 timings=times, elapsed_seconds=time.perf_counter()-started,
+                backup_verify_restore_seconds=sum(times[name] for name in ("backup_seconds", "verify_seconds", "restore_seconds")),
                 memory=fixture.process_memory(), implementation=after_implementation,
                 automatic_resume=False, policy_authority="explicit caller, selected before archive creation",
-                measurement_scope="actual current process plus real common4 operations; no concurrent family peak claim",
+                measurement_scope="actual current process plus current complete v6 operations; no concurrent family peak claim",
                 final_disk_measurement_boundary="after restore and all oracles, before writing this final report",
                 compatibility_scope="same installed producer and reader; earlier-version fixtures are a separate gate")
             deadline.check()
+            _report(directory, result)
+            return result
+        except _PhaseCapacity as error:
+            result = dict(schema=SCHEMA, status="NOT_RUN",
+                stage="measured " + error.phase + " resource admission",
+                source_books=state["books"], source_segments=state["segments"],
+                policy=selected_policy, admission=admission, phase_admissions=phase_admissions,
+                guard_preparation=preparation, timings=times,
+                archive_created=archive.is_dir(), restore_created=restored_path.is_dir(),
+                manifest_sha256=checksum, elapsed_seconds=time.perf_counter()-started,
+                completed_archive_preserved=checksum is not None,
+                measurement_scope="Incomplete roundtrip; completed phase timings remain measured.",
+                memory=fixture.process_memory())
             _report(directory, result)
             return result
         finally:

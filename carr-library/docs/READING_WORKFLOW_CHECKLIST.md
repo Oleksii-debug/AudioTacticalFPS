@@ -1,123 +1,210 @@
-# Familiar reading and synthesis workflows — finite acceptance inventory
+# Reading, formats and audio — current acceptance checklist
 
-Review date: 2026-11-27. Requirements: V3-03, V3-04, V3-05, V3-10 and V3-20.
-This checklist fixes the requested workflow scope; changes to another product do
-not silently create new Resonance requirements. The implementations are Resonance's
-existing domain services and reviewed adapters. No Balabolka binary, proprietary
-source, asset or affiliation is included. Documented interchange grammars are
-handled as explicitly imported data; they do not execute the upstream program.
+Review checkpoint: 2026-11-28. This is the finite READ-01–17, FORMAT-01–07 and
+AUDIO-01–17 inventory required by
+[the finalization specification](UNIVERSAL_SCOPE_V3_FINALIZATION.md) and
+[the audio and reader specification](UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md).
+It records the current canonical owners and their selected ports. It does not
+restore the removed speech/Studio implementations or transfer their test results.
 
-## How to read the status
+**Source present** means the named current implementation provides the described
+route. **Bounded** states its admitted subset. **Pending qualification** needs
+the named real runtime, asset or human evidence. These are separate from a
+completed source, installed, native or final-composition gate. A source row is
+not an overall release verdict.
 
-**Integrated** means the named source path implements the bounded scenario.
-**Limited** means only the stated subset is present.
-**Pending** means requested code or integration is still needed.
-Execution, acoustic qualification, native Windows/NVDA and distribution clearance
-are independent. An Integrated row is not a PASS for any of those dimensions.
-
-The current source composition reconciles canonical
-`e5c64a5245583f8f8b404a0f042f6ca438c24d7f`, the retained PR143 feature
-history and the independently reviewed reader, conversion and effects additions.
-Use the final PR143 commit's installed source hashes and Actions reports to
-establish execution; results from a component or predecessor do not qualify
-a different composed tree.
+The code reference point is canonical commit
+[7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f),
+the current-owner ports included in
+[716d2972d162a833deafb88beb2941968abb44a4](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/716d2972d162a833deafb88beb2941968abb44a4),
+and the explicitly named audio/metadata successors below. A later combined
+commit needs its own exact installed-package and native acceptance.
 
 ## Reading, editing and navigation
 
-The public reference descriptions identify clipboard reading, native voices,
-reading controls, substitutions, editor appearance, tray/global keys and
-synchronized text. This table maps the requested scenarios to our own source,
-rather than claiming compatibility with a proprietary implementation.
-References: [official description](https://www.cross-plus-a.com/balabolka.htm),
-[official voice information](https://www.cross-plus-a.com/voice.htm).
-
-| ID | Requested scenario | Source status and implementation | Separate acceptance / remaining work |
+| ID | Requested workflow | Current owner and admitted behavior | Acceptance boundary |
 | --- | --- | --- | --- |
-| READ-01 | Select an actually installed local voice | Integrated: `speech/runtime.py`, `runtime_settings.py` and native reader controls | Exact installed voice/profile/engine identity; no invented voice-language pair |
-| READ-02 | Synthesis rate/prosody and independent listening controls | Integrated: existing capability-based SpeechSettings plus `ui/playback_settings.py`, `speech/listening.py` and the existing reader/Studio worker | Playback tempo and audio pitch are independent of synthesis. Volume/mute/balance transform only the selected output's bounded PCM buffers; source audio and other players remain unchanged. Unsupported voice-native controls stay disabled. See [independent playback](INDEPENDENT_PLAYBACK.md) |
-| READ-03 | Read all, selected text, from cursor, or the current word, sentence or paragraph | Integrated: shared live reader and `reader/reading_units.py`; bounded unit controls use exact Unicode/CRLF source offsets and stop at the selected boundary | Deterministic punctuation/blank-line boundaries, not language-aware sentence analysis; actual native playback remains a separate gate |
-| READ-04 | Pause, resume, stop and seek | Integrated through shared LiveReadingControls and native player | Actual device cleanup, resume position and Windows keyboard execution |
-| READ-05 | Continue through source positions and save reading state | Integrated: Reading Desk, DocumentSequence and `reader/live_state.py` | No inferred printed page labels; restore exact source identity before resuming |
-| READ-06 | Editable reading copy with original/diff and undo/redo | Integrated: `speech/reading.py`, reader dialog and draft store; literal or bounded isolated-regex Find/Replace with selection-bound preview and explicit apply | Original retained bytes and quotation authority stay unchanged; native line endings map back to the exact reading text before applying |
-| READ-07 | Pronunciation substitutions and preview | Integrated: existing rule model, native dictionary import/export and `ui/pronunciation_dialog.py`; selected Studio spoken-line drafts save a new project revision with conflict-checked undo | Rule validation, source invariance, captured destination approval, committed-save warnings and native keyboard/lifetime cases; exported dictionaries use Resonance's own versioned schema |
-| READ-08 | Third-party dictionary formats | Integrated bounded import of text-only BXD, DIC and REX into the existing reviewed pronunciation rules, with author-tool observations for the accepted grammar; canonical JSON import/export remains available | Unsupported phoneme output modes and unmapped expression/replacement operators are refused explicitly. Every import previews the converted rules before saving; no second rule engine or dictionary store. See [dictionary formats](PRONUNCIATION_DICTIONARIES.md) |
-| READ-09 | Normalize reading text | Limited: existing reversible whitespace/reading edits | Not a universal language-specific cleanup or typography engine |
-| READ-10 | Spell checking | Integrated bounded review of an explicitly selected local Hunspell pair with the reviewed code-only Spylls component; one suggestion is previewed and applied to the existing undoable reading copy | Dictionaries are supplied explicitly; no bundled language coverage, grammar claim or automatic download. Changed sources/dictionaries and cancelled or expired workers cannot apply a correction |
-| READ-11 | Clipboard reading | Integrated explicit text snapshot opened as a separate reading copy | Snapshot is bounded, never monitors the clipboard, and checks native owner lifetime before reading or opening it; no automatic clipboard capture |
-| READ-12 | Tray controls and system-wide hotkeys | Integrated explicit Windows session controls in `ui/reader_background.py` over the one existing live reader; show, pause/resume and stop | Off by default; owner-selected keys, actual OS collision checks and retained cleanup ownership. Native registration/message delivery, physical keys, audio listening and human NVDA are separate evidence dimensions. See [session controls](READ12_SESSION_CONTROLS.md) |
-| READ-13 | Font, color and editor appearance customization | Integrated shared native appearance controls in Reading Desk and the editable reader: installed fonts, foreground/background, 50–400% zoom and system-default reset; existing state backup preserves preferences | Windows high contrast suspends explicit colors; text and selection stay unchanged. Native Windows and NVDA qualification remain separate |
-| READ-14 | SAPI5 | Integrated adapter and native acceptance path | Qualify actual installed token/architecture; a registered voice is not a cloning engine |
-| READ-15 | SAPI4 and other legacy speech platforms | Pending verified compatibility | No claim that obsolete drivers work on Windows11 x64 |
-| READ-16 | Explicit output-device selection | Integrated session-scoped reader and Studio controls; the default path keeps existing MCI playback, while explicit listening levels use the selected owned WinMM output with bounded PCM buffers | No implicit device substitution. Actual device inventory, native workflow controls, physical routing/listening and human NVDA remain separate evidence. See [output selection](OUTPUT_DEVICES.md) and [listening controls](INDEPENDENT_PLAYBACK.md) |
-| READ-17 | Searchable commands and saved shortcuts | Integrated: existing command registry, keyboard settings, command palette and reviewed keymap import/export | Saved explicit conflicts and stable action IDs remain authoritative; changed/imported mappings require review before apply; manual NVDA still required |
+| READ-01 | Choose an installed local voice | Source present: audio/engines.py and the current engine settings, voice registry and live reader. Explicitly select the discovered voice and supported language/profile. | Actual executable/model/token identity is required. A registration or a synthetic fixture is not voice quality. |
+| READ-02 | Synthesis controls and independent listening controls | Source present: reader/live_speech.py, audio/playback_processing.py and ui/playback_controls.py. Voice-native controls follow engine capabilities; separate listening speed, pitch, volume/mute and balance prepare bounded PCM for the same player. | The source and synthesis settings stay unchanged. Time-stretched position mapping is explicitly estimated; physical routing and audible quality require their own checks. |
+| READ-03 | Read whole book, selection, cursor, word, line, sentence or paragraph | Source present: reader/narration_text.py, reader/live_speech.py and ui/live_reading.py. Native offsets are checked against the exact Unicode/CRLF text; whole-book reading loads current source locations in order. | Sentence navigation uses punctuation boundaries. It does not claim reliable linguistic sentence detection in every language or word-level audio alignment. |
+| READ-04 | Pause, resume, stop, seek, A–B repeat and sleep | Source present: the current SpeechSession and shared WavePlayer. Explicit A–B can span successive utterances within one source location; each pass revalidates source and voice. A monotonic sleep deadline also cancels paused or active preparation. | Current live component passed the real native owner scenarios. Stop/close must settle the actual worker/output handles. Cross-location A–B and physical listening are not claimed. |
+| READ-05 | Source navigation, bookmarks and resume | Source present: reader/reading_desk.py, source-book navigation and the current saved reader state. Source identity, location and native offsets remain authoritative. | Historical/recovered state is passive until reviewed; it never invents printed page labels or silently retargets a sealed revision. |
+| READ-06 | Editable reading copy, original/difference, Find/Replace and Undo/Redo | Source present: reader/narration.py, narration_changes.py and ui/narration_editor.py. Existing manual edits, literal/isolated-regex review and saved/draft history remain. Accepted speech preparation adds one typed compound revision. | Unchanged interior runs retain exact original positions; changed runs remain derivatives. Original bytes and quotation authority are unchanged. v5 save/reopen and full-backup recovery passed the current preparation component. |
+| READ-07 | Pronunciation substitutions and preview | Source present: the current narration rules, ui/narration_editor.py and scoped pronunciation controls. Explicit written/spoken rules use the existing bounded worker and non-cascading longest-match application. | Project/language/voice overrides remain explicit. Preview and current source/selection/voice validation precede apply; no second rule engine is introduced. |
+| READ-08 | BXD, DIC and REX dictionary import | Bounded: reader/pronunciation_formats.py converts reviewed text-only grammars into current rules after a source-bound preview. Existing JSON dictionaries remain available. | Unsupported phoneme/operators are refused. Current non-cascading semantics are disclosed rather than claiming the two observed cascading author-tool behaviors. Actual current dictionary source/installed/native evidence is below. |
+| READ-09 | Prepare punctuation, capitalization, word breaks, numbers and structured text for speech | Bounded: reader/speech_normalization.py and ui/speech_preparation.py provide explicit verbatim or EN/UK/SK derivative preview/accept. Opt-in numbers, dates, units, abbreviations, operators and symbols; unambiguous paragraph capitalization and soft-hyphen/wrapped-line joins; Keep/Read/Skip for recognized headings, pipe tables, footnotes and fenced code. | Verbatim stays exact. Ambiguous names, stress, contextual grammar, punctuation and unsupported structures remain literal with notices. Existing edited spans are protected by default. Deterministic text tests do not establish native speech quality. |
+| READ-10 | Spell checking | Bounded: reader/spellcheck.py, spell_worker.py and ui/spellcheck_dialog.py use an explicitly selected local Hunspell pair and the pinned code-only Spylls component. | Suggestions require preview/accept. No language dictionaries, grammar quality or automatic dictionary download are inferred from the code dependency. |
+| READ-11 | Clipboard reading | Source present: ui/clipboard_reading.py captures one explicit bounded text snapshot into the current narration editor. | No clipboard watcher is enabled. Current parent lifetime and the exact captured text are checked before opening; the current session component exercised this path. |
+| READ-12 | Tray controls and global shortcuts | Source present: ui/reader_background.py attaches explicit Windows session controls to ui/live_reading.py and its existing session/player. Show, pause/resume and Stop are available with owner-selected User32 shortcuts. | Off by default, not a restored/autostart authorization. Native registration/message/cleanup is tested separately from a physical keyboard and NVDA. |
+| READ-13 | Font, colors, zoom, high contrast and paced display | Source present: reader/appearance.py and current native appearance controls in Reading Desk/narration. Existing saved preferences and backup are reused. | Text, selection and source mapping remain unchanged. High contrast preserves system legibility; human visual and screen-reader acceptance remains separate. |
+| READ-14 | SAPI5 | Source present: the current installed-voice adapter, 32/64-bit discovery and selected-token worker. Current live native acceptance used actual SAPI synthesis. | Only the installed token/architecture actually exercised is qualified; no redistribution or cloning permission is inferred. |
+| READ-15 | SAPI4 and other legacy speech platforms | Pending qualification: the specification allows an isolated compatible legacy helper only for an explicitly verified installation. The current registry does not silently substitute it for SAPI5. | Owner-supplied runtime/API/rights and Windows compatibility are required. This is not a claim that arbitrary obsolete drivers work on Windows 11. |
+| READ-16 | Select output devices and retain playback ownership | Source present: audio/playback_devices.py, current player controls and the live/Studio owners. Explicit selection binds the current device and bounded PCM; failed close retains ownership until settled. | Native device/control evidence is distinct from physical routing, latency, unplug/recovery and listening. No silent substitute device is promised. |
+| READ-17 | Command palette and saved shortcuts | Source present: ui/command_registry.py and ui/keyboard_settings.py. Current reader/audio actions use the same stable command registry and reviewed mappings. | Conflicts and imported mappings require explicit review. Automated event delivery does not replace a human NVDA task run. |
+
+Details: [live source reading](LIVE_SOURCE_READING.md),
+[reading copies](READING_COPIES.md),
+[speech preparation](SPEECH_PREPARATION.md),
+[pronunciation formats](PRONUNCIATION_DICTIONARIES.md),
+[current session controls](CURRENT_READER_SESSION_CONTROLS.md) and
+[independent playback](PLAYBACK_CONTROLS.md).
 
 ## Input formats
 
-The reference application's format inventory is a comparison input, not proof
-that Resonance supports those formats. Direct catalog imports are defined by
-`extract/document_formats.py`, used by the import pipeline and native picker.
-Additional reading conversions are explicit choices in `conversion/formats.py`
-and **Convert → Convert documents for reading**. They preserve the original and
-publish a separate UTF-8 derivative with a source/text-hash receipt; they do not
-add every legacy suffix as an unqualified raw catalog import.
-References: [official format overview](https://www.cross-plus-a.com/balabolka.htm)
-and [official text-extraction utility](https://www.cross-plus-a.com/btext.htm).
+Direct catalog import and explicit reading conversion remain different routes.
+A converted reading derivative preserves a source/hash receipt; it does not
+grant physical page labels or verified quotation authority to arbitrary text.
+The current format picker is generated from the existing extraction/conversion
+capabilities.
 
-| ID | Formats | Resonance boundary | Required evidence |
+| ID | Requested formats | Current supported route | Acceptance boundary |
 | --- | --- | --- | --- |
-| FORMAT-01 | TXT, PDF, DOCX, EPUB | Integrated bounded import and retained original bytes | Native/scanned PDF, exact TXT, ordered DOCX/EPUB logical text, malformed input and Unicode paths |
-| FORMAT-02 | HTML, Markdown, EML | Integrated isolated text previews | Static text only; no scripts, remote resources or automatic attachment import |
-| FORMAT-03 | FB2, FB3, ODT, ODP, ODS, PPTX, XLSX | Integrated isolated structured previews | Ordered supported text; no macro execution, formula calculation or invented page labels |
-| FORMAT-04 | AZW, AZW3, CHM, DjVu, legacy DOC/PPT/XLS, LIT, MOBI, PDB, PRC, RTF, TCR, WPD | Integrated selected-tool routes: explicit Calibre for the eight book families; explicit LibreOffice for binary DOC/PPT/XLS, WordPerfect and PalmDoc PDB; existing explicit Pandoc for RTF | Actual finite native format gates remain independent of source integration. Unprotected supported containers only; DjVu needs existing embedded text, PDB/PRC require supported headers, and no route grants visual fidelity or quotation authority. See [legacy documents](LEGACY_DOCUMENT_READING.md) and [Calibre reading](CALIBRE_READING.md) |
-| FORMAT-05 | MHT, TXTZ, WRI and generic archive extraction | Integrated: isolated MHT/MHTML root-text reading, guarded single-TXT TXTZ, bounded readable ZIP members, and explicit LibreOffice MS Write conversion | MIME roots must be unambiguous; no external resource retrieval. ZIP members are read without filesystem extraction; no nested/encrypted archives or arbitrary decoder. WRI requires the supported BE31 text-only header and actual selected-filter acceptance |
-| FORMAT-06 | Password-protected/encrypted documents | Not supported by the current adapter | No DRM bypass; approved future decryption needs its own contract |
-| FORMAT-07 | Very large originals and huge batches | Integrated explicit TXT/PDF streaming profiles, bounded source-scan pages, opaque continuation and current import slices through the native Import Center and CLI | Exact retained-original digests, current scope, cancellation, resource accounting and full publication checks remain required. Other decoders retain their bounds. Actual 1k/10k/50k-book and multi-GB machine profiles are separate measured qualification; a larger setting alone is not scale evidence. See [Import Center](IMPORT_CENTER.md) |
+| FORMAT-01 | TXT, PDF, DOCX and EPUB | Source present: current extract/document_formats.py, import pipeline and retained source readers. Exact TXT and physical PDF stay distinct from ordered logical DOCX/EPUB text. | Original hashes, Unicode paths, malformed inputs, reviewed OCR and exact source-copy checks remain required. Scanned PDF text is not automatically verified. |
+| FORMAT-02 | HTML, Markdown and EML | Bounded current isolated static-text extraction. | No scripts, network resources or automatic attachment execution/import. |
+| FORMAT-03 | FB2/FB3, ODT/ODP/ODS, PPTX and XLSX | Bounded current structured-document extraction and logical ordering. | No macro execution or spreadsheet formula evaluation; no fabricated printed/physical pages. |
+| FORMAT-04 | AZW/AZW3, CHM, DjVu, binary DOC/PPT/XLS, LIT, MOBI, PDB/PRC, RTF, TCR and WPD | Bounded selected-tool routes in conversion: Calibre for admitted book families, LibreOffice for supported binary/legacy documents and Pandoc for RTF. | Exact chosen executable, supported header/filter and unencrypted input are required. Each actual external-tool format gate is separate; no general layout-fidelity promise. |
+| FORMAT-05 | MHT/MHTML, TXTZ, WRI and readable archives | Bounded isolated MIME root text, single-TXT TXTZ, admitted ZIP members and explicitly selected LibreOffice WRI conversion. | Ambiguous roots, nested/encrypted archives, unsupported WRI headers, external resources and arbitrary decoders are refused. |
+| FORMAT-06 | Encrypted/password/DRM documents | Unsupported by these adapters; no password or DRM bypass. | A different authorized decryption contract would need its own implementation and review. |
+| FORMAT-07 | Large originals and huge libraries | Source present: current TXT/PDF source profiles, continued scan pages, bounded import slices and Import Center. Full-scope ranked search uses current explicit resources and complete source/quotation proofs. | The exact 12 corpus tiers and four largest backup/verify/fresh-restore scenarios are required measurements. A chosen allowance or a smaller component test is not a 50,000-book/2 GiB PASS. |
 
-## Synthesis, splitting and audio interchange
+See [document formats](DOCUMENT_FORMATS_V3.md),
+[reading conversion](DOCUMENT_CONVERSION.md) and
+[large-library acceptance](LIBRARY_CAPACITY_MEASUREMENT.md). Common raster/TIFF OCR is
+covered by the current OCR/import matrix; this table does not turn images into
+text without the selected OCR language/model and source-review contract.
 
-The official FAQ and console documentation describe chapter output, split
-criteria, naming patterns, audio controls and subtitle sidecars. Only the
-scenarios below are included in this fixed inventory.
-References: [official FAQ](https://www.cross-plus-a.com/bfaq.htm),
-[console documentation](https://www.cross-plus-a.com/bconsole.htm),
-[text-extraction documentation](https://www.cross-plus-a.com/btext.htm).
+## Synthesis, production and interchange
 
-| ID | Requested scenario | Source status and implementation | Separate acceptance / remaining work |
+| ID | Requested workflow | Current owner and admitted behavior | Acceptance boundary |
 | --- | --- | --- | --- |
-| AUDIO-01 | Save a reading as WAV | Integrated: canonical VoiceRegistry and create-only output guard | Actual selected voice PCM, cancellation, changed assets, exact frames and no overwrite |
-| AUDIO-02 | Headless synthesis/production | Integrated: existing speech/Studio CLI and typed project services | CLI calls the same domain contracts as the desktop |
-| AUDIO-03 | Multi-file batch with explicit choices | Integrated serial typed audio conversion through the reviewed Assistant and retained document batches through `audio/conversion_batch.py`, `conversion/batches.py`, the native Convert menu and the `documents` CLI; prepare, review, approve, pause/cancel and resume | Exact retained inputs, completed-output revalidation and explicit destination/voice/format review. One selected voice per reviewed batch; reusable workflow/project templates can explicitly parameterize per-item voice settings for a fresh review, without silently enqueueing batches |
-| AUDIO-04 | Chapter/scene splitting | Integrated exact-text preview by whole text, paragraphs, blank lines, punctuation, characters, literal/isolated regex markers, supplied section/chapter/page/bookmark boundaries or explicitly estimated duration | Parts cover the exact stream without gaps; source positions must actually exist. Estimated duration is not measured audio or language-aware segmentation; Studio receives canonical scenes without interpreting imported prose as commands |
-| AUDIO-05 | Naming templates | Integrated bounded title/source/heading/first-line/document/part/index/total fields with preview, portable collision checks and no-clobber publication | No arbitrary format expression or path interpolation. A changed source, review, destination or existing output needs a new explicit review |
-| AUDIO-06 | Multiple roles and per-line voice choice | Integrated typed narration/scene model | Capability-specific emotion/timbre controls are not inferred |
-| AUDIO-07 | Pauses, gain, pan, stems, effects and final mix | Integrated current renderer/FFmpeg plus a typed ordered offline effect-chain editor, bypass, undo/redo and named local presets | Actual installed filter capabilities, numeric and Nyquist bounds, combined tempo, exact publication and backup checks. Offline conversion does not establish real-time effect monitoring or audible quality. See [effect chains](ORDERED_AUDIO_EFFECTS.md) |
-| AUDIO-08 | Chaptered M4B | Integrated selected `audio/audiobook.py` adapter and existing Studio cache | Actual ffprobe chapter/title/timeline, escaping, process-exit, resume and publication tests await exact-head execution; player interoperability remains separate |
-| AUDIO-09 | SRT/VTT and measured text timing | Integrated at supported line/segment boundaries | Does not claim word-level speech alignment |
-| AUDIO-10 | LRC | Integrated `script.lrc` from existing measured narration-line onsets and normal artifact receipts | Exact-head line/timing and old-complete-job preservation tests; no word timing or recorded-clip transcript is inferred |
-| AUDIO-11 | Synchronized EPUB3 and DAISY2.02 | Integrated selected publisher/reader formats over current publication authority | EPUBCheck, pinned DTD checks, exact receipts and real reader interoperability are distinct gates |
-| AUDIO-12 | Audio codecs and conversion | Integrated typed encodings: WAV, FLAC, MP3, Vorbis, Opus, AAC/M4A/M4B, AIFF and WMA; numeric native rate/channel/PCM-depth/bitrate/range/gain/tempo/loudness controls reuse current DSP and shared admission | Actual codec availability and format-specific constraints are checked; optional post-save measurement failure reports a saved output with a warning; a generic M4B encoding is not chaptered-book acceptance |
-| AUDIO-13 | Metadata, cover art and embedded synchronized tags | Integrated bounded native metadata/cover review through `audio/metadata.py` and `ui/audio_metadata_dialog.py`; only declared format-specific fields | Actual encoded-file and cover validation remain required. This does not claim general MP3 embedded synchronized-lyric parity |
-| AUDIO-14 | Microphone capture, retakes and clip editing | Integrated Start/Pause/Resume/Stop/Cancel capture, exact PCM-segment receipts, explicit new retakes linked to retained prior bytes, and schema3 clip timelines: timecode ranges, copy/cut/paste/trim/split/join, silence, fades/crossfades, markers, history, loop and dry/wet preview | Original recordings and source files remain unchanged. Retakes never automatically replace a Studio asset. Existing schema1/2 fingerprints are preserved; schema3 effects/markers use the current renderer and passive backup. Optional dry monitoring stays off by default; actual device quality and latency need physical qualification. See [recording](MICROPHONE_RECORDING.md) and [clip editing](STUDIO_CLIP_EDITING.md) |
-| AUDIO-15 | Repeatable workflow presets/macros | Integrated typed assistant, Studio-project and document-batch templates with explicit parameters, per-item overrides, import/export and conflict-checked revisions; existing DSP presets remain separate | Expansion uses the current allowlisted operations, budgets and execution host. Every new use requires current scope/profile/input/output review; saved templates and restored shortcuts carry no execution or network approval. See [workflow templates](WORKFLOW_TEMPLATES.md) |
-| AUDIO-16 | Automatic online speech | Not enabled by the reader | Optional provider workflows require their separate explicit consent/profile; no scraped consumer endpoint |
-| AUDIO-17 | Persistent playback playlists | Integrated explicit retained-audio queue, ordering, save/reopen, current transport review and ordinary EOF continuation through the existing Studio player | Pause, Stop, manual replacement and owner destruction revoke queued continuation; A–B and sleep behavior retain priority. Restored and historical queues require current review and never autoplay. Exact source/installed/native tests and physical listening remain distinct. See [playback queue](PLAYBACK_QUEUE.md) |
+| AUDIO-01 | Save speech as WAV | Source present: the current VoiceRegistry, supervised engine and create-only PCM/output publication. | Selected voice/runtime, actual frames, cancellation and exact original/source checks are required. |
+| AUDIO-02 | Headless synthesis and production | Source present: existing application audio CLI, audio/book_cli.py and the same production/book services used by the UI. | CLI selection uses the same typed plans, identities, resource broker and publication rules; it is not a parallel renderer. |
+| AUDIO-03 | Reviewed multi-file/book batches | Source present: audio/book_batch.py/book_plan.py and audio/media_conversion.py, with current native workspaces. Per-book range, split, voice, format and output choices are captured; prepared jobs can resume verified completed prefixes. | Current book limits are 32 books, 256 total parts and 8 million selected characters; one book is bounded to 2 million. New input/runtime/destination choices require a new review. |
+| AUDIO-04 | Split by chapter/page/heading/bookmark/text unit or duration | Source present: ten current book split modes cover whole source, EPUB chapters, physical pages, paragraphs, sentences, characters, blank lines, bounded regex, retained headings and selected bookmarks. Current clip/media range controls handle measured audio-time boundaries. | Source structure and timing must exist. Predicted speech duration is not asserted as an exact text boundary; source segments are not relabelled physical pages. |
+| AUDIO-05 | Preview safe output names | Source present: current book plans accept index, book and part fields with bounded numeric formatting and deterministic managed IDs. Names are previewed and collisions refused before publication. | No arbitrary expression/path interpolation or invented title/heading grammar. The updated requirement is output templates, not equivalence to a removed implementation. |
+| AUDIO-06 | Roles and per-line voice/delivery | Source present: audio/models.py, planner, production and Audio Studio. Explicit roles, language, selected voice and supported rate/pitch/delivery belong to typed script lines. | Imported literal narration stays literal until the user selects structured script mode. Unsupported emotional/style/phoneme controls are not guessed. |
+| AUDIO-07 | Pauses, gain, pan, stems, effects and mix | Source present: current production/FFmpeg and ordered effect editing. Role/master chains, bypass, revision history and named presets reuse the existing Studio and renderer. | At most 16 effects per role/master chain; actual filter capability/numeric bounds apply. Offline measured DSP is separate from real-time monitoring or audible quality. |
+| AUDIO-08 | Chaptered M4B | Source present: current measured production timeline, FFmetadata and format export. | Actual chapter/title/time and source/master receipt checks are required; a generic M4B conversion alone does not qualify chaptered narration. |
+| AUDIO-09 | SRT/VTT and synchronized text | Source present at actual measured line/segment boundaries in current production and publication owners. | No word-level speech alignment is inferred from elapsed time or a synthetic fixture. |
+| AUDIO-10 | LRC | Source present in the selected current audio/interchange.py port: subtitles.lrc uses measured narration-line onsets. | Centisecond timing is declared; timestamp-shaped source tokens are refused instead of becoming extra LRC instructions. Exact timeline text stays unchanged. Current audio component execution remains separately tracked below. |
+| AUDIO-11 | EPUB3 media overlays and DAISY2.02 | Source present: current publishing/media-overlay/DAISY owners and synchronized readers. | External EPUBCheck/DTD, actual reader interoperability, source/receipt checks and native/human acceptance are separate gates. |
+| AUDIO-12 | Audio codecs, conversion and soundtracks | Source present: current media conversion and typed FFmpeg profiles support the available WAV/AIFF/FLAC/MP3/Vorbis/Opus/AAC/M4A/M4B/WMA routes and explicit local video audio selection. | Runtime codec availability, sample/depth/channel/bitrate rules, measured frames and lossy delay/padding are explicit. Opus/WMA require the selected 48 kHz profile. |
+| AUDIO-13 | Tags, cover and chapters | Source present in the selected audio/media_metadata.py and ui/media_metadata.py port, reached through Tools. Explicit portable tags and keep/replace/remove still cover art export MP3/FLAC/M4A/M4B into a new folder with a receipt. | Actual encoded-packet hash and measured chapters must be preserved. Unsupported stream layouts, changed unselected tags and oversized cover art are refused. Embedded synchronized-lyric parity is not claimed. |
+| AUDIO-14 | Recording, retakes and clip editing | Source present: current recording, recording backup, clip editing/consolidation and Studio owners. Explicit device/permission, Start/Pause/Resume/Stop/Cancel, retained retakes, range edits, fades, markers and reviewed preview retain original PCM. | Physical microphone quality, monitor latency, actual device recovery and listening remain external evidence; synthetic PCM does not establish them. |
+| AUDIO-15 | Reusable presets and workflows | Source present: current named effects, typed book/Studio plans and allowlisted assistant workflow templates. | Saved/restored parameters never carry approval to run arbitrary code, contact a provider, spend money or select another output. New uses require current scope/input/output review. |
+| AUDIO-16 | Online speech | The reader remains local by default. Optional current provider task adapters require explicit account/model/scope and per-task approval. | No automatic remote fallback or undocumented consumer endpoint; real provider execution, billing and credentials require separate authorization/evidence. |
+| AUDIO-17 | Persistent playback queues | Source present: audio/playlist.py, ui/playback_queue.py and the current player; ordered retained recordings, save/reopen and ordinary EOF continuation. Legacy v2 endpoint records are passive data until explicit current migration/review. | Pause/Stop/replacement/owner death withdraw queued continuation. Existing A–B/sleep priority and exact source/device ownership remain; restoring a queue never autoplays. |
 
-The rendered-master preview in Audio Studio additionally supports pause/resume,
-bounded skips, percentage seek, A–B repeat and a sleep timer over the existing
-player. Its timer and queued actions are bound to one playback generation and
-the actual source-file identity. These controls do not establish cross-chunk
-A–B repeat in the live text reader. Windows transport, physical output devices
-and audible precision require their respective native and listening evidence.
+The selected current Audio Studio port additionally exports bounded CUE sheets
+from measured chapter offsets and inspects silence in a completed master.
+CUE uses 75 ticks/second, at most 99 tracks per sheet and explicit refusal of
+indistinguishable boundaries. The independent libcue probe is a separate
+reader check, not GUI-editor acceptance. Silence inspection is read-only and
+binds the actual PCM master, plan, timeline and completion receipt through the
+current service and worker; it does not claim semantic silence, truncation
+detection, voice quality or an automatic repair.
 
-## Evidence ownership and remaining decisions
+Details: [book batches](BOOK_AUDIO_BATCHES.md),
+[current Studio](AUDIO_STUDIO_V3.md),
+[effects](LOCAL_STUDIO_EFFECTS.md),
+[media conversion](MEDIA_CONVERSION.md),
+[metadata and cover](AUDIO_METADATA_REVIEW.md),
+[CUE/LRC](AUDIO_EDITOR_INTERCHANGE.md),
+[silence inspection](AUDIO_SILENCE_INSPECTION.md),
+[playback queue](MANAGED_PLAYBACK_QUEUE.md) and
+[workflow templates](LOCAL_ASSISTANT_WORKFLOW_TEMPLATES.md).
 
-The exact final head must run the source and installed reader, voice, clip,
-recording, publication and command tests selected by the workflows. Native probes
-exercise real wx events and owned-process completion. Synthetic PCM establishes
-transport/control invariants only. Human NVDA, acoustic listening, private engine
-and model/profile rights remain separate records.
+## Completed current-owner component evidence
 
-This finite checklist records the current implemented routes and their explicit limits.
-Its runtime and human qualification columns remain independent of source completion.
-Pending requested code remains in scope. Unsupported inputs stay explicit rather
-than receiving silent conversion, fallback voices or fabricated source authority.
+These are completed component results, not a PASS for all source paths in this
+checklist or for a later composed commit. Counts are per source/installed
+context unless stated otherwise. No test result from the removed historical
+speech/Studio architecture is used here.
+
+| Component and exact tested commit | Completed run and observed result | Durable evidence |
+| --- | --- | --- |
+| Preparation, 3bf06b9b824d2416fec3edd9375188ada10ed2dd | [46146026157](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46146026157): Linux 575 source + 575 isolated installed; Windows 575 + 575; all 11 native criteria and 256 key/focus checks. | b470ce499c9981e87000aa1c5e12527721c7ccb7 |
+| Live A–B/sleep, ae4c85755e791683f15bf35da2c786a4f606d2f3 | [46150076158](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46150076158): 265 source + 265 installed on each OS; all 11 native criteria and 252 key/focus checks. Actual SAPI/FFmpeg preparation; playback progression is a disclosed controlled PCM seam. | 6160db912b3b10d2794f5536eaefa382033816f0 |
+| Dictionary import, 6077aa3d2251d35e4bbda8c63e222baba0c951d1 | [46152110225](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46152110225): Windows 217 + 217; Linux 223 + 223; all 9 native criteria and 83 native assertions. | 616c5a997de7d4a5108e86db6b41bab0e4d509eb |
+| Clipboard/tray session, 4225f9e87f5bfe5f14bb2c6ce18625173ddd8e2a | [46154098108](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46154098108): 528 + 528 on each OS; all 10 native criteria and 82 native assertions. | e5e81e8f1d065446052e2764ddcdbd19f6619edf |
+
+All four records retain exact source, installed package and selected-file
+identities. The live/session native probes do not establish physical listening,
+a human keypress or NVDA performance. Preparation/dictionary acceptance proves
+the deterministic transformations and owner boundaries, not native-speaker
+intelligibility or grammatical quality.
+
+## Current audio and metadata execution checkpoint
+
+At this checkpoint the following exact successors have been admitted, with no
+completed result claimed:
+
+- CUE/LRC/silence: ad69fca7dd7393d3a5f7723078ca520149523720,
+  [run 46163355156](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163355156).
+  It keeps the actual current production paths and 13 source/installed suites,
+  the native 11-criterion Studio probe, and the pinned independent libcue reader.
+- Metadata: e09f2d6fecd43c45accc657d029458c808cb890b,
+  [common 46163352074](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163352074)
+  and [native 46163353021](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163353021).
+  The common gate has 11 suites in both contexts/OS; the separate native gate
+  requires all 11 metadata criteria and complete source/processor binding.
+
+The previous f3f audio run is retained as a failure: Linux stopped before tests
+at an archive-header aggregate bound; Windows native stopped at a fixture
+message mismatch; Windows common had 256 source passes and one installed
+resource-floor fixture failure. Its fixes do not turn that run into a PASS.
+The exact measured pinned archive contains 73 members and 559,089,710 declared
+bytes; the corrected helper admits that observed total without changing archive
+identity, selected extraction or native executable checks. Inventory-only
+evidence is 637fdd1abb89528eefe8668bcca52fd6c739ff66; the original failure record
+is aaabc1c73493a4e26efc0af2349fdb205d425266.
+
+### 2026-11-28 metadata fixture correction
+
+The Linux job of the e09f metadata common run completed with 286 passing cases
+and two collection errors in each of its source and installed contexts. Both
+metadata suites stopped at the same fixture import of resolve_ffmpeg from
+`audio.ffmpeg`; the actual current function belongs to `audio.runtime`.
+The 286 passing cases include 23 pure stream-hash cases. All four identity proofs
+passed (407 Python files, 479 package entries and 23 selected paths), but the
+uncollected metadata export/UI cases have no runtime verdict from this job.
+The complete failure is retained as evidence
+89cb32e9748ea8725f18363d2ec5330cf15a6253.
+
+The two one-line fixture corrections are published at
+506117cdd8ad7d8b307ce7f30efc52db0066431e, with unchanged product and workflow
+bytes. [Common run 46169542500](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46169542500)
+and [native run 46169545573](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46169545573)
+are admitted and pending at this checkpoint. The predecessor's Windows common
+job remains queued. Its native job subsequently failed at the same resolver
+namespace error on line 270, after the real nested-modal negative controls but
+before any metadata business scenario. Both native identity proofs passed.
+Evidence ac39715012dfc4e2dc8e7f3507831a80bdec5465 preserves that actual failure;
+it is the exact call already corrected in the successor. No corrected native or
+metadata export PASS is claimed.
+
+The same completed Linux job did execute the exact corrected pinned FFmpeg
+prerequisite successfully: 73 archive members, 559,089,710 declared bytes,
+400 actual PCM frames and the independent FFprobe check. That result qualifies
+the selected prerequisite only; it does not qualify the interrupted metadata
+suites or the separately queued audio component.
+
+## Remaining evidence and implementation boundaries
+
+The maintained final workflows must test the exact composed commit, installed
+packages, required native scopes, selected external tools and declared scale
+tiers. A source review, successful prerequisite acquisition or smaller corpus
+cannot substitute for those results.
+
+Owner-only/private assets remain separate: authorized dordiai/local cloning
+runtime and samples, model/voice redistribution rights, any verified SAPI4
+helper, private engine/language coverage, real microphone/device routing,
+native-speaker EN/UK/SK listening and human NVDA. Actual Word/Office availability
+and its live host acceptance are tracked by the current Word guide; a controlled
+external-Word protocol is not real Office.
+
+The current public routes above cover the finite implemented reading/audio
+workflows within their stated bounds. Unsupported linguistic inference,
+arbitrary decoder/plugin execution, universal format fidelity, unqualified
+legacy voices and unmeasured acoustic quality remain explicit. This checklist
+does not declare the whole project complete.

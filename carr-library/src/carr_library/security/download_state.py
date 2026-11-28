@@ -17,7 +17,7 @@ import stat
 
 from ._files import TrustError, atomic_write, directory, file_info, json_bytes, json_value, locked, sync_directory
 from .updates import Release, UpdateCancelled, _cancel
-from ..durable_state import _open_json_file
+from ..audio.jobs import _open_json_file
 
 _BLOCK = 65536
 _CHECKPOINT_BYTES = 1024 * 1024
@@ -122,7 +122,7 @@ def _read_record(path):
 @contextmanager
 def download_lock(cache):
     """Keep the same cache lock until a pending native owner is quiescent."""
-    from ..audio.models import AudioCleanupPending
+    from ..audio.capture_types import AudioCleanupPending
     manager = locked(cache)
     manager.__enter__()
     transferred = False

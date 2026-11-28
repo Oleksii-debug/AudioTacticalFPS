@@ -1,4 +1,4 @@
-"""Explicit reviewed update/permission tools. No issuer or signing commands."""
+"""Explicit signed verification and transfer; no issuer or signing commands."""
 from __future__ import annotations
 
 import argparse
@@ -8,18 +8,18 @@ from pathlib import Path
 import sys
 import time
 
-from ._files import read_bytes
+from ..installation_lease import installed_entrypoint
+from ._files import TrustError, read_bytes
 from .controller import TrustController
 from .entitlements import PublicKey, TrustPolicy, verify_envelope
 from .updates import LocalRepositoryClient, UpdatePolicy
-
-
-from carr_library.installation_lease import installed_entrypoint
+from .download_state import PausedDownload
+from .https import HTTPSRepository, HTTPSRepositoryClient
 
 
 @installed_entrypoint
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Private status and independently trusted offline verification.')
+    parser = argparse.ArgumentParser(description='Private status and explicit independently trusted local or HTTPS verification.')
     commands = parser.add_subparsers(dest='command', required=True)
     commands.add_parser('status', help='Show the default private perpetual status.')
     entitlement = commands.add_parser('verify-permission', help='Verify a signed file without installing a grant.')
@@ -32,11 +32,10 @@ def main(argv=None):
     entitlement.add_argument('--feature', action='append', default=[])
     for name in ('check-update', 'download-update'):
         action = commands.add_parser(name)
-        source = action.add_mutually_exclusive_group(required=True)
-        source.add_argument('--repository', type=Path)
-        source.add_argument('--repository-url', help='Explicit reviewed HTTPS repository directory; no redirects')
-        action.add_argument('--ca-file', type=Path)
-        action.add_argument('--ca-sha256')
+        action.add_argument('--repository', required=True)
+        action.add_argument('--network-timeout', type=float, default=None)
+        action.add_argument('--tls-ca', type=Path)
+        action.add_argument('--tls-ca-sha256')
         action.add_argument('--bootstrap', type=Path, required=True)
         action.add_argument('--bootstrap-sha256', required=True, help='Digest obtained independently from the chosen repository.')
         action.add_argument('--product', required=True)
@@ -46,18 +45,8 @@ def main(argv=None):
         action.add_argument('--target', required=True)
         if name == 'download-update':
             action.add_argument('--reviewed-sha256', required=True)
-    for name in ('review-configuration', 'check-configured-update', 'download-configured-update',
-                 'apply-update', 'recover-update'):
-        action = commands.add_parser(name)
-        action.add_argument('--configuration', type=Path, required=True)
-        action.add_argument('--configuration-sha256', required=True)
-        if name != 'review-configuration':
-            action.add_argument('--data-dir', type=Path, required=True)
-        if name in ('download-configured-update', 'apply-update', 'recover-update'):
-            action.add_argument('--reviewed-sha256', required=True)
-        if name in ('apply-update', 'recover-update'):
-            action.add_argument('--accept', action='store_true',
-                                help='Explicitly accept this exact signed release and retained-backup maintenance')
+            action.add_argument('--resume', action='store_true')
+            action.add_argument('--pause-after-bytes', type=int)
     args = parser.parse_args(argv)
     try:
         if args.command == 'status':
@@ -72,58 +61,40 @@ def main(argv=None):
                               'profile': result.profile, 'sequence': result.sequence,
                               'features': sorted(result.features), 'expires_at': result.expires_at}, sort_keys=True))
             return 0
-        if args.command in ('review-configuration', 'check-configured-update', 'download-configured-update',
-                            'apply-update', 'recover-update'):
-            from .maintenance import UpdateConfiguration, MaintenanceSession
-            from ._files import directory, TrustError
-            configuration = UpdateConfiguration.read(args.configuration, args.configuration_sha256)
-            if args.command == 'review-configuration':
-                print(configuration.description())
-                return 0
-            from ..application import LibraryApp
-            session = MaintenanceSession(LibraryApp(directory(args.data_dir)), configuration)
-            if args.command in ('apply-update', 'recover-update') and not args.accept:
-                raise TrustError('Explicit --accept and the previously reviewed package SHA256 are required.')
-            release = session.check()
-            if args.command == 'check-configured-update':
-                result = asdict(release)
-            else:
-                if release.sha256 != args.reviewed_sha256:
-                    raise TrustError('The current signed release differs from the exact reviewed package.')
-                package = session.download(release)
-                if args.command == 'download-configured-update':
-                    result = {'release': asdict(package.release), 'package': str(package.path),
-                              'activated': False, 'maintenance_command': session.command()}
-                elif args.command == 'apply-update':
-                    result = session.apply(accepted=True)
-                else:
-                    result = session.recover(accepted=True)
-            print(json.dumps(result, ensure_ascii=False, sort_keys=True))
-            if isinstance(result, dict) and result.get('warning'):
-                print(result['warning'], file=sys.stderr)
-            return 0
         policy = UpdatePolicy(args.product, args.channel, read_bytes(args.bootstrap, 512000),
                               args.bootstrap_sha256, args.current_build)
-        if args.repository_url:
-            from .https import HTTPSRepository, HTTPSRepositoryClient
-            ca = None if args.ca_file is None else read_bytes(args.ca_file, 128 * 1024)
-            repository = HTTPSRepository(args.repository_url, ca_pem=ca, ca_sha256=args.ca_sha256)
+        if args.repository.startswith('https://'):
+            ca = None if args.tls_ca is None else read_bytes(args.tls_ca, 128 * 1024)
+            repository = HTTPSRepository(args.repository,
+                120.0 if args.network_timeout is None else args.network_timeout,
+                ca, args.tls_ca_sha256)
             client = HTTPSRepositoryClient(args.cache, policy, repository)
         else:
-            if args.ca_file is not None or args.ca_sha256 is not None:
-                raise ValueError('TLS CA options require an explicit HTTPS source.')
-            repository = args.repository
+            if any(value is not None for value in
+                   (args.network_timeout, args.tls_ca, args.tls_ca_sha256)):
+                raise TrustError('TLS and network options require an explicit HTTPS repository.')
+            repository = Path(args.repository)
             client = LocalRepositoryClient(args.cache, policy)
         if args.command == 'check-update':
             result = asdict(client.check(repository, args.target))
         else:
-            package = client.download(repository, args.target, reviewed_sha256=args.reviewed_sha256)
-            result = {'release': asdict(package.release), 'package': str(package.path), 'activated': False}
+            if args.pause_after_bytes is not None and args.pause_after_bytes < 1:
+                raise TrustError('The explicit pause threshold must be a positive byte count.')
+            received = [0]
+            def progress(completed, total):
+                received[0] = completed
+            pause = (None if args.pause_after_bytes is None else
+                     lambda: received[0] >= args.pause_after_bytes)
+            package = client.download(repository, args.target,
+                reviewed_sha256=args.reviewed_sha256, resume=args.resume, paused=pause,
+                progress=progress if pause is not None else None)
+            if type(package) is PausedDownload:
+                result = {'release': asdict(package.release), 'received': package.received,
+                          'state': package.state, 'activated': False}
+            else:
+                result = {'release': asdict(package.release), 'package': str(package.path), 'activated': False}
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         return 0
-    except KeyboardInterrupt:
-        print('Update operation interrupted. Retain its prepared package, owner receipts and recovery workspace.', file=sys.stderr)
-        return 130
     except Exception:
         # Repository/provider diagnostics can include private paths or headers.
         print('Verification failed. Check the independently trusted key/root, product, device, channel, validity, current build and input files.', file=sys.stderr)

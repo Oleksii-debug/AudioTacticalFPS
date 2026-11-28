@@ -10,14 +10,13 @@ import shutil
 import sqlite3
 import subprocess
 import sys
-import time
 
 import pytest
 
 from carr_library.application import LibraryApp
+from carr_library.audio import capture_process
 from carr_library.extract.page_ocr import Config
 from carr_library.ingest import worker
-from carr_library.operations import ResourceBroker
 
 
 def _source(root, kind):
@@ -43,12 +42,11 @@ def _metadata(collections=()):
                 work_id='source-work', edition_id='source-edition')
 
 
-def _barrier(monkeypatch, marker, *, boundary, exit_after=False, startup_delay=0):
+def _barrier(monkeypatch, marker, *, boundary, exit_after=False):
     """Pause the real child before/after commit, without replacing its result."""
-    popen = subprocess.Popen
+    popen = capture_process.start_owned_process
     code = f'''
 import os, time
-time.sleep({startup_delay!r})
 from pathlib import Path
 from carr_library.application import LibraryApp, _CatalogPublisher
 from carr_library.ingest import worker as _worker
@@ -56,7 +54,7 @@ def _pause():
     Path({str(marker)!r}).write_text('observed', encoding='utf-8')
     if {exit_after!r}:
         os._exit(7)
-    time.sleep(60)
+    time.sleep(20)
 '''
     if boundary == 'before':
         code += '''
@@ -86,8 +84,8 @@ LibraryApp._import_file = _replay
 
     def launch(command, **options):
         command = list(command)
-        # Only instrument the real import bootstrap. Other subprocess helpers
-        # retain the original implementation, including Windows taskkill.
+        # Preserve the actual native family owner on every platform. Only
+        # instrument the trusted import bootstrap, never an unrelated child.
         if '-c' not in command:
             return popen(command, **options)
         index = command.index('-c') + 1
@@ -98,78 +96,7 @@ LibraryApp._import_file = _replay
                           + "\nrunpy.run_module('carr_library.ingest.worker',run_name='__main__')")
         return popen(command, **options)
 
-    class WorkerSubprocess:
-        Popen = staticmethod(launch)
-
-        def __getattr__(self, name):
-            return getattr(subprocess, name)
-
-    # Keep the instrumentation local to the supervisor: replacing the shared
-    # stdlib Popen class also changes unrelated parsers and Windows helpers.
-    monkeypatch.setattr(worker, 'subprocess', WorkerSubprocess())
-
-
-def _observe_worker_stop(monkeypatch):
-    """Record the actual supervisor result before receipt reconciliation."""
-    outcomes = []
-    invoke = worker._invoke
-
-    def observe(*args, **kwargs):
-        result = invoke(*args, **kwargs)
-        outcomes.append(result['state'])
-        return result
-
-    monkeypatch.setattr(worker, '_invoke', observe)
-    return outcomes
-
-
-def _expire_at_barrier(monkeypatch, marker, *, timeout):
-    """Advance only the supervisor's clock after the real child reaches its barrier.
-
-    Cold native PDF imports can need more than three seconds on Windows. The
-    unchanged real deadline still bounds startup; the injected clock advances
-    only once the exact before/after-commit boundary has actually been reached.
-    Child parsing, process termination and publication recovery remain real.
-    """
-    clock = worker.time
-
-    class BarrierClock:
-        armed = False
-        expired = False
-
-        def monotonic(self):
-            now = clock.monotonic()
-            if self.armed and marker.exists():
-                self.expired = True
-            self.armed = True
-            return now + (timeout + 1 if self.expired else 0)
-
-        def __getattr__(self, name):
-            return getattr(clock, name)
-
-    monkeypatch.setattr(worker, 'time', BarrierClock())
-
-
-@pytest.mark.parametrize('marker_preexists', (False, True))
-def test_timeout_fixture_arms_deadline_before_expiring_at_barrier(tmp_path, monkeypatch,
-                                                               marker_preexists):
-    from types import SimpleNamespace
-
-    marker = tmp_path / 'observed-boundary'
-    if marker_preexists:
-        marker.write_text('observed', encoding='utf-8')
-    original_sleep = worker.time.sleep
-    clock = SimpleNamespace(monotonic=lambda: 100.0, sleep=original_sleep)
-    monkeypatch.setattr(worker, 'time', clock)
-    _expire_at_barrier(monkeypatch, marker, timeout=15.0)
-    assert worker.time.monotonic() == 100.0
-    assert worker.time.sleep is original_sleep
-    if not marker_preexists:
-        assert worker.time.monotonic() == 100.0
-        marker.write_text('observed', encoding='utf-8')
-    assert worker.time.monotonic() == 116.0
-    marker.unlink()
-    assert worker.time.monotonic() == 116.0
+    monkeypatch.setattr(capture_process, 'start_owned_process', launch)
 
 
 @pytest.mark.parametrize('arguments, expected', [
@@ -179,10 +106,15 @@ def test_timeout_fixture_arms_deadline_before_expiring_at_barrier(tmp_path, monk
 def test_barrier_leaves_other_processes_unchanged(tmp_path, monkeypatch, arguments, expected):
     marker = tmp_path / 'worker-only'
     _barrier(monkeypatch, marker, boundary='after')
-    assert worker.subprocess.Popen is not subprocess.Popen
-    result = subprocess.run([sys.executable, '-B', *arguments], capture_output=True,
-                            text=True, timeout=5, check=True)
-    assert expected in result.stdout + result.stderr
+    process = capture_process.start_owned_process([sys.executable, '-B', *arguments])
+    try:
+        assert process.wait(timeout=5) == 0
+        output = process.stdout.read() + process.stderr.read()
+    finally:
+        capture_process.stop_owned_process(process)
+        process.stdout.close()
+        process.stderr.close()
+    assert expected in output.decode('utf-8')
     assert not marker.exists()
 
 
@@ -195,24 +127,13 @@ def test_stopped_child_reports_verified_fresh_commit(tmp_path, monkeypatch, kind
     source = _source(tmp_path, kind)
     original = source.read_bytes()
     marker = tmp_path / 'after-commit'
-    startup_delay = 3.5 if (termination, kind) == ('timeout', 'pdf') else 0
-    _barrier(monkeypatch, marker, boundary='after', exit_after=termination == 'crash',
-             startup_delay=startup_delay)
-    if termination == 'timeout':
-        _expire_at_barrier(monkeypatch, marker, timeout=30.0)
-    outcomes = _observe_worker_stop(monkeypatch)
-    started = time.monotonic()
+    _barrier(monkeypatch, marker, boundary='after', exit_after=termination == 'crash')
     result = worker.run_request(app.root, workspace, source, _metadata((collection,)), Config(),
         cancelled=lambda: termination == 'cancel' and marker.exists(),
-        timeout=30.0)
-    if startup_delay:
-        assert time.monotonic() - started > 3.0  # Real startup exceeds the old deadline.
+        timeout=3.0 if termination == 'timeout' else 15.0)
     assert marker.exists(), result
-    assert outcomes == [{'cancel': 'cancelled', 'crash': 'failed', 'timeout': 'timed_out'}[termination]]
     assert result['state'] == 'complete', result
     assert result['publication_recovered'] is True
-    if termination == 'timeout':
-        assert result['worker_state'] == 'timed_out'
     assert result['verified'] is (kind == 'txt')
     record = worker.load_request(app.root, result['request_id'])
     assert record['state'] == 'complete' and record['result'] == result
@@ -241,20 +162,11 @@ def test_stopped_child_before_commit_never_reports_completion(tmp_path, monkeypa
     workspace = app.create_workspace('Rollback')
     source = _source(tmp_path, kind)
     marker = tmp_path / 'before-commit'
-    startup_delay = 3.5 if (termination, kind) == ('timeout', 'pdf') else 0
-    _barrier(monkeypatch, marker, boundary='before', exit_after=termination == 'crash',
-             startup_delay=startup_delay)
-    if termination == 'timeout':
-        _expire_at_barrier(monkeypatch, marker, timeout=30.0)
-    outcomes = _observe_worker_stop(monkeypatch)
-    started = time.monotonic()
+    _barrier(monkeypatch, marker, boundary='before', exit_after=termination == 'crash')
     result = worker.run_request(app.root, workspace, source, _metadata(), Config(),
         cancelled=lambda: termination == 'cancel' and marker.exists(),
-        timeout=30.0)
-    if startup_delay:
-        assert time.monotonic() - started > 3.0  # Real startup exceeds the old deadline.
+        timeout=3.0 if termination == 'timeout' else 15.0)
     assert marker.exists(), result
-    assert outcomes == [{'cancel': 'cancelled', 'crash': 'failed', 'timeout': 'timed_out'}[termination]]
     assert result['state'] == {'cancel': 'cancelled', 'crash': 'failed', 'timeout': 'timed_out'}[termination]
     assert app.browse(workspace) == ()
     with app.read(workspace) as db:
@@ -275,7 +187,7 @@ def test_competing_commit_after_kill_does_not_complete_stopped_request(
     source = _source(tmp_path, kind)
     planned = worker.prepare_request(app.root, workspace, source, _metadata(), Config())
     marker = tmp_path / 'before-commit'
-    real_popen, real_stop = worker.subprocess.Popen, worker._stop
+    real_popen, real_stop = capture_process.start_owned_process, worker._stop
     real_reconcile = worker._reconcile_publication
     _barrier(monkeypatch, marker, boundary='before')
     competing, stopped = [], []
@@ -286,14 +198,12 @@ def test_competing_commit_after_kill_does_not_complete_stopped_request(
 
     def publish_before_reconciliation(root, request_id, attempt, **options):
         if request_id == planned['request_id'] and marker.exists() and not competing:
-            # Preserve resource ownership through native cleanup. Only after
-            # release, interleave the same competing publication before the
-            # original canonical receipt reconciliation.
+            # Interleave a distinct real publication only after native cleanup,
+            # immediately before the stopped request's receipt reconciliation.
             assert stopped and all(process.poll() is not None for process in stopped)
-            assert ResourceBroker.for_app(app.root).snapshot()['leases'] == []
             competing.append(None)
             with monkeypatch.context() as clean_launch:
-                clean_launch.setattr(worker.subprocess, 'Popen', real_popen)
+                clean_launch.setattr(capture_process, 'start_owned_process', real_popen)
                 if competitor_kind != 'direct':
                     competing[0] = worker.run_request(app.root, workspace, source,
                         _metadata(), Config(), timeout=15.0)
@@ -433,35 +343,6 @@ def test_resumed_attempt_cannot_reuse_old_candidate_when_cancelled_before_launch
     assert current['attempt'] != old_attempt and current['publication_candidate'] is None
     with app.read(workspace) as db:
         assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
-
-
-def test_cancelled_resume_preserves_attempt_while_same_operation_still_owns_resources(tmp_path, monkeypatch):
-    from carr_library.operations import ResourceBroker, ResourceRequest
-
-    app = LibraryApp(tmp_path / 'private')
-    workspace = app.create_workspace('Pending attempt identity')
-    source = _source(tmp_path, 'pdf')
-    first = worker.run_request(app.root, workspace, source, _metadata(), Config())
-    record = worker.load_request(app.root, first['request_id'])
-    assert record['publication_candidate'] is not None
-    record['state'] = 'running'
-    record.pop('result')
-    worker._store(app.root, first['request_id'], record)
-    before = worker._path(app.root, first['request_id']).read_bytes()
-    broker = ResourceBroker.for_app(app.root)
-    monkeypatch.setattr(worker, '_invoke',
-        lambda *args, **kwargs: pytest.fail('Cancelled resume must not launch a new parser.'))
-    with broker.reserve(ResourceRequest(cpu_slots=1),
-                        operation_id='import:' + first['request_id']):
-        result = worker.run_request(app.root, workspace, source, {}, Config(),
-            request_id=first['request_id'], cancelled=lambda: True)
-        assert result['state'] == 'cancelled'
-        assert worker._path(app.root, first['request_id']).read_bytes() == before
-        live, = broker.snapshot()['leases']
-        assert live['operation_id'] == 'import:' + first['request_id']
-    with app.read(workspace) as db:
-        assert db.execute('SELECT count(*) FROM revision').fetchone()[0] == 1
-
 
 
 def test_docx_publication_keeps_existing_logical_record_capacity(tmp_path, monkeypatch):

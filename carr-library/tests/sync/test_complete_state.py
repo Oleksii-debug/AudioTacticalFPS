@@ -5,12 +5,11 @@ import pytest
 
 from carr_library.application import LibraryApp
 from carr_library.assistant import AssistantService, Plan, Scope, Step
-from carr_library.ui.operation_progress import ProgressPreferences, load_preferences, save_preferences
-from carr_library.speech.session import ReaderDraftStore, ReaderResume
-from carr_library.speech.source import read_source_range
+from carr_library.progress import ProgressPreferences, load_preferences, save_preferences
+from carr_library.reader.narration import NarrationStore, new_project, revise
 from carr_library.reader.reading_desk import ReadingDesk
 from carr_library.sync.service import SyncService
-from carr_library.studio.project import ProjectStore, parse_script
+from carr_library.ui.audio_studio import StudioController
 
 
 @pytest.mark.parametrize('encrypted', [False, True])
@@ -20,15 +19,13 @@ def test_portable_complete_state_retains_source_and_requires_job_reapproval(tmp_
     original = 'Exact original.\r\nНезмінне джерело — pôvodný text.'
     book = app.add_text(workspace, 'Original', original)
     page = ReadingDesk(app, workspace, book['edition']).page(1)
-    reading = read_source_range(ReadingDesk(app, workspace, book['edition']), 1, 1).reading_document()
-    reading.replace(0, len(reading.text), 'An explicitly edited spoken derivative.')
-    draft = ReaderDraftStore(app.root, slot='portable-source')
-    draft.save(ReaderResume(reading, cursor=3))
-    studio = ProjectStore(app.root / 'state' / 'studio' / 'projects')
-    project = parse_script(reading.text, title='Explicit spoken derivative', voice_ids=('synthetic-local-voice',))
-    studio.save(project)
-    project_path = studio.directory(project.id) / 'project.json'
-    project_relative = project_path.relative_to(app.root)
+    reading = revise(new_project(page.raw_text, source_location=page.location),
+                     'An explicitly edited spoken derivative.')
+    saved = NarrationStore(app.root).save(reading)
+    studio = StudioController(private_root=app.root)
+    studio.from_reading_project(reading, saved_digest=saved)
+    project = studio.save_in_library()
+    project_relative = project.relative_to(app.root)
 
     inputs, output = tmp_path / 'approved-inputs', tmp_path / 'approved-output'
     inputs.mkdir()
@@ -42,14 +39,12 @@ def test_portable_complete_state_retains_source_and_requires_job_reapproval(tmp_
     record['status'] = 'running'
     assistant.store.save(record)
     assistant.store.control(identity, 'pause')
-    preferences = ProgressPreferences(mode='beep', quiet=True, interval_seconds=12)
+    preferences = ProgressPreferences(mode='beep', muted=True, interval_seconds=12)
     save_preferences(app.root, preferences)
     retained = {path.relative_to(app.root): path.read_bytes()
                 for path in assistant.store.directory.glob('*.json')}
-    retained[project_relative] = project_path.read_bytes()
-    retained[draft.path.relative_to(app.root)] = draft.path.read_bytes()
-    preferences_path = Path('state/ui/progress.json')
-    retained[preferences_path] = (app.root / preferences_path).read_bytes()
+    retained[project_relative] = project.read_bytes()
+    retained[Path('progress-preferences.json')] = (app.root / 'progress-preferences.json').read_bytes()
 
     service = SyncService(app)
     password = 'Synthetic transfer secret 12345' if encrypted else None
@@ -62,19 +57,12 @@ def test_portable_complete_state_retains_source_and_requires_job_reapproval(tmp_
     recovered = LibraryApp(target)
     assert {name: (target / name).read_bytes() for name in retained} == retained
     assert load_preferences(target) == preferences
-    restored_studio = ProjectStore(target / 'state/studio/projects').load(project.id)
-    assert restored_studio.to_dict() == project.to_dict()
-    assert restored_studio.original_script == reading.text
-    restored_reading = ReaderDraftStore(target, slot='portable-source').load()
-    assert restored_reading.document.source_text == page.raw_text
-    assert restored_reading.document.source_anchor == reading.source_anchor
-    assert restored_reading.document.text == reading.text and restored_reading.cursor == 3
-    assert restored_reading.document.undo()
-    assert restored_reading.document.text == page.raw_text
+    restored_studio = StudioController(private_root=target).open(target / project_relative)
+    assert restored_studio.draft.source_text == page.raw_text
+    assert restored_studio.script == reading.current_text
+    assert restored_studio.output_dir.is_relative_to(target)
     jobs = AssistantService(recovered)
-    assert jobs.store.load(identity) == record
-    with pytest.raises(PermissionError, match='review and submit'):
-        jobs.get(identity)
+    assert jobs.get(identity).status == 'attention'
     with pytest.raises(PermissionError, match='review and submit'):
         jobs.resume(identity)
     assert ReadingDesk(recovered, workspace, book['edition']).page(1).raw_text == page.raw_text

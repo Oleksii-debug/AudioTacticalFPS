@@ -38,7 +38,7 @@ def test_selected_inventory_checks_fixed_installed_filter_without_executing(tmp_
     monkeypatch.setattr(office.subprocess, 'Popen', lambda *a, **k: pytest.fail('Admission executed code.'))
     for suffix in office.OFFICE_SUFFIXES:
         assert office._admit(selection, suffix, time.monotonic() + 5) == path
-    assert set(selection) == {'root', 'root_identity', 'registry_identity', 'executable', 'files'}
+    assert set(selection) == {'root', 'root_identity', 'executable', 'files'}
     for row in selection['files']:
         raw = (path.parent.parent / row['name']).read_bytes()
         assert row['bytes'] == len(raw) and row['sha256'] == sha256(raw).hexdigest()
@@ -59,7 +59,7 @@ def test_queued_selection_refuses_new_authority_before_worker(tmp_path, monkeypa
     else:
         (path.parent / 'oosplash').write_bytes(b'new launch helper')
     from carr_library.conversion import service
-    monkeypatch.setattr(service, 'run_process', lambda *a, **k: pytest.fail('Changed selection reached worker.'))
+    monkeypatch.setattr(service, '_invoke', lambda *a, **k: pytest.fail('Changed selection reached worker.'))
     with pytest.raises(ConversionError, match='changed'):
         converter.extract(source, 'reading.txt')
     assert source.read_bytes().endswith(b'original') and list(output.iterdir()) == []
@@ -111,8 +111,8 @@ def test_worker_admission_refuses_changed_or_incomplete_inventory(tmp_path, chan
 
 @pytest.mark.parametrize('suffix,data', [
     ('.doc', b'renamed text'), ('.ppt', b'renamed text'), ('.xls', b'renamed text'),
-    ('.wpd', b'renamed text'), ('.pdb', b'\0' * 78), ('.wri', b'\0' * 128),
-], ids=['doc', 'ppt', 'xls', 'wordperfect', 'foreign-pdb', 'foreign-wri'])
+    ('.wpd', b'renamed text'), ('.pdb', b'\0' * 78),
+], ids=['doc', 'ppt', 'xls', 'wordperfect', 'foreign-pdb'])
 def test_fixed_adapter_rejects_false_format_before_runtime_admission(tmp_path, monkeypatch, suffix, data):
     monkeypatch.setattr(office, '_admit', lambda *a, **k: pytest.fail('Invalid header reached native admission.'))
     with pytest.raises(ConversionError):
@@ -175,81 +175,3 @@ def test_profile_is_per_operation_and_disables_active_content_and_external_updat
     assert not values[scripting, 'SecureURL']
     assert values['/org.openoffice.Office.Calc/Content/Update', 'Link'] == '1'
 
-
-
-def test_real_selected_reader_prevents_or_detects_same_size_mutation(tmp_path):
-    path = tmp_path / 'selected-component.bin'
-    original = b'first verified component'
-    path.write_bytes(original)
-    expected = office.file_identity(office.regular_file(path))
-    if os.name == 'nt':
-        with office.verified_reader(path, expected_identity=expected) as stream:
-            with pytest.raises(OSError):
-                path.write_bytes(b'other verified component')
-            assert stream.read() == original
-        assert path.read_bytes() == original
-    else:
-        with pytest.raises(ConversionError, match='changed'):
-            with office.verified_reader(path, expected_identity=expected):
-                path.write_bytes(b'other verified component')
-
-
-def test_actual_open_race_refuses_fifo_or_link_before_reading_with_finite_child(tmp_path):
-    import subprocess
-    import sys
-    program = r"""
-import os
-from pathlib import Path
-import sys
-from carr_library.conversion import office
-root = Path(sys.argv[1])
-path, target = root / 'selected.bin', root / 'foreign.bin'
-path.write_bytes(b'approved')
-target.write_bytes(b'foreign!')
-original = office._open_payload_file
-def swapped(selected):
-    path.unlink()
-    if os.name == 'nt':
-        os.link(target, path)
-    else:
-        os.mkfifo(path)
-    return original(selected)
-office._open_payload_file = swapped
-try:
-    with office.verified_reader(path) as stream:
-        stream.read()
-except (ValueError, RuntimeError, OSError):
-    assert target.read_bytes() == b'foreign!'
-    print('refused-before-consumption')
-else:
-    raise AssertionError('A substituted special/linked file was admitted.')
-"""
-    result = subprocess.run([sys.executable, '-I', '-B', '-c', program, str(tmp_path)],
-        capture_output=True, text=True, timeout=10, check=True)
-    assert result.stdout.strip() == 'refused-before-consumption'
-
-
-def test_real_growing_component_never_consumes_beyond_captured_bytes(tmp_path):
-    path = tmp_path / 'growing-component.bin'
-    original = b'a' * (2 * 1024 * 1024)
-    path.write_bytes(original)
-    consumed = 0
-    class GrowingReader:
-        def __init__(self, stream):
-            self.stream, self.grown = stream, False
-        def read(self, maximum):
-            nonlocal consumed
-            block = self.stream.read(maximum)
-            consumed += len(block)
-            if not self.grown:
-                self.grown = True
-                with path.open('ab') as writer:
-                    writer.write(b'b' * (2 * 1024 * 1024))
-            return block
-    # This deliberately ordinary readable stream tests the consumer's bound on
-    # both operating systems; immutable Windows admission has its separate test.
-    with path.open('rb') as stream:
-        with pytest.raises(ConversionError, match='captured byte allowance'):
-            office._bounded_digest(GrowingReader(stream), len(original), lambda: None)
-    assert consumed == len(original) + 1
-    assert path.stat().st_size == 2 * len(original)

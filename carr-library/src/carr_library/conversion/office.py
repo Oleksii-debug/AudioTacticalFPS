@@ -1,4 +1,4 @@
-"""Explicit LibreOffice conversion inside the existing isolated conversion worker.
+"""Explicit LibreOffice conversion inside the existing isolated ingest worker.
 
 No server, listening socket, document-supplied command or persistent user
 profile is used. The outer process owner settles the entire native family
@@ -18,98 +18,9 @@ import time
 
 from defusedxml import ElementTree
 
-from ..durable_state import local_path, regular
+from ..audio.jobs import checked_directory, file_identity, regular_file, verified_reader
 from ..extract.document_formats import extract_document
 from .models import ConversionError, ConversionUnavailable
-
-
-def checked_directory(value):
-    path = Path(value).absolute()
-    if any(':' in part for part in path.parts[1:]):
-        raise ConversionError('Selected conversion paths cannot contain alternate streams.')
-    path = local_path(path, exists=True)
-    regular(path, directory=True)
-    if os.name == 'nt':
-        import ctypes
-        from ctypes import wintypes
-        drive = ctypes.WinDLL('kernel32', use_last_error=True).GetDriveTypeW
-        drive.argtypes, drive.restype = (wintypes.LPCWSTR,), wintypes.UINT
-        if drive(path.anchor) == 4:
-            raise ConversionError('Select a local conversion installation, without mapped network drives.')
-    return path
-
-
-def regular_file(value):
-    path = Path(value)
-    checked_directory(path.parent)
-    if ':' in path.name:
-        raise ConversionError('Selected conversion files cannot contain alternate streams.')
-    return regular(path)
-
-
-def file_identity(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
-            info.st_ctime_ns, info.st_nlink)
-
-
-def _open_payload_file(path):
-    """Bind a real regular file; Windows holds readers without writer sharing."""
-    if os.name != 'nt':
-        descriptor = os.open(path, os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0)
-                             | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_CLOEXEC', 0))
-    else:
-        import ctypes
-        from ctypes import wintypes
-        import msvcrt
-        kernel = ctypes.WinDLL('kernel32', use_last_error=True)
-        create, close = kernel.CreateFileW, kernel.CloseHandle
-        create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
-                           ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
-        create.restype = wintypes.HANDLE
-        close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL
-        # GENERIC_READ; FILE_SHARE_READ only; OPEN_EXISTING; OPEN_REPARSE_POINT.
-        handle = create(str(path), 0x80000000, 0x1, None, 3, 0x00200000, None)
-        if handle == ctypes.c_void_p(-1).value:
-            raise ctypes.WinError(ctypes.get_last_error())
-        try:
-            descriptor = msvcrt.open_osfhandle(handle,
-                os.O_RDONLY | os.O_BINARY | os.O_NOINHERIT)
-        except BaseException:
-            close(handle)
-            raise
-    try:
-        os.set_inheritable(descriptor, False)
-        return os.fdopen(descriptor, 'rb')
-    except BaseException:
-        os.close(descriptor)
-        raise
-
-
-@contextmanager
-def verified_reader(value, *, expected_identity=None):
-    """Use current local-path guards and keep the exact admitted handle alive."""
-    path = Path(value)
-    parent = checked_directory(path.parent)
-    parent_info = regular(parent, directory=True)
-    parent_identity = parent_info.st_dev, parent_info.st_ino
-    before = file_identity(regular_file(path))
-    if expected_identity is not None and before != expected_identity:
-        raise ConversionError('A selected conversion file changed after review.')
-    with _open_payload_file(path) as stream:
-        opened = os.fstat(stream.fileno())
-        if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
-                or getattr(opened, 'st_file_attributes', 0) & 0x400
-                or file_identity(opened) != before):
-            raise ConversionError('A selected conversion file changed while opening.')
-        observed = regular(checked_directory(parent), directory=True)
-        if (observed.st_dev, observed.st_ino) != parent_identity:
-            raise ConversionError('The selected conversion parent changed while opening.')
-        yield stream
-        observed = regular(checked_directory(parent), directory=True)
-        if (file_identity(os.fstat(stream.fileno())) != before
-                or file_identity(regular_file(path)) != before
-                or (observed.st_dev, observed.st_ino) != parent_identity):
-            raise ConversionError('A selected conversion file changed while being read.')
 
 
 FILTERS = {
@@ -118,7 +29,6 @@ FILTERS = {
     '.xls': ('MS Excel 97', 'calc.xcd', 'ods', 'calc8'),
     '.wpd': ('WordPerfect', 'writer.xcd', 'odt', 'writer8'),
     '.pdb': ('PalmDoc', 'writer.xcd', 'odt', 'writer8'),
-    '.wri': ('MS_Write', 'writer.xcd', 'odt', 'writer8'),
 }
 OFFICE_SUFFIXES = frozenset(FILTERS)
 _REGISTRY = 'share/registry/'
@@ -162,51 +72,6 @@ PROFILE = b'''<?xml version="1.0" encoding="UTF-8"?>
 '''
 
 
-def _remaining(deadline):
-    value = deadline - time.monotonic()
-    if value <= 0:
-        raise TimeoutError('Selected document adapter exceeded its time allowance.')
-    return value
-
-
-def _bounded_digest(stream, expected, check):
-    digest, consumed = sha256(), 0
-    while True:
-        check()
-        block = stream.read(min(1024 * 1024, expected - consumed + 1))
-        if not block:
-            break
-        consumed += len(block)
-        if consumed > expected:
-            raise ConversionError('A selected conversion component grew beyond its captured byte allowance.')
-        digest.update(block)
-    if consumed != expected:
-        raise ConversionError('A selected conversion component was truncated during verification.')
-    return digest.hexdigest()
-
-
-def _executable(selection, deadline):
-    if (not isinstance(selection, dict) or set(selection) != {'path', 'bytes', 'sha256'}
-            or not isinstance(selection['path'], str) or '\x00' in selection['path']
-            or type(selection['bytes']) is not int or not 0 < selection['bytes'] <= 256 * 1024 * 1024
-            or not isinstance(selection['sha256'], str)
-            or not re.fullmatch('[0-9a-f]{64}', selection['sha256'])):
-        raise ConversionError('Invalid selected converter identity.')
-    path = Path(selection['path'])
-    if not path.is_absolute():
-        raise ConversionError('Selected converter path must be absolute.')
-    checked_directory(path.parent)
-    info = regular_file(path)
-    if info.st_nlink != 1 or info.st_size != selection['bytes']:
-        raise ConversionError('The selected converter identity changed.')
-    with verified_reader(path, expected_identity=file_identity(info)) as stream:
-        digest = _bounded_digest(stream, info.st_size, lambda: _remaining(deadline))
-    if digest != selection['sha256']:
-        raise ConversionError('The selected converter bytes changed.')
-    return path
-
-
-
 def _cancel(cancelled):
     if cancelled():
         raise InterruptedError('Selected LibreOffice conversion cancelled.')
@@ -234,43 +99,8 @@ def _paths(path):
     return root, tuple(sorted(names))
 
 
-def _registry(root):
-    """Bind the one declared POSIX distribution registry link explicitly.
-
-    Ordinary source/runtime paths retain the shared no-link policy. Some
-    distribution packages place this exact registry directory under /etc.
-    Its selected target and the link identity become part of this inventory.
-    """
-    entry = Path(root) / 'share' / 'registry'
-    parent = checked_directory(entry.parent)
-    before = entry.lstat()
-    link = ''
-    if stat.S_ISLNK(before.st_mode):
-        if os.name == 'nt':
-            raise ConversionUnavailable('The selected Windows registry directory must be ordinary.')
-        link = os.readlink(entry)
-        if not link or len(link) > 4096 or '\x00' in link:
-            raise ConversionUnavailable('The selected office registry link is invalid.')
-        target = Path(link)
-        if not target.is_absolute():
-            target = parent / target
-        target = checked_directory(Path(os.path.abspath(target)))
-    else:
-        target = checked_directory(entry)
-    target_info = regular(target, directory=True)
-    after = entry.lstat()
-    def stamp(info):
-        return (info.st_dev, info.st_ino, info.st_mode,
-                info.st_mtime_ns, info.st_ctime_ns)
-    if stamp(before) != stamp(after) or (link and os.readlink(entry) != link):
-        raise ConversionError('The selected office registry location changed.')
-    identity = (*stamp(before), link, str(target), target_info.st_dev, target_info.st_ino)
-    return target, identity
-
-
 def _component(root, name):
-    path = (_registry(root)[0] / name.removeprefix(_REGISTRY)
-            if name.startswith(_REGISTRY) else root / name)
+    path = root / name
     checked_directory(path.parent)
     info = regular_file(path)
     maximum = _MAX_REGISTRY if name.startswith(_REGISTRY) else _MAX_COMPONENT
@@ -284,14 +114,13 @@ class OfficeSelection:
     path: Path
     root_identity: tuple
     files: tuple
-    registry_identity: tuple
 
     @classmethod
     def capture(cls, value):
         root, names = _paths(value)
         info = root.stat()
         entries = tuple((name, file_identity(_component(root, name)[1])) for name in names)
-        result = cls(Path(value), (info.st_dev, info.st_ino), entries, _registry(root)[1])
+        result = cls(Path(value), (info.st_dev, info.st_ino), entries)
         result._unchanged()
         return result
 
@@ -299,7 +128,6 @@ class OfficeSelection:
         root, names = _paths(self.path)
         info = root.stat()
         if ((info.st_dev, info.st_ino) != self.root_identity
-                or _registry(root)[1] != self.registry_identity
                 or tuple(name for name, _ in self.files) != names
                 or any(file_identity(_component(root, name)[1]) != identity for name, identity in self.files)):
             raise ConversionError('The selected LibreOffice installation changed after selection.')
@@ -313,18 +141,21 @@ class OfficeSelection:
             path, info = _component(root, name)
             if file_identity(info) != identity:
                 raise ConversionError('The selected LibreOffice component changed after selection.')
+            digest = sha256()
             with verified_reader(path, expected_identity=identity) as stream:
-                digest = _bounded_digest(stream, info.st_size, lambda: _cancel(cancelled))
-            rows.append(dict(name=name, bytes=info.st_size, sha256=digest))
+                while block := stream.read(1024 * 1024):
+                    _cancel(cancelled)
+                    digest.update(block)
+            rows.append(dict(name=name, bytes=info.st_size, sha256=digest.hexdigest()))
         _cancel(cancelled)
         self._unchanged()
         return dict(root=str(root), root_identity=list(self.root_identity),
-                    registry_identity=list(self.registry_identity),
                     executable='program/' + self.path.name, files=rows)
 
 
 def _admit(selection, suffix, deadline):
-    if (type(selection) is not dict or set(selection) != {'root', 'root_identity', 'registry_identity', 'executable', 'files'}
+    from .adapters import _executable, _remaining
+    if (type(selection) is not dict or set(selection) != {'root', 'root_identity', 'executable', 'files'}
             or type(selection['root']) is not str or type(selection['executable']) is not str
             or selection['executable'] not in ('program/soffice', 'program/soffice.exe', 'program/soffice.com')
             or type(selection['files']) is not list
@@ -334,9 +165,6 @@ def _admit(selection, suffix, deadline):
     root, names = _paths(Path(selection['root']) / selection['executable'])
     info = root.stat()
     if (str(root) != selection['root'] or [info.st_dev, info.st_ino] != selection['root_identity']
-            or type(selection['registry_identity']) is not list
-            or json.dumps(selection['registry_identity'], ensure_ascii=False) !=
-               json.dumps(list(_registry(root)[1]), ensure_ascii=False)
             or len(selection['files']) != len(names)
             or [row.get('name') for row in selection['files'] if isinstance(row, dict)] != list(names)):
         raise ConversionError('The selected LibreOffice inventory has missing or foreign components.')
@@ -391,6 +219,7 @@ def _runtime_lease(selection):
 
 def _stage_usage(stage, maximum, deadline):
     """Bound profile, intermediates and transient files without following links."""
+    from .adapters import _remaining
     root = checked_directory(stage)
     before = root.stat()
     pending, count, size = [(root, 0)], 0, 0
@@ -430,6 +259,7 @@ def _stage_usage(stage, maximum, deadline):
 
 
 def _run(args, stage, deadline, *, output=None, output_limit=0, stage_limit=PROFILE_BYTES):
+    from .adapters import _remaining
     environment = {key: value for key, value in os.environ.items()
                    if key in ('SYSTEMROOT', 'WINDIR', 'LANG')}
     environment['PATH'] = (os.pathsep.join((str(Path(args[0]).parent),
@@ -437,12 +267,11 @@ def _run(args, stage, deadline, *, output=None, output_limit=0, stage_limit=PROF
         if os.name == 'nt' else os.defpath)
     environment.update(TMPDIR=str(stage), TEMP=str(stage), TMP=str(stage),
                        SAL_USE_VCLPLUGIN='svp', SAL_DISABLE_OPENCL='1', MAX_CONCURRENCY='1')
-    with TemporaryFile(dir=stage) as incoming, TemporaryFile(dir=stage) as stdout, TemporaryFile(dir=stage) as stderr:
+    with TemporaryFile() as stdout, TemporaryFile() as stderr:
         _remaining(deadline)
         _stage_usage(stage, stage_limit, deadline)
-        process = subprocess.Popen([str(arg) for arg in args], executable=str(args[0]),
-            cwd=stage, env=environment,
-            stdin=incoming, stdout=stdout, stderr=stderr, shell=False,
+        process = subprocess.Popen([str(arg) for arg in args], cwd=stage, env=environment,
+            stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, shell=False,
             start_new_session=False, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         try:
             while True:
@@ -455,16 +284,8 @@ def _run(args, stage, deadline, *, output=None, output_limit=0, stage_limit=PROF
                 if process.poll() is not None:
                     break
                 time.sleep(.02)
-            if any(os.fstat(stream.fileno()).st_size > 256 * 1024 for stream in (stdout, stderr)):
-                raise ConversionError('Selected LibreOffice diagnostics exceeded their byte budget.')
-            if process.returncode or output is not None and not os.path.lexists(output):
-                stderr.seek(0)
-                detail = stderr.read(2048).decode('utf-8', 'replace').strip()
-                stdout.seek(0)
-                detail = (detail + '\n' + stdout.read(2048).decode('utf-8', 'replace').strip()).strip()
-                reason = ('The selected LibreOffice fixed conversion failed (exit ' + str(process.returncode) + ').'
-                          if process.returncode else 'Selected LibreOffice did not produce its single declared intermediate.')
-                raise ConversionUnavailable(reason + (' Diagnostic: ' + detail if detail else ''))
+            if process.returncode:
+                raise ConversionUnavailable('The selected LibreOffice fixed conversion failed (exit ' + str(process.returncode) + ').')
             stdout.seek(0)
             return stdout.read(256 * 1024), os.fstat(stderr.fileno()).st_size > 0
         finally:
@@ -474,8 +295,6 @@ def _run(args, stage, deadline, *, output=None, output_limit=0, stage_limit=PROF
 
 
 def office_records(source, data, suffix, budget, deadline, selection):
-    if suffix == '.wri' and (len(data) < 128 or data[:6] != b'\x31\xbe\x00\x00\x00\xab'):
-        raise ConversionError('Only the bounded Microsoft Write BE31 text-document header family is enabled.')
     if suffix in ('.doc', '.ppt', '.xls') and not data.startswith(bytes.fromhex('d0cf11e0a1b11ae1')):
         raise ConversionError('Legacy Office input must be its actual binary compound document; renamed text is not accepted.')
     if suffix == '.wpd' and not data.startswith(b'\xffWPC'):

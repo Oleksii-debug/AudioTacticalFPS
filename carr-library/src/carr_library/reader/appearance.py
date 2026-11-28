@@ -1,8 +1,9 @@
-"""Small, typed reader appearance preferences in the existing library state tree.
+"""Presentation-only reader settings in the existing typed library state tree.
 
-These choices affect presentation only. Full library backups already preserve
-ordinary state/ui files byte for byte; no document or source schema is changed.
+The released schema remains byte-compatible. Complete backup registers this one
+bounded file; it never gathers neighboring UI state or installs a font file.
 """
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
@@ -11,9 +12,14 @@ import os
 import re
 import stat
 
-from ..durable_state import _open_json_file, atomic_json, encode, local_path, regular, state_lock
+from ..audio.jobs import _open_json_file, _json_bytes, atomic_json
+from ..backup_files import local_path, optional_present, regular
+from ..ingest.writer_guard import exclusive_writer
+from ..native_file_metadata import stream_change_time
 
+FILENAME = 'state/ui/reader-appearance.json'
 MAX_APPEARANCE_BYTES = 4096
+LOCK_NAME = '.reader-appearance.lock'
 
 
 @dataclass(frozen=True)
@@ -68,11 +74,11 @@ class AppearanceSnapshot:
 def _path(root):
     root = local_path(root, exists=True)
     regular(root, directory=True)
-    return local_path(root / 'state' / 'ui' / 'reader-appearance.json')
+    return local_path(root / FILENAME, root=root)
 
 
 def _bytes(path):
-    if not os.path.lexists(path):
+    if not optional_present(path):
         return None
     path = local_path(path, exists=True)
     before = regular(path)
@@ -86,7 +92,13 @@ def _bytes(path):
                 or not 0 < opened.st_size <= MAX_APPEARANCE_BYTES
                 or any(getattr(before, key) != getattr(opened, key) for key in fields)):
             raise ValueError('Reader appearance changed before its bounded file was opened.')
+        native_before = stream_change_time(stream)
         raw = stream.read(MAX_APPEARANCE_BYTES + 1)
+        closed = os.fstat(stream.fileno())
+        if (stream_change_time(stream) != native_before
+                or any(getattr(opened, key) != getattr(closed, key) for key in fields)
+                or closed.st_nlink != 1):
+            raise ValueError('Reader appearance changed while reading its bounded snapshot.')
     local_path(path, exists=True)
     after = regular(path)
     if (len(raw) != before.st_size or any(getattr(before, key) != getattr(opened, key)
@@ -120,6 +132,8 @@ def _unique(pairs):
 def _preferences(raw):
     if raw is None:
         return ReaderAppearancePreferences()
+    if type(raw) is not bytes or not 0 < len(raw) <= MAX_APPEARANCE_BYTES:
+        raise ValueError('Saved reader appearance is empty or exceeds its size limit.')
     try:
         value = json.loads(raw.decode('utf-8'), object_pairs_hook=_unique,
             parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Non-finite reader appearance.')))
@@ -140,6 +154,13 @@ def _preferences(raw):
     return ReaderAppearancePreferences(**choices)
 
 
+def validate_appearance(raw):
+    """Pure validator shared by the live preference store and complete backup."""
+    if raw is None:
+        raise ValueError('A retained appearance file must contain explicit JSON bytes.')
+    return _preferences(raw)
+
+
 def _token(raw):
     return sha256(raw).hexdigest() if raw is not None else None
 
@@ -149,36 +170,63 @@ def load_appearance(root):
     return AppearanceSnapshot(_preferences(raw), _token(raw))
 
 
+@contextmanager
+def snapshot_guard(root):
+    """Take the released native preference lock under the application writer.
+
+    Verification/restoration need no live lock. A source snapshot uses this
+    exact lock, in the same root-writer then preference-file order as Save.
+    """
+    from filelock import FileLock, Timeout
+    directory = _path(root).parent
+    if not optional_present(directory):
+        yield
+        return
+    regular(directory, directory=True)
+    path = directory / LOCK_NAME
+    if optional_present(path):
+        regular(path)
+    try:
+        with FileLock(path, timeout=0, mode=0o600):
+            local_path(directory, exists=True)
+            regular(path)
+            yield
+    except Timeout as exc:
+        raise RuntimeError('Reader appearance is being saved. Retry when idle.') from exc
+
+
 def save_appearance(root, preferences, *, expected_token):
-    """Save one reviewed map, rejecting changes made by another reader window."""
+    """Save reviewed choices, rejecting another reader's intervening save."""
     if type(preferences) is not ReaderAppearancePreferences:
         raise ValueError('Review reader appearance before saving it.')
     if expected_token is not None and (type(expected_token) is not str
             or re.fullmatch(r'[0-9a-f]{64}', expected_token) is None):
         raise ValueError('Reopen reader appearance before saving it.')
     value = {'schema': 1, 'preferences': asdict(preferences)}
-    raw = encode(value)
-    if len(raw) > MAX_APPEARANCE_BYTES:
-        raise ValueError('Reader appearance exceeds its size limit.')
+    raw = _json_bytes(value)
+    validate_appearance(raw)
     path, warning = _path(root), ''
-    with state_lock(path.parent, 'reader-appearance'):
-        previous = _bytes(path)
-        if _token(previous) != expected_token:
-            raise ValueError('Another window changed reader appearance. Reopen the settings before saving.')
-        # Even an explicit reset cannot silently replace an invalid state file.
-        _preferences(previous)
-        if previous != raw:
-            try:
-                atomic_json(path, value, replace=previous is not None)
-            except OSError as exc:
-                # A directory sync or temporary cleanup can fail after commit.
-                # Confirm exact ordinary bytes before describing a saved result.
+    with exclusive_writer(local_path(root, exists=True)):
+        path = _path(root)
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        with snapshot_guard(root):
+            previous = _bytes(path)
+            if _token(previous) != expected_token:
+                raise ValueError('Another window changed reader appearance. Reopen the settings before saving.')
+            # Even an explicit reset cannot replace invalid retained state.
+            _preferences(previous)
+            if previous != raw:
                 try:
-                    confirmed = _bytes(path) == raw
-                except (OSError, ValueError):
-                    confirmed = False
-                if not confirmed:
-                    raise OSError('Saving reader appearance could not be confirmed. '
-                                  'Reopen the settings before retrying.') from exc
-                warning = 'Appearance was saved; storage cleanup or directory sync needs attention.'
+                    atomic_json(path, value)
+                except OSError as exc:
+                    # An atomic rename may have committed before directory
+                    # sync failed. Report that only after checking exact bytes.
+                    try:
+                        confirmed = _bytes(path) == raw
+                    except (OSError, ValueError, RuntimeError):
+                        confirmed = False
+                    if not confirmed:
+                        raise OSError('Saving reader appearance could not be confirmed. '
+                                      'Reopen the settings before retrying.') from exc
+                    warning = 'Appearance was saved; storage cleanup or directory sync needs attention.'
     return AppearanceSnapshot(preferences, _token(raw), warning)

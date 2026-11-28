@@ -1,92 +1,35 @@
-# Completed audio: inspect long silence
+# Inspect completed audio for silence
 
-Audio Studio can inspect the existing completed master for continuous quiet intervals.
-The operation reads the current receipts and audio; it does not render, play, trim,
-normalize, repair or replace the master. It does not edit the source script or job.
+Audio Studio can inspect the current completed PCM master without changing the audio, saved narration or completion receipt. The report identifies spans that satisfy your amplitude and duration criteria. It does not decide whether a pause is intentional or whether spoken content is correct.
 
-## Use
+## Review a completed project
 
-Open the current library's Audio Studio and select a completed job. Set **Silence
-threshold (dBFS)** and **Minimum quiet duration (seconds)**, using a dot for decimals.
-The defaults are **−60 dBFS** and **2 seconds**. Choose **Inspect silence**.
-The existing Studio operation progress owns the background work and its cancellation.
-When it completes, the full report appears in the existing named, read-only
-**Production and save status** field and receives focus. No extra result window is opened.
+Open **Audio → Open Audio Studio**, choose **Saved library projects**, and select the project. On **Production**, enter **Silence inspection threshold in dBFS** and **Minimum silence duration in seconds**, then activate **Inspect completed audio for silence**.
 
-The operation checks the current completed job, project, timeline, artifact receipts,
-output directory and original audio hash. A changed file, stale job, changed library,
-unavailable output or cancelled operation produces no completed inspection result.
-Restore may deliberately withdraw a job's old output authority; inspect it only after
-the existing production workflow has confirmed a current completed output.
+The default values are −60 dBFS and two seconds. The threshold must be a finite number from −120 through 0 dBFS; duration must be positive and at most 86,400 seconds. Invalid values are refused before worker admission.
 
-## What the report measures
+The report appears in the existing read-only **Audio Studio status and render progress** control. You can select and copy it. Inspection uses the same current Studio worker and the existing per-library resource broker. It does not start or replace playback.
 
-The scanner accepts the current PCM16 mono or stereo RIFF/RF64 master format. A frame
-is quiet only when the absolute sample level in **every** channel is at or below the
-selected amplitude threshold. A quiet interval must contain at least the ceiling of
-the chosen seconds multiplied by the actual sample rate. Leading and trailing quiet
-intervals count. Frame intervals are half-open: the start is included and the end is
-excluded. The report gives the exact frame indices and their times.
+## Meaning of an interval
 
-Thresholds range from −120 to 0 dBFS; minimum duration must be greater than zero and
-at most 86,400 seconds. The standard report retains at most 1,000 intervals. Reaching
-that limit does not stop the scan: the total interval count and total quiet frames
-still cover the entire master, and the report says when some individual intervals
-are omitted. All original master bytes, including its container header and any
-trailing bytes, participate in the retained SHA-256 identity check.
+Every PCM16 channel must be at or below the chosen amplitude threshold. A stereo frame with one louder channel is outside the quiet interval. The duration criterion is converted to the minimum whole number of sample frames that satisfies it.
 
-Quiet intervals are **review warnings only**. Deliberate script pauses and silence in
-the original content may be correct. This amplitude inspection does not assess
-speech correctness, recognition, music quality, intelligibility or subjective sound.
-Use the existing playback controls to listen and decide whether a result needs a
-separate, explicit production edit.
+Ranges are half-open: a report of `Frames [800, 4800)` includes frame 800 and ends immediately before frame 4800. The report also shows seconds, total matching intervals, how many are retained, and how many were omitted from the bounded display. At most 1,000 intervals are retained, while the complete master is scanned and all qualifying frames are counted.
 
-## Ownership and limits
+The report binds the master, exact measured timeline, source-script digest and project fingerprint. Source digests are provenance; inspection does not reopen external originals or regenerate missing audio.
 
-The same open file descriptor supplies both the checked PCM header and sample scan.
-Path and descriptor identities are compared before and after reading; aliases and
-replacements cannot silently supply a different completed master. POSIX opens also
-use nonblocking mode to refuse a replaced FIFO without hanging admission.
+## Cancellation and current-file validation
 
-The existing ResourceBroker reserves one CPU and a 512 MiB memory estimate for this
-operation. This is an accounting reservation, not a claim of an OS-enforced memory
-sandbox or a measured process-family peak. The scan uses bounded blocks and at most
-1,000 retained interval records. The existing audio deadline, cancellation and output
-byte allowance remain in force. Leases settle when the actual worker finishes.
+**Cancel studio operation** cancels the actual pending or active inspection through its existing owner. Closing Studio while its worker is pending retains that owner until work settles.
 
-## Acceptance record
+The service validates the completed artifact graph and selected byte/time allowance before scanning. It hashes the complete PCM file, including trailing RIFF data, and rechecks the receipt-bearing metadata. Final validation retains the master, timeline, completion receipt and typed plan descriptors together through fresh complete byte checks and the final cancellation callback. The final file/parent/native-identity sweep and release invoke no caller callback. This keeps cancellation responsive for large masters and prevents a late callback from changing an earlier-verified Windows input through a same-size rewrite.
 
-Source review covers the same-descriptor parser, full hash, current job and output
-identity, exact mono/stereo interval calculation, bounded retention, cancellation,
-and the existing Studio executor and read-only result field.
+No result is granted for a changed source graph, changed current project, bad receipt, missing file, unsupported PCM input, cancellation or exceeded allowance. A report is read-only; editing audio remains a separate explicit action.
 
-The completed component [run 46121179440](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46121179440)
-qualified exact commit `3c56c6c4489d2a5da7c3a9ebd3f9b5803a8b817e`:
+## Evidence and limits
 
-| System | Source tests | Isolated installed tests |
-| --- | ---: | ---: |
-| Windows 2022 | 342 PASS | 342 PASS |
-| Ubuntu 24.04 | 342 PASS | 342 PASS |
+The current-owner test design covers real mono/stereo samples, threshold and duration boundaries, complete-file hashes, bounded interval retention, cancellation during actual reads, real saved renders and resource admission, same-size mutations, current-project changes, and actual worker completion after a presentation owner withdraws.
 
-Each context ran the same 17 nonempty suites with no failed, errored, skipped or
-expected-failure cases. The gate checked 15 named module origins and all 408 package
-Python files, with selected test/helper identities retained before and after execution.
-The [complete component evidence](https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/f8befd32c9b070f11349dfa41faac7440ee5b681)
-retains the exact counts, identities and raw logs.
+The native probe drives the real Audio menu, saved-project chooser, notebook and named fields. It uses an authored constant-PCM fixture through the actual current FFmpeg production path, then performs real inspections and cancellation. The fixture signal and voice enumeration are disclosed; they do not qualify speech quality or physical audio.
 
-These tests include genuine PCM16 RIFF/RF64 files, a real short FFmpeg production,
-completed receipt verification, file replacement and cancellation, the current
-backup consumers of the shared PCM parser, and the current Studio progress/action
-contracts.
-
-The separate native Windows [run 46123004216](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46123004216)
-qualified commit `feb07924db248c2f028517939daeec02ebeb3ce9` with **98 native
-assertions and all nine fixed scenarios passed**. It exercised the actual installed
-Studio, selected FFmpeg production and current completed receipts, preserving the
-408-file package inventory, 17 named module origins and four outer probe/helper
-scripts before and after. The retained record is
-`f651a223e990d12de0f200b17656560b1616ddc6`.
-
-These component records do not qualify a later combined application head, human
-NVDA use, physical device listening or acoustic quality. The maintained final
-installed/offline gates must run against the exact composed package.
+At this source checkpoint, current component execution is pending. Previous native Studio evidence belongs to the historical component. A specific external editor, physical listening, native file picker and NVDA remain outside this probe's claims.

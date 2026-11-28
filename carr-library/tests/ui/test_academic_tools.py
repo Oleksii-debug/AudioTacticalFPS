@@ -25,36 +25,6 @@ def research(tmp_path):
     return app, workspace, other, topic, child, evidence, child_evidence
 
 
-@pytest.fixture(autouse=True)
-def export_confirmation(monkeypatch):
-    from carr_library.ui import academic_tools
-    from carr_library.ui.export_destination import confirm_export_destination
-
-    native = SimpleNamespace(YES_NO=1, NO_DEFAULT=2, ICON_QUESTION=4,
-                             YES=8, NO=16, ID_YES=8, ID_NO=16)
-    native.MessageBox = Mock(return_value=native.YES)
-    native.dialogs = []
-
-    class MessageDialog:
-        def __init__(self, parent, message, title, style):
-            self.args = (message, title, style, parent)
-            self.destroyed = False
-            native.dialogs.append(self)
-
-        def ShowModal(self):
-            # Existing choice and race hooks now exercise the owned modal API.
-            return native.MessageBox(*self.args)
-
-        def Destroy(self):
-            self.destroyed = True
-
-    native.MessageDialog = MessageDialog
-    monkeypatch.setattr(academic_tools, 'confirm_export_destination',
-        lambda *args, **kwargs: confirm_export_destination(*args, **kwargs, wx_module=native))
-    yield native
-    assert all(dialog.destroyed for dialog in native.dialogs)
-
-
 class Frame:
     def __init__(self, app, workspace, topic):
         self.library = app
@@ -167,7 +137,8 @@ def test_export_cannot_replace_private_database(research):
     assert research[0].search(research[1], 'Exact original quotation.')
 
 
-def test_cancel_before_export_keeps_existing_file(research, tmp_path):
+def test_cancel_before_export_keeps_existing_file(research, tmp_path, monkeypatch):
+    monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
     output = tmp_path / 'outline.md'
     output.write_text('Previous export', encoding='utf-8')
     frame, actions, _ = make_actions(research, save_path=output)
@@ -176,6 +147,21 @@ def test_cancel_before_export_keeps_existing_file(research, tmp_path):
     with pytest.raises((InterruptedError, TimeoutError)):
         frame.complete()
     assert output.read_text(encoding='utf-8') == 'Previous export'
+
+
+@pytest.mark.parametrize('existing', [False, True], ids=['new', 'confirmed-existing'])
+def test_outline_rejects_destination_changes_after_job_submission(research, tmp_path, monkeypatch, existing):
+    monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
+    output = tmp_path / 'outline.md'
+    if existing:
+        output.write_bytes(b'Approved output')
+    frame, actions, _ = make_actions(research, save_path=output)
+    actions.outline()
+    assert len(frame.jobs) == 1
+    output.write_bytes(b'Output from another application')
+    with pytest.raises(ValueError, match='destination changed'):
+        frame.complete()
+    assert output.read_bytes() == b'Output from another application'
 
 
 def test_scope_change_in_save_dialog_writes_nothing(research, tmp_path):
@@ -243,78 +229,3 @@ def test_declined_scope_change_does_not_replace_the_existing_note_editor(researc
     actions.open_evidence(AcademicScope(frame.library, *frame.active), selected)
     frame._open_workspace.assert_called_once_with(research[1], research[4])
     frame.evidence.refresh.assert_not_called()
-
-
-@pytest.mark.parametrize('kind', ['outline', 'matrix'])
-@pytest.mark.parametrize('existing', [False, True])
-def test_queued_academic_export_preserves_changed_destination(
-        research, tmp_path, kind, existing):
-    output = tmp_path / 'approved.md'
-    if existing:
-        output.write_bytes(b'Previously approved export')
-    frame, actions, _ = make_actions(research, save_path=output)
-    scope = AcademicScope(frame.library, *frame.active)
-    actions._export(scope, kind=kind, format='markdown',
-                    include_descendants=True, tag_filter=None)
-    assert len(frame.jobs) == 1
-    independent = b'Independent work saved while the export was queued'
-    output.write_bytes(independent)
-    with pytest.raises(ValueError, match='destination changed'):
-        frame.complete()
-    assert output.read_bytes() == independent
-    assert not list(tmp_path.glob('.research-export-*'))
-
-
-def test_declined_academic_replacement_never_starts_render(
-        research, tmp_path, export_confirmation):
-    output = tmp_path / 'approved.md'
-    output.write_bytes(b'Keep existing work')
-    export_confirmation.MessageBox.return_value = export_confirmation.NO
-    frame, actions, _ = make_actions(research, save_path=output)
-    actions.outline()
-    assert not frame.jobs
-    assert output.read_bytes() == b'Keep existing work'
-    assert 'cancelled' in frame.report.call_args.args[0].lower()
-
-
-@pytest.mark.parametrize('kind', ['outline', 'matrix'])
-def test_academic_export_rechecks_scope_inside_the_real_publisher(research, tmp_path, monkeypatch, kind):
-    from carr_library.ui import academic_tools
-    output = tmp_path / 'scope-changed.md'
-    frame, actions, _ = make_actions(research, save_path=output)
-    actual_writer = academic_tools.write_export
-    entered = []
-
-    def changed_owner(*args, **kwargs):
-        entered.append(True)
-        frame.active = research[2], None
-        return actual_writer(*args, **kwargs)
-
-    monkeypatch.setattr(academic_tools, 'write_export', changed_owner)
-    actions._export(AcademicScope(frame.library, *frame.active), kind=kind, format='markdown',
-                    include_descendants=True, tag_filter=None)
-    with pytest.raises(ValueError, match='changed'):
-        frame.complete()
-    assert entered == [True] and not output.exists()
-    assert not list(tmp_path.glob('.research-export-*'))
-
-
-def test_academic_export_keeps_committed_receipt_and_cleanup_notice(research, tmp_path, monkeypatch):
-    from carr_library.research.export_file import ExportReceipt
-    from carr_library.ui import academic_tools
-    output = tmp_path / 'committed.md'
-    frame, actions, _ = make_actions(research, save_path=output)
-    actual_writer = academic_tools.write_export
-    warning = 'Committed output; temporary cleanup requires attention.'
-
-    def with_warning(*args, **kwargs):
-        receipt = actual_writer(*args, **kwargs)
-        return ExportReceipt(receipt.path, warning)
-
-    monkeypatch.setattr(academic_tools, 'write_export', with_warning)
-    actions.outline()
-    receipt = frame.complete()
-    assert receipt.path == output and output.is_file()
-    assert 'Exact original quotation.' in output.read_text(encoding='utf-8')
-    assert warning in frame.report.call_args.args[0]
-    assert str(output) in frame.report.call_args.args[0]

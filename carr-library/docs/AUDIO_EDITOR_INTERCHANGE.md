@@ -1,84 +1,37 @@
-# Portable audio editor interchange
+# Measured CUE and LRC export
 
-New completed Studio renders publish standard PCM/WAVE audio, requested stems,
-the original project, measured timeline, subtitles and chapter CUE sheets through
-the same checked artifact publisher. No external editor, plugin or model is
-started or installed by rendering.
+The current Audio Studio writes CUE chapter sheets and an LRC spoken-line sidecar beside a completed master when the measured timeline can represent them. These files are derivatives of the completed audio. The saved script, exact timeline text and sample-frame positions remain unchanged.
 
-## Open the output
+## Use the current Studio
 
-1. In Studio, render the project to a new output directory. The completion message
-   gives that directory. Reopen a saved completed job to inspect its destination.
-2. Import master.wav into the chosen editor. To work with separate tracks, import
-   the requested stems at time zero. They use the full master timeline; the
-   existing project and timeline record track processing and pre-ducking music.
-3. Where the selected editor or reader supports audio CUE files, open
-   chapters-0001.cue with master.wav beside it. Productions with more than 99
-   chapters have additional numbered sheets, each referring to the same master.
-   Sheet track numbers restart at 01; absolute positions never restart.
-4. Read editor_interchange in timeline.json for exact file/track-to-scene bindings,
-   availability and title fallback notices. Keep project.json and timeline.json
-   with the audio. They retain original titles, source text and measured times.
+Open **Audio → Open Audio Studio**, open or save a project, then use **Production → Render / resume**. The completed output folder contains `master.wav`, the current `timeline.json`, `complete.json`, and an `interchange.json` availability report. A successful render can still report an individual interchange format as unavailable; read the recorded reason.
 
-CUE uses 75 index frames per second. Markers are rounded down, moving by less
-than 1/75 second; they are navigation markers, not sample-exact edit decisions.
-Adjacent chapter starts closer than that timebase can be unrepresentable. In that
-case audio completion remains valid, no partial CUE set is emitted, and the
-timeline gives an explicit unavailable reason. The exact measured timeline remains
-available. CUE export has a 10,000-chapter inspection budget.
+The producer uses the existing staged render output and completion receipt. CUE and LRC bytes are included in that receipt before publication. Adding these derivatives changes the completed render identity while preserving reusable speech and music cache identities. It does not create another renderer or output owner.
 
-Titles use UTF-8 with a bounded safe single-line representation. A title containing
-a quote, backslash, control character or more than 240 UTF-8 bytes gets an explicit
-numbered CUE label. Original titles are never rewritten. No path from a title or
-source text becomes a CUE FILE command: sheets reference only master.wav.
+## CUE chapters
 
-## Compatibility and retained work
+Each `chapters-0001.cue` sheet references the same completed `master.wav`. Chapter starts come from exact measured sample frames, converted by rounding down to the CUE timebase of 75 ticks per second. The marker displacement is less than one CUE tick. The exact sample position remains in `timeline.json`.
 
-A standard WAV/stem/CUE set is an interchange package, not a proprietary editor
-session. It does not claim to preserve editor plugins, automation, native project
-files or editor-specific behavior. Some editors do not import CUE; import WAV
-and use the measured timeline there. Do not rename CUE files to an editor project
-extension. Completed jobs from earlier versions remain valid and are not silently
-rewritten to add new artifacts.
+A sheet contains at most 99 tracks. Later sheets continue the original absolute timeline and restart only their sheet-local track numbers. Up to 10,000 chapters fit in 102 bounded sheets. If two distinct chapter starts collapse to the same CUE tick, the report says unavailable; it does not silently combine chapters.
 
-The serializer reuses the synchronized-publishing validator for the exact
-project/revision, original source hash, scene/line identities and measured coverage.
-New files use ProductionService's existing cancellation, output ownership, atomic
-publication, checksum receipts and completion checks.
+UTF-8 titles are retained when they fit the supported quoted-label grammar and byte bound. A title containing an unsupported quote, backslash or control receives a neutral numbered label in the derivative. The report records whether each title was preserved, and the original title stays in the exact timeline.
 
-## Qualification
+## LRC line starts
 
-Source review covers the bounded serializer and narrow existing-renderer integration.
-The focused gate executes actual FFmpeg production and source/installed regressions
-on Windows and Linux. Its separate Linux probe builds and calls the primary
-[libcue 2.3.0 source](https://github.com/lipnitsk/libcue/tree/cfb98a060fd79dbc3463d85f0f29c3c335dfa0ea)
-and reads actual published CUE bytes, Unicode and more-than-99 chapter sheets.
-It retains exact source, installed package, probe, fixture and parser-binary hashes.
+`subtitles.lrc` records measured spoken-line starts, rounded down to centiseconds. It does not infer word timings or change the original narration. The displacement is less than one centisecond.
 
-The completed component [run 46121179440](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46121179440)
-qualified exact commit `3c56c6c4489d2a5da7c3a9ebd3f9b5803a8b817e`:
+CR, LF, tab and form-feed become spaces only in this single-line derivative. Exact line text and start/end sample frames stay in `timeline.json`. The availability report counts the lines whose text was preserved and those whose line breaks were normalized.
 
-| System | Source tests | Isolated installed tests |
-| --- | ---: | ---: |
-| Windows 2022 | 342 PASS | 342 PASS |
-| Ubuntu 24.04 | 342 PASS | 342 PASS |
+Original text containing standard or enhanced LRC timestamp tokens is refused for LRC export, because a player could interpret it as additional timing instructions. Unsupported controls, more than 100,000 lines or a serialized sidecar larger than 16 MiB also produce an explicit unavailable report. The completed master and exact timeline remain usable.
 
-Each context ran the same 17 nonempty suites with no failed, errored, skipped or
-expected-failure cases. The gate checked 15 named module origins and all 408 package
-Python files, with selected test/helper identities retained before and after execution.
-The [complete component evidence](https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/f8befd32c9b070f11349dfa41faac7440ee5b681)
-retains the exact counts, identities and raw logs.
+## Backup and recovery
 
-In that run, Linux built the pinned libcue source and passed all six upstream
-self-tests. The actual reader then parsed the published two-track sheet from a
-real completed FFmpeg production and an authored 100-chapter boundary fixture
-split into sheets of 99 and one track. Exact 75 Hz indices, Unicode title behavior,
-source and parser identities, and unchanged production artifact bytes were checked.
-The authored boundary fixture is distinct from the two-track rendered production.
+The current audio-project ZIP and common library backup retain the completed receipt and exact CUE/LRC bytes. Restore is passive: it neither renders replacement audio nor starts playback. The audio archive accepts only the exact numbered CUE sheet names and `subtitles.lrc` under an admitted completed render identity. Arbitrary `.cue` or `.lrc` files do not acquire archive authority from their suffix.
 
-These results qualify that exact component. Parsing with libcue does not establish
-a GUI editor import, acoustic quality, physical output, NVDA acceptance or a later
-combined application head. Those results are recorded separately.
+## Evidence and limits
 
-libcue is a test-only independent reader and is not shipped, linked or loaded by
-the application. Its original license remains with its pinned test source.
+This port targets the current `audio.production`, `audio.publishing`, `audio.backup` and `ui.audio_studio` owners. Its authored tests use real current renders, completion receipts, cache reuse and both actual backup routes, plus malformed and re-signed archive controls.
+
+The independent reader probe builds pinned upstream `lipnitsk/libcue` commit `cfb98a060fd79dbc3463d85f0f29c3c335dfa0ea`, runs its own tests, and parses real generated CUE bytes. Separate synthetic measured records exercise the 99-track boundary and long absolute offsets; they are not long-audio render evidence.
+
+At this source checkpoint, execution of the current port remains pending. Historical Studio results belong to the replaced component and do not qualify these current-owner files. Import into a specific external GUI editor or LRC player, physical listening and NVDA operation require their own evidence.

@@ -7,8 +7,12 @@ import os
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.durable_state import encode
-from carr_library.library_backup import create_backup, restore_backup
+from carr_library.audio.jobs import _json_bytes
+
+
+def encode(value):
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':'), allow_nan=False).encode('utf-8')
+from carr_library.library_backup import create_backup, restore_backup, verify_backup
 from carr_library.reader import appearance as state
 
 
@@ -108,11 +112,11 @@ def test_failure_before_publication_preserves_previous_preferences(tmp_path, mon
 
 
 def test_actual_postpublication_directory_sync_failure_returns_saved_warning(tmp_path, monkeypatch):
-    from carr_library import durable_state
+    from carr_library.audio import jobs
     saved = state.save_appearance(tmp_path, chosen(), expected_token=None)
     def failed_sync(path):
         raise OSError('Synthetic directory sync error after real atomic replacement.')
-    monkeypatch.setattr(durable_state, 'sync_directory', failed_sync)
+    monkeypatch.setattr(jobs, '_sync_directory', failed_sync)
     result = state.save_appearance(tmp_path, replace(chosen(), zoom_percent=200), expected_token=saved.token)
     assert result.warning and 'saved' in result.warning
     assert state.load_appearance(tmp_path).preferences == result.preferences
@@ -159,11 +163,67 @@ def test_full_library_backup_restores_exact_preferences_without_active_lock(tmp_
     archive = tmp_path / 'Резервна копія'
     digest = create_backup(app, archive)
     manifest = json.loads((archive / 'manifest.json').read_bytes())
-    assert manifest['version'] == 4
-    entry, = [row for row in manifest['sidecars'] if row['filename'] == 'state/ui/reader-appearance.json']
-    assert entry == {'filename': 'state/ui/reader-appearance.json', 'size_bytes': len(raw),
+    assert manifest['version'] == 3
+    entry, = [row for row in manifest['sidecars'] if row['filename'] == state.FILENAME]
+    assert entry == {'filename': state.FILENAME, 'size_bytes': len(raw),
                      'sha256': sha256(raw).hexdigest()}
+    verify_backup(archive, digest)
     restored = LibraryApp(restore_backup(archive, tmp_path / 'Відновлена бібліотека', digest))
     assert filename(restored.root).read_bytes() == filename(app.root).read_bytes() == raw
     assert state.load_appearance(restored.root) == state.load_appearance(app.root)
     assert not (restored.root / 'state/ui/.reader-appearance.lock').exists()
+
+
+@pytest.mark.parametrize('scope', ['application', 'appearance'])
+def test_active_native_writer_prevents_backup_and_save_without_replacing_current_file(tmp_path, scope):
+    from carr_library.ingest.writer_guard import exclusive_writer
+    app = LibraryApp(tmp_path / 'library')
+    app.create_workspace('Appearance lock')
+    saved = state.save_appearance(app.root, chosen(), expected_token=None)
+    raw = filename(app.root).read_bytes()
+    guard = exclusive_writer(app.root) if scope == 'application' else state.snapshot_guard(app.root)
+    with guard:
+        with pytest.raises((ValueError, RuntimeError)):
+            state.save_appearance(app.root, replace(chosen(), zoom_percent=250), expected_token=saved.token)
+        with pytest.raises((ValueError, RuntimeError)):
+            create_backup(app, tmp_path / 'refused-backup')
+    assert filename(app.root).read_bytes() == raw
+    assert not (tmp_path / 'refused-backup' / 'manifest.json').exists()
+
+
+@pytest.mark.parametrize('damage', ['unknown', 'lookup', 'lock_alias'])
+def test_typed_backup_refuses_unreadable_or_ambiguous_registered_state(tmp_path, monkeypatch, damage):
+    from pathlib import Path
+    app = LibraryApp(tmp_path / 'library')
+    app.create_workspace('Typed appearance')
+    state.save_appearance(app.root, chosen(), expected_token=None)
+    target = filename(app.root)
+    if damage == 'unknown':
+        target.write_bytes(b'{"schema":1,"preferences":{"launch":"font.exe"}}')
+    elif damage == 'lock_alias':
+        lock = target.parent / state.LOCK_NAME
+        if not lock.exists():
+            lock.write_bytes(b'')
+        os.link(lock, tmp_path / 'other-lock')
+    else:
+        before = Path.lstat
+        def blocked(path):
+            if path == target:
+                raise PermissionError('Appearance lookup was denied.')
+            return before(path)
+        monkeypatch.setattr(Path, 'lstat', blocked)
+    with pytest.raises((OSError, ValueError, RuntimeError)):
+        create_backup(app, tmp_path / 'refused')
+    assert not (tmp_path / 'refused' / 'manifest.json').exists()
+
+
+def test_invalid_saved_font_is_never_interpreted_as_a_file_or_installer(tmp_path):
+    path = filename(tmp_path)
+    path.parent.mkdir(parents=True)
+    value = {'schema': 1, 'preferences': asdict(chosen())}
+    value['preferences']['font']['executable'] = 'font-installer.exe'
+    raw = encode(value)
+    path.write_bytes(raw)
+    with pytest.raises(ValueError, match='font'):
+        state.load_appearance(tmp_path)
+    assert path.read_bytes() == raw

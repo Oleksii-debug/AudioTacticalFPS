@@ -1,281 +1,282 @@
-"""Local setup orchestration uses the real helpers with synthetic public inputs.
+"""Public synthetic bytes for the source-only explicit FULL setup flow.
 
-No test downloads or executes a native binary. The tiny PE files only exercise
-the existing checksum/archive/architecture verifier and are not working tools.
+The real existing archive preparer and sealed core builder are exercised. No
+remote download or FFmpeg execution is performed by these portable tests.
 """
-from __future__ import annotations
-
 import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import shutil
-import struct
 import subprocess
 import sys
-from types import SimpleNamespace
-import urllib.request
-import zipfile
+from zipfile import ZIP_STORED, ZipFile
 
 import pytest
 
-from carr_library import audio_runtime
-
-PACKAGING = Path(__file__).resolve().parents[2] / 'packaging'
+ROOT = Path(__file__).resolve().parents[2]
 
 
-def _digest(raw):
-    return hashlib.sha256(raw).hexdigest()
-
-
-def _snapshot(root):
-    return {str(p.relative_to(root)): p.read_bytes() for p in root.rglob('*') if p.is_file()}
-
-
-@pytest.fixture(autouse=True)
-def no_network(monkeypatch):
-    def denied(*args, **kwargs):
-        pytest.fail('A local-setup test attempted a real network request.')
-    monkeypatch.setattr(urllib.request, 'urlopen', denied)
-
-
-@pytest.fixture
-def setup():
-    path = PACKAGING / 'setup_local_audio.py'
-    spec = importlib.util.spec_from_file_location('carr_test_local_audio_setup', path)
+def load(name):
+    spec = importlib.util.spec_from_file_location('setup_tests_' + name,
+                                                  ROOT / 'packaging' / (name + '.py'))
     module = importlib.util.module_from_spec(spec)
-    # Load the script without creating bytecode in a sealed installed fixture.
-    exec(compile(path.read_bytes(), str(path), 'exec'), module.__dict__)
+    spec.loader.exec_module(module)
     return module
 
 
+setup = load('setup_local_audio')
+
+
 @pytest.fixture
-def synthetic(setup, tmp_path, monkeypatch):
-    root = tmp_path / 'installed program Україна'
-    helpers = root / 'tools' / 'audio-setup'
-    templates = helpers / 'audio-runtime'
-    templates.mkdir(parents=True)
-    for name in ('acquire_audio_runtime.py', 'prepare_audio_runtime.py'):
-        shutil.copyfile(PACKAGING / name, helpers / name)
-    (root / 'bundle-manifest.json').write_bytes(b'untouched installation seal\n')
-    settings = tmp_path / 'library' / 'state' / 'audio' / 'engines.json'
-    settings.parent.mkdir(parents=True)
-    settings.write_bytes(b'{"schema":1,"ffmpeg":null,"ffprobe":null}\n')
-    pe = bytearray(256)
-    pe[:2] = b'MZ'
-    struct.pack_into('<I', pe, 60, 128)
-    pe[128:132] = b'PE\0\0'
-    struct.pack_into('<H', pe, 132, 0x8664)
-    payload = {name: bytes(pe) for name in audio_runtime.TOOLS.values()}
-    payload['bin/fixture.dll'] = bytes(pe)
-    payload['LICENSE.txt'] = b'Synthetic fixture only; not a redistributable runtime.\n'
-    buffer = io.BytesIO()
-    with zipfile.ZipFile(buffer, 'w') as archive:
-        for name, raw in payload.items():
-            archive.writestr('fixture/' + name, raw)
-    sources = {'source-one.tar.gz': b'synthetic source one',
-               'source-two.tar.gz': b'synthetic source two'}
-    blobs = {'fixture.zip': buffer.getvalue(), **sources}
-    records = [{'name': name, 'url': 'https://fixture.invalid/' + name,
-                'size': len(raw), 'sha256': _digest(raw)} for name, raw in blobs.items()]
-    notice = b'Synthetic local setup notice retained byte for byte.\n'
-    (templates / 'README.txt').write_bytes(notice)
-    extra = {'README.txt': {'size': len(notice), 'sha256': _digest(notice)}}
-    extra.update({'sources/' + name: {'size': len(raw), 'sha256': _digest(raw)}
-                  for name, raw in sources.items()})
-    lock = {'schema': 1, 'package_id': audio_runtime.PACKAGE_ID, 'target': 'Windows x64',
-            'version': 'synthetic-only', 'executables': audio_runtime.TOOLS,
-            'archive': dict(records[0], root='fixture'), 'source_packages': records[1:],
-            'archive_files': {name: {'size': len(raw), 'sha256': _digest(raw)}
-                              for name, raw in payload.items()}, 'extra_files': extra}
-    raw_lock = (json.dumps(lock, sort_keys=True) + '\n').encode()
-    (templates / 'source-lock.json').write_bytes(raw_lock)
-    monkeypatch.setattr(audio_runtime, 'SOURCE_LOCK_SHA256', _digest(raw_lock))
+def prepared(tmp_path, monkeypatch):
+    helpers = tmp_path / 'installed' / 'tools' / 'audio-setup'
+    (helpers / 'audio-runtime').mkdir(parents=True)
+    shutil.copyfile(ROOT / 'packaging' / 'prepare_ffmpeg_runtime.py',
+                    helpers / 'prepare_ffmpeg_runtime.py')
+    root = 'ffmpeg-9.1-full_build'
+    payloads = {
+        'ffmpeg.exe': ('bin/ffmpeg.exe', b'PUBLIC NONEXECUTABLE FFMPEG FIXTURE'),
+        'ffprobe.exe': ('bin/ffprobe.exe', b'PUBLIC NONEXECUTABLE FFPROBE FIXTURE'),
+        'FFmpeg-LICENSE.txt': ('LICENSE', b'Synthetic license fixture\n'),
+        'FFmpeg-README.txt': ('README.txt', b'Synthetic original documentation\n'),
+    }
+    archive = tmp_path / 'retained-full.zip'
+    members = {}
+    with ZipFile(archive, 'w', ZIP_STORED) as output:
+        for name, (relative, data) in payloads.items():
+            member = root + '/' + relative
+            output.writestr(member, data)
+            members[name] = (member, len(data), hashlib.sha256(data).hexdigest())
+    raw = archive.read_bytes()
+    monkeypatch.setattr(setup.runtime, 'ARCHIVE_MEMBERS', members)
+    monkeypatch.setattr(setup.runtime, 'FFMPEG_ARCHIVE_BYTES', len(raw))
+    monkeypatch.setattr(setup.runtime, 'FFMPEG_ARCHIVE_SHA256', hashlib.sha256(raw).hexdigest())
+    source_lock = json.loads((ROOT / 'packaging' / 'audio-runtime' / 'source-lock.json').read_text())
+    source_lock['archive']['size_bytes'] = len(raw)
+    source_lock['archive']['sha256'] = hashlib.sha256(raw).hexdigest()
+    source_lock['original_files'] = {relative: {
+        'size_bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
+        for relative, data in payloads.values()}
+    (helpers / 'audio-runtime' / 'source-lock.json').write_text(
+        json.dumps(source_lock, indent=2), encoding='utf-8')
     monkeypatch.setattr(setup, 'HERE', helpers)
-    # The integration fixture verifies Windows-format bytes on either host. It
-    # does not claim to execute Windows tools or qualify their audio behavior.
     monkeypatch.setattr(setup, '_require_windows', lambda: None)
-    calls = []
+    monkeypatch.setattr(subprocess, 'run', lambda *a, **k: pytest.fail('Setup must not execute binaries.'))
+    requests = []
 
     class Response(io.BytesIO):
+        status = 200
+
         def geturl(self):
-            return self.url
+            return setup.runtime.FFMPEG_ARCHIVE_URL
 
-    def receive(request, timeout):
-        calls.append((request.full_url, timeout))
-        name = request.full_url.rsplit('/', 1)[1]
-        value = Response(blobs[name])
-        value.url = request.full_url
-        return value
+    class Opener:
+        def open(self, request, *, timeout):
+            requests.append((request, timeout))
+            return Response(raw)
 
-    monkeypatch.setattr(urllib.request, 'urlopen', receive)
-    return SimpleNamespace(root=root, helpers=helpers, templates=templates,
-                           settings=settings, blobs=blobs, records=records,
-                           calls=calls, notice=notice, output=tmp_path / 'new audio ž Україна')
+    monkeypatch.setattr(setup, '_opener', lambda: Opener())
+    return {'archive': archive, 'raw': raw, 'helpers': helpers, 'members': members,
+            'requests': requests, 'output': tmp_path / 'local audio ü'}
 
 
-def test_default_real_pinned_plan_has_no_network_or_writes(setup, tmp_path, monkeypatch, capsys):
-    base = tmp_path / 'local app data'
-    monkeypatch.setenv('LOCALAPPDATA', str(base))
-    path_before = list(sys.path)
-    acquire = setup._load_helper('acquire_audio_runtime')
-    records = acquire.inputs()
-    assert len(records) == 3
-    assert sum(row['size'] for row in records) == 95294294
-    assert all(len(row['sha256']) == 64 and row['url'].startswith('https://') for row in records)
-    assert setup.main([]) == 0
-    assert sys.path == path_before
-    assert not base.exists()
-    assert 'Лише план' in capsys.readouterr().out
+def test_default_plan_does_not_load_preparer_write_or_download(prepared, monkeypatch):
+    monkeypatch.setattr(setup, '_load_prepare', lambda: pytest.fail('A plan must not load the preparer.'))
+    assert setup.main(['--output', str(prepared['output'])]) == 0
+    assert not prepared['output'].exists()
+    assert prepared['requests'] == []
 
 
-@pytest.mark.parametrize('mode', ['download', 'interactive'])
-def test_real_helpers_prepare_and_verify_external_runtime_without_mutating_installation(
-        setup, synthetic, monkeypatch, capsys, mode):
-    before, settings = _snapshot(synthetic.root), synthetic.settings.read_bytes()
-    monkeypatch.setattr('builtins.input', lambda prompt: 'YES')
-    def no_native(*args, **kwargs):
-        pytest.fail('Setup must not execute a native tool.')
-    monkeypatch.setattr(subprocess, 'Popen', no_native)
-    args = ['--output', str(synthetic.output), '--' + mode]
-    assert setup.main(args) == 0
-    report = audio_runtime.verify_audio_runtime(synthetic.output / 'runtime')
-    assert report['native_execution'] == 'NOT_RUN'
-    assert [url for url, _ in synthetic.calls] == [r['url'] for r in synthetic.records]
-    assert all(timeout == 45 for _, timeout in synthetic.calls)
-    assert (synthetic.output / 'runtime' / 'README.txt').read_bytes() == synthetic.notice
-    for name in ('source-one.tar.gz', 'source-two.tar.gz'):
-        assert (synthetic.output / 'runtime' / 'sources' / name).read_bytes() == synthetic.blobs[name]
-    assert _snapshot(synthetic.root) == before
-    assert synthetic.settings.read_bytes() == settings
-    out = capsys.readouterr().out
-    for name in ('ffmpeg', 'ffprobe'):
-        assert report['tools'][name] in out
-    assert 'Choose FFmpeg executable' in out
-    assert 'Choose FFprobe executable' in out
+@pytest.mark.parametrize('answer', ['NO', '', 'yes'])
+def test_interactive_refusal_preserves_selected_sources(prepared, monkeypatch, answer):
+    monkeypatch.setattr('builtins.input', lambda _: answer)
+    assert setup.main(['--output', str(prepared['output']), '--interactive']) == 0
+    assert not prepared['output'].exists() and prepared['requests'] == []
+    assert prepared['archive'].read_bytes() == prepared['raw']
 
 
-@pytest.mark.parametrize('answer', [None, '', 'NO', 'yes'])
-def test_plan_or_declined_confirmation_is_read_only(setup, synthetic, monkeypatch, answer):
-    before = _snapshot(synthetic.root)
-    monkeypatch.setattr('builtins.input', lambda prompt: answer)
-    args = ['--output', str(synthetic.output)]
-    if answer is not None:
-        args.append('--interactive')
-    assert setup.main(args) == 0
-    assert synthetic.calls == []
-    assert not synthetic.output.exists()
-    assert _snapshot(synthetic.root) == before
+def test_explicit_download_uses_existing_preparer_and_retains_full_inventory(prepared):
+    result = setup._prepare(prepared['output'], setup.inputs())
+    root = Path(result['runtime'])
+    assert result['native_execution'] == 'NOT_RUN' and result['registration_changed'] is False
+    assert len(prepared['requests']) == 1
+    request, timeout = prepared['requests'][0]
+    assert request.full_url == setup.runtime.FFMPEG_ARCHIVE_URL and timeout == 15
+    assert request.get_header('Authorization') is None
+    assert setup.runtime.verify_runtime(root)['files'] == {
+        name: {'sha256': checksum, 'bytes': size}
+        for name, (_, size, checksum) in prepared['members'].items()}
+    assert (prepared['output'] / setup.inputs()['name']).read_bytes() == prepared['raw']
 
 
-def test_closed_confirmation_input_does_not_start_setup(setup, synthetic, monkeypatch):
-    def eof(prompt):
-        raise EOFError
-    monkeypatch.setattr('builtins.input', eof)
-    assert setup.main(['--interactive', '--output', str(synthetic.output)]) == 0
-    assert synthetic.calls == []
-    assert not synthetic.output.exists()
+def test_explicit_existing_archive_needs_no_network_or_registration(prepared, monkeypatch):
+    monkeypatch.setattr('builtins.input', lambda _: 'YES')
+    before = list(sys.path), sys.dont_write_bytecode
+    assert setup.main(['--output', str(prepared['output']), '--archive',
+                       str(prepared['archive']), '--interactive']) == 0
+    assert prepared['requests'] == [] and prepared['archive'].read_bytes() == prepared['raw']
+    assert setup.runtime.verify_runtime(prepared['output'] / 'runtime')['native_validation']['status'] == 'NOT_RUN'
+    assert (list(sys.path), sys.dont_write_bytecode) == before
 
 
-@pytest.mark.parametrize('kind', ['inside', 'existing', 'relative', 'network', 'traversal'])
-def test_invalid_or_existing_output_is_preserved(setup, synthetic, tmp_path, kind):
-    sentinel = tmp_path / 'existing'
-    sentinel.mkdir()
-    (sentinel / 'keep.txt').write_bytes(b'keep exactly')
-    output = {'inside': synthetic.root / 'new audio',
-              'existing': sentinel, 'relative': Path('relative-folder'),
-              'network': Path('//server/share/audio'),
-              'traversal': tmp_path / '..' / 'another-folder'}[kind]
-    before = _snapshot(synthetic.root)
-    assert setup.main(['--download', '--output', str(output)]) == 1
-    assert synthetic.calls == []
-    assert (sentinel / 'keep.txt').read_bytes() == b'keep exactly'
-    assert _snapshot(synthetic.root) == before
+@pytest.mark.parametrize('case', ['installation-child', 'installation-parent', 'existing', 'changed-plan', 'disk'])
+def test_refusal_precedes_download_or_output_publication(prepared, tmp_path, monkeypatch, case):
+    output, record = prepared['output'], setup.inputs()
+    if case == 'installation-child':
+        output = prepared['helpers'].parent.parent / 'runtime'
+    elif case == 'installation-parent':
+        output = prepared['helpers'].parents[3]
+    elif case == 'existing':
+        output.mkdir()
+        (output / 'original.txt').write_bytes(b'keep')
+    elif case == 'changed-plan':
+        record['sha256'] = '0' * 64
+    elif case == 'disk':
+        usage = shutil.disk_usage(tmp_path)
+        monkeypatch.setattr(shutil, 'disk_usage', lambda _: usage._replace(free=0))
+    with pytest.raises((ValueError, OSError)):
+        setup._prepare(output, record)
+    assert prepared['requests'] == []
+    if case == 'existing':
+        assert (output / 'original.txt').read_bytes() == b'keep'
+    elif case not in ('installation-parent',):
+        assert not output.exists()
 
 
-def test_reparse_parent_is_rejected_without_download(setup, synthetic, tmp_path, monkeypatch):
-    parent = tmp_path / 'reparse'
-    parent.mkdir()
-    original = Path.lstat
-    def lstat(path, *args, **kwargs):
-        info = original(path, *args, **kwargs)
-        if path == parent:
-            return SimpleNamespace(st_mode=info.st_mode, st_file_attributes=0x400,
-                                   st_nlink=info.st_nlink)
-        return info
-    monkeypatch.setattr(Path, 'lstat', lstat)
-    assert setup.main(['--download', '--output', str(parent / 'new')]) == 1
-    assert synthetic.calls == []
-    assert not (parent / 'new').exists()
+@pytest.mark.parametrize('case', ['corrupt', 'overflow', 'insecure-redirect', 'foreign-host', 'cancel'])
+def test_download_failure_never_publishes_or_executes_unverified_archive(prepared, tmp_path, monkeypatch, case):
+    destination = tmp_path / 'download'
+    destination.mkdir()
+    original = destination / 'original.txt'
+    original.write_bytes(b'unrelated')
+    raw = prepared['raw']
+    data = raw[:-1] + bytes([raw[-1] ^ 1]) if case == 'corrupt' else (
+        raw + b'overflow' if case == 'overflow' else raw)
+
+    class Response(io.BytesIO):
+        status = 200
+
+        def geturl(self):
+            if case == 'insecure-redirect':
+                return 'http://github.com/not-accepted'
+            if case == 'foreign-host':
+                return 'https://unexpected.example/not-accepted'
+            return setup.runtime.FFMPEG_ARCHIVE_URL
+
+        def read1(self, count):
+            if case == 'cancel':
+                raise KeyboardInterrupt()
+            return super().read1(count)
+
+    class Opener:
+        def open(self, request, *, timeout):
+            return Response(data)
+
+    monkeypatch.setattr(setup, '_opener', lambda: Opener())
+    with pytest.raises(KeyboardInterrupt if case == 'cancel' else ValueError):
+        setup._download(setup.inputs(), destination)
+    assert sorted(path.name for path in destination.iterdir()) == ['original.txt']
+    assert original.read_bytes() == b'unrelated'
 
 
-def test_output_created_during_confirmation_is_never_overwritten(setup, synthetic, monkeypatch):
-    def confirm(prompt):
-        synthetic.output.mkdir()
-        (synthetic.output / 'keep.txt').write_bytes(b'created during confirmation')
-        return 'YES'
-    monkeypatch.setattr('builtins.input', confirm)
-    assert setup.main(['--interactive', '--output', str(synthetic.output)]) == 1
-    assert synthetic.calls == []
-    assert (synthetic.output / 'keep.txt').read_bytes() == b'created during confirmation'
+def test_download_cannot_replace_a_concurrent_destination(prepared, tmp_path, monkeypatch):
+    folder = tmp_path / 'download'
+    folder.mkdir()
+    publish = setup.publish_noreplace
+
+    def competing(stage, target):
+        target.write_bytes(b'concurrent owner')
+        publish(stage, target)
+
+    monkeypatch.setattr(setup, 'publish_noreplace', competing)
+    with pytest.raises(FileExistsError):
+        setup._download(setup.inputs(), folder)
+    assert (folder / setup.inputs()['name']).read_bytes() == b'concurrent owner'
+    assert not list(folder.glob('*.partial'))
 
 
-def test_changed_source_lock_during_confirmation_fails_before_writes(setup, synthetic, monkeypatch):
-    def confirm(prompt):
-        path = synthetic.templates / 'source-lock.json'
-        path.write_bytes(path.read_bytes() + b' ')
-        return 'YES'
-    monkeypatch.setattr('builtins.input', confirm)
-    assert setup.main(['--interactive', '--output', str(synthetic.output)]) == 1
-    assert synthetic.calls == []
-    assert not synthetic.output.exists()
+@pytest.mark.parametrize('case', ['wrong-digest', 'missing-original-notice', 'boolean-schema'])
+def test_lock_must_match_current_full_identity_and_inventory(prepared, case):
+    path = prepared['helpers'] / 'audio-runtime' / 'source-lock.json'
+    value = json.loads(path.read_text())
+    if case == 'wrong-digest':
+        value['archive']['sha256'] = '0' * 64
+    elif case == 'missing-original-notice':
+        value['original_files'].pop('LICENSE')
+    else:
+        value['version'] = True
+    path.write_text(json.dumps(value))
+    with pytest.raises(ValueError):
+        setup.inputs()
 
 
-def test_wrong_download_hash_never_produces_ready_runtime(setup, synthetic, capsys):
-    raw = synthetic.blobs['fixture.zip']
-    synthetic.blobs['fixture.zip'] = bytes([raw[0] ^ 1]) + raw[1:]
-    before = _snapshot(synthetic.root)
-    assert setup.main(['--download', '--output', str(synthetic.output)]) == 1
-    assert not (synthetic.output / 'runtime').exists()
-    assert list((synthetic.output / 'inputs').iterdir()) == []
-    assert _snapshot(synthetic.root) == before
-    assert 'Підготовку завершено' not in capsys.readouterr().out
+@pytest.mark.parametrize('url', [
+    'http://github.com/archive', 'https://localhost/archive',
+    'https://github.com.example/archive', 'https://user:password@github.com/archive',
+    'https://github.com:444/archive', 'https://github.com/archive#fragment',
+])
+def test_redirects_cannot_expand_the_fixed_public_https_scope(url):
+    with pytest.raises(ValueError):
+        setup._remote_url(url)
 
 
-def test_published_files_are_reverified_before_success(setup, synthetic, monkeypatch, capsys):
-    real_load = setup._load_helper
-    def load(name):
-        module = real_load(name)
-        if name == 'prepare_audio_runtime':
-            real_prepare = module.prepare
-            def changed(archive, sources, output):
-                report = real_prepare(archive, sources, output)
-                (output / 'bin' / 'ffmpeg.exe').write_bytes(b'changed after preparation')
-                return report
-            module.prepare = changed
-        return module
-    monkeypatch.setattr(setup, '_load_helper', load)
-    assert setup.main(['--download', '--output', str(synthetic.output)]) == 1
-    assert 'Підготовку завершено' not in capsys.readouterr().out
+
+def test_source_lock_read_is_bounded_even_if_the_observed_payload_grows(prepared, monkeypatch):
+    from contextlib import contextmanager
+
+    original = setup.verified_reader
+    reads = []
+
+    @contextmanager
+    def growing(path):
+        with original(path) as stream:
+            class View:
+                def fileno(self):
+                    return stream.fileno()
+
+                def read(self, maximum):
+                    reads.append(maximum)
+                    assert maximum == setup.MAX_LOCK_BYTES + 1
+                    return b'x' * maximum
+            yield View()
+
+    monkeypatch.setattr(setup, 'verified_reader', growing)
+    with pytest.raises(ValueError, match='byte budget'):
+        setup.inputs()
+    assert reads == [setup.MAX_LOCK_BYTES + 1]
+    assert not prepared['output'].exists() and prepared['requests'] == []
 
 
-def test_unsupported_host_stops_before_download_or_creation(setup, synthetic, monkeypatch):
-    def unsupported():
-        raise ValueError('Windows x64 required')
-    monkeypatch.setattr(setup, '_require_windows', unsupported)
-    assert setup.main(['--download', '--output', str(synthetic.output)]) == 1
-    assert synthetic.calls == []
-    assert not synthetic.output.exists()
+def test_download_revisits_deadline_between_single_buffer_reads(prepared, tmp_path, monkeypatch):
+    folder = tmp_path / 'bounded download'
+    folder.mkdir()
+    clock, reads = [0.0], []
+    monkeypatch.setattr(setup.time, 'monotonic', lambda: clock[0])
 
+    class Response(io.BytesIO):
+        status = 200
 
-def test_launcher_requires_completed_installation_and_isolated_no_bytecode_python():
-    text = (PACKAGING / 'SetupLocalAudio.cmd').read_text(encoding='utf-8')
-    assert '".venv' not in text  # Every executable path is anchored to the launcher.
-    assert 'if not exist "%~dp0.venv\\Scripts\\python.exe" goto not_installed' in text
-    assert 'if not exist "%~dp0.venv\\.installation-complete" goto not_installed' in text
-    assert ('"%~dp0.venv\\Scripts\\python.exe" -I -B -X utf8 '
-            '-m carr_library.local_audio_setup --interactive') in text
-    assert '"%~dp0tools\\audio-setup\\setup_local_audio.py"' not in text
-    assert 'exit /b %audio_setup_status%' in text
+        def geturl(self):
+            return setup.runtime.FFMPEG_ARCHIVE_URL
 
+        def read(self, count):
+            pytest.fail('An aggregating read can hide an unbounded slow-drip peer.')
+
+        def read1(self, count):
+            reads.append(count)
+            clock[0] += setup.DOWNLOAD_SECONDS + 1
+            return super().read1(1)
+
+    class Opener:
+        def open(self, request, *, timeout):
+            assert timeout == 15
+            return Response(prepared['raw'])
+
+    monkeypatch.setattr(setup, '_opener', lambda: Opener())
+    with pytest.raises(TimeoutError, match='time budget'):
+        setup._download(setup.inputs(), folder)
+    assert len(reads) == 1
+    assert not list(folder.iterdir())

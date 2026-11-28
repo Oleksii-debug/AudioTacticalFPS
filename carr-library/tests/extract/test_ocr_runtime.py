@@ -329,18 +329,24 @@ def test_portable_native_orientation_uses_existing_cli_without_wrapper(native_bu
             'Documents are preserved in their original form.\n'
             'The source provides evidence for each statement.\n'
             'Different authors may use the same expression.')
-    try:
-        font = ImageFont.truetype('DejaVuSans.ttf', 48)
-    except OSError:
-        pytest.skip('DejaVu Sans needed for the fixed orientation acceptance fixture')
-    picture = Image.new('RGB', (1800, 1150), 'white')
+    # Pillow's embedded font has the same reviewed package identity on each
+    # platform; the native OCR gate must not depend on a host-installed font.
+    # Provide enough independent character observations for OSD's unchanged
+    # confidence threshold; a short sample can legitimately stay uncertain.
+    text = '\n'.join([text] * 4)
+    font = ImageFont.load_default(size=42)
+    picture = Image.new('RGB', (2000, 2790), 'white')
     ImageDraw.Draw(picture).multiline_text((60, 60), text, fill='black', spacing=24, font=font)
     pdf = tmp_path / 'rotated.pdf'
     picture.rotate(90, expand=True).save(pdf, resolution=240)
-    result = extract_page(pdf, 1, Config(dpi=240, orientation=True))
+    # This fixture performs baseline OCR, OSD and a second OCR pass over forty
+    # lines. All stages retain one explicit bounded deadline, with headroom for
+    # loaded Windows runners. Production's default 30-second limit is unchanged.
+    result = extract_page(pdf, 1, Config(dpi=240, timeout=90, orientation=True))
     orientation = result['provenance']['orientation']
     assert orientation['algorithm'] == 'portable-native-osd-v1'
-    assert orientation['status'] == 'ocr_candidate' and orientation['clockwise'] == 90
+    assert orientation['status'] == 'ocr_candidate' and orientation.get('clockwise') == 90, {
+        key: orientation.get(key) for key in ('status', 'clockwise', 'failure_type', 'confidence')}
     assert 'The archive contains' in orientation['raw_text']
     assert result['provenance']['config']['model_policy'] == 'default'
     assert 'wrapper_version' not in orientation
@@ -387,3 +393,23 @@ def test_directory_inventory_checks_budget_between_entries(bundle, monkeypatch):
     with pytest.raises(TimeoutError, match='budget expiry'):
         runtime._inventory(bundle, remaining)
     assert count == 4
+
+
+@pytest.mark.parametrize('error', [
+    subprocess.TimeoutExpired('synthetic-private-path', 1),
+    ValueError('synthetic-private-path is malformed'),
+], ids=['deadline', 'invalid-output'])
+def test_native_orientation_classifies_failure_without_private_exception_text(error):
+    from PIL import Image
+    from carr_library.extract.ocr_orientation_bridge import orientation_candidate
+    from carr_library.extract.page_ocr import Config
+    def fail(*args):
+        raise error
+    def unused(*args):
+        pytest.fail('Failed OSD must not create a rotated OCR result.')
+    result = orientation_candidate(Image.new('RGB', (20, 10)), Config(orientation=True),
+        'synthetic-ocr', lambda: 1, fail, unused, native_cli=True)
+    assert result['status'] == 'orientation_failed_or_timed_out'
+    assert result['failure_type'] == type(error).__name__
+    assert 'raw_text' not in result and 'synthetic-private-path' not in repr(result)
+    assert Config().timeout == 30

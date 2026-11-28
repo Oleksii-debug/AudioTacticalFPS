@@ -14,7 +14,7 @@ import threading
 import time
 from typing import Protocol
 
-from ..assistant.credentials import validate_profile_id, validate_reference
+from .credentials import validate_profile_id, validate_reference
 from ..delivery_contract import Capability, ProviderCapabilities, Readiness, provider_status
 from ._files import TrustError, atomic_write, json_bytes, json_value, locked, read_bytes
 from .entitlements import EntitlementStore, ReviewRequired
@@ -106,12 +106,6 @@ class RefreshWorker:
             self._checking = True
         try:
             self._check_provider(self.transport)
-            # A saved retry schedule only suppresses automatic work. Avoid
-            # reopening the protected vault on every idle poll before it is due;
-            # any admitted or manual attempt still rechecks the current grant.
-            if (not manual and self._schedule['next_attempt']
-                    and int(self.clock()) < self._schedule['next_attempt']):
-                return False
             grant = self.store.current()
             if grant is None or not grant.needs_refresh:
                 return False

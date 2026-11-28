@@ -20,7 +20,7 @@ import sys
 import tempfile
 from time import monotonic
 
-SCHEMA = 'carr-native-word-citations/2'
+SCHEMA = 'carr-native-current-word-citations/1'
 
 
 def unavailable(reason):
@@ -29,16 +29,18 @@ def unavailable(reason):
 
 
 def _bindings():
-    path = Path(__file__).with_name('windows_publishing_smoke.py')
-    spec = importlib.util.spec_from_file_location('_word_native_bindings', path)
+    path = Path(__file__).with_name('windows_speech_preparation_smoke.py')
+    spec = importlib.util.spec_from_file_location('_current_word_native_bindings', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    from carr_library import application, durable_state
-    from carr_library.academic_integration import documents, formatting, regeneration, word_com
-    from carr_library.citations import bibliography_workbench
-    from carr_library.ui import academic_library_dialog, citation_formatting, word_citations_dialog
-    selected = (application, durable_state, documents, formatting, regeneration, word_com,
-                bibliography_workbench, academic_library_dialog, citation_formatting, word_citations_dialog)
+    from carr_library import application, backup_files
+    from carr_library.audio import jobs
+    from carr_library.citations import documents, csl, regeneration, word_com, bibliography_workbench
+    from carr_library.research import export_file
+    from carr_library.ui import academic_library_dialog, citation_styles_dialog, word_citations_dialog
+    selected = (application, backup_files, jobs, documents, csl, regeneration, word_com,
+                bibliography_workbench, export_file, academic_library_dialog,
+                citation_styles_dialog, word_citations_dialog)
     files = (Path(__file__), path)
     return module, selected, {str(p.resolve()): sha256(p.read_bytes()).hexdigest() for p in files}
 
@@ -108,16 +110,17 @@ def probe(*, seconds=240):
     if os.name != 'nt':
         return unavailable('Windows desktop Word is unavailable on this platform.')
     from carr_library.application import LibraryApp
-    from carr_library.academic_integration.documents import (
-        CitationParagraph, read_citation_docx, export_citation_docx)
-    from carr_library.academic_integration.formatting import CitationCluster, CitationRequest
-    from carr_library.academic_integration import word_com as word
-    from carr_library.durable_state import local_path, regular
+    from carr_library.citations.documents import (
+        CitationParagraph, read_citation_docx, citation_document)
+    from carr_library.citations.word_com import CitationRequest
+    from carr_library.citations import word_com as word
+    from carr_library.citations.bibliography_workbench import BibliographyWorkbench
+    from carr_library.backup_files import local_path, regular
+    from carr_library.research.export_file import write_binary_export
     from carr_library.ui.academic_library_dialog import AcademicController
-    from carr_library.ui.citation_formatting import CitationFormattingController
 
     bindings, selected, scripts = _bindings()
-    identities = bindings.verify_installed_sources(*selected)
+    identities = bindings._installed_sources(*selected)
     kernel, processes, window_pid, hold_process = _windows_api()
     if processes():
         return unavailable('Close all existing Word sessions before this synthetic qualification.')
@@ -205,16 +208,19 @@ def probe(*, seconds=240):
             finally:
                 session._release()
 
-        for style in ('apa', 'chicago-notes'):
+        for style in ('apa', 'chicago-note'):
             prefix = style + '.'
-            formatter = CitationFormattingController(app, workspace)
-            snapshot = formatter.load()
-            cluster = CitationCluster((CitationRequest(first.id),), 'retained-citation-id',
-                                      1 if style == 'chicago-notes' else None)
-            formatted = formatter.render(snapshot, style=style, citations=(cluster,))
+            workbench = BibliographyWorkbench(academic)
+            preview = workbench.preview(style=style)
+            bridge = word.WordBridge(workbench, preview, connector=connector)
             source = root / (style + '-original.docx')
-            export_citation_docx(formatted, source, paragraphs=[
-                CitationParagraph('Synthetic untouched body 😀 ', ('retained-citation-id',))])
+            payload = citation_document(bridge.records, style=preview.style,
+                locale=preview.locale, paragraphs=[
+                    CitationParagraph('Synthetic untouched body 😀 ', ('citation-1',)),
+                    CitationParagraph('Second authored source occurrence ', ('citation-2',))],
+                cancelled=lambda: monotonic() - started > seconds)
+            write_binary_export(source, payload, private_root=app.root,
+                require_absent=True, cancelled=lambda: monotonic() - started > seconds)
             source = local_path(source, exists=True)
             payload = source.read_bytes()
             original_hash = sha256(payload).hexdigest()
@@ -224,7 +230,6 @@ def probe(*, seconds=240):
                 AddToRecentFiles=False, ReadOnly=False, Visible=True, OpenAndRepair=False,
                 NoEncodingDialog=True)
             original.Activate()
-            bridge = word.WordBridge(formatter, snapshot, formatted, connector=connector)
             destination = root / (style + '-working.docx')
             # This exact create-only destination belongs to this synthetic run.
             allowed.add(destination)
@@ -235,13 +240,13 @@ def probe(*, seconds=240):
                   and copy.path.read_bytes() == payload)
             initial = bridge.inspect(copy)
             check(prefix + 'native_bound_controls',
-                  initial.citation_ids == ('retained-citation-id',)
+                  initial.citation_ids == ('citation-1', 'citation-2')
                   and int(document.ContentControls.Count) >= 1)
             position = int(document.Bookmarks.Item(word._BEFORE).Range.End) + 1
             document.Range(position, position).Select()
             before = read_citation_docx(source)
             inserted = bridge.change(copy, items=(CitationRequest(second.id),), insert=True)
-            new_id, = set(inserted.citation_ids) - {'retained-citation-id'}
+            new_id, = set(inserted.citation_ids) - set(initial.citation_ids)
             check(prefix + 'real_insert_stable_ids',
                   inserted.status == 'complete' and inserted.quotation_verified is False)
             if not document.Undo(1):
@@ -257,24 +262,27 @@ def probe(*, seconds=240):
                   observed.citation_ids == initial.citation_ids and actual_snapshot == before)
             document.Range(position, position).Select()
             inserted = bridge.change(copy, items=(CitationRequest(second.id),), insert=True)
-            new_id, = set(inserted.citation_ids) - {'retained-citation-id'}
+            new_id, = set(inserted.citation_ids) - set(initial.citation_ids)
             edited = bridge.change(copy, occurrence_id=new_id,
-                items=(CitationRequest(second.id, '12', locator_verified=True),))
+                items=(CitationRequest(second.id, '12', locator_reviewed=True),))
             check(prefix + 'real_edit_retains_ids', edited.citation_ids == inserted.citation_ids)
             refreshed = bridge.change(copy)
             check(prefix + 'real_bibliography_refresh',
                   refreshed.citation_ids == edited.citation_ids and not refreshed.saved_to_disk)
             check(prefix + 'native_story_structure',
-                  int(document.Endnotes.Count) == 2 if style == 'chicago-notes' else
-                  int(document.Endnotes.Count) == 0 and int(document.ContentControls.Count) == 3)
+                  int(document.Endnotes.Count) == 3 if style == 'chicago-note' else
+                  int(document.Endnotes.Count) == 0 and int(document.ContentControls.Count) == 4)
             checkpoint()
             owns_instance()
             document.Save()  # Explicit synthetic-probe action, never production.
             saved = read_citation_docx(copy.path)
             check(prefix + 'actual_word_save_readback',
                   tuple(item['id'] for item in saved['clusters']) == refreshed.citation_ids
-                  and tuple(item['cluster_id'] for item in saved['citations']) == refreshed.citation_ids
-                  and tuple(item['id'] for item in saved['references']) == refreshed.reference_ids
+                  and tuple(saved['citation_ids']) == refreshed.citation_ids
+                  and tuple(item['id'] for item in saved['records']) == refreshed.reference_ids
+                  and saved['schema'] == 'carr-citation-document/1'
+                  and saved['quotation_verified'] is False
+                  and saved['visible_edits_verified'] is False
                   and bridge.completed_result(copy).quotation_verified is False)
             original.Activate()
             try:
@@ -295,7 +303,7 @@ def probe(*, seconds=240):
             original = None
         if len(checks) != len(set(checks)) or len(checks) != 20:
             raise AssertionError('The actual Word oracle set is incomplete.')
-        if bindings.verify_installed_sources(*selected) != identities:
+        if bindings._installed_sources(*selected) != identities:
             raise AssertionError('An installed source changed during native qualification.')
         if {path: sha256(Path(path).read_bytes()).hexdigest() for path in scripts} != scripts:
             raise AssertionError('The native script or identity helper changed.')

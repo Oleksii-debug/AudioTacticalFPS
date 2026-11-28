@@ -1,769 +1,434 @@
-"""Controller/event tests. These do not substitute for native wx or NVDA."""
-from copy import deepcopy
-from dataclasses import asdict
+"""Typed native-handler contracts; no private runtime or inference is simulated."""
+from collections import deque
 from pathlib import Path
-import threading
+from threading import Event
 from types import SimpleNamespace
+from unittest.mock import Mock
+import sys
 
 import pytest
 
-from carr_library.audio.models import AudioCancelled
-from carr_library.audio.transcription import TranscriptionSettings
-from carr_library.speech.session import ReaderDraftStore, ReaderResume
-from carr_library.ui.transcription_dialog import TranscriptionController, prepare_reading_copy
+from carr_library.transcription_receipt import DEFAULT_SETTINGS
+from carr_library.ui import transcription_dialog as ui
 
 
-JOB = 'a' * 64
-SOURCE = 'b' * 64 + '.wav'
+class Control:
+    def __init__(self, value=None):
+        self.value, self.selection, self.items, self.enabled = value, -1, [], True
+    def GetValue(self):
+        return self.value
+    def SetValue(self, value):
+        self.value = value
+    ChangeValue = SetValue
+    def GetSelection(self):
+        return self.selection
+    def SetSelection(self, value):
+        self.selection = value
+    def SetItems(self, values):
+        self.items, self.selection = list(values), -1
+    def Enable(self, value=True):
+        self.enabled = bool(value)
+    def SetInsertionPoint(self, value):
+        pass
 
 
-class QueuedHost:
+class Frame:
     def __init__(self, root):
         self.library = SimpleNamespace(root=root)
-        self.working = self._closing = False
-        self.cancel_event = threading.Event()
-        self.queue = []
-
-    def run_job(self, title, operation, done=None, failed=None):
+        self.cancel_event = Event()
+        self.working, self._closing = False, False
+        self.calls, self.pending = [], None
+        self.operation_progress = SimpleNamespace(request_cancel=Mock())
+    def run_job(self, title, operation, *, done, failed, **options):
         self.working = True
-        self.cancel_event.clear()
-        self.queue.append(SimpleNamespace(title=title, operation=operation, done=done, failed=failed))
-
-    def launch(self):
-        job = self.queue[-1]
-        outcome = {}
-        def work():
-            try:
-                outcome['value'] = job.operation()
-            except BaseException as exc:
-                outcome['error'] = exc
-        thread = threading.Thread(target=work, daemon=True)
-        thread.start()
-        return job, outcome, thread
-
-    def finish(self, pending=None):
-        job, outcome, thread = pending or self.launch()
-        thread.join(3)
-        assert not thread.is_alive(), 'Controller work failed to stop.'
-        self.working = False
-        if 'error' in outcome:
-            job.failed(outcome['error'])
+        self.calls.append((title, options))
+        self.pending = operation, done, failed
+    def finish(self, *, deliver=True):
+        operation, done, failed = self.pending
+        try:
+            result = operation()
+        except Exception as exc:
+            self.working = False
+            if deliver:
+                failed(exc)
         else:
-            job.done(outcome['value'])
-        return outcome
+            self.working = False
+            if deliver:
+                done(result)
 
 
-class SyntheticService:
+def session_fixture(tmp_path):
+    frame, queue, reports, closed = Frame(tmp_path), deque(), [], []
+    session = ui.TranscriptionSession(frame,
+        dispatch=lambda function, *args: queue.append((function, args)),
+        changed=Mock(), report=reports.append, close=lambda: closed.append(True), request_stop=Mock())
+    def pump():
+        while queue:
+            function, args = queue.popleft()
+            function(*args)
+    return session, frame, pump, reports, closed
+
+
+def fields():
+    result = {name: Control() for name in DEFAULT_SETTINGS}
+    ui.apply_settings(result, dict(DEFAULT_SETTINGS))
+    return result
+
+
+def test_all_seventeen_native_settings_remain_typed_and_language_is_explicit():
+    controls = fields()
+    controls['language'].SetSelection(tuple(code for code, _ in ui._CHOICES['language']).index('uk'))
+    controls['task'].SetSelection(1)
+    controls['beam_size'].SetValue(4)
+    controls['parallel_files'].SetValue(3)
+    controls['output_vtt'].SetValue(True)
+    result = ui.settings_from_controls(controls)
+    assert len(result) == 17 and result['language'] == 'uk'
+    assert result['task'] == 'translate' and result['translation_target'] == 'en'
+    assert result['beam_size'] == 4 and type(result['parallel_files']) is int
+    assert result['output_vtt'] is True and result['output_json'] is False
+
+
+@pytest.mark.parametrize('name,value', [('beam_size', True), ('parallel_files', 21),
+    ('model', 'unsafe model'), ('vad_filter', 'yes')])
+def test_native_value_boundary_reuses_the_service_contract(name, value):
+    controls = fields()
+    controls[name].SetValue(value)
+    with pytest.raises(ValueError):
+        ui.settings_from_controls(controls)
+
+
+def test_unselected_native_choice_never_borrows_a_previous_setting():
+    controls = fields()
+    controls['device'].SetSelection(-1)
+    with pytest.raises(ValueError, match='Choose'):
+        ui.settings_from_controls(controls)
+
+
+def test_modal_close_requests_stop_and_waits_for_its_operation(tmp_path):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    delivered = Mock()
+    def operation():
+        assert session.stopped()
+        raise InterruptedError('Synthetic acknowledged stop.')
+    assert session.submit('Preparing', operation, delivered, kind='prepare')
+    assert session.request_close() is False
+    assert session.cancel.is_set() and not closed and session.busy
+    session.request_stop.assert_called_once()
+    frame.finish()
+    pump()
+    assert closed == [True] and session.closed and not session.busy
+    delivered.assert_not_called()
+
+
+def test_settled_worker_releases_modal_even_if_main_frame_drops_changed_root_callback(tmp_path):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    delivered = Mock()
+    assert session.submit('Reading jobs', lambda: (), delivered, kind='list')
+    frame.library = SimpleNamespace(root=tmp_path / 'another')
+    frame.finish(deliver=False)
+    assert not closed
+    pump()
+    assert closed == [True] and session.closed
+    delivered.assert_not_called()
+
+
+def test_changed_library_cannot_start_an_operation(tmp_path):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    frame.library = SimpleNamespace(root=tmp_path)
+    assert session.submit('Wrong root', Mock(), Mock(), kind='run') is False
+    assert not frame.calls and closed == [True]
+
+
+def test_already_running_shared_operation_is_never_replaced(tmp_path):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    frame.working = True
+    assert session.submit('Another', Mock(), Mock(), kind='run') is False
+    assert not frame.calls and not session.busy and not closed
+
+
+def test_submission_failure_unlocks_controls_and_keeps_dialog_open(tmp_path):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    frame.run_job = Mock(side_effect=RuntimeError('Synthetic executor unavailable.'))
+    assert session.submit('Cannot start', Mock(), Mock(), kind='list') is False
+    assert not session.busy and not closed
+    assert 'executor unavailable' in reports[-1]
+
+
+def test_late_callbacks_cannot_publish_into_newer_operation(tmp_path):
+    session, frame, pump, reports, closed = session_fixture(tmp_path)
+    first, second = Mock(), Mock()
+    session.submit('First', lambda: 1, first, kind='list')
+    stale = frame.pending[1]
+    frame.finish()
+    pump()
+    session.submit('Second', lambda: 2, second, kind='list')
+    stale('stale result')
+    assert session.busy and first.call_args.args == (1,)
+    frame.finish()
+    pump()
+    second.assert_called_once_with(2)
+
+
+class Service:
     def __init__(self, root):
-        self.calls, self.controls = [], []
-        self.command = 'run'
-        self.started = threading.Event()
-        self.wait_for_stop = False
-        self.text = 'Synthetic transcript\n'
-        self.output = root / 'verified-output'
-        self.output.mkdir()
-        self.record = {'id': JOB, 'status': 'queued', 'completed': [], 'error': None,
-                       'request': {'settings': asdict(TranscriptionSettings(language='uk')),
-                                   'formats': ['txt', 'srt'], 'inputs': [{'file': SOURCE}]}}
-
-    def call(self, name, value=None):
-        self.calls.append((name, value, threading.get_ident()))
-
-    def create(self, sources, *, settings, formats, cancelled):
-        self.call('create', (sources, settings, formats))
-        if cancelled():
-            raise AudioCancelled('Preparation stopped.')
-        self.record['request']['settings'] = asdict(settings)
-        self.record['request']['formats'] = list(formats)
-        return JOB
-
-    def control(self, job_id, command):
-        assert job_id == JOB
-        self.call('control', command)
-        self.controls.append(command)
-        self.command = command
-
-    def run(self, job_id, *, cancelled, on_status):
-        assert job_id == JOB
-        self.call('run')
-        self.record['status'] = 'running'
-        on_status('Transcribing file 1 of 1 locally.')
-        self.started.set()
-        if self.wait_for_stop:
-            deadline = threading.Event()
-            for _ in range(500):
-                external = cancelled()
-                if external or self.command != 'run':
-                    self.record['status'] = 'paused' if self.command == 'pause' else 'cancelled'
-                    raise AudioCancelled('Active file stopped.')
-                deadline.wait(.002)
-            raise AssertionError('No stop request reached the worker.')
-        if cancelled():
-            self.record['status'] = 'cancelled'
-            raise AudioCancelled('Stopped.')
-        self.record.update(status='complete', completed=[SOURCE])
-        on_status('Transcription complete; every requested output has been verified.')
-        return deepcopy(self.record)
-
-    def jobs(self, *, cancelled):
-        self.call('jobs')
-        if cancelled():
-            raise AudioCancelled('Stopped.')
-        return [{'id': JOB, 'status': self.record['status'],
-                 'completed': len(self.record['completed']), 'total': 1, 'error': None}]
-
-    def details(self, job_id, **kwargs):
-        self.call('details')
-        assert job_id == JOB
-        return {'record': deepcopy(self.record),
-                'outputs': ([{'file': SOURCE, 'label': 'synthetic.wav',
-                              'formats': ['txt', 'srt'], 'directory': str(self.output)}]
-                            if self.record['completed'] else [])}
-
-    def interrupted_details(self, job_id):
-        self.call('interrupted_details')
-        assert job_id == JOB
-        record = deepcopy(self.record)
-        if record['status'] == 'complete':
-            record['status'] = 'unverified'
-        return {'record': record, 'outputs': [], 'validation_cancelled': True}
-
-    def transcript_text(self, job_id, source_file, *, cancelled):
-        self.call('transcript_text')
-        assert job_id == JOB and source_file == SOURCE
-        if cancelled():
-            raise AudioCancelled('Stopped.')
-        return self.text, 'synthetic.wav'
-
-
-@pytest.fixture
-def setup(tmp_path):
-    host = QueuedHost(tmp_path)
-    service = SyntheticService(tmp_path)
-    progress, changes, runtimes = [], [], []
-    def runtime_factory(path):
-        runtimes.append((path, threading.get_ident()))
-        def verify(cancelled):
-            if cancelled():
-                raise AudioCancelled('Stopped.')
-            return ('c' * 64, b'', None, None, None)
-        return SimpleNamespace(verify=verify)
-    def service_factory(state_root, runtime=None):
-        service.call('factory', (state_root, runtime))
-        return service
-    controller = TranscriptionController(host, changed=lambda focus: changes.append(focus),
-        dispatch=progress.append, service_factory=service_factory, runtime_factory=runtime_factory)
-    return SimpleNamespace(host=host, service=service, controller=controller,
-                           progress=progress, changes=changes, runtimes=runtimes)
-
-
-def ready(setup):
-    setup.controller.set_manifest('/synthetic-reviewed-runtime.json')
-    setup.controller.set_files(['/synthetic.wav'])
-
-
-def test_dependency_inventory_verification_is_deferred_to_host_worker(setup):
-    setup.controller.set_manifest('/synthetic-reviewed-runtime.json')
-    assert setup.controller.verify_runtime()
-    assert setup.controller.busy and not setup.runtimes
-    setup.host.finish()
-    assert not setup.controller.busy
-    assert setup.runtimes[0][1] != threading.get_ident()
-    assert 'inventories verified' in setup.controller.dependency
-    assert 'does not run recognition' in setup.controller.dependency
-
-
-def test_missing_runtime_cannot_start_or_download_anything(setup):
-    setup.controller.set_files(['/synthetic.wav'])
-    assert not setup.controller.start()
-    assert not setup.host.queue and not setup.runtimes and not setup.service.calls
-
-
-def test_invalid_runtime_reports_failure_and_releases_busy_state(setup):
-    ready(setup)
-    def fail(path):
-        raise ValueError('No reviewed runtime manifest.')
-    setup.controller.runtime_factory = fail
-    setup.controller.start()
-    setup.host.finish()
-    assert not setup.controller.busy
-    assert 'No reviewed runtime' in setup.controller.status
-    assert not setup.service.controls
-
-
-def test_new_job_captures_parameters_and_only_runs_on_background_thread(setup):
-    ready(setup)
-    selected = TranscriptionSettings(language='uk', task='transcribe', device='cpu', compute_type='int8')
-    assert setup.controller.start(selected, ('txt', 'srt'))
-    assert setup.controller.busy
-    assert setup.service.calls == []
-    assert setup.controller.set_files(['/different.wav']) is False
-    setup.host.finish()
-    calls = [entry for entry in setup.service.calls if entry[0] == 'create']
-    assert calls[0][1] == (('/synthetic.wav',), selected, ('txt', 'srt'))
-    assert all(entry[2] != threading.get_ident() for entry in setup.service.calls)
-    assert setup.controller.record['status'] == 'complete'
-    assert setup.controller.outputs[0]['file'] == SOURCE
-
-
-def test_resume_uses_saved_request_even_when_new_settings_are_passed(setup):
-    ready(setup)
-    setup.service.record['status'] = 'paused'
-    setup.controller.inspect(JOB)
-    setup.host.finish()
-    assert setup.controller.job_id == JOB
-    setup.controller.start(TranscriptionSettings(language='en'), ('vtt',))
-    setup.host.finish()
-    assert not any(name == 'create' for name, _, _ in setup.service.calls)
-    assert setup.controller.record['request']['settings']['language'] == 'uk'
-    assert setup.controller.record['request']['formats'] == ['txt', 'srt']
-
-
-@pytest.mark.parametrize('command,status', [('pause', 'paused'), ('cancel', 'cancelled')])
-def test_stop_request_is_flushed_on_worker_and_durable_status_is_preserved(setup, command, status):
-    ready(setup)
-    setup.service.wait_for_stop = True
-    setup.controller.start()
-    pending = setup.host.launch()
-    assert setup.service.started.wait(1)
-    assert not setup.controller.close()
-    assert setup.controller.request_stop(command)
-    setup.host.finish(pending)
-    assert setup.controller.record['status'] == status
-    assert setup.service.controls == ['run', command]
-    assert all(thread != threading.get_ident() for name, _, thread in setup.service.calls if name == 'control')
-    assert setup.controller.close()
-
-
-def test_cancel_before_input_retention_does_not_create_or_control_job(setup):
-    ready(setup)
-    setup.controller.start()
-    setup.controller.request_stop('cancel')
-    setup.host.finish()
-    assert not setup.service.controls
-    assert setup.controller.record is None
-    assert 'Preparation cancelled' in setup.controller.status
-
-
-def test_host_cancel_button_stops_active_transcription(setup):
-    ready(setup)
-    setup.service.wait_for_stop = True
-    setup.controller.start()
-    pending = setup.host.launch()
-    assert setup.service.started.wait(1)
-    setup.host.cancel_event.set()
-    setup.host.finish(pending)
-    assert setup.controller.record['status'] == 'cancelled'
-
-
-def test_busy_host_does_not_queue_second_operation(setup):
-    ready(setup)
-    setup.host.working = True
-    assert not setup.controller.start()
-    assert not setup.controller.busy and not setup.host.queue
-
-
-def test_submission_rejection_and_exception_release_controller(setup):
-    ready(setup)
-    setup.host.run_job = lambda *args, **kwargs: False
-    assert not setup.controller.start()
-    assert not setup.controller.busy
-    def fail(*args, **kwargs):
-        raise RuntimeError('Executor is closed.')
-    setup.host.run_job = fail
-    assert not setup.controller.start()
-    assert 'Executor is closed' in setup.controller.status
-    assert not setup.controller.busy
-
-
-def test_saved_jobs_are_inspectable_without_any_runtime(setup):
-    assert setup.controller.refresh()
-    assert setup.service.calls == []
-    setup.host.finish()
-    assert setup.controller.jobs[0]['id'] == JOB
-    assert not setup.runtimes
-    assert setup.controller.inspect(JOB)
-    setup.host.finish()
-    assert setup.controller.record['status'] == 'queued'
-    assert not setup.runtimes
-
-
-def test_library_switch_rejects_late_completion(setup):
-    ready(setup)
-    setup.controller.start()
-    pending = setup.host.launch()
-    pending[2].join(3)
-    setup.host.library = SimpleNamespace(root=Path('/different-library'))
-    setup.host.finish(pending)
-    assert setup.controller.record is None
-    assert 'library folder changed' in setup.controller.status
-
-
-def test_closed_view_drops_queued_progress_and_completion(setup):
-    ready(setup)
-    setup.controller.start()
-    pending = setup.host.launch()
-    pending[2].join(3)
-    setup.controller.dispose()
-    assert setup.controller.closed and setup.controller._token is None
-    status = setup.controller.status
-    for callback in setup.progress:
-        callback()
-    setup.host.finish(pending)
-    assert setup.controller.status == status
-    assert setup.controller.record is None
-
-
-def test_failed_job_reports_error_without_claiming_complete(setup):
-    ready(setup)
-    def fail(*args, **kwargs):
-        setup.service.record.update(status='failed', error='Synthetic engine failure')
-        raise ValueError('Synthetic engine failure')
-    setup.service.run = fail
-    setup.controller.start()
-    result = setup.host.finish()['value']
-    assert result['status'] == 'failed'
-    assert setup.controller.record['status'] == 'failed'
-    assert 'Synthetic engine failure' in setup.controller.status
-
-
-def test_reading_copy_reopens_saved_edits_undo_voice_and_cursor(tmp_path):
-    service = SyntheticService(tmp_path)
-    prepared = prepare_reading_copy(tmp_path, service, JOB, SOURCE)
-    store = ReaderDraftStore(tmp_path, slot=prepared['slot'])
-    saved = store.load()
-    assert saved.document._source_path is None
-    assert saved.document.source_text == service.text
-    saved.document.set_text('User correction, separate from transcript.')
-    store.save(ReaderResume(saved.document, 'synthetic-voice', 2, 65, 4, 1.5))
-    reopened = prepare_reading_copy(tmp_path, service, JOB, SOURCE)
-    restored = store.load()
-    assert reopened == {'slot': prepared['slot'], 'recovered': True}
-    assert restored.document.text == 'User correction, separate from transcript.'
-    assert restored.document.can_undo and restored.document.source_text == service.text
-    assert (restored.voice_id, restored.rate, restored.volume, restored.cursor) == ('synthetic-voice', 2, 65, 4)
-    assert service.text == 'Synthetic transcript\n'
-
-
-def test_changed_transcript_does_not_block_or_overwrite_existing_reading_draft(tmp_path):
-    service = SyntheticService(tmp_path)
-    prepared = prepare_reading_copy(tmp_path, service, JOB, SOURCE)
-    store = ReaderDraftStore(tmp_path, slot=prepared['slot'])
-    before = store.path.read_bytes()
-    service.text = 'Different transcript bytes.'
-    recovered = prepare_reading_copy(tmp_path, service, JOB, SOURCE)
-    assert recovered['recovered'] is True
-    assert store.path.read_bytes() == before
-
-
-def test_editor_opens_only_after_background_prepare_completed(setup):
-    setup.controller.job_id = JOB
-    opened = []
-    setup.controller.edit(SOURCE, lambda slot: opened.append((slot, setup.host.working, threading.get_ident())))
-    assert not opened
-    setup.host.finish()
-    assert opened == [(f'transcription:{JOB}:{SOURCE}', False, threading.get_ident())]
-    assert 'not citation evidence' in setup.controller.status
-
-
-def test_folder_launch_is_deferred_and_only_receives_verified_directory(setup):
-    setup.controller.job_id = JOB
-    setup.service.record.update(status='complete', completed=[SOURCE])
-    launched = []
-    setup.controller.open_folder(SOURCE, lambda path: launched.append(path) or True)
-    assert not launched
-    setup.host.finish()
-    assert launched == [str(setup.service.output)]
-    assert 'Opened the local result folder for review' in setup.controller.status
-
-
-def test_result_replaced_by_file_before_launch_is_not_opened(setup):
-    setup.controller.job_id = JOB
-    setup.service.record.update(status='complete', completed=[SOURCE])
-    launched = []
-    setup.controller.open_folder(SOURCE, lambda path: launched.append(path) or True)
-    pending = setup.host.launch()
-    pending[2].join(3)
-    setup.service.output.rmdir()
-    setup.service.output.write_text('Not a directory.', encoding='utf-8')
-    setup.host.finish(pending)
-    assert not launched
-
-
-
-def test_folder_scan_is_background_and_does_not_install_runtime(setup):
-    setup.controller.set_files(['/existing.wav'])
-    observed = []
-    def folder_inputs(folder, *, existing, cancelled):
-        observed.append((folder, existing, threading.get_ident()))
+        self.library_root, self.calls, self.prepared = root, [], {}
+    def prepare(self, sources, manifest, settings, *, title, cancelled):
         assert not cancelled()
-        return ['/existing.wav', '/folder/one.wav']
-    setup.service.folder_inputs = folder_inputs
-    assert setup.controller.add_folder('/folder')
-    assert not observed and setup.controller.busy
-    setup.host.finish()
-    assert observed == [('/folder', ('/existing.wav',), observed[0][2])]
-    assert observed[0][2] != threading.get_ident()
-    assert setup.controller.paths == ['/existing.wav', '/folder/one.wav']
-    assert 'subfolders were not scanned' in setup.controller.status
-    assert not setup.runtimes
+        self.calls.append(('prepare', tuple(sources), manifest, dict(settings)))
+        self.prepared = dict(id='a' * 32, title=title, settings=dict(settings),
+            runtime_manifest_sha256='b' * 64,
+            inputs=[dict(relative='Україна.wav', bytes=32)])
+        return self.prepared['id']
+    def definition(self, identity, *, verify_inputs, cancelled):
+        assert identity == self.prepared['id'] and not verify_inputs and not cancelled()
+        return self.prepared
+    def run(self, identity, manifest, *, cancelled, progress):
+        self.calls.append(('run', identity, manifest))
+        return dict(input_count=1, output_count=1,
+                    outputs=[dict(path='Україна.txt', format='txt', bytes=12)])
+    def completed(self, identity, *, cancelled):
+        self.calls.append(('verify', identity))
+        return dict(input_count=1, output_count=1,
+                    outputs=[dict(path='Україна.txt', format='txt', bytes=12)])
+    def control(self, identity, action):
+        self.calls.append((action, identity))
 
 
-def test_failed_folder_scan_keeps_previous_file_selection(setup):
-    setup.controller.set_files(['/keep.wav'])
-    def failed(*args, **kwargs):
-        raise ValueError('The selected audio exceeds the file-count limit.')
-    setup.service.folder_inputs = failed
-    setup.controller.add_folder('/folder')
-    setup.host.finish()
-    assert setup.controller.paths == ['/keep.wav']
-    assert 'file-count limit' in setup.controller.status
+def view_fixture(tmp_path):
+    frame, queue = Frame(tmp_path), deque()
+    view = object.__new__(ui.TranscriptionDialog)
+    view.frame, view.root, view.service = frame, tmp_path, Service(tmp_path)
+    view.wx = SimpleNamespace(CallAfter=lambda callback, *args: queue.append((callback, args)))
+    view.sources, view.manifest_path, view.current_job = (), '', None
+    view.runtime_profile = None
+    view.definition = view.summary = None
+    view.rows, view.pause_requested = (), False
+    view.fields = fields()
+    for name in ('title', 'manifest', 'runtime_identity', 'source_list', 'jobs_list', 'outputs', 'status'):
+        setattr(view, name, Control('Synthetic job' if name == 'title' else ''))
+    view.buttons = {name: Control() for name in ('files', 'folder', 'remove', 'manifest', 'profiles', 'engine_settings', 'new',
+        'refresh', 'load', 'historical', 'prepare', 'start', 'pause', 'resume', 'stop', 'verify', 'reading', 'close')}
+    view.session = ui.TranscriptionSession(frame, dispatch=view.wx.CallAfter,
+        changed=view.controls, report=view.report, close=Mock(), request_stop=view._request_stop)
+    def finish():
+        frame.finish()
+        while queue:
+            callback, args = queue.popleft()
+            callback(*args)
+    return view, finish
 
 
-
-@pytest.mark.parametrize('status', ['queued', 'paused', 'failed', 'invalid'])
-def test_history_status_does_not_turn_refresh_into_new_failed_operation(setup, status):
-    from carr_library.ui.operation_progress import operation_outcome
-    setup.service.record['status'] = status
-    setup.controller.refresh()
-    result = setup.host.finish()['value']
-    assert operation_outcome(result) == 'succeeded'
-    assert setup.controller.jobs[0]['status'] == status
-
-
-
-def test_cancelled_run_does_not_start_another_receipt_scan(setup):
-    ready(setup)
-    setup.service.record['completed'] = [SOURCE]
-    setup.service.wait_for_stop = True
-    setup.controller.start()
-    pending = setup.host.launch()
-    assert setup.service.started.wait(1)
-    setup.controller.request_stop('pause')
-    setup.host.finish(pending)
-    assert setup.controller.record['status'] == 'paused'
-    assert setup.controller.outputs == []
-    assert not any(name == 'details' for name, _, _ in setup.service.calls)
-    assert any(name == 'interrupted_details' for name, _, _ in setup.service.calls)
-    assert 'not rechecked after stop' in setup.controller.status
-
-
-def test_cancel_during_post_run_validation_returns_unverified_metadata_promptly(setup):
-    ready(setup)
-    validating = threading.Event()
-    def slow_details(job_id, *, cancelled):
-        validating.set()
-        for _ in range(500):
-            if cancelled():
-                raise AudioCancelled('Receipt validation stopped.')
-            threading.Event().wait(.002)
-        raise AssertionError('Cancellation never reached receipt validation.')
-    setup.service.details = slow_details
-    setup.controller.start()
-    pending = setup.host.launch()
-    assert validating.wait(1)
-    setup.controller.request_stop('cancel')
-    result = setup.host.finish(pending)['value']
-    assert result['status'] == 'cancelled'
-    assert setup.service.record['status'] == 'complete'
-    assert setup.controller.record['status'] == 'unverified'
-    assert setup.controller.outputs == []
-
-
-
-def test_dispose_requests_background_stop_and_never_touches_view_again(setup):
-    ready(setup)
-    setup.service.wait_for_stop = True
-    setup.controller.start()
-    pending = setup.host.launch()
-    assert setup.service.started.wait(1)
-    setup.controller.dispose()
-    changes = list(setup.changes)
-    assert not setup.host.cancel_event.is_set()
-    result = setup.host.finish(pending)['value']
-    for callback in setup.progress:
-        callback()
-    assert result['status'] == 'cancelled'
-    assert setup.service.record['status'] == 'cancelled'
-    assert setup.service.controls == ['run']
-    assert setup.controller.closed and setup.controller._token is None
-    assert setup.controller.record is None and setup.changes == changes
-
-
-def _deferred_native_dialog(controller):
-    """Execute the actual view methods against a delayed native-destruction boundary."""
-    import ast
-    from carr_library.ui import transcription_dialog
-
-    source = Path(transcription_dialog.__file__)
-    module = ast.parse(source.read_text(encoding='utf-8'))
-    factory = next(node for node in module.body
-                   if isinstance(node, ast.FunctionDef) and node.name == 'create_transcription_dialog')
-    view = next(node for node in factory.body if isinstance(node, ast.ClassDef))
-    definition = deepcopy(view)
-    definition.name = 'DeferredTranscriptionDialog'
-    definition.bases = [ast.Name(id='DeferredNativeDialog', ctx=ast.Load())]
-    definition.body = [node for node in definition.body
-                       if isinstance(node, ast.FunctionDef) and node.name in ('Destroy', 'on_destroy')]
-
-    class DeferredNativeDialog:
-        def __init__(self, controller):
-            self.controller = controller
-            self.destroy_requests = 0
-            self._native_id = 4101
-
-        def GetId(self):
-            raise AssertionError('Destruction must not call through an invalid native wrapper.')
-
-        def Destroy(self):
-            self.destroy_requests += 1
-            # Native top-level deletion and its event have not happened yet.
-            return True
-
-    namespace = {'DeferredNativeDialog': DeferredNativeDialog}
-    code = ast.Module(body=[definition], type_ignores=[])
-    exec(compile(ast.fix_missing_locations(code), str(source), 'exec'), namespace)
-    return namespace[definition.name](controller)
-
-
-@pytest.mark.parametrize('termination', ['destroy-request', 'destroy-event', 'rewrapped-destroy-event'])
-def test_view_destruction_detaches_active_worker_before_late_callbacks(setup, termination):
-    ready(setup)
-    setup.service.wait_for_stop = True
-    setup.controller.start()
-    pending = setup.host.launch()
-    assert setup.service.started.wait(1)
-    window = _deferred_native_dialog(setup.controller)
-    skipped = []
-
-    def event(target, native_id=None):
-        identity = native_id if native_id is not None else (window._native_id if target is window else 4102)
-        return SimpleNamespace(GetEventObject=lambda: target, GetId=lambda: identity,
-                               Skip=lambda: skipped.append(target))
-
-    try:
-        child = object()
-        window.on_destroy(event(child))
-        assert skipped == [child] and not setup.controller.closed
-        if termination == 'destroy-request':
-            assert window.Destroy() is True
-            assert window.destroy_requests == 1
-        elif termination == 'destroy-event':
-            # Parent-driven native deletion retains the event fallback.
-            window.on_destroy(event(window))
-        else:
-            # SIP can invalidate and recreate the Python wrapper before the
-            # base native destructor delivers the same window's real ID.
-            window.on_destroy(event(object(), native_id=window._native_id))
-        assert setup.controller.closed and setup.controller._token is None
-        status, changes = setup.controller.status, list(setup.changes)
-        setup.controller.dispose()  # Repeated disposal has no host or view side effects.
-        result = setup.host.finish(pending)['value']
-        for callback in setup.progress:
-            callback()
-        window.on_destroy(event(window))  # Eventual native notification is harmless.
-        assert result['status'] == 'cancelled'
-        assert setup.service.record['status'] == 'cancelled'
-        assert setup.service.controls == ['run']
-        assert not setup.host.cancel_event.is_set()
-        assert setup.controller.status == status and setup.changes == changes
-        assert setup.controller.record is None and setup.controller._token is None
-    finally:
-        setup.controller.dispose()
-        pending[2].join(3)
-
-
-def test_destroy_tolerates_partial_view_construction():
-    window = _deferred_native_dialog(None)
-    del window.controller
-    assert window.Destroy() is True
-    assert window.destroy_requests == 1
-
-
-def test_destroy_after_parent_native_deletion_keeps_wrapper_guard(setup, monkeypatch):
-    window = _deferred_native_dialog(setup.controller)
-    monkeypatch.setattr(type(window), '__bool__', lambda self: False, raising=False)
-    assert window.Destroy() is False
-    assert setup.controller.closed and window.destroy_requests == 0
-
-
-@pytest.mark.parametrize('native_deleted', [False, True])
-def test_saved_job_modal_handoff_imports_wx_and_cleans_up_dead_parent(monkeypatch, native_deleted):
-    import sys
-    from unittest.mock import Mock
-    from carr_library.ui import transcription_dialog as ui
-    queued = []
-    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(
-        CallAfter=lambda callback, *args: queued.append((callback, args))))
-    class Dialog:
-        def __init__(self):
-            self.controller = SimpleNamespace(inspect=Mock(), dispose=Mock())
-            self.pages = SimpleNamespace(SetSelection=Mock())
-            self.CentreOnParent, self.Destroy = Mock(), Mock()
-        def __bool__(self): return not native_deleted
-        def ShowModal(self):
-            for callback, args in queued:
-                callback(*args)
-    dialog = Dialog()
-    monkeypatch.setattr(ui, 'create_transcription_dialog', lambda frame: dialog)
-    ui.show_transcription(SimpleNamespace(), job_id=JOB)
-    dialog.pages.SetSelection.assert_called_once_with(1)
-    dialog.controller.inspect.assert_called_once_with(JOB)
-    dialog.controller.dispose.assert_called_once()
-    assert dialog.Destroy.call_count == (0 if native_deleted else 1)
-
-
-def test_worker_progress_updates_only_its_bound_canonical_task(setup):
-    from carr_library.progress import ProgressHub, ProgressState, bind_progress
-    ready(setup)
-    hub = ProgressHub()
-    captured = hub.start('Captured transcription')
-    unrelated = hub.start('Unrelated later operation')
-    setup.host.progress_panel = SimpleNamespace(active_task=unrelated)
-    setup.host.operation_progress = SimpleNamespace(
-        update=lambda *args, **kwargs: pytest.fail('Canonical work updated the legacy observer.'))
-    assert setup.controller.start()
-    queued = setup.host.queue[-1]
-    original = queued.operation
-    def bound():
-        with bind_progress(captured):
-            return original()
-    queued.operation = bound
-    outcome = setup.host.finish()
-    assert 'error' not in outcome and setup.controller.record['status'] == 'complete'
-    assert 'every requested output' in captured.snapshot().phase
-    assert len(captured.snapshot().phase) <= 200
-    assert captured.snapshot().state == ProgressState.RUNNING
-    assert unrelated.snapshot().revision == 1 and not unrelated.snapshot().phase
-    # Durable completion remains the existing desktop host's responsibility.
-
-
-@pytest.mark.parametrize('state', ['cancelling', 'cancelled', 'complete'])
-def test_late_progress_does_not_rewrite_a_canonical_terminal_or_cancelling_task(setup, state):
-    from carr_library.progress import ProgressHub
-    task = ProgressHub().start('Owned ASR observation')
-    if state == 'cancelling':
-        task.request_cancel()
-    elif state == 'cancelled':
-        task.cancelled()
-    else:
-        task.succeed(durable=True)
-    before = task.snapshot()
-    token = setup.controller._token = object()
-    setup.controller.busy = True
-    setup.controller._progress(token, 'Late owned phase', None, progress_task=task)
-    assert task.snapshot() == before
-    assert len(setup.progress) == 1
-    setup.controller.dispose()
-    setup.progress.pop()()
-    assert setup.controller.closed and setup.controller.status != 'Late owned phase'
-
-
-def _routed_native_dialog(*, profile_pending=False, manifest_pending=False, page=0):
-    """Run the actual native methods, replacing only native controls."""
-    import ast
-    from unittest.mock import Mock
-    from carr_library.ui import transcription_dialog as ui
-    source = Path(ui.__file__)
-    tree = ast.parse(source.read_text(encoding='utf-8'))
-    factory = next(node for node in tree.body
-                   if isinstance(node, ast.FunctionDef) and node.name == 'create_transcription_dialog')
-    selected = next(node for node in factory.body if isinstance(node, ast.ClassDef))
-    definition = deepcopy(selected)
-    definition.name = 'RoutedNativeDialog'
-    definition.bases = [ast.Name(id='NativeOwner', ctx=ast.Load())]
-    names = {'_profile_active', 'refresh_shared_actions', 'page_changed',
-             'start', 'pause', 'cancel', 'query_progress'}
-    definition.body = [node for node in definition.body
-                       if isinstance(node, ast.FunctionDef) and node.name in names]
-
-    class Control:
-        def __init__(self, value='', selection=0):
-            self.value, self.selection = value, selection
-            self.enabled, self.focused = None, False
-            self.dead = False
-        def touch(self):
-            if self.dead:
-                raise AssertionError('A detached action touched its native control.')
-        def GetSelection(self): self.touch(); return self.selection
-        def GetValue(self): self.touch(); return self.value
-        def GetStringSelection(self): self.touch(); return self.value
-        def Enable(self, value): self.touch(); self.enabled = value
-        def SetFocus(self): self.touch(); self.focused = True
-
-    class NativeOwner:
-        def __bool__(self): return self.native_alive
-
-    namespace = {'NativeOwner': NativeOwner, 'TranscriptionSettings': ui.TranscriptionSettings}
-    exec(compile(ast.fix_missing_locations(ast.Module(body=[definition], type_ignores=[])),
-                 str(source), 'exec'), namespace)
-    window = namespace['RoutedNativeDialog']()
-    window.native_alive = True
-    window.controller = SimpleNamespace(closed=False, busy=manifest_pending, mode='run',
-        manifest='explicit-manifest', paths=['selected.wav'], job_id=None,
-        start=Mock(), request_stop=Mock(), report=Mock())
-    window.profile_view = SimpleNamespace(closed=False, pending=profile_pending, _kind='transcribe',
-        current_job=None, start=Mock(), pause=Mock(), cancel=Mock(), status=Control())
-    window.pages, window.status = Control(selection=page), Control()
-    window.start_button, window.pause_button, window.cancel_button = Control(), Control(), Control()
-    window.language, window.task = Control('uk'), Control(selection=0)
-    window.device, window.compute = Control('cpu'), Control('int8')
-    window.formats = {'txt': Control(True)}
-    return window
-
-
-@pytest.mark.parametrize('owner,page', [('profile', 0), ('profile', 2), ('manifest', 0), ('manifest', 2)])
-def test_shared_native_asr_commands_select_the_pending_owner_before_the_visible_page(owner, page):
-    view = _routed_native_dialog(profile_pending=owner == 'profile',
-                                manifest_pending=owner == 'manifest', page=page)
-    view.refresh_shared_actions()
-    assert not view.start_button.enabled
-    assert view.pause_button.enabled and view.cancel_button.enabled
+def test_prepare_freezes_exact_settings_and_never_starts_worker_until_separate_action(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.add_paths((tmp_path / 'Україна.wav',))
+    view.manifest_path = str(tmp_path / 'selected-manifest.json')
+    view.fields['beam_size'].SetValue(3)
+    view.prepare()
+    assert view.service.calls == []  # Submission does not run on the event thread.
+    finish()
+    assert [call[0] for call in view.service.calls] == ['prepare']
+    assert view.current_job == 'a' * 32 and view.definition['settings']['beam_size'] == 3
+    assert all(not control.enabled for control in view.fields.values())
+    assert not view.buttons['prepare'].enabled and view.buttons['start'].enabled
+    assert view.runtime_identity.value == 'b' * 64
+    with pytest.raises(ValueError, match='New job'):
+        view.add_paths((tmp_path / 'another.wav',))
     view.start()
+    finish()
+    assert [call[0] for call in view.service.calls] == ['prepare', 'run']
+    assert view.summary['output_count'] == 1 and view.buttons['reading'].enabled
+
+
+def test_new_job_reenables_settings_without_modifying_prepared_job(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.add_paths((tmp_path / 'original.wav',))
+    view.manifest_path = str(tmp_path / 'runtime.json')
+    view.prepare()
+    finish()
+    original = dict(view.service.prepared['settings'])
+    view.new()
+    assert view.current_job is None and view.manifest_path == '' and view.sources == ()
+    assert all(control.enabled for control in view.fields.values())
+    assert view.service.prepared['settings'] == original
+    assert ui.settings_from_controls(view.fields) == dict(DEFAULT_SETTINGS)
+
+
+def test_pause_resume_and_stop_apply_only_to_the_current_running_job(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.current_job = 'a' * 32
+    view.session.busy, view.session.kind = True, 'prepare'
     view.pause()
-    view.cancel()
-    view.query_progress()
-    if owner == 'profile':
-        view.profile_view.start.assert_called_once()
-        view.profile_view.pause.assert_called_once()
-        view.profile_view.cancel.assert_called_once()
-        assert view.profile_view.status.focused and not view.status.focused
-        view.controller.start.assert_not_called()
-        view.controller.request_stop.assert_not_called()
-    else:
-        view.controller.start.assert_called_once()
-        assert [call.args[0] for call in view.controller.request_stop.call_args_list] == ['pause', 'cancel']
-        assert view.status.focused and not view.profile_view.status.focused
-        view.profile_view.start.assert_not_called()
-        view.profile_view.pause.assert_not_called()
-        view.profile_view.cancel.assert_not_called()
-
-
-@pytest.mark.parametrize('page', [0, 1, 2])
-def test_idle_shared_start_uses_only_the_selected_transcription_page(page):
-    view = _routed_native_dialog(page=page)
-    view.start()
-    assert view.profile_view.start.call_count == (1 if page == 2 else 0)
-    assert view.controller.start.call_count == (0 if page == 2 else 1)
-
-
-@pytest.mark.parametrize('closed,native_alive', [(True, True), (False, False), (True, False)])
-def test_detached_shared_transcription_commands_never_query_deleted_controls(closed, native_alive):
-    view = _routed_native_dialog(profile_pending=True, page=2)
-    view.controller.closed, view.native_alive = closed, native_alive
-    for value in vars(view).values():
-        if hasattr(value, 'dead'):
-            value.dead = True
-    view.profile_view.status.dead = True
-    view.refresh_shared_actions()
-    view.start()
+    view.resume()
+    assert not view.service.calls
+    view.session.kind = 'run'
     view.pause()
-    view.cancel()
-    view.query_progress()
-    view.controller.start.assert_not_called()
-    view.controller.request_stop.assert_not_called()
-    view.profile_view.start.assert_not_called()
-    view.profile_view.pause.assert_not_called()
-    view.profile_view.cancel.assert_not_called()
+    assert view.pause_requested and view.buttons['resume'].enabled
+    view.resume()
+    assert not view.pause_requested and view.buttons['pause'].enabled
+    view.session.stop()
+    assert [row[0] for row in view.service.calls] == ['pause', 'resume', 'stop']
+    assert view.session.cancel.is_set() and not view.buttons['stop'].enabled
 
-    view.controller.report.assert_not_called()
+
+def test_verify_outputs_uses_existing_receipt_service_without_runtime_chooser(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.current_job = 'a' * 32
+    assert view.manifest_path == ''
+    view.verify()
+    finish()
+    assert view.service.calls == [('verify', 'a' * 32)]
+    assert view.summary['outputs'][0]['path'] == 'Україна.txt'
+
+
+def test_stale_progress_after_completed_or_new_job_does_not_touch_status(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.status.value = 'Current status'
+    view._progress(0, 1, 1, 'old')
+    assert view.status.value == 'Current status'
+    view.session.busy, view.session.generation = True, 2
+    view._progress(1, 1, 1, 'old generation')
+    assert view.status.value == 'Current status'
+
+
+def test_native_error_summary_does_not_include_oserror_source_filename():
+    error = OSError(13, 'Permission denied', '/private/original-person.wav')
+    message = ui._error_text(error)
+    assert 'Permission denied' in message and 'original-person' not in message
+
+
+@pytest.mark.parametrize('manager_installed', [False, True], ids=['before-keyboard', 'after-keyboard'])
+def test_installation_registers_one_shared_command_without_starting_work(monkeypatch, manager_installed):
+    from carr_library.ui.command_registry import CommandRegistry, CommandSpec
+    registry = CommandRegistry((CommandSpec('library.existing', 'Existing', 'main', 'Ctrl+J'),))
+    overrides = {'library.existing': 'Ctrl+Shift+J'}
+    menu = SimpleNamespace(items=[])
+    def append(identifier, caption):
+        item = SimpleNamespace(identifier=100 + len(menu.items), caption=caption)
+        menu.items.append(item)
+        return item
+    menu.Append = append
+    frame = SimpleNamespace(menu_bar=SimpleNamespace(GetMenuCount=lambda: 1,
+        GetMenuLabel=lambda index: '&Tools', GetMenu=lambda index: menu), Bind=Mock())
+    registered = []
+    if manager_installed:
+        def register(spec, item):
+            registry.register(spec)
+            registry.validate(overrides)
+            registered.append((spec, item))
+        frame.keyboard_commands = SimpleNamespace(register_menu_command=register)
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_ANY=-1, EVT_MENU=object()))
+    open_dialog = Mock()
+    monkeypatch.setattr(ui, 'show_transcription', open_dialog)
+    actions = ui.install_transcription_actions(frame)
+    assert ui.install_transcription_actions(frame) is actions
+    rows = registered if manager_installed else frame._pending_keyboard_commands
+    assert len(menu.items) == len(rows) == 1
+    assert rows[0][0].command_id == 'transcription.local' and rows[0][0].default_shortcut == ''
+    assert overrides == {'library.existing': 'Ctrl+Shift+J'}
+    open_dialog.assert_not_called()
+    actions.open()
+    open_dialog.assert_called_once_with(frame)
+
+
+@pytest.mark.parametrize('failed', [False, True], ids=['verified-copy', 'changed-output'])
+def test_reading_action_reuses_existing_editor_only_after_service_reverification(tmp_path, monkeypatch, failed):
+    from carr_library.reader import narration
+    from carr_library.ui import narration_editor
+    view, finish = view_fixture(tmp_path)
+    view.dialog = object()
+    view.current_job = 'a' * 32
+    view.summary = {'outputs': [{'path': 'Україна.txt'}]}
+    view.outputs.SetSelection(0)
+    original = object()
+    view.service.reading_copy = Mock(side_effect=ValueError('The output changed.') if failed else None,
+                                     return_value=original)
+    store = object()
+    factory, editor = Mock(return_value=store), Mock()
+    monkeypatch.setattr(narration, 'NarrationStore', factory)
+    monkeypatch.setattr(narration_editor, 'open_narration_editor', editor)
+    view.reading()
+    editor.assert_not_called()
+    finish()
+    view.service.reading_copy.assert_called_once_with('a' * 32, 'Україна.txt', cancelled=view.session.stopped)
+    if failed:
+        editor.assert_not_called()
+        factory.assert_not_called()
+    else:
+        factory.assert_called_once_with(tmp_path)
+        editor.assert_called_once_with(view.dialog, store, original, guard=view.session.guard)
+
+
+def test_saved_runtime_profile_is_readmitted_before_prepare_and_start(tmp_path, monkeypatch):
+    from carr_library import runtime_settings
+    view, finish = view_fixture(tmp_path)
+    view.sources = (str(tmp_path / 'selected.wav'),)
+    view.manifest_path = str(tmp_path / 'installed' / 'manifest.json')
+    view.runtime_profile = ('c' * 32, 'd' * 64)
+    admission = Mock(return_value=SimpleNamespace(manifest=SimpleNamespace(
+        path=Path(view.manifest_path), manifest_sha256='d' * 64)))
+    monkeypatch.setattr(runtime_settings, 'EngineProfileStore',
+                        lambda root: SimpleNamespace(admit=admission))
+    view.prepare()
+    finish()
+    view.start()
+    finish()
+    assert [call[0] for call in view.service.calls] == ['prepare', 'run']
+    assert admission.call_count == 2
+    assert all(call.args == ('c' * 32,) and call.kwargs['engine'] == 'supplied-whisper'
+               for call in admission.call_args_list)
+
+
+@pytest.mark.parametrize('failure', ['disabled', 'changed-pin', 'changed-path'])
+def test_changed_saved_profile_cannot_enter_supervisor(tmp_path, monkeypatch, failure):
+    from carr_library import runtime_settings
+    view, finish = view_fixture(tmp_path)
+    view.sources = (str(tmp_path / 'selected.wav'),)
+    view.manifest_path = str(tmp_path / 'installed' / 'manifest.json')
+    view.runtime_profile = ('c' * 32, 'd' * 64)
+    admission = Mock()
+    if failure == 'disabled':
+        admission.side_effect = ValueError('The selected profile is disabled.')
+    else:
+        admission.return_value = SimpleNamespace(manifest=SimpleNamespace(
+            path=Path(view.manifest_path) if failure != 'changed-path' else tmp_path / 'other.json',
+            manifest_sha256='e' * 64 if failure == 'changed-pin' else 'd' * 64))
+    monkeypatch.setattr(runtime_settings, 'EngineProfileStore',
+                        lambda root: SimpleNamespace(admit=admission))
+    view.prepare()
+    finish()
+    assert view.service.calls == [] and view.current_job is None
+    assert 'disabled' in view.status.value or 'selection changed' in view.status.value
+
+
+def test_new_job_drops_machine_profile_selection_without_rebinding_outputs(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.runtime_profile = ('c' * 32, 'd' * 64)
+    view.manifest_path = str(tmp_path / 'installed.json')
+    view.new()
+    assert view.runtime_profile is None and not view.manifest_path
+
+
+def test_saved_runtime_picker_shows_only_enabled_transcription_profiles(tmp_path, monkeypatch):
+    from carr_library import runtime_settings
+    view, finish = view_fixture(tmp_path)
+    view.dialog = object()
+    active = SimpleNamespace(id='c' * 32, name='Installed tiny', engine='supplied-whisper', enabled=True)
+    disabled = SimpleNamespace(id='e' * 32, name='Disabled', engine='supplied-whisper', enabled=False)
+    speech = SimpleNamespace(id='f' * 32, name='Speech voice', engine='piper', enabled=True)
+    reviewed = SimpleNamespace(manifest=SimpleNamespace(
+        path=tmp_path / 'installed.json', manifest_sha256='d' * 64, settings={'model': 'tiny'}))
+    store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profiles=(active, disabled, speech)),
+                            admit=Mock(return_value=reviewed))
+    monkeypatch.setattr(runtime_settings, 'EngineProfileStore', lambda root: store)
+    picker = SimpleNamespace(ShowModal=lambda: 1, GetSelection=lambda: 0, Destroy=Mock())
+    choices = Mock(return_value=picker)
+    view.wx.SingleChoiceDialog, view.wx.ID_OK = choices, 1
+    view.choose_profile()
+    assert choices.call_args.args[-1] == ['Installed tiny']
+    assert not view.manifest_path  # No active selection until current assets pass.
+    finish()
+    assert view.runtime_profile == ('c' * 32, 'd' * 64)
+    assert view.fields['model'].value == 'tiny'
+    assert view.manifest_path == str(reviewed.manifest.path)
+    picker.Destroy.assert_called_once()

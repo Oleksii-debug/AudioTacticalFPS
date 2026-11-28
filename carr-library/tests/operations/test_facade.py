@@ -1,4 +1,8 @@
-"""Views reuse actual import/assistant/studio stores without starting workers."""
+"""Current managed stores, actual controls and bounded private metadata views."""
+from dataclasses import asdict
+from hashlib import sha256
+import json
+import os
 from pathlib import Path
 from uuid import uuid4
 
@@ -6,205 +10,281 @@ import pytest
 
 from carr_library.application import LibraryApp
 from carr_library.assistant import AssistantService, Scope
-from carr_library.durable_state import atomic_json, read_json
-from carr_library.operations import OperationFacade, ResourceBroker, ResourceRequest
-from carr_library.speech import VoiceRegistry
-from carr_library.studio.render import ProductionService
+from carr_library.audio.jobs import atomic_json, read_json
+from carr_library.operations import OperationFacade, ResourceBroker, ResourceLimits, ResourceRequest
+from carr_library.operations.models import ResourceStateError
+from carr_library.transcription_receipt import validate_settings
+
+STAMP = '2026-11-27T00:00:00+00:00'
 
 
-def test_actual_existing_stores_share_view_and_controls_without_resubmission(tmp_path):
-    app = LibraryApp(tmp_path / 'data')
-    workspace = app.create_workspace('Shared operation view')
-    other = app.create_workspace('Another library')
-    inputs, outputs = tmp_path / 'inputs', tmp_path / 'outputs'
-    inputs.mkdir()
-    outputs.mkdir()
-    source = inputs / 'source.txt'
-    source.write_text('Preserved original body that must not enter a dashboard.', encoding='utf-8')
-    imported = app.plan_import_batch(workspace, [source])
-    other_imported = app.plan_import_batch(other, [source])
+def save(path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    atomic_json(path, value)
+
+
+def asr_job(app, tmp_path, *, state=None):
+    identity = uuid4().hex
+    original = tmp_path / 'private-original-that-is-not-opened.wav'
+    row = {'path': 'inputs/root-0/source.wav', 'root': 'inputs/root-0',
+           'relative': 'source.wav', 'bytes': 1, 'sha256': sha256(b'x').hexdigest()}
+    value = {'schema': 'carr-supplied-transcription-job/1', 'id': identity,
+        'title': 'Private title is not dashboard metadata', 'created': STAMP,
+        'settings': validate_settings({}), 'runtime_manifest_sha256': 'a' * 64,
+        'model_sha256': 'b' * 64, 'inputs': [row],
+        'source_provenance': [dict(row, path=str(original), root=str(tmp_path))]}
+    path = app.root / 'transcription-jobs' / identity / 'job.json'
+    save(path, value)
+    if state is not None:
+        save(path.parent / 'execution.json', {'schema': value['schema'], 'state': state,
+            'run_id': 'c' * 32, 'exit_code': 0 if state == 'complete' else None, 'updated': STAMP})
+    return identity, path
+
+
+def render_job(app, *, state='running', steps=5, scenes=2):
+    identity = uuid4().hex
+    path = app.root / 'audio-projects' / identity / 'audio' / 'render-journal.json'
+    save(path, {'schema_version': 1, 'run_key': '1' * 64, 'source_sha256': '2' * 64,
+                'state': state, 'completed_steps': steps, 'scene_count': scenes,
+                'message': 'Private script diagnostics', 'output': '/private/master.wav'})
+    return identity, path
+
+
+def test_actual_assistant_and_import_batch_share_view_without_running_sources(tmp_path):
+    app = LibraryApp(tmp_path / 'library')
+    workspace, other = app.create_workspace('First'), app.create_workspace('Second')
+    source = tmp_path / 'original.txt'
+    source.write_text('PRIVATE SOURCE NEVER SHOWN', encoding='utf-8')
+    batch = app.plan_import_batch(workspace, [source])
+    other_batch = app.plan_import_batch(other, [source])
     assistant = AssistantService(app)
-    plan = assistant.preview('List books', Scope(workspace, (), outputs))
-    assistant_id = assistant.submit(plan)
-    studio = ProductionService(app.root / 'state' / 'studio', voices=VoiceRegistry([]))
-    project = studio.create('[Pause: 1]', title='No engine is needed for this saved plan')
-    studio_id = studio.submit(project, outputs)
-    broker = ResourceBroker.for_app(app.root)
-    facade = OperationFacade(app, broker=broker, studio=studio, assistant=assistant)
-    before_source = source.read_bytes()
-    with broker.reserve(ResourceRequest(), operation_id='studio:' + studio_id, timeout=0):
-        views = facade.list(workspace=workspace)
-        assert {view.key for view in views} == {
-            'import:' + imported['batch_id'], 'assistant:' + assistant_id, 'studio:' + studio_id}
-        assert next(view for view in views if view.kind == 'studio').live is True
-        assert next(view for view in views if view.kind == 'assistant').live is None
-        assert all('Preserved original' not in repr(view) for view in views)
-        assert facade.get('studio', studio_id).status == 'pending'
-        facade.control('studio', studio_id, 'pause')
-        assert read_json(studio.jobs_root / studio_id / 'control.json') == {'action': 'pause'}
-        assert facade.get('studio', studio_id).status == 'pending'  # requested != acknowledged
-        facade.control('assistant', assistant_id, 'cancel')
-        assert assistant.store.control(assistant_id) == 'cancel'
+    identity = assistant.submit(assistant.preview('List books', Scope(workspace)))
+    studio, _ = render_job(app)
+    broker = ResourceBroker.for_app(app.root, limits=ResourceLimits(min_free_disk_bytes=0))
+    facade = OperationFacade(app, broker=broker, assistant=assistant)
+    with broker.reserve(ResourceRequest(), operation_id='studio:' + studio, timeout=0):
+        rows = {row.key: row for row in facade.list(workspace=workspace)}
+        assert set(rows) == {'import:' + batch['batch_id'], 'assistant:' + identity, 'studio:' + studio}
+        assert rows['studio:' + studio].live is True
+        assert rows['assistant:' + identity].live is None
+        assert all(row.verification == 'not_performed' for row in rows.values())
+        assert 'PRIVATE' not in repr(rows) and str(source) not in repr(rows)
+        result = facade.control('assistant', identity, 'cancel', workspace=workspace)
+        assert result == {'operation_id': 'assistant:' + identity, 'action': 'cancel',
+                          'requested': True, 'acknowledged': False}
+        assert assistant.store.control(identity) == 'cancel'
+        assert facade.get('assistant', identity).status == 'queued'
         with pytest.raises(PermissionError):
-            facade.get('import', other_imported['batch_id'], workspace=workspace)
-        with pytest.raises(ValueError, match='resume'):
-            facade.control('studio', studio_id, 'resume')
+            facade.get('import', other_batch['batch_id'], workspace=workspace)
         with pytest.raises(ValueError, match='does not expose'):
-            facade.control('import', imported['batch_id'], 'cancel')
-    assert source.read_bytes() == before_source
-    assert len(assistant.jobs()) == 1 and len(studio.jobs()) == 1
-    assert not list(outputs.iterdir())
-    assert not tuple(studio.cache.iterdir())
+            facade.control('studio', studio, 'cancel')
+    assert source.read_text(encoding='utf-8') == 'PRIVATE SOURCE NEVER SHOWN'
 
 
-def test_actual_completed_assistant_and_corruption_are_reported_honestly(tmp_path):
-    app = LibraryApp(tmp_path / 'data')
-    workspace = app.create_workspace('Read-only dashboard')
+def test_render_counter_does_not_use_scene_count_as_a_denominator(tmp_path):
+    app = LibraryApp(tmp_path / 'library')
+    identity, _ = render_job(app, steps=9, scenes=2)
+    row = OperationFacade(app).get('studio', identity)
+    assert (row.completed, row.total, row.unit, row.controls) == (9, None, 'checkpoints', ())
+    assert row.live is None
+
+
+def test_actual_asr_control_uses_stop_flag_without_verifying_missing_inputs_or_loading_model(tmp_path):
+    app = LibraryApp(tmp_path / 'library')
+    identity, path = asr_job(app, tmp_path, state='running')
+    before = path.read_bytes()
+    facade = OperationFacade(app)
+    row = facade.get('asr', identity)
+    assert row.controls == ('pause', 'cancel')
+    assert row.total == 1 and row.completed is None
+    assert not (path.parent / 'inputs').exists()
+    facade.control('asr', identity, 'pause')
+    assert (path.parent / 'pause.flag').is_file()
+    requested = facade.control('asr', identity, 'cancel')
+    assert (path.parent / 'stop.flag').is_file() and requested['acknowledged'] is False
+    assert path.read_bytes() == before
+    assert facade.get('asr', identity).status == 'running'
+
+
+def test_asr_status_from_another_run_does_not_supply_progress(tmp_path):
+    app = LibraryApp(tmp_path / 'library')
+    identity, path = asr_job(app, tmp_path, state='complete')
+    status = {'protocol': 'supplied-whisper-v43-hardened-1', 'run_id': 'd' * 32,
+              'done': 1, 'total': 1, 'private_path': str(tmp_path)}
+    save(path.parent / 'job_status.json', status)
+    facade = OperationFacade(app)
+    old = facade.get('asr', identity)
+    assert (old.status, old.completed, old.verification) == ('complete', None, 'not_performed')
+    status['run_id'] = 'c' * 32
+    save(path.parent / 'job_status.json', status)
+    current = facade.get('asr', identity)
+    assert (current.completed, current.total, current.controls) == (1, 1, ())
+    assert str(tmp_path) not in repr(current)
+
+
+def test_prepared_asr_is_recorded_without_creating_execution_or_claiming_completion(tmp_path):
+    app = LibraryApp(tmp_path / 'library')
+    identity, path = asr_job(app, tmp_path)
+    view = OperationFacade(app).get('asr', identity)
+    assert (view.status, view.completed, view.total, view.controls) == ('prepared', 0, 1, ())
+    assert not (path.parent / 'execution.json').exists()
+    assert not (app.root / 'runtime').exists()
+
+
+def test_translation_uses_pure_validator_without_provider_or_credential_construction(tmp_path, monkeypatch):
+    from carr_library.assistant.translation import translation_approval
+    from carr_library.assistant.translation_state import allocations, split_text, validate_translation_job
+    from carr_library.providers import ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT
+    import carr_library.providers as providers
+    app = LibraryApp(tmp_path / 'library')
+    profile = ProviderProfile('synthetic-profile', 'PRIVATE PROFILE', 'google-translation-v2',
+        GOOGLE_TRANSLATION_ENDPOINT, 'nmt', ('translation',),
+        credential_ref='url-api-' + '8' * 32)
+    text = 'PRIVATE ORIGINAL TRANSLATION TEXT'
+    approval = translation_approval(profile, text, 'en', 'uk', 1000)
+    value = dict(schema='carr-translation-job/1', id=approval.job_id, library_root=str(app.root),
+        ledger_identity=[1, 2], created=STAMP, updated=STAMP, status='queued',
+        profile=json.loads(json.dumps(asdict(profile))), title='PRIVATE TITLE',
+        source_text=text, source_sha256=sha256(text.encode()).hexdigest(),
+        source_language='en', target_language='uk', language_catalog_sha256='3' * 64,
+        approval=json.loads(json.dumps(asdict(approval))),
+        allocations=allocations(split_text(text), approval.budget_micros), receipts=[], pending=None)
+    validate_translation_job(value, identity=approval.job_id)
+    save(app.root / 'state' / 'translation' / (approval.job_id + '.json'), value)
+    def forbidden(*args, **kwargs):
+        pytest.fail('Dashboard constructed a provider gateway or credential vault.')
+    monkeypatch.setattr(providers.ProviderGateway, '__init__', forbidden)
+    monkeypatch.setattr(providers.WindowsCredentialVault, '__init__', forbidden)
+    row = OperationFacade(app).list()[0]
+    assert (row.kind, row.completed, row.total, row.controls) == ('translation', 0, 1, ())
+    assert 'PRIVATE' not in repr(row) and profile.credential_ref not in repr(row)
+    assert not (app.root / 'api-operations.sqlite').exists()
+
+
+def test_restored_assistant_is_inert_and_completed_rows_are_only_observations(tmp_path):
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Saved plans')
     service = AssistantService(app)
     identity = service.submit(service.preview('List books', Scope(workspace)))
     service.run(identity)
     facade = OperationFacade(app, assistant=service)
-    view = facade.get('assistant', identity)
-    assert (view.status, view.completed, view.total, view.live) == ('complete', 1, 1, None)
-    assert view.controls == ()
-    # A dashboard must neither execute injected text nor display diagnostic
-    # bodies that could contain private document or credential material.
-    service.store.path(identity).write_text('SECRET malformed original body', encoding='utf-8')
-    broken = facade.list()[0]
-    assert broken.status == 'attention' and broken.controls == ()
-    assert 'SECRET' not in repr(broken)
+    assert facade.get('assistant', identity).status == 'complete'
+    path = app.root / 'state' / 'assistant' / (identity + '.json')
+    value = read_json(path, limit=64 * 1024 * 1024)
+    value['data_dir'] = str(tmp_path / 'previous-library')
+    save(path, value)
+    row = facade.get('assistant', identity)
+    assert row.status == 'attention' and row.controls == () and row.verification == 'not_performed'
 
 
-def test_translation_checkpoint_has_no_provider_side_effects(tmp_path):
-    app = LibraryApp(tmp_path / 'data')
-    identity = uuid4().hex
-    path = app.root / 'state' / 'translation' / 'jobs' / (identity + '.json')
-    atomic_json(path, {'schema': 'carr-assistant-job/1', 'kind': 'translation/1',
-        'id': identity, 'status': 'paused', 'receipts': [{'text': 'private translation'}],
-        'chunks': ['private original', 'unfinished'], 'updated': '2026-11-27T00:00:00Z',
-        'profile': {'credential_ref': 'opaque-private-ref'}})
-    values = OperationFacade(app).list()
-    assert [(value.kind, value.completed, value.total) for value in values] == [('translation', 1, 2)]
-    assert all(value.live is None and value.controls == () for value in values)
-    assert all('private' not in repr(value) for value in values)
+def test_actual_prepared_document_request_is_visible_but_its_source_is_never_read(tmp_path):
+    from carr_library.extract.page_ocr import Config
+    from carr_library.ingest.worker import prepare_request
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Prepared request')
+    source = tmp_path / 'missing-original.txt'
+    metadata = dict(title='PRIVATE TITLE', authors=(), language=None, edition=None, volume=None,
+                    collections=(), work_id=uuid4().hex, edition_id=uuid4().hex)
+    request = prepare_request(app.root, workspace, source, metadata, Config())
+    row = OperationFacade(app).get('document', request['request_id'], workspace=workspace)
+    assert row.status == 'pending' and row.controls == () and row.completed is None
+    assert not source.exists() and 'PRIVATE' not in repr(row)
 
 
-@pytest.mark.parametrize('kind', ['studio', 'assistant'])
-def test_malformed_status_does_not_hide_other_valid_saved_operations(tmp_path, kind):
-    app = LibraryApp(tmp_path / 'data')
-    workspace = app.create_workspace('Malformed checkpoint isolation')
-    service = AssistantService(app)
-    valid = service.submit(service.preview('List books', Scope(workspace)))
-    bad = uuid4().hex
-    if kind == 'studio':
-        path = app.root / 'state' / 'studio' / 'jobs' / bad / 'job.json'
-        payload = {'schema': 1, 'id': bad, 'status': [], 'nodes': {}}
-    else:
-        path = app.root / 'state' / 'assistant' / (bad + '.json')
-        payload = {'schema': 'carr-assistant-job/1', 'id': bad, 'data_dir': str(app.root),
-                   'workspace': workspace, 'status': 'pending', 'steps': [{'status': []}]}
-    atomic_json(path, payload)
-    facade = OperationFacade(app)
-    rows = {value.id: value for value in facade.list()}
-    assert rows[bad].status == 'attention' and rows[valid].status == 'queued'
-    assert rows[bad].controls == ()
-    with pytest.raises((ValueError, RuntimeError)):
-        facade.get(kind, bad)
+def test_malformed_or_aliased_checkpoint_cannot_hide_another_valid_job(tmp_path):
+    app = LibraryApp(tmp_path / 'library')
+    first, path = render_job(app)
+    second, other = render_job(app)
+    path.write_text('PRIVATE malformed text', encoding='utf-8')
+    rows = {row.id: row for row in OperationFacade(app).list()}
+    assert rows[first].status == 'attention' and rows[second].status == 'running'
+    assert 'PRIVATE' not in repr(rows)
+    alias = tmp_path / 'external-alias'
+    os.link(other, alias)
+    assert next(row for row in OperationFacade(app).list() if row.id == second).status == 'attention'
 
 
-def test_cancelled_checkpoint_inspection_propagates_instead_of_becoming_attention(tmp_path, monkeypatch):
+def test_discovery_counts_non_job_entries_and_honours_cancel_and_byte_budget(tmp_path, monkeypatch):
     import carr_library.operations.facade as module
-    app = LibraryApp(tmp_path / 'data')
-    identity = uuid4().hex
-    atomic_json(app.root / 'state' / 'studio' / 'jobs' / identity / 'job.json',
-                {'schema': 1, 'id': identity, 'status': 'pending', 'nodes': {}})
-    def interrupted(*_args, **_kwargs):
-        raise InterruptedError('Synthetic cancelled metadata read')
-    monkeypatch.setattr(module, 'read_json', interrupted)
-    with pytest.raises(InterruptedError, match='cancelled metadata'):
-        OperationFacade(app).list()
-    with pytest.raises(InterruptedError, match='cancelled'):
+    app = LibraryApp(tmp_path / 'library')
+    base = app.root / 'state' / 'assistant'
+    base.mkdir(parents=True)
+    for index in range(3):
+        (base / ('irrelevant-' + str(index))).write_bytes(b'x')
+    monkeypatch.setattr(module, '_MAX_DISCOVERY', 2)
+    with pytest.raises(ResourceStateError, match='discovery'):
+        OperationFacade(app).list(limit=2)
+    monkeypatch.setattr(module, '_MAX_DISCOVERY', 10000)
+    with pytest.raises(InterruptedError):
         OperationFacade(app).list(cancelled=lambda: True)
+    render_job(app)
+    monkeypatch.setattr(module, '_MAX_METADATA_BYTES', 10)
+    with pytest.raises(ResourceStateError, match='read budget'):
+        OperationFacade(app).list()
 
 
-def test_facade_rejects_traversal_and_unknown_workspace(tmp_path):
-    app = LibraryApp(tmp_path / 'data')
-    facade = OperationFacade(app)
+def test_resource_view_exposes_reservations_without_private_paths_or_native_tokens(tmp_path):
+    app = LibraryApp(tmp_path / 'library')
+    directory = tmp_path / 'PRIVATE disk selection'
+    directory.mkdir()
+    broker = ResourceBroker.for_app(app.root, limits=ResourceLimits(min_free_disk_bytes=0))
+    with broker.reserve(ResourceRequest(memory_bytes=123, disk_bytes=321, disk_path=directory),
+                        operation_id='private-user-label', timeout=0):
+        value = OperationFacade(app, broker=broker).resources()
+        assert value['usage'] == {'cpu_slots': 1, 'memory_bytes': 123, 'disk_bytes': 321}
+        assert value['leases'][0]['operation_id'] == 'other'
+        encoded = json.dumps(value)
+        assert str(directory) not in encoded and 'private-user-label' not in encoded
+        assert 'owner_token' not in encoded and 'owner_pid' not in encoded
+
+
+def test_scope_rebinding_and_unknown_ids_are_rejected_without_new_stores(tmp_path):
+    first, second = LibraryApp(tmp_path / 'first'), LibraryApp(tmp_path / 'second')
+    facade = OperationFacade(first)
     with pytest.raises(ValueError):
-        facade.get('assistant', '../../source')
+        facade.get('asr', '../../secret')
     with pytest.raises(ValueError):
-        facade.get('shell', 'tool')
+        facade.get('shell', uuid4().hex)
     with pytest.raises((ValueError, PermissionError)):
-        facade.list(workspace='not-an-existing-library')
-    assert not (app.root / 'runtime').exists()  # read-only views create no broker or job store
+        facade.list(workspace='not-a-workspace')
+    with pytest.raises(ValueError, match='resume'):
+        facade.control('asr', uuid4().hex, 'resume')
+    first.root = second.root
+    with pytest.raises(ResourceStateError, match='changed'):
+        facade.list()
+    assert not (second.root / 'runtime').exists()
 
 
-def test_translation_and_asr_checkpoint_contracts_have_no_provider_side_effects(tmp_path, monkeypatch):
-    """Preserve the canonical mixed-view contract using an actual ASR journal."""
-    import runpy
-    import subprocess
-    from carr_library.audio.models import AudioBudget
-    from carr_library.transcription import TranscriptionService
-    from carr_library.transcription import service as asr_module
 
-    app = LibraryApp(tmp_path / 'data')
-    fixture = runpy.run_path(str(Path(__file__).parents[1] / 'transcription' / 'fixture_runtime.py'))
-    runtime = fixture['make_runtime'](tmp_path / 'authored-runtime', options={'fail_after': 1})
-    asr = TranscriptionService(app.root / 'state' / 'transcription',
-        budget=AudioBudget(timeout=10, reserve_disk_bytes=0))
-    profile = fixture['register'](asr, runtime)
-    sources = [tmp_path / name for name in ('first.wav', 'second.wav')]
-    for index, path in enumerate(sources):
-        path.write_bytes(b'Private authored protocol transport ' + str(index).encode())
-    job = asr.create_job(profile['id'], sources)
-    actual = asr.run(job['id'])
-    assert actual['status'] == 'partial' and actual['done'] == 1 and actual['total'] == 2
-    # Model an interrupted prior runner on this otherwise exact producer
-    # journal; the public recovery path records interrupted without a new child.
-    path = asr.jobs_root / job['id'] / 'job.json'
-    actual['status'] = 'running'
-    atomic_json(path, actual, replace=True)
-    with pytest.raises(RuntimeError, match='prior runner'):
-        asr.run(job['id'])
-    assert asr.get_job(job['id'])['status'] == 'interrupted'
-    asr_before = path.read_bytes()
-
-    translation_id = uuid4().hex
-    translation = app.root / 'state' / 'translation' / 'jobs' / (translation_id + '.json')
-    atomic_json(translation, {'schema': 'carr-assistant-job/1', 'kind': 'translation/1',
-        'id': translation_id, 'status': 'paused', 'receipts': [{'text': 'private translation'}],
-        'chunks': ['private original', 'unfinished'], 'updated': '2026-11-27T00:00:00Z',
-        'profile': {'credential_ref': 'opaque-private-ref'}})
-    translation_before = translation.read_bytes()
-    def forbidden(*args, **kwargs):
-        pytest.fail('The mixed dashboard must not execute or requalify a provider/receipt.')
-    monkeypatch.setattr(subprocess, 'Popen', forbidden)
-    monkeypatch.setattr(asr_module, 'inspect_runtime', forbidden)
-    monkeypatch.setattr(TranscriptionService, '_receipt', forbidden)
-    values = OperationFacade(app).list()
-    assert {(value.kind, value.completed, value.total) for value in values} == {
-        ('translation', 1, 2), ('asr', 1, 2)}
-    assert next(value for value in values if value.kind == 'asr').status == 'interrupted'
-    assert all(value.live is None and value.controls == () for value in values)
-    assert all('private' not in repr(value) for value in values)
-    assert path.read_bytes() == asr_before and translation.read_bytes() == translation_before
-
-
-def test_minimal_uuid_asr_schema_label_cannot_replace_the_actual_job_codec(tmp_path):
-    app = LibraryApp(tmp_path / 'data')
-    identity = uuid4().hex
-    path = app.root / 'state' / 'transcription' / 'jobs' / identity / 'job.json'
-    # The canonical summary-only mock omitted the immutable plan and had one
-    # source but total=2. Such bytes must remain an attention item, not a
-    # successfully validated current producer journal.
-    atomic_json(path, {'schema': 'resonance-transcription-job/1', 'id': identity,
-        'status': 'interrupted', 'done': 1, 'total': 2, 'updated': 1000,
-        'results': [{'text': 'private transcript'}], 'sources': ['private source']})
-    original = path.read_bytes()
-    facade = OperationFacade(app)
-    row, = facade.list()
-    assert row.status == 'attention' and row.controls == ()
-    assert row.completed is None and row.total is None and 'private' not in repr(row)
-    with pytest.raises((ValueError, OSError)):
-        facade.get('asr', identity)
-    assert path.read_bytes() == original
+def test_recording_dashboard_reads_only_typed_receipt_and_redacts_capture_metadata(tmp_path, monkeypatch):
+    from carr_library.audio.recording import RecordingOptions, RecordingService
+    identity = 'e' * 32
+    app = LibraryApp(tmp_path / 'library')
+    value = {
+        'schema': 'carr-recording/1', 'id': identity, 'filename': identity + '.wav',
+        'title': 'PRIVATE recording title', 'created': STAMP,
+        'source': {'kind': 'microphone', 'backend': 'dshow', 'device_id': 'd' * 64,
+                   'name': 'PRIVATE device name'},
+        'ffmpeg_sha256': 'c' * 64, 'completion': 'device-ended',
+        'limits': asdict(RecordingOptions(max_seconds=1, sample_rate=24000)),
+        'audio': {'sha256': 'a' * 64, 'size_bytes': 46, 'sample_rate': 24000,
+                  'channels': 1, 'frames': 1, 'sample_width': 2, 'duration_seconds': 1 / 24000},
+    }
+    saved = app.root / 'state' / 'studio' / 'recordings' / (identity + '.json')
+    save(saved, value)
+    monkeypatch.setattr(RecordingService, '_audio', lambda *a: pytest.fail('Dashboard read PCM'))
+    monkeypatch.setattr(RecordingService, '_runtime', lambda *a: pytest.fail('Dashboard selected an executable'))
+    broker = ResourceBroker.for_app(app.root, limits=ResourceLimits(min_free_disk_bytes=0))
+    facade = OperationFacade(app, broker=broker)
+    with broker.reserve(ResourceRequest(devices=('dshow:' + 'd' * 64,)),
+                        operation_id='recording:' + identity, timeout=0):
+        row = facade.get('recording', identity)
+        assert row.status == 'complete' and row.completed == row.total == 1
+        assert row.live is True and row.verification == 'not_performed' and row.controls == ()
+        assert row.unit == 'PCM frames'
+        assert 'PRIVATE' not in repr(row)
+        view = facade.resources()
+        assert view['leases'][0]['operation_id'] == 'recording:' + identity
+        assert 'PRIVATE' not in repr(view) and str(app.root) not in repr(view)
+    assert not saved.with_suffix('.wav').exists()
+    assert next(row for row in facade.list() if row.id == identity).kind == 'recording'

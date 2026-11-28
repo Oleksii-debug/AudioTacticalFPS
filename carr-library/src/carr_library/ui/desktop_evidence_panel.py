@@ -21,7 +21,6 @@ class DesktopEvidencePanel(EvidencePanel):
         self._recovery_loading = self._recovery_disposed = False
         self._recovery_discarded = False
         self._recovery_error = ''
-        self._recovery_native_id = self.GetId()
         self._recovery_timer = wx.Timer(self)
         self.Bind(wx.EVT_TIMER, self._flush_recovery, self._recovery_timer)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._recovery_destroy)
@@ -47,8 +46,6 @@ class DesktopEvidencePanel(EvidencePanel):
             self._recovery_timer.StartOnce(1000)
 
     def _flush_recovery(self, event=None, *, final=False):
-        if not final and getattr(self, '_recovery_disposed', False):
-            return False
         store = getattr(self, '_recovery_store', None)
         pending = getattr(self, '_recovery_pending', None)
         if store is None or pending is None:
@@ -121,25 +118,14 @@ class DesktopEvidencePanel(EvidencePanel):
         return True
 
     def _recovery_destroy(self, event):
-        try:
-            if event.GetId() == self._recovery_native_id:
-                # Native deletion may recreate the SIP wrapper. Invalidate
-                # queued callbacks before stopping its actual owned timer.
-                self._recovery_disposed = True
-                try:
-                    self._recovery_timer.Stop()
-                except RuntimeError:
-                    pass
-                try:
-                    event.GetEventObject().Unbind(wx.EVT_TIMER, handler=self._flush_recovery,
-                                                   source=self._recovery_timer)
-                except RuntimeError:
-                    pass
-                # EVT_TEXT already captured these bytes. Never read dying
-                # controls, and never turn this snapshot into approved evidence.
-                self._flush_recovery(final=True)
-        finally:
-            event.Skip()
+        if event.GetEventObject() is self:
+            self._recovery_timer.Stop()
+            # No access to already destroyed child controls: EVT_TEXT captured
+            # the exact pending note. Preserve it even after scope revocation;
+            # recovery still needs fresh authorization before it is displayed.
+            self._flush_recovery(final=True)
+            self._recovery_disposed = True
+        event.Skip()
 
     def _show(self, row, editable):
         if getattr(self, '_recovery_store', None) is None:
@@ -185,42 +171,7 @@ class DesktopEvidencePanel(EvidencePanel):
         try:
             dialog.ShowModal()
         finally:
-            if dialog:
-                dialog.Destroy()
-
-    def review_legacy_draft(self, event=None, *, automatic=False):
-        """Offer old bytes for review only; never infer a source or baseline."""
-        if getattr(self, '_recovery_disposed', False):
-            return False
-        try:
-            from ..durable_state import local_path
-            from ..evidence_drafts import read_legacy_research_note
-            row = self._authorized_recovery_row()
-            if local_path(self.frame.library.root, exists=True) != self._recovery_store.root:
-                raise ValueError('The library folder changed. Open its research note again.')
-            draft = read_legacy_research_note(self._recovery_store.root,
-                workspace=self.workspace, topic=self.topic, evidence=row.evidence_id)
-            if draft is None:
-                if not automatic:
-                    self.status.SetValue('No earlier-format recovery copy matches this research note. '
-                                         'Other saved copies were kept unchanged.')
-                return False
-            if self._authorized_recovery_row() != row:
-                raise ValueError('The saved note changed before recovery review.')
-            if automatic:
-                self.status.SetValue('An earlier-format research-note draft is preserved. '
-                    'Choose File, Review earlier-format research-note draft. '
-                    'It has no recorded source revision and will open read only.')
-            else:
-                self._review_recovery_copy(draft)
-                if not getattr(self, '_recovery_disposed', False):
-                    self.status.SetValue('Earlier-format recovery copy retained unchanged. '
-                        'No text or source identity was applied to the current note.')
-            return True
-        except Exception as error:
-            if not getattr(self, '_recovery_disposed', False):
-                self.status.SetValue('Earlier recovery needs review; its original file is retained. ' + str(error))
-            return False
+            dialog.Destroy()
 
     def recover_draft(self, event=None, *, automatic=False, expected=None):
         store = getattr(self, '_recovery_store', None)
@@ -232,9 +183,7 @@ class DesktopEvidencePanel(EvidencePanel):
             row = self._authorized_recovery_row()
             draft = store.get(self.workspace, self.topic, row.evidence_id)
             if draft is None:
-                if self.review_legacy_draft(automatic=automatic):
-                    return
-                if not automatic and not self.status.GetValue().startswith('Earlier recovery'):
+                if not automatic:
                     self.status.SetValue('No recovery draft exists for this research note.')
                 return
             if automatic and draft.revision in self._recovery_seen:
@@ -260,8 +209,7 @@ class DesktopEvidencePanel(EvidencePanel):
             try:
                 choice = chooser.GetSelection() if chooser.ShowModal() == wx.ID_OK else 2
             finally:
-                if chooser:
-                    chooser.Destroy()
+                chooser.Destroy()
             # A modal dialog is not authorization. Recheck scope, source, saved
             # baseline and compare-and-save revision after the user's decision.
             current = self._authorized_recovery_row()
@@ -380,26 +328,36 @@ class DesktopEvidencePanel(EvidencePanel):
             lambda error: self._failed(epoch,'Evidence unavailable. Check the library and original source.'))
         return True
 
-    def save_note(self,event=None, *, completed=None):
+    def save_note(self, event=None, *, completed=None):
+        """Acknowledge a save only after its transaction and UI baseline finish."""
         if completed is not None and not callable(completed):
             raise ValueError('Save completion must be callable.')
-        reported = False
+        notified = False
+
         def finish(saved, message=''):
-            nonlocal reported
-            if completed is not None and not reported:
+            nonlocal notified
+            if notified:
+                return
+            notified = True
+            if completed is not None:
                 from carr_library.ui.save_all import SaveResult
-                reported = True
                 completed(SaveResult(saved, message))
-        if self.frame.working or getattr(self.frame, '_closing', False):
-            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
-            finish(False, 'A library operation is running; the note is retained.')
-            return
+
+        if getattr(self.frame, '_closing', False):
+            finish(False, 'The main window is closing; the draft is retained.')
+            return False
+        if self.frame.working:
+            message = 'An operation is already running. Wait or choose Cancel current operation.'
+            self.frame.report(message)
+            finish(False, message)
+            return False
         row = self._selected()
         if row is None or row != self.displayed:
-            self.status.SetValue('Select the evidence whose note you want to save. Your draft is retained.')
+            message = 'Select the evidence whose note you want to save. Your draft is retained.'
+            self.status.SetValue(message)
             self.status.SetFocus()
-            finish(False, 'Select the evidence whose note you want to save.')
-            return
+            finish(False, message)
+            return False
         note = self.note.GetValue()
         self._capture_recovery()
         saving_draft = getattr(self, '_recovery_owned', None)
@@ -410,17 +368,17 @@ class DesktopEvidencePanel(EvidencePanel):
             if self.frame.cancel_event.is_set():
                 raise TimeoutError('Saving note cancelled.')
             with self.transaction() as service:
-                rows,editable = self._live(service)
+                rows, editable = self._live(service)
                 if not editable or row not in rows:
                     raise ValueError('Archived topic or stale evidence.')
                 if self.frame.cancel_event.is_set():
                     raise TimeoutError('Saving note cancelled.')
-                service.edit_note(self.topic,row.evidence_id,note)
-            return replace(row,note=note)
+                service.edit_note(self.topic, row.evidence_id, note)
+            return replace(row, note=note)
 
         def done(saved):
             if not self._current(epoch):
-                finish(False, 'The evidence view changed during saving; review its current note.')
+                finish(False, 'The note was committed, but its view changed. Review the retained draft before closing.')
                 return
             self.rows = tuple(saved if current.evidence_id == saved.evidence_id else current for current in self.rows)
             self.displayed = saved
@@ -441,10 +399,17 @@ class DesktopEvidencePanel(EvidencePanel):
             finish(True)
 
         def failed(error):
-            self._failed(epoch,'Note not saved. Check the library and original source, then retry.')
-            finish(False, str(error))
+            message = 'Note not saved. Check the library and original source, then retry.'
+            try:
+                self._failed(epoch, message)
+            finally:
+                finish(False, message)
 
         try:
-            self.frame.run_job('Saving research note',save,done,failed)
+            started = self.frame.run_job('Saving research note', save, done, failed)
         except Exception as error:
             failed(error)
+            return False
+        if started is False:
+            finish(False, 'The note save could not start; the draft is retained.')
+        return started is not False

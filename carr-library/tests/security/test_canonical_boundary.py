@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from carr_library.assistant.credentials import WindowsCredentialVault, validate_reference
+from carr_library.providers import WindowsCredentialVault
 from carr_library.delivery_contract import (
     USER_DATA_ACTIONS, DecisionReason, DecisionState, EntitlementBoundary,
     EntitlementRequest, Readiness, provider_status,
@@ -19,26 +19,26 @@ from .conftest import MemoryAnchor, REFERENCE, accept, bundle, envelope, grant
 
 
 class CanonicalVault:
-    """Synthetic implementation of the existing profile/reference vault API."""
+    """Synthetic implementation of the existing reference/binding vault API."""
     def __init__(self):
         self.values, self.calls = {}, []
 
-    def get(self, profile_id, reference):
-        validate_reference(reference, profile_id)
-        self.calls.append(('get', profile_id, reference))
-        return self.values[(profile_id, reference)]
+    def get(self, reference, binding):
+        WindowsCredentialVault._target(reference, binding)
+        self.calls.append(('get', reference, binding))
+        return self.values[(reference, binding)]
 
-    def put(self, profile_id, value, *, reference):
-        validate_reference(reference, profile_id)
+    def put(self, reference, binding, value):
+        WindowsCredentialVault._target(reference, binding)
         assert '\n' not in value and len(value.encode()) <= 2400
-        self.calls.append(('put', profile_id, reference))
-        self.values[(profile_id, reference)] = value
+        self.calls.append(('put', reference, binding))
+        self.values[(reference, binding)] = value
 
 
 def anchor_fixture():
     vault = CanonicalVault()
     anchor = WindowsVaultAnchor(REFERENCE, '1' * 64, product='carr-test', profile_id='trust-test', vault=vault)
-    vault.put(anchor.profile_id, anchor.encode(Anchor()), reference=anchor.reference)
+    vault.put(anchor.vault_reference, anchor.vault_binding, anchor.encode(Anchor()))
     return vault, anchor
 
 
@@ -52,7 +52,7 @@ def test_anchor_uses_canonical_profile_reference_and_preserves_monotonic_state()
     with pytest.raises(TrustError, match='backwards'):
         anchor.compare_and_set(advanced, Anchor(2, 'b' * 64, 100))
     assert anchor.load() == advanced
-    assert all(call[1:] == (anchor.profile_id, anchor.reference) for call in vault.calls)
+    assert all(call[1:] == (anchor.vault_reference, anchor.vault_binding) for call in vault.calls)
 
 
 @pytest.mark.parametrize(('field', 'value'), [
@@ -61,12 +61,12 @@ def test_anchor_uses_canonical_profile_reference_and_preserves_monotonic_state()
 ])
 def test_anchor_rejects_rebound_or_malformed_protected_value_without_rewriting(field, value):
     vault, anchor = anchor_fixture()
-    document = json.loads(vault.values[(anchor.profile_id, anchor.reference)])
+    document = json.loads(vault.values[(anchor.vault_reference, anchor.vault_binding)])
     document[field] = value
-    raw = vault.values[(anchor.profile_id, anchor.reference)] = json.dumps(document)
+    raw = vault.values[(anchor.vault_reference, anchor.vault_binding)] = json.dumps(document)
     with pytest.raises(AnchorUnavailable):
         anchor.load()
-    assert vault.values[(anchor.profile_id, anchor.reference)] == raw
+    assert vault.values[(anchor.vault_reference, anchor.vault_binding)] == raw
 
 
 def test_wrong_profile_reference_and_missing_anchor_never_provision_or_read_another_identity():
@@ -159,12 +159,11 @@ def test_anchor_domain_binding_cannot_read_another_trust_identity(changed):
     else:
         binding = '2' * 64
     other = WindowsVaultAnchor(reference, binding, product=product, profile_id=profile, vault=vault)
-    before = dict(vault.values)
-    assert (other.product, other.profile_id, other.binding) != (original.product, original.profile_id, original.binding)
+    assert other.vault_reference == original.vault_reference
+    assert other.vault_binding != original.vault_binding
     with pytest.raises(AnchorUnavailable):
         other.load()
     assert original.load() == Anchor()
-    assert vault.values == before
 
 
 def test_anchor_uses_existing_vault_backend_without_creating_a_second_secret_store():

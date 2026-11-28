@@ -2,8 +2,8 @@
 
 Only the eight listed, unprotected document families are admitted. This adapter
 does not install a runtime or load the user's Calibre library/configuration.
-The parent service holds its selected core and source readers through the
-existing run_process owner's complete native-family cleanup. Native dependencies remain part of the selected local
+The parent service holds its selected core readers through _invoke's complete
+native-family cleanup. Native dependencies remain part of the selected local
 installation, not a claim of a separately sealed or sandboxed Calibre bundle.
 """
 from contextlib import ExitStack, contextmanager
@@ -17,7 +17,7 @@ import subprocess
 from tempfile import TemporaryFile
 import time
 
-from .office import checked_directory, file_identity, regular_file, verified_reader
+from ..audio.jobs import checked_directory, file_identity, regular_file, verified_reader
 from .models import ConversionError, ConversionUnavailable
 
 CALIBRE_SUFFIXES = frozenset(('.azw', '.azw3', '.chm', '.djvu', '.lit', '.mobi', '.prc', '.tcr'))
@@ -175,7 +175,7 @@ def _validate_selection(value):
         if (type(row) is not dict or set(row) != {'name', 'identity', 'bytes', 'sha256'}
                 or type(row['bytes']) is not int or not 0 < row['bytes'] <= MAX_COMPONENT_BYTES
                 or type(row['sha256']) is not str or _HASH.fullmatch(row['sha256']) is None
-                or type(row['identity']) is not list or len(row['identity']) != 6
+                or type(row['identity']) is not list or len(row['identity']) != 5
                 or any(type(item) is not int for item in row['identity'])
                 or row['identity'][2] != row['bytes']):
             raise ConversionError('Invalid selected Calibre core component.')
@@ -189,7 +189,7 @@ def _validate_selection(value):
 
 
 def _admit(selection, deadline):
-    from .office import _remaining
+    from .adapters import _remaining
     value = _validate_selection(selection)
     for row in value['files']:
         _remaining(deadline)
@@ -255,17 +255,16 @@ def _stage_usage(stage, maximum, deadline):
 def _run(args, stage, deadline, *, environment, output=None, output_limit=0, stage_limit=PRIVATE_BYTES):
     """Private adapter child; inherit the existing ingest session / native Job.
 
-    The parent ConversionService holds the selected core until run_process stops
+    The parent ConversionService holds the selected core until _invoke stops
     every descendant, including a leader that exits while a helper remains.
     This function deliberately never creates a new POSIX session.
     """
-    from .office import _remaining
-    with TemporaryFile(dir=stage) as incoming, TemporaryFile(dir=stage) as stdout, TemporaryFile(dir=stage) as stderr:
+    from .adapters import _remaining
+    with TemporaryFile() as stdout, TemporaryFile() as stderr:
         _remaining(deadline)
         _stage_usage(stage, stage_limit, deadline)
-        process = subprocess.Popen([str(arg) for arg in args], executable=str(args[0]),
-            cwd=stage, env=environment,
-            stdin=incoming, stdout=stdout, stderr=stderr, shell=False,
+        process = subprocess.Popen([str(arg) for arg in args], cwd=stage, env=environment,
+            stdin=subprocess.DEVNULL, stdout=stdout, stderr=stderr, shell=False,
             start_new_session=False, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         try:
             while True:
@@ -289,26 +288,8 @@ def _run(args, stage, deadline, *, environment, output=None, output_limit=0, sta
             process.wait()
 
 
-def _version_text(raw):
-    """Read only the bounded CLI identity and its official attribution line."""
-    message = 'The selected executable did not identify a compatible bounded Calibre CLI.'
-    if type(raw) is not bytes or not 0 < len(raw) <= 1024:
-        raise ConversionUnavailable(message)
-    try:
-        lines = raw.decode('utf-8', 'strict').strip().splitlines()
-    except UnicodeError as error:
-        raise ConversionUnavailable(message) from error
-    if (len(lines) not in (1, 2)
-            or not re.fullmatch(r'ebook-convert(?:\.exe)? \(calibre [0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{1,3})?\)', lines[0])
-            or (len(lines) == 2 and lines[1] != 'Created by: Kovid Goyal <kovid@kovidgoyal.net>')):
-        raise ConversionUnavailable(message)
-    return lines[0]
-
-
 def calibre_records(source, data, suffix, budget, deadline, selection):
-    from .office import _remaining
-    if type(data) is not bytes or not 0 < len(data) <= budget.max_source_bytes:
-        raise ConversionError('Selected book bytes exceed the retained input allowance.')
+    from .adapters import _remaining
     _input_header(data, suffix)
     executable = _admit(selection, deadline)
     private = source.parent / 'calibre-private'
@@ -317,37 +298,22 @@ def calibre_records(source, data, suffix, budget, deadline, selection):
     private.mkdir(mode=0o700)
     for name in ('home', 'config', 'cache', 'temporary'):
         (private / name).mkdir(mode=0o700)
-    # CHMLib may require an exclusive native reader on Windows. Keep the
-    # original staged snapshot held by the parent; give the fixed converter
-    # this separate owned copy and verify its exact bytes again after use.
-    native_source = private / ('input' + suffix)
-    with native_source.open('xb') as stream:
-        for start in range(0, len(data), 1024 * 1024):
-            _remaining(deadline)
-            stream.write(data[start:start + 1024 * 1024])
-        stream.flush()
-        os.fsync(stream.fileno())
-    native_identity = file_identity(regular_file(native_source))
     environment = _environment(private, Path(selection['root']))
-    stage_limit = 2 * budget.max_source_bytes + budget.max_text_bytes + PRIVATE_BYTES
+    stage_limit = budget.max_source_bytes + budget.max_text_bytes + PRIVATE_BYTES
     version, _ = _run([executable, '--version'], source.parent, deadline,
                      environment=environment, stage_limit=stage_limit)
-    version = _version_text(version)
+    version = version.decode('utf-8', 'strict').strip()
+    if not re.fullmatch(r'ebook-convert(?:\.exe)? \(calibre [0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{1,3})?\)', version):
+        raise ConversionUnavailable('The selected executable did not identify a compatible bounded Calibre CLI.')
     _admit(selection, deadline)
     output = source.parent / 'calibre-reading.txt'
     if os.path.lexists(output):
         raise ConversionError('Private Calibre output already exists.')
-    _, had_warnings = _run([executable, native_source, output, '--txt-output-encoding=utf-8',
+    _, had_warnings = _run([executable, source, output, '--txt-output-encoding=utf-8',
         '--txt-output-formatting=plain', '--newline=unix', '--max-line-length=0'],
         source.parent, deadline, environment=environment, output=output,
         output_limit=budget.max_text_bytes, stage_limit=stage_limit)
     _admit(selection, deadline)
-    with verified_reader(native_source, expected_identity=native_identity) as stream:
-        def check_deadline():
-            _remaining(deadline)
-            return False
-        if _digest(stream, len(data), check_deadline) != sha256(data).hexdigest():
-            raise ConversionError('The native book input changed during conversion.')
     info = regular_file(output)
     if info.st_nlink != 1 or not 0 < info.st_size <= budget.max_text_bytes:
         raise ConversionError('Selected Calibre produced empty, linked or oversized reading text.')

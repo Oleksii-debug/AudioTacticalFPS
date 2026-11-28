@@ -1,170 +1,165 @@
-"""Actual current reader/Studio host closures; no replacement controller."""
+"""Execute the current narration hook with exact CRLF/UTF-16 selections."""
+import ast
 from pathlib import Path
 from types import SimpleNamespace
-import runpy
 
 import pytest
 
-from carr_library.speech.reading import ReadingDocument
+from carr_library.reader.narration import NarrationStore, encode_project, new_project
 from carr_library.reader.speech_normalization import SpeechOptions
-from carr_library.ui import speech_preparation as ui
+from carr_library.ui import narration_editor, speech_preparation as ui
+from carr_library.ui.live_reading import native_offset, selected_source_offsets
+from tests.spelling.test_reader_hook import NativeText
 
-_base = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'speech' / 'test_pronunciation_reader_hook.py'))
+
+def hook(harness):
+    module = ast.parse(Path(narration_editor.__file__).read_text(encoding='utf-8'))
+    outer = next(node for node in module.body if isinstance(node, ast.FunctionDef)
+                 and node.name == 'open_narration_editor')
+    actual = next(node for node in outer.body if isinstance(node, ast.FunctionDef)
+                  and node.name == 'prepare_reading_speech')
+    template = ast.parse('''
+def factory(harness):
+    controller, store, editor = harness.controller, harness.store, harness.editor
+    dialog, preview, timer = harness.dialog, harness.preview, harness.timer
+    state, speech_factory = harness.flags, harness.factory
+    def capture():
+        if state['text_dirty']:
+            controller.set_text(editor.GetValue())
+            state['text_dirty'] = False
+    def refresh():
+        editor.ChangeValue(controller.pending_text)
+        state['text_dirty'] = False
+    def say(value, **kwargs): harness.messages.append(value)
+    def placeholder(): pass
+    return prepare_reading_speech
+''')
+    body = template.body[0].body
+    index = next(index for index, node in enumerate(body)
+                 if isinstance(node, ast.FunctionDef) and node.name == 'placeholder')
+    body[index] = actual
+    namespace = dict(narration_editor.__dict__)
+    exec(compile(ast.fix_missing_locations(template), narration_editor.__file__, 'exec'), namespace)
+    return namespace['factory'](harness)
 
 
 @pytest.fixture
-def reader(tmp_path, monkeypatch):
-    state, _, _, _ = _base['reader'].__wrapped__(tmp_path, monkeypatch)
-    source = '😀 retained\r\n12 exact middle 5 kg.'
-    state.document = ReadingDocument(source)
-    state.editor.value = source
-    start = source.index('12')
-    first = len(source[:start].encode('utf-16-le')) // 2
-    last = len(source.encode('utf-16-le')) // 2
-    state.editor.selection = (first, last)
-    class Review:
-        def __init__(self, callbacks):
-            self.callbacks, self.alive, self.destroyed = callbacks, True, False
-        def ShowModal(self):
-            state.driver(**self.callbacks)
-        def finish_close(self):
-            self.alive = False
-        def Destroy(self):
-            self.destroyed = True
-    def create(parent, **callbacks):
-        review = Review(callbacks)
-        state.reviews.append(review)
-        return review
-    monkeypatch.setattr(ui, 'create_speech_preparation', create)
-    return state, source, start
+def reader(tmp_path, request):
+    root = tmp_path / 'library'
+    root.mkdir()
+    source = 'Original 😀\r\nKeep 21 кг; e\u0301 and 12 outside.'
+    store = NarrationStore(root)
+    controller = narration_editor.NarrationController(store, new_project(source, title='Reader fixture'))
+    editor = NativeText(source, getattr(request, 'param', False))
+    start = source.index('21')
+    bounds = (start, start + len('21 кг'))
+    editor.SetSelection(native_offset(editor, source, bounds[0]), native_offset(editor, source, bounds[1]))
+    frame = SimpleNamespace(library=SimpleNamespace(root=root), run_job=lambda *a, **k: None)
+    stops, starts = [], []
+    return SimpleNamespace(root=root, source=source, bounds=bounds, store=store, controller=controller,
+        editor=editor, frame=frame, dialog=SimpleNamespace(GetParent=lambda: frame),
+        flags={'closed': False, 'text_dirty': False,
+               'pronunciation_language': '', 'pronunciation_voice': ''}, preview=SimpleNamespace(busy=False),
+        timer=SimpleNamespace(Stop=lambda: stops.append(True), StartOnce=starts.append),
+        stops=stops, starts=starts, factory=None, messages=[])
 
 
-def test_actual_reader_preparation_hook_keeps_unicode_ranges_source_interior_and_one_undo(reader):
-    state, source, start = reader
-    def exercise(*, capture, apply, undo, **kwargs):
-        snapshot = capture()
-        assert snapshot.selection == (start, len(source))
+@pytest.mark.parametrize('reader', [False, True], indirect=True, ids=['crlf-native', 'lf-native'])
+def test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo(reader):
+    accepted = []
+    def opened(parent, **callbacks):
+        assert parent is reader.dialog and callbacks['frame'] is reader.frame
+        snapshot = callbacks['capture']()
+        assert snapshot.text == reader.source and snapshot.selection == reader.bounds
         proposal = ui.prepare_selection(snapshot, snapshot.selection,
-            SpeechOptions(mode='speech', locale='en-US', numbers=True, units=True))
-        accepted, warning = apply(proposal)
-        assert not warning and state.document.text == source[:start] + 'twelve exact middle five kilograms.'
-        offset = state.document.text.index(' exact middle ')
-        assert state.document.source_span(offset, offset + len(' exact middle ')).exact
-        assert state.saved[-1]['schema'] == 'carr.reading-copy.v3'
-        assert undo(accepted) == '' and state.document.text == source
-    state.driver = exercise
-    command, playback = _base['reader_hook'](state)
-    command(preparation=True)
-    assert not state.messages and state.reviews[0].destroyed and state.editor.focused
-    assert playback() == (2, False) and state.document.source_text == source
+            SpeechOptions(mode='speech', locale='uk-UA', numbers=True, units=True))
+        assert proposal.result.text == 'двадцять один кілограм'
+        applied, warning = callbacks['apply'](proposal)
+        expected = reader.source[:reader.bounds[0]] + proposal.result.text + reader.source[reader.bounds[1]:]
+        assert reader.controller.pending_text == expected
+        assert reader.controller.project.original_text == reader.source
+        assert selected_source_offsets(reader.editor, expected) == (reader.bounds[0], reader.bounds[0] + len(proposal.result.text))
+        assert 'Recovery draft saved' in warning
+        retained, _ = reader.store.load(reader.controller.project.id, draft=True)
+        assert retained.current_text == expected
+        callbacks['undo'](applied)
+        assert reader.controller.pending_text == reader.source and len(reader.controller.project.revisions) == 2
+        accepted.append(True)
+    reader.factory = opened
+    hook(reader)()
+    assert accepted == [True] and not reader.messages
+    assert reader.stops == [True] and reader.starts == [1200]
 
 
-@pytest.mark.parametrize('changed', ['library', 'root', 'closed', 'source', 'voice', 'selection'])
-def test_actual_reader_hook_refuses_stale_scope_before_any_apply(reader, tmp_path, changed):
-    state, source, _ = reader
-    def exercise(*, capture, apply, **kwargs):
-        proposal = ui.prepare_selection(capture(), capture().selection,
-            SpeechOptions(mode='speech', locale='en-US', numbers=True))
-        if changed == 'library':
-            state.parent.library = SimpleNamespace(root=state.parent.library.root)
-        elif changed == 'root':
-            path = tmp_path / 'other'; path.mkdir()
-            state.parent.library.root = path
-        elif changed == 'closed':
-            state.parent._closing = True
-        elif changed == 'source':
-            state.authorized = False
-        elif changed == 'voice':
-            state.voice_choice.index = 1
+def test_hook_reports_draft_storage_failure_without_undoing_accepted_text(reader, monkeypatch):
+    accepted = []
+    def opened(parent, **callbacks):
+        snapshot = callbacks['capture']()
+        proposal = ui.prepare_selection(snapshot, snapshot.selection,
+            SpeechOptions(mode='speech', locale='uk-UA', numbers=True, units=True))
+        monkeypatch.setattr(reader.store, 'save', lambda *a, **k: (_ for _ in ()).throw(OSError('disk full')))
+        applied, warning = callbacks['apply'](proposal)
+        assert applied.text == reader.controller.pending_text and 'disk full' in warning
+        assert reader.controller.pending_text != reader.source
+        accepted.append(True)
+    reader.factory = opened
+    hook(reader)()
+    assert accepted == [True] and not reader.messages
+    assert reader.controller.project.original_text == reader.source
+
+
+@pytest.mark.parametrize('change', ['native-text', 'selection', 'revision', 'language', 'voice', 'closed', 'source-revoked'])
+def test_hook_rechecks_exact_live_editor_before_apply(reader, change):
+    def opened(parent, **callbacks):
+        snapshot = callbacks['capture']()
+        proposal = ui.prepare_selection(snapshot, snapshot.selection,
+            SpeechOptions(mode='speech', locale='uk-UA', numbers=True, units=True))
+        if change == 'native-text':
+            reader.editor.ChangeValue('New native edit')
+            reader.flags['text_dirty'] = True
+        elif change == 'selection':
+            reader.editor.SetSelection(0, 1)
+        elif change == 'revision':
+            reader.controller.apply('Independent accepted revision', label='Explicit other edit')
+            reader.editor.ChangeValue(reader.controller.pending_text)
+        elif change == 'language':
+            reader.flags['pronunciation_language'] = 'sk-SK'
+        elif change == 'voice':
+            reader.flags['pronunciation_voice'] = 'reviewed:other-voice'
+        elif change == 'closed':
+            reader.flags['closed'] = True
         else:
-            state.editor.selection = (0, 1)
-        with pytest.raises(ValueError):
-            apply(proposal)
-    state.driver = exercise
-    command, _ = _base['reader_hook'](state)
-    command(preparation=True)
-    assert state.document.text == source and not state.saved
-    assert state.reviews[0].destroyed
+            reader.controller.guard = lambda: (_ for _ in ()).throw(ValueError('Source revoked'))
+        before = encode_project(reader.controller.project)
+        with pytest.raises((ValueError, InterruptedError)):
+            callbacks['apply'](proposal)
+        assert encode_project(reader.controller.project) == before
+    reader.factory = opened
+    hook(reader)()
+    assert not reader.messages
+    assert reader.controller.project.original_text == reader.source
 
 
-def test_actual_studio_service_saves_prepared_line_with_unchanged_other_lines_and_script(tmp_path):
-    module = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'studio' / 'test_pronunciation.py'))
-    app, service, project, draft = module['configured'](tmp_path, clips=False)
-    try:
-        original = draft.document.source_text
-        snapshot = ui.capture_speech(draft.document, (0, len(original)),
-                                    language=draft.role.language, voice_id=draft.role.voice_id)
-        proposal = ui.prepare_selection(snapshot, snapshot.selection,
-            SpeechOptions(mode='speech', locale='en-US', numbers=True, units=True))
-        ui.apply_speech(draft.document, proposal, snapshot)
-        assert draft.document.text == 'Dr. One carries twelve kilograms.'
-        assert service.projects.load(project.id) == project
-        saved = service.save_line(draft)
-        assert saved.after.original_script == project.original_script
-        assert saved.after.roles == project.roles and saved.after.scenes[1:] == project.scenes[1:]
-        assert saved.after.scenes[0].lines[1:] == project.scenes[0].lines[1:]
-        assert saved.after.scenes[0].lines[0].text == draft.document.text
-        assert saved.after.scenes[0].lines[0].source_ref == draft.line.source_ref
-        assert service.undo_line(saved).after.scenes == project.scenes
-    finally:
-        assert app.close_search()
+@pytest.mark.parametrize('failure', ['busy', 'closed', 'wrong-root', 'guard'])
+def test_unavailable_reading_editor_cannot_open_another_preparation(reader, failure):
+    if failure == 'busy':
+        reader.preview.busy = True
+    elif failure == 'closed':
+        reader.flags['closed'] = True
+    elif failure == 'wrong-root':
+        reader.frame.library.root = reader.root.parent
+    else:
+        reader.controller.guard = lambda: (_ for _ in ()).throw(ValueError('Source revoked'))
+    reader.factory = lambda *a, **k: pytest.fail('Unavailable reading owner opened a new preparation')
+    hook(reader)()
+    assert reader.controller.pending_text == reader.source
+    if failure in ('wrong-root', 'guard'):
+        assert reader.messages and reader.starts == [1200]
 
 
-
-def test_actual_studio_preparation_host_uses_existing_worker_and_native_range(tmp_path, monkeypatch):
-    from dataclasses import replace
-    studio = runpy.run_path(str(Path(__file__).resolve().parents[1] / 'studio' / 'test_pronunciation_dialog.py'))
-    fixture = studio['view'].__wrapped__(tmp_path)
-    view = next(fixture)
-    try:
-        dialog = view.dialog
-        original = '😀 12 middle 5 kg.\r\n'
-        line = replace(view.project.scenes[0].lines[0], text=original)
-        project = replace(view.project, revision=2,
-            scenes=(replace(view.project.scenes[0], lines=(line, *view.project.scenes[0].lines[1:])),))
-        dialog.service.projects.save(project, expected_revision=1)
-        dialog.reload(); view.frame.drain()
-        dialog.open_line(); view.frame.drain()
-        first = len('😀 '.encode('utf-16-le')) // 2
-        last = len(original.encode('utf-16-le')) // 2
-        dialog.text.SetSelection(first, last)
-        observed = []
-        class Child:
-            alive = True
-            def __bool__(self): return True
-            def ShowModal(self):
-                snapshot = callbacks['capture']()
-                assert snapshot.selection == (2, len(original))
-                assert snapshot.voice_id == 'fixture:one'
-                def complete(proposal):
-                    assert view.frame.working is False
-                    accepted, warning = callbacks['apply'](proposal)
-                    assert 'local Studio line draft' in warning
-                    assert dialog.draft.document.text == '😀 twelve middle five kilograms.\r\n'
-                    assert dialog.draft.document.source_span(8, 16).exact
-                    callbacks['undo'](accepted)
-                    assert dialog.draft.document.text == original
-                    observed.append(True)
-                assert callbacks['run'](lambda: ui.prepare_selection(snapshot, snapshot.selection,
-                    SpeechOptions(mode='speech', locale='en-US', numbers=True, units=True)),
-                    complete, on_failed=lambda error: pytest.fail(str(error)))
-                view.frame.drain()
-            def finish_close(self): self.alive = False
-            def Destroy(self): self.destroyed = True
-        callbacks = {}
-        def factory(parent, **values):
-            assert parent is dialog and values['cancel'] is view.frame.cancel_event
-            callbacks.update(values)
-            return Child()
-        monkeypatch.setattr(ui, 'create_speech_preparation', factory)
-        assert dialog.buttons['prepare'].IsEnabled()
-        dialog.review(preparation=True)
-        assert observed == [True] and not dialog.draft.dirty
-        assert dialog.service.projects.load(project.id) == project
-        assert all(thread != view.frame.owner for thread in view.frame.worker_threads)
-    finally:
-        try:
-            next(fixture)
-        except StopIteration:
-            pass
-        assert view.frame.library.close_search()
+def test_constructor_failure_restores_existing_autosave_timer(reader):
+    reader.factory = lambda *a, **k: (_ for _ in ()).throw(RuntimeError('Native construction failed'))
+    hook(reader)()
+    assert reader.stops == [True] and reader.starts == [1200]
+    assert reader.messages == ['Native construction failed']
+    assert reader.controller.pending_text == reader.source

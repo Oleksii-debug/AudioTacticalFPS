@@ -8,12 +8,11 @@ import pytest
 
 from carr_library.reader.appearance import (ReaderAppearancePreferences, ReaderFont,
     load_appearance, save_appearance)
-from carr_library.speech.reading import ReadingDocument
+from carr_library.reader.narration import new_project, encode_project
 from carr_library.ui import reader_appearance as ui
 
 
-fixtures = runpy.run_path(str(Path(__file__).parents[1] / 'speech/test_pronunciation_handlers.py'))
-BaseWidget, Sizer = fixtures['Widget'], fixtures['Sizer']
+from tests.spelling._fixtures import Widget as BaseWidget, Sizer
 
 
 class Font:
@@ -98,9 +97,13 @@ def view(tmp_path):
     wx.FontData = wx.ColourData = Data
     wx.FontDialog = wx.ColourDialog = Picker
     owner, control = Widget(), Widget()
-    document = ReadingDocument('Source 😀\r\nReading copy.\nNext paragraph.')
-    control.value, control.selection = document.text, (7, 18)
-    binding = ui.ReaderAppearance(owner, control, state.library, current_library=lambda: state.library,
+    document = new_project('Source 😀\r\nReading copy.\nNext paragraph.')
+    control.value, control.selection = document.current_text, (7, 18)
+    expected_library = state.library
+    def guard():
+        if state.library is not expected_library:
+            raise ValueError('The library changed. Reopen its appearance settings.')
+    binding = ui.ReaderAppearance(owner, control, state.root, guard=guard,
         alive=lambda: not state.closed, report=state.reports.append, wx_module=wx,
         contrast=lambda: state.high_contrast)
     dialog = ui.create_appearance_dialog(binding, binding.snapshot)
@@ -130,14 +133,14 @@ def select_colour(picker):
 
 
 def test_preview_explicit_save_reset_and_reopen_preserve_source_and_selection(view):
-    before = view.document.to_dict(), view.control.value, view.control.selection
+    before = encode_project(view.document), view.control.value, view.control.selection
     view.state.modal = select_font
     view.dialog.on_font()
     assert view.dialog.candidate.font == ReaderFont('Local Test Face', 13.5, 700, 'italic')
     view.state.modal = select_colour
     view.dialog.on_colour('foreground')
     view.dialog.zoom.SetValue(175); view.dialog.on_zoom()
-    assert not saved_path(view).exists() and view.control.font is view.wx.NullFont
+    assert not saved_path(view).exists() and view.control.font is None
     view.dialog.on_save()
     saved = load_appearance(view.state.root)
     assert saved.preferences == view.dialog.candidate
@@ -153,7 +156,7 @@ def test_preview_explicit_save_reset_and_reopen_preserve_source_and_selection(vi
     assert load_appearance(view.state.root).preferences == ReaderAppearancePreferences()
     assert view.control.font is view.wx.NullFont
     assert view.control.foreground is view.control.background is view.wx.NullColour
-    assert (view.document.to_dict(), view.control.value, view.control.selection) == before
+    assert (encode_project(view.document), view.control.value, view.control.selection) == before
 
 
 @pytest.mark.parametrize('kind', ['font', 'foreground', 'background'])
@@ -206,7 +209,7 @@ def test_other_window_save_is_rejected_without_changing_current_view(view):
     saved = save_appearance(view.state.root, ReaderAppearancePreferences(zoom_percent=200), expected_token=None)
     view.dialog.zoom.SetValue(175); view.dialog.on_save()
     assert 'Another window' in view.dialog.status.value
-    assert load_appearance(view.state.root) == saved and view.control.font is view.wx.NullFont
+    assert load_appearance(view.state.root) == saved and view.control.font is None
 
 
 @pytest.mark.parametrize('kind', ['font', 'foreground', 'background'])
@@ -248,10 +251,10 @@ def test_cached_owner_id_ignores_child_events_and_late_bound_handlers(view):
 
 
 def test_published_preferences_keep_truthful_status_after_actual_sync_failure(view, monkeypatch):
-    from carr_library import durable_state
+    from carr_library.audio import jobs
     view.dialog.zoom.SetValue(175)
     def fail(path): raise OSError('Actual state publication already finished.')
-    monkeypatch.setattr(durable_state, 'sync_directory', fail)
+    monkeypatch.setattr(jobs, '_sync_directory', fail)
     view.dialog.on_save()
     assert load_appearance(view.state.root).preferences.zoom_percent == 175
     assert 'saved' in view.dialog.status.value and 'needs attention' in view.dialog.status.value
@@ -263,4 +266,47 @@ def test_stale_library_actions_are_explained_without_storage_or_view_change(view
     view.state.library = SimpleNamespace(root=view.state.root)
     getattr(view.dialog, action)()
     assert 'library changed' in view.dialog.status.value
-    assert not saved_path(view).exists() and view.control.font is view.wx.NullFont
+    assert not saved_path(view).exists() and view.control.font is None
+
+
+def test_root_replacement_rejects_save_even_when_caller_guard_is_unchanged(view, tmp_path):
+    # The current owner can stay alive while its directory is moved by a user.
+    root = view.state.root
+    previous = root.with_name(root.name + '-previous')
+    root.rename(previous)
+    root.mkdir()
+    try:
+        view.dialog.zoom.SetValue(175)
+        view.dialog.on_save()
+        assert 'library changed' in view.dialog.status.value
+        assert not saved_path(view).exists()
+        assert view.control.font is None
+    finally:
+        root.rmdir()
+        previous.rename(root)
+
+
+def test_partial_appearance_construction_destroys_its_created_native_window(view, monkeypatch):
+    created = []
+    original = view.wx.Dialog.__init__
+    def observe(window, *args, **kwargs):
+        original(window, *args, **kwargs)
+        created.append(window)
+    monkeypatch.setattr(view.wx.Dialog, '__init__', observe)
+    def failed(*args, **kwargs):
+        raise RuntimeError('Synthetic native child allocation failure.')
+    monkeypatch.setattr(view.wx, 'ScrolledWindow', failed)
+    with pytest.raises(RuntimeError, match='allocation'):
+        ui.create_appearance_dialog(view.binding, view.binding.snapshot)
+    assert len(created) == 1 and not created[0]
+    assert not saved_path(view).exists()
+
+
+def test_default_load_does_not_read_font_files_or_mutate_native_text(view):
+    assert view.control.font is None
+    assert view.control.foreground is view.control.background is None
+    assert not saved_path(view).exists()
+    before = view.control.value, view.control.selection, encode_project(view.document)
+    view.binding.on_colours(SimpleNamespace(Skip=lambda: None))
+    assert (view.control.value, view.control.selection, encode_project(view.document)) == before
+    assert view.control.font is None

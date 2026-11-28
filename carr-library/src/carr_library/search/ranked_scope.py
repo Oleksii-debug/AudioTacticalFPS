@@ -21,8 +21,10 @@ from uuid import uuid4
 
 from filelock import FileLock, Timeout as LockTimeout
 
-from ..durable_state import _open_json_file, _replace_state, local_path, regular, sync_directory
-from .paging import SearchResources, canonical, select_window
+from ..audio.jobs import _open_json_file
+from ..operations._state import _replace_state, sync_directory
+from ..backup_files import local_path, regular
+from .ranking import SearchResources, canonical, select_window
 from .thematic import _groups, _quote
 
 _APPLICATION_ID = 0x43415253
@@ -79,7 +81,7 @@ def _expected_schema():
 def _configure(db, resources, maximum, check):
     # Main and attached data pages are finite. SQLite cache size is a working
     # allowance, not a claim of a hard process-RSS or OS temporary-file quota.
-    db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, resources.source_characters * 16 + 64 * 1024)
+    db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, min(1_000_000_000, resources.source_characters * 16 + 64 * 1024))
     db.execute("PRAGMA trusted_schema=OFF")
     db.execute("PRAGMA mmap_size=0")
     db.execute("PRAGMA cache_size=-" + str(max(1024, resources.memory_bytes // (8 * 1024))))
@@ -313,8 +315,13 @@ def _sync(index, source_db, catalog, workspace, scope, resources, filters, check
     # Remove no-longer-authorized rows before either MATCH or BM25 is evaluated.
     removed = index.execute("SELECT count(*) FROM source AS s LEFT JOIN current_source AS c "
                             "ON c.id=s.id WHERE c.id IS NULL").fetchone()[0]
-    index.execute("INSERT INTO scoped(scoped,rowid,text) SELECT 'delete',s.id,s.text "
-                  "FROM source AS s LEFT JOIN current_source AS c ON c.id=s.id WHERE c.id IS NULL")
+    # Keep raw FTS payload out of INSERT...SELECT's trigger materialization.
+    with closing(index.execute("SELECT s.id FROM source AS s LEFT JOIN current_source AS c "
+                               "ON c.id=s.id WHERE c.id IS NULL")) as obsolete:
+        for (source_id,) in obsolete:
+            check()
+            index.execute("INSERT INTO scoped(scoped,rowid,text) VALUES('delete',?,"
+                          "(SELECT text FROM source WHERE id=?))", (source_id, source_id))
     index.execute("DELETE FROM source WHERE id NOT IN (SELECT id FROM current_source)")
     changed += removed
     editions = index.execute("SELECT count(*) FROM current_edition").fetchone()[0]

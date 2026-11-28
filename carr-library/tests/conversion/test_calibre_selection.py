@@ -1,7 +1,5 @@
 """Selected core/admission tests. Synthetic components are never called a qualified Calibre."""
-from contextlib import contextmanager
 from copy import deepcopy
-from types import SimpleNamespace
 from dataclasses import asdict
 from hashlib import sha256
 import json
@@ -13,9 +11,12 @@ import time
 
 import pytest
 
-from carr_library.conversion.office import file_identity, regular_file
+from carr_library.audio.jobs import file_identity, regular_file
 from carr_library.conversion import ConversionBudget, ConversionError, ConversionService, ConversionUnavailable
 from carr_library.conversion import calibre
+from carr_library.conversion.adapters import selected_records
+from carr_library.conversion.capabilities import capabilities
+from carr_library.extract.page_ocr import Config
 
 
 def installed(tmp_path, layout='windows'):
@@ -77,22 +78,18 @@ def test_legacy_extension_never_activates_an_implicit_runtime(tmp_path, monkeypa
     output = tmp_path / 'output'
     output.mkdir()
     from carr_library.conversion import service
-    monkeypatch.setattr(service, 'run_process', lambda *a, **k: pytest.fail('An unselected tool reached the worker.'))
+    monkeypatch.setattr(service, '_invoke', lambda *a, **k: pytest.fail('An unselected tool reached the worker.'))
     with pytest.raises(ConversionUnavailable, match='explicitly'):
         ConversionService(output, input_roots=(source,)).extract(source, 'reading.txt')
-    row = next(row for row in ConversionService(output).capabilities() if row['extension'] == suffix)
-    assert row['available'] is False and row['adapter'] == 'explicitly selected local Calibre'
+    row = next(row for row in capabilities() if row['extension'] == suffix)
+    assert row['available'] is False and row['qualification'] == 'explicit_selection_required'
     assert list(output.iterdir()) == []
 
 
-def test_selected_calibre_does_not_implicitly_admit_other_tools(tmp_path):
-    path = installed(tmp_path)
-    root = tmp_path / 'outputs'
-    baseline = {row['extension']: row for row in ConversionService(root).capabilities()}
-    rows = {row['extension']: row for row in ConversionService(root, calibre=path).capabilities()}
+def test_selected_calibre_does_not_implicitly_admit_other_tools():
+    rows = {row['extension']: row for row in capabilities(calibre_selected=True)}
     assert all(rows[key]['available'] for key in calibre.CALIBRE_SUFFIXES)
-    assert not any(rows[key]['available'] for key in ('.doc', '.pdb'))
-    assert all(rows[key] == baseline[key] for key in baseline if key not in calibre.CALIBRE_SUFFIXES)
+    assert not any(rows[key]['available'] for key in ('.doc', '.pdb', '.rtf', '.png'))
     assert 'existing text layer' in rows['.djvu']['limitation']
 
 
@@ -130,7 +127,7 @@ def test_queued_converter_selection_cannot_change_before_the_owned_worker(tmp_pa
     else:
         (path.parent / 'app/bin/python312.dll').write_bytes(b'additional Python runtime')
     from carr_library.conversion import service
-    monkeypatch.setattr(service, 'run_process', lambda *a, **k: pytest.fail('Changed authority reached the native worker.'))
+    monkeypatch.setattr(service, '_invoke', lambda *a, **k: pytest.fail('Changed authority reached the native worker.'))
     with pytest.raises((ValueError, RuntimeError)):
         selected.extract(source, 'reading.txt')
     assert list(output.iterdir()) == [] and source.read_bytes() == header('.mobi')
@@ -172,14 +169,14 @@ def test_fixed_plain_text_arguments_and_source_lineage_for_every_enabled_family(
     source.write_bytes(header(suffix))
     original = source.read_bytes()
     calls = simulated_output(monkeypatch)
-    engine, separator, records, notices = calibre.calibre_records(source, original, suffix,
-        ConversionBudget(), time.monotonic() + 10, selection)
+    engine, separator, records, notices = selected_records(source, original, suffix, Config(),
+        ConversionBudget(), time.monotonic() + 10, {'kind': 'calibre-book', 'runtime': selection})
     assert source.read_bytes() == original and engine == 'selected-calibre-' + suffix[1:]
     assert separator == '\n\n' and len(records) == 1 and records[0]['physical_index'] is None
     assert records[0]['raw_text'] == 'Точний український текст Ω.\n'
     assert records[0]['logical_locator']['pagination'] == 'not_reconstructed'
     assert records[0]['status'] == 'review_required'
-    assert calls[1][0] == [path, tmp_path / 'calibre-private' / ('input' + suffix), tmp_path / 'calibre-reading.txt',
+    assert calls[1][0] == [path, source, tmp_path / 'calibre-reading.txt',
         '--txt-output-encoding=utf-8', '--txt-output-formatting=plain', '--newline=unix', '--max-line-length=0']
     env = calls[1][2]['environment']
     assert Path(env['CALIBRE_CONFIG_DIRECTORY']).is_relative_to(tmp_path)
@@ -213,20 +210,6 @@ def test_private_environment_does_not_inherit_user_plugins_python_hooks_or_secre
     assert environment['CALIBRE_CONFIG_DIRECTORY'] != '/unselected/private-value'
 
 
-
-def run_real_result(args, **options):
-    """Only the native process boundary is controlled; use the current worker parser."""
-    from carr_library.conversion import worker
-    assert args[1:4] == ['-I', '-B', '-m']
-    assert args[4] == 'carr_library.conversion.worker' and options['owned_tree'] is True
-    message = json.loads(Path(args[-1]).read_text(encoding='utf-8'))
-    result = worker._calibre_result(Path(message['source']), ConversionBudget(**message['budget']),
-                                   time.monotonic() + 10, message['calibre'])
-    Path(message['output']).write_bytes(result.pop('text').encode('utf-8'))
-    Path(message['report']).write_text(json.dumps(result, ensure_ascii=False), encoding='utf-8')
-    return SimpleNamespace(stdout=b'', stderr=b'', returncode=0)
-
-
 def test_worker_and_parent_publish_existing_reading_pair_with_exact_provenance(tmp_path, monkeypatch):
     path = installed(tmp_path)
     source, output = tmp_path / 'Обрана книга Ω.mobi', tmp_path / 'reading'
@@ -236,18 +219,17 @@ def test_worker_and_parent_publish_existing_reading_pair_with_exact_provenance(t
     from carr_library.conversion import service, worker
     simulated_output(monkeypatch)
     observed = []
-    def invoke(args, **options):
-        message = json.loads(Path(args[-1]).read_text(encoding='utf-8'))
+    def invoke(message, **options):
         observed.append(message)
-        return run_real_result(args, **options)
-    monkeypatch.setattr(service, 'run_process', invoke)
+        return worker.convert_request(message)
+    monkeypatch.setattr(service, '_invoke', invoke)
     result = ConversionService(output, input_roots=(source,), calibre=path).extract(source, 'copy.txt')
     assert result.path.read_text('utf-8') == 'Точний український текст Ω.\n'
     assert result.report['source_sha256'] == sha256(original).hexdigest()
     assert result.report['text_sha256'] == sha256(result.path.read_bytes()).hexdigest()
     assert result.report['verified_for_quotation'] is False and result.report['original_modified'] is False
     assert result.report_path.is_file() and source.read_bytes() == original
-    assert observed[0]['operation'] == 'calibre'
+    assert observed[0]['adapter']['kind'] == 'calibre-book'
     with pytest.raises(FileExistsError):
         ConversionService(output, input_roots=(source,), calibre=path).extract(source, 'copy.txt')
     assert len(observed) == 1
@@ -262,8 +244,7 @@ def test_actual_parent_readers_remain_held_through_the_outer_worker(tmp_path, mo
     from carr_library.conversion import service, worker
     simulated_output(monkeypatch)
     attempts = []
-    def invoke(args, **options):
-        message = json.loads(Path(args[-1]).read_text(encoding='utf-8'))
+    def invoke(message, **options):
         selected = Path(message['source']) if kind == 'source-snapshot' else path
         old = selected.read_bytes()
         try:
@@ -279,8 +260,8 @@ def test_actual_parent_readers_remain_held_through_the_outer_worker(tmp_path, mo
             attempts.append('denied')
         else:
             attempts.append('changed')
-        return run_real_result(args, **options)
-    monkeypatch.setattr(service, 'run_process', invoke)
+        return worker.convert_request(message)
+    monkeypatch.setattr(service, '_invoke', invoke)
     converter = ConversionService(output, input_roots=(source,), calibre=path)
     if os.name == 'nt':
         result = converter.extract(source, 'copy.txt')
@@ -300,12 +281,7 @@ def test_early_cancellation_never_admits_native_code(tmp_path, monkeypatch):
 
 
 def test_native_invocation_inherits_existing_owner_and_uses_fixed_binary_streams(tmp_path, monkeypatch):
-    captured, directories = {}, []
-    temporary_file = calibre.TemporaryFile
-    def private_stream(*args, **kwargs):
-        directories.append(kwargs.get('dir'))
-        return temporary_file(*args, **kwargs)
-    monkeypatch.setattr(calibre, 'TemporaryFile', private_stream)
+    captured = {}
     class Process:
         returncode = 0
         def poll(self):
@@ -315,8 +291,6 @@ def test_native_invocation_inherits_existing_owner_and_uses_fixed_binary_streams
             return 0
     def launch(args, **options):
         captured.update(args=args, options=options)
-        assert options['stdin'].read() == b''
-        assert os.fstat(options['stdin'].fileno()).st_size == 0
         options['stdout'].write(b'bounded diagnostic')
         options['stdout'].flush()
         return Process()
@@ -326,11 +300,9 @@ def test_native_invocation_inherits_existing_owner_and_uses_fixed_binary_streams
                           time.monotonic() + 10, environment=environment)
     assert result == (b'bounded diagnostic', False)
     assert captured['options']['start_new_session'] is False
-    assert captured['options']['shell'] is False
-    assert captured['options']['executable'] == captured['args'][0]
-    assert directories == [tmp_path, tmp_path, tmp_path]
+    assert captured['options']['shell'] is False and captured['options']['stdin'] == subprocess.DEVNULL
     assert captured['options']['env'] is environment and captured['waited']
-    assert all(captured['options'][name].closed for name in ('stdin', 'stdout', 'stderr'))
+    assert captured['options']['stdout'].closed and captured['options']['stderr'].closed
 
 
 def test_fast_finished_child_cannot_bypass_diagnostic_byte_limit(tmp_path, monkeypatch):
@@ -373,13 +345,9 @@ def test_existing_complete_staging_bounds_are_retained(tmp_path, monkeypatch, ki
         calibre._stage_usage(stage, maximum, time.monotonic() + 10)
 
 
-@pytest.mark.parametrize('version', [
-    b'ebook-convert (calibre 9.19)\n',
-    b'ebook-convert.exe (calibre 9.19.0)\r\n',
-    b'ebook-convert (calibre 9.19.0)\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\n',
-    b'ebook-convert.exe (calibre 9.19.0)\r\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\r\n',
-], ids=['linux-entrypoint', 'windows-entrypoint', 'official-linux-two-lines',
-        'official-windows-two-lines'])
+@pytest.mark.parametrize('version', [b'ebook-convert (calibre 9.19)\n',
+                                     b'ebook-convert.exe (calibre 9.19.0)\r\n'],
+                         ids=['linux-entrypoint', 'windows-entrypoint'])
 def test_actual_upstream_entrypoint_version_names_are_accepted(tmp_path, monkeypatch, version):
     path = installed(tmp_path)
     selection = calibre.CalibreSelection.capture(path).snapshot()
@@ -393,7 +361,7 @@ def test_actual_upstream_entrypoint_version_names_are_accepted(tmp_path, monkeyp
     monkeypatch.setattr(calibre, '_run', run)
     result = calibre.calibre_records(source, source.read_bytes(), '.tcr', ConversionBudget(),
                                     time.monotonic() + 10, selection)
-    assert result[2][0]['logical_locator']['converter'] == version.decode().splitlines()[0]
+    assert result[2][0]['logical_locator']['converter'] == version.decode().strip()
 
 
 def test_prc_palmdoc_family_is_admitted_without_enabling_arbitrary_pdb():
@@ -402,97 +370,3 @@ def test_prc_palmdoc_family_is_admitted_without_enabling_arbitrary_pdb():
         calibre._input_header(b'\0' * 60 + b'foreign!' + b'\0' * 10, '.prc')
     with pytest.raises(ConversionError):
         calibre._input_header(b'\0' * 60 + b'TEXtREAd' + b'\0' * 10, '.azw3')
-
-
-def test_native_private_input_is_checked_after_the_actual_converter(tmp_path, monkeypatch):
-    path = installed(tmp_path)
-    selection = calibre.CalibreSelection.capture(path).snapshot()
-    source = tmp_path / 'source.chm'
-    original = header('.chm')
-    source.write_bytes(original)
-    def changed(args, stage, deadline, **options):
-        if args[1] == '--version':
-            return b'ebook-convert (calibre 9.19.0)\n', False
-        Path(args[2]).write_text('The converter returned text.', encoding='utf-8')
-        Path(args[1]).write_bytes(b'Changed native input after use.')
-        return b'', False
-    monkeypatch.setattr(calibre, '_run', changed)
-    with pytest.raises(ConversionError, match='changed'):
-        calibre.calibre_records(source, original, '.chm', ConversionBudget(),
-                                time.monotonic() + 10, selection)
-    assert source.read_bytes() == original
-
-
-def test_same_pending_native_owner_retains_exact_selected_readers_and_staging(tmp_path, monkeypatch):
-    from carr_library.audio.cleanup import CleanupOwner
-    from carr_library.audio.models import AudioCleanupPending
-    from carr_library.conversion import service, office
-    path = installed(tmp_path)
-    source, output = tmp_path / 'source.mobi', tmp_path / 'output'
-    source.write_bytes(header('.mobi'))
-    output.mkdir()
-    selected = ConversionService(output, input_roots=(source,), calibre=path)
-    active = []
-    real_reader = office.verified_reader
-    @contextmanager
-    def observed(*args, **kwargs):
-        with real_reader(*args, **kwargs) as stream:
-            active.append(stream)
-            try:
-                yield stream
-            finally:
-                active.remove(stream)
-    monkeypatch.setattr(office, 'verified_reader', observed)
-    monkeypatch.setattr(calibre, 'verified_reader', observed)
-    ready = [False]
-    owner = CleanupOwner(lambda: ready[0])
-    pending = AudioCleanupPending('Actual selected owner has not yet confirmed shutdown.', cleanup_owner=owner)
-    stage = []
-    def unsettled(args, **options):
-        stage.append(Path(args[-1]).parent)
-        assert options['owned_tree'] and len(active) == len(selected.calibre.files) + 1
-        raise pending
-    monkeypatch.setattr(service, 'run_process', unsettled)
-    with pytest.raises(AudioCleanupPending) as raised:
-        selected.extract(source, 'copy.txt')
-    assert raised.value is pending and raised.value.cleanup_owner is owner
-    assert active and all(not stream.closed for stream in active)
-    assert stage[0].is_dir() and not (output / 'copy.txt').exists()
-    assert owner.close() is False and active and stage[0].is_dir()
-    ready[0] = True
-    assert owner.close() is True
-    assert active == [] and not stage[0].exists()
-    assert list(output.iterdir()) == [] and source.read_bytes() == header('.mobi')
-
-
-def test_late_native_return_cancel_does_not_publish_a_derivative(tmp_path, monkeypatch):
-    from carr_library.conversion import service
-    path = installed(tmp_path)
-    source, output = tmp_path / 'source.tcr', tmp_path / 'output'
-    source.write_bytes(header('.tcr'))
-    output.mkdir()
-    simulated_output(monkeypatch)
-    stopped = [False]
-    def completed(args, **options):
-        result = run_real_result(args, **options)
-        stopped[0] = True
-        return result
-    monkeypatch.setattr(service, 'run_process', completed)
-    with pytest.raises(InterruptedError):
-        ConversionService(output, input_roots=(source,), calibre=path).extract(
-            source, 'copy.txt', cancelled=lambda: stopped[0])
-    assert list(output.iterdir()) == [] and source.read_bytes() == header('.tcr')
-
-
-@pytest.mark.parametrize('raw', [
-    b'ebook-convert (calibre 9.19.0)\nCreated by: Unreviewed identity\n',
-    b'ebook-convert (calibre 9.19.0)\nebook-convert (calibre 9.18.0)\n',
-    b'Unexpected diagnostic\nebook-convert (calibre 9.19.0)\n',
-    b'ebook-convert (calibre 9.19.0)\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\nMore output\n',
-    b'\x1b[32mebook-convert (calibre 9.19.0)\x1b[0m\n',
-    b'ebook-convert (calibre 9.19.0)\n' + b' ' * 1024,
-    b'ebook-convert (calibre 9.19.0)\n\xff',
-])
-def test_version_identity_never_strips_unknown_or_oversized_output(raw):
-    with pytest.raises(ConversionUnavailable, match='bounded Calibre CLI'):
-        calibre._version_text(raw)

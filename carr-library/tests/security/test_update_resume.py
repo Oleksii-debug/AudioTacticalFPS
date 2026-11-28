@@ -14,7 +14,7 @@ import pytest
 import carr_library
 from tuf.api.exceptions import RepositoryError
 
-from carr_library import durable_state
+from carr_library.audio import jobs
 from carr_library.security._files import TrustError, json_bytes
 from carr_library.security.download_state import PausedDownload
 from carr_library.security.updates import LocalRepositoryClient, require_verified_package
@@ -63,7 +63,7 @@ def test_pause_restart_and_resume_use_real_tuf_and_exact_retained_source_offset(
     with pytest.raises(TrustError, match='verified package'):
         require_verified_package(partial)
     calls, positions = [], []
-    actual = durable_state._open_json_file
+    actual = jobs._open_json_file
     class Observed:
         def __init__(self, stream):
             self.stream = stream
@@ -83,7 +83,7 @@ def test_pause_restart_and_resume_use_real_tuf_and_exact_retained_source_offset(
     def opened(path):
         stream = actual(path)
         return Observed(stream) if Path(path) == original else stream
-    monkeypatch.setattr(durable_state, '_open_json_file', opened)
+    monkeypatch.setattr(jobs, '_open_json_file', opened)
     package = reopened.download(repository.root, review.target, reviewed_sha256=review.sha256,
                                 resume=True, paused=lambda: False)
     assert require_verified_package(package) is package

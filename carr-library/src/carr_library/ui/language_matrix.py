@@ -32,22 +32,37 @@ class InstalledVoiceInventory:
     enumerated_at: str
 
 
+def _voice_registry(library):
+    # Use the Studio's actual configured adapter boundary and verified runtime.
+    # Construction and filtering never call this explicit refresh helper.
+    from .audio_studio import StudioController
+    return StudioController(private_root=library.root)._registry()
+
+
 def collect_installed_voices(library, *, cancelled=lambda: False):
     """Explicit local registry enumeration only; no synthesis or tag matching."""
     if cancelled():
         raise InterruptedError("Installed voice inventory cancelled.")
-    from ..runtime_settings import voice_registry
-    registry = voice_registry(Path(library.root) / "state", cancelled=cancelled)
-    try:
-        if cancelled():
-            raise InterruptedError("Installed voice inventory cancelled after the bounded adapter probe.")
-        voices = tuple(registry.voices())
-        notices = tuple(registry.notices)
-        if len(voices) > 10_000 or len(notices) > 1000 or any(not isinstance(item, str) or len(item) > 4000 for item in notices):
-            raise ValueError("The local voice inventory exceeds its metadata limits.")
-        return InstalledVoiceInventory(voices, notices, datetime.now(timezone.utc).isoformat(timespec="seconds"))
-    finally:
-        registry.close()
+    registry = _voice_registry(library)
+    if cancelled():
+        raise InterruptedError("Installed voice inventory cancelled after the bounded adapter probe.")
+    voices = tuple(registry.voices(refresh=True, cancelled=cancelled))
+    raw_notices = tuple(registry.notices)
+    if len(raw_notices) > 1000:
+        raise ValueError("The local voice inventory exceeds its metadata limits.")
+    notices = []
+    for notice in raw_notices:
+        if isinstance(notice, str):
+            notices.append(notice)
+        elif (isinstance(notice, dict) and isinstance(notice.get("engine"), str)
+                and isinstance(notice.get("reason"), str)):
+            notices.append(notice["engine"] + ": " + notice["reason"])
+        else:
+            raise ValueError("The configured voice adapter returned invalid notice metadata.")
+    notices = tuple(notices)
+    if len(voices) > 10_000 or len(notices) > 1000 or any(not isinstance(item, str) or len(item) > 4000 for item in notices):
+        raise ValueError("The local voice inventory exceeds its metadata limits.")
+    return InstalledVoiceInventory(voices, notices, datetime.now(timezone.utc).isoformat(timespec="seconds"))
 
 
 class LanguageMatrixController:
@@ -119,8 +134,8 @@ class LanguageMatrixController:
                  "No automatic language bindings were made."]
         for number, voice in enumerate(self.inventory.voices, 1):
             lines.extend(("", f"{number}. {voice.name}", f"Engine: {voice.engine}",
-                          f"Adapter-declared language: {voice.language}",
-                          "Declared controls: " + (", ".join(voice.capabilities) or "None"),
+                          f"Adapter-declared languages: {', '.join(voice.languages) or 'Not declared'}",
+                          "Declared controls: " + (", ".join(voice.controls) or "None"),
                           "License notice: " + voice.license))
         if self.inventory.notices:
             lines.extend(("", "Adapter notices", *self.inventory.notices))
@@ -160,10 +175,6 @@ def _native_dialog_type():
         def __init__(self, parent, controller):
             super().__init__(parent, title="Languages and capability evidence", size=(960, 760),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-            self._native_id = self.GetId()
-            self._host = parent
-            self._cancel_event = parent.cancel_event
-            self._destroy_requested = False
             self.controller = controller
             self.rows = ()
             self._alive = True
@@ -230,7 +241,6 @@ def _native_dialog_type():
             self.SetMinSize((740, 540))
             self.SetEscapeId(wx.ID_CANCEL)
             self.Bind(wx.EVT_CLOSE, self.close)
-            self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
             self.search.Bind(wx.EVT_TEXT, self.filter)
             self.search.Bind(wx.EVT_TEXT_ENTER, self.filter)
             for control in (self.regions, self.capabilities, self.status_filter):
@@ -240,8 +250,6 @@ def _native_dialog_type():
             self.search.SetFocus()
 
         def filter(self, event=None):
-            if not self._alive:
-                return
             try:
                 r, c, s = self.regions.GetSelection(), self.capabilities.GetSelection(), self.status_filter.GetSelection()
                 self.rows = self.controller.filter(self.search.GetValue(),
@@ -264,8 +272,6 @@ def _native_dialog_type():
                 self.status.ChangeValue("Could not apply language filters. " + str(error))
 
         def select(self, event=None):
-            if not self._alive:
-                return
             index = self.languages.GetSelection()
             if 0 <= index < len(self.rows):
                 self.controller.select(self.rows[index].language.id)
@@ -273,8 +279,6 @@ def _native_dialog_type():
                 self.details.SetInsertionPoint(0)
 
         def refresh(self, event=None):
-            if not self._alive:
-                return
             if self.pending:
                 return
             self.pending = True
@@ -303,42 +307,24 @@ def _native_dialog_type():
                     self.status.ChangeValue("Voice inventory was not updated. " + str(error))
 
             try:
-                request_voice_inventory(self._host, self.controller, completed=completed, failed=failed)
+                request_voice_inventory(self.GetParent(), self.controller, completed=completed, failed=failed)
             except Exception as error:
                 failed(error)
 
         def cancel(self, event=None):
-            if not self._alive:
-                return
             if self.pending:
-                self._cancel_event.set()
+                self.GetParent().cancel_event.set()
                 self.status.ChangeValue("Cancellation requested. The current bounded adapter probe must finish or reach its time limit.")
 
         def close(self, event=None):
-            if not self._alive:
-                return
             self.shutdown()
-            if self and self.IsModal():
+            if self.IsModal():
                 self.EndModal(wx.ID_CANCEL)
 
         def shutdown(self):
-            if not getattr(self, '_alive', False):
-                return
             self._alive = False
             if self.pending:
-                self._cancel_event.set()
-
-        def on_destroy(self, event):
-            if event.GetId() == self._native_id:
-                self.shutdown()
-            event.Skip()
-
-        def Destroy(self):
-            self.shutdown()
-            if getattr(self, '_destroy_requested', False) or not self:
-                return False
-            self._destroy_requested = True
-            return super().Destroy()
+                self.GetParent().cancel_event.set()
 
     return LanguageMatrixDialog
 
@@ -352,17 +338,15 @@ def show_language_matrix(frame):
         dialog = _native_dialog_type()(frame, controller)
         dialog.ShowModal()
     except Exception as error:
-        if frame and not getattr(frame, '_closing', False):
-            frame.report("Language evidence view could not open. " + str(error))
+        frame.report("Language evidence view could not open. " + str(error))
     finally:
         if dialog is not None:
             dialog.shutdown()
-            if dialog:
-                dialog.Destroy()
+            dialog.Destroy()
 
 
 def install_language_actions(frame):
-    """Add the read-only evidence command to the native Voice menu."""
+    """Add the read-only evidence command to the existing native Audio menu."""
     if getattr(frame, "_carr_language_actions_installed", False):
         return
     import wx
@@ -370,7 +354,7 @@ def install_language_actions(frame):
     if bar is None:
         raise ValueError("Install the native menu bar before language actions.")
     menu = None
-    for title in ("Voice", "Help"):
+    for title in ("Audio", "Voice", "Help"):
         for index in range(bar.GetMenuCount()):
             if bar.GetMenuLabel(index).replace("&", "") == title:
                 menu = bar.GetMenu(index)
@@ -380,11 +364,12 @@ def install_language_actions(frame):
     if menu is None:
         menu = wx.Menu()
         bar.Append(menu, "Languages")
-    elif menu.GetMenuItemCount():
+    elif menu.GetMenuItems():
         menu.AppendSeparator()
     item = menu.Append(wx.ID_ANY, "Languages and capability evidence...")
     frame.Bind(wx.EVT_MENU, lambda event: show_language_matrix(frame), item)
     from .command_registry import CommandSpec
     from .keyboard_settings import register_menu_command
-    register_menu_command(frame, CommandSpec("voice.languages", "Languages and capability evidence"), item)
+    register_menu_command(frame,
+        CommandSpec("audio.language_evidence", "Languages and capability evidence", "main"), item)
     frame._carr_language_actions_installed = True

@@ -1,12 +1,18 @@
 """Real local Git commits and wheel archives for source/artifact identity."""
 import base64
 import csv
-from hashlib import sha256
+from hashlib import sha1, sha256
 import importlib.util
 import io
 import os
 from pathlib import Path
+import shutil
+import stat
 import subprocess
+import sys
+import tarfile
+from tempfile import TemporaryDirectory
+import tomllib
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import pytest
@@ -78,10 +84,8 @@ def wheel(tmp_path, payload, *, record_mutation=None, extra=None):
     csv.writer(output, lineterminator='\n').writerows(rows)
     with ZipFile(path, 'w', ZIP_DEFLATED) as archive:
         for name, data in payload.items():
-            # ZipInfo's constructor replaces OS separators on Windows. Keep
-            # deliberately unsafe fixture names in the actual archive bytes,
-            # so path tests exercise the verifier rather than a RECORD mismatch
-            # caused by the fixture writer silently sanitizing the member name.
+            # Keep deliberately unsafe raw names on Windows too; ZipInfo's
+            # constructor otherwise changes backslashes before RECORD checks.
             info = ZipInfo('fixture-placeholder')
             info.filename = info.orig_filename = name
             info.compress_type = ZIP_DEFLATED
@@ -209,3 +213,162 @@ def test_metadata_identity_and_entry_points_are_bound_to_committed_project(sourc
     payload['fixture_application-1.0.dist-info/entry_points.txt'] = b'[console_scripts]\nfixture-app = wrong:main\n'
     with pytest.raises(ValueError, match='entry points'):
         verifier.verify_application_wheel(wheel(tmp_path, payload), repo, first)
+
+
+def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_path):
+    # Copy only tracked public sources. Never build alongside a user's models,
+    # books, recordings or a previous egg-info manifest in their checkout.
+    tracked = subprocess.check_output(
+        ['git', 'ls-files', '-z', '--', '.'], cwd=ROOT, timeout=30,
+    ).decode('utf-8').split('\0')[:-1]
+    assert 0 < len(tracked) < 10000
+    with TemporaryDirectory(prefix='carr-sdist-', dir=tmp_path) as directory:
+        project = Path(directory) / 'source'
+        project.mkdir()
+        total = 0
+        for name in tracked:
+            relative = Path(name)
+            assert not relative.is_absolute() and '..' not in relative.parts
+            source_path = ROOT / relative
+            info = source_path.lstat()
+            assert stat.S_ISREG(info.st_mode), name
+            total += info.st_size
+            assert total <= 64 * 1024 * 1024
+            destination = project / relative
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source_path, destination)
+
+        configuration = tomllib.loads((project / 'pyproject.toml').read_text('utf-8'))
+        admitted, _ = verifier._inventory(
+            configuration, {f'carr-library/{name}': None for name in tracked},
+        )
+        required = {name.removeprefix('carr-library/') for name in admitted.values()}
+        required.update(configuration['project']['license-files'])
+        required.update({
+            'scripts/ci_check.py',
+            'scripts/ocr_catalog_smoke.py',
+            'scripts/windows_academic_smoke.py',
+            'scripts/windows_audio_smoke.py',
+            'scripts/windows_installer_launchers_smoke.py',
+            'scripts/windows_ocr_languages_smoke.py',
+            'scripts/windows_v3_reading_smoke.py',
+            'bootstrap/semantic_compat/test_probe.py',
+            'bootstrap/semantic_compat/probe.py',
+            'src/carr_library/extract/ocr-model-catalog.json',
+        })
+        required.update(name for name in tracked
+                        if name.startswith('scripts/') and name.endswith('.py'))
+        assert required <= set(tracked)
+
+        # Synthetic untracked payloads exercise the real manifest exclusion;
+        # they contain no user data and are removed with this temporary tree.
+        excluded = {
+            'private-books/synthetic-private.txt',
+            'models/synthetic-model.safetensors',
+            'audio-renders/synthetic-output.wav',
+            'scripts/synthetic-recording.wav',
+            'scripts/__pycache__/synthetic.pyc',
+            'bootstrap/semantic_compat/synthetic-model.onnx',
+            'src/carr_library/audio/synthetic-recording.wav',
+        }
+        for name in excluded:
+            destination = project / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(b'Synthetic exclusion fixture.\n')
+        environment = dict(os.environ, PIP_NO_INDEX='1', PYTHONNOUSERSITE='1')
+        with (project / 'build.log').open('wb+') as log:
+            result = subprocess.run(
+                [sys.executable, '-I', '-c',
+                 'from setuptools.build_meta import build_sdist; build_sdist("dist")'],
+                cwd=project, env=environment, stdout=log, stderr=subprocess.STDOUT,
+                timeout=90, check=False,
+            )
+            log.seek(max(0, log.tell() - 8000))
+            assert result.returncode == 0, log.read().decode('utf-8', errors='replace')
+        archives = list((project / 'dist').glob('*.tar.gz'))
+        assert len(archives) == 1
+        assert archives[0].stat().st_size <= 16 * 1024 * 1024
+        with tarfile.open(archives[0], 'r:gz') as archive:
+            members = archive.getmembers()
+            assert len(members) < 10000
+            assert sum(member.size for member in members) <= 64 * 1024 * 1024
+            assert all(member.isdir() or member.isfile() for member in members)
+            names = {member.name.partition('/')[2] for member in members if member.isfile()}
+            assert required <= names, sorted(required - names)
+            assert not excluded.intersection(names)
+            for member in members:
+                name = member.name.partition('/')[2]
+                if name in required:
+                    assert archive.extractfile(member).read() == (project / name).read_bytes(), name
+
+
+        # A source archive intentionally contains development helpers. Building
+        # the installed wheel from that same manifest must admit only declared
+        # packages/data, even after egg-info has recorded the wider sdist tree.
+        with (project / 'wheel-build.log').open('wb+') as log:
+            result = subprocess.run(
+                [sys.executable, '-I', '-c',
+                 'from setuptools.build_meta import build_wheel; build_wheel("wheels")'],
+                cwd=project, env=environment, stdout=log, stderr=subprocess.STDOUT,
+                timeout=90, check=False,
+            )
+            log.seek(max(0, log.tell() - 8000))
+            assert result.returncode == 0, log.read().decode('utf-8', errors='replace')
+        wheels = list((project / 'wheels').glob('*.whl'))
+        assert len(wheels) == 1
+        with ZipFile(wheels[0]) as archive:
+            runtime_names = {name for name in archive.namelist()
+                             if '.dist-info/' not in name and not name.endswith('/')}
+            assert runtime_names == set(admitted), sorted(runtime_names.symmetric_difference(admitted))
+            for destination, source_name in admitted.items():
+                assert archive.read(destination) == (project / source_name.removeprefix('carr-library/')).read_bytes()
+            assert not excluded.intersection(archive.namelist())
+
+
+def _git_blob_identity(raw):
+    return sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest()
+
+
+def test_development_version_matches_package_and_build_metadata():
+    import carr_library
+    from packaging.version import Version
+    project = tomllib.loads((ROOT / 'pyproject.toml').read_text(encoding='utf-8'))
+    version = project['project']['version']
+    assert version == carr_library.__version__ == '0.2.0.dev3'
+    assert Version(version).is_devrelease
+    assert Version(version) > Version('0.2.0.dev2')
+
+
+@pytest.mark.parametrize('prefix,count,original_blob', [
+    ('windows', 17, '35ea070d13a7d9ed4b097215a5b02353e742711a'),
+    ('windows-semantic', 53, 'd899c6fffe7452412ef05e42f1f840c47e4cfa99'),
+], ids=['base-17', 'semantic-53'])
+def test_development_sbom_relabels_only_root_identity_and_document_revision(
+        prefix, count, original_blob):
+    import json
+    import carr_library
+    path = ROOT / 'packaging' / (prefix + '-sbom.cdx.json')
+    raw = path.read_bytes()
+    document = json.loads(raw)
+    root = document['metadata']['component']
+    assert document['version'] == 4
+    assert root['version'] == carr_library.__version__
+    assert root['bom-ref'] == 'universal-research-library-runtime-1@' + carr_library.__version__
+    assert len(document['components']) == count
+    assert sum(row['ref'] == root['bom-ref'] for row in document['dependencies']) == 1
+    assert raw.count(carr_library.__version__.encode()) == 3
+    # The entire prior dependency inventory, hashes, licenses, graph, serial
+    # number and original generation timestamp remain exact. Only the root
+    # association and document revision are changed; no uv rerun is implied.
+    original = raw.replace(carr_library.__version__.encode(), b'0.2.0.dev1')
+    original = original.replace(b'  "version": 4,\n', b'  "version": 3,\n', 1)
+    assert _git_blob_identity(original) == original_blob
+
+
+@pytest.mark.parametrize('relative,original_blob', [
+    ('windows-cp311.lock', '5e906b9500636d4e580609b50af7c486de8058a0'),
+    ('windows-semantic-cp311.lock', '3d2103dff105fd1acbfba5459aaa87225c2c53e1'),
+    ('audio-runtime/source-lock.json', '53ab236497ca4644713a86714317198853ac9e17'),
+], ids=['base-17-lock', 'semantic-53-lock', 'full-ffmpeg-9.1'])
+def test_development_version_preserves_exact_runtime_input_pins(relative, original_blob):
+    assert _git_blob_identity((ROOT / 'packaging' / relative).read_bytes()) == original_blob

@@ -22,9 +22,17 @@ from time import monotonic, sleep
 from types import SimpleNamespace as N
 import traceback
 
-from carr_library.academic_integration import word_com as word
-from carr_library.academic_integration.documents import (
-    CitationParagraph, _citation_xml, _read_citation_xml, read_citation_docx, export_citation_docx)
+from carr_library.citations import word_com as word
+from carr_library.citations.documents import (
+    CitationParagraph, SCHEMA, _citation_xml, _read_citation_xml, read_citation_docx, citation_document)
+
+def _helper():
+    path = Path(__file__).with_name('windows_speech_preparation_smoke.py')
+    spec = importlib.util.spec_from_file_location('_current_word_owned_modals', path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
 
 class ControlledDocument:
     """Only Word is controlled; real source checks, CSL and publication run."""
@@ -108,66 +116,43 @@ class ControlledApplication:
 
 
 
-def _sibling(name, label):
-    path = Path(__file__).with_name(name)
-    spec = importlib.util.spec_from_file_location(label, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--native-child', action='store_true', help=argparse.SUPPRESS)
-    args = parser.parse_args()
     if os.name != 'nt':
-        print(json.dumps(dict(schema='carr-native-word-controls/1', status='NOT_RUN',
-            reason='Actual Windows desktop is required.', checks=0)), flush=True)
-        return 77
-    if not args.native_child:
-        from carr_library.audio.models import AudioBudget
-        from carr_library.audio.process import run_process
-        result = run_process(
-            [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()), '--native-child'],
-            budget=AudioBudget(timeout=360, max_log_bytes=2 * 1024 * 1024),
-            owned_tree=True, allow_failure=True)
-        sys.stdout.write(result.stdout.decode('utf-8', errors='replace')); sys.stdout.flush()
-        sys.stderr.write(result.stderr.decode('utf-8', errors='replace')); sys.stderr.flush()
-        return result.returncode
+        raise RuntimeError('Actual current Word-controls acceptance requires Windows.')
     faulthandler.dump_traceback_later(330, exit=True)
     from carr_library.native_runtime import activate_bundled_runtime
     runtime = activate_bundled_runtime()
     try:
         return _native()
     finally:
-        try:
-            if runtime is not None:
-                runtime.close()
-        finally:
-            faulthandler.cancel_dump_traceback_later()
-
+        faulthandler.cancel_dump_traceback_later()
+        if runtime is not None:
+            runtime.close()
 
 def _native():
     import ctypes
     from ctypes import wintypes
     import wx
-    from carr_library import application, durable_state
+    from carr_library import application, backup_files as durable_state
     from carr_library.application import LibraryApp
-    from carr_library.academic_integration import documents, formatting, regeneration
-    from carr_library.ui import desktop_app, academic_library_dialog, citation_formatting
+    from carr_library.citations import documents, csl as formatting, regeneration
+    from carr_library.ui import desktop_app, academic_library_dialog, citation_styles_dialog as citation_formatting
     from carr_library.ui import word_citations_dialog as word_ui
     from carr_library.citations import bibliography_workbench
     from carr_library.research import export_file
 
-    binding = _sibling('windows_publishing_smoke.py', '_word_controls_bindings')
-    helpers = _sibling('windows_speech_preparation_smoke.py', '_word_controls_owned_modals')
+    helpers = _helper()
+    helper_path = Path(__file__).with_name('windows_speech_preparation_smoke.py').resolve(strict=True)
+    helper_hash = sha256(helper_path.read_bytes()).hexdigest()
     selected = (application, durable_state, documents, formatting, regeneration, word,
         desktop_app, academic_library_dialog, citation_formatting, word_ui,
         bibliography_workbench, export_file)
-    before = binding.verify_installed_sources(*selected)
-    paths = tuple(Path(__file__).with_name(name) for name in (
-        Path(__file__).name, 'windows_publishing_smoke.py', 'windows_speech_preparation_smoke.py'))
-    scripts = {str(p.resolve()): sha256(p.read_bytes()).hexdigest() for p in paths}
+    origins = {module.__name__: str(Path(module.__file__).resolve()) for module in selected}
+    if any('site-packages' not in {p.casefold() for p in Path(path).parts}
+           for path in origins.values()):
+        raise AssertionError('Every selected current owner must be imported from the installed wheel.')
+    before = {name: sha256(Path(path).read_bytes()).hexdigest() for name, path in origins.items()}
+    script_hash = sha256(Path(__file__).read_bytes()).hexdigest()
     checks, errors, records, bridges, applications, originals = [], [], [], [], [], []
     frame = timer = failure_handler = None
     state = N(waiting=None, description='', entered=False, finished=False,
@@ -191,7 +176,7 @@ def _native():
         try:
             formatter = state.formatter
             result['formatter_native_alive'] = bool(formatter)
-            result['formatter_owner_alive'] = getattr(formatter, '_alive', None)
+            result['formatter_owner_alive'] = getattr(formatter, 'alive', None)
             if formatter:
                 result.update(formatter_modal=formatter.IsModal(),
                     formatter_shown=formatter.IsShown(),
@@ -258,11 +243,12 @@ def _native():
             return ()
         return (N(dialog=chosen, close=lambda value=chosen: value.EndModal(wx.ID_CANCEL)),)
 
+
     abort = helpers._OwnedModalAbort(wx, gui, owners, failed)
-    def select_failure(value):
+    def select_failure_handler(value):
         nonlocal failure_handler
         failure_handler = value
-    helpers._nested_modal_failure_acceptance(wx, gui, check, select_failure)
+    helpers._nested_modal_failure_acceptance(wx, gui, check, select_failure_handler)
 
     def pump(predicate, message, seconds=8):
         deadline = monotonic() + seconds
@@ -355,6 +341,8 @@ def _native():
     gui.SetTopWindow(frame)
     frame._open_workspace(workspace)
     desktop_executor = frame.executor
+    academic_dialog = academic_library_dialog.create_academic_dialog(frame, academic, executor=desktop_executor)
+    academic_dialog.Show()
     real_factory, real_bridge, real_picker = word_ui.create_word_citations_dialog, word_ui.WordBridge, wx.FileDialog
 
     def after_apply():
@@ -367,14 +355,16 @@ def _native():
             if not hold.release.wait(90):
                 raise TimeoutError('The disclosed external host result hold was not released.')
 
-    def controlled_bridge(controller, snapshot, result):
+    def controlled_bridge(workbench, preview):
         # This creates only the synthetic external host. All production library,
         # CSL, typed bridge and publication logic below remains unchanged.
         index = len(bridges)
         source = root / ('original-' + str(index) + '.docx')
-        export_citation_docx(result, source,
-            paragraphs=[CitationParagraph('Untouched synthetic body 😀', tuple(
-                citation.cluster_id for citation in result.citations))])
+        rows, _ = bibliography_workbench.records_for_style(
+            workbench.check(preview), name_mode=preview.name_mode)
+        source.write_bytes(citation_document(rows, style=preview.style, locale=preview.locale,
+            paragraphs=[CitationParagraph('Untouched synthetic body 😀',
+                                           tuple(preview.result.citation_ids))]))
         source = durable_state.local_path(source, exists=True)
         originals.append((source, source.read_bytes()))
         host = ControlledApplication(source)
@@ -388,7 +378,7 @@ def _native():
         @contextmanager
         def connector():
             yield host
-        bridge = word.WordBridge(controller, snapshot, result, connector=connector)
+        bridge = word.WordBridge(workbench, preview, connector=connector)
         bridges.append(bridge)
         return bridge
 
@@ -397,9 +387,9 @@ def _native():
         # require the actual native death below, before any host connection.
         native_state('word-factory-entry')
         check('Word dialog opens after formatter modal return and owner withdrawal',
-              titled('Format bibliography and citations') is None
+              titled('Citation styles and bibliography') is None
               and state.formatter is not None
-              and not state.formatter._alive and state.formatter_destroy_returned
+              and not state.formatter.alive and state.formatter_destroy_returned
               and (not state.formatter or not state.formatter.IsModal()))
         dialog = real_factory(parent, *arguments, **options)
         record = N(dialog=dialog, native_id=dialog.GetId(), deaths=[])
@@ -428,14 +418,14 @@ def _native():
     def launch_formatter():
         state.returned = False
         try:
-            citation_formatting.show_citation_formatter(frame)
+            academic_dialog.on_styles()
         finally:
             state.returned = True
 
-    def launch_word(controller, snapshot, result):
+    def launch_word(workbench, preview):
         state.returned = False
         try:
-            word_ui.show_word_citations(frame, controller, snapshot, result)
+            word_ui.show_word_citations(academic_dialog, workbench, preview)
         finally:
             state.returned = True
 
@@ -443,9 +433,9 @@ def _native():
         yield waiting(lambda: frame.active is not None and frame.active[0] == workspace and not frame.working,
                       'The real desktop did not open its captured workspace.')
         wx.CallAfter(launch_formatter)
-        yield waiting(lambda: titled('Format bibliography and citations') is not None,
+        yield waiting(lambda: titled('Citation styles and bibliography') is not None,
                       'The actual formatter did not open.')
-        formatter = state.formatter = titled('Format bibliography and citations')
+        formatter = state.formatter = titled('Citation styles and bibliography')
         formatter_id, destroy_formatter = formatter.GetId(), formatter.Destroy
         def formatter_destroyed(event):
             if event.GetId() == formatter_id:
@@ -457,27 +447,14 @@ def _native():
             state.formatter_destroy_returned = bool(value)
             return value
         formatter.Destroy = observed_destroy
-        yield waiting(lambda: formatter.snapshot is not None and not formatter.pending,
-                      'Actual reference loading did not complete.')
-        press(formatter.none_button)
-        yield waiting(lambda: len(formatter.references_box.GetCheckedItems()) == 0,
-                      'Actual Check none handler did not clear the initially selected references.')
-        press(formatter.all_button)
-        yield waiting(lambda: len(formatter.references_box.GetCheckedItems()) == len(formatter.references),
-                      'Actual Check all handler did not select the current references.')
-        choose(formatter.style, next(i for i, row in enumerate(formatter.styles) if row.id == 'apa'))
-        key(wx.WXK_TAB, (wx.WXK_CONTROL,))
-        yield waiting(lambda: formatter.tabs.GetSelection() == 1, 'Actual notebook keyboard navigation failed.')
-        choose(formatter.citation_reference, 0)
-        press(formatter.add_citation)
-        yield waiting(lambda: len(formatter.clusters) == 1,
-                      'Actual Add citation handler did not create its source-bound occurrence.')
-        check('actual formatter created one source-bound citation', len(formatter.clusters) == 1)
-        press(formatter.format_button)
-        yield waiting(lambda: formatter.result is not None and not formatter.pending,
-                      'Actual current CSL format did not finish.')
-        controller, snapshot, result = formatter.controller, formatter.snapshot, formatter.result
-        prior_id = result.citations[0].cluster_id
+        choose(formatter.scope_choice, 0)
+        choose(formatter.style_choice, next(i for i, row in enumerate(formatter.styles) if row.id == 'apa'))
+        press(formatter.generate)
+        yield waiting(lambda: formatter.preview is not None and formatter.pending is None,
+                      'Actual current CSL formatting did not finish.')
+        workbench, preview = formatter.workbench, formatter.preview
+        prior_ids = tuple(preview.result.citation_ids)
+        check('actual current preview preserves both reviewed reference occurrences', len(prior_ids) == 2)
         press(formatter.word_button)
         yield waiting(lambda: len(records) == 1 and records[-1].dialog.IsModal(),
                       'Actual formatter-to-Word handoff did not open controls.')
@@ -495,7 +472,7 @@ def _native():
         copy = dialog.copy
         check('real publisher creates exactly the new captured DOCX copy',
               copy.path.read_bytes() == originals[0][1] and len(host.opens) == 1
-              and bridge.completed_result(copy).citation_ids == (prior_id,))
+              and bridge.completed_result(copy).citation_ids == prior_ids)
         choose(dialog.reference, 1)
         enter(dialog.locator, '12')
         prior_status = dialog.status.GetValue()
@@ -511,10 +488,12 @@ def _native():
         yield waiting(lambda: idle(dialog) and len(host.document.applied) == 1, 'Actual typed insertion did not finish.')
         inserted = bridge.completed_result(copy).citation_ids
         check('native insertion preserves old occurrence and explicit source locator',
-              inserted[0] == prior_id and len(inserted) == 2
+              inserted[:len(prior_ids)] == prior_ids and len(inserted) == 3
               and host.document.state['clusters'][-1]['items'][0]['locator'] == '12'
-              and host.document.state['clusters'][-1]['locator_evidence'][0]['locator_verified'] is True)
-        choose(dialog.occurrence, 1)
+              and host.document.state['quotation_verified'] is False
+              and host.document.state['visible_edits_verified'] is False
+              and host.document.state['schema'] == SCHEMA)
+        choose(dialog.occurrence, len(inserted) - 1)
         enter(dialog.locator, '14')
         check('real locator text event withdraws its previous review', not dialog.locator_reviewed.GetValue())
         prior_status = dialog.status.GetValue()
@@ -561,7 +540,7 @@ def _native():
         check('actual close receives one destruction and keeps the completed result',
               record.deaths == [record.native_id] and not bridge.recovery_required
               and bridge.completed_result(copy).citation_ids == inserted)
-        wx.CallAfter(launch_word, controller, snapshot, result)
+        wx.CallAfter(launch_word, workbench, preview)
         yield waiting(lambda: len(records) == 2 and records[-1].dialog.IsModal(),
                       'The current reviewed controls did not reopen.')
         record = records[-1]
@@ -596,7 +575,8 @@ def _native():
               and frame.executor is desktop_executor)
         check('every original and retained source stays byte-exact',
               all(path.read_bytes() == payload for path, payload in originals)
-              and asset.read_bytes() == raw and controller.load().sha256 == snapshot.sha256)
+              and asset.read_bytes() == raw
+              and sha256(workbench.check(preview).encode('utf-8')).hexdigest() == preview.snapshot_sha256)
         state.finished = True
         gui.ExitMainLoop()
 
@@ -648,24 +628,28 @@ def _native():
         if not library.close_search():
             raise RuntimeError('The native Word-controls library did not release its cursor owner.')
         if frame:
-            if getattr(frame, 'progress_panel', None) is not None:
-                frame.progress_panel.close()
+            if academic_dialog:
+                academic_dialog.Destroy()
+            frame.operation_progress.close()
             frame.Destroy()
         gui.Yield()
     if errors or not state.finished:
         print(json.dumps(dict(schema='carr-native-word-controls/1', status='FAIL',
             checks=len(checks), errors=errors, fixture=str(root), waiting=state.description)), flush=True)
         return 1
-    check('all selected installed sources remain exact', binding.verify_installed_sources(*selected) == before)
-    check('every native script and modal helper remains exact',
-          {str(p.resolve()): sha256(p.read_bytes()).hexdigest() for p in paths} == scripts)
+    check('all selected installed sources remain exact',
+          {name: sha256(Path(path).read_bytes()).hexdigest() for name, path in origins.items()} == before)
+    check('the native probe bytes remain exact', sha256(Path(__file__).read_bytes()).hexdigest() == script_hash)
+    check('the owned-modal helper bytes remain exact', sha256(helper_path.read_bytes()).hexdigest() == helper_hash)
     shutil.rmtree(root)
-    print(json.dumps(dict(schema='carr-native-word-controls/1', status='PASS',
-        checks=len(checks), check_names=checks, selected_sources=before, scripts=scripts,
-        source_sha256=sha256(raw).hexdigest(), actual_native_word_controls='PASS',
-        actual_office='NOT_RUN', external_word='CONTROLLED_PROTOCOL_BOUNDARY',
-        picker_answers='CONTROLLED', native_picker_parent_death='NOT_RUN',
-        actual_com_attachment='NOT_RUN', NVDA='NOT_RUN'), ensure_ascii=False), flush=True)
+    print(json.dumps(dict(result='PASS', checks=len(checks), check_names=checks, origins=origins,
+        source_sha256=sha256(raw).hexdigest(), actual_formatter_handoff='PASS',
+        actual_native_word_controls='PASS', create_only_copy='PASS', typed_locator_review='PASS',
+        insert_edit_refresh='PASS', current_schema_preserved='PASS', exact_desktop_executor='PASS',
+        uncertain_host_inspection='PASS', pending_owner_retained='PASS', source_preserved='PASS',
+        actual_office='NOT_RUN', actual_com_attachment='NOT_RUN', physical_keyboard='NOT_RUN', NVDA='NOT_RUN',
+        controlled_seams=['external Word protocol', 'file-picker answers'],
+        script_sha256=script_hash, helper_sha256=helper_hash), ensure_ascii=False), flush=True)
     return 0
 
 

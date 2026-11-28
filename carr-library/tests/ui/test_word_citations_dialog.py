@@ -10,10 +10,9 @@ from types import ModuleType, SimpleNamespace as N
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.academic_integration.formatting import CitationCluster, CitationRequest
-from carr_library.academic_integration.word_com import WordCopy, WordResult
+from carr_library.citations.word_com import CitationRequest, WordCopy, WordResult
+from carr_library.citations.bibliography_workbench import BibliographyWorkbench, records_for_style
 from carr_library.ui.academic_library_dialog import AcademicController
-from carr_library.ui.citation_formatting import CitationFormattingController
 from carr_library.ui.word_citations_dialog import create_word_citations_dialog, _host
 
 
@@ -100,10 +99,11 @@ def form(tmp_path, monkeypatch):
     academic = AcademicController(library, workspace)
     first = academic.create(dict(title='Real source metadata', year='2024', authors=('Jane Reader',)))
     second = academic.create(dict(title='Another source', year='2025'))
-    controller = CitationFormattingController(library, workspace)
-    snapshot = controller.load()
-    result = controller.render(snapshot, citations=(
-        CitationCluster((CitationRequest(first.id),), 'initial-citation'),))
+    controller = BibliographyWorkbench(academic)
+    preview = controller.preview()
+    rows, _ = records_for_style(controller.check(preview))
+    snapshot = N(references=rows)
+    result = preview.result
     executor = ThreadPoolExecutor(max_workers=1)
     host = Control()
     host.library, host.cancel_event = library, threading.Event()
@@ -143,11 +143,11 @@ def form(tmp_path, monkeypatch):
                     ('initial-citation',), (first.id,))
     outcome = WordResult(copy.path, ('initial-citation',), (first.id,), 'in-text', True)
     calls = []
-    bridge = N(connected_copy=copy, recovery_required=False,
+    bridge = N(connected_copy=copy, recovery_required=False, records=rows,
                change=lambda *args, **kwargs: calls.append(kwargs) or outcome,
                inspect=lambda *args, **kwargs: outcome,
                completed_result=lambda selected: outcome)
-    dialog = create_word_citations_dialog(parent, controller, snapshot, result, host=host, bridge=bridge)
+    dialog = create_word_citations_dialog(parent, controller, preview, host=host, bridge=bridge)
     dialog.copy = copy
     selected = next(index for index, row in enumerate(snapshot.references) if row['id'] == first.id)
     dialog.reference.SetSelection(selected)
@@ -214,7 +214,7 @@ def test_locator_requires_explicit_review_and_captured_typed_request_is_immutabl
                                   if row['id'] == form.second.id))
     release.set()
     form.settled()
-    assert form.calls[0]['items'] == (CitationRequest(form.first.id, '12', locator_verified=True),)
+    assert form.calls[0]['items'] == (CitationRequest(form.first.id, '12', locator_reviewed=True),)
 
 
 @pytest.mark.parametrize('which,event_name', [

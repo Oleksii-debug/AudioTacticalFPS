@@ -11,10 +11,9 @@ import re
 TOOLS = frozenset({
     'library.create', 'library.list', 'library.catalog', 'library.import',
     'library.import_folder', 'library.search', 'library.extract',
-    'library.backup', 'audio.produce', 'audio.transcribe', 'audio.render',
-    'reader.read', 'evidence.search', 'evidence.read', 'evidence.export',
-    'voice.list', 'audio.effects', 'audio.inspect', 'audio.convert',
-    'player.status', 'player.control',
+    'library.backup', 'audio.produce', 'audio.transcribe',
+    'reader.page', 'evidence.search', 'document.convert', 'voice.list',
+    'audio.plan', 'audio.effects', 'player.inspect',
 })
 SCHEMA = 'carr-assistant-plan/1'
 

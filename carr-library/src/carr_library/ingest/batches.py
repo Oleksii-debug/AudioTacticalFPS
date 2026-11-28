@@ -6,7 +6,7 @@ as with retained originals, the private directory must not be replaced by an
 untrusted process while an operation is running.
 """
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from dataclasses import asdict
 from datetime import datetime, timezone
 import json
@@ -21,14 +21,11 @@ from uuid import uuid4
 from filelock import FileLock, Timeout
 
 from ..catalog.intake import MAX_BYTES
-from .resource_budget import ImportBudget, source_limit
 from ..catalog.membership import Catalog
 from ..extract.page_ocr import Config, config_from_dict
 from ..extract.document_formats import MIME_SUFFIXES
 from .pipeline import canonical
 from .worker import load_request, prepare_request
-from .batch_scan import planned_snapshot
-from .batch_pages import batch_shape, validate_scan_metadata, referenced_row
 
 
 MAX_BATCH = 16 * 1024 * 1024
@@ -39,6 +36,8 @@ _ID = re.compile('[0-9a-f]{32}')
 _MIMES = frozenset(MIME_SUFFIXES)
 _BATCH_KEYS = {'version', 'batch_id', 'data_dir', 'workspace', 'created', 'updated',
                'state', 'collections', 'recursive', 'config', 'rows', 'counts', 'total'}
+_BATCH_V2_KEYS = _BATCH_KEYS | {'scan'}
+_BATCH_V3_KEYS = _BATCH_V2_KEYS | {'source_profile'}
 _ROW_KEYS = {'row_id', 'work_id', 'edition_id', 'request_id', 'source', 'file', 'title',
              'state', 'message', 'manifest', 'duplicate_of', 'result'}
 
@@ -89,25 +88,22 @@ class ImportBatchStore:
         return self._directory() / (batch_id + '.json')
 
     @contextmanager
-    def _lock(self, batch_id):
+    def _file_lock(self, batch_id):
         path = self._path(batch_id).with_suffix('.lock')
         _regular(path, missing=True)
-        from ..audio.models import AudioCleanupPending
-        lock = FileLock(path, mode=0o600, thread_local=False)
         try:
-            lock.acquire(timeout=0)
+            with FileLock(path, mode=0o600).acquire(timeout=0):
+                yield
         except Timeout as exc:
             raise ValueError('This import batch is already running.') from exc
-        retained = False
-        try:
+
+    @contextmanager
+    def _lock(self, batch_id):
+        from .snapshot_guard import import_admission
+        with ExitStack() as owned:
+            with import_admission(self.root):
+                owned.enter_context(self._file_lock(batch_id))
             yield
-        except AudioCleanupPending as exc:
-            retained = True
-            exc.cleanup_owner.add_quiescent_callback(lock.release)
-            raise
-        finally:
-            if not retained:
-                lock.release()
 
     def _authorize(self, workspace, collections=()):
         with self.app.read(workspace) as db:
@@ -116,7 +112,10 @@ class ImportBatchStore:
                 catalog._active_collection(collection)
 
     def _validate(self, record, batch_id):
-        if (not batch_shape(record, _BATCH_KEYS)
+        if (not isinstance(record, dict)
+                or set(record) != (_BATCH_KEYS if record.get('version') == 1 else
+                                   _BATCH_V2_KEYS if record.get('version') == 2 else _BATCH_V3_KEYS)
+                or type(record['version']) is not int or record['version'] not in (1, 2, 3)
                 or record['batch_id'] != batch_id or record['data_dir'] != str(self.root)
                 or not _text(record['workspace'], 200, empty=False)
                 or not _text(record['created'], 64, empty=False)
@@ -130,7 +129,12 @@ class ImportBatchStore:
                 or not isinstance(record['rows'], list) or len(record['rows']) > MAX_ROWS):
             raise ValueError('Invalid import batch schema or data-directory binding.')
         config_from_dict(record['config'])
-        budget = ImportBudget.from_dict(record['import_budget']) if record['version'] == 3 else None
+        from .source_profiles import profile_from_value
+        profile = profile_from_value(record['source_profile']) if record['version'] == 3 else None
+        if record['version'] in (2, 3):
+            from .scan_pages import validate_batch_scan
+            validate_batch_scan(record['scan'], batch_id=batch_id, recursive=record['recursive'],
+                                source_profile=profile)
         seen = {name: set() for name in ('row_id', 'work_id', 'edition_id', 'request_id')}
         for row in record['rows']:
             if (not isinstance(row, dict) or set(row) != _ROW_KEYS
@@ -157,7 +161,9 @@ class ImportBatchStore:
                     or not isinstance(manifest['sha256'], str)
                     or not re.fullmatch('[0-9a-f]{64}', manifest['sha256'])
                     or manifest['mime'] not in _MIMES
-                    or type(manifest['size']) is not int or not 0 < manifest['size'] <= source_limit(manifest['mime'], budget)):
+                    or type(manifest['size']) is not int
+                    or not 0 < manifest['size'] <= (profile.maximum_bytes if profile else MAX_BYTES)
+                    or profile is not None and manifest['mime'] != profile.mime):
                 raise ValueError('Invalid import batch source manifest.')
         counts = dict.fromkeys(STATES, 0)
         counts.update(Counter(row['state'] for row in record['rows']))
@@ -166,7 +172,6 @@ class ImportBatchStore:
                 or any(type(value) is not int for value in record['counts'].values())
                 or record['counts'] != counts):
             raise ValueError('Import batch summary differs from its rows.')
-        validate_scan_metadata(record)
         return record
 
     def _load(self, batch_id):
@@ -174,9 +179,15 @@ class ImportBatchStore:
         info = _regular(path)
         if info.st_size > MAX_BATCH:
             raise ValueError('Import batch journal exceeds its size limit.')
-        from ..durable_state import read_json
+        with path.open('rb') as stream:
+            opened = os.fstat(stream.fileno())
+            if (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino):
+                raise ValueError('Import batch journal changed during read.')
+            raw = stream.read(MAX_BATCH + 1)
+        if len(raw) > MAX_BATCH:
+            raise ValueError('Import batch journal exceeds its size limit.')
         try:
-            record = read_json(path, maximum=MAX_BATCH)
+            record = json.loads(raw)
             return self._validate(record, batch_id)
         except (KeyError, TypeError, UnicodeError, RecursionError) as exc:
             raise ValueError('Invalid import batch journal.') from exc
@@ -194,9 +205,6 @@ class ImportBatchStore:
             state = 'attention'
         else:
             state = 'complete'
-        if (record['version'] in (2, 3) and not record['rows']
-                and not record['scan']['cursor']['complete']):
-            state = 'paused'
         record['state'] = state
 
     def _store(self, record, *, create=False, paused=False):
@@ -216,7 +224,11 @@ class ImportBatchStore:
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
-            os.replace(temporary, path)
+            if create:
+                from ..audio.jobs import publish_noreplace
+                publish_noreplace(temporary, path)
+            else:
+                os.replace(temporary, path)
             if os.name != 'nt':
                 directory = os.open(path.parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
                 try:
@@ -235,7 +247,7 @@ class ImportBatchStore:
         collections = tuple(dict.fromkeys(collections))
         config = config or Config()
         settings = asdict(config)
-        Config(**settings)
+        config_from_dict(settings)
         self._authorize(workspace, collections)
         with self.app.read(workspace) as db:
             existing = tuple(row[0] for row in db.execute(
@@ -257,15 +269,148 @@ class ImportBatchStore:
             self._store(record, create=True, paused=bool(cancelled()))
         return _copy(record)
 
-    def plan_page(self, workspace, paths, **options):
-        """Save one reviewed page; traversal continues only on explicit request."""
-        from .batch_pages import plan_page
-        return plan_page(self, workspace, paths, **options)
+    def _scan_slot(self):
+        # This remains an explicit journal bound, not a corpus-size claim.
+        for count, path in enumerate(self._directory().glob('*.json'), 1):
+            if count >= MAX_BATCHES:
+                raise ValueError('The saved import-batch count limit is reached; retain or export completed plans before creating more.')
 
-    def continue_plan(self, workspace, batch_id, **options):
-        """Append/recover the deterministic next ordinary batch without imports."""
-        from .batch_pages import continue_plan
-        return continue_plan(self, workspace, batch_id, **options)
+    def _scan_candidate(self, workspace, roots, *, collections, recursive, config,
+                        batch_id, previous, input_cursor, page_number,
+                        file_budget, entry_budget, timeout, cancelled, source_profile=None):
+        from .batch_scan import scan_paths_page
+        from .scan_pages import BATCH_SCAN_SCHEMA
+        with self.app.read(workspace) as db:
+            def existing(digest):
+                return db.execute('SELECT 1 FROM catalog_edition WHERE workspace=? AND asset=? LIMIT 1',
+                                  (workspace, digest)).fetchone() is not None
+            profile_options = {} if source_profile is None else {'source_profile': source_profile}
+            page = scan_paths_page(roots, recursive=recursive, cursor=input_cursor,
+                existing_contains=existing, file_budget=file_budget,
+                entry_budget=entry_budget, timeout=timeout, cancelled=cancelled, **profile_options)
+        self._authorize(workspace, collections)
+        rows = [dict(candidate, row_id=uuid4().hex, work_id=uuid4().hex,
+                     edition_id=uuid4().hex, request_id=uuid4().hex, result=None)
+                for candidate in page.rows]
+        if len(rows) > MAX_ROWS:
+            raise ValueError('Too many files in one import scan page.')
+        now = _now()
+        record = dict(version=2, batch_id=batch_id, data_dir=str(self.root),
+            workspace=workspace, created=now, updated=now, state='queued',
+            collections=list(collections), recursive=recursive, config=_copy(config),
+            rows=rows, counts={}, total=len(rows),
+            scan=dict(schema=BATCH_SCAN_SCHEMA, roots=list(map(str, roots)),
+                input_cursor=input_cursor, next_cursor=page.next_cursor, page=page_number,
+                previous_batch=previous, next_batch=None, resumable=True,
+                file_budget=file_budget, entry_budget=entry_budget, timeout=timeout,
+                examined_files=page.examined_files, scanned_entries=page.scanned_entries,
+                rejected_entries=page.rejected_entries))
+        if source_profile is not None:
+            record.update(version=3, source_profile=source_profile.to_dict())
+        return record
+
+    def plan_page(self, workspace, paths, *, collections=(), recursive=True,
+                  config=None, file_budget=5000, entry_budget=20000,
+                  timeout=60.0, cancelled=lambda: False, source_profile=None):
+        """Save the first bounded scan page; imports remain an explicit action."""
+        from .scan_pages import selected_paths
+        from .writer_guard import exclusive_writer
+        if (not isinstance(collections, (list, tuple)) or len(collections) > 128
+                or type(recursive) is not bool or not callable(cancelled)):
+            raise ValueError('Invalid import scan options.')
+        def check():
+            if cancelled():
+                raise InterruptedError('Import scan cancelled before saving a new page.')
+        check()
+        from .source_profiles import profile_from_value
+        profile = profile_from_value(source_profile) if source_profile is not None else None
+        roots = selected_paths(paths, recursive, check)
+        collections = tuple(dict.fromkeys(collections))
+        settings = asdict(config or Config())
+        config_from_dict(settings)
+        with exclusive_writer(self.root):
+            self._authorize(workspace, collections)
+            self._scan_slot()
+            record = self._scan_candidate(workspace, roots, collections=collections,
+                recursive=recursive, config=settings, batch_id=uuid4().hex,
+                previous=None, input_cursor=None, page_number=1,
+                file_budget=file_budget, entry_budget=entry_budget,
+                timeout=timeout, cancelled=cancelled, source_profile=profile)
+            check()
+            with self._lock(record['batch_id']):
+                self._store(record, create=True)
+            return _copy(record)
+
+    def continue_scan(self, workspace, batch_id, *, file_budget=None, entry_budget=None,
+                      timeout=None, cancelled=lambda: False):
+        """Create or recover exactly one next page; never revisit archived roots.
+
+        The child ID is bound to the parent and its exact cursor. A crash after
+        child publication but before the parent link reuses that same child.
+        Existing saved children can be opened after restore; new traversal
+        requires a live, non-restored cursor and explicit user continuation.
+        """
+        from ..audio.jobs import _sync_directory
+        from .scan_pages import successor_id, validate_scan_successor
+        from .writer_guard import exclusive_writer
+        if not callable(cancelled):
+            raise ValueError('A scan cancellation callback is required.')
+        for value, maximum in ((file_budget, 5000), (entry_budget, 20000)):
+            if value is not None and (type(value) is not int or not 1 <= value <= maximum):
+                raise ValueError('Choose bounded file and entry budgets for the next scan page.')
+        if timeout is not None and (type(timeout) not in (int, float)
+                or not math.isfinite(timeout) or not 0 < timeout <= 3600):
+            raise ValueError('Choose a scan time budget between zero and 3600 seconds.')
+        def check():
+            if cancelled():
+                raise InterruptedError('Import scan cancelled; the saved page remains unchanged.')
+        check()
+        with exclusive_writer(self.root), self._lock(batch_id):
+            parent = self.get(workspace, batch_id)
+            self._authorize(workspace, parent['collections'])
+            if parent.get('version') not in (2, 3) or parent['scan']['next_cursor'] is None:
+                raise ValueError('This saved plan has no scan continuation. Select roots for a new first page.')
+            from .source_profiles import profile_from_value
+            profile = (profile_from_value(parent['source_profile'])
+                       if parent['version'] == 3 else None)
+            scan = parent['scan']
+            following = successor_id(batch_id, scan['next_cursor'])
+            # The deterministic child may exist even when the parent link was
+            # not durable. Validate before acknowledgement, without source I/O.
+            with self._lock(following):
+                try:
+                    child = self._load(following)
+                except FileNotFoundError:
+                    child = None
+                if child is not None:
+                    validate_scan_successor(parent, child)
+                    check()
+                    _sync_directory(self._directory())
+                else:
+                    if scan['next_batch'] is not None:
+                        raise ValueError('A linked saved scan page is missing; restore it before continuing.')
+                    if not scan['resumable']:
+                        raise ValueError('Restored folder cursors are historical only. Select source roots for a new first page; saved queued files remain usable.')
+                    if scan['page'] >= MAX_BATCHES:
+                        raise ValueError('The bounded scan-page chain limit is reached.')
+                    self._scan_slot()
+                    check()
+                    child = self._scan_candidate(workspace, scan['roots'],
+                        collections=parent['collections'], recursive=parent['recursive'],
+                        config=parent['config'], batch_id=following, previous=batch_id,
+                        input_cursor=scan['next_cursor'], page_number=scan['page'] + 1,
+                        file_budget=scan['file_budget'] if file_budget is None else file_budget,
+                        entry_budget=scan['entry_budget'] if entry_budget is None else entry_budget,
+                        timeout=scan['timeout'] if timeout is None else timeout,
+                        cancelled=cancelled, source_profile=profile)
+                    check()
+                    validate_scan_successor(parent, child)
+                    self._store(child, create=True)
+                parent['scan']['next_batch'] = following
+                # No post-publication cancellation reclassifies an accepted
+                # child as unsaved. The parent link is completed or recoverable.
+                self._store(parent, paused=parent['state'] == 'paused')
+                return _copy(self._reconcile(child))
 
     def get(self, workspace, batch_id):
         self._authorize(workspace)
@@ -293,10 +438,10 @@ class ImportBatchStore:
                 continue
             expected = dict(workspace=record['workspace'], source=row['source'],
                             metadata=_copy(self._metadata(row, record)),
-                            config=record['config'], expected_manifest=row['manifest'])
+                            config=record['config'], expected_manifest=row['manifest'],
+                            source_profile=record.get('source_profile'))
             result = request.get('result')
             if (any(request.get(key) != value for key, value in expected.items())
-                    or request.get('import_budget') != record.get('import_budget')
                     or not isinstance(result, dict) or result.get('state') != 'complete'
                     or result.get('edition') != row['edition_id']):
                 raise ValueError('Completed import request differs from its batch identity.')
@@ -324,15 +469,8 @@ class ImportBatchStore:
             record = self._load(path.stem)
             if record['workspace'] == workspace:
                 record = self._reconcile(record)
-                summary = {key: record[key] for key in
-                           ('batch_id', 'created', 'updated', 'state', 'counts', 'total')}
-                if record['version'] in (2, 3):
-                    scan = record['scan']
-                    summary['scan'] = {key: scan[key] for key in
-                                      ('session_id', 'page', 'next', 'review_required', 'classification_complete')}
-                    summary['scan']['complete'] = scan['cursor']['complete']
-                    summary['scan']['planned'] = scan['cursor']['planned']
-                rows.append(summary)
+                rows.append({key: record[key] for key in
+                             ('batch_id', 'created', 'updated', 'state', 'counts', 'total')})
         return tuple(sorted(rows, key=lambda row: (row['created'], row['batch_id']), reverse=True))
 
     def set_row(self, workspace, batch_id, row_id, *, included):
@@ -347,9 +485,8 @@ class ImportBatchStore:
                 raise ValueError('Unknown import batch row.')
             alternate = (included and row['state'] == 'duplicate'
                 and row['duplicate_of'] is not None and not row['duplicate_of'].startswith('existing:')
-                and (any(other['source'] == row['duplicate_of'] and other['manifest'] == row['manifest']
-                         for other in record['rows'])
-                     or referenced_row(self, record, row['duplicate_of'], row['manifest'])))
+                and any(other['source'] == row['duplicate_of'] and other['manifest'] == row['manifest']
+                        for other in record['rows']))
             if ((row['state'] not in ('queued', 'excluded') and not alternate)
                     or row['result'] is not None):
                 raise ValueError('Only imports that have never started can be selected or excluded.')
@@ -376,87 +513,13 @@ class ImportBatchStore:
         row['result'] = result
         state = result.get('state')
         row['state'] = (state if state in ('complete', 'quarantined') else
-                        'queued' if state in ('cancelled', 'pending', 'timed_out') else 'failed')
+                        'queued' if state == 'cancelled' else 'failed')
         row['message'] = str(result.get('message') or result.get('error') or '')[:4000]
 
-    def run(self, workspace, batch_id, *, cancelled=lambda: False, timeout=None,
-            retry_failed=False, progress=None, max_items=1000):
-        if (not callable(cancelled) or type(retry_failed) is not bool
-                or (progress is not None and not callable(progress))
-                or type(max_items) is not int or not 1 <= max_items <= 1000
-                or timeout is not None and (type(timeout) not in (int, float)
-                    or not math.isfinite(timeout) or not .1 <= timeout <= 86400)):
-            raise ValueError('Invalid import batch execution options.')
-        self._authorize(workspace)
-        if self._load(batch_id)['version'] == 1:
-            # Old journals keep their existing worker path and default budget.
-            return self._run_legacy(workspace, batch_id, cancelled=cancelled,
-                timeout=120.0 if timeout is None else timeout,
-                retry_failed=retry_failed, progress=progress)
-        from .slices import run_slice
-        stopped = False
-        def stop():
-            nonlocal stopped
-            stopped = stopped or bool(cancelled())
-            return stopped
-        with self._lock(batch_id):
-            record = self.get(workspace, batch_id)
-            self._authorize(workspace, record['collections'])
-            budget = ImportBudget.from_dict(record['import_budget']) if record['version'] == 3 else None
-            config = config_from_dict(record['config'])
-            ready = []
-            for row in record['rows']:
-                if stop() or len(ready) >= max_items:
-                    break
-                if (row['state'] in ('complete', 'duplicate', 'rejected', 'excluded')
-                        or row['state'] in ('failed', 'quarantined') and not retry_failed):
-                    continue
-                self._authorize(workspace, record['collections'])
-                with self.app.read(workspace) as db:
-                    existing = db.execute('SELECT id FROM catalog_edition WHERE workspace=? AND asset=? '
-                        'ORDER BY (id=?) DESC LIMIT 1',
-                        (workspace, row['manifest']['sha256'], row['edition_id'])).fetchone()
-                if existing is not None and existing[0] != row['edition_id']:
-                    row.update(state='duplicate', duplicate_of='existing:' + row['manifest']['sha256'],
-                               message='These source bytes are already in this library.')
-                    continue
-                try:
-                    request = prepare_request(self.root, workspace, row['source'],
-                        self._metadata(row, record), config, request_id=row['request_id'],
-                        expected_manifest=row['manifest'], import_budget=budget)
-                    if request.get('state') == 'complete' and isinstance(request.get('result'), dict):
-                        self._result(row, request['result'])
-                        continue
-                    if request.get('asset_sha256') is None:
-                        selected = planned_snapshot(row['source'], cancelled=stop, import_budget=budget)
-                        if selected.manifest() != row['manifest']:
-                            raise ValueError('Source changed after import planning; plan this file again.')
-                    ready.append(row)
-                except InterruptedError:
-                    stopped = True
-                    break
-                except (ValueError, OSError, sqlite3.Error, RuntimeError) as exc:
-                    self._result(row, {'state': 'failed', 'message': str(exc)[:4000]})
-            self._store(record, paused=stopped)
-            if progress is not None:
-                progress(_copy(record))
-            if ready and not stop():
-                results = run_slice(self.root, workspace,
-                    tuple(row['request_id'] for row in ready), cancelled=stop,
-                    timeout=timeout, import_budget=budget, _app=self.app)
-                for row, result in zip(ready, results, strict=True):
-                    self._result(row, result)
-                    if result.get('state') == 'cancelled':
-                        stopped = True
-            self._store(record, paused=stopped)
-            if progress is not None:
-                progress(_copy(record))
-            return _copy(record)
-
-    def _run_legacy(self, workspace, batch_id, *, cancelled=lambda: False, timeout=120.0,
+    def run(self, workspace, batch_id, *, cancelled=lambda: False, timeout=120.0,
             retry_failed=False, progress=None):
         if (not callable(cancelled) or type(timeout) not in (int, float)
-                or not math.isfinite(timeout) or not 0.1 <= timeout <= 600
+                or not math.isfinite(timeout) or not 0.1 <= timeout <= 7200
                 or type(retry_failed) is not bool or (progress is not None and not callable(progress))):
             raise ValueError('Invalid import batch execution options.')
         self._authorize(workspace)
@@ -473,6 +536,12 @@ class ImportBatchStore:
             record = self.get(workspace, batch_id)
             self._authorize(workspace, record['collections'])
             config = config_from_dict(record['config'])
+            from .source_profiles import profile_from_value
+            profile = (profile_from_value(record['source_profile'])
+                       if record['version'] == 3 else None)
+            if timeout > (profile.maximum_timeout if profile else 600):
+                raise ValueError('Import timeout exceeds this batch source profile.')
+            profile_options = {} if profile is None else {'source_profile': profile}
             for row in record['rows']:
                 if stop():
                     break
@@ -494,7 +563,7 @@ class ImportBatchStore:
                 try:
                     request = prepare_request(self.root, workspace, row['source'],
                         self._metadata(row, record), config, request_id=row['request_id'],
-                        expected_manifest=row['manifest'])
+                        expected_manifest=row['manifest'], **profile_options)
                 except (ValueError, OSError, sqlite3.Error, RuntimeError) as exc:
                     self._result(row, {'state': 'failed', 'message': str(exc)[:4000]})
                     save(record)
@@ -505,30 +574,6 @@ class ImportBatchStore:
                     continue
                 if row['state'] in ('failed', 'quarantined') and not retry_failed:
                     continue
-                if stop():
-                    break
-                # Reject a changed initial selection before starting a native
-                # parser. This is only preflight: the child still snapshots and
-                # compares the exact manifest again immediately before retain.
-                # An unfinished request with retained bytes resumes from that
-                # canonical original even if the former external path vanished.
-                if request.get('asset_sha256') is None:
-                    try:
-                        snapshot = planned_snapshot(row['source'], cancelled=stop)
-                        observed = snapshot.manifest()
-                        del snapshot
-                        if observed != row['manifest']:
-                            raise ValueError('Source changed after import planning; plan this file again.')
-                    except InterruptedError:
-                        stopped = True
-                        self._result(row, {'state': 'cancelled',
-                            'message': 'Import source review cancelled before starting a native worker.'})
-                        save(record)
-                        break
-                    except (ValueError, OSError, sqlite3.Error, RuntimeError) as exc:
-                        self._result(row, {'state': 'failed', 'message': str(exc)[:4000]})
-                        save(record)
-                        continue
                 if stop():
                     break
                 row['state'], row['message'] = 'running', ''

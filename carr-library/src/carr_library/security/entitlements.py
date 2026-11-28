@@ -237,32 +237,9 @@ class EntitlementStore:
         self.policy, self.anchor, self.clock = policy, anchor, clock
         self.current_path = self.root / 'entitlement.json'
         self.pending_path = self.root / 'entitlement.pending.json'
-        self.completion_warning = None
 
     def _now(self):
         return _integer(int(self.clock()))
-
-    def _finish_current(self, raw, anchor, now, *, publish):
-        try:
-            if publish:
-                atomic_write(self.current_path, raw)
-            if os.path.lexists(self.pending_path):
-                if read_bytes(self.pending_path, MAX_ENVELOPE) != raw:
-                    raise ReplayError('Pending signed state changed during publication; it was preserved.')
-                self.pending_path.unlink()
-            sync_directory(self.root)
-        except (OSError, KeyboardInterrupt):
-            # A cleanup error cannot turn exact independently anchored current
-            # bytes into a failed import. Conflicting/unreadable state still
-            # fails closed; no pending file or mutable status supplies authority.
-            if (self.anchor.load() != anchor
-                    or read_bytes(self.current_path, MAX_ENVELOPE) != raw):
-                raise
-            checked = verify_envelope(raw, self.policy, now=now, allow_expired=True, historical=True)
-            if checked.sequence != anchor.sequence or hashlib.sha256(raw).hexdigest() != anchor.digest:
-                raise ReplayError('The committed permission no longer matches protected state.')
-            self.completion_warning = ('The signed permission was saved and verified against protected state. '
-                'Temporary cleanup or final directory durability could not be fully confirmed.')
 
     def _read_current(self, anchor, now):
         for path in (self.current_path, self.pending_path):
@@ -273,10 +250,9 @@ class EntitlementStore:
                     if grant.sequence != anchor.sequence:
                         raise ReplayError('Protected entitlement sequence does not match the signed grant.')
                     if path == self.pending_path:
-                        self._finish_current(raw, anchor, now, publish=True)
-                    elif (os.path.lexists(self.pending_path)
-                            and read_bytes(self.pending_path, MAX_ENVELOPE) == raw):
-                        self._finish_current(raw, anchor, now, publish=False)
+                        atomic_write(self.current_path, raw)
+                        self.pending_path.unlink()
+                        sync_directory(self.root)
                     return grant, raw
         if anchor.sequence:
             raise ReplayError('The saved grant is missing or older than protected client state. Owner recovery is required.')
@@ -308,7 +284,6 @@ class EntitlementStore:
     def accept(self, raw, *, reviewed_digest=None, accepted_terms=None, expected_nonce=None,
                guard=lambda: None):
         guard()
-        self.completion_warning = None
         automatic = expected_nonce is not None
         digest = hashlib.sha256(raw).hexdigest()
         if not automatic and reviewed_digest != digest:
@@ -345,7 +320,9 @@ class EntitlementStore:
             self.anchor.compare_and_set(previous, replacement, guard=guard)
             # Once protected state advances, finish its recoverable publication
             # even if shutdown arrives. Never mislabel a committed grant.
-            self._finish_current(raw, replacement, now, publish=True)
+            atomic_write(self.current_path, raw)
+            self.pending_path.unlink()
+            sync_directory(self.root)
             return grant
 
     def status(self):

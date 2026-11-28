@@ -1,16 +1,43 @@
-"""Review explicit local dictionary suggestions against the existing reading snapshot."""
-from dataclasses import dataclass
+"""Explicit local spelling review within the existing narration editor."""
+from dataclasses import dataclass, field
 from hashlib import sha256
+from pathlib import Path
 
-from ..speech._io import text_value
-from ..speech.reading import ReadingDocument
-from ..speech.spellcheck import SpellingReview, review_spelling, verify_dictionary
-from .pronunciation_dialog import ReadingSnapshot
+from ..reader.narration import NarrationProject
+from ..reader.spellcheck import SpellingReview, review_spelling, text_value, verify_dictionary
+
+
+@dataclass(frozen=True)
+class SpellingSnapshot:
+    identity: int
+    signature: int
+    text: str
+    selection: tuple[int, int]
+    owner: object = field(compare=False, repr=False)
+    project: NarrationProject = field(compare=False, repr=False)
+
+    def __post_init__(self):
+        if (type(self.identity) is not int or self.identity != id(self.owner)
+                or not isinstance(self.project, NarrationProject)
+                or self.signature != id(self.project) or type(self.text) is not str
+                or type(self.selection) is not tuple or len(self.selection) != 2
+                or any(type(value) is not int for value in self.selection)
+                or not 0 <= self.selection[0] <= self.selection[1] <= len(self.text)):
+            raise ValueError('Capture the current reading copy and its exact selection.')
+
+
+def capture_spelling(controller, selection):
+    from .narration_editor import NarrationController
+    if not isinstance(controller, NarrationController):
+        raise TypeError('Use the existing reading-copy controller.')
+    controller.guard()
+    return SpellingSnapshot(id(controller), id(controller.project), controller.pending_text,
+                            selection, controller, controller.project)
 
 
 @dataclass(frozen=True)
 class SpellPreview:
-    snapshot: ReadingSnapshot
+    snapshot: SpellingSnapshot
     review: SpellingReview
     bounds: tuple[int, int]
     issue_index: int
@@ -26,7 +53,7 @@ class SpellPreview:
 
 
 def preview_spelling(snapshot, review, bounds, issue_index, replacement):
-    if (not isinstance(snapshot, ReadingSnapshot) or not isinstance(review, SpellingReview)
+    if (not isinstance(snapshot, SpellingSnapshot) or not isinstance(review, SpellingReview)
             or type(bounds) is not tuple or len(bounds) != 2
             or any(type(n) is not int for n in bounds)
             or not 0 <= bounds[0] < bounds[1] <= len(snapshot.text)
@@ -41,19 +68,34 @@ def preview_spelling(snapshot, review, bounds, issue_index, replacement):
     return SpellPreview(snapshot, review, bounds, issue_index, replacement)
 
 
-def apply_spelling_preview(document, preview, current):
-    if (not isinstance(document, ReadingDocument) or not isinstance(preview, SpellPreview)
-            or current != preview.snapshot or id(document) != current.identity
-            or document._signature() != current.signature or document.text != current.text):
+def _current(controller, snapshot, current):
+    from .narration_editor import NarrationController
+    if (not isinstance(controller, NarrationController) or not isinstance(snapshot, SpellingSnapshot)
+            or current != snapshot or controller is not snapshot.owner
+            or controller.project is not snapshot.project
+            or controller.pending_text != snapshot.text):
         raise ValueError('The reading copy or selection changed. Review spelling again.')
-    # Revalidate the exact preview even when called outside the native dialog.
+    controller.guard()
+
+
+def apply_spelling_preview(controller, preview, current):
+    if not isinstance(preview, SpellPreview):
+        raise ValueError('Preview this spelling correction before applying it.')
+    _current(controller, preview.snapshot, current)
     preview_spelling(current, preview.review, preview.bounds, preview.issue_index, preview.replacement)
-    return document.replace(preview.start, preview.end, preview.replacement,
-                            label='Reviewed spelling correction')
+    controller.apply(current.text[:preview.start] + preview.replacement + current.text[preview.end:],
+                     label='Reviewed spelling correction')
+    return True
+
+
+def undo_spelling_preview(controller, applied, current):
+    _current(controller, applied, current)
+    controller.undo()
+    return True
 
 
 def create_spellcheck_dialog(parent, *, library_root, capture, apply, undo, guard,
-                             run, cancel, wx_module=None):
+                             run, cancel, stopped=lambda: False, request_close=None, wx_module=None):
     if wx_module is None:
         import wx as wx_module
     wx = wx_module
@@ -65,57 +107,65 @@ def create_spellcheck_dialog(parent, *, library_root, capture, apply, undo, guar
             self._native_id, self._destroy_requested = self.GetId(), False
             self.alive, self.busy = True, False
             self.review = self.snapshot = self.bounds = self.preview = self.applied = None
-            self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
-            guard()
-            self.initial = capture()
-            panel = wx.ScrolledWindow(self, style=wx.VSCROLL)
-            panel.SetScrollRate(0, 12)
-            box = wx.BoxSizer(wx.VERTICAL)
-            notice = wx.StaticText(panel, label='Choose your local Hunspell .aff/.dic pair. '
-                'No dictionary is downloaded or selected automatically. Suggestions depend on that dictionary '
-                'and the reviewed Spylls backend; this is not a grammar check. '
-                'Preview and apply one correction at a time; each change is undoable.')
-            notice.Wrap(780); box.Add(notice, 0, wx.ALL | wx.EXPAND, 5)
+            try:
+                self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
+                guard()
+                self.initial = capture()
+                panel = wx.ScrolledWindow(self, style=wx.VSCROLL)
+                panel.SetScrollRate(0, 12)
+                box = wx.BoxSizer(wx.VERTICAL)
+                notice = wx.StaticText(panel, label='Choose your local Hunspell .aff/.dic pair. '
+                    'No dictionary is downloaded or selected automatically. Suggestions depend on that dictionary '
+                    'and the reviewed Spylls backend; this is not a grammar check. '
+                    'Preview and apply one correction at a time; each change is undoable.')
+                notice.Wrap(780); box.Add(notice, 0, wx.ALL | wx.EXPAND, 5)
 
-            def field(label, factory=wx.TextCtrl, **kwargs):
-                box.Add(wx.StaticText(panel, label=label), 0, wx.ALL, 3)
-                control = factory(panel, **kwargs); control.SetName(label.replace('&', ''))
-                box.Add(control, 0, wx.ALL | wx.EXPAND, 3)
-                return control
+                def field(label, factory=wx.TextCtrl, **kwargs):
+                    box.Add(wx.StaticText(panel, label=label), 0, wx.ALL, 3)
+                    control = factory(panel, **kwargs); control.SetName(label.replace('&', ''))
+                    box.Add(control, 0, wx.ALL | wx.EXPAND, 3)
+                    return control
 
-            self.dictionary = field('Selected &dictionary file')
-            self.scope = field('Review &scope', wx.Choice, choices=['Whole reading copy', 'Original selected text'])
-            self.scope.SetSelection(int(self.initial.selection[0] != self.initial.selection[1]))
-            self.issues = field('Words to &review', wx.Choice, choices=[])
-            self.suggestions = field('Suggested &replacement', wx.Choice, choices=[])
-            self.before = field('Current word', style=wx.TE_READONLY)
-            self.after = field('Proposed correction', style=wx.TE_READONLY)
-            self.status = field('Spelling review status', style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 140))
-            panel.SetSizer(box)
-            layout = wx.BoxSizer(wx.VERTICAL); layout.Add(panel, 1, wx.EXPAND)
-            self.buttons = {}
-            for row in ((('choose', 'Choose dictionary…', self.on_choose),
-                         ('review', '&Review spelling', self.on_review)),
-                        (('preview', '&Preview correction', self.on_preview),
-                         ('apply', '&Apply reviewed correction', self.on_apply),
-                         ('undo', '&Undo last correction', self.on_undo)),
-                        (('cancel', 'Cancel review', self.on_cancel), ('close', 'Close', self.on_close))):
-                line = wx.BoxSizer(wx.HORIZONTAL)
-                for key, label, handler in row:
-                    button = wx.Button(self, label=label); button.SetName(label.replace('&', ''))
-                    button.Bind(wx.EVT_BUTTON, handler)
-                    self.buttons[key] = button; line.Add(button, 0, wx.ALL, 3)
-                layout.Add(line, 0, wx.EXPAND)
-            self.SetSizer(layout); panel.FitInside()
-            self.dictionary.Bind(wx.EVT_TEXT, self.on_change)
-            self.scope.Bind(wx.EVT_CHOICE, self.on_change)
-            self.issues.Bind(wx.EVT_CHOICE, self.on_issue)
-            self.suggestions.Bind(wx.EVT_CHOICE, self.on_suggestion)
-            self.Bind(wx.EVT_CLOSE, self.on_close)
-            self.report('Choose a same-name .aff/.dic pair that you are permitted to use. '
-                'Review at most 200,000 characters and 3,000 words per operation. '
-                'A partial result is identified explicitly.')
-            self.controls(); self.dictionary.SetFocus()
+                self.dictionary = field('Selected &dictionary file')
+                self.scope = field('Review &scope', wx.Choice, choices=['Whole reading copy', 'Original selected text'])
+                self.scope.SetSelection(int(self.initial.selection[0] != self.initial.selection[1]))
+                self.issues = field('Words to &review', wx.Choice, choices=[])
+                self.suggestions = field('Suggested &replacement', wx.Choice, choices=[])
+                self.before = field('Current word', style=wx.TE_READONLY)
+                self.after = field('Proposed correction', style=wx.TE_READONLY)
+                self.status = field('Spelling review status', style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 140))
+                panel.SetSizer(box)
+                layout = wx.BoxSizer(wx.VERTICAL); layout.Add(panel, 1, wx.EXPAND)
+                self.buttons = {}
+                for row in ((('choose', 'Choose dictionary…', self.on_choose),
+                             ('review', '&Review spelling', self.on_review)),
+                            (('preview', '&Preview correction', self.on_preview),
+                             ('apply', '&Apply reviewed correction', self.on_apply),
+                             ('undo', '&Undo last correction', self.on_undo)),
+                            (('cancel', 'Cancel review', self.on_cancel), ('close', 'Close', self.on_close))):
+                    line = wx.BoxSizer(wx.HORIZONTAL)
+                    for key, label, handler in row:
+                        button = wx.Button(self, label=label); button.SetName(label.replace('&', ''))
+                        button.Bind(wx.EVT_BUTTON, handler)
+                        self.buttons[key] = button; line.Add(button, 0, wx.ALL, 3)
+                    layout.Add(line, 0, wx.EXPAND)
+                self.SetSizer(layout); panel.FitInside()
+                self.dictionary.Bind(wx.EVT_TEXT, self.on_change)
+                self.scope.Bind(wx.EVT_CHOICE, self.on_change)
+                self.issues.Bind(wx.EVT_CHOICE, self.on_issue)
+                self.suggestions.Bind(wx.EVT_CHOICE, self.on_suggestion)
+                self.Bind(wx.EVT_CLOSE, self.on_close)
+                self.report('Choose a same-name .aff/.dic pair that you are permitted to use. '
+                    'Review at most 200,000 characters and 3,000 words per operation. '
+                    'A partial result is identified explicitly.')
+                self.controls(); self.dictionary.SetFocus()
+
+            except BaseException:
+                try:
+                    self.Destroy()
+                except Exception:
+                    pass
+                raise
 
         def report(self, value):
             if self.alive:
@@ -135,7 +185,7 @@ def create_spellcheck_dialog(parent, *, library_root, capture, apply, undo, guar
             return self.dictionary.GetValue(), self.scope.GetSelection()
 
         def stopping(self):
-            return not self.alive or cancel.is_set()
+            return not self.alive or cancel.is_set() or stopped()
 
         def invalidate(self):
             self.review = self.preview = self.snapshot = self.bounds = None
@@ -337,7 +387,104 @@ def create_spellcheck_dialog(parent, *, library_root, capture, apply, undo, guar
                     self.Hide()
 
         def on_close(self, event=None):
-            if self.alive:
-                self.finish_close()
+            if not self.alive:
+                return
+            if request_close is None or request_close():
+                if self.alive:
+                    self.finish_close()
+            elif event is not None and callable(getattr(event, 'CanVeto', None)) and event.CanVeto():
+                event.Veto()
 
     return SpellcheckDialog()
+
+
+
+def show_spellcheck_dialog(parent, *, frame, library_root, capture, apply, undo,
+                          guard, wx_module=None, on_ready=None):
+    """Reuse the current frame executor and close only after native cleanup."""
+    if wx_module is None:
+        import wx as wx_module
+    wx = wx_module
+    from .transcription_dialog import TranscriptionSession
+    root = Path(library_root).absolute()
+    if Path(frame.library.root).absolute() != root:
+        raise ValueError('Spelling review belongs to the currently selected library.')
+    holder = {}
+
+    def check():
+        guard()
+        session = holder.get('session')
+        if session is not None:
+            session.guard()
+            if session.root != root:
+                raise InterruptedError('The selected library changed during spelling review.')
+
+    def report(error):
+        if 'view' in holder:
+            holder['view'].report(error)
+
+    def run(work, done, *, on_failed):
+        session = holder['session']
+        def perform():
+            try:
+                return True, work()
+            except Exception as exc:
+                from ..audio.capture_types import AudioCleanupPending
+                if isinstance(exc, AudioCleanupPending):
+                    from ..audio.capture_process import wait_for_cleanup
+                    wx.CallAfter(report, 'Waiting for the spelling worker to finish cleanup.')
+                    wait_for_cleanup(exc)
+                return False, exc
+        def completed(result):
+            succeeded, value = result
+            done(value) if succeeded else on_failed(value)
+        return session.submit('Review spelling', perform, completed, kind='spelling')
+
+    def stopping():
+        session = holder.get('session')
+        return session is not None and session.stopped()
+
+    def close():
+        session = holder.get('session')
+        return session is None or session.request_close()
+
+    # Build the view without importing an optional backend on the GUI thread.
+    # Construction failures dispose any partly created native controls below.
+    import threading
+    cancellation = threading.Event()
+    view = create_spellcheck_dialog(parent, library_root=root, capture=capture,
+        apply=apply, undo=undo, guard=check, run=run, cancel=cancellation,
+        stopped=stopping, request_close=close, wx_module=wx)
+    holder['view'] = view
+    try:
+        session = TranscriptionSession(frame, dispatch=wx.CallAfter, changed=view.controls,
+            report=report, close=view.finish_close, request_stop=cancellation.set)
+        session.cancel = cancellation
+        holder['session'] = session
+        check()
+        if on_ready is not None:
+            wx.CallAfter(on_ready, view, session)
+        view.ShowModal()
+    finally:
+        cancellation.set()
+        # Forced destruction invalidates queued UI callbacks. Native process
+        # cleanup and its stage/resource lease remain owned by run_process.
+        if 'session' in holder:
+            holder['session'].closed = True
+        view.Destroy()
+
+
+def spelling_frame(parent, library_root):
+    """Locate the existing executor; nested reader modals never create another."""
+    root, seen, current = Path(library_root).absolute(), set(), parent
+    for _ in range(64):
+        if current is None or id(current) in seen:
+            break
+        seen.add(id(current))
+        if callable(getattr(current, 'run_job', None)) and getattr(current, 'library', None) is not None:
+            if Path(current.library.root).absolute() != root:
+                raise ValueError('The reading copy belongs to a different selected library.')
+            return current
+        get_parent = getattr(current, 'GetParent', None)
+        current = get_parent() if callable(get_parent) else None
+    raise ValueError('Open spelling review from the current library reading window.')

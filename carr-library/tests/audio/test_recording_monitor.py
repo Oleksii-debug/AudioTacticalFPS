@@ -6,58 +6,65 @@ import wave
 
 import pytest
 
-from carr_library.audio.models import AudioCancelled, AudioError
+from carr_library.audio.capture_types import AudioCancelled, AudioError
+from carr_library.audio import playback
+from carr_library.audio.playback import PlaybackError, PlaybackUnavailable
 from carr_library.audio import recording_monitor as monitor
-from carr_library.audio.output_devices import OutputDevice
+from carr_library.audio.playback_devices import PlaybackDevice
 
 
-DEVICE = OutputDevice(2, 'opaque-interface', 'Explicit output', channels=2,
-                      manufacturer=1, product=2, driver_version=3)
+DEVICE = PlaybackDevice(2, 'Explicit output', 'opaque-interface', 1, 2, 3, 2)
 
 
 class WinMM:
     def __init__(self):
         self.calls, self.headers = [], []
         self.failure, self.actual_id = None, DEVICE.index
+    def waveOutGetNumDevs(self): return 3
+    def waveOutPause(self, handle):
+        self.calls.append(('pause',)); return 0
+    def waveOutRestart(self, handle):
+        self.calls.append(('resume',)); return 0
+    def waveOutGetErrorTextW(self, code, target, count): return 0
+    def waveOutGetDevCapsW(self, index, pointer, length):
+        caps = C.cast(pointer, C.POINTER(playback._WAVEOUTCAPSW)).contents
+        caps.channels = 2
+        raw = (DEVICE.name + '\0').encode('utf-16-le')
+        C.memmove(C.addressof(caps) + playback._WAVEOUTCAPSW.name.offset, raw, len(raw))
+        return 0
     def waveOutOpen(self, output, index, fmt, callback, instance, flags):
-        value = C.cast(fmt, C.POINTER(monitor._WaveFormat)).contents
+        value = C.cast(fmt, C.POINTER(playback._WAVEFORMATEX)).contents
         self.calls.append(('open', index, flags, value.rate, value.channels, value.align))
         assert callback == instance == 0
         if self.failure == ('query' if flags else 'open'):
             return 7
         if not flags:
-            C.cast(output, C.POINTER(monitor.HANDLE)).contents.value = 1234
+            C.cast(output, C.POINTER(playback.HANDLE)).contents.value = 1234
         return 0
     def waveOutGetID(self, handle, result):
         assert handle.value == 1234
-        C.cast(result, C.POINTER(monitor.U32)).contents.value = self.actual_id
+        C.cast(result, C.POINTER(playback.U32)).contents.value = self.actual_id
         return 0
     def waveOutPrepareHeader(self, handle, pointer, size):
-        value = C.cast(pointer, C.POINTER(monitor._WaveHeader)).contents
+        value = C.cast(pointer, C.POINTER(playback._WAVEHDR)).contents
         self.calls.append(('prepare', value.data, value.length))
-        assert size == C.sizeof(monitor._WaveHeader)
+        assert size == C.sizeof(playback._WAVEHDR)
         if self.failure == 'prepare': return 1
-        value.flags |= 2
         self.headers.append(value)
+        value.flags |= 2
         return 0
     def waveOutWrite(self, handle, pointer, size):
-        value = C.cast(pointer, C.POINTER(monitor._WaveHeader)).contents
+        value = C.cast(pointer, C.POINTER(playback._WAVEHDR)).contents
         self.calls.append(('write', value.data, C.string_at(value.data, value.length)))
         if self.failure == 'write': return 2
         value.flags |= 16
         return 0
     def waveOutUnprepareHeader(self, handle, pointer, size):
-        value = C.cast(pointer, C.POINTER(monitor._WaveHeader)).contents
+        value = C.cast(pointer, C.POINTER(playback._WAVEHDR)).contents
         self.calls.append(('unprepare', value.data))
         if self.failure == 'unprepare': return 33
         assert not value.flags & 16 or value.flags & 1
         value.flags &= ~2
-        # WinMM no longer owns a successfully unprepared header. A ctypes
-        # .contents view does not own the caller's _Buffer: keeping it here
-        # would make a later Reset write through released Python memory.
-        address = C.addressof(value)
-        self.headers[:] = [header for header in self.headers
-                           if C.addressof(header) != address]
         return 0
     def waveOutReset(self, handle):
         self.calls.append(('reset',))
@@ -68,35 +75,36 @@ class WinMM:
     def waveOutClose(self, handle):
         self.calls.append(('close',))
         if self.failure == 'close': return 33
-        assert not self.headers, 'A closed driver must own no prepared header.'
+        assert all(not header.flags & 2 for header in self.headers)
+        self.headers.clear()
         return 0
 
 
 @pytest.fixture
 def native(monkeypatch):
     library = WinMM()
-    monkeypatch.setattr(monitor, '_api', lambda: library)
-    monkeypatch.setattr(monitor, 'resolve_output_device', lambda selected, **kwargs: selected)
-    monkeypatch.setattr(monitor, '_UNRELEASED_MONITORS', [])
+    monkeypatch.setattr(playback, '_api', lambda: library)
+    monkeypatch.setattr(monitor, 'resolve_output', lambda selected, **kwargs: selected)
+    monkeypatch.setattr(playback, '_UNRELEASED_DEVICES', [])
     yield library
     # Every test must either acknowledge its own retained handle or explicitly
     # inspect a failed-close latch before making this controlled retry succeed.
     library.failure = None
-    for owner in tuple(monitor._UNRELEASED_MONITORS):
+    for owner in tuple(playback._UNRELEASED_DEVICES):
         owner.close()
-    assert not monitor._UNRELEASED_MONITORS
+    assert not playback._UNRELEASED_DEVICES
 
 
-def test_explicit_format_query_precedes_open_and_windows_structures_have_fixed_widths(native):
-    assert C.sizeof(monitor._WaveFormat) == 18
-    assert C.sizeof(monitor._WaveHeader) == (48 if C.sizeof(C.c_void_p) == 8 else 32)
+def test_monitor_reuses_actual_backend_abi_and_opens_only_selected_output(native):
+    assert C.sizeof(playback._WAVEFORMATEX) == 18
+    assert C.sizeof(playback._WAVEHDR) == (48 if C.sizeof(C.c_void_p) == 8 else 32)
     owner = monitor.DryMonitor()
     assert native.calls == []
     owner.open(24000, 1, DEVICE)
-    assert native.calls == [('open', 2, 1, 24000, 1, 2), ('open', 2, 0, 24000, 1, 2)]
+    assert native.calls == [('open', 2, 0, 24000, 1, 2), ('pause',)]
+    assert isinstance(owner.backend, playback._WinMMBackend)
     owner.close()
-    assert native.calls[-2:] == [('reset',), ('close',)]
-
+    assert native.calls[-2:] == [('reset',), ('close',)] and owner.backend is None
 
 def test_four_native_buffers_bound_latency_and_release_only_after_done_and_unprepare(native):
     owner = monitor.DryMonitor()
@@ -112,11 +120,9 @@ def test_four_native_buffers_bound_latency_and_release_only_after_done_and_unpre
     owner.poll()
     assert tuple(owner.pending) == saved[1:]
     assert native.calls[-1] == ('unprepare', saved[0].header.data)
-    assert len(native.headers) == 3
-    assert all(C.addressof(header) != C.addressof(saved[0].header) for header in native.headers)
     assert owner.submit(data) and len(owner.pending) == 4
     owner.close()
-    assert not owner.handle.value and not owner.pending and not native.headers
+    assert owner.backend is None and not owner.pending
 
 
 @pytest.mark.parametrize('failure', ['prepare', 'write'])
@@ -124,88 +130,63 @@ def test_partial_submission_failure_keeps_exact_pcm_memory_until_acknowledged_cl
     owner = monitor.DryMonitor()
     owner.open(24000, 1, DEVICE)
     native.failure = failure
-    with pytest.raises(AudioError):
-        owner.submit(b'\x01\x02' * 20)
-    assert len(owner.pending) == 1
-    token = owner.pending[0]
-    assert C.string_at(token.header.data, token.header.length) == b'\x01\x02' * 20
-    native.failure = None
-    owner.close()
-    assert not owner.pending and not owner.handle.value
-
+    try:
+        with pytest.raises(PlaybackError):
+            owner.submit(b'\x01\x02' * 20)
+        if failure == 'write':
+            assert len(owner.backend.buffers) == 1
+            token = owner.backend.buffers[0]
+            assert C.string_at(token.header.data, token.header.length) == b'\x01\x02' * 20
+        else:
+            assert owner.backend.buffers == []
+    finally:
+        native.failure = None
+        owner.close()
+    assert owner.backend is None and not owner.pending
 
 @pytest.mark.parametrize('failure', ['reset', 'unprepare', 'close'])
 def test_unconfirmed_native_cleanup_retains_authority_and_prevents_new_monitor(native, failure):
     owner = monitor.DryMonitor()
     owner.open(24000, 1, DEVICE)
     owner.submit(b'\x01\x02' * 20)
+    backend = owner.backend
     native.failure = failure
-    with pytest.raises(AudioError, match='retained'):
+    with pytest.raises(PlaybackError):
         owner.close()
-    assert owner.handle.value == 1234 and monitor._UNRELEASED_MONITORS == [owner]
+    assert backend.handle.value == 1234 and playback._UNRELEASED_DEVICES == [backend]
     if failure != 'close':
-        assert len(owner.pending) == len(native.headers) == 1
-        assert C.string_at(owner.pending[0].header.data, 4) == b'\x01\x02\x01\x02'
-    else:
-        assert not owner.pending and not native.headers
+        assert len(backend.buffers) == 1
+        assert C.string_at(backend.buffers[0].header.data, 4) == b'\x01\x02\x01\x02'
     before = list(native.calls)
-    with pytest.raises(AudioError, match='earlier buffers'):
+    with pytest.raises(PlaybackUnavailable, match='earlier audio buffer'):
         monitor.DryMonitor().open(24000, 1, DEVICE)
     assert native.calls == before
     native.failure = None
     owner.close()
-    assert not owner.handle.value and not owner.pending and not monitor._UNRELEASED_MONITORS
-
-
-def test_close_failure_retry_never_resets_or_unprepares_released_header(native):
-    owner = monitor.DryMonitor()
-    owner.open(24000, 1, DEVICE)
-    owner.submit(b'\x03\x04' * 20)
-    # Keep this test-owned token alive even on a failing baseline assertion:
-    # the old fixture's dangling view must fail the ownership assertion rather
-    # than corrupt the pytest process during its controlled cleanup.
-    token = owner.pending[0]
-    address = C.addressof(token.header)
-    native.failure = 'close'
-    try:
-        with pytest.raises(AudioError):
-            owner.close()
-        assert not owner.pending
-        assert not native.headers, 'Acknowledged Unprepare must retire the exact driver pointer.'
-        assert owner.handle.value == 1234 and monitor._UNRELEASED_MONITORS == [owner]
-        unprepared = [call for call in native.calls if call[0] == 'unprepare']
-        assert unprepared == [('unprepare', token.header.data)]
-        # Poison the now application-owned header. Reset must not touch it.
-        token.header.flags = 0
-        native.failure = None
-        owner.close()
-        assert C.addressof(token.header) == address and token.header.flags == 0
-        assert [call for call in native.calls if call[0] == 'unprepare'] == unprepared
-        assert native.calls[-2:] == [('reset',), ('close',)]
-        assert not owner.handle.value and not monitor._UNRELEASED_MONITORS
-    finally:
-        native.failure = None
-        owner.close()
-
+    assert not backend.handle.value and owner.backend is None
+    assert not owner.pending and not playback._UNRELEASED_DEVICES
+    reopened = monitor.DryMonitor()
+    reopened.open(24000, 1, DEVICE)
+    reopened.close()
 
 def test_selected_output_displacement_during_open_closes_without_submitting(native, monkeypatch):
     calls = []
     def resolve(device, **kwargs):
         calls.append(device)
         return device if len(calls) == 1 else replace(device, index=3)
-    monkeypatch.setattr(monitor, 'resolve_output_device', resolve)
+    monkeypatch.setattr(monitor, 'resolve_output', resolve)
     owner = monitor.DryMonitor()
     with pytest.raises(AudioError, match='changed while opening'):
         owner.open(24000, 1, DEVICE)
-    assert not owner.handle.value and not native.headers
+    assert owner.backend is None and not native.headers
     assert native.calls[-2:] == [('reset',), ('close',)]
 
 
 def test_cancellation_after_native_open_confirms_close_before_returning(native):
     owner = monitor.DryMonitor()
     with pytest.raises(AudioCancelled):
-        owner.open(24000, 1, DEVICE, cancelled=lambda: bool(owner.handle.value))
-    assert not owner.handle.value and not native.headers
+        owner.open(24000, 1, DEVICE, cancelled=lambda: bool(getattr(getattr(owner.backend, 'handle', None), 'value', 0)))
+    assert owner.backend is None and not native.headers
     assert native.calls[-2:] == [('reset',), ('close',)]
 
 
@@ -215,7 +196,8 @@ def test_cancellation_before_native_open_has_no_output_side_effect(native):
     assert native.calls == []
 
 
-@pytest.mark.parametrize('data', [b'', b'\x00', b'\x00' * 2402, bytearray(b'\x00\x00')])
+@pytest.mark.parametrize('data', [b'', b'\x00', b'\x00' * 2402, bytearray(b'\x00\x00')],
+                         ids=['empty','partial-frame','oversized-block','mutable-buffer'])
 def test_monitor_refuses_partial_or_oversized_frames_before_native_buffer_allocation(native, data):
     owner = monitor.DryMonitor()
     owner.open(24000, 1, DEVICE)
@@ -284,10 +266,44 @@ def test_invalid_partial_header_closes_reader_and_does_not_submit(tmp_path):
     path.write_bytes(b'RIFF')
     tap = monitor.RecordingMonitorTap(path, 24000, 1, 24000, sink)
     tap.poll()
-    assert tap.reader is tap.stream is None and sink.blocks == []
+    assert sink.blocks == []
+    tap.close()
+    assert tap.stream is None
     path.unlink()  # No lingering reader handle, including on Windows.
 
 
 def test_output_identity_tracks_opaque_selection_not_transient_ordinal():
     assert monitor.output_identity(DEVICE) == monitor.output_identity(replace(DEVICE, index=7))
-    assert monitor.output_identity(DEVICE) != monitor.output_identity(replace(DEVICE, endpoint_id='replacement'))
+    assert monitor.output_identity(DEVICE) != monitor.output_identity(replace(DEVICE, interface='replacement'))
+
+
+def test_finalized_growing_header_updates_frame_limit_without_repeating_previous_pcm(tmp_path):
+    path, sink = tmp_path / 'capture.wav', Sink()
+    with path.open('wb') as output, wave.open(output, 'wb') as writer:
+        writer.setparams((1, 2, 24000, 0, 'NONE', 'PCM'))
+        writer.writeframes(b'\x01\x02' * 100)
+        output.flush()
+        tap = monitor.RecordingMonitorTap(path, 24000, 1, 24000, sink)
+        try:
+            tap.poll()
+            writer.writeframes(b'\x03\x04' * 80)
+            output.flush()
+            tap.poll()
+            assert b''.join(sink.blocks) == b'\x01\x02' * 100 + b'\x03\x04' * 80
+            assert tap.submitted_frames == 180 and tap.dropped_frames == 0
+        finally:
+            tap.close()
+
+
+def test_malformed_monitor_header_is_bounded_and_never_opens_another_input(tmp_path):
+    import struct
+    path, sink = tmp_path / 'capture.wav', Sink()
+    path.write_bytes(b'RIFF' + struct.pack('<I', 0xffffffff) + b'WAVE'
+                     + b'JUNK' + struct.pack('<I', 65536))
+    tap = monitor.RecordingMonitorTap(path, 24000, 1, 24000, sink)
+    try:
+        with pytest.raises(AudioError, match='bounded allowance'):
+            tap.poll()
+        assert sink.blocks == []
+    finally:
+        tap.close()

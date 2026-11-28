@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 import pytest
-import carr_library.durable_state as durable_state
+import carr_library.audio.jobs as durable_state
 
 
 def _substitution_child(script, script_sha, durable_path, durable_sha, directory, kind, reply):

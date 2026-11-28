@@ -6,6 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 import sqlite3
 import os
+import shutil
 from tempfile import TemporaryDirectory
 
 from ..citations.anchors import Locator
@@ -132,10 +133,16 @@ WHEN EXISTS(SELECT 1 FROM import_publication WHERE revision=NEW.revision)
 BEGIN SELECT RAISE(ABORT,'import publication already exists'); END;
 '''
 SCHEMA_V5 = SCHEMA_V4.replace('PRAGMA user_version=4;', '') + IMPORT_PUBLICATION_SCHEMA + '\nPRAGMA user_version=5;\n'
-CURRENT_SCHEMA_VERSION = 5
+# A covering index keeps descriptor reads independent of raw TEXT overflow pages.
+# Released V1--V5 layouts remain byte-exact; this is a separately fingerprinted V6.
+PAGE_DESCRIPTOR_SCHEMA = '''
+CREATE INDEX page_descriptor ON page(revision,ordinal,physical,printed,verified,digest);
+'''
+SCHEMA_V6 = SCHEMA_V5.replace('PRAGMA user_version=5;', '') + PAGE_DESCRIPTOR_SCHEMA + '\nPRAGMA user_version=6;\n'
+CURRENT_SCHEMA_VERSION = 6
 # Compatibility for callers of the pre-merge application API; the DDL is canonical.
 CURRENT_SCHEMA = CURRENT_SCHEMA_VERSION
-SCHEMAS = {1: SCHEMA, 2: SCHEMA_V2, 3: SCHEMA_V3, 4: SCHEMA_V4, 5: SCHEMA_V5}
+SCHEMAS = {1: SCHEMA, 2: SCHEMA_V2, 3: SCHEMA_V3, 4: SCHEMA_V4, 5: SCHEMA_V5, 6: SCHEMA_V6}
 
 
 def _schema_signature(db):
@@ -144,7 +151,7 @@ def _schema_signature(db):
         'SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name'))
 
 
-@lru_cache(maxsize=5)
+@lru_cache(maxsize=6)
 def _expected_signature(version):
     with closing(sqlite3.connect(':memory:')) as reference:
         reference.executescript(SCHEMAS[version])
@@ -187,15 +194,18 @@ class Storage:
                         if sqlite3.complete_statement(sql):
                             self.db.execute(sql)
                             sql = ''
-                elif (version in (3, 4) and schema_version in (4, 5)
+                elif (version in (3, 4, 5) and schema_version in (4, 5, 6)
                         and version < schema_version):
                     # Validate each exact released layout and its data before
                     # extending it. The existing transaction rolls back the
-                    # entire upgrade, including a chained V3 -> V4 -> V5.
+                    # entire upgrade, including a chained V3 -> V4 -> V5 -> V6.
                     while version < schema_version:
                         self.schema_version = version
                         self._check()
-                        migration = ACADEMIC_SCHEMA if version == 3 else IMPORT_PUBLICATION_SCHEMA
+                        if version == 5:
+                            self._descriptor_migration_space()
+                        migration = {3: ACADEMIC_SCHEMA, 4: IMPORT_PUBLICATION_SCHEMA,
+                                     5: PAGE_DESCRIPTOR_SCHEMA}[version]
                         sql = ''
                         for line in migration.splitlines():
                             sql += line + '\n'
@@ -215,6 +225,30 @@ class Storage:
         except BaseException:
             self.db.close()
             raise
+
+    def _descriptor_migration_space(self):
+        """Preflight local growth inside the held, validated old-schema transaction.
+
+        Count only index metadata, without materializing source text in Python.
+        The allowance covers index growth, local rollback pages and a finite
+        margin. This is an observed free-space check, not a reserved disk quota;
+        SQLite errors anywhere in the build still roll back the entire upgrade.
+        """
+        location = self.db.execute('PRAGMA database_list').fetchone()[2]
+        if not location:  # Native in-memory/temporary databases have no main path.
+            return
+        metadata = self.db.execute("""
+            SELECT coalesce(sum(length(CAST(revision AS BLOB))
+                + coalesce(length(CAST(printed AS BLOB)),0) + 128),0)
+            FROM page
+        """).fetchone()[0]
+        # _check() has already proved each stored digest is its exact 64-byte
+        # SHA256; the fixed per-row part also includes integer/record overhead.
+        if type(metadata) is not int or metadata < 0 or metadata > (2**63 - 1 - 64*1024**2) // 4:
+            raise ValueError('Descriptor-index migration exceeds its finite size allowance.')
+        required = metadata * 4 + 64 * 1024**2
+        if shutil.disk_usage(Path(location).parent).free < required:
+            raise ValueError('Insufficient free disk space for the descriptor-index migration.')
 
     def _require_pragmas(self):
         if self.db.execute('PRAGMA foreign_keys').fetchone()[0] != 1:
@@ -244,20 +278,6 @@ class Storage:
                 _schema_signature(self.db) != _expected_signature(self.schema_version)):
             raise ValueError('revision storage schema mismatch')
 
-    def incremental_publications(self):
-        from .publication import PublicationSession
-        return PublicationSession(self)
-
-    def publication_transaction(self, workspace, edition, revision, asset, config):
-        from .publication import PublicationTransaction
-        return PublicationTransaction(self, workspace, edition, revision, asset, config).run()
-
-    def check_publication_snapshot(self):
-        session = getattr(self, '_publication_session', None)
-        if session is None:
-            return self.check()
-        return session.check_current()
-
     def publish_revision(self, workspace, edition, revision, asset, config, pages):
         with self.transaction():
             self.stage_revision(workspace, edition, revision, asset, config, pages)
@@ -267,19 +287,14 @@ class Storage:
         if not self.db.in_transaction:
             raise ValueError('caller transaction required')
         self._require_pragmas()
-        publication = getattr(self, '_publication_write', None)
-        if (publication is not None
-                and publication.identity != (workspace, edition, revision, asset, config)):
-            raise ValueError('A publication session cannot stage another identity.')
-        db = publication.db if publication is not None else self.db
         if not all(isinstance(v,str) and v for v in (workspace,edition,revision,config)):
             raise ValueError('missing identity or extraction config')
         if len(asset) != 64 or any(c not in '0123456789abcdef' for c in asset):
             raise ValueError('invalid SHA256')
         self._check_schema()
-        db.execute('SAVEPOINT stage_revision')
+        self.db.execute('SAVEPOINT stage_revision')
         try:
-            db.execute('INSERT INTO revision VALUES(?,?,?,?,?)',(revision,workspace,edition,asset,config))
+            self.db.execute('INSERT INTO revision VALUES(?,?,?,?,?)',(revision,workspace,edition,asset,config))
             count = 0
             for count,p in enumerate(pages,1):
                 if not isinstance(p,Page) or not isinstance(p.raw,str) or '\x00' in p.raw:
@@ -292,31 +307,26 @@ class Storage:
                             p.printed, p.verified)
                 except ValueError as exc:
                     raise sqlite3.IntegrityError('invalid source locator') from exc
-                db.execute('INSERT INTO page(revision,ordinal,physical,printed,verified,raw,digest) VALUES(?,?,?,?,?,?,?)',
+                self.db.execute('INSERT INTO page(revision,ordinal,physical,printed,verified,raw,digest) VALUES(?,?,?,?,?,?,?)',
                     (revision,count,p.physical,p.printed,int(p.verified),p.raw,sha256(p.raw.encode()).hexdigest()))
             if not count:
                 raise ValueError('empty revision')
             self._check_locators(revision)
-            db.execute('INSERT INTO sealed VALUES(?)',(revision,))
-            db.execute(
-                'DELETE FROM indexed WHERE id IN (SELECT p.id FROM active a '
-                'JOIN revision r ON r.id=a.revision AND r.workspace=a.workspace '
-                'AND r.edition=a.edition JOIN page p ON p.revision=r.id '
-                'WHERE a.workspace=? AND a.edition=?)', (workspace, edition))
-            db.execute('INSERT INTO active VALUES(?,?,?) ON CONFLICT(workspace,edition) DO UPDATE SET revision=excluded.revision',(workspace,edition,revision))
-            # Keep only IDs in the source cursor; each triggered write obtains
-            # one exact raw value by its unique page key inside the same savepoint.
-            with closing(db.execute('SELECT id FROM page WHERE revision=?', (revision,))) as selected:
+            self.db.execute('INSERT INTO sealed VALUES(?)',(revision,))
+            self.db.execute('DELETE FROM indexed WHERE id IN (SELECT id FROM active_page WHERE workspace=? AND edition=?)',(workspace,edition))
+            self.db.execute('INSERT INTO active VALUES(?,?,?) ON CONFLICT(workspace,edition) DO UPDATE SET revision=excluded.revision',(workspace,edition,revision))
+            # Keep raw payloads out of SQLite's INSERT SELECT staging table.
+            # The held publication transaction owns this unchanged page set.
+            with closing(self.db.execute('SELECT id FROM page WHERE revision=?', (revision,))) as selected:
                 for (page_id,) in selected:
-                    db.execute(
-                        'INSERT INTO indexed(id,raw) VALUES(?,(SELECT raw FROM page WHERE id=?))',
-                        (page_id, page_id))
+                    self.db.execute('INSERT INTO indexed(id,raw) VALUES(?,(SELECT raw FROM page WHERE id=?))',
+                                    (page_id, page_id))
         except BaseException:
             if self.db.in_transaction:
-                db.execute('ROLLBACK TO stage_revision')
-                db.execute('RELEASE stage_revision')
+                self.db.execute('ROLLBACK TO stage_revision')
+                self.db.execute('RELEASE stage_revision')
             raise
-        db.execute('RELEASE stage_revision')
+        self.db.execute('RELEASE stage_revision')
 
     def get_page(self, workspace, revision, ordinal):
         # Only sealed, workspace-scoped pages can serve as historical evidence.
@@ -328,15 +338,19 @@ class Storage:
     def _check_locators(self, revision=None):
         # Native SQLite window functions validate sequence and locator kind.
         # Existing schema derives kind from physical IS NULL; no migration here.
-        scope = ' WHERE revision=?' if revision is not None else ''
-        parameters = (revision,) if revision is not None else ()
-        invalid = self.db.execute(f"""
+        # A bound nullable OR prevents SQLite from seeking the existing
+        # (revision, ordinal) index and scans every book for each new revision.
+        # Choose only between these two fixed query shapes; identities remain
+        # bound parameters and all locator checks stay identical.
+        selected = '' if revision is None else ' WHERE revision=?'
+        parameters = () if revision is None else (revision,)
+        invalid = self.db.execute("""
             WITH ordered AS (
                 SELECT ordinal, physical, printed, verified,
                     row_number() OVER w AS expected,
                     lag(physical) OVER w AS previous_physical,
                     lag(physical IS NULL) OVER w AS previous_logical
-                FROM page{scope}
+                FROM page""" + selected + """
                 WINDOW w AS (PARTITION BY revision ORDER BY ordinal)
             )
             SELECT 1 FROM ordered WHERE ordinal != expected
@@ -353,8 +367,8 @@ class Storage:
         # Apply the citation boundary to every authoritative label, including
         # inactive historical revisions checked before backup or recovery.
         for physical, printed in self.db.execute(
-                'SELECT physical,printed FROM page WHERE verified=1' +
-                (' AND revision=?' if revision is not None else ''), parameters):
+                'SELECT physical,printed FROM page WHERE verified=1'
+                + ('' if revision is None else ' AND revision=?'), parameters):
             try:
                 Locator('physical_page', physical, printed, True)
             except ValueError as exc:
@@ -505,62 +519,32 @@ class Storage:
             self._check_schema()
             self.db.execute("INSERT INTO page_fts(page_fts) VALUES('rebuild')")
             self.db.execute('DELETE FROM indexed')
-            # The source view does not read indexed or its FTS trigger tables.
+            # The active source view does not read indexed or its FTS triggers.
             with closing(self.db.execute('SELECT id FROM active_page')) as selected:
                 for (page_id,) in selected:
-                    self.db.execute(
-                        'INSERT INTO indexed(id,raw) VALUES(?,(SELECT raw FROM page WHERE id=?))',
-                        (page_id, page_id))
+                    self.db.execute('INSERT INTO indexed(id,raw) VALUES(?,(SELECT raw FROM page WHERE id=?))',
+                                    (page_id, page_id))
             self._check()
 
-    def backup(self, path, *, cancelled=lambda: False, max_bytes=None):
+    def backup(self, path, *, cancelled=lambda: False, maximum_bytes=None):
         """Publish a checked SQLite snapshot without replacing any existing path.
 
         Requires a local filesystem supporting hard links. Interrupted processes
         may leave a staging directory, never an incomplete final snapshot.
         The caller must own a stable private parent directory and exclude
         concurrent namespace writers; these checks are not a hostile-directory lock.
-        Optional caller limits govern the copy and its unchanged full validation;
-        no limit or cancellation authority is read from the source database.
         """
-        if not callable(cancelled):
-            raise TypeError('A backup cancellation callback is required.')
-        if max_bytes is not None and (type(max_bytes) is not int or not 0 < max_bytes <= 2**63-1):
-            raise ValueError('Choose a positive bounded database snapshot allowance.')
-        failure = None
-
+        if not callable(cancelled) or (maximum_bytes is not None and
+                (type(maximum_bytes) is not int or not 1 <= maximum_bytes <= 64 * 1024**3)):
+            raise ValueError('invalid backup cancellation or byte budget')
         def check():
-            if failure is not None:
-                raise failure
             if cancelled():
                 raise InterruptedError('Database backup cancelled before publication.')
-
-        def size_limit(size):
-            if max_bytes is not None and size > max_bytes:
-                raise ValueError('Database snapshot exceeds the reviewed byte allowance.')
-
-        def progress(status, remaining, total):
-            check()
-            size_limit(total * page_size)
-
-        def validation_progress():
-            nonlocal failure
-            try:
-                check()
-            except BaseException as exc:
-                # SQLite translates callback exceptions into OperationalError.
-                # Keep the original cancellation/deadline for the caller.
-                failure = exc
-                return 1
-            return 0
-
         check()
         if self.db.in_transaction:
             raise ValueError('backup forbidden inside publication transaction')
         self._require_pragmas()
         self._check_schema()
-        page_size = self.db.execute('PRAGMA page_size').fetchone()[0]
-        size_limit(self.db.execute('PRAGMA page_count').fetchone()[0] * page_size)
         path = Path(path)
         if os.path.lexists(path) or _sidecars(path):
             raise FileExistsError(path)
@@ -568,41 +552,42 @@ class Storage:
             staged = Path(work) / 'snapshot.db'
             dst = sqlite3.connect(staged)
             try:
+                page_size = self.db.execute('PRAGMA page_size').fetchone()[0]
+                def progress(status, remaining, total):
+                    check()
+                    if maximum_bytes is not None and total * page_size > maximum_bytes:
+                        raise ValueError('database exceeds the selected backup byte budget')
                 self.db.backup(dst, pages=256, progress=progress)
-                check()
                 # A backup of a WAL source may retain the WAL file format.
                 # Convert only the private snapshot to a standalone database.
                 if dst.execute('PRAGMA journal_mode=DELETE').fetchone()[0] != 'delete':
                     raise ValueError('snapshot journal mode is not DELETE')
             finally:
                 dst.close()
-            size_limit(staged.stat().st_size)
+            check()
+            if maximum_bytes is not None and staged.stat().st_size > maximum_bytes:
+                raise ValueError('database exceeds the selected backup byte budget')
             copy = Storage(staged)
             try:
-                copy.db.set_progress_handler(validation_progress, 1000)
+                copy.db.set_progress_handler(lambda: int(bool(cancelled())), 10000)
                 try:
                     copy.check()
-                except BaseException:
-                    # An interrupted PRAGMA may return an integrity-detail row,
-                    # which the unchanged checker translates to ValueError.
-                    # Only the exact captured callback failure supersedes it.
-                    if failure is not None:
-                        raise failure
+                except sqlite3.Error:
+                    check()
                     raise
                 check()
             finally:
                 copy.db.set_progress_handler(None, 0)
                 copy.close()
-            size_limit(staged.stat().st_size)
             if _sidecars(staged):
                 raise ValueError('snapshot has sidecars')
             with staged.open('r+b') as file:
                 os.fsync(file.fileno())
             # Atomic no-replace publication, including a competing writer.
             # Unsupported filesystems fail closed; no overwrite/copy fallback.
-            check()
             if _sidecars(path):
                 raise FileExistsError(path)
+            check()
             os.link(staged, path)
 
 

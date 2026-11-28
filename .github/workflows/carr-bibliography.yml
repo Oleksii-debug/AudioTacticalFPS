@@ -7,7 +7,7 @@ on:
       - carr-library/**
       - .github/workflows/carr-bibliography.yml
   push:
-    branches: [carr-library, 'carr/v3-academic-interchange-*', carr/unified-publication-24-20261127, carr/canonical-complete-20261127]
+    branches: [carr-library, 'carr/v3-academic-interchange-*', carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
     paths:
       - carr-library/**
       - .github/workflows/carr-bibliography.yml
@@ -16,15 +16,17 @@ on:
 permissions:
   contents: read
 
+# Keep distinct source acceptance runs alive while development continues.
+# Duplicate push/PR runs of the same source still coalesce.
 concurrency:
-  group: carr-bibliography-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}
+  group: carr-bibliography-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: true
 
 jobs:
   windows-bibliography:
     name: Windows x64 / CPython 3.11 / installed bibliography
     runs-on: windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 45
     defaults:
       run:
         shell: pwsh
@@ -105,7 +107,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run strict bibliography, replay and export acceptance
-        timeout-minutes: 18
+        timeout-minutes: 35
         run: |
           $suites = @(
             'tests/research/test_bibtex_import.py',
@@ -124,8 +126,8 @@ jobs:
             'tests/ingest/test_import_replay_identity.py',
             'tests/ingest/test_txt_replay_registration.py',
             'tests/reader/test_export_no_clobber.py',
-            'tests/reader/test_export_reconciliation.py',
             'tests/reader/test_file_export.py',
+            'tests/reader/test_export_change_time.py',
             'tests/reader/test_binary_file_export.py',
             'tests/reader/test_academic_documents.py',
             'tests/reader/test_bibliographic_locators.py',

@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 from array import array
 from contextlib import contextmanager
+from dataclasses import replace
 from hashlib import sha256
 import importlib.util
 import json
@@ -18,19 +19,24 @@ import os
 from pathlib import Path
 import importlib
 import re
+import shutil
 import sys
+from tempfile import gettempdir
 import time
 
 from filelock import FileLock
 
 from carr_library.application import LibraryApp
-from carr_library.durable_state import atomic_json, local_path, read_json, regular
-from carr_library.ingest.resource_budget import ImportBudget
+from carr_library.backup_files import local_path, regular
+from carr_library.operations._state import atomic_json
+from carr_library.audio.jobs import read_json as _read_json
+from carr_library.ingest.source_profiles import OriginalTextProfile, profile_from_value
 from carr_library.operations import ResourceBroker, ResourceLimits
 
-SCHEMA = "carr-library-catalog-benchmark/1"
+SCHEMA = "carr-library-catalog-benchmark/2"
 MIB, GIB = 1024**2, 1024**3
 MAX_STATE = 64 * 1024
+MAX_EVENT_BYTES = 1024 * 1024
 MAX_ROWS = 2_000_000
 MAX_EVENTS = 200_000
 _TITLE = re.compile(r"book-([0-9]{5})\Z")
@@ -48,12 +54,21 @@ sys.modules[_spec.name] = fixture
 _spec.loader.exec_module(fixture)
 
 _ORIGINS = (
-    "application", "catalog.intake", "ingest.batches", "ingest.batch_pages",
-    "ingest.slices", "ingest.worker", "ingest.pipeline", "ingest.resource_budget",
-    "ingest.retained_assets", "ingest.session", "storage.publication", "storage.revisions",
-    "citations.text_attestation", "search.paging", "search.ranked_scope", "search.federated",
-    "audio.process", "audio.cleanup", "durable_state",
+    "application", "catalog.intake", "ingest.batches", "ingest.batch_scan",
+    "ingest.scan_pages", "ingest.worker", "ingest.pipeline", "ingest.source_profiles",
+    "ingest.streamed_text", "ingest.streamed_ingest", "ingest.publication_identity",
+    "ingest.retained_assets", "ingest.writer_guard", "ingest.snapshot_guard", "storage.revisions",
+    "citations.streamed_text_attestation", "search.pagination", "search.ranking",
+    "search.ranked_scope", "search.federated", "search.federated_pages",
+    "audio.capture_process", "audio.capture_types", "audio.jobs", "audio.cleanup",
+    "backup_files", "operations._state", "operations.admission", "operations.broker",
 )
+
+
+def read_json(path, *, maximum):
+    """Use the current bounded held-descriptor reader with this report's limit."""
+    return _read_json(path, limit=maximum)
+
 
 
 def implementation_identity():
@@ -154,7 +169,15 @@ def _state(directory):
             or state.get("library_identity") != _identity(directory / "library")
             or type(state.get("events")) is not int or not 0 <= state["events"] <= MAX_EVENTS):
         raise ValueError("The private benchmark profile or state changed.")
-    ImportBudget.from_dict(state["import_budget"])
+    profile = profile_from_value(state["source_profile"])
+    if type(profile) is not OriginalTextProfile:
+        raise ValueError("The benchmark needs its explicit original-field profile.")
+    ResourceLimits.from_dict(state["resource_limits"])
+    if (type(state["worker_seconds"]) not in (int, float)
+            or not math.isfinite(state["worker_seconds"])
+            or not .1 <= state["worker_seconds"] <= 600
+            or type(state["slice_items"]) is not int or not 1 <= state["slice_items"] <= 1000):
+        raise ValueError("The saved current worker policy changed.")
     for key in ("first_batch", "current_batch"):
         if not _ID.fullmatch(str(state.get(key, ""))):
             raise ValueError("The saved public batch identity changed.")
@@ -196,6 +219,8 @@ def _event(directory, state, kind, **values):
             raise ValueError("The benchmark event allowance is full.")
         path = path.with_name(f"{index:06d}.json")
     event["index"] = index
+    if len(json.dumps(event, ensure_ascii=False, allow_nan=False).encode("utf-8")) > MAX_EVENT_BYTES:
+        raise ValueError("The actual operation event exceeds its finite byte bound.")
     atomic_json(path, event)
     state["events"] = index + 1
     _save(directory, state)
@@ -203,7 +228,7 @@ def _event(directory, state, kind, **values):
     return event
 
 
-def _profile(generation, *, seconds, steps, memory_bytes):
+def _profile(generation):
     spec = generation["spec"]
     if spec["kind"] == "corpus":
         source = spec["segments_per_book"] * spec["segment_bytes"] + spec["segments_per_book"] + 2
@@ -213,60 +238,88 @@ def _profile(generation, *, seconds, steps, memory_bytes):
         segment = max(fixture.LargeTextSpec(source, segments).sizes())
     else:
         raise ValueError("Unknown generated source profile.")
-    # The first original record includes its three-byte UTF-8 BOM. The strict
-    # intake allowance counts original bytes before utf-8-sig removes that BOM.
-    segment += len(b"\xef\xbb\xbf")
-    growth = max(64*MIB, generation["generated_bytes"] * 6
-                 + generation["segments"] * 1024 + generation["completed_books"] * 16384)
-    return ImportBudget(source_bytes=source, segment_bytes=segment, segments=segments,
-        steps=min(steps, segments + 1), seconds=seconds, memory_bytes=memory_bytes,
-        library_bytes=growth, temporary_bytes=source + 128*MIB)
+    # Preserve the actual original form-feed fields and BOM allowance. The
+    # current explicit profile is not the separate 64 Ki-character chunk profile.
+    return OriginalTextProfile(source, segment + len(b"\xef\xbb\xbf"), segments)
 
 
-def initialize(directory, *, page_files=1000, slice_items=1000, steps=1001,
-               slice_seconds=600.0, memory_bytes=GIB, search_disk_bytes=2*GIB,
+def _import_admission(directory, generation, profile, *, memory_bytes,
+                      search_memory_bytes, search_disk_bytes, reserve_bytes):
+    from carr_library.operations.admission import document_request
+    temporary = local_path(Path(gettempdir()), exists=True)
+    temporary_info = regular(temporary, directory=True)
+    fixture_info = regular(directory, directory=True)
+    primary_disk = max(GIB, profile.maximum_bytes * 10 + 128*MIB)
+    limits = ResourceLimits(cpu_slots=1, memory_bytes=memory_bytes,
+        disk_bytes=primary_disk + 512*MIB, min_free_disk_bytes=reserve_bytes)
+    request = replace(document_request(directory, temporary, limits), disk_bytes=primary_disk)
+    if request.memory_bytes > memory_bytes or request.total_disk_bytes > limits.disk_bytes:
+        raise ValueError("The selected policy cannot admit the current native document worker.")
+    plan = fixture.capacity_plan(generation["generated_bytes"],
+        generation["completed_books"], generation["segments"],
+        search_spool_budget_bytes=search_disk_bytes, free_reserve_bytes=reserve_bytes,
+        memory_headroom_bytes=max(memory_bytes, search_memory_bytes) + 256*MIB)
+    admission = fixture.preflight(directory, plan)
+    usage, temp_usage = shutil.disk_usage(directory), shutil.disk_usage(temporary)
+    same_volume = fixture_info.st_dev == temporary_info.st_dev
+    additional_temp = sum(size for _, size in request.additional_disks)
+    # The declared worker reservation already covers retained/checkpoint growth.
+    # Compare that independent requirement with the complete fixture estimate;
+    # do not add overlapping declarations and call them measured disk usage.
+    required_fixture = max(plan.required_disk_bytes,
+        request.disk_bytes + (additional_temp if same_volume else 0) + reserve_bytes)
+    required_temp = additional_temp + reserve_bytes
+    if usage.free < required_fixture or (not same_volume and temp_usage.free < required_temp):
+        admission.update(status="NOT_RUN", reason="insufficient measured current worker-volume headroom")
+    admission["disk"].update(free_bytes=usage.free, used_bytes=usage.used,
+        total_bytes=usage.total, required_estimate_bytes=required_fixture,
+        device=fixture_info.st_dev, inode=fixture_info.st_ino,
+        comparison="maximum of complete fixture estimate and current declared worker reservation")
+    admission["worker_request"] = request.to_dict()
+    admission["temporary"] = dict(path=str(temporary), same_volume=same_volume,
+        free_bytes=temp_usage.free, used_bytes=temp_usage.used, total_bytes=temp_usage.total,
+        required_bytes=required_temp, device=temporary_info.st_dev, inode=temporary_info.st_ino)
+    admission["memory"]["note"] = (
+        "Current document requests declare 3 GiB; physical/cgroup admission is measured. "
+        "This is not a Windows OS address-space cap or a family-RSS measurement.")
+    return limits, admission
+
+def initialize(directory, *, page_files=1000, slice_items=1000,
+               slice_seconds=600.0, memory_bytes=3*GIB, search_disk_bytes=2*GIB,
                search_memory_bytes=None,
                reserve_bytes=GIB, foreign_libraries=21, cancelled=lambda: False):
-    """Create a new private LibraryApp profile and its first real review page."""
+    """Create a new current-owner profile and its first genuine review page."""
     directory = _root(directory)
     if (type(page_files) is not int or not 1 <= page_files <= 1000
             or type(slice_items) is not int or not 1 <= slice_items <= 1000
-            or type(steps) is not int or not 1 <= steps <= 1001
+            or type(slice_seconds) not in (int, float) or not math.isfinite(slice_seconds)
+            or not .1 <= slice_seconds <= 600
+            or type(memory_bytes) is not int or not 3*GIB <= memory_bytes <= 16*GIB
             or type(foreign_libraries) is not int or not 1 <= foreign_libraries <= 24
-            or type(search_disk_bytes) is not int or not 4*MIB <= search_disk_bytes <= 64*GIB
+            or type(search_disk_bytes) is not int or not 16*MIB <= search_disk_bytes <= 64*GIB
             or type(reserve_bytes) is not int or reserve_bytes < 0
             or (search_memory_bytes is not None and (
                 type(search_memory_bytes) is not int
                 or not 16*MIB <= search_memory_bytes <= 16*GIB))):
         raise ValueError("Invalid explicit benchmark profile.")
     generation = _generation(directory, cancelled)
-    budget = _profile(generation, seconds=slice_seconds, steps=steps, memory_bytes=memory_bytes)
-    # Source windows use the existing SearchResources memory/32 allowance.
-    # Preserve the default; an explicit selection must still admit one full
-    # authored segment and pass the same measured RAM/disk admission below.
-    minimum_search_memory = max(64*MIB, budget.segment_bytes * 32 + MIB)
+    profile = _profile(generation)
+    minimum_search_memory = max(64*MIB, profile.maximum_segment_bytes * 32 + MIB)
     if search_memory_bytes is None:
         search_memory_bytes = minimum_search_memory
     elif search_memory_bytes < minimum_search_memory:
         raise ValueError("Search memory must admit the maximum authored source segment.")
-    capacity = fixture.capacity_plan(generation["generated_bytes"],
-        generation["completed_books"], generation["segments"],
-        search_spool_budget_bytes=search_disk_bytes, free_reserve_bytes=reserve_bytes,
-        memory_headroom_bytes=max(memory_bytes, search_memory_bytes) + 256*MIB)
-    admission = fixture.preflight(directory, capacity)
+    limits, admission = _import_admission(directory, generation, profile,
+        memory_bytes=memory_bytes, search_memory_bytes=search_memory_bytes,
+        search_disk_bytes=search_disk_bytes, reserve_bytes=reserve_bytes)
     if admission["status"] == "NOT_RUN":
         return dict(schema=SCHEMA, status="NOT_RUN", stage="application admission", admission=admission)
-    # Existing user libraries are never benchmark targets.
     (directory / "benchmark").mkdir()
     (directory / "benchmark" / "events").mkdir()
     (directory / "benchmark" / "worker-peaks").mkdir()
-    # Exclusive directory creation prevents adopting an existing user profile.
+    # Exclusive creation refuses adoption of any existing library.
     (directory / "library").mkdir()
     app = LibraryApp(directory / "library")
-    from carr_library.ingest.session import WRITE_HEADROOM
-    limits = ResourceLimits(cpu_slots=1, memory_bytes=memory_bytes,
-        disk_bytes=budget.library_bytes + budget.temporary_bytes + WRITE_HEADROOM,
-        min_free_disk_bytes=reserve_bytes)
     ResourceBroker.for_app(app.root, limits=limits)
     workspace = app.create_workspace("Measured synthetic original corpus")
     collection = app.create_collection(workspace, "Explicit measured corpus")
@@ -279,27 +332,30 @@ def initialize(directory, *, page_files=1000, slice_items=1000, steps=1001,
         _require(result["state"] == "complete", "The genuine scope-control import did not complete.")
         foreign.append(identity)
     started = time.perf_counter()
-    page = app.plan_import_page(workspace, [directory / "sources"],
-        collections=(collection,), import_budget=budget, max_files=page_files,
-        max_entries=20000, timeout=60, max_bytes=4*MIB, cancelled=cancelled)
+    page = app.plan_import_batch_page(workspace, [directory / "sources"],
+        collections=(collection,), source_profile=profile, file_budget=page_files,
+        entry_budget=20000, timeout=60, cancelled=cancelled)
     state = dict(schema=SCHEMA, fixture=str(directory),
         library_identity=_identity(app.root), workspace=workspace, collection=collection,
         foreign_workspaces=foreign, manifest_sha256=generation["manifest_sha256"],
         generation_sha256=fixture.digest_file(directory / "generation.json")[0],
         implementation=implementation_identity(),
         books=generation["completed_books"], segments=generation["segments"],
-        import_budget=budget.to_dict(), page_files=page_files, slice_items=slice_items,
+        source_profile=profile.to_dict(), resource_limits=limits.to_dict(),
+        worker_seconds=slice_seconds, page_files=page_files, slice_items=slice_items,
         first_batch=page["batch_id"], current_batch=page["batch_id"],
         scan_complete=False, import_complete=False, events=0,
         created_pid=os.getpid(), search_disk_bytes=search_disk_bytes,
-        search_memory_bytes=search_memory_bytes,
-        admission=admission)
+        search_memory_bytes=search_memory_bytes, admission=admission)
     atomic_json(directory / "benchmark" / "state.json", state)
     with _locked(directory):
         _event(directory, state, "initialized", initial_scan_seconds=time.perf_counter()-started,
-               initial_rows=len(page["rows"]), initial_scan_reason=page["scan"]["reason"],
+               initial_rows=len(page["rows"]), initial_scan_complete=page["scan"]["next_cursor"] is None,
+               initial_scanned_entries=page["scan"]["scanned_entries"],
                source_books=state["books"], source_segments=state["segments"],
-               import_budget=budget.to_dict(), coordinator_memory=fixture.process_memory())
+               source_profile=profile.to_dict(), worker_seconds=slice_seconds,
+               coordinator_memory=fixture.process_memory())
+    _require(app.close_search(), "The initialized current reader did not close.")
     return state
 
 
@@ -332,43 +388,75 @@ _ca.register(_carr_record_peak)
 
 @contextmanager
 def observe_import_workers(directory):
-    """Measure each actual worker's own peak; never call this family RSS."""
-    from carr_library.audio import process
+    """Forward the current supervisor unchanged; measure each exited worker only."""
+    from carr_library.audio import capture_process
+    from carr_library.ingest import worker
     from uuid import uuid4
-    original, records = process.run_process, []
+    launch, invoke = capture_process.start_owned_process, worker._invoke
+    records, launches = [], []
+    bootstrap = ("import sys,runpy; sys.path[:0]=sys.argv[1:]; "
+                 "runpy.run_module('carr_library.ingest.worker',run_name='__main__')")
     anchor = "runpy.run_module('carr_library.ingest.worker',run_name='__main__')"
 
-    def observe(args, **options):
+    def observed_launch(args, **options):
         if not isinstance(args, (tuple, list)) or "-c" not in args:
-            return original(args, **options)
+            return launch(args, **options)
         offset = args.index("-c") + 1
         if offset >= len(args) or anchor not in args[offset]:
-            return original(args, **options)
-        if args[offset].count(anchor) != 1 or options.get("owned_tree") is not True:
-            raise AssertionError("The measured import must use its exact current owned worker.")
+            return launch(args, **options)
+        _require(args[offset] == bootstrap and list(args[:offset-1]) ==
+                 [sys.executable, "-I", "-B", "-X", "utf8"],
+                 "The measured worker must retain its exact isolated current bootstrap.")
+        _require(set(options) == {"stdin_file", "stdout", "stderr", "env"},
+                 "The current document worker launch contract changed.")
         path = directory / "benchmark" / "worker-peaks" / (uuid4().hex + ".json")
         code = "_carr_peak_path=" + repr(str(path)) + "\n" + _PEAK_CODE
         command = list(args)
-        command[offset] = command[offset].replace(anchor, "exec(" + repr(code) + "); " + anchor)
-        native = original(command, **options)
-        value = read_json(path, maximum=8192)
-        if (type(value) is not dict or type(value.get("pid")) is not int or value["pid"] <= 0
-                or type(value.get("peak_bytes")) is not int or value["peak_bytes"] <= 0):
-            raise ValueError("The actual worker did not publish a valid own-process peak.")
-        records.append(dict(value, elapsed_seconds=native.elapsed, returncode=native.returncode,
-                            result_sha256=sha256(native.stdout).hexdigest()))
-        return native
+        command[offset] = bootstrap.replace(anchor, "exec(" + repr(code) + "); " + anchor)
+        actual = launch(command, **options)
+        launches.append((actual, path))
+        return actual
 
-    process.run_process = observe
+    def observed_invoke(message, **options):
+        begin, started = len(launches), time.perf_counter()
+        # The actual invoke owns its ExitStack, stop calls, streams and complete
+        # native-family cleanup. Observation occurs only after it has returned.
+        result = invoke(message, **options)
+        elapsed = time.perf_counter() - started
+        current = launches[begin:]
+        _require(len(current) <= 1, "One current invocation launched multiple primary workers.")
+        try:
+            for actual, path in current:
+                _require(actual.returncode is not None, "The measured primary worker has not exited.")
+                try:
+                    value = read_json(path, maximum=8192)
+                except FileNotFoundError:
+                    # A cancelled/killed native worker need not reach atexit.
+                    # Preserve its real outcome; never invent an RSS value.
+                    if result.get("state") == "complete":
+                        raise
+                    value = dict(pid=actual.pid, peak_bytes=None, method="NOT_REPORTED")
+                else:
+                    _require(type(value) is dict and value.get("pid") == actual.pid
+                        and type(value.get("peak_bytes")) is int and value["peak_bytes"] > 0,
+                        "The actual exited worker did not publish its own process peak.")
+                records.append(dict(value, elapsed_seconds=elapsed, returncode=actual.returncode,
+                    result_sha256=sha256(json.dumps(result, sort_keys=True, ensure_ascii=False,
+                                                    allow_nan=False).encode("utf-8")).hexdigest(),
+                    timing_scope="actual current worker._invoke including owned-family cleanup"))
+        finally:
+            del launches[begin:]
+        return result
+
+    capture_process.start_owned_process, worker._invoke = observed_launch, observed_invoke
     try:
         yield records
     finally:
-        process.run_process = original
-
+        worker._invoke, capture_process.start_owned_process = invoke, launch
 
 def run_import(directory, *, seconds=86400, cancelled=lambda: False,
                crash_after_first_commit=False, stop_after_slices=None):
-    """Continue the saved public queue; an authored crash occurs after real commit."""
+    """Resume the genuine saved queue; pause only between durable complete rows."""
     deadline = Deadline(seconds, cancelled)
     if type(crash_after_first_commit) is not bool:
         raise TypeError("The authored crash boundary must be explicit.")
@@ -379,74 +467,85 @@ def run_import(directory, *, seconds=86400, cancelled=lambda: False,
         app = LibraryApp(directory / "library")
         page = app.import_batch(state["workspace"], state["current_batch"])
         slices = 0
-        with observe_import_workers(directory) as workers:
-            while True:
-                deadline.check()
-                bad = [row for row in page["rows"] if row["state"] in
-                       ("failed", "quarantined", "rejected", "duplicate", "excluded")]
-                if bad:
-                    raise AssertionError("A generated unique TXT row was not imported: " +
-                                         json.dumps(bad[0], ensure_ascii=False)[:3000])
-                pending = [row for row in page["rows"] if row["state"] != "complete"]
-                if pending:
-                    before = [(r["request_id"], r["state"], r.get("result")) for r in page["rows"]]
-                    def progress(record):
-                        if crash_after_first_commit and any(row["state"] == "complete" for row in record["rows"]):
-                            # The real batch calls this after owned-family return
-                            # and its durable queue save. No child is fabricated.
-                            atomic_json(directory / "benchmark" / "authored-crash.json",
-                                dict(schema=SCHEMA, pid=os.getpid(), batch_id=record["batch_id"],
-                                     committed=sum(r["state"] == "complete" for r in record["rows"]),
-                                     elapsed_seconds=time.perf_counter()-started,
-                                     workers=workers[previous_workers:],
-                                     boundary="durable batch save after actual owned worker return"))
-                            os._exit(73)
+        try:
+            with observe_import_workers(directory) as workers:
+                while True:
+                    deadline.check()
+                    bad = [row for row in page["rows"] if row["state"] in
+                           ("failed", "quarantined", "rejected", "duplicate", "excluded")]
+                    if bad:
+                        raise AssertionError("A generated unique TXT row was not imported: " +
+                                             json.dumps(bad[0], ensure_ascii=False)[:3000])
+                    pending = [row for row in page["rows"] if row["state"] != "complete"]
+                    if pending:
+                        before = [(r["request_id"], r["state"], r.get("result")) for r in page["rows"]]
+                        completed_before = sum(r["state"] == "complete" for r in page["rows"])
+                        pause_between_rows = False
+                        def progress(record):
+                            nonlocal pause_between_rows
+                            completed = sum(r["state"] == "complete" for r in record["rows"])
+                            if crash_after_first_commit and completed > completed_before:
+                                atomic_json(directory / "benchmark" / "authored-crash.json",
+                                    dict(schema=SCHEMA, pid=os.getpid(), batch_id=record["batch_id"],
+                                         committed=completed, elapsed_seconds=time.perf_counter()-started,
+                                         workers=workers[previous_workers:],
+                                         boundary="durable batch save after actual owned worker return"))
+                                os._exit(73)
+                            # The callback is delivered after the original durable
+                            # queue save. It never interrupts an active parser.
+                            if completed - completed_before >= state["slice_items"]:
+                                pause_between_rows = True
+                        started = time.perf_counter()
+                        previous_workers = len(workers)
+                        page = app.run_import_batch(state["workspace"], page["batch_id"],
+                            cancelled=lambda: deadline.stopped() or pause_between_rows,
+                            timeout=min(state["worker_seconds"], deadline.remaining()),
+                            progress=progress)
+                        elapsed = time.perf_counter() - started
+                        slices += 1
+                        _event(directory, state, "import_slice", batch_id=page["batch_id"],
+                            elapsed_seconds=elapsed, counts=page["counts"],
+                            completed_this_call=sum(r["state"] == "complete" for r in page["rows"])-completed_before,
+                            workers=workers[previous_workers:], coordinator_memory=fixture.process_memory(),
+                            owner_scope="one current owned document worker per attempted source")
+                        workers.clear()
+                        after = [(r["request_id"], r["state"], r.get("result")) for r in page["rows"]]
+                        if before == after:
+                            raise RuntimeError("The real saved import made no progress; no benchmark PASS is reported.")
+                        if stop_after_slices is not None and slices >= stop_after_slices:
+                            return dict(status="PAUSED_BETWEEN_REAL_SLICES", batch_id=page["batch_id"],
+                                         slices=slices, counts=page["counts"])
+                        continue
+                    if page["scan"]["next_cursor"] is None:
+                        state.update(scan_complete=True, import_complete=True)
+                        _event(directory, state, "import_complete", final_batch=page["batch_id"],
+                               slices_this_invocation=slices, coordinator_memory=fixture.process_memory())
+                        return dict(status="IMPORT_COMPLETE", final_batch=page["batch_id"], slices=slices)
                     started = time.perf_counter()
-                    previous_workers = len(workers)
-                    page = app.run_import_batch(state["workspace"], page["batch_id"],
-                        cancelled=deadline.stopped,
-                        timeout=min(state["import_budget"]["seconds"], deadline.remaining()),
-                        max_items=1 if crash_after_first_commit else state["slice_items"],
-                        progress=progress)
-                    elapsed = time.perf_counter() - started
-                    slices += 1
-                    _event(directory, state, "import_slice", batch_id=page["batch_id"],
-                        elapsed_seconds=elapsed, counts=page["counts"],
-                        workers=workers[previous_workers:], coordinator_memory=fixture.process_memory())
-                    workers.clear()
-                    after = [(r["request_id"], r["state"], r.get("result")) for r in page["rows"]]
-                    if before == after:
-                        raise RuntimeError("The real saved import made no progress; no benchmark PASS is reported.")
-                    if stop_after_slices is not None and slices >= stop_after_slices:
-                        return dict(status="PAUSED_BETWEEN_REAL_SLICES", batch_id=page["batch_id"],
-                                    slices=slices, counts=page["counts"])
-                    continue
-                if page["scan"]["cursor"]["complete"]:
-                    state.update(scan_complete=True, import_complete=True)
-                    _event(directory, state, "import_complete", final_batch=page["batch_id"],
-                           slices_this_invocation=slices, coordinator_memory=fixture.process_memory())
-                    return dict(status="IMPORT_COMPLETE", final_batch=page["batch_id"], slices=slices)
-                started = time.perf_counter()
-                following = app.continue_import_scan(state["workspace"], page["batch_id"],
-                    max_files=state["page_files"], max_entries=20000, max_bytes=4*MIB,
-                    timeout=min(60, deadline.remaining()), cancelled=deadline.stopped)
-                _require(following["batch_id"] != page["batch_id"], "A nonfinal scan did not advance.")
-                state["current_batch"] = following["batch_id"]
-                _event(directory, state, "scan_page", elapsed_seconds=time.perf_counter()-started,
-                       batch_id=following["batch_id"], rows=len(following["rows"]),
-                       page=following["scan"]["page"], reason=following["scan"]["reason"])
-                page = following
-
+                    following = app.continue_import_scan(state["workspace"], page["batch_id"],
+                        file_budget=state["page_files"], entry_budget=20000,
+                        timeout=min(60, deadline.remaining()), cancelled=deadline.stopped)
+                    _require(following["batch_id"] != page["batch_id"], "A nonfinal scan did not advance.")
+                    state["current_batch"] = following["batch_id"]
+                    _event(directory, state, "scan_page", elapsed_seconds=time.perf_counter()-started,
+                           batch_id=following["batch_id"], rows=len(following["rows"]),
+                           page=following["scan"]["page"],
+                           examined_files=following["scan"]["examined_files"],
+                           scanned_entries=following["scan"]["scanned_entries"])
+                    page = following
+        finally:
+            _require(app.close_search(), "The current import coordinator did not close its reader.")
 
 def _edition_map(app, state, deadline):
     """At most 800 KiB for 50k identities; never materialize all row dictionaries."""
     editions = bytearray(state["books"] * 16)
-    identity, previous, page_number, count = state["first_batch"], None, 0, 0
+    identity, previous, page_number, count = state["first_batch"], None, 1, 0
     while True:
         deadline.check()
         page = app.import_batch(state["workspace"], identity)
         scan = page["scan"]
-        _require(scan["page"] == page_number and scan["previous"] == previous,
+        _require(scan["page"] == page_number and scan["previous_batch"] == previous
+            and page["version"] == 3 and page["source_profile"] == state["source_profile"],
                  "The saved scan page chain changed.")
         for row in page["rows"]:
             deadline.check()
@@ -463,13 +562,13 @@ def _edition_map(app, state, deadline):
             _require(row["result"].get("state") == "complete" and row["result"].get("isolated") is True,
                      "The saved row lacks its actual isolated completion.")
             count += 1
-        if scan["cursor"]["complete"]:
+        if scan["next_cursor"] is None:
             break
-        _require(scan["next"] is not None and page_number < state["books"] + 1000,
+        _require(scan["next_batch"] is not None and page_number < state["books"] + 1000,
                  "The saved scan chain has no bounded continuation.")
-        previous, identity, page_number = identity, scan["next"], page_number + 1
+        previous, identity, page_number = identity, scan["next_batch"], page_number + 1
     _require(count == state["books"], "The durable batch population differs from the original manifest.")
-    return editions, page_number + 1
+    return editions, page_number
 
 
 def operation_measurements(directory, deadline):
@@ -481,7 +580,7 @@ def operation_measurements(directory, deadline):
             count += 1
             if count > MAX_EVENTS:
                 raise ValueError("The actual operation-event inventory exceeds its bound.")
-            value = read_json(Path(entry.path), maximum=MAX_STATE)
+            value = read_json(Path(entry.path), maximum=MAX_EVENT_BYTES)
             if value.get("kind") == "import_slice":
                 imports.append(value["elapsed_seconds"])
             elif value.get("kind") == "scan_page":
@@ -567,7 +666,8 @@ def verify_catalog(directory, *, seconds=86400, cancelled=lambda: False):
                     raw_bytes += len(encoded)
                     characters += len(row["raw"])
                 _require(observed == len(source["segments"]), "The last original segment is missing.")
-                retained = app.assets.resolve(source["source_sha256"], max_bytes=source["size_bytes"])
+                retained = app.assets.resolve(source["source_sha256"], profile=state["source_profile"],
+                                              cancelled=deadline.stopped)
                 _require(fixture.digest_file(retained, cancelled=deadline.stopped) ==
                          (source["source_sha256"], source["size_bytes"]), "Retained original bytes changed.")
             actual = db.execute("SELECT count(*) FROM active_page WHERE workspace=?",
@@ -637,8 +737,8 @@ def _checked_hit(app, state, generation, editions, hit, *, copy=False, cancelled
 
 def search_catalog(directory, *, seconds=86400, query_seconds=600,
                    query_samples=20, cancelled=lambda: False):
-    """Measure whole-corpus literal traversal and separately scoped ranking."""
-    from carr_library.search.paging import SearchResources
+    """Traverse genuine current cursors, exact quotations and complete ranking."""
+    from carr_library.search.ranking import SearchResources
     if type(query_samples) is not int or not 2 <= query_samples <= 100:
         raise ValueError("Choose 2 through 100 measured query samples.")
     deadline = Deadline(seconds, cancelled)
@@ -653,41 +753,41 @@ def search_catalog(directory, *, seconds=86400, query_seconds=600,
         editions, _ = _edition_map(app, state, deadline)
         resources = SearchResources(timeout=query_seconds, memory_bytes=state["search_memory_bytes"],
                                     disk_bytes=state["search_disk_bytes"])
+        window_options = dict(limit=100, page_budget=100,
+                              character_budget=resources.source_characters, resources=resources,
+                              cancelled=deadline.stopped)
         visited = bytearray((state["segments"]+7)//8)
         timings = array("d")
-        cursor, offset, total, source_windows = None, 0, 0, 0
-        window = None
+        cursor, total, source_windows, inspected_segments = None, 0, 0, 0
         sampled = {0, state["segments"]-1}
         try:
             while True:
                 deadline.check()
                 began = time.perf_counter()
                 page = app.search_page(state["workspace"], "commonrailway", mode="phrase",
-                    collection=state["collection"], cursor=cursor, offset=offset, limit=100,
-                    resources=resources, cancelled=deadline.stopped)
+                    collection=state["collection"], cursor=cursor, **window_options)
                 timings.append(time.perf_counter()-began)
-                _require(len(timings) <= state["segments"]*2+1,
-                         "Search continuation repeated without bounded progress.")
-                if page.window_identity != window:
-                    source_windows += 1
-                    window = page.window_identity
+                source_windows += 1
+                inspected_segments += page.scanned_segments
+                _require(page.scope_editions == state["books"]
+                    and source_windows <= state["segments"]*2+1,
+                    "Source scope changed or continuation exceeded bounded progress.")
                 for hit in page.results:
                     index = _checked_hit(app, state, generation, editions, hit, cancelled=deadline.stopped)
                     _require(0 <= index < state["segments"], "Search returned an unexpected segment.")
                     bit = 1 << (index % 8)
-                    _require(not visited[index//8] & bit, "A source result was repeated across continuations.")
+                    _require(not visited[index//8] & bit, "A source result repeated across continuations.")
                     visited[index//8] |= bit
                     total += 1
                     if index in sampled:
                         _checked_hit(app, state, generation, editions, hit, copy=True, cancelled=deadline.stopped)
-                if page.has_more_results:
-                    cursor, offset = page.cursor, offset+100
-                elif page.next_source_cursor is not None:
-                    cursor, offset = page.next_source_cursor, 0
-                else:
+                if page.next_cursor is None:
                     break
+                _require(type(page.next_cursor) is str and page.next_cursor != cursor,
+                         "The actual source cursor made no progress.")
+                cursor = page.next_cursor
             _require(total == state["segments"], "Full literal traversal omitted original source segments.")
-            _require(app.close_search(), "The actual literal search owner did not close.")
+            _require(app.close_search(), "The actual source search owner did not close.")
             small = []
             for index in range(query_samples):
                 deadline.check()
@@ -695,7 +795,7 @@ def search_catalog(directory, *, seconds=86400, query_seconds=600,
                 began = time.perf_counter()
                 result = app.search_page(state["workspace"], fixture.anchor(book, 1),
                     mode="phrase", title=f"book-{book:05d}", collection=state["collection"],
-                    limit=100, resources=resources, cancelled=deadline.stopped)
+                    **window_options)
                 small.append(time.perf_counter()-began)
                 _require(len(result.results) == 1, "The exact scoped anchor query was not unique.")
                 _checked_hit(app, state, generation, editions, result.results[0], copy=True, cancelled=deadline.stopped)
@@ -706,69 +806,64 @@ def search_catalog(directory, *, seconds=86400, query_seconds=600,
                          if generation["spec"]["kind"] == "corpus" else generation["spec"]["segments"])
                 query = (fixture.anchor(book, count) + " commonrailway archive.\r\n"
                          "Київ — Žilina; cafe\u0301; літо")
-                cursor, offset, matches, windows = None, 0, 0, 0
+                cursor, matches, windows = None, 0, 0
                 while True:
                     deadline.check()
                     page = app.search_page(state["workspace"], query, mode="phrase",
                         title=f"book-{book:05d}", collection=state["collection"],
-                        resources=resources, cancelled=deadline.stopped,
-                        cursor=cursor, offset=offset)
-                    if offset == 0:
-                        windows += 1
+                        cursor=cursor, **window_options)
+                    windows += 1
+                    _require(windows <= count*2+1, "The Unicode source cursor made no bounded progress.")
                     for hit in page.results:
                         matches += 1
                         _require(matches == 1 and hit.quote == query,
                                  "The exact Unicode/combining/CRLF quotation changed.")
-                        # Copy before advancing the owner to another source window.
                         _checked_hit(app, state, generation, editions, hit,
                                      copy=True, cancelled=deadline.stopped)
-                    if page.has_more_results:
-                        _require(bool(page.results), "A result cursor made no progress.")
-                        cursor, offset = page.cursor, page.offset + len(page.results)
-                    elif page.next_source_cursor is not None:
-                        cursor, offset = page.next_source_cursor, 0
-                    else:
+                    if page.next_cursor is None:
                         break
+                    _require(type(page.next_cursor) is str and page.next_cursor != cursor,
+                             "The Unicode source cursor did not advance.")
+                    cursor = page.next_cursor
                 _require(matches == 1, "The exact Unicode/combining/CRLF quotation is missing.")
                 unicode_quotes.append(dict(book=book, last_segment=count, source_windows=windows,
                     quote_sha256=sha256(query.encode("utf-8")).hexdigest()))
                 _require(app.close_search(), "The actual Unicode quote owner did not close.")
             from carr_library.search.federated import FederatedSearch
             federation = FederatedSearch(app)
-            library_pages, libraries = 0, []
+            library_pages, libraries, federation_cursor = 0, [], None
             try:
-                library_offset = 0
                 while True:
-                    session = federation.search(state["foreign_workspaces"], "commonrailway",
-                        mode="phrase", paged=True, library_offset=library_offset,
-                        limit_per_library=1, resources=resources, cancelled=deadline.stopped)
-                    _require(session.selected_workspaces == tuple(state["foreign_workspaces"])
+                    selected_page = federation.search_page(state["foreign_workspaces"], "commonrailway",
+                        mode="phrase", cursor=federation_cursor, library_budget=20,
+                        limit_per_library=100, page_budget=100,
+                        timeout=min(query_seconds, deadline.remaining(), 3600),
+                        cancelled=deadline.stopped)
+                    session = selected_page.session
+                    _require(selected_page.selected_libraries == len(state["foreign_workspaces"])
                              and len(session.groups) <= 20,
                              "The explicit library selection was truncated or expanded.")
                     for group in session.groups:
                         _require(group.workspace != state["workspace"] and len(group.hits) == 1,
-                                 "The selected auxiliary library was lost.")
+                                 "A selected auxiliary library was lost or repeated.")
                         hit = group.hits[0]
                         _require(hit.result.verified and
                                  federation.copy(hit, "quote", cancelled=deadline.stopped) == hit.result.quote,
-                                 "The actual federated source handle failed its own scope verification.")
+                                 "The actual federated handle failed its own source verification.")
                         libraries.append(group.workspace)
                     library_pages += 1
-                    if not session.has_more_libraries:
+                    if selected_page.next_cursor is None:
                         break
-                    library_offset += 20
-                    _require(library_pages <= 2, "The finite explicit library window did not advance.")
+                    _require(selected_page.next_cursor != federation_cursor and library_pages <= 2,
+                             "The finite explicit library window did not advance.")
+                    federation_cursor = selected_page.next_cursor
                 _require(libraries == state["foreign_workspaces"],
                          "The complete explicit library selection was not traversed.")
             finally:
                 federation.clear()
-                # clear() invalidates handles, but may retain a failed cleanup.
-                # Confirm the same actual owners before reporting a completed run.
-                federation_cleanup = [federation._cursor_owner.close()]
-                federation_cleanup.extend(owner.close() for owner in
-                                           federation._retired_cursor_owners)
-                _require(all(federation_cleanup),
-                         "The actual federated search still owns unconfirmed private results.")
+                federation_cleanup = federation.current is None and app.close_search() is True
+                _require(federation_cleanup,
+                         "The actual federated session or retained rank owner did not close.")
             ranked = []
             for label in ("first_complete_scope_call", "same_source_cache_reopen"):
                 deadline.check()
@@ -777,36 +872,65 @@ def search_catalog(directory, *, seconds=86400, query_seconds=600,
                     ranking_scope="all", collection=state["collection"], limit=100,
                     resources=resources, cancelled=deadline.stopped)
                 elapsed = time.perf_counter()-began
-                _require(page.ranking_scope == "all" and page.next_source_cursor is None
-                    and page.source_pages == page.total_results == state["segments"]
-                    and page.source_editions == state["books"],
+                _require(page.ranking_scope == "all"
+                    and page.scanned_segments == page.total_results == state["segments"]
+                    and page.scope_editions == state["books"],
                     "Complete scoped ranking omitted part of the actual corpus.")
-                for hit in page.results:
-                    _checked_hit(app, state, generation, editions, hit, cancelled=deadline.stopped)
-                last = app.search_page(state["workspace"], "commonrailway", mode="thematic",
-                    ranking_scope="all", collection=state["collection"], limit=100,
-                    cursor=page.cursor, offset=max(0, page.total_results-100),
-                    resources=resources, cancelled=deadline.stopped)
-                _require(last.results and not last.has_more_results, "The final global result page is unavailable.")
-                _checked_hit(app, state, generation, editions, last.results[-1], copy=True, cancelled=deadline.stopped)
                 if label == "same_source_cache_reopen":
                     _require(page.updated_index_rows == 0, "An unchanged scoped index rewrote original rows.")
-                ranked.append(dict(label=label, first_page_seconds=elapsed,
-                    source_pages=page.source_pages, total_results=page.total_results,
-                    index_bytes=page.index_bytes, updated_index_rows=page.updated_index_rows))
+                measurement = dict(label=label, first_page_seconds=elapsed,
+                    source_pages=page.scanned_segments, source_editions=page.scope_editions,
+                    total_results=page.total_results, index_bytes=page.index_bytes,
+                    updated_index_rows=page.updated_index_rows)
+                rank_seen = bytearray((state["segments"]+7)//8)
+                rank_count, rank_pages, rank_cursor = 0, 0, None
+                while True:
+                    deadline.check()
+                    rank_pages += 1
+                    _require(rank_pages <= (state["segments"]+99)//100,
+                             "The genuine complete-rank cursor repeated a page.")
+                    _require(page.ranking_scope == "all" and page.total_results == state["segments"]
+                        and page.scanned_segments == state["segments"] and page.scope_editions == state["books"],
+                        "The retained complete order changed its source population.")
+                    for hit in page.results:
+                        index = _checked_hit(app, state, generation, editions, hit, cancelled=deadline.stopped)
+                        bit = 1 << (index % 8)
+                        _require(not rank_seen[index//8] & bit,
+                                 "A source result repeated within the complete ranked order.")
+                        rank_seen[index//8] |= bit
+                        rank_count += 1
+                    if page.next_cursor is None:
+                        _require(page.results and rank_count == state["segments"],
+                                 "The final complete-ranked source page is unavailable.")
+                        _checked_hit(app, state, generation, editions, page.results[-1],
+                                     copy=True, cancelled=deadline.stopped)
+                        break
+                    _require(page.next_cursor is not rank_cursor and page.results,
+                             "The issued complete-rank cursor made no progress.")
+                    rank_cursor = page.next_cursor
+                    page = app.search_page(state["workspace"], "commonrailway", mode="thematic",
+                        ranking_scope="all", collection=state["collection"], limit=100,
+                        cursor=rank_cursor, resources=resources, cancelled=deadline.stopped)
+                measurement.update(traversed_result_pages=rank_pages, traversed_results=rank_count,
+                                   full_traversal_seconds=time.perf_counter()-began,
+                                   navigation="actual public opaque next_cursor only")
+                ranked.append(measurement)
                 _require(app.close_search(), "The completed ranker's exact cleanup owner did not close.")
             originals = fixture.verify_originals(directory, generation, cancelled=deadline.stopped)
             result = dict(schema=SCHEMA, status="MEASURED_SYNTHETIC_CORPUS", pid=os.getpid(),
                 created_pid=state["created_pid"], separate_process=os.getpid()!=state["created_pid"],
                 startup_seconds=startup, elapsed_seconds=time.perf_counter()-started,
                 source_books=state["books"], source_segments=total, source_windows=source_windows,
+                source_segments_inspected_with_continuation_overlap=inspected_segments,
                 search_memory_allowance_bytes=resources.memory_bytes,
+                search_disk_allowance_bytes=resources.disk_bytes,
+                source_page_budget=100, source_character_budget=resources.source_characters,
                 literal_page_latency=fixture.distribution(timings),
                 bounded_title_anchor_latency=fixture.distribution(small),
                 complete_scope_ranking=ranked, originals=originals,
                 unicode_quotations=unicode_quotes,
                 explicit_library_navigation=dict(selected=len(libraries), pages=library_pages),
-                federated_cleanup_confirmed=all(federation_cleanup),
+                federated_cleanup_confirmed=federation_cleanup,
                 disk=_disk(directory, state, deadline), memory=fixture.process_memory(),
                 worker_peaks=worker_peaks(directory, deadline),
                 operations=operation_measurements(directory, deadline),
@@ -818,8 +942,8 @@ def search_catalog(directory, *, seconds=86400, query_seconds=600,
                     if os.getpid() != state["created_pid"] else
                     "fresh LibraryApp in the same process; not a process restart; OS and persistent search caches are not cleared"))
             result["elapsed_seconds"] = time.perf_counter() - started
-            _require(result["worker_peaks"]["measured_worker_exits"] > 0,
-                     "No actual primary import worker memory measurement exists.")
+            _require(result["worker_peaks"]["measured_worker_exits"] >= state["books"],
+                     "Not every actually imported original has an exited-worker peak measurement.")
             _require(result["implementation_unchanged"], "Measured implementation changed during retrieval.")
             atomic_json(directory / "benchmark" / "search-measurements.json", result, replace=True)
             _event(directory, state, "search_measured", source_books=state["books"],
@@ -829,7 +953,6 @@ def search_catalog(directory, *, seconds=86400, query_seconds=600,
             if not app.close_search():
                 raise RuntimeError("The benchmark retains an unconfirmed actual search cleanup owner.")
 
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("init", "import", "verify", "search"))
@@ -838,8 +961,7 @@ def main(argv=None):
     parser.add_argument("--slice-seconds", type=float, default=600)
     parser.add_argument("--page-files", type=int, default=1000)
     parser.add_argument("--slice-items", type=int, default=1000)
-    parser.add_argument("--steps", type=int, default=1001)
-    parser.add_argument("--memory-mib", type=int, default=1024)
+    parser.add_argument("--memory-mib", type=int, default=3072)
     parser.add_argument("--search-disk-mib", type=int, default=2048)
     parser.add_argument("--search-memory-mib", type=int, default=None,
                         help="Explicit existing search working-memory allowance; default admits one authored segment.")
@@ -852,7 +974,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "init":
         result = initialize(args.fixture, page_files=args.page_files, slice_items=args.slice_items,
-            steps=args.steps, slice_seconds=args.slice_seconds, memory_bytes=args.memory_mib*MIB,
+            slice_seconds=args.slice_seconds, memory_bytes=args.memory_mib*MIB,
             search_disk_bytes=args.search_disk_mib*MIB, reserve_bytes=args.reserve_mib*MIB,
             search_memory_bytes=(None if args.search_memory_mib is None else args.search_memory_mib*MIB),
             foreign_libraries=args.foreign_libraries)

@@ -1,8 +1,6 @@
 # Current compatible adoption
 
-This adoption reuses public PR99 at `7f29e861fe8cef42be302e395f109eccccf18e83`, with the canonical Credential Manager adapter and reading-session compatibility from PR152 at `7e1a67091db475897738e4733e6e41f3d5dbf347`. It retains the current V5 library backup, source anchors, owned native process runner and standard installer. No alternate credential backend, reader store, command registry or installation lease is introduced.
-
-Portable source tests use actual PyCA/TUF, synthetic authority keys, real files and real subprocesses. Native Windows Credential Manager, installed native UI and managed activation require their own exact-head evidence; source success is not a native result. Production authority, website and distribution inputs remain explicit owner configuration.
+Source ported from public PR152 revision `934b632f98098d55253354e0c6f7d8d482b73461` into the current provider vault, narration store and shared owned process runner. Newly adapted source/tests are NOT_RUN until this branch's exact CI finishes. Production authority, website and distribution inputs remain owner configuration.
 
 # Signed permissions and offline updates
 
@@ -83,10 +81,10 @@ fallback. Fixed diagnostics avoid leaking authority exceptions or credentials.
 
 Trusted setup constructs `WindowsVaultAnchor(reference, binding, product=...,
 profile_id=...)` and explicitly stores `anchor.encode(Anchor())` through the
-existing `assistant.credentials.WindowsCredentialVault.put(anchor.profile_id,
-value, reference=anchor.reference)`. The canonical profile-scoped reference is
-retained unchanged. The protected payload binds the independent product,
-profile and installation; there is no second credential backend.
+existing `providers.WindowsCredentialVault.put(anchor.vault_reference,
+anchor.vault_binding, value)`. The incoming profile-scoped reference is mapped
+to the existing vault reference format with a domain-separated product/profile/
+installation binding; there is no second credential backend.
 The protected value binds the product, profile, credential reference and
 installation binding; a plain anchor JSON value is not accepted. Missing/inaccessible protected state
 requires owner recovery. Deleting the local directory never resets sequence.
@@ -144,11 +142,30 @@ synthetic transport tests.
 
 ## TUF and repository rules
 
-The pinned optional versions are `cryptography==50.0.2`, `tuf==7.0.1`,
+The exercised versions are `cryptography==50.0.2`, `tuf==7.0.1`,
 `securesystemslib==1.6.0`, `urllib3==2.8.0`, `cffi==2.1.1` and
 `pycparser==3.12`. `packaging/trusted-client.lock` contains checked PyPI release
 wheel digests. Install with `--only-binary=:all: --require-hashes`. Private
 status still works without optional TUF/crypto imports.
+
+### Standard Windows installer dependency closure
+
+Both standard Windows profiles include this existing trusted-client runtime
+before their bundle inventories are sealed. The core lock contains 22 wheel
+distributions; the semantic lock contains 57. Their SBOMs also retain the one
+separately reviewed vendored Slovak number-word source component. Optional
+spelling adds its separately reviewed code-only wheel.
+
+The exact trusted wheel hashes, original license member paths and hashes are
+recorded in `packaging/trusted-client-dependencies.json`; the two runtime SBOMs
+bind these same reviewed identities. Original wheels retain their license files.
+The installer uses its normal complete wheelhouse and offline installation;
+updater dependencies are not inserted into an already sealed application.
+
+Including these libraries does not configure a publisher, signing authority,
+protected anchor or automatic update. The explicit source review and configured
+independent activation host remain required. Source-only installations can
+continue to opt into the existing `trusted-client` extra separately.
 
 Bootstrap root bytes and their SHA256 must come from independent trusted
 installation material, never both from the repository under examination.
@@ -255,7 +272,7 @@ activating a grant. There are no signing, billing or account-management
 commands.
 
 ~~~console
-python -m pytest tests/security --ignore=tests/security/test_windows_vault.py -q
+python -m pytest tests/security -q
 ~~~
 
 The focused suite uses real Ed25519 signatures and real TUF metadata, tests
@@ -283,13 +300,3 @@ Primary upstream APIs reviewed:
 - https://github.com/theupdateframework/python-tuf/tree/v7.0.1
 - https://pypi.org/project/tuf/7.0.1/
 - https://pypi.org/project/cryptography/50.0.2/
-
-## Completion boundaries
-
-When current signed bytes already match the exact protected sequence/digest and
-pass independent signature verification, a later pending-file cleanup or final
-directory-sync failure returns the saved grant with a fixed accessible warning.
-The same proof is required when recovering an anchored pending file. A changed
-anchor, changed current envelope, invalid signature or conflicting pending file
-remains an error. This warning does not create authority or change the signed
-wire format. The application retains access to existing work in every case.

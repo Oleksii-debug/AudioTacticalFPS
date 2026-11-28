@@ -1,463 +1,290 @@
-"""Accessible playlist controls borrowing the existing playback host and worker.
-
-The session holds only passive queue state and GUI admission tokens. It never
-creates a player, executor, discovery service, native timer or process owner.
-"""
-from pathlib import Path
-import threading
-
-from ..speech.playlist import PlaylistStore, SavedPlaylist, prepare_playlist, retain_playlist
+"""Completion-aware queue saves on the existing Audio Studio worker."""
+from ..audio.managed import ManagedProjects
+from ..audio.playlist import PlaylistStore, QueueChangeCommittedError
+from ..audio.playback_processing import PlaybackControls
+from .save_all import SaveResult
 
 
-class PlaylistSession:
-    def __init__(self, host, library, *, submit, retain, guard, busy=lambda: False):
-        self.host, self.library = host, library
-        self.root = Path(library.root)
-        self.submit, self.retain, self.guard, self.busy = submit, retain, guard, busy
-        self.store = PlaylistStore(self.root)
-        self.saved, self.token = self.store.load()
-        self.pending_saved = self.saved
-        self.pending = None
-        self.closed = False
-        self.epoch = 0
-        self.view = None
-        self.notice = ('Saved queue awaits explicit media review. No audio or device was opened.'
-                       if self.pending_saved is not None else
-                       'Add local PCM WAV files, review their retained copies, then play explicitly.')
+class StudioQueue:
+    def __init__(self, owner):
+        self.owner = owner
+        self.library = getattr(getattr(owner, 'parent', None), 'library', None)
+        self.key = None
+        self.store = self.review = None
+        self._save_warning = None
+        self.cursor = (None, None, 'not_started')
+        self.controls = PlaybackControls()
+        self.unregister = lambda: None
 
-    @property
-    def player(self):
-        return self.host.controller.player
+    def bind(self):
+        controller = self.owner.controller
+        key = (controller.project_id, controller.project_path)
+        if key != self.key:
+            changed = self.key is not None and self.key[0] != key[0]
+            self.key, self.store, self.review = key, None, None
+            self._save_warning = None
+            self.cursor = (None, None, 'not_started')
+            self.controls = PlaybackControls()
+            if changed:
+                self.owner.playback.set_playlist([])
+                self.owner._refresh_playback_choices()
 
-    def check(self, *, idle=False):
-        if self.closed or self.host.closed or not self.host.controller.alive():
-            raise ValueError('This playback owner is closed.')
-        self.guard()
-        self.store.guard()
-        if idle and (self.pending is not None or self.busy()):
-            raise ValueError('Wait for the current Studio operation or cancel its review.')
+    def _current(self):
+        if self.owner.closed or (self.library is not None and
+                getattr(getattr(self.owner, 'parent', None), 'library', None) is not self.library):
+            raise InterruptedError('The library changed. Close this queue window and reopen its saved project.')
 
-    def active(self, view):
-        return not self.closed and self.view is view and view.alive and not self.host.closed
-
-    def announce(self, message=None):
-        if message is not None:
-            self.notice = str(message)
-        view = self.view
-        if view is not None and self.active(view):
-            try:
-                self.check()
-                view.refresh()
-            except (Exception, KeyboardInterrupt):
-                return  # Feedback cannot reverse a completed saved document.
-
-    def detach(self, view):
-        if self.view is view:
-            self.view = None
-            if self.pending is not None:
-                self.pending.set()
-            self.epoch += 1
-
-    def close(self):
-        self.closed = True
-        self.epoch += 1
-        if self.pending is not None:
-            self.pending.set()
-        self.view = None
-
-    def cancel_review(self):
-        if self.pending is not None:
-            self.pending.set()
-            self.announce('Cancellation requested. Wait for the existing Studio worker to finish.')
-
-    def _job(self, title, work, done, *, committed=False):
-        self.check(idle=True)
-        view, epoch = self.view, self.epoch
-        if view is None or not self.active(view):
-            raise ValueError('Reopen the playback queue before reviewing files.')
-        cancel = threading.Event()
-        self.pending = cancel
-        self.announce(title + '…')
-
-        def stopped():
-            return (cancel.is_set() or self.closed or self.host.closed
-                    or self.epoch != epoch or not self.active(view))
-
-        def operation():
-            self.check()
-            if stopped():
-                raise InterruptedError('The playlist review was cancelled before admission.')
-            return work(stopped)
-
-        def finish(value):
-            if self.pending is cancel:
-                self.pending = None
-            if committed:
-                # The saved document survives a later modal close. The callback
-                # changes only passive state; announce itself checks the view.
-                done(value)
-            elif not stopped():
-                self.check()
-                done(value)
-            self.announce()
-
-        def failed(error):
-            if self.pending is cancel:
-                self.pending = None
-            if not stopped():
-                self.announce(str(error))
-
-        try:
-            accepted = self.submit(title, operation, finish, failed)
-            if accepted is not True and self.pending is cancel:
-                cancel.set()
-                self.pending = None
-                self.announce('The existing Studio worker did not admit this operation. Retry explicitly.')
-        except (Exception, KeyboardInterrupt) as error:
-            if self.pending is cancel:
-                self.pending = None
-            cancel.set()
-            self.announce(str(error))
+    def _accept_committed(self, error, *, reset=False):
+        """Retain an exact receipt without another write or device activation."""
+        if (not isinstance(error, QueueChangeCommittedError)
+                or error.review.owner is not self.store):
             return False
-        return accepted is True or self.pending is None and not cancel.is_set()
-
-    def add(self, paths):
-        self.check(idle=True)
-        chosen = tuple(paths)
-        from ..speech.playlist import MAX_ITEMS
-        previous = tuple(self.player.playlist)
-        if self.pending_saved is not None:
-            previous = ()
-        if not chosen or len(chosen) + len(previous) > MAX_ITEMS:
-            raise ValueError('Choose files within the 256-item queue limit.')
-        self.host.controller.stop_current()
-        def work(stopped):
-            reviewed = prepare_playlist(chosen, cancelled=stopped)
-            return retain_playlist(self.root, reviewed, retain=self.retain, cancelled=stopped)
-        def done(items):
-            self.player.set_playlist(previous + tuple(items))
-            self.pending_saved = None
-            self.epoch += 1
-            self.announce('Reviewed copies added in order. Start the queue explicitly; Save keeps it for another session.')
-        return self._job('Review and retain selected playlist audio', work, done)
-
-    def review_saved(self, *, restore_controls=False):
-        self.check(idle=True)
-        if type(restore_controls) is not bool:
-            raise ValueError('Choose the saved playback controls explicitly.')
-        saved, token = self.pending_saved, self.token
-        if saved is None:
-            raise ValueError('There is no unreviewed saved queue in this session.')
-        self.host.controller.stop_current()
-        if restore_controls and (saved.skips[0] != saved.skips[1] or not 1 <= saved.skips[0] <= 3600):
-            raise ValueError('This queue uses different skip intervals. Review it with current controls explicitly.')
-        def work(stopped):
-            current, current_token = self.store.load()
-            if current != saved or current_token != token:
-                raise ValueError('The saved queue changed. Reload it before reviewing.')
-            items = saved.review(self.root, cancelled=stopped)
-            current, current_token = self.store.load()
-            if current != saved or current_token != token:
-                raise ValueError('The saved queue changed during review.')
-            return items
-        def done(items):
-            current, current_token = self.store.load()
-            if current != saved or current_token != token:
-                raise ValueError('The saved queue changed before adoption. Reload it.')
-            saved.apply(self.player, items, use_current_controls=not restore_controls)
-            if restore_controls:
-                self.host.controller.set_skip(saved.skips[0])
-            self.pending_saved = None
-            self.epoch += 1
-            self.announce('Saved media and original-frame position reviewed. No playback started.')
-        return self._job('Review retained saved playlist', work, done)
-
-    def reload_saved(self):
-        self.check(idle=True)
-        self.saved, self.token = self.store.load()
-        self.pending_saved = self.saved
-        self.epoch += 1
-        self.announce('Saved queue loaded as passive data. Review its retained files before playback.'
-                      if self.saved is not None else 'No saved queue exists in this library.')
-
-    def save(self):
-        self.check(idle=True)
-        if self.pending_saved is not None:
-            raise ValueError('Review the saved queue or add a new selection before replacing it.')
-        value = SavedPlaylist.capture(self.root, self.player,
-            skips=(self.host.controller.skip_seconds, self.host.controller.skip_seconds))
-        token = self.token
-        def work(stopped):
-            if stopped():
-                raise InterruptedError('Queue save was cancelled before publication.')
-            saved_token = self.store.save(value, expected_token=token)
-            return {'status': 'saved', 'token': saved_token, 'value': value,
-                    'notice': self.store.notice or 'Playback queue and original-frame position saved.'}
-        def done(receipt):
-            self.saved, self.token = receipt['value'], receipt['token']
-            self.announce(receipt['notice'])
-        return self._job('Save the reviewed playback queue', work, done, committed=True)
-
-    def select(self, index):
-        self.check(idle=True)
-        if self.pending_saved is not None:
-            raise ValueError('Review the saved queue before selecting its recording.')
-        self.host.controller.stop_current()
-        self.player.select_queue(index)
-        self.epoch += 1
-        self.announce('Queue item selected silently. Start playback explicitly.')
-
-    def change_order(self, index, direction):
-        self.check(idle=True)
-        if self.pending_saved is not None:
-            raise ValueError('Review the saved queue before changing its order.')
-        if type(index) is not int or not 0 <= index < len(self.player.playlist):
-            raise ValueError('Choose a queue item first.')
-        items = list(self.player.playlist)
-        if direction is None:
-            del items[index]
-        elif type(direction) is int and direction in (-1, 1):
-            destination = index + direction
-            if not 0 <= destination < len(items):
-                return
-            items[index], items[destination] = items[destination], items[index]
-        else:
-            raise ValueError('Choose remove, move up or move down.')
-        self.host.controller.stop_current()
-        self.player.set_playlist(items)
-        self.epoch += 1
-        self.announce('Queue order changed silently. Save to keep this order.')
-
-    def play(self, index=None):
-        self.check(idle=True)
-        if self.pending_saved is not None:
-            raise ValueError('Review the saved queue before playback.')
-        generation, token, epoch = self.host.controller.generation(), self.player.queue_token, self.epoch
-        def current():
-            if self.closed or self.host.closed or epoch != self.epoch:
-                return False
-            try:
-                self.check(idle=True)
-                return generation == self.host.controller.generation() and token == self.player.queue_token
-            except (Exception, KeyboardInterrupt):
-                return False
-        def begin():
-            if not current():
-                return
-            self.host.on_play()
-            self.player.play_queue(index)
-            if not self.host.controller._current():
-                self.host.bind()
-            self.announce('Playing the reviewed queue. Natural endings continue in order until Pause, Stop or the sleep timer.')
-        self.host.controller.dispatch(begin, alive=current,
-            on_error=lambda error: self.announce('Playback did not start: ' + str(error)))
-
-    def move(self, direction):
-        self.check(idle=True)
-        if self.pending_saved is not None:
-            raise ValueError('Review the saved queue before changing its selection.')
-        self.host.controller.stop_current()
-        if self.player.move_queue(direction):
-            self.epoch += 1
-            self.announce('Queue item selected silently. Start playback explicitly.')
-
-    def pause(self):
-        self.check()
-        self.player.pause()
-        self.announce('Queue paused. Play queue explicitly resumes this item and its later transitions.')
-
-    def stop(self):
-        self.cancel_review()
-        self.host.controller.stop_current()
-        self.epoch += 1
-        self.announce('Stop requested; pending queue transitions are withdrawn.')
-
-
-def create_playlist_dialog(session, *, wx_module=None):
-    if wx_module is None:
-        import wx as wx_module
-    wx = wx_module
-
-    class QueueDialog(wx.Dialog):
-        def __init__(self):
-            super().__init__(session.host.owner, title='Playback queue', size=(780, 720),
-                style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-            self.alive, self._destroy_requested = True, False
-            self._native_id = self.GetId()
-            self.Bind(wx.EVT_WINDOW_DESTROY, self.destroyed)
-            self.Bind(wx.EVT_CLOSE, self.close)
-            body = wx.ScrolledWindow(self, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
-            body.SetScrollRate(0, 20)
-            body.SetMinSize((500, 320))
-            layout = wx.BoxSizer(wx.VERTICAL)
-            intro = wx.StaticText(body, label=(
-                'Add local PCM WAV files. Review makes exact retained copies. '
-                'Selection, order changes and restored queues stay silent until Play queue. '
-                'Previous and Next select silently. Save keeps the queue and original-frame position.'))
-            intro.Wrap(690)
-            layout.Add(intro, 0, wx.ALL | wx.EXPAND, 8)
-            self.items = wx.ListBox(body, size=(-1, 180))
-            self.items.SetName('Playback queue items in order')
-            layout.Add(self.items, 1, wx.ALL | wx.EXPAND, 8)
-            self.restore_controls = wx.CheckBox(body, label='Restore saved playback controls as well as the queue')
-            self.restore_controls.SetName('Explicitly restore saved playback controls')
-            layout.Add(self.restore_controls, 0, wx.ALL, 8)
-            self.buttons = {}
-            actions = wx.FlexGridSizer(cols=2, hgap=8, vgap=6)
-            actions.AddGrowableCol(0); actions.AddGrowableCol(1)
-            rows = (
-                ('add', 'Add and review WAV files…', self.add),
-                ('review', 'Review saved queue', lambda: session.review_saved(
-                    restore_controls=self.restore_controls.GetValue())),
-                ('reload', 'Reload saved queue as data', session.reload_saved),
-                ('save', 'Save playback queue', session.save),
-                ('select', 'Select item silently', lambda: session.select(self.items.GetSelection())),
-                ('remove', 'Remove selected item', lambda: session.change_order(self.items.GetSelection(), None)),
-                ('up', 'Move item up', lambda: session.change_order(self.items.GetSelection(), -1)),
-                ('down', 'Move item down', lambda: session.change_order(self.items.GetSelection(), 1)),
-                ('previous', 'Previous queue item', lambda: session.move(-1)),
-                ('next', 'Next queue item', lambda: session.move(1)),
-                ('play', 'Play queue', lambda: session.play(None)),
-                ('pause', 'Pause queue', session.pause),
-                ('stop', 'Stop queue', session.stop),
-                ('settings', 'Playback speed, pitch and levels…', session.host.show_settings),
-            )
-            for key, label, action in rows:
-                button = wx.Button(body, label=label)
-                button.SetName(label)
-                button.Bind(wx.EVT_BUTTON, lambda event, action=action: self.perform(action))
-                self.buttons[key] = button
-                actions.Add(button, 0, wx.EXPAND)
-            layout.Add(actions, 0, wx.ALL | wx.EXPAND, 8)
-            self.status = wx.TextCtrl(body, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 100))
-            self.status.SetName('Playback queue status and retained source')
-            layout.Add(self.status, 0, wx.ALL | wx.EXPAND, 8)
-            body.SetSizer(layout)
-            shell = wx.BoxSizer(wx.VERTICAL)
-            shell.Add(body, 1, wx.EXPAND)
-            bottom = wx.BoxSizer(wx.HORIZONTAL)
-            self.cancel_review = wx.Button(self, label='Cancel current review')
-            self.cancel_review.SetName('Cancel playlist review')
-            self.cancel_review.Bind(wx.EVT_BUTTON, lambda event: self.perform(session.cancel_review))
-            close = wx.Button(self, wx.ID_CLOSE, 'Close queue controls')
-            close.SetName('Close playlist controls')
-            close.Bind(wx.EVT_BUTTON, self.close)
-            bottom.Add(self.cancel_review, 0, wx.ALL, 6)
-            bottom.Add(close, 0, wx.ALL, 6)
-            shell.Add(bottom, 0, wx.ALIGN_RIGHT)
-            self.SetSizer(shell)
-            self.SetMinSize((650, 540))
-            self.SetEscapeId(wx.ID_CLOSE)
-            self.body = body
-            session.view = self
-            self.refresh()
-            self.items.SetFocus()
-
-        def current(self):
-            return self.alive and session.active(self)
-
-        def refresh(self):
-            if not self.current():
-                return
-            selected = self.items.GetSelection()
-            pending_saved = session.pending_saved
-            rows = pending_saved.items if pending_saved is not None else session.player.playlist
-            labels = [f'{number}. {item.label or getattr(item, "display_name", "")}'
-                      for number, item in enumerate(rows, 1)]
-            self.items.Set(labels)
-            if labels:
-                current = session.player.playlist_index
-                index = current if pending_saved is None and current is not None else selected
-                self.items.SetSelection(min(max(index, 0), len(labels)-1))
-            busy = session.pending is not None or session.busy()
-            for key, button in self.buttons.items():
-                button.Enable(key in ('pause', 'stop') or not busy)
-            for key in ('select', 'remove', 'up', 'down', 'previous', 'next', 'play'):
-                self.buttons[key].Enable(not busy and pending_saved is None and bool(rows))
-            self.buttons['review'].Enable(not busy and pending_saved is not None)
-            self.buttons['save'].Enable(not busy and pending_saved is None)
-            self.restore_controls.Enable(not busy and pending_saved is not None)
-            self.cancel_review.Enable(session.pending is not None)
-            current = session.player.playlist_index
-            selection = ('No active queue item.' if current is None else
-                         f'Current queue item {current+1} of {len(session.player.playlist)}.')
-            self.status.ChangeValue(session.notice + '\n' + selection)
-
-        def perform(self, action):
-            if not self.current():
-                return
-            try:
-                session.check()
-                action()
-                if self.current():
-                    self.refresh()
-            except (Exception, KeyboardInterrupt) as error:
-                if self.current():
-                    session.announce(str(error))
-                    self.status.SetFocus()
-
-        def add(self):
-            if not self.current():
-                return
-            session.check(idle=True)
-            chooser = wx.FileDialog(self, 'Choose PCM WAV files in playback order',
-                wildcard='PCM WAV files (*.wav)|*.wav', style=wx.FD_OPEN | wx.FD_MULTIPLE | wx.FD_FILE_MUST_EXIST)
-            try:
-                accepted = chooser.ShowModal()
-                if not self.current():
-                    return
-                session.check(idle=True)
-                if accepted != wx.ID_OK:
-                    return
-                paths = tuple(chooser.GetPaths())
-            finally:
-                try:
-                    if chooser and not chooser.IsBeingDeleted():
-                        chooser.Destroy()
-                except RuntimeError:
-                    pass
-            if self.current():
-                session.add(paths)
-
-        def dispose(self):
-            if self.alive:
-                self.alive = False
-                session.detach(self)
-
-        def destroyed(self, event):
-            if event.GetId() == self._native_id:
-                self.dispose()
-            event.Skip()
-
-        def close(self, event=None):
-            if not self.current():
-                return
-            self.dispose()
-            if self.IsModal():
-                self.EndModal(wx.ID_CLOSE)
-
-        def Destroy(self):
-            self.dispose()
-            if self._destroy_requested or not self:
-                return False
-            self._destroy_requested = True
-            return super().Destroy()
-
-    return QueueDialog()
-
-
-def show_playlist(session):
-    if session.view is not None and session.view.alive:
-        session.view.Raise()
-        return
-    session.check()
-    dialog = create_playlist_dialog(session, wx_module=session.host.wx)
-    try:
-        dialog.ShowModal()
-    finally:
-        dialog.dispose()
         try:
-            if dialog and not dialog.IsBeingDeleted():
-                dialog.Destroy()
-        except RuntimeError:
-            pass
+            self._current()
+        except InterruptedError:
+            return False
+        self.review = error.review
+        self._save_warning = error
+        if reset:
+            state = error.review.state
+            self.cursor = (state.index, state.frame, state.accuracy)
+            self.controls = state.controls
+        return True
+
+    def _cancelled(self):
+        self._current()
+        return self.owner.cancelled.is_set()
+
+    def _managed(self):
+        self._current()
+        controller = self.owner.controller
+        if controller.project_path is None:
+            if not self.owner.save():
+                raise ValueError('Save the current Audio Studio project before retaining a playlist.')
+        manager = ManagedProjects(controller.private_root)
+        if manager.locate(controller.project_path, controller.project_id) is None:
+            raise ValueError('Durable playlists use a saved library project. Save a library copy first.')
+        self.bind()
+        if self.store is None:
+            self.store = PlaylistStore(controller.private_root, controller.project_id)
+        return self.store
+
+    def register(self, coordinator):
+        def focus():
+            try:
+                self._current()
+                window = getattr(self.owner, 'dialog', None)
+                deleted = getattr(window, 'IsBeingDeleted', None)
+                if window is not None and (not bool(window) or
+                        (callable(deleted) and deleted())):
+                    return
+            except (InterruptedError, RuntimeError, ReferenceError):
+                return
+            self.owner.playlist_choice.SetFocus()
+        self.unregister = coordinator.register(
+            'studio.queue.' + str(id(self)), 'Audio Studio playback queue',
+            dirty=lambda: not self.owner.closed and self.dirty(),
+            save=self.save_for_all, focus=focus)
+
+    def observe(self):
+        if self.review is None:
+            return
+        player = self.owner.playback
+        index, status = player.playlist_index, player.status()
+        paths = tuple(self.store.audio / 'assets' / item.asset for item in self.review.state.items)
+        if (tuple(player.playlist) != paths or type(index) is not int
+                or not 0 <= index < len(paths) or player.path != paths[index]
+                or status.state not in ('playing', 'starting', 'paused', 'completed')):
+            return
+        if status.position_accuracy in ('driver_reported', 'completed_buffers'):
+            self.cursor = (index, status.position_frames, status.position_accuracy)
+        elif status.position_accuracy == 'external_player':
+            self.cursor = (index, None, 'external_player')
+
+    def dirty(self):
+        self.observe()
+        if self.review is None:
+            return False
+        state = self.review.state
+        return (self._save_warning is not None or
+                self.cursor != (state.index, state.frame, state.accuracy) or self.controls != state.controls)
+
+    def _apply(self, review, *, install=False):
+        self._current()
+        if install:
+            paths = self.store.paths(review)
+            self.owner.playback.set_playlist(paths)
+            self._current()
+        self.review = review
+        self._save_warning = None
+        if install:
+            self.cursor = (review.state.index, review.state.frame, review.state.accuracy)
+            self.controls = review.state.controls
+            self.owner._refresh_playback_choices()
+            if review.state.index is not None:
+                self.owner.playlist_choice.SetSelection(review.state.index)
+
+    def append(self, paths):
+        try:
+            store = self._managed()
+            self.observe()
+            self.save_now()
+            review = self.review
+            def saved(value):
+                self._apply(value, install=True)
+                self.owner._message(
+                    f'Saved {len(value.state.items)} retained recordings. '
+                    'Choose Play selected recording or Resume saved position.', focus=True)
+            self.owner._run('Retaining verified playlist recordings',
+                lambda: store.append(paths, review=review, cancelled=self._cancelled), saved,
+                failed=lambda error: self._accept_committed(error, reset=True))
+        except Exception as error:
+            self.owner._error(error)
+
+    def restore(self, event=None, *, resume=False):
+        if self.owner.busy or self.owner.closed:
+            return
+        try:
+            store = self._managed()
+            selected = self.owner.playback_device.GetSelection()
+            ids = self.owner.playback_device_ids
+            device = ids[selected] if 0 <= selected < len(ids) else None
+            def restored(value):
+                self._apply(value, install=True)
+                if resume:
+                    state = value.state
+                    if state.index is None or state.frame is None:
+                        raise ValueError('No measured cursor is saved. Choose a recording and Play from its beginning.')
+                    self.owner._playback_action(lambda: self.owner.playback.play_index(
+                        state.index, device_id=device,
+                        start_seconds=state.frame / state.items[state.index].sample_rate))
+                    if state.accuracy == 'historical_cursor':
+                        self.owner._message('Resuming the historical saved coordinate; it is not a newly '
+                                            'measured playback position.', focus=True)
+                else:
+                    self.owner._message(
+                        'Saved queue verified and restored in a stopped state. '
+                        'Choose the current output device and an explicit Play or Resume action.' +
+                        (' The saved position is a historical coordinate, not new device evidence.'
+                         if value.state.accuracy == 'historical_cursor' else ''), focus=True)
+            self.owner._run('Verifying the retained playback queue',
+                lambda: store.review(cancelled=self._cancelled), restored)
+        except Exception as error:
+            self.owner._error(error)
+
+    def clear(self, event=None):
+        try:
+            store = self._managed()
+            review = self.review
+            def clear():
+                current = review or store.review(cancelled=self._cancelled)
+                return store.checkpoint(current, clear=True, cancelled=self._cancelled)
+            self.owner._run('Saving an empty playback queue', clear,
+                            lambda value: self._apply(value, install=True),
+                            failed=lambda error: self._accept_committed(error, reset=True))
+        except Exception as error:
+            self.owner._error(error)
+
+    def _save(self, completed=None, *, quiet=False):
+        if self.owner.closed or self.owner.busy:
+            if completed is not None:
+                completed(SaveResult(False, 'The playback queue has a running operation; keep its window open.'))
+            return False
+        try:
+            self._current()
+        except Exception as error:
+            if completed is not None:
+                completed(SaveResult(False, str(error)))
+            else:
+                self.owner._error(error)
+            return False
+        if self._save_warning is not None:
+            if completed is not None:
+                completed(SaveResult(False, str(self._save_warning)))
+            elif not quiet:
+                self.owner._error(self._save_warning)
+            return False
+        self.observe()
+        if self.review is None:
+            if completed is not None:
+                completed(SaveResult(True))
+            return True
+        review, cursor, controls = self.review, self.cursor, self.controls
+        replied = [False]
+        def reply(result):
+            if completed is not None and not replied[0]:
+                replied[0] = True
+                completed(result)
+        def saved(value):
+            self._apply(value)
+            if not quiet:
+                self.owner._message('Playback queue, measured position and playback settings saved.', focus=True)
+            reply(SaveResult(True))
+        def failed(error):
+            self._accept_committed(error)
+            reply(SaveResult(False, str(error)))
+        return self.owner._run('Saving playback queue and measured position',
+            lambda: self.store.checkpoint(review, index=cursor[0], frame=cursor[1], accuracy=cursor[2],
+                                         controls=controls, cancelled=self._cancelled),
+            saved, failed=failed, stop_playback=False, quiet=quiet)
+
+    def save(self, event=None):
+        return self._save()
+
+    def save_for_all(self, completed):
+        return self._save(completed)
+
+    def autosave(self):
+        if not self.owner.busy and self._save_warning is None and self.dirty():
+            self._save(quiet=True)
+
+    def save_now(self, *, closing=False):
+        """Bounded metadata only, before switching/closing this project."""
+        self.observe()
+        if not self.dirty():
+            return True
+        try:
+            self._current()
+        except InterruptedError:
+            if not closing:
+                raise
+            message = ('The library changed. The last saved queue remains intact; '
+                       'the unsaved playback position was not written.')
+            report = getattr(getattr(self.owner, 'parent', None), 'report', None)
+            if callable(report):
+                report(message)
+            else:
+                self.owner._message(message)
+            return False
+        if self._save_warning is not None:
+            if closing:
+                report = getattr(getattr(self.owner, 'parent', None), 'report', None)
+                if callable(report):
+                    report(str(self._save_warning))
+                else:
+                    self.owner._message(str(self._save_warning))
+                return False
+            raise self._save_warning
+        self.owner.cancelled.clear()
+        try:
+            self.review = self.store.checkpoint(self.review, index=self.cursor[0],
+                frame=self.cursor[1], accuracy=self.cursor[2], controls=self.controls,
+                cancelled=self._cancelled)
+        except QueueChangeCommittedError as error:
+            self._accept_committed(error)
+            raise
+        return True
+
+
+def install_queue_controls(owner, page, layout):
+    manager = StudioQueue(owner)
+    row = owner.wx.WrapSizer(owner.wx.HORIZONTAL)
+    for label, action in (
+        ('Save queue and position', manager.save),
+        ('Restore saved queue', manager.restore),
+        ('Resume saved position', lambda event: manager.restore(event, resume=True))):
+        owner._button(page, row, label, action)
+    layout.Add(row, 0, owner.wx.ALL, 5)
+    from .legacy_playlist import install_legacy_queue_controls
+    install_legacy_queue_controls(owner, page, layout)
+    return manager

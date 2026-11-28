@@ -201,7 +201,7 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, trans
                     yield stream
 
         def _target_chunks(self, url, offset, total, owner):
-            from ..durable_state import _open_json_file
+            from ..audio.jobs import _open_json_file
             from .download_state import _stamp, _regular
             parsed = urlsplit(url)
             if (parsed.scheme != 'file' or parsed.netloc or parsed.query or parsed.fragment
@@ -388,7 +388,7 @@ class LocalRepositoryClient:
                         # published package disappeared. Reauthenticate the
                         # exact retained inode and every signed hash before
                         # exposing the existing package capability.
-                        from ..durable_state import _open_json_file
+                        from ..audio.jobs import _open_json_file
                         from .download_state import _CheckedReader, _regular, _stamp
                         before = file_info(destination)
                         expected = (prepared.st_dev, prepared.st_ino, prepared.st_size, prepared.st_mtime_ns)

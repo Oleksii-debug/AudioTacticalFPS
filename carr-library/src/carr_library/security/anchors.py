@@ -10,7 +10,8 @@ from dataclasses import asdict, dataclass
 import re
 from typing import Protocol
 
-from ..assistant.credentials import WindowsCredentialVault, validate_profile_id, validate_reference
+from ..providers import WindowsCredentialVault
+from .credentials import anchor_vault_identity, validate_profile_id, validate_reference
 from ._files import TrustError, json_bytes, json_value
 
 
@@ -70,6 +71,8 @@ class WindowsVaultAnchor:
             raise TrustError('The protected anchor reference belongs to another profile.') from None
         self.reference, self.binding = reference, binding
         self.product, self.profile_id = product, profile_id
+        self.vault_reference, self.vault_binding = anchor_vault_identity(
+            reference, binding, product=product, profile_id=profile_id)
         self.vault = vault if vault is not None else WindowsCredentialVault()
 
     def encode(self, anchor: Anchor) -> str:
@@ -82,7 +85,7 @@ class WindowsVaultAnchor:
 
     def load(self):
         try:
-            raw = self.vault.get(self.profile_id, self.reference).encode('ascii')
+            raw = self.vault.get(self.vault_reference, self.vault_binding).encode('ascii')
             value = json_value(raw, maximum=2048)
             if (type(value) is not dict
                     or set(value) != {'version', 'kind', 'product', 'profile_id', 'binding', 'anchor'}
@@ -108,6 +111,6 @@ class WindowsVaultAnchor:
         # the final reversible boundary before the protected value advances.
         guard()
         try:
-            self.vault.put(self.profile_id, self.encode(replacement), reference=self.reference)
+            self.vault.put(self.vault_reference, self.vault_binding, self.encode(replacement))
         except Exception:
             raise AnchorUnavailable('Could not publish protected client state. The previous grant remains recoverable.') from None

@@ -108,9 +108,9 @@ def _fetcher(source, cache, cancelled, target_limit, *, transfer=None):
     from tuf.api.exceptions import DownloadHTTPError
     from tuf.ngclient.fetcher import FetcherInterface
     from ..audio.cleanup import retained_temporary_directory
-    from ..audio.models import AudioBudget, AudioCancelled, AudioCleanupPending, AudioError
-    from ..audio.process import run_process
-    from ..durable_state import _open_json_file
+    from ..audio.capture_types import AudioBudget, AudioCancelled, AudioCleanupPending, AudioError
+    from ..audio.capture_process import run_process
+    from ..audio.jobs import _open_json_file
 
     deadline = time.monotonic() + source.timeout_seconds
     requests = 0

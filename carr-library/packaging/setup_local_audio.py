@@ -1,51 +1,103 @@
-"""Explicit local audio setup using the existing pinned acquisition/preparation.
+"""Explicit local setup for the existing pinned Windows FFmpeg FULL runtime.
 
-Default: show a plan without writing or downloading. --interactive requires YES;
---download is explicit non-interactive consent. The prepared runtime stays outside
-the installation and is selected through the existing engine settings dialog.
+Adapted from the canonical source-only setup flow. A plan never downloads or
+prepares a runtime. --interactive asks for YES; --download is explicit consent.
+The runtime stays outside the installation and no engine setting is changed.
 """
 from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import importlib.util
+import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+import shutil
+import ssl
 import struct
 import sys
+import tempfile
+import time
+import urllib.parse
+import urllib.request
 from uuid import uuid4
 
-from carr_library import audio_runtime
-from carr_library.durable_state import local_path, regular
+from carr_library.audio import runtime
+from carr_library.audio.jobs import checked_directory, publish_noreplace, verified_reader
+from carr_library.audio.model_manifest import local_path
+from carr_library.installation_lease import installed_entrypoint
 
 HERE = Path(__file__).absolute().parent
+MAX_LOCK_BYTES = 64 * 1024
+RESERVE_BYTES = 64 * 1024 * 1024
+DOWNLOAD_SECONDS = 600
+DOWNLOAD_HOSTS = frozenset(('github.com', 'release-assets.githubusercontent.com',
+                            'objects.githubusercontent.com'))
+
+
+def _unique(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError('The audio source lock contains a duplicate field.')
+        result[key] = value
+    return result
 
 
 def _installation_root():
-    # Both the shipped source-only tools layout and a source checkout are supported.
     if HERE.name == 'audio-setup' and HERE.parent.name == 'tools':
-        return local_path(HERE.parent.parent, exists=True)
-    return local_path(HERE.parent, exists=True)
+        return local_path(HERE.parent.parent)
+    return local_path(HERE.parent)
 
 
-def _load_helper(name):
-    """Load only a fixed sibling helper without creating installation bytecode."""
-    if name not in {'acquire_audio_runtime', 'prepare_audio_runtime'}:
-        raise ValueError('Unknown audio setup helper.')
-    path = local_path(HERE / (name + '.py'), exists=True)
-    regular(path)
-    spec = importlib.util.spec_from_file_location('carr_local_audio_' + name, path)
+def inputs():
+    """Check the existing lock against the current runtime's compiled pins."""
+    path = HERE / 'audio-runtime' / 'source-lock.json'
+    with verified_reader(path) as stream:
+        size = os.fstat(stream.fileno()).st_size
+        if not 0 < size <= MAX_LOCK_BYTES:
+            raise ValueError('The audio source lock exceeds its byte budget.')
+        raw = stream.read(MAX_LOCK_BYTES + 1)
+        if len(raw) != size or len(raw) > MAX_LOCK_BYTES:
+            raise ValueError('The audio source lock changed beyond its byte budget.')
+    value = json.loads(raw, object_pairs_hook=_unique)
+    expected = {'url': runtime.FFMPEG_ARCHIVE_URL,
+                'size_bytes': runtime.FFMPEG_ARCHIVE_BYTES,
+                'sha256': runtime.FFMPEG_ARCHIVE_SHA256}
+    if (type(value) is not dict or type(value.get('version')) is not int or value['version'] != 1
+            or value.get('archive') != expected
+            or value.get('upstream_source', {}).get('commit') != runtime.FFMPEG_SOURCE_COMMIT):
+        raise ValueError('The source lock differs from the existing reviewed FULL runtime.')
+    prefix = value.get('package_root')
+    expected_files = {}
+    for relative, size, checksum in runtime.ARCHIVE_MEMBERS.values():
+        parts = PurePosixPath(relative).parts
+        if not parts or parts[0] != prefix:
+            raise ValueError('The source lock has a different archive layout.')
+        expected_files[PurePosixPath(*parts[1:]).as_posix()] = {
+            'size_bytes': size, 'sha256': checksum}
+    if value.get('original_files') != expected_files:
+        raise ValueError('The source lock does not retain the complete original inventory.')
+    return {'name': PurePosixPath(urllib.parse.urlsplit(expected['url']).path).name,
+            'url': expected['url'], 'bytes': expected['size_bytes'],
+            'sha256': expected['sha256'], 'source_lock_sha256': hashlib.sha256(raw).hexdigest()}
+
+
+def _load_prepare():
+    path = local_path(HERE / 'prepare_ffmpeg_runtime.py')
+    runtime.regular_file(path)
+    if path.stat().st_size > 128 * 1024:
+        raise ValueError('The fixed audio preparer exceeds its source byte budget.')
+    spec = importlib.util.spec_from_file_location('carr_local_full_audio_prepare', path)
     if spec is None or spec.loader is None:
-        raise RuntimeError('Audio setup helper cannot be loaded.')
+        raise RuntimeError('The existing audio preparer cannot be loaded.')
     module = importlib.util.module_from_spec(spec)
-    previous_path = list(sys.path)
-    previous_bytecode = sys.dont_write_bytecode
+    previous_path, previous_bytecode = list(sys.path), sys.dont_write_bytecode
     try:
         sys.dont_write_bytecode = True
         spec.loader.exec_module(module)
     finally:
-        # The unchanged developer helpers add their source-checkout import path.
-        # The installed setup uses the venv package and does not retain that path.
         sys.path[:] = previous_path
         sys.dont_write_bytecode = previous_bytecode
     return module
@@ -54,118 +106,214 @@ def _load_helper(name):
 def _default_output():
     base = os.environ.get('LOCALAPPDATA')
     if not base:
-        raise ValueError('Не знайдено LOCALAPPDATA. Вкажіть нову локальну папку через --output.')
+        raise ValueError('LOCALAPPDATA is unavailable. Choose a new folder with --output.')
     stamp = datetime.now(timezone.utc).strftime('%Y%m%d-%H%M%S')
-    return Path(base) / 'Resonance' / 'runtimes' / ('audio-' + stamp + '-' + uuid4().hex[:8])
+    return Path(base) / 'Resonance' / 'runtimes' / ('ffmpeg-full-' + stamp + '-' + uuid4().hex[:8])
 
 
 def _external_output(value):
-    path = Path(value)
-    if not path.is_absolute() or '..' in path.parts:
-        raise ValueError('Вкажіть абсолютний локальний шлях без переходів «..».')
-    path = local_path(path)
+    candidate = Path(value)
+    if not candidate.is_absolute() or '..' in candidate.parts:
+        raise ValueError('Choose an absolute local output path without parent traversal.')
+    output = local_path(candidate, must_exist=False)
     installed = _installation_root()
-    if path.is_relative_to(installed) or installed.is_relative_to(path):
-        raise ValueError('Папка аудіокомпонентів має бути поза папкою встановленої програми.')
-    if os.path.lexists(path):
-        raise FileExistsError('Папка вже існує; виберіть нову папку: ' + str(path))
+    if output.is_relative_to(installed) or installed.is_relative_to(output):
+        raise ValueError('The audio runtime must stay outside the application installation.')
+    if os.path.lexists(output):
+        raise FileExistsError('Choose a new output folder; existing data is never overwritten.')
+    existing = output.parent
+    while not existing.exists():
+        existing = existing.parent
+    checked_directory(existing)
+    return output
+
+
+def _remote_url(value):
+    parsed = urllib.parse.urlsplit(value)
+    if (parsed.scheme != 'https' or parsed.hostname not in DOWNLOAD_HOSTS
+            or parsed.username is not None or parsed.password is not None
+            or parsed.port not in (None, 443) or parsed.fragment):
+        raise ValueError('The fixed audio download redirected outside its reviewed HTTPS hosts.')
+    return value
+
+
+class _Redirects(urllib.request.HTTPRedirectHandler):
+    max_redirections = 3
+    max_repeats = 2
+
+    def redirect_request(self, request, fp, code, message, headers, newurl):
+        _remote_url(newurl)
+        return super().redirect_request(request, fp, code, message, headers, newurl)
+
+
+def _opener():
+    # Do not load ambient proxy credentials or SSLKEYLOGFILE for this fixed
+    # public archive. The normal certificate and hostname checks remain enabled.
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.load_default_certs()
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), _Redirects(),
+        urllib.request.HTTPSHandler(context=context))
+
+
+def _archive_identity(path, record):
+    path = local_path(path)
+    runtime.regular_file(path)
+    if path.stat().st_size != record['bytes'] or runtime.file_sha256(path) != record['sha256']:
+        raise ValueError('The archive differs from the pinned FULL runtime.')
     return path
+
+
+def _download(record, directory):
+    """Publish one size/hash-pinned archive without replacing any existing file."""
+    directory = checked_directory(directory)
+    if record != inputs():
+        raise ValueError('The reviewed audio download plan changed.')
+    destination = directory / record['name']
+    if os.path.lexists(destination):
+        raise FileExistsError('The archive destination already exists.')
+    _remote_url(record['url'])
+    request = urllib.request.Request(record['url'],
+        headers={'User-Agent': 'CARR-explicit-full-audio-setup/1', 'Accept-Encoding': 'identity'})
+    descriptor, name = tempfile.mkstemp(prefix='.ffmpeg-', suffix='.partial', dir=directory)
+    stage, owned = Path(name), os.fstat(descriptor)
+    try:
+        with os.fdopen(descriptor, 'wb') as output:
+            checksum, count = hashlib.sha256(), 0
+            deadline = time.monotonic() + DOWNLOAD_SECONDS
+            with _opener().open(request, timeout=15) as response:
+                _remote_url(response.geturl())
+                if getattr(response, 'status', 200) != 200:
+                    raise ValueError('The audio archive server did not return a complete response.')
+                while True:
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError('The explicit audio download exceeded its time budget.')
+                    # HTTPResponse.read may aggregate arbitrarily many slow
+                    # socket reads. read1 returns after one buffered read, so
+                    # the global deadline is revisited within the 15 s socket
+                    # timeout, including a peer that sends bytes very slowly.
+                    block = response.read1(min(1024 * 1024, record['bytes'] - count + 1))
+                    if not block:
+                        break
+                    count += len(block)
+                    if count > record['bytes']:
+                        raise ValueError('The audio download exceeded its pinned byte count.')
+                    if shutil.disk_usage(directory).free < len(block) + RESERVE_BYTES:
+                        raise OSError('The audio download stopped to preserve the free disk reserve.')
+                    checksum.update(block)
+                    output.write(block)
+                if time.monotonic() >= deadline:
+                    raise TimeoutError('The explicit audio download exceeded its time budget.')
+            if count != record['bytes'] or checksum.hexdigest() != record['sha256']:
+                raise ValueError('The audio download failed its pinned size or SHA-256 check.')
+            output.flush()
+            os.fsync(output.fileno())
+        identity = stage.lstat()
+        if (identity.st_dev, identity.st_ino) != (owned.st_dev, owned.st_ino):
+            raise ValueError('The owned audio download stage was replaced.')
+        _archive_identity(stage, record)
+        publish_noreplace(stage, destination)
+        _archive_identity(destination, record)
+        return destination
+    finally:
+        if os.path.lexists(stage):
+            current = stage.lstat()
+            if (current.st_dev, current.st_ino) == (owned.st_dev, owned.st_ino):
+                stage.unlink()
 
 
 def _require_windows():
     if sys.platform != 'win32' or struct.calcsize('P') != 8:
-        raise ValueError('Ці локальні аудіокомпоненти призначені для Windows x64.')
+        raise ValueError('This reviewed local runtime is for Windows x64.')
 
 
-def _show_plan(records, output):
-    print('Локальне налаштування аудіо Резонанс')
-    print('Буде завантажено три зафіксовані публічні файли FFmpeg та його вихідних матеріалів.')
-    print('Розмір завантаження: ' + str(sum(item['size'] for item in records)) + ' байт.')
-    for item in records:
-        print('  ' + item['name'] + ' — ' + str(item['size']) + ' байт')
-    print('Нова папка: ' + str(output))
-    print('Програма перевірить розміри й SHA-256 за наявним source-lock.')
-    print('Документи, голоси, ключі API й налаштування бібліотеки не надсилаються.')
-    print('Налаштування двигунів не змінюються автоматично.')
-
-
-def _prepare(output, records, acquire, prepare):
-    """Download and prepare only after the command has obtained explicit consent."""
+def _prepare(output, record, *, archive=None):
     _require_windows()
-    output = _external_output(output)  # Recheck after the confirmation prompt.
-    if acquire.inputs() != records:
-        raise ValueError('План завантаження змінився; запустіть налаштування знову.')
+    output = _external_output(output)
+    if record != inputs():
+        raise ValueError('The audio plan changed after confirmation.')
+    selected = _archive_identity(archive, record) if archive is not None else None
+    preparer = _load_prepare()
     output.parent.mkdir(parents=True, exist_ok=True)
-    local_path(output.parent, exists=True)
+    parent = checked_directory(output.parent)
+    needed = 2 * sum(row[1] for row in runtime.ARCHIVE_MEMBERS.values()) + RESERVE_BYTES
+    if selected is None:
+        needed += record['bytes']
+    if shutil.disk_usage(parent).free < needed:
+        raise OSError('Not enough free space for the archive, independent preparation and retained runtime.')
     output.mkdir(mode=0o700, exist_ok=False)
-    local_path(output, exists=True)
-    inputs = output / 'inputs'
-    inputs.mkdir(mode=0o700)
-    for record in records:
-        print('Отримання: ' + record['name'], flush=True)
-        acquire.download_one(record, inputs)
-    runtime = output / 'runtime'
-    print('Перевірка та підготовка локальних файлів...', flush=True)
-    prepare.prepare(inputs / records[0]['name'], inputs, runtime)
-    # Verify the published directory, not only the preparer's temporary snapshot.
-    report = audio_runtime.verify_audio_runtime(runtime)
-    return report
+    checked_directory(output)
+    if selected is None:
+        print('Downloading the reviewed public FULL archive...', flush=True)
+        selected = _download(record, output)
+    print('Verifying and preparing the existing local runtime...', flush=True)
+    target = output / 'runtime'
+    # No binary is executed by setup, and no library or engine registration is
+    # changed. The existing preparer retains all pinned licenses and documents.
+    preparer.prepare(selected, target, verify_native=False)
+    verified = runtime.verify_runtime(target)
+    return {'runtime': str(target), 'ffmpeg': str(target / 'ffmpeg.exe'),
+            'ffprobe': str(target / 'ffprobe.exe'), 'archive_sha256': record['sha256'],
+            'source_lock_sha256': record['source_lock_sha256'],
+            'files': len(verified['files']), 'native_execution': 'NOT_RUN',
+            'registration_changed': False}
 
 
-def _show_result(report):
-    print('Підготовку завершено. Файли перевірено; аудіопрограми не запускалися.')
-    print('Відкрийте в Резонанс «Local audio, voice and music engines».')
-    print('Натисніть «Choose FFmpeg executable» і виберіть:')
-    print(report['tools']['ffmpeg'])
-    print('Натисніть «Choose FFprobe executable» і виберіть:')
-    print(report['tools']['ffprobe'])
-    print('Ці шляхи застосовуються до поточної бібліотеки. Потім повторіть потрібну аудіодію.')
-    print('Зберігайте папку runtime разом із її бібліотеками, повідомленнями про ліцензії та джерелами.')
+def _show_plan(record, output, archive):
+    print('Resonance: local FFmpeg FULL setup')
+    print('Version: ' + runtime.FFMPEG_VERSION + '; archive SHA-256: ' + record['sha256'])
+    print('New external runtime folder: ' + str(output))
+    if archive is None:
+        print('Explicit download: ' + record['url'])
+        print('Download size: ' + str(record['bytes']) + ' bytes.')
+    else:
+        print('Existing local archive: ' + str(archive) + '; no download.')
+    print('Original licenses and documents remain with the local runtime.')
+    print('No documents, voices, credentials or library settings are sent or registered.')
+    print('This local preparation does not authorize redistribution of the audio runtime.')
 
 
+@installed_entrypoint
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', type=Path, help='New local work folder outside the installation.')
+    parser.add_argument('--output', type=Path, help='New folder outside the application installation.')
+    parser.add_argument('--archive', type=Path, help='Existing exact FULL archive; interactive preparation uses no network.')
     consent = parser.add_mutually_exclusive_group()
-    consent.add_argument('--interactive', action='store_true', help='Ask for YES before any download or write.')
-    consent.add_argument('--download', action='store_true', help='Explicitly download and prepare the pinned inputs.')
+    consent.add_argument('--interactive', action='store_true', help='Require YES before download or preparation.')
+    consent.add_argument('--download', action='store_true', help='Explicitly download and prepare the reviewed archive.')
     args = parser.parse_args(argv)
     try:
-        acquire = _load_helper('acquire_audio_runtime')
-        prepare = _load_helper('prepare_audio_runtime')
-        records = acquire.inputs()
-        output = args.output if args.output is not None else _default_output()
-        if args.interactive and args.output is None:
-            print('Запропонована нова папка: ' + str(output))
-            selected = input('Інша нова папка (або Enter для запропонованої): ').strip()
-            if selected:
-                output = Path(selected)
-        output = _external_output(output)
-        _show_plan(records, output)
+        if args.archive is not None and args.download:
+            raise ValueError('Use --interactive with an existing archive; --download selects the reviewed remote archive.')
+        record = inputs()
+        output = _external_output(args.output if args.output is not None else _default_output())
+        archive = local_path(args.archive) if args.archive is not None else None
+        _show_plan(record, output, archive)
         if not args.download:
             if not args.interactive:
-                print('Лише план: нічого не завантажено й не записано.')
-                print('Для запуску скористайтеся --interactive або явним --download.')
+                print('Plan only: no archive is downloaded and no runtime folder is created.')
+                print('Use --interactive to confirm this plan or --download for explicit unattended setup.')
                 return 0
-            if input('Дозволити завантаження та створення цієї папки? Введіть YES: ').strip() != 'YES':
-                print('Скасовано: нічого не завантажено й не записано.')
+            if input('Type YES to prepare this exact local runtime: ').strip() != 'YES':
+                print('Cancelled before download or runtime preparation.')
                 return 0
-        report = _prepare(output, records, acquire, prepare)
-        _show_result(report)
+        report = _prepare(output, record, archive=archive)
+        print('The pinned files were prepared and verified. No audio program was executed.')
+        print('Open Audio Studio, Production, then Choose FFmpeg executable:')
+        print(report['ffmpeg'])
+        print('Keep the entire runtime folder. FFprobe is beside FFmpeg:')
+        print(report['ffprobe'])
         return 0
     except EOFError:
-        print('Скасовано: підтвердження не отримано.')
+        print('Cancelled: no confirmation was received.')
         return 0
     except KeyboardInterrupt:
-        print('\nПерервано. Налаштування двигунів не змінено; перевірте створену папку перед повторенням.')
+        print('\nInterrupted. Engine settings were not changed; retain any created folder for review.')
         return 130
-    except Exception as exc:
-        print('Не вдалося завершити підготовку: ' + type(exc).__name__ + ': ' + str(exc), file=sys.stderr)
-        print('Налаштування двигунів не змінено. Якщо папку вже створено, збережіть її для перевірки '
-              'та виберіть іншу нову папку для повторення.', file=sys.stderr)
+    except Exception as error:
+        print('Local audio setup failed: ' + type(error).__name__ + ': ' + str(error), file=sys.stderr)
+        print('No engine settings were changed. Retain any created files and choose a new output folder.', file=sys.stderr)
         return 1
 
 
 if __name__ == '__main__':
     raise SystemExit(main())
-

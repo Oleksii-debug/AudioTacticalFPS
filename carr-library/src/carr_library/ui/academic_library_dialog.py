@@ -8,7 +8,8 @@ from pathlib import Path
 import threading
 
 from ..research.academic_library import AcademicLibrary
-from ..research.export_file import write_export, capture_export_destination, export_completion
+from ..research.export_file import capture_export_destination, write_export, export_completion
+from .export_destination import approve_export_destination
 
 
 PAGE_SIZE = 200
@@ -105,6 +106,8 @@ class AcademicController:
         """Return the rendered text and its publication receipt without rereading."""
         if approval is None:
             approval = capture_export_destination(destination, private_root=self.library.root)
+            if not approval.require_absent:
+                raise FileExistsError('Confirm replacement of the existing export before rendering it.')
         content = self.export(identity=identity, format=format, include_notes=include_notes)
         receipt = write_export(destination, content, private_root=self.library.root, approval=approval)
         return content, receipt
@@ -334,13 +337,12 @@ def _native_types():
             self.SetMinSize((620, 540))
             self.SetEscapeId(wx.ID_CANCEL)
             self.Bind(wx.EVT_CLOSE, self.on_close)
-            self._native_id = self.GetId()
             self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
             self._initial = self.raw_values()
             self.controls['title'].SetFocus()
 
         def on_destroy(self, event):
-            if event.GetId() == self._native_id:
+            if event.GetEventObject() is self:
                 self._window_alive = False
             event.Skip()
 
@@ -637,13 +639,12 @@ def create_academic_dialog(parent, controller, *, executor=None):
             self.SetMinSize((740, 680))
             self.SetEscapeId(wx.ID_CANCEL)
             self.Bind(wx.EVT_CLOSE, self.on_close)
-            self._native_id = self.GetId()
             self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
             self.refresh()
             self.query.SetFocus()
 
         def on_destroy(self, event):
-            if event.GetId() == self._native_id:
+            if event.GetEventObject() is self:
                 self._window_alive = False
                 self.cancel_event.set()
             event.Skip()
@@ -941,9 +942,27 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 report(self.status, f'Bibliography import not completed: {exc}')
 
         def on_styles(self, event=None):
-            if not self._window_alive or self.pending:
-                return
-            dialog = None
+            from .word_citations_dialog import _live, show_word_citations
+            parent_id = self.GetId()
+            dialog, dialog_id = None, None
+            handoff = {'returned': False, 'dead': False, 'request': None, 'queued': False}
+
+            def schedule_word():
+                if (handoff['returned'] and handoff['dead'] and handoff['request'] is not None
+                        and not handoff['queued']):
+                    handoff['queued'] = True
+                    request = handoff['request']
+                    def open_after_native_return():
+                        if _live(self, parent_id):
+                            show_word_citations(self, *request)
+                    wx.CallAfter(open_after_native_return)
+
+            def destroyed(event):
+                if event.GetId() == dialog_id:
+                    handoff['dead'] = True
+                    schedule_word()
+                event.Skip()
+
             try:
                 from .citation_styles_dialog import create_citation_styles_dialog
                 try:
@@ -952,14 +971,21 @@ def create_academic_dialog(parent, controller, *, executor=None):
                     identity = None
                 dialog = create_citation_styles_dialog(self, self.controller,
                     selected_identity=identity, executor=self.executor)
+                dialog_id = dialog.GetId()
+                dialog.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
                 dialog.ShowModal()
-                if self._window_alive:
+                # Plain Python state remains readable after native destruction.
+                handoff['request'] = getattr(dialog, 'word_request', None)
+                if _live(self, parent_id):
                     self.references.SetFocus()
             except Exception as exc:
-                report(self.status, f'Citation styles could not be opened: {exc}')
+                if _live(self, parent_id):
+                    report(self.status, f'Citation styles could not be opened: {exc}')
             finally:
-                if dialog is not None:
+                if dialog is not None and _live(dialog, dialog_id):
                     dialog.Destroy()
+                handoff['returned'] = True
+                schedule_word()
 
         def _export_options(self):
             dialog = wx.Dialog(self, title='Export bibliography', size=(560, 320))
@@ -1013,12 +1039,11 @@ def create_academic_dialog(parent, controller, *, executor=None):
                     path = Path(dialog.GetPath())
                 finally:
                     dialog.Destroy()
-                from .research_actions import NativeDialogs
-                approval = NativeDialogs().approve_export(self, path,
-                    private_root=self.controller.library.root, wx_module=wx)
-                if approval is not None:
-                    self.export_to(path, format=format, identity=identity,
-                                   include_notes=include_notes, approval=approval)
+                approval = approve_export_destination(self, path, private_root=self.controller.library.root)
+                if approval is None:
+                    return
+                self.export_to(path, format=format, identity=identity, include_notes=include_notes,
+                               approval=approval)
             except Exception as exc:
                 report(self.status, f'Bibliography not exported: {exc}')
 

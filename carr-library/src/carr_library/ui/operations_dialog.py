@@ -1,65 +1,114 @@
-"""Native shared operation views through the desktop's existing job executor."""
+"""Native task metadata and cooperative allowances on the existing executor."""
 from dataclasses import asdict
 import json
 from pathlib import Path
 import threading
 
-from ..operations import ResourceBroker, ResourceLimits
+from ..operations import OperationFacade, ResourceBroker, ResourceLimits
+from ..operations.models import ResourceCancelled, ResourceTimeout, ResourceConflict
 
 MIB = 1024**2
 GIB = 1024**3
 
 
-def policy_from_fields(*, cpu, memory_mib, disk_gib, free_mib, gpu, max_leases):
-    """Native fields declare allowances; they do not measure hardware."""
+def policy_fields(policy):
+    """Display larger byte policies without silently rewriting them on Save."""
+    return {
+        'cpu': policy.cpu_slots,
+        'memory_mib': min(2147483647, (policy.memory_bytes + MIB - 1) // MIB),
+        'disk_gib': min(2147483647, (policy.disk_bytes + GIB - 1) // GIB),
+        'free_mib': min(2147483647, (policy.min_free_disk_bytes + MIB - 1) // MIB),
+        'gpu': '\n'.join(f'{name}={(capacity + MIB - 1) // MIB}'
+                        for name, capacity in policy.gpu_devices),
+        'max_leases': policy.max_leases,
+    }
+
+
+def policy_from_fields(*, cpu, memory_mib, disk_gib, free_mib, gpu, max_leases,
+                       previous=None):
+    """Validate explicit allowances; unchanged fields preserve exact bytes."""
+    values = dict(cpu=cpu, memory_mib=memory_mib, disk_gib=disk_gib,
+                  free_mib=free_mib, gpu=gpu, max_leases=max_leases)
+    for key in ('cpu', 'memory_mib', 'disk_gib', 'free_mib', 'max_leases'):
+        if type(values[key]) is not int or not 0 <= values[key] <= 2147483647:
+            raise ValueError('Resource allowances must be bounded whole numbers.')
+    if type(gpu) is not str or len(gpu) > 16384:
+        raise ValueError('Enter a bounded list of GPU IDs and MiB allowances.')
+    if previous is not None and not isinstance(previous, ResourceLimits):
+        raise TypeError('Use the previously validated resource policy.')
+    displayed = policy_fields(previous) if previous is not None else {}
     devices = []
-    if not isinstance(gpu, str) or len(gpu) > 4096:
-        raise ValueError('Enter a bounded list of GPU device IDs and memory allowances.')
-    for line in gpu.splitlines():
-        if not line.strip():
-            continue
-        name, separator, capacity = line.strip().partition('=')
-        if not separator or not capacity.strip().isdigit():
-            raise ValueError('Use one GPU per line, for example cuda:0=4096, with memory in MiB.')
-        devices.append((name.strip(), int(capacity.strip()) * MIB))
-    return ResourceLimits(cpu_slots=cpu, memory_bytes=memory_mib * MIB,
-        disk_bytes=disk_gib * GIB, min_free_disk_bytes=free_mib * MIB,
-        gpu_devices=tuple(devices), max_leases=max_leases)
+    if previous is not None and gpu == displayed['gpu']:
+        devices = previous.gpu_devices
+    else:
+        for line in gpu.splitlines():
+            if not line.strip():
+                continue
+            name, separator, capacity = line.strip().partition('=')
+            digits = capacity.strip()
+            if not separator or not digits.isascii() or not digits.isdigit() or len(digits) > 19:
+                raise ValueError('Use one GPU per line, for example cuda:0=4096, with memory in MiB.')
+            devices.append((name.strip(), int(digits) * MIB))
+    capacities = {}
+    for field, name, factor in (
+            ('cpu', 'cpu_slots', 1), ('memory_mib', 'memory_bytes', MIB),
+            ('disk_gib', 'disk_bytes', GIB), ('free_mib', 'min_free_disk_bytes', MIB),
+            ('max_leases', 'max_leases', 1)):
+        capacities[name] = (getattr(previous, name) if previous is not None
+            and values[field] == displayed[field] else values[field] * factor)
+    return ResourceLimits(**capacities, gpu_devices=tuple(devices))
 
 
 def _services(library, cancelled):
-    # Directory creation, lock admission and policy reads happen only on the
-    # host executor. No model, inference runtime or provider is started here.
-    from ..operations import OperationFacade
-    from ..studio.render import ProductionService
-    from ..assistant import AssistantService
-    from ..audio.transcription import TranscriptionService
+    # The factory runs only inside the existing frame job. Listing constructs
+    # no provider gateway, model adapter or duplicate speech/studio service.
     broker = ResourceBroker.for_app(library.root, cancelled=cancelled)
-    facade = OperationFacade(library, broker=broker,
-        studio=ProductionService(library.root / 'state' / 'studio', broker=broker),
-        assistant=AssistantService(library),
-        transcription=TranscriptionService(library.root / 'state', broker=broker))
-    return broker, facade
+    return broker, OperationFacade(library, broker=broker)
+
+
+def _dispatch(function, *arguments):
+    import wx
+    wx.CallAfter(function, *arguments)
+
+
+def _error_text(error):
+    if isinstance(error, (InterruptedError, ResourceCancelled)):
+        return 'The task-view request was cancelled. Saved jobs remain unchanged.'
+    if isinstance(error, ResourceTimeout):
+        return 'The resource coordinator is busy. Retry after its current short update finishes.'
+    if isinstance(error, ResourceConflict):
+        return 'The new allowances conflict with active reservations. Existing reservations remain active.'
+    return 'The task view could not complete this request. Review the original workflow and retry.'
 
 
 class OperationsController:
-    """Short policy/journal operations use frame.run_job; no second executor."""
-    def __init__(self, frame, *, changed=lambda focus=False: None, service_factory=_services):
+    """Short views/controls reuse frame.run_job and its lifetime ownership."""
+    def __init__(self, frame, *, changed=lambda focus=False: None,
+                 service_factory=_services, dispatch=_dispatch):
         self.frame, self.library = frame, frame.library
-        self.changed, self.service_factory = changed, service_factory
-        self.closed = self.busy = self.close_pending = False
-        self.status = 'Loading saved operations and local resource allowances.'
+        self.root = Path(self.library.root).absolute()
+        self.changed, self.service_factory, self.dispatch = changed, service_factory, dispatch
+        self.closed = self.busy = self.close_pending = self.operation_finished = False
+        self.status = 'Load saved operations and local resource allowances.'
         self.jobs, self.snapshot, self.policy = (), None, None
         self._services_pair = self._token = None
         self._stop = threading.Event()
 
+    def current(self):
+        try:
+            return (not self.closed and not getattr(self.frame, '_closing', False)
+                and getattr(self.frame, 'library', None) is self.library
+                and Path(self.library.root).absolute() == self.root)
+        except (ValueError, TypeError, OSError, AttributeError):
+            return False
+
     def guard(self):
-        if self.closed or getattr(self.frame, '_closing', False) or self.frame.library is not self.library:
-            raise ValueError('The data folder changed or this window closed. Reopen Tasks and resources.')
+        if not self.current():
+            raise InterruptedError('The data folder or task window changed.')
 
     def cancelled(self):
-        return (self.closed or self._stop.is_set() or getattr(self.frame, '_closing', False)
-                or self.frame.library is not self.library or self.frame.cancel_event.is_set())
+        return (self._stop.is_set() or not self.current()
+                or self.frame.cancel_event.is_set())
 
     def report(self, message, *, focus=False):
         if not self.closed:
@@ -69,129 +118,153 @@ class OperationsController:
     def _pair(self):
         self.guard()
         if self.cancelled():
-            raise InterruptedError('Loading saved operations was cancelled.')
+            raise InterruptedError('The task-view request was cancelled.')
         if self._services_pair is None:
             self._services_pair = self.service_factory(self.library, self.cancelled)
         if self.cancelled():
-            raise InterruptedError('Loading saved operations was cancelled.')
+            raise InterruptedError('The task-view request was cancelled.')
         return self._services_pair
 
     def _load(self):
-        broker, facade = self._pair()
+        _, facade = self._pair()
         return {'jobs': facade.list(cancelled=self.cancelled),
-                'resources': broker.snapshot(cancelled=self.cancelled)}
+                'resources': facade.resources(cancelled=self.cancelled)}
 
     def _display(self, result):
-        self.jobs = tuple(result['jobs'])
-        self.snapshot = result['resources']
+        self.jobs, self.snapshot = tuple(result['jobs']), result['resources']
         self.policy = ResourceLimits.from_dict(self.snapshot['limits'])
-        self.status = (f'{len(self.jobs)} saved operations; {len(self.snapshot["leases"])} active resource reservations. '
-                       'Saved completion is a journal observation. Open the original workflow to verify results.')
+        self.status = (f'{len(self.jobs)} saved operations; {len(self.snapshot["leases"])} live reservations. '
+            'Completion is a journal observation. Verify results and resume in the original workflow.')
+
+    def _settled(self, token):
+        if self.closed or self._token is not token:
+            return
+        self.operation_finished = True
+        if self.close_pending or not self.current():
+            self.busy = False
+            self.close_pending = True
+            self.changed(False)
 
     def _job(self, title, operation, done):
-        try:
-            self.guard()
-        except ValueError as exc:
-            self.report(exc, focus=True)
+        if not self.current():
+            self.close_pending = True
+            self.report('The selected data folder changed. Reopen Tasks and resources.', focus=True)
             return False
         if self.busy or getattr(self.frame, 'working', False):
-            self.report('Another operation is running. Use its current pause or cancel controls first.', focus=True)
+            self.report('This frame is running an operation. Use its current pause or cancel controls; '
+                        'reopen Tasks and resources when that operation settles.', focus=True)
             return False
-        self.busy = True
+        self.busy, self.operation_finished = True, False
         self._stop.clear()
         token = self._token = object()
         self.report(title + '…')
 
-        def work():
-            from ..operations import ResourceCancelled
-            self.guard()
-            if self.cancelled():
-                raise InterruptedError('The task-view request was cancelled.')
-            try:
-                return operation()
-            except ResourceCancelled as exc:
-                raise InterruptedError('The task-view request was cancelled.') from exc
-
-        def completed(result):
+        def arrived(result=None, error=None):
             if self.closed or self._token is not token:
                 return
-            self.busy = False
+            self.busy, self.operation_finished = False, True
+            if self.close_pending or not self.current():
+                self.close_pending = True
+                self.changed(False)
+                return
+            if error is not None:
+                self.report(_error_text(error), focus=True)
+                return
             try:
-                self.guard()
                 done(result)
-            except Exception as exc:
-                self.report(exc, focus=True)
+            except Exception:
+                self.report('The request returned; refresh the task view to review its saved state.', focus=True)
             else:
                 self.changed(False)
 
-        def failed(error):
-            if self.closed or self._token is not token:
-                return
-            self.busy = False
-            self.report(error, focus=True)
+        def work():
+            try:
+                self.guard()
+                if self.cancelled():
+                    raise InterruptedError('The task-view request was cancelled.')
+                return operation()
+            except (InterruptedError, ResourceCancelled) as exc:
+                raise InterruptedError(_error_text(exc)) from None
+            except Exception as exc:
+                # The main frame also reports failures. Redact before handing
+                # an error to that shared callback, not only in this dialog.
+                raise RuntimeError(_error_text(exc)) from None
+            finally:
+                # A changed library may suppress frame.run_job's result callback.
+                # This independent settlement closes only after work has returned.
+                try:
+                    self.dispatch(self._settled, token)
+                except RuntimeError:
+                    pass
 
         try:
-            self.frame.run_job(title, work, completed, failed)
+            started = self.frame.run_job(title, work,
+                done=lambda result: arrived(result), failed=lambda error: arrived(error=error),
+                progress_unit='checkpoints')
         except Exception as exc:
-            failed(exc)
+            arrived(error=exc)
+            return False
+        if started is False or (self.busy and not getattr(self.frame, 'working', False)
+                                and not self.operation_finished):
+            self.busy = False
+            self._stop.set()
+            self.report('The task-view request did not start.', focus=True)
+            return False
         return True
 
     def refresh(self):
-        return self._job('Loading saved operations and allowances', self._load, self._display)
+        return self._job('Loading tasks and allowances', self._load, self._display)
 
     def save(self, policy):
         if not isinstance(policy, ResourceLimits):
-            raise TypeError('Use the validated local resource policy.')
+            raise TypeError('Use a validated local resource policy.')
+
         def work():
             broker, _ = self._pair()
             broker.configure(policy)
             try:
                 return self._load()
-            except Exception as exc:
-                # The policy is already durably saved. A cancelled or failed
-                # optional refresh cannot turn that commit into a failed save.
-                return {'saved_policy': policy.to_dict(), 'refresh_warning': str(exc)}
+            except Exception:
+                # A cancelled optional refresh cannot undo a durable save.
+                return {'saved_policy': policy.to_dict()}
+
         def done(result):
             if 'saved_policy' in result:
                 self.policy = ResourceLimits.from_dict(result['saved_policy'])
-                self.status = ('Resource allowances saved. Refresh was not completed: '
-                               + result['refresh_warning'])
-                return
-            self._display(result)
-            self.status = 'Resource allowances saved. ' + self.status
+                self.status = 'Resource allowances saved. Refresh was not completed; reload the view when ready.'
+            else:
+                self._display(result)
+                self.status = 'Resource allowances saved. ' + self.status
         return self._job('Saving local resource allowances', work, done)
 
     def control(self, key, action):
         selected = next((row for row in self.jobs if row.key == key), None)
         if selected is None or action not in selected.controls:
-            self.report('Select an operation that supports this pause or cancel request.', focus=True)
+            self.report('Select a job whose existing workflow supports this control.', focus=True)
             return False
+
         def work():
             _, facade = self._pair()
-            facade.control(selected.kind, selected.id, action, workspace=selected.workspace)
-            return self._load()
+            receipt = facade.control(selected.kind, selected.id, action,
+                workspace=selected.workspace, cancelled=self.cancelled)
+            try:
+                result = self._load()
+            except Exception:
+                result = {}
+            return dict(result, control_receipt=receipt)
+
         def done(result):
-            self._display(result)
-            self.status = (action.capitalize() + ' requested. The owning workflow records when it has stopped. '
-                           + self.status)
+            if 'resources' in result:
+                self._display(result)
+            self.status = (action.capitalize() + ' requested. Its owning workflow records when it stops. '
+                           'Refresh to observe the next checkpoint.')
         return self._job('Requesting ' + action, work, done)
 
-    def open_transcription(self, key, opener):
-        self.guard()
-        if self.busy:
-            return False
-        selected = next((row for row in self.jobs if row.key == key and row.kind == 'asr'), None)
-        if selected is None:
-            self.report('Select a transcription job to open its existing workstation.', focus=True)
-            return False
-        opener(selected.id)
-        return True
-
     def close(self):
-        if self.busy:
-            self.close_pending = True
-            self._stop.set()
-            self.report('Stopping this task-view request before closing.')
+        self.close_pending = True
+        self._stop.set()
+        if self.busy and not self.operation_finished:
+            self.report('Waiting for this short task-view request to settle before closing.')
             return False
         return True
 
@@ -208,13 +281,19 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
         def __init__(self):
             super().__init__(frame, title='Tasks and resources', size=(900, 740),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-            self._native_id = self.GetId()
-            self.controller = controller_factory(frame, changed=self.render)
-            self.handoff = None
+            # Native indices belong to the rows actually displayed, never the
+            # controller's newly arrived replacement inventory.
+            self._displayed_jobs = ()
+            # The Python wrapper returned during a native destructor need not
+            # be the original derived instance. Capture its stable native ID.
+            self._window_id = self.GetId()
+            self.controller = controller_factory(frame, changed=self.render, dispatch=wx.CallAfter)
             self._shown_policy = None
             outer = wx.BoxSizer(wx.VERTICAL)
             self.pages = wx.Notebook(self)
-            jobs_page, policy_page = wx.Panel(self.pages), wx.Panel(self.pages)
+            jobs_page = wx.Panel(self.pages)
+            policy_page = wx.ScrolledWindow(self.pages, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
+            policy_page.SetScrollRate(0, 12)
             jobs_layout, policy_layout = wx.BoxSizer(wx.VERTICAL), wx.BoxSizer(wx.VERTICAL)
             jobs_page.SetSizer(jobs_layout)
             policy_page.SetSizer(policy_layout)
@@ -240,11 +319,14 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             self.gpu = field(policy_page, policy_layout,
                 '&GPU devices and MiB allowances; one per line, for example cuda:0=4096',
                 style=wx.TE_MULTILINE, size=(-1, 95))
+            self.maximum = field(policy_page, policy_layout, 'Maximum live reservations', wx.SpinCtrl,
+                                 min=1, max=4096, initial=64)
+            self.reservations = field(policy_page, policy_layout, 'Current resource reservations',
+                style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 95))
+            self.gpu.SetMaxLength(16384)
             notice = wx.StaticText(policy_page, label=
                 'Allowances apply to cooperating local operations; they do not measure hardware. '
-                'Empty GPU settings disable GPU admission. Use cuda=4096 for a 4096 MiB '
-                'transcription CUDA pool; Studio uses cuda:0. These are reservations, not measured VRAM. '
-                'Existing results remain available.')
+                'Empty GPU settings disable GPU admission. Existing results remain available.')
             notice.Wrap(780)
             policy_layout.Add(notice, 0, wx.ALL | wx.EXPAND, 4)
             self.pages.AddPage(jobs_page, 'Saved operations')
@@ -255,7 +337,7 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             row = wx.BoxSizer(wx.HORIZONTAL)
             self.buttons = {}
             for key, label in (('refresh', '&Refresh'), ('pause', '&Pause selected'),
-                               ('cancel', 'Cance&l selected'), ('open', 'Open &workstation'),
+                               ('cancel', 'Cance&l selected'),
                                ('save', '&Save allowances'), ('close', 'Cl&ose')):
                 button = wx.Button(self, wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label)
                 button.SetName(label.replace('&', ''))
@@ -269,7 +351,6 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             self.buttons['pause'].Bind(wx.EVT_BUTTON, lambda event: self.control('pause'))
             self.buttons['cancel'].Bind(wx.EVT_BUTTON, lambda event: self.control('cancel'))
             self.buttons['save'].Bind(wx.EVT_BUTTON, self.save)
-            self.buttons['open'].Bind(wx.EVT_BUTTON, self.open_workstation)
             self.buttons['close'].Bind(wx.EVT_BUTTON, self.close)
             self.Bind(wx.EVT_CLOSE, self.close)
             self.Bind(wx.EVT_WINDOW_DESTROY, self.destroyed)
@@ -277,7 +358,7 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
 
         def selection(self):
             index = self.listing.GetSelection()
-            rows = self.controller.jobs
+            rows = self._displayed_jobs
             return rows[index] if 0 <= index < len(rows) else None
 
         def selected(self, event=None):
@@ -287,35 +368,41 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
 
         def render_controls(self):
             ready = self.controller.policy is not None and not self.controller.busy
-            for control in (self.listing, self.cpu, self.memory, self.disk, self.free, self.gpu):
+            for control in (self.listing, self.cpu, self.memory, self.disk, self.free, self.gpu, self.maximum):
                 control.Enable(ready)
             self.buttons['refresh'].Enable(not self.controller.busy)
             self.buttons['save'].Enable(ready)
             current = self.selection()
             for action in ('pause', 'cancel'):
                 self.buttons[action].Enable(ready and current is not None and action in current.controls)
-            self.buttons['open'].Enable(ready and current is not None and current.kind == 'asr')
 
         def render(self, focus=False):
             if self.controller.closed:
                 return
             current = self.selection()
             selected = current.key if current else None
-            rows = self.controller.jobs
-            self.listing.Set([f'{row.kind}: {row.id[:16]}; {row.status}; '
-                              f'{row.completed if row.completed is not None else "?"}/'
-                              f'{row.total if row.total is not None else "?"}' for row in rows])
-            if rows:
-                self.listing.SetSelection(next((i for i, row in enumerate(rows) if row.key == selected), 0))
+            rows = tuple(self.controller.jobs)
+            self.listing.Set([f'{row.kind}: {row.id}; {row.status}; '
+                + (f'{row.completed} of {row.total} {row.unit}' if row.total is not None and row.completed is not None
+                   else f'{row.completed} {row.unit}; total unknown' if row.completed is not None
+                   else f'progress unknown ({row.unit})')
+                + ('; live reservation' if row.live is True else '; live state unknown')
+                for row in rows])
+            self._displayed_jobs = rows
+            # A vanished selection does not grant control of its former neighbor.
+            self.listing.SetSelection(next((i for i, row in enumerate(rows) if row.key == selected), wx.NOT_FOUND))
             policy = self.controller.policy
             if policy is not None and policy.to_dict() != self._shown_policy:
                 self._shown_policy = policy.to_dict()
-                self.cpu.SetValue(policy.cpu_slots)
-                self.memory.SetValue(min(2147483647, (policy.memory_bytes + MIB - 1) // MIB))
-                self.disk.SetValue(min(2147483647, (policy.disk_bytes + GIB - 1) // GIB))
-                self.free.SetValue(min(2147483647, (policy.min_free_disk_bytes + MIB - 1) // MIB))
-                self.gpu.ChangeValue('\n'.join(f'{name}={(capacity + MIB - 1) // MIB}'
-                                               for name, capacity in policy.gpu_devices))
+                values = policy_fields(policy)
+                self.cpu.SetValue(values['cpu'])
+                self.memory.SetValue(values['memory_mib'])
+                self.disk.SetValue(values['disk_gib'])
+                self.free.SetValue(values['free_mib'])
+                self.gpu.ChangeValue(values['gpu'])
+                self.maximum.SetValue(values['max_leases'])
+            self.reservations.ChangeValue(json.dumps(self.controller.snapshot, ensure_ascii=False, indent=2)
+                                          if self.controller.snapshot is not None else '')
             self.status.ChangeValue(self.controller.status)
             self.selected()
             if focus:
@@ -335,18 +422,10 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             try:
                 value = policy_from_fields(cpu=self.cpu.GetValue(), memory_mib=self.memory.GetValue(),
                     disk_gib=self.disk.GetValue(), free_mib=self.free.GetValue(),
-                    gpu=self.gpu.GetValue(), max_leases=policy.max_leases)
+                    gpu=self.gpu.GetValue(), max_leases=self.maximum.GetValue(), previous=policy)
                 self.controller.save(value)
             except (ValueError, TypeError) as exc:
                 self.controller.report(exc, focus=True)
-
-        def open_workstation(self, event=None):
-            current = self.selection()
-            if current:
-                def handoff(identity):
-                    self.handoff = identity
-                    self.EndModal(wx.ID_OK)
-                self.controller.open_transcription(current.key, handoff)
 
         def close(self, event=None):
             if self.controller.closed:
@@ -358,9 +437,7 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             self.EndModal(wx.ID_CLOSE)
 
         def destroyed(self, event):
-            # SIP can replace the Python wrapper during native destruction.
-            # Read only the ID captured while this window was still alive.
-            if event.GetId() == self._native_id:
+            if event.GetId() == self._window_id:
                 self.controller.dispose()
             event.Skip()
 
@@ -374,32 +451,44 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
     return OperationsDialog()
 
 
-def show_operations(frame):
+
+def show_operations(frame, *, on_ready=None):
     import wx
     dialog = create_operations_dialog(frame)
-    handoff = None
     try:
         dialog.CentreOnParent()
         wx.CallAfter(dialog.controller.refresh)
-        dialog.ShowModal()
-        handoff = dialog.handoff
+        if on_ready is not None:
+            wx.CallAfter(on_ready, dialog)
+        return dialog.ShowModal()
     finally:
         dialog.controller.dispose()
         dialog.Destroy()
-    if handoff is not None:
-        from .transcription_dialog import show_transcription
-        show_transcription(frame, job_id=handoff)
+
+
+class OperationsActions:
+    def __init__(self, frame):
+        self.frame = frame
+
+    def open(self, event=None):
+        return show_operations(self.frame)
 
 
 def install_operations_actions(frame):
+    """Use the existing Tools menu and configurable application command map."""
     import wx
     from .command_registry import CommandSpec
     from .keyboard_settings import register_menu_command
-    menu = next((frame.menu_bar.GetMenu(i) for i in range(frame.menu_bar.GetMenuCount())
-                 if frame.menu_bar.GetMenuLabel(i).replace('&', '') == 'Tools'), None)
+    existing = getattr(frame, 'operations_actions', None)
+    if existing is not None:
+        return existing
+    menu = next((frame.menu_bar.GetMenu(index) for index in range(frame.menu_bar.GetMenuCount())
+                 if frame.menu_bar.GetMenuLabel(index).replace('&', '').casefold() == 'tools'), None)
     if menu is None:
-        menu = wx.Menu()
-        frame.menu_bar.Append(menu, '&Tools')
-    item = menu.Append(wx.ID_ANY, 'Tasks and resources...')
-    register_menu_command(frame, CommandSpec('operations.tasks', 'Tasks and resources...', 'main'), item)
-    frame.Bind(wx.EVT_MENU, lambda event: show_operations(frame), item)
+        raise ValueError('Install the shared Tools menu before Tasks and resources.')
+    actions = OperationsActions(frame)
+    item = menu.Append(wx.ID_ANY, 'Tasks and &resources...')
+    frame.Bind(wx.EVT_MENU, actions.open, item)
+    register_menu_command(frame, CommandSpec('operations.tasks', 'Tasks and resources', 'main'), item)
+    frame.operations_actions = actions
+    return actions

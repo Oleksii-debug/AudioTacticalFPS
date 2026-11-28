@@ -157,7 +157,7 @@ def test_config_requires_explicit_boolean_automatic_policy(value):
 def test_manual_override_and_automatic_model_pool_bound():
     assert Config(languages='ukr').automatic_languages is False
     assert ExtendedConfig(languages='eng+ukr+slk', automatic_languages=True).automatic_languages
-    with pytest.raises(ValueError, match='eight'):
+    with pytest.raises(ValueError, match='at most 8'):
         ExtendedConfig(languages='+'.join('model' + str(index) for index in range(9)), automatic_languages=True)
 
 
@@ -167,7 +167,7 @@ def test_automatic_runtime_identity_binds_actual_detector_model_and_implementati
     value = runtime_identity(ExtendedConfig(automatic_languages=True))
     assert value['ocr']['state'] == 'missing'
     assert value['language_detector']['model_sha256'] == lid.MODEL_SHA256
-    assert {'language_detection.py', 'ocr_regions.py', 'raster_pages.py'} <= value['source_sha256'].keys()
+    assert {'language_detection.py', 'ocr_regions.py'} <= value['source_sha256'].keys()
 
 
 def test_manual_runtime_identity_does_not_require_detector(monkeypatch):

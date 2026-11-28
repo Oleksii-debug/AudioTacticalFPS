@@ -7,7 +7,9 @@ import threading
 import weakref
 
 from filelock import FileLock, Timeout, UnixFileLock, WindowsFileLock
-from ..durable_state import local_path, regular
+from ..audio.jobs import checked_directory
+from ..audio.paths import filename_component
+from ._state import local_path, regular
 from .models import ResourceStateError
 
 
@@ -34,25 +36,44 @@ if hasattr(os, 'register_at_fork'):
     os.register_at_fork(before=_GUARD.acquire, after_in_parent=_GUARD.release, after_in_child=_after_fork)
 
 
-def _checked_lock_path(value):
-    # The pinned backend unlinks a lock file on normal release. Its absence can
-    # race either local_path's leaf check or our regular-file check below.
-    # Validate the still-existing parent; never hide invalid types, links,
-    # access failures, or removal of the resource directory itself.
+def _leaf_present(path):
+    """Only an absent leaf is benign; denied metadata must stop admission."""
     try:
-        path = local_path(value)
+        path.lstat()
     except FileNotFoundError:
-        candidate = Path(value).absolute()
-        parent = local_path(candidate.parent, exists=True)
-        regular(parent, directory=True)
-        path = parent / candidate.name
-    parent = local_path(path.parent, exists=True)
-    regular(parent, directory=True)
-    try:
-        regular(path)
-    except FileNotFoundError:
-        regular(parent, directory=True)
-    return path
+        return False
+    return True
+
+
+def _unheld_path(value):
+    """A released Windows lock may disappear before our native acquisition.
+
+    Absence of the unowned leaf is benign; a recreated leaf is revalidated.
+    Its existing parent and every present replacement still pass the normal
+    local-file checks. Repeated changes fail after bounded observations; the
+    acquired descriptor is compared with the path again before admission.
+    """
+    path = Path(value).expanduser().absolute()
+    filename_component(path.name)
+    for _ in range(3):
+        try:
+            # Windows realpath validates a stripped extended prefix with a
+            # second native lookup. A disappearing unowned leaf can keep that
+            # prefix, so resolve only its existing, fully checked parent.
+            parent = checked_directory(local_path(path.parent, exists=True))
+            checked = parent / path.name
+            if _leaf_present(checked):
+                regular(checked)
+            return checked
+        except FileNotFoundError:
+            parent = checked_directory(local_path(path.parent, exists=True))
+            checked = parent / path.name
+            if not _leaf_present(checked):
+                return checked
+            # Another contender recreated the unowned leaf. Revalidate its
+            # current type, aliases and parent instead of rethrowing an old
+            # missing-file observation or accepting an unchecked replacement.
+    raise ResourceStateError('A resource lock path kept changing before native acquisition.')
 
 
 class NativeLock:
@@ -60,7 +81,7 @@ class NativeLock:
         expected = WindowsFileLock if sys.platform == 'win32' else UnixFileLock
         if version('filelock') != '3.29.0' or FileLock is not expected:
             raise ResourceStateError('The reviewed native file locking backend is unavailable.')
-        self.path = _checked_lock_path(path)
+        self.path = _unheld_path(path)
         self.expected, self.pid = expected, os.getpid()
         with _GUARD:
             self.lock = FileLock(self.path, mode=0o600, thread_local=False)
@@ -69,7 +90,7 @@ class NativeLock:
     def acquire(self):
         if self.pid != os.getpid():
             raise ResourceStateError('A resource lock cannot be reused in a forked child.')
-        _checked_lock_path(self.path)
+        _unheld_path(self.path)
         with _GUARD:
             try:
                 self.lock.acquire(timeout=0)

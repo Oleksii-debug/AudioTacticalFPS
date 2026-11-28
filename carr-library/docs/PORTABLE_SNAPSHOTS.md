@@ -12,10 +12,9 @@ alone does not establish trust. Inspect the snapshot with its independently kept
 code before restoring it into a **new, nonexistent data directory**. The current
 library remains open; use Open existing library folder to open the recovered copy.
 
-Password encryption requires the optional `sync` dependency group, pinned to
-PyCA cryptography 50.0.2. Offline bundles must include its hash-pinned wheels
-before their manifest is sealed. CI qualifies this capability in the installed
-bundle; the ordinary source installation can enable the extra explicitly. Passphrases are entered for each operation and are never
+The Windows offline installers include password encryption. Source installations
+can enable the optional `sync` dependency group, pinned to PyCA cryptography
+50.0.2. Passphrases are entered for each operation and are never
 saved in the library, snapshot history, command line, environment, or logs.
 Choose at least 12 characters. Lost passphrases cannot be recovered. Encryption
 failure never falls back to an unencrypted file. Plain snapshots require an
@@ -59,17 +58,6 @@ Windows native probe uses real wx controls and synthetic local libraries.
 Neither headless protocols nor automated native events establish NVDA or physical
 device acceptance; those require the corresponding manual session.
 
-This integration reuses the public PR99 transfer implementation while retaining
-the canonical complete V5 backup, source-bound reader, current Studio projects,
-assistant approval checks and shared keyboard registry. Restoring a saved job
-preserves its bytes; a job whose original library/output scope no longer matches
-requires a newly reviewed plan before execution.
-
-Encryption and decryption use the unchanged version1 authenticated envelope.
-A saved-file receipt records the exact verified output hash and any cleanup
-warning separately. POSIX directory synchronization is attempted; Windows does
-not claim a directory-fsync guarantee. A late publication error is accepted only
-for the captured staging inode and exact bytes. An unrelated same-byte file is
-never adopted. Late restore cleanup requires the captured destination inode,
-parent and entire copied inventory to agree before a saved-output receipt is
-reported. A replaced or changed restored tree remains an error.
+This integration reuses the reviewed transfer implementation from PR #116 while
+retaining the canonical backup and shared keyboard implementations. It does not
+replace them with parallel copies.

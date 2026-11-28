@@ -51,10 +51,7 @@ def test_real_roundtrip_and_bounded_progress(tmp_path, size, capsys):
     assert progress[0] == (0, len(data)) and progress[-1] == (len(data), len(data))
     assert [a for a, _ in progress] == sorted(a for a, _ in progress)
     assert all(b == len(data) for _, b in progress)
-    assert set(asdict(receipt)) == {'path', 'sha256', 'size', 'plaintext_size', 'encrypted',
-                                   'format_version', 'cleanup_warning', 'directory_synced'}
-    assert receipt.cleanup_warning is None
-    assert receipt.directory_synced is (os.name == 'posix')
+    assert set(asdict(receipt)) == {'path', 'sha256', 'size', 'plaintext_size', 'encrypted', 'format_version'}
     assert PASSWORD not in repr(receipt)
     assert capsys.readouterr() == ('', '')
     no_stage(tmp_path)
@@ -337,17 +334,13 @@ def test_missing_optional_dependency_has_actionable_failure_without_plaintext(tm
     source, output = tmp_path / 'source', tmp_path / 'output'
     source.write_bytes(b'prepared archive')
     program = '''
-import hashlib, importlib.abc, pathlib, sys
+import importlib.abc, pathlib, sys
 sys.path.insert(0, sys.argv[1])
 class MissingCrypto(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
         if fullname == 'cryptography' or fullname.startswith('cryptography.'):
             raise ModuleNotFoundError('optional dependency absent')
 sys.meta_path.insert(0, MissingCrypto())
-from carr_library.sync import crypto as actual_crypto
-actual = pathlib.Path(actual_crypto.__file__).resolve()
-assert actual == pathlib.Path(sys.argv[4]).resolve()
-assert hashlib.sha256(actual.read_bytes()).hexdigest() == sys.argv[5]
 from carr_library.sync.crypto import CryptoUnavailable, encrypt_file
 try:
     encrypt_file(sys.argv[2], sys.argv[3], 'synthetic secret passphrase')
@@ -358,10 +351,8 @@ else:
     raise AssertionError('encryption silently fell back')
 assert not pathlib.Path(sys.argv[3]).exists()
 '''
-    module = Path(crypto.__file__).resolve()
-    root = module.parents[2]
-    result = subprocess.run([sys.executable, '-I', '-B', '-c', program, str(root), str(source), str(output),
-                             str(module), sha256(module.read_bytes()).hexdigest()],
+    root = Path(__file__).resolve().parents[2] / 'src'
+    result = subprocess.run([sys.executable, '-I', '-B', '-c', program, str(root), str(source), str(output)],
                             capture_output=True, text=True, timeout=20)
     assert result.returncode == 0, result.stderr
     assert not result.stdout and not result.stderr and not output.exists()

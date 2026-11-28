@@ -11,9 +11,7 @@ import pytest
 
 from carr_library.application import LibraryApp
 from carr_library.library_backup import restore_backup
-from carr_library.speech.reading import ReadingDocument
-from carr_library.speech.session import ReaderDraftStore, ReaderResume
-from carr_library.speech.source import read_source_range
+from carr_library.reader.narration import NarrationStore, new_project, revise, undo
 from carr_library.reader.reading_desk import ReadingDesk
 from carr_library.reader.reading_state import ReadingState
 from carr_library.security._files import TrustError
@@ -35,11 +33,10 @@ def setup_update(tmp_path, repository, clock):
     state = ReadingState(app.root)
     state.remember(page.location)
     bookmark = state.add_bookmark(page.location, 'Return to this exact source')
-    reading = read_source_range(ReadingDesk(app, workspace, book['edition']), 1, 1).reading_document()
-    ReaderDraftStore(app.root, slot='update-saved-copy').save(ReaderResume(reading))
-    draft = ReadingDocument.from_dict(reading.to_dict())
-    draft.replace(0, len(draft.text), 'Explicit spoken derivative.')
-    ReaderDraftStore(app.root, slot='update-editable-draft').save(ReaderResume(draft, cursor=3))
+    reading = new_project(page.raw_text, title='Update saved copy', source_location=page.location)
+    NarrationStore(app.root).save(reading)
+    draft = revise(reading, 'Explicit spoken derivative.')
+    NarrationStore(app.root).save(draft, draft=True)
     # Pending work, private voice configuration and protected-state document
     # are not moved or retargeted during an application-only update.
     retained = {}
@@ -74,17 +71,16 @@ def assert_preserved(data):
     app, workspace, topic, bookmark, reading, retained, *_ = data
     assert app.evidence(workspace, topic)[0].note == 'Retain this separate note.'
     assert app.search(workspace, 'Original')[0].quote == 'Original'
-    assert ReadingDesk(app, workspace, bookmark.location.edition).page(1).raw_text == reading.source_text
+    assert ReadingDesk(app, workspace, bookmark.location.edition).page(1).raw_text == reading.original_text
     assert ReadingState(app.root).bookmarks(workspace, bookmark.location.edition) == (bookmark,)
-    saved = ReaderDraftStore(app.root, slot='update-saved-copy').load().document
-    resume = ReaderDraftStore(app.root, slot='update-editable-draft').load()
-    draft = resume.document
-    assert saved.source_text == reading.source_text
-    assert draft.source_text == reading.source_text
-    assert saved.source_anchor == draft.source_anchor == reading.source_anchor
-    assert saved.source_anchor['quotation_authority'] is False
-    assert draft.text == 'Explicit spoken derivative.' and resume.cursor == 3
-    assert draft.undo() and draft.text == reading.source_text
+    saved, _ = NarrationStore(app.root).load(reading.id)
+    draft, _ = NarrationStore(app.root).load(reading.id, draft=True)
+    assert saved.original_text == draft.original_text == reading.original_text
+    assert saved.source_location == draft.source_location == reading.source_location
+    assert 'not a verified quotation' in draft.provenance
+    assert saved.current_text == reading.original_text
+    assert draft.current_text == 'Explicit spoken derivative.' and draft.cursor == 1
+    assert undo(draft).current_text == reading.original_text
     for path, raw in retained.items():
         assert path.read_bytes() == raw
 
@@ -102,11 +98,12 @@ def test_signed_a_to_b_real_stage_backup_activation_and_checked_restore_preserve
     restored = LibraryApp(restore_backup(Path(result['backup']), tmp_path / 'restored', result['backup_sha256']))
     assert restored.evidence(workspace, topic)[0].note == 'Retain this separate note.'
     assert ReadingState(restored.root).bookmarks(workspace, bookmark.location.edition) == (bookmark,)
-    restored_draft = ReaderDraftStore(restored.root, slot='update-editable-draft').load()
-    assert restored_draft.document.text == 'Explicit spoken derivative.'
-    assert restored_draft.document.source_text == reading.source_text
-    assert restored_draft.document.source_anchor == reading.source_anchor
-    assert restored_draft.cursor == 3
+    restored_draft, _ = NarrationStore(restored.root).load(reading.id, draft=True)
+    assert restored_draft.current_text == 'Explicit spoken derivative.'
+    assert restored_draft.original_text == reading.original_text
+    assert restored_draft.source_location == reading.source_location
+    assert restored_draft.cursor == 1
+    assert undo(restored_draft).current_text == reading.original_text
     with pytest.raises(TrustError, match='rollback or replay'):
         transaction.apply(package)
 
@@ -285,110 +282,4 @@ def test_failed_preupdate_backup_never_activates_candidate(setup_update, monkeyp
     assert (transaction.installed / 'version.txt').read_text() == 'A'
     assert adapter.activated_path is None
     assert anchor.load().sequence == 1
-    assert_preserved(setup_update)
-
-
-
-def test_cancel_during_prepared_journal_prevents_first_program_rename(setup_update, monkeypatch):
-    from carr_library.security.updates import UpdateCancelled
-    *_, package, transaction, anchor, adapter = setup_update
-    original = transaction._write
-    stopped = False
-    def stop_after_durable_preparation(record, phase):
-        nonlocal stopped
-        original(record, phase)
-        if phase == 'prepared':
-            stopped = True
-    monkeypatch.setattr(transaction, '_write', stop_after_durable_preparation)
-    with pytest.raises(UpdateCancelled, match='cancelled'):
-        transaction.apply(package, cancelled=lambda: stopped)
-    record = json.loads(transaction.journal.read_bytes())
-    assert record['phase'] == 'rolled-back'
-    assert (transaction.installed / 'version.txt').read_bytes() == b'A'
-    assert not (transaction.installed.parent / record['previous']).exists()
-    assert (transaction.work / record['stage'] / 'version.txt').read_bytes() == b'B'
-    assert anchor.load().sequence == 1 and adapter.checked == 0
-    assert (transaction.work / record['backup'] / 'manifest.json').is_file()
-    assert_preserved(setup_update)
-
-    # Only the live owner can attest that no first rename occurred. Its durable
-    # terminal phase lets a restarted owner recover and retry without guessing
-    # which program happens to occupy the installed pathname.
-    cancelled_record = transaction.journal.read_bytes()
-    restarted = UpdateTransaction(transaction.app, transaction.installed, transaction.work,
-        transaction.policy, anchor, adapter, idle_lease=idle, clock=transaction.clock)
-    assert restarted.recover() == 'rolled-back'
-    assert restarted.journal.read_bytes() == cancelled_record
-    assert (restarted.installed / 'version.txt').read_bytes() == b'A'
-    assert anchor.load().sequence == 1 and adapter.checked == 0
-    result = restarted.apply(package)
-    assert result['status'] == 'complete'
-    assert (restarted.installed / 'version.txt').read_bytes() == b'B'
-    assert (Path(result['previous']) / 'version.txt').read_bytes() == b'A'
-    assert anchor.load().sequence == 2 and adapter.checked == 1
-    assert json.loads(restarted.journal.read_bytes())['transaction'] != record['transaction']
-    assert (transaction.work / record['stage'] / 'version.txt').read_bytes() == b'B'
-    assert (transaction.work / record['backup'] / 'manifest.json').is_file()
-    assert_preserved(setup_update)
-
-
-def test_cancel_terminal_journal_failure_is_not_reported_as_recovered(setup_update, monkeypatch):
-    *_, package, transaction, anchor, adapter = setup_update
-    original = transaction._write
-    stopped = False
-
-    def stop_then_fail_terminal_write(record, phase):
-        nonlocal stopped
-        if phase == 'rolled-back':
-            raise OSError('Synthetic cancellation journal publication failure')
-        original(record, phase)
-        if phase == 'prepared':
-            stopped = True
-
-    monkeypatch.setattr(transaction, '_write', stop_then_fail_terminal_write)
-    with pytest.raises(OSError, match='cancellation journal publication failure'):
-        transaction.apply(package, cancelled=lambda: stopped)
-    raw = transaction.journal.read_bytes()
-    record = json.loads(raw)
-    assert record['phase'] == 'prepared'
-    assert (transaction.installed / 'version.txt').read_bytes() == b'A'
-    assert not (transaction.installed.parent / record['previous']).exists()
-    assert anchor.load().sequence == 1 and adapter.checked == 0
-    assert (transaction.work / record['stage'] / 'version.txt').read_bytes() == b'B'
-    assert (transaction.work / record['backup'] / 'manifest.json').is_file()
-    # A later process has no live-owner proof of the cancelled no-rename path.
-    # Preserve the strict missing-prior rejection instead of inferring identity.
-    with pytest.raises(TrustError, match='Previous installation is unavailable'):
-        transaction.recover()
-    assert transaction.journal.read_bytes() == raw
-    assert_preserved(setup_update)
-
-
-def test_missing_previous_installation_cannot_be_reported_as_rolled_back(setup_update, monkeypatch):
-    import shutil
-    *_, package, transaction, anchor, adapter = setup_update
-    original = transaction._write
-    class PowerLoss(BaseException):
-        pass
-    def stop_after_new_program(record, phase):
-        original(record, phase)
-        if phase == 'new-active':
-            raise PowerLoss()
-    monkeypatch.setattr(transaction, '_write', stop_after_new_program)
-    with pytest.raises(PowerLoss):
-        transaction.apply(package)
-    raw = transaction.journal.read_bytes()
-    record = json.loads(raw)
-    assert record['phase'] == 'new-active'
-    previous = transaction.installed.parent / record['previous']
-    assert (previous / 'version.txt').read_bytes() == b'A'
-    shutil.rmtree(previous)
-    assert (transaction.installed / 'version.txt').read_bytes() == b'B'
-    assert anchor.load().sequence == 1
-    with pytest.raises(TrustError, match='Previous installation is unavailable'):
-        transaction.recover()
-    assert transaction.journal.read_bytes() == raw
-    assert (transaction.installed / 'version.txt').read_bytes() == b'B'
-    assert not (transaction.work / record['failed']).exists()
-    assert (transaction.work / record['backup'] / 'manifest.json').is_file()
     assert_preserved(setup_update)

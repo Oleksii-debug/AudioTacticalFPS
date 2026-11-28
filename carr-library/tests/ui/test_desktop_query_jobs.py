@@ -1,7 +1,7 @@
 """Actual desktop handlers with headless controls; no native NVDA claim."""
 import ast
-import importlib.util
 from contextlib import nullcontext
+from importlib.util import find_spec
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
@@ -10,17 +10,12 @@ from unittest.mock import Mock
 import pytest
 
 from carr_library.ui.search_model import Hit, SearchModel
-
-
-def empty_page():
-    from carr_library.search.paging import SearchCursor, SearchPage
-    return SearchPage((), SearchCursor(), None, False, 0, 0, 0, 0,
-                      'synthetic-empty-window', 'all', 0)
+from carr_library.search.pagination import SearchPage
 
 
 @pytest.fixture
 def handlers():
-    source = Path(importlib.util.find_spec('carr_library.ui.desktop_app').origin).resolve()
+    source = Path(find_spec('carr_library.ui.desktop_app').origin)
     tree = ast.parse(source.read_text(encoding='utf-8'))
     classes = [node for node in tree.body if isinstance(node, ast.ClassDef)
                and node.name in ('DesktopSearchPanel', 'DesktopFrame')]
@@ -31,7 +26,7 @@ def handlers():
                SimpleNamespace(id='chosen', name='Chosen search')]
     saved = Mock()
     saved.return_value.list_queries.return_value = queries
-    environment = {'__name__': 'carr_library.ui._query_job_fixture', '__package__': 'carr_library.ui', 'PagedSearchPanel': object, 'WorkspaceFrame': object, 'Hit': Hit,
+    environment = {'PagedSearchPanel': object, 'WorkspaceFrame': object, 'Hit': Hit,
                    'wx': SimpleNamespace(ID_OK=1, SingleChoiceDialog=Mock(return_value=dialog)),
                    'SavedTopicQueries': saved, 'show_text': Mock(),
                    'format_topic_results': Mock(return_value='Readable saved quotations.')}
@@ -54,21 +49,17 @@ def panel(handlers):
     panel.collection = Mock()
     panel.collection.GetSelection.return_value = 0
     panel.collection_ids = [None]
+    for name, value in (('search_timeout', '300'), ('search_memory', '64'), ('search_disk', '2048')):
+        control = Mock()
+        control.GetValue.return_value = value
+        setattr(panel, name, control)
     panel.filters, panel.results = {}, {}
     panel._context_epoch = 0
-    panel._search_page, panel._source_history = None, []
-    panel.search_navigation = {name: Mock() for name in
-        ('result_previous', 'result_next', 'source_previous', 'source_next')}
-    for name, value in (('search_timeout', '300'), ('search_memory', '64'), ('search_disk', '2048')):
-        setattr(panel, name, Mock())
-        getattr(panel, name).GetValue.return_value = value
     panel.grid, panel.details, panel.status = Mock(), Mock(), Mock()
     panel._refresh_details = Mock()
     panel.frame = SimpleNamespace(working=False, cancel_event=Event(), run_job=Mock(),
-        library=SimpleNamespace(search_page=Mock(), close_search=Mock(return_value=True), semantic_ranker=object(),
-            root=Path('/synthetic-library'), database=Path('/synthetic-library/library.sqlite'),
-            assets_dir=Path('/synthetic-library/assets'),
-            assets=SimpleNamespace(root=Path('/synthetic-library/assets'))), report=Mock())
+        library=SimpleNamespace(search_page=Mock(), semantic_ranker=object(),
+            root=Path('/captured-test-library'), close_search=Mock(return_value=True)), report=Mock())
     panel.bound_library = panel.frame.library
     return panel
 
@@ -78,7 +69,7 @@ def test_empty_semantic_fallback_is_readable_after_background_completion(panel):
     def search(*args, on_status, cancelled, **kwargs):
         assert not cancelled()
         on_status(note)
-        return empty_page()
+        return SearchPage((), None, 0, 0, 'Source order.')
     panel.frame.library.search_page.side_effect = search
     panel.on_search(None)
     panel.frame.library.search_page.assert_not_called()
@@ -87,7 +78,7 @@ def test_empty_semantic_fallback_is_readable_after_background_completion(panel):
     panel.status.ChangeValue.assert_not_called()
     complete(rows)
     assert note in panel.status.ChangeValue.call_args.args[0]
-    assert 'No results.' in panel.status.ChangeValue.call_args.args[0]
+    assert '0 results.' in panel.status.ChangeValue.call_args.args[0]
     panel.status.SetFocus.assert_called_once()
     cancelled = panel.frame.library.search_page.call_args.kwargs['cancelled']
     panel.frame.cancel_event.set()
@@ -112,12 +103,12 @@ def test_collection_refresh_distinguishes_all_books_and_preserves_selected_id(pa
 def test_status_notes_belong_only_to_their_search_and_ignore_stale_completion(panel):
     def first(*args, on_status, **kwargs):
         on_status('Old fallback notice.')
-        return empty_page()
+        return SearchPage((), None, 0, 0, 'Source order.')
     panel.frame.library.search_page.side_effect = first
     panel.on_search(None)
     _, old_operation, old_complete = panel.frame.run_job.call_args.args
     old_rows = old_operation()
-    panel.frame.library.search_page.side_effect = lambda *args, **kwargs: empty_page()
+    panel.frame.library.search_page.side_effect = lambda *args, **kwargs: SearchPage((), None, 0, 0, 'Source order.')
     panel.on_search(None)
     _, operation, complete = panel.frame.run_job.call_args.args
     complete(operation())
@@ -158,7 +149,7 @@ def test_saved_query_receives_live_cancellation_and_does_not_show_partial_result
     def search(*args, cancelled):
         if cancelled():
             raise TimeoutError('Saved search cancelled.')
-        return ()
+        return SearchPage((), None, 0, 0, 'Source order.')
     frame.library.run_query.side_effect = search
     frame.run_saved_query(None)
     _, operation, _ = frame.run_job.call_args.args

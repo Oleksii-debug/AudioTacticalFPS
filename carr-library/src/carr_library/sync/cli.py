@@ -31,7 +31,7 @@ def _password(args, parser):
     return value
 
 
-from carr_library.installation_lease import installed_entrypoint
+from ..installation_lease import installed_entrypoint
 
 
 @installed_entrypoint

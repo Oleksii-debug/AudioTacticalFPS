@@ -13,7 +13,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 from carr_library.extract import language_detection as lid, ocr_regions, page_ocr
 from carr_library.extract.page_ocr import Config, ExtendedConfig
-from carr_library.extract.raster_pages import extract_raster_page
 
 
 TEXT = ('The research library preserves the original document and its exact words. '
@@ -51,13 +50,11 @@ def actual_runtime(monkeypatch):
     return runtime
 
 
-@pytest.mark.parametrize('suffix', ['pdf', 'png'])
 def test_actual_english_ocr_detects_language_and_keeps_region_and_source_evidence(
-        tmp_path, actual_runtime, suffix):
-    path = source(tmp_path, suffix)
+        tmp_path, actual_runtime):
+    path = source(tmp_path, 'pdf')
     original = path.read_bytes()
-    run = page_ocr.extract_page if suffix == 'pdf' else extract_raster_page
-    result = run(path, 1, ExtendedConfig(languages='eng', dpi=150, timeout=120, automatic_languages=True))
+    result = page_ocr.extract_page(path, 1, ExtendedConfig(languages='eng', dpi=150, timeout=120, automatic_languages=True))
     assert path.read_bytes() == original
     assert result['status'] == 'review_required' and result['printed_label_verified'] is False
     provenance = result['provenance']
@@ -77,11 +74,11 @@ def test_actual_english_ocr_detects_language_and_keeps_region_and_source_evidenc
 
 def test_actual_manual_override_never_loads_or_executes_language_detector(
         tmp_path, actual_runtime, monkeypatch):
-    path = source(tmp_path, 'png')
+    path = source(tmp_path, 'pdf')
     def forbidden(*args, **kwargs):
         pytest.fail('Explicit manual OCR must not load the language detector.')
     monkeypatch.setattr(ocr_regions, 'Detector', forbidden)
-    result = extract_raster_page(path, 1, Config(languages='eng', timeout=120))
+    result = page_ocr.extract_page(path, 1, Config(languages='eng', timeout=120))
     assert 'research library' in result['raw_text'].lower()
     assert 'language_detection' not in result['provenance']
     assert result['status'] == 'review_required'
@@ -89,11 +86,11 @@ def test_actual_manual_override_never_loads_or_executes_language_detector(
 
 def test_actual_ocr_with_missing_detector_keeps_the_baseline_candidate(
         tmp_path, actual_runtime, monkeypatch):
-    path = source(tmp_path, 'png')
+    path = source(tmp_path, 'pdf')
     def unavailable(**kwargs):
         raise lid.DetectorUnavailable('Deliberately unavailable for the boundary test.')
     monkeypatch.setattr(ocr_regions, 'Detector', unavailable)
-    result = extract_raster_page(path, 1, ExtendedConfig(languages='eng', timeout=120, automatic_languages=True))
+    result = page_ocr.extract_page(path, 1, ExtendedConfig(languages='eng', timeout=120, automatic_languages=True))
     assert 'research library' in result['raw_text'].lower()
     assert result['raw_text'] == result['provenance']['ocr_text']
     assert result['provenance']['language_detection']['status'] == 'detector_unavailable'

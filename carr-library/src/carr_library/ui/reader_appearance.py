@@ -7,7 +7,7 @@ No font files are loaded and no document text or selection is changed here.
 from dataclasses import replace
 import sys
 
-from ..durable_state import local_path
+from ..backup_files import local_path, regular
 from ..reader.appearance import (AppearanceSnapshot, ReaderAppearancePreferences,
                                  ReaderFont, load_appearance, save_appearance)
 
@@ -88,16 +88,22 @@ def apply_appearance(control, preferences, wx, *, high_contrast):
 
 
 class ReaderAppearance:
-    """One reader's view, bound to its exact library object and native owner."""
-    def __init__(self, window, text, library, *, current_library, alive=lambda: True,
-                 report=lambda value: None, wx_module=None, contrast=high_contrast_enabled):
+    """One view bound to the current root, source guard and native owner."""
+    def __init__(self, window, text, root, *, guard=lambda: None, alive=lambda: True,
+                 report=lambda value: None, additional_controls=(), wx_module=None,
+                 contrast=high_contrast_enabled):
         if wx_module is None:
             import wx as wx_module
+        if not callable(guard) or not callable(alive) or not callable(report):
+            raise ValueError('Reader appearance needs the current reader owner.')
         self.wx, self.window, self.text = wx_module, window, text
-        self.library, self.current_library = library, current_library
-        self.root = local_path(library.root, exists=True)
+        self.root = local_path(root, exists=True)
+        info = regular(self.root, directory=True)
+        self._root_identity = info.st_dev, info.st_ino
+        self.guard = guard
+        self.controls = (text, *tuple(additional_controls))
         self.alive, self.report, self.contrast = alive, report, contrast
-        self.closed, self._applying, self.active_dialog = False, False, None
+        self.closed, self._applying, self._styled, self.active_dialog = False, False, False, None
         self._native_id = window.GetId()
         self.snapshot = AppearanceSnapshot(ReaderAppearancePreferences(), None)
         self.notice = ''
@@ -110,18 +116,26 @@ class ReaderAppearance:
         self.notice = ' '.join(value for value in (self.notice, self._apply()) if value)
 
     def check(self):
-        if self.closed or not self.alive() or not self.window or not self.text:
+        if self.closed or not self.alive() or not self.window or any(not control for control in self.controls):
             raise ValueError('The reader has closed.')
-        if (self.current_library() is not self.library
-                or local_path(self.library.root, exists=True) != self.root):
+        self.guard()
+        current = local_path(self.root, exists=True)
+        info = regular(current, directory=True)
+        if current != self.root or (info.st_dev, info.st_ino) != self._root_identity:
             raise ValueError('The library changed. Reopen its reader appearance settings.')
 
     def _apply(self):
         self.check()
+        # Fresh native controls already use the OS defaults, including high
+        # contrast. A reset after a custom style must actively clear that style.
+        if not self._styled and self.snapshot.preferences == ReaderAppearancePreferences():
+            return ''
         self._applying = True
         try:
-            return apply_appearance(self.text, self.snapshot.preferences, self.wx,
-                                    high_contrast=self.contrast())
+            notices = [apply_appearance(control, self.snapshot.preferences, self.wx,
+                                        high_contrast=self.contrast()) for control in self.controls]
+            self._styled = True
+            return ' '.join(dict.fromkeys(value for value in notices if value))
         finally:
             self._applying = False
 
@@ -158,7 +172,7 @@ class ReaderAppearance:
             self.active_dialog.dispose()
 
     def show(self, event=None):
-        if self.closed:
+        if self.closed or self.active_dialog is not None:
             return
         dialog = None
         try:
@@ -191,6 +205,14 @@ def create_appearance_dialog(binding, snapshot):
             self._native_id = self.GetId()
             self.alive, self._destroy_requested = True, False
             self.candidate, self.expected_token = snapshot.preferences, snapshot.token
+            try:
+                self._build()
+            except BaseException:
+                self.dispose()
+                super().Destroy()
+                raise
+
+        def _build(self):
             self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
             panel = wx.ScrolledWindow(self, style=wx.VSCROLL)
             panel.SetScrollRate(0, 12)

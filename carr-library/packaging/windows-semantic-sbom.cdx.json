@@ -2,9 +2,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "version": 5,
-  "serialNumber": "urn:uuid:c0a01d9e-f9a9-47ef-87cd-48907b46d55b",
+  "serialNumber": "urn:uuid:088bfc82-2a87-4b12-9b37-57ca494d21b7",
   "metadata": {
-    "timestamp": "2026-11-26T17:54:24.006257631Z",
+    "timestamp": "2026-11-27T00:30:52.722541Z",
     "tools": [
       {
         "vendor": "Astral Software Inc.",
@@ -14,9 +14,9 @@
     ],
     "component": {
       "type": "library",
-      "bom-ref": "universal-research-library-runtime-1@0.3.0.dev1",
+      "bom-ref": "universal-research-library-runtime-1@0.2.0.dev3",
       "name": "universal-research-library-runtime",
-      "version": "0.3.0.dev1",
+      "version": "0.2.0.dev3",
       "properties": [
         {
           "name": "uv:package:is_project_root",
@@ -26,16 +26,20 @@
     },
     "properties": [
       {
-        "name": "carr:reviewed-bibtex-addition",
-        "value": "bibtexparser 2.1.0 and pylatexenc 2.11; exact inspected wheel identities; 2026-11-27"
+        "name": "carr:academic-additions",
+        "value": "bibtexparser 2.1.0, pylatexenc 2.11, quickjs-ng 0.18.0.2; verified Windows wheel hashes; prior uv inventory retained"
       },
       {
-        "name": "carr:source-version-reconciliation",
-        "value": "2026-11-27: application component identity matches pyproject.toml 0.3.0.dev1; existing pinned dependency identities retained."
+        "name": "carr:sync-additions",
+        "value": "cryptography 50.0.2, cffi 2.1.1, pycparser 3.12; Windows CPython 3.11 graph exported offline by uv 0.13.9; SHA256 and license expressions verified from the admitted wheels; prior inventory retained"
       },
       {
-        "name": "carr:citation-runtime-adaptation",
-        "value": "citeproc-js sort-macro patch adffcfa3189ed21cbdb5272a74a8edbf817ac326; patch SHA256 eb383f9b2dcea13af17cb18582f664befbcbfaef02b07649f9188d4dfdf668ff; separate runtime_adapter receipt identity and SORT-MACRO-CACHE-NOTICE.txt; original processor/styles unchanged."
+        "name": "carr:word-desktop-addition",
+        "value": "comtypes 1.5.0; optional Windows desktop Word attachment; exact PyPI wheel SHA256 and MIT license verified 2026-11-28; prior pinned and vendored identities retained"
+      },
+      {
+        "name": "carr:installed-trusted-client-closure",
+        "value": "Existing reviewed tuf 7.0.1, securesystemslib 1.6.0 and urllib3 2.8.0 wheel/license identities from packaging/trusted-client-dependencies.json are sealed into the standard installer; existing cryptography/cffi/pycparser pins retained. TUF graph verified against upstream v7.0.1 and securesystemslib crypto extra v1.6.0. No network or update is enabled by this inventory change."
       }
     ]
   },
@@ -635,6 +639,33 @@
         {
           "name": "uv:package:marker",
           "value": "sys_platform == 'win32'"
+        },
+        {
+          "name": "carr:reviewed-wheel",
+          "value": "urllib3-2.8.0-py3-none-any.whl"
+        },
+        {
+          "name": "carr:license-members",
+          "value": "[[\"urllib3-2.8.0.dist-info/licenses/LICENSE.txt\",\"130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686\",1093]]"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://pypi.org/project/urllib3/2.8.0/"
         }
       ]
     },
@@ -657,32 +688,6 @@
       "name": "wxpython",
       "version": "4.2.4",
       "purl": "pkg:pypi/wxpython@4.2.4",
-      "properties": [
-        {
-          "name": "uv:package:marker",
-          "value": "sys_platform == 'win32'"
-        }
-      ]
-    },
-    {
-      "type": "library",
-      "bom-ref": "comtypes@1.5.0",
-      "name": "comtypes",
-      "version": "1.5.0",
-      "purl": "pkg:pypi/comtypes@1.5.0",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "hashes": [
-        {
-          "alg": "SHA-256",
-          "content": "c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5"
-        }
-      ],
       "properties": [
         {
           "name": "uv:package:marker",
@@ -770,6 +775,105 @@
     },
     {
       "type": "library",
+      "bom-ref": "cffi-2@2.1.1",
+      "name": "cffi",
+      "version": "2.1.1",
+      "purl": "pkg:pypi/cffi@2.1.1",
+      "properties": [
+        {
+          "name": "uv:package:marker",
+          "value": "python_full_version < '3.12' and implementation_name == 'cpython' and platform_machine == 'AMD64' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "42f6930c31dc7f50732c9ae793c2786c7b6b044195967bbdde40bb9be81c4cc0"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT-0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "cryptography-3@50.0.2",
+      "name": "cryptography",
+      "version": "50.0.2",
+      "purl": "pkg:pypi/cryptography@50.0.2",
+      "properties": [
+        {
+          "name": "uv:package:marker",
+          "value": "python_full_version < '3.12' and implementation_name == 'cpython' and platform_machine == 'AMD64' and sys_platform == 'win32'"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "7afa5a6602a9f29af1f3a2965f831bae7c9d5d597b7cbb716d41ab3b7d89879c"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-3-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pycparser-4@3.12",
+      "name": "pycparser",
+      "version": "3.12",
+      "purl": "pkg:pypi/pycparser@3.12",
+      "properties": [
+        {
+          "name": "uv:package:marker",
+          "value": "python_full_version < '3.12' and implementation_name == 'cpython' and platform_machine == 'AMD64' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'"
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "id": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "carr-vendored-num2words-sk@0.5.14",
+      "name": "num2words (vendored Slovak runtime closure)",
+      "version": "0.5.14",
+      "licenses": [
+        {
+          "expression": "LGPL-2.1-or-later"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://github.com/savoirfairelinux/num2words/tree/6abe2c64714a38e41de23fe20fa319d0ad2fd845"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:scope",
+          "value": "Unmodified lang_SK.py/base.py/utils.py/compat.py/currency.py; full COPYING and per-file Git identities in reader/_vendor_num2words/UPSTREAM.json; local inert initializer. No upstream eager initializer, CLI or docopt dependency."
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "carr-ocr-py3langid@0.4.0",
       "name": "py3langid",
       "version": "0.4.0",
@@ -818,24 +922,99 @@
     },
     {
       "type": "library",
-      "bom-ref": "carr-vendored-num2words-sk@0.5.14",
-      "name": "num2words (vendored Slovak runtime closure)",
-      "version": "0.5.14",
+      "bom-ref": "comtypes@1.5.0",
+      "name": "comtypes",
+      "version": "1.5.0",
+      "purl": "pkg:pypi/comtypes@1.5.0",
       "licenses": [
         {
-          "expression": "LGPL-2.1-or-later"
+          "license": {
+            "id": "MIT"
+          }
         }
       ],
-      "externalReferences": [
+      "hashes": [
         {
-          "type": "vcs",
-          "url": "https://github.com/savoirfairelinux/num2words/tree/6abe2c64714a38e41de23fe20fa319d0ad2fd845"
+          "alg": "SHA-256",
+          "content": "c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5"
         }
       ],
       "properties": [
         {
-          "name": "carr:scope",
-          "value": "Unmodified lang_SK.py/base.py/utils.py/compat.py/currency.py; full COPYING and per-file Git identities in reader/_vendor_num2words/UPSTREAM.json; local inert initializer. No upstream eager initializer, CLI or docopt dependency."
+          "name": "uv:package:marker",
+          "value": "sys_platform == 'win32'"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "carr-trusted-client-tuf@7.0.1",
+      "name": "tuf",
+      "version": "7.0.1",
+      "purl": "pkg:pypi/tuf@7.0.1",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "d30434bda6e079ab303fb30d1b3006d939a10ca34783b1573d61cd9b802fa45c"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR MIT"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://pypi.org/project/tuf/7.0.1/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:reviewed-wheel",
+          "value": "tuf-7.0.1-py3-none-any.whl"
+        },
+        {
+          "name": "carr:license-members",
+          "value": "[[\"tuf-7.0.1.dist-info/licenses/LICENSE\",\"d3174ad63e721d4c9dccb8ad4320848992d314369bc46319720b5802c9153fe9\",9694],[\"tuf-7.0.1.dist-info/licenses/LICENSE-MIT\",\"ad52fe92b0d21a9b3733b484eb6f865e83855f4a6f9b9b8812b9012dc4587d27\",1086]]"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "carr-trusted-client-securesystemslib@1.6.0",
+      "name": "securesystemslib",
+      "version": "1.6.0",
+      "purl": "pkg:pypi/securesystemslib@1.6.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND CC0-1.0"
+        }
+      ],
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://pypi.org/project/securesystemslib/1.6.0/"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:reviewed-wheel",
+          "value": "securesystemslib-1.6.0-py3-none-any.whl"
+        },
+        {
+          "name": "carr:license-members",
+          "value": "[[\"securesystemslib/_vendor/ed25519/LICENSE\",\"a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499\",7048],[\"securesystemslib-1.6.0.dist-info/licenses/LICENSE\",\"6357addf59ba70a824bc678c35e0936916e1cc38182f503372147191ed227bd3\",1082]]"
+        },
+        {
+          "name": "carr:enabled-crypto-backend",
+          "value": "cryptography==50.0.2; reviewed trusted-client runtime"
         }
       ]
     }
@@ -1063,7 +1242,7 @@
       ]
     },
     {
-      "ref": "universal-research-library-runtime-1@0.3.0.dev1",
+      "ref": "universal-research-library-runtime-1@0.2.0.dev3",
       "dependsOn": [
         "annotated-doc-2@0.0.7",
         "annotated-types-3@0.8.0",
@@ -1112,12 +1291,17 @@
         "urllib3-45@2.8.0",
         "win32-setctime-46@1.2.1",
         "wxpython-47@4.2.4",
-        "comtypes@1.5.0",
         "carr-academic-bibtexparser@2.1.0",
         "carr-academic-pylatexenc@2.11",
         "carr-academic-quickjs-ng@0.18.0.2",
+        "cryptography-3@50.0.2",
+        "carr-vendored-num2words-sk@0.5.14",
         "carr-ocr-py3langid@0.4.0",
-        "carr-vendored-num2words-sk@0.5.14"
+        "comtypes@1.5.0",
+        "cffi-2@2.1.1",
+        "carr-trusted-client-tuf@7.0.1",
+        "carr-trusted-client-securesystemslib@1.6.0",
+        "pycparser-4@3.12"
       ]
     },
     {
@@ -1133,9 +1317,6 @@
       ]
     },
     {
-      "ref": "comtypes@1.5.0"
-    },
-    {
       "ref": "carr-academic-bibtexparser@2.1.0",
       "dependsOn": [
         "carr-academic-pylatexenc@2.11"
@@ -1148,13 +1329,44 @@
       "ref": "carr-academic-quickjs-ng@0.18.0.2"
     },
     {
+      "ref": "cffi-2@2.1.1",
+      "dependsOn": [
+        "pycparser-4@3.12"
+      ]
+    },
+    {
+      "ref": "cryptography-3@50.0.2",
+      "dependsOn": [
+        "cffi-2@2.1.1"
+      ]
+    },
+    {
+      "ref": "pycparser-4@3.12"
+    },
+    {
+      "ref": "carr-vendored-num2words-sk@0.5.14"
+    },
+    {
       "ref": "carr-ocr-py3langid@0.4.0",
       "dependsOn": [
         "numpy-23@2.3.5"
       ]
     },
     {
-      "ref": "carr-vendored-num2words-sk@0.5.14"
+      "ref": "comtypes@1.5.0"
+    },
+    {
+      "ref": "carr-trusted-client-tuf@7.0.1",
+      "dependsOn": [
+        "carr-trusted-client-securesystemslib@1.6.0",
+        "urllib3-45@2.8.0"
+      ]
+    },
+    {
+      "ref": "carr-trusted-client-securesystemslib@1.6.0",
+      "dependsOn": [
+        "cryptography-3@50.0.2"
+      ]
     }
   ]
 }

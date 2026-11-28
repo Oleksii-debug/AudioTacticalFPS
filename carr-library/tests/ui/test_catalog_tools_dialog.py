@@ -8,12 +8,9 @@ from pathlib import Path
 import sys
 import threading
 from types import ModuleType, SimpleNamespace
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
 import pytest
-
-# Keep publisher class identity stable outside the temporary wx module patch.
-from carr_library.research import export_file
 
 
 class Control:
@@ -46,14 +43,14 @@ class Control:
 
 
 @pytest.fixture
-def module():
+def module(monkeypatch):
+    monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: True)
     wx = ModuleType('wx')
     for name in ('Dialog', 'BoxSizer', 'StaticText', 'TextCtrl', 'Choice', 'Button'):
         setattr(wx, name, Control)
     for n, name in enumerate(('VERTICAL', 'HORIZONTAL', 'EXPAND', 'ALL', 'LEFT', 'RIGHT',
             'TOP', 'ALIGN_RIGHT', 'TE_MULTILINE', 'TE_READONLY', 'ID_CANCEL', 'ID_OK',
-            'EVT_BUTTON', 'EVT_CLOSE', 'EVT_CHOICE', 'FD_SAVE', 'FD_OVERWRITE_PROMPT',
-            'YES', 'NO', 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION')):
+            'EVT_BUTTON', 'EVT_CLOSE', 'EVT_CHOICE', 'FD_SAVE', 'FD_OVERWRITE_PROMPT')):
         setattr(wx, name, 1 << n)
     wx.callbacks = []
     wx.CallAfter = lambda callback: wx.callbacks.append(callback)
@@ -61,7 +58,6 @@ def module():
     wx.file_result = wx.ID_OK
     wx.file_path = ''
     wx.file_hook = None
-    wx.MessageBox = Mock(return_value=wx.YES)
 
     class FileDialog(Control):
         def __init__(self, *args, **kwargs):
@@ -77,8 +73,9 @@ def module():
     path = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/catalog_tools_dialog.py'
     spec = importlib.util.spec_from_file_location('carr_library.ui._catalog_tools_independent', path)
     mod = importlib.util.module_from_spec(spec)
-    with patch.dict(sys.modules, {'wx': wx}):
-        spec.loader.exec_module(mod)
+    # Preserve the installed publisher's one ExportDestination class identity.
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    spec.loader.exec_module(mod)
     return mod
 
 
@@ -281,10 +278,36 @@ def test_checked_writer_refuses_private_source_overwrite(module, setup):
     form, frame, library = setup
     module.wx.file_path = str(library.original)
     assert form.export_inventory() is False
-    assert not frame.jobs
+    assert frame.jobs == [] and library.calls == []
     assert library.original.read_bytes() == b'unchanged original source'
     assert 'outside the private library folder' in form.status.GetValue()
     assert not form.pending and form.inventory_button.enabled
+
+
+@pytest.mark.parametrize('kind', ['bibliography', 'inventory', 'matrix'])
+@pytest.mark.parametrize('existing', [False, True], ids=['new', 'confirmed-existing'])
+def test_catalog_export_does_not_replace_a_newer_destination(module, setup, kind, existing):
+    form, frame, library = setup
+    target = Path(module.wx.file_path)
+    if existing:
+        target.write_bytes(b'Approved previous export')
+    assert getattr(form, 'export_' + kind)()
+    target.write_bytes(b'Changed after the destination was chosen')
+    frame.finish()
+    assert target.read_bytes() == b'Changed after the destination was chosen'
+    assert 'destination changed' in form.status.GetValue()
+    assert not form.pending and library.original.read_bytes() == b'unchanged original source'
+
+
+def test_declined_catalog_overwrite_starts_no_job(module, setup, monkeypatch):
+    form, frame, library = setup
+    target = Path(module.wx.file_path)
+    target.write_bytes(b'Keep the existing output')
+    monkeypatch.setattr('carr_library.ui.export_destination._confirm_replace', lambda *_: False)
+    assert form.export_inventory() is False
+    assert frame.jobs == [] and library.calls == []
+    assert form.inventory_button.focused
+    assert target.read_bytes() == b'Keep the existing output'
 
 
 def test_report_limit_is_explicit_and_does_not_show_a_partial_result(module, setup):
@@ -398,27 +421,20 @@ def test_wrapper_rejects_ambiguous_collection_identifiers(module, setup, monkeyp
     module.show_catalog_tools(frame)
     assert not module.wx.callbacks and 'Collection choices changed' in frame.messages[-1]
 
+
 @pytest.mark.parametrize('kind', ['bibliography', 'inventory', 'matrix'])
-@pytest.mark.parametrize('existing', [False, True])
-def test_each_catalog_export_preserves_competing_file_during_render(module, setup, kind, existing):
+def test_catalog_exports_report_completed_receipt_cleanup_notice(module, setup, monkeypatch, kind):
+    from carr_library.research.export_file import ExportReceipt
     form, frame, library = setup
-    destination = Path(module.wx.file_path)
-    if existing: destination.write_bytes(b'Previously approved output')
-    library.hook = lambda: destination.write_bytes(b'Newer independent work')
+    writer = module.write_export
+    calls = []
+    def saved(*args, **kwargs):
+        receipt = writer(*args, **kwargs)
+        calls.append(receipt)
+        return ExportReceipt(receipt.path, 'Saved; temporary cleanup needs attention.')
+    monkeypatch.setattr(module, 'write_export', saved)
     assert getattr(form, 'export_' + kind)()
     frame.finish()
-    assert destination.read_bytes() == b'Newer independent work'
-    assert 'destination changed' in form.status.GetValue()
-    assert not list(destination.parent.glob('.research-export-*'))
-    assert not form.pending
-
-
-def test_catalog_overwrite_decline_restores_button_without_render(module, setup):
-    form, frame, library = setup
-    destination = Path(module.wx.file_path)
-    destination.write_bytes(b'Keep work')
-    module.wx.MessageBox.return_value = module.wx.NO
-    assert form.export_inventory() is False
-    assert frame.jobs == [] and library.calls == [] and form.inventory_button.focused
-    assert destination.read_bytes() == b'Keep work'
-    module.wx.MessageBox.assert_called_once()
+    assert len(calls) == 1 and calls[0].path.is_file()
+    assert 'Saved; temporary cleanup needs attention.' in form.status.GetValue()
+    assert not form.pending and library.original.read_bytes() == b'unchanged original source'

@@ -1,7 +1,7 @@
 """Explicit session controls for one existing live reader.
 
 No key is active by default. Nothing is persisted, synthesized or played here.
-The existing LiveReadingControls retains all source, worker and device ownership.
+The current LiveReadingDialog retains all source, worker and device ownership.
 """
 from dataclasses import dataclass
 from itertools import count
@@ -63,7 +63,17 @@ class SessionOptions:
 
 def _local_shortcuts(controls):
     """Use the active canonical keymap, without opening or rewriting settings."""
-    manager = getattr(controls._host, 'keyboard_commands', None)
+    host, manager = controls._session_host, None
+    visited = set()
+    for _ in range(64):
+        if host is None or not host or id(host) in visited:
+            break
+        visited.add(id(host))
+        manager = getattr(host, 'keyboard_commands', None)
+        if manager is not None:
+            break
+        parent = getattr(host, 'GetParent', None)
+        host = parent() if callable(parent) else None
     if manager is None:
         from .builtin_keyboard_commands import builtin_commands
         values = [spec.default_shortcut for spec in builtin_commands()]
@@ -76,6 +86,17 @@ def _local_shortcuts(controls):
     return frozenset(value.casefold() for value in values if value)
 
 
+def _session_identity(controls):
+    # A queued tray menu belongs to the exact current reading session/source.
+    return controls.session, controls.source, controls.location, controls.ordinal
+
+
+def _can_pause(controls):
+    return (controls.future is None and controls.session is not None
+            and controls.player.native is not None
+            and controls.player.status().state in ('playing', 'paused'))
+
+
 class SessionSlot:
     """One explicitly selected reader in one running wx application."""
     def __init__(self):
@@ -86,7 +107,7 @@ class ReaderSessionControls:
     """Revoke dispatch first; retain uncertain native cleanup for explicit retry."""
     def __init__(self, controls, slot, native_factory):
         self.controls, self.slot, self.native_factory = controls, slot, native_factory
-        self.core, self.dialog = controls.core, controls.dialog
+        self.player, self.executor, self.dialog = controls.player, controls.executor, controls.dialog
         self.options = SessionOptions()
         self.epoch = 0
         self.enabled = False
@@ -94,8 +115,9 @@ class ReaderSessionControls:
         self.native = None
 
     def available(self):
-        return (not self.closed and not self.controls.closed
-                and self.controls.core is self.core and self.controls.dialog is self.dialog
+        return (not self.closed and not self.controls.closed and self.controls.native_alive
+                and not self.controls.close_pending and self.controls.player is self.player
+                and self.controls.executor is self.executor and self.controls.dialog is self.dialog
                 and bool(self.dialog))
 
     def require_current(self):
@@ -142,7 +164,7 @@ class ReaderSessionControls:
                 raise ValueError('The selected reader changed while enabling session controls.')
             self.options, self.enabled = options, True
             return True
-        except (Exception, KeyboardInterrupt):
+        except BaseException:
             self.disable()
             raise
 
@@ -152,7 +174,7 @@ class ReaderSessionControls:
         if self.native is not None:
             try:
                 confirmed = self.native.release() is True
-            except (Exception, KeyboardInterrupt):
+            except BaseException:
                 confirmed = False
             if not confirmed:
                 # These exact native IDs and their receiver remain owned. A new
@@ -190,16 +212,17 @@ class ReaderSessionControls:
         if (not self.enabled or self.slot.owner is not self or epoch != self.epoch
                 or not self.available()):
             return False
-        if generation is not None and generation != self.controls._start_generation:
+        if generation is not None and generation != _session_identity(self.controls):
             return False
         try:
             self._check_keys(self.options)
         except Exception as exc:
             self.disable()
             if self.available():
-                self.controls._report(str(exc) + ' Session controls were disabled.')
+                self.controls._say(str(exc) + ' Session controls were disabled.')
             return False
         if action == 'show':
+            self.controls.guard()
             self.dialog.Show()
             if not self.available() or epoch != self.epoch:
                 return False
@@ -209,7 +232,7 @@ class ReaderSessionControls:
                 self.dialog.Raise()
             return True
         if action == 'pause':
-            if self.core.busy and self.core.status().state in ('loading', 'rendering', 'playing', 'paused'):
+            if _can_pause(self.controls):
                 self.controls.pause()
                 return True
             return False
@@ -264,7 +287,7 @@ class _WxSession:
         self.panel_alive = False
         self.keys = {}
         self.tray = None
-        host = owner.controls._host
+        host = owner.controls._session_host
         if not host:
             raise ValueError('The desktop owner has closed.')
         panel = wx.Panel(host)
@@ -297,7 +320,7 @@ class _WxSession:
             self.owner.invoke(action, self.epoch, generation=generation)
         except Exception as exc:
             if self.owner.available():
-                self.owner.controls._report(exc)
+                self.owner.controls._say(str(exc))
 
     def start(self, options):
         wx = self.wx
@@ -334,13 +357,12 @@ class _WxSession:
                     owner = session.owner
                     if not owner.available() or not owner.enabled or owner.epoch != session.epoch:
                         return None
-                    generation = owner.controls._start_generation
+                    generation = _session_identity(owner.controls)
                     menu = wx.Menu()
                     for action, label in _ACTIONS:
                         item = menu.Append(wx.ID_ANY, label)
                         if action == 'pause':
-                            item.Enable(owner.core.busy and owner.core.status().state in
-                                        ('loading', 'rendering', 'playing', 'paused'))
+                            item.Enable(_can_pause(owner.controls))
                         menu.Bind(wx.EVT_MENU,
                             lambda event, chosen=action: session._invoke(chosen, generation=generation),
                             id=item.GetId())
@@ -350,7 +372,7 @@ class _WxSession:
                         if owner.epoch == session.epoch and owner.slot.owner is owner:
                             confirmed = owner.disable()
                             if owner.available():
-                                owner.controls._report(owner.status())
+                                owner.controls._say(owner.status())
                     menu.Bind(wx.EVT_MENU, disable, id=item.GetId())
                     return menu
 
@@ -371,7 +393,7 @@ class _WxSession:
                     continue
                 del self.keys[identity]
                 self.panel.Unbind(self.wx.EVT_HOTKEY, id=identity)
-            except (Exception, KeyboardInterrupt):
+            except BaseException:
                 confirmed = False
         if self.tray is not None:
             try:
@@ -381,14 +403,14 @@ class _WxSession:
                     # wx documents delayed Destroy with no return value.
                     self.tray.Destroy()
                     self.tray = None
-            except (Exception, KeyboardInterrupt):
+            except BaseException:
                 confirmed = False
         if confirmed and not self.keys and self.tray is None:
             if self.panel_alive and self.panel:
                 try:
                     if self.panel.Destroy() is False:
                         return False
-                except (Exception, KeyboardInterrupt):
+                except BaseException:
                     return False
             self.panel_alive = False
             return True
@@ -425,7 +447,7 @@ def create_session_dialog(controls):
                 # loop is closing, the exact owner remains retained in its slot.
                 try:
                     wx.CallAfter(owner.close)
-                except (Exception, KeyboardInterrupt):
+                except BaseException:
                     pass
             event.Skip()
         controls.dialog.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
@@ -538,7 +560,7 @@ def create_session_dialog(controls):
 
 
 def show_session_controls(controls, event=None):
-    if controls.closed:
+    if controls.closed or not controls.native_alive or controls.close_pending:
         return
     dialog = None
     try:
@@ -546,9 +568,9 @@ def show_session_controls(controls, event=None):
         dialog.ShowModal()
     except Exception as exc:
         owner = getattr(controls, '_background_controls', None)
-        if (not controls.closed and controls.dialog
+        if (not controls.closed and controls.native_alive and controls.dialog
                 and (owner is None or owner.available())):
-            controls._report(exc)
+            controls._say(str(exc))
     finally:
         if dialog:
             dialog.Destroy()

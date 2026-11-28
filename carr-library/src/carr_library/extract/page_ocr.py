@@ -7,13 +7,14 @@ from pathlib import Path
 import csv
 import importlib.metadata as metadata
 import math
+import re
 import subprocess
 import tempfile
 import time
 
 from .pinned_tessdata import MODELS, POLICY, stage_pinned_models
-from .ocr_runtime import OcrRuntimeError, discover_ocr_runtime
-from .ocr_languages import model_ids, reading_model_ids
+from .ocr_runtime import OcrRuntimeError, bind_model_pack, discover_ocr_runtime
+from .ocr_languages import model_ids, split_languages
 from .ocr_process import run_ocr
 
 
@@ -76,121 +77,133 @@ class Config:
     max_pixels: int = 20_000_000
     orientation: bool = False
     model_policy: str = 'default'
+    model_pack_path: str | None = None
+    model_pack_sha256: str | None = None
     model_profile: str = 'installed'
 
     @property
     def automatic_languages(self):
-        # A property deliberately preserves the seven-field legacy wire identity.
+        # Keep the current nine-field manual wire identity unchanged.
         return False
 
     def __post_init__(self):
-        if type(self.orientation) is not bool:
-            raise ValueError('orientation must be boolean')
-        selected = reading_model_ids(self.languages)
-        if len(self.languages) > 2048 or len(set(selected)) != len(selected):
-            raise ValueError('duplicate or oversized language selection')
-        if self.model_policy not in ('default', POLICY):
-            raise ValueError('unknown OCR model policy')
+        from .language_manager import validate_pack_selection
+        validate_pack_selection(self.model_pack_path, self.model_pack_sha256)
+        if self.model_pack_path is not None and self.model_policy != 'default':
+            raise ValueError('A verified offline pack already fixes the model profile; choose the installed-model profile.')
         if self.model_profile not in ('installed', 'fast', 'best'):
             raise ValueError('unsupported OCR model profile')
+        if self.model_pack_path is not None and self.model_profile != 'installed':
+            raise ValueError('Choose one verified external pack or managed OCR profile; they cannot be combined.')
         if self.model_policy == POLICY and self.model_profile == 'best':
             raise ValueError('the pinned Fast policy cannot use the Best model profile')
+        if type(self.orientation) is not bool:
+            raise ValueError('orientation must be boolean')
+        selected = model_ids(self.languages)
+        if self.model_policy not in ('default', POLICY):
+            raise ValueError('unknown OCR model policy')
         if self.model_policy == POLICY:
             if len(set(selected)) != len(selected) or any(lang not in MODELS for lang in selected):
                 raise ValueError('unsupported pinned OCR language')
+        split_languages(self.languages)
         if not 72 <= self.dpi <= 400 or not 1 <= self.timeout <= 120 or not 1 <= self.max_pixels <= 20_000_000:
             raise ValueError('invalid resource limit')
 
 
 @dataclass(frozen=True)
 class ExtendedConfig(Config):
-    """Explicit automatic-language configuration with a separate wire identity."""
+    """Explicit automatic-language candidates using the current reviewed pool."""
     automatic_languages: bool = True
 
     def __post_init__(self):
         super().__post_init__()
         if type(self.automatic_languages) is not bool:
-            raise ValueError('automatic language selection must be boolean')
-        if self.automatic_languages and len(reading_model_ids(self.languages)) > 8:
-            raise ValueError('Automatic OCR supports at most eight reviewed bootstrap models.')
+            raise ValueError('Automatic language selection must be boolean.')
+
+
+@dataclass(frozen=True)
+class _LegacyConfig:
+    """Exact pre-pack seven-field wire identity; no saved defaults are inserted."""
+    languages: str = 'eng'
+    dpi: int = 300
+    timeout: int = 30
+    max_pixels: int = 20_000_000
+    orientation: bool = False
+    model_policy: str = 'default'
+    model_profile: str = 'installed'
+
+    @property
+    def model_pack_path(self):
+        return None
+
+    @property
+    def model_pack_sha256(self):
+        return None
+
+    @property
+    def automatic_languages(self):
+        return False
+
+    def __post_init__(self):
+        Config(**{field.name: getattr(self, field.name) for field in fields(_LegacyConfig)})
+
+
+@dataclass(frozen=True)
+class _LegacyAutomaticConfig(_LegacyConfig):
+    automatic_languages: bool = True
+
+    def __post_init__(self):
+        super().__post_init__()
+        if type(self.automatic_languages) is not bool:
+            raise ValueError('Automatic language selection must be boolean.')
 
 
 def config_from_dict(value):
-    """Decode exactly the historical seven fields or the explicit eight fields.
-
-    Never discard an automatic-language setting or silently rewrite a frozen
-    publication request. Existing manual settings serialize byte-for-byte alike.
-    """
+    """Decode exact released seven/eight or current nine/ten-field settings."""
     if type(value) is not dict:
         raise ValueError('OCR configuration must be an object.')
-    legacy = {field.name for field in fields(Config)}
-    if set(value) == legacy:
-        return Config(**value)
-    if set(value) == legacy | {'automatic_languages'}:
-        return ExtendedConfig(**value)
+    if any(type(value.get(key)) is not int for key in ('dpi', 'timeout', 'max_pixels')):
+        raise ValueError('OCR resource limits must be integers.')
+    for kind in (Config, ExtendedConfig, _LegacyConfig, _LegacyAutomaticConfig):
+        if set(value) == {field.name for field in fields(kind)}:
+            return kind(**value)
     raise ValueError('Unsupported OCR configuration fields.')
 
 
-def _page_check(deadline, cancelled):
-    if cancelled():
-        raise InterruptedError('Page extraction cancelled.')
-    if time.monotonic() >= deadline:
-        raise TimeoutError('Page extraction reached its time limit.')
+def reviewed_config(config, **changes):
+    """Apply explicit UI review to current fields without rewriting stored jobs."""
+    values = {field.name: getattr(config, field.name) for field in fields(Config)}
+    automatic = changes.pop('automatic_languages', config.automatic_languages)
+    if type(automatic) is not bool:
+        raise ValueError('Automatic language selection must be boolean.')
+    values.update(changes)
+    kind = ExtendedConfig if automatic else Config
+    if automatic:
+        values['automatic_languages'] = True
+    return kind(**values)
 
 
-def extract_page(asset, physical_index, config=Config(), *, original=None,
-                 max_pages=1000, cancelled=lambda: False):
-    """Read an exact PDF snapshot through the existing pinned parser pair.
-
-    An explicit verified FileSnapshot permits the reviewed streaming profile.
-    The default keeps the historical 64 MiB source and 1000-page admission.
-    Raw text and coordinates remain candidates; printed labels are not inferred.
-    """
-    from ..catalog.intake import FileSnapshot, snapshot
-    from ..durable_state import local_path
-    if type(max_pages) is not int or not 1 <= max_pages <= 2**31 - 1:
-        raise ValueError('Invalid PDF physical page allowance.')
-    if not callable(cancelled):
-        raise ValueError('A page cancellation callback is required.')
+def extract_page(asset, physical_index, config=Config(), *, cancelled=lambda: False):
+    """Keep the original bounded byte API and its exact extraction semantics."""
     deadline = time.monotonic() + config.timeout
-    def stopped():
-        _page_check(deadline, cancelled)
-        return False
-    stopped()
-    path = local_path(asset, exists=True)
-    if original is None:
-        captured = snapshot(path.parent, path.name, cancelled=stopped)
-        if captured.mime != 'application/pdf':
-            raise ValueError('The page adapter requires a PDF source.')
-        with BytesIO(captured.data) as stream:
-            result = _extract_page_stream(stream, captured.digest, physical_index,
-                                          config, deadline, max_pages=max_pages,
-                                          cancelled=cancelled)
-    else:
-        if (type(original) is not FileSnapshot or original.path != path
-                or original.mime != 'application/pdf'):
-            raise ValueError('The PDF source does not match its captured original.')
-        original.verify(cancelled=stopped)
-        with original.open(cancelled=stopped) as stream:
-            result = _extract_page_stream(stream, original.digest, physical_index,
-                                          config, deadline, max_pages=max_pages,
-                                          cancelled=cancelled)
-        # A metadata match alone never authorizes parser output, including native
-        # Windows writes whose timestamps have not yet reached the directory view.
-        original.verify(cancelled=stopped)
-    stopped()
-    return result
-
-
-def _extract_page_stream(data, asset_sha256, physical_index, config, deadline, *,
-                         max_pages=1000, cancelled=lambda: False):
-    """The same pinned parsers consume a held, seekable original stream."""
     from pypdf import PdfReader
     import pypdfium2 as pdfium
-    _page_check(deadline, cancelled)
-    data.seek(0)
-    reader = PdfReader(data)
-    if reader.is_encrypted or not 1 <= len(reader.pages) <= max_pages:
+    with Path(asset).open('rb') as f:
+        data = f.read(64 * 1024 * 1024 + 1)
+    if len(data) > 64 * 1024 * 1024:
+        raise ValueError('source too large')
+    reader = PdfReader(BytesIO(data))
+    with pdfium.PdfDocument(data) as doc:
+        return _extract_page_document(reader, doc, physical_index, config, sha256(data).hexdigest(),
+                                      deadline=deadline, cancelled=cancelled)
+
+
+def _extract_page_document(reader, doc, physical_index, config, asset_digest, *, deadline=None,
+                           cancelled=lambda: False):
+    """One current PDF/OCR implementation, reused by a held file-backed source."""
+    deadline = time.monotonic() + config.timeout if deadline is None else deadline
+    import pypdfium2 as pdfium
+    if reader.is_encrypted or not 1 <= len(reader.pages) <= 1000:
         raise ValueError('encrypted or oversized PDF')
     if type(physical_index) is not int or not 1 <= physical_index <= len(reader.pages):
         raise ValueError('invalid physical index')
@@ -198,57 +211,53 @@ def _extract_page_stream(data, asset_sha256, physical_index, config, deadline, *
     native = source.extract_text() or ''
     result = dict(physical_index=physical_index, printed_label=None,
                   printed_label_verified=False, raw_text=native, blocks=[], warnings=[],
-                  provenance=dict(asset_sha256=asset_sha256, native_text=native,
+                  provenance=dict(asset_sha256=asset_digest, native_text=native,
                                   native_engine='pypdf', native_version=metadata.version('pypdf'),
                                   rotation=source.rotation, config=vars(config).copy()))
     provenance = result['provenance']
-    _page_check(deadline, cancelled)
-    data.seek(0)
-    with pdfium.PdfDocument(data) as doc:
-        if len(doc) != len(reader.pages):
-            raise ValueError('parser page count disagreement')
-        with closing(doc[physical_index - 1]) as page:
-            has_images = any(page.get_objects(filter=[pdfium.raw.FPDF_PAGEOBJ_IMAGE]))
-            visible = [c for c in native if not c.isspace()]
-            suspect = bool(visible) and (any(c == '\ufffd' or ord(c) < 32 for c in visible)
-                                         or sum(c.isalnum() for c in visible) / len(visible) < .4)
-            if native.strip() and not suspect and not has_images:
-                # Native extraction can include text never painted on this page.
-                # Reuse PDFium visibility and bounds APIs, retaining raw evidence.
-                reason = _native_visibility_warning(page, pdfium, config.max_pixels)
-                if reason:
-                    provenance['method'] = 'native_visibility_review'
-                    result['status'] = 'review_required'
-                    result['warnings'].append(reason)
-                    return result
-                provenance['method'] = 'native'
-                result['status'] = 'candidate'
-                return result
-            result['warnings'].append('ocr_required')
-            if has_images and native.strip():
-                result['warnings'].append('mixed_native_and_image')
-            provenance['renderer'] = 'pypdfium2 ' + metadata.version('pypdfium2')
-            width, height = page.get_size()
-            scale = config.dpi / 72
-            if not all(math.isfinite(v) and v > 0 for v in (width, height)) or math.ceil(width * scale) * math.ceil(height * scale) > config.max_pixels:
+    if len(doc) != len(reader.pages):
+        raise ValueError('parser page count disagreement')
+    with closing(doc[physical_index - 1]) as page:
+        has_images = any(page.get_objects(filter=[pdfium.raw.FPDF_PAGEOBJ_IMAGE]))
+        visible = [c for c in native if not c.isspace()]
+        suspect = bool(visible) and (any(c == '\ufffd' or ord(c) < 32 for c in visible)
+                                     or sum(c.isalnum() for c in visible) / len(visible) < .4)
+        if native.strip() and not suspect and not has_images:
+            # Native extraction can include text never painted on this page.
+            # Reuse PDFium visibility and bounds APIs, retaining raw evidence.
+            reason = _native_visibility_warning(page, pdfium, config.max_pixels)
+            if reason:
+                provenance['method'] = 'native_visibility_review'
                 result['status'] = 'review_required'
-                result['warnings'].append('render_limit')
+                result['warnings'].append(reason)
                 return result
-            with closing(page.render(scale=scale)) as bitmap:
-                with closing(bitmap.to_pil()) as rendered:
-                    image = rendered.convert('RGB')
-                try:
-                    provenance['render_size'] = image.size
-                    # Near-white marks can still contain source text. Only an
-                    # entirely white raster is eligible for automatic blank status.
-                    if all(lo == 255 for lo, hi in image.getextrema()) and not native.strip():
-                        result['status'] = 'blank'
-                        provenance['method'] = 'render_blank'
-                        return result
-                    return _recognize_image(result, image, config, deadline,
-                                            native=native, suspect=suspect, cancelled=cancelled)
-                finally:
-                    image.close()
+            provenance['method'] = 'native'
+            result['status'] = 'candidate'
+            return result
+        result['warnings'].append('ocr_required')
+        if has_images and native.strip():
+            result['warnings'].append('mixed_native_and_image')
+        provenance['renderer'] = 'pypdfium2 ' + metadata.version('pypdfium2')
+        width, height = page.get_size()
+        scale = config.dpi / 72
+        if not all(math.isfinite(v) and v > 0 for v in (width, height)) or math.ceil(width * scale) * math.ceil(height * scale) > config.max_pixels:
+            result['status'] = 'review_required'
+            result['warnings'].append('render_limit')
+            return result
+        with closing(page.render(scale=scale)) as bitmap:
+            with closing(bitmap.to_pil()) as rendered:
+                image = rendered.convert('RGB')
+            try:
+                provenance['render_size'] = image.size
+                # Only a completely white render with no native text is blank.
+                if all(lo == 255 for lo, hi in image.getextrema()) and not native.strip():
+                    result['status'] = 'blank'
+                    provenance['method'] = 'render_blank'
+                    return result
+                return _recognize_image(result, image, config, deadline,
+                                        native=native, suspect=suspect, cancelled=cancelled)
+            finally:
+                image.close()
 
 
 def _recognize_image(result, image, config, deadline, *, native='', suspect=False,
@@ -271,14 +280,18 @@ def _recognize_image(result, image, config, deadline, *, native='', suspect=Fals
 
         profile_options = ({'model_profile': config.model_profile}
                            if config.model_profile != 'installed' else {})
-        runtime = discover_ocr_runtime(config.languages, orientation=config.orientation,
+        runtime = discover_ocr_runtime('eng' if config.model_pack_path else config.languages,
+                                       orientation=False if config.model_pack_path else config.orientation,
                                        remaining=remaining, **profile_options)
+        runtime = bind_model_pack(runtime, config.model_pack_path, config.model_pack_sha256,
+                                  languages=config.languages, orientation=config.orientation,
+                                  remaining=remaining)
         if runtime is None:
             result['status'] = 'review_required'
             result['warnings'].append('ocr_engine_missing')
             return result
         exe = runtime.executable
-        if runtime.portable or getattr(runtime, 'managed', False):
+        if runtime.portable or bool(config.model_pack_path) or getattr(runtime, 'managed', False):
             provenance['ocr_runtime'] = runtime.fingerprint()
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -329,7 +342,7 @@ def _recognize_image(result, image, config, deadline, *, native='', suspect=Fals
                 from .ocr_orientation_bridge import orientation_candidate
                 provenance['orientation'] = orientation_candidate(
                     image, config, exe, remaining, run, recognize,
-                    native_cli=runtime.portable or getattr(runtime, 'managed', False))
+                    native_cli=runtime.portable or bool(config.model_pack_path) or getattr(runtime, 'managed', False))
             runtime.assert_unchanged(remaining)
     except _OcrOutputLimit:
         result['status'] = 'review_required'

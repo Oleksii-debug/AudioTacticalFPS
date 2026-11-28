@@ -1,13 +1,14 @@
-"""Explicit research-content merge of two verified common4 library backups.
+"""Explicit research-content merge of two verified current library backups.
 
 The inputs are immutable. Output is always a new library and contains only the
 published research graph and its required originals. Operational/audio/settings
 sidecars are deliberately outside this named profile and must be reviewed.
 """
 from contextlib import closing, contextmanager, ExitStack
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -16,14 +17,15 @@ import stat
 import threading
 from tempfile import TemporaryDirectory
 from time import monotonic
+from uuid import uuid4
 
 from .application import LibraryApp
-from .backup_budget import (checked_budget, effective_budget, available_memory,
-                            check_metadata_memory)
 from . import library_backup
-from .durable_state import local_path, regular
+from .backup_files import local_path, regular
+from .backup_capacity import capacity, RESEARCH_LIBRARY_PROFILE
+from .operations.broker import ResourceBroker
+from .operations.models import ResourceCancelled, ResourceRequest
 from .ingest.writer_guard import exclusive_writer
-from .catalog.intake import source_snapshot
 from .storage.revisions import (Storage, CURRENT_SCHEMA_VERSION,
                                 _schema_signature, _expected_signature)
 
@@ -43,6 +45,37 @@ _OMISSION_NOTICE = (
     'sealed history, exact evidence, notes, topics, tags, saved queries and '
     'academic references of the chosen workspaces are retained. '
     'Choose one entire side for each conflicting workspace; no evidence is retargeted.')
+
+
+@dataclass(frozen=True)
+class MergePolicy:
+    """Finite cooperative estimates, not physical memory or OS process quotas."""
+    seconds: float = 3600.0
+    staging_bytes: int = 16 * 1024**3
+    memory_bytes: int = 512 * 1024**2
+    manifest_bytes: int = 8 * 1024**2
+
+    def __post_init__(self):
+        if (type(self.seconds) not in (int, float) or not math.isfinite(self.seconds)
+                or not 0 < self.seconds <= 86400):
+            raise ValueError('Merge time must be finite and between zero and 86400 seconds.')
+        for name, maximum in (('staging_bytes', 1024**4), ('memory_bytes', 64 * 1024**3),
+                              ('manifest_bytes', 256 * 1024**2)):
+            value = getattr(self, name)
+            if type(value) is not int or not 0 < value <= maximum:
+                raise ValueError('Invalid finite merge allowance: ' + name)
+        if self.memory_bytes < 128 * 1024**2:
+            raise ValueError('Merge memory allowance must be at least 128 MiB.')
+
+    def to_dict(self):
+        return asdict(self)
+
+
+def _metadata_memory(wire_bytes, records, policy):
+    # Conservative declared Python-object allowance. The broker enforces shared
+    # reservations; this estimate does not claim to measure or sandbox RSS.
+    if wire_bytes * 8 + records * 2048 > policy.memory_bytes:
+        raise ValueError('Merge review exceeds the declared metadata memory allowance.')
 
 
 def _check(cancelled):
@@ -73,12 +106,12 @@ def _size(manifest):
     pending = manifest.get('pending') or {}
     return (manifest['database']['size_bytes']
             + sum(row['size_bytes'] for row in manifest['assets'])
-            + sum(row['size_bytes'] for row in manifest['sidecars'])
+            + sum(row['size_bytes'] for row in library_backup._manifest_sidecars(manifest))
             + sum(row['size_bytes'] for row in pending.get('files', ())))
 
 
 def _omitted(manifest):
-    values = [row['filename'] for row in manifest['sidecars']]
+    values = [row['path'] for row in library_backup._manifest_sidecars(manifest)]
     values.extend('pending/' + row['filename']
                   for row in (manifest.get('pending') or {}).get('files', ()))
     return tuple(sorted(values))
@@ -190,7 +223,7 @@ def _summaries(db, check, policy):
                 raise ValueError('One research merge supports at most 10000 workspaces.')
             row = _workspace(db, identity, check)
             wire_bytes += len(_encode(row))
-            check_metadata_memory(wire_bytes, len(result) + 1, policy)
+            _metadata_memory(wire_bytes, len(result) + 1, policy)
             if wire_bytes > policy.manifest_bytes:
                 raise ValueError('Workspace review exceeds the selected metadata allowance.')
             result.append(row)
@@ -207,7 +240,7 @@ def _cross_input_conflicts(readers, check, policy):
         value = dict(kind=kind, identity=identity,
                      left_workspaces=list(left_ids), right_workspaces=list(right_ids))
         wire_bytes += len(_encode(value))
-        check_metadata_memory(wire_bytes, len(result) + 1, policy)
+        _metadata_memory(wire_bytes, len(result) + 1, policy)
         if wire_bytes > policy.manifest_bytes:
             raise ValueError('Stable-identity conflicts exceed the selected review allowance.')
         result.append(value)
@@ -298,14 +331,26 @@ class MergeResult:
     snapshot_sha256: str
     choices: tuple
     omitted: tuple
+    cleanup_pending: tuple = ()
 
 
 class ResearchContentMerge:
     """One issued preview and explicit choices; no background owner or live merge."""
-    def __init__(self, left, left_sha256, right, right_sha256, destination, *, backup_budget=None):
-        checked_budget(backup_budget)
-        self.backup_budget = backup_budget
-        self.policy = effective_budget(backup_budget)
+    def __init__(self, left, left_sha256, right, right_sha256, destination, *,
+                 app, policy=None, max_sidecar_files=library_backup.MAX_SIDECAR_FILES,
+                 max_sidecar_bytes=library_backup.MAX_SIDECAR_BYTES, capacity_profile=None):
+        if not isinstance(app, LibraryApp):
+            raise TypeError('A captured current LibraryApp is required for shared resource admission.')
+        if policy is None:
+            policy = MergePolicy()
+        if type(policy) is not MergePolicy:
+            raise TypeError('A typed finite MergePolicy is required.')
+        library_backup._sidecar_budget(max_sidecar_files, max_sidecar_bytes, lambda: False)
+        self.app, self.application_root = app, _binding(app.root)
+        self.policy, self.capacity_profile = policy, capacity_profile
+        self.capacity = capacity(capacity_profile)
+        self.backup_options = dict(max_sidecar_files=max_sidecar_files,
+                                   max_sidecar_bytes=max_sidecar_bytes)
         self.inputs = (_binding(left), _binding(right))
         self.checksums = (left_sha256, right_sha256)
         for checksum in self.checksums:
@@ -314,9 +359,11 @@ class ResearchContentMerge:
                 raise ValueError('Supply each complete independently retained backup SHA-256.')
         self.destination = library_backup._destination(destination, self.inputs[0][0])
         library_backup._destination(self.destination, self.inputs[1][0])
+        library_backup._destination(self.destination, self.application_root[0])
         self.parent = _binding(self.destination.parent)
         self._preview = None
         self._guard = threading.Lock()
+        self._staging_required = 0
 
     @contextmanager
     def _exclusive(self):
@@ -328,7 +375,9 @@ class ResearchContentMerge:
             self._guard.release()
 
     def _bound(self):
-        for expected in (*self.inputs, self.parent):
+        if Path(self.app.root).absolute() != self.application_root[0]:
+            raise ValueError('The captured application root changed. Prepare a new merge action.')
+        for expected in (*self.inputs, self.parent, self.application_root):
             if _binding(expected[0]) != expected:
                 raise ValueError('A reviewed input or destination parent changed. Prepare a new preview.')
         if os.path.lexists(self.destination):
@@ -348,11 +397,21 @@ class ResearchContentMerge:
         manifests = []
         for (path, _), checksum in zip(self.inputs, self.checksums):
             check()
-            manifest = library_backup._read_manifest(path, checksum,
-                cancelled=lambda: (check() or False), backup_budget=self.backup_budget)
-            if (manifest['version'] != 4 or manifest['schema_version'] != CURRENT_SCHEMA_VERSION
+            manifest_size = regular(path / library_backup.MANIFEST).st_size
+            if not 0 < manifest_size <= self.policy.manifest_bytes:
+                raise ValueError('Input manifest exceeds the selected merge metadata allowance.')
+            _metadata_memory(manifest_size, 1, self.policy)
+            manifest = library_backup._read_manifest(path, checksum, **self.backup_options)
+            check()
+            if (manifest['version'] not in (2, 3, 4, 5, 6)
+                    or manifest['schema_version'] != CURRENT_SCHEMA_VERSION
                     or library_backup._historical_layout(manifest)):
-                raise ValueError('This selective merge accepts current common4 research backups only.')
+                raise ValueError('This selective merge requires current canonical research backups.')
+            incoming_profile = manifest.get('capacity_profile')
+            if (incoming_profile is not None and self.capacity_profile is None
+                    or incoming_profile == RESEARCH_LIBRARY_PROFILE
+                    and self.capacity_profile != RESEARCH_LIBRARY_PROFILE):
+                raise ValueError('Select a complete-backup capacity profile covering both inputs.')
             manifests.append(manifest)
         # Both restored inputs, merged content, checked output backup and final
         # restore may coexist. Charge full input bytes even for omitted state.
@@ -361,11 +420,29 @@ class ResearchContentMerge:
             raise ValueError('The merged snapshots exceed the selected staging-byte allowance.')
         if shutil.disk_usage(self.parent[0]).free < expected:
             raise ValueError('Insufficient current free disk for all merge snapshots and publication.')
-        if available_memory() < self.policy.memory_bytes:
-            raise ValueError('Insufficient current free memory for the selected merge policy.')
+        self._staging_required = expected
         check()
         self._bound()
         return tuple(manifests)
+
+    @contextmanager
+    def _admitted(self, check):
+        check()
+        self._bound()
+        broker = ResourceBroker.for_app(self.application_root[0],
+                                        cancelled=lambda: (check() or False))
+        request = ResourceRequest(cpu_slots=1, memory_bytes=self.policy.memory_bytes,
+            disk_bytes=self._staging_required, disk_path=self.parent[0])
+        try:
+            with broker.reserve(request, operation_id='backup:research-merge:' + uuid4().hex,
+                                cancelled=lambda: (check() or False), timeout=60,
+                                run_timeout=self.policy.seconds) as lease:
+                def checkpoint():
+                    check()
+                    lease.checkpoint()
+                yield checkpoint
+        except ResourceCancelled as exc:
+            raise InterruptedError('Research merge cancelled during shared resource admission.') from exc
 
     @contextmanager
     def _inputs(self, scratch, manifests, check):
@@ -375,7 +452,7 @@ class ResearchContentMerge:
                 check()
                 root = scratch / ('input-' + str(index))
                 library_backup.restore_backup(path, root, checksum,
-                    cancelled=lambda: (check() or False), backup_budget=self.backup_budget)
+                    cancelled=lambda: (check() or False), **self.backup_options)
                 roots.append(root)
                 readers.append(stack.enter_context(_reader(root / 'library.sqlite', check)))
             yield tuple(roots), tuple(readers)
@@ -396,11 +473,12 @@ class ResearchContentMerge:
             omitted={'left': list(_omitted(manifests[0])), 'right': list(_omitted(manifests[1]))},
             originals='Only originals referenced by the chosen workspaces are copied; all other bytes remain in input backups.',
             internal_rowids='Only internal page rowids are reassigned; logical IDs and exact evidence payloads remain unchanged.',
-            resources=self.policy.to_dict())
+            resources=self.policy.to_dict(), capacity_profile=self.capacity_profile,
+            coordination='Captured application shared broker; cooperative CPU, memory and peak staging reservations.')
         raw = _encode(result)
         if len(raw) > self.policy.manifest_bytes:
             raise ValueError('The complete merge preview exceeds the selected metadata allowance.')
-        check_metadata_memory(len(raw), len(rows), self.policy)
+        _metadata_memory(len(raw), len(rows), self.policy)
         return raw
 
     def prepare(self, *, cancelled=lambda: False):
@@ -411,11 +489,12 @@ class ResearchContentMerge:
         self._preview = None
         check = self._operation(cancelled)
         manifests = self._manifests(check)
-        with TemporaryDirectory(prefix='.carr-research-merge-preview-', dir=self.parent[0]) as temporary:
-            with self._inputs(Path(temporary), manifests, check) as (_, readers):
-                raw = self._description(manifests, readers, check)
-            check()
-            self._bound()
+        with self._admitted(check) as admitted:
+            with TemporaryDirectory(prefix='.carr-research-merge-preview-', dir=self.parent[0]) as temporary:
+                with self._inputs(Path(temporary), manifests, admitted) as (_, readers):
+                    raw = self._description(manifests, readers, admitted)
+                admitted()
+                self._bound()
         self._preview = MergePreview(raw, self)
         return self._preview
 
@@ -450,6 +529,21 @@ class ResearchContentMerge:
         selected = self._choices(preview, choices, acknowledged_omissions)
         check = self._operation(cancelled)
         manifests = self._manifests(check)
+        completed = []
+        try:
+            with self._admitted(check) as admitted:
+                return self._publish(preview, selected, manifests, admitted, completed)
+        except Exception as exc:
+            if not completed:
+                raise
+            # The existing restore already removed its incomplete marker and
+            # returned the immutable result. Cleanup may need attention, but a
+            # saved output must not be reported as an unstarted/cancelled merge.
+            result = completed[0]
+            return replace(result, cleanup_pending=(
+                'The completed library remains at ' + str(result.path) + '. ' + str(exc),))
+
+    def _publish(self, preview, selected, manifests, check, completed):
         with TemporaryDirectory(prefix='.carr-research-merge-', dir=self.parent[0]) as temporary:
             scratch = Path(temporary)
             with self._inputs(scratch, manifests, check) as (roots, readers):
@@ -474,15 +568,17 @@ class ResearchContentMerge:
                     self._bound()
                     bundle = scratch / 'merged-backup'
                     checksum = library_backup.create_backup(merged, bundle,
-                        cancelled=lambda: (check() or False), backup_budget=self.backup_budget)
+                        capacity_profile=self.capacity_profile,
+                        cancelled=lambda: (check() or False), **self.backup_options)
                     check()
                     self._bound()
                     # Restore performs its own independent complete verification
                     # and incomplete-marker/no-replace publication. No new writer.
                     output = library_backup.restore_backup(bundle, self.destination, checksum,
-                        cancelled=lambda: (check() or False), backup_budget=self.backup_budget)
+                        cancelled=lambda: (check() or False), **self.backup_options)
                     result = MergeResult(output, PROFILE, preview.sha256, checksum, selected,
                         (('left', _omitted(manifests[0])), ('right', _omitted(manifests[1]))))
+                    completed.append(result)
                 finally:
                     if not merged.close_search():
                         raise RuntimeError('The private merge search owner has not finished cleanup.')
@@ -525,21 +621,16 @@ class ResearchContentMerge:
 
     def _copy_originals(self, merged, roots, check):
         from .ingest.catalog_asset_copy import catalog_inventory, verify_catalog_assets
-        limits = dict(include_all_workspaces=True, max_assets=self.policy.assets,
-            max_bytes=self.policy.asset_bytes, max_source_bytes=self.policy.original_bytes,
-            metadata_budget=self.policy)
-        with merged.read() as db:
-            entries = catalog_inventory(db, cancelled=lambda: (check() or False), **limits)
+        limits = dict(include_all_workspaces=True, max_assets=self.capacity['asset_count'],
+                      max_bytes=self.capacity['assets'])
+        with merged.read() as db, _checked_sql(db, check):
+            entries = catalog_inventory(db, **limits)
             for entry in entries:
                 check()
                 candidates = [root / 'originals' / entry.filename for root in roots]
                 source = next((path for path in candidates if path.is_file()), None)
                 if source is None:
                     raise ValueError('A chosen research source has no required original.')
-                captured = source_snapshot(source.parent, source.name, file_backed=True,
-                    max_bytes=self.policy.original_bytes, cancelled=lambda: (check() or False))
-                if captured.manifest() != dict(sha256=entry.digest, mime=entry.mime, size=entry.size):
-                    raise ValueError('A required original differs from the chosen research identity.')
-                merged.assets.retain_snapshot(captured, max_bytes=self.policy.original_bytes,
-                    cancelled=lambda: (check() or False))
+                merged.assets.retain_file(source, entry.mime, entry.digest, entry.size,
+                    profile=entry.profile, cancelled=lambda: (check() or False))
             verify_catalog_assets(db, merged.assets, cancelled=lambda: (check() or False), **limits)

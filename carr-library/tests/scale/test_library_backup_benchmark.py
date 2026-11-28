@@ -1,12 +1,14 @@
-"""Real small-corpus contracts for the separate common4 scale measurement.
+"""Real small-corpus contracts for the separate current research-profile scale measurement.
 
 These tests exercise the same public import and backup APIs. They qualify the
 measurement adapter, not the final 50k-book or 2GiB source tiers.
 """
+from contextlib import closing, contextmanager
 from hashlib import sha256
 import importlib.util
 import json
 import os
+import sqlite3
 from pathlib import Path
 from types import SimpleNamespace
 import sys
@@ -14,8 +16,12 @@ import sys
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.backup_budget import BackupBudget
-from carr_library.durable_state import read_json
+from carr_library.backup_capacity import RESEARCH_LIBRARY_PROFILE, capacity
+from carr_library.audio.jobs import read_json as _read_json
+
+
+def read_json(path, *, maximum):
+    return _read_json(path, limit=maximum)
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "benchmark_library_backup.py"
 
@@ -38,7 +44,7 @@ def prepared(adapter, tmp_path, *, kind="corpus", complete=True):
         memory_headroom_bytes=128*adapter.MIB)
     assert generation["status"] == "FIXTURE_GENERATED_NOT_BENCHMARKED", generation
     state = adapter.catalog.initialize(directory, page_files=1, slice_items=1,
-        steps=2, slice_seconds=60, memory_bytes=512*adapter.MIB,
+        slice_seconds=60, memory_bytes=3*adapter.GIB,
         search_disk_bytes=32*adapter.MIB, reserve_bytes=0, foreign_libraries=1)
     assert state["books"] == generation["completed_books"], state
     result = adapter.catalog.run_import(directory, seconds=180,
@@ -58,37 +64,39 @@ def run(adapter, directory, **kwargs):
 
 
 @pytest.mark.parametrize("kind", ["corpus", "large_text"])
-def test_real_common4_roundtrip_uses_one_external_policy_and_preserves_every_oracle(
+def test_real_current_roundtrip_uses_one_external_policy_and_preserves_every_oracle(
         adapter, tmp_path, monkeypatch, kind):
     directory, generation = prepared(adapter, tmp_path, kind=kind)
     original_sources = files(directory / "sources")
     original_state = (directory / "benchmark" / "state.json").read_bytes()
     calls = []
-    create = LibraryApp.backup
+    create = adapter.library_backup.create_backup
     verify = adapter.library_backup.verify_backup
     restore = adapter.library_backup.restore_backup
 
     def observed_create(app, destination, **options):
-        assert type(options["backup_budget"]) is BackupBudget
+        assert options["capacity_profile"] == RESEARCH_LIBRARY_PROFILE
+        assert set(options) == {"capacity_profile", "max_sidecar_files", "max_sidecar_bytes", "cancelled"}
         assert not Path(destination).exists()
-        calls.append(("create", options["backup_budget"], options["cancelled"]))
+        calls.append(("create", dict(options), options["cancelled"]))
         return create(app, destination, **options)
 
     def observed_verify(source, expected, **options):
-        assert calls and options["backup_budget"] is calls[0][1]
+        assert calls and options == {key: value for key, value in calls[0][1].items()
+                                      if key != "capacity_profile"}
         assert expected == sha256((Path(source) / "manifest.json").read_bytes()).hexdigest()
-        calls.append(("verify", options["backup_budget"], options["cancelled"]))
+        calls.append(("verify", dict(options), options["cancelled"]))
         return verify(source, expected, **options)
 
     def observed_restore(source, target, expected, **options):
-        assert options["backup_budget"] is calls[0][1] and not Path(target).exists()
-        calls.append(("restore", options["backup_budget"], options["cancelled"]))
+        assert options == calls[1][1] and not Path(target).exists()
+        calls.append(("restore", dict(options), options["cancelled"]))
         return restore(source, target, expected, **options)
 
     def forbidden(*args, **kwargs):
         raise AssertionError("A measured restore must not launch a child or resume an import.")
 
-    monkeypatch.setattr(LibraryApp, "backup", observed_create)
+    monkeypatch.setattr(adapter.library_backup, "create_backup", observed_create)
     monkeypatch.setattr(adapter.library_backup, "verify_backup", observed_verify)
     monkeypatch.setattr(adapter.library_backup, "restore_backup", observed_restore)
     monkeypatch.setattr(LibraryApp, "run_import_batch", forbidden)
@@ -102,7 +110,7 @@ def test_real_common4_roundtrip_uses_one_external_policy_and_preserves_every_ora
     assert result["source_segments"] == generation["segments"]
     assert all(result[key] is True for key in (
         "source_inventory_equal", "archive_inventory_equal", "catalog_equal",
-        "raw_equal", "external_originals_equal", "implementation_unchanged"))
+        "raw_equal", "external_originals_equal", "implementation_unchanged", "pending_journal_equal"))
     assert result["source_oracle"] == result["restored_oracle"]
     assert result["source_oracle"]["source_segments"] == generation["segments"]
     assert result["passive_restore"]["completed_rows"] == generation["completed_books"]
@@ -112,7 +120,22 @@ def test_real_common4_roundtrip_uses_one_external_policy_and_preserves_every_ora
     assert result["last_verified_source_copy"]["actual_verified_copy"]
     assert result["last_verified_source_copy"]["foreign_scope_refused"]
     assert result["last_verified_source_copy"]["last_segment"] == (3 if kind == "corpus" else 4)
-    assert result["policy"] == calls[0][1].to_dict()
+    assert result["policy"]["capacity_profile"] == RESEARCH_LIBRARY_PROFILE
+    assert result["policy"]["profile_limits"] == capacity(RESEARCH_LIBRARY_PROFILE)
+    assert result["policy"]["max_sidecar_files"] == calls[0][1]["max_sidecar_files"]
+    assert result["policy"]["max_sidecar_bytes"] == calls[0][1]["max_sidecar_bytes"]
+    assert result["pending_journal_equal"] is True
+    assert result["pending_journal"]["tables"]["checkpoint"] == generation["segments"] + 1
+    assert result["pending_journal"]["tables"]["job"] == generation["completed_books"] + 1
+    assert result["manifest_binding"]["version"] == 6
+    assert result["manifest_binding"]["pending_version"] == 4
+    assert result["manifest_binding"]["capacity_profile"] == RESEARCH_LIBRARY_PROFILE
+    assert result["guard_preparation"]["after"] == result["source_inventory"]
+    assert result["guard_preparation"]["ignored_paths"] == []
+    assert result["guard_preparation"]["before"]["logical_bytes"] == result["source_inventory"]["logical_bytes"]
+    assert result["guard_preparation"]["elapsed_seconds"] >= result["guard_preparation"]["guard_admission_seconds"] > 0
+    assert set(result["phase_admissions"]) == {"create", "verify", "restore"}
+    assert all(item["status"] == "READY" for item in result["phase_admissions"].values())
     assert result["admission"]["existing_fixture"]["logical_bytes"] > generation["generated_bytes"]
     assert result["admission"]["additional_peak_estimate_bytes"] >= (
         result["archive_inventory"]["logical_bytes"] + result["policy"]["staging_bytes"])
@@ -208,11 +231,13 @@ def test_same_size_mutated_original_fails_before_any_backup_output(adapter, tmp_
 def test_real_archive_tamper_is_rejected_by_current_verifier_without_restoring(
         adapter, tmp_path, monkeypatch):
     directory, _ = prepared(adapter, tmp_path)
-    before = files(directory / "library")
+    before = None
     actual = adapter.library_backup.verify_backup
     called = []
 
     def changed_archive(source, expected, **options):
+        nonlocal before
+        before = files(directory / "library")
         called.append((Path(source), expected))
         selected = Path(source) / "manifest.json"
         raw = selected.read_bytes()
@@ -259,8 +284,7 @@ def test_cancellation_after_actual_restore_database_copy_preserves_completed_arc
     assert not (directory / "benchmark" / adapter.REPORT).exists()
     # The cancellation never turns an already complete archive into a claimed
     # rollback. Independently verify it through the real current API afterward.
-    policy = BackupBudget(memory_bytes=adapter.GIB, staging_bytes=256*adapter.MIB, seconds=120)
-    assert adapter.library_backup.verify_backup(archive, checksum, backup_budget=policy)["version"] == 4
+    assert adapter.library_backup.verify_backup(archive, checksum)["version"] == 6
 
 
 def test_extra_actual_restored_workspace_is_detected_by_full_catalog_oracle(
@@ -295,3 +319,115 @@ def test_invalid_caller_resources_are_refused_before_any_fixture_creation(adapte
     with pytest.raises(ValueError):
         adapter.backup_restore(selected, **options)
     assert not selected.exists()
+
+
+def test_first_use_guard_preparation_is_measured_before_the_full_immutable_baseline(
+        adapter, tmp_path, monkeypatch):
+    from filelock import FileLock, Timeout
+
+    directory, _ = prepared(adapter, tmp_path)
+    root = directory / "library"
+    guard = root / "keyboard-shortcuts.json.lock"
+    assert not guard.exists()
+    actual, held = adapter.library_backup._locked_sidecars, []
+
+    @contextmanager
+    def observed(*args, **options):
+        with actual(*args, **options) as check:
+            assert Path(args[0]) == root
+            assert guard.is_file() and guard.stat().st_size == 0
+            # Observe the real held native guard, not persistence after release.
+            # The pinned FileLock removes its disposable file on ordinary release.
+            with pytest.raises(Timeout):
+                with FileLock(str(guard), timeout=0):
+                    raise AssertionError("A competing owner acquired the held guard.")
+            held.append(True)
+            yield check
+
+    monkeypatch.setattr(adapter.library_backup, "_locked_sidecars", observed)
+    before = adapter._inventory(root, adapter.catalog.Deadline(30), 10000, identities=True)
+    result = run(adapter, directory)
+    preparation = result["guard_preparation"]
+    assert result["status"] == "BACKUP_RESTORE_VERIFIED"
+    assert held == [True, True]  # Explicit preparation, then the measured backup.
+    assert preparation["before"] == before
+    assert preparation["after"] == result["source_inventory"]
+    if guard.exists():  # Windows may retain a disposable lock if deletion is denied.
+        assert guard.is_file() and guard.stat().st_size == 0
+    assert preparation["before"]["logical_bytes"] == preparation["after"]["logical_bytes"]
+    assert preparation["ignored_paths"] == []
+    assert result["source_inventory_equal"] is True
+    assert result["timings"]["guard_preparation_seconds"] == preparation["elapsed_seconds"]
+
+
+def test_current_availability_refusal_after_real_archive_preserves_it_and_does_not_restore(
+        adapter, tmp_path, monkeypatch):
+    directory, _ = prepared(adapter, tmp_path)
+    actual_create, actual_memory = adapter.library_backup.create_backup, adapter.fixture.available_memory
+    completed = []
+    def create(app, destination, **options):
+        result = actual_create(app, destination, **options)
+        completed.append(result)
+        return result
+    def memory():
+        actual = actual_memory()
+        return {**actual, "available_bytes": 0} if completed else actual
+    monkeypatch.setattr(adapter.library_backup, "create_backup", create)
+    monkeypatch.setattr(adapter.fixture, "available_memory", memory)
+    result = run(adapter, directory)
+    assert result["status"] == "NOT_RUN" and result["stage"] == "measured verify resource admission"
+    assert result["archive_created"] and result["completed_archive_preserved"]
+    assert result["restore_created"] is False
+    assert result["phase_admissions"]["create"]["status"] == "READY"
+    assert result["phase_admissions"]["verify"]["memory"]["available_bytes"] == 0
+    assert "restore" not in result["phase_admissions"]
+    assert result["timings"]["backup_seconds"] > 0
+    assert "verify_seconds" not in result["timings"]
+    archive = directory / "benchmark" / adapter._ARCHIVE
+    assert sha256((archive / "manifest.json").read_bytes()).hexdigest() == completed[0]
+    assert adapter.library_backup.verify_backup(archive, completed[0])["version"] == 6
+    assert not (directory / "benchmark" / adapter._RESTORED).exists()
+
+
+def test_rehashed_archive_cannot_choose_a_different_capacity_profile(
+        adapter, tmp_path, monkeypatch):
+    directory, _ = prepared(adapter, tmp_path)
+    create = adapter.library_backup.create_backup
+    actual = []
+    def altered(app, destination, **options):
+        receipt = create(app, destination, **options)
+        path = Path(destination) / "manifest.json"
+        manifest = json.loads(path.read_text(encoding="utf-8"))
+        assert sha256(path.read_bytes()).hexdigest() == receipt
+        manifest["capacity_profile"] = "large-source-v1"
+        manifest["pending"]["capacity_profile"] = "large-source-v1"
+        path.write_text(json.dumps(manifest, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+        actual.append(path)
+        return sha256(path.read_bytes()).hexdigest()
+    monkeypatch.setattr(adapter.library_backup, "create_backup", altered)
+    with pytest.raises(AssertionError, match="explicit current research capacity profile"):
+        run(adapter, directory)
+    assert len(actual) == 1
+    assert not (directory / "benchmark" / adapter._RESTORED).exists()
+    assert not (directory / "benchmark" / adapter.REPORT).exists()
+
+
+def test_actual_restored_journal_mutation_is_detected_independently_of_the_catalog(
+        adapter, tmp_path, monkeypatch):
+    directory, _ = prepared(adapter, tmp_path)
+    restore = adapter.library_backup.restore_backup
+    changed = []
+    def altered(*args, **options):
+        target = restore(*args, **options)
+        with closing(sqlite3.connect(target / "imports.sqlite")) as db:
+            identity = db.execute("SELECT id FROM job ORDER BY id LIMIT 1").fetchone()[0]
+            db.execute("UPDATE job SET error=? WHERE id=?", ("Altered actual checkpoint history", identity))
+            db.commit()
+        changed.append(identity)
+        return target
+    monkeypatch.setattr(adapter.library_backup, "restore_backup", altered)
+    with pytest.raises(AssertionError, match="restored import journal or checkpoints differ"):
+        run(adapter, directory)
+    assert len(changed) == 1
+    assert (directory / "benchmark" / adapter._RESTORED / "library.sqlite").is_file()
+    assert not (directory / "benchmark" / adapter.REPORT).exists()

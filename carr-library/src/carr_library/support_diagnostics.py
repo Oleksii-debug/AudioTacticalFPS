@@ -19,7 +19,7 @@ import struct
 import sys
 
 from . import __version__
-from .durable_state import local_path, regular
+from .operations._state import local_path, regular
 from .operations.broker import ResourceBroker
 from .operations.models import ResourceCancelled, ResourceError, ResourceTimeout
 from .research.export_file import (ExportDestination, capture_export_destination,
@@ -319,7 +319,7 @@ def prepare_destination(report, path, *, cancelled=lambda: False):
     try:
         approval = capture_export_destination(
             path, private_root=report._root, cancelled=stopped,
-            _reject_existing=FileExistsError('Existing diagnostic destination.'))
+            require_absent=True)
     except FileExistsError:
         raise DiagnosticError('DESTINATION_EXISTS') from None
     except (DiagnosticError, DiagnosticCancelled):

@@ -437,10 +437,6 @@ def inspection_text(receipt):
 
 
 class NativeSyncDialogs:
-    @staticmethod
-    def _live(parent, dialog):
-        return bool(parent) and bool(dialog) and not parent.IsBeingDeleted() and not dialog.IsBeingDeleted()
-
     def password(self, parent, *, publish=False, required=False):
         import wx
         dialog = wx.Dialog(parent, title='Snapshot password', size=(560, 300))
@@ -465,16 +461,12 @@ class NativeSyncDialogs:
             dialog.SetEscapeId(wx.ID_CANCEL)
             fields[0].SetFocus()
             while dialog.ShowModal() == wx.ID_OK:
-                if not self._live(parent, dialog):
-                    return False, None
                 password = fields[0].GetValue()
                 if publish and (len(password) < 12 or len(password.encode('utf-8')) > 1024
                                 or password != fields[1].GetValue()):
                     wx.MessageBox('Use 12 or more characters, at most 1024 UTF-8 bytes, and matching confirmation.',
                                   'Check the password', wx.OK | wx.ICON_INFORMATION, dialog)
                     password = None
-                    if not self._live(parent, dialog):
-                        return False, None
                     fields[0].SetFocus()
                     continue
                 if required and not password:
@@ -483,30 +475,31 @@ class NativeSyncDialogs:
                 return True, password or None
             return False, None
         finally:
-            if dialog and not dialog.IsBeingDeleted():
-                for field in fields:
+            for field in fields:
+                try:
                     field.ChangeValue('')
+                except RuntimeError:
+                    pass
+            try:
                 dialog.Destroy()
+            except RuntimeError:
+                pass
 
     def confirm(self, parent, title, message):
         import wx
         dialog = wx.MessageDialog(parent, message, title, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
         try:
-            result = dialog.ShowModal()
-            return self._live(parent, dialog) and result == wx.ID_YES
+            return dialog.ShowModal() == wx.ID_YES
         finally:
-            if dialog and not dialog.IsBeingDeleted():
-                dialog.Destroy()
+            dialog.Destroy()
 
     def folder(self, parent, title):
         import wx
         dialog = wx.DirDialog(parent, title)
         try:
-            result = dialog.ShowModal()
-            return dialog.GetPath() if self._live(parent, dialog) and result == wx.ID_OK else None
+            return dialog.GetPath() if dialog.ShowModal() == wx.ID_OK else None
         finally:
-            if dialog and not dialog.IsBeingDeleted():
-                dialog.Destroy()
+            dialog.Destroy()
 
 
 class NativePortableSync:
@@ -514,18 +507,9 @@ class NativePortableSync:
         import wx
         self.frame, self.dialogs, self.on_closed = frame, dialogs or NativeSyncDialogs(), on_closed
         self.return_focus = wx.Window.FindFocus()
+        self.window = wx.Dialog(frame, title='Portable library snapshots', size=(880, 800),
+                                style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self._window_alive, self._notified = True, False
-        owner = self
-        class SnapshotWindow(wx.Dialog):
-            def Destroy(window):
-                if getattr(window, '_destroy_requested', False) or not window:
-                    return False
-                window._destroy_requested = True
-                owner._dispose()
-                return super().Destroy()
-        self.window = SnapshotWindow(frame, title='Portable library snapshots', size=(880, 800),
-                                     style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-        self._native_id = self.window.GetId()
         self.window.SetMinSize((660, 650))
         layout = wx.BoxSizer(wx.VERTICAL)
         scope = wx.TextCtrl(self.window, value=f'Data folder: {frame.library.root}\n{SCOPE}',
@@ -602,16 +586,12 @@ class NativePortableSync:
             self.folder.SetFocus()
 
     def _browse(self, event=None):
-        if not self._window_alive:
-            return
         path = self.dialogs.folder(self.window, 'Choose a local snapshot folder')
         if self._window_alive and path is not None:
             self.folder.SetValue(path)
             self.folder.SetFocus()
 
     def _destination_parent(self, event=None):
-        if not self._window_alive:
-            return
         path = self.dialogs.folder(self.window, 'Choose the parent; type a new folder name afterwards')
         if self._window_alive and path is not None:
             self.destination.SetValue(str(Path(path) / 'Restored library'))
@@ -729,17 +709,11 @@ class NativePortableSync:
                 self.close_window()
 
     def close_window(self):
-        was_alive = self._window_alive
-        self._dispose()
-        if was_alive:
+        self.controller.dispose()
+        if self._window_alive:
+            self._window_alive = False
             self.window.Destroy()
         self._notify_closed()
-
-    def _dispose(self):
-        self._window_alive = False
-        controller = getattr(self, 'controller', None)
-        if controller is not None:
-            controller.dispose()
 
     def _notify_closed(self):
         if not self._notified:
@@ -758,9 +732,10 @@ class NativePortableSync:
                     pass
 
     def _destroyed(self, event):
-        if event.GetId() == self._native_id:
-            self.window._destroy_requested = True
-            self._dispose()
+        if event.GetEventObject() is self.window:
+            self._window_alive = False
+            if self.controller is not None:
+                self.controller.dispose()
             self._notify_closed()
         event.Skip()
 
@@ -793,6 +768,8 @@ class PortableSyncActions:
 
 def install_portable_sync_actions(frame):
     import wx
+    from .command_registry import CommandSpec
+    from .keyboard_settings import register_menu_command
     if getattr(frame, 'portable_sync_actions', None) is not None:
         return frame.portable_sync_actions
     for index in range(frame.menu_bar.GetMenuCount()):
@@ -801,6 +778,8 @@ def install_portable_sync_actions(frame):
             menu = frame.menu_bar.GetMenu(index)
             item = menu.Append(wx.ID_ANY, 'Portable snapshots and transfer…')
             frame.Bind(wx.EVT_MENU, actions.open, item)
+            register_menu_command(frame,
+                CommandSpec('library.portable_snapshots', 'Portable snapshots and transfer', 'main'), item)
             frame.portable_sync_actions = actions
             return actions
     raise ValueError('The Library menu is required for portable snapshots.')

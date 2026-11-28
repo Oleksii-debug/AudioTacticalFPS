@@ -1,149 +1,149 @@
-"""Isolated, bounded built-in conversion worker. Invoked by the host only."""
+"""Conversion dispatch inside the existing ingest worker and process supervisor."""
+from dataclasses import asdict, replace
+from hashlib import sha256
+from io import BytesIO
 import json
+import math
 import os
 from pathlib import Path
-import sys
+import re
 import time
 
+from ..audio.jobs import checked_directory, regular_file, verified_reader
+from ..catalog.intake import classify
+from ..extract.document_formats import FORMAT_BY_SUFFIX, extract_document
+from ..extract.page_ocr import Config
+from .models import ConversionBudget, ConversionError, MAX_REPORT_BYTES
+from .capabilities import CALIBRE_SUFFIXES, CONVERSION_SUFFIXES, IMAGES, OFFICE_SUFFIXES
 
-def _calibre_result(source, budget, deadline, selection):
-    from hashlib import sha256
-    from .calibre import calibre_records
-    from .formats import TextOutput
-    from .office import file_identity, regular_file, verified_reader
+
+def _extract_records(source, data, suffix, config, budget, deadline):
+    if suffix == '.txt':
+        if data.count(b'\f') >= budget.max_records:
+            raise ConversionError('Text form-feed count exceeds the record budget.')
+        text = data.decode('utf-8-sig', errors='strict')
+        if '\x00' in text or not text.strip():
+            raise ConversionError('The original has no supported strict UTF-8 reading text.')
+        return 'strict-utf8-v1', '\f', [
+            dict(raw_text=part, logical_locator={'segment': index}, physical_index=None, status='candidate')
+            for index, part in enumerate(text.split('\f'), 1)], []
+    if suffix == '.docx':
+        from ..extract.docx_ordered import extract_docx
+        result = extract_docx(data)
+        return 'existing-docx-ordered', '\n\n', result['records'], result['warnings']
+    if suffix == '.epub':
+        from ..extract.epub_ordered import extract_epub
+        result = extract_epub(data)
+        return 'existing-epub-spine', '\n\n', result['records'], result['warnings']
+    if suffix in FORMAT_BY_SUFFIX:
+        result = extract_document(data, suffix, max_bytes=budget.max_source_bytes,
+                                  max_chars=min(budget.max_text_bytes, 10_000_000), deadline=deadline)
+        return 'existing-' + FORMAT_BY_SUFFIX[suffix].name, '\n\n', result['records'], result['warnings']
+    if suffix == '.pdf':
+        from pypdf import PdfReader
+        from ..extract.page_ocr import extract_page
+        reader = PdfReader(BytesIO(data))
+        if reader.is_encrypted or not 1 <= len(reader.pages) <= budget.max_pages:
+            raise ConversionError('The PDF is encrypted or exceeds the selected page budget.')
+        count = len(reader.pages)
+        failures = {
+            'render_limit', 'ocr_engine_missing', 'pinned_ocr_model_unavailable_or_invalid',
+            'ocr_output_limit', 'portable_ocr_runtime_unavailable_or_invalid',
+            'ocr_failed_or_timed_out', 'ocr_empty_nonblank', 'mixed_native_and_image',
+        }
+        def pages():
+            for index in range(1, count + 1):
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError('Document conversion time limit reached.')
+                selected = replace(config, timeout=max(1, min(config.timeout, math.ceil(remaining))))
+                record = extract_page(source, index, selected)
+                unsupported = failures.intersection(record.get('warnings', ()))
+                if unsupported:
+                    raise ConversionError('PDF page ' + str(index) +
+                        ' needs the existing reviewed import workflow: ' + ', '.join(sorted(unsupported)))
+                yield dict(record, logical_locator={'physical_page': index})
+        return 'existing-page-ocr-v1', '\n\f\n', pages(), ['reading_preview_not_verified_for_quotation']
+    raise ConversionError('This suffix is not present in the existing reader registry.')
+
+
+def convert_request(message):
+    """Consume only a caller-owned snapshot; write only its fixed private files."""
+    budget = ConversionBudget(**message['budget'])
+    if message['timeout'] != budget.timeout:
+        raise ConversionError('Conversion worker time limits disagree.')
+    if (not isinstance(message['ocr_config'], dict)
+            or set(message['ocr_config']) != set(asdict(Config()))):
+        raise ConversionError('Invalid conversion OCR configuration.')
+    config = Config(**message['ocr_config'])
+    source = Path(message['source'])
+    stage = checked_directory(source.parent)
+    output, report = Path(message['output']), Path(message['report'])
+    suffix = source.suffix.casefold()
+    if (not source.is_absolute() or source.parent != stage or source.name != 'source' + suffix
+            or suffix not in CONVERSION_SUFFIXES
+            or output != stage / 'reading.txt' or report != stage / 'details.json'
+            or os.path.lexists(output) or os.path.lexists(report)
+            or not isinstance(message['sha256'], str) or not re.fullmatch('[0-9a-f]{64}', message['sha256'])
+            or type(message['source_size']) is not int
+            or not 0 < message['source_size'] <= budget.max_source_bytes):
+        raise ConversionError('Invalid private conversion request or source identity.')
     info = regular_file(source)
-    if info.st_nlink != 1 or not 0 < info.st_size <= budget.max_source_bytes:
-        raise ValueError('The selected book exceeds its retained snapshot budget.')
-    with verified_reader(source, expected_identity=file_identity(info)) as stream:
-        data = stream.read(info.st_size + 1)
-    if len(data) != info.st_size:
-        raise ValueError('The selected book changed during its bounded read.')
-    engine, _separator, records, warnings = calibre_records(source, data,
-        source.suffix.casefold(), budget, deadline, selection)
-    text = TextOutput(budget)
-    for record in records:
-        text.add(record['raw_text'], str(record.get('logical_locator') or {}))
-    text.warnings.extend(warnings)
-    selection_digest = sha256(json.dumps(selection, sort_keys=True, ensure_ascii=False,
-        separators=(',', ':'), allow_nan=False).encode('utf-8')).hexdigest()
-    return text.result(engine, {'selected_core_sha256': selection_digest,
-        'source_format': source.suffix.casefold(),
-        'source_locators': [record.get('logical_locator') for record in records],
-        'source_review_required': True})
-
-
-def main():
-    if len(sys.argv) != 2:
-        raise ValueError('A private conversion request is required.')
-    request_path = Path(sys.argv[1]).resolve(strict=True)
-    if request_path.stat().st_size > 65536:
-        raise ValueError('Conversion request is too large.')
-    request = json.loads(request_path.read_text(encoding='utf-8'))
-    from .models import ConversionBudget
-    budget = ConversionBudget(**request['budget'])
-    operation = request.get('operation', 'extract')
+    if info.st_nlink != 1 or info.st_size != message['source_size']:
+        raise ConversionError('Invalid private conversion source file.')
+    with verified_reader(source) as stream:
+        data = stream.read(budget.max_source_bytes + 1)
+    if len(data) != message['source_size'] or sha256(data).hexdigest() != message['sha256']:
+        raise ConversionError('The private conversion source checksum changed.')
     deadline = time.monotonic() + budget.timeout
-    if os.name == 'posix':
-        import resource
-        resource.setrlimit(resource.RLIMIT_AS, (budget.memory_bytes, budget.memory_bytes))
-        file_limit = max(budget.max_text_bytes + 16 * 1024 * 1024,
-                         budget.max_source_bytes if operation in ('office', 'calibre') else 0)
-        resource.setrlimit(resource.RLIMIT_FSIZE, (file_limit, file_limit))
-        resource.setrlimit(resource.RLIMIT_CPU, (max(1, int(budget.timeout)), max(2, int(budget.timeout) + 1)))
-    stage = request_path.parent
-    source = Path(request['source']).resolve(strict=True)
-    output = Path(request['output']).resolve()
-    report = Path(request['report']).resolve()
-    if any(not path.is_relative_to(stage) for path in (source, output, report)):
-        raise ValueError('Conversion worker paths escaped private staging.')
-    office_executable = None
-    calibre_executable = None
-    if operation == 'office':
-        from .office import _admit, OFFICE_SUFFIXES
-        if source.suffix.casefold() not in OFFICE_SUFFIXES:
-            raise ValueError('Unsupported selected office input family.')
-        office_executable = str(_admit(request['office'], source.suffix.casefold(), deadline))
-    elif operation == 'calibre':
-        from .calibre import _admit, CALIBRE_SUFFIXES
-        if source.suffix.casefold() not in CALIBRE_SUFFIXES:
-            raise ValueError('Unsupported selected book input family.')
-        calibre_executable = str(_admit(request['calibre'], deadline))
-    def audit(event, args):
-        if event == 'subprocess.Popen':
-            selected_executable = office_executable or calibre_executable
-            if selected_executable is None or not args or str(args[0]) != selected_executable:
-                raise PermissionError('The conversion worker permits only its selected fixed converter.')
-        elif event.startswith('socket.') or event in ('os.system', 'os.posix_spawn'):
-            raise PermissionError('The document conversion worker does not permit network or unselected child commands.')
-        if event == 'open' and args and isinstance(args[0], (str, bytes)):
-            mode = args[1] if len(args) > 1 else None
-            flags = args[2] if len(args) > 2 else 0
-            write = (isinstance(mode, str) and any(c in mode for c in 'wax+')) or (
-                isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC))
-            if write and not Path(os.fsdecode(args[0])).resolve().is_relative_to(stage):
-                raise PermissionError('Conversion worker may only write private staging files.')
-    sys.addaudithook(audit)
-    if request.get('operation', 'extract') == 'inspect_image':
-        # Image metadata is untrusted too. Keep Pillow plugins and every frame
-        # header inside the same bounded worker used for document parsing.
-        from PIL import Image
-        from .models import ConversionError
-        with Image.open(source) as image:
-            if image.format not in ('PNG', 'JPEG', 'BMP', 'TIFF', 'WEBP'):
-                raise ConversionError('Unsupported raster format for document OCR.')
-            frames = getattr(image, 'n_frames', 1)
-            if not 1 <= frames <= budget.max_pages:
-                raise ConversionError('Raster frame count exceeds the OCR budget.')
-            total = 0
-            for index in range(frames):
-                image.seek(index)
-                pixels = image.width * image.height
-                total += pixels
-                if not 0 < pixels <= budget.max_image_pixels or total > budget.max_total_image_pixels:
-                    raise ConversionError('Raster dimensions exceed the OCR pixel budget.')
-            result = {'image_format': image.format, 'image_frames': frames, 'image_pixels': total}
-    elif operation == 'office':
-        from hashlib import sha256
-        from .office import office_records, PROFILE
-        from .formats import TextOutput
-        from .office import file_identity, regular_file, verified_reader
-        info = regular_file(source)
-        if info.st_nlink != 1 or not 0 < info.st_size <= budget.max_source_bytes:
-            raise ValueError('The selected office source exceeds its retained snapshot budget.')
-        with verified_reader(source, expected_identity=file_identity(info)) as stream:
-            data = stream.read(budget.max_source_bytes + 1)
-        engine, _separator, records, warnings = office_records(source, data,
-            source.suffix.casefold(), budget, deadline, request['office'])
-        text = TextOutput(budget)
-        for record in records:
-            text.add(record['raw_text'], str(record.get('logical_locator') or {}))
-        text.warnings.extend(warnings)
-        selection_digest = sha256(json.dumps(request['office'], sort_keys=True,
-            separators=(',', ':')).encode()).hexdigest()
-        result = text.result(engine, {'selected_components_sha256': selection_digest,
-            'source_format': source.suffix.casefold(), 'private_profile_sha256': sha256(PROFILE).hexdigest(),
-            'source_locators': [record.get('logical_locator') for record in records],
-            'source_review_required': True})
-        value = result.pop('text')
-        output.write_bytes(value.encode('utf-8'))
-    elif operation == 'calibre':
-        result = _calibre_result(source, budget, deadline, request['calibre'])
-        value = result.pop('text')
-        output.write_bytes(value.encode('utf-8'))
-    elif operation == 'extract':
-        from .formats import extract_builtin
-        result = extract_builtin(source, budget, encoding=request.get('encoding'))
-        value = result.pop('text')
-        output.write_bytes(value.encode('utf-8'))
+    adapter = message.get('adapter')
+    if suffix == '.rtf' or suffix in IMAGES or suffix in OFFICE_SUFFIXES or suffix in CALIBRE_SUFFIXES:
+        from .adapters import selected_records
+        engine, separator, records, warnings = selected_records(
+            source, data, suffix, config, budget, deadline, adapter)
     else:
-        raise ValueError('Unsupported conversion worker operation.')
-    report.write_text(json.dumps(result, ensure_ascii=False, allow_nan=False), encoding='utf-8')
-
-
-if __name__ == '__main__':
-    try:
-        main()
-    except Exception as exc:
-        # Reader diagnostics are fixed explanations; no source bodies or secrets.
-        print(type(exc).__name__ + ': ' + str(exc)[:2000], file=sys.stderr)
-        raise SystemExit(1)
+        if adapter is not None:
+            raise ConversionError('The selected adapter cannot replace an existing document reader.')
+        classify(data, suffix)
+        engine, separator, records, warnings = _extract_records(source, data, suffix, config, budget, deadline)
+    segments, encoded_size, characters, visible = [], 0, 0, False
+    warnings = list(warnings)
+    with output.open('xb') as stream:
+        for index, record in enumerate(records, 1):
+            if index > budget.max_records or time.monotonic() >= deadline:
+                raise ConversionError('Conversion record or time budget exceeded.')
+            text = record.get('raw_text')
+            if not isinstance(text, str) or '\x00' in text:
+                raise ConversionError('The existing reader returned invalid text.')
+            prefix = separator if index > 1 else ''
+            raw = (prefix + text).encode('utf-8', errors='strict')
+            encoded_size += len(raw)
+            if encoded_size > budget.max_text_bytes:
+                raise ConversionError('Converted text exceeds its selected byte budget.')
+            stream.write(raw)
+            start = characters + len(prefix)
+            characters = start + len(text)
+            visible |= bool(text.strip())
+            record_warnings = record.get('warnings', [])
+            if (not isinstance(record_warnings, list) or len(record_warnings) > 100
+                    or any(not isinstance(item, str) or len(item) > 256 for item in record_warnings)):
+                raise ConversionError('Invalid reader warning metadata.')
+            segments.append(dict(ordinal=index, logical_locator=record.get('logical_locator'),
+                physical_index=record.get('physical_index'), printed_label=None,
+                printed_label_verified=False, output_characters=[start, characters],
+                text_sha256=sha256(text.encode('utf-8')).hexdigest(),
+                status=record.get('status', 'review_required'), warnings=record_warnings))
+        stream.flush()
+        os.fsync(stream.fileno())
+    if not segments or not visible or encoded_size == 0:
+        raise ConversionError('The document has no supported readable text.')
+    details = dict(engine=engine, separator=separator, segments=segments, warnings=warnings,
+                   source_sha256=message['sha256'], source_size=len(data))
+    raw = (json.dumps(details, ensure_ascii=False, sort_keys=True, allow_nan=False) + '\n').encode('utf-8')
+    if len(raw) > MAX_REPORT_BYTES:
+        raise ConversionError('Conversion provenance exceeds its report budget.')
+    with report.open('xb') as stream:
+        stream.write(raw)
+        stream.flush()
+        os.fsync(stream.fileno())
+    return dict(state='complete', text_bytes=encoded_size, records=len(segments))

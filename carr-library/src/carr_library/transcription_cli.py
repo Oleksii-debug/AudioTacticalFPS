@@ -1,200 +1,330 @@
-"""Headless access to the same retained-input transcription service as wx."""
-import argparse
+"""Headless routes to the current retained-input supplied-worker service."""
+from contextlib import contextmanager
 import json
+import math
 from pathlib import Path
+import re
+import signal
 import sys
+import threading
 
-from .durable_state import local_path, regular
-from .studio.cli import data_directory
+from .audio.jobs import read_json, verified_reader
+from .audio.model_manifest import local_path
+from .backup_files import optional_present
+from .installation_lease import installed_entrypoint
+from .operations import ResourceCancelled
+from .runtime_settings import EngineProfileStore
+from .transcription_receipt import DEFAULT_SETTINGS, validate_settings
+from .transcription_service import TranscriptionService
+from .transcription_state import check_cancelled, regular
+
+_HASH = re.compile(r'[0-9a-f]{64}\Z')
+_FORMATS = ('txt', 'srt', 'vtt', 'json')
+
+
+def _write(value, *, stream=None):
+    print(json.dumps(value, ensure_ascii=True, allow_nan=False, indent=2),
+          file=sys.stdout if stream is None else stream, flush=True)
+
+
+@contextmanager
+def _cancellation():
+    stopped = threading.Event()
+    previous = None
+    install = threading.current_thread() is threading.main_thread()
+    if install:
+        previous = signal.signal(signal.SIGINT, lambda number, frame: stopped.set())
+    try:
+        yield stopped.is_set
+    finally:
+        if install:
+            signal.signal(signal.SIGINT, previous)
 
 
 def _runtime_arguments(parser):
-    parser.add_argument('--python', type=Path, required=True, help='Existing isolated Python executable')
-    parser.add_argument('--worker', type=Path, required=True, help='Reviewed local V4.3 worker file')
-    parser.add_argument('--model', type=Path, required=True, help='Existing local model directory; never downloaded')
+    selected = parser.add_mutually_exclusive_group(required=True)
+    selected.add_argument('--profile', help='Enabled local supplied-worker profile ID')
+    selected.add_argument('--manifest', type=Path, help='Explicit reviewed local runtime manifest')
+    parser.add_argument('--reviewed-sha256',
+        help='Exact manifest SHA-256 from inspect-runtime; required with --manifest')
 
 
-from carr_library.installation_lease import installed_entrypoint
+def _settings_arguments(parser):
+    parser.add_argument('--model', help='Exact already installed local model directory name')
+    parser.add_argument('--language')
+    parser.add_argument('--task', choices=('transcribe', 'translate'),
+                        help='Whisper translate produces English, without a remote provider')
+    parser.add_argument('--device', choices=('cpu', 'cuda', 'auto'))
+    parser.add_argument('--compute-type', choices=('int8', 'auto', 'float16', 'float32'))
+    parser.add_argument('--beam-size', type=int)
+    parser.add_argument('--parallel-files', type=int)
+    parser.add_argument('--output-mode', choices=('separate', 'one_per_folder', 'one_whole_job'))
+    parser.add_argument('--format', dest='formats', action='append', choices=_FORMATS)
+    parser.add_argument('--multilingual', action='store_true', default=None)
+    parser.add_argument('--no-vad', action='store_true', default=None)
+    parser.add_argument('--include-headers', action='store_true', default=None)
+    parser.add_argument('--no-previous-text', action='store_true', default=None)
 
 
-@installed_entrypoint
-def main(argv=None):
-    parser = argparse.ArgumentParser(description='Resonance local transcription with retained sources and verified results')
-    parser.add_argument('--data-dir', type=Path)
+def _settings(args, *, base=None, model=None):
+    value = dict(DEFAULT_SETTINGS if base is None else base)
+    if model is not None:
+        value['model'] = model
+    for name in ('model', 'language', 'task', 'device', 'compute_type', 'beam_size',
+                 'parallel_files', 'output_mode', 'multilingual', 'include_headers'):
+        chosen = getattr(args, name, None)
+        if chosen is not None:
+            value[name] = chosen
+    if getattr(args, 'formats', None) is not None:
+        if len(set(args.formats)) != len(args.formats):
+            raise ValueError('Choose each output format once.')
+        for format in _FORMATS:
+            value['output_' + format] = format in args.formats
+    if getattr(args, 'no_vad', None):
+        value['vad_filter'] = False
+    if getattr(args, 'no_previous_text', None):
+        value['condition_on_previous_text'] = False
+    return validate_settings(value)
+
+
+def _selected_runtime(store, args, cancelled):
+    if args.profile is not None:
+        return store.admit(args.profile, engine='supplied-whisper', cancelled=cancelled).manifest
+    return store.inspect(args.manifest, expected_sha256=args.reviewed_sha256,
+                         engine='supplied-whisper', cancelled=cancelled).manifest
+
+
+def _runtime_report(reviewed):
+    manifest = reviewed.manifest
+    return dict(engine=manifest.engine, manifest_sha256=manifest.manifest_sha256,
+        model_id=manifest.model_id, files=reviewed.files, bytes=reviewed.bytes,
+        settings=dict(manifest.settings), executed=False, quality='NOT_QUALIFIED')
+
+
+def _status(service, identity):
+    from .transcription_backup import _execution
+    definition = service.definition(identity, verify_inputs=False)
+    path = service._job(identity) / 'execution.json'
+    execution = None
+    if optional_present(path):
+        execution = read_json(path, limit=65536)
+        _execution(execution)
+    return dict(id=identity, title=definition['title'], inputs=len(definition['inputs']),
+        settings=definition['settings'], runtime_manifest_sha256=definition['runtime_manifest_sha256'],
+        recorded_state='prepared' if execution is None else execution['state'],
+        execution=execution, completion_verified=False,
+        note='Recorded state is metadata. Use verify or outputs to check retained bytes.')
+
+
+def _selected_output(service, identity, relative, cancelled):
+    summary = service.completed(identity, cancelled=cancelled)
+    if relative is None:
+        rows = [row for row in summary['outputs'] if row['format'] == 'txt']
+        if len(rows) != 1:
+            raise ValueError('Choose one exact --output path from the verified outputs list.')
+        relative = rows[0]['path']
+    if relative not in {row['path'] for row in summary['outputs']}:
+        raise ValueError('The selected output is not in the verified completion.')
+    return relative
+
+
+def _edit_text(path, cancelled):
+    path = local_path(path)
+    if regular(path).st_size > 8 * 1024**2:
+        raise ValueError('Choose a UTF-8 reading edit of at most 8 MiB.')
+    check_cancelled(cancelled)
+    with verified_reader(path) as stream:
+        raw = stream.read(8 * 1024**2 + 1)
+    if len(raw) > 8 * 1024**2:
+        raise ValueError('The reading edit grew beyond its byte budget.')
+    check_cancelled(cancelled)
+    return raw.decode('utf-8-sig')
+
+
+def _parser():
+    import argparse
+    parser = argparse.ArgumentParser(description='Resonance retained local transcription')
+    parser.add_argument('--data-dir', required=True, type=Path,
+                        help='Existing private library directory; no implicit new library')
     commands = parser.add_subparsers(dest='command', required=True)
-    draft = commands.add_parser('draft-runtime', help='Inspect selected local files into an unapproved manifest')
-    for name in ('output', 'python', 'worker', 'runtime-directory', 'models-directory'):
-        draft.add_argument('--' + name, type=Path, required=True)
-    draft.add_argument('--model', required=True)
-    inspect = commands.add_parser('inspect-runtime', help='Hash the selected local installation without executing it')
-    _runtime_arguments(inspect)
-    register = commands.add_parser('register-runtime', help='Register a reviewed existing installation')
-    _runtime_arguments(register)
+    inspect = commands.add_parser('inspect-runtime', help='Verify a selected local manifest without executing it')
+    inspect.add_argument('--manifest', type=Path, required=True)
+    register = commands.add_parser('register-runtime', help='Register the exact explicitly reviewed local installation')
+    register.add_argument('--manifest', type=Path, required=True)
+    register.add_argument('--reviewed-sha256', required=True)
     register.add_argument('--name', required=True)
-    register.add_argument('--trust-runtime', action='store_true', help='Explicitly trust the exact inspected local code and model')
-    register.add_argument('--fingerprint', help='Exact fingerprint from inspect-runtime; required with --trust-runtime')
-    commands.add_parser('runtimes', help='List registered local installations and their trust status')
-    commands.add_parser('jobs', help='List saved transcription jobs')
-    submit = commands.add_parser('submit', help='Retain audio inputs and create a resumable job')
-    submit.add_argument('inputs', nargs='+', type=Path)
-    submit.add_argument('--profile', required=True)
-    submit.add_argument('--title', default='Transcription')
-    submit.add_argument('--recursive', action='store_true')
-    submit.add_argument('--language', default='auto')
-    submit.add_argument('--task', choices=('transcribe', 'translate'), default='transcribe',
-                        help='translate is speech translation into English only')
-    submit.add_argument('--device', choices=('cpu', 'cuda'), default='cpu')
-    submit.add_argument('--compute-type', choices=('int8','int8_float16','int8_float32','float16','float32'), default='int8')
-    submit.add_argument('--beam-size', type=int, default=1)
-    submit.add_argument('--parallel-files', type=int, default=1)
-    submit.add_argument('--multilingual', action='store_true')
-    submit.add_argument('--no-vad', action='store_true')
-    submit.add_argument('--format', action='append', choices=('txt','srt','vtt','json'), dest='formats')
-    submit.add_argument('--run', action='store_true', help='Explicitly start the saved job after retaining its inputs')
-    for name in ('status', 'run', 'resume', 'pause', 'cancel', 'continue'):
+    commands.add_parser('runtimes', help='List metadata of locally registered supplied-worker profiles')
+    commands.add_parser('jobs', help='List retained job metadata without opening original source locations')
+    for name, help_text in (
+        ('submit', 'Retain explicit input copies; launch only with --run'),
+        ('reprepare', 'Create a new job from retained inputs and a newly reviewed runtime')):
+        command = commands.add_parser(name, help=help_text)
+        if name == 'submit':
+            command.add_argument('inputs', nargs='+', type=Path)
+            command.add_argument('--recursive', action='store_true',
+                                 help='Allow explicitly selected folders to be scanned recursively')
+        else:
+            command.add_argument('job_id')
+        command.add_argument('--title')
+        command.add_argument('--run', action='store_true')
+        command.add_argument('--timeout', type=float, default=86400)
+        _runtime_arguments(command)
+        _settings_arguments(command)
+    for name in ('run', 'resume'):
+        command = commands.add_parser(name, help='Start a fresh controlled attempt from retained inputs')
+        command.add_argument('job_id')
+        command.add_argument('--timeout', type=float, default=86400)
+        _runtime_arguments(command)
+    for name in ('status', 'verify', 'outputs', 'pause', 'continue', 'cancel'):
         command = commands.add_parser(name)
-        command.add_argument('job_id', nargs='?' if name == 'run' else None)
-        if name in ('run', 'resume'):
-            command.add_argument('--runtime-manifest', type=Path)
-        if name == 'run':
-            legacy = command
-            selected = legacy.add_mutually_exclusive_group()
-            selected.add_argument('--input', action='append', type=Path)
-            selected.add_argument('--resume', dest='legacy_resume')
-            legacy.add_argument('--language', default='auto')
-            legacy.add_argument('--task', default='transcribe', choices=('transcribe', 'translate'))
-            legacy.add_argument('--device', default='cpu', choices=('cpu', 'cuda'))
-            legacy.add_argument('--compute-type', default='int8', choices=('int8','int8_float16','int8_float32','float16','float32'))
-            legacy.add_argument('--beam-size', type=int, default=5)
-            legacy.add_argument('--format', action='append', choices=('txt','srt','vtt','json'))
-            legacy.add_argument('--no-vad', action='store_true')
-            legacy.add_argument('--multilingual', action='store_true')
-            legacy.add_argument('--queue-only', action='store_true')
-    rebind = commands.add_parser('rebind-runtime', help='Choose a newly reviewed local installation after restore')
-    rebind.add_argument('job_id')
-    rebind.add_argument('--profile', required=True)
-    interrupted = commands.add_parser('acknowledge-interruption', help='Confirm the previous external worker has stopped')
-    interrupted.add_argument('job_id')
-    interrupted.add_argument('--worker-stopped', action='store_true')
-    read = commands.add_parser('read', help='Read a verified transcript or its separately saved edit')
+        command.add_argument('job_id')
+    read = commands.add_parser('read', help='Read one verified saved output without any model installation')
     read.add_argument('job_id')
-    read.add_argument('--source')
-    read.add_argument('--edited', action='store_true')
-    edit = commands.add_parser('save-edit', help='Save a separate UTF-8 transcript edit, preserving recognition and source')
+    read.add_argument('--output', help='Relative output path from outputs; defaults only when exactly one TXT exists')
+    read.add_argument('--plain', action='store_true')
+    edit = commands.add_parser('save-edit', help='Create a separate current reading project; keep the transcript immutable')
     edit.add_argument('job_id')
-    edit.add_argument('--source', required=True)
+    edit.add_argument('--output')
     edit.add_argument('--text-file', type=Path, required=True)
-    export = commands.add_parser('export', help='Write new checked TXT/SRT/VTT/JSON files with provenance')
+    export = commands.add_parser('export', help='Export exact saved formats to a new directory, with provenance')
     export.add_argument('job_id')
     export.add_argument('--output', type=Path, required=True)
-    export.add_argument('--format', action='append', choices=('txt','srt','vtt','json'), dest='formats')
-    export.add_argument('--without-edits', action='store_true')
+    export.add_argument('--format', dest='formats', action='append', choices=_FORMATS)
+    export_edit = commands.add_parser('export-edit', help='Export an explicitly selected reading project as UTF-8')
+    export_edit.add_argument('project_id')
+    export_edit.add_argument('--output', type=Path, required=True)
+    return parser
+
+
+def _validate_arguments(parser, args):
+    if hasattr(args, 'timeout') and (not math.isfinite(args.timeout) or not 1 <= args.timeout <= 604800):
+        parser.error('--timeout must be between one second and seven days.')
+    fingerprint = getattr(args, 'reviewed_sha256', None)
+    if fingerprint is not None and _HASH.fullmatch(fingerprint) is None:
+        parser.error('--reviewed-sha256 needs exactly 64 lowercase hexadecimal characters.')
+    if args.command in ('submit', 'reprepare', 'run', 'resume'):
+        if args.manifest is not None and fingerprint is None:
+            parser.error('--manifest requires the exact --reviewed-sha256 from inspect-runtime.')
+        if args.profile is not None and fingerprint is not None:
+            parser.error('A saved --profile already supplies its exact pin; omit --reviewed-sha256.')
+    if args.command in ('submit', 'reprepare'):
+        try:
+            _settings(args)
+        except ValueError as error:
+            parser.error(str(error))
+    if getattr(args, 'formats', None) is not None and len(set(args.formats)) != len(args.formats):
+        parser.error('Choose each output format once.')
+
+
+@installed_entrypoint()
+def main(argv=None):
+    parser = _parser()
     args = parser.parse_args(argv)
-    if args.command == 'register-runtime' and args.trust_runtime and not args.fingerprint:
-        parser.error('--trust-runtime requires the exact --fingerprint printed by inspect-runtime.')
-    def progress(value):
-        print(json.dumps(value, ensure_ascii=False, allow_nan=False), file=sys.stderr, flush=True)
-    legacy_run = args.command == 'run' and (args.input is not None or args.legacy_resume is not None)
-    if args.command == 'run':
-        if legacy_run and (args.job_id is not None or args.runtime_manifest is None):
-            parser.error('Manifest execution requires --runtime-manifest and exactly one --input or --resume; do not mix a positional job ID.')
-        if not legacy_run and args.job_id is None:
-            parser.error('Choose a saved profile job ID, or an explicit manifest run.')
-        if not legacy_run and args.runtime_manifest is not None and len(args.job_id) != 64:
-            parser.error('Profile jobs use their saved reviewed profile; use rebind-runtime explicitly to change it.')
-    job_id = None
+    _validate_arguments(parser, args)
+    job_id = getattr(args, 'job_id', None)
     try:
-        if args.command == 'draft-runtime':
-            from .audio.supplied_runtime_manifest import write_draft_manifest
-            result = write_draft_manifest(args.output, python=args.python, worker=args.worker,
-                runtime_directory=args.runtime_directory, models_directory=args.models_directory, model=args.model)
-            print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        with _cancellation() as cancelled:
+            root = local_path(args.data_dir)
+            service = TranscriptionService(root)
+            store = EngineProfileStore(root)
+            result = None
+            if args.command == 'inspect-runtime':
+                result = _runtime_report(store.inspect(args.manifest, engine='supplied-whisper', cancelled=cancelled))
+            elif args.command == 'register-runtime':
+                reviewed = store.inspect(args.manifest, expected_sha256=args.reviewed_sha256,
+                                         engine='supplied-whisper', cancelled=cancelled)
+                profile = store.register(reviewed.manifest.path, name=args.name,
+                    expected_sha256=args.reviewed_sha256, cancelled=cancelled)
+                result = dict(id=profile.id, name=profile.name, engine=profile.engine,
+                              manifest_sha256=profile.manifest_sha256, enabled=profile.enabled, executed=False)
+            elif args.command == 'runtimes':
+                result = [dict(id=row.id, name=row.name, engine=row.engine,
+                    manifest_sha256=row.manifest_sha256, enabled=row.enabled, quality='NOT_QUALIFIED')
+                    for row in store.snapshot().profiles if row.engine == 'supplied-whisper']
+            elif args.command == 'jobs':
+                result = list(service.jobs(cancelled=cancelled))
+            elif args.command in ('submit', 'reprepare', 'run', 'resume'):
+                manifest = _selected_runtime(store, args, cancelled)
+                if args.command in ('submit', 'reprepare'):
+                    previous = None
+                    if args.command == 'submit':
+                        if not args.recursive and any(path.is_dir() for path in args.inputs):
+                            raise ValueError('A selected folder requires explicit --recursive.')
+                        sources = args.inputs
+                    else:
+                        previous = service.definition(job_id, cancelled=cancelled)
+                        job = service._job(job_id)
+                        sources = [job / row['path'] for row in previous['inputs']]
+                    settings = _settings(args, base=None if previous is None else previous['settings'],
+                                         model=manifest.settings.get('model'))
+                    job_id = service.prepare(sources, manifest.path, settings,
+                        title=(args.title if args.title is not None else
+                               ('Local transcription' if previous is None else previous['title'])),
+                        expected_manifest_sha256=manifest.manifest_sha256, cancelled=cancelled)
+                    # Acknowledgement is emitted immediately after durable prepare, before any later read/run.
+                    result = dict(status='prepared', id=job_id, executed=False)
+                    _write(dict(prepared_job=job_id), stream=sys.stderr)
+                if args.command in ('run', 'resume') or args.run:
+                    definition = service.definition(job_id, cancelled=cancelled)
+                    if manifest.manifest_sha256 != definition['runtime_manifest_sha256']:
+                        raise ValueError('The selected runtime differs from this immutable job. Use reprepare for a new job.')
+                    def progress(done, total, phase):
+                        _write(dict(job_id=job_id, done=done, total=total, phase=phase), stream=sys.stderr)
+                    result = service.run(job_id, manifest.path, timeout=args.timeout,
+                                         cancelled=cancelled, progress=progress)
+            elif args.command == 'status':
+                result = _status(service, job_id)
+            elif args.command in ('verify', 'outputs'):
+                summary = service.completed(job_id, cancelled=cancelled)
+                result = summary if args.command == 'verify' else dict(id=job_id, outputs=summary['outputs'],
+                    completion_sha256=summary['completion_sha256'], historical=True,
+                    runtime_current_verified=False)
+            elif args.command in ('pause', 'continue', 'cancel'):
+                action = {'pause': 'pause', 'continue': 'resume', 'cancel': 'stop'}[args.command]
+                service.control(job_id, action)
+                result = dict(id=job_id, requested=args.command, acknowledged=False,
+                    note='Control requested. The owned worker acknowledges only at its checked boundaries.')
+            elif args.command in ('read', 'save-edit'):
+                chosen = _selected_output(service, job_id, args.output, cancelled)
+                project = service.reading_copy(job_id, chosen, cancelled=cancelled)
+                if args.command == 'read':
+                    if args.plain:
+                        print(project.original_text, end='')
+                        return 0
+                    result = dict(id=job_id, output=chosen, text=project.original_text, historical=True,
+                                  runtime_current_verified=False, citation_authority=False)
+                else:
+                    from .reader.narration import NarrationStore, revise
+                    text = _edit_text(args.text_file, cancelled)
+                    project = revise(project, text, label='Explicit transcription reading edit')
+                    check_cancelled(cancelled)
+                    checksum = NarrationStore(root).save(project)
+                    result = dict(status='saved', project_id=project.id, sha256=checksum,
+                                  source_job=job_id, source_output=chosen, citation_authority=False)
+            elif args.command == 'export':
+                from .transcription_exports import export_results
+                result = export_results(service, job_id, args.output, formats=args.formats, cancelled=cancelled)
+            else:
+                from .reader.narration import NarrationStore, protect_original_path
+                from .research.export_file import write_export
+                project, _ = NarrationStore(root).load(args.project_id)
+                protect_original_path(project.original_path, args.output)
+                check_cancelled(cancelled)
+                receipt = write_export(args.output, project.current_text, private_root=root,
+                                       require_absent=True, cancelled=cancelled)
+                result = dict(status='complete', path=str(receipt.path), cleanup_warning=receipt.cleanup_warning)
+            _write(result)
             return 0
-        from .application import LibraryApp
-        from .operations import ResourceBroker
-        from .transcription import TranscriptionService
-        app = LibraryApp(data_directory(args.data_dir))
-        from .audio.transcription import SuppliedWhisperRuntime, TranscriptionSettings
-        manifest = getattr(args, 'runtime_manifest', None)
-        runtime = SuppliedWhisperRuntime(manifest) if manifest is not None else None
-        service = TranscriptionService(app.root / 'state' / 'transcription', runtime,
-            broker=ResourceBroker.for_app(app.root))
-        if legacy_run:
-            if args.legacy_resume:
-                job_id = args.legacy_resume
-                service.control(job_id, 'run')
-            else:
-                options = TranscriptionSettings(language=args.language, task=args.task,
-                    beam_size=args.beam_size, vad_filter=not args.no_vad,
-                    multilingual=args.multilingual, device=args.device, compute_type=args.compute_type)
-                job_id = service.create(args.input, settings=options, formats=args.format or ('txt','srt','vtt','json'))
-            print('Transcription job: ' + job_id, file=sys.stderr, flush=True)
-            result = service.load(job_id) if args.queue_only else service.run(job_id,
-                on_status=lambda message: print(message, file=sys.stderr, flush=True))
-            result = {**result, 'output_directory': str(service.root / job_id / 'outputs')}
-        elif args.command == 'inspect-runtime':
-            result = service.inspect_runtime(args.python, args.worker, args.model, progress=progress)
-        elif args.command == 'register-runtime':
-            result = service.register_runtime(args.name, args.python, args.worker, args.model,
-                owner_trusted=args.trust_runtime, expected_fingerprint=args.fingerprint, progress=progress)
-        elif args.command == 'runtimes':
-            result = service.list_runtimes()
-        elif args.command == 'jobs':
-            result = service.list_jobs()
-        elif args.command == 'submit':
-            formats = set(args.formats or ('txt','srt','vtt','json'))
-            options = dict(language=args.language, task=args.task, device=args.device,
-                compute_type=args.compute_type, beam_size=args.beam_size, parallel_files=args.parallel_files,
-                multilingual=args.multilingual, vad_filter=not args.no_vad,
-                **{'output_' + name: name in formats for name in ('txt','srt','vtt','json')})
-            result = service.create_job(args.profile, args.inputs, settings=options,
-                title=args.title, recursive=args.recursive, progress=progress)
-            job_id = result['id']
-            print('Saved transcription job: ' + job_id, file=sys.stderr, flush=True)
-            if args.run:
-                result = service.run(job_id, progress=progress)
-        else:
-            job_id = args.job_id
-            if args.command == 'status':
-                result = service.load(job_id)
-            elif args.command in ('run','resume'):
-                result = getattr(service, args.command)(job_id, progress=progress)
-            elif args.command in ('pause', 'cancel') and service._legacy_id(job_id):
-                service.control(job_id, args.command)
-                result = {'id': job_id, 'control_requested': args.command,
-                          'status': service.load(job_id)['status']}
-            elif args.command in ('pause','cancel','continue'):
-                result = getattr(service, 'continue_job' if args.command == 'continue' else args.command)(job_id)
-            elif args.command == 'rebind-runtime':
-                result = service.rebind_runtime(job_id, args.profile)
-            elif args.command == 'acknowledge-interruption':
-                result = service.acknowledge_interruption(job_id, worker_stopped=args.worker_stopped)
-            elif args.command == 'read':
-                result = service.read_transcript(job_id, args.source, edited=args.edited)
-            elif args.command == 'save-edit':
-                from .transcription.runtime import read_file_bytes
-                raw = read_file_bytes(args.text_file, maximum=16 * 1024**2)
-                result = service.save_edit(job_id, args.source, raw.decode('utf-8-sig'))
-            else:
-                result = service.export(job_id, args.output,
-                    formats=tuple(dict.fromkeys(args.formats)) if args.formats else None,
-                    include_edits=not args.without_edits)
-        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
-        executed = (args.command in ('run', 'resume') or args.command == 'submit' and args.run) and not (
-            legacy_run and args.queue_only)
-        if executed and result.get('status') != 'complete':
-            return 1
-        return 0
-    except KeyboardInterrupt:
-        if args.command == 'draft-runtime':
-            print('Runtime manifest inspection interrupted; any draft remains unapproved. '
-                  'No transcription job was created.', file=sys.stderr)
-        else:
-            print('Transcription interrupted. Retained inputs and accepted results remain available.' +
-                  (f' Saved job: {job_id}' if job_id else ''), file=sys.stderr)
+    except (KeyboardInterrupt, InterruptedError, ResourceCancelled):
+        _write(dict(status='interrupted', job_id=job_id,
+            message='Retained inputs and accepted results remain available.'), stream=sys.stderr)
         return 130
-    except (ValueError, TypeError, OSError, RuntimeError) as exc:
-        print('Transcription: ' + str(exc), file=sys.stderr)
+    except (OSError, ValueError, RuntimeError) as error:
+        from .transcription_exports import PublishedExportError
+        value = dict(status='error', job_id=job_id, message=str(error))
+        if isinstance(error, PublishedExportError):
+            value.update(status='published_durability_unconfirmed', path=str(error.destination))
+        _write(value, stream=sys.stderr)
         return 1
 
 

@@ -17,25 +17,16 @@ def batch_summary(batch):
     detail = ', '.join(f'{counts.get(key, 0)} {label}' for key, label in labels if counts.get(key, 0))
     summary = f'{batch.get("total", len(batch.get("rows", ())))} files: {detail or "none"}.'
     scan = batch.get('scan')
-    if scan is not None:
-        cursor = scan.get('cursor', {})
-        complete = scan.get('complete', cursor.get('complete', False))
-        planned = scan.get('planned', cursor.get('planned'))
-        summary = f'Scan page {scan["page"] + 1}. ' + summary
-        if planned is not None:
-            summary += f' {planned} source rows reviewed across saved pages.'
-        if scan.get('review_required'):
-            summary += ' External scan continuation needs a fresh source selection after restore.'
-        elif not complete:
-            summary += ' More source entries remain. Choose Continue source scan to review the next page.'
+    if isinstance(scan, dict):
+        summary += (f' Scan page {scan["page"]}: {scan["scanned_entries"]} directory entries checked; '
+                    f'{scan["examined_files"]} supported files examined. ')
+        if scan['next_cursor'] is None:
+            summary += 'Selected folder scan complete.'
+        elif not scan['resumable']:
+            summary += ('Archived folder continuation is inactive. Saved next pages can be opened; '
+                        'select roots again before scanning new external files.')
         else:
-            summary += ' The selected source traversal is complete.'
-        if not scan.get('classification_complete', True):
-            summary += ' Some duplicate checks were paused; the catalog is checked before import.'
-    if batch.get('version') == 3 and 'import_budget' in batch:
-        from ..ingest.resource_budget import ImportBudget
-        from .import_resources import profile_summary
-        summary += ' ' + profile_summary(ImportBudget.from_dict(batch['import_budget']))
+            summary += 'More entries may remain. Choose Continue folder scan to save the next page.'
     return summary
 
 
@@ -101,18 +92,6 @@ def batch_report(batch):
 
 class ImportCenterActions:
     """Handlers separated from native construction for meaningful event tests."""
-    def _ui_alive(self):
-        return (not self.closed and getattr(self, '_native_alive', True)
-                and not getattr(self.frame, '_closing', False))
-
-    def _dispose(self):
-        if self.closed and not getattr(self, '_native_alive', True):
-            return
-        self._native_alive = False
-        self.closed = True
-        if self.busy and getattr(self, '_job_token', None) is not None and self.frame.working:
-            self.frame.cancel_event.set()
-
     def _bound(self):
         if (self.closed or getattr(self.frame, '_closing', False)
                 or self.frame.library is not self.library):
@@ -120,16 +99,23 @@ class ImportCenterActions:
         with self.library.read(self.workspace):
             pass
 
+    def _native_alive(self):
+        return not self.closed and bool(self) and not self.IsBeingDeleted()
+
+    def _withdraw(self):
+        self.closed = True
+        cancellation = getattr(self, '_historical_cancel', None)
+        if cancellation is not None:
+            cancellation.set()
+
     def report(self, text, *, focus=True):
-        if not self._ui_alive():
+        if not self._native_alive():
             return
         self.status.SetValue(text)
         if focus:
             self.status.SetFocus()
 
     def refresh(self, event=None, *, selected=None):
-        if not self._ui_alive():
-            return
         if self.busy:
             return
         try:
@@ -147,10 +133,9 @@ class ImportCenterActions:
             self.rows.SetItems([])
             self.details.SetValue('')
             self.report(str(exc))
+        self._scan_controls()
 
     def select_batch(self, event=None):
-        if not self._ui_alive():
-            return
         if self.busy:
             return
         try:
@@ -161,6 +146,7 @@ class ImportCenterActions:
                 self.rows.SetItems([])
                 self.details.SetValue('')
                 self.report('No saved import batches. Choose Add files or Add folder.', focus=False)
+                self._scan_controls()
                 return
             self._display(self.library.import_batch(self.workspace,
                                                     self.summaries[index]['batch_id']))
@@ -169,37 +155,43 @@ class ImportCenterActions:
             self.rows.SetItems([])
             self.details.SetValue('')
             self.report(str(exc))
+        self._scan_controls()
 
     def _display(self, batch):
-        if not self._ui_alive():
-            return
         selected = self.rows.GetSelection()
+        old = self.batch or {}
+        old_rows = old.get('rows', ())
+        selected_id = (old_rows[selected]['row_id'] if old.get('batch_id') == batch.get('batch_id')
+                       and 0 <= selected < len(old_rows) else None)
         self.batch = batch
         self.rows.SetItems([f'{i}. {readable(row["file"])} — {row["state"].replace("_", " ")}'
                            for i, row in enumerate(batch['rows'], 1)])
-        self.rows.SetSelection(min(max(selected, 0), len(batch['rows']) - 1))
+        position = next((index for index, row in enumerate(batch['rows'])
+                         if row['row_id'] == selected_id), 0 if batch['rows'] else -1)
+        self.rows.SetSelection(position)
         self.select_row()
         self.report(batch_summary(batch), focus=False)
+        self._scan_controls()
+
+    def _scan_controls(self):
+        control = getattr(self, 'continue_folder', None)
+        if control is not None:
+            scan = (self.batch or {}).get('scan') or {}
+            if not self.busy and scan.get('next_cursor') is not None:
+                control.Enable()
+            else:
+                control.Disable()
 
     def select_row(self, event=None):
-        if not self._ui_alive():
-            return
         index = self.rows.GetSelection()
         rows = (self.batch or {}).get('rows', ())
         self.details.SetValue(row_details(rows[index]) if 0 <= index < len(rows) else '')
 
     def _job(self, title, operation, done, *, token=None, planning=False):
-        if not self._ui_alive():
-            return
-        pending = getattr(self, '_cleanup_owner', None)
-        if pending is not None:
-            if not pending.quiescent:
-                self.report('Native import cleanup is still pending. Wait for the same owner before starting another operation.')
-                return
-            self._cleanup_owner = None
         if self.busy or self.frame.working:
             self.report('An operation is already running. Wait or choose Cancel operation.')
             return
+        library, workspace, root = self.library, self.workspace, self.library.root
         self.busy = True
         token = token if token is not None else object()
         self._job_token = token
@@ -210,18 +202,17 @@ class ImportCenterActions:
         self.report(title + '…')
 
         def finish(value=None, error=None):
-            if self._job_token is not token:
+            if self._job_token is not token or not self._native_alive():
                 return
-            self._job_token = None
             self.busy = False
-            from ..audio.models import AudioCleanupPending
-            if isinstance(error, AudioCleanupPending):
-                self._cleanup_owner = error.cleanup_owner
-            if not self._ui_alive():
-                return
             for control in self.mutable:
                 control.Enable()
             self.cancel.Disable()
+            if (getattr(self.frame, '_closing', False) or self.frame.library is not library
+                    or self.library is not library or self.workspace != workspace
+                    or library.root != root):
+                self.report('The library folder changed. Reopen Import Center.')
+                return
             if error is not None:
                 self.report(f'{title}: {error}')
             else:
@@ -230,39 +221,27 @@ class ImportCenterActions:
                     done(value)
                 except Exception as exc:
                     self.report(str(exc))
-
-        def work():
-            # Check only captured Python ownership on the worker thread.
-            # Returning a saved plan/result is not revoked by a later UI close.
-            self._bound()
-            if self._job_token is not token:
-                raise InterruptedError('The import window no longer owns this work.')
-            return operation()
+            if (self._native_alive() and not getattr(self.frame, '_closing', False)
+                    and self.frame.library is self.library):
+                self._scan_controls()
 
         try:
-            self.frame.run_job(title, work, lambda value: finish(value),
+            self.frame.run_job(title, operation, lambda value: finish(value),
                                failed=lambda exc: finish(error=exc))
-            if self.busy and not self.frame.working:
-                finish(error=RuntimeError('The Desktop queue did not admit this import operation. Retry explicitly.'))
-        except (Exception, KeyboardInterrupt) as exc:
+        except Exception as exc:
             finish(error=exc)
 
-    def _scan_options(self):
-        from ..ingest.batch_scan import scan_page_limits
-        return scan_page_limits(max_files=int(self.page_files.GetValue()),
-            max_entries=int(self.page_entries.GetValue()), timeout=float(self.page_seconds.GetValue()))
-
-    def plan(self, paths):
+    def plan(self, paths, *, paged=False):
+        from dataclasses import replace
+        from ..extract.page_ocr import Config
         self._bound()
-        selected = tuple(paths)
-        limits = self._scan_options()
-        from ..ingest.resource_budget import checked_budget
-        import_budget = checked_budget(getattr(self, 'import_budget', None))
         index = self.collection.GetSelection()
-        if not 0 <= index < len(self.collection_ids):
+        if not 0 <= index < len(self.collection_ids) or not isinstance(self.ocr_config, Config):
             raise ValueError('Choose a destination collection and text recognition languages.')
-        config = self._new_plan_ocr_config()
         collections = () if self.collection_ids[index] is None else (self.collection_ids[index],)
+        # Capture a complete immutable choice. Later model-dialog changes affect
+        # new plans only; durable existing plans keep their original settings.
+        config = replace(self.ocr_config)
         recursive = self.recursive.GetValue()
 
         def done(batch):
@@ -270,100 +249,47 @@ class ImportCenterActions:
             self.report('Plan saved. ' + batch_summary(batch) +
                         ' Review the files, exclude any you do not want, then choose Start queued files.')
 
-        def operation():
-            self._bound()
-            return self.library.plan_import_page(self.workspace, selected, collections=collections,
-                recursive=recursive, config=config, cancelled=self.frame.cancel_event.is_set,
-                import_budget=import_budget, **limits)
-        self._job('Checking the next source page and duplicates', operation, done, planning=True)
+        self._paged_planning = bool(paged)
+        if paged:
+            file_budget = self.scan_files.GetValue()
+            timeout = self.scan_timeout.GetValue()
+            if type(file_budget) is not int or not 1 <= file_budget <= 5000:
+                raise ValueError('Choose between 1 and 5000 supported files per scan page.')
+            if type(timeout) is not int or not 1 <= timeout <= 3600:
+                raise ValueError('Choose between 1 and 3600 seconds per scan page.')
+            self._job('Checking the first folder scan page',
+                lambda: self.library.plan_import_batch_page(self.workspace, paths,
+                    collections=collections, recursive=recursive, config=config,
+                    file_budget=file_budget, timeout=timeout,
+                    cancelled=self.frame.cancel_event.is_set), done, planning=True)
+        else:
+            self._job('Checking files and duplicates', lambda: self.library.plan_import_batch(
+                self.workspace, paths, collections=collections, recursive=recursive, config=config,
+                cancelled=self.frame.cancel_event.is_set), done, planning=True)
 
-    def continue_scan(self, event=None):
-        try:
-            self._bound()
-            if self.batch is None or self.batch.get('version') not in (2, 3):
-                raise ValueError('Choose a saved scan page, or select source folders for a new paged scan.')
-            batch_id = self.batch['batch_id']
-            limits = self._scan_options()
-            def operation():
-                self._bound()
-                return self.library.continue_import_scan(self.workspace, batch_id,
-                    cancelled=self.frame.cancel_event.is_set, **limits)
-            def done(batch):
-                self.refresh(selected=batch['batch_id'])
-                self.report('Scan page saved. ' + batch_summary(batch)
-                            + ' Review this page before choosing Start queued files.')
-            self._job('Continuing the saved source scan', operation, done, planning=True)
-        except Exception as exc:
-            self.report(str(exc))
-
-    def choose_resources(self, event=None):
-        from .import_resources import choose_import_resources, profile_summary
-        if self.busy or self.frame.working:
-            self.report('Wait for the current operation before choosing new import allowances.')
-            return
-        try:
-            self._bound()
-            accepted, chosen = choose_import_resources(self, getattr(self, 'import_budget', None))
-            self._bound()
-            if accepted:
-                self.import_budget = chosen
-                self.resource_summary.SetValue(profile_summary(chosen))
-                self.report('Future import plans will use these reviewed allowances. ' + profile_summary(chosen))
-        except (Exception, KeyboardInterrupt) as exc:
-            self.report(str(exc))
-
-    def _new_plan_ocr_config(self):
+    def choose_languages(self, event=None):
+        from .ocr_options import choose_model_config, config_summary
         from ..extract.page_ocr import Config
-        from .ocr_options import LANGUAGES
-        language = self.languages.GetSelection()
-        if 0 <= language < len(LANGUAGES):
-            return Config(languages=LANGUAGES[language][1])
-        custom = getattr(self, 'custom_ocr_config', None)
-        if language == len(LANGUAGES) and isinstance(custom, Config):
-            return custom
-        raise ValueError('Choose a destination collection and text recognition languages.')
-
-    def choose_ocr_models(self, event=None):
-        """Change only the explicit settings captured by future import plans."""
-        from ..extract.page_ocr import Config
-        from .ocr_options import LANGUAGES
-        from .ocr_selection import choose_model_config
-        if self.busy or self.frame.working:
-            self.report('An operation is already running. Wait or choose Cancel operation.')
-            return
         try:
             self._bound()
-            try:
-                initial = self._new_plan_ocr_config()
-            except ValueError:
-                initial = Config()
-            chosen = choose_model_config(self, initial=initial)
-            if chosen is None:
+            if self.busy or self.frame.working:
+                raise ValueError('Wait for the current operation before changing recognition models.')
+            config = choose_model_config(self, self.ocr_config, preset_root=self.library.root)
+            if config is None:
                 return
-            if not isinstance(chosen, Config):
+            if not isinstance(config, Config):
                 raise ValueError('The OCR model selection did not return valid import settings.')
             self._bound()
             if self.busy or self.frame.working:
-                raise ValueError('An import operation started. Choose model settings when it finishes.')
-            profile = {'installed': 'Installed', 'fast': 'Fast', 'best': 'Best'}[chosen.model_profile]
-            identifiers = chosen.languages.split('+')
-            preview = ', '.join(identifiers[:6])
-            if len(identifiers) > 6:
-                preview += f'; {len(identifiers) - 6} more'
-            label = f'Custom — {profile}: {preview}'
-            self.languages.SetItems([text for text, _ in LANGUAGES] + [label])
-            self.languages.SetSelection(len(LANGUAGES))
-            self.custom_ocr_config = chosen
-            orientation = 'on' if chosen.orientation else 'off'
-            self.report(f'OCR settings for new plans: {profile}; {", ".join(identifiers)}. '
-                        f'Page orientation detection: {orientation}. '
-                        f'Automatic language/region review: {"on" if chosen.automatic_languages else "off"}.')
+                raise ValueError('An import operation started. Change recognition settings when it finishes.')
+            self.ocr_config = config
+            self.languages.SetValue(config_summary(config))
+            self.report('New plans will use ' + config_summary(config) +
+                        '. Existing saved plans keep their previous settings.')
         except Exception as exc:
             self.report(str(exc))
 
     def add_files(self, event=None):
-        if not self._ui_alive():
-            return
         import wx
         dialog = wx.FileDialog(self, 'Select books for an import plan',
             wildcard=file_dialog_wildcard(),
@@ -378,9 +304,116 @@ class ImportCenterActions:
             except Exception as exc:
                 self.report(str(exc))
 
+    def import_streamed_text(self, path):
+        """Explicit single-source action; the ordinary batch defaults stay put."""
+        from dataclasses import replace
+        from ..ingest.streamed_text import TextProfile
+        self._bound()
+        maximum = self.stream_mib.GetValue()
+        if type(maximum) is not int or not 1 <= maximum <= 128:
+            raise ValueError('Choose a streamed source allowance from 1 through 128 MiB.')
+        index = self.collection.GetSelection()
+        if not 0 <= index < len(self.collection_ids):
+            raise ValueError('Choose the destination for this source.')
+        collections = () if self.collection_ids[index] is None else (self.collection_ids[index],)
+        profile, config = TextProfile(maximum * 1024**2), replace(self.ocr_config)
+        library, workspace = self.library, self.workspace
+        def operation():
+            self._bound()
+            return library.import_file(workspace, path, source_profile=profile,
+                collections=collections, config=config, timeout=180,
+                cancelled=self.frame.cancel_event.is_set)
+        def done(result):
+            if result.get('state') == 'complete':
+                if self.frame.book is not None:
+                    self.frame.book.GetPage(1).refresh()
+                self.report(f'Streamed text imported: {result["completed"]} exact logical fragments. '
+                            'Original bytes are retained; these locations are unpaginated.')
+            else:
+                self.report('Streamed text request: ' + readable(result.get('state', 'failed')) + '. '
+                    + readable(result.get('message', '')) +
+                    ' Close Import Center and choose Library, Resume interrupted import. '
+                    'The saved request keeps its original byte allowance.')
+        self._job('Importing selected streamed UTF-8 text', operation, done)
+
+    def choose_streamed_text(self, event=None):
+        import wx
+        try:
+            self._bound()
+            if self.busy or self.frame.working:
+                raise ValueError('Wait or cancel the current operation before selecting another source.')
+            dialog = wx.FileDialog(self, 'Import a selected large UTF-8 text',
+                wildcard='UTF-8 text (*.txt)|*.txt', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            try:
+                path = dialog.GetPath() if dialog.ShowModal() == wx.ID_OK else None
+            finally:
+                dialog.Destroy()
+            if path:
+                self.import_streamed_text(path)
+        except Exception as exc:
+            self.report(str(exc))
+
+    def import_large_source(self, path):
+        """Freeze one explicit large TXT/PDF profile before queueing its worker."""
+        from dataclasses import replace
+        from ..ingest.source_profiles import LargeTextProfile, PdfProfile
+        self._bound()
+        kind, maximum, timeout = (self.large_kind.GetSelection(), self.large_mib.GetValue(),
+                                  self.large_timeout.GetValue())
+        if (type(kind) is not int or kind not in (0, 1) or type(maximum) is not int
+                or not 1 <= maximum <= 4096 or type(timeout) is not int or not 30 <= timeout <= 7200):
+            raise ValueError('Choose a TXT/PDF profile, 1–4096 MiB original allowance and 30–7200 seconds.')
+        profile = (LargeTextProfile if kind == 0 else PdfProfile)(maximum * 1024**2)
+        from pathlib import Path
+        if Path(path).suffix.casefold() != profile.suffix:
+            raise ValueError('The selected original must match the displayed TXT/PDF profile.')
+        index = self.collection.GetSelection()
+        if not 0 <= index < len(self.collection_ids):
+            raise ValueError('Choose the destination for this source.')
+        collections = () if self.collection_ids[index] is None else (self.collection_ids[index],)
+        library, workspace, config = self.library, self.workspace, replace(self.ocr_config)
+        def operation():
+            self._bound()
+            return library.import_file(workspace, path, source_profile=profile,
+                collections=collections, config=config, timeout=timeout,
+                cancelled=self.frame.cancel_event.is_set)
+        def done(result):
+            if result.get('state') == 'complete':
+                if self.frame.book is not None:
+                    self.frame.book.GetPage(1).refresh()
+                unit = 'exact unpaginated logical fragments' if kind == 0 else 'original physical PDF pages'
+                self.report(f'Imported {result["completed"]} {unit}. Original bytes are retained. '
+                    'PDF/OCR quotation approval remains separate. Use the large-library backup profile '
+                    'for this explicitly selected large-source request and its saved checkpoints.')
+            else:
+                self.report('Large original request: ' + readable(result.get('state', 'failed')) + '. '
+                    + readable(result.get('message', '')) +
+                    ' Close Import Center and choose Library, Resume interrupted import. '
+                    'The request retains its selected format, byte allowance and existing checkpoints.')
+        self._job('Importing the selected large original', operation, done)
+
+    def choose_large_source(self, event=None):
+        import wx
+        try:
+            self._bound()
+            if self.busy or self.frame.working:
+                raise ValueError('Wait or cancel the current operation before choosing another original.')
+            kind = self.large_kind.GetSelection()
+            if kind not in (0, 1):
+                raise ValueError('Choose the TXT or PDF large-source profile.')
+            wildcard = 'UTF-8 text (*.txt)|*.txt' if kind == 0 else 'PDF originals (*.pdf)|*.pdf'
+            dialog = wx.FileDialog(self, 'Import with the explicit large-original profile',
+                                   wildcard=wildcard, style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+            try:
+                path = dialog.GetPath() if dialog.ShowModal() == wx.ID_OK else None
+            finally:
+                dialog.Destroy()
+            if path:
+                self.import_large_source(path)
+        except Exception as exc:
+            self.report(str(exc))
+
     def add_folder(self, event=None):
-        if not self._ui_alive():
-            return
         import wx
         dialog = wx.DirDialog(self, 'Select a folder of books', style=wx.DD_DIR_MUST_EXIST)
         try:
@@ -393,21 +426,63 @@ class ImportCenterActions:
             except Exception as exc:
                 self.report(str(exc))
 
+    def add_folder_page(self, event=None):
+        import wx
+        dialog = wx.DirDialog(self, 'Select roots for a first bounded folder scan page',
+                              style=wx.DD_DIR_MUST_EXIST)
+        try:
+            path = dialog.GetPath() if dialog.ShowModal() == wx.ID_OK else None
+        finally:
+            dialog.Destroy()
+        if path:
+            try:
+                self.plan((path,), paged=True)
+            except Exception as exc:
+                self.report(str(exc))
+
+    def continue_scan(self, event=None):
+        try:
+            self._bound()
+            if self.batch is None or self.batch.get('version') not in (2, 3):
+                raise ValueError('Choose a saved bounded folder scan page first.')
+            scan = self.batch['scan']
+            if scan['next_cursor'] is None:
+                raise ValueError('The selected folder scan is complete.')
+            batch_id = self.batch['batch_id']
+            file_budget = self.scan_files.GetValue()
+            timeout = self.scan_timeout.GetValue()
+            if type(file_budget) is not int or not 1 <= file_budget <= 5000:
+                raise ValueError('Choose between 1 and 5000 supported files per scan page.')
+            if type(timeout) is not int or not 1 <= timeout <= 3600:
+                raise ValueError('Choose between 1 and 3600 seconds per scan page.')
+            self._paged_planning = True
+            def done(batch):
+                self.refresh(selected=batch['batch_id'])
+                self.report('Scan page saved or reopened. ' + batch_summary(batch) +
+                            ' Review this page, then start its queued files when ready.')
+            self._job('Opening or checking the next folder scan page',
+                lambda: self.library.continue_import_scan(self.workspace, batch_id,
+                    file_budget=file_budget, timeout=timeout, cancelled=self.frame.cancel_event.is_set),
+                done, planning=True)
+        except Exception as exc:
+            self.report(str(exc))
+
     def run(self, event=None, *, retry=False):
         try:
             self._bound()
             if self.batch is None:
                 raise ValueError('Select a saved import batch first.')
             batch_id = self.batch['batch_id']
-            max_items = int(self.slice_items.GetValue())
-            if not 1 <= max_items <= 1000:
-                raise ValueError('Choose between 1 and 1000 queued rows for this explicit work slice.')
             token = object()
 
             def progress(batch):
+                from ..progress import batch_progress, current_progress
+                reporter = current_progress()
+                if reporter is not None:
+                    batch_progress(reporter, batch)
                 import wx
                 def apply():
-                    if (self._ui_alive() and self.busy and self.frame.library is self.library
+                    if (self._native_alive() and self.busy and self.frame.library is self.library
                             and getattr(self, '_job_token', None) is token
                             and batch.get('batch_id') == batch_id):
                         self._display(batch)
@@ -423,7 +498,7 @@ class ImportCenterActions:
 
             self._job('Importing saved batch', lambda: self.library.run_import_batch(
                 self.workspace, batch_id, cancelled=self.frame.cancel_event.is_set,
-                retry_failed=retry, progress=progress, max_items=max_items), done, token=token)
+                retry_failed=retry, progress=progress), done, token=token)
         except Exception as exc:
             self.report(str(exc))
 
@@ -445,7 +520,7 @@ class ImportCenterActions:
     def save_report(self, event=None):
         import wx
         from ..research.export_file import write_export, export_completion
-        from .research_actions import NativeDialogs
+        from .export_destination import approve_export_destination
         try:
             self._bound()
             if self.batch is None:
@@ -459,9 +534,10 @@ class ImportCenterActions:
                 dialog.Destroy()
             if path:
                 self._bound()
-                approval = NativeDialogs().approve_export(self, path, private_root=self.library.root, wx_module=wx)
+                approval = approve_export_destination(self, path, private_root=self.library.root)
                 if approval is None:
                     return
+                self._bound()
                 self._bound()
                 receipt = write_export(path, batch_report(batch), private_root=self.library.root,
                                        approval=approval)
@@ -471,21 +547,26 @@ class ImportCenterActions:
 
     def cancel_operation(self, event=None):
         if self.busy:
+            cancellation = getattr(self, '_historical_cancel', None)
+            if cancellation is not None:
+                cancellation.set()
             self.frame.cancel_event.set()
-            self.report('Stopping the source scan. Existing saved pages are kept; the current page is not saved until source checks finish.'
-                        if getattr(self, 'planning', False) else
-                        'Stopping the current operation. Queued files will remain saved.')
+            if getattr(self, 'planning', False) and getattr(self, '_paged_planning', False):
+                self.report('Stopping the folder check. Durably saved pages and queued files remain. '
+                            'Retry the unchanged page continuation after the operation settles.')
+            else:
+                self.report('Stopping the file check. An unfinished scan has not saved a new plan.'
+                            if getattr(self, 'planning', False) else
+                            'Stopping the current operation. Queued files will remain saved.')
 
     def close(self, event=None):
-        if not self._ui_alive():
-            return
         if self.busy:
             if event is not None and hasattr(event, 'CanVeto') and event.CanVeto():
                 event.Veto()
             self.report('Choose Cancel operation or wait before closing. '
                         'Existing saved plans and completed imports are kept.')
             return
-        self.closed = True
+        self._withdraw()
         import wx
         self.EndModal(wx.ID_CANCEL)
 
@@ -493,26 +574,22 @@ class ImportCenterActions:
 def show_import_center(frame, workspace):
     import wx
     from wx.lib.scrolledpanel import ScrolledPanel
-    from .ocr_options import LANGUAGES
+    from ..extract.page_ocr import Config
+    from .ocr_options import config_summary
 
     class ImportCenter(wx.Dialog, ImportCenterActions):
         def __init__(self):
-            super().__init__(frame, title='Import Center', size=(920, 820),
+            super().__init__(frame, title='Import Center', size=(920, 760),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self._native_id = self.GetId()
+            self._destroy_requested = self._destroy_observed = False
             self.frame, self.library, self.workspace = frame, frame.library, workspace
             self.busy = self.closed = False
-            self._native_alive = True
-            self._native_id = self.GetId()
-            self._cleanup_owner = None
-            self.import_budget = None
             self.batch, self.summaries = None, ()
-            self.custom_ocr_config = None
             self.mutable = []
-            # Keep every source-review control reachable at the minimum window
-            # size; focused children scroll into view through wx's tab traversal.
-            self.body = ScrolledPanel(self, style=wx.TAB_TRAVERSAL)
-            self.body.SetName('Import Center scrollable options and results')
-            self.body.SetMinSize((1, 1))
+            self.body = ScrolledPanel(self, style=wx.VSCROLL | wx.TAB_TRAVERSAL)
+            self.body.SetName('Import plan settings and saved batches')
+            self.body.SetMinSize((0, 200))
             layout = wx.BoxSizer(wx.VERTICAL)
             introduction = wx.StaticText(self.body, label='Prepare a file or folder import, review the plan, then start. '
                        'Saved queues can be continued after restarting the program.')
@@ -526,76 +603,107 @@ def show_import_center(frame, workspace):
                 self.collection_ids.append(identity)
                 collection_labels.append(f'{number}. Collection: {readable(name)}')
             self.collection = wx.Choice(self.body, choices=collection_labels)
-            self.languages = wx.Choice(self.body, choices=[label for label, _ in LANGUAGES])
+            self.collection.SetSelection(0)
+            self.ocr_config = Config()
+            self.languages = wx.TextCtrl(self.body, value=config_summary(self.ocr_config),
+                                         style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 40))
             for label, control in [('Destination for new plans', self.collection),
                                    ('Text recognition languages for new plans', self.languages)]:
                 control.SetName(label)
-                control.SetSelection(0)
                 options.Add(wx.StaticText(self.body, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
                 options.Add(control, 1, wx.EXPAND)
-                self.mutable.append(control)
+            self.mutable.append(self.collection)
             layout.Add(options, 0, wx.EXPAND | wx.ALL, 8)
-            self.page_files = wx.SpinCtrl(self.body, min=1, max=5000, initial=1000)
-            self.page_entries = wx.SpinCtrl(self.body, min=1, max=20000, initial=20000)
-            self.page_seconds = wx.SpinCtrl(self.body, min=1, max=600, initial=60)
-            limits = wx.FlexGridSizer(cols=3, hgap=8, vgap=4)
-            controls = [('Files per scan page', self.page_files),
-                        ('Traversal entries per scan page', self.page_entries),
-                        ('Seconds per source scan page', self.page_seconds)]
-            for index, (label, _control) in enumerate(controls):
-                limits.AddGrowableCol(index)
-                limits.Add(wx.StaticText(self.body, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
-            for label, control in controls:
-                control.SetName(label)
-                limits.Add(control, 1, wx.EXPAND)
-                self.mutable.append(control)
-            layout.Add(limits, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-            from .import_resources import profile_summary
-            resources = wx.Button(self.body, label='Review import &resource allowances…')
-            resources.SetName('Review import resource allowances for new plans')
-            resources.Bind(wx.EVT_BUTTON, self.choose_resources)
-            self.mutable.append(resources)
-            layout.Add(resources, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-            self.resource_summary = wx.TextCtrl(self.body, value=profile_summary(),
-                style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 55))
-            self.resource_summary.SetName('Resource allowances for future import plans')
-            layout.Add(self.resource_summary, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-            slice_row = wx.BoxSizer(wx.HORIZONTAL)
-            slice_row.Add(wx.StaticText(self.body, label='Queued rows per explicit work slice'), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
-            self.slice_items = wx.SpinCtrl(self.body, min=1, max=1000, initial=1000)
-            self.slice_items.SetName('Queued rows per explicit import work slice')
-            self.mutable.append(self.slice_items)
-            slice_row.Add(self.slice_items, 0)
-            layout.Add(slice_row, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-            self.ocr_models_button = wx.Button(self.body, label='Choose installed or managed OCR &models…')
-            self.ocr_models_button.SetName('Choose installed or managed OCR models for new plans')
-            self.ocr_models_button.Bind(wx.EVT_BUTTON, self.choose_ocr_models)
-            self.mutable.append(self.ocr_models_button)
-            layout.Add(self.ocr_models_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            models = wx.Button(self.body, label='Recognition &models...')
+            models.Bind(wx.EVT_BUTTON, self.choose_languages)
+            self.mutable.append(models)
+            layout.Add(models, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             self.recursive = wx.CheckBox(self.body, label='Include subfol&ders in new plans')
             self.recursive.SetValue(True)
             self.mutable.append(self.recursive)
             layout.Add(self.recursive, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             add = wx.BoxSizer(wx.HORIZONTAL)
             for label, handler in [('&Add files...', self.add_files), ('Add &folder...', self.add_folder),
-                                   ('Continue source &scan', self.continue_scan),
                                    ('Refresh saved &queues', self.refresh)]:
                 control = wx.Button(self.body, label=label)
-                control.SetName(label.replace('&', ''))
                 control.Bind(wx.EVT_BUTTON, handler)
                 self.mutable.append(control)
                 add.Add(control, 0, wx.RIGHT, 8)
             layout.Add(add, 0, wx.ALL, 8)
+            scan_options = wx.FlexGridSizer(cols=2, hgap=8, vgap=6)
+            scan_options.AddGrowableCol(1)
+            self.scan_files = wx.SpinCtrl(self.body, min=1, max=5000, initial=500)
+            self.scan_timeout = wx.SpinCtrl(self.body, min=1, max=3600, initial=60)
+            for label, control in [('Supported files per folder scan page', self.scan_files),
+                                   ('Seconds allowed per folder scan page', self.scan_timeout)]:
+                control.SetName(label)
+                scan_options.Add(wx.StaticText(self.body, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+                scan_options.Add(control, 1, wx.EXPAND)
+                self.mutable.append(control)
+            layout.Add(scan_options, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            pages = wx.BoxSizer(wx.HORIZONTAL)
+            first_page = wx.Button(self.body, label='Plan &first folder page...')
+            first_page.SetName('Plan first bounded folder scan page')
+            first_page.Bind(wx.EVT_BUTTON, self.add_folder_page)
+            self.continue_folder = wx.Button(self.body, label='&Continue folder scan')
+            self.continue_folder.SetName('Open or continue the next saved folder scan page')
+            self.continue_folder.Bind(wx.EVT_BUTTON, self.continue_scan)
+            self.continue_folder.Disable()
+            for control in (first_page, self.continue_folder):
+                self.mutable.append(control)
+                pages.Add(control, 0, wx.RIGHT, 8)
+            layout.Add(pages, 0, wx.ALL, 8)
+            streamed = wx.BoxSizer(wx.HORIZONTAL)
+            self.stream_mib = wx.SpinCtrl(self.body, min=1, max=128, initial=128)
+            self.stream_mib.SetName('Maximum bytes for one streamed UTF-8 text, in MiB')
+            streamed.Add(wx.StaticText(self.body, label='Streamed UTF-8 source limit (MiB)'),
+                         0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
+            streamed.Add(self.stream_mib, 0, wx.RIGHT, 8)
+            large_text = wx.Button(self.body, label='Import large UTF-8 te&xt...')
+            large_text.SetName('Import selected UTF-8 text in bounded logical fragments')
+            large_text.Bind(wx.EVT_BUTTON, self.choose_streamed_text)
+            streamed.Add(large_text, 0)
+            self.mutable.extend((self.stream_mib, large_text))
+            layout.Add(streamed, 0, wx.ALL, 8)
+            large = wx.FlexGridSizer(cols=2, hgap=8, vgap=6)
+            large.AddGrowableCol(1)
+            self.large_kind = wx.Choice(self.body, choices=('UTF-8 TXT', 'PDF with current OCR settings'))
+            self.large_kind.SetSelection(0)
+            self.large_kind.SetName('Explicit large-original format profile')
+            self.large_mib = wx.SpinCtrl(self.body, min=1, max=4096, initial=512)
+            self.large_mib.SetName('Maximum large-original size in MiB')
+            self.large_timeout = wx.SpinCtrl(self.body, min=30, max=7200, initial=600)
+            self.large_timeout.SetName('Large-original worker deadline in seconds')
+            for label, control in (('Explicit large-original format', self.large_kind),
+                                   ('Maximum original size (MiB)', self.large_mib),
+                                   ('Worker deadline (seconds)', self.large_timeout)):
+                large.Add(wx.StaticText(self.body, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+                large.Add(control, 1, wx.EXPAND)
+                self.mutable.append(control)
+            import_large = wx.Button(self.body, label='Import selected large &original...')
+            import_large.SetName('Import one explicitly selected large TXT or PDF original')
+            import_large.Bind(wx.EVT_BUTTON, self.choose_large_source)
+            self.mutable.append(import_large)
+            layout.Add(large, 0, wx.EXPAND | wx.ALL, 8)
+            layout.Add(import_large, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            from .historical_imports import review_archived_imports, run_prepared_request
+            historical = wx.BoxSizer(wx.HORIZONTAL)
+            for label, handler in (('Review archived &imports...', review_archived_imports),
+                                   ('Run prepared re&quest', run_prepared_request)):
+                control = wx.Button(self.body, label=label)
+                control.SetName(label.replace('&', ''))
+                control.Bind(wx.EVT_BUTTON, lambda event, action=handler: action(self, event))
+                self.mutable.append(control)
+                historical.Add(control, 0, wx.RIGHT, 8)
+            layout.Add(historical, 0, wx.ALL, 8)
             layout.Add(wx.StaticText(self.body, label='Saved import batches'), 0, wx.LEFT | wx.RIGHT, 8)
-            self.batches = wx.ListBox(self.body, style=wx.LB_HSCROLL, size=(-1, 65))
-            self.batches.SetMinSize((1, 65))
+            self.batches = wx.ListBox(self.body, size=(-1, 65))
             self.batches.SetName('Saved import batches')
             self.batches.Bind(wx.EVT_LISTBOX, self.select_batch)
             self.mutable.append(self.batches)
             layout.Add(self.batches, 1, wx.EXPAND | wx.ALL, 8)
             layout.Add(wx.StaticText(self.body, label='Files in the selected batch'), 0, wx.LEFT | wx.RIGHT, 8)
-            self.rows = wx.ListBox(self.body, style=wx.LB_HSCROLL, size=(-1, 100))
-            self.rows.SetMinSize((1, 100))
+            self.rows = wx.ListBox(self.body, size=(-1, 100))
             self.rows.SetName('Files and import status')
             self.rows.Bind(wx.EVT_LISTBOX, self.select_row)
             layout.Add(self.rows, 2, wx.EXPAND | wx.ALL, 8)
@@ -609,51 +717,52 @@ def show_import_center(frame, workspace):
                     ('&Retry failed or reviewed files', lambda event: self.run(event, retry=True)),
                     ('&Exclude or include selected file', self.toggle_row), ('Save re&port...', self.save_report)]:
                 control = wx.Button(self.body, label=label)
-                control.SetName(label.replace('&', ''))
                 control.Bind(wx.EVT_BUTTON, handler)
                 self.mutable.append(control)
                 actions.Add(control, 0, wx.EXPAND)
             layout.Add(actions, 0, wx.EXPAND | wx.ALL, 8)
-            self.status = wx.TextCtrl(self.body, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 45))
+            self.body.SetSizer(layout)
+            outer = wx.BoxSizer(wx.VERTICAL)
+            outer.Add(self.body, 1, wx.EXPAND)
+            self.status = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 45))
             self.status.SetName('Import Center status')
-            layout.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+            outer.Add(self.status, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
             bottom = wx.BoxSizer(wx.HORIZONTAL)
             self.cancel = wx.Button(self, label='&Cancel operation')
             self.cancel.Disable()
             self.cancel.Bind(wx.EVT_BUTTON, self.cancel_operation)
             bottom.Add(self.cancel, 0, wx.RIGHT, 8)
             close = wx.Button(self, wx.ID_CANCEL, 'Cl&ose')
-            close.SetName('Close Import Center')
             close.Bind(wx.EVT_BUTTON, self.close)
             bottom.Add(close)
-            self.body.SetSizer(layout)
-            self.body.SetupScrolling(scroll_x=True, scroll_y=True, scrollIntoView=True)
-            shell = wx.BoxSizer(wx.VERTICAL)
-            shell.Add(self.body, 1, wx.EXPAND)
-            shell.Add(bottom, 0, wx.ALL, 8)
-            self.SetSizer(shell)
+            outer.Add(bottom, 0, wx.ALL, 8)
+            self.SetSizer(outer)
             self.SetMinSize((800, 650))
+            self.Layout()
+            self.body.SetupScrolling(scroll_x=False, rate_y=12, scrollToTop=False)
             self.Bind(wx.EVT_CLOSE, self.close)
-            self.Bind(wx.EVT_WINDOW_DESTROY, self._destroyed)
+            self.Bind(wx.EVT_WINDOW_DESTROY, self._native_destroyed)
             self.refresh()
             self.batches.SetFocus() if self.summaries else self.collection.SetFocus()
 
-        def _destroyed(self, event):
-            if event.GetEventObject() is self or event.GetId() == self._native_id:
-                self._dispose()
+        def _native_destroyed(self, event):
+            if event.GetId() == self._native_id:
+                self._destroy_observed = True
+                self._withdraw()
             event.Skip()
 
         def Destroy(self):
-            self._dispose()
-            return super().Destroy()
+            self._withdraw()
+            if self._destroy_requested or self._destroy_observed:
+                return False
+            self._destroy_requested = True
+            if self and not self.IsBeingDeleted():
+                return super().Destroy()
+            return False
 
     dialog = ImportCenter()
     try:
         dialog.ShowModal()
     finally:
-        dialog._dispose()
-        try:
-            if dialog and not dialog.IsBeingDeleted():
-                dialog.Destroy()
-        except RuntimeError:
-            pass
+        dialog.closed = True
+        dialog.Destroy()

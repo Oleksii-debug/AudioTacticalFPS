@@ -1,7 +1,7 @@
 """Actual native review of a bounded research-content merge.
 
-Only authored folder/checksum/resource answers and a hold after a genuine final
-restore are controlled. Preview, conflicts, original sources, canonical graph,
+Only authored folder/checksum answers and a hold after a genuine final
+restore are controlled. Capacity and finite work choices use real native dialogs. Preview, conflicts, original sources, canonical graph,
 native keys, Desktop worker and all publication/withdrawal outcomes are real.
 """
 import argparse
@@ -37,8 +37,8 @@ def main():
                               checks=0, reason='Actual native Windows is required.')), flush=True)
         return 77
     if not args.native_child:
-        from carr_library.audio.models import AudioBudget
-        from carr_library.audio.process import run_process
+        from carr_library.audio.capture_types import AudioBudget
+        from carr_library.audio.capture_process import run_process
         result = run_process(
             [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()), '--native-child'],
             budget=AudioBudget(timeout=540, max_log_bytes=2 * 1024 * 1024),
@@ -63,30 +63,31 @@ def native():
     import ctypes
     from ctypes import wintypes
     import wx
-    from carr_library import application, durable_state, library_backup, backup_budget, research_merge
+    from carr_library import application, backup_files, library_backup, backup_capacity, research_merge
     from carr_library.application import LibraryApp
     from carr_library.catalog import intake
     from carr_library.ingest import retained_assets, catalog_asset_copy
-    from carr_library.operations import broker
+    from carr_library.operations import broker, models as resource_models
     from carr_library.research import academic_library
     from carr_library.storage import revisions, publication, schema_identity
-    from carr_library.ui import desktop_app, research_merge_dialog, backup_actions
-    from carr_library.ui import backup_incremental_dialog, backup_resources, command_registry, keyboard_settings
-    from carr_library.audio import cleanup, process
+    from carr_library.ui import desktop_app, research_merge_dialog, backup_capacity as capacity_ui
+    from carr_library.ui import incremental_backup_dialog, command_registry, keyboard_settings
+    from carr_library.audio import cleanup, capture_process, capture_types
 
-    binding = sibling('windows_publishing_smoke.py', '_research_merge_bindings')
-    helpers = sibling('windows_backup_import_access_smoke.py', '_research_merge_owned_modals')
-    modules = (application, durable_state, library_backup, backup_budget, research_merge, intake,
+    helpers = sibling('windows_speech_preparation_smoke.py', '_current_merge_owned_modals')
+    modules = (application, backup_files, library_backup, backup_capacity, research_merge, intake,
         retained_assets, catalog_asset_copy, broker, academic_library, revisions, publication,
-        schema_identity, desktop_app, research_merge_dialog, backup_actions,
-        backup_incremental_dialog, backup_resources, command_registry, keyboard_settings, cleanup, process)
-    identities = binding.verify_installed_sources(*modules)
+        schema_identity, desktop_app, research_merge_dialog, capacity_ui,
+        incremental_backup_dialog, resource_models, command_registry, keyboard_settings,
+        cleanup, capture_process, capture_types)
+    identities = helpers._installed_sources(*modules)
     script_paths = tuple(Path(__file__).with_name(name) for name in (
-        Path(__file__).name, 'windows_publishing_smoke.py', 'windows_backup_import_access_smoke.py',
+        Path(__file__).name, 'windows_speech_preparation_smoke.py',
         'research_merge_native_oracle.json'))
     scripts = {str(p.resolve()): sha256(p.read_bytes()).hexdigest() for p in script_paths}
     checks, business, errors, jobs, callbacks, peers = [], [], [], [], [], []
     frame = timer = failure_handler = None
+    guard_peers = []
     hold = N(armed=False, ready=threading.Event(), release=threading.Event(), result=None)
     state = N(waiting=None, description='', entered=False, finished=False, started=monotonic())
 
@@ -143,7 +144,7 @@ def native():
         if len(windows) > 256:
             raise RuntimeError('The actual modal inventory exceeds its bound.')
         modals = [item for item in windows if item and isinstance(item, wx.Dialog) and item.IsModal()
-                  and (frame and inside(item, frame) or any(item is row.dialog for row in peers))]
+                  and (frame and inside(item, frame) or any(item is row.dialog for row in (*peers, *guard_peers)))]
         hidden = [item for item in modals if not item.IsShown()]
         if hidden:
             chosen = hidden[0]
@@ -210,7 +211,7 @@ def native():
         return {p.relative_to(directory).as_posix(): sha256(p.read_bytes()).hexdigest()
                 for p in sorted(directory.rglob('*')) if p.is_file()}
 
-    root = durable_state.local_path(Path(mkdtemp(prefix='carr-native-research-merge-')), exists=True)
+    root = backup_files.local_path(Path(mkdtemp(prefix='carr-native-research-merge-')), exists=True)
     source_app = LibraryApp(root / 'authored-input')
     shared = source_app.create_workspace('Shared exact research')
     topic = source_app.create_topic(shared, 'Exact topic')
@@ -266,10 +267,11 @@ def native():
         def reset(self):
             self.folders = [left, right, output_parent]
             self.hashes = [left_hash, right_hash]
-        def options(self, owner, action):
-            check('the actual action requests explicit restore resource policy', action == 'restore' and owner.current())
-            return N(budget=None, include_generated=False)
-        def folder(self, title):
+        def options(self, owner):
+            check('the actual action captures current shared resource ownership', owner.current())
+            return super().options(owner)
+        def folder(self, title, owner):
+            owner.guard()
             check('one authored folder answer is consumed explicitly', bool(self.folders))
             return self.folders.pop(0)
         def checksum(self, owner):
@@ -336,6 +338,31 @@ def native():
             raise RuntimeError('More than one research preview owns a modal.')
         return active[0] if active else None
 
+
+    def descendants(parent):
+        pending, result = list(parent.GetChildren()), []
+        while pending:
+            if len(result) >= 256:
+                raise ValueError('Native merge child inventory exceeds its bound.')
+            child = pending.pop()
+            result.append(child)
+            pending.extend(child.GetChildren())
+        return result
+
+    def titled(title):
+        return next((peer for peer in wx.GetTopLevelWindows()
+                     if peer and isinstance(peer, wx.Dialog) and peer.IsShown()
+                     and peer.IsModal() and peer.GetTitle() == title), None)
+
+    def enter(control, value):
+        focus(control)
+        key(ord('A'), (wx.WXK_CONTROL,))
+        check('native ASCII input accepted', simulator.Text(value.encode('ascii')))
+        key(wx.WXK_TAB)
+        pump(lambda: control.GetValue() == value and wx.Window.FindFocus() is not control,
+             'The actual merge allowance input or TAB departure did not arrive.')
+
+
     def open_review():
         check('the same Desktop is idle before explicit merge admission', quiet() and not owners())
         answers.reset()
@@ -360,6 +387,31 @@ def native():
             yield waiting(lambda selected=item.GetId(): menu_state.highlighted == selected,
                           'Actual native Library navigation missed the requested item', 8)
         key(wx.WXK_RETURN)
+        yield waiting(lambda: titled('Complete-backup capacity') is not None,
+                      'The real complete-backup capacity chooser did not open', 15)
+        capacity_dialog = titled('Complete-backup capacity')
+        lists = [child for child in descendants(capacity_dialog) if isinstance(child, wx.ListBox)]
+        check('the actual three-choice capacity list is unique',
+              len(lists) == 1 and lists[0].GetCount() == 3)
+        focus(lists[0])
+        key(wx.WXK_HOME)
+        key(wx.WXK_DOWN)
+        yield waiting(lambda: capacity_dialog.GetSelection() == 1,
+                      'The real capacity choice did not move to its named profile', 8)
+        key(wx.WXK_UP)
+        yield waiting(lambda: capacity_dialog.GetSelection() == 0,
+                      'The real capacity choice did not return to explicit ordinary', 8)
+        press(capacity_dialog.FindWindow(wx.ID_OK))
+        yield waiting(lambda: titled('Research merge work allowance') is not None,
+                      'The typed finite work allowance dialog did not open', 15)
+        policy_dialog = titled('Research merge work allowance')
+        fields = {child.GetName(): child for child in descendants(policy_dialog)
+                  if isinstance(child, wx.TextCtrl)}
+        check('all four actual finite work fields are present', set(fields) == {
+            'Merge timeout, seconds', 'Merge staging allowance, MiB',
+            'Merge memory allowance, MiB', 'Merge manifest allowance, MiB'})
+        enter(fields['Merge timeout, seconds'], '300')
+        press(policy_dialog.FindWindow(wx.ID_OK))
         yield waiting(lambda: review() is not None, 'Actual backup verification did not open the exact preview', 65)
         check('every authored selection was consumed by the actual action', not answers.folders and not answers.hashes)
 
@@ -371,7 +423,10 @@ def native():
               and dialog.details.GetValue() == actions.preview.text)
         check(label + ': original checksums and finite profile are displayed',
               left_hash in dialog.details.GetValue() and right_hash in dialog.details.GetValue()
-              and description['profile'] == 'published-research-content/1')
+              and description['profile'] == 'published-research-content/1'
+               and description['capacity_profile'] is None
+               and description['resources'] == research_merge.MergePolicy(seconds=300).to_dict()
+               and description['coordination'].startswith('Captured application shared broker;'))
         check(label + ': omitted sidecars are explicit and initially unapproved',
               all(description['omitted'][side] for side in ('left', 'right'))
               and not dialog.acknowledge.GetValue() and not dialog.choices)
@@ -434,7 +489,83 @@ def native():
         return next((item for item in wx.GetTopLevelWindows() if item and isinstance(item, wx.Dialog)
                      and item.IsModal() and item.GetTitle() == 'New research library created'), None)
 
+
+    def native_modal_death_controls():
+        # Real native peers exercise both parent-owned destruction and a
+        # deferred top-level Destroy before modal return. No selection is read.
+        original_choice = wx.SingleChoiceDialog
+        observed = []
+        for mode in ('parent-death', 'deferred-peer-death'):
+            parent = wx.Frame(frame, title='Owned capacity lifetime control')
+            parent.Show()
+            def factory(*args, **kwargs):
+                dialog = original_choice(*args, **kwargs)
+                native_id = dialog.GetId()
+                record = N(dialog=dialog, native_id=native_id, deaths=[], reads=0,
+                           destroy_returned=False)
+                guard_peers.append(record)
+                original_selection = dialog.GetSelection
+                def selection():
+                    record.reads += 1
+                    return original_selection()
+                dialog.GetSelection = selection
+                def destroyed(event):
+                    if event.GetId() == native_id:
+                        record.deaths.append(event.GetId())
+                    event.Skip()
+                dialog.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
+                def destroy_owned():
+                    if mode == 'parent-death':
+                        parent.Destroy()
+                    else:
+                        dialog.EndModal(wx.ID_OK)
+                        dialog.Destroy()
+                    record.destroy_returned = True
+                wx.CallAfter(destroy_owned)
+                return dialog
+            wx.SingleChoiceDialog = factory
+            try:
+                result = capacity_ui.choose_backup_capacity(parent)
+            finally:
+                wx.SingleChoiceDialog = original_choice
+            record = guard_peers[-1]
+            check('actual capacity native death refuses selection: ' + mode,
+                  result == (False, None) and record.destroy_returned and record.reads == 0)
+            pump(lambda: not record.dialog and record.deaths == [record.native_id],
+                 'The actual capacity peer did not finish its one native destruction.', 20)
+            if parent:
+                parent.Destroy()
+            pump(lambda: not parent, 'The authored capacity owner did not close.', 20)
+            observed.append(result)
+        # Also exercise the shared guarded modal reader with a genuine deferred
+        # destroy, rather than relying only on the capacity-specific caller.
+        owner = research_merge_dialog._Owner(frame, actions.withdrawn)
+        dialog = wx.Dialog(frame, title='Owned guarded modal lifetime control')
+        native_id = dialog.GetId()
+        record = N(dialog=dialog, native_id=native_id, deaths=[], reads=0)
+        guard_peers.append(record)
+        def destroyed(event):
+            if event.GetId() == native_id:
+                record.deaths.append(event.GetId())
+            event.Skip()
+        dialog.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
+        def remove_peer():
+            dialog.EndModal(wx.ID_OK)
+            dialog.Destroy()
+        def forbidden_read(peer):
+            record.reads += 1
+            raise AssertionError('A dead guarded native peer was read.')
+        wx.CallAfter(remove_peer)
+        result = research_merge_dialog._modal_value(dialog, owner, forbidden_read)
+        check('actual guarded modal refuses a genuinely destroyed peer', result is None and record.reads == 0)
+        pump(lambda: not record.dialog and record.deaths == [native_id],
+             'The guarded native peer did not finish its one native destruction.', 20)
+        criterion('native_capacity_and_deferred_modal_death_refuse_selection',
+                  observed == [(False, None), (False, None)] and not owners())
+
+
     def scenario():
+        native_modal_death_controls()
         criterion('actual_library_menu_and_exact_review', wx.Platform == '__WXMSW__' and bool(identities))
         yield from open_review()
         record = review()
@@ -482,9 +613,11 @@ def native():
         criterion('actual_final_report_matches_committed_result',
                   displayed == dict(path=str(first_result.path), profile=first_result.profile,
                       preview_sha256=first_result.preview_sha256,
-                      choices=[list(item) for item in first_result.choices],
-                      omitted=[[side, list(items)] for side, items in first_result.omitted]))
-        press(report.FindWindow(wx.ID_CANCEL))
+                      snapshot_sha256=first_result.snapshot_sha256,
+                       choices=[list(item) for item in first_result.choices],
+                      omitted=[[side, list(items)] for side, items in first_result.omitted],
+                       cleanup_pending=list(first_result.cleanup_pending)))
+        press(report.FindWindow(wx.ID_OK))
         yield waiting(lambda: not report and quiet(), 'The genuine completion report did not return')
         verify_output(first_result, 'RIGHT exact note')
         criterion('right_conflict_preserves_graph_history_and_sources',
@@ -563,7 +696,7 @@ def native():
         gui.MainLoop()
         if errors or not state.finished:
             raise RuntimeError('Native research merge failed; see retained failure evidence.')
-        check('every selected installed source remains exact', binding.verify_installed_sources(*modules) == identities)
+        check('every selected installed source remains exact', helpers._installed_sources(*modules) == identities)
         check('all actual probe and reused helper bytes remain exact',
               {str(p.resolve()): sha256(p.read_bytes()).hexdigest() for p in script_paths} == scripts)
         successful = True
@@ -599,7 +732,8 @@ def native():
         actual_cancel_and_owner_withdrawal='PASS', unchanged_input_backups='PASS',
         same_desktop_executor='PASS', source_identity=identities, probe_and_binding=scripts,
         native_file_picker='NOT_RUN', NVDA='NOT_RUN', physical_keyboard='NOT_RUN',
-        controlled_seams=['authored folder/checksum/resource answers',
+        capacity_and_work_controls='PASS', native_parent_death='PASS',
+        controlled_seams=['authored folder/checksum answers',
                           'hold after a genuine completed final restore']),
         ensure_ascii=False, sort_keys=True), flush=True)
     return 0

@@ -1,4 +1,4 @@
-"""Real common4 work on one executor; controlled native answers are disclosed."""
+"""Real current backups and graph publication on one existing Desktop executor."""
 import ast
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
@@ -93,10 +93,12 @@ class Answers:
         self.before_review = None
         self.cancel_review = False
         self.acknowledged = True
-    def options(self, owner, action):
-        assert action == 'restore'
-        return N(budget=None, include_generated=False)
-    def folder(self, title):
+    def options(self, owner):
+        owner.guard()
+        return ui.MergeOptions(getattr(self, 'capacity_profile', None),
+                               getattr(self, 'policy', research_merge.MergePolicy()))
+    def folder(self, title, owner):
+        owner.guard()
         return self.folder_answers.pop(0)
     def checksum(self, owner):
         return self.hash_answers.pop(0)
@@ -152,7 +154,14 @@ def test_exact_review_and_public_merge_use_one_none_returning_executor_once(sess
     complete(session)
     result = session.actions.result
     assert result is not None and len(session.answers.reviews) == 1 and len(session.answers.shown) == 1
-    assert session.host.library is original_library and session.host._backup_review is None
+    assert session.host.library is original_library and session.host._research_merge_review is None
+    description = json.loads(session.actions.preview.payload)
+    assert description['capacity_profile'] is None
+    assert description['resources'] == research_merge.MergePolicy().to_dict()
+    assert description['coordination'].startswith('Captured application shared broker;')
+    displayed = json.loads(session.answers.shown[0][1].partition('\n\n')[2])
+    assert displayed['cleanup_pending'] == [] and displayed['path'] == str(result.path)
+    assert displayed['snapshot_sha256'] == result.snapshot_sha256
     assert all(future.done() for future in session.host.futures)
     restored = LibraryApp(result.path)
     try:
@@ -177,7 +186,7 @@ def test_rejected_or_revoked_review_never_admits_publication(session, kind):
     assert session.actions.start()
     session.host.finish()
     assert len(session.host.calls) == 1 and not session.actions.action.destination.exists()
-    assert session.host._backup_review is None and not session.answers.shown
+    assert session.host._research_merge_review is None and not session.answers.shown
 
 
 @pytest.mark.parametrize('error_type', [KeyboardInterrupt, SystemExit])
@@ -191,7 +200,7 @@ def test_admission_baseexception_releases_only_own_token_and_cancels_actual_subm
         session.host.cancel_event.set()
     with pytest.raises(error_type):
         session.actions.start()
-    assert session.actions.token is None and session.host._backup_review is None
+    assert session.actions.token is None and session.host._research_merge_review is None
     if after_submit:
         session.host.finish()
         assert session.host.futures[0].done()
@@ -219,7 +228,7 @@ def test_withdrawal_after_actual_uncommitted_graph_copy_revokes_only_owned_opera
         session.host.finish()
         assert not session.actions.action.destination.exists()
         assert session.actions.result is None and not session.answers.shown
-        assert session.host._backup_review is None
+        assert session.host._research_merge_review is None
     finally:
         release.set()
 
@@ -247,7 +256,7 @@ def test_real_completed_merge_receipt_survives_dead_observer_and_late_callback(s
         result = session.actions.result
         assert result is not None and result.path.is_dir()
         callback(result)
-        assert not session.answers.shown and session.host._backup_review is None
+        assert not session.answers.shown and session.host._research_merge_review is None
         restored = LibraryApp(result.path)
         try:
             assert len(restored.workspaces()) == 2
@@ -279,7 +288,8 @@ def extracted(name, **closure):
 
 def test_exact_native_confirm_requires_unchanged_preview_choices_and_acknowledgment(session):
     left, right = session.inputs
-    action = research_merge.ResearchContentMerge(*left[:2], *right[:2], session.host.library.root.parent / 'checked-output')
+    action = research_merge.ResearchContentMerge(*left[:2], *right[:2], session.host.library.root.parent / 'checked-output',
+                                                app=session.host.library)
     preview = action.prepare()
     messages, ended = [], []
     status = N(SetLabel=messages.append, Wrap=lambda width: None)
@@ -308,3 +318,113 @@ def test_exact_native_destroy_handler_uses_cached_id_and_revokes_pure_result():
     handler(peer, N(GetId=lambda: 41, Skip=lambda: None,
                     GetEventObject=lambda: pytest.fail('Native wrapper identity is not authority')))
     assert peer.alive is False and peer.result is None
+
+
+@pytest.mark.parametrize('profile', ['large-source-v1', 'research-library-v1'])
+def test_explicit_current_capacity_and_work_policy_reach_real_preview_and_publication(session, profile):
+    session.answers.capacity_profile = profile
+    session.answers.policy = research_merge.MergePolicy(seconds=300, staging_bytes=512 * 1024**2,
+        memory_bytes=256 * 1024**2, manifest_bytes=4 * 1024**2)
+    complete(session)
+    action, result = session.actions.action, session.actions.result
+    description = json.loads(session.actions.preview.payload)
+    assert action.app is session.host.library
+    assert action.capacity_profile == description['capacity_profile'] == profile
+    assert description['resources'] == session.answers.policy.to_dict()
+    assert result.path.is_dir() and not result.cleanup_pending
+    assert not (result.path / INCOMPLETE).exists()
+
+
+def test_capacity_cancel_keeps_unrelated_cancel_event_and_admits_no_work(session):
+    session.host.cancel_event.set()
+    session.answers.options = lambda owner: None
+    assert session.actions.start() is False
+    assert session.actions.token is None and session.host._research_merge_review is None
+    assert session.host.cancel_event.is_set() and not session.host.futures
+    assert session.actions.action is None and not session.answers.reviews
+
+
+def test_committed_cleanup_attention_is_shown_with_the_actual_saved_result(session, monkeypatch):
+    original = LibraryApp.close_search
+    observed = []
+    def close(app, *args, **kwargs):
+        result = original(app, *args, **kwargs)
+        action = session.actions.action
+        if (action is not None and app.root.name == 'merged'
+                and app.root != action.destination and action.destination.is_dir()):
+            assert result is True and not (action.destination / INCOMPLETE).exists()
+            observed.append(app.root)
+            return False
+        return result
+    monkeypatch.setattr(LibraryApp, 'close_search', close)
+    complete(session)
+    result = session.actions.result
+    assert observed and result.path.is_dir() and len(result.cleanup_pending) == 1
+    displayed = json.loads(session.answers.shown[0][1].partition('\n\n')[2])
+    assert displayed['cleanup_pending'] == list(result.cleanup_pending)
+    assert displayed['path'] == str(result.path)
+    from carr_library.operations.broker import ResourceBroker
+    assert not ResourceBroker.for_app(session.host.library.root).snapshot()['leases']
+
+
+@pytest.mark.parametrize('field,value', [
+    ('seconds', 'nan'), ('seconds', '86401'), ('staging_bytes', '0'),
+    ('memory_bytes', '127'), ('manifest_bytes', '257'), ('memory_bytes', '1.5'),
+])
+def test_actual_policy_field_parser_refuses_unsupported_finite_allowances(field, value):
+    values = dict(seconds='3600', staging_bytes='16384', memory_bytes='512', manifest_bytes='8')
+    values[field] = value
+    fields = {name: N(GetValue=lambda v=text: v) for name, text in values.items()}
+    with pytest.raises(ValueError):
+        ui.policy_from_fields(fields)
+
+
+def test_actual_policy_field_parser_returns_the_current_typed_policy():
+    values = dict(seconds='300.5', staging_bytes='1024', memory_bytes='256', manifest_bytes='4')
+    fields = {name: N(GetValue=lambda v=text: v) for name, text in values.items()}
+    policy = ui.policy_from_fields(fields)
+    assert type(policy) is research_merge.MergePolicy
+    assert policy.to_dict() == dict(seconds=300.5, staging_bytes=1024**3,
+        memory_bytes=256 * 1024**2, manifest_bytes=4 * 1024**2)
+
+
+@pytest.mark.parametrize('mode', ['native-death', 'deferred-destroy', 'foreign-event', 'changed-library', 'cancel'])
+def test_modal_value_never_reads_a_dead_or_withdrawn_native_peer(session, mode):
+    class Dialog:
+        alive, deleting, destroyed, reads = True, False, 0, 0
+        def GetId(self):
+            assert self.alive
+            return 700
+        def Bind(self, event_type, handler):
+            self.handler = handler
+        def __bool__(self):
+            return self.alive
+        def IsBeingDeleted(self):
+            assert self.alive
+            return self.deleting
+        def ShowModal(self):
+            if mode == 'native-death':
+                self.alive = False
+                self.handler(N(GetId=lambda: 700, Skip=lambda: None))
+            elif mode == 'deferred-destroy':
+                self.deleting = True
+            elif mode == 'foreign-event':
+                self.handler(N(GetId=lambda: 701, Skip=lambda: None))
+            elif mode == 'changed-library':
+                session.host.library = N(root=session.host.library.root)
+            return 2 if mode == 'cancel' else 1
+        def Destroy(self):
+            assert self.alive, 'Destroyed a dead native peer'
+            self.destroyed += 1
+            self.alive = False
+        def read(self):
+            assert self.alive, 'Read a dead native peer'
+            self.reads += 1
+            return 'actual selected value'
+    peer = Dialog()
+    owner = ui._Owner(session.host, session.actions.withdrawn)
+    result = ui._modal_value(peer, owner, lambda dialog: dialog.read(),
+                            wx_module=N(ID_OK=1, EVT_WINDOW_DESTROY=object()))
+    assert result == ('actual selected value' if mode == 'foreign-event' else None)
+    assert peer.reads == (1 if mode == 'foreign-event' else 0)
+    assert peer.destroyed == (0 if mode in ('native-death', 'deferred-destroy') else 1)

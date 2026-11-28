@@ -11,7 +11,7 @@ import os
 import tempfile
 import threading
 
-from .models import AudioCleanupPending
+from .capture_types import AudioCleanupPending
 
 _RETAINED = set()
 _RETAINED_LOCK = threading.Lock()
@@ -117,7 +117,7 @@ def pending_cleanup(attempt, *, message, callbacks=()):
 def retained_state_lock(root, name='state'):
     """Transfer this exact lock to a pending owner until native cleanup finishes."""
     from filelock import FileLock, Timeout
-    from ..durable_state import local_path, regular
+    from ..operations._state import local_path, regular
     root = local_path(root)
     root.mkdir(parents=True, exist_ok=True, mode=0o700)
     path = root / ('.' + name + '.lock')

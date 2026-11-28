@@ -20,9 +20,8 @@ The installed interpreter's purelib and platlib directories provide actual
 distribution metadata. Python's importlib.metadata.PathDistribution locates
 each selected dist-info/egg-info; bounded metadata bytes provide the original
 name, version, declared licence expression/text and License-File headers.
-No optional component is imported to discover it. The integrated profile's
-pywin32, TUF and securesystemslib are therefore listed when actually installed,
-as are the other installed components. The component count is not a fixed
+No optional component is imported to discover it. TUF, securesystemslib and the other optional components are listed only when
+actually installed. The component count is not a fixed
 claim about which optional profile was installed.
 
 The existing runtime bundle discovery and manifest validator provide retained
@@ -76,8 +75,10 @@ window-lifetime checks. All four jobs bound 408 Python files to the same
 source inventory before and after execution. Evidence blob:
 `4395289883c6de3d4f4b77a82bd6dce684e0ba84`.
 
-These results qualify that component commit. The final combined package must
-rerun its maintained installed and native checks. The final integration also
+These results qualify that historical component commit. The current canonical
+port uses the current desktop executor, metadata and bundle manifest owners.
+Its source, installed and native results remain pending until its exact commit
+passes the maintained gates. The final integration also
 checks that the Slovak preparation component's own shipped COPYING is exposed
 through the actual distribution License-File/RECORD inventory. Native NVDA,
 physical-device and redistribution-clearance qualifications are not inferred.

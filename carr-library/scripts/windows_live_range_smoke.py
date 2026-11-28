@@ -1,10 +1,9 @@
-"""Native source-range A–B and sleep through the existing live readers.
+"""Actual current source A–B, sleep and independent playback controls on Windows.
 
-Source import, source maps, SAPI synthesis, native widgets/keys, the current
-LiveReader worker and every cleanup result are real. The PCM output device is
-the existing disclosed controlled fixture; the exact unsaved-copy question is
-answered NO without changing or saving the copy. This is not physical output,
-audible timing, voice quality or NVDA acceptance.
+The installed current SpeechSession, WavePlayer, Desktop and live-reading
+executor are used. Native controls/keys and selected SAPI synthesis are real.
+Only PCM device progress and a hold after a genuine completed result are
+controlled. No physical output, voice quality, NVDA or picker claim is made.
 """
 import argparse
 from dataclasses import replace
@@ -22,9 +21,9 @@ from types import SimpleNamespace as N
 import traceback
 
 
-def _sibling(name, identity):
-    path = Path(__file__).with_name(name)
-    spec = importlib.util.spec_from_file_location(identity, path)
+def _helper():
+    path = Path(__file__).with_name('windows_speech_preparation_smoke.py')
+    spec = importlib.util.spec_from_file_location('_current_live_owned_modals', path)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -35,61 +34,60 @@ def main():
     parser.add_argument('--native-child', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     if os.name != 'nt':
-        print(json.dumps(dict(status='NOT_RUN', reason='Actual native Windows is required.')), flush=True)
+        print(json.dumps(dict(result='NOT_RUN', reason='Actual native Windows is required.')), flush=True)
         return 77
     if not args.native_child:
-        from carr_library.audio.models import AudioBudget
-        from carr_library.audio.process import run_process
-        outcome = run_process(
+        from carr_library.audio.capture_types import AudioBudget
+        from carr_library.audio.capture_process import run_process
+        result = run_process(
             [sys.executable, '-I', '-B', '-X', 'utf8', str(Path(__file__).resolve()), '--native-child'],
             budget=AudioBudget(timeout=360, max_log_bytes=2 * 1024 * 1024),
             owned_tree=True, allow_failure=True)
-        sys.stdout.write(outcome.stdout.decode('utf-8', errors='replace')); sys.stdout.flush()
-        sys.stderr.write(outcome.stderr.decode('utf-8', errors='replace')); sys.stderr.flush()
-        return outcome.returncode
+        sys.stdout.write(result.stdout.decode('utf-8', errors='replace')); sys.stdout.flush()
+        sys.stderr.write(result.stderr.decode('utf-8', errors='replace')); sys.stderr.flush()
+        return result.returncode
     faulthandler.dump_traceback_later(330, exit=True)
     from carr_library.native_runtime import activate_bundled_runtime
     runtime = activate_bundled_runtime()
     try:
         return _native()
     finally:
-        if runtime is not None:
-            runtime.close()
-        faulthandler.cancel_dump_traceback_later()
+        try:
+            if runtime is not None:
+                runtime.close()
+        finally:
+            faulthandler.cancel_dump_traceback_later()
 
 
 def _native():
     import ctypes
     from ctypes import wintypes
     import wx
-    from carr_library import application, durable_state, runtime_settings
-    from carr_library.reader import live_reading, live_state, live_player, reading_units
-    from carr_library.reader.reading_desk import ReadingDesk
-    from carr_library.reader.reading_state import ReadingState
-    from carr_library.speech import live_adapter, reading, session, source, player, listening
-    from carr_library.ui import desktop_app, live_reading as live_controls, live_range_controls
-    from carr_library.ui import reading_desk as source_ui, speech_dialog
-    from carr_library.audio import cleanup, process
-    from carr_library.application import LibraryApp
+    from carr_library import application, backup_files
+    from carr_library.ingest import retained_assets
+    from carr_library.reader import live_speech, reading_desk, reading_state
+    from carr_library.ui import desktop_app, live_reading, operation_progress, reader_appearance
+    from carr_library.audio import (engines, player, playback, playback_processing,
+                                    capture_process, capture_types, jobs, ffmpeg, cleanup)
+    from carr_library.operations import ResourceBroker
 
-    binding = _sibling('windows_publishing_smoke.py', '_live_range_bindings')
-    helpers = _sibling('windows_speech_preparation_smoke.py', '_live_range_owned_modals')
-    existing_pcm = _sibling('windows_live_reading_smoke.py', '_live_range_disclosed_pcm')
-    modules = (application, durable_state, runtime_settings, live_reading, live_state,
-        live_player, reading_units, live_adapter, reading, session, source, player, listening,
-        desktop_app, live_controls, live_range_controls, source_ui, speech_dialog, cleanup, process)
-    before = binding.verify_installed_sources(*modules)
-    script_paths = tuple(Path(__file__).with_name(name) for name in (
-        Path(__file__).name, 'windows_publishing_smoke.py',
-        'windows_speech_preparation_smoke.py', 'windows_live_reading_smoke.py'))
-    script_hashes = {str(p.resolve()): sha256(p.read_bytes()).hexdigest() for p in script_paths}
-    checks, errors, peers, cores, players, requests, results, worker_threads = [], [], [], [], [], [], [], []
-    frame, timer, failure_handler = None, None, None
-    state = N(reader=None, view=None, returned=True, waiting=None, description='',
-              entered=False, finished=False, started=monotonic())
-    original_factory = live_range_controls.create_live_range_controls
-    original_message = wx.MessageBox
-    unsaved_answers = []
+    helpers = _helper()
+    modules = (application, backup_files, retained_assets, live_speech, reading_desk,
+        reading_state, desktop_app, live_reading, operation_progress, reader_appearance,
+        engines, player, playback, playback_processing, capture_process, capture_types,
+        jobs, ffmpeg, cleanup)
+    identities = helpers._installed_sources(*modules)
+    scripts = tuple(Path(__file__).with_name(name).resolve(strict=True) for name in (
+        Path(__file__).name, 'windows_speech_preparation_smoke.py'))
+    script_hashes = {str(path): sha256(path.read_bytes()).hexdigest() for path in scripts}
+    checks, criteria, errors, readers, renderings, deaths = [], [], [], [], [], []
+    frame = timer = failure_handler = None
+    state = N(view=None, returned=True, waiting=None, description='', entered=False,
+              finished=False, started=monotonic(), queue_view=None, queued=[], queue_replayed=False)
+    hold = N(view=None, ready=threading.Event(), release=threading.Event(), result=None)
+    hold.release.set()
+    original_render = live_speech.SpeechSession.render_next
+    original_call_after = wx.CallAfter
 
     def check(label, condition):
         if not condition:
@@ -97,9 +95,20 @@ def _native():
         checks.append(label)
         print('PASS:', label, flush=True)
 
+    def criterion(label, condition):
+        check(label, condition)
+        criteria.append(label)
+
     def failed(detail):
         errors.append(detail)
-        print('FAIL: live source A–B and sleep\n' + detail, file=sys.stderr, flush=True)
+        print('FAIL: current live range\n' + detail, file=sys.stderr, flush=True)
+
+    def release_queued():
+        state.queue_view = None
+        if not state.queue_replayed:
+            for action, args, options in state.queued:
+                original_call_after(action, *args, **options)
+            state.queue_replayed = True
 
     class ProbeApp(wx.App):
         def OnExceptionInMainLoop(self):
@@ -108,8 +117,8 @@ def _native():
                 failure_handler(detail)
             else:
                 failed(detail)
-                for core in cores:
-                    core.stop('The native acceptance observer failed.')
+                hold.release.set()
+                release_queued()
                 if timer is not None:
                     timer.Stop()
                 abort.request()
@@ -137,60 +146,57 @@ def _native():
         windows = tuple(wx.GetTopLevelWindows())
         if len(windows) > 256:
             raise ValueError('Native owner inventory exceeds its bound.')
-        modals = [p for p in windows if p and isinstance(p, wx.Dialog) and p.IsModal()
-                  and frame and inside(p, frame)]
-        hidden = [p for p in modals if not p.IsShown()]
+        modals = [peer for peer in windows if peer and isinstance(peer, wx.Dialog) and peer.IsModal()
+                  and frame and inside(peer, frame)]
+        hidden = [peer for peer in modals if not peer.IsShown()]
         if hidden:
             chosen = hidden[0]
         elif modals:
             focused = wx.Window.FindFocus()
             top = wx.GetTopLevelParent(focused) if focused else None
-            active = [p for p in modals if p.IsEnabled()]
-            chosen = next((p for p in active if p is top), None)
+            active = [peer for peer in modals if peer.IsEnabled()]
+            chosen = next((peer for peer in active if peer is top), None)
             if chosen is None:
                 if len(active) != 1:
                     raise RuntimeError('The current owned modal is still returning.')
                 chosen = active[0]
         else:
             return ()
-        return (N(dialog=chosen, close=lambda value=chosen: value.EndModal(wx.ID_CANCEL)),)
+        owner = next((item for item in readers if item.dialog is chosen), None)
+        return (N(dialog=chosen, close=(owner.close if owner is not None
+                  else lambda value=chosen: value.EndModal(wx.ID_CANCEL))),)
 
     abort = helpers._OwnedModalAbort(wx, gui, owners, failed)
+
     def select_failure(value):
         nonlocal failure_handler
         failure_handler = value
     helpers._nested_modal_failure_acceptance(wx, gui, check, select_failure)
 
-    def reviewed_message(*arguments, **options):
-        if (len(arguments) == 4 and not options
-                and arguments[0] == 'Save the reading copy and its undo history before closing?'
-                and arguments[1] == 'Unsaved reading copy'
-                and arguments[2] == wx.YES_NO | wx.CANCEL | wx.ICON_QUESTION
-                and arguments[3] is state.reader):
-            unsaved_answers.append(arguments[1])
-            return wx.NO
-        return original_message(*arguments, **options)
-    wx.MessageBox = reviewed_message
-
     def pump(predicate, message, seconds=8):
         deadline = monotonic() + seconds
         while not predicate():
             if errors:
-                raise RuntimeError('A genuine native callback failed.')
+                raise RuntimeError('A native callback failed.')
             if monotonic() >= deadline:
                 raise TimeoutError(message)
             gui.Yield()
             sleep(.01)
 
     def focus(control):
-        check('named control is alive, visible and enabled',
-              bool(control) and control.IsShownOnScreen() and control.IsEnabled())
+        check('named control is alive, shown and enabled',
+              bool(control) and control.IsShownOnScreen() and control.IsEnabled() and bool(control.GetName()))
+        parent = control.GetParent()
+        if isinstance(parent, wx.ScrolledWindow):
+            logical = parent.CalcUnscrolledPosition(control.GetPosition())
+            step = parent.GetScrollPixelsPerUnit()[1]
+            if step:
+                parent.Scroll(-1, max(0, (logical.y - 12) // step))
         top = wx.GetTopLevelParent(control)
         top.Raise()
         user32.SetForegroundWindow(top.GetHandle())
         control.SetFocus()
-        pump(lambda: wx.Window.FindFocus() is control
-             and user32.GetForegroundWindow() == top.GetHandle()
+        pump(lambda: wx.Window.FindFocus() is control and user32.GetForegroundWindow() == top.GetHandle()
              and control.GetParent().GetClientRect().Contains(control.GetRect()),
              'The complete named control did not receive visible foreground focus.')
 
@@ -213,264 +219,375 @@ def _native():
 
     def choose(control, index):
         focus(control)
+        top = wx.GetTopLevelParent(control)
         key(wx.WXK_HOME)
         for _ in range(index):
             key(wx.WXK_DOWN)
         key(wx.WXK_TAB)
-        pump(lambda: control.GetSelection() == index, 'Actual voice selection did not arrive.')
+        pump(lambda: control.GetSelection() == index and wx.Window.FindFocus() is not control
+             and wx.Window.FindFocus() and wx.GetTopLevelParent(wx.Window.FindFocus()) is top,
+             'The actual choice and queued Tab event did not settle.')
 
     def enter(control, value):
         focus(control)
+        top = wx.GetTopLevelParent(control)
         key(ord('A'), (wx.WXK_CONTROL,))
-        check('native ASCII numeric text entered', simulator.Text(str(value).encode('ascii')))
+        check('native ASCII typing accepted', simulator.Text(value.encode('ascii')))
         key(wx.WXK_TAB)
-        pump(lambda: control.GetValue() == str(value), 'Actual numeric entry did not arrive.')
+        pump(lambda: control.GetValue() == value and wx.Window.FindFocus() is not control
+             and wx.Window.FindFocus() and wx.GetTopLevelParent(wx.Window.FindFocus()) is top,
+             'The actual numeric value and queued Tab event did not settle.')
 
-    def waiting(predicate, message, seconds=30):
+    def waiting(predicate, message, seconds=25):
         return predicate, message, monotonic() + seconds
 
-    def modal():
-        rows = [record for record in peers if record.dialog and record.dialog.IsShown()
-                and record.dialog.IsModal()]
-        if len(rows) > 1:
-            raise ValueError('More than one owned repeat view is active.')
-        return rows[0] if rows else None
+    class ControlledPCM:
+        """Disclosed output-device state, holding the actual selected PCM file."""
+        def __init__(self):
+            self.stream = None
+            self.value = playback.PlaybackStatus()
+            self.opened, self.closed_streams = [], []
+            self.resume_count = 0
+            self.closed = False
 
-    def observe_factory(parent, **options):
-        view = original_factory(parent, **options)
-        record = N(dialog=view, native_id=view.GetId(), deaths=[], returned=False)
-        def destroyed(event):
-            if event.GetId() == record.native_id:
-                record.deaths.append(event.GetId())
-            event.Skip()
-        view.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
-        peers.append(record)
-        return view
+        def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None):
+            self.stop()
+            info = ffmpeg.wav_info(path)
+            self.stream = Path(path).open('rb')
+            self.opened.append(Path(path))
+            self.value = playback.PlaybackStatus(state='playing', path=str(path),
+                position_frames=round(start_seconds * info.rate), total_frames=info.frames,
+                sample_rate=info.rate, channels=info.channels, device_id=device_id,
+                device_name='CONTROLLED_PCM_TEST_DEVICE', position_accuracy='controlled_fixture')
+            self.closed = False
 
-    raw_root = Path(mkdtemp(prefix='resonance-native-live-range-'))
-    identity = raw_root.lstat()
-    root = durable_state.local_path(raw_root, exists=True)
-    check('authored fixture keeps its actual canonical directory identity',
-          (root.lstat().st_dev, root.lstat().st_ino) == (identity.st_dev, identity.st_ino))
-    library = LibraryApp(root / 'library')
-    workspace = library.create_workspace('Native live range acceptance')
-    first = ('😀 retained\r\nRepeat exact source words over several genuine speech chunks. '
-             'The middle stays untouched. Repeat Ω only after the checked A–B boundary.\r\nEnd.')
-    original = first + '\fThis second source location must never be read by repeat.'
-    imported = library.add_text(workspace, 'Actual native A–B source', original, language='en')
-    desk = ReadingDesk(library, workspace, imported['edition'])
+        def status(self):
+            return self.value
+
+        def pause(self):
+            assert self.value.state == 'playing' and self.stream is not None
+            self.value = replace(self.value, state='paused')
+
+        def resume(self):
+            assert self.value.state == 'paused' and self.stream is not None
+            self.resume_count += 1
+            self.value = replace(self.value, state='playing')
+
+        def stop(self):
+            if self.stream is not None:
+                assert Path(self.value.path).is_file(), 'PCM disappeared before the actual device handle closed.'
+                self.stream.close()
+                self.closed_streams.append(self.stream)
+                self.stream = None
+            self.value = replace(self.value, state='stopped', position_frames=0)
+
+        def complete(self):
+            assert self.value.state == 'playing' and self.stream is not None
+            # Drain the real fixture handle before exposing the controlled EOF.
+            self.stream.read()
+            self.stream.close()
+            self.closed_streams.append(self.stream)
+            self.stream = None
+            self.value = replace(self.value, state='completed', position_frames=self.value.total_frames)
+
+        def close(self):
+            self.stop()
+            self.closed = True
+
+    def rendered(session):
+        result = original_render(session)
+        if result is not None:
+            renderings.append((session, session.navigation_status().pass_number, result,
+                               session.text[result.selection.start:result.selection.end]))
+        if hold.view is not None and hold.view.session is session and result is not None:
+            hold.result = result
+            hold.ready.set()
+            if not hold.release.wait(25):
+                raise TimeoutError('The genuine live-reading result hold was not released.')
+        return result
+
+    def call_after(action, *args, **options):
+        view = state.queue_view
+        cells = getattr(action, '__closure__', None) or ()
+        captured = []
+        for cell in cells:
+            try:
+                captured.append(cell.cell_contents)
+            except ValueError:
+                pass
+        if (view is not None and getattr(action, '__name__', '') == 'apply'
+                and threading.current_thread().name.startswith('live-reading')
+                and any(value is view for value in captured)):
+            state.queued.append((action, args, options))
+            return None
+        return original_call_after(action, *args, **options)
+
+    raw_root = Path(mkdtemp(prefix='resonance-current-live-range-'))
+    raw_stat = raw_root.lstat()
+    root = backup_files.local_path(raw_root, exists=True)
+    check('authored canonical root retains its actual directory identity',
+          (raw_stat.st_dev, raw_stat.st_ino) == (root.stat().st_dev, root.stat().st_ino))
+    library = application.LibraryApp(root / 'private-library')
+    workspace = library.create_workspace('Native current source A-B')
+    original = 'Prefix 😀.\r\nFirst source sentence.\r\nSecond source sentence!\r\nSuffix Ї.'
+    imported = library.add_text(workspace, 'Actual source range', original)
+    desk = reading_desk.ReadingDesk(library, workspace, imported['edition'])
+    page = desk.page(1)
     asset = library.assets.resolve(imported['asset'])
     original_bytes = asset.read_bytes()
-    a, b = first.index('Repeat'), first.rindex('End.')
-    check('authored exact A–B interval needs two or more actual chunks', b - a > 64)
+    first, last = original.index('First'), original.index('Suffix')
+    check('actual source retains authored Unicode and CRLF bytes', page.raw_text == original)
+    registry = engines.VoiceRegistry((engines.SAPI5Engine(),))
     frame = desktop_app.DesktopFrame(library)
     frame.SetSize((1180, 980))
     frame.Show()
     gui.SetTopWindow(frame)
     desktop_executor = frame.executor
-    live_range_controls.create_live_range_controls = observe_factory
+    live_speech.SpeechSession.render_next = rendered
+    wx.CallAfter = call_after
 
-    def render(request, target, **options):
-        check('real synthesis uses the selected private library',
-              Path(options['configuration_root']) == library.root)
-        worker_threads.append(threading.get_ident())
-        requests.append(request)
-        outcome = live_adapter.render_speech(request, target, **options)
-        check('the requested explicit installed SAPI voice produced actual PCM',
-              request.voice_id.startswith('sapi5-') and outcome.duration_seconds > 0)
-        results.append(outcome)
-        return outcome
+    def source_guard():
+        if frame.library is not library or frame._closing:
+            raise InterruptedError('The actual Desktop source owner changed.')
 
-    def core_factory(sequence, **options):
-        pcm = existing_pcm.ControlledPCMPlayer()
-        players.append(pcm)
-        core = live_reading.LiveReader(sequence, render=render, player_factory=lambda: pcm,
-            budget=live_reading.LiveBudget(chunk_characters=64), **options)
-        cores.append(core)
-        return core
+    def source_loader(ordinal, cancelled):
+        if cancelled():
+            raise InterruptedError('Actual source reading cancelled.')
+        value = desk.page(ordinal)
+        if cancelled():
+            raise InterruptedError('Actual source reading cancelled.')
+        return value
+
+    def opened(view):
+        state.view = view
+        view.dialog.SetSize((1050, 920))
+        view.dialog.Layout()
+        view.player.native.close()
+        view.probe_pcm = ControlledPCM()
+        view.player.native = view.probe_pcm
+        readers.append(view)
+        native_id = view.dialog.GetId()
+        def destroyed(event):
+            if event.GetId() == native_id:
+                deaths.append(native_id)
+            event.Skip()
+        view.dialog.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
+
+    def open_reader():
+        check('previous actual modal has returned', state.returned)
+        state.view, state.returned = None, False
+        def launch():
+            try:
+                live_reading.show_live_reader(frame, library.root, original, title='Current source A-B',
+                    cursor=0, location=page.location, guard=source_guard, source_loader=source_loader,
+                    ordinal=page.ordinal, total=page.total, registry=registry, on_ready=opened)
+            finally:
+                state.returned = True
+        wx.CallAfter(launch)
 
     def loaded():
-        return (state.reader and state.view is not None and state.view['live'].ready()
-                and not state.view['live'].core.busy and state.view['live']._voices)
+        return state.view is not None and state.view.dialog and state.view.dialog.IsModal()
 
-    def open_source():
-        check('the prior native reader returned before another opens', state.returned)
-        state.returned, state.reader, state.view = False, None, None
-        def launch():
-            try:
-                local_desk = existing_pcm.independent_reading_desk(desk)
-                reader = source_ui.ReadingDialog(frame, local_desk, ReadingState(library.root),
-                    guard=lambda: None, live_factory=core_factory)
-                state.reader = reader.dialog
-                state.view = dict(live=reader.live, text=reader.text, owner=reader)
-                reader.show()
-            finally:
-                state.returned = True
-        wx.CallAfter(launch)
+    def configure():
+        view = state.view
+        press(view.controls['voices'])
+        yield waiting(lambda: view.future is None and bool(view.voice_rows), 'Actual local voice discovery did not finish.')
+        eligible = [index for index, voice in enumerate(view.voice_rows)
+                    if voice.available and any(code.casefold().split('-')[0] == 'en' for code in voice.languages)]
+        check('actual installed English SAPI voice requires explicit selection',
+              eligible and view.voice.GetSelection() == wx.NOT_FOUND)
+        choose(view.voice, eligible[0])
+        enter(view.language, next(code for code in view.voice_rows[eligible[0]].languages
+                                 if code.casefold().split('-')[0] == 'en'))
+        enter(view.playback_speed, '1.25')
+        enter(view.playback_pitch, '2')
+        enter(view.playback_volume, '0.6')
+        enter(view.playback_pan, '-0.25')
+        check('voice-native and independent playback controls remain distinct',
+              not view.pitch.IsEnabled() and view.playback_pitch.IsEnabled())
+        choose(view.mode, view.modes.index('page'))
 
-    def open_copy():
-        check('the prior native reader returned before another opens', state.returned)
-        state.returned, state.reader, state.view = False, None, None
-        def launch():
-            try:
-                local_desk = existing_pcm.independent_reading_desk(desk)
-                speech_dialog.show_speech_reader(frame, title='Actual source-bound A–B copy',
-                    recovery_slot='native-live-range',
-                    source_loader=lambda cancelled: source.read_source_range(local_desk, 1, 1, cancelled=cancelled),
-                    live_factory=core_factory,
-                    on_ready=lambda dialog, view: (setattr(state, 'reader', dialog), setattr(state, 'view', view)))
-            finally:
-                state.returned = True
-        wx.CallAfter(launch)
+    def mark_range():
+        view = state.view
+        focus(view.text)
+        key(wx.WXK_HOME, (wx.WXK_CONTROL,))
+        key(wx.WXK_DOWN)
+        key(wx.WXK_HOME)
+        pump(lambda: live_reading.selected_source_offsets(view.text, original) == (first, first),
+             'The actual Unicode-aware keyboard caret did not reach A.')
+        press(view.controls['mark_a'])
+        yield waiting(lambda: view.range_a == first and view.range_b is None, 'Actual A handler did not settle.')
+        focus(view.text)
+        key(wx.WXK_END, (wx.WXK_CONTROL,))
+        key(wx.WXK_HOME)
+        pump(lambda: live_reading.selected_source_offsets(view.text, original) == (last, last),
+             'The actual Unicode-aware keyboard caret did not reach B.')
+        press(view.controls['mark_b'])
+        yield waiting(lambda: view.range_b == last and view.controls['repeat'].IsEnabled(),
+                      'Actual B handler did not settle.')
 
-    def choose_voice():
-        controls = state.view['live']
-        check('discovery does not select a voice implicitly', controls.voice.GetSelection() == wx.NOT_FOUND)
-        available = [(index, voice) for index, voice in enumerate(controls._voices)
-                     if voice.id.startswith('sapi5-')]
-        check('an actual installed SAPI voice is available', bool(available))
-        index, voice = available[0]
-        choose(controls.voice, index)
-        return voice.id
+    def idle(view):
+        return view.future is None and view.session is None and not view.cleanup_pending
 
-    def open_controls():
-        button, _ = state.view['live'].command_buttons['reader.repeat_sleep']
-        press(button)
-        yield waiting(lambda: modal() is not None, 'The real A–B controls button did not open its modal')
+    def unchanged():
+        return asset.read_bytes() == original_bytes and desk.page(1).raw_text == original
 
-    def close_controls(record):
-        press(record.dialog.close_button)
-        yield waiting(lambda: not record.dialog or not record.dialog.IsModal(),
-                      'The repeat modal did not return before its parent')
-        yield waiting(lambda: not record.dialog, 'The repeat modal was not destroyed once')
-        check('the actual repeat controls receive one native destruction',
-              record.deaths == [record.native_id])
+    def close_reader(view):
+        press(view.controls['close'])
+        yield waiting(lambda: state.returned and view.closed and not view.dialog
+                      and deaths.count(view._native_id) == 1,
+                      'The actual live reader did not close its one native peer.', 20)
+        check('actual reader executor and output are closed', view.executor._shutdown and view.probe_pcm.closed)
 
     def scenario():
-        open_source()
-        yield waiting(loaded, 'Actual source reader and voice discovery did not become ready', 60)
-        controls = state.view['live']
-        core, pcm = controls.core, players[-1]
-        voice = choose_voice()
-        check('source reader still displays the exact retained page', controls.current() == (1, first))
-        yield from open_controls()
-        record = modal()
-        check('opening repeat controls starts no synthesis or player', not requests and not pcm.opened)
-        enter(record.dialog.a, a); enter(record.dialog.b, b)
-        press(record.dialog.buttons['repeat'])
-        yield waiting(lambda: core.status().state == 'playing', 'Actual first A–B chunk did not play', 65)
-        future = core._future
-        check('one actual current core owns the selected source range and voice',
-              core.navigation_status()['repeat_range'] == (1, a, b)
-              and requests[0].voice_id == voice)
-        # Device progress is the sole output seam. Each next chunk is genuine
-        # current source validation + canonical SAPI synthesis on the same worker.
-        while core.navigation_status()['repeat_pass'] < 2:
-            opened_count = len(pcm.opened)
-            pcm.advance(pcm.duration)
-            yield waiting(lambda previous=opened_count: core.status().state == 'error'
-                          or (core.status().state == 'playing' and len(pcm.opened) > previous),
-                          'The next actual owned A–B chunk did not arrive', 65)
-            check('every repeated chunk preserves the same core future',
-                  core.status().state != 'error' and core._future is future)
-        check('first pass concatenates the exact source with no drops or added text',
-              ''.join(request.text for request in requests[:-1]) == first[a:b]
-              and requests[-1].text == requests[0].text
-              and len(pcm.opened) == len(requests) >= 3
-              and core.status().section.ordinal == 1)
-        yield from close_controls(record)
-        check('closing only repeat controls keeps the same audible owner active',
-              core._future is future and core.busy and pcm.stream is not None)
-        press(controls.pause_button)
-        yield waiting(lambda: core.status().state == 'paused', 'Actual paused state was not acknowledged')
-        count = len(requests)
-        yield from open_controls()
-        record = modal()
-        check('busy controls keep range changes disabled and sleep reachable',
-              not record.dialog.buttons['repeat'].IsEnabled()
-              and record.dialog.buttons['sleep'].IsEnabled())
-        enter(record.dialog.seconds, 1)
-        press(record.dialog.buttons['sleep'])
-        yield waiting(lambda: core.navigation_status()['sleep_remaining'] is not None,
-                      'Actual sleep timer request was not admitted')
-        yield waiting(lambda: future.done() and core.quiescent, 'Paused sleep did not finish owned cleanup', 65)
-        check('monotonic sleep stops paused repeat without resuming or creating another chunk',
-              core.status().state == 'stopped' and len(requests) == count
-              and pcm.stream is None and pcm.resume_count == 0
-              and all(not path.exists() for path in pcm.opened)
-              and core.navigation_status()['repeat_range'] is None
-              and core.navigation_status()['sleep_remaining'] is None)
-        yield from close_controls(record)
-        previous = state.view['owner']
-        previous.close()
-        yield waiting(lambda: state.returned and not state.reader,
-                      'Actual source reader did not return and destroy')
-        check('source reader closure remains cancelled and keeps the original bytes',
-              previous.closed and previous.cancelled.is_set() and asset.read_bytes() == original_bytes)
-
-        open_copy()
-        yield waiting(loaded, 'Source-bound reading copy did not load its actual current source', 60)
-        controls = state.view['live']
-        core, pcm = controls.core, players[-1]
-        choose_voice()
-        before_document = state.view['document']().to_dict()
-        before_count = len(requests)
-        yield from open_controls()
-        record = modal()
-        enter(record.dialog.a, a); enter(record.dialog.b, b)
-        press(record.dialog.buttons['repeat'])
-        yield waiting(lambda: core.status().state == 'playing', 'Actual reading-copy repeat did not play', 65)
-        future = core._future
-        retained_repeat, retained_refresh = record.dialog.repeat, record.dialog.refresh
-        check('copy repeat preserves the canonical current source map and owner',
-              state.view['document']().to_dict() == before_document
-              and core.status().section.derivative
-              and core.navigation_status()['repeat_range'] == (1, a, b))
-        record.dialog.Destroy()
-        yield waiting(lambda: not record.dialog, 'Direct native child deletion was not observed')
-        check('direct controls deletion destroys exactly one native peer',
-              record.deaths == [record.native_id])
-        delivered = []
-        def late():
-            retained_refresh()
-            retained_repeat()
-            delivered.append(True)
-        wx.CallAfter(late)
-        yield waiting(lambda: delivered == [True], 'Actual queued withdrawn actions did not return')
-        check('withdrawn child callbacks do not start, stop or replace the retained player',
-              core._future is future and core.busy and len(requests) == before_count + 1
-              and pcm.stream is not None and not controls._range_listeners)
-        press(controls.stop_button)
-        yield waiting(lambda: future.done() and core.quiescent, 'Actual owning Stop did not confirm cleanup', 65)
-        check('canonical reading copy and every original byte remain unchanged after Stop',
-              state.view['document']().to_dict() == before_document
-              and asset.read_bytes() == original_bytes and pcm.stream is None)
-        press(state.view['buttons']['close'])
-        yield waiting(lambda: state.returned and not state.reader,
-                      'The actual canonical reader did not close')
-        check('only the exact current unsaved-copy question receives the disclosed NO answer',
-              unsaved_answers == ['Unsaved reading copy'])
-        check('one existing Desktop executor and one worker per reader remain selected',
-              frame.executor is desktop_executor and len(cores) == 2 and len(players) == 2
-              and len(set(worker_threads)) <= 2 and threading.get_ident() not in worker_threads
-              and all(core.quiescent and not core.busy for core in cores))
-        check('no private current reading audio remains after completed cleanup',
-              not list(library.root.glob('.live-reading-*')) and asset.read_bytes() == original_bytes)
+        open_reader()
+        yield waiting(loaded, 'The current source live reader did not open.')
+        view = state.view
+        owner_executor, owner_player = view.executor, view.player
+        criterion('current_named_native_source_controls',
+                  set(view.controls) == {'voices', 'read', 'prepare', 'play', 'pause', 'stop', 'seek',
+                    'mark_a', 'mark_b', 'repeat', 'sleep', 'resume', 'where', 'close'}
+                  and not view.text.IsEditable() and view.native_alive)
+        yield from configure()
+        yield from mark_range()
+        criterion('native_unicode_source_endpoints', (view.range_a, view.range_b) == (first, last))
+        press(view.controls['repeat'])
+        yield waiting(lambda: view.future is None and view.playing and view.session is not None
+                      and view.session.current is not None, 'Actual first repeated SAPI excerpt did not start.')
+        session = view.session
+        first_excerpt = session.current
+        prepared = session._prepared_playback
+        criterion('actual_selected_sapi_and_independent_playback',
+                  first_excerpt.frames > 0 and prepared is not None
+                  and prepared.audio != first_excerpt.path
+                  and prepared.source_sha256 == first_excerpt.sha256
+                  and prepared.audio_frames == round(first_excerpt.frames / 1.25)
+                  and view.probe_pcm.opened[-1] == prepared.audio
+                  and session.source_time_accuracy == 'estimated_after_time_stretch')
+        view.probe_pcm.complete()
+        yield waiting(lambda: view.future is None and view.playing and session.current is not None
+                      and session.current is not first_excerpt, 'The actual second source chunk did not start.')
+        second_excerpt = session.current
+        check('first actual chunk released before second playback', not first_excerpt.path.exists())
+        view.probe_pcm.complete()
+        yield waiting(lambda: view.future is None and view.playing
+                      and session.navigation_status().pass_number == 2,
+                      'The same current source owner did not begin its second pass.')
+        rows = [row for row in renderings if row[0] is session]
+        criterion('two_source_chunks_repeat_on_same_owner',
+                  len(rows) == 3 and [row[1] for row in rows] == [1, 1, 2]
+                  and [row[3] for row in rows] == [
+                    'First source sentence.', 'Second source sentence!', 'First source sentence.']
+                  and all(first <= row[2].selection.start < row[2].selection.end <= last for row in rows)
+                  and view.session is session and view.executor is owner_executor and view.player is owner_player
+                  and not second_excerpt.path.exists())
+        press(view.controls['pause'])
+        yield waiting(lambda: view.probe_pcm.status().state == 'paused', 'Actual Pause did not reach the selected device.')
+        paused_cursor, paused_excerpt = session.cursor, session.current
+        enter(view.sleep_seconds, '1')
+        press(view.controls['sleep'])
+        yield waiting(lambda: view.sleep_deadline is not None and session.navigation_status().sleep_remaining is not None,
+                      'The current sleep deadline was not admitted.')
+        yield waiting(lambda: view.sleep_expired and idle(view), 'Paused reading did not stop at its monotonic deadline.')
+        criterion('paused_sleep_drains_same_owner',
+                  session.closed and session.cursor == paused_cursor and not session.repeat
+                  and not paused_excerpt.path.exists() and not session.directory.exists()
+                  and view.probe_pcm.stream is None and view.probe_pcm.resume_count == 0
+                  and ResourceBroker.for_app(library.root).snapshot()['leases'] == [])
+        enter(view.sleep_seconds, '0')
+        press(view.controls['sleep'])
+        yield waiting(lambda: view.sleep_deadline is None and not view.sleep_expired, 'Sleep disable did not settle.')
+        press(view.controls['prepare'])
+        yield waiting(lambda: view.future is None and view.session is not None and view.session.current is not None,
+                      'An ordinary real preparation did not finish.')
+        ordinary = view.session
+        criterion('ordinary_read_does_not_inherit_repeat',
+                  not ordinary.repeat and ordinary.navigation_status().pass_number == 1
+                  and not view.playing and view.executor is owner_executor and view.player is owner_player)
+        press(view.controls['stop'])
+        yield waiting(lambda: idle(view), 'Ordinary current preparation did not release.')
+        hold.view, hold.result = view, None
+        hold.ready.clear(); hold.release.clear()
+        press(view.controls['prepare'])
+        yield waiting(hold.ready.is_set, 'The genuine current result was not held.')
+        held_session, held_future, held_result = view.session, view.future, hold.result
+        check('held result is genuine and its existing worker remains active',
+              held_result is held_session.current and held_result.path.is_file() and not held_future.done())
+        enter(view.sleep_seconds, '1')
+        press(view.controls['sleep'])
+        yield waiting(lambda: view.sleep_expired and view.cancelled.is_set(),
+                      'Sleep did not cancel the genuine outstanding operation.')
+        check('sleep retains the current future and PCM until the owner returns',
+              view.future is held_future and not held_future.done() and held_result.path.exists())
+        hold.view = None
+        hold.release.set()
+        yield waiting(lambda: idle(view), 'The held current operation did not drain after its deadline.')
+        criterion('sleep_during_genuine_preparation_retains_cleanup',
+                  held_session.closed and held_future.done() and not held_result.path.exists()
+                  and not held_session.directory.exists() and view.probe_pcm.stream is None)
+        enter(view.sleep_seconds, '0')
+        press(view.controls['sleep'])
+        yield waiting(lambda: not view.sleep_expired, 'The actual sleep reset did not settle.')
+        hold.view, hold.result = view, None
+        hold.ready.clear(); hold.release.clear()
+        press(view.controls['prepare'])
+        yield waiting(hold.ready.is_set, 'The actual Stop scenario did not obtain a genuine result.')
+        stopped_session, stopped_future, stopped_result = view.session, view.future, hold.result
+        press(view.controls['stop'])
+        yield waiting(view.cancelled.is_set, 'The actual Stop button was not acknowledged.')
+        check('Stop has not released a still-running genuine worker result',
+              not stopped_future.done() and stopped_result.path.exists())
+        hold.view = None
+        hold.release.set()
+        yield waiting(lambda: idle(view), 'The genuine Stop scenario did not settle.')
+        criterion('native_stop_acknowledges_and_drains_real_work',
+                  stopped_session.closed and stopped_future.done() and not stopped_result.path.exists()
+                  and ResourceBroker.for_app(library.root).snapshot()['leases'] == [])
+        yield from close_reader(view)
+        open_reader()
+        yield waiting(loaded, 'The fresh source reader did not open.')
+        view = state.view
+        yield from configure()
+        state.queue_view = view
+        press(view.controls['prepare'])
+        yield waiting(lambda: len(state.queued) == 1 and view.future is not None and view.future.done(),
+                      'The actual completed worker callback was not captured.')
+        dead_session, dead_future = view.session, view.future
+        dead_result = dead_future.result()
+        check('queued result came from the genuine current producer',
+              dead_result is dead_session.current and dead_result.path.is_file())
+        view.dialog.Destroy()
+        yield waiting(lambda: state.returned and not view.native_alive and not view.dialog
+                      and deaths.count(view._native_id) == 1 and view.closed
+                      and view._native_cleanup is not None and view._native_cleanup.quiescent,
+                      'Direct native death did not retain and settle the actual owner.', 20)
+        criterion('direct_native_death_retains_current_owner',
+                  dead_session.closed and dead_future.done() and not dead_result.path.exists()
+                  and not dead_session.directory.exists() and view.probe_pcm.closed
+                  and view.executor._shutdown and not view.timer.IsRunning())
+        state.queue_view = None
+        for action, args, options in state.queued:
+            action(*args, **options)
+        state.queue_replayed = True
+        criterion('genuine_late_callback_has_no_dead_peer_grant',
+                  len(state.queued) == 1 and view.closed and view.session is None
+                  and view.future is None and not errors)
+        criterion('original_source_and_all_current_owners_remain_exact',
+                  unchanged() and all(item.closed and item.executor._shutdown for item in readers)
+                  and len(deaths) == len(readers) == 2 and frame.executor is desktop_executor
+                  and ResourceBroker.for_app(library.root).snapshot()['leases'] == [])
         state.finished = True
-        gui.ExitMainLoop()
 
-    generator = scenario()
-    def tick(event):
-        if state.entered:
+    sequence = scenario()
+    timer = wx.Timer(gui)
+
+    def drive(event=None):
+        if state.entered or state.finished:
             return
         state.entered = True
         try:
             if monotonic() - state.started > 270:
-                raise TimeoutError('Native live range scenario exceeded its bound: ' + state.description)
-            for core in cores:
-                view = core.status()
-                if view.state == 'error':
-                    raise AssertionError('Actual live reader failed: ' + view.message + '; ' + view.warning)
+                raise TimeoutError('The current live range scenario exceeded its finite bound.')
             if state.waiting is not None:
                 predicate, state.description, deadline = state.waiting
                 if not predicate():
@@ -479,64 +596,78 @@ def _native():
                     return
                 state.waiting = None
             try:
-                state.waiting = next(generator)
+                state.waiting = next(sequence)
             except StopIteration:
                 if not state.finished:
-                    raise AssertionError('The native scenario ended without its final proof.')
+                    raise AssertionError('The current live scenario ended before its final proof.')
+                timer.Stop()
+                gui.ExitMainLoop()
         except (Exception, KeyboardInterrupt):
+            failed(traceback.format_exc() + '\nWaiting: ' + state.description)
             timer.Stop()
-            failed(traceback.format_exc())
-            for core in cores:
-                core.stop('The native acceptance observer failed.')
+            hold.release.set()
+            release_queued()
             abort.request()
         finally:
             state.entered = False
 
-    timer = wx.Timer(frame)
-    frame.Bind(wx.EVT_TIMER, tick, timer)
-    timer.Start(25)
+    gui.Bind(wx.EVT_TIMER, drive, timer)
+    successful = False
     try:
+        timer.Start(30)
         gui.MainLoop()
+        if errors or not state.finished:
+            raise RuntimeError('Current live-range acceptance failed; see retained diagnostics.')
+        check('all actual installed modules remain byte-identical', helpers._installed_sources(*modules) == identities)
+        check('actual probe and owned-modal helper remain byte-identical',
+              {str(path): sha256(path.read_bytes()).hexdigest() for path in scripts} == script_hashes)
+        successful = True
     finally:
         timer.Stop()
         timer.SetOwner(None)
         abort.stop()
-        live_range_controls.create_live_range_controls = original_factory
-        wx.MessageBox = original_message
-        for core in cores:
-            completion = core.close()
-            if completion is not None:
-                completion.result(65)
-        if frame:
-            frame._closing = True
-            frame.cancel_event.set()
+        hold.release.set()
+        release_queued()
+        wx.CallAfter = original_call_after
+        live_speech.SpeechSession.render_next = original_render
+        for view in readers:
+            if view.native_alive and not view.closed:
+                view.close()
+                deadline = monotonic() + 20
+                while not view.closed:
+                    if monotonic() >= deadline:
+                        raise RuntimeError('The existing current reader refused final cleanup.')
+                    gui.Yield()
+                    sleep(.01)
+            elif view._native_cleanup is not None:
+                view._native_cleanup.close()
+                if not view._native_cleanup.quiescent_event.wait(20):
+                    raise RuntimeError('The retained current reader owner remains pending.')
+            view.executor.shutdown(wait=True, cancel_futures=False)
+            if view.dialog:
+                view.dialog.Destroy()
+        frame._closing = True
+        frame.cancel_event.set()
         desktop_executor.shutdown(wait=True, cancel_futures=False)
-        if not library.close_search():
-            raise RuntimeError('The current library cursor owner has not confirmed cleanup.')
-        if frame:
-            if getattr(frame, 'progress_panel', None) is not None:
-                frame.progress_panel.close()
-            frame.Destroy()
+        close_search = getattr(library, 'close_search', None)
+        if close_search is not None and not close_search():
+            raise RuntimeError('The actual search owner did not confirm closure.')
+        frame.operation_progress.close()
+        frame.Destroy()
         gui.Yield()
-    if errors or not state.finished:
-        print(json.dumps(dict(status='FAIL', fixture=str(root), checks=len(checks),
-                              errors=errors, waiting=state.description), ensure_ascii=False), flush=True)
-        return 1
-    check('every selected installed product byte still matches its source',
-          binding.verify_installed_sources(*modules) == before)
-    check('all selected native scripts keep their exact executed bytes',
-          {str(p.resolve()): sha256(p.read_bytes()).hexdigest() for p in script_paths} == script_hashes)
-    check('current library cursor cleanup completes without another worker', library.close_search())
-    import shutil
-    shutil.rmtree(root)
-    print(json.dumps(dict(status='PASS', checks=len(checks), selected_sources=before,
-        scripts=script_hashes, source_sha256=sha256(original_bytes).hexdigest(),
-        actual_sapi_renders=[dict(voice_id=item.voice_id, sha256=item.sha256,
-                                 duration_seconds=item.duration_seconds) for item in results],
-        scope='ACTUAL_NATIVE_SOURCE_AND_COPY_A_B_SLEEP',
-        player='CONTROLLED_PCM_TEST_FIXTURE', unsaved_close='CONTROLLED_EXACT_NO_ANSWER',
-        physical_output='NOT_RUN',
-        audible_timing='NOT_RUN', voice_quality='NOT_RUN', NVDA='NOT_RUN'), ensure_ascii=False), flush=True)
+        if successful:
+            import shutil
+            shutil.rmtree(root)
+        else:
+            print('RETAINED_FAILED_NATIVE_FIXTURE ' + str(root), file=sys.stderr, flush=True)
+    print(json.dumps(dict(result='PASS', checks=criteria, native_key_checks=len(checks),
+        source_identity=identities, script_identity=script_hashes,
+        actual_sapi='PASS', actual_independent_playback_processing='PASS',
+        native_keyboard_automation='PASS', source_ranges='PASS', monotonic_sleep='PASS',
+        physical_audio='NOT_RUN', voice_quality='NOT_RUN', NVDA='NOT_RUN',
+        controlled_seams=['authored imported text', 'PCM device progress with real file handle',
+                          'hold after genuine current result', 'hold genuine queued completion']),
+        ensure_ascii=False), flush=True)
     return 0
 
 

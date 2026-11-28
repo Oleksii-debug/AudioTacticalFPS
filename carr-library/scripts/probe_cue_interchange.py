@@ -11,11 +11,40 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 
-from carr_library.studio.interchange import chapter_cues
-from carr_library.studio.render import ProductionService
+from carr_library.audio.interchange import chapter_cues
+from carr_library.audio.production import parse_script
+from carr_library.audio.models import Line, Pause
 
 
 UPSTREAM = 'cfb98a060fd79dbc3463d85f0f29c3c335dfa0ea'
+
+
+def authored_timeline(plan, *, line_frames=800):
+    """Explicit finite measured-record fixture for the pure serializer only."""
+    chapters, scenes, lines, position = [], [], [], 0
+    for scene in plan.scenes:
+        events, local = [], 0
+        for event in scene.events:
+            assert isinstance(event, (Line, Pause))
+            frames = line_frames if isinstance(event, Line) else max(1, round(event.seconds * plan.sample_rate))
+            events.append(dict(event_id=event.id, kind=type(event).__name__.lower(),
+                start_frame=local, frames=frames, sha256=sha256(event.id.encode()).hexdigest()))
+            if isinstance(event, Line):
+                lines.append(dict(role=event.role, text=event.text, start_frame=position + local,
+                    end_frame=position + local + frames, event_id=event.id,
+                    literal_narration=event.literal, source_start=event.source_start,
+                    source_end=event.source_end, timing='authored unit fixture'))
+            local += frames
+        chapters.append(dict(id=scene.id, title=scene.title, start_frame=position,
+            end_frame=position + local, sample_rate=plan.sample_rate))
+        measured = dict(scene_id=scene.id, events=events)
+        if plan.schema_version >= 2:
+            measured.update(clips=[], minimum_duration=scene.minimum_duration)
+        scenes.append(measured)
+        position += local
+    return dict(schema_version=plan.schema_version, sample_rate=plan.sample_rate,
+        source_sha256=plan.source_sha256, chapters=chapters, lines=lines, scenes=scenes)
+
 
 
 def run(library, report):
@@ -27,7 +56,7 @@ def run(library, report):
     root = Path(__file__).resolve().parents[1]
     commit = subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=root, check=True,
                             capture_output=True, text=True, timeout=10).stdout.strip()
-    assert commit == os.environ['CARR_CUE_HEAD']
+    assert commit == os.environ['CARR_COMPONENT_HEAD']
     source = root / 'src' / 'carr_library'
     installed = Path(sysconfig.get_path('purelib')) / 'carr_library'
     import carr_library
@@ -39,7 +68,7 @@ def run(library, report):
     assert expected and inventory(installed) == expected
     library_hash = sha256(library.read_bytes()).hexdigest()
     helper_hash = sha256(Path(__file__).read_bytes()).hexdigest()
-    fixture_path = root / 'tests' / 'studio' / 'test_interchange.py'
+    fixture_path = root / 'tests' / 'audio' / 'interchange_fixture.py'
     fixture_bytes = fixture_path.read_bytes()
     spec = importlib.util.spec_from_file_location('cue_acceptance_fixture', fixture_path)
     fixture = importlib.util.module_from_spec(spec)
@@ -78,33 +107,32 @@ def run(library, report):
         finally:
             native.cd_delete(disc)
 
-    with TemporaryDirectory(prefix='carr-cue-upstream-') as temporary:
-        work = Path(temporary)
-        output = work / 'outputs'; output.mkdir()
-        service = ProductionService(work / 'library' / 'state' / 'studio', voices=fixture.ToneVoices())
-        script = '[Scene: Архів]\nNarrator: Exact original.\n[Scene: Žilina]\nNarrator: Exact second line.\n'
-        project = service.create(script, title='Actual UTF-8 upstream CUE acceptance', voice_ids=('tone',))
-        identity = service.submit(project, output, stems=True)
-        state = service.run(identity)
-        assert state['status'] == 'complete'
-        before = {item['path']: sha256(Path(item['path']).read_bytes()).hexdigest()
-                  for item in state['artifacts']}
-        destination = Path(state['destination'])
-        for sheet in state['result']['editor_interchange']['files']:
-            cue = destination / sheet['file']
-            consume(sheet['file'], cue.read_bytes(), sheet['tracks'])
-        assert before == {path: sha256(Path(path).read_bytes()).hexdigest() for path in before}
-        assert state == service.get(identity)
-        assert json.loads((destination / 'project.json').read_text(encoding='utf-8'))['original_script'] == script
-        production = {'job': identity, 'project_fingerprint': project.fingerprint,
-                      'original_script_sha256': sha256(script.encode()).hexdigest(),
-                      'master_sha256': before[str(destination / 'master.wav')],
-                      'artifact_count': len(before), 'artifact_bytes_unchanged': True}
+    with TemporaryDirectory(prefix='carr-current-cue-upstream-') as temporary:
+        current = fixture.completed_project(Path(temporary))
+        before = {name: sha256(raw).hexdigest() for name, raw in current.files.items()}
+        report_value = json.loads(current.files['interchange.json'])
+        for sheet in report_value['cue']['files']:
+            consume(sheet['file'], (current.directory / sheet['file']).read_bytes(), sheet['tracks'])
+        fixture.assert_unchanged(current)
+        assert before == {name: sha256((current.directory / name).read_bytes()).hexdigest()
+                          for name in before}
+        production = {'job': current.result['run_key'],
+            'original_script_sha256': sha256(current.script.encode()).hexdigest(),
+            'master_sha256': before['master.wav'], 'artifact_count': len(before),
+            'artifact_bytes_unchanged': True, 'current_saved_project_sha256': sha256(current.source).hexdigest()}
+        close = getattr(current.app, 'close_search', None)
+        if close is not None:
+            assert close()
 
-    # The sheet boundary and long absolute offsets are real upstream parser calls,
-    # with simulated measured timelines; they are not long audio render claims.
-    project, timeline = fixture.measured(100, 3601.5)
+    # Exact synthetic measured records exercise 99-track splitting and long
+    # absolute offsets in the real independent parser. They are not long-audio
+    # production or external GUI-editor claims.
+    source_text = '[output sample_rate=8000 stems=false]\n' + '\n'.join(
+        f'# Chapter {number} č\n[pause 3601.5]' for number in range(100))
+    project = parse_script(source_text, title='Українська / Slovenská')
+    timeline = authored_timeline(project)
     artifacts, result = chapter_cues(project, timeline)
+    assert [len(sheet['tracks']) for sheet in result['files']] == [99, 1]
     for (name, payload), sheet in zip(artifacts, result['files']):
         consume('synthetic-boundary/' + name, payload, sheet['tracks'])
     assert fixture_path.read_bytes() == fixture_bytes
