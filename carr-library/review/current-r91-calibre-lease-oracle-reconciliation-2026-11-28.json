@@ -1,0 +1,67 @@
+{
+  "schema": "carr-observed-regression-reconciliation/1",
+  "status": "SOURCE_FIX_NOT_RUN",
+  "base_commit": "1363d7c808c7078f7c773ec80318fde19a2d33a4",
+  "observed": {
+    "head": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+    "workflow_run": 46186852131,
+    "job": 141108575901,
+    "conclusion": "failure",
+    "strict_suites": 121,
+    "strict_passed": 3097,
+    "strict_failed": 1,
+    "strict_skipped": 0,
+    "failed_selector": "tests/conversion/test_calibre_selection.py::test_actual_parent_readers_remain_held_through_the_outer_worker[source-snapshot]",
+    "receipt_tree": "8ea83d7f97d41221a1342e60ac7685188da7782e",
+    "raw_log": {
+      "sha256": "d1201712d02bf09529d4b71afffe71abdbcbf174b52cb357590c58d68a846ce6",
+      "bytes": 814033
+    },
+    "actual_calibre_ownership_suite": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "diagnosis": "The existing two-case test still expected every Windows input lease to prevent writes. The reviewed R89 private input uses a CHMLib-compatible metadata-only lease and explicitly observes rather than excludes mutation. In the received Windows trace the test wrote and restored that exact snapshot; the retained ChangeTime/identity guard correctly rejected publication on exit. The selected runtime core still has its original deny-write reader and its Windows case passed.",
+  "change": {
+    "path": "carr-library/tests/conversion/test_calibre_selection.py",
+    "before_blob": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+    "after_blob": "cb500b476d947bbdfbb9b50482adf529b5c7193a",
+    "tree": "136ba964acf27a915eced5dc725cb757c97460d1",
+    "sha256": "b8f8d0e2494a8547a7f671f2b1c6aa6a070afa49b263f61445def90dbf4205ac",
+    "bytes": 21833,
+    "hunks": [
+      {
+        "start": 265,
+        "removed": [
+          "    if os.name == 'nt':"
+        ],
+        "added": [
+          "    # Runtime readers still deny Windows writes. The private source uses the",
+          "    # CHMLib-compatible metadata lease: it observes a write-and-restore and must",
+          "    # reject publication, including on Windows. Neither path may lose its guard.",
+          "    if os.name == 'nt' and kind == 'selected-core':"
+        ]
+      },
+      {
+        "start": 272,
+        "removed": [],
+        "added": [
+          "    assert source.read_bytes() == header('.mobi')",
+          "    assert path.read_bytes() == ('Synthetic admission-only component: ' + path.name).encode()"
+        ]
+      }
+    ],
+    "inverse_exact": true
+  },
+  "preserved": [
+    "The same two test parameters still execute real file mutation attempts.",
+    "Windows selected-core must deny the write and may publish only its verified result.",
+    "The private snapshot must reject observed write-and-restore and leave no derivative or report.",
+    "POSIX mutation refusal remains required.",
+    "Both original user source and selected runtime bytes are asserted unchanged.",
+    "No production code, identity/content guard, byte bound, timeout, exception allowance or test skip was changed."
+  ],
+  "validation": "The corrective test has not executed. The received failure remains a failure at fd84, and no older PASS transfers to R90/R91."
+}

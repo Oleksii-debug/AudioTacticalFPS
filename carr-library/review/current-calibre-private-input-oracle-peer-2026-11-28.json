@@ -1,0 +1,54 @@
+{
+  "schema": "carr-source-peer-review/1",
+  "status": "CLEAR",
+  "execution": "NOT_RUN",
+  "reviewer": "voice_reading",
+  "target_tree": "136ba964acf27a915eced5dc725cb757c97460d1",
+  "target_blob": "cb500b476d947bbdfbb9b50482adf529b5c7193a",
+  "preimage": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+  "production_blob": "d3fca0e1f10c77ed00a8c147291e3a89de327c9a",
+  "evidence": {
+    "head": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+    "job_id": 141108575901,
+    "raw_blob": "7941673b14bfd32e9d187c87770bf5d50c463bad",
+    "module_counts": {
+      "passed": 70,
+      "failed": 1,
+      "skipped": 0
+    }
+  },
+  "findings": [
+    "Current Windows private source metadata lease permits the CHMLib open and observes changes; actual write-and-restore was rejected on lease exit.",
+    "The selected runtime core keeps its data-reader write denial, and its existing Windows success expectation remains.",
+    "Only the platform/kind condition is refined; original-source and runtime-byte assertions are appended. Both parameterizations and every other test byte remain."
+  ],
+  "inverse_hunks": [
+    {
+      "before_start": 265,
+      "after_start": 265,
+      "deleted": [
+        "    if os.name == 'nt':"
+      ],
+      "added": [
+        "    # Runtime readers still deny Windows writes. The private source uses the",
+        "    # CHMLib-compatible metadata lease: it observes a write-and-restore and must",
+        "    # reject publication, including on Windows. Neither path may lose its guard.",
+        "    if os.name == 'nt' and kind == 'selected-core':"
+      ]
+    },
+    {
+      "before_start": 272,
+      "after_start": 275,
+      "deleted": [],
+      "added": [
+        "    assert source.read_bytes() == header('.mobi')",
+        "    assert path.read_bytes() == ('Synthetic admission-only component: ' + path.name).encode()"
+      ]
+    }
+  ],
+  "inverse_exact": true,
+  "limitations": [
+    "No new runtime qualification; exact fd84 failure remains a failure.",
+    "No production lease, checksum, deadline, child ownership or publication check changed."
+  ]
+}

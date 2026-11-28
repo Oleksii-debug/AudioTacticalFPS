@@ -1,0 +1,96 @@
+{
+  "schema": "carr-source-review/1",
+  "status": "CLEAR_SOURCE_ONLY_NOT_RUN",
+  "reviewer": "root",
+  "date_utc": "2026-11-28",
+  "base_commit": "1363d7c808c7078f7c773ec80318fde19a2d33a4",
+  "component_tree": "8d13fd53dec44742e9a428717ef4041a65e57459",
+  "scope": "Complete seven-file configured/local/HTTPS resumable signed-update core, and separately the new configured maintenance entry controls. Source/API/fixture review only; actual current-head execution remains required.",
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/security/__main__.py",
+      "git_blob": "b8b4619b028c5c833b1144ee27cf326f4427500e",
+      "sha256": "52fb400b64be3f796abefbf6dafb4a27f5ac1122e0d43b054b0b4e0747601758",
+      "bytes": 6303
+    },
+    {
+      "path": "carr-library/src/carr_library/security/_https_worker.py",
+      "git_blob": "91027611ffe4955cd422add786e75baa428f89d5",
+      "sha256": "0c529c48cefb1566e40832877bbd985cb583de5e6bfbc9c6ef4e2a6da00babdd",
+      "bytes": 8345
+    },
+    {
+      "path": "carr-library/src/carr_library/security/controller.py",
+      "git_blob": "dee296b8fd74373021bb6da331cab5023761f662",
+      "sha256": "5c033ff12c3b9a741697845c8c843bfadb9a27b0824ec65eef63e69bde2182e9",
+      "bytes": 9163
+    },
+    {
+      "path": "carr-library/src/carr_library/security/download_state.py",
+      "git_blob": "e9e00f81f62ccfbeaa76c88b80a7d035d58657a3",
+      "sha256": "dac3abe4f9c182fea0d8a5d6103d997dc726d4c0b5926949f01e08e2f6ca19d0",
+      "bytes": 16799
+    },
+    {
+      "path": "carr-library/src/carr_library/security/https.py",
+      "git_blob": "8dd6c234514b8188a388c6eb6ee04fab2425fc68",
+      "sha256": "e62b86e61c87fad99b733971f9b34c2b52146a4ac5df1e62489c4d24dfd7df3e",
+      "bytes": 20254
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_configuration.py",
+      "git_blob": "5e56940ba0a5bb56629cf799c8b9106e18691584",
+      "sha256": "9713f5f173c9645f0dc441fad72ddb91793703d6d26120d63f224f756b3a5d08",
+      "bytes": 7771
+    },
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "git_blob": "7f6164a37d33a61291f4a35a368ea29ede7aaee3",
+      "sha256": "0138462c36ccd0abfc5e6aa4fbd1e2cb8fdd4f4bd166c990bd8021edff195b76",
+      "bytes": 22120
+    }
+  ],
+  "exact_existing_source_inverse": [
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "before_blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "after_blob": "7f6164a37d33a61291f4a35a368ea29ede7aaee3",
+      "exact_inverse": true
+    },
+    {
+      "path": "carr-library/src/carr_library/security/controller.py",
+      "before_blob": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d",
+      "after_blob": "dee296b8fd74373021bb6da331cab5023761f662",
+      "exact_inverse": true
+    },
+    {
+      "path": "carr-library/src/carr_library/security/__main__.py",
+      "before_blob": "75ef29f011139b1e2ced64182dd6825a285384b6",
+      "after_blob": "b8b4619b028c5c833b1144ee27cf326f4427500e",
+      "exact_inverse": true
+    }
+  ],
+  "findings": [
+    "All release authority remains in the existing python-tuf refresh, target policy and all-signed-hash verification. Paused records and transport replies are inert bytes, never VerifiedPackage capabilities. Default local APIs retain their existing call and result contract; the new transfer arguments are explicit opt-ins.",
+    "The source configuration is a bounded closed record with an independent publisher-root digest. The reader constructs no client/cache/network activity. HTTPS URL/origin/path and top-level-role allowlists, independent TLS CA pin, request/body/byte limits and a single total deadline remain explicit; there is no endpoint, credential, redirect or automatic refresh fallback.",
+    "Resume refreshes signed metadata before retaining exact target/source/policy binding. It binds file and directory identities and verifies the saved prefix, then verifies complete length and every TUF target hash before create-only package publication. Low disk and changed prefix/range are refused. Explicit cancellation deletes only the two recognized, bound fragment files.",
+    "After a successful package publication, optional fragment cleanup cannot erase the verified result: exact retained inode, timestamps, parent directory and all signed hashes are rechecked before exposing the capability with a notice. Replaced, modified or missing publication is refused.",
+    "HTTPS requests use the existing native owned process and causal cleanup owner. The selected private temporary stage and resumable cache lock remain retained until that exact owner is quiescent. The synchronous security CLI settles the actual owner before returning and never replays the transfer. Audio's independent cleanup peer remains separately pinned.",
+    "The recovery-only typed configuration has no repository member or controller factory. It verifies the same closed document and publisher root but never reads unavailable source directories or optional transport CA. The configured maintenance bridge selects it before application binding.",
+    "The new 32-case configured-entry file uses the existing genuine signed repository, database, backup, locks and selected TLS child; Windows setup/vault are explicitly modeled existing fixtures. Controls include pre-binding identity rejection, no missing-anchor provisioning, pure parser authority, actual interrupted journal recovery with source/CA removed, measured ProgressHub phases and same-native-owner cleanup. The old21 entry tests are unchanged."
+  ],
+  "test_evidence": {
+    "pure_client_cases_planned": 96,
+    "configured_entry_cases_planned": 32,
+    "configured_entry_tree": "c6eb9780f317c8da23bf716dc13c3868020aee33",
+    "configured_entry_blob": "afcaf2cef6151c623284840ae5f5475695ef6703",
+    "maintenance_blob": "50593dcc69e9831618621c87435ddfe5b8951cb0",
+    "execution": "NOT_RUN",
+    "qualification": "NOT_ESTABLISHED"
+  },
+  "limits": [
+    "This review does not qualify a live publisher/TLS endpoint or private anchor policy.",
+    "Portable controls do not replace the separate actual installed Windows native Help activation gate or human NVDA acceptance.",
+    "The independent-host family withdrawal issue is tracked in the separate activation component and is not approved by this client review."
+  ]
+}

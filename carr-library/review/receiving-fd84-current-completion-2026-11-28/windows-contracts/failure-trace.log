@@ -1,0 +1,140 @@
+2026-11-28T22:02:19.8802256Z ________ test_cancel_after_copy_verification_removes_only_the_new_copy ________
+2026-11-28T22:02:19.8802730Z 
+2026-11-28T22:02:19.8804095Z source = (<carr_library.application.LibraryApp object at 0x0000023C3F047BD0>, 'a5513620f8f14bcbb0bf5b0c3524955d', '6988ae16788a..., citation='Unknown author, Source title, Segment 1 (unpaginated)', verified=True, reason='literal source match'), ...)
+2026-11-28T22:02:19.8805960Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x0000023C3F047B90>
+2026-11-28T22:02:19.8806485Z 
+2026-11-28T22:02:19.8806887Z     def test_cancel_after_copy_verification_removes_only_the_new_copy(source,monkeypatch):
+2026-11-28T22:02:19.8807779Z         from carr_library.reader import source_file
+2026-11-28T22:02:19.8808401Z         app,workspace,_,_,imported,hit,raw = source
+2026-11-28T22:02:19.8808914Z         cancelled = Event()
+2026-11-28T22:02:19.8809413Z         check = source_file._view_matches
+2026-11-28T22:02:19.8809983Z         def cancel_after_check(*args, **kwargs):
+2026-11-28T22:02:19.8810572Z             assert set(kwargs) == {'cancelled'}
+2026-11-28T22:02:19.8811152Z             assert kwargs['cancelled'] == cancelled.is_set
+2026-11-28T22:02:19.8812280Z             result = check(*args, **kwargs)
+2026-11-28T22:02:19.8812868Z             assert result is True
+2026-11-28T22:02:19.8813394Z             cancelled.set()
+2026-11-28T22:02:19.8813826Z             return result
+2026-11-28T22:02:19.8814405Z         monkeypatch.setattr(source_file,'_view_matches',cancel_after_check)
+2026-11-28T22:02:19.8815178Z         with pytest.raises(InterruptedError,match='cancelled'):
+2026-11-28T22:02:19.8816065Z >           prepare_source_file(app,workspace,hit.ref,hit.revision,cancelled=cancelled.is_set)
+2026-11-28T22:02:19.8816731Z 
+2026-11-28T22:02:19.8816916Z tests\e2e\test_source_file.py:168: 
+2026-11-28T22:02:19.8817725Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-11-28T22:02:19.8818560Z src\carr_library\reader\source_file.py:225: in prepare_source_file
+2026-11-28T22:02:19.8819268Z     return _prepare_source_file(app, workspace, ref, revision,
+2026-11-28T22:02:19.8819984Z src\carr_library\reader\source_file.py:301: in _prepare_source_file
+2026-11-28T22:02:19.8820724Z     if not _view_matches(directory, path, original):
+2026-11-28T22:02:19.8821341Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T22:02:19.8821918Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-11-28T22:02:19.8822329Z 
+2026-11-28T22:02:19.8823550Z args = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-emvr3585/pytest/test_cancel_after_copy_verific0/private-...xb5\xd1\x80\xd0\xb5\xd0\xb4\xd0\xbc\xd0\xbe\xd0\xb2\xd0\xb0\r\nHistorical railway source.\x0cSecond logical segment.'))
+2026-11-28T22:02:19.8825225Z kwargs = {}, @py_assert2 = set(), @py_assert5 = {'cancelled'}
+2026-11-28T22:02:19.8825831Z @py_assert4 = False
+2026-11-28T22:02:19.8826736Z @py_format7 = "set() == {'cancelled'}\n~\n~Extra items in the right set:\n~'cancelled'\n~\n~Full diff:\n~+ set()\n~- {\n~-     'cancelled',\n~- }"
+2026-11-28T22:02:19.8828182Z @py_format9 = "assert set() == {'cancelled'}\n~\n~Extra items in the right set:\n~'cancelled'\n~\n~Full diff:\n~+ set()\n~- {\n~-     'cancelled',\n~- }"
+2026-11-28T22:02:19.8829038Z 
+2026-11-28T22:02:19.8829226Z     def cancel_after_check(*args, **kwargs):
+2026-11-28T22:02:19.8829759Z >       assert set(kwargs) == {'cancelled'}
+2026-11-28T22:02:19.8830437Z E       AssertionError: assert set() == {'cancelled'}
+2026-11-28T22:02:19.8831060Z E         
+2026-11-28T22:02:19.8831775Z E         Extra items in the right set:
+2026-11-28T22:02:19.8832287Z E         'cancelled'
+2026-11-28T22:02:19.8832745Z E         
+2026-11-28T22:02:19.8833151Z E         Full diff:
+2026-11-28T22:02:19.8833557Z E         + set()
+2026-11-28T22:02:19.8833978Z E         - {
+2026-11-28T22:02:19.8834641Z E         -     'cancelled',
+2026-11-28T22:02:19.8835102Z E         - }
+2026-11-28T22:02:19.8835322Z 
+2026-11-28T22:02:19.8835580Z tests\e2e\test_source_file.py:160: AssertionError
+2026-11-28T22:02:19.8836378Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-emvr3585\junit.xml -
+2026-11-28T22:02:19.8837315Z ============================= slowest 5 durations =============================
+2026-11-28T22:02:19.8838284Z 2.34s call     tests/e2e/test_source_file.py::test_pdf_preview_can_open_original_without_granting_review
+2026-11-28T22:02:19.8839419Z 1.88s setup    tests/e2e/test_source_file.py::test_archived_bound_topic_is_rechecked_before_native_launch
+2026-11-28T22:02:19.8840713Z 1.44s call     tests/e2e/test_source_file.py::test_docx_copy_retains_format_and_is_not_citation_approval
+2026-11-28T22:02:19.8842010Z 1.33s setup    tests/e2e/test_source_file.py::test_viewer_edits_never_change_the_original_and_are_not_overwritten[\x00\x01\xff]
+2026-11-28T22:02:19.8843446Z 1.29s setup    tests/e2e/test_source_file.py::test_cancel_after_copy_verification_removes_only_the_new_copy
+2026-11-28T22:02:19.8844446Z =========================== short test summary info ===========================
+2026-11-28T22:02:19.8845651Z FAILED tests/e2e/test_source_file.py::test_cancel_after_copy_verification_removes_only_the_new_copy - AssertionError: assert set() == {'cancelled'}
+2026-11-28T22:02:19.8846758Z   
+2026-11-28T22:02:19.8847154Z   Extra items in the right set:
+2026-11-28T22:02:19.8847798Z   'cancelled'
+2026-11-28T22:02:19.8848185Z   
+2026-11-28T22:02:19.8848525Z   Full diff:
+2026-11-28T22:02:19.8849015Z   + set()
+2026-11-28T22:02:19.8849362Z   - {
+2026-11-28T22:02:19.8849764Z   -     'cancelled',
+2026-11-28T22:02:19.8850241Z   - }
+2026-11-28T22:02:19.8850705Z ======================== 1 failed, 24 passed in 33.34s ========================
+2026-11-28T22:02:19.9085699Z FAIL: tests/e2e/test_source_file.py: junit_passed=24, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=33.80
+2026-11-28T22:05:04.6830330Z ________ test_cancel_after_copy_verification_removes_only_the_new_copy ________
+2026-11-28T22:05:04.6830596Z 
+2026-11-28T22:05:04.6831353Z source = (<carr_library.application.LibraryApp object at 0x000001733627F410>, '5eafe48a56234d24af75d1a16180ce6d', 'c8956c750838..., citation='Unknown author, Source title, Segment 1 (unpaginated)', verified=True, reason='literal source match'), ...)
+2026-11-28T22:05:04.6832535Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001733627FD10>
+2026-11-28T22:05:04.6832850Z 
+2026-11-28T22:05:04.6833122Z     def test_cancel_after_copy_verification_removes_only_the_new_copy(source,monkeypatch):
+2026-11-28T22:05:04.6833598Z         from carr_library.reader import source_file
+2026-11-28T22:05:04.6833943Z         app,workspace,_,_,imported,hit,raw = source
+2026-11-28T22:05:04.6834256Z         cancelled = Event()
+2026-11-28T22:05:04.6834526Z         check = source_file._view_matches
+2026-11-28T22:05:04.6834820Z         def cancel_after_check(*args, **kwargs):
+2026-11-28T22:05:04.6835133Z             assert set(kwargs) == {'cancelled'}
+2026-11-28T22:05:04.6835513Z             assert kwargs['cancelled'] == cancelled.is_set
+2026-11-28T22:05:04.6835864Z             result = check(*args, **kwargs)
+2026-11-28T22:05:04.6836139Z             assert result is True
+2026-11-28T22:05:04.6836361Z             cancelled.set()
+2026-11-28T22:05:04.6836563Z             return result
+2026-11-28T22:05:04.6836854Z         monkeypatch.setattr(source_file,'_view_matches',cancel_after_check)
+2026-11-28T22:05:04.6837251Z         with pytest.raises(InterruptedError,match='cancelled'):
+2026-11-28T22:05:04.6837709Z >           prepare_source_file(app,workspace,hit.ref,hit.revision,cancelled=cancelled.is_set)
+2026-11-28T22:05:04.6838045Z 
+2026-11-28T22:05:04.6838136Z tests\e2e\test_source_file.py:168: 
+2026-11-28T22:05:04.6852106Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-11-28T22:05:04.6852752Z C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\reader\source_file.py:225: in prepare_source_file
+2026-11-28T22:05:04.6853392Z     return _prepare_source_file(app, workspace, ref, revision,
+2026-11-28T22:05:04.6854057Z C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\reader\source_file.py:301: in _prepare_source_file
+2026-11-28T22:05:04.6854630Z     if not _view_matches(directory, path, original):
+2026-11-28T22:05:04.6854952Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T22:05:04.6855277Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-11-28T22:05:04.6855525Z 
+2026-11-28T22:05:04.6856331Z args = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-i26jcz5j/pytest/test_cancel_after_copy_verific0/private-...xb5\xd1\x80\xd0\xb5\xd0\xb4\xd0\xbc\xd0\xbe\xd0\xb2\xd0\xb0\r\nHistorical railway source.\x0cSecond logical segment.'))
+2026-11-28T22:05:04.6857425Z kwargs = {}, @py_assert2 = set(), @py_assert5 = {'cancelled'}
+2026-11-28T22:05:04.6857809Z @py_assert4 = False
+2026-11-28T22:05:04.6858385Z @py_format7 = "set() == {'cancelled'}\n~\n~Extra items in the right set:\n~'cancelled'\n~\n~Full diff:\n~+ set()\n~- {\n~-     'cancelled',\n~- }"
+2026-11-28T22:05:04.6859447Z @py_format9 = "assert set() == {'cancelled'}\n~\n~Extra items in the right set:\n~'cancelled'\n~\n~Full diff:\n~+ set()\n~- {\n~-     'cancelled',\n~- }"
+2026-11-28T22:05:04.6859907Z 
+2026-11-28T22:05:04.6860002Z     def cancel_after_check(*args, **kwargs):
+2026-11-28T22:05:04.6860257Z >       assert set(kwargs) == {'cancelled'}
+2026-11-28T22:05:04.6860530Z E       AssertionError: assert set() == {'cancelled'}
+2026-11-28T22:05:04.6860921Z E         
+2026-11-28T22:05:04.6861135Z E         Extra items in the right set:
+2026-11-28T22:05:04.6861411Z E         'cancelled'
+2026-11-28T22:05:04.6861634Z E         
+2026-11-28T22:05:04.6861841Z E         Full diff:
+2026-11-28T22:05:04.6862062Z E         + set()
+2026-11-28T22:05:04.6862272Z E         - {
+2026-11-28T22:05:04.6862547Z E         -     'cancelled',
+2026-11-28T22:05:04.6862781Z E         - }
+2026-11-28T22:05:04.6862924Z 
+2026-11-28T22:05:04.6863035Z tests\e2e\test_source_file.py:160: AssertionError
+2026-11-28T22:05:04.6863436Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-i26jcz5j\junit.xml -
+2026-11-28T22:05:04.6863853Z ============================= slowest 5 durations =============================
+2026-11-28T22:05:04.6864339Z 2.10s call     tests/e2e/test_source_file.py::test_pdf_preview_can_open_original_without_granting_review
+2026-11-28T22:05:04.6864902Z 1.59s call     tests/e2e/test_source_file.py::test_docx_copy_retains_format_and_is_not_citation_approval
+2026-11-28T22:05:04.6865592Z 1.37s setup    tests/e2e/test_source_file.py::test_launcher_failure_is_readable_and_keeps_source_unchanged
+2026-11-28T22:05:04.6866182Z 1.37s setup    tests/e2e/test_source_file.py::test_invalid_retained_source_is_never_launched[suffix]
+2026-11-28T22:05:04.6866842Z 1.34s setup    tests/e2e/test_source_file.py::test_changed_view_copy_is_rejected_at_native_launch[bytes]
+2026-11-28T22:05:04.6867302Z =========================== short test summary info ===========================
+2026-11-28T22:05:04.6867889Z FAILED tests/e2e/test_source_file.py::test_cancel_after_copy_verification_removes_only_the_new_copy - AssertionError: assert set() == {'cancelled'}
+2026-11-28T22:05:04.6868485Z   
+2026-11-28T22:05:04.6868724Z   Extra items in the right set:
+2026-11-28T22:05:04.6869078Z   'cancelled'
+2026-11-28T22:05:04.6869336Z   
+2026-11-28T22:05:04.6869534Z   Full diff:
+2026-11-28T22:05:04.6869724Z   + set()
+2026-11-28T22:05:04.6869890Z   - {
+2026-11-28T22:05:04.6870163Z   -     'cancelled',
+2026-11-28T22:05:04.6870348Z   - }
+2026-11-28T22:05:04.6870575Z ======================== 1 failed, 24 passed in 32.93s ========================
+2026-11-28T22:05:04.7422617Z FAIL: tests/e2e/test_source_file.py: junit_passed=24, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=33.44

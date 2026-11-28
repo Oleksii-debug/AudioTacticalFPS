@@ -1,0 +1,39 @@
+{
+  "schema": "carr-source-review/1",
+  "status": "CLEAR_SOURCE_ONLY_NOT_RUN",
+  "reviewer": "audio_render",
+  "date_utc": "2026-11-28",
+  "scope": "Narrow successor to the external wrapper API peer, plus the two fixed sealed-helper packaging changes.",
+  "component_trees": {
+    "wrapper": "5588b5bd25e65ac34d01d8b3b3d05efabbec7fe3",
+    "packaging": "1219f85946c2560c79f3cd195327499406c932a7"
+  },
+  "pins": {
+    "wrapper": "022e7f10e49eaccc42da50d2b1e8df45ce513667",
+    "entry_unchanged": "50593dcc69e9831618621c87435ddfe5b8951cb0",
+    "activation": "af703fe8dce549b3093cc4e7b881691789bae8be",
+    "prepared_host": "e7548a5b3b5915871f30d71dc45ac3c1a77b0e41",
+    "native_progress": "0af22eca6b50374fa2abb5490f8b201fd11173b4",
+    "builder": "8062470176401c77eede5851562838fcd58090e6",
+    "builder_test": "d2cd936d67a183d8d9487545469c08c29b480bd8",
+    "builder_preimage": "360c933081ddefa7ce42a4ee5d77ce4eb2f0ae7f",
+    "test_preimage": "653b209d2c51b36638a7726c0f24bdcdec63af29"
+  },
+  "prior_peer": {
+    "tree": "6ce7a08386dd3a9124a1d88775f6223293b3a755",
+    "blob": "6dd336ede652900b511d862945eb9db0d1344dfa"
+  },
+  "checks": [
+    "Relative configuration cache paths resolve against the reviewed configuration parent, matching the strict configuration reader; owner exclusion remains before helper loading.",
+    "The wrapper's exit_observed flag is set solely through the exact await_application_exit on_exit_observed callback. The core callback follows not any(alive) on captured parent handles and precedes request/consent/successful-exit checks. Partial unarmed exit receives no callback.",
+    "The fallback MessageBox is admitted only after observed native parent exit and before native progress presentation. Pre-exit/veto/abort failures remain nonblocking. on_presented is called by the exact current view after Show; the wrapper no longer opens a second outcome dialog for an already-presented view.",
+    "The ordinary operator branch, full prepared proof, before/after identity checks, and configured recover mapping remain as previously reviewed. No current-schema or V5 migration policy change.",
+    "The builder has exactly one seven-line insertion copying only managed_update.py and maintenance.py into tools/maintenance-host before normal complete-manifest construction. It does not copy an environment or change runtime/publisher trust.",
+    "The single new builder test uses the real existing build and installer.verify: exact two sealed names, no .venv manifest entries, exact source bytes and hashes, each changed helper rejected by the real checksum verifier, then original bytes restored and verified. All old assertions and test bodies remain unchanged."
+  ],
+  "limitations": [
+    "Static review only; the new portable tests and actual installed-native/bootstrap acceptance remain NOT_RUN.",
+    "The progress/desktop owner implementation and transaction core retain their separate peer scopes.",
+    "No product/ref mutation was made during this review."
+  ]
+}

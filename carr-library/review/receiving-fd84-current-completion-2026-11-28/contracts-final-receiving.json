@@ -1,0 +1,115 @@
+{
+  "schema": "carr-current-contracts-receiving/1",
+  "status": "RECEIVED_FAILURE",
+  "run_id": 46186845218,
+  "source_head": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+  "source_tree": "e6b737f578353acc91bc78819ac9bf0198a508ee",
+  "received_at_utc": "2026-11-28 22:11:51 UTC",
+  "jobs": [
+    {
+      "job_id": 141108552023,
+      "os": "linux",
+      "head": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-28T22:00:31Z",
+      "completed_at": "2026-11-28T22:01:51Z",
+      "raw": {
+        "sha256": "b5c529cc8ef8333986f8afa9b21cbeff87c1a139954e055725f5a430782b1e03",
+        "bytes": 319587,
+        "requests_after_terminal": 1
+      },
+      "phases": {
+        "source": {
+          "suites": 23,
+          "passed": 523,
+          "failed": 1,
+          "skipped": 0,
+          "failing_selectors": [
+            "tests/e2e/test_source_file.py"
+          ]
+        },
+        "installed": {
+          "suites": 22,
+          "passed": 478,
+          "failed": 1,
+          "skipped": 0,
+          "failing_selectors": [
+            "tests/e2e/test_source_file.py"
+          ]
+        },
+        "loopback": {
+          "suites": 2,
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "failing_selectors": []
+        }
+      },
+      "installed_identity_markers": 24,
+      "declared_python_files_per_marker": 391,
+      "emitted_json_objects": 0
+    },
+    {
+      "job_id": 141108552339,
+      "os": "windows",
+      "head": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-11-28T22:00:50Z",
+      "completed_at": "2026-11-28T22:07:28Z",
+      "raw": {
+        "sha256": "b029f5bad9294bea17e24e0a5aff0cd968ec97d7bcf500e6f0e6b02e158e5294",
+        "bytes": 319198,
+        "requests_after_terminal": 1
+      },
+      "phases": {
+        "source": {
+          "suites": 23,
+          "passed": 523,
+          "failed": 1,
+          "skipped": 0,
+          "failing_selectors": [
+            "tests/e2e/test_source_file.py"
+          ]
+        },
+        "installed": {
+          "suites": 22,
+          "passed": 478,
+          "failed": 1,
+          "skipped": 0,
+          "failing_selectors": [
+            "tests/e2e/test_source_file.py"
+          ]
+        },
+        "loopback": {
+          "suites": 2,
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "failing_selectors": []
+        }
+      },
+      "installed_identity_markers": 24,
+      "declared_python_files_per_marker": 391,
+      "emitted_json_objects": 0
+    }
+  ],
+  "cause": {
+    "node": "tests/e2e/test_source_file.py::test_cancel_after_copy_verification_removes_only_the_new_copy",
+    "test_blob": "e91a31401010249ca699a30edea3168486cf9709",
+    "production_blob": "91d9d956f26ad736fb0f5394b9a61e6a770e9bc1",
+    "observed": "The fixture requires cancelled kwargs, but the ordinary newly created copy at source_file.py301 validly invokes _view_matches without keyword arguments. All four modes reached this same assertion before injected cancellation.",
+    "candidate_tree": "1711ebd7d365d3c3fc206bd99350eeff03dfa406",
+    "candidate_execution": "NOT_RUN"
+  },
+  "limits": {
+    "artifact_zip_bytes_received": false,
+    "source_failure_not_promoted_to_pass": true,
+    "newer_head_transfer": false,
+    "windows_native": "NOT_RUN",
+    "human_nvda": "NOT_RUN",
+    "origins_per_module_json": "NOT_EMITTED_IN_RAW_LOG",
+    "installed_bytes": "Actual per-selector strict runner identity marker; 391 declared Python files, 24 markers per OS."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "schema": "carr-exact-source-terminal-receipt/1",
+  "source_commit": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+  "source_tree": "e6b737f578353acc91bc78819ac9bf0198a508ee",
+  "run_id": 46186852131,
+  "job_id": 141108575901,
+  "job_name": "Windows x64 / CPython 3.11 / integrated desktop",
+  "status": "completed",
+  "conclusion": "failure",
+  "started_at": "2026-11-28T21:49:30Z",
+  "completed_at": "2026-11-28T21:58:10Z",
+  "raw": {
+    "sha256": "d1201712d02bf09529d4b71afffe71abdbcbf174b52cb357590c58d68a846ce6",
+    "bytes": 814033
+  },
+  "exact_checkout_command_present": true,
+  "strict_summary": {
+    "suite_count": 121,
+    "passed_cases": 3097,
+    "failed_cases": 1,
+    "skipped_cases": 0
+  },
+  "actual_summaries": [
+    "Required suites complete: 8; passed=8; failed=0",
+    "Required suites complete: 113; passed=112; failed=1"
+  ],
+  "actual_failure_lines": [
+    "FAILED tests/conversion/test_calibre_selection.py::test_actual_parent_readers_remain_held_through_the_outer_worker[source-snapshot] - carr_library.conversion.models.ConversionError: The private Calibre input changed during native conversion.",
+    "FAIL: tests/conversion/test_calibre_selection.py: junit_passed=70, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=13.02",
+    "##[error]Process completed with exit code 1."
+  ],
+  "native_failed_records": [],
+  "evidence": {
+    "complete_raw": "raw.log",
+    "metadata": "job-metadata.json",
+    "steps": "steps.json",
+    "strict_records": "strict-records.json",
+    "emitted_json": "emitted-records.json",
+    "artifacts_api": "artifacts-metadata.json"
+  },
+  "limits": [
+    "Results remain tied to this source head; no PASS transfers to another candidate.",
+    "Emitted native records retain their actual modeled/physical/Office/NVDA scope; successful modeled behavior does not certify an external runtime.",
+    "Artifact ZIP members were NOT_RECEIVED; retained API metadata does not imply archive inspection.",
+    "Blocked downstream steps are not qualified."
+  ]
+}

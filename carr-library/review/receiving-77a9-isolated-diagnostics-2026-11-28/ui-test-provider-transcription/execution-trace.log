@@ -1,0 +1,146 @@
+2026-11-28T21:59:20.8434088Z {"human_nvda": "NOT_RUN", "installed_payload_sha256": "5cea34c8a522c88d47672f70c56866db0b0f783e544ad4ac9991cc56d686f3a8", "installed_python_files": 391, "installed_record_verified": true, "installed_wheel_files": 478, "isolation": true, "language_quality": "NOT_CLAIMED", "package_origins": {"bootstrap": "/home/runner/work/_temp/carr-current-portable/lib/python3.11/site-packages/bootstrap", "carr_library": "/home/runner/work/_temp/carr-current-portable/lib/python3.11/site-packages/carr_library"}, "payload_files": 462, "phase": "before", "project_name": "universal-research-library", "project_version": "0.2.0.dev3", "required_runtime_files": 391, "source_checkout_unchanged": true, "source_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8", "source_tree": "4773493ec948132e3cbae87615ebf14cda7f508b", "status": "PASS", "wheel_sha256": "516be36de6d7c85fa38c484f9a91f529d54fa3fc2ee1f703ccd3eb0036defe9c"}
+2026-11-28T21:59:20.9250943Z ##[group]Run & $env:CARR_CURRENT_PYTHON scripts/ci_check.py --jobs 1 $env:DIAGNOSTIC_SUITE 2>&1 | Tee-Object current-completion-results/source-suites.txt
+2026-11-28T21:59:20.9251803Z [36;1m& $env:CARR_CURRENT_PYTHON scripts/ci_check.py --jobs 1 $env:DIAGNOSTIC_SUITE 2>&1 | Tee-Object current-completion-results/source-suites.txt[0m
+2026-11-28T21:59:20.9252398Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T21:59:20.9279616Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-11-28T21:59:20.9279965Z env:
+2026-11-28T21:59:20.9280244Z   PYTHONUTF8: 1
+2026-11-28T21:59:20.9280489Z   PYTHONUNBUFFERED: 1
+2026-11-28T21:59:20.9280759Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T21:59:20.9281024Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T21:59:20.9281255Z   HF_HUB_OFFLINE: 1
+2026-11-28T21:59:20.9281510Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T21:59:20.9281762Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-11-28T21:59:20.9282020Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T21:59:20.9282345Z   DO_NOT_TRACK: 1
+2026-11-28T21:59:20.9282594Z   CURRENT_PROFILE: portable
+2026-11-28T21:59:20.9282904Z   EXPECTED_SOURCE_COMMIT: 1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8
+2026-11-28T21:59:20.9283271Z   EXPECTED_SOURCE_TREE: 4773493ec948132e3cbae87615ebf14cda7f508b
+2026-11-28T21:59:20.9283677Z   DIAGNOSTIC_SUITE: tests/ui/test_provider_transcription.py
+2026-11-28T21:59:20.9284038Z   DIAGNOSTIC_TEST_BLOB: 4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9
+2026-11-28T21:59:20.9284395Z   DIAGNOSTIC_GROUP: suspect-common-source
+2026-11-28T21:59:20.9284674Z   DIAGNOSTIC_INSTALLED: false
+2026-11-28T21:59:20.9284956Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T21:59:20.9285495Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T21:59:20.9285871Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T21:59:20.9286279Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T21:59:20.9286616Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T21:59:20.9286942Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T21:59:20.9287277Z   CARR_FFMPEG: /usr/bin/ffmpeg
+2026-11-28T21:59:20.9287607Z   CARR_CURRENT_PYTHON: /home/runner/work/_temp/carr-current-portable/bin/python
+2026-11-28T21:59:20.9288174Z   CARR_CURRENT_WHEEL: /home/runner/work/_temp/carr-current-wheel-portable/universal_research_library-0.2.0.dev3-py3-none-any.whl
+2026-11-28T21:59:20.9288648Z ##[endgroup]
+2026-11-28T21:59:21.1663840Z RUN: required suite: tests/ui/test_provider_transcription.py
+2026-11-28T21:59:22.6537073Z ============================= test session starts ==============================
+2026-11-28T21:59:22.6538111Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /home/runner/work/_temp/carr-current-portable/bin/python
+2026-11-28T21:59:22.6538795Z cachedir: .pytest_cache
+2026-11-28T21:59:22.6539475Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T21:59:22.6540109Z configfile: pyproject.toml
+2026-11-28T21:59:22.6540500Z collecting ... collected 20 items
+2026-11-28T21:59:22.6540784Z 
+2026-11-28T21:59:22.6541490Z tests/ui/test_provider_transcription.py::test_native_review_is_passive_until_explicit_hash_and_cost_confirmation PASSED [  5%]
+2026-11-28T21:59:22.6542451Z tests/ui/test_provider_transcription.py::test_actual_host_worker_and_service_export_only_after_review PASSED [ 10%]
+2026-11-28T21:59:22.6543580Z tests/ui/test_provider_transcription.py::test_actual_worker_completion_cannot_revive_stale_transcription_approval[cancel] PASSED [ 15%]
+2026-11-28T21:59:22.6544599Z tests/ui/test_provider_transcription.py::test_actual_worker_completion_cannot_revive_stale_transcription_approval[root] PASSED [ 20%]
+2026-11-28T21:59:22.6545802Z tests/ui/test_provider_transcription.py::test_actual_worker_completion_cannot_revive_stale_transcription_approval[token] PASSED [ 25%]
+2026-11-28T21:59:22.6547178Z tests/ui/test_provider_transcription.py::test_actual_worker_completion_cannot_revive_stale_transcription_approval[destroy] PASSED [ 30%]
+2026-11-28T21:59:22.6548295Z tests/ui/test_provider_transcription.py::test_each_file_picker_checks_its_actual_native_peer_before_reading[picker-destroy-False] PASSED [ 35%]
+2026-11-28T21:59:22.6549479Z tests/ui/test_provider_transcription.py::test_each_file_picker_checks_its_actual_native_peer_before_reading[picker-destroy-True] PASSED [ 40%]
+2026-11-28T21:59:22.6550563Z tests/ui/test_provider_transcription.py::test_each_file_picker_checks_its_actual_native_peer_before_reading[parent-destroy-False] PASSED [ 45%]
+2026-11-28T21:59:22.6551642Z tests/ui/test_provider_transcription.py::test_each_file_picker_checks_its_actual_native_peer_before_reading[parent-destroy-True] PASSED [ 50%]
+2026-11-28T21:59:22.6552726Z tests/ui/test_provider_transcription.py::test_each_file_picker_checks_its_actual_native_peer_before_reading[root-change-False] PASSED [ 55%]
+2026-11-28T21:59:22.6553718Z tests/ui/test_provider_transcription.py::test_each_file_picker_checks_its_actual_native_peer_before_reading[root-change-True] PASSED [ 60%]
+2026-11-28T21:59:22.6554803Z tests/ui/test_provider_transcription.py::test_each_file_picker_checks_its_actual_native_peer_before_reading[child-destroy-False] PASSED [ 65%]
+2026-11-28T21:59:22.6556046Z tests/ui/test_provider_transcription.py::test_each_file_picker_checks_its_actual_native_peer_before_reading[child-destroy-True] PASSED [ 70%]
+2026-11-28T21:59:22.6557117Z tests/ui/test_provider_transcription.py::test_final_confirmation_rechecks_owner_and_saved_profile_before_credentials[cancel] PASSED [ 75%]
+2026-11-28T21:59:22.6557933Z tests/ui/test_provider_transcription.py::test_final_confirmation_rechecks_owner_and_saved_profile_before_credentials[root] PASSED [ 80%]
+2026-11-28T21:59:22.6558956Z tests/ui/test_provider_transcription.py::test_final_confirmation_rechecks_owner_and_saved_profile_before_credentials[profile] PASSED [ 85%]
+2026-11-28T21:59:22.6559774Z tests/ui/test_provider_transcription.py::test_native_field_names_and_cancel_do_not_start_any_worker PASSED [ 90%]
+2026-11-28T21:59:22.6560444Z tests/ui/test_provider_transcription.py::test_actual_host_submission_failure_restores_controls_without_provider_call PASSED [ 95%]
+2026-11-28T21:59:22.6561334Z tests/ui/test_provider_transcription.py::test_paid_phase_stale_library_settles_actual_host_without_delivering_old_result PASSED [100%]
+2026-11-28T21:59:22.6561833Z 
+2026-11-28T21:59:22.6562089Z ------------- generated xml file: /tmp/carr-ci-ll36cxdr/junit.xml --------------
+2026-11-28T21:59:22.6562596Z ============================= slowest 5 durations ==============================
+2026-11-28T21:59:22.6563407Z 0.08s call     tests/ui/test_provider_transcription.py::test_actual_host_worker_and_service_export_only_after_review
+2026-11-28T21:59:22.6564132Z 0.07s call     tests/ui/test_provider_transcription.py::test_paid_phase_stale_library_settles_actual_host_without_delivering_old_result
+2026-11-28T21:59:22.6564860Z 0.04s call     tests/ui/test_provider_transcription.py::test_final_confirmation_rechecks_owner_and_saved_profile_before_credentials[cancel]
+2026-11-28T21:59:22.6565907Z 0.04s call     tests/ui/test_provider_transcription.py::test_native_review_is_passive_until_explicit_hash_and_cost_confirmation
+2026-11-28T21:59:22.6566727Z 0.03s call     tests/ui/test_provider_transcription.py::test_final_confirmation_rechecks_owner_and_saved_profile_before_credentials[profile]
+2026-11-28T21:59:22.6567328Z ============================== 20 passed in 0.84s ==============================
+2026-11-28T21:59:22.6569432Z PASS: tests/ui/test_provider_transcription.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.50
+2026-11-28T21:59:22.6570152Z Required suites complete: 1; passed=1; failed=0
+2026-11-28T21:59:22.7154190Z ##[group]Run & $env:CARR_CURRENT_PYTHON -I -B scripts/verify_current_install.py --wheel $env:CARR_CURRENT_WHEEL --source-commit $env:EXPECTED_SOURCE_COMMIT --phase after --output current-completion-results/installed-after.json
+2026-11-28T21:59:22.7155910Z [36;1m& $env:CARR_CURRENT_PYTHON -I -B scripts/verify_current_install.py --wheel $env:CARR_CURRENT_WHEEL --source-commit $env:EXPECTED_SOURCE_COMMIT --phase after --output current-completion-results/installed-after.json[0m
+2026-11-28T21:59:22.7156724Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T21:59:22.7158116Z [36;1m& $env:CARR_CURRENT_PYTHON -I -B -c "import json,pathlib; a=json.loads(pathlib.Path('current-completion-results/installed-before.json').read_text()); b=json.loads(pathlib.Path('current-completion-results/installed-after.json').read_text()); assert a.pop('phase')=='before' and b.pop('phase')=='after' and a==b; print('PASS: identical committed source, wheel payload and isolated installed inventory before and after this isolated diagnostic execution.')"[0m
+2026-11-28T21:59:22.7159430Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T21:59:22.7185107Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-11-28T21:59:22.7185529Z env:
+2026-11-28T21:59:22.7185832Z   PYTHONUTF8: 1
+2026-11-28T21:59:22.7186058Z   PYTHONUNBUFFERED: 1
+2026-11-28T21:59:22.7186308Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T21:59:22.7186598Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T21:59:22.7186829Z   HF_HUB_OFFLINE: 1
+2026-11-28T21:59:22.7187065Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T21:59:22.7187308Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-11-28T21:59:22.7187542Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T21:59:22.7187809Z   DO_NOT_TRACK: 1
+2026-11-28T21:59:22.7188027Z   CURRENT_PROFILE: portable
+2026-11-28T21:59:22.7188374Z   EXPECTED_SOURCE_COMMIT: 1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8
+2026-11-28T21:59:22.7188766Z   EXPECTED_SOURCE_TREE: 4773493ec948132e3cbae87615ebf14cda7f508b
+2026-11-28T21:59:22.7189110Z   DIAGNOSTIC_SUITE: tests/ui/test_provider_transcription.py
+2026-11-28T21:59:22.7189504Z   DIAGNOSTIC_TEST_BLOB: 4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9
+2026-11-28T21:59:22.7189825Z   DIAGNOSTIC_GROUP: suspect-common-source
+2026-11-28T21:59:22.7190125Z   DIAGNOSTIC_INSTALLED: false
+2026-11-28T21:59:22.7190460Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T21:59:22.7190844Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T21:59:22.7191302Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T21:59:22.7191635Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T21:59:22.7191964Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T21:59:22.7192312Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T21:59:22.7192620Z   CARR_FFMPEG: /usr/bin/ffmpeg
+2026-11-28T21:59:22.7193092Z   CARR_CURRENT_PYTHON: /home/runner/work/_temp/carr-current-portable/bin/python
+2026-11-28T21:59:22.7193677Z   CARR_CURRENT_WHEEL: /home/runner/work/_temp/carr-current-wheel-portable/universal_research_library-0.2.0.dev3-py3-none-any.whl
+2026-11-28T21:59:22.7194159Z ##[endgroup]
+2026-11-28T21:59:23.7370071Z {"human_nvda": "NOT_RUN", "installed_payload_sha256": "5cea34c8a522c88d47672f70c56866db0b0f783e544ad4ac9991cc56d686f3a8", "installed_python_files": 391, "installed_record_verified": true, "installed_wheel_files": 478, "isolation": true, "language_quality": "NOT_CLAIMED", "package_origins": {"bootstrap": "/home/runner/work/_temp/carr-current-portable/lib/python3.11/site-packages/bootstrap", "carr_library": "/home/runner/work/_temp/carr-current-portable/lib/python3.11/site-packages/carr_library"}, "payload_files": 462, "phase": "after", "project_name": "universal-research-library", "project_version": "0.2.0.dev3", "required_runtime_files": 391, "source_checkout_unchanged": true, "source_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8", "source_tree": "4773493ec948132e3cbae87615ebf14cda7f508b", "status": "PASS", "wheel_sha256": "516be36de6d7c85fa38c484f9a91f529d54fa3fc2ee1f703ccd3eb0036defe9c"}
+2026-11-28T21:59:23.7698712Z PASS: identical committed source, wheel payload and isolated installed inventory before and after this isolated diagnostic execution.
+2026-11-28T21:59:23.8384890Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-28T21:59:23.8385462Z with:
+2026-11-28T21:59:23.8385802Z   name: carr-isolated-1cb5-ui-test-provider-transcription-46170370058-1
+2026-11-28T21:59:23.8386162Z   path: carr-library/current-completion-results/
+2026-11-28T21:59:23.8386396Z   retention-days: 14
+2026-11-28T21:59:23.8386570Z   if-no-files-found: warn
+2026-11-28T21:59:23.8386747Z   compression-level: 6
+2026-11-28T21:59:23.8386910Z   overwrite: false
+2026-11-28T21:59:23.8387074Z   include-hidden-files: false
+2026-11-28T21:59:23.8387250Z   archive: true
+2026-11-28T21:59:23.8387419Z env:
+2026-11-28T21:59:23.8387557Z   PYTHONUTF8: 1
+2026-11-28T21:59:23.8387708Z   PYTHONUNBUFFERED: 1
+2026-11-28T21:59:23.8387878Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T21:59:23.8388071Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T21:59:23.8388237Z   HF_HUB_OFFLINE: 1
+2026-11-28T21:59:23.8388392Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T21:59:23.8388646Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-11-28T21:59:23.8388838Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T21:59:23.8389005Z   DO_NOT_TRACK: 1
+2026-11-28T21:59:23.8389167Z   CURRENT_PROFILE: portable
+2026-11-28T21:59:23.8389410Z   EXPECTED_SOURCE_COMMIT: 1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8
+2026-11-28T21:59:23.8389726Z   EXPECTED_SOURCE_TREE: 4773493ec948132e3cbae87615ebf14cda7f508b
+2026-11-28T21:59:23.8390029Z   DIAGNOSTIC_SUITE: tests/ui/test_provider_transcription.py
+2026-11-28T21:59:23.8390343Z   DIAGNOSTIC_TEST_BLOB: 4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9
+2026-11-28T21:59:23.8390618Z   DIAGNOSTIC_GROUP: suspect-common-source
+2026-11-28T21:59:23.8390837Z   DIAGNOSTIC_INSTALLED: false
+2026-11-28T21:59:23.8391073Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T21:59:23.8391392Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T21:59:23.8391711Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T21:59:23.8392000Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T21:59:23.8392274Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T21:59:23.8392566Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T21:59:23.8392814Z   CARR_FFMPEG: /usr/bin/ffmpeg
+2026-11-28T21:59:23.8393091Z   CARR_CURRENT_PYTHON: /home/runner/work/_temp/carr-current-portable/bin/python
+2026-11-28T21:59:23.8393589Z   CARR_CURRENT_WHEEL: /home/runner/work/_temp/carr-current-wheel-portable/universal_research_library-0.2.0.dev3-py3-none-any.whl
+2026-11-28T21:59:23.8393997Z ##[endgroup]
+2026-11-28T21:59:23.9514944Z With the provided path, there will be 6 files uploaded
+2026-11-28T21:59:23.9518894Z Artifact name is valid!
+2026-11-28T21:59:23.9519287Z Root directory input is valid!
