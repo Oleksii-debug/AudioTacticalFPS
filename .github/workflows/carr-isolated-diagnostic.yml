@@ -1,0 +1,276 @@
+name: CARR isolated exact-source diagnostics
+
+on:
+  push:
+    branches: ['carr/diagnostic-1cb5-20261128']
+    paths:
+      - .github/workflows/carr-isolated-diagnostic.yml
+      - carr-library/review/current-isolated-source-diagnostic-2026-11-28.json
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-isolated-diagnostic-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  isolated-source-module:
+    name: 1cb5 / ${{ matrix.key }} / ${{ matrix.origin }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        include:
+          - key: reader-test-live-playback-controls
+            suite: tests/reader/test_live_playback_controls.py
+            test_blob: 01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: ui-test-reader-playback-controls
+            suite: tests/ui/test_reader_playback_controls.py
+            test_blob: 26149a66174aa3159f713d0a6ccacac6be9ba36a
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: audio-test-playback-processing
+            suite: tests/audio/test_playback_processing.py
+            test_blob: 014162fc0036dfa3efdf5755ffce279dfc6cc93a
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: audio-test-playback-configuration
+            suite: tests/audio/test_playback_configuration.py
+            test_blob: e766099dd5fcdeadc63f42aee412dde128b1d19d
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: audio-test-silence-review
+            suite: tests/audio/test_silence_review.py
+            test_blob: b4856abd73960e6b8d697e4cf9e9f531a89bbbc4
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: ui-test-silence-review
+            suite: tests/ui/test_silence_review.py
+            test_blob: 9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: e2e-test-provider-transcription
+            suite: tests/e2e/test_provider_transcription.py
+            test_blob: 01d6aec272b03d0208a6ec1f5e9687d59d685ac6
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: ui-test-provider-transcription
+            suite: tests/ui/test_provider_transcription.py
+            test_blob: 4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: reader-test-voice-preferences
+            suite: tests/reader/test_voice_preferences.py
+            test_blob: 3f2cc693951fe0f81e753a55d35ae3ac738391bb
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: audio-test-production-extensions
+            suite: tests/audio/test_production_extensions.py
+            test_blob: a47a37bff54efe8834a734c336222abf4db94b02
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: audio-test-music-directions
+            suite: tests/audio/test_music_directions.py
+            test_blob: 33c43ed0e1ad20c00773d71f6cebdd67f9bc6ac7
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: audio-test-audio-backup
+            suite: tests/audio/test_audio_backup.py
+            test_blob: 084110b74be6742b51b00466ae33137566bb1818
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: packaging-test-word-binding-inventory
+            suite: tests/packaging/test_word_binding_inventory.py
+            test_blob: da9e0de8e88d66f88ad962a0cc54bfd1eca4f22c
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: ui-test-reading-input
+            suite: tests/ui/test_reading_input.py
+            test_blob: d1c00f483e3f17bca8d1d499edde86778f09e83b
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: ui-test-live-desktop-controls
+            suite: tests/ui/test_live_desktop_controls.py
+            test_blob: 8cbb6d592ced99331211fa711c1bfc2e034d9c37
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: ui-test-productivity
+            suite: tests/ui/test_productivity.py
+            test_blob: f1cac2da53b77271cf662e4ce6737ebcfcda7c69
+            group: suspect-common-source
+            installed: false
+            origin: source
+          - key: ui-test-desktop-handlers
+            suite: tests/ui/test_desktop_handlers.py
+            test_blob: afd47a5d252089b27877451c1f3e74f03429c2c4
+            group: changed-r87-source-and-installed
+            installed: true
+            origin: source-and-installed
+          - key: storage-test-publication-migration
+            suite: tests/storage/test_publication_migration.py
+            test_blob: f2f3758881b8ef0386a7937dfb81af559956e151
+            group: changed-r87-source-and-installed
+            installed: true
+            origin: source-and-installed
+          - key: reader-test-reading-desk
+            suite: tests/reader/test_reading_desk.py
+            test_blob: 31b0fe693ddbeff962bfda34e63f943a74dedeb1
+            group: changed-r87-source-and-installed
+            installed: true
+            origin: source-and-installed
+          - key: storage-test-backup-pending-integration
+            suite: tests/storage/test_backup_pending_integration.py
+            test_blob: b55232c8f9ddf4c4f3646def566c8a6d167d38b0
+            group: changed-r87-source-and-installed
+            installed: true
+            origin: source-and-installed
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      CURRENT_PROFILE: portable
+      EXPECTED_SOURCE_COMMIT: 1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8
+      EXPECTED_SOURCE_TREE: 4773493ec948132e3cbae87615ebf14cda7f508b
+      DIAGNOSTIC_SUITE: ${{ matrix.suite }}
+      DIAGNOSTIC_TEST_BLOB: ${{ matrix.test_blob }}
+      DIAGNOSTIC_GROUP: ${{ matrix.group }}
+      DIAGNOSTIC_INSTALLED: ${{ matrix.installed }}
+    steps:
+      - name: Check out the exact selected source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind this isolated diagnostic to the immutable source and selected test
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force current-completion-results | Out-Null
+          $actual = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:EXPECTED_SOURCE_COMMIT) { throw 'Diagnostic source commit differs.' }
+          $actualTree = (git rev-parse 'HEAD^{tree}').Trim()
+          if ($LASTEXITCODE -ne 0 -or $actualTree -ne $env:EXPECTED_SOURCE_TREE) { throw 'Diagnostic source tree differs.' }
+          if ($env:DIAGNOSTIC_SUITE -notmatch '^tests/[A-Za-z0-9_/]+\.py$') { throw 'Select one exact committed test module.' }
+          $selected = (git rev-parse ('HEAD:carr-library/' + $env:DIAGNOSTIC_SUITE)).Trim()
+          if ($LASTEXITCODE -ne 0 -or $selected -ne $env:DIAGNOSTIC_TEST_BLOB) { throw 'Selected test blob differs.' }
+          $inventory = @(Get-Content scripts/current_completion_suites.json -Raw | ConvertFrom-Json)
+          if ($inventory.Count -ne 68 -or @($inventory | Select-Object -Unique).Count -ne 68 -or $env:DIAGNOSTIC_SUITE -notin $inventory) { throw 'Diagnostic selection is not in the required current inventory.' }
+          [ordered]@{schema='carr-isolated-source-diagnostic/1'; source_commit=$actual; source_tree=$actualTree; orchestration_commit=$env:GITHUB_SHA; run_id=$env:GITHUB_RUN_ID; run_attempt=$env:GITHUB_RUN_ATTEMPT; suite=$env:DIAGNOSTIC_SUITE; test_git_blob=$selected; profile=$env:CURRENT_PROFILE; purpose=$env:DIAGNOSTIC_GROUP; installed_requested=$env:DIAGNOSTIC_INSTALLED; qualification='DIAGNOSTIC_ONLY_REQUIRED_GATES_REMAIN_SEPARATE'} | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 current-completion-results/diagnostic-selection.json
+      - name: Prepare actual portable OCR and audio tools
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk fonts-dejavu-core
+          echo "CARR_FFMPEG=/usr/bin/ffmpeg" >> "$GITHUB_ENV"
+          tesseract --version
+          ffmpeg -hide_banner -version
+      - name: Install the reviewed profile and build one exact application wheel
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force current-completion-results | Out-Null
+          $source = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $source -ne $env:EXPECTED_SOURCE_COMMIT) { throw 'Unexpected checkout commit.' }
+          $source | Set-Content current-completion-results/tested-commit.txt
+          $environment = Join-Path $env:RUNNER_TEMP ('carr-current-' + $env:CURRENT_PROFILE)
+          python -m venv $environment
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = if ($IsWindows) { Join-Path $environment 'Scripts/python.exe' } else { Join-Path $environment 'bin/python' }
+          if ($IsWindows) {
+            & $python -m pip install --only-binary=:all: --require-hashes -r ('packaging/' + $env:CURRENT_PROFILE + '-cp311.lock')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 zstandard==0.25.0 'packaging>=25,<27' 'beautifulsoup4>=4.12,<5'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else {
+            & $python -m pip install '.[test,sync,ocr-language-detection]'
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          & $python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m compileall -q src tests scripts packaging
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheelDirectory = Join-Path $env:RUNNER_TEMP ('carr-current-wheel-' + $env:CURRENT_PROFILE)
+          New-Item -ItemType Directory $wheelDirectory | Out-Null
+          & $python -m pip wheel --no-build-isolation --no-deps --wheel-dir $wheelDirectory .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheels = @(Get-ChildItem -LiteralPath $wheelDirectory -Filter '*.whl')
+          if ($wheels.Count -ne 1) { throw 'Exactly one current application wheel is required.' }
+          $wheel = $wheels[0].FullName
+          & $python -m pip install --no-deps --force-reinstall $wheel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -m pip list --format=json | Set-Content current-completion-results/installed-packages.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($IsWindows) {
+            & $python -I -B -c "import importlib.metadata as m,json,pathlib,re,sys; profile=sys.argv[1]; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/'+profile+'-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; expected={'windows':(19,'2.4.6'),'windows-semantic':(55,'2.3.5')}[profile]; assert len(pins)==expected[0] and actual==pins and actual['numpy']==expected[1] and actual['py3langid']=='0.4.0' and actual['comtypes']=='1.5.0'; print(json.dumps(dict(status='PASS',profile=profile,inventory=actual),sort_keys=True))" $env:CURRENT_PROFILE | Tee-Object current-completion-results/runtime-profile.json
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          "CARR_CURRENT_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_CURRENT_WHEEL=$wheel" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Verify all committed wheel payload and installed RECORD before tests
+        id: identity_before
+        run: |
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/verify_current_install.py --wheel $env:CARR_CURRENT_WHEEL --source-commit $env:EXPECTED_SOURCE_COMMIT --phase before --output current-completion-results/installed-before.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute the one required source selector with its existing strict runner
+        id: source_suite
+        timeout-minutes: 12
+        run: |
+          & $env:CARR_CURRENT_PYTHON scripts/ci_check.py --jobs 1 $env:DIAGNOSTIC_SUITE 2>&1 | Tee-Object current-completion-results/source-suites.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Execute the changed-source selector in the isolated installed package
+        if: always() && matrix.installed && steps.identity_before.outcome == 'success'
+        timeout-minutes: 12
+        run: |
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/ci_check.py --installed --jobs 1 $env:DIAGNOSTIC_SUITE 2>&1 | Tee-Object current-completion-results/installed-suites.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reverify exact source, wheel payload and installed RECORD after execution
+        if: always() && steps.identity_before.outcome == 'success'
+        run: |
+          & $env:CARR_CURRENT_PYTHON -I -B scripts/verify_current_install.py --wheel $env:CARR_CURRENT_WHEEL --source-commit $env:EXPECTED_SOURCE_COMMIT --phase after --output current-completion-results/installed-after.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_CURRENT_PYTHON -I -B -c "import json,pathlib; a=json.loads(pathlib.Path('current-completion-results/installed-before.json').read_text()); b=json.loads(pathlib.Path('current-completion-results/installed-after.json').read_text()); assert a.pop('phase')=='before' and b.pop('phase')=='after' and a==b; print('PASS: identical committed source, wheel payload and isolated installed inventory before and after this isolated diagnostic execution.')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve this module's public diagnostic receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: carr-isolated-1cb5-${{ matrix.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: carr-library/current-completion-results/
+          retention-days: 14

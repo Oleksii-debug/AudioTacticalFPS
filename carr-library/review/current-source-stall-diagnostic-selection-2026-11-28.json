@@ -1,0 +1,482 @@
+{
+  "schema": "carr-source-stall-diagnostic-selection/1",
+  "status": "SOURCE_SELECTION_ONLY_NOT_RUN",
+  "head": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "recorded_at_utc": "2026-11-28T17:18:04Z",
+  "intent": "Diagnostic prioritization only. Existing required gates and all test/source/deadline bytes remain unchanged. Historical completion is not current-head acceptance.",
+  "current_inventories": [
+    {
+      "name": "focused",
+      "count": 68,
+      "source": "carr-library/scripts/current_completion_suites.json",
+      "blob": "324297de5a5fa6965ffcf10e7ffdfb89a8ecf1ad",
+      "extraction": "Exact top-level JSON string array.",
+      "selector_array_sha256": "456814533376cc09ed60ba44c6b757b86a61dd23719d9a53adae46447cbaf874"
+    },
+    {
+      "name": "audio",
+      "count": 94,
+      "source": ".github/workflows/carr-audio.yml",
+      "blob": "02cac299a80abd395dbb2fded0dfd8ff1b2821d6",
+      "extraction": "The existing ci_check --jobs 3 command in Require recording state and native-control contracts without skips.",
+      "selector_array_sha256": "1aafcca53d4dc66df2efe7eb71dfc7e37037a16ecc805e02a5f69e2ed6a2dd7a"
+    },
+    {
+      "name": "portable",
+      "count": 217,
+      "source": ".github/workflows/carr-windows.yml",
+      "blob": "d7457145ed0f1c60c1b804724c8c6444d46c85b6",
+      "extraction": "The suites=(...) array in portable-shared-contracts / Require portable publication, recovery and resource contracts.",
+      "selector_array_sha256": "654639ba2bdb91987d146c3df7a7298e0ed132be82af6792be5b48add39f69ce"
+    }
+  ],
+  "current_policy": {
+    "path": "carr-library/scripts/ci_check.py",
+    "blob": "76dde418ecfcc4a019fce4a480371dec88703ed7",
+    "unchanged": true
+  },
+  "intersection": {
+    "count": 23,
+    "order": "Current focused manifest order.",
+    "selectors": [
+      "tests/ingest/test_large_source_profiles.py",
+      "tests/reader/test_live_speech.py",
+      "tests/ui/test_live_reading.py",
+      "tests/storage/test_live_reading_backup.py",
+      "tests/audio/test_effect_editing.py",
+      "tests/ui/test_audio_effect_editing.py",
+      "tests/reader/test_live_playback_controls.py",
+      "tests/ui/test_reader_playback_controls.py",
+      "tests/audio/test_playback_processing.py",
+      "tests/audio/test_playback_configuration.py",
+      "tests/audio/test_silence_review.py",
+      "tests/ui/test_silence_review.py",
+      "tests/ui/test_desktop_handlers.py",
+      "tests/e2e/test_provider_transcription.py",
+      "tests/ui/test_provider_transcription.py",
+      "tests/reader/test_voice_preferences.py",
+      "tests/audio/test_production_extensions.py",
+      "tests/audio/test_music_directions.py",
+      "tests/audio/test_audio_backup.py",
+      "tests/packaging/test_word_binding_inventory.py",
+      "tests/ui/test_reading_input.py",
+      "tests/ui/test_live_desktop_controls.py",
+      "tests/ui/test_productivity.py"
+    ]
+  },
+  "completion_evidence": [
+    {
+      "head": "70755413df569550ceb751543714e82b26ae4a5d",
+      "job_id": 141025263302,
+      "receipt_tree": "0f0ab67c84d22249ba61c5b5ae22e027f449b115",
+      "parsed_actual_verdicts_blob": "276187d8c7eb9b6e3ec0deeff81db3fb4666e7a9",
+      "raw_blob": "5ec865169b9268befc64264859408d3db9ecb6d9",
+      "completed_unique_selectors": 121,
+      "passed_cases": 2959,
+      "failed_cases": 1,
+      "usage": "Only the actually emitted terminal suite verdict rows are used for this subtraction. A completed FAIL row also demonstrates that particular historical trial returned; it is not acceptance."
+    },
+    {
+      "head": "70755413df569550ceb751543714e82b26ae4a5d",
+      "run_id": 46160081631,
+      "job_id": 141025250430,
+      "receipt_tree": "7baa9e591cd2ff373e62cbcf54a1ee886d775b1a",
+      "parsed_actual_receipt_blob": "18b52c200d79a36327d4f9592ae091a39274d330",
+      "raw_blob": "f4736c056f6b08fea282c5e950b5afcea9e785a5",
+      "completed_unique_selectors": 25,
+      "phase_counts": {
+        "source": 23,
+        "installed": 22,
+        "loopback": 2
+      },
+      "usage": "Union of actual parsed source, installed and explicit-loopback verdict rows. Source commands or expected lists alone are not treated as execution."
+    }
+  ],
+  "subtraction": {
+    "removed_count": 7,
+    "rows": [
+      {
+        "selector": "tests/ingest/test_large_source_profiles.py",
+        "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+        "previous_blob": "96530a2881279a8ab8ec364cb7e35522e9b34941",
+        "current_blob": "96530a2881279a8ab8ec364cb7e35522e9b34941",
+        "test_bytes_unchanged": true,
+        "main707": [
+          {
+            "status": "PASS",
+            "selector": "tests/ingest/test_large_source_profiles.py",
+            "passed": 29,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 6.62
+          }
+        ],
+        "contracts707": [
+          {
+            "phase": "source",
+            "verdict": "PASS",
+            "suite": "tests/ingest/test_large_source_profiles.py",
+            "passed": 29,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 5.06
+          },
+          {
+            "phase": "installed",
+            "verdict": "PASS",
+            "suite": "tests/ingest/test_large_source_profiles.py",
+            "passed": 29,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 5.24
+          }
+        ]
+      },
+      {
+        "selector": "tests/reader/test_live_speech.py",
+        "path": "carr-library/tests/reader/test_live_speech.py",
+        "previous_blob": "b51f4405fe7d20ce40e29606d79ce8ccb8f5c7ff",
+        "current_blob": "b51f4405fe7d20ce40e29606d79ce8ccb8f5c7ff",
+        "test_bytes_unchanged": true,
+        "main707": [
+          {
+            "status": "PASS",
+            "selector": "tests/reader/test_live_speech.py",
+            "passed": 81,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 17.51
+          }
+        ],
+        "contracts707": []
+      },
+      {
+        "selector": "tests/ui/test_live_reading.py",
+        "path": "carr-library/tests/ui/test_live_reading.py",
+        "previous_blob": "320c2a2b38cccf07836ebf8dc0e49cd70ef5deb1",
+        "current_blob": "320c2a2b38cccf07836ebf8dc0e49cd70ef5deb1",
+        "test_bytes_unchanged": true,
+        "main707": [
+          {
+            "status": "PASS",
+            "selector": "tests/ui/test_live_reading.py",
+            "passed": 39,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 7.08
+          }
+        ],
+        "contracts707": []
+      },
+      {
+        "selector": "tests/storage/test_live_reading_backup.py",
+        "path": "carr-library/tests/storage/test_live_reading_backup.py",
+        "previous_blob": "a060d1f5fd78b34485dda206b4511e558588ef3e",
+        "current_blob": "a060d1f5fd78b34485dda206b4511e558588ef3e",
+        "test_bytes_unchanged": true,
+        "main707": [
+          {
+            "status": "PASS",
+            "selector": "tests/storage/test_live_reading_backup.py",
+            "passed": 15,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 14.91
+          }
+        ],
+        "contracts707": []
+      },
+      {
+        "selector": "tests/audio/test_effect_editing.py",
+        "path": "carr-library/tests/audio/test_effect_editing.py",
+        "previous_blob": "ce5b3f02d2743427262a5cb518535adcdb6b29e7",
+        "current_blob": "ce5b3f02d2743427262a5cb518535adcdb6b29e7",
+        "test_bytes_unchanged": true,
+        "main707": [
+          {
+            "status": "PASS",
+            "selector": "tests/audio/test_effect_editing.py",
+            "passed": 47,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.56
+          }
+        ],
+        "contracts707": []
+      },
+      {
+        "selector": "tests/ui/test_audio_effect_editing.py",
+        "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+        "previous_blob": "44fb3b049c221dfc50047deee04462ef350620a7",
+        "current_blob": "44fb3b049c221dfc50047deee04462ef350620a7",
+        "test_bytes_unchanged": true,
+        "main707": [
+          {
+            "status": "PASS",
+            "selector": "tests/ui/test_audio_effect_editing.py",
+            "passed": 52,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 3.49
+          }
+        ],
+        "contracts707": []
+      },
+      {
+        "selector": "tests/ui/test_desktop_handlers.py",
+        "path": "carr-library/tests/ui/test_desktop_handlers.py",
+        "previous_blob": "7207eaaa474c2c59efdaa439765af45f989805a1",
+        "current_blob": "afd47a5d252089b27877451c1f3e74f03429c2c4",
+        "test_bytes_unchanged": false,
+        "main707": [
+          {
+            "status": "FAIL",
+            "selector": "tests/ui/test_desktop_handlers.py",
+            "passed": 83,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 1,
+            "seconds": 10.69
+          }
+        ],
+        "contracts707": []
+      }
+    ]
+  },
+  "selected_count": 16,
+  "selected_tests": [
+    {
+      "selector": "tests/reader/test_live_playback_controls.py",
+      "path": "carr-library/tests/reader/test_live_playback_controls.py",
+      "blob": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+      "bytes": 6308
+    },
+    {
+      "selector": "tests/ui/test_reader_playback_controls.py",
+      "path": "carr-library/tests/ui/test_reader_playback_controls.py",
+      "blob": "26149a66174aa3159f713d0a6ccacac6be9ba36a",
+      "bytes": 5149
+    },
+    {
+      "selector": "tests/audio/test_playback_processing.py",
+      "path": "carr-library/tests/audio/test_playback_processing.py",
+      "blob": "014162fc0036dfa3efdf5755ffce279dfc6cc93a",
+      "bytes": 12092
+    },
+    {
+      "selector": "tests/audio/test_playback_configuration.py",
+      "path": "carr-library/tests/audio/test_playback_configuration.py",
+      "blob": "e766099dd5fcdeadc63f42aee412dde128b1d19d",
+      "bytes": 5494
+    },
+    {
+      "selector": "tests/audio/test_silence_review.py",
+      "path": "carr-library/tests/audio/test_silence_review.py",
+      "blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+      "bytes": 21062
+    },
+    {
+      "selector": "tests/ui/test_silence_review.py",
+      "path": "carr-library/tests/ui/test_silence_review.py",
+      "blob": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61",
+      "bytes": 18697
+    },
+    {
+      "selector": "tests/e2e/test_provider_transcription.py",
+      "path": "carr-library/tests/e2e/test_provider_transcription.py",
+      "blob": "01d6aec272b03d0208a6ec1f5e9687d59d685ac6",
+      "bytes": 28235
+    },
+    {
+      "selector": "tests/ui/test_provider_transcription.py",
+      "path": "carr-library/tests/ui/test_provider_transcription.py",
+      "blob": "4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9",
+      "bytes": 18550
+    },
+    {
+      "selector": "tests/reader/test_voice_preferences.py",
+      "path": "carr-library/tests/reader/test_voice_preferences.py",
+      "blob": "3f2cc693951fe0f81e753a55d35ae3ac738391bb",
+      "bytes": 5985
+    },
+    {
+      "selector": "tests/audio/test_production_extensions.py",
+      "path": "carr-library/tests/audio/test_production_extensions.py",
+      "blob": "a47a37bff54efe8834a734c336222abf4db94b02",
+      "bytes": 12078
+    },
+    {
+      "selector": "tests/audio/test_music_directions.py",
+      "path": "carr-library/tests/audio/test_music_directions.py",
+      "blob": "33c43ed0e1ad20c00773d71f6cebdd67f9bc6ac7",
+      "bytes": 7648
+    },
+    {
+      "selector": "tests/audio/test_audio_backup.py",
+      "path": "carr-library/tests/audio/test_audio_backup.py",
+      "blob": "084110b74be6742b51b00466ae33137566bb1818",
+      "bytes": 6037
+    },
+    {
+      "selector": "tests/packaging/test_word_binding_inventory.py",
+      "path": "carr-library/tests/packaging/test_word_binding_inventory.py",
+      "blob": "da9e0de8e88d66f88ad962a0cc54bfd1eca4f22c",
+      "bytes": 5033
+    },
+    {
+      "selector": "tests/ui/test_reading_input.py",
+      "path": "carr-library/tests/ui/test_reading_input.py",
+      "blob": "d1c00f483e3f17bca8d1d499edde86778f09e83b",
+      "bytes": 10270
+    },
+    {
+      "selector": "tests/ui/test_live_desktop_controls.py",
+      "path": "carr-library/tests/ui/test_live_desktop_controls.py",
+      "blob": "8cbb6d592ced99331211fa711c1bfc2e034d9c37",
+      "bytes": 10399
+    },
+    {
+      "selector": "tests/ui/test_productivity.py",
+      "path": "carr-library/tests/ui/test_productivity.py",
+      "blob": "f1cac2da53b77271cf662e4ce6737ebcfcda7c69",
+      "bytes": 10330
+    }
+  ],
+  "selected_test_comparison_to_707": [
+    {
+      "selector": "tests/reader/test_live_playback_controls.py",
+      "path": "carr-library/tests/reader/test_live_playback_controls.py",
+      "previous_blob": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+      "current_blob": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/ui/test_reader_playback_controls.py",
+      "path": "carr-library/tests/ui/test_reader_playback_controls.py",
+      "previous_blob": "26149a66174aa3159f713d0a6ccacac6be9ba36a",
+      "current_blob": "26149a66174aa3159f713d0a6ccacac6be9ba36a",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/audio/test_playback_processing.py",
+      "path": "carr-library/tests/audio/test_playback_processing.py",
+      "previous_blob": "014162fc0036dfa3efdf5755ffce279dfc6cc93a",
+      "current_blob": "014162fc0036dfa3efdf5755ffce279dfc6cc93a",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/audio/test_playback_configuration.py",
+      "path": "carr-library/tests/audio/test_playback_configuration.py",
+      "previous_blob": "e766099dd5fcdeadc63f42aee412dde128b1d19d",
+      "current_blob": "e766099dd5fcdeadc63f42aee412dde128b1d19d",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/audio/test_silence_review.py",
+      "path": "carr-library/tests/audio/test_silence_review.py",
+      "previous_blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+      "current_blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/ui/test_silence_review.py",
+      "path": "carr-library/tests/ui/test_silence_review.py",
+      "previous_blob": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61",
+      "current_blob": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/e2e/test_provider_transcription.py",
+      "path": "carr-library/tests/e2e/test_provider_transcription.py",
+      "previous_blob": "01d6aec272b03d0208a6ec1f5e9687d59d685ac6",
+      "current_blob": "01d6aec272b03d0208a6ec1f5e9687d59d685ac6",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/ui/test_provider_transcription.py",
+      "path": "carr-library/tests/ui/test_provider_transcription.py",
+      "previous_blob": "4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9",
+      "current_blob": "4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/reader/test_voice_preferences.py",
+      "path": "carr-library/tests/reader/test_voice_preferences.py",
+      "previous_blob": "3f2cc693951fe0f81e753a55d35ae3ac738391bb",
+      "current_blob": "3f2cc693951fe0f81e753a55d35ae3ac738391bb",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/audio/test_production_extensions.py",
+      "path": "carr-library/tests/audio/test_production_extensions.py",
+      "previous_blob": "a47a37bff54efe8834a734c336222abf4db94b02",
+      "current_blob": "a47a37bff54efe8834a734c336222abf4db94b02",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/audio/test_music_directions.py",
+      "path": "carr-library/tests/audio/test_music_directions.py",
+      "previous_blob": "33c43ed0e1ad20c00773d71f6cebdd67f9bc6ac7",
+      "current_blob": "33c43ed0e1ad20c00773d71f6cebdd67f9bc6ac7",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/audio/test_audio_backup.py",
+      "path": "carr-library/tests/audio/test_audio_backup.py",
+      "previous_blob": "084110b74be6742b51b00466ae33137566bb1818",
+      "current_blob": "084110b74be6742b51b00466ae33137566bb1818",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/packaging/test_word_binding_inventory.py",
+      "path": "carr-library/tests/packaging/test_word_binding_inventory.py",
+      "previous_blob": "da9e0de8e88d66f88ad962a0cc54bfd1eca4f22c",
+      "current_blob": "da9e0de8e88d66f88ad962a0cc54bfd1eca4f22c",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/ui/test_reading_input.py",
+      "path": "carr-library/tests/ui/test_reading_input.py",
+      "previous_blob": "d1c00f483e3f17bca8d1d499edde86778f09e83b",
+      "current_blob": "d1c00f483e3f17bca8d1d499edde86778f09e83b",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/ui/test_live_desktop_controls.py",
+      "path": "carr-library/tests/ui/test_live_desktop_controls.py",
+      "previous_blob": "8cbb6d592ced99331211fa711c1bfc2e034d9c37",
+      "current_blob": "8cbb6d592ced99331211fa711c1bfc2e034d9c37",
+      "test_bytes_unchanged": true
+    },
+    {
+      "selector": "tests/ui/test_productivity.py",
+      "path": "carr-library/tests/ui/test_productivity.py",
+      "previous_blob": "f1cac2da53b77271cf662e4ce6737ebcfcda7c69",
+      "current_blob": "f1cac2da53b77271cf662e4ce6737ebcfcda7c69",
+      "test_bytes_unchanged": true
+    }
+  ],
+  "changed_completed_selector": {
+    "selector": "tests/ui/test_desktop_handlers.py",
+    "old_blob": "7207eaaa474c2c59efdaa439765af45f989805a1",
+    "current_blob": "afd47a5d252089b27877451c1f3e74f03429c2c4",
+    "note": "Excluded by the literal completed-selector subtraction, but current r87 contains the reviewed async-opening additions. Root will treat this separately with the three other changed V6 targets; no identical-coverage inference."
+  },
+  "exclusions": {
+    "extended_effects": "tests/audio/test_extended_effects.py is absent from audio94 and therefore outside this exact three-way set.",
+    "changed_v6": "The three V6 test modules are outside the three-way intersection. Root is adding them as a separate changed-source diagnostic group.",
+    "contracts_overlap": "The only completed contract selector inside the current three-way intersection is test_large_source_profiles.py, also already completed in the MAIN121 list."
+  },
+  "execution": "No diagnostic job has been run by this selection audit.",
+  "edits": "No source, fixture, workflow, required gate, deadline or ref changes.",
+  "required_receiving": "Any later diagnostic must identify actual checkout1cb5, current source/test bytes, actual mode and terminal verdict; it cannot replace the ordinary required gates."
+}

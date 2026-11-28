@@ -1,0 +1,252 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "CLEAR",
+  "execution": "NOT_RUN",
+  "reviewer": "voice_reading",
+  "recorded_at_utc": "2026-11-28 17:24:10 UTC",
+  "scope": "Separate exact-source diagnostic workflow, setup, source/wheel/installed identity, selected-test pins, and failure paths",
+  "candidate": {
+    "tree": "2f9f43b291b75cfff1e5a92699469d434fb4e511",
+    "workflow": {
+      "path": ".github/workflows/carr-isolated-diagnostic.yml",
+      "git_blob": "b5279a6ea7954f4336b9a4bd44a82449aa8bad12",
+      "sha256": "36bebaeb9c62d0b3191cef42332d41dc0ceabfb335f99be970bd157ac495e32a",
+      "bytes": 15532
+    },
+    "plan_blob": "39a6115e70fb6b086e70c6f0acc751fded411631"
+  },
+  "target": {
+    "head": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+    "tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+    "declared_python_files": 391,
+    "required_selector_count": 68,
+    "required_selector_blob": "324297de5a5fa6965ffcf10e7ffdfb89a8ecf1ad"
+  },
+  "bindings": [
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "git_blob": "f08963b8b3a987a3e88499b1bab4e2fa9c965031"
+    },
+    {
+      "path": "carr-library/scripts/verify_current_install.py",
+      "git_blob": "6392a8d4e603cea5c2dafc05f6b83da980e9174f"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "git_blob": "76dde418ecfcc4a019fce4a480371dec88703ed7"
+    },
+    {
+      "path": "carr-library/packaging/source_wheel.py",
+      "git_blob": "478de248451d59a44b35784eb808fb2974f0af67"
+    }
+  ],
+  "checks": {
+    "matrix": {
+      "unique_modules": 20,
+      "source_modules": 20,
+      "installed_followups": 4,
+      "all_test_blobs_match_target_tree": true,
+      "all_modules_members_of_required_68": true,
+      "selection": [
+        {
+          "suite": "tests/reader/test_live_playback_controls.py",
+          "blob": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "reader-test-live-playback-controls"
+        },
+        {
+          "suite": "tests/ui/test_reader_playback_controls.py",
+          "blob": "26149a66174aa3159f713d0a6ccacac6be9ba36a",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "ui-test-reader-playback-controls"
+        },
+        {
+          "suite": "tests/audio/test_playback_processing.py",
+          "blob": "014162fc0036dfa3efdf5755ffce279dfc6cc93a",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "audio-test-playback-processing"
+        },
+        {
+          "suite": "tests/audio/test_playback_configuration.py",
+          "blob": "e766099dd5fcdeadc63f42aee412dde128b1d19d",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "audio-test-playback-configuration"
+        },
+        {
+          "suite": "tests/audio/test_silence_review.py",
+          "blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "audio-test-silence-review"
+        },
+        {
+          "suite": "tests/ui/test_silence_review.py",
+          "blob": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "ui-test-silence-review"
+        },
+        {
+          "suite": "tests/e2e/test_provider_transcription.py",
+          "blob": "01d6aec272b03d0208a6ec1f5e9687d59d685ac6",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "e2e-test-provider-transcription"
+        },
+        {
+          "suite": "tests/ui/test_provider_transcription.py",
+          "blob": "4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "ui-test-provider-transcription"
+        },
+        {
+          "suite": "tests/reader/test_voice_preferences.py",
+          "blob": "3f2cc693951fe0f81e753a55d35ae3ac738391bb",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "reader-test-voice-preferences"
+        },
+        {
+          "suite": "tests/audio/test_production_extensions.py",
+          "blob": "a47a37bff54efe8834a734c336222abf4db94b02",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "audio-test-production-extensions"
+        },
+        {
+          "suite": "tests/audio/test_music_directions.py",
+          "blob": "33c43ed0e1ad20c00773d71f6cebdd67f9bc6ac7",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "audio-test-music-directions"
+        },
+        {
+          "suite": "tests/audio/test_audio_backup.py",
+          "blob": "084110b74be6742b51b00466ae33137566bb1818",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "audio-test-audio-backup"
+        },
+        {
+          "suite": "tests/packaging/test_word_binding_inventory.py",
+          "blob": "da9e0de8e88d66f88ad962a0cc54bfd1eca4f22c",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "packaging-test-word-binding-inventory"
+        },
+        {
+          "suite": "tests/ui/test_reading_input.py",
+          "blob": "d1c00f483e3f17bca8d1d499edde86778f09e83b",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "ui-test-reading-input"
+        },
+        {
+          "suite": "tests/ui/test_live_desktop_controls.py",
+          "blob": "8cbb6d592ced99331211fa711c1bfc2e034d9c37",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "ui-test-live-desktop-controls"
+        },
+        {
+          "suite": "tests/ui/test_productivity.py",
+          "blob": "f1cac2da53b77271cf662e4ce6737ebcfcda7c69",
+          "group": "suspect-common-source",
+          "installed": false,
+          "key": "ui-test-productivity"
+        },
+        {
+          "suite": "tests/ui/test_desktop_handlers.py",
+          "blob": "afd47a5d252089b27877451c1f3e74f03429c2c4",
+          "group": "changed-r87-source-and-installed",
+          "installed": true,
+          "key": "ui-test-desktop-handlers"
+        },
+        {
+          "suite": "tests/storage/test_publication_migration.py",
+          "blob": "f2f3758881b8ef0386a7937dfb81af559956e151",
+          "group": "changed-r87-source-and-installed",
+          "installed": true,
+          "key": "storage-test-publication-migration"
+        },
+        {
+          "suite": "tests/reader/test_reading_desk.py",
+          "blob": "31b0fe693ddbeff962bfda34e63f943a74dedeb1",
+          "group": "changed-r87-source-and-installed",
+          "installed": true,
+          "key": "reader-test-reading-desk"
+        },
+        {
+          "suite": "tests/storage/test_backup_pending_integration.py",
+          "blob": "b55232c8f9ddf4c4f3646def566c8a6d167d38b0",
+          "group": "changed-r87-source-and-installed",
+          "installed": true,
+          "key": "storage-test-backup-pending-integration"
+        }
+      ]
+    },
+    "source_admission": [
+      "Checkout ref and EXPECTED_SOURCE_COMMIT both hardpin 1cb5; EXPECTED_SOURCE_TREE pins 477349.",
+      "The pre-setup binding validates HEAD, tree, one regular test path, exact committed test blob, and membership in the unique 68-selector inventory.",
+      "Diagnostic receipt records the orchestration commit separately from the immutable product source commit."
+    ],
+    "setup": [
+      "The full Linux OCR/audio prerequisite and portable dependency/wheel setup is byte-identical to the current focused workflow block.",
+      "The runtime uses a private venv and one built application wheel, then force-reinstalls that wheel, runs pip check and records package versions.",
+      "No source-path repair, new process owner, model fallback, runtime lock rewrite or test assertion change is introduced."
+    ],
+    "identity": [
+      "The existing isolated verifier checks exact Git HEAD and clean tracked checkout before/after its work.",
+      "It reuses the canonical source-wheel verifier against the hardpinned commit and the existing complete installed Python namespace/byte verifier.",
+      "It verifies each wheel payload byte, installed RECORD digest/length ownership and the complete declared Python count, including package data.",
+      "The before/after JSON equality removes only the phase field; source/wheel/installed identity differences cannot pass."
+    ],
+    "execution": [
+      "Twenty source jobs each invoke the unchanged strict ci_check with --jobs 1 and exactly one admitted selector.",
+      "Only the four changed r87 modules additionally run -I -B --installed; their step runs after a source failure only when the before-identity step succeeded.",
+      "Post-execution identity runs under always() after successful before-identity; a source failure is not hidden by successful later steps.",
+      "Artifact upload runs under always() and is limited to the existing public diagnostic result directory."
+    ],
+    "bounds": {
+      "outer_job_minutes": 35,
+      "source_step_minutes": 12,
+      "installed_step_minutes": 12,
+      "existing_suite_seconds": 600,
+      "ci_log_cap_per_stream_bytes": 16777216,
+      "max_parallel": 3,
+      "fail_fast": false,
+      "cancel_in_progress": false,
+      "permissions": {
+        "contents": "read"
+      }
+    },
+    "structure": {
+      "distinct_steps": 10,
+      "full_guard_literal_restored": true,
+      "duplicate_setup_removed": true,
+      "working_directory": "carr-library",
+      "shell": "pwsh",
+      "linux_tool_step_shell": "bash"
+    }
+  },
+  "rejected_draft": {
+    "tree": "e6fbd941ad10e5b6846a8cf65502c863b657156e",
+    "workflow_blob": "ab076878350b528025224917c5a0850cf56fb20c",
+    "decision": "HOLD",
+    "reason": "The test-path regex line ended inside its single quote, a setup/install block was inserted before the closing condition, and the setup was duplicated. The draft was not dispatched.",
+    "correction": "The corrected workflow is exactly the rejected text with that one corrupted replacement span restored. Parent confirmed JavaScript replacement-string $' expansion and rebuilt with a replacement callback.",
+    "independently_verified_exact_reconstruction": true
+  },
+  "limits": [
+    "This is static source review; no local YAML/Python/PowerShell execution or application test PASS is claimed.",
+    "The diagnostic does not replace any required focused, portable, audio, installed, native, capacity, or full-bundle gate.",
+    "Each job identifies its selected module even if a future terminal log is unavailable; no historical stalled-module identity is inferred.",
+    "Single-module success cannot establish concurrent combined-suite behavior.",
+    "No existing source/test/workflow file on the product branch is changed by this separate two-path proposal."
+  ]
+}
