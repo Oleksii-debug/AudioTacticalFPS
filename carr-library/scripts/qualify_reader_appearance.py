@@ -173,10 +173,10 @@ def qualify(source, output, work):
              'live-playback', '--report', str(playback_report)],
             work, environment, output, 'reader-appearance-retained-playback', timeout=300)
         playback = json.loads(playback_report.read_text(encoding='utf-8'))
-        if (playback.get('status') != 'PASS' or playback.get('checks') != 32
+        if (playback.get('status') != 'PASS' or playback.get('checks') != 36
                 or playback.get('source_commit') != commit or playback.get('source_tree') != tree):
             raise ValueError('The actual native playback regression did not qualify this candidate.')
-        report['retained_playback_checks'] = 32
+        report['retained_playback_checks'] = 36
         assistant_probe = source / 'scripts/windows_assistant_interactive_smoke.py'
         run([sys.executable, '-I', '-B', '-X', 'utf8', '-c', common['NATIVE_DRIVER'],
              str(assistant_probe), str(work / 'native-assistant')], work, environment, output,

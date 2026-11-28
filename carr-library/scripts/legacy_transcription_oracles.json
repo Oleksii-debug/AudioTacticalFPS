@@ -3,25 +3,29 @@
   "feature": "Canonical earlier ASR recovery through current V43 preparation",
   "owner_provenance": "f8d5f85619b61fb52df24c7eb2f5dd4d1febc18f",
   "base": "99405f10d88768534f7d0ff1df3da86cea3f77ce",
-  "total_cases": 422,
+  "total_cases": 569,
   "fixture_multipliers": 1,
   "tests": {
     "tests/storage/test_legacy_transcription_recovery.py": {
-      "test_live_canonical_sources_restore_only_as_inert_history_and_rebackup": 2,
-      "test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime": 1,
-      "test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion": 1,
-      "test_live_tampering_or_unregistered_files_cannot_publish_a_complete_backup": 4,
-      "test_authenticated_archive_cannot_forge_the_source_receipt_binding": 1,
-      "test_current_preparation_refuses_missing_runtime_before_publishing_new_job": 1,
-      "test_cancellation_during_original_materialization_removes_only_owned_stage": 1,
-      "test_late_stop_after_actual_prepare_returns_created_job_and_inert_link": 1,
-      "test_post_archive_move_sync_failure_retries_the_matching_durable_directory": 1,
       "test_actual_other_process_canonical_lock_refuses_backup_without_copying": 1,
-      "test_transcription_extension_does_not_raise_other_historical_limits": 6,
-      "test_large_old_job_requires_an_explicit_current_size_subset_before_copy": 1,
       "test_actual_prepare_commit_survives_a_following_definition_read_failure": 1,
+      "test_archived_asr_exception_does_not_admit_non_pcm_managed_audio": 1,
+      "test_authenticated_archive_cannot_forge_the_source_receipt_binding": 1,
+      "test_cancellation_during_original_materialization_removes_only_owned_stage": 1,
+      "test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime": 1,
+      "test_current_preparation_refuses_missing_runtime_before_publishing_new_job": 1,
+      "test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion": 1,
+      "test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope": 128,
       "test_known_interrupted_archive_staging_never_hides_verified_jobs": 1,
-      "test_stale_running_label_is_retained_but_never_becomes_a_current_job": 1
+      "test_large_old_job_requires_an_explicit_current_size_subset_before_copy": 1,
+      "test_late_stop_after_actual_prepare_returns_created_job_and_inert_link": 1,
+      "test_live_canonical_sources_restore_only_as_inert_history_and_rebackup": 2,
+      "test_live_tampering_or_unregistered_files_cannot_publish_a_complete_backup": 4,
+      "test_opaque_archived_source_still_requires_its_inner_receipt_hash": 1,
+      "test_post_archive_move_sync_failure_retries_the_matching_durable_directory": 1,
+      "test_recomputed_outer_manifest_cannot_override_optional_historical_cache_exclusion": 2,
+      "test_stale_running_label_is_retained_but_never_becomes_a_current_job": 1,
+      "test_transcription_extension_does_not_raise_other_historical_limits": 6
     },
     "tests/storage/test_legacy_transcription_compatibility.py": {
       "test_all_three_asr_families_roundtrip_independently_without_starting_workers": 1,
@@ -50,13 +54,16 @@
       "test_current_profile_identity_is_forwarded_to_historical_preparation": 1
     },
     "tests/storage/test_legacy_state_portability.py": {
-      "test_invalid_legacy_names_are_refused_before_any_filesystem_read": 15,
-      "test_legacy_aliases_and_file_directory_conflicts_precede_destination_creation": 6,
-      "test_ordinary_unicode_and_exact_shared_ancestors_remain_valid": 1,
       "test_actual_historical_unicode_copy_keeps_exact_original_and_streamed_bytes": 1,
       "test_full_legacy_restore_dispatch_rejects_portability_before_missing_payload_or_publish": 4,
       "test_historical_depth_preserves_legacy_recovery_without_relaxing_typed_state": 1,
-      "test_historical_depth_still_has_a_finite_portable_character_budget": 2
+      "test_historical_depth_still_has_a_finite_portable_character_budget": 2,
+      "test_historical_manifest_keeps_unicode_siblings_and_exact_byte_budgets": 1,
+      "test_invalid_historical_manifest_is_rejected_without_restore_publication": 1,
+      "test_invalid_legacy_names_are_refused_before_any_filesystem_read": 20,
+      "test_legacy_aliases_and_file_directory_conflicts_precede_destination_creation": 6,
+      "test_ordinary_unicode_and_exact_shared_ancestors_remain_valid": 1,
+      "test_portable_historical_state_restores_and_rebacks_exact_inert_bytes": 1
     },
     "tests/storage/test_backup_v3_compatibility.py": {
       "test_v3_shapes_restore_exact_same_saved_source": 2,
@@ -65,15 +72,19 @@
       "test_both_reading_snapshot_api_names_preserve_identical_bytes": 1
     },
     "tests/storage/test_legacy_reading_backup.py": {
+      "test_a_forged_audio_handoff_cannot_supply_a_different_retained_history": 1,
+      "test_active_canonical_reader_writer_prevents_complete_backup": 1,
+      "test_archived_workspace_is_retained_but_not_silently_activated": 1,
       "test_historical_positions_survive_actual_backup_restore_and_rebackup": 1,
-      "test_old_project_format_survives_beside_imported_provenance": 1,
+      "test_invalid_or_foreign_canonical_session_cannot_enter_complete_backup": 4,
+      "test_managed_audio_handoff_and_backup_preserve_the_same_compact_history": 1,
       "test_missing_history_fails_before_backup_publication": 1,
-      "test_valid_hashes_cannot_rebind_a_history_to_another_library": 1,
+      "test_new_canonical_session_during_copy_prevents_partial_complete_snapshot": 1,
+      "test_old_project_format_survives_beside_imported_provenance": 1,
       "test_project_origin_must_match_retained_selected_revision": 1,
       "test_source_bytes_are_reauthenticated_before_historical_activation": 1,
-      "test_archived_workspace_is_retained_but_not_silently_activated": 1,
-      "test_managed_audio_handoff_and_backup_preserve_the_same_compact_history": 1,
-      "test_a_forged_audio_handoff_cannot_supply_a_different_retained_history": 1
+      "test_unimported_canonical_reader_session_is_preserved_through_backup_restore_and_import": 1,
+      "test_valid_hashes_cannot_rebind_a_history_to_another_library": 1
     },
     "tests/storage/test_transcription_backup.py": {
       "test_typed_asr_roundtrip_retains_silent_outputs_receipts_and_edits": 1,
@@ -245,5 +256,37 @@
     "canonical_cache_matrix": 128,
     "canonical_rehashed_restore": 1,
     "declared_large_byte_boundaries": "No large fixture bytes or measured throughput claimed"
+  },
+  "canonical_collection_reconciliation": {
+    "schema": "carr.oracle-observed-collection/1",
+    "status": "COLLECTED_NOT_EXECUTED",
+    "evidence_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "source_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "module_functions_sha256": "7a6c8e81b4094decb0bf9ad71e4b3299025ac011a04152f1b77356da3f181f7c",
+    "previous_oracle_git_blob": "cf533e7fb4a60e39a9a5f5d13500b1302f4ea666",
+    "previous_current_population": {
+      "total_cases": 422
+    },
+    "current_population": {
+      "total_cases": 569
+    },
+    "changed_module_git_blobs": {
+      "tests/storage/test_legacy_transcription_recovery.py": "cfe63d79c7f7f81d8144d8b5008e1ecd03989832",
+      "tests/storage/test_legacy_state_portability.py": "3a7670435a71d425f2720855ea3b04dfeaa4a9f0",
+      "tests/storage/test_legacy_reading_backup.py": "5a3d0811e9b7e8b68892ead7fd59d8ea5eceff6d"
+    },
+    "historical_contribution_and_native_fields_preserved": true,
+    "historical_numeric_fields": {
+      "fixture_multipliers": 1
+    },
+    "collection_scope": "Exact existing selected modules only. Original function identities and multiplicities are retained; current complete module Counters come from the observed collection.",
+    "runtime_acceptance": "NOT_RUN",
+    "limits": "This collection executes no test body. Historical contribution counts and native fields retain their original meanings; the current aggregate includes the observed additions described here. No earlier test/native PASS is transferred.",
+    "overall_collection_conclusion": "FAILURE",
+    "unavailable_required_modules_in_this_oracle": []
   }
 }

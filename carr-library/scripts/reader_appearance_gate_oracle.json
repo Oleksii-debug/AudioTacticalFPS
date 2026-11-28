@@ -157,7 +157,8 @@
       "test_reset_cannot_change_owned_or_prepared_request_settings": 2
     },
     "tests/reader/test_live_playback_ffmpeg.py": {
-      "test_actual_verified_ffmpeg_prepares_independent_tempo_and_pitch": 3
+      "test_actual_verified_ffmpeg_prepares_independent_tempo_and_pitch": 3,
+      "test_original_time_mapping_composes_measured_utterance_and_recorded_playback": 5
     },
     "tests/reader/test_reading_preparation.py": {
       "test_contexts_refuse_unsupported_or_implicit_interpretation": 8,
@@ -197,31 +198,36 @@
       "test_outer_checksum_cannot_authorize_broken_inner_preparation_history": 3
     },
     "tests/assistant/test_interactive_tools.py": {
-      "test_supported_commands_require_exact_source_and_typed_observations": 9,
-      "test_malformed_or_unbounded_commands_are_refused": 12,
       "test_interactive_commands_cannot_inherit_absent_or_other_workspace": 3,
-      "test_saved_receipt_cannot_substitute_another_action_or_prepared_source": 9,
-      "test_started_playback_receipt_never_means_whole_book_completion": 1,
+      "test_malformed_or_unbounded_commands_are_refused": 12,
+      "test_punctuation_requires_a_typed_boolean_in_current_commands": 6,
       "test_saved_contract_validation_opens_no_paths_or_native_target": 1,
       "test_saved_interactive_result_requires_its_exact_original_dispatch": 5,
-      "test_saved_seek_receipt_requires_the_same_measured_position_bound": 2
+      "test_saved_receipt_cannot_silently_drop_enabled_punctuation": 1,
+      "test_saved_receipt_cannot_substitute_another_action_or_prepared_source": 9,
+      "test_saved_seek_receipt_requires_the_same_measured_position_bound": 2,
+      "test_started_playback_receipt_never_means_whole_book_completion": 1,
+      "test_supported_commands_require_exact_source_and_typed_observations": 9
     },
     "tests/ui/test_assistant_interactive.py": {
-      "test_preview_marshals_to_ui_thread_without_performing_the_action": 1,
-      "test_exact_unicode_source_selection_is_applied_through_existing_native_control": 1,
-      "test_previewed_native_target_cannot_rebind_after_owner_or_source_changes": 4,
-      "test_settings_are_snapshotted_and_changed_voice_refuses_before_dispatch": 1,
-      "test_prepare_waits_for_existing_owner_pcm_without_starting_playback": 1,
       "test_async_prepare_does_not_report_success_before_real_owner_settlement": 1,
-      "test_native_render_error_has_no_success_receipt_and_settles_owned_work": 1,
       "test_cancel_before_ui_dispatch_discards_queued_native_action": 1,
       "test_cancel_during_preparation_waits_for_same_native_owner_and_publishes_no_result": 1,
-      "test_duplicate_operation_id_never_replays_an_already_dispatched_selection": 1,
-      "test_player_controls_reuse_only_the_exact_selected_prepared_pcm": 5,
-      "test_replaced_prepared_pcm_is_refused_before_player_action": 1,
-      "test_unavailable_native_player_never_uses_a_path_discovered_fallback": 1,
       "test_closed_assistant_bridge_cannot_dispatch_a_late_native_command": 1,
-      "test_execution_on_ui_thread_is_refused_without_blocking_native_events": 1
+      "test_duplicate_operation_id_never_replays_an_already_dispatched_selection": 1,
+      "test_exact_unicode_source_selection_is_applied_through_existing_native_control": 1,
+      "test_execution_on_ui_thread_is_refused_without_blocking_native_events": 1,
+      "test_explicit_false_punctuation_keeps_legacy_effective_settings": 1,
+      "test_native_render_error_has_no_success_receipt_and_settles_owned_work": 1,
+      "test_player_controls_reuse_only_the_exact_selected_prepared_pcm": 5,
+      "test_prepare_waits_for_existing_owner_pcm_without_starting_playback": 1,
+      "test_preview_marshals_to_ui_thread_without_performing_the_action": 1,
+      "test_previewed_native_target_cannot_rebind_after_owner_or_source_changes": 4,
+      "test_punctuation_capture_preserves_default_shape_and_explicit_enabled_setting": 2,
+      "test_punctuation_change_after_preview_refuses_dispatch_in_both_directions": 2,
+      "test_replaced_prepared_pcm_is_refused_before_player_action": 1,
+      "test_settings_are_snapshotted_and_changed_voice_refuses_before_dispatch": 1,
+      "test_unavailable_native_player_never_uses_a_path_discovered_fallback": 1
     },
     "tests/ui/test_narration_editor.py": {
       "test_pending_typing_is_one_revision_and_recovery_does_not_claim_manual_save": 1,
@@ -267,7 +273,7 @@
     "carr_library.assistant.validation": "src/carr_library/assistant/validation.py",
     "carr_library.assistant.models": "src/carr_library/assistant/models.py"
   },
-  "expected_total": 383,
+  "expected_total": 400,
   "new_cases": 120,
   "retained_live_and_playback_cases": 121,
   "retained_preparation_cases": 56,
@@ -277,5 +283,41 @@
   "retained_native": {
     "live-playback": 32,
     "assistant": 26
+  },
+  "canonical_collection_reconciliation": {
+    "schema": "carr.oracle-observed-collection/1",
+    "status": "COLLECTED_NOT_EXECUTED",
+    "evidence_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "source_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "module_functions_sha256": "7a6c8e81b4094decb0bf9ad71e4b3299025ac011a04152f1b77356da3f181f7c",
+    "previous_oracle_git_blob": "dd2cf141bd609fc69b78a7c1150964d05e76f0a0",
+    "previous_current_population": {
+      "expected_total": 383
+    },
+    "current_population": {
+      "expected_total": 400
+    },
+    "changed_module_git_blobs": {
+      "tests/reader/test_live_playback_ffmpeg.py": "ce0603ee00465ec1acc370dd9b634e2aa98cbb7f",
+      "tests/assistant/test_interactive_tools.py": "d9e0d9dac43ee53e0080c7bc58626c6f6bd27ad3",
+      "tests/ui/test_assistant_interactive.py": "6d62ea7990e8f3f2d71d07ab8ab981c0468fce1d"
+    },
+    "historical_contribution_and_native_fields_preserved": true,
+    "historical_numeric_fields": {
+      "new_cases": 120,
+      "retained_live_and_playback_cases": 121,
+      "retained_preparation_cases": 56,
+      "retained_assistant_cases": 64,
+      "retained_narration_ui_cases": 22
+    },
+    "collection_scope": "Exact existing selected modules only. Original function identities and multiplicities are retained; current complete module Counters come from the observed collection.",
+    "runtime_acceptance": "NOT_RUN",
+    "limits": "This collection executes no test body. Historical contribution counts and native fields retain their original meanings; the current aggregate includes the observed additions described here. No earlier test/native PASS is transferred.",
+    "overall_collection_conclusion": "FAILURE",
+    "unavailable_required_modules_in_this_oracle": []
   }
 }

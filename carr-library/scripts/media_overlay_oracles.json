@@ -2,21 +2,24 @@
   "schema": 1,
   "feature": "Current-producer synchronized EPUB3/DAISY recorded reading",
   "owner_provenance": "f8d5f85619b61fb52df24c7eb2f5dd4d1febc18f",
-  "total_cases": 100,
+  "total_cases": 107,
   "fixture_multipliers": 1,
   "tests": {
     "tests/audio/test_playback_processing.py": {
+      "test_byte_allowance_refuses_before_native_processing": 1,
+      "test_cancel_after_actual_native_processing_retains_no_private_derivative": 1,
+      "test_compatible_budget_preserves_byte_refusal_before_runtime_resolution": 2,
+      "test_compatible_budget_refuses_unreviewed_types_before_input_io": 3,
+      "test_compatible_budget_uses_exact_existing_processor_and_allowances": 2,
+      "test_control_bounds_do_not_become_arbitrary_filters": 8,
+      "test_delayed_play_checks_pinned_pcm_before_a_native_action": 1,
+      "test_final_original_refusal_finishes_before_a_prepared_result_can_escape": 1,
+      "test_pending_owned_cleanup_keeps_inputs_stage_and_admission_until_quiescent": 1,
+      "test_pinned_derivative_cannot_be_discarded_before_player_release": 1,
       "test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration": 6,
       "test_real_volume_mute_and_balance_keep_stereo_source_timing": 5,
       "test_short_recordings_stay_valid_bounded_pcm_with_independent_controls": 3,
-      "test_control_bounds_do_not_become_arbitrary_filters": 8,
-      "test_source_position_mapping_is_inclusive_monotonic_and_rejects_outside_ranges": 1,
-      "test_pinned_derivative_cannot_be_discarded_before_player_release": 1,
-      "test_delayed_play_checks_pinned_pcm_before_a_native_action": 1,
-      "test_final_original_refusal_finishes_before_a_prepared_result_can_escape": 1,
-      "test_cancel_after_actual_native_processing_retains_no_private_derivative": 1,
-      "test_pending_owned_cleanup_keeps_inputs_stage_and_admission_until_quiescent": 1,
-      "test_byte_allowance_refuses_before_native_processing": 1
+      "test_source_position_mapping_is_inclusive_monotonic_and_rejects_outside_ranges": 1
     },
     "tests/reader/test_media_overlay.py": {
       "test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm": 2,
@@ -132,5 +135,35 @@
       "carr_library.library_backup"
     ]
   },
-  "status": "DECLARED_REQUIRES_ACTUAL_EXECUTION"
+  "status": "DECLARED_REQUIRES_ACTUAL_EXECUTION",
+  "canonical_collection_reconciliation": {
+    "schema": "carr.oracle-observed-collection/1",
+    "status": "COLLECTED_NOT_EXECUTED",
+    "evidence_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "source_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "module_functions_sha256": "7a6c8e81b4094decb0bf9ad71e4b3299025ac011a04152f1b77356da3f181f7c",
+    "previous_oracle_git_blob": "a9b14d82f4ea28b1851b5bf0c959aedefe0aaa50",
+    "previous_current_population": {
+      "total_cases": 100
+    },
+    "current_population": {
+      "total_cases": 107
+    },
+    "changed_module_git_blobs": {
+      "tests/audio/test_playback_processing.py": "527069f0bf8a1baecb139036addc1c61fa15d717"
+    },
+    "historical_contribution_and_native_fields_preserved": true,
+    "historical_numeric_fields": {
+      "fixture_multipliers": 1
+    },
+    "collection_scope": "Exact existing selected modules only. Original function identities and multiplicities are retained; current complete module Counters come from the observed collection.",
+    "runtime_acceptance": "NOT_RUN",
+    "limits": "This collection executes no test body. Historical contribution counts and native fields retain their original meanings; the current aggregate includes the observed additions described here. No earlier test/native PASS is transferred.",
+    "overall_collection_conclusion": "FAILURE",
+    "unavailable_required_modules_in_this_oracle": []
+  }
 }

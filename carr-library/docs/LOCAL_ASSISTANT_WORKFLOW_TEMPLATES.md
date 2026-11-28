@@ -87,7 +87,10 @@ Strict source/installed suites:
 
 Native installed-product acceptance:
 
-`python -I -B scripts/windows_assistant_templates_smoke.py --output <report.json>`
+`python -I -B scripts/windows_workflow_templates_smoke.py --work <new-private-directory>`
+
+The probe emits its final JSON receipt on stdout; the existing acceptance runner
+retains that receipt with the execution log.
 
 It drives actual wx save/name/rename/load controls, separately previews/runs the
 loaded catalog step under a different current workspace, and checks exact-byte

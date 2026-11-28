@@ -10,9 +10,10 @@ The new queue does not introduce another audio engine or device owner.
 
 ## User flow
 
-Save a library Audio Studio project. Add WAV recordings retains independently
-owned PCM copies and saves their order. Save queue and position, Save All and
-the existing five-second autosave timer checkpoint the last observed native
+Save a library Audio Studio project. **Add recordings to saved project queue**
+retains independently owned PCM copies and saves their order. The separate
+**Add WAV recordings** action adds only to the transient playlist. Save queue
+and position, Save All and the existing 30-second autosave timer checkpoint the last observed native
 sample position and the last successfully prepared independent playback
 controls. Closing, changing projects and Save As also checkpoint dirty bounded metadata
 before the controller leaves the original managed project.

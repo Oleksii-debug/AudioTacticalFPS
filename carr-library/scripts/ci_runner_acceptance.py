@@ -1,6 +1,6 @@
 """Exact source-only runner qualification on real Linux and Windows hosts.
 
-The existing ci_check owner launches and settles the complete 48-case population.
+The existing ci_check owner launches and settles the complete 65-case population.
 Linux adds the actual fork regression; Windows receives no skip credit for it.
 """
 from collections import Counter

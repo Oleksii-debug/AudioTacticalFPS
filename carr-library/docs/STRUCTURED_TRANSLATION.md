@@ -117,11 +117,10 @@ an undisclosed prefix.
 scripts/translation_scope_oracles.json names the exact functions and case
 multiplicities. Its independent Windows workflow requires:
 
-- 215 existing Basic/Advanced selected-text and provider cases;
-- 41 structured-source/service/backup cases and 12 additional native-controller
-  cases;
-- all **268 cases from source and all 268 from the isolated installed wheel**,
-  with no skipped, failed, xfailed or xpassed case accepted;
+- every retained Basic/Advanced selected-text and provider case;
+- every structured-source, service, backup and native-controller case;
+- the complete exact source and isolated installed-wheel populations bound by
+  the reviewed oracle, with no skipped, failed, xfailed or xpassed case accepted;
 - the unchanged selected-text Advanced v3 native probe;
 - actual native document, EPUB chapter and two-document batch flows, with real
   widgets/focus, temporary Windows vault entries, synthetic approved replies,

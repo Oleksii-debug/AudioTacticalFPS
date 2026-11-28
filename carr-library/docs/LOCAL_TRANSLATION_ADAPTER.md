@@ -19,10 +19,11 @@ payload fingerprints and schemas. Before each new local chunk, the cached direct
 inventory must still match the job. Accepted automatic detection must declare a
 supported source-to-target direction.
 
-Selected text uses carr-translation-local-job/1. Current document, EPUB chapter and
-batch selections remain carr-translation-scope/1 and reference these ordinary child
-jobs. The separate local schema avoids confusing this implementation with another
-structured job/4 proposal. All current source locators, retained originals, decoded
+Plain selected text uses carr-translation-local-job/1. Current document, EPUB chapter
+and batch selections remain carr-translation-scope/1 and reference these ordinary
+child jobs. Explicit structure in the selected-text workspace uses the separate
+carr-translation-job/4 contract described below; it does not reinterpret a saved
+plain-local or scoped job. All current source locators, retained originals, decoded
 ledger binding, whitespace assembly and no-clobber exports remain enforced.
 Language caches use carr-translation-languages/3.
 
@@ -61,9 +62,12 @@ for a scoped plan.
 
 ## Evidence boundary
 
-The protected acceptance gate retains all 268 existing source and 268 installed
-translation cases, adds 38 real numeric-loopback HTTP cases in each population,
-and requires all four existing native flows plus four local native flows. The
+The protected acceptance gate retains the complete selected-text and scoped
+translation populations and adds the explicit numeric-loopback HTTP cases in
+both source and isolated installed modes. The reviewed
+scripts/translation_scope_oracles.json and scripts/local_translation_oracles.json
+bind the exact functions and multiplicities for the selected source. All four
+existing native flows and four local native flows remain required. The
 native local probes use synthetic replies and actual current Windows widgets,
 jobs, exports and cleanup. The loopback fixtures exercise actual HTTP requests,
 uncertainty, directional discovery, immutable sources, decoded receipt tampering,

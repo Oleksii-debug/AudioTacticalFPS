@@ -1,0 +1,157 @@
+{
+  "schema": "carr.current-source-binding-extraction/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED_CONFIG_AND_MAIN_INTEGRATION_PENDING",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "reviewed_source": {
+    "commit": "7b6e46eaf12f93ec6300db1234c02ebf501ec051",
+    "path": ".github/workflows/carr-canonical-native.yml",
+    "git_blob": "6e23f7f48d288acb920d305e6664dc19d14bd2c8",
+    "sha256": "86abb05e39e245bc870c88021069d653f68c91557b21174bc89120fe9fb125f2",
+    "embedded_python_sha256": "e2de9eaffca8ed2a68fb2af39b24922284f4f5012cd452ebeb5b885564671b68",
+    "freshly_retrieved_body_equals_reviewed_retained_body": true
+  },
+  "helper": {
+    "path": "carr-library/scripts/current_source_binding.py",
+    "sha256": "1ee4eb2f0620625a41cbb92d2e8ab9607dc1c7f8865db1cacda3aafc96806f91",
+    "argv": [
+      "phase: before|after",
+      "population: source|installed"
+    ],
+    "interpreter": "Selected current interpreter with -I -B, without optimization.",
+    "cwd": "carr-library"
+  },
+  "config": {
+    "path": "carr-library/scripts/current_source_binding.json",
+    "provided_by": "Root's final main composition; this component intentionally does not add or edit that file.",
+    "exact_keys": [
+      "schema",
+      "main_workflow_git_blob",
+      "package_recipe_git_blob"
+    ],
+    "schema_value": "carr-current-source-binding-config/1",
+    "main_workflow_git_blob": "Required lowercase 40-hex Git blob of HEAD:.github/workflows/carr-windows.yml, filled only after the final workflow tree exists.",
+    "package_recipe_git_blob": "bba3d0cda29b475d51347434d832af9187840547",
+    "maximum_bytes": 4096,
+    "unknown_or_duplicate_fields": "REFUSED",
+    "missing_config": "REFUSED",
+    "no_circular_self_pin": "The configuration pins the separately reviewed main-workflow blob and fixed recipe. The helper/config are themselves ordinary complete tracked-inventory entries; no source commit or configuration self-digest is embedded."
+  },
+  "preserved_blocks": [
+    {
+      "name": "git",
+      "exact": true,
+      "sha256": "98e01126c49de29ba97883b8a218244bb32a0d1fbc19fe8b050d20dcdfcd7e69",
+      "characters": 224
+    },
+    {
+      "name": "file_hash",
+      "exact": true,
+      "sha256": "9aedb448e832cf98209a421f45757a754dc734520b78579791379d973424c74b",
+      "characters": 702
+    },
+    {
+      "name": "tracked_inventory",
+      "exact": true,
+      "sha256": "0f98bc124dc50dd93ccb947682c3daf54f51ca7ec13979cbe42bd12fa434c6f2",
+      "characters": 730
+    },
+    {
+      "name": "recipe_and_installed_inventory",
+      "exact": true,
+      "sha256": "6e4c2fec568df7656fbe9495897416b53a20dde38283e9332217e5e4d0d12fc2",
+      "characters": 1580
+    }
+  ],
+  "behavior": [
+    "Both populations verify complete tracked source and complete installed carr_library/bootstrap payloads; source is not a reduced source-only check.",
+    "The expected 40-hex source must equal git HEAD. Pull requests bind the event head SHA; push and workflow_dispatch bind GITHUB_SHA.",
+    "Git subprocess options, no lazy fetch, terminal-prompt refusal, 30-second deadline and no-replace-object semantics remain unchanged.",
+    "The full Git blob SHA-1 is recomputed over actual opened file bytes alongside SHA-256. Tracked mode, file type, alias/reparse, repository boundary and clean-diff checks remain.",
+    "The fixed source_wheel recipe and committed pyproject derive the entire expected installed payload; exact equality refuses missing, changed or extra packaged files. Only the original __pycache__/*.pyc allowance is retained.",
+    "Each package origin must be under the selected sys.prefix in site-packages; neither population admits a checkout source override.",
+    "The helper's exact tracked path is required. Configuration bytes are retained once, bounded and schema-validated, then compared with the same complete tracked-inventory digest.",
+    "Before and after receipts bind identical source/tree/run/attempt/event/population/interpreter/helper/config/origins/full maps/recipe identities. Source and installed populations use separate before receipts.",
+    "The fixed result directory and prior receipt must be ordinary, non-aliased entries. Prior receipt reads are bounded to 32 MiB and duplicate JSON fields are refused.",
+    "Receipts publish through exclusive creation, flush and fsync; compact stdout includes the actual retained receipt SHA-256. A PASS means identity agreement only."
+  ],
+  "receipt": {
+    "schema": "carr-current-source-binding/1",
+    "exact_top_level_fields": [
+      "schema",
+      "status",
+      "phase",
+      "population",
+      "identity"
+    ],
+    "paths": [
+      "ci-results/current-source-binding-before.json",
+      "ci-results/current-source-binding-after.json",
+      "ci-results/current-installed-binding-before.json",
+      "ci-results/current-installed-binding-after.json"
+    ],
+    "full_maps_retained": true,
+    "stdout": "Compact summary only; full-map independent read remains a separate evidence action."
+  },
+  "source_verification": {
+    "inverse_replacements_reconstruct_reviewed_embedded_body": true,
+    "all_four_critical_blocks_byte_identical": true,
+    "application_test_workflow_oracle_changes": [],
+    "new_files": 2
+  },
+  "adaptations": [
+    {
+      "before": "import hashlib\n",
+      "after": "import argparse\nimport hashlib\n"
+    },
+    {
+      "before": "project = Path.cwd().resolve(strict=True)\nrepository = project.parent\nphase = sys.argv[1]\nassert phase in ('before', 'after') and sys.flags.isolated and sys.flags.dont_write_bytecode\n",
+      "after": "parser = argparse.ArgumentParser(description=__doc__)\nparser.add_argument('phase', choices=('before', 'after'))\nparser.add_argument('population', choices=('source', 'installed'))\narguments = parser.parse_args()\nphase, population = arguments.phase, arguments.population\nif not sys.flags.isolated or not sys.flags.dont_write_bytecode or sys.flags.optimize:\n    raise RuntimeError('Use the selected interpreter with -I -B and without optimization.')\nproject = Path.cwd().resolve(strict=True)\nrepository = project.parent\nassert Path(__file__).resolve(strict=True) == project / 'scripts' / 'current_source_binding.py'\n"
+    },
+    {
+      "before": "assert event in ('push', 'pull_request')",
+      "after": "assert event in ('push', 'pull_request', 'workflow_dispatch')"
+    },
+    {
+      "before": "assert git('rev-parse', 'HEAD:.github/workflows/carr-windows.yml').decode('ascii').strip() == '6a826f25a0a4724b5665b3cfbcf34ab97336971d'\nassert git('rev-parse', 'HEAD:carr-library/packaging/source_wheel.py').decode('ascii').strip() == 'bba3d0cda29b475d51347434d832af9187840547'\n",
+      "after": "def unique_object(pairs):\n    result = {}\n    for key, value in pairs:\n        if key in result:\n            raise ValueError('Duplicate binding configuration or receipt field: ' + key)\n        result[key] = value\n    return result\n\nconfig_path = project / 'scripts' / 'current_source_binding.json'\nconfig_info = config_path.lstat()\nassert stat.S_ISREG(config_info.st_mode) and not config_path.is_symlink()\nassert not getattr(config_info, 'st_file_attributes', 0) & 0x400\nassert config_path.resolve(strict=True).is_relative_to(project)\nwith config_path.open('rb') as stream:\n    config_raw = stream.read(4097)\nassert 0 < len(config_raw) <= 4096, 'The fixed binding configuration exceeds its byte allowance.'\nconfig = json.loads(config_raw.decode('utf-8'), object_pairs_hook=unique_object)\nassert type(config) is dict and set(config) == {\n    'schema', 'main_workflow_git_blob', 'package_recipe_git_blob'}\nassert config['schema'] == 'carr-current-source-binding-config/1'\nassert type(config['main_workflow_git_blob']) is str\nassert re.fullmatch(r'[0-9a-f]{40}', config['main_workflow_git_blob'])\nassert config['package_recipe_git_blob'] == 'bba3d0cda29b475d51347434d832af9187840547'\nassert git('rev-parse', 'HEAD:.github/workflows/carr-windows.yml').decode('ascii').strip() == config['main_workflow_git_blob']\nassert git('rev-parse', 'HEAD:carr-library/packaging/source_wheel.py').decode('ascii').strip() == config['package_recipe_git_blob']\n"
+    },
+    {
+      "before": "assert checkout\n",
+      "after": "assert checkout\nassert checkout['carr-library/scripts/current_source_binding.json']['sha256'] == hashlib.sha256(config_raw).hexdigest()\n"
+    },
+    {
+      "before": "'lane': os.environ['CARR_NATIVE_LANE'], 'event': event,",
+      "after": "'population': population, 'event': event,"
+    },
+    {
+      "before": "'binding_script_sha256': file_hash(Path(__file__)),",
+      "after": "'binding_script_sha256': file_hash(Path(__file__)),\n    'binding_config_sha256': hashlib.sha256(config_raw).hexdigest(),\n    'binding_config_git_blob': checkout['carr-library/scripts/current_source_binding.json']['git_blob'],"
+    },
+    {
+      "before": "'main_workflow_git_blob': '6a826f25a0a4724b5665b3cfbcf34ab97336971d',\n    'package_recipe_git_blob': 'bba3d0cda29b475d51347434d832af9187840547',",
+      "after": "'main_workflow_git_blob': config['main_workflow_git_blob'],\n    'package_recipe_git_blob': config['package_recipe_git_blob'],"
+    },
+    {
+      "before": "results = project / 'ci-results'\nif phase == 'after':\n    before = json.loads((results / 'canonical-native-binding-before.json').read_text(encoding='utf-8'))\n    assert before['schema'] == 'carr-canonical-native-source-binding/1' and before['status'] == 'PASS' and before['phase'] == 'before'\n    assert before['identity'] == identity, 'Source, installed payload, interpreter or binding changed during the copied gates.'\nreport = {'schema': 'carr-canonical-native-source-binding/1', 'status': 'PASS', 'phase': phase, 'identity': identity}\noutput = results / ('canonical-native-binding-' + phase + '.json')\n",
+      "after": "results = project / 'ci-results'\nresults_info = results.lstat()\nassert stat.S_ISDIR(results_info.st_mode) and not results.is_symlink()\nassert not getattr(results_info, 'st_file_attributes', 0) & 0x400\nassert results.resolve(strict=True).parent == project\nif phase == 'after':\n    before_path = results / ('current-' + population + '-binding-before.json')\n    before_info = before_path.lstat()\n    assert stat.S_ISREG(before_info.st_mode) and not before_path.is_symlink()\n    assert not getattr(before_info, 'st_file_attributes', 0) & 0x400\n    with before_path.open('rb') as stream:\n        before_raw = stream.read(32 * 1024 * 1024 + 1)\n    assert len(before_raw) <= 32 * 1024 * 1024, 'The prior binding receipt exceeds its byte allowance.'\n    before = json.loads(before_raw.decode('utf-8'), object_pairs_hook=unique_object)\n    assert type(before) is dict and set(before) == {'schema', 'status', 'phase', 'population', 'identity'}\n    assert before['schema'] == 'carr-current-source-binding/1' and before['status'] == 'PASS' and before['phase'] == 'before'\n    assert before['population'] == population\n    assert before['identity'] == identity, 'Source, installed payload, interpreter or binding changed during the selected population.'\nreport = {'schema': 'carr-current-source-binding/1', 'status': 'PASS',\n          'phase': phase, 'population': population, 'identity': identity}\noutput = results / ('current-' + population + '-binding-' + phase + '.json')\n"
+    },
+    {
+      "before": "print(json.dumps({'status': 'PASS', 'phase': phase, 'source_commit': source, 'source_tree': tree,",
+      "after": "print(json.dumps({'status': 'PASS', 'phase': phase, 'population': population,\n                  'source_commit': source, 'source_tree': tree,"
+    }
+  ],
+  "execution": {
+    "syntax": "NOT_RUN",
+    "helper": "NOT_RUN",
+    "source_tests": "NOT_RUN",
+    "installed_tests": "NOT_RUN",
+    "native_runtime": "NOT_RUN",
+    "runtime_acceptance": "NOT_RUN"
+  },
+  "limits": [
+    "No configuration or workflow was changed by this component.",
+    "No branch, PR, workflow run, cancellation or rerun was created.",
+    "The source-only review and preserved historical binder design do not transfer any native or test PASS to a future integrated candidate."
+  ]
+}

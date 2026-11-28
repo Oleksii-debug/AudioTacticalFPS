@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "status": "NOT_RUN",
-  "portable_cases": 236,
+  "portable_cases": 242,
   "portable": {
     "tests.conversion.test_conversion": {
       "test_actual_worker_keeps_utf8_crlf_formfeed_and_original": 1,
@@ -27,13 +27,16 @@
       "test_unicode_batch_name_fits_portable_component_budget": 1
     },
     "tests.conversion.test_conversion_ui": {
-      "test_ui_selects_exact_files_and_uses_existing_job_cancel_event": 1,
-      "test_ui_does_not_write_unregistered_files_inside_library": 1,
+      "test_book_converter_picker_cancel_starts_no_worker_or_output": 1,
+      "test_book_tool_is_never_requested_for_existing_text_reader": 1,
       "test_image_selection_uses_existing_model_dialog_and_cancel_starts_no_job": 1,
-      "test_rtf_converter_picker_cancel_does_not_activate_a_path_tool": 1,
       "test_native_flow_passes_both_explicit_selections_to_the_current_service": 1,
+      "test_office_choice_and_shared_application_broker_reach_existing_worker": 1,
       "test_office_picker_cancel_starts_no_worker_or_output": 1,
-      "test_office_choice_and_shared_application_broker_reach_existing_worker": 1
+      "test_rtf_converter_picker_cancel_does_not_activate_a_path_tool": 1,
+      "test_selected_book_tool_reaches_existing_service_and_shared_application_broker": 4,
+      "test_ui_does_not_write_unregistered_files_inside_library": 1,
+      "test_ui_selects_exact_files_and_uses_existing_job_cancel_event": 1
     },
     "tests.conversion.test_selected_adapters": {
       "test_document_extension_never_activates_an_implicit_converter": 3,
@@ -154,5 +157,35 @@
     ".mobi",
     ".prc",
     ".tcr"
-  ]
+  ],
+  "canonical_collection_reconciliation": {
+    "schema": "carr.oracle-observed-collection/1",
+    "status": "COLLECTED_NOT_EXECUTED",
+    "evidence_commit": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+    "source_commit": "a61017f739290f361ed436a6c7040b82fd810d40",
+    "source_tree": "3816460a4ac0cc1028220f44668d3ff0c9f2e300",
+    "run_id": 46151197822,
+    "job_id": 140998000036,
+    "run_attempt": 1,
+    "module_functions_sha256": "7a6c8e81b4094decb0bf9ad71e4b3299025ac011a04152f1b77356da3f181f7c",
+    "previous_oracle_git_blob": "97f2435d52b03ad313bbb62c3af592393a76dd17",
+    "previous_current_population": {
+      "portable_cases": 236
+    },
+    "current_population": {
+      "portable_cases": 242
+    },
+    "changed_module_git_blobs": {
+      "tests/conversion/test_conversion_ui.py": "033ac21f807632ef20177c4fa18b812e33e44773"
+    },
+    "historical_contribution_and_native_fields_preserved": true,
+    "historical_numeric_fields": {
+      "native_cases": 17
+    },
+    "collection_scope": "Exact existing selected modules only. Original function identities and multiplicities are retained; current complete module Counters come from the observed collection.",
+    "runtime_acceptance": "NOT_RUN",
+    "limits": "This collection executes no test body. Historical contribution counts and native fields retain their original meanings; the current aggregate includes the observed additions described here. No earlier test/native PASS is transferred.",
+    "overall_collection_conclusion": "FAILURE",
+    "unavailable_required_modules_in_this_oracle": []
+  }
 }

@@ -1,0 +1,161 @@
+{
+  "schema": "carr.canonical-auxiliary-selector-closure/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "parent_component": "5a4e30d8fbbfa370dab9d58e0ad29f10e47564c3",
+  "parent_tree": "7ea4e0feb6b9bd4afa28f058558739b2544f46c1",
+  "prior_declaration": {
+    "path": "carr-library/docs/evidence/canonical-auxiliary-workflow-composition-20261128.json",
+    "git_blob": "beb38f661a18900650670be504c3f685a2e9735d",
+    "scope": "Historical 5a4 source declaration remains intact. This additive record supersedes only its two absent-selector statements and the two affected workflow/command bindings."
+  },
+  "source_inventory": {
+    "commit": "71a44ba4ea015881a0a0ebecd845a7152cba45d6",
+    "absent": [
+      "tests/test_transcription_cli.py",
+      "tests/assistant/test_transcription_tool.py"
+    ],
+    "observation": "Neither literal selector resolves in the composed source test inventory. This is a source inventory finding, not an observed failed test execution."
+  },
+  "public_cli_alias": {
+    "from": "tests/test_transcription_cli.py",
+    "to": "tests/test_supplied_transcription_cli.py",
+    "retained_target_blob": "06a915484e4ed0a207de6da9e920fcd2b6bd400b",
+    "action": "Remove only the absent duplicate from the portable lane; the already-present current supplied-transcription CLI selector is unchanged.",
+    "original_component": "8cc65de6149fcbaa8aa0d9179580c9b3f9b5e5ea"
+  },
+  "assistant_union": {
+    "from": "tests/assistant/test_transcription_tool.py",
+    "incoming_blob": "1a9e2cc6cd19c8389bd0f3dfd773de64b462f232",
+    "disposition_commit": "f662333d9dbf57961630ceffb89b5fdc6f773b25",
+    "disposition_path": "carr-library/docs/evidence/canonical-assistant-asr-boundary-closure-20261128.json",
+    "disposition_blob": "2b11dc255443fdba68b7e3b0a52bb5516d8caecc",
+    "disposition_sha256": "3a1f2d7ef6050629389f72745ee38b4186a7f21e6fa805db6849aa1341f4ed4e",
+    "incoming_functions": 22,
+    "incoming_declared_cases": 40,
+    "required_explicit_selectors": [
+      "tests/assistant/test_transcription_tools.py",
+      "tests/assistant/test_transcription_recovery.py",
+      "tests/assistant/test_transcription_preallocation.py",
+      "tests/assistant/test_transcription_boundaries.py",
+      "tests/assistant/test_transcription_cli.py",
+      "tests/test_transcription_job_binding.py",
+      "tests/test_transcription_service.py"
+    ],
+    "module_git_blobs": {
+      "tests/assistant/test_transcription_tools.py": "5956c77bf83c0ea92d39e458b12634c7becc7d0e",
+      "tests/assistant/test_transcription_recovery.py": "ae6f39468e392d04b62461d035cdc0168cb5e64c",
+      "tests/assistant/test_transcription_preallocation.py": "7613db3d31affccfe1022646ca9e19c24b5231fd",
+      "tests/assistant/test_transcription_boundaries.py": "9d19cb77251000fae439a08065c3012529e804be",
+      "tests/assistant/test_transcription_cli.py": "ab0da7a98c4ec2f2026874a4d8598b616b8dd6e4",
+      "tests/test_transcription_job_binding.py": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3",
+      "tests/test_transcription_service.py": "c305a702d144515708fae0213ec8475c16bb1d9c"
+    },
+    "portable_already_present": [
+      "tests/test_transcription_job_binding.py",
+      "tests/test_transcription_service.py"
+    ],
+    "portable_new_selectors": [
+      "tests/assistant/test_transcription_tools.py",
+      "tests/assistant/test_transcription_recovery.py",
+      "tests/assistant/test_transcription_preallocation.py",
+      "tests/assistant/test_transcription_boundaries.py",
+      "tests/assistant/test_transcription_cli.py"
+    ],
+    "qualification": "The seven-module union retains the mapped dispatch, recovery, pinned-definition, template/backup, CLI Unicode/progress and validation-cancellation assertions; the plural tools module alone is not asserted equivalent."
+  },
+  "workflow_changes": [
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "before_sha256": "82f57fde47e9523e8c37c050c6b9ba5f18ddb17196fb4a5519e6b995d345e6eb",
+      "after_sha256": "ec7a6cf3da3cec5f4e2325696d963529af0ba2bda3c4c942851f28bfe232d34f"
+    },
+    {
+      "path": ".github/workflows/carr-portable-shared.yml",
+      "before_sha256": "4e904afeb590e2679232bfc5ebe0b823c21752c47f5cbabbe08c4a875db4fa75",
+      "after_sha256": "9043f90e982b0e135c37e9ef3c71da17d58d1d3a13b65322bace18da2a0c56f5"
+    }
+  ],
+  "declared_command_selectors": {
+    "v3_contracts_source": {
+      "previous": 23,
+      "current": 29
+    },
+    "v3_contracts_installed": {
+      "previous": 22,
+      "current": 28
+    },
+    "portable_main": {
+      "previous": 187,
+      "current": 190
+    },
+    "loopback": {
+      "v3_contracts": 2,
+      "portable": 2,
+      "unchanged": true
+    },
+    "note": "These are literal selector counts, not collected or executed test-case counts."
+  },
+  "preserved": {
+    "all_previously_resolving_selectors_and_multiplicities": true,
+    "all_other_commands": true,
+    "all_nine_source_binders": true,
+    "all_runtime_pins": true,
+    "all_step_job_timeouts": true,
+    "exact_event_head_checkout": true,
+    "fail_fast_false": true,
+    "cancel_in_progress_false": true,
+    "application_oracle_tests_changed": false,
+    "other_four_workflows": true
+  },
+  "inverse_replacements": [
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "before": "tests/assistant/test_transcription_tool.py",
+      "after": "tests/assistant/test_transcription_tools.py tests/assistant/test_transcription_recovery.py tests/assistant/test_transcription_preallocation.py tests/assistant/test_transcription_boundaries.py tests/assistant/test_transcription_cli.py tests/test_transcription_job_binding.py tests/test_transcription_service.py",
+      "occurrences": 2
+    },
+    {
+      "path": ".github/workflows/carr-portable-shared.yml",
+      "before": "            tests/assistant/test_transcription_tool.py \\\n",
+      "after": "            tests/assistant/test_transcription_tools.py \\\n            tests/assistant/test_transcription_recovery.py \\\n            tests/assistant/test_transcription_preallocation.py \\\n            tests/assistant/test_transcription_boundaries.py \\\n            tests/assistant/test_transcription_cli.py \\\n",
+      "occurrences": 1
+    },
+    {
+      "path": ".github/workflows/carr-portable-shared.yml",
+      "before": "            tests/test_transcription_cli.py \\\n            tests/test_supplied_transcription_cli.py \\\n",
+      "after": "            tests/test_supplied_transcription_cli.py \\\n",
+      "occurrences": 1
+    }
+  ],
+  "required_companion": {
+    "component": "f662333d9dbf57961630ceffb89b5fdc6f773b25",
+    "new_test_path": "carr-library/tests/assistant/test_transcription_boundaries.py",
+    "new_test_blob": "9d19cb77251000fae439a08065c3012529e804be",
+    "root_source_changes": [
+      "assistant/cli.py: final json.dumps(..., ensure_ascii=True, indent=2, allow_nan=False).",
+      "AssistantService.validate: review_step(..., cancelled=self.validation_cancelled).",
+      "AssistantService.submit: initial_intent(..., operation_id, cancelled=self.validation_cancelled)."
+    ],
+    "dependency_status": "REQUIRES_ROOT_SOURCE_COMPOSITION_AND_ACTUAL_COLLECTION"
+  },
+  "prior_wording_correction": "The 5a4 statement that every original literal selector was retained is a historical source-plan description. The two absent original filenames are now explicitly mapped to their current owners; all other original literal selectors remain unchanged. The supplied CLI selector is an alias replacement, not an additional duplicate test population.",
+  "collection": {
+    "status": "PENDING_ACTUAL_COMBINED_COLLECTION",
+    "test_counts_written": false,
+    "all_new_current_boundaries_must_be_in_actual_inventory": true
+  },
+  "execution": {
+    "syntax": "NOT_RUN",
+    "collection": "NOT_RUN",
+    "tests": "NOT_RUN",
+    "runtime": "NOT_RUN",
+    "native": "NOT_RUN",
+    "workflow_launch": "NOT_RUN"
+  },
+  "limits": [
+    "No source implementation, test body, JSON oracle, main workflow or final reader was edited.",
+    "No branch, pull request, workflow launch, rerun or cancellation was performed.",
+    "No earlier PASS is transferred to this selector correction."
+  ]
+}
