@@ -1,0 +1,460 @@
+name: CARR current scene marker regressions
+
+on:
+  push:
+    branches: ['carr/ci-canonical-markers-*', 'carr/ci-v3-feature-cohort-20261128', 'carr/v3-acceptance-*', 'carr-library']
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-canonical-markers.yml
+  pull_request:
+    branches: ['carr-library']
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-canonical-markers.yml
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-canonical-markers-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: ${{ matrix.os }} current scene markers source 106 and installed 106
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 110
+    # 3 + 5 + 2 + 20 + 35 + 35 + 2 + 3 = 105 minutes, with 5 minutes job reserve.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONIOENCODING: 'utf-8'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 3
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - name: Require exact reviewed source and both case inventories
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          mkdir -p canonical-markers-portable-results
+          git rev-parse HEAD > canonical-markers-portable-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > canonical-markers-portable-results/tested-tree.txt
+          python -I -B - <<'PY' | tee canonical-markers-portable-results/before-source.json
+          import ast, hashlib, json, pathlib, tomllib
+          pins = json.loads(r'''{"src/carr_library/audio/models.py":"62d819fd49d221299204015f416b493ba2b24ae9","src/carr_library/audio/production.py":"ee9fe90d633401b678c8beb5d7bc8db975702bb7","src/carr_library/audio/publishing.py":"226e840c0fda1d2d614f82c6c9632a373af0d984","src/carr_library/audio/effect_editing.py":"1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f","src/carr_library/audio/markers.py":"09ff6c4be87d143e407babcf8d5620e8c240d013","src/carr_library/operations/admission.py":"b51a9718262b6c9a4053cf56e4568c73ee9dd5aa","src/carr_library/ui/audio_studio.py":"463ccfb3981db0c7bc1f23c371adf2d5259a4c8d","src/carr_library/ui/audio_markers.py":"7197106f54b1c9944821c48572f60d3192e98470","src/carr_library/audio/backup.py":"4737a8abe42f52c46de876912e4c141db811e66c","src/carr_library/audio/managed.py":"b574fc7cfbffbd88d7705b325ff471486956d5a6","src/carr_library/audio/clip_audio.py":"9003388064ad32a42496760ceb41cb1fb22525a6","src/carr_library/audio/mastering.py":"b9fc49a299cb85616f255d7bd5fbbc30558a5fc5","src/carr_library/audio/runtime.py":"4b8dd520d74375e3d9e43303fe971d5236ed44e6","src/carr_library/audio/ffmpeg.py":"e865a7e69e562d4375211773cfd0ae648f7f2e54","src/carr_library/audio/jobs.py":"5aa752490ed875aaba4eda1d875d52cb26e3d7b8","src/carr_library/audio/capture_process.py":"28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/native_file_metadata.py":"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a","src/carr_library/reader/narration_text.py":"8c9fcb5d36092b94c380188828b3f23935a2223e","src/carr_library/library_backup.py":"d47f2110b67f5ace1167defba28da2a669ceca8d","src/carr_library/application.py":"ac6654fe8df0cef6b5d6d88c11a22c42ab8d5442","src/carr_library/research/export_file.py":"f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4","scripts/ci_check.py":"15738b819ab50549783667b1e15edcbcc379f674","packaging/prepare_ffmpeg_runtime.py":"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8","packaging/windows-cp311.lock":"5e906b9500636d4e580609b50af7c486de8058a0","pyproject.toml":"e678975ba2914ffa73bd719c505fd26a4cd22f0f","tests/audio/test_markers.py":"79af814f76b2806369176dafb1a16213b826a03a","tests/ui/test_audio_markers.py":"02e4b5a0f071dbfd3d78766d80f27f3faa610d25","tests/audio/test_marker_consumers.py":"cf641d5009e3d59319875d996eb062007bb89a66","scripts/windows_marker_editor_smoke.py":"c16b4d2bb8a45e5ebae4d2213adce2ef81aba062","src/carr_library/audio/clips.py":"14b13b898f52e924e922d2f528893384c711ec75"}''')
+          names = json.loads(r'''{"tests/audio/test_markers.py":["test_legacy_wire_is_independent_exact_data_without_marker_fields","test_version_four_retains_the_exact_old_audio_contract_and_events","test_closed_marker_wire_refuses_every_unreviewed_shape_or_hidden_audio","test_direct_construction_cannot_hide_markers_in_legacy_or_literal_projects","test_marker_directive_is_closed_and_never_becomes_an_event","test_actual_editor_add_edit_remove_and_noop_preserve_exact_nonmarker_source","test_marker_edit_preserves_original_cancellation_and_exact_unedited_snapshot","test_retained_scene_ids_cannot_be_reused_by_an_ambiguous_script_edit","test_unique_scene_text_edits_and_marker_only_duplicate_changes_remain_explicit","test_editor_request_cannot_change_an_unselected_scene_or_add_authority","test_all_supported_sample_grids_and_exact_collection_limit_remain_passive"],"tests/ui/test_audio_markers.py":["test_marker_changes_use_one_actual_draft_history_and_unchanged_noop_saved_bytes","test_actual_pending_marker_result_cannot_cross_a_changed_draft_scope","test_prepared_marker_cancellation_preserves_real_saved_project_and_history","test_marker_save_retains_current_cas_and_recovery_without_erasing_a_commit","test_controller_and_literal_replace_refuse_marker_scene_retargeting","test_actual_book_plan_and_literal_drafts_refuse_marker_metadata_without_changing_the_plan","test_ui_form_explicitly_quantizes_to_the_existing_sample_grid","test_ui_form_never_clamps_invalid_values_or_passes_control_text","test_actual_form_callback_binds_selected_identity_and_default_no","test_actual_modal_scope_checks_never_return_stale_marker_requests","test_actual_studio_marker_callback_preserves_its_current_owner_through_delivery","test_actual_current_studio_lock_refuses_marker_work_until_render_releases_it","test_invalid_marked_text_roundtrips_real_recovery_and_undo_without_becoming_a_plan","test_invalid_saved_edits_cannot_erase_the_prior_marker_binding_before_a_valid_edit","test_missing_valid_marker_baseline_preserves_raw_text_and_requires_explicit_repair","test_marker_baseline_budget_never_discards_history_or_blocks_inert_draft_edits","test_actual_autosave_and_save_before_close_keep_invalid_marked_native_text"]}''')
+          for name, expected in pins.items():
+              path = pathlib.Path(name)
+              raw = path.read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+              if path.suffix == '.py':
+                  compile(raw, name, 'exec')
+          for name, expected in names.items():
+              actual = [node.name for node in ast.parse(pathlib.Path(name).read_text(encoding='utf-8')).body
+                        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith('test_')]
+              assert actual == expected, (name, actual)
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          packaged = declared_source()
+          print(json.dumps({'status': 'PASS', 'pins': pins, 'required_functions': names,
+                            'declared_python_count': len(packaged), 'packaged_source': packaged}, sort_keys=True))
+          PY
+
+      - name: Install this exact application with its test dependencies
+        id: runtime
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python -m pip install '.[test]'
+          python -m pip check
+          python -m pip list --format=json > canonical-markers-portable-results/installed-packages.json
+      - name: Require both complete source suites and 106 cases
+        id: source
+        timeout-minutes: 35
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 tests/audio/test_markers.py tests/ui/test_audio_markers.py 2>&1 | tee canonical-markers-portable-results/source.txt
+      - name: Require both isolated installed suites and 106 cases
+        id: installed
+        timeout-minutes: 35
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B scripts/ci_check.py --installed --jobs 1 tests/audio/test_markers.py tests/ui/test_audio_markers.py 2>&1 | tee canonical-markers-portable-results/installed.txt
+      - name: Require 106 cases per mode and unchanged reviewed source
+        timeout-minutes: 2
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' | tee canonical-markers-portable-results/verdict.json
+          import hashlib, json, pathlib, re, tomllib
+          root = pathlib.Path('canonical-markers-portable-results')
+          before = json.loads((root / 'before-source.json').read_text(encoding='utf-8'))
+          expected = json.loads(r'''{"tests/audio/test_markers.py":60,"tests/ui/test_audio_markers.py":46}''')
+          assert len(expected) == 2 and sum(expected.values()) == 106
+          results = {}
+          for mode in ('source', 'installed'):
+              raw = (root / (mode + '.txt')).read_bytes()
+              assert len(raw) <= 16 * 1024**2
+              text = raw.decode('utf-8', 'strict')
+              rows = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\d.]+)\r?$', text, re.M)
+              assert len(rows) == 2 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)
+              assert text.count('Required suites complete: 2; passed=2; failed=0') == 1
+              if mode == 'installed':
+                  identity_rows = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\d+) declared Python files\r?$', text, re.M)
+                  assert len(identity_rows) == 2 and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows
+              results[mode] = [{'suite': name, 'passed': int(count), 'elapsed_seconds': float(seconds)} for name, count, seconds in rows]
+          for name, expected_blob in before['pins'].items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected_blob, name
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          assert declared_source() == before['packaged_source'], 'Declared packaged Python changed during acceptance'
+          print(json.dumps({'status': 'PASS', 'results': results, 'source_unchanged': True,
+                            'declared_python_count': before['declared_python_count'],
+                            'native_ffmpeg_and_wx': 'SEPARATE_JOB',
+                            'physical_audio': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        timeout-minutes: 3
+        with:
+          name: carr-canonical-markers-portable-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/canonical-markers-portable-results/tested-commit.txt
+            carr-library/canonical-markers-portable-results/tested-tree.txt
+            carr-library/canonical-markers-portable-results/before-source.json
+            carr-library/canonical-markers-portable-results/installed-packages.json
+            carr-library/canonical-markers-portable-results/source.txt
+            carr-library/canonical-markers-portable-results/installed.txt
+            carr-library/canonical-markers-portable-results/verdict.json
+          if-no-files-found: error
+          retention-days: 7
+
+
+  native:
+    name: Windows actual FFmpeg marker rendering and cache preservation source 31 and installed 31
+    runs-on: windows-2022
+    timeout-minutes: 125
+    # 3 + 5 + 2 + 25 + 25 + 25 + 25 + 4 + 2 + 3 = 119 minutes; job reserve 6.
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONIOENCODING: 'utf-8'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 3
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - name: Require exact reviewed source and the complete consumer inventory
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          mkdir -p canonical-markers-native-results
+          git rev-parse HEAD > canonical-markers-native-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > canonical-markers-native-results/tested-tree.txt
+          python -I -B - <<'PY' | tee canonical-markers-native-results/before-source.json
+          import ast, hashlib, json, pathlib, tomllib
+          pins = json.loads(r'''{"src/carr_library/audio/models.py":"62d819fd49d221299204015f416b493ba2b24ae9","src/carr_library/audio/production.py":"ee9fe90d633401b678c8beb5d7bc8db975702bb7","src/carr_library/audio/publishing.py":"226e840c0fda1d2d614f82c6c9632a373af0d984","src/carr_library/audio/effect_editing.py":"1c099a3a9697ed4ad32a0db58be0fbcc0eecd95f","src/carr_library/audio/markers.py":"09ff6c4be87d143e407babcf8d5620e8c240d013","src/carr_library/operations/admission.py":"b51a9718262b6c9a4053cf56e4568c73ee9dd5aa","src/carr_library/ui/audio_studio.py":"463ccfb3981db0c7bc1f23c371adf2d5259a4c8d","src/carr_library/ui/audio_markers.py":"7197106f54b1c9944821c48572f60d3192e98470","src/carr_library/audio/backup.py":"4737a8abe42f52c46de876912e4c141db811e66c","src/carr_library/audio/managed.py":"b574fc7cfbffbd88d7705b325ff471486956d5a6","src/carr_library/audio/clip_audio.py":"9003388064ad32a42496760ceb41cb1fb22525a6","src/carr_library/audio/mastering.py":"b9fc49a299cb85616f255d7bd5fbbc30558a5fc5","src/carr_library/audio/runtime.py":"4b8dd520d74375e3d9e43303fe971d5236ed44e6","src/carr_library/audio/ffmpeg.py":"e865a7e69e562d4375211773cfd0ae648f7f2e54","src/carr_library/audio/jobs.py":"5aa752490ed875aaba4eda1d875d52cb26e3d7b8","src/carr_library/audio/capture_process.py":"28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/native_file_metadata.py":"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a","src/carr_library/reader/narration_text.py":"8c9fcb5d36092b94c380188828b3f23935a2223e","src/carr_library/library_backup.py":"d47f2110b67f5ace1167defba28da2a669ceca8d","src/carr_library/application.py":"ac6654fe8df0cef6b5d6d88c11a22c42ab8d5442","src/carr_library/research/export_file.py":"f48eb5099b3e80e3ba3ff5bb1fd12c93d76fdfa4","scripts/ci_check.py":"15738b819ab50549783667b1e15edcbcc379f674","packaging/prepare_ffmpeg_runtime.py":"d8b2fbef5defb741a12f553bd5555e0bdbd94bd8","packaging/windows-cp311.lock":"5e906b9500636d4e580609b50af7c486de8058a0","pyproject.toml":"e678975ba2914ffa73bd719c505fd26a4cd22f0f","tests/audio/test_markers.py":"79af814f76b2806369176dafb1a16213b826a03a","tests/ui/test_audio_markers.py":"02e4b5a0f071dbfd3d78766d80f27f3faa610d25","tests/audio/test_marker_consumers.py":"cf641d5009e3d59319875d996eb062007bb89a66","scripts/windows_marker_editor_smoke.py":"c16b4d2bb8a45e5ebae4d2213adce2ef81aba062","src/carr_library/audio/clips.py":"14b13b898f52e924e922d2f528893384c711ec75"}''')
+          names = json.loads(r'''{"tests/audio/test_marker_consumers.py":["test_real_pcm_and_all_node_caches_are_exact_across_marker_only_revisions","test_measured_publication_refuses_unbound_marker_or_audio_metadata","test_measured_marker_verification_retains_the_original_control_exception","test_current_effect_editor_keeps_markers_and_the_explicit_audio_schema","test_resource_admission_uses_the_unchanged_audio_schema_and_ignores_marker_distance","test_both_actual_backup_owners_preserve_marker_history_and_reuse_restored_pcm","test_marker_edit_still_reads_current_retained_clip_bytes_before_reusing_cache","test_actual_admitted_clip_preview_erases_markers_and_reuses_exact_pcm"]}''')
+          for name, expected in pins.items():
+              path = pathlib.Path(name)
+              raw = path.read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+              if path.suffix == '.py':
+                  compile(raw, name, 'exec')
+          for name, expected in names.items():
+              actual = [node.name for node in ast.parse(pathlib.Path(name).read_text(encoding='utf-8')).body
+                        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith('test_')]
+              assert actual == expected, (name, actual)
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          packaged = declared_source()
+          print(json.dumps({'status': 'PASS', 'pins': pins, 'required_functions': names,
+                            'declared_python_count': len(packaged), 'packaged_source': packaged}, sort_keys=True))
+          PY
+
+      - name: Install this exact application with its test dependencies
+        id: runtime
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          python -m pip install pytest==9.0.2 --only-binary=:all:
+          python -m pip install --no-deps .
+          python -m pip check
+          python -m pip list --format=json > canonical-markers-native-results/installed-packages.json
+      - name: Prepare the selected real Windows FFmpeg with the current owned process helper
+        id: ffmpeg
+        timeout-minutes: 25
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $audioRoot = Join-Path $env:RUNNER_TEMP ('carr-current-crossfade-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory $audioRoot | Out-Null
+          $pin = python -I -B -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL, FFMPEG_ARCHIVE_SHA256, FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive -TimeoutSec 600
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          @'
+          import importlib.util, os, pathlib, sys
+          source = pathlib.Path('scripts/ci_check.py').resolve(strict=True)
+          spec = importlib.util.spec_from_file_location('_current_clip_runtime_ci', source)
+          ci = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(ci)
+          raise SystemExit(ci._run_test_process([sys.executable, '-I', '-B',
+              str(pathlib.Path('packaging/prepare_ffmpeg_runtime.py').resolve(strict=True)),
+              '--archive', sys.argv[1], '--destination', sys.argv[2], '--verify-native'],
+              env=dict(os.environ), timeout=600))
+          '@ | python -I -B - "$archive" "$audioBin" 2>&1 | Tee-Object canonical-markers-native-results/runtime-native.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          @'
+          import hashlib, json, pathlib, sys
+          from carr_library.audio.runtime import verify_runtime
+          root = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          manifest = verify_runtime(root)
+          result = dict(status='PASS', directory=str(root), archive_sha256=manifest['archive_sha256'],
+              source_commit=manifest['source_commit'],
+              manifest_sha256=hashlib.sha256((root / 'ffmpeg-runtime.json').read_bytes()).hexdigest(),
+              native_validation_keys=sorted(manifest['native_validation']))
+          print(json.dumps(result, sort_keys=True))
+          '@ | python -I -B - "$audioBin" | Tee-Object canonical-markers-native-results/ffmpeg-before.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Require the complete source consumer suite and 31 cases
+        id: source
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 tests/audio/test_marker_consumers.py 2>&1 | tee canonical-markers-native-results/source.txt
+      - name: Require the complete isolated installed consumer suite and 31 cases
+        id: installed
+        timeout-minutes: 25
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.ffmpeg.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B scripts/ci_check.py --installed --jobs 1 tests/audio/test_marker_consumers.py 2>&1 | tee canonical-markers-native-results/installed.txt
+      - name: Exercise seven actual installed Windows marker dialogs and 40 checks
+        timeout-minutes: 4
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.ffmpeg.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' 2>&1 | tee canonical-markers-native-results/native-wx.txt
+          import importlib.util, os, pathlib, sys
+          source = pathlib.Path('scripts/ci_check.py').resolve(strict=True)
+          spec = importlib.util.spec_from_file_location('_current_marker_wx_ci', source)
+          ci = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(ci)
+          suffix = r'''
+          import importlib, json, pathlib, runpy, sys
+          source_root = pathlib.Path(sys.argv[1]).resolve(strict=True)
+          selected = {name: pathlib.Path(importlib.import_module(name).__file__).resolve(strict=True).parent
+                      for name in ('carr_library', 'bootstrap')}
+          before = verify_packaged_python(source_root, selected)
+          print(json.dumps(dict(status='PASS', kind='installed_native_identity',
+                                phase='before', declared_python_count=before)), flush=True)
+          try:
+              runpy.run_path(str(source_root / 'scripts/windows_marker_editor_smoke.py'), run_name='__main__')
+          except SystemExit as error:
+              if error.code not in (0, None):
+                  raise
+          after = verify_packaged_python(source_root, selected)
+          assert before == after
+          print(json.dumps(dict(status='PASS', kind='installed_native_identity',
+                                phase='after', declared_python_count=after)), flush=True)
+          '''
+          command = [sys.executable, '-I', '-B', '-c', ci.NETWORK_POLICY + ci.INSTALLED_IDENTITY + suffix,
+                     'offline', str(pathlib.Path.cwd().resolve(strict=True))]
+          raise SystemExit(ci._run_test_process(command, env=dict(os.environ), timeout=180))
+          PY
+      - name: Require 31 cases per mode and unchanged reviewed source
+        timeout-minutes: 2
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && steps.ffmpeg.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' | tee canonical-markers-native-results/verdict.json
+          import hashlib, json, pathlib, re, tomllib
+          root = pathlib.Path('canonical-markers-native-results')
+          before = json.loads((root / 'before-source.json').read_text(encoding='utf-8'))
+          expected = json.loads(r'''{"tests/audio/test_marker_consumers.py":31}''')
+          assert len(expected) == 1 and sum(expected.values()) == 31
+          results = {}
+          for mode in ('source', 'installed'):
+              raw = (root / (mode + '.txt')).read_bytes()
+              assert len(raw) <= 16 * 1024**2
+              text = raw.decode('utf-8', 'strict')
+              rows = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\d.]+)\r?$', text, re.M)
+              assert len(rows) == 1 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)
+              assert text.count('Required suites complete: 1; passed=1; failed=0') == 1
+              if mode == 'installed':
+                  identity_rows = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\d+) declared Python files\r?$', text, re.M)
+                  assert len(identity_rows) == 1 and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows
+              results[mode] = [{'suite': name, 'passed': int(count), 'elapsed_seconds': float(seconds)} for name, count, seconds in rows]
+          for name, expected_blob in before['pins'].items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected_blob, name
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          assert declared_source() == before['packaged_source'], 'Declared packaged Python changed during acceptance'
+          runtime_before = json.loads((root / 'ffmpeg-before.json').read_text(encoding='utf-8-sig'))
+          from carr_library.audio.runtime import verify_runtime
+          runtime_root = pathlib.Path(runtime_before['directory'])
+          runtime_after = verify_runtime(runtime_root)
+          assert runtime_after['archive_sha256'] == runtime_before['archive_sha256']
+          assert runtime_after['source_commit'] == runtime_before['source_commit']
+          assert hashlib.sha256((runtime_root / 'ffmpeg-runtime.json').read_bytes()).hexdigest() == runtime_before['manifest_sha256']
+          wx_raw = (root / 'native-wx.txt').read_bytes()
+          assert len(wx_raw) <= 16 * 1024**2
+          wx_rows = [json.loads(line) for line in wx_raw.decode('utf-8', 'strict').splitlines()
+                     if line.startswith('{')]
+          identities = [row for row in wx_rows if row.get('kind') == 'installed_native_identity']
+          assert len(identities) == 2 and [row['phase'] for row in identities] == ['before', 'after']
+          assert all(row['status'] == 'PASS' and row['declared_python_count'] == before['declared_python_count']
+                     for row in identities)
+          actual = [row for row in wx_rows if type(row.get('checks')) is list]
+          assert len(actual) == 1 and actual[0]['status'] == 'PASS'
+          expected_checks = set(json.loads(r'''["add: owned named controls","add: exact native result","add: modal Destroy acknowledged","edit: owned named controls","edit: exact native result","edit: modal Destroy acknowledged","no-op: owned named controls","no-op: exact native result","no-op: modal Destroy acknowledged","cancel: owned named controls","cancel: exact native result","cancel: modal Destroy acknowledged","remove-no: owned named controls","remove-no: exact native result","remove-no: modal Destroy acknowledged","remove-yes: owned named controls","remove-yes: exact native result","remove-yes: modal Destroy acknowledged","restored: owned named controls","restored: exact native result","restored: modal Destroy acknowledged","invalid marker position retains modal","marker numeric field keeps native focus","remove-no: native question defaults to No","remove-no: explicit native answer","remove-yes: native question defaults to No","remove-yes: explicit native answer","saved baseline has no marker metadata","native add uses one saved draft revision","native edit retains marker identity and one revision","native no-op keeps saved bytes and history","native cancel keeps saved bytes and history","native No keeps saved bytes and history","native Yes removes only marker metadata","normal undo restores the saved marker","read-only backup verification preserves source project","complete library restore preserves marker plan and history","restored native form preserves selected marker","restored current draft undo and redo remain valid","parent Destroy event and HWND closure acknowledged"]'''))
+          assert len(expected_checks) == 40
+          assert len(actual[0]['checks']) == 40 and set(actual[0]['checks']) == expected_checks
+          assert actual[0]['native_dialogs'] == 7 and actual[0]['history_entries'] == 2
+          assert actual[0]['synthetic_content'] is True
+          assert actual[0]['actual_pcm_processing'] == 'SEPARATE_REQUIRED_SUITE'
+          for key in ('native_file_picker', 'desktop_worker_dispatch', 'physical_keyboard',
+                      'manual_nvda', 'playback_device_acceptance'):
+              assert actual[0][key] == 'NOT_RUN', key
+          for key in ('saved_project_sha256', 'backup_manifest_sha256'):
+              assert type(actual[0][key]) is str and re.fullmatch('[0-9a-f]{64}', actual[0][key]), key
+          assert set(actual[0]) == {'status', 'checks', 'native_dialogs', 'history_entries',
+              'synthetic_content', 'actual_pcm_processing', 'native_file_picker',
+              'desktop_worker_dispatch', 'physical_keyboard', 'manual_nvda',
+              'playback_device_acceptance', 'saved_project_sha256', 'backup_manifest_sha256'}
+          results['native_wx'] = dict(actions=7, checks=40, installed_identity=identities, report=actual[0])
+          results['selected_ffmpeg'] = runtime_before
+          print(json.dumps({'status': 'PASS', 'results': results, 'source_unchanged': True,
+                            'declared_python_count': before['declared_python_count'],
+                            'native_ffmpeg_and_wx': 'REQUIRED_THIS_JOB',
+                            'physical_audio': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        timeout-minutes: 3
+        with:
+          name: carr-canonical-markers-native-windows-2022-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/canonical-markers-native-results/tested-commit.txt
+            carr-library/canonical-markers-native-results/tested-tree.txt
+            carr-library/canonical-markers-native-results/before-source.json
+            carr-library/canonical-markers-native-results/installed-packages.json
+            carr-library/canonical-markers-native-results/source.txt
+            carr-library/canonical-markers-native-results/installed.txt
+            carr-library/canonical-markers-native-results/verdict.json
+            carr-library/canonical-markers-native-results/runtime-native.txt
+            carr-library/canonical-markers-native-results/ffmpeg-before.json
+            carr-library/canonical-markers-native-results/native-wx.txt
+          if-no-files-found: error
+          retention-days: 7
+

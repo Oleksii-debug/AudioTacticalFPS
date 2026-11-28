@@ -216,3 +216,195 @@ def test_native_exit_during_receipt_migration(tmp_path, version, mode, committed
         upgraded.check()
         assert source_rows(upgraded.db) == before
         assert upgraded.db.execute('SELECT count(*) FROM import_publication').fetchone()[0] == 0
+
+
+
+def _maintenance_original_bytes(root):
+    return {path.name: path.read_bytes() for path in (root / 'originals').iterdir()}
+
+
+@pytest.mark.parametrize('version', (3, 4))
+@pytest.mark.parametrize('opener', ('storage', 'application'))
+def test_existing_schema_admission_refuses_populated_old_library_without_migration(
+        tmp_path, version, opener):
+    path = previous_library(tmp_path / 'library', version)
+    before = path.read_bytes()
+    originals = _maintenance_original_bytes(path.parent)
+    with closing(sqlite3.connect(path)) as db:
+        rows = source_rows(db)
+    with pytest.raises(ValueError, match='required current schema'):
+        if opener == 'application':
+            LibraryApp(path.parent, require_current_schema=True)
+        else:
+            with closing(Storage(path, schema_version=5, require_existing_schema=True)):
+                pass
+    assert path.read_bytes() == before
+    assert _maintenance_original_bytes(path.parent) == originals
+    with closing(Storage(path, schema_version=version)) as old:
+        old.check()
+        assert old.schema_version == version
+        assert source_rows(old.db) == rows
+
+
+@pytest.mark.parametrize('opener', ('storage', 'application'))
+def test_existing_schema_admission_never_creates_missing_database(tmp_path, opener):
+    root = tmp_path / 'existing-library'
+    root.mkdir()
+    (root / 'originals').mkdir()
+    path = root / 'library.sqlite'
+    with pytest.raises(sqlite3.OperationalError, match='unable to open'):
+        if opener == 'application':
+            LibraryApp(root, require_current_schema=True)
+        else:
+            with closing(Storage(path, schema_version=5, require_existing_schema=True)):
+                pass
+    assert not path.exists()
+    assert list((root / 'originals').iterdir()) == []
+
+
+@pytest.mark.parametrize('missing', ('root', 'originals'))
+def test_restricted_application_does_not_provision_missing_library_namespace(tmp_path, missing):
+    root = tmp_path / 'not-provisioned'
+    if missing == 'originals':
+        root.mkdir()
+    before = set(tmp_path.rglob('*'))
+    with pytest.raises((ValueError, FileNotFoundError)):
+        LibraryApp(root, require_current_schema=True)
+    assert set(tmp_path.rglob('*')) == before
+    assert not (root / 'library.sqlite').exists()
+
+
+@pytest.mark.parametrize('kind', ('empty', 'unversioned'))
+def test_existing_schema_admission_does_not_initialize_an_existing_file(tmp_path, kind):
+    path = tmp_path / 'existing.sqlite'
+    if kind == 'empty':
+        path.touch()
+    else:
+        with closing(sqlite3.connect(path)) as db:
+            db.execute('CREATE TABLE untouched(value TEXT)')
+            db.execute("INSERT INTO untouched VALUES('original')")
+            db.commit()
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match='required current schema'):
+        Storage(path, schema_version=5, require_existing_schema=True)
+    assert path.read_bytes() == before
+
+
+def test_restricted_current_library_keeps_real_backup_and_historical_source_behavior(tmp_path):
+    from carr_library.library_backup import create_backup, restore_backup, verify_backup
+    path = previous_library(tmp_path / 'library', 4)
+    ordinary = LibraryApp(path.parent)
+    original_evidence = ordinary.evidence('a', 'topic')
+    originals = _maintenance_original_bytes(path.parent)
+    # The default constructor above still performs the ordinary supported migration.
+    with ordinary.read() as db:
+        assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+        rows = source_rows(db)
+    app = LibraryApp(path.parent, require_current_schema=True)
+    assert app.evidence('a', 'topic') == original_evidence
+    backup = tmp_path / 'backup'
+    digest = create_backup(app, backup)
+    verify_backup(backup, digest)
+    restored = LibraryApp(restore_backup(backup, tmp_path / 'restored', digest),
+                          require_current_schema=True)
+    assert restored.evidence('a', 'topic') == original_evidence
+    with restored.read() as db:
+        assert source_rows(db) == rows
+    assert _maintenance_original_bytes(path.parent) == originals
+    assert _maintenance_original_bytes(restored.root) == originals
+
+
+@pytest.mark.parametrize('damage', ('schema', 'data'))
+def test_restricted_current_library_preserves_full_integrity_validation(tmp_path, damage):
+    path = previous_library(tmp_path / 'library', 4)
+    LibraryApp(path.parent)
+    with closing(sqlite3.connect(path)) as db:
+        if damage == 'schema':
+            db.execute('DROP TRIGGER revision_bu')
+        else:
+            db.execute('UPDATE research_evidence SET note=?', (b'Invalid binary note',))
+        db.commit()
+    before = path.read_bytes()
+    with pytest.raises(ValueError):
+        LibraryApp(path.parent, require_current_schema=True)
+    assert path.read_bytes() == before
+
+
+def test_restricted_application_rechecks_replacement_inside_actual_writer_boundary(
+        tmp_path, monkeypatch):
+    from contextlib import contextmanager
+    import carr_library.application as application
+    path = previous_library(tmp_path / 'library', 4)
+    LibraryApp(path.parent)
+    replacement = previous_library(tmp_path / 'replacement', 4)
+    old_bytes = replacement.read_bytes()
+    originals = _maintenance_original_bytes(path.parent)
+    entered = []
+    original_writer = application.exclusive_writer
+
+    @contextmanager
+    def replace_after_real_admission(root, **kwargs):
+        with original_writer(root, **kwargs) as held:
+            entered.append(root)
+            os.replace(replacement, path)
+            yield held
+
+    monkeypatch.setattr(application, 'exclusive_writer', replace_after_real_admission)
+    with pytest.raises(ValueError, match='required current schema'):
+        LibraryApp(path.parent, require_current_schema=True)
+    assert entered == [path.parent.resolve()]
+    assert path.read_bytes() == old_bytes
+    assert _maintenance_original_bytes(path.parent) == originals
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute('PRAGMA user_version').fetchone()[0] == 4
+
+
+@pytest.mark.parametrize('change', ('remove', 'replace'))
+def test_existing_schema_decision_is_bound_to_the_actual_connection(
+        tmp_path, monkeypatch, change):
+    path = previous_library(tmp_path / 'library', 4)
+    LibraryApp(path.parent)
+    replacement = previous_library(tmp_path / 'replacement', 4)
+    replacement_bytes = replacement.read_bytes()
+    connect = sqlite3.connect
+    selected = path.absolute().as_uri() + '?mode=rw'
+    calls = []
+
+    def mutate_at_connect(database, *args, **kwargs):
+        if database == selected:
+            calls.append(database)
+            assert kwargs.get('uri') is True
+            if change == 'remove':
+                path.unlink()
+            else:
+                os.replace(replacement, path)
+        return connect(database, *args, **kwargs)
+
+    monkeypatch.setattr(revisions.sqlite3, 'connect', mutate_at_connect)
+    expected = sqlite3.OperationalError if change == 'remove' else ValueError
+    with pytest.raises(expected):
+        Storage(path, schema_version=5, require_existing_schema=True)
+    assert calls == [selected]
+    if change == 'remove':
+        assert not path.exists()
+    else:
+        assert path.read_bytes() == replacement_bytes
+        with closing(connect(path)) as db:
+            assert db.execute('PRAGMA user_version').fetchone()[0] == 4
+
+
+@pytest.mark.parametrize('value', (1, 'yes'))
+def test_existing_schema_admission_requires_explicit_boolean_before_side_effects(tmp_path, value):
+    path = tmp_path / 'not-created.sqlite'
+    with pytest.raises(ValueError, match='boolean'):
+        Storage(path, schema_version=5, require_existing_schema=value)
+    with pytest.raises(ValueError, match='boolean'):
+        LibraryApp(tmp_path / 'not-created-library', require_current_schema=value)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_existing_schema_admission_requires_an_explicit_expected_schema(tmp_path):
+    path = tmp_path / 'not-created.sqlite'
+    with pytest.raises(ValueError, match='explicit schema version'):
+        Storage(path, require_existing_schema=True)
+    assert not path.exists()

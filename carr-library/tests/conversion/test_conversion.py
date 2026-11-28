@@ -13,7 +13,7 @@ from carr_library.conversion import ConversionBudget, ConversionError, Conversio
 from carr_library.conversion import service as service_module
 from carr_library.conversion.capabilities import capabilities
 from carr_library.extract.document_formats import SUPPORTED_SUFFIXES
-from carr_library.extract.page_ocr import Config
+from carr_library.extract.page_ocr import Config, config_dict
 from carr_library.ingest.worker import _invoke
 
 
@@ -332,7 +332,7 @@ def test_worker_rejects_wrong_action_and_extra_request_keys(tmp_path):
     source.write_bytes(b'original')
     message = dict(action='convert', source=str(source), output=str(tmp_path / 'reading.txt'),
         report=str(tmp_path / 'details.json'), sha256=sha256(source.read_bytes()).hexdigest(),
-        source_size=8, budget=asdict(ConversionBudget()), ocr_config=asdict(Config()), timeout=120)
+        source_size=8, budget=asdict(ConversionBudget()), ocr_config=config_dict(Config()), timeout=120)
     for invalid in (dict(message, action='other'), dict(message, extra='unexpected')):
         result = _invoke(invalid, timeout=30)
         assert result['state'] == 'failed'

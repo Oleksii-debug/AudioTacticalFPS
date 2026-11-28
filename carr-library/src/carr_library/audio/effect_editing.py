@@ -144,7 +144,9 @@ def _rewrite_script(script, plan, chains, *, master_effects, master_mix, voice, 
     expected = replace(plan, original_script=updated,
                        roles=tuple(replace(role, effects=chains[role.name]) for role in plan.roles),
                        master_effects=master_effects, master_mix=master_mix,
-                       schema_version=max(plan.schema_version, 3) if master_changed else plan.schema_version)
+                       schema_version=max(plan.schema_version, 3) if master_changed else plan.schema_version,
+                       audio_schema_version=((3 if master_changed else plan.audio_schema_version)
+                                             if plan.schema_version == 4 else None))
     if after != expected:
         raise ValueError('The effect edit would change another part of the production plan.')
     return updated

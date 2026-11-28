@@ -58,9 +58,12 @@ def regular(path):
 
 
 def validate_definition(value, *, identity=None):
-    keys = {'schema', 'id', 'title', 'created', 'settings', 'runtime_manifest_sha256',
-            'model_sha256', 'inputs', 'source_provenance'}
-    if (type(value) is not dict or set(value) != keys or value['schema'] != SCHEMA
+    from .transcription_remote import JOB_SCHEMA, definition_binding
+    remote = type(value) is dict and value.get('schema') == JOB_SCHEMA
+    keys = ({'schema', 'id', 'title', 'created', 'profile', 'request', 'inputs', 'source_provenance'} if remote else
+            {'schema', 'id', 'title', 'created', 'settings', 'runtime_manifest_sha256',
+             'model_sha256', 'inputs', 'source_provenance'})
+    if (type(value) is not dict or set(value) != keys or value['schema'] != (JOB_SCHEMA if remote else SCHEMA)
             or type(value['id']) is not str or not JOB_ID.fullmatch(value['id'])
             or identity is not None and value['id'] != identity):
         raise ValueError('Invalid supplied-transcription job definition.')
@@ -74,10 +77,11 @@ def validate_definition(value, *, identity=None):
             raise ValueError
     except (ValueError, TypeError):
         raise ValueError('Invalid transcription creation timestamp.') from None
-    if validate_settings(value['settings']) != value['settings']:
-        raise ValueError('The transcription definition must capture every setting.')
-    content_hash(value['runtime_manifest_sha256'])
-    content_hash(value['model_sha256'])
+    if not remote:
+        if validate_settings(value['settings']) != value['settings']:
+            raise ValueError('The transcription definition must capture every setting.')
+        content_hash(value['runtime_manifest_sha256'])
+        content_hash(value['model_sha256'])
     inputs, provenance = value['inputs'], value['source_provenance']
     if (type(inputs) is not list or not 1 <= len(inputs) <= MAX_INPUTS
             or type(provenance) is not list or len(provenance) != len(inputs)):
@@ -112,6 +116,8 @@ def validate_definition(value, *, identity=None):
             _original_path(origin[name])
     if total > MAX_JOB_BYTES:
         raise ValueError('Transcription inputs exceed the retained byte budget.')
+    if remote:
+        definition_binding(value)
     return value
 
 

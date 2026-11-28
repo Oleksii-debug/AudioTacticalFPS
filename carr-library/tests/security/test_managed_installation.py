@@ -214,11 +214,13 @@ def managed(tmp_path, repository, clock):
     workspace = app.create_workspace('Preserve original research')
     book = app.add_text(workspace, 'Original source', 'Exact Ukrainian text. Незмінне джерело.')
     anchor = MemoryAnchor(Anchor(1, 'a' * 64, clock.now))
+    pending_anchor = MemoryAnchor()
     adapter = FixtureSetupAdapter(root, registration, prepared / 'payload')
     tx = ManagedUpdateTransaction(app, root, tmp_path / 'update-work', policy,
-                                  anchor, adapter, idle_lease=idle, clock=clock)
+                                  anchor, adapter, pending_anchor=pending_anchor, idle_lease=idle, clock=clock)
     return SimpleNamespace(root=root, app=app, workspace=workspace, book=book, tx=tx, adapter=adapter,
-        package=package, anchor=anchor, registration=registration, hash_a=hash_a, hash_b=hash_b,
+        package=package, anchor=anchor, pending_anchor=pending_anchor, registration=registration,
+        hash_a=hash_a, hash_b=hash_b,
         before_wrapper=before_wrapper, before_uninstall=before_uninstall, old_owner=old_owner,
         old_marker=old_marker, old_files=old_files, prepared=prepared, receipt=receipt)
 
@@ -306,7 +308,7 @@ def test_recovery_reopens_missing_app_gap_and_restores_original_wrapper(managed,
     assert maintenance.marker(d.root)['state'] == 'updating'
     monkeypatch.setattr(d.tx, '_rollback', rollback)
     reopened = ManagedUpdateTransaction(d.app, d.root, d.tx.work, d.tx.policy, d.anchor, d.adapter,
-                                        idle_lease=idle, clock=d.tx.clock)
+                                        pending_anchor=d.pending_anchor, idle_lease=idle, clock=d.tx.clock)
     assert reopened.recover() == 'rolled-back'
     _assert_original(d)
 
@@ -519,3 +521,506 @@ def test_update_target_last_publication_boundary_preserves_other_bytes(managed, 
     else:
         assert not output.exists()
     assert not list(tmp_path.glob('.carr-managed-target-*'))
+
+
+@pytest.mark.parametrize('rewrite_journal', [False, True], ids=['wrapper-only', 'coherent-journal-and-wrapper'])
+def test_fresh_recovery_refuses_replaced_retained_uninstaller(managed, monkeypatch, rewrite_journal):
+    """Writable recovery hashes must not authorize different original program bytes."""
+    d = managed
+    before_anchor = d.anchor.load()
+    d.adapter.failure = 'health'
+    rollback = d.tx._rollback
+
+    def interrupted_rollback(*args):
+        raise RuntimeError('synthetic stopped recovery before restoration')
+
+    monkeypatch.setattr(d.tx, '_rollback', interrupted_rollback)
+    with pytest.raises(RuntimeError, match='stopped recovery before restoration'):
+        d.tx.apply(d.package)
+    monkeypatch.setattr(d.tx, '_rollback', rollback)
+
+    record = json.loads(d.tx.journal.read_bytes())
+    assert record['phase'] == 'activating'
+    assert d.anchor.load() == before_anchor
+    assert maintenance.marker(d.root)['state'] == 'updating'
+    assert (d.root / 'app/version.txt').read_text() == '3.2.0'
+    _, previous, _ = d.tx._paths(record)
+    original_proof = (previous / PROOF_FILE).read_bytes()
+    assert maintenance.inventory(previous / 'app') == d.old_files
+    assert (previous / maintenance.OWNER).read_bytes() == d.old_owner
+    assert (previous / maintenance.MARKER).read_bytes() == d.old_marker
+
+    live_files = maintenance.inventory(d.root / 'app')
+    live_owner = (d.root / maintenance.OWNER).read_bytes()
+    live_marker = (d.root / maintenance.MARKER).read_bytes()
+    live_wrapper = d.registration.snapshot(d.root)
+    live_uninstall = {name: (d.root / name).read_bytes() for name in UNINSTALL_FILES}
+    wrapper_file = previous / 'wrapper/wrapper.json'
+    wrapper = json.loads(wrapper_file.read_bytes())
+    foreign = b'Untrusted local recovery replacement; this fixture is not executable.'
+    retained = previous / 'wrapper/unins000.exe'
+    retained.write_bytes(foreign)
+    wrapper['files']['unins000.exe'] = {'bytes': len(foreign), 'sha256': sha256(foreign).hexdigest()}
+    replacement_wrapper = json_bytes(wrapper)
+    atomic_write(wrapper_file, replacement_wrapper)
+    if rewrite_journal:
+        record['wrapper_sha256'] = sha256(replacement_wrapper).hexdigest()
+        atomic_write(d.tx.journal, json_bytes(record))
+
+    assert (previous / PROOF_FILE).read_bytes() == original_proof
+    assert d.anchor.load() == before_anchor
+    fresh_adapter = FixtureSetupAdapter(d.root, d.registration, d.prepared / 'payload')
+    fresh = ManagedUpdateTransaction(d.app, d.root, d.tx.work, d.tx.policy, d.anchor, fresh_adapter,
+                                    pending_anchor=d.pending_anchor, idle_lease=idle, clock=d.tx.clock)
+    refusal = None
+    outcome = None
+    try:
+        outcome = fresh.recover()
+    except TrustError as error:
+        refusal = str(error)
+    observed = {name: (d.root / name).read_bytes() for name in UNINSTALL_FILES}
+    print(json.dumps({
+        'coherent_local_replacement': rewrite_journal,
+        'outcome': outcome,
+        'refusal': refusal,
+        'protected_anchor_unchanged': d.anchor.load() == before_anchor,
+        'foreign_uninstaller_published': observed['unins000.exe'] == foreign,
+        'live_uninstaller_sha256': sha256(observed['unins000.exe']).hexdigest(),
+        'expected_live_uninstaller_sha256': sha256(live_uninstall['unins000.exe']).hexdigest(),
+    }, sort_keys=True))
+    assert observed == live_uninstall, 'Recovery wrote untrusted retained wrapper bytes before refusing them.'
+    assert refusal is not None, 'A fresh recovery accepted coherently replaced local authority records.'
+    assert maintenance.inventory(d.root / 'app') == live_files
+    assert (d.root / maintenance.OWNER).read_bytes() == live_owner
+    assert (d.root / maintenance.MARKER).read_bytes() == live_marker
+    assert d.registration.snapshot(d.root) == live_wrapper
+    assert d.anchor.load() == before_anchor
+    assert (previous / PROOF_FILE).read_bytes() == original_proof
+    assert retained.read_bytes() == foreign
+    assert d.app.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
+
+
+def _interrupt_managed_recovery(data, monkeypatch):
+    """Retain a genuine completed B payload after its existing health refusal."""
+    data.adapter.failure = 'health'
+    with monkeypatch.context() as patch:
+        def stopped(*args):
+            raise RuntimeError('synthetic interruption before managed recovery')
+        patch.setattr(data.tx, '_rollback', stopped)
+        with pytest.raises(RuntimeError, match='interruption before managed recovery'):
+            data.tx.apply(data.package)
+    data.adapter.failure = None
+    assert maintenance.marker(data.root)['state'] == 'updating'
+    assert (data.root / 'app/version.txt').read_text() == '3.2.0'
+    assert data.anchor.load().sequence == 1
+    return json.loads(data.tx.journal.read_bytes())
+
+
+def _managed_live_state(data):
+    return (
+        maintenance.inventory(data.root / 'app'),
+        (data.root / maintenance.OWNER).read_bytes(),
+        (data.root / maintenance.MARKER).read_bytes(),
+        {name: (data.root / name).read_bytes() for name in UNINSTALL_FILES},
+        data.registration.snapshot(data.root),
+    )
+
+
+def _fresh_managed_recovery(data, *, pending_anchor=None):
+    return ManagedUpdateTransaction(
+        data.app, data.root, data.tx.work, data.tx.policy, data.anchor,
+        FixtureSetupAdapter(data.root, data.registration, data.prepared / 'payload'),
+        pending_anchor=data.pending_anchor if pending_anchor is None else pending_anchor,
+        idle_lease=idle, clock=data.tx.clock)
+
+
+def test_managed_update_requires_explicit_pending_owner(managed):
+    d = managed
+    with pytest.raises(TypeError, match='pending_anchor'):
+        ManagedUpdateTransaction(d.app, d.root, d.tx.work, d.tx.policy, d.anchor,
+                                 d.adapter, idle_lease=idle, clock=d.tx.clock)
+    _assert_original(d)
+    assert d.pending_anchor.load() == Anchor()
+    assert not d.tx.journal.exists()
+
+
+@pytest.mark.parametrize('boundary', ['same-object', 'same-native-reference'])
+def test_managed_update_refuses_aliased_pending_owner(managed, boundary):
+    d = managed
+    active = d.anchor
+    pending = active
+    if boundary == 'same-native-reference':
+        from carr_library.security.anchors import WindowsVaultAnchor
+
+        class ExplicitFixtureVault:
+            def __init__(self):
+                self.values = {}
+            def get(self, reference, binding):
+                return self.values[reference, binding]
+            def put(self, reference, binding, value):
+                self.values[reference, binding] = value
+
+        vault = ExplicitFixtureVault()
+        options = dict(reference='carr/provider/managed-test/' + '1' * 32,
+                       binding='2' * 64, product='managed-test',
+                       profile_id='managed-test', vault=vault)
+        active, pending = WindowsVaultAnchor(**options), WindowsVaultAnchor(**options)
+        assert active is not pending
+        assert (active.vault_reference, active.vault_binding) == (
+            pending.vault_reference, pending.vault_binding)
+        vault.put(active.vault_reference, active.vault_binding, active.encode(d.anchor.load()))
+    with pytest.raises(TrustError):
+        ManagedUpdateTransaction(d.app, d.root, d.tx.work, d.tx.policy, active,
+                                 d.adapter, pending_anchor=pending, idle_lease=idle, clock=d.tx.clock)
+    _assert_original(d)
+    assert d.adapter.started == 0 and not d.tx.journal.exists()
+
+
+@pytest.mark.parametrize('boundary', ['load', 'compare-and-set'])
+def test_pending_anchor_refusal_never_starts_setup(managed, boundary):
+    d = managed
+
+    class UnavailablePending(MemoryAnchor):
+        def load(self):
+            if boundary == 'load':
+                raise TrustError('Synthetic unavailable pending owner')
+            return super().load()
+
+    pending = UnavailablePending()
+    pending.fail = boundary == 'compare-and-set'
+    with pytest.raises(TrustError):
+        transaction = ManagedUpdateTransaction(
+            d.app, d.root, d.tx.work, d.tx.policy, d.anchor, d.adapter,
+            pending_anchor=pending, idle_lease=idle, clock=d.tx.clock)
+        transaction.apply(d.package)
+    _assert_original(d)
+    assert d.adapter.started == 0
+    assert pending.value == Anchor()
+
+
+@pytest.mark.parametrize('change', ['changed', 'missing'])
+def test_protected_recovery_record_bytes_are_required_before_any_restore(managed, monkeypatch, change):
+    d = managed
+    _interrupt_managed_recovery(d, monkeypatch)
+    active, pending = d.anchor.load(), d.pending_anchor.load()
+    before = _managed_live_state(d)
+    path = d.tx._pending_record_path(pending)
+    raw = path.read_bytes()
+    assert sha256(raw).hexdigest() == pending.digest
+    if change == 'changed':
+        path.write_bytes(raw + b' ')
+    else:
+        path.unlink()
+    with pytest.raises((TrustError, FileNotFoundError)):
+        _fresh_managed_recovery(d).recover()
+    assert _managed_live_state(d) == before
+    assert d.anchor.load() == active and d.pending_anchor.load() == pending
+    assert d.app.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
+
+
+def test_legacy_pending_hint_cannot_provision_new_recovery_authority(managed, monkeypatch):
+    d = managed
+    _interrupt_managed_recovery(d, monkeypatch)
+    before = _managed_live_state(d)
+    active = d.anchor.load()
+    original_pending = d.pending_anchor.load()
+    unprovisioned = MemoryAnchor()
+    with pytest.raises(TrustError):
+        _fresh_managed_recovery(d, pending_anchor=unprovisioned).recover()
+    assert _managed_live_state(d) == before
+    assert d.anchor.load() == active and d.pending_anchor.load() == original_pending
+    assert unprovisioned.load() == Anchor()
+
+
+@pytest.mark.parametrize('hint_change', ['deleted', 'forged-complete'])
+def test_authenticated_pending_recovery_does_not_take_phase_from_local_hint(managed, monkeypatch, hint_change):
+    d = managed
+    record = _interrupt_managed_recovery(d, monkeypatch)
+    before_pending = d.pending_anchor.load()
+    if hint_change == 'deleted':
+        d.tx.journal.unlink()
+    else:
+        record['phase'] = 'complete'
+        atomic_write(d.tx.journal, json_bytes(record))
+    assert _fresh_managed_recovery(d).recover() == 'rolled-back'
+    _assert_original(d)
+    after_pending = d.pending_anchor.load()
+    assert after_pending.sequence > before_pending.sequence
+    assert after_pending.digest != before_pending.digest
+
+
+def test_pending_commit_survives_legacy_hint_publication_failure(managed, monkeypatch):
+    from carr_library.security import managed_installation as module
+    d = managed
+    original = module.atomic_write
+    observed = []
+
+    def fail_only_hint(path, raw):
+        if Path(path) == d.tx.journal:
+            anchor = d.pending_anchor.load()
+            protected = d.tx._pending_record_path(anchor).read_bytes()
+            assert anchor.sequence > 0 and sha256(protected).hexdigest() == anchor.digest
+            observed.append(anchor)
+            raise OSError('Synthetic legacy hint publication failure')
+        return original(path, raw)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(module, 'atomic_write', fail_only_hint)
+        with pytest.raises(OSError, match='legacy hint publication'):
+            d.tx.apply(d.package)
+    assert len(observed) == 1
+    assert d.adapter.started == 0
+    assert not d.tx.journal.exists()
+    assert d.pending_anchor.load() == observed[0]
+    _assert_original(d)
+    assert _fresh_managed_recovery(d).recover() == 'rolled-back'
+    _assert_original(d)
+    assert d.pending_anchor.load().sequence > observed[0].sequence
+
+
+def test_same_authenticated_b_retry_uses_a_new_pending_generation(managed):
+    d = managed
+    d.adapter.failure = 'health'
+    with pytest.raises(TrustError, match='health'):
+        d.tx.apply(d.package)
+    _assert_original(d)
+    first, _, _ = d.tx._record()
+    first_pending = d.pending_anchor.load()
+    assert first['phase'] == 'rolled-back'
+    d.adapter.failure = None
+    assert d.tx.apply(d.package)['status'] == 'complete'
+    second, _, _ = d.tx._record()
+    assert second['phase'] == 'complete'
+    assert second['transaction'] != first['transaction']
+    assert d.pending_anchor.load().sequence > first_pending.sequence
+    assert d.pending_anchor.load().digest != first_pending.digest
+    assert d.anchor.load().sequence == d.package.release.build
+    assert _fresh_managed_recovery(d).recover() == 'complete'
+
+
+def test_terminal_hint_replay_cannot_reopen_or_downgrade_committed_b(managed, monkeypatch):
+    d = managed
+    _interrupt_managed_recovery(d, monkeypatch)
+    stale_hint = d.tx.journal.read_bytes()
+    assert _fresh_managed_recovery(d).recover() == 'rolled-back'
+    _assert_original(d)
+    assert d.tx.apply(d.package)['status'] == 'complete'
+    before = _managed_live_state(d)
+    active, pending = d.anchor.load(), d.pending_anchor.load()
+    atomic_write(d.tx.journal, stale_hint)
+    assert _fresh_managed_recovery(d).recover() == 'complete'
+    assert _managed_live_state(d) == before
+    assert d.anchor.load() == active
+    assert d.pending_anchor.load() == pending
+    with pytest.raises(TrustError, match='rollback|replay'):
+        d.tx.apply(d.package)
+    assert _managed_live_state(d) == before
+    assert d.anchor.load() == active and d.pending_anchor.load() == pending
+
+
+def test_pending_final_guard_rechecks_actual_published_record_before_anchor_advance(managed, monkeypatch):
+    d = managed
+    original = d.pending_anchor.compare_and_set
+    changed = []
+
+    def corrupt_before_final_guard(expected, replacement, *, guard=lambda: None):
+        target = d.tx._pending_record_path(replacement)
+        raw = target.read_bytes()
+        assert sha256(raw).hexdigest() == replacement.digest
+        target.write_bytes(raw + b' ')
+        changed.append(target)
+        return original(expected, replacement, guard=guard)
+
+    monkeypatch.setattr(d.pending_anchor, 'compare_and_set', corrupt_before_final_guard)
+    with pytest.raises(TrustError, match='checkpoint changed'):
+        d.tx.apply(d.package)
+    assert len(changed) == 1
+    assert d.pending_anchor.load() == Anchor()
+    assert d.adapter.started == 0
+    assert not d.tx.journal.exists()
+    _assert_original(d)
+
+
+def test_pending_provider_does_not_require_reentrant_load_inside_its_cas_guard(managed):
+    d = managed
+
+    class SerializedPending(MemoryAnchor):
+        """A protected provider may hold its own non-reentrant lock during guard()."""
+        def __init__(self):
+            super().__init__()
+            self.in_compare = False
+            self.commits = 0
+
+        def load(self):
+            assert not self.in_compare, 'The transaction recursively loaded a locked pending provider.'
+            return super().load()
+
+        def compare_and_set(self, expected, replacement, *, guard=lambda: None):
+            assert not self.in_compare
+            self.in_compare = True
+            try:
+                super().compare_and_set(expected, replacement, guard=guard)
+                self.commits += 1
+            finally:
+                self.in_compare = False
+
+    pending = SerializedPending()
+    transaction = _fresh_managed_recovery(d, pending_anchor=pending)
+    assert transaction.apply(d.package)['status'] == 'complete'
+    assert transaction.adapter.started == 1
+    assert pending.commits == pending.load().sequence and pending.commits >= 4
+    assert d.anchor.load().sequence == d.package.release.build
+    before = _managed_live_state(d)
+    assert _fresh_managed_recovery(d, pending_anchor=pending).recover() == 'complete'
+    assert _managed_live_state(d) == before
+    assert d.app.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
+
+
+def _managed_command_arguments(data, repository, tmp_path, command):
+    bootstrap = tmp_path / 'independent-command-root.json'
+    bootstrap.write_bytes(data.tx.policy.bootstrap)
+    arguments = [command, '--bootstrap', str(bootstrap),
+        '--bootstrap-sha256', data.tx.policy.bootstrap_sha256,
+        '--product', data.tx.policy.product, '--channel', data.tx.policy.channel,
+        '--current-build', str(data.tx.policy.current_build),
+        '--program-root', str(data.root), '--data-root', str(data.app.root),
+        '--work', str(data.tx.work),
+        '--active-reference', 'carr/provider/command-fixture/' + '1' * 32,
+        '--active-binding', '1' * 64, '--active-profile', 'command-fixture',
+        '--pending-reference', 'carr/provider/command-pending/' + '2' * 32,
+        '--pending-binding', '2' * 64, '--pending-profile', 'command-pending']
+    if command == 'apply-managed-update':
+        arguments += ['--repository', str(repository.root), '--target', repository.target_path,
+                      '--cache', str(data.package.path.parent.parent),
+                      '--reviewed-sha256', data.package.release.sha256]
+    return arguments
+
+
+def _command_fixture_host(monkeypatch, data, transaction=None):
+    from carr_library.security import __main__ as command
+    selected = transaction or data.tx
+    observed = []
+    def existing_fixture(args, policy):
+        assert Path(args.program_root) == data.root
+        assert Path(args.data_root) == data.app.root
+        assert Path(args.work) == data.tx.work
+        assert (policy.product, policy.channel, policy.bootstrap_sha256, policy.current_build) == (
+            data.tx.policy.product, data.tx.policy.channel,
+            data.tx.policy.bootstrap_sha256, data.tx.policy.current_build)
+        observed.append(args.command)
+        # Only the native host-construction boundary is a fixture here. TUF,
+        # parser, transaction, files, protected state and backups remain actual.
+        return selected, {'schema': 'carr-installed-maintenance-host/1',
+                          'fixture': 'Explicit synthetic setup and protected store; no native host qualification.'}
+    monkeypatch.setattr(command, '_managed_host', existing_fixture)
+    return command, observed
+
+
+def test_managed_apply_command_uses_fresh_tuf_and_emits_exact_unicode_paths_through_cp1252(
+        managed, repository, tmp_path, monkeypatch):
+    d = managed
+    command, observed = _command_fixture_host(monkeypatch, d)
+    arguments = _managed_command_arguments(d, repository, tmp_path, 'apply-managed-update')
+    buffer = io.BytesIO()
+    stream = io.TextIOWrapper(buffer, encoding='cp1252', errors='strict')
+    with monkeypatch.context() as capture:
+        capture.setattr(command.sys, 'stdout', stream)
+        assert command.main(arguments) == 0
+        stream.flush()
+    raw = buffer.getvalue()
+    assert raw.decode('ascii')
+    result = json.loads(raw)
+    assert observed == ['apply-managed-update']
+    assert result['status'] == 'complete' and result['layout'] == 'standard-setup'
+    assert result['source_commit'] == d.package.release.source_commit
+    assert d.anchor.load().sequence == d.package.release.build
+    assert Path(result['previous']).is_dir()
+    restored = LibraryApp(restore_backup(Path(result['backup']), tmp_path / 'command-restored',
+                                         result['backup_sha256']))
+    assert restored.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
+    assert d.app.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
+
+
+def test_managed_recover_command_uses_protected_state_without_repository_access(
+        managed, repository, tmp_path, monkeypatch, capsys):
+    d = managed
+    _interrupt_managed_recovery(d, monkeypatch)
+    fresh = _fresh_managed_recovery(d)
+    command, observed = _command_fixture_host(monkeypatch, d, fresh)
+    contacted = []
+    def unavailable_repository(*args, **kwargs):
+        contacted.append(True)
+        raise RuntimeError('Recovery must not require the target repository.')
+    monkeypatch.setattr(command, 'LocalRepositoryClient', unavailable_repository)
+    arguments = _managed_command_arguments(d, repository, tmp_path, 'recover-managed-update')
+    assert '--repository' not in arguments and '--target' not in arguments
+    assert command.main(arguments) == 0
+    result = json.loads(capsys.readouterr().out)
+    assert result['status'] == 'rolled-back' and result['data_retargeted'] is False
+    assert not contacted and observed == ['recover-managed-update']
+    _assert_original(d)
+
+
+def test_managed_apply_command_refuses_changed_review_before_constructing_a_host(
+        managed, repository, tmp_path, monkeypatch):
+    d = managed
+    command, observed = _command_fixture_host(monkeypatch, d)
+    arguments = _managed_command_arguments(d, repository, tmp_path, 'apply-managed-update')
+    arguments[-1] = '0' * 64
+    assert command.main(arguments) == 2
+    assert not observed
+    assert d.pending_anchor.load() == Anchor()
+    _assert_original(d)
+
+
+def test_managed_apply_command_cannot_override_a_live_application_lease(
+        managed, repository, tmp_path, monkeypatch):
+    d = managed
+    command, observed = _command_fixture_host(monkeypatch, d)
+    arguments = _managed_command_arguments(d, repository, tmp_path, 'apply-managed-update')
+    with installation_lease(d.root):
+        assert command.main(arguments) == 2
+        _assert_original(d)
+        assert d.pending_anchor.load() == Anchor()
+    assert observed == ['apply-managed-update']
+
+
+def test_managed_command_real_idle_guard_refuses_live_work_then_permits_the_same_reviewed_apply(
+        managed, repository, tmp_path, monkeypatch):
+    from carr_library.operations import ResourceBroker, ResourceRequest
+    d = managed
+    broker = ResourceBroker.for_app(d.app.root)
+    transaction = ManagedUpdateTransaction(d.app, d.root, d.tx.work, d.tx.policy, d.anchor,
+        d.adapter, pending_anchor=d.pending_anchor, idle_lease=broker.idle, clock=d.tx.clock)
+    command, observed = _command_fixture_host(monkeypatch, d, transaction)
+    arguments = _managed_command_arguments(d, repository, tmp_path, 'apply-managed-update')
+    with broker.reserve(ResourceRequest(), operation_id='actual-command-work', timeout=0) as lease:
+        assert command.main(arguments) == 2
+        lease.checkpoint()
+        assert [row['id'] for row in broker.snapshot()['leases']] == [lease.id]
+        assert d.pending_anchor.load() == Anchor()
+        _assert_original(d)
+    assert command.main(arguments) == 0
+    assert observed == ['apply-managed-update', 'apply-managed-update']
+    assert d.anchor.load().sequence == d.package.release.build
+    assert transaction.recover() == 'complete'
+    assert d.app.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
+
+
+def test_managed_command_interrupt_after_fixture_activation_finishes_existing_rollback(
+        managed, repository, tmp_path, monkeypatch):
+    d = managed
+    original = d.adapter.activate
+    reached = []
+    def interrupted(*args, **kwargs):
+        original(*args, **kwargs)
+        assert (d.root / 'app/version.txt').read_text() == '3.2.0'
+        reached.append(True)
+        raise KeyboardInterrupt()
+    monkeypatch.setattr(d.adapter, 'activate', interrupted)
+    command, observed = _command_fixture_host(monkeypatch, d)
+    assert command.main(_managed_command_arguments(d, repository, tmp_path,
+                                                   'apply-managed-update')) == 130
+    assert reached == [True] and observed == ['apply-managed-update']
+    _assert_original(d)
+    assert _fresh_managed_recovery(d).recover() == 'rolled-back'

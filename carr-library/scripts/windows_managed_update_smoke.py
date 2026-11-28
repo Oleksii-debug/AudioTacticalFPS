@@ -169,14 +169,56 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
     profile = 'native-managed-' + token
     anchor = WindowsVaultAnchor('carr/provider/' + profile + '/' + token,
         sha256(str(root).encode('utf-8')).hexdigest(), product=policy.product, profile_id=profile)
-    provisioned = finished = False
+    pending_token = uuid.uuid4().hex
+    pending_profile = 'native-managed-pending-' + pending_token
+    pending_anchor = WindowsVaultAnchor('carr/provider/' + pending_profile + '/' + pending_token,
+        sha256((str(root) + '\0pending').encode('utf-8')).hexdigest(),
+        product=policy.product, profile_id=pending_profile)
+    provisioned = pending_provisioned = finished = False
     try:
         # Explicitly provision only this random, temporary native test identity.
         anchor.vault.put(anchor.vault_reference, anchor.vault_binding,
                          anchor.encode(Anchor(1, record_a['setup_sha256'], int(time.time()))))
         provisioned = True
+        pending_anchor.vault.put(pending_anchor.vault_reference, pending_anchor.vault_binding,
+                                 pending_anchor.encode(Anchor()))
+        pending_provisioned = True
         transaction = ManagedUpdateTransaction(app, root, work / 'update recovery',
-            policy, anchor, native, idle_lease=nullcontext)
+            policy, anchor, native, pending_anchor=pending_anchor, idle_lease=nullcontext)
+        from carr_library.security.__main__ import _host_maintenance
+        from carr_library.operations import ResourceBroker, ResourceRequest
+        _, host_proof = _host_maintenance(root, app.root, work / 'update recovery')
+        if host_proof['files'] != {name: sha_file(path) for name, path in maintenance.HELPERS.items()}:
+            raise RuntimeError('The installed external host helpers differ from the exact original sources.')
+        bootstrap = work / 'independent public root.json'
+        bootstrap.write_bytes(policy.bootstrap)
+        host_arguments = ['--bootstrap', str(bootstrap), '--bootstrap-sha256', policy.bootstrap_sha256,
+            '--product', policy.product, '--channel', policy.channel, '--current-build', str(policy.current_build),
+            '--program-root', str(root), '--data-root', str(app.root), '--work', str(work / 'update recovery'),
+            '--active-reference', anchor.reference, '--active-binding', anchor.binding,
+            '--active-profile', anchor.profile_id, '--pending-reference', pending_anchor.reference,
+            '--pending-binding', pending_anchor.binding, '--pending-profile', pending_anchor.profile_id]
+
+        def managed_command(action, label, *, success=True):
+            command = [sys.executable, '-I', '-B', '-X', 'utf8', '-m', 'carr_library.security',
+                       action, *host_arguments]
+            if action == 'apply-managed-update':
+                command += ['--repository', str(repository), '--cache', str(client.cache),
+                            '--target', 'managed-update.zip', '--reviewed-sha256', reviewed.sha256]
+            log = report / (label + '.log')
+            standard.owned_process(command, cwd=work, log=log, timeout=1800, success=success)
+            if not success:
+                return None
+            lines = read_bytes(log, 256 * 1024).decode('utf-8').splitlines()
+            if not lines:
+                raise RuntimeError('The actual managed command produced no receipt.')
+            receipt = json_value(lines[-1].encode('utf-8'), maximum=128 * 1024)
+            if (type(receipt) is not dict or receipt.get('host') != host_proof
+                    or receipt.get('layout') != 'standard-setup'
+                    or receipt.get('data_retargeted') is not False):
+                raise RuntimeError('The actual managed command returned another host or data identity.')
+            return receipt
+
         python_a = root / 'app/.venv/Scripts/python.exe'
         ready, release = work / 'held-A-ready', work / 'held-A-release'
         try:
@@ -195,6 +237,7 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
                     raise
             else:
                 raise RuntimeError('A live installed A application did not block the update.')
+            managed_command('apply-managed-update', 'production-cli-live-application-refusal', success=False)
             if child.poll() is not None or read_bytes(root / maintenance.MARKER, 8192) != old_marker:
                 raise RuntimeError('Refused update changed or stopped the running A installation.')
         finally:
@@ -233,10 +276,52 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
         _check_source(app, workspace)
         standard.owned_process([root / 'app/ResearchLibrary.exe', '--check-installation'],
             cwd=work, log=report / 'restored-A-native-check.log', timeout=300)
-        print('MANAGED_STAGE commit-real-B', flush=True)
-        accepted = transaction.apply(package)
+        print('MANAGED_STAGE production-idle-admission', flush=True)
+        broker = ResourceBroker.for_app(app.root)
+        with broker.reserve(ResourceRequest(), operation_id='native-managed-host-live-work', timeout=0) as lease:
+            managed_command('apply-managed-update', 'production-cli-live-operation-refusal', success=False)
+            lease.checkpoint()
+            if (read_bytes(root / maintenance.MARKER, 8192) != old_marker
+                    or anchor.load().sequence != 1):
+                raise RuntimeError('The production idle refusal changed the installed application.')
+        print('MANAGED_STAGE production-recovery-after-interruption', flush=True)
+        original_rollback = transaction._rollback
+        def interrupt_before_restore(*args):
+            raise RuntimeError('Synthetic interruption before the actual retained-wrapper restoration.')
+        native.health = reject_after_real_health
+        transaction._rollback = interrupt_before_restore
+        try:
+            try:
+                transaction.apply(package)
+            except RuntimeError as error:
+                if str(error) != 'Synthetic interruption before the actual retained-wrapper restoration.':
+                    raise
+            else:
+                raise RuntimeError('The native interrupted-recovery fixture did not stop before restore.')
+        finally:
+            transaction._rollback = original_rollback
+            native.health = actual_health
+        if maintenance.marker(root)['state'] != 'updating' or anchor.load().sequence != 1:
+            raise RuntimeError('The real interrupted B activation lost its protected recovery state.')
+        recovered = managed_command('recover-managed-update', 'production-cli-recover-A')
+        if (recovered['status'] != 'rolled-back'
+                or read_bytes(root / maintenance.MARKER, 8192) != old_marker
+                or read_bytes(root / maintenance.OWNER, maintenance.MAX_MANIFEST) != old_owner
+                or native.registration.snapshot(root) != old_wrapper
+                or {name: sha_file(root / name) for name in old_uninstall} != old_uninstall
+                or maintenance.inventory(root / 'app') != old_inventory
+                or anchor.load().sequence != 1):
+            raise RuntimeError('The production recovery command did not restore the complete exact A installation.')
+        _check_source(app, workspace)
+        standard.owned_process([root / 'app/ResearchLibrary.exe', '--check-installation'],
+            cwd=work, log=report / 'production-recovered-A-native-check.log', timeout=300)
+        print('MANAGED_STAGE commit-real-B-through-production-command', flush=True)
+        accepted = managed_command('apply-managed-update', 'production-cli-apply-B')
         if accepted['status'] != 'complete' or anchor.load().sequence != 2:
             raise RuntimeError('The actual managed update did not commit its protected state.')
+        completed = managed_command('recover-managed-update', 'production-cli-confirm-B')
+        if completed['status'] != 'complete' or anchor.load().sequence != 2:
+            raise RuntimeError('The production recovery command did not retain committed B.')
         previous = Path(accepted['previous'])
         if (maintenance.inventory(previous / 'app') != old_inventory
                 or read_bytes(previous / maintenance.OWNER, maintenance.MAX_MANIFEST) != old_owner
@@ -273,6 +358,8 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
             target_sha256=target_report['sha256'], host_package=str(package_root),
             actual_inno='PASS', actual_windows_registration='PASS', actual_windows_vault='PASS',
             live_app_exclusion='PASS', full_wrapper_rollback='PASS', actual_backup_restore='PASS',
+            installed_host_helpers=host_proof, production_cli_apply='PASS', production_cli_recovery='PASS',
+            production_cli_live_app_refusal='PASS', production_cli_live_operation_refusal='PASS',
             update='PASS', repair='PASS', uninstall='PASS', user_source_preserved='PASS',
             production_publisher='NOT_CONFIGURED', authenticode='NOT_CLAIMED', nvda='NOT_RUN')
         (report / 'managed-update.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n',
@@ -281,6 +368,8 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
     finally:
         if provisioned and finished:
             # Never delete any preexisting credential or reset a production anchor.
+            if pending_provisioned:
+                pending_anchor.vault.delete(pending_anchor.vault_reference, pending_anchor.vault_binding)
             anchor.vault.delete(anchor.vault_reference, anchor.vault_binding)
         elif provisioned:
             # Keep this isolated test anchor if recovery may still be needed;
@@ -289,6 +378,9 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
                 schema=1, status='ATTENTION', program=str(root),
                 recovery_work=str(work / 'update recovery'), reference=anchor.reference,
                 binding=anchor.binding, product=anchor.product, profile_id=anchor.profile_id,
+                pending_reference=pending_anchor.reference, pending_binding=pending_anchor.binding,
+                pending_profile_id=pending_anchor.profile_id,
+                pending_protected_anchor=('RETAINED_FOR_REVIEW' if pending_provisioned else 'NOT_PROVISIONED'),
                 protected_anchor='RETAINED_FOR_REVIEW'), indent=2) + '\n', encoding='utf-8')
 
 

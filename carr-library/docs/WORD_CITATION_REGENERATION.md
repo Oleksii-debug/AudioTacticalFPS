@@ -43,3 +43,10 @@ second formatting engine. Source tests exercise actual CSL/OOXML roundtrips,
 note ordering, changed references, stale styles, source and destination races,
 cancellation, revoked library access, native job wiring and the CLI. Execution
 results must be read from the matching published commit's Windows evidence.
+
+## Already-open Word
+
+The separate [Already-open Word review](WORD_BRIDGE.md) supports explicitly
+reviewed changes in an existing Windows Word session. It has its own fresh
+source/document capture and default-No approval. Saved-file regeneration keeps
+its existing new-document behavior and never grants authority to that session.

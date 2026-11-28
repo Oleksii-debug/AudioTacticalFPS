@@ -155,11 +155,67 @@ class StudioController:
     def script(self):
         return self.draft.text
 
-    def edit_script(self, text):
-        changed = self.draft.edit_text(text, reason='Explicit script edit')
+    def _preserve_markers(self, text):
+        if self.input_kind != 'script':
+            return
+        from ..audio.markers import has_markers, preserve_marker_bindings
+        if not (has_markers(self.script) or has_markers(text)):
+            return
+        if isinstance(self.source_reference, dict) and self.source_reference.get('kind') == 'book-audio-part':
+            raise ValueError('Book-plan projects retain their planned text and metadata. Use an independent structured project for scene markers.')
+        from ..audio.production import parse_script
+        settings = dict(title=self.title, voice=self.voice, language=self.language)
+        try:
+            incoming = parse_script(text, **settings)
+        except ValueError:
+            # A malformed in-progress script is still the user's draft. Its
+            # ordinary history/save/recovery remains available; every plan,
+            # render and marker-editor boundary still requires valid syntax.
+            return
+        if not incoming.markers:
+            # Removing unresolved directives is the explicit repair path before
+            # adding newly reviewed markers through the existing editor.
+            return
+
+        def previous():
+            yield self.script
+            yield from self.draft.previous_texts()
+
+        remaining = self.loading_budget
+        for candidate in previous():
+            if len(candidate) > remaining:
+                raise ValueError('Marker history exceeds the configured review budget. Remove unresolved marker directives, fix the script, then add reviewed scene markers again.')
+            remaining -= len(candidate.encode('utf-8'))
+            if remaining < 0:
+                raise ValueError('Marker history exceeds the configured review budget. Remove unresolved marker directives, fix the script, then add reviewed scene markers again.')
+            try:
+                parse_script(candidate, **settings)
+            except ValueError:
+                continue
+            # Do not catch this semantic refusal: malformed intermediate edits
+            # cannot erase the last valid scene and marker binding.
+            preserve_marker_bindings(candidate, text, **settings)
+            return
+        raise ValueError('No valid marker binding baseline remains. Remove unresolved marker directives, fix the script, then add reviewed scene markers again.')
+
+    def edit_script(self, text, *, reason='Explicit script edit'):
+        self._preserve_markers(text)
+        changed = self.draft.edit_text(text, reason=reason)
         if changed:
             self.result = None
         return changed
+
+    def replace_literal(self, needle, replacement, *, all_occurrences=True):
+        from ..audio.markers import has_markers
+        book_bound = isinstance(self.source_reference, dict) and self.source_reference.get('kind') == 'book-audio-part'
+        if self.input_kind == 'script' and (has_markers(self.script) or book_bound):
+            preview = NarrationDraft.from_dict(self.draft.to_dict())
+            preview.replace_literal(needle, replacement, all_occurrences=all_occurrences)
+            self._preserve_markers(preview.text)
+        count = self.draft.replace_literal(needle, replacement, all_occurrences=all_occurrences)
+        if count:
+            self.result = None
+        return count
 
     def configure(self, *, title=None, voice=None, language=None, input_kind=None, output_dir=None, ffmpeg=None):
         # Validate every supplied field before changing any state.
@@ -478,6 +534,42 @@ class StudioController:
         root = checked_directory(self.private_root, create=True)
         return ResourceBroker.for_app(root, cancelled=cancelled)
 
+    def marker_snapshot(self):
+        if self.input_kind != 'script':
+            raise ValueError('Choose Structured production script explicitly before editing scene markers.')
+        if isinstance(self.source_reference, dict) and self.source_reference.get('kind') == 'book-audio-part':
+            raise ValueError('Book-plan projects retain their planned text and metadata. Use an independent structured project for scene markers.')
+        from ..audio.models import digest
+        self.draft.assert_source()
+        scope = digest({'project_id': self.project_id, 'source_reference': self.source_reference,
+                        'source_sha256': self.draft.source_sha256, 'source_id': self.draft.source_id})
+        return {'script': self.script, 'title': self.title, 'voice': self.voice,
+                'language': self.language, 'input_kind': self.input_kind, 'scope': scope}
+
+    def marker_editor(self, snapshot, *, cancelled=lambda: False):
+        from ..audio.markers import MarkerEditor
+        return MarkerEditor(**snapshot, cancelled=cancelled)
+
+    def _assert_marker_snapshot(self, fingerprint):
+        from ..audio.markers import marker_fingerprint
+        if marker_fingerprint(**self.marker_snapshot()) != fingerprint:
+            raise ValueError('The Studio draft changed during marker editing. Review its current markers and retry.')
+
+    def prepare_marker_edit(self, editor, request, *, cancelled=lambda: False):
+        if not self._render_lock.acquire(blocking=False):
+            raise ValueError('Wait for the active Studio operation before editing a marker.')
+        try:
+            self._assert_marker_snapshot(editor.fingerprint)
+            result = editor.apply(request, cancelled=cancelled)
+            self._assert_marker_snapshot(editor.fingerprint)
+            return result
+        finally:
+            self._render_lock.release()
+
+    def accept_marker_edit(self, result):
+        self._assert_marker_snapshot(result['fingerprint'])
+        return self.edit_script(result['script'], reason='Explicit scene marker edit')
+
     def clip_snapshot(self):
         if self.input_kind != 'script':
             raise ValueError('Choose Structured production script explicitly before editing audio clips.')
@@ -780,6 +872,7 @@ class AudioStudioDialog:
         production_buttons = wx.WrapSizer(wx.HORIZONTAL)
         self._button(production_page, production_buttons, 'Preview plan', self.preview)
         self._button(production_page, production_buttons, 'Edit chapter clips', self.edit_clips)
+        self._button(production_page, production_buttons, 'Edit scene markers', self.edit_markers)
         self.render_button = self._button(production_page, production_buttons, 'Render / resume', self.render)
         self.cancel_button = self._button(production_page, production_buttons, 'Cancel studio operation', self.cancel, busy_safe=True)
         self.cancel_button.Disable()
@@ -1409,7 +1502,7 @@ class AudioStudioDialog:
     def replace_literal(self, event=None):
         try:
             self._capture()
-            count = self.controller.draft.replace_literal(self.find.GetValue(), self.replacement.GetValue(),
+            count = self.controller.replace_literal(self.find.GetValue(), self.replacement.GetValue(),
                                                           all_occurrences=self.replace_all.GetValue())
             self.controller.result = None
             self._refresh_text()
@@ -1463,6 +1556,45 @@ class AudioStudioDialog:
     def help(self, event=None):
         from .audio_effects import effect_reference
         self._show_text('Audio Studio script and keyboard guide', SCRIPT_HELP + '\n\n' + effect_reference())
+
+    def edit_markers(self, event=None):
+        try:
+            self._capture()
+            controller, draft = self.controller, self.controller.draft
+            snapshot = controller.marker_snapshot()
+        except Exception as exc:
+            self._error(exc)
+            return
+
+        def selected(editor):
+            def current():
+                if (self.closed or self.close_pending or self.cancelled.is_set()
+                        or self.controller is not controller or controller.draft is not draft):
+                    raise InterruptedError('The marker editor no longer belongs to the current open Studio draft.')
+                controller._assert_marker_snapshot(editor.fingerprint)
+            current()
+            from .audio_markers import show_marker_editor
+            request = show_marker_editor(self.dialog, editor.plan,
+                selected_id=getattr(self, '_selected_marker_id', None), current=current)
+            if request is None:
+                return
+            current()
+
+            def accepted(value):
+                current()
+                changed = controller.accept_marker_edit(value)
+                self._selected_marker_id = value['marker_id']
+                self._refresh_text()
+                self.script.SetFocus()
+                self._message(('Scene marker updated in the draft. Save to retain its normal edit history.'
+                               if changed else 'The scene marker is unchanged; no history entry was added.')
+                              + ' Markers do not change audio or extend a chapter.', focus=True)
+            self._run('Applying the scene marker edit',
+                lambda: controller.prepare_marker_edit(editor, request,
+                    cancelled=self.cancelled.is_set), accepted)
+
+        self._run('Reading current scene markers',
+            lambda: controller.marker_editor(snapshot, cancelled=self.cancelled.is_set), selected)
 
     def edit_clips(self, event=None):
         try:

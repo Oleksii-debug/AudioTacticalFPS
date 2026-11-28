@@ -25,7 +25,7 @@ only when trusted host code supplies configured clients.
 | Update | Real python-tuf verification of roles, signatures, version chains, expiry, target lengths/hashes | Independent bootstrap root/digest and product/channel/build policy |
 | Offline repository | Bounded local metadata/target fetcher without network or redirect fallback | Owner-produced signed repository and application bundle |
 | Installation | Bounded ZIP staging, existing installer verifier, full-library backup, program activation, health check and rollback recovery | External restart supervisor and real idle lease preventing new jobs |
-| Native UI | Named status/terms controls, explicit acceptance before import, background offline check/download | Actual production authority and activation supervisor remain unconfigured |
+| Native UI | Named status/terms controls, explicit acceptance before import, background offline check/download and separately reviewed configured Apply | Independently configured publisher, protected stores and prepared external maintenance host; default remains unconfigured |
 
 ## Permission format
 
@@ -180,7 +180,23 @@ Extraction rejects links, traversal, Windows special/alternate-stream names,
 duplicate/case-aliased paths, file/directory collisions, encryption and injected
 virtual environments. Target bytes, entries, unpacked bytes, free disk and
 cancellation are bounded. Failed staging never becomes current. Verified
-downloads are reusable; partial byte-range download resume is not claimed.
+downloads are reusable.
+
+Stopping a local download retains an inert, hash-named prefix in the existing
+download cache. Choosing Download again, including after a process restart,
+refreshes the signed metadata and requires the reviewed target digest again.
+The client compares every retained prefix byte with the freshly opened local
+repository source before appending only the remaining bytes. A changed prefix,
+unsafe file, expired metadata or changed reviewed target refuses continuation.
+The existing TUF client still verifies the complete signed target length and
+hashes, and a second full verification and final cancellation check precede
+publication of a `VerifiedPackage`. Partial bytes never authorize installation.
+The same cache lock excludes competing download owners; a complete cached target
+is freshly verified and reused. Cancel uses the existing job control, and retry
+of the same Download action resumes this local copy. A checkpoint for a different
+signed target is retained as inert data for explicit cache review.
+This is local-file copy recovery, not an HTTP Range transport or a configured
+publisher service; it does not change the independent activation boundary.
 
 ## Installation transaction
 
@@ -215,11 +231,19 @@ lease until quiescence, before any rollback. The program-only adapter rejects a
 standard managed installation: its setup/repair ownership receipts must be
 updated by a reviewed managed-upgrade protocol, never by swapping just `app`.
 
-A production restart/idle supervisor is not implemented by this adoption.
-Independent root material, a real signed Windows bundle and its qualification
-are also still required before managed activation can be exposed. UI exposes
-working check/download, without an unimplemented activation button. Update
-server polling is absent; manual local checks are the implemented route.
+The configured desktop route now uses the existing fixed external supervisor
+and managed transaction described in [MANAGED_UPDATES.md](MANAGED_UPDATES.md).
+Normal Close, owned cleanup, protected recovery and the actual idle leases remain
+required; the program-only adapter above still cannot replace a standard managed
+installation. The FULL56 sealed runtime includes these exact reviewed client
+dependencies before installation. Other profiles refuse configuration early if
+the required imports or versions are unavailable; they do not advertise usable
+Check/Download merely because an external maintenance host exists.
+Independent root material, two protected stores, a sealed external host and an
+actual qualified signed target remain owner inputs. Without them the native
+status reports no configured update source. Update server polling is absent;
+manual signed local checks and explicitly reviewed Apply are the implemented
+routes, with no automatic authority provisioning.
 
 This transaction delegates backup and restoration to the current canonical
 complete-library backup. It does not introduce a competing journal, media

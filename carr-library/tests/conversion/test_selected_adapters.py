@@ -11,7 +11,7 @@ from PIL import Image
 from carr_library.conversion import ConversionBudget, ConversionError, ConversionService, ConversionUnavailable
 from carr_library.conversion.adapters import selected_records
 from carr_library.conversion.capabilities import capabilities
-from carr_library.extract.page_ocr import Config
+from carr_library.extract.page_ocr import Config, config_dict
 from carr_library.ingest.worker import _invoke
 
 
@@ -111,7 +111,7 @@ def test_worker_refuses_unapproved_image_adapter_payload(tmp_path, selection):
     source.write_bytes(data)
     message = dict(action='convert', source=str(source), output=str(tmp_path / 'reading.txt'),
         report=str(tmp_path / 'details.json'), sha256=sha256(data).hexdigest(), source_size=len(data),
-        budget=asdict(ConversionBudget()), ocr_config=asdict(Config()), timeout=120,
+        budget=asdict(ConversionBudget()), ocr_config=config_dict(Config()), timeout=120,
         adapter=selection)
     result = _invoke(message, timeout=10)
     assert result['state'] == 'failed'

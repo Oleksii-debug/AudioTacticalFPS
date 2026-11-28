@@ -5,6 +5,7 @@ import pytest
 from PIL import Image, ImageDraw, ImageFont
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.utils import ImageReader
+from carr_library.extract import page_ocr
 from carr_library.extract.page_ocr import Config, extract_page
 
 
@@ -51,7 +52,7 @@ def test_real_ocr_and_mixed(mixed_pdf):
 
 
 def test_missing_engine_and_limits(mixed_pdf, monkeypatch):
-    monkeypatch.setattr(shutil, 'which', lambda _: None)
+    monkeypatch.setattr(page_ocr, 'discover_ocr_runtime', lambda *args, **kwargs: None)
     r = extract_page(mixed_pdf, 2)
     assert r['status'] == 'review_required' and 'ocr_engine_missing' in r['warnings']
     assert 'render_limit' in extract_page(mixed_pdf, 2, Config(max_pixels=1))['warnings']

@@ -344,18 +344,22 @@ def test_expired_before_send_is_unsent_and_exact_renewal_can_resume(ready, clock
 
 
 def test_expiry_after_vault_read_is_rechecked_before_transport(ready, clock):
-    selected, _, _, transport, ledger, gateway = ready
+    selected, _, vault, transport, ledger, gateway = ready
     request = translation_request(selected, 'Source', 'en', 'uk')
     checks = []
+    vault.on_get = lambda: checks.append('vault-read')
     def cancelled():
-        checks.append(True)
-        if len(checks) == 2:
+        # Additional pre-credential cancellation checks must not expire the token.
+        # Advance only after the selected vault read has returned to the gateway.
+        if checks == ['vault-read']:
             clock[0] += 1801
+            checks.append('expired-after-vault')
         return False
     with pytest.raises(ProviderError, match='No request was sent'):
         gateway.perform(selected, request, approval=approval(selected, request), operation_id='text',
                         estimated_micros=50, cancelled=cancelled)
-    assert len(checks) == 2 and not transport.calls
+    assert checks == ['vault-read', 'expired-after-vault'] and not transport.calls
+    assert vault.reads == [(selected.credential_ref, selected.credential_binding)]
     assert ledger.report('a' * 32)[0]['state'] == 'cancelled_before_send'
 
 

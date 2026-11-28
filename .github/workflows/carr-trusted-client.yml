@@ -79,11 +79,27 @@ jobs:
             tests/security/test_idle_renewal.py \
             tests/security/test_independent_review_boundaries.py \
             tests/security/test_installation.py \
+            tests/security/test_managed_host.py \
+            tests/security/test_managed_installation.py \
+            tests/security/test_update_controller_actions.py \
+            tests/security/test_update_handoff.py \
+            tests/security/test_update_ui.py \
             tests/security/test_publication_integrity.py \
             tests/security/test_refresh.py \
             tests/security/test_updates.py \
             tests/ui/test_desktop_handlers.py \
             2>&1 | tee trusted-results/strict-contracts.txt
+      - name: Require installed managed update and configured desktop boundaries
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --installed --jobs 3 \
+            tests/security/test_managed_installation.py \
+            tests/security/test_managed_host.py \
+            tests/security/test_update_controller_actions.py \
+            tests/security/test_update_handoff.py \
+            tests/security/test_update_ui.py \
+            2>&1 | tee trusted-results/installed-managed-contracts.txt
       - name: Install the native Windows desktop profile
         if: runner.os == 'Windows'
         run: |

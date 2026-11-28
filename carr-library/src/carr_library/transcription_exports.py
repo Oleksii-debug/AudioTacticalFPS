@@ -58,6 +58,8 @@ def export_results(service, identity, destination, *, formats=None, cancelled=la
         with jobs.project_lock(root / DIRECTORY), jobs.project_lock(job), ExitStack() as guards:
             guards.enter_context(jobs.project_lock(job / 'logs', lock_name='.worker-v5.lock'))
             summary = service.completed(identity, cancelled=cancelled)
+            from .transcription_remote import PROTOCOL as REMOTE_PROTOCOL
+            is_remote = summary['protocol'] == REMOTE_PROTOCOL
             rows = [dict(row) for row in summary['outputs'] if chosen is None or row['format'] in chosen]
             if not rows:
                 raise ValueError('The saved completion contains none of the selected formats.')
@@ -95,17 +97,28 @@ def export_results(service, identity, destination, *, formats=None, cancelled=la
                         if (regular(target).st_size != row['bytes']
                                 or digest_file(target, max_bytes=row['bytes'], cancelled=stopping) != row['sha256']):
                             raise ValueError('A transcript changed after its completion was checked.')
-                    receipt = dict(schema=SCHEMA, job_id=identity, protocol=summary['protocol'],
-                        run_id=summary['run_id'], completion_sha256=summary['completion_sha256'],
-                        job_config_sha256=summary['job_config_sha256'],
-                        runtime_manifest_sha256=summary['runtime_manifest_sha256'],
-                        model_sha256=summary['model_sha256'], historical=True,
-                        runtime_current_verified=False, outputs=rows)
+                    if is_remote:
+                        receipt = dict(schema='carr-remote-transcription-export/1', job_id=identity,
+                            protocol=summary['protocol'], run_id=summary['run_id'],
+                            completion_sha256=summary['completion_sha256'],
+                            definition_sha256=summary['definition_sha256'],
+                            profile_fingerprint=summary['profile_fingerprint'],
+                            request_sha256=summary['request_sha256'], historical=True,
+                            provider_current_verified=False, quality='NOT_QUALIFIED',
+                            billing=summary['billing'], outputs=rows)
+                    else:
+                        receipt = dict(schema=SCHEMA, job_id=identity, protocol=summary['protocol'],
+                            run_id=summary['run_id'], completion_sha256=summary['completion_sha256'],
+                            job_config_sha256=summary['job_config_sha256'],
+                            runtime_manifest_sha256=summary['runtime_manifest_sha256'],
+                            model_sha256=summary['model_sha256'], historical=True,
+                            runtime_current_verified=False, outputs=rows)
                     jobs.atomic_json(stage / 'transcription-export.json', receipt)
                     # Recheck source receipt/owned bytes while holding the same native guards.
                     after = service.completed(identity, cancelled=stopping)
+                    binding = 'definition_sha256' if is_remote else 'job_config_sha256'
                     if any(after.get(key) != summary.get(key) for key in
-                           ('run_id', 'completion_sha256', 'job_config_sha256', 'outputs')):
+                           ('run_id', 'completion_sha256', binding, 'outputs')):
                         raise ValueError('The accepted transcription changed during export.')
                     if _directory_identity(parent) != parent_identity:
                         raise ValueError('The selected export directory changed during copying.')
@@ -123,7 +136,8 @@ def export_results(service, identity, destination, *, formats=None, cancelled=la
                     published = True
                     result = dict(status='complete', path=str(destination), job_id=identity,
                         completion_sha256=summary['completion_sha256'], files=len(rows),
-                        historical=True, runtime_current_verified=False)
+                        historical=True, **({'provider_current_verified': False} if is_remote else
+                                            {'runtime_current_verified': False}))
                 finally:
                     if stage is not None and optional_present(stage):
                         try:

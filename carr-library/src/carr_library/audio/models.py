@@ -325,6 +325,33 @@ class Scene:
             raise ValueError('Invalid music cue.')
 
 
+MAX_MARKERS = 1024
+MAX_MARKER_LABEL = 256
+
+
+@dataclass(frozen=True)
+class Marker:
+    """Passive scene-relative metadata; it never adds audio or duration."""
+    id: str
+    scene_id: str
+    position: float
+    label: str
+
+    def __post_init__(self):
+        identity(self.id)
+        identity(self.scene_id)
+        number(self.position, 0, MAX_CLIP_SECONDS, 'Marker position')
+        text(self.label, 'Marker label', MAX_MARKER_LABEL)
+        if any(character in self.label for character in '\r\n\x85\u2028\u2029'):
+            raise ValueError('A marker label must fit on one line.')
+
+    @classmethod
+    def from_dict(cls, value):
+        if not isinstance(value, dict) or set(value) != {'id', 'scene_id', 'position', 'label'}:
+            raise ValueError('A marker requires exactly its identity, scene, position and label.')
+        return cls(**value)
+
+
 @dataclass(frozen=True)
 class ProductionPlan:
     title: str
@@ -339,6 +366,8 @@ class ProductionPlan:
     input_kind: str = 'script'
     master_effects: tuple[Effect, ...] = ()
     master_mix: float = 1.0
+    markers: tuple[Marker, ...] = ()
+    audio_schema_version: int | None = None
 
     def __post_init__(self):
         text(self.title, 'Project title', 500)
@@ -346,11 +375,23 @@ class ProductionPlan:
             raise ValueError('Choose explicit script or literal narration input.')
         text(self.original_script, 'Original script', 16 * 1024 * 1024, empty=True,
              allow_formfeed=self.input_kind == 'narration')
-        if type(self.schema_version) is not int or self.schema_version not in (1, 2, 3):
+        if type(self.schema_version) is not int or self.schema_version not in (1, 2, 3, 4):
             raise ValueError('Unsupported production project version.')
+        if self.schema_version == 4:
+            if (type(self.audio_schema_version) is not int
+                    or self.audio_schema_version not in (1, 2, 3)
+                    or self.input_kind != 'script'):
+                raise ValueError('Scene markers require structured script and an explicit audio schema version.')
+        elif self.markers or self.audio_schema_version is not None:
+            raise ValueError('Marker fields cannot be hidden in a legacy production project.')
+        if (not isinstance(self.markers, tuple) or len(self.markers) > MAX_MARKERS
+                or not all(isinstance(marker, Marker) for marker in self.markers)):
+            raise ValueError('Choose at most 1024 typed scene markers.')
+        if len({marker.id for marker in self.markers}) != len(self.markers):
+            raise ValueError('Marker identities must be unique across the project.')
         master_chain(self.master_effects)
         number(self.master_mix, 0, 1, 'Master dry/wet mix')
-        if self.schema_version < 3 and (self.master_effects or self.master_mix != 1):
+        if self.render_schema_version < 3 and (self.master_effects or self.master_mix != 1):
             raise ValueError('Master processing requires production project version three.')
         if not isinstance(self.roles, tuple) or not 1 <= len(self.roles) <= 64 or not all(isinstance(r, Role) for r in self.roles):
             raise ValueError('Choose one to sixty-four named roles.')
@@ -360,7 +401,7 @@ class ProductionPlan:
             raise ValueError('A production needs scenes.')
         if len({s.id for s in self.scenes}) != len(self.scenes):
             raise ValueError('Scene identities must be unique.')
-        if self.schema_version == 1 and any(scene.clips or scene.minimum_duration for scene in self.scenes):
+        if self.render_schema_version == 1 and any(scene.clips or scene.minimum_duration for scene in self.scenes):
             raise ValueError('Clip editing requires production project version two.')
         if len({clip.id for scene in self.scenes for clip in scene.clips}) != sum(len(scene.clips) for scene in self.scenes):
             raise ValueError('Clip identities must be unique across the project.')
@@ -387,8 +428,19 @@ class ProductionPlan:
             raise ValueError('Literal narration lines require narration input mode.')
         if self.output_format not in FORMATS or type(self.sample_rate) is not int or self.sample_rate not in SAMPLE_RATES:
             raise ValueError('Unsupported audio output format or sample rate.')
+        scene_ids = {scene.id for scene in self.scenes}
+        for marker in self.markers:
+            if marker.scene_id not in scene_ids:
+                raise ValueError('Every marker must refer to a current scene identity.')
+            if marker.position != round(marker.position * self.sample_rate) / self.sample_rate:
+                raise ValueError('Marker positions must align exactly with the project sample grid.')
         if type(self.export_stems) is not bool or type(self.disk_budget_bytes) is not int or self.disk_budget_bytes < 1024 ** 2:
             raise ValueError('Invalid stem selection or disk budget.')
+
+    @property
+    def render_schema_version(self):
+        """The audio contract carried by a metadata-only version-four plan."""
+        return self.audio_schema_version if self.schema_version == 4 else self.schema_version
 
     @property
     def source_sha256(self):
@@ -396,12 +448,15 @@ class ProductionPlan:
 
     def to_dict(self):
         data = asdict(self)
-        if self.schema_version < 3:
+        if self.schema_version < 4:
+            data.pop('markers')
+            data.pop('audio_schema_version')
+        if self.render_schema_version < 3:
             # Existing v1/v2 plan bytes and content-cache keys are unchanged.
             data.pop('master_effects')
             data.pop('master_mix')
         for scene, original in zip(data['scenes'], self.scenes):
-            if self.schema_version == 1:
+            if self.render_schema_version == 1:
                 # Preserve all existing saved-plan/cache fingerprints verbatim.
                 scene.pop('clips')
                 scene.pop('minimum_duration')
@@ -418,10 +473,25 @@ class ProductionPlan:
 
     @classmethod
     def _from_dict(cls, value):
-        value = _strict(value, ('schema_version', 'title', 'original_script', 'roles', 'scenes', 'output_format', 'sample_rate', 'export_stems', 'disk_budget_bytes', 'input_kind', 'master_effects', 'master_mix'), 'project')
+        value = _strict(value, ('schema_version', 'title', 'original_script', 'roles', 'scenes', 'output_format', 'sample_rate', 'export_stems', 'disk_budget_bytes', 'input_kind', 'master_effects', 'master_mix', 'markers', 'audio_schema_version'), 'project')
         version = value.get('schema_version', 1)
+        marker_fields = {'markers', 'audio_schema_version'}
+        if type(version) is not int or version not in (1, 2, 3, 4):
+            raise ValueError('Unsupported production project version.')
+        if version == 4:
+            if (not marker_fields <= value.keys() or type(value['markers']) not in (list, tuple)
+                    or len(value['markers']) > MAX_MARKERS
+                    or type(value['audio_schema_version']) is not int
+                    or value['audio_schema_version'] not in (1, 2, 3)):
+                raise ValueError('Version four requires bounded markers and an explicit audio schema version.')
+            audio_version = value['audio_schema_version']
+            markers = {'markers': tuple(Marker.from_dict(item) for item in value['markers'])}
+        else:
+            if marker_fields.intersection(value):
+                raise ValueError('Marker fields cannot be hidden in a legacy production project.')
+            audio_version, markers = version, {}
         master_fields = {'master_effects', 'master_mix'}
-        if version == 3:
+        if audio_version == 3:
             if (not master_fields <= value.keys() or type(value['master_effects']) not in (list, tuple)
                     or len(value['master_effects']) > 16):
                 raise ValueError('Version three requires an explicit bounded master chain and dry/wet mix.')
@@ -429,7 +499,7 @@ class ProductionPlan:
             raise ValueError('Master fields cannot be hidden in a legacy project version.')
         scenes = []
         for item in value['scenes']:
-            fields = ('id', 'title', 'events', 'music') + (('clips', 'minimum_duration') if version in (2, 3) else ())
+            fields = ('id', 'title', 'events', 'music') + (('clips', 'minimum_duration') if audio_version in (2, 3) else ())
             item = _strict(item, fields, 'scene')
             events = []
             for event in item['events']:
@@ -447,5 +517,5 @@ class ProductionPlan:
             scenes.append(Scene(item['id'], item['title'], tuple(events), music, clips,
                                 item.get('minimum_duration', 0.0)))
         master = ({'master_effects': tuple(Effect.from_dict(item) for item in value['master_effects'])}
-                  if version == 3 else {})
-        return cls(**{**value, **master, 'roles': tuple(Role.from_dict(r) for r in value['roles']), 'scenes': tuple(scenes)})
+                  if audio_version == 3 else {})
+        return cls(**{**value, **master, **markers, 'roles': tuple(Role.from_dict(r) for r in value['roles']), 'scenes': tuple(scenes)})

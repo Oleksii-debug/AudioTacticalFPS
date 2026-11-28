@@ -1,0 +1,483 @@
+name: CARR current Office and source mapping regressions
+
+on:
+  push:
+    branches: ['carr/ci-canonical-fixes-*', 'carr/ci-v3-feature-cohort-20261128', 'carr/v3-acceptance-*', 'carr-library', 'carr/ci-canonical-integrated-source-*']
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-canonical-regressions.yml
+  pull_request:
+    branches: ['carr-library']
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-canonical-regressions.yml
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-canonical-regressions-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: ${{ matrix.os }} current Office and XML source 207 and installed 207
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 130
+    # 3 + 5 + 2 + 20 + 45 + 45 + 2 + 3 = 125 minutes, with 5 minutes job reserve.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONIOENCODING: 'utf-8'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 3
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - name: Require exact reviewed source and all four case inventories
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          mkdir -p canonical-regression-results
+          git rev-parse HEAD > canonical-regression-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > canonical-regression-results/tested-tree.txt
+          python -I -B - <<'PY' | tee canonical-regression-results/before-source.json
+          import ast, hashlib, json, pathlib, tomllib
+          pins = json.loads(r'''{"src/carr_library/conversion/office.py":"789b362329970564229bc9dc669c57059953c28a","tests/conversion/test_office_selection.py":"b4e3cb9f06362d6f608fbfd0d26328adb36aecf4","src/carr_library/search/literal.py":"9e773a9159e86dc4695b8677d7eb7ee6c269fe2c","tests/search/test_literal_unicode_memory.py":"d14ad96454e8131437e17e42d20108394546c0bb","scripts/ci_check.py":"15738b819ab50549783667b1e15edcbcc379f674","src/carr_library/audio/jobs.py":"5aa752490ed875aaba4eda1d875d52cb26e3d7b8","scripts/prepare_current_office_runtime.py":"564ef966574c941058d995623a3fcc07f5e0f00f","scripts/current_office_acceptance.py":"2f246a57a9ed0dfe429719f4878ea18178c94e5e","src/carr_library/extract/document_formats_xml.py":"c7325055e72a2eee4961fb4644eb9d0ec1ed77ab","tests/extract/test_odf_empty_page_variants.py":"e91bd8b09bd74fefcd20db4bbaea6ccb0656268c","pyproject.toml":"e678975ba2914ffa73bd719c505fd26a4cd22f0f","src/carr_library/audio/capture_process.py":"28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf","tests/audio/test_capture_ownership.py":"48eaf1382351371f89185a17bfef93a2ebb03cb1"}''')
+          names = json.loads(r'''{"tests/conversion/test_office_selection.py":["test_selected_inventory_checks_fixed_installed_filter_without_executing","test_queued_selection_refuses_new_authority_before_worker","test_snapshot_rechecks_earlier_component_after_last_hash","test_worker_admission_refuses_changed_or_incomplete_inventory","test_fixed_adapter_rejects_false_format_before_runtime_admission","test_expired_deadline_never_spawns_a_native_process","test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration","test_staging_budget_and_lookup_failures_cannot_report_complete","test_profile_is_per_operation_and_disables_active_content_and_external_updates","test_live_office_staging_observes_actual_held_files_without_cached_size","test_live_office_staging_keeps_actual_alias_type_and_parent_refusals","test_live_office_metadata_errors_propagate_once_and_close_owned_handles","test_live_office_staging_rechecks_actual_root_and_parent_identity","test_live_office_staging_keeps_existing_finite_budgets","test_office_run_retains_strict_audit_after_actual_native_child_exit","test_live_stage_directory_disappearance_requires_actual_missing_metadata","test_live_stage_normalization_never_reinterprets_other_or_present_path_refusals","test_live_stage_missing_confirmation_preserves_actual_lookup_errors","test_live_stage_disappearance_rechecks_the_current_existing_ancestor","test_missing_stage_root_is_never_an_optional_transient_directory","test_reappeared_stage_directory_cannot_reuse_an_earlier_absence","test_actual_child_exit_keeps_missing_directory_refusal_in_the_final_audit","test_live_stage_handles_real_nested_ancestor_removal_after_its_first_stat","test_live_nested_ancestor_normalization_keeps_exact_other_refusal_objects","test_reappeared_nested_ancestor_cannot_reuse_its_confirmed_absence"],"tests/search/test_literal_unicode_memory.py":["test_long_unicode_native_trigram_preserves_source_exact_spans","test_compact_unicode_mapping_matches_existing_cluster_oracle","test_compact_mapping_does_not_accept_partial_casefold_or_combining_cluster","test_long_unicode_mapping_cancels_during_cluster_scan","test_excerpt_reverse_map_keeps_compact_boundaries_and_cancellation","test_real_app_long_unicode_copy_context_and_scope","test_bulk_ascii_runs_match_all_boundaries","test_bulk_ascii_runs_keep_checkpoints_and_bounded_work","test_bulk_ascii_runs_keep_mark_cluster_edges","test_bulk_ascii_runs_keep_validation_and_stop","test_ascii_runs_keep_current_pagination_source_authority_and_cleanup"],"tests/extract/test_odf_empty_page_variants.py":["test_real_empty_disabled_variants_preserve_visible_source_and_review_status","test_populated_or_even_structurally_nonempty_disabled_variants_remain_refused","test_additional_visibility_or_foreign_authority_is_not_an_empty_variant_exception","test_same_empty_tag_cannot_bypass_the_declared_style_ancestry","test_empty_style_variants_never_admit_actual_hidden_or_active_body_content","test_populated_regular_header_or_footer_is_never_an_empty_exception","test_actual_style_prepass_preserves_original_cancellation_and_allows_a_fresh_retry","test_nonwhitespace_tail_is_not_silently_classified_as_an_empty_page_variant","test_observed_empty_regular_page_parts_preserve_exact_visible_source_and_warning","test_regular_page_parts_keep_structural_attribute_ancestry_and_tail_refusals"],"tests/audio/test_capture_ownership.py":["test_real_owned_stop_delivers_only_fixed_quit_command","test_explicit_diagnostic_exit_preserves_exit_code_and_does_not_bypass_budget","test_ambient_ffreport_is_removed_without_mutating_selected_environment","test_runner_retains_failed_cleanup_and_delivers_quiescence_callback","test_retained_state_lock_releases_only_after_cross_thread_quiescence","test_failed_native_cleanup_keeps_unconfirmed_job_handle","test_job_cleanup_waits_for_signaled_handles_and_recaptures_a_late_child","test_job_cleanup_never_terminates_a_recycled_pid_outside_its_private_job","test_exit_racing_termination_still_requires_a_bounded_signaled_handle","test_owned_handle_survives_accounting_removal_and_a_timed_out_wait","test_cleanup_callbacks_do_not_erase_quiescence_or_skip_other_callbacks","test_reader_thread_admission_failure_still_reaps_actual_child","test_both_ambient_diagnostic_writers_are_removed_without_mutating_environment","test_shared_owner_discard_mode_requires_no_drain_thread_on_windows","test_shared_owner_rejects_implicit_or_unowned_standard_handles","test_explicit_streams_keep_caller_ownership_and_require_readonly_input","test_native_shared_owner_uses_only_explicit_caller_streams","test_shared_owner_never_combines_interactive_and_file_input","test_real_disappearing_staging_directory_keeps_owned_child_and_remaining_output","test_staging_enumeration_never_converts_other_failures_or_present_paths_to_absence","test_genuine_staging_disappearance_does_not_bypass_other_watched_budgets"]}''')
+          for name, expected in pins.items():
+              path = pathlib.Path(name)
+              raw = path.read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+              if path.suffix == '.py':
+                  compile(raw, name, 'exec')
+          for name, expected in names.items():
+              actual = [node.name for node in ast.parse(pathlib.Path(name).read_text(encoding='utf-8')).body
+                        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith('test_')]
+              assert actual == expected, (name, actual)
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          packaged = declared_source()
+          print(json.dumps({'status': 'PASS', 'pins': pins, 'required_functions': names,
+                            'declared_python_count': len(packaged), 'packaged_source': packaged}, sort_keys=True))
+          PY
+
+      - name: Install this exact application with its test dependencies
+        id: runtime
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python -m pip install '.[test]'
+          python -m pip check
+          python -m pip list --format=json > canonical-regression-results/installed-packages.json
+      - name: Require all four complete source suites and 207 cases
+        id: source
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 tests/conversion/test_office_selection.py tests/search/test_literal_unicode_memory.py tests/extract/test_odf_empty_page_variants.py tests/audio/test_capture_ownership.py 2>&1 | tee canonical-regression-results/source.txt
+      - name: Require all four isolated installed suites and 207 cases
+        id: installed
+        timeout-minutes: 45
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B scripts/ci_check.py --installed --jobs 1 tests/conversion/test_office_selection.py tests/search/test_literal_unicode_memory.py tests/extract/test_odf_empty_page_variants.py tests/audio/test_capture_ownership.py 2>&1 | tee canonical-regression-results/installed.txt
+      - name: Require 207 cases per mode and unchanged reviewed source
+        timeout-minutes: 2
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' | tee canonical-regression-results/verdict.json
+          import hashlib, json, pathlib, re, tomllib
+          root = pathlib.Path('canonical-regression-results')
+          before = json.loads((root / 'before-source.json').read_text(encoding='utf-8'))
+          expected = json.loads(r'''{"tests/conversion/test_office_selection.py":68,"tests/search/test_literal_unicode_memory.py":30,"tests/extract/test_odf_empty_page_variants.py":69,"tests/audio/test_capture_ownership.py":40}''')
+          assert len(expected) == 4 and sum(expected.values()) == 207
+          results = {}
+          for mode in ('source', 'installed'):
+              raw = (root / (mode + '.txt')).read_bytes()
+              assert len(raw) <= 16 * 1024**2
+              text = raw.decode('utf-8', 'strict')
+              rows = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\d.]+)\r?$', text, re.M)
+              assert len(rows) == 4 and {name: int(count) for name, count, _ in rows} == expected, (mode, rows)
+              assert text.count('Required suites complete: 4; passed=4; failed=0') == 1
+              if mode == 'installed':
+                  identity_rows = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\d+) declared Python files\r?$', text, re.M)
+                  assert len(identity_rows) == 4 and all(int(value) == before['declared_python_count'] for value in identity_rows), identity_rows
+              results[mode] = [{'suite': name, 'passed': int(count), 'elapsed_seconds': float(seconds)} for name, count, seconds in rows]
+          for name, expected_blob in before['pins'].items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected_blob, name
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          assert declared_source() == before['packaged_source'], 'Declared packaged Python changed during acceptance'
+          print(json.dumps({'status': 'PASS', 'results': results, 'source_unchanged': True,
+                            'declared_python_count': before['declared_python_count'],
+                            'native_converters': 'SEPARATE_JOB',
+                            'physical_audio': 'NOT_RUN', 'nvda': 'NOT_RUN'}, sort_keys=True))
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        timeout-minutes: 3
+        with:
+          name: carr-canonical-regressions-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/canonical-regression-results/tested-commit.txt
+            carr-library/canonical-regression-results/tested-tree.txt
+            carr-library/canonical-regression-results/before-source.json
+            carr-library/canonical-regression-results/installed-packages.json
+            carr-library/canonical-regression-results/source.txt
+            carr-library/canonical-regression-results/installed.txt
+            carr-library/canonical-regression-results/verdict.json
+          if-no-files-found: error
+          retention-days: 7
+
+
+  office-native:
+    name: Windows actual selected LibreOffice through current owners
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONIOENCODING: 'utf-8'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Require exact reviewed current source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+          mkdir -p office-native-results
+          git rev-parse HEAD > office-native-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > office-native-results/tested-tree.txt
+          python -I -B - <<'PY' | tee office-native-results/before-source.json
+          import ast, hashlib, json, pathlib
+          pins = json.loads(r'''{"src/carr_library/conversion/office.py":"789b362329970564229bc9dc669c57059953c28a","tests/conversion/test_office_selection.py":"b4e3cb9f06362d6f608fbfd0d26328adb36aecf4","src/carr_library/search/literal.py":"9e773a9159e86dc4695b8677d7eb7ee6c269fe2c","tests/search/test_literal_unicode_memory.py":"d14ad96454e8131437e17e42d20108394546c0bb","scripts/ci_check.py":"15738b819ab50549783667b1e15edcbcc379f674","src/carr_library/audio/jobs.py":"5aa752490ed875aaba4eda1d875d52cb26e3d7b8","scripts/prepare_current_office_runtime.py":"564ef966574c941058d995623a3fcc07f5e0f00f","scripts/current_office_acceptance.py":"2f246a57a9ed0dfe429719f4878ea18178c94e5e","src/carr_library/extract/document_formats_xml.py":"c7325055e72a2eee4961fb4644eb9d0ec1ed77ab","tests/extract/test_odf_empty_page_variants.py":"e91bd8b09bd74fefcd20db4bbaea6ccb0656268c","pyproject.toml":"e678975ba2914ffa73bd719c505fd26a4cd22f0f","src/carr_library/audio/capture_process.py":"28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf","tests/audio/test_capture_ownership.py":"48eaf1382351371f89185a17bfef93a2ebb03cb1"}''')
+          names = json.loads(r'''{"tests/conversion/test_office_selection.py":["test_selected_inventory_checks_fixed_installed_filter_without_executing","test_queued_selection_refuses_new_authority_before_worker","test_snapshot_rechecks_earlier_component_after_last_hash","test_worker_admission_refuses_changed_or_incomplete_inventory","test_fixed_adapter_rejects_false_format_before_runtime_admission","test_expired_deadline_never_spawns_a_native_process","test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration","test_staging_budget_and_lookup_failures_cannot_report_complete","test_profile_is_per_operation_and_disables_active_content_and_external_updates","test_live_office_staging_observes_actual_held_files_without_cached_size","test_live_office_staging_keeps_actual_alias_type_and_parent_refusals","test_live_office_metadata_errors_propagate_once_and_close_owned_handles","test_live_office_staging_rechecks_actual_root_and_parent_identity","test_live_office_staging_keeps_existing_finite_budgets","test_office_run_retains_strict_audit_after_actual_native_child_exit","test_live_stage_directory_disappearance_requires_actual_missing_metadata","test_live_stage_normalization_never_reinterprets_other_or_present_path_refusals","test_live_stage_missing_confirmation_preserves_actual_lookup_errors","test_live_stage_disappearance_rechecks_the_current_existing_ancestor","test_missing_stage_root_is_never_an_optional_transient_directory","test_reappeared_stage_directory_cannot_reuse_an_earlier_absence","test_actual_child_exit_keeps_missing_directory_refusal_in_the_final_audit","test_live_stage_handles_real_nested_ancestor_removal_after_its_first_stat","test_live_nested_ancestor_normalization_keeps_exact_other_refusal_objects","test_reappeared_nested_ancestor_cannot_reuse_its_confirmed_absence"],"tests/search/test_literal_unicode_memory.py":["test_long_unicode_native_trigram_preserves_source_exact_spans","test_compact_unicode_mapping_matches_existing_cluster_oracle","test_compact_mapping_does_not_accept_partial_casefold_or_combining_cluster","test_long_unicode_mapping_cancels_during_cluster_scan","test_excerpt_reverse_map_keeps_compact_boundaries_and_cancellation","test_real_app_long_unicode_copy_context_and_scope","test_bulk_ascii_runs_match_all_boundaries","test_bulk_ascii_runs_keep_checkpoints_and_bounded_work","test_bulk_ascii_runs_keep_mark_cluster_edges","test_bulk_ascii_runs_keep_validation_and_stop","test_ascii_runs_keep_current_pagination_source_authority_and_cleanup"],"tests/extract/test_odf_empty_page_variants.py":["test_real_empty_disabled_variants_preserve_visible_source_and_review_status","test_populated_or_even_structurally_nonempty_disabled_variants_remain_refused","test_additional_visibility_or_foreign_authority_is_not_an_empty_variant_exception","test_same_empty_tag_cannot_bypass_the_declared_style_ancestry","test_empty_style_variants_never_admit_actual_hidden_or_active_body_content","test_populated_regular_header_or_footer_is_never_an_empty_exception","test_actual_style_prepass_preserves_original_cancellation_and_allows_a_fresh_retry","test_nonwhitespace_tail_is_not_silently_classified_as_an_empty_page_variant","test_observed_empty_regular_page_parts_preserve_exact_visible_source_and_warning","test_regular_page_parts_keep_structural_attribute_ancestry_and_tail_refusals"],"tests/audio/test_capture_ownership.py":["test_real_owned_stop_delivers_only_fixed_quit_command","test_explicit_diagnostic_exit_preserves_exit_code_and_does_not_bypass_budget","test_ambient_ffreport_is_removed_without_mutating_selected_environment","test_runner_retains_failed_cleanup_and_delivers_quiescence_callback","test_retained_state_lock_releases_only_after_cross_thread_quiescence","test_failed_native_cleanup_keeps_unconfirmed_job_handle","test_job_cleanup_waits_for_signaled_handles_and_recaptures_a_late_child","test_job_cleanup_never_terminates_a_recycled_pid_outside_its_private_job","test_exit_racing_termination_still_requires_a_bounded_signaled_handle","test_owned_handle_survives_accounting_removal_and_a_timed_out_wait","test_cleanup_callbacks_do_not_erase_quiescence_or_skip_other_callbacks","test_reader_thread_admission_failure_still_reaps_actual_child","test_both_ambient_diagnostic_writers_are_removed_without_mutating_environment","test_shared_owner_discard_mode_requires_no_drain_thread_on_windows","test_shared_owner_rejects_implicit_or_unowned_standard_handles","test_explicit_streams_keep_caller_ownership_and_require_readonly_input","test_native_shared_owner_uses_only_explicit_caller_streams","test_shared_owner_never_combines_interactive_and_file_input","test_real_disappearing_staging_directory_keeps_owned_child_and_remaining_output","test_staging_enumeration_never_converts_other_failures_or_present_paths_to_absence","test_genuine_staging_disappearance_does_not_bypass_other_watched_budgets"]}''')
+          for name, expected in pins.items():
+              path = pathlib.Path(name)
+              raw = path.read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+              if path.suffix == '.py':
+                  compile(raw, name, 'exec')
+          for name, expected in names.items():
+              actual = [node.name for node in ast.parse(pathlib.Path(name).read_text(encoding='utf-8')).body
+                        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith('test_')]
+              assert actual == expected, (name, actual)
+          print(json.dumps({'status': 'PASS', 'pins': pins, 'required_functions': names}, sort_keys=True))
+          PY
+      - name: Install this exact application before native network isolation
+        id: runtime
+        run: |
+          set -euo pipefail
+          python -m pip install '.[test]'
+          python -m pip check
+          python -m pip list --format=json > office-native-results/installed-packages.json
+      - name: Acquire and administratively extract the one pinned public LibreOffice runtime
+        id: acquisition
+        run: |
+          set -euo pipefail
+          python -I -B scripts/prepare_current_office_runtime.py --root "$RUNNER_TEMP/carr-current-office-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --receipt office-native-results/runtime.json 2>&1 | tee office-native-results/acquisition.txt
+      - name: Block outbound networking for the actual Python and LibreOffice executables
+        id: firewall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prefix = "CARR-current-office-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          $receipt = Get-Content -LiteralPath 'office-native-results/runtime.json' -Raw | ConvertFrom-Json
+          if ($receipt.status -ne 'PASS') { throw 'Pinned runtime acquisition did not pass.' }
+          $python = (& python -I -B -c "import sys; print(sys.executable)").Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $program = Split-Path -Parent $receipt.selected
+          $executables = @($python, $receipt.selected, (Join-Path $program 'soffice.exe'), (Join-Path $program 'soffice.bin'))
+          $profilesBefore = @(Get-NetFirewallProfile -ErrorAction Stop | Sort-Object Name | ForEach-Object { [ordered]@{Name=[string]$_.Name; Enabled=[string]$_.Enabled} })
+          if ($profilesBefore.Count -ne 3 -or @(Compare-Object @('Domain','Private','Public') @($profilesBefore | ForEach-Object { $_.Name })).Count -ne 0) { throw 'The complete firewall profile inventory is required.' }
+          [ordered]@{profiles=$profilesBefore} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath 'office-native-results/firewall-profiles-before.json' -Encoding utf8
+          Set-NetFirewallProfile -Profile Domain, Private, Public -Enabled True -ErrorAction Stop
+          $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+          if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Native acceptance requires all firewall profiles enabled.' }
+          $observed = @()
+          for ($index = 0; $index -lt $executables.Count; $index++) {
+            $binary = [IO.Path]::GetFullPath($executables[$index])
+            if (-not (Test-Path -LiteralPath $binary -PathType Leaf)) { throw 'A required native executable is absent.' }
+            $name = "$prefix-$index"
+            New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Profile Any -Program $binary -RemoteAddress Any -Enabled True | Out-Null
+            $rule = Get-NetFirewallRule -PolicyStore ActiveStore -Name $name -ErrorAction Stop
+            $application = $rule | Get-NetFirewallApplicationFilter
+            $addresses = $rule | Get-NetFirewallAddressFilter
+            if ($rule.Enabled -ne 'True' -or $rule.Direction -ne 'Outbound' -or $rule.Action -ne 'Block' -or $application.Program -ne $binary -or @($addresses.RemoteAddress).Count -ne 1 -or $addresses.RemoteAddress -ne 'Any') { throw 'The exact executable outbound rule was not observed.' }
+            $observed += [ordered]@{name=$name; program=$binary; action='Block'; direction='Outbound'; remote='Any'; enabled=$true}
+          }
+          if ($observed.Count -ne 4) { throw 'The native executable firewall inventory differs.' }
+          [ordered]@{schema='carr-current-office-firewall/1'; status='ACTIVE'; profiles_enabled=$true; rules=$observed} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath 'office-native-results/firewall-active.json' -Encoding utf8
+      - name: Require real source conversions of all five selected LibreOffice formats
+        id: native_source
+        if: ${{ !cancelled() && steps.firewall.outcome == 'success' }}
+        env:
+          CARR_OFFICE_MODE: source
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' 2>&1 | tee office-native-results/source.txt
+          import hashlib, importlib.util, json, os, pathlib, sys
+          root = pathlib.Path.cwd()
+          mode = os.environ['CARR_OFFICE_MODE']
+          assert mode in ('source', 'installed')
+          results = root / 'office-native-results'
+          before = json.loads((results / 'before-source.json').read_text(encoding='utf-8'))
+          for name, expected in before['pins'].items():
+              raw = (root / name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+          runtime = json.loads((results / 'runtime.json').read_text(encoding='utf-8'))
+          assert runtime['status'] == 'PASS' and runtime['schema'] == 'carr-current-office-runtime/1'
+          ci_path = root / 'scripts/ci_check.py'
+          spec = importlib.util.spec_from_file_location('_ci_current_office', ci_path)
+          ci = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = ci
+          spec.loader.exec_module(ci)
+          report = results / (mode + '.json')
+          assert not report.exists()
+          command = [sys.executable, '-I', '-B',
+                     str(root / 'scripts/current_office_acceptance.py'),
+                     '--office', runtime['selected'], '--source-root', str(root / 'src'),
+                     '--mode', mode, '--report', str(report)]
+          code = ci._run_test_process(command, env=dict(os.environ), cwd=root, timeout=900)
+          if code:
+              # The exact helper already creates a bounded data-only report.
+              # Preserve the failed child exit while exposing its stored cause.
+              try:
+                  diagnostic_raw = report.read_bytes()
+                  assert len(diagnostic_raw) <= 256 * 1024
+                  failure = json.loads(diagnostic_raw.decode('utf-8', 'strict'))
+                  fields = ('schema', 'result', 'mode', 'stage', 'checks', 'error',
+                            'cleanup_errors', 'verification_errors', 'native_owners',
+                            'xls_intermediate_diagnostic')
+                  diagnostic = {key: failure[key] for key in fields if key in failure}
+                  diagnostic['child_exit'] = code
+                  diagnostic['report_sha256'] = hashlib.sha256(diagnostic_raw).hexdigest()
+                  print('CURRENT_OFFICE_FAILURE ' + json.dumps(diagnostic, ensure_ascii=True), flush=True)
+              except Exception as diagnostic_error:
+                  print(json.dumps({'child_exit': code, 'diagnostic_read_error':
+                      type(diagnostic_error).__name__, 'message': str(diagnostic_error)[:2000]},
+                      ensure_ascii=True), flush=True)
+              raise SystemExit(code)
+          assert report.stat().st_size <= 256 * 1024
+          result = json.loads(report.read_text(encoding='utf-8'))
+          assert result['result'] == 'PASS' and result['schema'] == 'carr-current-office-acceptance/1'
+          assert result['mode'] == mode and result['stage'] == 'complete'
+          assert [row['format'] for row in result['formats']] == ['.doc', '.ppt', '.xls', '.wpd', '.pdb']
+          assert all(row['result'] == 'PASS' and row['original_before'] == row['original_after'] for row in result['formats'])
+          required = json.loads(r'''["source_modules_before","loaded_modules_before","selected_runtime_before","selected_runtime_version","actual_binary_fixture_doc","actual_binary_fixture_ppt","actual_binary_fixture_xls","synthetic_wpd_bytes","synthetic_pdb_bytes","conversion_doc","conversion_ppt","conversion_xls","conversion_wpd","conversion_pdb","native_owner_settlement","resource_leases_released","selected_runtime_after","source_modules_after","loaded_modules_after","temporary_files_removed"]''')
+          assert len(result['checks']) == len(set(result['checks'])) == 20 and set(result['checks']) == set(required)
+          assert len(result['native_owners']) == 9 and all(row['constructed'] and row['returncode'] == 0
+              and row['actual_job_and_process_handles_closed'] and row['diagnostic_streams_closed']
+              for row in result['native_owners'])
+          assert len(result['source_modules_before']) == len(result['loaded_modules_before']) == 28
+          assert result['source_modules_before'] == result['source_modules_after']
+          assert result['loaded_modules_before'] == result['loaded_modules_after']
+          assert not result['broker_after']['leases']
+          assert result['qualification'] == {'gui': 'NOT_RUN', 'nvda': 'NOT_RUN',
+              'arbitrary_document_fidelity': 'NOT_QUALIFIED', 'quotation': 'NOT_QUALIFIED',
+              'operating_system_sandbox': 'NOT_CLAIMED'}
+          for name, expected in before['pins'].items():
+              raw = (root / name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+          print(json.dumps({'status': 'PASS', 'mode': mode, 'current_owner_quiet': True,
+                            'source_unchanged': True, 'report_sha256': hashlib.sha256(report.read_bytes()).hexdigest()}))
+          PY
+      - name: Require real isolated installed conversions of all five selected LibreOffice formats
+        id: native_installed
+        if: ${{ !cancelled() && steps.firewall.outcome == 'success' }}
+        env:
+          CARR_OFFICE_MODE: installed
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' 2>&1 | tee office-native-results/installed.txt
+          import hashlib, importlib.util, json, os, pathlib, sys
+          root = pathlib.Path.cwd()
+          mode = os.environ['CARR_OFFICE_MODE']
+          assert mode in ('source', 'installed')
+          results = root / 'office-native-results'
+          before = json.loads((results / 'before-source.json').read_text(encoding='utf-8'))
+          for name, expected in before['pins'].items():
+              raw = (root / name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+          runtime = json.loads((results / 'runtime.json').read_text(encoding='utf-8'))
+          assert runtime['status'] == 'PASS' and runtime['schema'] == 'carr-current-office-runtime/1'
+          ci_path = root / 'scripts/ci_check.py'
+          spec = importlib.util.spec_from_file_location('_ci_current_office', ci_path)
+          ci = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = ci
+          spec.loader.exec_module(ci)
+          report = results / (mode + '.json')
+          assert not report.exists()
+          command = [sys.executable, '-I', '-B',
+                     str(root / 'scripts/current_office_acceptance.py'),
+                     '--office', runtime['selected'], '--source-root', str(root / 'src'),
+                     '--mode', mode, '--report', str(report)]
+          code = ci._run_test_process(command, env=dict(os.environ), cwd=root, timeout=900)
+          if code:
+              # The exact helper already creates a bounded data-only report.
+              # Preserve the failed child exit while exposing its stored cause.
+              try:
+                  diagnostic_raw = report.read_bytes()
+                  assert len(diagnostic_raw) <= 256 * 1024
+                  failure = json.loads(diagnostic_raw.decode('utf-8', 'strict'))
+                  fields = ('schema', 'result', 'mode', 'stage', 'checks', 'error',
+                            'cleanup_errors', 'verification_errors', 'native_owners',
+                            'xls_intermediate_diagnostic')
+                  diagnostic = {key: failure[key] for key in fields if key in failure}
+                  diagnostic['child_exit'] = code
+                  diagnostic['report_sha256'] = hashlib.sha256(diagnostic_raw).hexdigest()
+                  print('CURRENT_OFFICE_FAILURE ' + json.dumps(diagnostic, ensure_ascii=True), flush=True)
+              except Exception as diagnostic_error:
+                  print(json.dumps({'child_exit': code, 'diagnostic_read_error':
+                      type(diagnostic_error).__name__, 'message': str(diagnostic_error)[:2000]},
+                      ensure_ascii=True), flush=True)
+              raise SystemExit(code)
+          assert report.stat().st_size <= 256 * 1024
+          result = json.loads(report.read_text(encoding='utf-8'))
+          assert result['result'] == 'PASS' and result['schema'] == 'carr-current-office-acceptance/1'
+          assert result['mode'] == mode and result['stage'] == 'complete'
+          assert [row['format'] for row in result['formats']] == ['.doc', '.ppt', '.xls', '.wpd', '.pdb']
+          assert all(row['result'] == 'PASS' and row['original_before'] == row['original_after'] for row in result['formats'])
+          required = json.loads(r'''["source_modules_before","loaded_modules_before","selected_runtime_before","selected_runtime_version","actual_binary_fixture_doc","actual_binary_fixture_ppt","actual_binary_fixture_xls","synthetic_wpd_bytes","synthetic_pdb_bytes","conversion_doc","conversion_ppt","conversion_xls","conversion_wpd","conversion_pdb","native_owner_settlement","resource_leases_released","selected_runtime_after","source_modules_after","loaded_modules_after","temporary_files_removed"]''')
+          assert len(result['checks']) == len(set(result['checks'])) == 20 and set(result['checks']) == set(required)
+          assert len(result['native_owners']) == 9 and all(row['constructed'] and row['returncode'] == 0
+              and row['actual_job_and_process_handles_closed'] and row['diagnostic_streams_closed']
+              for row in result['native_owners'])
+          assert len(result['source_modules_before']) == len(result['loaded_modules_before']) == 28
+          assert result['source_modules_before'] == result['source_modules_after']
+          assert result['loaded_modules_before'] == result['loaded_modules_after']
+          assert not result['broker_after']['leases']
+          assert result['qualification'] == {'gui': 'NOT_RUN', 'nvda': 'NOT_RUN',
+              'arbitrary_document_fidelity': 'NOT_QUALIFIED', 'quotation': 'NOT_QUALIFIED',
+              'operating_system_sandbox': 'NOT_CLAIMED'}
+          for name, expected in before['pins'].items():
+              raw = (root / name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+          print(json.dumps({'status': 'PASS', 'mode': mode, 'current_owner_quiet': True,
+                            'source_unchanged': True, 'report_sha256': hashlib.sha256(report.read_bytes()).hexdigest()}))
+          PY
+      - name: Verify native policy, remove owned rules and restore original profiles
+        if: always()
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $prefix = "CARR-current-office-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+          $failures = [System.Collections.Generic.List[string]]::new()
+          $active = @()
+          if (Test-Path -LiteralPath 'office-native-results/firewall-active.json') {
+            try {
+              $profiles = @(Get-NetFirewallProfile -ErrorAction Stop)
+              if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'A native firewall profile stopped being enabled.' }
+              $expected = (Get-Content -LiteralPath 'office-native-results/firewall-active.json' -Raw | ConvertFrom-Json).rules
+              foreach ($item in $expected) {
+                $rule = Get-NetFirewallRule -PolicyStore ActiveStore -Name $item.name -ErrorAction Stop
+                $application = $rule | Get-NetFirewallApplicationFilter
+                $addresses = $rule | Get-NetFirewallAddressFilter
+                if ($rule.Enabled -ne 'True' -or $rule.Direction -ne 'Outbound' -or $rule.Action -ne 'Block' -or $application.Program -ne $item.program -or @($addresses.RemoteAddress).Count -ne 1 -or $addresses.RemoteAddress -ne 'Any') { throw 'An actual executable network rule changed during native acceptance.' }
+                $active += [ordered]@{name=$rule.Name; enabled=$true; program=$application.Program; action='Block'}
+              }
+              if ($active.Count -ne 4) { throw 'The final actual firewall inventory differs.' }
+            } catch { $failures.Add($_.Exception.Message) }
+          }
+          $rules = @(Get-NetFirewallRule -Name "$prefix-*" -ErrorAction SilentlyContinue)
+          foreach ($rule in $rules) {
+            try {
+              if (-not $rule.Name.StartsWith("$prefix-")) { throw 'Foreign rule in owned cleanup.' }
+              Remove-NetFirewallRule -Name $rule.Name -ErrorAction Stop
+            } catch { $failures.Add($_.Exception.Message) }
+          }
+          if (@(Get-NetFirewallRule -Name "$prefix-*" -ErrorAction SilentlyContinue).Count -ne 0) { $failures.Add('An owned firewall rule remains.') }
+          $restored = @()
+          if (Test-Path -LiteralPath 'office-native-results/firewall-profiles-before.json') {
+            try {
+              $saved = (Get-Content -LiteralPath 'office-native-results/firewall-profiles-before.json' -Raw | ConvertFrom-Json).profiles
+              if ($saved.Count -ne 3 -or @(Compare-Object @('Domain','Private','Public') @($saved | ForEach-Object { $_.Name })).Count -ne 0) { throw 'Saved firewall profile inventory differs.' }
+              foreach ($profile in $saved) {
+                try {
+                  Set-NetFirewallProfile -Profile $profile.Name -Enabled $profile.Enabled -ErrorAction Stop
+                  $after = Get-NetFirewallProfile -Name $profile.Name -ErrorAction Stop
+                  if ([string]$after.Enabled -ne $profile.Enabled) { throw 'Original firewall profile was not restored.' }
+                  $restored += [ordered]@{Name=$profile.Name; Enabled=[string]$after.Enabled}
+                } catch { $failures.Add($_.Exception.Message) }
+              }
+            } catch { $failures.Add($_.Exception.Message) }
+          }
+          New-Item -ItemType Directory -Path 'office-native-results' -Force | Out-Null
+          [ordered]@{status=$(if ($failures.Count -eq 0) {'PASS'} else {'FAIL'}); observed_before_removal=$active; restored_profiles=$restored; remaining=@(Get-NetFirewallRule -Name "$prefix-*" -ErrorAction SilentlyContinue).Count; failures=$failures.ToArray()} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath 'office-native-results/firewall-cleanup.json' -Encoding utf8
+          if ($failures.Count -ne 0) { throw 'Native network policy or owned cleanup did not pass.' }
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: carr-current-office-native-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: carr-library/office-native-results/
+          if-no-files-found: error
+          retention-days: 7

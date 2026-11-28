@@ -261,3 +261,299 @@ def test_invalid_source_tree_is_rejected_before_native_loading(tmp_path, monkeyp
     assert report['status'] == 'FAIL'
     assert report['failed_component'] == 'installation manifest'
     assert not events
+
+
+def word_bundle(tmp_path):
+    manifest = bundle(tmp_path)
+    manifest['files'][native_checks.WORD_WHEEL] = native_checks.WORD_SHA256
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    return manifest
+
+
+def test_full_word_client_import_uses_sealed_pin_without_querying_word(tmp_path, monkeypatch):
+    word_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events)
+    original = native_checks.import_module
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Installation queried or started Microsoft Word.')
+
+    def load(name):
+        if name == 'comtypes':
+            events.append(name)
+            return SimpleNamespace(__version__='1.5.0')
+        if name == 'comtypes.client':
+            events.append(name)
+            return SimpleNamespace(GetActiveObject=forbidden, CreateObject=forbidden)
+        return original(name)
+
+    monkeypatch.setattr(native_checks, 'import_module', load)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'PASS'
+    assert events[-2:] == ['comtypes', 'comtypes.client']
+    assert report['word'] == {'status': 'PASS', 'version': '1.5.0',
+                               'application': 'NOT_RUN', 'user_document': 'NOT_RUN'}
+    assert report['checks'][-1] == 'Word COM client import'
+
+
+@pytest.mark.parametrize('kind', ['changed-hash', 'foreign-version', 'case-alias', 'duplicate-wheel'])
+def test_unreviewed_word_wheel_refuses_before_com_import(tmp_path, monkeypatch, kind):
+    manifest = word_bundle(tmp_path)
+    if kind == 'changed-hash':
+        manifest['files'][native_checks.WORD_WHEEL] = 'f' * 64
+    elif kind == 'foreign-version':
+        del manifest['files'][native_checks.WORD_WHEEL]
+        manifest['files']['wheelhouse/comtypes-9.0-py3-none-any.whl'] = native_checks.WORD_SHA256
+    elif kind == 'case-alias':
+        del manifest['files'][native_checks.WORD_WHEEL]
+        manifest['files'][native_checks.WORD_WHEEL.replace('comtypes', 'COMTYPES')] = native_checks.WORD_SHA256
+    else:
+        manifest['files']['wheelhouse/comtypes-1.4.0-py3-none-any.whl'] = 'e' * 64
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['word']['status'] == 'FAIL'
+    assert report['failed_component'] == 'Word COM client import'
+    assert not any(name in events for name in ('comtypes', 'comtypes.client'))
+    assert report['word']['application'] == report['word']['user_document'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('kind', ['missing-runtime', 'wrong-version', 'missing-client'])
+def test_full_word_import_failure_never_becomes_installation_ready(tmp_path, monkeypatch, kind):
+    word_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events)
+    original = native_checks.import_module
+
+    def load(name):
+        if name == 'comtypes':
+            events.append(name)
+            if kind == 'missing-runtime':
+                raise ImportError('The admitted COM client is absent.')
+            return SimpleNamespace(__version__='9.0' if kind == 'wrong-version' else '1.5.0')
+        if name == 'comtypes.client':
+            events.append(name)
+            raise ImportError('The admitted COM client entrypoint is absent.')
+        return original(name)
+
+    monkeypatch.setattr(native_checks, 'import_module', load)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['word']['status'] == 'FAIL'
+    assert report['failed_component'] == 'Word COM client import'
+    assert ('comtypes.client' in events) is (kind == 'missing-client')
+    assert report['word']['application'] == report['word']['user_document'] == 'NOT_RUN'
+
+
+def test_included_word_remains_unexecuted_if_an_earlier_native_dependency_fails(tmp_path, monkeypatch):
+    word_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events, failure='pypdfium2.raw')
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'FAIL' and report['word']['status'] == 'NOT_RUN'
+    assert 'comtypes' not in events and 'comtypes.client' not in events
+
+
+def trusted_bundle(tmp_path):
+    manifest = bundle(tmp_path)
+    manifest['files'].update(native_checks.TRUSTED_WHEELS)
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    return manifest
+
+
+def test_sealed_trusted_client_requires_runtime_admission_without_authority(tmp_path, monkeypatch):
+    trusted_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events)
+    original = native_checks.import_module
+    versions = {'tuf': '7.0.1', 'securesystemslib': '1.6.0'}
+    def admission():
+        events.append('require_update_runtime')
+        return versions
+    def load(name):
+        if name == 'carr_library.security.updates':
+            events.append(name)
+            return SimpleNamespace(require_update_runtime=admission)
+        return original(name)
+    monkeypatch.setattr(native_checks, 'import_module', load)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'PASS'
+    assert events[-2:] == ['carr_library.security.updates', 'require_update_runtime']
+    assert report['trusted_client'] == {'status': 'PASS', 'versions': versions,
+                                       'authority': 'NOT_CONFIGURED', 'activation': 'NOT_RUN'}
+
+
+@pytest.mark.parametrize('kind', [
+    'missing-tuf', 'missing-securesystemslib', 'changed-hash',
+    'foreign-version', 'case-alias', 'extra-version',
+])
+def test_incomplete_or_unreviewed_trust_wheels_refuse_before_client_import(tmp_path, monkeypatch, kind):
+    manifest = trusted_bundle(tmp_path)
+    name = 'wheelhouse/tuf-7.0.1-py3-none-any.whl'
+    if kind == 'missing-tuf':
+        del manifest['files'][name]
+    elif kind == 'missing-securesystemslib':
+        del manifest['files']['wheelhouse/securesystemslib-1.6.0-py3-none-any.whl']
+    elif kind == 'changed-hash':
+        manifest['files'][name] = 'e' * 64
+    elif kind == 'foreign-version':
+        manifest['files'][name.replace('7.0.1', '9.0.0')] = manifest['files'].pop(name)
+    elif kind == 'case-alias':
+        manifest['files'][name.replace('/tuf-', '/TUF-')] = manifest['files'].pop(name)
+    else:
+        manifest['files'][name.replace('7.0.1', '6.0.0')] = 'e' * 64
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['trusted_client']['status'] == 'FAIL'
+    assert report['failed_component'] == 'Signed-update client import'
+    assert 'carr_library.security.updates' not in events
+    assert report['trusted_client']['authority'] == 'NOT_CONFIGURED'
+    assert report['trusted_client']['activation'] == 'NOT_RUN'
+
+
+def test_trusted_admission_failure_keeps_installation_unready_and_closes_runtime(tmp_path, monkeypatch):
+    trusted_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events,
+        native_handle=SimpleNamespace(close=lambda: events.append('closed')))
+    original = native_checks.import_module
+    def refused():
+        raise RuntimeError('Controlled missing reviewed update dependency.')
+    def load(name):
+        if name == 'carr_library.security.updates':
+            return SimpleNamespace(require_update_runtime=refused)
+        return original(name)
+    monkeypatch.setattr(native_checks, 'import_module', load)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['trusted_client']['status'] == 'FAIL'
+    assert report['failed_component'] == 'Signed-update client import'
+    assert 'Controlled missing reviewed update dependency' in report['error']
+    assert events[-1] == 'closed' and events.count('closed') == 1
+    assert report['trusted_client']['authority'] == 'NOT_CONFIGURED'
+    assert report['trusted_client']['activation'] == 'NOT_RUN'
+
+
+def test_trusted_client_stays_unexecuted_after_earlier_native_failure(tmp_path, monkeypatch):
+    trusted_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events, failure='pypdfium2.raw')
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'FAIL' and report['trusted_client']['status'] == 'NOT_RUN'
+    assert 'carr_library.security.updates' not in events
+
+
+def detector_bundle(tmp_path):
+    manifest = bundle(tmp_path)
+    manifest['files'][native_checks.OCR_LANGUAGE_WHEEL] = native_checks.OCR_LANGUAGE_SHA256
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    return manifest
+
+
+def detector_imports(monkeypatch, events, *, failure=None):
+    original = native_checks.import_module
+    identity = {'policy': 'py3langid-0.4.0-bounded-v1', 'package': 'py3langid',
+                'version': '0.4.0', 'model_bytes': 4586720,
+                'model_sha256': 'f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963'}
+
+    def verify():
+        events.append('detector_identity')
+        if failure == 'changed-model':
+            raise RuntimeError('The pinned detector model changed.')
+        return identity
+
+    def forbidden(*args, **kwargs):
+        pytest.fail('Installation instantiated an OCR language classifier.')
+
+    def load(name):
+        if name == 'numpy':
+            events.append(name)
+            if failure == 'missing-numpy':
+                raise ImportError('The reviewed numerical runtime is absent.')
+            return SimpleNamespace(__version__='1.26.4' if failure == 'wrong-numpy' else '2.3.5')
+        if name == 'numpy._core._multiarray_umath':
+            events.append(name)
+            return SimpleNamespace()
+        if name == 'carr_library.extract.language_detection':
+            events.append(name)
+            return SimpleNamespace(detector_identity=verify, Detector=forbidden)
+        return original(name)
+
+    monkeypatch.setattr(native_checks, 'import_module', load)
+    return identity
+
+
+def test_sealed_ocr_detector_verifies_identity_without_language_inference(tmp_path, monkeypatch):
+    detector_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events)
+    identity = detector_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'PASS'
+    assert events[-4:] == ['numpy', 'numpy._core._multiarray_umath',
+                           'carr_library.extract.language_detection', 'detector_identity']
+    assert report['ocr_language_detection'] == {
+        'status': 'PASS', 'identity': identity, 'numpy': '2.3.5', 'inference': 'NOT_RUN'}
+    assert report['ocr']['status'] == 'NOT_INCLUDED'
+    assert report['checks'][-1] == 'Automatic OCR language detector identity'
+
+
+@pytest.mark.parametrize('kind', ['changed-hash', 'foreign-version', 'case-alias', 'duplicate-wheel'])
+def test_unreviewed_ocr_detector_wheel_refuses_before_numerical_import(tmp_path, monkeypatch, kind):
+    manifest = detector_bundle(tmp_path)
+    name = native_checks.OCR_LANGUAGE_WHEEL
+    if kind == 'changed-hash':
+        manifest['files'][name] = 'e' * 64
+    elif kind == 'foreign-version':
+        manifest['files'][name.replace('0.4.0', '9.0.0')] = manifest['files'].pop(name)
+    elif kind == 'case-alias':
+        manifest['files'][name.replace('/py3langid-', '/PY3LANGID-')] = manifest['files'].pop(name)
+    else:
+        manifest['files'][name.replace('0.4.0', '0.3.0')] = 'e' * 64
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['ocr_language_detection']['status'] == 'FAIL'
+    assert report['failed_component'] == 'Automatic OCR language detector identity'
+    assert 'numpy' not in events and 'carr_library.extract.language_detection' not in events
+    assert report['ocr_language_detection']['inference'] == 'NOT_RUN'
+
+
+@pytest.mark.parametrize('failure', ['missing-numpy', 'wrong-numpy', 'changed-model'])
+def test_ocr_detector_admission_failure_closes_runtime_and_keeps_inference_unrun(
+        tmp_path, monkeypatch, failure):
+    detector_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events,
+        native_handle=SimpleNamespace(close=lambda: events.append('closed')))
+    detector_imports(monkeypatch, events, failure=failure)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['ocr_language_detection']['status'] == 'FAIL'
+    assert report['failed_component'] == 'Automatic OCR language detector identity'
+    assert ('detector_identity' in events) is (failure == 'changed-model')
+    assert events[-1] == 'closed' and events.count('closed') == 1
+    assert report['ocr_language_detection']['inference'] == 'NOT_RUN'
+
+
+def test_included_ocr_detector_remains_unrun_after_earlier_native_failure(tmp_path, monkeypatch):
+    detector_bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events, failure='pypdfium2.raw')
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'FAIL'
+    assert report['ocr_language_detection'] == {'status': 'NOT_RUN', 'inference': 'NOT_RUN'}
+    assert 'numpy' not in events and 'carr_library.extract.language_detection' not in events
+
+
+def test_manual_base_profile_does_not_import_optional_language_detector(tmp_path, monkeypatch):
+    bundle(tmp_path)
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'PASS'
+    assert report['ocr_language_detection'] == {'status': 'NOT_INCLUDED', 'inference': 'NOT_RUN'}
+    assert all('numpy' not in name and 'language_detection' not in name
+               for name in events if isinstance(name, str))

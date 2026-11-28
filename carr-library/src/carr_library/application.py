@@ -154,24 +154,38 @@ class _CatalogPublisher:
 
 class LibraryApp:
     """One private data directory, persistent workspaces and fresh scoped services."""
-    def __init__(self, data_dir, *, semantic_ranker=None):
+    def __init__(self, data_dir, *, semantic_ranker=None, require_current_schema=False):
+        """Open the library, optionally refusing creation or schema migration.
+
+        Managed maintenance uses ``require_current_schema=True`` before its
+        rollback backup exists. Admission occurs on Storage's actual connection
+        under the existing writer guard; ordinary application behavior is unchanged.
+        """
+        if type(require_current_schema) is not bool:
+            raise ValueError('Existing-schema admission must be an explicit boolean.')
         self.root = guard_data_directory(data_dir)
         if (self.root / '.restore-incomplete').exists():
             raise ValueError('This restore is incomplete. Restore again to a new directory.')
-        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if require_current_schema:
+            if not self.root.is_dir():
+                raise ValueError('Managed maintenance requires an existing library directory.')
+        else:
+            self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
         if self.root.is_symlink():
             raise ValueError('Choose a local data directory, not a symbolic link.')
         self.root = self.root.resolve()
         self.database = self.root / 'library.sqlite'
         self.assets_dir = self.root / 'originals'
-        self.assets_dir.mkdir(mode=0o700, exist_ok=True)
+        if not require_current_schema:
+            self.assets_dir.mkdir(mode=0o700, exist_ok=True)
         self.assets = RetainedAssets(self.assets_dir)
         self.semantic_ranker = semantic_ranker
         self.semantic_cache = None
         self._selections = {}
         with exclusive_writer(self.root):
             self._check_database_paths()
-            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
+            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION,
+                                 require_existing_schema=require_current_schema)) as storage:
                 storage.check()
         if semantic_ranker is not None:
             from .semantic import OfflineSemanticRanker
@@ -1076,6 +1090,44 @@ class LibraryApp:
         ordering = ('Source edition, segment and raw offset.' if mode in ('phrase', 'word', 'terms', 'advanced')
                     else 'Source windows in edition/segment order; relevance is local to each window.')
         return SearchPage(tuple(results), next_cursor, scanned, count, ordering)
+
+    def semantic_index_status(self, workspace, *, collection=None, title=None, author=None,
+                              language=None, edition=None, timeout=60.0,
+                              cancelled=lambda: False, budget=None):
+        """Inspect the one current indexed filter scope for this workspace."""
+        from .search.corpus import status
+        return status(self, workspace,
+            filters=dict(collection=collection, title=title, author=author, language=language, edition=edition),
+            timeout=timeout, cancelled=cancelled, budget=budget)
+
+    def index_semantic(self, workspace, *, collection=None, title=None, author=None,
+                       language=None, edition=None, batch_windows=128, max_batches=10000,
+                       timeout=3600.0, cancelled=lambda: False, progress=None, budget=None):
+        """Explicitly build/resume durable exact coverage through the local model.
+
+        Progress is an immutable CorpusStatus after each committed batch. A
+        cancelled operation preserves its last commit; it never claims EOF.
+        """
+        from .search.corpus import build
+        return build(self, workspace,
+            filters=dict(collection=collection, title=title, author=author, language=language, edition=edition),
+            batch_windows=batch_windows, max_batches=max_batches, timeout=timeout,
+            cancelled=cancelled, progress=progress, budget=budget)
+
+    def search_indexed(self, workspace, query, *, collection=None, title=None, author=None,
+                       language=None, edition=None, limit=100, timeout=60.0,
+                       cancelled=lambda: False, authorized_topic=None, result_mode=None,
+                       on_status=None, budget=None):
+        """Top-k retrieval over the completed exact scope, with fresh source authority.
+
+        This explicit operation is independent from the six existing paged
+        source-order modes. No cursor or derivative file grants source access.
+        """
+        from .search.corpus import search
+        return search(self, workspace, query,
+            filters=dict(collection=collection, title=title, author=author, language=language, edition=edition),
+            limit=limit, timeout=timeout, cancelled=cancelled, authorized_topic=authorized_topic,
+            result_mode=result_mode, on_status=on_status, budget=budget)
 
     def _materialize_search(self, db, workspace, hits, budget, *, query, mode,
                             collection, result_mode, previous_display=None):

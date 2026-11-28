@@ -20,6 +20,7 @@ def run_native():
     native_handle = activate_bundled_runtime()
     import wx
     from carr_library.ui import transcription_dialog as ui
+    from carr_library.ui import transcription_remote as remote_ui
     from carr_library.transcription_receipt import validate_settings
 
     checks, errors, timers = [], [], []
@@ -56,13 +57,21 @@ def run_native():
         def __init__(self, root):
             self.library_root = root
             self.calls = 0
+            self.remote_profile_calls = self.remote_job_calls = 0
             self.stopped = Event()
             self.release = Event()
             self.value = dict(id='a' * 32, title='Транскрипція — Україна',
                 settings=validate_settings({'language': 'uk', 'beam_size': 3}),
                 runtime_manifest_sha256='b' * 64,
                 inputs=[dict(relative='Україна.wav', bytes=32)])
-        def jobs(self, *, cancelled):
+        def remote_profiles(self):
+            self.remote_profile_calls += 1
+            return ()
+        def jobs(self, *, cancelled, remote=False):
+            if remote:
+                self.remote_job_calls += 1
+                check('empty remote inventory is an uncancelled synthetic observation', not cancelled())
+                return ()
             self.calls += 1
             if self.calls > 1:
                 while not self.release.wait(.01):
@@ -189,6 +198,32 @@ def run_native():
                     service.release.set()
                     state['complete'] = True
                     return
+                if state['phase'] == 2:
+                    check('owned native remote transcription modal',
+                          view.dialog.GetParent() is frame and view.dialog.IsModal()
+                          and view.dialog.GetName() == 'Reviewed remote speech transcription workspace')
+                    accelerators = [button.GetLabel().split('&', 1)[1][0].casefold()
+                                    for button in view.buttons.values() if '&' in button.GetLabel()]
+                    check('all twelve native remote action mnemonics are distinct',
+                          len(view.buttons) == len(accelerators) == len(set(accelerators)) == 12)
+                    check('native remote controls have unique accessible names',
+                          all(isinstance(button, wx.Button) and bool(button.GetName())
+                              for button in view.buttons.values())
+                          and len({button.GetName() for button in view.buttons.values()}) == 12)
+                    check('native remote consent starts unchecked and cannot authorize sending',
+                          isinstance(view.consent, wx.CheckBox) and not view.consent.GetValue()
+                          and not view.consent.IsEnabled() and not view.buttons['send'].IsEnabled()
+                          and view.review is None)
+                    check('native remote budget is blank and retained data remains unselected',
+                          view.estimate.GetValue() == '' and view.current_job is None
+                          and view.source == '' and view.profiles == () and view.rows == ())
+                    check('native remote inventory performs only the two synthetic observations',
+                          service.remote_profile_calls == service.remote_job_calls == 1)
+                    check('native remote disclosure stays visible without upload approval',
+                          view.details.GetValue() == remote_ui.remote.RETENTION)
+                    press(view, 'close')
+                    state['remote_complete'] = True
+                    return
             except Exception:
                 errors.append(traceback.format_exc())
                 service.release.set()
@@ -203,10 +238,27 @@ def run_native():
 
         try:
             ui.show_transcription(frame, service=service, on_ready=ready)
-            check('native close completed after the synthetic operation acknowledged cancellation',
-                  state['complete'] and service.stopped.is_set())
             if errors:
                 raise AssertionError('\n'.join(errors))
+            check('native close completed after the synthetic operation acknowledged cancellation',
+                  state['complete'] and service.stopped.is_set())
+            # Drain the actual retained executor before opening the second
+            # native workspace; Future.result alone does not drain callbacks.
+            executor.submit(lambda: None).result(timeout=5)
+            app.ProcessPendingEvents()
+            if errors:
+                raise AssertionError('\n'.join(errors))
+            check('shared fixture executor settles before the remote workspace',
+                  not frame.working and state['view'].session.closed)
+            check('remote transcription UI loaded from installed package',
+                  'site-packages' in [part.casefold() for part in Path(remote_ui.__file__).parts])
+            state['phase'], state['remote_complete'] = 2, False
+            remote_ui.show_remote_transcription(frame, service=service, on_ready=ready)
+            if errors:
+                raise AssertionError('\n'.join(errors))
+            check('native empty remote workspace closes without preparing or sending a job',
+                  state['remote_complete'] and state['view'].session.closed
+                  and service.remote_profile_calls == service.remote_job_calls == 1)
         finally:
             state['active'] = False
             service.release.set()
@@ -220,7 +272,7 @@ def run_native():
             app.ProcessPendingEvents()
             settled.set()
     return dict(status='PASS', checks=checks, inference='NOT_RUN', nvda='NOT_RUN',
-                scope='Actual Windows controls and lifecycle with a public synthetic presentation fixture.')
+                scope='Actual local and empty remote Windows controls and lifecycle with a public synthetic presentation fixture; no provider or inference call.')
 
 
 def main():

@@ -1,0 +1,166 @@
+name: CARR measured native vector candidate
+
+on:
+  push:
+    branches: ['carr/ci-canonical-native-vector-*', 'carr/v3-acceptance-*', 'carr-library']
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-native-vector.yml
+  pull_request:
+    branches: ['carr-library']
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-native-vector.yml
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-native-vector-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  candidate:
+    name: ${{ matrix.os }} actual native vector 1k 10k 50k
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONIOENCODING: 'utf-8'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 3
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - name: Capture exact source and all declared Python bytes
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          mkdir native-vector-results
+          git rev-parse HEAD > native-vector-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > native-vector-results/tested-tree.txt
+          python -I -B - <<'PY'
+          import hashlib, json, pathlib, tomllib
+          pins = {"src/carr_library/semantic.py":"8b16631ba663c328b7be24a9c3d08eb9e2ad29b9","src/carr_library/audio/capture_process.py":"28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf","src/carr_library/audio/capture_types.py":"a94b63e644f800b80b0cb507d52377c8416052bb","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/audio/cleanup.py":"f73a023a1078cce32138bfe0d8ba88076f40da4c","pyproject.toml":"e678975ba2914ffa73bd719c505fd26a4cd22f0f","scripts/benchmark_native_vector.py":"7a2e64e176a2a20acc6e24abb027b11b4eee4be7","docs/licenses/sqlite-vec-MIT.txt":"9c106bc48c760f7ed9f5b8255dea7adeef029cbe"}
+          for name, expected in pins.items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+          config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+          packages = config['tool']['setuptools']['packages']
+          assert type(packages) is list and packages and len(packages) == len(set(packages))
+          declared = {}
+          for package in packages:
+              assert all(part.isidentifier() for part in package.split('.')), package
+              base = pathlib.Path('bootstrap') if package.split('.')[0] == 'bootstrap' else pathlib.Path('src') / package.split('.')[0]
+              directory = base.joinpath(*package.split('.')[1:])
+              assert directory.is_dir(), directory
+              for path in directory.glob('*.py'):
+                  assert path.is_file() and not path.is_symlink(), path
+                  raw = path.read_bytes()
+                  compile(raw, str(path), 'exec')
+                  installed = '/'.join(package.split('.')) + '/' + path.name
+                  assert installed not in declared, installed
+                  declared[installed] = {'source':path.as_posix(), 'sha256':hashlib.sha256(raw).hexdigest()}
+          compile(pathlib.Path('scripts/benchmark_native_vector.py').read_bytes(), 'benchmark_native_vector.py', 'exec')
+          assert len(declared) > 350
+          pathlib.Path('native-vector-results/source.json').write_text(json.dumps({'pins':pins,'declared':declared},sort_keys=True),encoding='utf-8')
+          print(json.dumps({'status':'PASS','declared_python_files':len(declared),'source_pin_count':len(pins)},sort_keys=True))
+          PY
+      - name: Install this exact declared application profile
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --no-compile .
+          python -m pip check
+          python -m pip list --format=json > native-vector-results/installed-packages.json
+      - name: Require all installed Python to match this source
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' | tee native-vector-results/installed-proof.json
+          import hashlib, importlib.metadata, json, pathlib, sys
+          before = json.loads(pathlib.Path('native-vector-results/source.json').read_text(encoding='utf-8'))
+          distribution = importlib.metadata.distribution('universal-research-library')
+          expected = before['declared']
+          recorded = {str(path).replace('\\','/') for path in distribution.files
+              if str(path).replace('\\','/').startswith(('carr_library/','bootstrap/')) and str(path).endswith('.py')}
+          assert recorded == set(expected), (sorted(recorded-set(expected)),sorted(set(expected)-recorded))
+          for name, value in expected.items():
+              path = pathlib.Path(distribution.locate_file(name)).resolve(strict=True)
+              assert 'site-packages' in path.parts and not path.is_relative_to(pathlib.Path('src').resolve()), path
+              assert path.is_file() and not path.is_symlink()
+              assert hashlib.sha256(path.read_bytes()).hexdigest() == value['sha256'], name
+          print(json.dumps({'status':'PASS','declared_python_files':len(expected),'isolated':sys.flags.isolated,
+              'application_version':distribution.version},sort_keys=True))
+          PY
+      - name: Acquire only the exact reviewed official native candidate
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          python -I -B scripts/benchmark_native_vector.py acquire --runtime native-vector-runtime > native-vector-results/acquisition.json
+      - name: Measure real native build resume search and cancellation at every scale
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          python -I -B scripts/benchmark_native_vector.py evaluate --runtime native-vector-runtime --work native-vector-work | tee native-vector-results/evaluation.txt
+      - name: Require every profile and preserve unchanged source
+        if: ${{ always() && !cancelled() }}
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY' | tee native-vector-results/verdict.json
+          import hashlib, json, pathlib
+          before = json.loads(pathlib.Path('native-vector-results/source.json').read_text(encoding='utf-8'))
+          for name, expected in before['pins'].items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected,name
+          for value in before['declared'].values():
+              assert hashlib.sha256(pathlib.Path(value['source']).read_bytes()).hexdigest() == value['sha256'],value['source']
+          path = pathlib.Path('native-vector-work/native-vector-candidate.json')
+          report = json.loads(path.read_text(encoding='utf-8'))
+          assert report['status'] == 'PASS'
+          assert [row['rows'] for row in report['profiles']] == [1000,10000,50000]
+          assert all(row['status']=='PASS' and len(row['checks'])==11 and row['query_count']==7
+              and row['dimension']==384 and len(row['queries'])==7
+              and row['cancellation']['cancelled'] is True for row in report['profiles'])
+          print(json.dumps({'status':'PASS','profiles':3,'checks_per_profile':11,'source_unchanged':True,
+              'receipt_sha256':hashlib.sha256(path.read_bytes()).hexdigest(),
+              'production_backend_enabled':False,'actual_neural_quality':'NOT_RUN',
+              'qualification':'Pinned actual synthetic-vector candidate evaluation on the recorded installed source.'},sort_keys=True))
+          PY
+      - name: Retain bounded source, installed, measurement and failure evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        timeout-minutes: 3
+        with:
+          name: carr-native-vector-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/native-vector-results/
+            carr-library/native-vector-runtime/runtime.json
+            carr-library/native-vector-runtime/LICENSE-MIT.txt
+            carr-library/native-vector-work/native-vector-candidate.json
+            carr-library/native-vector-work/*/profile.json
+            carr-library/native-vector-work/*/active-native-query.json
+          if-no-files-found: error
+          retention-days: 14

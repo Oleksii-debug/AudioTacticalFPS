@@ -1,6 +1,11 @@
 name: CARR actual large retained sources
 
 on:
+  pull_request:
+    branches: [carr-library]
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-large-sources.yml
   push:
     branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
     paths:
@@ -89,6 +94,36 @@ jobs:
           mkdir -p "$fixture_work"
           expected_package=$(python -I -B -c "import carr_library; print(carr_library.__file__)")
           python -I -B scripts/large_source_acceptance.py --workdir "$fixture_work" --expected-package "$expected_package" --output large-source-results/actual-size.json --txt-mib ${{ matrix.txt }} --pdf-mib ${{ matrix.pdf }} --timeout 7200 2>&1 | tee large-source-results/actual-size.txt
+      - name: Record measured large-source receipt in the primary log
+        if: always()
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import hashlib, json, pathlib, re
+          result = pathlib.Path('large-source-results/actual-size.json')
+          source = pathlib.Path('large-source-results/tested-commit.txt')
+          tested_commit = source.read_text(encoding='utf-8').strip() if source.is_file() else None
+          if tested_commit is not None and not re.fullmatch(r'[0-9a-f]{40}', tested_commit):
+              raise ValueError('Invalid tested source identity.')
+          if not result.is_file():
+              print(json.dumps({'schema': 'carr-large-source-primary-receipt/1',
+                  'status': 'NOT_RUN', 'tested_commit': tested_commit,
+                  'reason': 'The actual-size operation did not write a report.'}, sort_keys=True))
+          else:
+              with result.open('rb') as stream:
+                  raw = stream.read(256 * 1024 + 1)
+              if len(raw) > 256 * 1024:
+                  raise ValueError('Actual-size report exceeds its diagnostic output bound.')
+              report = json.loads(raw)
+              if not isinstance(report, dict) or report.get('status') not in {'PASS', 'FAIL'}:
+                  raise ValueError('Actual-size report has no terminal result.')
+              if tested_commit is None:
+                  raise ValueError('Actual-size report has no tested source identity.')
+              print(json.dumps({'schema': 'carr-large-source-primary-receipt/1',
+                  'tested_commit': tested_commit, 'report_bytes': len(raw),
+                  'report_sha256': hashlib.sha256(raw).hexdigest(), 'report': report},
+                  ensure_ascii=True, sort_keys=True, allow_nan=False))
+          PY
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

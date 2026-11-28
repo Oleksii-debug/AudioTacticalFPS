@@ -713,10 +713,141 @@ def test_paths_do_not_follow_links_and_invalid_requests_are_rejected(tmp_path):
             ResourceRequest(**values)
 
 
+@pytest.mark.parametrize('reservation', [
+    ResourceRequest(cpu_slots=1),
+    ResourceRequest(cpu_slots=0, devices=('microphone:maintenance-fixture',)),
+])
+def test_maintenance_idle_refuses_actual_live_reservations(broker, reservation):
+    with broker.reserve(reservation, operation_id='actual-live-work', timeout=0) as lease:
+        with pytest.raises(ResourceUnavailable, match='Finish the active operations'):
+            with broker.idle():
+                pytest.fail('Maintenance entered while the actual work lease was held.')
+        lease.checkpoint()
+        assert [row['id'] for row in broker.snapshot()['leases']] == [lease.id]
+    with broker.idle():
+        assert broker.snapshot()['leases'] == []
+
+
+def test_maintenance_idle_blocks_new_admission_and_policy_changes_without_blocking_reads(broker):
+    before = broker.policy_path.read_bytes()
+    with broker.idle():
+        second = ResourceBroker(broker.root)
+        assert second.snapshot()['leases'] == []
+        with pytest.raises(ResourceTimeout):
+            with second.reserve(ResourceRequest(), operation_id='must-not-start', timeout=0):
+                pytest.fail('New work entered the held maintenance boundary.')
+        with pytest.raises(ResourceTimeout):
+            second.configure(replace(second.limits, cpu_slots=3), timeout=0)
+        with pytest.raises(ResourceTimeout):
+            with second.idle():
+                pytest.fail('A second maintenance owner entered.')
+        assert broker.policy_path.read_bytes() == before
+    with second.reserve(ResourceRequest(), operation_id='after-maintenance', timeout=0) as lease:
+        lease.checkpoint()
+
+
+def test_maintenance_idle_allows_actual_complete_backup_without_recursive_gate_deadlock(tmp_path):
+    from carr_library.application import LibraryApp
+    from carr_library.library_backup import create_backup, restore_backup, verify_backup
+    app = LibraryApp(tmp_path / 'original')
+    workspace = app.create_workspace('Retained maintenance data')
+    app.add_text(workspace, 'Original', 'Immutable source before managed maintenance.')
+    broker = ResourceBroker.for_app(app.root)
+    policy = broker.policy_path.read_bytes()
+    with broker.idle():
+        manifest = create_backup(app, tmp_path / 'backup')
+        verify_backup(tmp_path / 'backup', manifest)
+        restored = LibraryApp(restore_backup(tmp_path / 'backup', tmp_path / 'restored', manifest))
+        assert restored.search(workspace, 'Immutable')[0].quote == 'Immutable'
+        assert (restored.root / 'state/operations/resources.json').read_bytes() == policy
+        assert broker.snapshot()['leases'] == []
+        with pytest.raises(ResourceTimeout):
+            with ResourceBroker.for_app(app.root).reserve(ResourceRequest(),
+                    operation_id='blocked-after-backup', timeout=0):
+                pytest.fail('Backup released the maintenance admission guard.')
+    assert app.search(workspace, 'Immutable')[0].quote == 'Immutable'
+
+
+def test_maintenance_cancel_and_exception_release_only_the_owned_guard(broker):
+    with pytest.raises(ResourceCancelled):
+        with broker.idle(cancelled=lambda: True):
+            pytest.fail('Cancelled maintenance entered.')
+    with pytest.raises(RuntimeError, match='existing host failure'):
+        with broker.idle():
+            raise RuntimeError('existing host failure')
+    with broker.reserve(ResourceRequest(), operation_id='still-usable', timeout=0) as lease:
+        lease.checkpoint()
+    assert broker.snapshot()['leases'] == []
+
+
+def _maintenance_contender(directory, queue, proceed):
+    try:
+        contender = ResourceBroker(directory)
+        try:
+            with contender.reserve(ResourceRequest(), operation_id='external-contender', timeout=.1):
+                raise AssertionError('A different process entered during maintenance.')
+        except ResourceTimeout:
+            queue.put('refused')
+        if not proceed.wait(10):
+            raise TimeoutError('The parent did not release its maintenance guard.')
+        with contender.reserve(ResourceRequest(), operation_id='external-contender', timeout=2) as lease:
+            lease.checkpoint()
+            queue.put('entered-after-release')
+    except BaseException as error:
+        queue.put(('error', type(error).__name__))
+        raise
+
+
+def test_maintenance_idle_owns_actual_cross_process_admission(tmp_path):
+    if __name__ not in ('__main__', '__mp_main__'):
+        _standalone_process_case('maintenance-idle', tmp_path)
+        return
+    context = multiprocessing.get_context('spawn')
+    queue, proceed = context.Queue(), context.Event()
+    broker = ResourceBroker(tmp_path / 'maintenance-runtime')
+    child = context.Process(target=_maintenance_contender, args=(broker.root, queue, proceed))
+    try:
+        with broker.idle():
+            child.start()
+            assert queue.get(timeout=10) == 'refused'
+            assert child.is_alive()
+            assert broker.snapshot()['leases'] == []
+        proceed.set()
+        assert queue.get(timeout=10) == 'entered-after-release'
+        child.join(10)
+        assert not child.is_alive() and child.exitcode == 0
+        assert broker.snapshot()['leases'] == []
+    finally:
+        proceed.set()
+        if child.pid is not None:
+            if child.is_alive():
+                child.terminate()
+            child.join(5)
+            assert not child.is_alive(), 'Owned maintenance fixture child did not stop.'
+            child.close()
+        queue.close()
+        queue.join_thread()
+
+
+@pytest.mark.parametrize('name', ('.policy-location.json', '.admission.lock', '.maintenance.lock'))
+def test_policy_cannot_replace_a_native_coordination_path(tmp_path, name):
+    root = tmp_path / 'reserved-policy'
+    root.mkdir()
+    selected = root / name
+    sentinel = b'Keep the existing coordinator bytes unchanged.'
+    selected.write_bytes(sentinel)
+    with pytest.raises(ValueError, match='must not replace coordinator'):
+        ResourceBroker(root, policy_path=selected)
+    assert selected.read_bytes() == sentinel
+    assert not (root / 'resources.json').exists()
+
+
 if __name__ == '__main__':
     if sys.argv[2] == 'crash':
         test_actual_spawned_process_crash_releases_without_pid_reaping(ResourceBroker(Path(sys.argv[3])))
     elif sys.argv[2] == 'contention':
         test_actual_process_contention_has_no_overlapping_admission(Path(sys.argv[3]))
+    elif sys.argv[2] == 'maintenance-idle':
+        test_maintenance_idle_owns_actual_cross_process_admission(Path(sys.argv[3]))
     else:
         raise SystemExit('Unknown resource process fixture scenario.')

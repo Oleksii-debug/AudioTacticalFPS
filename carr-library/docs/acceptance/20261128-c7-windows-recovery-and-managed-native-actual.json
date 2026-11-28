@@ -1,0 +1,559 @@
+{
+  "schema": "carr-current-c7-windows-recovery-and-managed-native-actual/1",
+  "recorded_at": "2026-11-28T17:59:39Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "tested_commit": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+  "source_tree": "7523f1e0eca89ee951b3c8c9de6d6b730611df3c",
+  "scope": "Two completed exact-current-source Windows gates:307 strict managed recovery/source controls, and303 strict source controls followed by the genuine core-profile managed A-to-B native CLI cycle. The separate Linux307 record is referenced by its primary identity without duplicating its raw receipt.",
+  "results_are_per_execution_not_unique_case_union": true,
+  "source_bindings": [
+    {
+      "path": ".github/workflows/canonical-managed-recovery.yml",
+      "mode": "100644",
+      "git_blob": "6af80cafdc810369482567fc54741086667771d5"
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "mode": "100644",
+      "git_blob": "f40cc191a24e7a6c40986402f80c9172e41752b2"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "mode": "100644",
+      "git_blob": "a384145f94331dc4571c3c7c59c625618f91e62c"
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "mode": "100644",
+      "git_blob": "1b7bed180dd2f9f44d6b819a76df39ce4537664b"
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "mode": "100644",
+      "git_blob": "5e906b9500636d4e580609b50af7c486de8058a0"
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "mode": "100644",
+      "git_blob": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592"
+    },
+    {
+      "path": "carr-library/tests/security/test_managed_installation.py",
+      "mode": "100644",
+      "git_blob": "3f0b6e89fd172d3cbb9e8d8b59d9536d08d940ec"
+    },
+    {
+      "path": "carr-library/tests/security/test_updates.py",
+      "mode": "100644",
+      "git_blob": "296ddf9f7a2c3a93a3f31acc42a90dbe1e5c48c0"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "mode": "100644",
+      "git_blob": "6f18677657bc2f257c99158c2f8125fa8f7156e7"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_source_wheel.py",
+      "mode": "100644",
+      "git_blob": "a9ed154ee4e896f0046d58036fa4324007426c1a"
+    },
+    {
+      "path": "carr-library/tests/storage/test_publication_migration.py",
+      "mode": "100644",
+      "git_blob": "b71bfdb0b6c767ea3d37f9fee2bcb6af1b3d2695"
+    },
+    {
+      "path": "carr-library/tests/security/test_managed_host.py",
+      "mode": "100644",
+      "git_blob": "b61e24a9f8dca7dc17322436067a2eef3827984b"
+    },
+    {
+      "path": "carr-library/tests/security/test_managed_registration.py",
+      "mode": "100644",
+      "git_blob": "1ef87a2afe3f8e20e4d8fb0b8fa34d64b295d622"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_managed_launch_boundary.py",
+      "mode": "100644",
+      "git_blob": "964388e7360848dc20e339e34ad46c19da13a7e4"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_managed_update_native_policy.py",
+      "mode": "100644",
+      "git_blob": "02f7bca4682a64a2eaa4c9095982a65c6d5ea908"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_checks.py",
+      "mode": "100644",
+      "git_blob": "cc84bf2ba446a86b8cf128891b337e4fca99cbd9"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "mode": "100644",
+      "git_blob": "9c55fbdd2453e42940fc682cdab412e678736120"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_audio_setup.py",
+      "mode": "100644",
+      "git_blob": "c0a32b7eea724a665e4218743fe1e3f0ced1b8da"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_installer.py",
+      "mode": "100644",
+      "git_blob": "c299a1cebc30cd562fc116df6065ec5f94fcf235"
+    }
+  ],
+  "windows_recovery": {
+    "run_id": 46168126971,
+    "job_id": 141050181662,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46168126971/job/141050181662",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-11-28T17:49:25Z",
+    "completed_at": "2026-11-28T17:53:37Z",
+    "log": {
+      "characters": 120195,
+      "utf8_bytes": 120197,
+      "sha256": "215ad3d11b5bfdca4da01a0e6b6da6f4be0c6b4136a9833e3a1581c9eba498f9"
+    },
+    "runtime": {
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "windows": "Windows-10-10.0.20348-SP0",
+      "sqlite": "3.45.1",
+      "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+    },
+    "installed_source": {
+      "status": "PASS",
+      "source_commit": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+      "installed_python_files": 382,
+      "installed_root": "D:\\a\\_temp\\carr-managed-recovery-python\\Lib\\site-packages\\carr_library"
+    },
+    "strict_reports": [
+      {
+        "suite": "tests/security/test_managed_installation.py",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 98.05
+      },
+      {
+        "suite": "tests/security/test_updates.py",
+        "passed": 45,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 4.58
+      },
+      {
+        "suite": "tests/operations/test_resources.py",
+        "passed": 57,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 14.31
+      },
+      {
+        "suite": "tests/packaging/test_source_wheel.py",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 70.22
+      },
+      {
+        "suite": "tests/storage/test_publication_migration.py",
+        "passed": 44,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 10.12
+      },
+      {
+        "suite": "tests/security/test_managed_host.py",
+        "passed": 47,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.38
+      }
+    ],
+    "strict_runner_exit": 0,
+    "verdict": {
+      "passed": 307,
+      "failed": 0,
+      "skipped": 0,
+      "total": 307
+    },
+    "final_receipt": {
+      "timestamp": "2026-11-28T17:53:32.7408784Z",
+      "encoding": "ASCII",
+      "byte_length": 3027,
+      "sha256": "b3804eb54cce46ec395a1e4ed1f10b8d996e89eea93f3281a214425cdb8eafe3",
+      "raw_json": "{\"ci_check_sha256\": \"d9bf04b2e0edb4fcbd02af86c29292162d877537cbe384cb6f7e399acc9bf895\", \"errors\": [], \"expected_case_counts\": {\"tests/operations/test_resources.py\": 57, \"tests/packaging/test_source_wheel.py\": 58, \"tests/security/test_managed_host.py\": 47, \"tests/security/test_managed_installation.py\": 56, \"tests/security/test_updates.py\": 45, \"tests/storage/test_publication_migration.py\": 44}, \"integration_source_base\": \"67849263582448067074f3844e8e5adaa4662a55\", \"junit_reports\": {\"tests/operations/test_resources.py\": {\"bytes\": 8667, \"path\": \"idle-resource-admission.xml\", \"sha256\": \"0f0ef3e2f5d0d711cc9aafd204ad5a88787b5ab1e25124a141e90214b41a2947\"}, \"tests/packaging/test_source_wheel.py\": {\"bytes\": 11282, \"path\": \"trusted-host-wheel.xml\", \"sha256\": \"2d5cfe2b2549990d2124f2120095f99f3f8ea311af874456e4560155f43a3d91\"}, \"tests/security/test_managed_host.py\": {\"bytes\": 7378, \"path\": \"installed-host-admission.xml\", \"sha256\": \"ffb37f8dc7d59f88a2b839933e6a9546f35ba366838e3a8730e41536632ff82e\"}, \"tests/security/test_managed_installation.py\": {\"bytes\": 9319, \"path\": \"managed-installation.xml\", \"sha256\": \"555ec3207a888187c1a4de2ac89d460fe668f632c33ae1fe827310740e594808\"}, \"tests/security/test_updates.py\": {\"bytes\": 6830, \"path\": \"resumable-updates.xml\", \"sha256\": \"92b8bdd0d52cf6e36dc9e6cc8e493415e76913142247abb1043aa2f40dfa9903\"}, \"tests/storage/test_publication_migration.py\": {\"bytes\": 7232, \"path\": \"existing-schema-admission.xml\", \"sha256\": \"6e39ef65f75e632c93280e1f9309bd45d61a33574c56d17aa38c8801f65a784d\"}}, \"per_suite\": {\"tests/operations/test_resources.py\": {\"failed\": 0, \"passed\": 57, \"skipped\": 0, \"total\": 57}, \"tests/packaging/test_source_wheel.py\": {\"failed\": 0, \"passed\": 58, \"skipped\": 0, \"total\": 58}, \"tests/security/test_managed_host.py\": {\"failed\": 0, \"passed\": 47, \"skipped\": 0, \"total\": 47}, \"tests/security/test_managed_installation.py\": {\"failed\": 0, \"passed\": 56, \"skipped\": 0, \"total\": 56}, \"tests/security/test_updates.py\": {\"failed\": 0, \"passed\": 45, \"skipped\": 0, \"total\": 45}, \"tests/storage/test_publication_migration.py\": {\"failed\": 0, \"passed\": 44, \"skipped\": 0, \"total\": 44}}, \"schema\": \"carr-managed-recovery-evidence/1\", \"scope\": \"Canonical delivery follow-through: foreground managed command controls, protected recovery, genuine local TUF resume, actual cross-process idle admission, current-schema-only pre-backup opening and exact single-source installed host admission. Existing native-setup fixtures remain explicit; this source control run does not qualify a real installed A-to-B update.\", \"source_component_commit\": \"2e33dc199e11e846698940710218a5bbb41a3f79\", \"strict_runner_exit\": 0, \"suites\": [\"tests/security/test_managed_installation.py\", \"tests/security/test_updates.py\", \"tests/operations/test_resources.py\", \"tests/packaging/test_source_wheel.py\", \"tests/storage/test_publication_migration.py\", \"tests/security/test_managed_host.py\"], \"tested_commit\": \"c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056\", \"verdict\": {\"failed\": 0, \"passed\": 307, \"skipped\": 0, \"total\": 307}}",
+      "parsed": {
+        "ci_check_sha256": "d9bf04b2e0edb4fcbd02af86c29292162d877537cbe384cb6f7e399acc9bf895",
+        "errors": [],
+        "expected_case_counts": {
+          "tests/operations/test_resources.py": 57,
+          "tests/packaging/test_source_wheel.py": 58,
+          "tests/security/test_managed_host.py": 47,
+          "tests/security/test_managed_installation.py": 56,
+          "tests/security/test_updates.py": 45,
+          "tests/storage/test_publication_migration.py": 44
+        },
+        "integration_source_base": "67849263582448067074f3844e8e5adaa4662a55",
+        "junit_reports": {
+          "tests/operations/test_resources.py": {
+            "bytes": 8667,
+            "path": "idle-resource-admission.xml",
+            "sha256": "0f0ef3e2f5d0d711cc9aafd204ad5a88787b5ab1e25124a141e90214b41a2947"
+          },
+          "tests/packaging/test_source_wheel.py": {
+            "bytes": 11282,
+            "path": "trusted-host-wheel.xml",
+            "sha256": "2d5cfe2b2549990d2124f2120095f99f3f8ea311af874456e4560155f43a3d91"
+          },
+          "tests/security/test_managed_host.py": {
+            "bytes": 7378,
+            "path": "installed-host-admission.xml",
+            "sha256": "ffb37f8dc7d59f88a2b839933e6a9546f35ba366838e3a8730e41536632ff82e"
+          },
+          "tests/security/test_managed_installation.py": {
+            "bytes": 9319,
+            "path": "managed-installation.xml",
+            "sha256": "555ec3207a888187c1a4de2ac89d460fe668f632c33ae1fe827310740e594808"
+          },
+          "tests/security/test_updates.py": {
+            "bytes": 6830,
+            "path": "resumable-updates.xml",
+            "sha256": "92b8bdd0d52cf6e36dc9e6cc8e493415e76913142247abb1043aa2f40dfa9903"
+          },
+          "tests/storage/test_publication_migration.py": {
+            "bytes": 7232,
+            "path": "existing-schema-admission.xml",
+            "sha256": "6e39ef65f75e632c93280e1f9309bd45d61a33574c56d17aa38c8801f65a784d"
+          }
+        },
+        "per_suite": {
+          "tests/operations/test_resources.py": {
+            "failed": 0,
+            "passed": 57,
+            "skipped": 0,
+            "total": 57
+          },
+          "tests/packaging/test_source_wheel.py": {
+            "failed": 0,
+            "passed": 58,
+            "skipped": 0,
+            "total": 58
+          },
+          "tests/security/test_managed_host.py": {
+            "failed": 0,
+            "passed": 47,
+            "skipped": 0,
+            "total": 47
+          },
+          "tests/security/test_managed_installation.py": {
+            "failed": 0,
+            "passed": 56,
+            "skipped": 0,
+            "total": 56
+          },
+          "tests/security/test_updates.py": {
+            "failed": 0,
+            "passed": 45,
+            "skipped": 0,
+            "total": 45
+          },
+          "tests/storage/test_publication_migration.py": {
+            "failed": 0,
+            "passed": 44,
+            "skipped": 0,
+            "total": 44
+          }
+        },
+        "schema": "carr-managed-recovery-evidence/1",
+        "scope": "Canonical delivery follow-through: foreground managed command controls, protected recovery, genuine local TUF resume, actual cross-process idle admission, current-schema-only pre-backup opening and exact single-source installed host admission. Existing native-setup fixtures remain explicit; this source control run does not qualify a real installed A-to-B update.",
+        "source_component_commit": "2e33dc199e11e846698940710218a5bbb41a3f79",
+        "strict_runner_exit": 0,
+        "suites": [
+          "tests/security/test_managed_installation.py",
+          "tests/security/test_updates.py",
+          "tests/operations/test_resources.py",
+          "tests/packaging/test_source_wheel.py",
+          "tests/storage/test_publication_migration.py",
+          "tests/security/test_managed_host.py"
+        ],
+        "tested_commit": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+        "verdict": {
+          "failed": 0,
+          "passed": 307,
+          "skipped": 0,
+          "total": 307
+        }
+      }
+    },
+    "artifact": {
+      "id": 15274317515,
+      "bytes": 38307,
+      "digest": "sha256:fe1cf1710c52265a53c5250c8c69d5076b323857893516f2c8bc95bb82f3bb33",
+      "scope": "Metadata only, ZIP not decoded.",
+      "name": "carr-managed-recovery-windows-2022-c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+      "archive_downloaded": false,
+      "archive_members_decoded": false
+    },
+    "precise_scope": "The six suites include actual current-schema/no-migration admission, fixed installed host/RECORD identity, protected recovery, owned idle admission and resumed download boundaries. Their explicit native-process fixtures do not themselves qualify a complete real A-to-B installation.",
+    "observed_correction": {
+      "file": "carr-library/tests/packaging/test_source_wheel.py",
+      "git_blob": "a9ed154ee4e896f0046d58036fa4324007426c1a",
+      "cases": 58,
+      "passed": 58,
+      "prior_failed_case_ids": [
+        "test_development_sbom_relabels_only_root_identity_and_document_revision[semantic-53]",
+        "test_development_version_preserves_exact_runtime_input_pins[semantic-53-lock]"
+      ],
+      "meaning": "The exact current FULL56/revision5 inputs and reconstructed historical53/revision4 oracles now both execute successfully; this is the correction's current Windows proof."
+    }
+  },
+  "managed_native": {
+    "run_id": 46168127107,
+    "job_id": 141050182056,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46168127107/job/141050182056",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-11-28T17:39:35Z",
+    "completed_at": "2026-11-28T17:50:40Z",
+    "log": {
+      "characters": 173714,
+      "utf8_bytes": 173716,
+      "sha256": "4629745c75e374a9155ea93554ba3659662028093fd895d3f955f7f5d68cd894"
+    },
+    "strict_reports": [
+      {
+        "suite": "tests/security/test_managed_registration.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.06
+      },
+      {
+        "suite": "tests/packaging/test_managed_launch_boundary.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.84
+      },
+      {
+        "suite": "tests/packaging/test_managed_update_native_policy.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.38
+      },
+      {
+        "suite": "tests/packaging/test_native_checks.py",
+        "passed": 69,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.98
+      },
+      {
+        "suite": "tests/packaging/test_windows_bundle.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.95
+      },
+      {
+        "suite": "tests/packaging/test_local_audio_setup.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.75
+      },
+      {
+        "suite": "tests/packaging/test_standard_installer.py",
+        "passed": 98,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 13.61
+      },
+      {
+        "suite": "tests/security/test_managed_installation.py",
+        "passed": 56,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 66.84
+      }
+    ],
+    "strict_source_verdict": {
+      "passed": 303,
+      "failed": 0,
+      "skipped": 0,
+      "total": 303
+    },
+    "exact_source_b": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+    "exact_source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+    "source_receipts": [
+      {
+        "bundle_manifest_sha256": "287947a54219045b358b608f438438b16269e67622f544fefe01a72e1b55e70a",
+        "payload_files": 365,
+        "project_name": "universal-research-library",
+        "project_version": "0.2.0.dev1",
+        "required_runtime_files": 297,
+        "source_commit": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+        "source_tree": "7113483d1d6287ed60c5115704232d66f7dde501",
+        "wheel_sha256": "111eeb1dbbe48d58551f67b160ea8512c6e8aa66b1715978a1f02f9d62d9adc2"
+      },
+      {
+        "bundle_manifest_sha256": "3bf8ea31bcbf6c7f18fd87b8adac6a172c5def6ec07a7f44681e6f9516c40d69",
+        "payload_files": 473,
+        "project_name": "universal-research-library",
+        "project_version": "0.2.0.dev3",
+        "required_runtime_files": 397,
+        "source_commit": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+        "source_tree": "7523f1e0eca89ee951b3c8c9de6d6b730611df3c",
+        "wheel_sha256": "03dddc68570060f443550f65d0272c714f276a3b538fd0c547d75c8f85936696"
+      }
+    ],
+    "raw_source_receipts": [
+      {
+        "timestamp": "2026-11-28T17:42:57.0041349Z",
+        "byte_length": 430,
+        "sha256": "506288fd97655b17e7b3373330a4ea293e964c5476fe10f4452021b6ed8e1747",
+        "raw_json": "{\"bundle_manifest_sha256\": \"287947a54219045b358b608f438438b16269e67622f544fefe01a72e1b55e70a\", \"payload_files\": 365, \"project_name\": \"universal-research-library\", \"project_version\": \"0.2.0.dev1\", \"required_runtime_files\": 297, \"source_commit\": \"665acf2c1fdb5a30a05ef31c482eb02dcaf1e141\", \"source_tree\": \"7113483d1d6287ed60c5115704232d66f7dde501\", \"wheel_sha256\": \"111eeb1dbbe48d58551f67b160ea8512c6e8aa66b1715978a1f02f9d62d9adc2\"}"
+      },
+      {
+        "timestamp": "2026-11-28T17:44:26.6036760Z",
+        "byte_length": 430,
+        "sha256": "6de8f511f14a746fc382cbb89134eaea3985ad7431c1164b2561905699c4dac7",
+        "raw_json": "{\"bundle_manifest_sha256\": \"3bf8ea31bcbf6c7f18fd87b8adac6a172c5def6ec07a7f44681e6f9516c40d69\", \"payload_files\": 473, \"project_name\": \"universal-research-library\", \"project_version\": \"0.2.0.dev3\", \"required_runtime_files\": 397, \"source_commit\": \"c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056\", \"source_tree\": \"7523f1e0eca89ee951b3c8c9de6d6b730611df3c\", \"wheel_sha256\": \"03dddc68570060f443550f65d0272c714f276a3b538fd0c547d75c8f85936696\"}"
+      }
+    ],
+    "actual_core_bundle_builds": [
+      {
+        "timestamp": "2026-11-28T17:42:30.2366201Z",
+        "target": "Windows x64 / CPython 3.11",
+        "wheels": 18,
+        "output": "D:\\a\\_temp\\carr-managed-upgrade-private\\build-a\\core-base",
+        "manifest_sha256": "01fb7bdf6b8d0b9281f83206b0f325168ac20e54fc7e7dbf8efc25aaddffa511"
+      },
+      {
+        "timestamp": "2026-11-28T17:43:56.0070749Z",
+        "target": "Windows x64 / CPython 3.11",
+        "wheels": 18,
+        "output": "D:\\a\\_temp\\carr-managed-upgrade-private\\build-b\\core-base",
+        "manifest_sha256": "bbe6c8f7fd8f02649e54d52b4f36a21e61d4f5da15da8c5c026dabf358a26fe2"
+      }
+    ],
+    "full_profile_qualification": false,
+    "final_receipt": {
+      "timestamp": "2026-11-28T17:50:32.1254321Z",
+      "encoding": "ASCII",
+      "byte_length": 1891,
+      "sha256": "4fb55a1e722713280f25c1643889ddc16c2ce5a4bbc3c5dda635ffca6275c07d",
+      "raw_json": "{\"actual_backup_restore\": \"PASS\", \"actual_inno\": \"PASS\", \"actual_windows_registration\": \"PASS\", \"actual_windows_vault\": \"PASS\", \"authenticode\": \"NOT_CLAIMED\", \"full_wrapper_rollback\": \"PASS\", \"host_package\": \"D:\\\\a\\\\_temp\\\\carr-managed-upgrade-private\\\\host\\\\Lib\\\\site-packages\\\\carr_library\\\\__init__.py\", \"installed_host_helpers\": {\"files\": {\"bundle_verifier.py\": \"ed6d352de9118fadaa94995844add62f475d1c66bede9918f08f84ea191c44b9\", \"capture_types.py\": \"fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb\", \"cleanup.py\": \"35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e\", \"installation_lease.py\": \"fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a\", \"maintenance.py\": \"1f56a947bd4be29cd458de13fdfc1fd4ac63e27e58f6d2591a4c758d5191ab02\", \"managed_installation.py\": \"1582a4f24401e98345210d08b013b1a9a50f87e9f694597cc498f3db1a761e93\", \"windows_job.py\": \"3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f\"}, \"package_version\": \"0.2.0.dev3\", \"schema\": \"carr-installed-maintenance-host/1\", \"scope\": \"Fixed helper bytes from the independently trusted external host wheel; no target code import.\"}, \"live_app_exclusion\": \"PASS\", \"nvda\": \"NOT_RUN\", \"production_cli_apply\": \"PASS\", \"production_cli_live_app_refusal\": \"PASS\", \"production_cli_live_operation_refusal\": \"PASS\", \"production_cli_recovery\": \"PASS\", \"production_publisher\": \"NOT_CONFIGURED\", \"repair\": \"PASS\", \"schema\": 1, \"setup_a_sha256\": \"6ac943072001a2616263784c7116b63f15ccbeea945c8e4e50bc4d4f4a09afa2\", \"setup_b_sha256\": \"497f56d07310de0f6a65548ccd914025220829f54c41fe42bc73637222581981\", \"source_a\": \"665acf2c1fdb5a30a05ef31c482eb02dcaf1e141\", \"source_b\": \"c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056\", \"status\": \"PASS\", \"target_sha256\": \"73b4898ecaecf3b6778d12163b0065a995749075e8946247a9b6d53cf9e79109\", \"uninstall\": \"PASS\", \"update\": \"PASS\", \"user_source_preserved\": \"PASS\"}",
+      "parsed": {
+        "actual_backup_restore": "PASS",
+        "actual_inno": "PASS",
+        "actual_windows_registration": "PASS",
+        "actual_windows_vault": "PASS",
+        "authenticode": "NOT_CLAIMED",
+        "full_wrapper_rollback": "PASS",
+        "host_package": "D:\\a\\_temp\\carr-managed-upgrade-private\\host\\Lib\\site-packages\\carr_library\\__init__.py",
+        "installed_host_helpers": {
+          "files": {
+            "bundle_verifier.py": "ed6d352de9118fadaa94995844add62f475d1c66bede9918f08f84ea191c44b9",
+            "capture_types.py": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb",
+            "cleanup.py": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e",
+            "installation_lease.py": "fc72fadf3262b03e678ae2f66c4bcd25844537c0dcc43be8c3916414dd63f45a",
+            "maintenance.py": "1f56a947bd4be29cd458de13fdfc1fd4ac63e27e58f6d2591a4c758d5191ab02",
+            "managed_installation.py": "1582a4f24401e98345210d08b013b1a9a50f87e9f694597cc498f3db1a761e93",
+            "windows_job.py": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+          },
+          "package_version": "0.2.0.dev3",
+          "schema": "carr-installed-maintenance-host/1",
+          "scope": "Fixed helper bytes from the independently trusted external host wheel; no target code import."
+        },
+        "live_app_exclusion": "PASS",
+        "nvda": "NOT_RUN",
+        "production_cli_apply": "PASS",
+        "production_cli_live_app_refusal": "PASS",
+        "production_cli_live_operation_refusal": "PASS",
+        "production_cli_recovery": "PASS",
+        "production_publisher": "NOT_CONFIGURED",
+        "repair": "PASS",
+        "schema": 1,
+        "setup_a_sha256": "6ac943072001a2616263784c7116b63f15ccbeea945c8e4e50bc4d4f4a09afa2",
+        "setup_b_sha256": "497f56d07310de0f6a65548ccd914025220829f54c41fe42bc73637222581981",
+        "source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+        "source_b": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+        "status": "PASS",
+        "target_sha256": "73b4898ecaecf3b6778d12163b0065a995749075e8946247a9b6d53cf9e79109",
+        "uninstall": "PASS",
+        "update": "PASS",
+        "user_source_preserved": "PASS"
+      }
+    },
+    "artifact": {
+      "id": 15273644066,
+      "bytes": 90151,
+      "digest": "sha256:95748c589448719b58a13aaab732ba78c30fc9145514902b70368c652560e286",
+      "scope": "Metadata only, ZIP not decoded.",
+      "name": "managed-update-c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056-1",
+      "archive_downloaded": false,
+      "archive_members_decoded": false
+    },
+    "precise_scope": "The existing standard builder produces genuine A665 and currentc7 core17-dependency bundles (18wheel files each including the application) with real standard setups. The independently trusted installed external host invokes the production CLI and its seven fixed packaged helpers; the actual receipt reports installation, protected anchors, owned exclusion, rollback, backup restore, Repair and Uninstall."
+  },
+  "related_linux_recovery_primary": {
+    "run_id": 46168126971,
+    "job_id": 141050181961,
+    "tested_commit": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+    "os": "ubuntu-26.04",
+    "started_at": "2026-11-28T17:38:27Z",
+    "completed_at": "2026-11-28T17:39:35Z",
+    "log": {
+      "characters": 132140,
+      "utf8_bytes": 135956,
+      "sha256": "d8774aa014e197e0ea60ca5f5312c17f567c583b771bbd1dcbd58e83ab67e1c8"
+    },
+    "stdout_receipt": {
+      "bytes": 3027,
+      "sha256": "307f3c1ac21fd1a0152a8de2506ab8e88dce3887bdf3da1599ba88cb6f28a752"
+    },
+    "verdict": {
+      "failed": 0,
+      "passed": 307,
+      "skipped": 0,
+      "total": 307
+    },
+    "installed_python_files": 382,
+    "artifact": {
+      "id": 15273822649,
+      "bytes": 38053,
+      "digest": "sha256:c4653c6de9326ae558e0ea2f5407dc36c2169fd02b5e567ae8b14508e116803d",
+      "created_at": "2026-11-28T17:39:33Z",
+      "scope": "Metadata only; archive not decoded."
+    },
+    "evidence_scope": "This already completed Linux307 primary record is maintained separately. Its raw final receipt is not duplicated here, and no Windows result is transferred to Linux."
+  },
+  "boundaries": [
+    "This record does not claim that all currentc7 workflows have passed. The separately required configured desktop Apply/native cycle and other product gates retain their own outcomes.",
+    "303 native-gate source checks and307 recovery checks overlap. They are distinct executions and must not be reported as610 unique test cases.",
+    "The managed native A-to-B build uses core17 dependency bundles. Passing portable FULL-profile packaging controls inside the303 does not convert the actual native installation into FULL56 qualification.",
+    "The native receipt explicitly states production_publisher=NOT_CONFIGURED, authenticode=NOT_CLAIMED and nvda=NOT_RUN. Actual Windows Credential Manager and standard installer fixtures are isolated qualification, not a real user rollout.",
+    "Source component/integration base literals inside the recovery receipt are historical provenance; tested_commit, complete installed-source equality and actual job head bind this execution to currentc7.",
+    "All final JSON hashes cover the timestamp-stripped payload without CR/LF. Complete raw log hashes preserve the original BOM/newlines and all retrieved content.",
+    "Artifact IDs, byte sizes and digests are verified normal API metadata only. No ZIP members or binary payloads were independently decoded for this record."
+  ]
+}

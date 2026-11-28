@@ -365,4 +365,20 @@ def configured_voice_registry(library_root, *, ffmpeg=None):
     if snapshot.legacy:
         notices.append({'engine': 'local-profiles', 'available': False,
                         'reason': 'Legacy executable settings are preserved but inactive. Register reviewed manifests locally.'})
-    return VoiceRegistry(engines, notices=notices)
+    return _managed_reference_registry(VoiceRegistry(engines, notices=notices), library_root)
+
+
+def _managed_reference_registry(base, library_root):
+    """Keep the one installed registry as the sole voice/inference authority."""
+    from .audio.engines import VoiceRegistry
+    from .audio.voice_profiles import ManagedVoiceEngine, VoiceProfileStore
+    try:
+        store = VoiceProfileStore(library_root)
+        store.snapshot()  # Passive schema admission; no runtime or model executes.
+    except (OSError, ValueError, RuntimeError):
+        base.notices.append({'engine': 'managed-profile', 'available': False,
+            'reason': 'Managed voice references need review before they can be bound or used.'})
+        return base
+    return VoiceRegistry([*base.engines.values(), ManagedVoiceEngine(store, base)],
+        notices=[*base.notices, {'engine': 'voice-cloning', 'available': False,
+            'reason': store.cloning_capability()['reason']}])
