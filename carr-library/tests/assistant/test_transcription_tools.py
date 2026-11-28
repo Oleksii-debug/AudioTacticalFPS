@@ -255,7 +255,35 @@ def test_pure_pending_checkpoint_validation_does_not_open_saved_paths_or_profile
 
 
 def test_all_seventeen_tools_are_explicit_with_no_dynamic_runtime_names():
-    assert len(TOOLS) == 17 and 'audio.transcribe' in TOOLS
+    # Retain the exact historical authority and only the six reviewed additions.
+    historical = {
+        'library.create',
+        'library.list',
+        'library.catalog',
+        'library.import',
+        'library.import_folder',
+        'library.search',
+        'library.extract',
+        'library.backup',
+        'audio.produce',
+        'document.convert',
+        'audio.effects',
+        'reader.control',
+        'player.control',
+        'topic.list',
+        'topic.create',
+        'topic.export',
+        'audio.transcribe',
+    }
+    additions = {
+        'reader.page',
+        'evidence.search',
+        'voice.list',
+        'audio.plan',
+        'audio.script_effects',
+        'player.inspect',
+    }
+    assert TOOLS == historical | additions
     assert not {'shell', 'python', 'runtime.install', 'profile.enable'} & TOOLS
 
 

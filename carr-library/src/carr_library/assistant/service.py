@@ -116,7 +116,8 @@ class AssistantService:
                 self.interactive.validate_step(step, plan.scope)
             if step.tool == 'audio.transcribe':
                 from .transcription_tools import review_step
-                review_step(self.app, step, plan.scope, self.transcription)
+                review_step(self.app, step, plan.scope, self.transcription,
+                            cancelled=self.validation_cancelled)
             if step.tool == 'audio.produce':
                 if plan.scope.output_root is None:
                     raise PermissionError('Choose the audio output directory.')
@@ -145,7 +146,8 @@ class AssistantService:
                 from .transcription_tools import initial_intent
                 operation_id = uuid5(NAMESPACE_URL, 'carr-assistant:' + identity + ':' + str(index)).hex
                 record['steps'][index]['intent'] = initial_intent(
-                    self.app, step, plan.scope, self.transcription, operation_id)
+                    self.app, step, plan.scope, self.transcription, operation_id,
+                    cancelled=self.validation_cancelled)
         self.store.save(record)
         return identity
 

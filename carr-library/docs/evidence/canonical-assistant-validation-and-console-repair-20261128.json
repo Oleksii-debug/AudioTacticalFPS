@@ -1,0 +1,55 @@
+{
+  "schema": "carr.composed-assistant-boundary-repair/1",
+  "status": "SOURCE_PREPARED_FOR_FINITE_COLLECTION",
+  "runtime_acceptance": "NOT_RUN",
+  "base": "a61017f739290f361ed436a6c7040b82fd810d40",
+  "components": [
+    "f662333d9dbf57961630ceffb89b5fdc6f773b25",
+    "abbb3106e711e950ee9ebaf1501fc0ca854a1c4b"
+  ],
+  "source_changes": [
+    {
+      "path": "src/carr_library/assistant/cli.py",
+      "change": "Use lossless ensure_ascii=True for the committed-result JSON on non-UTF8 consoles; retain strict JSON numbers, result and error behavior."
+    },
+    {
+      "path": "src/carr_library/assistant/service.py",
+      "change": "Forward existing standalone validation cancellation to both transcription review and initial intent re-review."
+    },
+    {
+      "path": "src/carr_library/assistant/planner.py",
+      "change": "Describe exact never-started v2 preparation recovery and retained v1/unaccepted-inference refusal."
+    }
+  ],
+  "payload_changes": "Exact f662 optional cancelled adapter and transcription publication check_cancelled boundary; authority, intent schema, received receipt and post-commit success rules unchanged.",
+  "test_changes": {
+    "new_boundary_file": 23,
+    "retained_tools_file": 35,
+    "declared_only": true,
+    "old_function_identities_preserved": true,
+    "tool_inventory": "exact historical17 union reviewed6; no loosened inequality"
+  },
+  "collection": {
+    "selectors": [
+      {
+        "selector": "bootstrap/semantic_compat/test_probe.py",
+        "required": true
+      },
+      {
+        "selector": "tests/assistant/test_transcription_boundaries.py",
+        "required": true
+      },
+      {
+        "selector": "tests/assistant/test_transcription_tools.py",
+        "required": true
+      }
+    ],
+    "complete_file_inventory": 662,
+    "plan_sha256": "8b764942060acf923d483a8485fd4ea63cbf659be824bb9687cd71875d3a6cb4",
+    "purpose": "Measure new boundary cases, unchanged function population for corrected exact tool assertion, and the retained bootstrap source gate.",
+    "collector_extension": "Admit only the exact additional bootstrap/semantic_compat/test_probe.py path and module; include its exact blob in mandatory before/after inventory. Preserve all bounds, owned process behavior, no-test-body policy and qualified Counter equality."
+  },
+  "full_collection_source": "a61017f739290f361ed436a6c7040b82fd810d40",
+  "full_collection_run": 46151197822,
+  "claim_transfer": "None. Both collection and final runtime receipts must be observed; later complete source/installed gates remain mandatory."
+}

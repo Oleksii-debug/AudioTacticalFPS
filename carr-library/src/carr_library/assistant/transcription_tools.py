@@ -376,16 +376,16 @@ class SelectedTranscription:
         return runtime.manifest.path
 
 
-def review_step(app, step, scope, adapter):
+def review_step(app, step, scope, adapter, *, cancelled=lambda: False):
     if not isinstance(adapter, SelectedTranscription) or adapter.app is not app:
         raise PermissionError('Explicitly select a current local transcription profile in this library before Preview.')
-    return adapter.review(step, scope)
+    return adapter.review(step, scope, cancelled=cancelled)
 
 
-def initial_intent(app, step, scope, adapter, operation_id):
+def initial_intent(app, step, scope, adapter, operation_id, *, cancelled=lambda: False):
     value = {'schema': PREALLOCATED_SCHEMA, 'operation_id': _id(operation_id),
         'reserved_job_id': _reserved_job_id(operation_id),
-        'review': review_step(app, step, scope, adapter), 'prepare_dispatched': False,
+        'review': review_step(app, step, scope, adapter, cancelled=cancelled), 'prepare_dispatched': False,
         'prepared': None, 'run_dispatched': False, 'completion': None, 'publication': None}
     intent = {'transcription': value}
     validate_intent(step, intent, scope.to_dict(), operation_id=operation_id)

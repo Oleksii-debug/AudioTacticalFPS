@@ -226,7 +226,12 @@ class TranscriptionService:
                     owned = root + '/' + relative
                     target = stage.joinpath(*relative_path(owned).parts)
                     checked_directory(target.parent, create=True)
-                    publish_new(path, target, cancelled=cancelled, expected_identity=snapshot)
+                    def copy_cancelled():
+                        # Shared audio publication must retain this service's
+                        # InterruptedError cancellation contract during copying.
+                        check_cancelled(cancelled)
+                        return False
+                    publish_new(path, target, cancelled=copy_cancelled, expected_identity=snapshot)
                     checksum = digest_file(target, cancelled=cancelled, max_bytes=size)
                     inputs.append(dict(path=owned, root=root, relative=relative, bytes=size, sha256=checksum))
                     origins.append(dict(path=str(path), root=str(source_root), relative=relative, bytes=size, sha256=checksum))

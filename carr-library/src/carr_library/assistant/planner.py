@@ -33,7 +33,7 @@ Transcribe "C:/Audio/source.wav" as "transcript": {"model":"small","language":"u
 Transcription needs an explicitly selected current supplied-whisper profile outside the plan.
 The source checksum and every effective setting are shown before Run. One source per step is retained
 by the existing local ASR service; exports publish to one new directory with separate provenance.
-Interrupted unbound preparation/inference requires a new reviewed plan. Accepted output is never rerun.
+Exact reserved, never-started preparation can resume. Legacy unbound preparation and unaccepted inference require a new reviewed plan. Accepted output is never rerun.
 Additional typed JSON tools: reader.page (edition/revision/page), evidence.search (query),
 voice.list, audio.plan, audio.script_effects (isolated in-memory script proposal),
 player.inspect (scoped PCM metadata; never starts an audio device).

@@ -42,7 +42,9 @@ def checked_test_inventory(expected):
     if type(expected) is not dict or not expected or len(expected) > 3000:
         raise ValueError("The plan requires a finite exact test-file inventory.")
     actual = {}
-    for path in sorted((ROOT / "tests").rglob("*.py")):
+    candidates = [*(ROOT / "tests").rglob("*.py"),
+                  ROOT / "bootstrap/semantic_compat/test_probe.py"]
+    for path in sorted(candidates):
         if not (path.name.startswith("test_") or path.name.endswith("_test.py")):
             continue
         name = path.relative_to(ROOT).as_posix()
@@ -143,7 +145,7 @@ def main():
             parser.error("Each selector requires an exact collection policy.")
         value = entry["selector"]
         if (type(value) is not str or type(entry["required"]) is not bool
-                or not re.fullmatch(r"tests/[A-Za-z0-9_./-]+", value)
+                or not re.fullmatch(r"(?:tests/[A-Za-z0-9_./-]+|bootstrap/semantic_compat/test_probe\.py)", value)
                 or any(part in (".", "..", "") for part in value.split("/"))
                 or not (ROOT / value).resolve(strict=True).is_relative_to(ROOT)):
             parser.error("Invalid explicit inventory selector.")
@@ -180,7 +182,8 @@ def main():
                     raise ValueError("Invalid collection receipt identity.")
                 total = 0
                 for module, functions in receipt["functions"].items():
-                    if (type(module) is not str or not module.startswith("tests.")
+                    if (type(module) is not str
+                            or not (module.startswith("tests.") or module == "bootstrap.semantic_compat.test_probe")
                             or type(functions) is not dict or not functions):
                         raise ValueError("Invalid collected module identity.")
                     for function, count in functions.items():

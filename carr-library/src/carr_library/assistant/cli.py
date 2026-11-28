@@ -180,7 +180,7 @@ def main(argv=None, *, trust_controller=None):
                 _message('Assistant job: ' + identity)
                 result = asdict(service.run(identity, cancelled=stopped.is_set,
                     progress=lambda done, total, phase: _message(f'{done}/{total}: {phase}')))
-        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+        print(json.dumps(result, ensure_ascii=True, indent=2, allow_nan=False))
         if args.run:
             if result.get('status') in ('paused', 'cancelled'):
                 return 130
