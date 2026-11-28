@@ -1,0 +1,44 @@
+2026-11-28T11:42:36.5047705Z tests/reader/test_live_speech.py::test_pause_copy_accepts_verified_rf64_without_losing_original_pcm PASSED [100%]
+2026-11-28T11:42:36.5048064Z 
+2026-11-28T11:42:36.5048180Z ================================== FAILURES ===================================
+2026-11-28T11:42:36.5048651Z _______ test_long_blank_separator_remains_cancellable_before_synthesis ________
+2026-11-28T11:42:36.5049029Z 
+2026-11-28T11:42:36.5049436Z tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-vtfou8e3/pytest/test_long_blank_separator_rema0')
+2026-11-28T11:42:36.5050367Z 
+2026-11-28T11:42:36.5050596Z     def test_long_blank_separator_remains_cancellable_before_synthesis(tmp_path):
+2026-11-28T11:42:36.5051137Z         from carr_library.reader.live_speech import reading_pause
+2026-11-28T11:42:36.5051432Z         text = 'One.' + '\n' * 20000 + 'Next.'
+2026-11-28T11:42:36.5051757Z         calls = []
+2026-11-28T11:42:36.5051917Z         def cancelled():
+2026-11-28T11:42:36.5052100Z             calls.append(True)
+2026-11-28T11:42:36.5052297Z             return len(calls) == 4
+2026-11-28T11:42:36.5052522Z         with pytest.raises(InterruptedError):
+2026-11-28T11:42:36.5052806Z >           reading_pause(text, SpeechSelection(0, 4), len(text),
+2026-11-28T11:42:36.5053160Z                           SpeechSettings('fixture:voice', 'en', section_pause_ms=300),
+2026-11-28T11:42:36.5053477Z                           cancelled=cancelled)
+2026-11-28T11:42:36.5053629Z 
+2026-11-28T11:42:36.5053720Z tests\reader\test_live_speech.py:632: 
+2026-11-28T11:42:36.5054204Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-11-28T11:42:36.5054530Z src\carr_library\reader\live_speech.py:135: in reading_pause
+2026-11-28T11:42:36.5054803Z     check_cancelled(cancelled)
+2026-11-28T11:42:36.5055194Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-11-28T11:42:36.5055430Z 
+2026-11-28T11:42:36.5055975Z cancelled = <function test_long_blank_separator_remains_cancellable_before_synthesis.<locals>.cancelled at 0x0000023291CF9DA0>
+2026-11-28T11:42:36.5056712Z 
+2026-11-28T11:42:36.5056802Z     def check_cancelled(cancelled):
+2026-11-28T11:42:36.5057008Z         if cancelled():
+2026-11-28T11:42:36.5057361Z >           raise RenderCancelled('Audio production cancelled. Completed chunks are retained for resume.')
+2026-11-28T11:42:36.5057970Z E           carr_library.audio.jobs.RenderCancelled: Audio production cancelled. Completed chunks are retained for resume.
+2026-11-28T11:42:36.5058548Z 
+2026-11-28T11:42:36.5058660Z src\carr_library\audio\jobs.py:25: RenderCancelled
+2026-11-28T11:42:36.5059037Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-vtfou8e3\junit.xml -
+2026-11-28T11:42:36.5059568Z ============================= slowest 5 durations =============================
+2026-11-28T11:42:36.5060555Z 0.94s call     tests/reader/test_live_speech.py::test_every_requested_boundary_has_exact_pcm_and_source_range[One. Two!\n\nThree?\n\n\nFour.\x0cFive.-pieces0-kinds0-milliseconds0]
+2026-11-28T11:42:36.5061814Z 0.53s call     tests/reader/test_live_speech.py::test_every_requested_boundary_has_exact_pcm_and_source_range[\u7b2c\u4e00\u53e5\u3002\u7b2c\u4e8c\u53e5\uff01\n\n\u7d50\u5c3e\u3002-pieces2-kinds2-milliseconds2]
+2026-11-28T11:42:36.5062867Z 0.51s call     tests/reader/test_live_speech.py::test_every_requested_boundary_has_exact_pcm_and_source_range[Value 3.14 and example.org." Next?!\r\n\r\nEnd.-pieces1-kinds1-milliseconds1]
+2026-11-28T11:42:36.5063826Z 0.40s call     tests/reader/test_live_speech.py::test_only_explicit_following_book_location_has_a_final_section_pause
+2026-11-28T11:42:36.5064439Z 0.37s call     tests/reader/test_live_speech.py::test_pause_assembly_and_hash_keep_the_actual_shared_resource_lease
+2026-11-28T11:42:36.5065210Z =========================== short test summary info ===========================
+2026-11-28T11:42:36.5066145Z FAILED tests/reader/test_live_speech.py::test_long_blank_separator_remains_cancellable_before_synthesis - carr_library.audio.jobs.RenderCancelled: Audio production cancelled. Completed chunks are retained for resume.
+2026-11-28T11:42:36.5066940Z ======================== 1 failed, 80 passed in 10.19s ========================
+2026-11-28T11:42:36.5811363Z FAIL: tests/reader/test_live_speech.py: junit_passed=80, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=10.53

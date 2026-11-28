@@ -1,0 +1,181 @@
+{
+  "schema": "carr-receiving-evidence/1",
+  "classification": "ACTUAL_TERMINAL_FAILURE_WITH_SCOPED_NATIVE_SUCCESS",
+  "head": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "tree": "8ea90a685268c00c89615b9fb8a8f07a4a3a055b",
+  "branch": "carr/v3-acceptance-current-20261128",
+  "run_id": 46140970760,
+  "job_id": 140966593762,
+  "run_attempt": 1,
+  "profile": "windows",
+  "raw_log": {
+    "file": "job-full.log",
+    "encoding": "UTF-8 of exact decoded GitHub job-log tool content; BOM and CRLF preserved",
+    "characters": 773926,
+    "bytes": 773928,
+    "sha256": "58fb4bdf0232bc7e3e625dadbac63803fbc072139331707009d251ff0410da64"
+  },
+  "source": {
+    "selectors": 33,
+    "unique_selectors": 33,
+    "passing_suites": 29,
+    "failing_suites": 4,
+    "junit_passed": 790,
+    "junit_failed": 16,
+    "junit_skipped": 0,
+    "matches_required_selector_multiset": true,
+    "execution_order_not_required": true,
+    "failed": [
+      {
+        "status": "FAIL",
+        "selector": "tests/extract/test_ocr_language_detection.py",
+        "passed": 26,
+        "failed": 1,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 2.97,
+        "line": 652,
+        "timestamp": "2026-11-28T12:01:30.7806502Z"
+      },
+      {
+        "status": "FAIL",
+        "selector": "tests/extract/test_ocr_evidence_fidelity.py",
+        "passed": 6,
+        "failed": 9,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 0.98,
+        "line": 1587,
+        "timestamp": "2026-11-28T12:02:01.8459420Z"
+      },
+      {
+        "status": "FAIL",
+        "selector": "tests/reader/test_live_speech.py",
+        "passed": 80,
+        "failed": 1,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 16.64,
+        "line": 2319,
+        "timestamp": "2026-11-28T12:02:59.2833623Z"
+      },
+      {
+        "status": "FAIL",
+        "selector": "tests/extract/test_page_ocr.py",
+        "passed": 0,
+        "failed": 5,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 0.98,
+        "line": 3093,
+        "timestamp": "2026-11-28T12:03:13.9115394Z"
+      }
+    ]
+  },
+  "installed": {
+    "selectors": 33,
+    "unique_selectors": 33,
+    "passing_suites": 28,
+    "failing_suites": 5,
+    "junit_passed": 773,
+    "junit_failed": 33,
+    "junit_skipped": 0,
+    "matches_required_selector_multiset": true,
+    "execution_order_not_required": true,
+    "failed": [
+      {
+        "status": "FAIL",
+        "selector": "tests/extract/test_ocr_language_detection.py",
+        "passed": 26,
+        "failed": 1,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 2.62,
+        "line": 3454,
+        "timestamp": "2026-11-28T12:03:37.8091182Z"
+      },
+      {
+        "status": "FAIL",
+        "selector": "tests/extract/test_ocr_evidence_fidelity.py",
+        "passed": 6,
+        "failed": 9,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 1.05,
+        "line": 4444,
+        "timestamp": "2026-11-28T12:04:08.7857133Z"
+      },
+      {
+        "status": "FAIL",
+        "selector": "tests/reader/test_live_speech.py",
+        "passed": 80,
+        "failed": 1,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 16.52,
+        "line": 5138,
+        "timestamp": "2026-11-28T12:05:05.2716305Z"
+      },
+      {
+        "status": "FAIL",
+        "selector": "tests/extract/test_page_ocr.py",
+        "passed": 0,
+        "failed": 5,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 0.84,
+        "line": 5921,
+        "timestamp": "2026-11-28T12:05:18.5110698Z"
+      },
+      {
+        "status": "FAIL",
+        "selector": "tests/packaging/test_ci_check.py",
+        "passed": 23,
+        "failed": 17,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 17.39,
+        "line": 6731,
+        "timestamp": "2026-11-28T12:05:34.0491586Z"
+      }
+    ]
+  },
+  "inventory": {
+    "phase_before_and_after": "PASS",
+    "installed_python_files": 380,
+    "installed_wheel_files": 467,
+    "installed_payload_sha256": "6d118d1f99a59d6cd3b5cb4e9af1869a246396353a65a40474533ae8a8a25474",
+    "wheel_sha256": "5397ad6f564fda459335893ad3d485591c3ccf3f60cee961ea597396d2726f66"
+  },
+  "native": {
+    "summary_status": "PASS",
+    "live_reading_checks": 41,
+    "effect_control_checks": 182,
+    "ocr_source_checks": 28,
+    "ocr_installed_checks": 26,
+    "actual_sapi_pcm": true,
+    "physical_listening": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "effects_signal_rendering_in_native_probe": "NOT_RUN"
+  },
+  "failure_scope": [
+    "Both modes: one detector error-message regex mismatch",
+    "Both modes: nine OCR evidence font-resource failures",
+    "Both modes: one page OCR font failure and four font setup errors",
+    "Both modes: one newly added reader fixture expects InterruptedError instead of actual RenderCancelled",
+    "Installed only: test_ci_check stdout=None failures with subprocess reader-thread CP1252 UnicodeDecodeError"
+  ],
+  "qualification_limits": [
+    "Failed required unit gates remain failures despite successful native and identity gates.",
+    "Strict JUnit verdict totals are authoritative for each selected suite. Nested pytest console/subtest counts are retained in the raw log and not substituted.",
+    "No physical-device listening, NVDA, language recognition accuracy or successor-source pass is claimed.",
+    "Artifacts are metadata-only in this receipt; no archive download or extraction was performed."
+  ],
+  "artifact": {
+    "id": 15262727142,
+    "name": "carr-current-completion-windows-2022-windows-d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935-1",
+    "size_in_bytes": 69664,
+    "digest": "sha256:f0482b33aa18c7e6b6aeb3b1791dfcf1555a0aa025ab33baaf255be004edc8ff",
+    "bytes_downloaded": false
+  }
+}

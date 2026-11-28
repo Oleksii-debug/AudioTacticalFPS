@@ -1,0 +1,244 @@
+{
+  "schema": "carr-exact-head-terminal-receipt/1",
+  "head": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "source_tree": "8ea90a685268c00c89615b9fb8a8f07a4a3a055b",
+  "run_id": 46140970760,
+  "run_attempt": 1,
+  "job_id": 140966593575,
+  "platform": "windows-2022",
+  "profile": "windows-semantic",
+  "terminal_conclusion": "failure",
+  "started_at": "2026-11-28T11:55:37Z",
+  "completed_at": "2026-11-28T12:04:00Z",
+  "strict_scope": [
+    {
+      "mode": "source",
+      "completed_modules": 33,
+      "modules_passed": 29,
+      "modules_failed": 4,
+      "junit_passed": 790,
+      "junit_failed_or_error": 16,
+      "junit_skipped": 0,
+      "failures": [
+        {
+          "status": "FAIL",
+          "path": "tests/extract/test_ocr_language_detection.py",
+          "passed": 26,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 2.95
+        },
+        {
+          "status": "FAIL",
+          "path": "tests/extract/test_ocr_evidence_fidelity.py",
+          "passed": 6,
+          "failed": 9,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 1.14
+        },
+        {
+          "status": "FAIL",
+          "path": "tests/reader/test_live_speech.py",
+          "passed": 80,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 17.39
+        },
+        {
+          "status": "FAIL",
+          "path": "tests/extract/test_page_ocr.py",
+          "passed": 0,
+          "failed": 5,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 1.12
+        }
+      ]
+    },
+    {
+      "mode": "installed",
+      "completed_modules": 33,
+      "modules_passed": 28,
+      "modules_failed": 5,
+      "junit_passed": 773,
+      "junit_failed_or_error": 33,
+      "junit_skipped": 0,
+      "failures": [
+        {
+          "status": "FAIL",
+          "path": "tests/extract/test_ocr_language_detection.py",
+          "passed": 26,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 3
+        },
+        {
+          "status": "FAIL",
+          "path": "tests/extract/test_ocr_evidence_fidelity.py",
+          "passed": 6,
+          "failed": 9,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 1.19
+        },
+        {
+          "status": "FAIL",
+          "path": "tests/reader/test_live_speech.py",
+          "passed": 80,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 17.16
+        },
+        {
+          "status": "FAIL",
+          "path": "tests/extract/test_page_ocr.py",
+          "passed": 0,
+          "failed": 5,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 1.14
+        },
+        {
+          "status": "FAIL",
+          "path": "tests/packaging/test_ci_check.py",
+          "passed": 23,
+          "failed": 17,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 22.55
+        }
+      ]
+    }
+  ],
+  "pytest_subtest_summary_lines": [
+    "==================== 21 passed, 6 subtests passed in 1.68s ====================",
+    "=================== 40 passed, 12 subtests passed in 21.24s ===================",
+    "==================== 21 passed, 6 subtests passed in 2.00s ====================",
+    "======= 18 failed, 24 passed, 18 warnings, 10 subtests passed in 21.96s ======="
+  ],
+  "counts_note": "Required-suite JUnit counts above are emitted by the unchanged ci_check runner. Separate pytest subtest summaries are retained literally and are not silently added to or substituted for JUnit cases.",
+  "exact_inventory": {
+    "source_checkout_unchanged": true,
+    "before_after_identical": true,
+    "installed_python_files": 380,
+    "required_runtime_files": 380,
+    "payload_files": 451,
+    "installed_wheel_files": 467,
+    "wheel_sha256": "3f12bcbc63bb048b1e966ce1264a6904c9e74ad4573ea1a41a32b1c269bdd56f",
+    "installed_payload_sha256": "6d118d1f99a59d6cd3b5cb4e9af1869a246396353a65a40474533ae8a8a25474",
+    "installed_record_verified": true,
+    "helper_blob": "6392a8d4e603cea5c2dafc05f6b83da980e9174f",
+    "provenance": "The exact logged verifier traversed all declared package Python files and every wheel payload/RECORD member before and after execution. No downloaded artifact member bytes are claimed."
+  },
+  "native": {
+    "live_reading_checks": 41,
+    "actual_sapi_pcm": true,
+    "effect_control_checks": 182,
+    "ocr_source_checks": 28,
+    "ocr_installed_checks": 26,
+    "six_current_source_hashes_verified": {
+      "carr_library.extract.page_ocr": {
+        "git_blob": "1e49627cfbe521de1bc57f22986c7efddcb82437",
+        "sha256": "368a0493ac46825e1e0963dec02074a392e9140ce961cc67d0f2874435d38920"
+      },
+      "carr_library.extract.language_detection": {
+        "git_blob": "3efb1f5d10076c9fbbdc55d91e81c013d44a7a00",
+        "sha256": "cfd9cd8f725654df7a65683d392baa37ec4ec49052944e1e4ab0449cef9821d7"
+      },
+      "carr_library.extract.ocr_regions": {
+        "git_blob": "550a45e8e1ef50a5f2604452b07b03ea01fbe543",
+        "sha256": "05d5709f9ac75c032b43b845ea8fabad85ce63d31760b9839e0e0d7e210484e6"
+      },
+      "carr_library.extract.ocr_languages": {
+        "git_blob": "0bdcb7c738d7440008978403b950717000fe3ba4",
+        "sha256": "67731a3e7064005e6fae3de6b6153f41cf85900f288d5b5739944d4896bea7b5"
+      },
+      "carr_library.ui.ocr_options": {
+        "git_blob": "2d657ab760e13c5cc59db00d15d4ad6fb0deea96",
+        "sha256": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a"
+      },
+      "carr_library.ui.ocr_language_dialog": {
+        "git_blob": "c5182a10e2811728214e28ae34230cf3135df654",
+        "sha256": "1c9ca3e402e40fafee17d909ade8726e858041179592a73362c4b08b3db0c1e4"
+      }
+    },
+    "scope": "Actual keyboard/native widget and selected native synthesis/effect/OCR controls. Overall source/installed suites remain failed."
+  },
+  "raw_log": {
+    "file": "job.log",
+    "provenance": "Complete decoded terminal job log returned by GitHub. UTF-8 re-encoding digest preserves the exact returned text including BOM/newline form; this is not the original artifact ZIP/member byte claim.",
+    "bytes": 787404,
+    "sha256": "edcd538213373ce78713202a80eff3eecf8fba512d819c37e568b47f7abc61b0"
+  },
+  "artifact": {
+    "id": 15262552247,
+    "name": "carr-current-completion-windows-2022-windows-semantic-d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935-1",
+    "size_in_bytes": 70375,
+    "sha256": "43d3bdf46152508aa326684305a75340904a0d82097aa122d4a507906d4076c8",
+    "expired": false,
+    "head": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+    "provenance": "GitHub immutable artifact metadata and matching upload-log digest; archive member bytes not downloaded."
+  },
+  "case_failure_summaries": [
+    "FAILED tests/extract/test_ocr_language_detection.py::test_manual_override_and_automatic_model_pool_bound - AssertionError: Regex pattern did not match.",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_literal_quotes_do_not_consume_ocr_rows[\"Railway\" bridge-words0] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_literal_quotes_do_not_consume_ocr_rows[\" railway bridge-words1] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_faint_scan_is_not_published_as_a_blank_page - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\\t1\\t1\\t1\\t1\\t2\\t-1\\t20\\t100\\t30\\t90\\tbridge\\n] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\\t1\\t1\\t1\\t1\\t2\\t20\\t20\\t999999\\t30\\t90\\tbridge\\n] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\\t1\\t1\\t1\\t1\\t2\\t20\\t20\\t100\\t30\\tnan\\tbridge\\n] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\\t1\\t1\\t1\\t1\\t2\\t20\\t20\\t100\\t30\\t90\\n] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[oversized-tsv-field] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_excessive_ocr_output_is_quarantined - OSError: cannot open resource",
+    "FAILED tests/reader/test_live_speech.py::test_long_blank_separator_remains_cancellable_before_synthesis - carr_library.audio.jobs.RenderCancelled: Audio production cancelled. Completed chunks are retained for resume.",
+    "FAILED tests/extract/test_page_ocr.py::test_ukrainian_scan - OSError: cannot open resource",
+    "ERROR tests/extract/test_page_ocr.py::test_native_and_blank - OSError: cannot open resource",
+    "ERROR tests/extract/test_page_ocr.py::test_real_ocr_and_mixed - OSError: cannot open resource",
+    "ERROR tests/extract/test_page_ocr.py::test_missing_engine_and_limits - OSError: cannot open resource",
+    "ERROR tests/extract/test_page_ocr.py::test_ocr_timeout - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_language_detection.py::test_manual_override_and_automatic_model_pool_bound - AssertionError: Regex pattern did not match.",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_literal_quotes_do_not_consume_ocr_rows[\"Railway\" bridge-words0] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_literal_quotes_do_not_consume_ocr_rows[\" railway bridge-words1] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_faint_scan_is_not_published_as_a_blank_page - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\\t1\\t1\\t1\\t1\\t2\\t-1\\t20\\t100\\t30\\t90\\tbridge\\n] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\\t1\\t1\\t1\\t1\\t2\\t20\\t20\\t999999\\t30\\t90\\tbridge\\n] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\\t1\\t1\\t1\\t1\\t2\\t20\\t20\\t100\\t30\\tnan\\tbridge\\n] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\\t1\\t1\\t1\\t1\\t2\\t20\\t20\\t100\\t30\\t90\\n] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[oversized-tsv-field] - OSError: cannot open resource",
+    "FAILED tests/extract/test_ocr_evidence_fidelity.py::test_excessive_ocr_output_is_quarantined - OSError: cannot open resource",
+    "FAILED tests/reader/test_live_speech.py::test_long_blank_separator_remains_cancellable_before_synthesis - carr_library.audio.jobs.RenderCancelled: Audio production cancelled. Completed chunks are retained for resume.",
+    "FAILED tests/extract/test_page_ocr.py::test_ukrainian_scan - OSError: cannot open resource",
+    "ERROR tests/extract/test_page_ocr.py::test_native_and_blank - OSError: cannot open resource",
+    "ERROR tests/extract/test_page_ocr.py::test_real_ocr_and_mixed - OSError: cannot open resource",
+    "ERROR tests/extract/test_page_ocr.py::test_missing_engine_and_limits - OSError: cannot open resource",
+    "ERROR tests/extract/test_page_ocr.py::test_ocr_timeout - OSError: cannot open resource",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_empty_not_green - TypeError: argument of type 'NoneType' is not iterable",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_nonstrict_xpass_not_green - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_failure_not_green - TypeError: argument of type 'NoneType' is not iterable",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_inactive_xfail_marker_allows_pass - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_loopback_environment_does_not_change_default_offline_policy - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_pytest_addopts_cannot_turn_failure_green - TypeError: argument of type 'NoneType' is not iterable",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_missing_suite_not_hidden_by_passing_suite - TypeError: argument of type 'NoneType' is not iterable",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_mixed_pass_xpass_not_green - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_offline_gate_blocks_connections_and_name_resolution - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_failures_remain_failed_required_suites - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_missing_suite_cannot_hide_passing_suite - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_skips_remain_failed_required_suites - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_workers_are_real_independent_processes - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_pass - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_skipped_not_green - TypeError: argument of type 'NoneType' is not iterable",
+    "FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_xfail_not_green - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'"
+  ],
+  "limits": {
+    "human_nvda": "NOT_RUN",
+    "language_quality": "NOT_CLAIMED",
+    "physical_listening": "NOT_RUN",
+    "full_candidate_acceptance": "FAILED",
+    "performance_extrapolation": "NOT_CLAIMED"
+  }
+}

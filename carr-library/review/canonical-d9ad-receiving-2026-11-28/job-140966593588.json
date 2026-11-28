@@ -1,0 +1,199 @@
+{
+  "schema": "carr-terminal-job-receipt/1",
+  "head": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "tree": "8ea90a685268c00c89615b9fb8a8f07a4a3a055b",
+  "run_id": 46140970640,
+  "job": {
+    "id": 140966593588,
+    "name": "ubuntu-24.04 actual 513 MiB legacy playback queue",
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 46140970640,
+    "logs_url": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install the current portable wheel and exact declared test dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Require installed historical archive, current migration and admission contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Execute actual large PCM restore, explicit migration and complete rebackup",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      }
+    ]
+  },
+  "raw_log": {
+    "git_blob": "84846beb7716fcb50b284b7f4dfdd111308e191d",
+    "sha256": "101073d2796ca592c0b4fc643b4ced9f070417b0b4feaeede1013cd0a8f79c36",
+    "bytes": 68622
+  },
+  "suite_verdicts": [
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_legacy_playlist_controls.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.72
+    },
+    {
+      "status": "PASS",
+      "path": "tests/storage/test_legacy_playlist_acceptance.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.56
+    },
+    {
+      "status": "PASS",
+      "path": "tests/storage/test_legacy_playlist_backup.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.12
+    },
+    {
+      "status": "PASS",
+      "path": "tests/audio/test_legacy_playlist.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 5.52
+    }
+  ],
+  "totals": {
+    "suites": 4,
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0
+  },
+  "stdout_json_documents": [
+    {
+      "line_start": 586,
+      "line_end": 586,
+      "keys": [
+        "status",
+        "fixture",
+        "bytes",
+        "frames",
+        "sha256",
+        "selected_mib",
+        "required_free_bytes",
+        "observed_initial_free_bytes",
+        "phases_seconds",
+        "checks",
+        "historical_backup",
+        "explicit_current_import",
+        "complete_rebackup",
+        "actual_audio_output",
+        "nvda",
+        "four_gib_capacity"
+      ],
+      "value": {
+        "status": "PASS",
+        "fixture": "physically_written_pcm16",
+        "bytes": 537919532,
+        "frames": 268959744,
+        "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79",
+        "selected_mib": 513,
+        "required_free_bytes": 6450839904,
+        "observed_initial_free_bytes": 90577494016,
+        "phases_seconds": {
+          "create_empty_base": 0.048,
+          "write_physical_pcm": 1.183,
+          "hash_original": 0.374,
+          "verify_actual_historical_backup": 1.51,
+          "restore_inert_history": 4.15,
+          "review_retained_history": 1.538,
+          "import_current_managed_queue": 5.852,
+          "verify_current_queue": 0.754,
+          "complete_backup": 11.441,
+          "verify_complete_backup": 3.777,
+          "restore_complete_under_new_root": 6.101,
+          "review_relocated_queue": 0.756,
+          "hash_final_retained_pcm": 0.377
+        },
+        "checks": [
+          "restore leaves historical queue inactive",
+          "restore preserves exact old queue bytes",
+          "actual retained historical input exceeds 512 MiB",
+          "saved order and historical coordinate survive explicit import",
+          "old controls and device do not become current settings",
+          "current project retains exact raw provenance",
+          "current PCM is a separate unaliased retained file",
+          "relocated managed queue preserves exact typed state",
+          "relocated project preserves original provenance bytes",
+          "relocated history preserves raw queue independently",
+          "relocated PCM matches every original byte"
+        ],
+        "historical_backup": "PASS",
+        "explicit_current_import": "PASS",
+        "complete_rebackup": "PASS",
+        "actual_audio_output": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "four_gib_capacity": "NOT_RUN"
+      }
+    }
+  ],
+  "limits": [
+    "This is exact terminal-job evidence, not a transferred earlier-head result.",
+    "JSON objects are parsed from the timestamp-stripped actual job stdout at the recorded line bounds; original artifact member bytes are not asserted.",
+    "Retained source fields, profile claims, resource method and NOT_RUN markers in each actual measurement are preserved without reinterpretation.",
+    "Selected module identity does not replace a whole-package inventory unless that exact full proof is emitted."
+  ]
+}

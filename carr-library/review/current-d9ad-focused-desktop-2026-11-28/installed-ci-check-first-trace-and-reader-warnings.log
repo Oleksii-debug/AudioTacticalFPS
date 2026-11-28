@@ -1,0 +1,63 @@
+2026-11-28T12:05:33.9826429Z 
+2026-11-28T12:05:33.9826622Z ================================== FAILURES ===================================
+2026-11-28T12:05:33.9827487Z ___________________ CIEntrypointTests.test_empty_not_green ____________________
+2026-11-28T12:05:33.9828015Z 
+2026-11-28T12:05:33.9828436Z self = <tests.packaging.test_ci_check.CIEntrypointTests testMethod=test_empty_not_green>
+2026-11-28T12:05:33.9829076Z 
+2026-11-28T12:05:33.9829210Z     def test_empty_not_green(self):
+2026-11-28T12:05:33.9829700Z         result = self.run_fixture('# no tests\n', 'test_sample.py')
+2026-11-28T12:05:33.9830281Z         self.assertEqual(result.returncode, 1)
+2026-11-28T12:05:33.9830797Z >       self.assertIn('pytest_exit=5', result.stdout)
+2026-11-28T12:05:33.9831342Z E       TypeError: argument of type 'NoneType' is not iterable
+2026-11-28T12:05:33.9831730Z 
+2026-11-28T12:05:33.9831916Z tests\packaging\test_ci_check.py:65: TypeError
+2026-11-28T12:05:33.9832598Z __________ CIEntrypointTests.test_explicit_nonstrict_xpass_not_green __________
+2026-11-28T12:05:33.9833118Z 
+2026-11-28T12:05:33.9833670Z self = <tests.packaging.test_ci_check.CIEntrypointTests testMethod=test_explicit_nonstrict_xpass_not_green>
+2026-11-28T12:05:33.9834381Z 
+2026-11-28T12:05:33.9834600Z     def test_explicit_nonstrict_xpass_not_green(self):
+2026-11-28T12:05:33.9835058Z         result = self.run_fixture(
+2026-11-28T12:05:33.9835827Z             "import pytest\n@pytest.mark.xfail(reason='unfinished', strict=False)\ndef test_xpass(): assert True\n",
+2026-11-28T12:05:33.9836667Z             'test_sample.py')
+2026-11-28T12:05:34.0413965Z   
+2026-11-28T12:05:34.0414459Z   Enable tracemalloc to get traceback where the object was allocated.
+2026-11-28T12:05:34.0415770Z   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+2026-11-28T12:05:34.0417099Z     warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+2026-11-28T12:05:34.0417655Z 
+2026-11-28T12:05:34.0418070Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_skipped_not_green
+2026-11-28T12:05:34.0419667Z   D:\a\_temp\carr-current-windows\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-57 (_readerthread)
+2026-11-28T12:05:34.0421007Z   
+2026-11-28T12:05:34.0421320Z   Traceback (most recent call last):
+2026-11-28T12:05:34.0422232Z     File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\threading.py", line 1045, in _bootstrap_inner
+2026-11-28T12:05:34.0423986Z       self.run()
+2026-11-28T12:05:34.0424913Z     File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\threading.py", line 982, in run
+2026-11-28T12:05:34.0425742Z       self._target(*self._args, **self._kwargs)
+2026-11-28T12:05:34.0426651Z     File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\subprocess.py", line 1599, in _readerthread
+2026-11-28T12:05:34.0427815Z       buffer.append(fh.read())
+2026-11-28T12:05:34.0428220Z                     ^^^^^^^^^
+2026-11-28T12:05:34.0428996Z     File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\encodings\cp1252.py", line 23, in decode
+2026-11-28T12:05:34.0430004Z       return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+2026-11-28T12:05:34.0430697Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T12:05:34.0431560Z   UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 333: character maps to <undefined>
+2026-11-28T12:05:34.0432027Z   
+2026-11-28T12:05:34.0432377Z   Enable tracemalloc to get traceback where the object was allocated.
+2026-11-28T12:05:34.0433296Z   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+2026-11-28T12:05:34.0433914Z     warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+2026-11-28T12:05:34.0434376Z 
+2026-11-28T12:05:34.0434658Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_xfail_not_green
+2026-11-28T12:05:34.0436047Z   D:\a\_temp\carr-current-windows\Lib\site-packages\_pytest\threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-65 (_readerthread)
+2026-11-28T12:05:34.0437402Z   
+2026-11-28T12:05:34.0437632Z   Traceback (most recent call last):
+2026-11-28T12:05:34.0438356Z     File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\threading.py", line 1045, in _bootstrap_inner
+2026-11-28T12:05:34.0439253Z       self.run()
+2026-11-28T12:05:34.0440657Z     File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\threading.py", line 982, in run
+2026-11-28T12:05:34.0441442Z       self._target(*self._args, **self._kwargs)
+2026-11-28T12:05:34.0442784Z     File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\subprocess.py", line 1599, in _readerthread
+2026-11-28T12:05:34.0443516Z       buffer.append(fh.read())
+2026-11-28T12:05:34.0443853Z                     ^^^^^^^^^
+2026-11-28T12:05:34.0446749Z     File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\encodings\cp1252.py", line 23, in decode
+2026-11-28T12:05:34.0447792Z       return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+2026-11-28T12:05:34.0448196Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T12:05:34.0449256Z   UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 333: character maps to <undefined>
+2026-11-28T12:05:34.0449989Z   
+2026-11-28T12:05:34.0451155Z   Enable tracemalloc to get traceback where the object was allocated.

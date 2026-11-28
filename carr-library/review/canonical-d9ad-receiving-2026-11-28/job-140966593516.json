@@ -1,0 +1,132 @@
+{
+  "schema": "carr-terminal-job-receipt/1",
+  "head": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "tree": "8ea90a685268c00c89615b9fb8a8f07a4a3a055b",
+  "run_id": 46140970640,
+  "job": {
+    "id": 140966593516,
+    "name": "windows-2022 actual 257 MiB TXT and 129 MiB PDF",
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 46140970640,
+    "logs_url": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install exact portable package without model payloads",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Require profile, backup, parser and real fixture contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Execute actual retained bytes and current owned import recovery",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      }
+    ]
+  },
+  "raw_log": {
+    "git_blob": "4ab0681edc01924e9309552df8f551124bd4a90f",
+    "sha256": "4f11adc83db1c83fc704c29c1271e182a00f684feaaf7bdf80d9190419f41e10",
+    "bytes": 69611
+  },
+  "suite_verdicts": [
+    {
+      "status": "PASS",
+      "path": "tests/ingest/test_large_source_profiles.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 9.61
+    },
+    {
+      "status": "PASS",
+      "path": "tests/e2e/test_large_source_fixture.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.75
+    },
+    {
+      "status": "PASS",
+      "path": "tests/storage/test_large_source_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 20.17
+    },
+    {
+      "status": "PASS",
+      "path": "tests/storage/test_pending_backup.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 40.16
+    }
+  ],
+  "totals": {
+    "suites": 4,
+    "passed": 96,
+    "failed": 0,
+    "skipped": 0
+  },
+  "stdout_json_documents": [],
+  "limits": [
+    "This is exact terminal-job evidence, not a transferred earlier-head result.",
+    "JSON objects are parsed from the timestamp-stripped actual job stdout at the recorded line bounds; original artifact member bytes are not asserted.",
+    "Retained source fields, profile claims, resource method and NOT_RUN markers in each actual measurement are preserved without reinterpretation.",
+    "Selected module identity does not replace a whole-package inventory unless that exact full proof is emitted."
+  ]
+}

@@ -1,0 +1,485 @@
+2026-11-28T11:51:59.4640974Z tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[auto] PASSED [ 62%]
+2026-11-28T11:51:59.4641896Z tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[value3] PASSED [ 66%]
+2026-11-28T11:51:59.4642841Z tests/extract/test_ocr_language_detection.py::test_config_requires_explicit_boolean_automatic_policy[value4] PASSED [ 70%]
+2026-11-28T11:51:59.4643688Z tests/extract/test_ocr_language_detection.py::test_manual_override_and_automatic_model_pool_bound FAILED [ 74%]
+2026-11-28T11:51:59.4644631Z tests/extract/test_ocr_language_detection.py::test_automatic_runtime_identity_binds_actual_detector_model_and_implementation PASSED [ 77%]
+2026-11-28T11:51:59.4645552Z tests/extract/test_ocr_language_detection.py::test_manual_runtime_identity_does_not_require_detector PASSED [ 81%]
+2026-11-28T11:51:59.4646464Z tests/extract/test_ocr_language_detection.py::test_verified_source_buffers_ignore_a_valid_but_unreviewed_bytecode_cache PASSED [ 85%]
+2026-11-28T11:51:59.4647414Z tests/extract/test_ocr_language_detection.py::test_private_classifier_namespace_collision_fails_before_source_execution PASSED [ 88%]
+2026-11-28T11:51:59.4648622Z tests/extract/test_ocr_language_detection.py::test_automatic_runtime_records_detector_absence_without_inventing_a_model PASSED [ 92%]
+2026-11-28T11:51:59.4649790Z tests/extract/test_ocr_language_detection.py::test_manual_serialization_keeps_exact_nine_fields_and_automatic_is_opt_in PASSED [ 96%]
+2026-11-28T11:51:59.4650767Z tests/extract/test_ocr_language_detection.py::test_runtime_fingerprint_keeps_exact_detector_hash_cancellation PASSED [100%]
+2026-11-28T11:51:59.4651384Z 
+2026-11-28T11:51:59.4651631Z =================================== FAILURES ===================================
+2026-11-28T11:51:59.4652143Z _____________ test_manual_override_and_automatic_model_pool_bound ______________
+2026-11-28T11:51:59.4652495Z 
+2026-11-28T11:51:59.4652748Z     def test_manual_override_and_automatic_model_pool_bound():
+2026-11-28T11:51:59.4653300Z         assert Config(languages='ukr').automatic_languages is False
+2026-11-28T11:51:59.4653891Z         assert Config(languages='eng+ukr+slk', automatic_languages=True).automatic_languages
+2026-11-28T11:51:59.4654492Z         with pytest.raises(ValueError, match='at most 8'):
+2026-11-28T11:51:59.4655077Z >           Config(languages='+'.join('model' + str(index) for index in range(9)), automatic_languages=True)
+2026-11-28T11:51:59.4655547Z 
+2026-11-28T11:51:59.4655797Z tests/extract/test_ocr_language_detection.py:117: 
+2026-11-28T11:51:59.4656246Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-28T11:51:59.4656658Z <string>:13: in __init__
+2026-11-28T11:51:59.4656987Z     ???
+2026-11-28T11:51:59.4657341Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-28T11:51:59.4657693Z 
+2026-11-28T11:51:59.4658669Z self = Config(languages='model0+model1+model2+model3+model4+model5+model6+model7+model8', dpi=300, timeout=30, max_pixels=200...el_policy='default', model_pack_path=None, model_pack_sha256=None, model_profile='installed', automatic_languages=True)
+2026-11-28T11:51:59.4660008Z 
+2026-11-28T11:51:59.4660211Z     def __post_init__(self):
+2026-11-28T11:51:59.4660800Z         from .language_manager import validate_pack_selection
+2026-11-28T11:51:59.4661370Z         validate_pack_selection(self.model_pack_path, self.model_pack_sha256)
+2026-11-28T11:51:59.4661981Z         if self.model_pack_path is not None and self.model_policy != 'default':
+2026-11-28T11:51:59.4662770Z             raise ValueError('A verified offline pack already fixes the model profile; choose the installed-model profile.')
+2026-11-28T11:51:59.4663496Z         if self.model_profile not in ('installed', 'fast', 'best'):
+2026-11-28T11:51:59.4664030Z             raise ValueError('unsupported OCR model profile')
+2026-11-28T11:51:59.4664601Z         if self.model_pack_path is not None and self.model_profile != 'installed':
+2026-11-28T11:51:59.4665333Z             raise ValueError('Choose one verified external pack or managed OCR profile; they cannot be combined.')
+2026-11-28T11:51:59.4666063Z         if self.model_policy == POLICY and self.model_profile == 'best':
+2026-11-28T11:51:59.4666671Z             raise ValueError('the pinned Fast policy cannot use the Best model profile')
+2026-11-28T11:51:59.4667198Z         if type(self.orientation) is not bool:
+2026-11-28T11:51:59.4667641Z             raise ValueError('orientation must be boolean')
+2026-11-28T11:51:59.4668107Z         if type(self.automatic_languages) is not bool:
+2026-11-28T11:51:59.4668798Z             raise ValueError('automatic language selection must be boolean')
+2026-11-28T11:51:59.4669590Z         selected = model_ids(self.languages)
+2026-11-28T11:51:59.4670014Z         if self.automatic_languages and len(selected) > 8:
+2026-11-28T11:51:59.4670609Z >           raise ValueError('Automatic OCR supports at most eight reviewed bootstrap models.')
+2026-11-28T11:51:59.4671337Z E           ValueError: Automatic OCR supports at most eight reviewed bootstrap models.
+2026-11-28T11:51:59.4671771Z 
+2026-11-28T11:51:59.4672011Z src/carr_library/extract/page_ocr.py:118: ValueError
+2026-11-28T11:51:59.4672504Z 
+2026-11-28T11:51:59.4672812Z During handling of the above exception, another exception occurred:
+2026-11-28T11:51:59.4673188Z 
+2026-11-28T11:51:59.4673451Z     def test_manual_override_and_automatic_model_pool_bound():
+2026-11-28T11:51:59.4673978Z         assert Config(languages='ukr').automatic_languages is False
+2026-11-28T11:51:59.4674575Z         assert Config(languages='eng+ukr+slk', automatic_languages=True).automatic_languages
+2026-11-28T11:51:59.4675147Z >       with pytest.raises(ValueError, match='at most 8'):
+2026-11-28T11:51:59.4675638Z E       AssertionError: Regex pattern did not match.
+2026-11-28T11:51:59.4676066Z E         Expected regex: 'at most 8'
+2026-11-28T11:51:59.4676592Z E         Actual message: 'Automatic OCR supports at most eight reviewed bootstrap models.'
+2026-11-28T11:51:59.4677050Z 
+2026-11-28T11:51:59.4677323Z tests/extract/test_ocr_language_detection.py:116: AssertionError
+2026-11-28T11:51:59.4677921Z ------------- generated xml file: /tmp/carr-ci-tbqhvv7z/junit.xml --------------
+2026-11-28T11:51:59.4678513Z ============================= slowest 5 durations ==============================
+2026-11-28T11:51:59.4679541Z 0.50s setup    tests/extract/test_ocr_language_detection.py::test_actual_pinned_offline_model_classifies_long_reviewed_samples[en-eng]
+2026-11-28T11:51:59.4680692Z 0.42s call     tests/extract/test_ocr_language_detection.py::test_verified_source_buffers_ignore_a_valid_but_unreviewed_bytecode_cache
+2026-11-28T11:51:59.4681720Z 0.01s call     tests/extract/test_ocr_language_detection.py::test_private_classifier_namespace_collision_fails_before_source_execution
+2026-11-28T11:51:59.4682807Z 0.01s call     tests/extract/test_ocr_language_detection.py::test_automatic_runtime_identity_binds_actual_detector_model_and_implementation
+2026-11-28T11:51:59.4683862Z 0.01s call     tests/extract/test_ocr_language_detection.py::test_actual_pinned_offline_model_classifies_long_reviewed_samples[en-eng]
+2026-11-28T11:51:59.4684590Z =========================== short test summary info ============================
+2026-11-28T11:51:59.4685601Z FAILED tests/extract/test_ocr_language_detection.py::test_manual_override_and_automatic_model_pool_bound - AssertionError: Regex pattern did not match.
+2026-11-28T11:51:59.4686424Z   Expected regex: 'at most 8'
+2026-11-28T11:51:59.4686985Z   Actual message: 'Automatic OCR supports at most eight reviewed bootstrap models.'
+2026-11-28T11:51:59.4687590Z ========================= 1 failed, 26 passed in 1.10s =========================
+2026-11-28T11:51:59.4688363Z FAIL: tests/extract/test_ocr_language_detection.py: junit_passed=26, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=1.29
+2026-11-28T11:51:59.4689274Z RUN: required suite: tests/extract/test_ocr_language_regions.py
+2026-11-28T11:52:00.4826591Z ============================= test session starts ==============================
+2026-11-28T11:52:00.4827824Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T11:52:00.4828504Z cachedir: .pytest_cache
+2026-11-28T11:52:00.4829417Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T11:52:00.4829981Z configfile: pyproject.toml
+2026-11-28T11:52:00.4830331Z collecting ... collected 12 items
+2026-11-28T11:52:00.4830607Z 
+2026-11-28T11:52:00.4831182Z tests/extract/test_ocr_language_regions.py::test_real_detector_mixed_regions_keep_original_offsets_and_independent_raw_outputs PASSED [  8%]
+2026-11-28T11:52:00.4832227Z tests/extract/test_ocr_language_regions.py::test_single_language_page_candidate_preserves_exact_baseline_text_and_tsv PASSED [ 16%]
+2026-11-28T11:52:00.4833226Z tests/extract/test_ocr_language_regions.py::test_outside_selected_pool_never_substitutes_an_installed_but_wrong_language PASSED [ 25%]
+2026-11-28T11:52:00.4834277Z tests/extract/test_ocr_language_regions.py::test_failed_second_pass_retains_completed_evidence_without_changing_baseline PASSED [ 33%]
+2026-11-28T11:52:00.4835504Z tests/extract/test_ocr_language_regions.py::test_empty_weak_and_over_budget_regions_keep_review_candidate PASSED [ 41%]
+2026-11-28T11:52:00.4836424Z tests/extract/test_ocr_language_regions.py::test_remaining_time_is_shared_and_never_extended_for_extra_passes PASSED [ 50%]
+2026-11-28T11:52:00.4837352Z tests/extract/test_ocr_language_regions.py::test_bad_layout_and_unavailable_detector_do_not_create_alternative PASSED [ 58%]
+2026-11-28T11:52:00.4838297Z tests/extract/test_ocr_language_regions.py::test_cancellation_is_not_reclassified_as_an_optional_detector_fallback PASSED [ 66%]
+2026-11-28T11:52:00.4839448Z tests/extract/test_ocr_language_regions.py::test_deferred_region_evidence_still_obeys_the_shared_byte_bound PASSED [ 75%]
+2026-11-28T11:52:00.4840687Z tests/extract/test_ocr_language_regions.py::test_disagreeing_baseline_layout_cannot_choose_regions_or_initialize_detector PASSED [ 83%]
+2026-11-28T11:52:00.4841755Z tests/extract/test_ocr_language_regions.py::test_conflicting_alternative_layout_cannot_replace_baseline_or_expose_word_boxes[region] PASSED [ 91%]
+2026-11-28T11:52:00.4842896Z tests/extract/test_ocr_language_regions.py::test_conflicting_alternative_layout_cannot_replace_baseline_or_expose_word_boxes[page] PASSED [100%]
+2026-11-28T11:52:00.4843915Z 
+2026-11-28T11:52:00.4844244Z ------------- generated xml file: /tmp/carr-ci-ewx5ukkr/junit.xml --------------
+2026-11-28T11:52:00.4844799Z ============================= slowest 5 durations ==============================
+2026-11-28T11:52:00.4845559Z 0.55s call     tests/extract/test_ocr_language_regions.py::test_real_detector_mixed_regions_keep_original_offsets_and_independent_raw_outputs
+2026-11-28T11:52:00.4846602Z 0.02s call     tests/extract/test_ocr_language_regions.py::test_single_language_page_candidate_preserves_exact_baseline_text_and_tsv
+2026-11-28T11:52:00.4847619Z 0.02s call     tests/extract/test_ocr_language_regions.py::test_outside_selected_pool_never_substitutes_an_installed_but_wrong_language
+2026-11-28T11:52:00.4849104Z 0.02s call     tests/extract/test_ocr_language_regions.py::test_conflicting_alternative_layout_cannot_replace_baseline_or_expose_word_boxes[region]
+2026-11-28T11:52:00.4850231Z 0.02s call     tests/extract/test_ocr_language_regions.py::test_deferred_region_evidence_still_obeys_the_shared_byte_bound
+2026-11-28T11:52:00.4850948Z ============================== 12 passed in 0.78s ==============================
+2026-11-28T11:52:00.4851731Z PASS: tests/extract/test_ocr_language_regions.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.02
+2026-11-28T11:52:00.4856904Z RUN: required suite: tests/extract/test_automatic_ocr_native.py
+2026-11-28T11:52:03.4940334Z ============================= test session starts ==============================
+2026-11-28T11:52:03.4950075Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T11:52:03.4950615Z cachedir: .pytest_cache
+2026-11-28T11:52:03.4989670Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T11:52:03.5009458Z configfile: pyproject.toml
+2026-11-28T11:52:03.5030127Z collecting ... collected 40 items
+2026-11-28T11:52:03.5069229Z 
+2026-11-28T11:52:03.5069811Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close 
+2026-11-28T11:52:03.5070864Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close PASSED [  2%]
+2026-11-28T11:52:03.5099637Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_error_cannot_turn_success_into_a_pass PASSED [  5%]
+2026-11-28T11:52:03.5100368Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_errors_preserve_timeout_and_control_signals 
+2026-11-28T11:52:03.5129730Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_errors_preserve_timeout_and_control_signals PASSED [  7%]
+2026-11-28T11:52:03.5160049Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup PASSED [ 10%]
+2026-11-28T11:52:03.5219714Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_control_signals_propagate_only_after_real_spooled_child_quiescence 
+2026-11-28T11:52:03.5221025Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_control_signals_propagate_only_after_real_spooled_child_quiescence PASSED [ 12%]
+2026-11-28T11:52:03.5249516Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_empty_not_green PASSED [ 15%]
+2026-11-28T11:52:03.5250062Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_nonstrict_xpass_not_green PASSED [ 17%]
+2026-11-28T11:52:03.5250695Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings 
+2026-11-28T11:52:03.5251427Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings PASSED [ 20%]
+2026-11-28T11:52:03.5252200Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup PASSED [ 22%]
+2026-11-28T11:52:03.5252799Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_failure_not_green PASSED [ 25%]
+2026-11-28T11:52:03.5253406Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_inactive_xfail_marker_allows_pass PASSED [ 27%]
+2026-11-28T11:52:03.5254311Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_loopback_environment_does_not_change_default_offline_policy PASSED [ 30%]
+2026-11-28T11:52:03.5255299Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_pytest_addopts_cannot_turn_failure_green PASSED [ 32%]
+2026-11-28T11:52:03.5256179Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_missing_suite_not_hidden_by_passing_suite PASSED [ 35%]
+2026-11-28T11:52:03.5256969Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_mixed_pass_xpass_not_green PASSED [ 37%]
+2026-11-28T11:52:03.5258062Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_numeric_loopback_requires_the_explicit_fixture_path PASSED [ 40%]
+2026-11-28T11:52:03.5259075Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_offline_gate_blocks_connections_and_name_resolution PASSED [ 42%]
+2026-11-28T11:52:03.5259905Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_outside_tree_rejected PASSED [ 45%]
+2026-11-28T11:52:03.5289837Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_owned_runner_accepts_probe_directory_and_explicit_timeout PASSED [ 47%]
+2026-11-28T11:52:03.5319485Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_failures_remain_failed_required_suites PASSED [ 50%]
+2026-11-28T11:52:03.5349776Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_missing_suite_cannot_hide_passing_suite PASSED [ 52%]
+2026-11-28T11:52:03.5379511Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_skips_remain_failed_required_suites PASSED [ 55%]
+2026-11-28T11:52:03.5380214Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_workers_are_real_independent_processes PASSED [ 57%]
+2026-11-28T11:52:03.5409565Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_pass PASSED    [ 60%]
+2026-11-28T11:52:03.5439751Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_persistent_report_cleanup_permission_error_is_named_and_never_passes PASSED [ 62%]
+2026-11-28T11:52:03.5459515Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence PASSED [ 65%]
+2026-11-28T11:52:03.5483337Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_report_cleanup_permission_error_preserves_original_timeout PASSED [ 67%]
+2026-11-28T11:52:03.5484452Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_skipped_not_green PASSED [ 70%]
+2026-11-28T11:52:03.5485470Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed PASSED [ 72%]
+2026-11-28T11:52:03.5492185Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_transient_report_cleanup_permission_error_is_retried_before_pass PASSED [ 75%]
+2026-11-28T11:52:03.5493691Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_worker_limit_is_explicit_and_bounded 
+2026-11-28T11:52:03.5494511Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_worker_limit_is_explicit_and_bounded PASSED [ 77%]
+2026-11-28T11:52:03.5501639Z tests/packaging/test_ci_check.py::CIEntrypointTests::test_xfail_not_green PASSED [ 80%]
+2026-11-28T11:52:03.5502480Z tests/packaging/test_ci_check.py::InstalledIdentityTests::test_changed_shipped_python_is_rejected PASSED [ 82%]
+2026-11-28T11:52:03.5523930Z tests/packaging/test_ci_check.py::InstalledIdentityTests::test_declared_wheel_python_excludes_unshipped_developer_probe PASSED [ 85%]
+2026-11-28T11:52:03.5525496Z tests/packaging/test_ci_check.py::InstalledIdentityTests::test_installed_sync_caller_cannot_bypass_changed_installed_bytes PASSED [ 87%]
+2026-11-28T11:52:03.5535163Z tests/packaging/test_ci_check.py::InstalledIdentityTests::test_installed_sync_caller_runs_real_origin_and_offline_child_contract PASSED [ 90%]
+2026-11-28T11:52:03.5536190Z tests/packaging/test_ci_check.py::InstalledIdentityTests::test_missing_application_root_cannot_shrink_installed_verification PASSED [ 92%]
+2026-11-28T11:52:03.5574251Z tests/packaging/test_ci_check.py::InstalledIdentityTests::test_missing_shipped_python_is_rejected PASSED [ 95%]
+2026-11-28T11:52:03.5575514Z tests/packaging/test_ci_check.py::InstalledIdentityTests::test_source_shadowing_is_rejected PASSED [ 97%]
+2026-11-28T11:52:03.5576505Z tests/packaging/test_ci_check.py::InstalledIdentityTests::test_unexpected_installed_python_is_rejected PASSED [100%]
+2026-11-28T11:52:03.5577028Z 
+2026-11-28T11:52:03.5577353Z ------------- generated xml file: /tmp/carr-ci-9oyyrw93/junit.xml --------------
+2026-11-28T11:52:03.5584339Z ============================= slowest 5 durations ==============================
+2026-11-28T11:52:03.5585709Z 0.63s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed
+2026-11-28T11:52:03.5586506Z 0.50s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup
+2026-11-28T11:52:03.5587263Z 0.44s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings
+2026-11-28T11:52:03.5587988Z 0.44s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_errors_preserve_timeout_and_control_signals
+2026-11-28T11:52:03.5588545Z 0.40s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_xfail_not_green
+2026-11-28T11:52:03.5589172Z ==================== 40 passed, 12 subtests passed in 8.46s ====================
+2026-11-28T11:52:03.5589631Z PASS: tests/packaging/test_ci_check.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=8.71
+2026-11-28T11:52:03.5590073Z RUN: required suite: tests/conversion/test_automatic_ocr.py
+2026-11-28T11:52:11.0974347Z ============================= test session starts ==============================
+2026-11-28T11:52:11.1049783Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T11:52:11.1079266Z cachedir: .pytest_cache
+2026-11-28T11:52:11.1089424Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T11:52:11.1150017Z configfile: pyproject.toml
+2026-11-28T11:52:11.1199415Z collecting ... collected 11 items
+2026-11-28T11:52:11.1239222Z 
+2026-11-28T11:52:11.1269439Z tests/audio/test_book_batch.py::test_actual_render_resume_independent_export_and_recorded_status PASSED [  9%]
+2026-11-28T11:52:11.1310888Z tests/audio/test_book_batch.py::test_changed_foreign_export_is_never_overwritten PASSED [ 18%]
+2026-11-28T11:52:11.1369562Z tests/audio/test_book_batch.py::test_retained_plan_and_managed_doc_have_no_output_permission PASSED [ 27%]
+2026-11-28T11:52:11.1379317Z tests/audio/test_book_batch.py::test_source_revoked_after_engine_work_blocks_final_publication PASSED [ 36%]
+2026-11-28T11:52:11.1439300Z tests/audio/test_book_batch.py::test_completed_resume_revalidates_source_before_engine_cache_return PASSED [ 45%]
+2026-11-28T11:52:11.1489353Z tests/audio/test_book_batch.py::test_post_move_sync_failure_preserves_visible_export_and_retry_verifies PASSED [ 54%]
+2026-11-28T11:52:11.1549302Z tests/audio/test_book_batch.py::test_stop_after_completed_export_does_not_start_next_book PASSED [ 63%]
+2026-11-28T11:52:11.1549859Z tests/audio/test_book_batch.py::test_restored_completed_books_export_without_any_live_engine_or_ffmpeg PASSED [ 72%]
+2026-11-28T11:52:11.1550429Z tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[plan] PASSED [ 81%]
+2026-11-28T11:52:11.1550998Z tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[audio] PASSED [ 90%]
+2026-11-28T11:52:11.1551632Z tests/audio/test_book_batch.py::test_legacy_completed_marker_requires_live_renderer_before_plan_upgrade PASSED [100%]
+2026-11-28T11:52:11.1551967Z 
+2026-11-28T11:52:11.1552146Z ------------- generated xml file: /tmp/carr-ci-rnw261bn/junit.xml --------------
+2026-11-28T11:52:11.1552504Z ============================= slowest 5 durations ==============================
+2026-11-28T11:52:11.1552948Z 3.81s call     tests/audio/test_book_batch.py::test_legacy_completed_marker_requires_live_renderer_before_plan_upgrade
+2026-11-28T11:52:11.1553507Z 3.42s call     tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[audio]
+2026-11-28T11:52:11.1554066Z 3.41s call     tests/audio/test_book_batch.py::test_restored_completed_books_export_without_any_live_engine_or_ffmpeg
+2026-11-28T11:52:11.1554620Z 2.83s call     tests/audio/test_book_batch.py::test_invalid_saved_completion_is_not_hidden_by_fresh_synthesis[plan]
+2026-11-28T11:52:11.1555366Z 2.70s call     tests/audio/test_book_batch.py::test_actual_render_resume_independent_export_and_recorded_status
+2026-11-28T11:52:11.1555794Z ============================= 11 passed in 25.06s ==============================
+2026-11-28T11:52:11.1556222Z PASS: tests/audio/test_book_batch.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=25.48
+2026-11-28T11:52:11.1556680Z RUN: required suite: tests/ingest/test_automatic_ocr_persistence.py
+2026-11-28T11:52:19.0100268Z ============================= test session starts ==============================
+2026-11-28T11:52:19.0120073Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T11:52:19.0175254Z cachedir: .pytest_cache
+2026-11-28T11:52:19.0229599Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T11:52:19.0299620Z configfile: pyproject.toml
+2026-11-28T11:52:19.0319165Z collecting ... collected 32 items
+2026-11-28T11:52:19.0379125Z 
+2026-11-28T11:52:19.0409480Z tests/ingest/test_automatic_ocr_persistence.py::test_manual_serialization_keeps_exact_released_json_bytes[default] PASSED [  3%]
+2026-11-28T11:52:19.0449587Z tests/ingest/test_automatic_ocr_persistence.py::test_manual_serialization_keeps_exact_released_json_bytes[explicit-manual] PASSED [  6%]
+2026-11-28T11:52:19.0500057Z tests/ingest/test_automatic_ocr_persistence.py::test_prepared_request_and_actual_resumed_worker_keep_exact_choice[manual-nine] PASSED [  9%]
+2026-11-28T11:52:19.0528536Z tests/ingest/test_automatic_ocr_persistence.py::test_prepared_request_and_actual_resumed_worker_keep_exact_choice[automatic-ten] PASSED [ 12%]
+2026-11-28T11:52:19.0569252Z tests/ingest/test_automatic_ocr_persistence.py::test_prepared_automatic_request_cannot_be_silently_retargeted[automatic-to-manual] PASSED [ 15%]
+2026-11-28T11:52:19.0649684Z tests/ingest/test_automatic_ocr_persistence.py::test_prepared_automatic_request_cannot_be_silently_retargeted[different-bootstrap-model] PASSED [ 18%]
+2026-11-28T11:52:19.0675957Z tests/ingest/test_automatic_ocr_persistence.py::test_noncanonical_saved_opt_in_refuses_before_actual_worker_launch[false] PASSED [ 21%]
+2026-11-28T11:52:19.0686709Z tests/ingest/test_automatic_ocr_persistence.py::test_noncanonical_saved_opt_in_refuses_before_actual_worker_launch[zero] PASSED [ 25%]
+2026-11-28T11:52:19.0739368Z tests/ingest/test_automatic_ocr_persistence.py::test_noncanonical_saved_opt_in_refuses_before_actual_worker_launch[one] PASSED [ 28%]
+2026-11-28T11:52:19.0789793Z tests/ingest/test_automatic_ocr_persistence.py::test_noncanonical_saved_opt_in_refuses_before_actual_worker_launch[text] PASSED [ 31%]
+2026-11-28T11:52:19.0849703Z tests/ingest/test_automatic_ocr_persistence.py::test_noncanonical_saved_opt_in_refuses_before_actual_worker_launch[null] PASSED [ 34%]
+2026-11-28T11:52:19.0859597Z tests/ingest/test_automatic_ocr_persistence.py::test_noncanonical_saved_opt_in_refuses_before_actual_worker_launch[legacy-opt-in] PASSED [ 37%]
+2026-11-28T11:52:19.0919379Z tests/ingest/test_automatic_ocr_persistence.py::test_noncanonical_saved_opt_in_refuses_before_actual_worker_launch[partial-pack] PASSED [ 40%]
+2026-11-28T11:52:19.0969777Z tests/ingest/test_automatic_ocr_persistence.py::test_noncanonical_saved_opt_in_refuses_before_actual_worker_launch[unknown] PASSED [ 43%]
+2026-11-28T11:52:19.1009461Z tests/ingest/test_automatic_ocr_persistence.py::test_noncanonical_saved_opt_in_refuses_before_actual_worker_launch[boolean-budget] PASSED [ 46%]
+2026-11-28T11:52:19.1039344Z tests/ingest/test_automatic_ocr_persistence.py::test_actual_worker_refuses_config_changed_after_parent_fingerprint[mode] PASSED [ 50%]
+2026-11-28T11:52:19.1099354Z tests/ingest/test_automatic_ocr_persistence.py::test_actual_worker_refuses_config_changed_after_parent_fingerprint[model] PASSED [ 53%]
+2026-11-28T11:52:19.1139742Z tests/ingest/test_automatic_ocr_persistence.py::test_actual_native_pdf_binds_same_config_in_request_journal_and_checkpoint[ordinary-pdf-manual] PASSED [ 56%]
+2026-11-28T11:52:19.1159847Z tests/ingest/test_automatic_ocr_persistence.py::test_actual_native_pdf_binds_same_config_in_request_journal_and_checkpoint[ordinary-pdf-automatic] PASSED [ 59%]
+2026-11-28T11:52:19.1209468Z tests/ingest/test_automatic_ocr_persistence.py::test_actual_native_pdf_binds_same_config_in_request_journal_and_checkpoint[file-profile-pdf-manual] PASSED [ 62%]
+2026-11-28T11:52:19.1259988Z tests/ingest/test_automatic_ocr_persistence.py::test_actual_native_pdf_binds_same_config_in_request_journal_and_checkpoint[file-profile-pdf-automatic] PASSED [ 65%]
+2026-11-28T11:52:19.1319806Z tests/ingest/test_automatic_ocr_persistence.py::test_saved_scan_pages_and_reopened_batch_forward_choice_to_real_worker[manual] PASSED [ 68%]
+2026-11-28T11:52:19.1329403Z tests/ingest/test_automatic_ocr_persistence.py::test_saved_scan_pages_and_reopened_batch_forward_choice_to_real_worker[automatic] PASSED [ 71%]
+2026-11-28T11:52:19.1379703Z tests/ingest/test_automatic_ocr_persistence.py::test_conversion_service_sends_canonical_choice_to_actual_worker[manual] PASSED [ 75%]
+2026-11-28T11:52:19.1419693Z tests/ingest/test_automatic_ocr_persistence.py::test_conversion_service_sends_canonical_choice_to_actual_worker[automatic] PASSED [ 78%]
+2026-11-28T11:52:19.1469697Z tests/ingest/test_automatic_ocr_persistence.py::test_conversion_transport_refuses_noncanonical_opt_in_before_source_read[false] PASSED [ 81%]
+2026-11-28T11:52:19.1470474Z tests/ingest/test_automatic_ocr_persistence.py::test_conversion_transport_refuses_noncanonical_opt_in_before_source_read[one] PASSED [ 84%]
+2026-11-28T11:52:19.1509391Z tests/ingest/test_automatic_ocr_persistence.py::test_conversion_transport_refuses_noncanonical_opt_in_before_source_read[text] PASSED [ 87%]
+2026-11-28T11:52:19.1559820Z tests/ingest/test_automatic_ocr_persistence.py::test_conversion_transport_refuses_noncanonical_opt_in_before_source_read[null] PASSED [ 90%]
+2026-11-28T11:52:19.1599436Z tests/ingest/test_automatic_ocr_persistence.py::test_conversion_transport_refuses_noncanonical_opt_in_before_source_read[legacy-opt-in] PASSED [ 93%]
+2026-11-28T11:52:19.1629370Z tests/ingest/test_automatic_ocr_persistence.py::test_conversion_transport_refuses_noncanonical_opt_in_before_source_read[partial-pack] PASSED [ 96%]
+2026-11-28T11:52:19.1689382Z tests/ingest/test_automatic_ocr_persistence.py::test_conversion_transport_refuses_noncanonical_opt_in_before_source_read[unknown] PASSED [100%]
+2026-11-28T11:52:19.1711027Z 
+2026-11-28T11:52:19.1769548Z ------------- generated xml file: /tmp/carr-ci-8m3_cded/junit.xml --------------
+2026-11-28T11:52:19.1809217Z ============================= slowest 5 durations ==============================
+2026-11-28T11:52:19.1856940Z 1.13s call     tests/ingest/test_automatic_ocr_persistence.py::test_actual_native_pdf_binds_same_config_in_request_journal_and_checkpoint[ordinary-pdf-automatic]
+2026-11-28T11:52:19.1880023Z 0.98s call     tests/ingest/test_automatic_ocr_persistence.py::test_actual_native_pdf_binds_same_config_in_request_journal_and_checkpoint[ordinary-pdf-manual]
+2026-11-28T11:52:19.1939750Z 0.97s call     tests/ingest/test_automatic_ocr_persistence.py::test_actual_native_pdf_binds_same_config_in_request_journal_and_checkpoint[file-profile-pdf-automatic]
+2026-11-28T11:52:19.1940584Z 0.85s call     tests/ingest/test_automatic_ocr_persistence.py::test_actual_native_pdf_binds_same_config_in_request_journal_and_checkpoint[file-profile-pdf-manual]
+2026-11-28T11:52:19.1941336Z 0.52s call     tests/ingest/test_automatic_ocr_persistence.py::test_prepared_request_and_actual_resumed_worker_keep_exact_choice[automatic-ten]
+2026-11-28T11:52:19.1941893Z ============================== 32 passed in 7.38s ==============================
+2026-11-28T11:52:19.1942375Z PASS: tests/ingest/test_automatic_ocr_persistence.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.88
+2026-11-28T11:52:19.1942859Z RUN: required suite: tests/storage/test_automatic_ocr_backup.py
+2026-11-28T11:52:33.2149949Z ============================= test session starts ==============================
+2026-11-28T11:52:33.2179630Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T11:52:33.2180070Z cachedir: .pytest_cache
+2026-11-28T11:52:33.2269200Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T11:52:33.2269549Z configfile: pyproject.toml
+2026-11-28T11:52:33.2359095Z collecting ... collected 15 items
+2026-11-28T11:52:33.2389015Z 
+2026-11-28T11:52:33.2449428Z tests/storage/test_automatic_ocr_backup.py::test_actual_backup_rebinds_choice_without_starting_import_and_real_resume_keeps_receipt[full-manual-nine] PASSED [  6%]
+2026-11-28T11:52:33.2479387Z tests/storage/test_automatic_ocr_backup.py::test_actual_backup_rebinds_choice_without_starting_import_and_real_resume_keeps_receipt[full-automatic-ten] PASSED [ 13%]
+2026-11-28T11:52:33.2509430Z tests/storage/test_automatic_ocr_backup.py::test_actual_backup_rebinds_choice_without_starting_import_and_real_resume_keeps_receipt[pending-manual-nine] PASSED [ 20%]
+2026-11-28T11:52:33.2569413Z tests/storage/test_automatic_ocr_backup.py::test_actual_backup_rebinds_choice_without_starting_import_and_real_resume_keeps_receipt[pending-automatic-ten] PASSED [ 26%]
+2026-11-28T11:52:33.2570261Z tests/storage/test_automatic_ocr_backup.py::test_restored_scan_pages_keep_choice_but_cannot_reactivate_external_traversal[manual] PASSED [ 33%]
+2026-11-28T11:52:33.2629346Z tests/storage/test_automatic_ocr_backup.py::test_restored_scan_pages_keep_choice_but_cannot_reactivate_external_traversal[automatic] PASSED [ 40%]
+2026-11-28T11:52:33.2689343Z tests/storage/test_automatic_ocr_backup.py::test_restored_opt_in_candidate_still_requires_exact_explicit_review[full] PASSED [ 46%]
+2026-11-28T11:52:33.2700018Z tests/storage/test_automatic_ocr_backup.py::test_restored_opt_in_candidate_still_requires_exact_explicit_review[pending] PASSED [ 53%]
+2026-11-28T11:52:33.2779462Z tests/storage/test_automatic_ocr_backup.py::test_even_rehashed_backup_cannot_admit_noncanonical_automatic_configuration[false] PASSED [ 60%]
+2026-11-28T11:52:33.2789854Z tests/storage/test_automatic_ocr_backup.py::test_even_rehashed_backup_cannot_admit_noncanonical_automatic_configuration[zero] PASSED [ 66%]
+2026-11-28T11:52:33.2869410Z tests/storage/test_automatic_ocr_backup.py::test_even_rehashed_backup_cannot_admit_noncanonical_automatic_configuration[one] PASSED [ 73%]
+2026-11-28T11:52:33.2899332Z tests/storage/test_automatic_ocr_backup.py::test_even_rehashed_backup_cannot_admit_noncanonical_automatic_configuration[text] PASSED [ 80%]
+2026-11-28T11:52:33.2929701Z tests/storage/test_automatic_ocr_backup.py::test_even_rehashed_backup_cannot_admit_noncanonical_automatic_configuration[null] PASSED [ 86%]
+2026-11-28T11:52:33.2989405Z tests/storage/test_automatic_ocr_backup.py::test_even_rehashed_backup_cannot_admit_noncanonical_automatic_configuration[legacy-opt-in] PASSED [ 93%]
+2026-11-28T11:52:33.3019386Z tests/storage/test_automatic_ocr_backup.py::test_even_rehashed_backup_cannot_admit_noncanonical_automatic_configuration[partial-pack] PASSED [100%]
+2026-11-28T11:52:33.3049047Z 
+2026-11-28T11:52:33.3049254Z ------------- generated xml file: /tmp/carr-ci-0turk46v/junit.xml --------------
+2026-11-28T11:52:33.3049611Z ============================= slowest 5 durations ==============================
+2026-11-28T11:52:33.3050094Z 3.60s call     tests/storage/test_automatic_ocr_backup.py::test_restored_opt_in_candidate_still_requires_exact_explicit_review[full]
+2026-11-28T11:52:33.3050738Z 2.97s call     tests/storage/test_automatic_ocr_backup.py::test_restored_opt_in_candidate_still_requires_exact_explicit_review[pending]
+2026-11-28T11:52:33.3051408Z 1.32s call     tests/storage/test_automatic_ocr_backup.py::test_restored_scan_pages_keep_choice_but_cannot_reactivate_external_traversal[manual]
+2026-11-28T11:52:33.3052106Z 1.19s call     tests/storage/test_automatic_ocr_backup.py::test_restored_scan_pages_keep_choice_but_cannot_reactivate_external_traversal[automatic]
+2026-11-28T11:52:33.3053011Z 0.96s call     tests/storage/test_automatic_ocr_backup.py::test_actual_backup_rebinds_choice_without_starting_import_and_real_resume_keeps_receipt[full-automatic-ten]
+2026-11-28T11:52:33.3053567Z ============================= 15 passed in 13.71s ==============================
+2026-11-28T11:52:33.3054053Z PASS: tests/storage/test_automatic_ocr_backup.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.21
+2026-11-28T11:52:33.3079545Z RUN: required suite: tests/packaging/test_ocr_language_detector_inventory.py
+2026-11-28T11:52:33.8659739Z ============================= test session starts ==============================
+2026-11-28T11:52:33.8660366Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T11:52:33.8709179Z cachedir: .pytest_cache
+2026-11-28T11:52:33.8739256Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T11:52:33.8789436Z configfile: pyproject.toml
+2026-11-28T11:52:33.8819378Z collecting ... collected 3 items
+2026-11-28T11:52:33.8869123Z 
+2026-11-28T11:52:33.8929645Z tests/packaging/test_ocr_language_detector_inventory.py::test_exact_detector_inventory_preserves_each_reviewed_numpy_profile[windows-2.4.6-18] PASSED [ 33%]
+2026-11-28T11:52:33.8959482Z tests/packaging/test_ocr_language_detector_inventory.py::test_exact_detector_inventory_preserves_each_reviewed_numpy_profile[windows-semantic-2.3.5-54] PASSED [ 66%]
+2026-11-28T11:52:33.8989500Z tests/packaging/test_ocr_language_detector_inventory.py::test_actual_installed_detector_model_code_and_notice_match_reviewed_admission PASSED [100%]
+2026-11-28T11:52:33.9049105Z 
+2026-11-28T11:52:33.9109315Z ------------- generated xml file: /tmp/carr-ci-t6kazen9/junit.xml --------------
+2026-11-28T11:52:33.9109784Z ============================= slowest 5 durations ==============================
+2026-11-28T11:52:33.9169524Z 0.04s call     tests/packaging/test_ocr_language_detector_inventory.py::test_exact_detector_inventory_preserves_each_reviewed_numpy_profile[windows-2.4.6-18]
+2026-11-28T11:52:33.9199481Z 0.01s call     tests/packaging/test_ocr_language_detector_inventory.py::test_actual_installed_detector_model_code_and_notice_match_reviewed_admission
+2026-11-28T11:52:33.9229526Z 0.01s call     tests/packaging/test_ocr_language_detector_inventory.py::test_exact_detector_inventory_preserves_each_reviewed_numpy_profile[windows-semantic-2.3.5-54]
+2026-11-28T11:52:33.9230438Z 0.00s setup    tests/packaging/test_ocr_language_detector_inventory.py::test_exact_detector_inventory_preserves_each_reviewed_numpy_profile[windows-2.4.6-18]
+2026-11-28T11:52:33.9244617Z 0.00s setup    tests/packaging/test_ocr_language_detector_inventory.py::test_exact_detector_inventory_preserves_each_reviewed_numpy_profile[windows-semantic-2.3.5-54]
+2026-11-28T11:52:33.9245271Z ============================== 3 passed in 0.16s ===============================
+2026-11-28T11:52:33.9245849Z PASS: tests/packaging/test_ocr_language_detector_inventory.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.64
+2026-11-28T11:52:58.5459443Z ============================= test session starts ==============================
+2026-11-28T11:52:58.5460094Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T11:52:58.5460545Z cachedir: .pytest_cache
+2026-11-28T11:52:58.5460857Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T11:52:58.5461309Z configfile: pyproject.toml
+2026-11-28T11:52:58.5461571Z collecting ... collected 6 items
+2026-11-28T11:52:58.5461750Z 
+2026-11-28T11:52:58.5462240Z tests/conversion/test_automatic_ocr.py::test_actual_owned_conversion_preserves_source_and_bounded_language_evidence[whole-page-selected-model] FAILED [ 16%]
+2026-11-28T11:52:58.5463264Z tests/conversion/test_automatic_ocr.py::test_actual_owned_conversion_preserves_source_and_bounded_language_evidence[independent-tiff-frames] FAILED [ 33%]
+2026-11-28T11:52:58.5464379Z tests/conversion/test_automatic_ocr.py::test_actual_manual_raster_mode_never_constructs_a_detector PASSED [ 50%]
+2026-11-28T11:52:58.5465015Z tests/conversion/test_automatic_ocr.py::test_actual_raster_detector_absence_is_explicit_and_keeps_baseline PASSED [ 66%]
+2026-11-28T11:52:58.5465675Z tests/conversion/test_automatic_ocr.py::test_raster_optional_evidence_budget_refuses_extra_work_before_detector PASSED [ 83%]
+2026-11-28T11:52:58.5466384Z tests/conversion/test_automatic_ocr.py::test_cancellation_during_real_regional_ocr_retains_owner_until_private_stage_is_removed PASSED [100%]
+2026-11-28T11:52:58.5466810Z 
+2026-11-28T11:52:58.5466932Z =================================== FAILURES ===================================
+2026-11-28T11:52:58.5467391Z _ test_actual_owned_conversion_preserves_source_and_bounded_language_evidence[whole-page-selected-model] _
+2026-11-28T11:52:58.5467723Z 
+2026-11-28T11:52:58.5467929Z tmp_path = PosixPath('/tmp/carr-ci-qgpch9m0/pytest/test_actual_owned_conversion_p0')
+2026-11-28T11:52:58.5468323Z frames = 1, languages = 'eng+ukr'
+2026-11-28T11:52:58.5468475Z 
+2026-11-28T11:52:58.5468695Z     @pytest.mark.parametrize('frames,languages', [(1, 'eng+ukr'), (2, 'eng')],
+2026-11-28T11:52:58.5469390Z                              ids=['whole-page-selected-model', 'independent-tiff-frames'])
+2026-11-28T11:52:58.5469976Z     def test_actual_owned_conversion_preserves_source_and_bounded_language_evidence(tmp_path, frames, languages):
+2026-11-28T11:52:58.5471061Z         source = tmp_path / ('Оригінал.tiff' if frames > 1 else 'Оригінал.png')
+2026-11-28T11:52:58.5471355Z         original = raster(source, frames=frames)
+2026-11-28T11:52:58.5471580Z         output = tmp_path / 'output'
+2026-11-28T11:52:58.5471786Z         output.mkdir()
+2026-11-28T11:52:58.5472005Z         config = Config(languages=languages, dpi=150, timeout=120,
+2026-11-28T11:52:58.5472287Z                         model_policy=POLICY, automatic_languages=True)
+2026-11-28T11:52:58.5472608Z         result = ConversionService(output, input_roots=(source,), image_ocr=True,
+2026-11-28T11:52:58.5473175Z >           budget=ConversionBudget(timeout=120), ocr_config=config).extract(source, 'reading.txt')
+2026-11-28T11:52:58.5473571Z                                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T11:52:58.5473808Z 
+2026-11-28T11:52:58.5473919Z tests/conversion/test_automatic_ocr.py:60: 
+2026-11-28T11:52:58.5474243Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-28T11:52:58.5474601Z src/carr_library/conversion/service.py:131: in extract
+2026-11-28T11:52:58.5474962Z     return self._extract(source, output, cancelled=cancelled)
+2026-11-28T11:52:58.5475265Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T11:52:58.5475504Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-28T11:52:58.5475676Z 
+2026-11-28T11:52:58.5475860Z self = <carr_library.conversion.service.ConversionService object at 0x7f218c193c10>
+2026-11-28T11:52:58.5476389Z source = PosixPath('/tmp/carr-ci-qgpch9m0/pytest/test_actual_owned_conversion_p0/Оригінал.png')
+2026-11-28T11:52:58.5476720Z output = 'reading.txt'
+2026-11-28T11:52:58.5476830Z 
+2026-11-28T11:52:58.5476936Z     def _extract(self, source, output, *, cancelled):
+2026-11-28T11:52:58.5477171Z         if not callable(cancelled):
+2026-11-28T11:52:58.5477445Z             raise ValueError('A conversion cancellation callback is required.')
+2026-11-28T11:52:58.5477718Z         _check(cancelled)
+2026-11-28T11:52:58.5477907Z         source, before = self._input(source)
+2026-11-28T11:52:58.5478133Z         target, report_path = self._output(output)
+2026-11-28T11:52:58.5478364Z         suffix = source.suffix.casefold()
+2026-11-28T11:52:58.5478581Z         if suffix not in CONVERSION_SUFFIXES:
+2026-11-28T11:52:58.5479094Z             raise ConversionUnavailable('This format is not enabled by the current document reader registry.')
+2026-11-28T11:52:58.5479486Z         if suffix == '.rtf' and self.pandoc is None:
+2026-11-28T11:52:58.5480430Z             raise ConversionUnavailable('Select an installed compatible Pandoc executable for RTF explicitly.')
+2026-11-28T11:52:58.5480963Z         from .office import OFFICE_SUFFIXES
+2026-11-28T11:52:58.5481263Z         if suffix in OFFICE_SUFFIXES and self.office is None:
+2026-11-28T11:52:58.5481693Z             raise ConversionUnavailable('Select the installed LibreOffice program executable for this format explicitly.')
+2026-11-28T11:52:58.5482110Z         if suffix in CALIBRE_SUFFIXES and self.calibre is None:
+2026-11-28T11:52:58.5482503Z             raise ConversionUnavailable('Select a complete installed Calibre ebook-convert executable explicitly.')
+2026-11-28T11:52:58.5482886Z         if suffix in IMAGES and not self.image_ocr:
+2026-11-28T11:52:58.5483276Z             raise ConversionUnavailable('Select OCR and its language/model configuration for raster images explicitly.')
+2026-11-28T11:52:58.5483661Z         if source == target or source == report_path:
+2026-11-28T11:52:58.5483943Z             raise ValueError('The original document must remain unchanged.')
+2026-11-28T11:52:58.5484305Z         capability = next(row for row in self.capabilities() if row['extension'] == suffix)
+2026-11-28T11:52:58.5484614Z         if not capability['available']:
+2026-11-28T11:52:58.5484924Z             raise ConversionUnavailable('The existing reader dependencies are unavailable: ' +
+2026-11-28T11:52:58.5485266Z                                         ', '.join(capability['missing']))
+2026-11-28T11:52:58.5485545Z         native_bytes = (self.budget.max_source_bytes + 64 * 1024**2
+2026-11-28T11:52:58.5485891Z                         if suffix in OFFICE_SUFFIXES or suffix in CALIBRE_SUFFIXES else 16 * 1024**2)
+2026-11-28T11:52:58.5486207Z         if shutil.disk_usage(target.parent).free < (
+2026-11-28T11:52:58.5486527Z                 before.st_size + self.budget.max_text_bytes + MAX_REPORT_BYTES + native_bytes):
+2026-11-28T11:52:58.5486959Z             raise ConversionError('Not enough free disk for the bounded source, reading text and provenance.')
+2026-11-28T11:52:58.5487382Z         source_identity = file_identity(before)
+2026-11-28T11:52:58.5487597Z         started = monotonic()
+2026-11-28T11:52:58.5487897Z         with TemporaryDirectory(prefix='.carr-conversion-', dir=target.parent) as directory:
+2026-11-28T11:52:58.5488216Z             stage = Path(directory)
+2026-11-28T11:52:58.5488435Z             snapshot = stage / ('source' + suffix)
+2026-11-28T11:52:58.5488726Z             converted, details_path = stage / 'reading.txt', stage / 'details.json'
+2026-11-28T11:52:58.5489150Z             digest, count = sha256(), 0
+2026-11-28T11:52:58.5489505Z             with verified_reader(source, expected_identity=source_identity) as read, snapshot.open('xb') as write:
+2026-11-28T11:52:58.5489876Z                 while block := read.read(1024 * 1024):
+2026-11-28T11:52:58.5490096Z                     _check(cancelled)
+2026-11-28T11:52:58.5490294Z                     count += len(block)
+2026-11-28T11:52:58.5490503Z                     if count > before.st_size:
+2026-11-28T11:52:58.5490835Z                         raise ConversionError('The selected source grew during its private snapshot.')
+2026-11-28T11:52:58.5491188Z                     digest.update(block)
+2026-11-28T11:52:58.5491404Z                     write.write(block)
+2026-11-28T11:52:58.5491597Z                 write.flush()
+2026-11-28T11:52:58.5491783Z                 os.fsync(write.fileno())
+2026-11-28T11:52:58.5491982Z             if count != before.st_size:
+2026-11-28T11:52:58.5492235Z                 raise ConversionError('The selected source was truncated.')
+2026-11-28T11:52:58.5492508Z             source_hash = digest.hexdigest()
+2026-11-28T11:52:58.5492797Z             message = dict(action='convert', source=str(snapshot), output=str(converted),
+2026-11-28T11:52:58.5493157Z                 report=str(details_path), sha256=source_hash, source_size=count,
+2026-11-28T11:52:58.5493555Z                 budget=asdict(self.budget), ocr_config=config_dict(self.ocr_config), timeout=self.budget.timeout)
+2026-11-28T11:52:58.5493948Z             if suffix == '.rtf':
+2026-11-28T11:52:58.5494168Z                 executable_info = regular_file(self.pandoc)
+2026-11-28T11:52:58.5494453Z                 parent_info = checked_directory(self.pandoc.parent).stat()
+2026-11-28T11:52:58.5494723Z                 if (executable_info.st_nlink != 1
+2026-11-28T11:52:58.5494983Z                         or file_identity(executable_info) != self._pandoc_identity
+2026-11-28T11:52:58.5495323Z                         or (parent_info.st_dev, parent_info.st_ino) != self._pandoc_parent_identity
+2026-11-28T11:52:58.5495663Z                         or not 0 < executable_info.st_size <= 256 * 1024 * 1024):
+2026-11-28T11:52:58.5496034Z                     raise ConversionError('The selected Pandoc executable changed or exceeds its byte budget.')
+2026-11-28T11:52:58.5496465Z                 message['adapter'] = dict(kind='pandoc-rtf', executable=dict(path=str(self.pandoc),
+2026-11-28T11:52:58.5496780Z                     bytes=executable_info.st_size,
+2026-11-28T11:52:58.5497056Z                     sha256=_hash(self.pandoc, cancelled, self._pandoc_identity)))
+2026-11-28T11:52:58.5497323Z             elif suffix in IMAGES:
+2026-11-28T11:52:58.5497534Z                 message['adapter'] = dict(kind='raster-ocr')
+2026-11-28T11:52:58.5497761Z             elif suffix in OFFICE_SUFFIXES:
+2026-11-28T11:52:58.5498101Z                 message['adapter'] = dict(kind='libreoffice', runtime=self.office.snapshot(cancelled=cancelled))
+2026-11-28T11:52:58.5498447Z             elif suffix in CALIBRE_SUFFIXES:
+2026-11-28T11:52:58.5498786Z                 message['adapter'] = dict(kind='calibre-book', runtime=self.calibre.snapshot(cancelled=cancelled))
+2026-11-28T11:52:58.5499288Z             with ExitStack() as readers:
+2026-11-28T11:52:58.5499504Z                 if suffix in CALIBRE_SUFFIXES:
+2026-11-28T11:52:58.5499773Z                     # The current outer process owner settles the entire family
+2026-11-28T11:52:58.5500148Z                     # before these immutable source/core leases can be released.
+2026-11-28T11:52:58.5500541Z                     readers.enter_context(self.calibre.lease(message['adapter']['runtime'], cancelled=cancelled))
+2026-11-28T11:52:58.5501040Z                     readers.enter_context(verified_reader(snapshot, expected_identity=file_identity(regular_file(snapshot))))
+2026-11-28T11:52:58.5501489Z                 result = _invoke(message, timeout=self.budget.timeout, cancelled=cancelled)
+2026-11-28T11:52:58.5501776Z             _check(cancelled)
+2026-11-28T11:52:58.5502076Z             if not isinstance(result, dict) or result.get('state') != 'complete':
+2026-11-28T11:52:58.5502415Z                 state = result.get('state') if isinstance(result, dict) else None
+2026-11-28T11:52:58.5502684Z                 if state == 'cancelled':
+2026-11-28T11:52:58.5502981Z                     raise InterruptedError('Document conversion stopped before publication.')
+2026-11-28T11:52:58.5503283Z                 if state == 'timed_out':
+2026-11-28T11:52:58.5503578Z                     raise TimeoutError('Document conversion exceeded the selected time limit.')
+2026-11-28T11:52:58.5504018Z >               raise ConversionError('The existing document reader could not produce a complete derivative. ' +
+2026-11-28T11:52:58.5504454Z                                       str(result.get('message', '') if isinstance(result, dict) else '')[:2000])
+2026-11-28T11:52:58.5505090Z E               carr_library.conversion.models.ConversionError: The existing document reader could not produce a complete derivative. ValueError: pinned OCR model missing or size mismatch
+2026-11-28T11:52:58.5505544Z 
+2026-11-28T11:52:58.5505668Z src/carr_library/conversion/service.py:229: ConversionError
+2026-11-28T11:52:58.5506057Z _ test_actual_owned_conversion_preserves_source_and_bounded_language_evidence[independent-tiff-frames] _
+2026-11-28T11:52:58.5506331Z 
+2026-11-28T11:52:58.5506511Z tmp_path = PosixPath('/tmp/carr-ci-qgpch9m0/pytest/test_actual_owned_conversion_p1')
+2026-11-28T11:52:58.5506858Z frames = 2, languages = 'eng'
+2026-11-28T11:52:58.5506981Z 
+2026-11-28T11:52:58.5507131Z     @pytest.mark.parametrize('frames,languages', [(1, 'eng+ukr'), (2, 'eng')],
+2026-11-28T11:52:58.5507485Z                              ids=['whole-page-selected-model', 'independent-tiff-frames'])
+2026-11-28T11:52:58.5507918Z     def test_actual_owned_conversion_preserves_source_and_bounded_language_evidence(tmp_path, frames, languages):
+2026-11-28T11:52:58.5508481Z         source = tmp_path / ('Оригінал.tiff' if frames > 1 else 'Оригінал.png')
+2026-11-28T11:52:58.5508757Z         original = raster(source, frames=frames)
+2026-11-28T11:52:58.5509098Z         output = tmp_path / 'output'
+2026-11-28T11:52:58.5509296Z         output.mkdir()
+2026-11-28T11:52:58.5509515Z         config = Config(languages=languages, dpi=150, timeout=120,
+2026-11-28T11:52:58.5509794Z                         model_policy=POLICY, automatic_languages=True)
+2026-11-28T11:52:58.5510121Z         result = ConversionService(output, input_roots=(source,), image_ocr=True,
+2026-11-28T11:52:58.5510515Z             budget=ConversionBudget(timeout=120), ocr_config=config).extract(source, 'reading.txt')
+2026-11-28T11:52:58.5510884Z         text = result.path.read_text(encoding='utf-8')
+2026-11-28T11:52:58.5511131Z         assert 'research library' in text.lower()
+2026-11-28T11:52:58.5511358Z         assert source.read_bytes() == original
+2026-11-28T11:52:58.5511636Z         assert result.report['source_sha256'] == sha256(original).hexdigest()
+2026-11-28T11:52:58.5511997Z         assert result.report['text_sha256'] == sha256(result.path.read_bytes()).hexdigest()
+2026-11-28T11:52:58.5512360Z         assert result.report['verified_for_quotation'] is False
+2026-11-28T11:52:58.5512649Z         assert result.report['printed_pages_reconstructed'] is False
+2026-11-28T11:52:58.5512928Z         assert len(result.report['segments']) == frames
+2026-11-28T11:52:58.5513205Z         evidence_bytes = 0
+2026-11-28T11:52:58.5513439Z         for index, row in enumerate(result.report['segments'], 1):
+2026-11-28T11:52:58.5513691Z             locator = row['logical_locator']
+2026-11-28T11:52:58.5513985Z             assert locator['image_frame'] == index and locator['image_size'] == [1600, 650]
+2026-11-28T11:52:58.5514378Z             assert locator['ocr_config'] == {key: value for key, value in config_dict(config).items()
+2026-11-28T11:52:58.5514710Z                                              if key != 'model_pack_path'}
+2026-11-28T11:52:58.5515033Z             assert row['status'] == 'review_required' and row['printed_label_verified'] is False
+2026-11-28T11:52:58.5515369Z             review = locator['automatic_language_review']
+2026-11-28T11:52:58.5515615Z             observation = review['language_detection']
+2026-11-28T11:52:58.5515907Z             assert observation['model_sha256'] == language_detection.MODEL_SHA256
+2026-11-28T11:52:58.5516234Z             assert observation['document']['language'] == 'en', observation
+2026-11-28T11:52:58.5516707Z             candidates = [part for part in observation['regions'] if part['status'] == 'ocr_candidate']
+2026-11-28T11:52:58.5517218Z >           assert candidates and all(part['selected_model'] == 'eng' for part in candidates)
+2026-11-28T11:52:58.5517519Z E           assert ([])
+2026-11-28T11:52:58.5517628Z 
+2026-11-28T11:52:58.5517743Z tests/conversion/test_automatic_ocr.py:81: AssertionError
+2026-11-28T11:52:58.5518082Z ------------- generated xml file: /tmp/carr-ci-qgpch9m0/junit.xml --------------
+2026-11-28T11:52:58.5518408Z ============================= slowest 5 durations ==============================
+2026-11-28T11:52:58.5519032Z 26.14s call     tests/conversion/test_automatic_ocr.py::test_actual_owned_conversion_preserves_source_and_bounded_language_evidence[independent-tiff-frames]
+2026-11-28T11:52:58.5519658Z 11.52s call     tests/conversion/test_automatic_ocr.py::test_actual_manual_raster_mode_never_constructs_a_detector
+2026-11-28T11:52:58.5520345Z 9.68s call     tests/conversion/test_automatic_ocr.py::test_raster_optional_evidence_budget_refuses_extra_work_before_detector
+2026-11-28T11:52:58.5520901Z 4.34s call     tests/conversion/test_automatic_ocr.py::test_actual_raster_detector_absence_is_explicit_and_keeps_baseline
+2026-11-28T11:52:58.5521546Z 2.62s call     tests/conversion/test_automatic_ocr.py::test_cancellation_during_real_regional_ocr_retains_owner_until_private_stage_is_removed
+2026-11-28T11:52:58.5521999Z =========================== short test summary info ============================
+2026-11-28T11:52:58.5522922Z FAILED tests/conversion/test_automatic_ocr.py::test_actual_owned_conversion_preserves_source_and_bounded_language_evidence[whole-page-selected-model] - carr_library.conversion.models.ConversionError: The existing document reader could not produce a complete derivative. ValueError: pinned OCR model missing or size mismatch
+2026-11-28T11:52:58.5524110Z FAILED tests/conversion/test_automatic_ocr.py::test_actual_owned_conversion_preserves_source_and_bounded_language_evidence[independent-tiff-frames] - assert ([])
+2026-11-28T11:52:58.5524630Z ========================= 2 failed, 4 passed in 54.73s =========================
+2026-11-28T11:52:58.5525043Z FAIL: tests/conversion/test_automatic_ocr.py: junit_passed=4, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=55.05

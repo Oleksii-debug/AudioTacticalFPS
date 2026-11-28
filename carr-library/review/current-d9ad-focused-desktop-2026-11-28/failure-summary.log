@@ -1,0 +1,116 @@
+2026-11-28T12:01:29.9488263Z PASS: tests/extract/test_ocr_language_regions.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.14
+2026-11-28T12:01:30.7802881Z FAILED tests/extract/test_ocr_language_detection.py::test_manual_override_and_automatic_model_pool_bound - AssertionError: Regex pattern did not match.
+2026-11-28T12:01:30.7806502Z FAIL: tests/extract/test_ocr_language_detection.py: junit_passed=26, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=2.97
+2026-11-28T12:02:00.1980255Z PASS: tests/extract/test_automatic_ocr_native.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=26.70
+2026-11-28T12:02:00.2152781Z PASS: tests/conversion/test_automatic_ocr.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=30.27
+2026-11-28T12:02:00.7219610Z PASS: tests/packaging/test_ocr_language_detector_inventory.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.52
+2026-11-28T12:02:01.8438262Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_literal_quotes_do_not_consume_ocr_rows["Railway" bridge-words0] - OSError: cannot open resource
+2026-11-28T12:02:01.8440346Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_literal_quotes_do_not_consume_ocr_rows[" railway bridge-words1] - OSError: cannot open resource
+2026-11-28T12:02:01.8442285Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_faint_scan_is_not_published_as_a_blank_page - OSError: cannot open resource
+2026-11-28T12:02:01.8444429Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\t1\t1\t1\t1\t2\t-1\t20\t100\t30\t90\tbridge\n] - OSError: cannot open resource
+2026-11-28T12:02:01.8446921Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\t1\t1\t1\t1\t2\t20\t20\t999999\t30\t90\tbridge\n] - OSError: cannot open resource
+2026-11-28T12:02:01.8449425Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\t1\t1\t1\t1\t2\t20\t20\t100\t30\tnan\tbridge\n] - OSError: cannot open resource
+2026-11-28T12:02:01.8451943Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\t1\t1\t1\t1\t2\t20\t20\t100\t30\t90\n] - OSError: cannot open resource
+2026-11-28T12:02:01.8454495Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[oversized-tsv-field] - OSError: cannot open resource
+2026-11-28T12:02:01.8456802Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_excessive_ocr_output_is_quarantined - OSError: cannot open resource
+2026-11-28T12:02:01.8459420Z FAIL: tests/extract/test_ocr_evidence_fidelity.py: junit_passed=6, failed=9, skipped=0, pytest_exit=1, elapsed_seconds=0.98
+2026-11-28T12:02:01.8590194Z PASS: tests/ingest/test_automatic_ocr_persistence.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=31.03
+2026-11-28T12:02:06.8435607Z PASS: tests/extract/test_ocr_languages.py: junit_passed=109, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.14
+2026-11-28T12:02:07.8462589Z PASS: tests/ui/test_ocr_language_dialog.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.00
+2026-11-28T12:02:08.3768528Z PASS: tests/ui/test_ocr_options.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.52
+2026-11-28T12:02:14.7290567Z PASS: tests/ingest/test_publication_config_compatibility.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.38
+2026-11-28T12:02:28.6117224Z PASS: tests/ingest/test_large_source_profiles.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=13.88
+2026-11-28T12:02:41.9297428Z PASS: tests/conversion/test_conversion.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=13.31
+2026-11-28T12:02:42.5462351Z PASS: tests/storage/test_automatic_ocr_backup.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=48.03
+2026-11-28T12:02:42.6485001Z PASS: tests/extract/test_ocr_runtime.py: junit_passed=46, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=40.84
+2026-11-28T12:02:44.2236480Z PASS: tests/conversion/test_selected_adapters.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.30
+2026-11-28T12:02:48.0474389Z PASS: tests/ui/test_live_reading.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.83
+2026-11-28T12:02:57.9352162Z PASS: tests/storage/test_live_reading_backup.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.89
+2026-11-28T12:02:59.2806360Z FAILED tests/reader/test_live_speech.py::test_long_blank_separator_remains_cancellable_before_synthesis - carr_library.audio.jobs.RenderCancelled: Audio production cancelled. Completed chunks are retained for resume.
+2026-11-28T12:02:59.2833623Z FAIL: tests/reader/test_live_speech.py: junit_passed=80, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=16.64
+2026-11-28T12:02:59.9667244Z PASS: tests/audio/test_effect_editing.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.67
+2026-11-28T12:03:00.4615429Z PASS: tests/e2e/test_managed_ocr_import.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=17.92
+2026-11-28T12:03:01.8011248Z PASS: tests/ui/test_audio_effect_editing.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.84
+2026-11-28T12:03:08.8928607Z PASS: tests/audio/test_extended_effects.py: junit_passed=64, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.89
+2026-11-28T12:03:09.2210939Z PASS: tests/ui/test_reader_playback_controls.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.30
+2026-11-28T12:03:10.1674034Z PASS: tests/reader/test_live_playback_controls.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.72
+2026-11-28T12:03:11.2786709Z PASS: tests/audio/test_playback_configuration.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.14
+2026-11-28T12:03:12.6004511Z PASS: tests/packaging/test_windows_bundle.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.28
+2026-11-28T12:03:13.9109523Z FAILED tests/extract/test_page_ocr.py::test_ukrainian_scan - OSError: cannot open resource
+2026-11-28T12:03:13.9110543Z ERROR tests/extract/test_page_ocr.py::test_native_and_blank - OSError: cannot open resource
+2026-11-28T12:03:13.9111563Z ERROR tests/extract/test_page_ocr.py::test_real_ocr_and_mixed - OSError: cannot open resource
+2026-11-28T12:03:13.9112641Z ERROR tests/extract/test_page_ocr.py::test_missing_engine_and_limits - OSError: cannot open resource
+2026-11-28T12:03:13.9113687Z ERROR tests/extract/test_page_ocr.py::test_ocr_timeout - OSError: cannot open resource
+2026-11-28T12:03:13.9115394Z FAIL: tests/extract/test_page_ocr.py: junit_passed=0, failed=5, skipped=0, pytest_exit=1, elapsed_seconds=0.98
+2026-11-28T12:03:15.5091952Z PASS: tests/extract/test_ocr_profile_union.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.05
+2026-11-28T12:03:17.1222685Z PASS: tests/ui/test_ocr_selection.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.42
+2026-11-28T12:03:27.0030216Z PASS: tests/storage/test_pending_backup_ocr.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.09
+2026-11-28T12:03:28.7518071Z PASS: tests/packaging/test_ci_check.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=17.50
+2026-11-28T12:03:34.7304181Z PASS: tests/audio/test_playback_processing.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=25.91
+2026-11-28T12:03:37.1995119Z PASS: tests/extract/test_ocr_language_regions.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.02
+2026-11-28T12:03:37.8083058Z FAILED tests/extract/test_ocr_language_detection.py::test_manual_override_and_automatic_model_pool_bound - AssertionError: Regex pattern did not match.
+2026-11-28T12:03:37.8091182Z FAIL: tests/extract/test_ocr_language_detection.py: junit_passed=26, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=2.62
+2026-11-28T12:04:01.4378554Z PASS: tests/extract/test_automatic_ocr_native.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=26.25
+2026-11-28T12:04:07.0650103Z PASS: tests/conversion/test_automatic_ocr.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=29.86
+2026-11-28T12:04:07.6247283Z PASS: tests/packaging/test_ocr_language_detector_inventory.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.58
+2026-11-28T12:04:08.1202795Z PASS: tests/ingest/test_automatic_ocr_persistence.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=30.31
+2026-11-28T12:04:08.7837590Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_literal_quotes_do_not_consume_ocr_rows["Railway" bridge-words0] - OSError: cannot open resource
+2026-11-28T12:04:08.7839520Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_literal_quotes_do_not_consume_ocr_rows[" railway bridge-words1] - OSError: cannot open resource
+2026-11-28T12:04:08.7841334Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_faint_scan_is_not_published_as_a_blank_page - OSError: cannot open resource
+2026-11-28T12:04:08.7843363Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\t1\t1\t1\t1\t2\t-1\t20\t100\t30\t90\tbridge\n] - OSError: cannot open resource
+2026-11-28T12:04:08.7845739Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\t1\t1\t1\t1\t2\t20\t20\t999999\t30\t90\tbridge\n] - OSError: cannot open resource
+2026-11-28T12:04:08.7848180Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\t1\t1\t1\t1\t2\t20\t20\t100\t30\tnan\tbridge\n] - OSError: cannot open resource
+2026-11-28T12:04:08.7850549Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[5\t1\t1\t1\t1\t2\t20\t20\t100\t30\t90\n] - OSError: cannot open resource
+2026-11-28T12:04:08.7852819Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_invalid_layout_preserves_raw_text_without_partial_blocks[oversized-tsv-field] - OSError: cannot open resource
+2026-11-28T12:04:08.7854713Z FAILED tests/extract/test_ocr_evidence_fidelity.py::test_excessive_ocr_output_is_quarantined - OSError: cannot open resource
+2026-11-28T12:04:08.7857133Z FAIL: tests/extract/test_ocr_evidence_fidelity.py: junit_passed=6, failed=9, skipped=0, pytest_exit=1, elapsed_seconds=1.05
+2026-11-28T12:04:12.5721387Z PASS: tests/extract/test_ocr_languages.py: junit_passed=109, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.47
+2026-11-28T12:04:13.5198445Z PASS: tests/ui/test_ocr_language_dialog.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.94
+2026-11-28T12:04:14.0190284Z PASS: tests/ui/test_ocr_options.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50
+2026-11-28T12:04:19.7951157Z PASS: tests/ingest/test_publication_config_compatibility.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.77
+2026-11-28T12:04:33.9470672Z PASS: tests/ingest/test_large_source_profiles.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.16
+2026-11-28T12:04:46.1809784Z PASS: tests/conversion/test_conversion.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=12.23
+2026-11-28T12:04:47.6546146Z PASS: tests/storage/test_automatic_ocr_backup.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=46.22
+2026-11-28T12:04:48.7514139Z PASS: tests/extract/test_ocr_runtime.py: junit_passed=46, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=40.08
+2026-11-28T12:04:48.8890594Z PASS: tests/conversion/test_selected_adapters.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.72
+2026-11-28T12:04:52.7536821Z PASS: tests/ui/test_live_reading.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.86
+2026-11-28T12:05:02.5469131Z PASS: tests/storage/test_live_reading_backup.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.80
+2026-11-28T12:05:05.2619326Z FAILED tests/reader/test_live_speech.py::test_long_blank_separator_remains_cancellable_before_synthesis - carr_library.audio.jobs.RenderCancelled: Audio production cancelled. Completed chunks are retained for resume.
+2026-11-28T12:05:05.2716305Z FAIL: tests/reader/test_live_speech.py: junit_passed=80, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=16.52
+2026-11-28T12:05:05.6671637Z PASS: tests/e2e/test_managed_ocr_import.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=18.02
+2026-11-28T12:05:05.9960051Z PASS: tests/audio/test_effect_editing.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.72
+2026-11-28T12:05:07.5926741Z PASS: tests/ui/test_audio_effect_editing.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.92
+2026-11-28T12:05:13.1187428Z PASS: tests/audio/test_extended_effects.py: junit_passed=64, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=10.56
+2026-11-28T12:05:14.6310229Z PASS: tests/ui/test_reader_playback_controls.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=7.05
+2026-11-28T12:05:15.5167671Z PASS: tests/reader/test_live_playback_controls.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.53
+2026-11-28T12:05:16.5784621Z PASS: tests/audio/test_playback_configuration.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.94
+2026-11-28T12:05:17.6133353Z PASS: tests/packaging/test_windows_bundle.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.08
+2026-11-28T12:05:18.5103761Z FAILED tests/extract/test_page_ocr.py::test_ukrainian_scan - OSError: cannot open resource
+2026-11-28T12:05:18.5104987Z ERROR tests/extract/test_page_ocr.py::test_native_and_blank - OSError: cannot open resource
+2026-11-28T12:05:18.5106177Z ERROR tests/extract/test_page_ocr.py::test_real_ocr_and_mixed - OSError: cannot open resource
+2026-11-28T12:05:18.5107385Z ERROR tests/extract/test_page_ocr.py::test_missing_engine_and_limits - OSError: cannot open resource
+2026-11-28T12:05:18.5108595Z ERROR tests/extract/test_page_ocr.py::test_ocr_timeout - OSError: cannot open resource
+2026-11-28T12:05:18.5110698Z FAIL: tests/extract/test_page_ocr.py: junit_passed=0, failed=5, skipped=0, pytest_exit=1, elapsed_seconds=0.84
+2026-11-28T12:05:20.3940692Z PASS: tests/extract/test_ocr_profile_union.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.95
+2026-11-28T12:05:21.8037904Z PASS: tests/ui/test_ocr_selection.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.41
+2026-11-28T12:05:31.7534552Z PASS: tests/storage/test_pending_backup_ocr.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.95
+2026-11-28T12:05:34.0464202Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_empty_not_green - TypeError: argument of type 'NoneType' is not iterable
+2026-11-28T12:05:34.0465433Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_nonstrict_xpass_not_green - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0467334Z SUBFAILED(path='tests/loopback/test_local_planning.py') tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0469976Z SUBFAILED(path='tests/loopback/test_translation_local_adapter.py') tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0472093Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_failure_not_green - TypeError: argument of type 'NoneType' is not iterable
+2026-11-28T12:05:34.0473960Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_inactive_xfail_marker_allows_pass - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0475722Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_loopback_environment_does_not_change_default_offline_policy - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0477409Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_pytest_addopts_cannot_turn_failure_green - TypeError: argument of type 'NoneType' is not iterable
+2026-11-28T12:05:34.0478821Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_missing_suite_not_hidden_by_passing_suite - TypeError: argument of type 'NoneType' is not iterable
+2026-11-28T12:05:34.0480324Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_mixed_pass_xpass_not_green - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0482041Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_offline_gate_blocks_connections_and_name_resolution - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0483770Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_failures_remain_failed_required_suites - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0484996Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_missing_suite_cannot_hide_passing_suite - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0486189Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_skips_remain_failed_required_suites - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0487384Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_workers_are_real_independent_processes - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0488436Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_pass - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0489346Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_skipped_not_green - TypeError: argument of type 'NoneType' is not iterable
+2026-11-28T12:05:34.0490282Z FAILED tests/packaging/test_ci_check.py::CIEntrypointTests::test_xfail_not_green - TypeError: unsupported operand type(s) for +: 'NoneType' and 'str'
+2026-11-28T12:05:34.0491586Z FAIL: tests/packaging/test_ci_check.py: junit_passed=23, failed=17, skipped=0, pytest_exit=1, elapsed_seconds=17.39
+2026-11-28T12:05:38.9713251Z PASS: tests/audio/test_playback_processing.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=25.86
