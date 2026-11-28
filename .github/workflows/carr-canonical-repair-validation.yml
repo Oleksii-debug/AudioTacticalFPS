@@ -283,8 +283,10 @@ jobs:
             'tests/assistant/test_typed_local_tools.py',
             'tests/assistant/test_workflow_templates.py',
             'tests/audio/test_audio_signal_measurements.py',
+            'tests/audio/test_capture_ownership.py',
             'tests/audio/test_managed_playback_queue.py',
             'tests/audio/test_media_conversion.py',
+            'tests/audio/test_native_process_compatibility.py',
             'tests/audio/test_native_sapi.py',
             'tests/audio/test_owned_audio_processes.py',
             'tests/audio/test_playback.py',
@@ -317,11 +319,11 @@ jobs:
           entries=[json.loads(line) for line in (root/'integration-collection-repair.jsonl').read_text(encoding='utf-8-sig').splitlines()]
           rows=entries[:-1]; summary=entries[-1]
           selectors=[entry['selector'] for entry in plan['selectors']]
-          assert len(selectors)==25 and len(set(selectors))==25
-          assert len(rows)==25 and [row['selector'] for row in rows]==selectors
+          assert len(selectors)==27 and len(set(selectors))==27
+          assert len(rows)==27 and [row['selector'] for row in rows]==selectors
           assert summary['schema']=='carr.integration-collection-summary/1' and summary['status']=='COLLECTED_NOT_EXECUTED'
           assert summary['source_commit']==os.environ['CARR_EXPECTED_SOURCE_COMMIT'] and summary['run_id']==int(os.environ['GITHUB_RUN_ID']) and summary['run_attempt']==int(os.environ['GITHUB_RUN_ATTEMPT'])
-          assert summary['required_failed']==[] and summary['required_selectors']==summary['all_selectors']==25 and summary['test_files']==662
+          assert summary['required_failed']==[] and summary['required_selectors']==summary['all_selectors']==27 and summary['test_files']==662
           expected_suites=Counter(); expected_starts=Counter()
           for row in rows:
               assert row['schema']=='carr.integration-collection/1' and row['status']=='COLLECTED_NOT_EXECUTED' and row['required'] is True
@@ -329,12 +331,12 @@ jobs:
               expected_suites[(row['selector'],row['case_count'])]+=1
               for owner,functions in row['qualified_functions'].items():
                   for function,count in functions.items(): expected_starts[(owner,function)]+=count
-          assert sum(expected_starts.values())==summary['required_collected_cases']==733
+          assert sum(expected_starts.values())==summary['required_collected_cases']==796
           text=(root/'repair-source-tests.txt').read_text(encoding='utf-8-sig')
           receipts=re.findall(r'(?<![A-Za-z0-9_])(PASS|FAIL): ([^\r\n]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+)$',text,re.M)
           assert all(row[0]=='PASS' and int(row[2])>0 and all(int(value)==0 for value in row[3:]) for row in receipts)
           assert Counter((row[1],int(row[2])) for row in receipts)==expected_suites
-          assert re.findall(r'^Required suites complete: (\d+); passed=(\d+); failed=(\d+)$',text,re.M)==[('25','25','0')]
+          assert re.findall(r'^Required suites complete: (\d+); passed=(\d+); failed=(\d+)$',text,re.M)==[('27','27','0')]
           markers=list(re.finditer(r'CASE_START ([A-Za-z0-9_./\\-]+\.py(?:::[A-Za-z_][A-Za-z0-9_]*)+)',text))
           assert text.count('CASE_START ')==len(markers)
           starts=Counter()
@@ -345,8 +347,8 @@ jobs:
               assert path in selectors
               owner='.'.join([path[:-3].replace('/','.'),*nodes[:-1]])
               starts[(owner,nodes[-1])]+=1
-          assert starts==expected_starts and sum(starts.values())==733
-          report={'schema':'carr.repaired-source-runtime-proof/1','status':'PASS','source_commit':os.environ['CARR_EXPECTED_SOURCE_COMMIT'],'run_id':int(os.environ['GITHUB_RUN_ID']),'run_attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'required_modules':25,'required_cases':733,'qualified_owners':len({owner for owner,function in starts}),'selectors':selectors,'full_main_acceptance':'NOT_CLAIMED','full_platform':'NOT_QUALIFIED'}
+          assert starts==expected_starts and sum(starts.values())==796
+          report={'schema':'carr.repaired-source-runtime-proof/1','status':'PASS','source_commit':os.environ['CARR_EXPECTED_SOURCE_COMMIT'],'run_id':int(os.environ['GITHUB_RUN_ID']),'run_attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),'required_modules':27,'required_cases':796,'qualified_owners':len({owner for owner,function in starts}),'selectors':selectors,'full_main_acceptance':'NOT_CLAIMED','full_platform':'NOT_QUALIFIED'}
           (root/'repair-source-proof.json').write_text(json.dumps(report,sort_keys=True)+'\n',encoding='utf-8')
           print(json.dumps(report,sort_keys=True))
           '@ | & $env:CARR_PYTHON -I -B -

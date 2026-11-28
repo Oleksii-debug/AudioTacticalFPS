@@ -253,7 +253,7 @@ class _NativeCall:
 
 
 class _RetainedJobKernel:
-    """Model only the current private job handle and its accounting query."""
+    """Model native observations while the real _Job owns all cleanup decisions."""
     def __init__(self, failure=None, counts=(0,)):
         self.failure = failure
         self.counts = list(counts)
@@ -263,25 +263,46 @@ class _RetainedJobKernel:
         self.wait_timeouts = []
         self.leader_closed = False
         self.owner = None
-        self.TerminateJobObject = _NativeCall(self.terminate)
+        self.last_error = 123
+        self.next_pid = 301
+        self.live_pids = set()
+        self.last_inventory = set()
+        self.member_states = {}
+        self._admit(1)
         self.QueryInformationJobObject = _NativeCall(self.query)
-        self.CloseHandle = _NativeCall(self.close_job)
+        self.OpenProcess = _NativeCall(self.open_member)
+        self.IsProcessInJob = _NativeCall(self.in_job)
+        self.WaitForSingleObject = _NativeCall(self.wait_member)
+        self.TerminateProcess = _NativeCall(self.terminate_member)
+        self.CloseHandle = _NativeCall(self.close_handle)
 
     def __getattr__(self, name):
-        if name in ('OpenProcess', 'IsProcessInJob', 'TerminateProcess'):
+        if name in ('TerminateJobObject', 'EnumProcesses', 'CreateToolhelp32Snapshot',
+                    'Process32FirstW', 'Process32NextW'):
             self.forbidden_calls.append(name)
-            pytest.fail('Cleanup must retain its existing job, never discover or kill a PID.')
+            pytest.fail('Settlement must use verified private-job members, never a global PID search or bulk kill.')
         raise AttributeError(name)
 
-    def terminate(self, handle, exit_code):
-        assert self.owner._carr_job.handle == handle == 202 and exit_code == 1
-        self.events.append('terminate')
-        return int(self.failure != 'terminate')
+    def error(self, code=None):
+        result = OSError('injected retained-owner native refusal')
+        result.winerror = self.last_error if code is None else code
+        return result
+
+    def _admit(self, count):
+        for _ in range(count):
+            pid = self.next_pid
+            self.next_pid += 1
+            self.live_pids.add(pid)
+            self.member_states[10000 + pid] = {
+                'pid': pid, 'opened': False, 'verified': False,
+                'terminated': False, 'signaled': False, 'closed': False,
+            }
 
     def wait(self, *, timeout):
         assert 0 <= timeout <= 5
         self.wait_timeouts.append(timeout)
         self.events.append('wait')
+        assert not self.owner._carr_job._members
         if self.failure == 'wait-timeout':
             raise subprocess.TimeoutExpired(self.owner.args, timeout)
         if self.failure == 'wait-error':
@@ -300,19 +321,91 @@ class _RetainedJobKernel:
 
     def query(self, handle, kind, pointer, size, returned):
         assert self.owner._carr_job.handle == handle == 202
+        assert returned is None
+        if kind == 3:
+            identities = tuple(sorted(self.live_pids))
+            capacity = (size - 8) // ctypes.sizeof(ctypes.c_size_t)
+            assert 0 <= len(identities) <= capacity and size == ctypes.sizeof(pointer)
+            header = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_uint32))
+            header[0] = header[1] = len(identities)
+            values = (ctypes.c_size_t * len(identities)).from_buffer(pointer, 8)
+            for index, pid in enumerate(identities):
+                values[index] = pid
+            self.last_inventory = set(identities)
+            self.events.append(('inventory', identities))
+            return 1
         assert kind == 1 and size == ctypes.sizeof(windows_process._Accounting)
-        assert returned is None and self.leader_closed
+        assert self.leader_closed and not self.live_pids
         if self.counts:
             self.active = self.counts.pop(0)
+        # Model admission between the empty PID snapshot and accounting query.
+        # The next capture must open, verify and wait on these exact new members.
+        self._admit(self.active)
         self.events.append(('accounting', self.active))
         ctypes.cast(pointer, ctypes.POINTER(
             windows_process._Accounting)).contents.active_processes = self.active
         return 1
 
-    def close_job(self, handle):
-        assert self.owner._carr_job.handle == handle == 202
-        assert self.leader_closed and self.active == 0
-        self.events.append('close-job')
+    def open_member(self, access, inherit, pid):
+        assert access == 0x00101001 and inherit is False
+        assert pid in self.last_inventory and pid in self.live_pids
+        handle = 10000 + pid
+        state = self.member_states[handle]
+        assert not state['opened'] and not state['closed']
+        state['opened'] = True
+        self.events.append(('open-member', pid))
+        return handle
+
+    def in_job(self, handle, job_handle, result):
+        state = self.member_states[handle]
+        assert job_handle == self.owner._carr_job.handle == 202
+        assert state['opened'] and not state['closed']
+        assert self.owner._carr_job._members[state['pid']] == handle
+        state['verified'] = True
+        ctypes.cast(result, ctypes.POINTER(ctypes.c_int)).contents.value = 1
+        self.events.append(('membership', state['pid']))
+        return 1
+
+    def wait_member(self, handle, milliseconds):
+        state = self.member_states[handle]
+        assert state['opened'] and state['verified'] and not state['closed']
+        assert 0 <= milliseconds <= 5000
+        if state['signaled']:
+            return 0
+        if milliseconds == 0:
+            self.events.append(('member-poll', state['pid']))
+            return 0x102
+        assert state['terminated']
+        state['signaled'] = True
+        self.events.append(('member-signaled', state['pid']))
+        return 0
+
+    def terminate_member(self, handle, exit_code):
+        state = self.member_states[handle]
+        assert exit_code == 1 and state['verified'] and not state['closed']
+        assert state['pid'] in self.owner._carr_job._verified_members
+        self.events.append(('terminate-member', state['pid']))
+        if self.failure == 'terminate':
+            return 0
+        state['terminated'] = True
+        self.live_pids.remove(state['pid'])
+        # Accounting removal alone does not signal this retained process handle.
+        assert not state['signaled']
+        return 1
+
+    def close_handle(self, handle):
+        if handle == 202:
+            assert self.owner._carr_job.handle == handle
+            assert self.leader_closed and self.active == 0 and not self.live_pids
+            assert not self.owner._carr_job._members
+            assert all(state['closed'] for state in self.member_states.values())
+            self.events.append('close-job')
+            return 1
+        state = self.member_states[handle]
+        assert state['opened'] and state['verified'] and state['signaled']
+        assert not state['closed'] and state['pid'] not in self.live_pids
+        state['closed'] = True
+        self.events.append(('close-member', state['pid']))
         return 1
 
 
@@ -327,8 +420,11 @@ def _current_owner(failure=None, *, counts=(0,)):
     child.stdin, child.stdout, child.stderr = io.BytesIO(), io.BytesIO(), io.BytesIO()
     kernel = _RetainedJobKernel(failure, counts)
     kernel.owner = child
-    child._carr_job = types.SimpleNamespace(handle=202, api=types.SimpleNamespace(
-        kernel=kernel, error=lambda: OSError('injected retained-owner native refusal')))
+    job = object.__new__(windows_process._Job)
+    job.handle, job._members, job._verified_members = 202, {}, set()
+    job._cleanup_lock = threading.Lock()
+    job.api = types.SimpleNamespace(kernel=kernel, error=kernel.error)
+    child._carr_job = job
     child._handle = types.SimpleNamespace(Close=kernel.close_leader)
     child.wait = kernel.wait
     return child, kernel
@@ -337,14 +433,20 @@ def _current_owner(failure=None, *, counts=(0,)):
 @pytest.mark.parametrize('failure', [
     'terminate', 'wait-timeout', 'wait-error', 'close-leader',
 ])
-def test_current_owner_failure_retains_job_and_pipes_until_explicit_retry(failure):
+def test_current_owner_failure_retains_job_and_pipes_until_explicit_retry(failure, monkeypatch):
     child, kernel = _current_owner(failure)
-    with pytest.raises(subprocess.TimeoutExpired if failure == 'wait-timeout' else OSError):
-        child.close()
+    with monkeypatch.context() as native_errors:
+        native_errors.setattr(ctypes, 'get_last_error', lambda: kernel.last_error, raising=False)
+        native_errors.setattr(ctypes, 'WinError', kernel.error, raising=False)
+        with pytest.raises(subprocess.TimeoutExpired if failure == 'wait-timeout' else OSError):
+            child.close()
     assert child._carr_job.handle == 202 and not child._carr_family_quiescent
     assert not any(stream.closed for stream in (child.stdin, child.stdout, child.stderr))
     assert 'close-job' not in kernel.events
-    assert not any(isinstance(event, tuple) for event in kernel.events)
+    assert not any(isinstance(event, tuple) and event[0] == 'accounting' for event in kernel.events)
+    if failure == 'terminate':
+        assert child._carr_job._members == {301: 10301}
+        assert not kernel.member_states[10301]['signaled']
     kernel.failure = None
     assert child.close() is True and child._carr_job.handle is None
     assert child._carr_family_quiescent and kernel.leader_closed
@@ -358,8 +460,20 @@ def test_current_owner_observes_late_descendants_without_pid_discovery():
     child, kernel = _current_owner(counts=(1, 2, 0))
     assert child.close() is True
     assert kernel.events == [
-        'terminate', 'wait', 'close-leader',
-        ('accounting', 1), ('accounting', 2), ('accounting', 0), 'close-job',
+        ('inventory', (301,)), ('open-member', 301), ('membership', 301),
+        ('member-poll', 301), ('terminate-member', 301),
+        ('member-signaled', 301), ('close-member', 301), 'wait', 'close-leader',
+        ('inventory', ()), ('accounting', 1),
+        ('inventory', (302,)), ('open-member', 302), ('membership', 302),
+        ('member-poll', 302), ('terminate-member', 302),
+        ('member-signaled', 302), ('close-member', 302),
+        ('inventory', ()), ('accounting', 2),
+        ('inventory', (303, 304)), ('open-member', 303), ('open-member', 304),
+        ('membership', 303), ('member-poll', 303), ('terminate-member', 303),
+        ('membership', 304), ('member-poll', 304), ('terminate-member', 304),
+        ('member-signaled', 303), ('close-member', 303),
+        ('member-signaled', 304), ('close-member', 304),
+        ('inventory', ()), ('accounting', 0), 'close-job',
     ]
     assert kernel.forbidden_calls == [] and child._carr_job.handle is None
     assert all(stream.closed for stream in (child.stdin, child.stdout, child.stderr))
@@ -369,19 +483,21 @@ def test_current_owner_accounting_timeout_retains_exact_job_for_retry(monkeypatc
     import time
     clock = [0.0]
 
-    def now():
-        clock[0] += .01
-        return clock[0]
+    def advance(seconds):
+        assert 0 <= seconds <= .02
+        clock[0] += seconds
 
-    monkeypatch.setattr(time, 'monotonic', now)
-    monkeypatch.setattr(time, 'sleep', lambda seconds: None)
     child, kernel = _current_owner(counts=(1,))
-    with pytest.raises(subprocess.TimeoutExpired):
-        windows_process.settle_job(child, timeout=.05)
+    with monkeypatch.context() as selected_clock:
+        selected_clock.setattr(time, 'monotonic', lambda: clock[0])
+        selected_clock.setattr(time, 'sleep', advance)
+        with pytest.raises(subprocess.TimeoutExpired):
+            windows_process.settle_job(child, timeout=.05)
     assert kernel.leader_closed and child._carr_job.handle == 202
     assert not child._carr_family_quiescent and 'close-job' not in kernel.events
     assert not any(stream.closed for stream in (child.stdin, child.stdout, child.stderr))
-    assert 1 <= sum(isinstance(event, tuple) for event in kernel.events) <= 5
+    assert 1 <= sum(isinstance(event, tuple) and event[0] == 'accounting'
+                    for event in kernel.events) <= 5
     kernel.counts = [0]
     assert child.close() is True and child._carr_job.handle is None
     assert kernel.events.count('close-job') == 1 and kernel.forbidden_calls == []

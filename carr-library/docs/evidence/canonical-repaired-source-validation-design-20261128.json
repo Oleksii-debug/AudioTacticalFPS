@@ -1,19 +1,20 @@
 {
-  "schema": "carr.canonical-repaired-source-validation-design/1",
+  "schema": "carr.canonical-repaired-source-validation-design/2",
   "status": "READY_FOR_SEPARATE_IMMUTABLE_EXECUTION_NOT_RUN",
   "date": "2026-11-28",
-  "composition_parent": "1512a65201ffcaeb439e054e8ba242ae0517d680",
-  "additional_component": "fa2e9d4214742749a65ba24db48e82a0e490c451",
+  "composition_parent": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
+  "additional_component": "d7fda7200a829052102e6059c9fb2b80bac83afe",
   "original_failed_full_cohort": "efcaeaa77535c9227f04185cf15d175661598fca",
   "older_source_preflight": {
     "commit": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
     "run": 46160204571,
     "job": 141025625053,
-    "status_at_preparation": "queued",
+    "status_at_preparation": "in_progress",
     "scope": "Original19 repaired modules then complete source. Kept immutable; later audio observations require this additional source validation.",
-    "modified_or_cancelled": false
+    "modified_or_cancelled": false,
+    "observed_prerequisites": "Job metadata confirms steps1–18 success; no active logs read and no inferred collection/runtime counts."
   },
-  "purpose": "Collect every changed test module on the complete final repair composition, then execute all733 of its cases with the original main prerequisites and exact class-qualified Counter checks. The complete final main, installed, native, maintenance and auxiliary cohort remains required.",
+  "purpose": "Collect all27 changed test modules against the exact662-file test inventory, then execute the source-reviewed expected796 cases with unchanged first21 main prerequisites and exact class-qualified Counter checks. The final main/installed/native/maintenance/auxiliary cohort and its own artifact verification remain required.",
   "workflow": ".github/workflows/carr-canonical-repair-validation.yml",
   "main_workflow_git_blob": "2122f7a0d126e22bd420966968e01c3279476406",
   "copied_main_prerequisites": {
@@ -46,10 +47,10 @@
   },
   "collection": {
     "plan": "carr-library/scripts/integration_collection_plan.json",
-    "plan_sha256": "3bfc4b9882f47be803fe9c790e762158622117065bc42c6b8ca52038390898a9",
+    "plan_sha256": "2854f7a80369197c4b5d19d7351d1823ac64c947b68c1cfd7e88e453c80c0af2",
     "whole_test_files": 662,
-    "required_modules": 25,
-    "previous_observed_cases": 733,
+    "required_modules": 27,
+    "previous_observed_cases": 777,
     "selectors": [
       {
         "selector": "tests/assistant/test_topic_tools.py",
@@ -72,11 +73,19 @@
         "required": true
       },
       {
+        "selector": "tests/audio/test_capture_ownership.py",
+        "required": true
+      },
+      {
         "selector": "tests/audio/test_managed_playback_queue.py",
         "required": true
       },
       {
         "selector": "tests/audio/test_media_conversion.py",
+        "required": true
+      },
+      {
+        "selector": "tests/audio/test_native_process_compatibility.py",
         "required": true
       },
       {
@@ -152,13 +161,17 @@
         "required": true
       }
     ],
-    "current_actual_collection": "NOT_RUN"
+    "current_actual_collection": "NOT_RUN",
+    "new_source_declared_cases": 19,
+    "expected_cases_after_source_review": 796,
+    "expected_qualified_owners": 28,
+    "expected_function_keys": 450
   },
   "runtime": {
     "source_runner": "scripts/ci_check.py --jobs 3",
     "source_step_minutes": 90,
-    "exact_required_modules": 25,
-    "exact_required_cases": 733,
+    "exact_required_modules": 27,
+    "exact_required_cases": 796,
     "failures_allowed": 0,
     "skips_allowed": 0,
     "qualified_counter": "Exact freshly collected class/function multiplicities; no leaf-only aggregation.",
@@ -167,14 +180,15 @@
   },
   "descendant_observer": {
     "component": "fa2e9d4214742749a65ba24db48e82a0e490c451",
-    "historical_five_causes": "UNRESOLVED",
+    "historical_five_causes": "UNRESOLVED; exact same-object Windows execution remains required. The new production repair is source-reviewed, not proof of the historical cause.",
     "required_observation": "Original descendant creation identity and exact Job membership before cleanup; same retained handle must be signaled at the first post-return native wait with timeout0.",
-    "no_production_owner_or_deadline_change": true,
     "no_grace_period_or_retry": true,
-    "peer_review": "SOURCE_GO_NOT_EXECUTED"
+    "peer_review": "SOURCE_GO_NOT_EXECUTED",
+    "observer_component_unchanged": true,
+    "no_test_grace_period_or_retry": true
   },
   "all_original_selected_test_functions_retained": true,
-  "main_and_v3_function_populations_unchanged": true,
+  "main_and_v3_function_populations_unchanged": false,
   "full_runtime_acceptance": "NOT_RUN",
   "full_platform": "NOT_QUALIFIED",
   "refs_changed_by_source_component": false,
@@ -185,5 +199,117 @@
     "current_pattern": "receipts=re.findall(r'(?<![A-Za-z0-9_])(PASS|FAIL): ([^\\r\\n]+): junit_passed=(\\d+), failed=(\\d+), skipped=(\\d+), pytest_exit=(-?\\d+)$',text,re.M)",
     "application_or_oracle_change": false,
     "runtime": "NOT_RUN"
+  },
+  "previous_design": {
+    "source": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
+    "path": "carr-library/docs/evidence/canonical-repaired-source-validation-design-20261128.json",
+    "status": "historical25-module/733-case declaration; its run remains immutable",
+    "git_blob": "c900056c5fa1d07a6fd55a36c210bc5a2be8d1b2"
+  },
+  "prior_repaired_source_validation": {
+    "source": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
+    "branch": "carr/canonical-repair-validation-da87-20261128-d3a",
+    "run": 46164741779,
+    "job": 141039666924,
+    "status_at_preparation": "queued",
+    "modified_or_cancelled": false,
+    "missing_successor_scope": "This prior source predates retained Job-member waits and the added19 cases; no result transfers to the successor."
+  },
+  "production_cleanup": {
+    "component": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
+    "companion": "d7fda7200a829052102e6059c9fb2b80bac83afe",
+    "source_path": "carr-library/src/carr_library/audio/windows_process.py",
+    "git_blob": "60d51e7f8f77b83a51a2eaef0f0fb73984163b86",
+    "canonical_reuse": {
+      "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    },
+    "scope": "Reuse canonical per-member identity waits inside the existing stdlib _Job owner. Normal cleanup captures/verifies private Job members, terminates only those handles, waits them and repeats for late descendants without initial bulk termination.",
+    "bounds": {
+      "attempt_seconds_max": 5,
+      "member_inventory_cap": 65536,
+      "cumulative_retained_handle_cap": 65536,
+      "inventory_growth_checks_shared_deadline": true,
+      "uncertain_handles_retained": true
+    },
+    "unchanged": [
+      "stdlib launch/proxy",
+      "launch-failure fallback",
+      "read-only active_job_processes",
+      "fa2 exact original-descendant observer"
+    ],
+    "scope_limit": "The constructor-failure fallback remains byte-exact; this component does not extend normal-settlement qualification to a partially initialized Popen.",
+    "reviews": {
+      "root": "SOURCE_GO_NOT_EXECUTED",
+      "native": "SOURCE_GO_NOT_EXECUTED",
+      "payload": "SOURCE_GO_NOT_EXECUTED",
+      "capacity_companion": "SOURCE_GO_NOT_EXECUTED"
+    }
+  },
+  "final_census_reconciliation": {
+    "status": "REQUIRED_AFTER_ACTUAL_COLLECTION_BEFORE_FINAL_FULL_COHORT",
+    "retained_historical_counts": {
+      "source_cases": 13196,
+      "source_executed_cases": 14082,
+      "installed_cases": 10296,
+      "all_collected_module_cases": 14613
+    },
+    "source_declared_added_cases": 19,
+    "conditional_counts": {
+      "source_modules": 548,
+      "source_cases": 13215,
+      "source_selectors": 550,
+      "source_executed_cases": 14101,
+      "installed_modules": 421,
+      "installed_cases": 10315,
+      "installed_selectors": 425,
+      "all_collected_modules": 662,
+      "all_collected_cases": 14632,
+      "all_collected_qualified_owners": 681
+    },
+    "tracked_test_inventory": {
+      "files": 662,
+      "changed_from_efca": 27,
+      "unchanged_from_efca": 635
+    },
+    "selected_changed_scope": {
+      "source_modules": 27,
+      "source_unique_cases": 796,
+      "source_weighted_events": 954,
+      "installed_modules": 26,
+      "installed_cases": 777,
+      "source_only_native_launcher_cases": 19
+    },
+    "inventory_note": "The662 tracked test files and662 historically collected module identities are different sets; retain the three advisory uncollected files and three collected UI probe modules.",
+    "main_workflow_byte_exact": true,
+    "current_v3_oracle_not_yet_rebound": true,
+    "reader_targets": null
+  },
+  "root_composition_review": {
+    "source": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
+    "companion": "d7fda7200a829052102e6059c9fb2b80bac83afe",
+    "status": "SOURCE_GO_NOT_EXECUTED",
+    "exactInverseHunks": 18,
+    "exactInverseFiles": 5,
+    "applicationModifiedPaths": 1,
+    "testModifiedPaths": 4,
+    "wholeOriginalFunctionIdentitiesRetained": true,
+    "newCases": 19,
+    "newFunctions": 9,
+    "canonicalReuseBlob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "mainWorkflowUnchanged": true
+  },
+  "workflow_review": {
+    "selectors": 27,
+    "declaredCases": 796,
+    "bytes": 23609,
+    "sha256": "246b5398345b2023cfada8ebc5480d5b063a8ab8f5492d194f2541c45b53511d",
+    "prerequisiteBlocksExact": true,
+    "prerequisiteBlockSha256": "76a776089455ea9b7bfcc746abd454d263e5d1d50cb374c71a0cc104bd50a5fa",
+    "timeLimitsAndParserRetained": true,
+    "actualCollection": "NOT_RUN",
+    "prerequisiteBlocksUtf8Bytes": 15253,
+    "sameMainBlocks": true
   }
 }
