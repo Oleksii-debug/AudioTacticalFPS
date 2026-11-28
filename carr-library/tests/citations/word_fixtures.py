@@ -104,6 +104,35 @@ def installed_capture(value):
     return current
 
 
+def retained_pinpoint_pair(record=None):
+    """Two passive fixture occurrences, never a claimed native Word capture."""
+    from carr_library.citations import word_records as model
+    value = proposal()
+    data = value['interchange']
+    if record is not None:
+        data['references'] = [deepcopy(record)]
+        data['clusters'][0]['items'][0]['id'] = record['id']
+        data['clusters'][0]['locator_evidence'][0]['reference_id'] = record['id']
+        data['citations'][0]['reference_ids'] = [record['id']]
+        data['bibliography'][0]['reference_ids'] = [record['id']]
+    first = data['clusters'][0]
+    first['items'][0].update(locator='12', label='page')
+    first['locator_evidence'][0]['locator_verified'] = True
+    second = deepcopy(first)
+    second['id'] = 'd' * 32
+    second['items'][0]['locator'] = '23'
+    data['clusters'].append(second)
+    rendered = deepcopy(data['citations'][0])
+    rendered['cluster_id'] = second['id']
+    data['citations'].append(rendered)
+    operation = deepcopy(value['operations'][0])
+    operation['tag'] = model.citation_tag(second['id'])
+    value['operations'].append(operation)
+    current = installed_capture(value)
+    model.validate_capture(current)
+    return current
+
+
 class SyntheticNative:
     def __init__(self, session, *, root=None, mode='complete', observation=None):
         self.session = session
@@ -121,6 +150,10 @@ class SyntheticNative:
     def capture(self):
         self.captures += 1
         value = capture(self.session)
+        if self.mode == 'retained-pinpoints':
+            from carr_library.citations.word_transport import read_json_snapshot
+            value, _ = read_json_snapshot(self.observation / 'initial-capture.json')
+            value['session'] = self.session
         if self.mode == 'changed-word' and self.captures > 1:
             value['document']['text'] = 'Changed while preview was open.\r'
         return value

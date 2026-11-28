@@ -286,3 +286,68 @@ def test_outside_proof_uses_native_offsets_when_display_text_has_different_lengt
     assert result == sha256(b'AB').hexdigest()
     assert seen == [(0, 4), (8, 10)]
     assert not original.TextRetrievalMode.IncludeHiddenText and not original.TextRetrievalMode.IncludeFieldCodes
+
+
+@pytest.mark.parametrize('expired_grant', [False, True])
+def test_endnote_uses_pinned_dynamic_com_positional_missing_reference_after_first_write(monkeypatch, expired_grant):
+    """Exercise the real method against the documented positional COM boundary."""
+    from types import ModuleType
+    from carr_library.citations import word_native as module
+    native, current, undo, document = admitted_native()
+    application = native.application
+    application.Documents = N(Count=1)
+    application.ActiveDocument = document
+    application.ActiveWindow = object()
+    missing, dispatch_interface = object(), object()
+    comtypes = ModuleType('comtypes')
+    automation, client, dynamic = (ModuleType(name) for name in (
+        'comtypes.automation', 'comtypes.client', 'comtypes.client.dynamic'))
+    comtypes.CoInitializeEx, comtypes.CoUninitialize = Mock(), Mock()
+    automation.IDispatch, automation.VARIANT = dispatch_interface, N(missing=missing)
+    attachment = []
+    def active(progid, *, interface):
+        attachment.append((progid, interface))
+        assert progid == 'Word.Application' and interface is dispatch_interface
+        return application
+    client.GetActiveObject = active
+    dynamic.Dispatch = lambda value: value
+    comtypes.automation, comtypes.client = automation, client
+    client.dynamic = dynamic
+    for name, value in (('comtypes', comtypes), ('comtypes.automation', automation),
+                        ('comtypes.client', client), ('comtypes.client.dynamic', dynamic)):
+        monkeypatch.setitem(sys.modules, name, value)
+    monkeypatch.setattr(module, 'os', N(name='nt'))
+    monkeypatch.setattr(WordNative, '_unknown', lambda self, value: value)
+    monkeypatch.setattr(WordNative, '_open_process', lambda self: None)
+    WordNative.__init__(native, fixture.SESSION)
+    assert attachment == [('Word.Application', dispatch_interface)]
+    comtypes.CoInitializeEx.assert_called_once_with(2)
+    calls, grants = [], []
+    class BoundaryReached(RuntimeError):
+        pass
+    def add(area, reference, text, /):
+        calls.append((area, reference, text))
+        assert reference is missing  # VT_ERROR/DISP_E_PARAMNOTFOUND at the real COM boundary.
+        assert area is application.Selection.Range.Duplicate
+        assert text == '(Smith, 2020)'
+        raise BoundaryReached('Stopped at the explicit synthetic COM boundary.')
+    document.Endnotes = N(Add=add)
+    value = fixture.proposal(current)
+    value['interchange']['style']['kind'] = 'note'
+    value['interchange']['clusters'][0]['note_index'] = 1
+    value['interchange']['citations'][0]['note_index'] = 1
+    value['operations'][0].update(note=True, note_index=1)
+    def first_write():
+        grants.append(undo.CustomRecordName)
+        if expired_grant:
+            raise TimeoutError('The real first-write gate refused the expired grant.')
+    try:
+        with pytest.raises(TimeoutError if expired_grant else BoundaryReached):
+            native.apply(value, current, check=lambda: None, first_write=first_write)
+        assert grants == ['Resonance citations ' + fixture.SESSION]
+        assert len(calls) == (0 if expired_grant else 1)
+        document.ContentControls.Add.assert_not_called()
+        undo.EndCustomRecord.assert_called_once()
+    finally:
+        native.close()
+    comtypes.CoUninitialize.assert_called_once()

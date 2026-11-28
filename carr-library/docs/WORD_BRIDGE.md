@@ -55,6 +55,30 @@ similar title. A bibliography-only action uses the current selected active
 references; a document with existing citations requires their references to be
 within the current library selection.
 
+### Recheck changed retained pinpoints
+
+If a saved pinpoint's reference or source scope has changed, its old document
+assertion cannot authorize regeneration. The bridge refuses before formatting
+until that occurrence has a fresh review. An explicit edit replaces the selected
+occurrence's items; it does not approve other retained occurrences.
+
+To repair several affected occurrences together, first **Inspect active Word
+document**, choose the intended operation, and use **Recheck retained pinpoints**.
+The review shows every affected citation ID and item, its locator, the current
+normalized reference and source scope. No item is prechecked. Check each item
+only after reviewing its current source, then explicitly confirm the batch in
+the default-**No** confirmation.
+
+That review applies only to the next exact preview request in this open window.
+Changing the operation, reference selection or citation fields, starting another
+inspection, Stop, Close or completion discards it. A fresh held Word capture
+must match every inspected document/process/range/metadata field (apart from the
+new child-session nonce), the current source bytes and the requested operation
+before CSL runs. A changed document or scope requires another inspection and
+review. The review digest is never stored in Word metadata or reused after
+reopening the window. The normal separate **Apply reviewed change** confirmation
+is still required; checking pinpoints alone never changes Word.
+
 The current QuickJS CSL processor supplies citation text and supported bold,
 italic, underline, superscript, subscript and small-caps runs. Formatting uses
 a fixed, bounded child through the current process owner; there is no second
@@ -168,6 +192,8 @@ provide runtime evidence for this application.
 - [comtypes client: GetActiveObject](https://comtypes.readthedocs.io/en/stable/client.html#getactiveobject)
 - [Pinned comtypes 1.5.0 active-object implementation](https://github.com/enthought/comtypes/blob/1.5.0/comtypes/client/_activeobj.py)
 - [Pinned comtypes 1.5.0 dynamic IDispatch implementation](https://github.com/enthought/comtypes/blob/1.5.0/comtypes/client/dynamic.py)
+- [Pinned comtypes positional lazy binding](https://github.com/enthought/comtypes/blob/1.5.0/comtypes/client/lazybind.py)
+- [Pinned comtypes VARIANT missing-argument encoding](https://github.com/enthought/comtypes/blob/1.5.0/comtypes/automation.py)
 - [Word ContentControls.Add](https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrols.add)
 - [Word ContentControl.Tag](https://learn.microsoft.com/en-us/office/vba/api/word.contentcontrol.tag)
 - [Word Endnotes.Add](https://learn.microsoft.com/en-us/office/vba/api/word.endnotes.add)

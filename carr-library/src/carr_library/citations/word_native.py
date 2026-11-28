@@ -34,10 +34,11 @@ class WordNative:
     def __init__(self, session):
         require(os.name == 'nt', 'Native Word automation is available only on Windows.')
         import comtypes
-        from comtypes.automation import IDispatch
+        from comtypes.automation import IDispatch, VARIANT
         from comtypes.client import GetActiveObject
         from comtypes.client.dynamic import Dispatch
         self._comtypes = comtypes
+        self._missing_argument = VARIANT.missing
         self.session = session
         self._process = None
         self.application = self.document = self.window = None
@@ -367,7 +368,7 @@ class WordNative:
                         # Let Word retain its native reference mark and paragraph;
                         # bind only the literal citation text inside the new note.
                         will_write()
-                        note = self.document.Endnotes.Add(selection, Text=operation['text'])
+                        note = self.document.Endnotes.Add(selection, self._missing_argument, operation['text'])
                         require(int(note.Index) == operation['note_index'], 'Word assigned an unexpected note position.')
                         whole = note.Range
                         note_text = self._range_text(whole)

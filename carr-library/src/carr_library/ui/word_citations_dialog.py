@@ -5,13 +5,56 @@ saves or closes an Office document.
 """
 from __future__ import annotations
 
+from hashlib import sha256
 import threading
 from pathlib import Path
 
 from ..operations._state import local_path, regular
-from ..citations.word_bridge import WordBridge, WordDecision
+from ..citations.word_bridge import WordBridge, WordDecision, locator_review
 from ..citations.word_records import canonical
 from ..citations.bibliography_workbench import records_for_style
+
+
+def _review_pinpoint_rows(wx, parent, review):
+    """Show current reference bytes and require each occurrence to be checked."""
+    dialog = wx.Dialog(parent, title='Recheck changed Word pinpoints', size=(900, 760),
+                       style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+    try:
+        layout = wx.BoxSizer(wx.VERTICAL)
+        dialog.details = wx.TextCtrl(dialog, value=review.explanation,
+                                    style=wx.TE_MULTILINE | wx.TE_READONLY)
+        dialog.details.SetName('Current source scope and references for every changed pinpoint')
+        layout.Add(dialog.details, 1, wx.EXPAND | wx.ALL, 8)
+        dialog.pinpoints = wx.CheckListBox(dialog, choices=list(review.labels))
+        dialog.pinpoints.SetName('Pinpoints individually rechecked against their current sources')
+        dialog.pinpoints.SetMinSize((-1, 160))
+        layout.Add(dialog.pinpoints, 1, wx.EXPAND | wx.ALL, 8)
+        dialog.notice = wx.StaticText(dialog,
+            label='No items are prechecked. Check every pinpoint only after reviewing its source.')
+        dialog.notice.Wrap(840)
+        layout.Add(dialog.notice, 0, wx.EXPAND | wx.ALL, 8)
+        buttons = wx.BoxSizer(wx.HORIZONTAL)
+        dialog.confirm = wx.Button(dialog, wx.ID_OK, '&Continue with checked pinpoints')
+        cancel = wx.Button(dialog, wx.ID_CANCEL, '&Cancel')
+        def accept(event=None):
+            if tuple(dialog.pinpoints.GetCheckedItems()) != tuple(range(len(review.labels))):
+                dialog.notice.SetLabel('Every listed pinpoint needs an individual source check.')
+                dialog.pinpoints.SetFocus()
+                return
+            dialog.EndModal(wx.ID_OK)
+        dialog.confirm.Bind(wx.EVT_BUTTON, accept)
+        cancel.Bind(wx.EVT_BUTTON, lambda event: dialog.EndModal(wx.ID_CANCEL))
+        buttons.Add(dialog.confirm, 0, wx.ALL, 4)
+        buttons.Add(cancel, 0, wx.ALL, 4)
+        layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
+        dialog.SetSizer(layout)
+        dialog.SetEscapeId(wx.ID_CANCEL)
+        dialog.details.SetFocus()
+        if dialog.ShowModal() != wx.ID_OK:
+            return False
+        return tuple(dialog.pinpoints.GetCheckedItems()) == tuple(range(len(review.labels)))
+    finally:
+        dialog.Destroy()
 
 
 def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
@@ -41,6 +84,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             self.cancelled = threading.Event()
             self.target_ids = []
             self.capture = None
+            self.locator_review_token = None
             layout = wx.BoxSizer(wx.VERTICAL)
             notice = wx.StaticText(self, label=(
                 'Keep the intended Word document active. Inspect is read-only. Preview holds one finite '
@@ -82,10 +126,13 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 grid.Add(control, 1, wx.EXPAND)
             layout.Add(grid, 0, wx.EXPAND | wx.ALL, 8)
             buttons = wx.BoxSizer(wx.HORIZONTAL)
+            self.review_button = wx.Button(self, label='&Recheck retained pinpoints')
+            self.review_button.SetName('Individually review changed retained Word pinpoints')
+            self.review_button.Bind(wx.EVT_BUTTON, self.on_review_locators)
             self.preview_button = wx.Button(self, label='&Preview Word change')
             self.apply_button = wx.Button(self, label='&Apply reviewed change')
             self.stop_button = wx.Button(self, label='&Stop')
-            for control in (self.preview_button, self.apply_button, self.stop_button):
+            for control in (self.review_button, self.preview_button, self.apply_button, self.stop_button):
                 buttons.Add(control, 0, wx.ALL, 4)
             self.preview_button.SetName('Preview finite Word citation change')
             self.apply_button.SetName('Apply current Word preview')
@@ -118,6 +165,13 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             self.Bind(wx.EVT_WINDOW_DESTROY, self.on_destroy)
             self.options = (self.action, self.targets, self.references, self.locator, self.locator_label,
                             self.verified, self.prefix, self.suffix, self.suppress_author)
+            for control in (self.action, self.targets, self.locator_label):
+                control.Bind(wx.EVT_CHOICE, self.invalidate_locator_review)
+            self.references.Bind(wx.EVT_CHECKLISTBOX, self.invalidate_locator_review)
+            for control in (self.locator, self.prefix, self.suffix):
+                control.Bind(wx.EVT_TEXT, self.invalidate_locator_review)
+            for control in (self.verified, self.suppress_author):
+                control.Bind(wx.EVT_CHECKBOX, self.invalidate_locator_review)
             self.controls(False)
             self.report('Inspect the intended open Word document, or choose an explicit change to preview.', focus=False)
             self.inspect.SetFocus()
@@ -152,7 +206,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 self.status.SetFocus()
 
         def controls(self, busy):
-            for control in (*self.options, self.inspect, self.preview_button):
+            for control in (*self.options, self.inspect, self.preview_button, self.review_button):
                 control.Enable(not busy)
             self.apply_button.Enable(busy and self.view is not None and not self.cancelled.is_set())
             self.stop_button.Enable(busy)
@@ -188,11 +242,74 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                         'prefix': prefix, 'suffix': suffix, 'suppress_author': bool(self.suppress_author.GetValue())})
             return {'action': action, 'citation_id': target, 'items': items}
 
+        def invalidate_locator_review(self, event=None):
+            self.locator_review_token = None
+            if event is not None:
+                event.Skip()
+
+        def current_locator_review(self, intent):
+            self.check_current()
+            if self.capture is None:
+                raise ValueError('Inspect the intended Word document before rechecking retained pinpoints.')
+            current_snapshot = workbench.check(preview)
+            current_records, _ = records_for_style(current_snapshot, name_mode=preview.name_mode)
+            scope = {'workspace': workspace,
+                'snapshot_sha256': sha256(current_snapshot.encode('utf-8')).hexdigest(),
+                'name_mode': preview.name_mode}
+            return locator_review(self.capture, intent, records=current_records, source_scope=scope)
+
+        def on_review_locators(self, event=None):
+            if self.pending is not None:
+                return
+            self.invalidate_locator_review()
+            try:
+                intent = self.intent()
+                review = self.current_locator_review(intent)
+                if review is None:
+                    self.report('No retained pinpoints require a new source review for this operation.')
+                    return
+                self.output.SetValue(review.explanation)
+                self.output.SetInsertionPoint(0)
+                if not _review_pinpoint_rows(wx, self, review):
+                    self.report('Pinpoint review was not confirmed. Word was not changed.')
+                    return
+                self.check_current()
+                current = self.current_locator_review(self.intent())
+                if current is None or current.token != review.token:
+                    raise ValueError('The document, sources or requested change changed during pinpoint review.')
+                question = wx.MessageDialog(self,
+                    'Confirm that you personally rechecked every selected pinpoint against its displayed current source? '
+                    'This approves only the next exact preview request; Word has not been changed.',
+                    'Confirm fresh pinpoint review', style=wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+                try:
+                    answer = question.ShowModal()
+                finally:
+                    question.Destroy()
+                self.check_current()
+                current = self.current_locator_review(self.intent())
+                if current is None or current.token != review.token:
+                    raise ValueError('The document, sources or requested change changed during confirmation.')
+                if answer != wx.ID_YES:
+                    self.report('Pinpoint review was not confirmed. Word was not changed.')
+                    return
+                self.locator_review_token = review.token
+                self.report('Every affected pinpoint was explicitly rechecked. Preview will revalidate the exact document and sources.')
+            except Exception as error:
+                self.invalidate_locator_review()
+                if self.usable():
+                    self.report('Pinpoint review was not retained: ' + str(error))
+
         def begin(self, intent):
             if self.pending is not None:
                 return
             try:
                 self.check_current()
+                reviewed_locators = self.locator_review_token if intent is not None else None
+                if reviewed_locators is not None:
+                    review = self.current_locator_review(intent)
+                    if review is None or review.token != reviewed_locators:
+                        raise ValueError('The pinpoint review changed; inspect and recheck it again.')
+                self.invalidate_locator_review()  # One current request only, never a reusable document token.
                 self.cancelled = threading.Event()
                 self.decision = WordDecision() if intent is not None else None
                 self.view = None
@@ -213,12 +330,14 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 def run():
                     self.check_current()
                     return bridge.run(intent, decision=decision,
-                        on_preview=offer if intent is not None else None, cancelled=cancelled.is_set)
+                        on_preview=offer if intent is not None else None, cancelled=cancelled.is_set,
+                        reviewed_locators=reviewed_locators)
 
                 future = executor.submit(run)
                 self.pending = future
                 future.add_done_callback(lambda done: wx.CallAfter(self.on_ready, generation, decision, done))
             except Exception as error:
+                self.invalidate_locator_review()
                 if self.decision is not None:
                     self.decision.close()
                 self.pending = None
@@ -227,6 +346,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                     self.report('Word operation did not start: ' + str(error))
 
         def on_inspect(self, event=None):
+            self.invalidate_locator_review()
             self.begin(None)
 
         def on_preview(self, event=None):
@@ -236,6 +356,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 self.check_current()
                 self.begin(self.intent())
             except Exception as error:
+                self.invalidate_locator_review()
                 if self.usable():
                     self.report('Word change was not queued: ' + str(error))
 
@@ -341,6 +462,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                     self.report('References were not copied: ' + str(error))
 
         def on_stop(self, event=None):
+            self.invalidate_locator_review()
             if not self.alive:
                 return
             self.cancelled.set()
@@ -352,6 +474,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
             self.report('Stop requested. Waiting for owned-process cleanup and the actual Word outcome.', focus=False)
 
         def on_close(self, event=None):
+            self.invalidate_locator_review()
             if not self.alive:
                 return
             if self.pending is not None:
@@ -369,6 +492,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
 
         def on_destroy(self, event):
             if event.GetEventObject() is self:
+                self.invalidate_locator_review()
                 self.alive = False
                 self.cancelled.set()
                 if self.decision is not None:

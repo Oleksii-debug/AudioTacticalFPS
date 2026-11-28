@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from hashlib import sha256
 from html.parser import HTMLParser
+import json
 import math
 import os
 from pathlib import Path
@@ -20,8 +21,8 @@ from .word_transport import atomic_json, local_path, read_json_snapshot, regular
 from ..operations import ResourceBroker, ResourceRequest
 from ..operations.models import ResourceCancelled, ResourceTimeout
 from ..citations.bibliography_workbench import BibliographyWorkbench, StylePreview, records_for_style
-from ..citations.csl import CustomStyle
-from .word_transport import CitationCluster, CitationRequest, render_interchange
+from ..citations.csl import CustomStyle, _records
+from .word_transport import CitationCluster, CitationRequest, render_interchange, _budget
 from .word_records import (
     MAX_BYTES, MAX_CLUSTERS, SCHEMA, TAG_CITATION, TAG_BIBLIOGRAPHY,
     canonical, exact, fingerprint, identity, integer, require, text, digest,
@@ -129,6 +130,69 @@ def _restore_items(cluster):
         for item, proof in zip(cluster['items'], cluster['locator_evidence'], strict=True))
 
 
+@dataclass(frozen=True)
+class LocatorReview:
+    """An inspection view, not approval or reusable document authority."""
+    token: str
+    labels: tuple[str, ...]
+    explanation: str
+
+
+def locator_review(capture, intent, *, records, source_scope):
+    """Bind every stale retained pinpoint to current sources before formatting.
+
+    Only the next live UI action may supply the user's review digest. Nothing in
+    stored Word metadata can satisfy that approval. The per-child session nonce
+    is excluded so a fresh held capture can match an unchanged read-only
+    inspection; every document, range, metadata and process identity remains.
+    """
+    validate_capture(capture)
+    _intent(intent)
+    exact(source_scope, ('workspace', 'snapshot_sha256', 'name_mode'), 'source scope')
+    text(source_scope['workspace'], 'source workspace', 256)
+    digest(source_scope['snapshot_sha256'])
+    require(source_scope['name_mode'] in ('literal', 'family-given'), 'Unsupported name convention.')
+    metadata = capture['metadata']
+    if metadata is None:
+        return None
+    normalized, _, _ = _records(records, _budget())
+    current = {row['id']: row for row in normalized}
+    saved = {row['id']: row for row in metadata['interchange']['references']}
+    scope_changed = metadata['source_scope'] != source_scope
+    edited = intent['citation_id'] if intent['action'] == 'edit_citation' else None
+    affected = []
+    for cluster in metadata['interchange']['clusters']:
+        if cluster['id'] == edited:
+            continue  # The current explicit edit supplies freshly reviewed items.
+        for index, item in enumerate(cluster['items']):
+            if 'locator' not in item:
+                continue
+            reference = current.get(item['id'])
+            require(reference is not None,
+                    'A retained pinpoint source is outside the current selection; select its active reference.')
+            if scope_changed or saved[item['id']] != reference:
+                affected.append({'citation_id': cluster['id'], 'item_index': index,
+                    'reference_id': item['id'], 'locator': item['locator'], 'label': item['label'],
+                    'current_reference': reference})
+    if not affected:
+        return None
+    # The same existing canonical byte allowance bounds both the review inventory
+    # and the binding. A document's claimed locator_verified value is not a token.
+    canonical(affected)
+    token = fingerprint({'schema': 'resonance-word-locator-review/1',
+        'capture_sha256': fingerprint({key: value for key, value in capture.items() if key != 'session'}),
+        'intent_sha256': fingerprint(intent), 'records_sha256': fingerprint(normalized),
+        'source_scope': source_scope, 'occurrences_sha256': fingerprint(affected)})
+    labels = tuple(row['citation_id'] + ' / item ' + str(row['item_index'] + 1)
+        + ' / ' + row['reference_id'] + ' / ' + row['label'] + ' ' + row['locator'] for row in affected)
+    explanation = ('Recheck every listed pinpoint against its current source. Stored document assertions '
+        'do not verify changed references or a changed source scope.\n\nCurrent source scope:\n'
+        + json.dumps(source_scope, ensure_ascii=False, sort_keys=True, indent=2)
+        + '\n\nEach affected occurrence and its current normalized reference:\n'
+        + json.dumps(affected, ensure_ascii=False, sort_keys=True, indent=2))
+    return LocatorReview(token, labels, explanation)
+
+
 class _Typography(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -178,10 +242,17 @@ def _word_text(value):
     return value.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '\r')
 
 
-def build_proposal(capture, intent, *, records, preview, directory, source_scope, cancelled):
+def build_proposal(capture, intent, *, records, preview, directory, source_scope, cancelled,
+                   reviewed_locators=None):
     """Reuse the current CSL owner; no second citation processor."""
     validate_capture(capture)
     _intent(intent)
+    review = locator_review(capture, intent, records=records, source_scope=source_scope)
+    if review is not None:
+        require(type(reviewed_locators) is str and reviewed_locators == review.token,
+                'A cited source or scope changed. Inspect and explicitly recheck every affected pinpoint first.')
+    elif reviewed_locators is not None:
+        raise ValueError('The pinpoint review no longer matches this document and change; review again.')
     metadata = capture['metadata']
     previous = metadata['interchange'] if metadata is not None else None
     controls = {row['tag']: row for row in capture['controls']}
@@ -332,7 +403,8 @@ class WordBridge:
         self.guard()
         return snapshot
 
-    def run(self, intent=None, *, decision=None, on_preview=None, cancelled=lambda: False, timeout=180):
+    def run(self, intent=None, *, decision=None, on_preview=None, cancelled=lambda: False, timeout=180,
+            reviewed_locators=None):
         require(IS_WINDOWS, 'Word integration requires Windows and an already-open compatible Word document.')
         require(type(timeout) in (int, float) and math.isfinite(timeout) and 1 <= timeout <= 300,
                 'Word needs a finite total deadline.')
@@ -404,7 +476,7 @@ class WordBridge:
                             if mutate:
                                 proposal = build_proposal(capture, intent, records=records,
                                     preview=self.preview, directory=stage, source_scope=source_scope,
-                                    cancelled=before_commit)
+                                    cancelled=before_commit, reviewed_locators=reviewed_locators)
                                 before_commit(); lease.checkpoint()
                                 state['proposal'] = proposal
                                 token = fingerprint(proposal)

@@ -422,3 +422,41 @@ def test_deferred_interruption_after_native_quiescence_cannot_delete_a_complete_
     assert len(results) == 1 and results[0].status == 'COMPLETED' and results[0].warnings
     assert retained['owner'].quiescent and not retained['stage'].exists()
     assert ResourceBroker.for_app(source[0].root).snapshot()['leases'] == []
+
+
+@pytest.mark.parametrize('review_state', ['complete', 'none', 'changed-held-document'])
+def test_actual_owned_child_requires_the_exact_fresh_batch_pinpoint_review(source, monkeypatch, tmp_path, review_state):
+    observed, stages, children = transport(monkeypatch, tmp_path, mode='retained-pinpoints')
+    service = bridge.WordBridge(source[3], source[4])
+    snapshot = source[3].check(source[4])
+    records, _ = bridge.records_for_style(snapshot, name_mode=source[4].name_mode)
+    scope = {'workspace': source[1].workspace, 'snapshot_sha256': sha256(snapshot.encode('utf-8')).hexdigest(),
+             'name_mode': source[4].name_mode}
+    inspected = fixture.retained_pinpoint_pair(records[0])
+    operation = dict(action='regenerate_bibliography', citation_id=None, items=[])
+    review = bridge.locator_review(inspected, operation, records=records, source_scope=scope)
+    assert len(review.labels) == 2
+    held = deepcopy(inspected)
+    if review_state == 'changed-held-document':
+        held['document']['creation_time'] += 1
+    atomic_json(observed / 'initial-capture.json', held)
+    decision = bridge.WordDecision()
+    if review_state == 'complete':
+        result = service.run(operation, decision=decision,
+            on_preview=lambda view: decision.approve(view.token), timeout=45,
+            reviewed_locators=review.token)
+        assert result.status == 'COMPLETED' and len(result.receipt['bindings']) == 3
+        mutation, _ = read_json_snapshot(observed / 'mutation.json')
+        assert mutation['actual_word'] is False and mutation['count'] == 1
+        assert mutation['proposal']['interchange']['references'] == records
+        assert [row['items'][0]['locator'] for row in mutation['proposal']['interchange']['clusters']] == ['12', '23']
+        assert review.token not in bridge.canonical(mutation['proposal']).decode('ascii')
+    else:
+        monkeypatch.setattr(bridge, 'render_interchange',
+            lambda *a, **k: pytest.fail('A stale or absent review reached formatting.'))
+        with pytest.raises(ValueError, match='explicitly recheck'):
+            service.run(operation, decision=decision,
+                on_preview=lambda view: pytest.fail('Unreviewed pinpoints produced a change preview.'),
+                timeout=45, reviewed_locators=review.token if review_state != 'none' else None)
+        assert not (observed / 'mutation.json').exists()
+    assert_quiescent(source, stages, children)

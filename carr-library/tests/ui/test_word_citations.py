@@ -70,6 +70,7 @@ def form(tmp_path, monkeypatch):
     for index, name in enumerate(('DEFAULT_DIALOG_STYLE', 'RESIZE_BORDER', 'VERTICAL', 'HORIZONTAL',
         'EXPAND', 'ALL', 'ALIGN_CENTER_VERTICAL', 'TE_MULTILINE', 'TE_READONLY', 'ALIGN_RIGHT',
         'ID_CANCEL', 'ID_OK', 'ID_YES', 'ID_NO', 'EVT_BUTTON', 'EVT_CHOICE', 'EVT_CLOSE',
+        'EVT_CHECKLISTBOX', 'EVT_TEXT', 'EVT_CHECKBOX',
         'EVT_WINDOW_DESTROY', 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'LEFT', 'RIGHT', 'BOTTOM')):
         setattr(wx, name, 1 << index)
     queued = []
@@ -372,3 +373,140 @@ def test_current_saved_document_regeneration_keeps_its_independent_default_no_bo
     assert form.questions[-1][1]['style'] & form.wx.NO_DEFAULT
     assert style.pending is None and form.calls == [] and form.approved == []
     form.executor.shutdown.assert_not_called()
+
+
+def prepare_stale_pinpoints(form):
+    snapshot = form.workbench.check(form.preview)
+    records, _ = ui.records_for_style(snapshot, name_mode=form.preview.name_mode)
+    form.dialog.capture = fixture.retained_pinpoint_pair(records[0])
+    form.dialog.action.SetSelection(2)
+    review = form.dialog.current_locator_review(form.dialog.intent())
+    assert len(review.labels) == 2
+    return review
+
+
+def pinpoint_modal(form, monkeypatch, checked):
+    dialogs = []
+    monkeypatch.setattr(Control, 'SetLabel', lambda self, value: setattr(self, 'label', value), raising=False)
+    def modal(dialog):
+        assert dialog.parent is form.dialog
+        assert dialog.pinpoints.GetCheckedItems() == ()
+        assert 'current_reference' in dialog.details.value
+        assert form.row.id in dialog.details.value
+        assert 'snapshot_sha256' in dialog.details.value
+        assert len(dialog.pinpoints.choices) == 2
+        dialogs.append(dialog)
+        dialog.pinpoints.checked = list(checked)
+        dialog.confirm.bindings[form.wx.EVT_BUTTON]()
+        return dialog.modal_result if dialog.modal_result is not None else form.wx.ID_CANCEL
+    monkeypatch.setattr(Control, 'ShowModal', modal, raising=False)
+    return dialogs
+
+
+@pytest.mark.parametrize('checked', [[], [0]], ids=['none', 'only-one-of-two'])
+def test_batch_pinpoint_review_never_accepts_an_incomplete_occurrence_check(form, monkeypatch, checked):
+    prepare_stale_pinpoints(form)
+    dialogs = pinpoint_modal(form, monkeypatch, checked)
+    form.answer.value = form.wx.ID_YES
+    form.dialog.on_review_locators()
+    assert form.dialog.locator_review_token is None
+    assert dialogs[0].modal_result is None and dialogs[0].destroyed
+    assert 'Every listed pinpoint' in dialogs[0].notice.label
+    assert form.questions == [] and form.calls == [] and form.approved == []
+
+
+def test_all_checked_pinpoints_still_require_an_explicit_default_no_confirmation(form, monkeypatch):
+    prepare_stale_pinpoints(form)
+    dialogs = pinpoint_modal(form, monkeypatch, [0, 1])
+    form.dialog.on_review_locators()
+    assert dialogs[0].modal_result == form.wx.ID_OK and dialogs[0].destroyed
+    assert form.questions[-1][1]['style'] & form.wx.NO_DEFAULT
+    assert form.dialog.locator_review_token is None
+    assert form.calls == [] and form.approved == []
+
+
+def test_complete_batch_review_is_consumed_once_before_separate_preview_and_apply(form, monkeypatch):
+    review = prepare_stale_pinpoints(form)
+    pinpoint_modal(form, monkeypatch, [0, 1])
+    form.answer.value = form.wx.ID_YES
+    form.dialog.on_review_locators()
+    assert form.dialog.locator_review_token == review.token
+    assert form.calls == [] and form.approved == []
+    passed = []
+    real_run = ui.WordBridge.run
+    def run(self, *args, **kwargs):
+        passed.append(kwargs.get('reviewed_locators'))
+        return real_run(self, *args, **kwargs)
+    monkeypatch.setattr(ui.WordBridge, 'run', run)
+    form.dialog.on_preview()
+    form.until(lambda: form.dialog.view is not None)
+    assert form.dialog.locator_review_token is None
+    assert passed == [review.token] and form.approved == []
+    form.dialog.on_apply()
+    form.until(lambda: form.dialog.pending is None)
+    assert len(form.approved) == 1 and len(form.questions) == 2
+    assert 'Verified synthetic completion' in form.dialog.status.value
+    assert form.dialog.locator_review_token is None
+
+
+@pytest.mark.parametrize('change', ['owner', 'source', 'intent', 'document'])
+def test_batch_confirmation_rechecks_every_live_binding_before_retaining_approval(form, monkeypatch, change):
+    prepare_stale_pinpoints(form)
+    pinpoint_modal(form, monkeypatch, [0, 1])
+    form.answer.value = form.wx.ID_YES
+    if change == 'owner':
+        form.answer.during = lambda: setattr(form.owner, 'current', False)
+    elif change == 'source':
+        form.answer.during = lambda: form.controller.update(form.row, {'title': 'Changed while reviewing pinpoints'})
+    elif change == 'intent':
+        form.answer.during = lambda: form.dialog.action.SetSelection(0)
+    else:
+        form.answer.during = lambda: form.dialog.capture['document'].__setitem__('pid', 999)
+    form.dialog.on_review_locators()
+    assert form.dialog.locator_review_token is None
+    assert form.calls == [] and form.approved == [] and form.dialog.pending is None
+
+
+def test_each_editable_intent_control_revokes_a_live_pinpoint_review(form):
+    dialog = form.dialog
+    for control, event in (
+        (dialog.action, form.wx.EVT_CHOICE), (dialog.targets, form.wx.EVT_CHOICE),
+        (dialog.locator_label, form.wx.EVT_CHOICE), (dialog.references, form.wx.EVT_CHECKLISTBOX),
+        (dialog.locator, form.wx.EVT_TEXT), (dialog.prefix, form.wx.EVT_TEXT),
+        (dialog.suffix, form.wx.EVT_TEXT), (dialog.verified, form.wx.EVT_CHECKBOX),
+        (dialog.suppress_author, form.wx.EVT_CHECKBOX),
+    ):
+        dialog.locator_review_token = 'a' * 64
+        notification = N(Skip=Mock())
+        control.bindings[event](notification)
+        assert dialog.locator_review_token is None
+        notification.Skip.assert_called_once()
+    assert form.calls == [] and form.approved == []
+
+
+def test_changed_source_after_batch_confirmation_is_refused_before_queueing(form, monkeypatch):
+    prepare_stale_pinpoints(form)
+    pinpoint_modal(form, monkeypatch, [0, 1])
+    form.answer.value = form.wx.ID_YES
+    form.dialog.on_review_locators()
+    assert form.dialog.locator_review_token is not None
+    form.controller.update(form.row, {'title': 'A later current source change'})
+    form.dialog.on_preview()
+    assert form.dialog.pending is None and form.dialog.locator_review_token is None
+    assert form.calls == [] and form.approved == []
+
+
+@pytest.mark.parametrize('boundary', ['inspect', 'stop', 'close', 'destroy'])
+def test_inspection_stop_and_owner_end_do_not_retain_batch_pinpoint_authority(form, boundary):
+    form.dialog.locator_review_token = 'a' * 64
+    if boundary == 'inspect':
+        form.dialog.on_inspect()
+        form.until(lambda: form.dialog.pending is None)
+    elif boundary == 'stop':
+        form.dialog.on_stop()
+    elif boundary == 'close':
+        form.dialog.on_close()
+    else:
+        form.dialog.on_destroy(N(GetEventObject=lambda: form.dialog, Skip=Mock()))
+    assert form.dialog.locator_review_token is None
+    assert form.approved == []

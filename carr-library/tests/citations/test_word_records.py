@@ -255,3 +255,145 @@ def test_real_bibliography_only_preview_includes_all_selected_records_without_in
     assert len(result['operations']) == 1
     assert result['operations'][0]['tag'].startswith(model.TAG_BIBLIOGRAPHY)
     assert 'Source methods' in result['operations'][0]['text']
+
+
+def retained_pinpoint_pair():
+    return fixture.retained_pinpoint_pair()
+
+
+def retained_regeneration():
+    return dict(action='regenerate_bibliography', citation_id=None, items=[])
+
+
+@pytest.mark.parametrize('change', ['reference', 'workspace', 'snapshot', 'name-mode'])
+def test_stale_saved_locator_claims_cannot_authorize_current_formatting(tmp_path, monkeypatch, change):
+    from carr_library.citations import word_bridge as bridge
+    current = retained_pinpoint_pair()
+    records = [fixture.reference()]
+    scope = deepcopy(current['metadata']['source_scope'])
+    if change == 'reference':
+        records[0]['title'] = 'New edition with different pagination'
+    elif change == 'workspace':
+        scope['workspace'] = 'another-current-workspace'
+    elif change == 'snapshot':
+        scope['snapshot_sha256'] = '0' * 64
+    else:
+        scope['name_mode'] = 'family-given'
+    before = deepcopy(current)
+    review = bridge.locator_review(current, retained_regeneration(), records=records, source_scope=scope)
+    assert len(review.labels) == 2
+    assert '12' in review.labels[0] and '23' in review.labels[1]
+    monkeypatch.setattr(bridge, 'render_interchange',
+        lambda *a, **k: pytest.fail('Unreviewed stale pinpoints reached the formatting child.'))
+    with pytest.raises(ValueError, match='explicitly recheck'):
+        build_proposal(current, retained_regeneration(), records=records,
+            preview=N(style='apa', locale='en-US'), directory=tmp_path,
+            source_scope=scope, cancelled=lambda: False)
+    assert current == before
+    assert all(row['locator_evidence'][0]['locator_verified'] is True
+               for row in current['metadata']['interchange']['clusters'])
+
+
+def test_explicit_edit_cannot_reauthorize_another_stale_occurrence(tmp_path, monkeypatch):
+    from carr_library.citations import word_bridge as bridge
+    current = retained_pinpoint_pair()
+    intent = {'action': 'edit_citation', 'citation_id': fixture.CITATION, 'items': [
+        dict(reference_id='ref', locator='31', label='page', locator_verified=True,
+             prefix='', suffix='', suppress_author=False)]}
+    records = [fixture.reference()]
+    records[0]['title'] = 'Revised source'
+    scope = deepcopy(current['metadata']['source_scope'])
+    review = bridge.locator_review(current, intent, records=records, source_scope=scope)
+    assert len(review.labels) == 1 and 'd' * 32 in review.labels[0] and '23' in review.labels[0]
+    real_render = bridge.render_interchange
+    monkeypatch.setattr(bridge, 'render_interchange',
+        lambda *a, **k: pytest.fail('Another occurrence was implicitly reauthorized.'))
+    with pytest.raises(ValueError, match='explicitly recheck'):
+        build_proposal(current, intent, records=records, preview=N(style='apa', locale='en-US'),
+            directory=tmp_path, source_scope=scope, cancelled=lambda: False)
+    monkeypatch.setattr(bridge, 'render_interchange', real_render)
+    result = build_proposal(current, intent, records=records, preview=N(style='apa', locale='en-US'),
+        directory=tmp_path, source_scope=scope, cancelled=lambda: False, reviewed_locators=review.token)
+    assert [row['items'][0]['locator'] for row in result['interchange']['clusters']] == ['31', '23']
+    assert [row['id'] for row in result['interchange']['clusters']] == [fixture.CITATION, 'd' * 32]
+    assert result['interchange']['references'] == records
+    model.validate_proposal(result, current)
+
+
+def test_fresh_batch_review_repairs_two_stale_occurrences_in_one_real_regeneration(tmp_path):
+    from carr_library.citations import word_bridge as bridge
+    inspected = retained_pinpoint_pair()
+    records = [fixture.reference()]
+    records[0]['title'] = 'Reviewed revised edition'
+    scope = dict(workspace='current-workspace', snapshot_sha256='1' * 64, name_mode='family-given')
+    review = bridge.locator_review(inspected, retained_regeneration(), records=records, source_scope=scope)
+    assert len(review.labels) == 2
+    assert 'Reviewed revised edition' in review.explanation and 'current-workspace' in review.explanation
+    held = deepcopy(inspected)
+    held['session'] = 'e' * 32  # Only the fresh child session changes, not the inspected document.
+    assert bridge.locator_review(held, retained_regeneration(), records=records, source_scope=scope).token == review.token
+    before = deepcopy(held)
+    result = build_proposal(held, retained_regeneration(), records=records,
+        preview=N(style='apa', locale='en-US'), directory=tmp_path, source_scope=scope,
+        cancelled=lambda: False, reviewed_locators=review.token)
+    assert result['revision'] == 2 and result['document_id'] == held['metadata']['document_id']
+    assert [row['id'] for row in result['interchange']['clusters']] == [fixture.CITATION, 'd' * 32]
+    assert [row['items'][0]['locator'] for row in result['interchange']['clusters']] == ['12', '23']
+    assert result['interchange']['references'] == records
+    assert [row['native_id'] for row in result['operations'][:2]] == [
+        row['native_id'] for row in held['controls']]
+    assert len(result['operations']) == 3  # Two existing citations and one new bibliography.
+    assert result['interchange']['processor']['name'] == 'citeproc-js'
+    assert review.token not in model.canonical(result).decode('ascii')
+    assert held == before
+    model.validate_proposal(result, held)
+
+
+@pytest.mark.parametrize('change', ['document', 'scope', 'reference', 'intent', 'retained-locator'])
+def test_batch_review_binding_refuses_any_later_document_source_or_intent_change(tmp_path, monkeypatch, change):
+    from carr_library.citations import word_bridge as bridge
+    current = retained_pinpoint_pair()
+    records = [fixture.reference()]
+    records[0]['title'] = 'Revised source'
+    scope = deepcopy(current['metadata']['source_scope'])
+    intent = retained_regeneration()
+    review = bridge.locator_review(current, intent, records=records, source_scope=scope)
+    if change == 'document':
+        current['document']['pid'] += 1
+    elif change == 'scope':
+        scope['snapshot_sha256'] = '2' * 64
+    elif change == 'reference':
+        records[0]['publisher'] = 'A changed current publisher'
+    elif change == 'intent':
+        intent = {'action': 'insert_citation', 'citation_id': None, 'items': [
+            dict(reference_id='ref', locator=None, label='page', locator_verified=False,
+                 prefix='', suffix='', suppress_author=False)]}
+    else:
+        current['metadata']['interchange']['clusters'][0]['items'][0]['locator'] = '999'
+        current['metadata_xml_sha256'] = model.fingerprint(current['metadata'])
+    assert bridge.locator_review(current, intent, records=records, source_scope=scope).token != review.token
+    before = deepcopy(current)
+    monkeypatch.setattr(bridge, 'render_interchange',
+        lambda *a, **k: pytest.fail('A stale review reached the formatting child.'))
+    with pytest.raises(ValueError, match='explicitly recheck'):
+        build_proposal(current, intent, records=records, preview=N(style='apa', locale='en-US'),
+            directory=tmp_path, source_scope=scope, cancelled=lambda: False,
+            reviewed_locators=review.token)
+    assert current == before
+
+
+@pytest.mark.parametrize('kind', ['unchanged-pinpoints', 'changed-reference-without-pinpoints'])
+def test_unaffected_current_citations_do_not_require_an_unrelated_batch_review(tmp_path, kind):
+    from carr_library.citations import word_bridge as bridge
+    current = retained_pinpoint_pair() if kind == 'unchanged-pinpoints' else fixture.installed_capture(fixture.proposal())
+    records = [fixture.reference()]
+    scope = deepcopy(current['metadata']['source_scope'])
+    if kind == 'changed-reference-without-pinpoints':
+        records[0]['title'] = 'New edition without a retained pinpoint assertion'
+        scope['snapshot_sha256'] = '3' * 64
+    assert bridge.locator_review(current, retained_regeneration(), records=records, source_scope=scope) is None
+    result = build_proposal(current, retained_regeneration(), records=records,
+        preview=N(style='apa', locale='en-US'), directory=tmp_path, source_scope=scope, cancelled=lambda: False)
+    assert result['interchange']['references'] == records
+    assert result['revision'] == current['metadata']['revision'] + 1
+    model.validate_proposal(result, current)
