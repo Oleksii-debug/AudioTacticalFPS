@@ -105,6 +105,7 @@ class LiveReadingDialog:
         guard()
         import wx
         self.wx, self.guard = wx, guard
+        self._session_host = parent
         self.source, self.location = text, location
         self.source_loader, self.ordinal, self.total = source_loader, ordinal, total
         self.registry, self.on_ready = registry, on_ready
@@ -218,6 +219,10 @@ class LiveReadingDialog:
         self.pacing_button.SetName('Paced reading')
         self.pacing_button.Bind(wx.EVT_BUTTON, self.show_pacing)
         row.Add(self.pacing_button, 0, wx.ALL, 3)
+        self.session_controls_button = wx.Button(self.dialog, label='Tray and session hotkeys...')
+        self.session_controls_button.SetName('Tray and session hotkeys for this reader')
+        self.session_controls_button.Bind(wx.EVT_BUTTON, self.show_session_controls)
+        row.Add(self.session_controls_button, 0, wx.ALL, 3)
         layout.Add(row, 0, wx.EXPAND | wx.ALL, 4)
         self.dialog.SetSizer(layout)
         self.dialog.SetEscapeId(wx.ID_CLOSE)
@@ -245,6 +250,12 @@ class LiveReadingDialog:
             self.dialog.Destroy()
             raise
         self._enable()
+
+    def show_session_controls(self, event=None):
+        if self.closed or self.close_pending or not self.native_alive:
+            return
+        from .reader_background import show_session_controls
+        show_session_controls(self, event)
 
     def show_pacing(self, event=None):
         if self.closed or self.close_pending:
@@ -775,6 +786,9 @@ class LiveReadingDialog:
     def _native_destroyed(self, event):
         try:
             if event.GetId() == self._native_id:
+                background = getattr(self, '_background_controls', None)
+                if background is not None:
+                    background.detach()
                 self.native_alive = False
                 self.destroyed = True
                 if not self.closed:
@@ -837,6 +851,12 @@ class LiveReadingDialog:
 
     def _close_now(self):
         if self.closed:
+            return
+        from .reader_background import close_session_controls
+        if not close_session_controls(self):
+            self.close_pending = False
+            self._say('Session controls are inactive but their native cleanup is pending. Close the reader again to retry.')
+            self._enable()
             return
         if getattr(self, 'paced_view', None) is not None:
             self.paced_view.on_close()
