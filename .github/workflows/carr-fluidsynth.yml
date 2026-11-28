@@ -1,0 +1,247 @@
+name: CARR actual FluidSynth fixture
+
+on:
+  push:
+    branches: [carr-library, 'carr/v3-acceptance-*', carr/ci-fluidsynth-20261128]
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-fluidsynth.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-fluidsynth-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  actual-fluid:
+    name: Linux / FluidSynth 2.4.4 / exact TimGM6mb / source and installed
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      CARR_FFMPEG: /usr/bin/ffmpeg
+    steps:
+      - name: Check out the exact application source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Check out the reviewed exact FluidSynth 2.4.4 runtime source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: FluidSynth/fluidsynth
+          ref: 8a76c4f8c1cfa1476bbb3106dbfae5a6fc047fff
+          path: ci-fixtures/fluidsynth-source
+          persist-credentials: false
+
+      - name: Set up CPython 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Prepare the disposable native build dependencies
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          mkdir -p fluid-results
+          git rev-parse HEAD > fluid-results/tested-commit.txt
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y cmake ninja-build pkg-config libglib2.0-dev libsndfile1-dev ffmpeg
+          dpkg-query -W cmake ninja-build pkg-config libglib2.0-dev libsndfile1-dev ffmpeg > fluid-results/native-build-packages.txt
+          cmake --version > fluid-results/cmake-version.txt
+          cc --version > fluid-results/compiler-version.txt
+          /usr/bin/ffmpeg -version > fluid-results/ffmpeg-version.txt
+
+      - name: Build the exact headless file-rendering runtime
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          fluid_source="$GITHUB_WORKSPACE/ci-fixtures/fluidsynth-source"
+          fluid_build="$RUNNER_TEMP/carr-fluid-build"
+          test "$(git -C "$fluid_source" rev-parse HEAD)" = 8a76c4f8c1cfa1476bbb3106dbfae5a6fc047fff
+          test "$(git -C "$fluid_source" rev-parse HEAD:CMakeLists.txt)" = 2c524043c324bb9cbdbe11e2ba08da946fc68e3b
+          cmake -S "$fluid_source" -B "$fluid_build" -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON \
+            -Denable-network=OFF -Denable-alsa=OFF -Denable-dbus=OFF \
+            -Denable-jack=OFF -Denable-ladspa=OFF -Denable-libinstpatch=OFF \
+            -Denable-midishare=OFF -Denable-oss=OFF -Denable-pulseaudio=OFF \
+            -Denable-pipewire=OFF -Denable-portaudio=OFF -Denable-readline=OFF \
+            -Denable-sdl2=OFF -Denable-sdl3=OFF -Denable-systemd=OFF \
+            -Denable-aufile=ON -Denable-libsndfile=ON -Denable-openmp=OFF \
+            2>&1 | tee fluid-results/native-configure.txt
+          cmake --build "$fluid_build" --parallel 2 2>&1 | tee fluid-results/native-build.txt
+          test -f "$fluid_build/src/libfluidsynth.so.3.3.4"
+          sudo install -m 0644 "$fluid_build/src/libfluidsynth.so.3.3.4" /usr/lib/x86_64-linux-gnu/libfluidsynth.so.3.3.4
+          cp "$fluid_source/LICENSE" fluid-results/FluidSynth-LICENSE.txt
+
+      - name: Verify the fixed existing test SoundFont before local extraction
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          font_package="$RUNNER_TEMP/carr-timgm6mb-1.3-5.deb"
+          font_stage="$RUNNER_TEMP/carr-timgm6mb-stage"
+          curl --fail --location --proto '=https' --proto-redir '=https' --max-time 90 \
+            --max-filesize 5426644 \
+            --output "$font_package" \
+            https://deb.debian.org/debian/pool/main/t/timgm6mb-soundfont/timgm6mb-soundfont_1.3-5_all.deb
+          python - "$font_package" <<'PY'
+          import hashlib, pathlib, sys
+          path = pathlib.Path(sys.argv[1])
+          assert path.stat().st_size == 5426644
+          assert hashlib.sha256(path.read_bytes()).hexdigest() == '034abdfb296d9353433513dad5dbdcab46425ee6008fc02fe7039b46e75edc54'
+          PY
+          dpkg-deb --extract "$font_package" "$font_stage"
+          sudo install -D -m 0644 "$font_stage/usr/share/sounds/sf2/TimGM6mb.sf2" /usr/share/sounds/sf2/TimGM6mb.sf2
+          sudo install -D -m 0644 "$font_stage/usr/share/doc/timgm6mb-soundfont/copyright" /usr/share/doc/timgm6mb-soundfont/copyright
+          cp "$font_stage/usr/share/doc/timgm6mb-soundfont/copyright" fluid-results/TimGM6mb-copyright.txt
+          python - <<'PY'
+          import ctypes, hashlib, json, pathlib, subprocess
+          library = pathlib.Path('/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3.3.4')
+          font = pathlib.Path('/usr/share/sounds/sf2/TimGM6mb.sf2')
+          notice = pathlib.Path('/usr/share/doc/timgm6mb-soundfont/copyright')
+          assert font.stat().st_size == 5969788
+          assert hashlib.sha256(font.read_bytes()).hexdigest() == 'c5378b62028c920cb11e4803327983fee2f2cdff5dc89c708e39da417e51c854'
+          native = ctypes.CDLL(str(library))
+          native.fluid_version_str.restype = ctypes.c_char_p
+          assert native.fluid_version_str().decode('ascii') == '2.4.4'
+          files = {}
+          for path in (library, font, notice, pathlib.Path('/usr/bin/ffmpeg')):
+              with path.open('rb') as stream:
+                  digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+              files[str(path)] = dict(bytes=path.stat().st_size, sha256=digest)
+          receipt = dict(schema='carr-fluid-fixture/1', status='PREPARED',
+              runtime_source_commit='8a76c4f8c1cfa1476bbb3106dbfae5a6fc047fff',
+              adapter_api_source_commit='5500b60788287ceb7297f628f75c488d2720f61a',
+              runtime_version='2.4.4',
+              soundfont_deb_sha256='034abdfb296d9353433513dad5dbdcab46425ee6008fc02fe7039b46e75edc54',
+              files=files, audio_device_opened=False,
+              source='Official FluidSynth exact source and Debian 1.3-5 test SoundFont package',
+              scope='Disposable CI fixture only; no product asset acquisition, publication, neural inference or listening qualification')
+          pathlib.Path('fluid-results/native-fixture.json').write_text(json.dumps(receipt, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(receipt, sort_keys=True))
+          PY
+
+      - name: Install and verify the exact application Python sources
+        timeout-minutes: 4
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/carr-fluid-python"
+          fluid_python="$RUNNER_TEMP/carr-fluid-python/bin/python"
+          echo "CARR_FLUID_PYTHON=$fluid_python" >> "$GITHUB_ENV"
+          "$fluid_python" -m pip install '.[test]'
+          "$fluid_python" -m pip check
+          "$fluid_python" -m pip list --format=json > fluid-results/installed-packages.json
+          "$fluid_python" -I -B - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys
+          import carr_library
+          source = pathlib.Path('src/carr_library').resolve()
+          installed = pathlib.Path(carr_library.__file__).resolve().parent
+          assert installed.is_relative_to(pathlib.Path(sys.prefix).resolve())
+          assert not installed.is_relative_to(pathlib.Path.cwd().resolve())
+          commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+          assert commit == os.environ['GITHUB_SHA']
+          selected = sorted(source.rglob('*.py'))
+          assert len(selected) == 363
+          hashes = {}
+          for path in selected:
+              relative = path.relative_to(source)
+              raw = path.read_bytes()
+              assert (installed / relative).read_bytes() == raw, str(relative)
+              hashes[relative.as_posix()] = hashlib.sha256(raw).hexdigest()
+          value = dict(status='PASS', source_commit=commit, installed_python_files=len(hashes), source_hashes=hashes)
+          pathlib.Path('fluid-results/installed-source.json').write_text(json.dumps(value, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(dict(status='PASS', source_commit=commit, installed_python_files=len(hashes))))
+          PY
+
+      - name: Require all eight adapter cases in both source and isolated installed modes
+        timeout-minutes: 22
+        run: |
+          set -euo pipefail
+          "$CARR_FLUID_PYTHON" -I -B - <<'PY' 2>&1 | tee fluid-results/strict-controls.txt
+          import hashlib, importlib.util, json, os, pathlib, sys
+          import xml.etree.ElementTree as ET
+          from contextlib import contextmanager
+          selected = 'tests/audio/test_music_adapters.py'
+          path = pathlib.Path('scripts/ci_check.py').resolve()
+          runner_sha = hashlib.sha256(path.read_bytes()).hexdigest()
+          assert runner_sha == 'd9bf04b2e0edb4fcbd02af86c29292162d877537cbe384cb6f7e399acc9bf895'
+          spec = importlib.util.spec_from_file_location('_carr_fluid_ci_check', path)
+          runner = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = runner
+          spec.loader.exec_module(runner)
+          assert runner.SUITE_TIMEOUT_SECONDS == 600
+          original = runner._report_directory
+          output = pathlib.Path('fluid-results')
+          results = []
+          for mode in ('source', 'installed'):
+              captured = {}
+              @contextmanager
+              def preserve_report(suite):
+                  assert suite == selected
+                  with original(suite) as directory:
+                      try:
+                          yield directory
+                      finally:
+                          report = pathlib.Path(directory) / 'junit.xml'
+                          if report.is_file():
+                              with report.open('rb') as stream:
+                                  raw = stream.read(2 * 1024 * 1024 + 1)
+                              assert len(raw) <= 2 * 1024 * 1024
+                              destination = output / (mode + '.xml')
+                              with destination.open('xb') as stream:
+                                  stream.write(raw)
+                              captured.update(path=destination.name, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+              runner._report_directory = preserve_report
+              sys.argv = [str(path), '--jobs', '1', *(['--installed'] if mode == 'installed' else []), selected]
+              exit_code = runner.main()
+              assert captured, 'The strict runner did not retain its raw report.'
+              raw = (output / captured['path']).read_bytes()
+              assert hashlib.sha256(raw).hexdigest() == captured['sha256']
+              assert b'<!DOCTYPE' not in raw and b'<!ENTITY' not in raw
+              cases = list(ET.fromstring(raw).iter('testcase'))
+              failed = sum(any(case.find(tag) is not None for tag in ('failure', 'error')) for case in cases)
+              skipped = sum(case.find('skipped') is not None for case in cases)
+              row = dict(mode=mode, strict_runner_exit=exit_code, total=len(cases), passed=len(cases)-failed-skipped,
+                         failed=failed, skipped=skipped, junit=captured)
+              results.append(row)
+              print(json.dumps(row, sort_keys=True), flush=True)
+          receipt = dict(schema='carr-fluid-acceptance/1', tested_commit=os.environ['GITHUB_SHA'],
+              suite=selected, expected_cases_per_mode=8, ci_check_sha256=runner_sha, results=results,
+              scope='Actual file-rendering FluidSynth, cancellation/resume and changed-SoundFont refusal; other engine protocol doubles remain explicitly synthetic; no Windows, physical device, listening or neural quality qualification')
+          with (output / 'acceptance.json').open('x', encoding='utf-8') as stream:
+              json.dump(receipt, stream, sort_keys=True)
+              stream.write('\n')
+          print(json.dumps(receipt, sort_keys=True), flush=True)
+          assert all(row['strict_runner_exit'] == 0 and row['total'] == row['passed'] == 8
+                     and row['failed'] == row['skipped'] == 0 for row in results)
+          PY
+
+      - name: Preserve bounded reports and notices
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: carr-fluid-${{ github.sha }}
+          path: |
+            carr-library/fluid-results/*.json
+            carr-library/fluid-results/*.xml
+            carr-library/fluid-results/*.txt
+          if-no-files-found: error
+          retention-days: 7
