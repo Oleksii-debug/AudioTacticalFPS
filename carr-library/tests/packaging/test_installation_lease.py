@@ -25,7 +25,7 @@ def installed(tmp_path, layout='versions', *, ready=True, generation='first'):
         (root / leases.VERSION_MARKER).write_bytes(leases.VERSION_LAYOUT + b'\r\n')
         environment = root / 'versions' / generation / '.venv'
     else:
-        (root / leases.MARKER).write_text('[installation]\n', encoding='utf-8')
+        (root / leases.MARKER).write_text('[installation]\nstate=complete\n', encoding='utf-8')
         environment = root / 'app' / '.venv'
     environment.mkdir(parents=True, exist_ok=True)
     if ready:
