@@ -1,6 +1,6 @@
 {
   "schema": "carr.canonical-semantic-component-registry/2",
-  "status": "ORIGINAL_FULL_COHORT_FAILED_OBSERVATIONS_SAVED_REPAIRED873_VALIDATION_QUEUED",
+  "status": "ORIGINAL_FULL_COHORT_AND_TWO_SOURCE_PROBES_FAILED_OBSERVED_CURRENT1129_VALIDATION_QUEUED",
   "date": "2026-11-28 14:42:50 UTC",
   "canonical": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
   "source_base": "87d1ec6a05963531c5c1907f74884faddac2093e",
@@ -512,12 +512,12 @@
     }
   ],
   "current_frozen_source": {
-    "commit": "3ad54b63b69312e6ec584b0d4fe95fa72bb1dbbd",
-    "tree": "11518b7321ec8e2b49a2533806b7257f95545502",
-    "branch": "carr/canonical-repair-validation-3ad5-20261128-d3a",
-    "run": 46173946747,
-    "job": 141068318537,
-    "role": "Focused validation of 28 modules for constructor and CI ownership repairs; not final full-cohort acceptance",
+    "commit": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+    "tree": "704ee43261e2133dfc33402de08cb8952b3df7a5",
+    "branch": "carr/canonical-repair-validation-5a01-20261128-d3a",
+    "run": 46177403179,
+    "job": 141079113039,
+    "role": "Focused37-selector validation of all35 changed test modules plus benchmark and supplied-worker dependencies; full cohort still required.",
     "runtime_acceptance": "NOT_RUN"
   },
   "current_full_collection": {
@@ -554,30 +554,34 @@
   },
   "current_finite_collection": {
     "test_blobs": 662,
-    "changed_from_efca": 28,
-    "required_modules": 28,
-    "previous_observed_cases": 842,
+    "changed_from_efca": 35,
+    "required_modules": 37,
+    "unchanged_dependent_selectors": [
+      "tests/packaging/test_library_corpus_benchmark.py",
+      "tests/transcription/test_supplied_worker_bridge.py"
+    ],
+    "previous_observed_cases": 1098,
     "added_source_declared_cases": 31,
-    "added_since_a0cc": 12,
-    "source_declared_expected_cases": 873,
-    "source_declared_qualified_owners": 34,
-    "source_declared_function_identities": 523,
-    "plan_sha256": "f1d9362966e2175d85f37642f20b8a5f081352cda93cef4389e9ba50bddcdd0f",
+    "new_cases_in_latest_three_components": 0,
+    "source_declared_expected_cases": 1129,
+    "source_declared_qualified_owners": 43,
+    "source_declared_function_identities": 650,
+    "plan_sha256": "5a190c4e2273ffc4034661f6057da144aa16b7c549fa41630aa9ca0d1e67df49",
     "current_actual_cases": null,
     "status": "NOT_RUN",
-    "run": 46173946747,
-    "job": 141068318537
+    "run": 46177403179,
+    "job": 141079113039
   },
   "main_draft": {
     "source": "cb3febddd155d8280baae37c04e4b8a7b4a49790",
     "blob": "2122f7a0d126e22bd420966968e01c3279476406",
     "status": "SOURCE_GO_NOT_EXECUTED"
   },
-  "runtime_acceptance": "EFCA_FAILED_OLDER_SOURCE_IN_PROGRESS_CURRENT_REPAIRED873_SOURCE_QUEUED",
+  "runtime_acceptance": "EFCA_FAILED_2410_FAILED_DA87_FAILED_CURRENT1129_NOT_EXECUTED",
   "historical_pass_transfer": false,
   "full_platform_qualification": "NOT_QUALIFIED",
   "reader": {
-    "status": "REPAIRED28_TEST_CENSUS_PLUS31_ADDITIVE_CASES_REBIND_PENDING_FINAL_MAIN_TARGETS_UNBOUND",
+    "status": "REPAIRED35_TEST_CENSUS_PLUS31_ADDITIVE_CASES_REBIND_PENDING_FINAL_MAIN_TARGETS_UNBOUND",
     "component": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a",
     "tree": "89934ab1538cc74b4bc63245142e779a3927fd87",
     "script_blob": "a80be7e29d2e86a6c54b41bafc73312dfeb4455e",
@@ -716,7 +720,7 @@
     "final_bound_reader_self_check": "REQUIRED_AFTER_FINAL_BINDING",
     "actual_successful_main_artifact_read": "NOT_RUN",
     "required_new_bindings": {
-      "changed_test_blobs": 28,
+      "changed_test_blobs": 35,
       "changed_existing32_source_pins": [
         "carr-library/packaging/build_windows_bundle.py",
         "carr-library/scripts/ci_check.py",
@@ -739,23 +743,39 @@
       "fresh_collection_receipt": "PENDING",
       "final_main_artifact": "PENDING",
       "canonical_e885_digest": "SUPERSEDED_UNACTIVATED_25_MODULE_CONDITIONAL_VALUE",
-      "windows_process_binding": "Complete source and installed payload inventory; not an individual32-pin entry."
+      "windows_process_binding": "Complete source and installed payload inventory; not an individual32-pin entry.",
+      "finite_collection_modules": 37,
+      "finite_collection_cases": 1129
     },
     "latest_source_pin_review": {
-      "source": "3ad54b63b69312e6ec584b0d4fe95fa72bb1dbbd",
-      "tree": "11518b7321ec8e2b49a2533806b7257f95545502",
-      "all32_paths_present": true,
-      "current_two_changed_pins": {
-        "carr-library/packaging/build_windows_bundle.py": "b08ff89f27de3406aa1a54999fb555f0d3d6206d",
-        "carr-library/scripts/ci_check.py": "05c0b40b54085965ed8cae8741138a6631e1d659"
-      },
-      "pending_additional_pin": "carr-library/scripts/v3_acceptance_oracles.json",
+      "status": "COMPOSED5A01_REVIEW_PENDING_OR_REPORTED_SEPARATELY",
+      "source": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+      "tree": "704ee43261e2133dfc33402de08cb8952b3df7a5",
       "selected_test_paths": 553,
-      "selected_test_blobs_changed": 28,
-      "selected_test_blobs_unchanged": 525,
+      "selected_test_blobs_changed": 35,
+      "selected_test_blobs_unchanged": 518,
       "all662_plan_blobs_verified": true,
       "actual_population_activation": false,
       "targets_remain_null": true
+    },
+    "actual2410_source_output_measurement": {
+      "kind": "NORMALIZED_COMPLETED_LOG_OBSERVATION_NOT_ARCHIVE_MEMBER_BYTES",
+      "raw_log_lines": {
+        "first": 6612,
+        "last": 63234
+      },
+      "timestamp_prefix_removed_lf": {
+        "bytes": 3471318,
+        "sha256": "21cc1ac3d21cf703eab94ff52d53b2d129205610c495418e7fa7283d6b9bfe20"
+      },
+      "timestamp_and_ansi_removed_lf": {
+        "bytes": 3469998,
+        "sha256": "97e2d2bb57e51f67f1171bbb6eb9f26076ba43f1a294205a3bd8a4c70f4d1cd2"
+      },
+      "first_line": "============================= test session starts =============================",
+      "last_line": "Required suites complete: 550; passed=533; failed=17",
+      "reader_member_limit_bytes": 4194304,
+      "limit_change": "NOT_JUSTIFIED"
     }
   },
   "current_complete_census": {
@@ -1127,7 +1147,283 @@
     "retained_windows_member_settlement": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
     "retained_member_fixture_companion": "d7fda7200a829052102e6059c9fb2b80bac83afe",
     "retained_constructor_cleanup": "117b6672578d088647a44cf0cf99bcc31bddc7f9",
-    "ci_private_owner_and_member_settlement": "e0648004199fbeb98071d99ffe97bc9955487048"
+    "ci_private_owner_and_member_settlement": "e0648004199fbeb98071d99ffe97bc9955487048",
+    "observed_source_capacity_and_profile": "9e27b5a977101bf44ee6ef782a5520987badd4fd",
+    "observed_native_fixtures": "0cdeb6d8da88a4c8f39a30660af4a5606d2cefaf",
+    "observed_spellcheck_passive_backup_fixtures": "d5ccb054a65a56df3a54912d9baf2f1ce7ea08c5"
   },
-  "updated_utc": "2026-11-28 18:08:06 UTC"
+  "updated_utc": "2026-11-28 18:44:22 UTC",
+  "observed_source_preflights": {
+    "full2410": {
+      "status": "completed",
+      "branch": "carr/canonical-source-runtime-2410-20261128-d3a",
+      "commit": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
+      "tree": "da77d93a5ba99bb0e46eb942896082c6f13d9174",
+      "run": 46160204571,
+      "created_at": "2026-11-28T15:30:22Z",
+      "files": 2185,
+      "root_source_review": {
+        "all31_exact": true,
+        "all662_tests_bound": true,
+        "leaves": 2185,
+        "pending_backup_fixed": true,
+        "main_unchanged": "2122f7a0d126e22bd420966968e01c3279476406",
+        "launchers": "b08ff89f27de3406aa1a54999fb555f0d3d6206d",
+        "source_qualifications": "NOT_RUN"
+      },
+      "peer_source_review": {
+        "launcher": "SOURCE_GO_NOT_EXECUTED",
+        "collection_step": "SOURCE_GO_NOT_EXECUTED",
+        "reviewer": "durable_native_composition",
+        "exact23_steps_retained": true,
+        "all662_blobs_bound": true,
+        "previous531_cases": true
+      },
+      "components": {
+        "pending_backup": "ff79e4af52967163b9e36d343539fbf3c164b0ed",
+        "capacity": "88b93952b07c602abaedb5fe479427e1ab1b92d1",
+        "native": "62e6975343242f0e0ddbcd8fafc1c7473c84b2b5",
+        "payload": "f7a61d5a1ce78102be73e4dd8e3dc8d38f605aeb",
+        "translation": "8d1fe995c47ede85c199dbbf5a0f195d2c33a0ac",
+        "native_launcher": "41a4cfac622478d66500505a9e620d05de9fb215"
+      },
+      "collection": {
+        "selectors": 19,
+        "whole_test_file_inventory": 662,
+        "previous_observed_cases": 531,
+        "current_observed_cases": 531,
+        "status": "COLLECTED_NOT_EXECUTED",
+        "run": 46160204571,
+        "qualified_owners": 20,
+        "function_keys": 315,
+        "payload": {
+          "bytes": 50864,
+          "runtime_acceptance": "NOT_RUN",
+          "schema": "carr.integration-collection-payload/1",
+          "sha256": "c43c93cb797f65820ed297f7922859338c40d8eadbddd77b5d92c4dd3384839d"
+        },
+        "all662_blobs_verified": true
+      },
+      "source_executions_expected": 14082,
+      "source_unique_cases_expected": 13196,
+      "full_runtime_acceptance": "FAILED_SOURCE_EXECUTION",
+      "does_not_replace_final_full_cohort": true,
+      "job": 141025625053,
+      "latest_observed_utc": "2026-11-28 18:44:22 UTC",
+      "scope_note": "Earlier19-module repair/source probe retained immutable. Later audio observations produced six additional changed test modules; this source cannot qualify the newer repairs.",
+      "job_api_observation": {
+        "status": "completed",
+        "conclusion": "failure",
+        "first23_steps": "SUCCESS",
+        "failed_step": 24,
+        "skipped_acceptance_steps": [
+          25,
+          26
+        ],
+        "completed_raw_log_independently_read": true
+      },
+      "conclusion": "failure",
+      "observed_proof": {
+        "commit": "1985b13291a0d80418b3f69acc69e056e7f809ed",
+        "path": "carr-library/docs/evidence/canonical-source-2410-observed-20261128.json",
+        "git_blob": "e0483b32240b5afc9ce1f989bc86860c6aa0679c"
+      },
+      "actual_runtime": {
+        "suites": 550,
+        "modules": 548,
+        "case_starts": 14082,
+        "passed": 14050,
+        "failed": 32,
+        "skipped": 0,
+        "qualified_owners": 567,
+        "function_keys": 6439,
+        "qualified_counter_sha256": "5b739a7dafa236b6faa823bbd574bcc4331f7f4a3ef75bf3b030ec5c92aac38b",
+        "suite_counts_exact": true,
+        "qualified_counts_exact": true,
+        "no_unknown_markers": true,
+        "failed_summary_rows": 32,
+        "passed_suites": 533,
+        "failed_suites": 17,
+        "all_selected_suites_executed": true,
+        "suite_timeout_observed": false,
+        "source_unique_cases": 13196,
+        "expected_directory_overlap_cases": 886,
+        "module_leaf_counter": {
+          "module_owners": 548,
+          "function_keys": 6439,
+          "compact_sorted_json_bytes": 455601,
+          "sha256": "93b6baef739c8ebe1da0755d4ed45c20f6ea62fc981f943a94da21d5afb7f435"
+        },
+        "qualified_counter_framing": "Compact recursively sorted JSON {qualified_module_or_class:{leaf_function:weighted_count}}, UTF-8, no trailing LF.",
+        "qualified_counter_bytes": 457011
+      },
+      "decoded_log": {
+        "utf8_bytes": 6065969,
+        "sha256": "88a7f14493aabaa7c514c6804cb70706caf161d4f02fa5f199a85f989a31a550",
+        "independently_fetched_by": [
+          "root",
+          "capacity_measurements",
+          "durable_native_composition",
+          "durable_payload_composition"
+        ]
+      },
+      "artifact": {
+        "id": 15275321638,
+        "node_id": "MDg6QXJ0aWZhY3QxNTI3NTMyMTYzOA==",
+        "name": "carr-canonical-source-runtime-2410279de7b1fe8f6c06acc4a6d6343a3d044591-1",
+        "size_in_bytes": 585965,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15275321638",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15275321638/zip",
+        "expired": false,
+        "digest": "sha256:8cb84f5d060dced1dcc6a280e7201cbca1bbac5ab8351a1ab3612462a2f67f0a",
+        "created_at": "2026-11-28T18:17:31Z",
+        "updated_at": "2026-11-28T18:17:31Z",
+        "expires_at": "2026-12-05T18:17:29Z",
+        "workflow_run": {
+          "id": 46160204571,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/canonical-source-runtime-2410-20261128-d3a",
+          "head_sha": "2410279de7b1fe8f6c06acc4a6d6343a3d044591"
+        }
+      },
+      "source_output_measurement": {
+        "kind": "NORMALIZED_COMPLETED_LOG_OBSERVATION_NOT_ARCHIVE_MEMBER_BYTES",
+        "raw_log_lines": {
+          "first": 6612,
+          "last": 63234
+        },
+        "timestamp_prefix_removed_lf": {
+          "bytes": 3471318,
+          "sha256": "21cc1ac3d21cf703eab94ff52d53b2d129205610c495418e7fa7283d6b9bfe20"
+        },
+        "timestamp_and_ansi_removed_lf": {
+          "bytes": 3469998,
+          "sha256": "97e2d2bb57e51f67f1171bbb6eb9f26076ba43f1a294205a3bd8a4c70f4d1cd2"
+        },
+        "first_line": "============================= test session starts =============================",
+        "last_line": "Required suites complete: 550; passed=533; failed=17",
+        "reader_member_limit_bytes": 4194304,
+        "limit_change": "NOT_JUSTIFIED"
+      },
+      "after_binding": "SKIPPED",
+      "protected_inventory_step": "SKIPPED; ROOT_INDEPENDENT_COMPLETE_COUNTER_RECONCILIATION"
+    },
+    "finiteDa87": {
+      "schema": "carr.repaired-source-validation-state/1",
+      "status": "completed",
+      "commit": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
+      "tree": "986736c61fa52ae006bae6e9c53059e075bc2b3c",
+      "files": 2191,
+      "branch": "carr/canonical-repair-validation-da87-20261128-d3a",
+      "run": 46164741779,
+      "job": 141039666924,
+      "attempt": 1,
+      "created_at": "2026-11-28T16:21:45Z",
+      "source_reviews": {
+        "root": "SOURCE_GO_NOT_EXECUTED",
+        "native": "SOURCE_GO_NOT_EXECUTED",
+        "payload": "PLAN_AND_COUNTER_SOURCE_GO_NOT_EXECUTED"
+      },
+      "repaired_components": {
+        "pending_backup": "ff79e4af52967163b9e36d343539fbf3c164b0ed",
+        "capacity_fixtures_and_budget": "88b93952b07c602abaedb5fe479427e1ab1b92d1",
+        "native_adjacent_fixtures": "62e6975343242f0e0ddbcd8fafc1c7473c84b2b5",
+        "payload_fixtures": "f7a61d5a1ce78102be73e4dd8e3dc8d38f605aeb",
+        "translation_and_scope": "8d1fe995c47ede85c199dbbf5a0f195d2c33a0ac",
+        "launcher": "41a4cfac622478d66500505a9e620d05de9fb215",
+        "trusted_linux_selection": "4d0f060be6d8b376972bd0882e0e62bc5d1d5272",
+        "topic_tool_inventory": "2f21e0ca476b1a36ad2a3ce3c691077b0cb8ca7b",
+        "native_observation_fixtures": "d076cace0ed999b9b615929a7610302b3b233396",
+        "descendant_identity_observer": "fa2e9d4214742749a65ba24db48e82a0e490c451"
+      },
+      "collection": {
+        "test_blobs": 662,
+        "required_modules": 25,
+        "previous_observed_cases": 733,
+        "previous_qualified_owners": 26,
+        "previous_function_identities": 412,
+        "plan_sha256": "3bfc4b9882f47be803fe9c790e762158622117065bc42c6b8ca52038390898a9",
+        "current_actual_cases": 733,
+        "status": "COLLECTED_NOT_EXECUTED",
+        "qualified_owners": 26,
+        "function_keys": 412,
+        "payload": {
+          "bytes": 66268,
+          "runtime_acceptance": "NOT_RUN",
+          "schema": "carr.integration-collection-payload/1",
+          "sha256": "535d6eb2c5e7fc16583d01a9defb3dd3a47ba7558ddd33542fe27b438cc3cb71"
+        },
+        "all662_blobs_verified": true
+      },
+      "runtime": {
+        "first21_main_prerequisites_exact": true,
+        "source_runner": "unchanged ci_check.py --jobs3",
+        "required_source_cases": 733,
+        "exact_qualified_counter": true,
+        "failures_allowed": 0,
+        "skips_allowed": 0,
+        "complete_before_after_source_and_installed_binding": true,
+        "status": "FAILED"
+      },
+      "five_historical_descendant_causes": "UNRESOLVED; the original process identity and exact Job membership are now retained and the same handle must be signaled at the first post-return wait with timeout0. No production owner or grace period change.",
+      "prelaunch_parser_correction": {
+        "unlaunched": "d4aa2f6208df9bbe0ce97d7b94ead60f4135fdbb",
+        "current": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
+        "scope": "One verdict regex now exactly matches main2122, accepting an adjacent pytest dot while preserving the complete Counter/zero-failure/zero-skip gate."
+      },
+      "final_full_cohort_replacement": false,
+      "full_platform": "NOT_QUALIFIED",
+      "latest_observed_utc": "2026-11-28 18:44:22 UTC",
+      "successor_note": "Retained immutable predecessor; does not contain the canonical per-member normal-cleanup repair or its19 added cases.",
+      "conclusion": "failure",
+      "observed_proof": {
+        "commit": "4778027b15a6719f620f21f76be1e3d79468f528",
+        "path": "carr-library/docs/evidence/da87-repair-validation-observed-failure-20261128.json",
+        "git_blob": "6533363ef462c4fcab40b2535f060a49cc33ea6e"
+      },
+      "actual_runtime": {
+        "suites": 25,
+        "modules": 25,
+        "case_starts": 733,
+        "passed": 726,
+        "failed": 7,
+        "skipped": 0,
+        "qualified_owners": 26,
+        "function_keys": 412,
+        "qualified_counter_sha256": "dcb1d9504564d6a258ae155e101e4b4ac99786558e2ea4985325bf442ecb7acd",
+        "suite_counts_exact": true,
+        "qualified_counts_exact": true,
+        "no_unknown_markers": true,
+        "failed_summary_rows": 7
+      },
+      "decoded_log": {
+        "characters": 1204264,
+        "utf8_bytes": 1204266,
+        "sha256": "1a497d51fc0923879c1b5637caae2ab535ec32657b209c7f4099fbdf4c055264"
+      },
+      "artifact": {
+        "id": 15276055052,
+        "node_id": "MDg6QXJ0aWZhY3QxNTI3NjA1NTA1Mg==",
+        "name": "carr-canonical-repair-validation-da8793c4a44f477efa560e9b1bf851fbb153cf39-1",
+        "size_in_bytes": 315189,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15276055052",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15276055052/zip",
+        "expired": false,
+        "digest": "sha256:5a7e76fc579549777a7a52289b38d088a842640405f2b37c015935aaf48555db",
+        "created_at": "2026-11-28T18:25:58Z",
+        "updated_at": "2026-11-28T18:25:58Z",
+        "expires_at": "2026-12-05T18:25:57Z",
+        "workflow_run": {
+          "id": 46164741779,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/canonical-repair-validation-da87-20261128-d3a",
+          "head_sha": "da8793c4a44f477efa560e9b1bf851fbb153cf39"
+        }
+      },
+      "after_binding": "SKIPPED",
+      "protected_inventory_step": "SKIPPED; ROOT_AND_PAYLOAD_INDEPENDENT_COMPLETE_COUNTER_RECONCILIATION"
+    }
+  }
 }

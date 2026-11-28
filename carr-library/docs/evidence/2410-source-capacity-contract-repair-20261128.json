@@ -1,0 +1,485 @@
+{
+  "schema": "carr-2410-source-capacity-contract-repair/1",
+  "status": "SOURCE_REVIEW_ONLY_NOT_EXECUTED",
+  "date": "2026-11-28",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "parent": {
+    "commit": "3ad54b63b69312e6ec584b0d4fe95fa72bb1dbbd",
+    "tree": "11518b7321ec8e2b49a2533806b7257f95545502",
+    "tracked_leaf_files": 2195
+  },
+  "scope": {
+    "application_files_changed": 1,
+    "developer_harness_files_changed": 1,
+    "existing_test_files_changed": 3,
+    "evidence_files_added": 1,
+    "deleted_paths": [],
+    "ref_mutations": false,
+    "workflow_mutations": false,
+    "oracle_mutations": false,
+    "ci_launches": false,
+    "test_execution": false
+  },
+  "observed_failure": {
+    "run_id": 46160204571,
+    "job_id": 141025625053,
+    "attempt": 1,
+    "head": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
+    "branch": "carr/canonical-source-runtime-2410-20261128-d3a",
+    "conclusion": "failure",
+    "completed_at": "2026-11-28T18:17:38Z",
+    "raw_decoded_log": {
+      "chars": 6065957,
+      "utf8_bytes": 6065969,
+      "sha256": "88a7f14493aabaa7c514c6804cb70706caf161d4f02fa5f199a85f989a31a550",
+      "lines": 63329
+    },
+    "source": {
+      "selectors": 550,
+      "passed_suites": 533,
+      "failed_suites": 17,
+      "passed_cases": 14050,
+      "failed_cases": 32,
+      "skipped_cases": 0,
+      "case_starts": 14082,
+      "required_source_inventory_step25": "SKIPPED",
+      "after_binding_step26": "SKIPPED"
+    },
+    "collection_descriptor": {
+      "rows": 19,
+      "summary_lines": 1,
+      "utf8_bytes": 50864,
+      "sha256": "c43c93cb797f65820ed297f7922859338c40d8eadbddd77b5d92c4dd3384839d",
+      "framing": "Original19 printed row JSON strings plus original summary JSON string, each followed by LF; no JSON reserialization."
+    },
+    "artifact": {
+      "id": 15275321638,
+      "size_in_bytes": 585965,
+      "sha256": "8cb84f5d060dced1dcc6a280e7201cbca1bbac5ab8351a1ab3612462a2f67f0a",
+      "downloaded_or_decoded": false
+    },
+    "boundary": "This component repairs only the eight listed actual case failures. Root retains the complete 32-failure observed checkpoint; no successful qualification is inferred from the other observed cases."
+  },
+  "repairs": [
+    {
+      "id": "character-budget",
+      "nodeids": [
+        "tests/search/test_search_pagination.py::test_explicit_character_budget_stops_before_second_source"
+      ],
+      "category": "fixture",
+      "trace_header_line": 37864,
+      "observed": "The second 14-character source page is refused by the selected 13-character per-source admission bound.",
+      "correction": "Select 14 for both current-page calls. Each source is individually admissible; their combined 27 characters still require the unchanged exact continuation assertions.",
+      "preserved": [
+        "One source examined before continuation; two cumulatively afterwards.",
+        "No search product, page policy, cursor or source validation change."
+      ]
+    },
+    {
+      "id": "pending-aggregate-budget",
+      "nodeids": [
+        "tests/e2e/test_large_pdf_original.py::test_large_pending_aggregate_budget_fails_before_copying_original"
+      ],
+      "category": "fixture",
+      "trace_header_line": 38750,
+      "observed": "The old MAX_TOTAL monkeypatch leaves the current capacity(profile)['pending'] budget unchanged, so the real original-copy trap is reached.",
+      "correction": "Wrap the actual fresh default capacity mapping and change only its pending byte limit to original.size - 1.",
+      "preserved": [
+        "Exact no-copy trap and total-byte-budget error.",
+        "Original retained; no backup manifest or catalog publication.",
+        "Every other actual capacity field."
+      ]
+    },
+    {
+      "id": "foreign-view-replacement",
+      "nodeids": [
+        "tests/e2e/test_large_pdf_original.py::test_original_view_verification_failure_preserves_a_foreign_copy_replacement"
+      ],
+      "category": "fixture",
+      "trace_header_line": 38796,
+      "observed": "The fault-injection callback rejects the current cancelled keyword before it can exercise the intended foreign replacement.",
+      "correction": "Accept the cancelled keyword and require it to be callable and currently false, then retain the existing replacement and deliberate refusal. It does not forward the callback because it deliberately raises.",
+      "preserved": [
+        "Foreign inode and bytes remain owned by the replacing caller.",
+        "Original source and exact quotation assertions."
+      ]
+    },
+    {
+      "id": "profile-schema-downgrade",
+      "nodeids": [
+        "tests/ingest/test_source_profile_compatibility.py::test_publication_identity_rejects_crossed_profile_version[large-as-legacy]"
+      ],
+      "category": "application",
+      "trace_header_line": 57424,
+      "observed": "request_identity drops an extant source_profile when version is forged to 1, bypassing the existing closed-schema rejection and causing DID NOT RAISE.",
+      "correction": "Preserve source_profile whenever it exists, so the existing _request validator rejects a version-1 record carrying it.",
+      "preserved": [
+        "Valid historical v1 identity shape and hash.",
+        "Valid explicit v2/v3 profile shapes and hashes.",
+        "Existing four-variant crossed-profile refusal population.",
+        "No new schema, budget, filesystem access or publication authority."
+      ]
+    },
+    {
+      "id": "saved-child-acknowledgement",
+      "nodeids": [
+        "tests/ingest/test_source_profile_compatibility.py::test_small_page_budget_preserves_current_cursor_schema_and_saved_child"
+      ],
+      "category": "fixture",
+      "trace_header_line": 57441,
+      "observed": "The current successful continuation correctly writes published_successor and updated to the parent, conflicting with an obsolete whole-parent-unchanged assertion.",
+      "correction": "Require the exact acknowledgement, current pure parent-child relation validation and byte-exact canonical parent with only acknowledgement/update fields admitted; require later reopen to preserve both exact parent and child bytes.",
+      "preserved": [
+        "Current batch-v2 and cursor-v1 identities.",
+        "All original fields and no-rescan trap.",
+        "Exact child publication and replay."
+      ]
+    },
+    {
+      "id": "acknowledgement-durability",
+      "nodeids": [
+        "tests/ingest/test_source_profile_compatibility.py::test_continuation_reconfirms_directory_durability_before_saved_child_acknowledgement"
+      ],
+      "category": "fixture",
+      "trace_header_line": 57520,
+      "observed": "The same successful acknowledgement conflicts with the obsolete parent byte-equality assertion after the directory durability failures.",
+      "correction": "Require original parent bytes through both failed directory-sync attempts and exact child bytes after publication; after success admit only the exact acknowledgement/update and require replay without rescanning or rewriting either file.",
+      "preserved": [
+        "Actual injected directory-sync failures.",
+        "No premature acknowledgement.",
+        "Retained child identity and exact replay bytes."
+      ]
+    },
+    {
+      "id": "benchmark-current-search-page",
+      "nodeids": [
+        "tests/packaging/test_library_corpus_benchmark.py::test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views"
+      ],
+      "category": "developer_harness",
+      "trace_header_line": 58316,
+      "observed": "The benchmark reads retired SearchPage.scope_editions/scanned_segments members.",
+      "correction": "Use total_editions and the monotone cumulative source_pages_examined delta, bounded by the selected 1000-page slice and total_source_pages.",
+      "preserved": [
+        "Exact selected corpus edition count.",
+        "Cumulative traversal measurement, including zero deltas for result pagination inside a source batch.",
+        "All-hit ordering, tail, reopen, exact source-view copying, no duplicates and cancellation."
+      ]
+    },
+    {
+      "id": "benchmark-foreign-probe-budget",
+      "nodeids": [
+        "tests/packaging/test_library_corpus_benchmark.py::test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits"
+      ],
+      "category": "developer_harness",
+      "trace_header_line": 58348,
+      "observed": "The final foreign-scope probe passes 600 seconds to the current search owner whose maximum explicit operation budget is 60 seconds.",
+      "correction": "Use deadline.remaining(60) and the same current total_editions field for the foreign-scope probe.",
+      "preserved": [
+        "Shared overall benchmark deadline.",
+        "Foreign result exclusion, selected scope equality and isolated installed worker/recovery assertions.",
+        "Other operation-specific 600-second limits."
+      ]
+    }
+  ],
+  "files": [
+    {
+      "path": "carr-library/tests/search/test_search_pagination.py",
+      "before": {
+        "git_blob": "1c2ed8c803c0f6fe8f5dcce87dc9a559a2907c3a",
+        "utf8_bytes": 25200,
+        "sha256": "bd8b88a04e3b413b5bb12b8ff5fd59c49086a60beec33d8ad0931940c18892e0"
+      },
+      "after": {
+        "git_blob": "cad332e434597eee7523f7281057351312b315d1",
+        "utf8_bytes": 25350,
+        "sha256": "e1dd9a5688fc83e9177da17e43e6be71619a3b1729253fe394034b5758ef5b31"
+      },
+      "exact_inverse_verified": true,
+      "test_function_declarations_unchanged": true,
+      "inverse_hunks": [
+        {
+          "replace_exact_after": "    # Each source must fit individually; their combined 27 characters must\n    # still require a continuation under the explicit 14-character budget.\n    first = app.search_page(workspace, 'Absent', page_budget=20000, character_budget=14)\n    assert first.source_pages_examined == 1 and first.next_cursor is not None\n    second = app.search_page(workspace, 'Absent', page_budget=20000, character_budget=14,\n",
+          "with_exact_before": "    first = app.search_page(workspace, 'Absent', page_budget=20000, character_budget=13)\n    assert first.source_pages_examined == 1 and first.next_cursor is not None\n    second = app.search_page(workspace, 'Absent', page_budget=20000, character_budget=13,\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/e2e/test_large_pdf_original.py",
+      "before": {
+        "git_blob": "3331990d4ab2502b27e9ba84be5a2a0913714546",
+        "utf8_bytes": 10707,
+        "sha256": "0902f05caf83699611817e2d07f7384cc96c4779756d8bc19f87794e4a928275"
+      },
+      "after": {
+        "git_blob": "24d33d8b0388b4cd76bbd6a2698552f36957bad2",
+        "utf8_bytes": 11029,
+        "sha256": "d4242bdfe621885f3f7c45432efe4d5d18e100633350a46bb36b450053ca3d95"
+      },
+      "exact_inverse_verified": true,
+      "test_function_declarations_unchanged": true,
+      "inverse_hunks": [
+        {
+          "replace_exact_after": "        actual_capacity = pending.capacity\n        def bounded_capacity(profile=None):\n            assert profile is None\n            limits = actual_capacity(profile)\n            limits['pending'] = original.size - 1\n            return limits\n        monkeypatch.setattr(pending, 'capacity', bounded_capacity)\n",
+          "with_exact_before": "        monkeypatch.setattr(pending, 'MAX_TOTAL', original.size - 1)\n"
+        },
+        {
+          "replace_exact_after": "    def replaced(directory, path, original, *args, cancelled=lambda: False):\n        assert callable(cancelled) and not cancelled()\n        assert path.exists()\n",
+          "with_exact_before": "    def replaced(directory, path, original, *args):\n        assert path.exists()\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "before": {
+        "git_blob": "0e586de91ed9f69408813c77e8c9e8c58a6a4434",
+        "utf8_bytes": 6759,
+        "sha256": "5793d33e89077fe3f7dc61e34043484ea054d78d52e83ff834e813ace5c3ef8e"
+      },
+      "after": {
+        "git_blob": "93a1002de14138315ff6258f63894f1cf00dede3",
+        "utf8_bytes": 6789,
+        "sha256": "a5495eac88464e44dba5255dc5986930b4b82ccda0a38deccf3413bbff51d0ea"
+      },
+      "exact_inverse_verified": true,
+      "test_function_declarations_unchanged": true,
+      "inverse_hunks": [
+        {
+          "replace_exact_after": "    if record['version'] >= 2 or 'source_profile' in record:\n        value['source_profile'] = record.get('source_profile')\n",
+          "with_exact_before": "    if record['version'] >= 2:\n        value['source_profile'] = record.get('source_profile')\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ingest/test_source_profile_compatibility.py",
+      "before": {
+        "git_blob": "43d4513762aae1e30e5eef5c1505b8c1053269d6",
+        "utf8_bytes": 10820,
+        "sha256": "5afd512dd699e7f4a48bf3e2a1260d192c126cf16c771e41dc4719f289c01079"
+      },
+      "after": {
+        "git_blob": "1f1eead6f607b2fa3b49c981e6138446cbd6c777",
+        "utf8_bytes": 12603,
+        "sha256": "0da65af72378b48416c17fc67ccbc68b3b3996dff02b8b7b8bfc708c28eb6547"
+      },
+      "exact_inverse_verified": true,
+      "test_function_declarations_unchanged": true,
+      "inverse_hunks": [
+        {
+          "replace_exact_after": "def _assert_successor_acknowledgement(before_raw, after_raw, child):\n    from carr_library.ingest.batches import validate_saved_scan_successor\n    before, after = json.loads(before_raw), json.loads(after_raw)\n    assert 'published_successor' not in before['scan']\n    acknowledgement = {'version': 1, 'batch_id': child['batch_id'],\n                       'request_sha256': child['scan']['request_sha256']}\n    assert after['scan']['published_successor'] == acknowledgement\n    validate_saved_scan_successor(after, child)\n    expected = json.loads(before_raw)\n    expected['scan']['published_successor'] = acknowledgement\n    assert isinstance(after['updated'], str) and after['updated']\n    expected['updated'] = after['updated']\n    assert after_raw == (json.dumps(expected, ensure_ascii=False, sort_keys=True,\n                                   separators=(',', ':')) + '\\n').encode('utf-8')\n\n\n@pytest.mark.parametrize('budget', [None, 1024**2], ids=['historical-default', 'explicit-pdf'])\n",
+          "with_exact_before": "@pytest.mark.parametrize('budget', [None, 1024**2], ids=['historical-default', 'explicit-pdf'])\n"
+        },
+        {
+          "replace_exact_after": "    acknowledged = parent.read_bytes()\n    _assert_successor_acknowledgement(before, acknowledged, second)\n    child_path = app.root / 'import-batches' / (selected + '.json')\n    child_before = child_path.read_bytes()\n    from carr_library.ingest import batch_scan\n",
+          "with_exact_before": "    assert parent.read_bytes() == before\n    from carr_library.ingest import batch_scan\n"
+        },
+        {
+          "replace_exact_after": "    assert LibraryApp(app.root).continue_import_scan(workspace, first['batch_id']) == second\n    assert parent.read_bytes() == acknowledged and child_path.read_bytes() == child_before\n",
+          "with_exact_before": "    assert LibraryApp(app.root).continue_import_scan(workspace, first['batch_id']) == second\n"
+        },
+        {
+          "replace_exact_after": "        assert child_path.is_file()\n        child_before = child_path.read_bytes()\n        assert parent_path.read_bytes() == parent_before\n        with pytest.raises(OSError, match='durability'):\n            app.continue_import_scan(workspace, first['batch_id'])\n        assert parent_path.read_bytes() == parent_before\n        assert child_path.read_bytes() == child_before\n",
+          "with_exact_before": "        assert child_path.is_file()\n        child_before = child_path.read_bytes()\n        with pytest.raises(OSError, match='durability'):\n            app.continue_import_scan(workspace, first['batch_id'])\n"
+        },
+        {
+          "replace_exact_after": "    assert child_path.read_bytes() == child_before\n    acknowledged = parent_path.read_bytes()\n    _assert_successor_acknowledgement(parent_before, acknowledged, result)\n    from carr_library.ingest import batch_scan\n    monkeypatch.setattr(batch_scan, 'scan_paths_page',\n                        lambda *a, **k: pytest.fail('The durable saved child must not be rescanned.'))\n    assert app.continue_import_scan(workspace, first['batch_id']) == result\n    assert child_path.read_bytes() == child_before and parent_path.read_bytes() == acknowledged\n",
+          "with_exact_before": "    assert child_path.read_bytes() == child_before and parent_path.read_bytes() == parent_before\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "before": {
+        "git_blob": "6df0e216253cbe5124062b33fb7cc7eebcd7e290",
+        "utf8_bytes": 33931,
+        "sha256": "f09106c4444f7ec1f868a145cacad77c471c646b8ed99d327aa87e3052aaf092"
+      },
+      "after": {
+        "git_blob": "7bd8323e08dd6d3d6f732f1ba470b8336f7e0e0a",
+        "utf8_bytes": 34109,
+        "sha256": "5543c84ed657c44fcc5918304defbfedc72c9e90448160f1720596b4c3f46bfa"
+      },
+      "exact_inverse_verified": true,
+      "test_function_declarations_unchanged": true,
+      "inverse_hunks": [
+        {
+          "replace_exact_after": "    cursor, count, pages, times, reopened = None, 0, 0, [], []\n    examined = 0\n",
+          "with_exact_before": "    cursor, count, pages, times, reopened = None, 0, 0, [], []\n"
+        },
+        {
+          "replace_exact_after": "        if (page.total_editions != books\n                or not 0 <= page.source_pages_examined - examined <= 1000\n                or page.source_pages_examined > page.total_source_pages):\n            raise ValueError('Search exceeded or changed its exact corpus scope.')\n        examined = page.source_pages_examined\n",
+          "with_exact_before": "        if page.scope_editions != books or page.scanned_segments > 1000:\n            raise ValueError('Search exceeded or changed its exact corpus scope.')\n"
+        },
+        {
+          "replace_exact_after": "        probe = app.search_page(workspace, 'ForeignNeedle', collection=collection,\n            page_budget=1000, limit=25, timeout=deadline.remaining(60), cancelled=deadline.stopped)\n        if probe.results or probe.total_editions != args.books:\n",
+          "with_exact_before": "        probe = app.search_page(workspace, 'ForeignNeedle', collection=collection,\n            page_budget=1000, limit=25, timeout=deadline.remaining(600), cancelled=deadline.stopped)\n        if probe.results or probe.scope_editions != args.books:\n"
+        }
+      ]
+    }
+  ],
+  "dependency_bindings": [
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "git_blob": "03c87bf27d517f95569451b59e75290dcedffcb1"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_capacity.py",
+      "git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "git_blob": "8cd6619d5884d8510358f63ca5c26d6713f8ed76"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "git_blob": "50d5ac4c5d98ab4f7b17aaa0f91492c9122e6283"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "git_blob": "826678774cd1a48a10e6857db361e439afafeaef"
+    }
+  ],
+  "population": {
+    "source": "Existing exact 2410 runtime function Counters; unchanged test declarations and parametrizations in this component. Fresh successor collection/runtime is required.",
+    "changed_modules": 3,
+    "changed_module_functions": 45,
+    "changed_module_cases": 105,
+    "unchanged_dependent_modules": 1,
+    "total_finite_modules": 4,
+    "total_finite_functions": 50,
+    "total_finite_cases": 110,
+    "new_function_identities": [],
+    "removed_function_identities": [],
+    "case_multiplicity_changes": [],
+    "modules": [
+      {
+        "path": "carr-library/tests/search/test_search_pagination.py",
+        "module": "tests.search.test_search_pagination",
+        "changed": true,
+        "before_git_blob": "1c2ed8c803c0f6fe8f5dcce87dc9a559a2907c3a",
+        "after_git_blob": "cad332e434597eee7523f7281057351312b315d1",
+        "functions": 26,
+        "cases": 72,
+        "function_counter": {
+          "test_more_than_500_editions_are_complete_stable_and_bounded": 1,
+          "test_literal_batches_cross_catalog_and_source_boundaries_without_gaps": 4,
+          "test_keyset_passes_the_old_10000_offset_ceiling_without_collecting_all_matches": 1,
+          "test_short_presentations_do_not_repeat_the_same_span_across_pages": 1,
+          "test_ranked_pages_preserve_existing_batch_order_without_global_ranking": 2,
+          "test_cursor_cannot_change_query_filters_presentation_or_budget": 7,
+          "test_malformed_cursor_is_rejected_before_reading": 6,
+          "test_snapshot_change_refuses_continuation_without_retargeting_previous_source": 3,
+          "test_cancel_and_work_budget_fail_without_withdrawing_completed_page": 1,
+          "test_retained_original_is_rechecked_for_page_copy_and_save": 1,
+          "test_more_than_20_libraries_continue_in_explicit_order_with_only_current_handles": 1,
+          "test_empty_library_work_slices_continue_past_20_without_partial_authority": 1,
+          "test_federated_cursor_binds_all_selected_libraries_including_later_ones": 4,
+          "test_federated_failure_preserves_host_cache_and_uses_bounded_scope_metadata": 1,
+          "test_completed_page_does_not_approve_a_cursor_as_a_quote_capability": 1,
+          "test_unrelated_page_scope_retains_its_source_actions": 2,
+          "test_scope_validation_precedes_cursor_json_allocation": 11,
+          "test_pre_cancelled_search_does_not_hash_scope_or_read_sources": 1,
+          "test_explicit_source_budget_reads_actual_additional_sources_without_changing_default": 3,
+          "test_explicit_large_policy_keeps_complete_ranked_source_windows": 2,
+          "test_equivalent_numeric_policy_retires_previous_page_handles": 1,
+          "test_effective_explicit_policy_is_bound_to_continuation": 2,
+          "test_explicit_policy_rejects_invalid_types_and_unbounded_limits": 9,
+          "test_explicit_character_budget_stops_before_second_source": 1,
+          "test_explicit_federated_library_slice_is_exact_and_bound": 1,
+          "test_federated_library_slice_rejects_invalid_policy": 4
+        }
+      },
+      {
+        "path": "carr-library/tests/e2e/test_large_pdf_original.py",
+        "module": "tests.e2e.test_large_pdf_original",
+        "changed": true,
+        "before_git_blob": "3331990d4ab2502b27e9ba84be5a2a0913714546",
+        "after_git_blob": "24d33d8b0388b4cd76bbd6a2698552f36957bad2",
+        "functions": 6,
+        "cases": 6,
+        "function_counter": {
+          "test_large_pdf_real_worker_view_review_and_full_backup_restore": 1,
+          "test_large_pending_request_restores_exact_original_and_resumes_real_worker": 1,
+          "test_large_pdf_backup_cancel_never_publishes_manifest": 1,
+          "test_pending_backup_refuses_source_exceeding_its_saved_request_budget": 1,
+          "test_large_pending_aggregate_budget_fails_before_copying_original": 1,
+          "test_original_view_verification_failure_preserves_a_foreign_copy_replacement": 1
+        }
+      },
+      {
+        "path": "carr-library/tests/ingest/test_source_profile_compatibility.py",
+        "module": "tests.ingest.test_source_profile_compatibility",
+        "changed": true,
+        "before_git_blob": "43d4513762aae1e30e5eef5c1505b8c1053269d6",
+        "after_git_blob": "1f1eead6f607b2fa3b49c981e6138446cbd6c777",
+        "functions": 13,
+        "cases": 27,
+        "function_counter": {
+          "test_legacy_pdf_request_identity_keeps_exact_original_shape": 2,
+          "test_legacy_text_profile_retains_its_exact_schema_with_explicit_suffix": 1,
+          "test_explicit_profile_never_acquires_legacy_pdf_launch_budget": 3,
+          "test_publication_identity_rejects_crossed_profile_version": 4,
+          "test_legacy_pdf_catalog_admission_does_not_require_new_profile_or_read_configs": 2,
+          "test_large_text_catalog_bytes_still_require_exact_sealed_profile": 2,
+          "test_large_pdf_keeps_existing_native_unsigned_long_byte_ceiling": 1,
+          "test_profiled_retention_cancellation_preserves_original_and_existing_receipt": 3,
+          "test_legacy_file_asset_overload_keeps_original_bytes_and_current_identity": 1,
+          "test_small_page_budget_preserves_current_cursor_schema_and_saved_child": 1,
+          "test_explicit_scan_budgets_fail_before_any_batch_publication": 5,
+          "test_page_create_never_replaces_foreign_target_after_preflight": 1,
+          "test_continuation_reconfirms_directory_durability_before_saved_child_acknowledgement": 1
+        }
+      },
+      {
+        "path": "carr-library/tests/packaging/test_library_corpus_benchmark.py",
+        "module": "tests.packaging.test_library_corpus_benchmark",
+        "changed": false,
+        "before_git_blob": "80b2261523153ee2add868c53eb8848953d7c65a",
+        "after_git_blob": "80b2261523153ee2add868c53eb8848953d7c65a",
+        "functions": 5,
+        "cases": 5,
+        "function_counter": {
+          "test_fixture_creates_distinct_retained_books_and_exact_source_segments": 1,
+          "test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views": 1,
+          "test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits": 1,
+          "test_measurement_percentiles_keep_observation_count_and_actual_tail": 1,
+          "test_complete_corpus_backup_reopens_every_catalog_and_exact_retained_tail": 1
+        }
+      }
+    ]
+  },
+  "verification": {
+    "exact_unique_hunk_inverses": true,
+    "authored_blobs_read_back_exact": true,
+    "actual_failure_test_blobs_equal_parent": true,
+    "actual_failure_publication_and_benchmark_sources_equal_parent": true,
+    "compiler_or_runtime_execution": "NOT_RUN",
+    "independent_reviews": [
+      {
+        "agent": "durable_native_composition",
+        "status": "SOURCE_GO_NOT_EXECUTED",
+        "scope": [
+          "tests/search/test_search_pagination.py",
+          "tests/e2e/test_large_pdf_original.py",
+          "scripts/benchmark_library_corpus.py"
+        ],
+        "finding": "Actual current search fields/budgets, pending capacity seam and cancelled callback admission match the current owners; no execution claim."
+      },
+      {
+        "agent": "durable_payload_composition",
+        "status": "SOURCE_GO_NOT_EXECUTED",
+        "scope": [
+          "src/carr_library/ingest/publication_identity.py",
+          "tests/ingest/test_source_profile_compatibility.py"
+        ],
+        "finding": "Single product hunk keeps supplied profile authority visible to the unchanged closed validator; exact acknowledgement/replay tests preserve all 27 cases, failed-sync byte equality and no-rescan behavior."
+      }
+    ]
+  },
+  "qualification_limits": [
+    "No current runtime PASS or artifact qualification transfer.",
+    "The historical full-source run remains FAILURE.",
+    "No archive member decoded; artifact facts are uploader/API metadata.",
+    "No source policy, resource budget, cancellation, publication, ownership, or replay guarantee is relaxed.",
+    "The source patch must be composed before fresh source and installed validation."
+  ]
+}
