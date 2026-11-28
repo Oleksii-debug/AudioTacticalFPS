@@ -3,7 +3,7 @@
 The existing scoped panels and wx data-view grid supply the main workflows.
 Long operations run outside the UI thread; focus returns to readable status.
 """
-from concurrent.futures import ThreadPoolExecutor
+from .worker_lifetime import DesktopExecutor
 from contextlib import contextmanager
 from pathlib import Path
 import threading
@@ -571,7 +571,7 @@ class DesktopFrame(WorkspaceFrame):
         self.trust_controller = trust_controller
         self.library = library
         self.remember_data_dir = remember_data_dir
-        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='library')
+        self.executor = DesktopExecutor()
         self.cancel_event = threading.Event()
         self.working = False
         self._closing = False
@@ -643,6 +643,8 @@ class DesktopFrame(WorkspaceFrame):
         install_research_actions(self)
         install_source_review_actions(self)
         install_academic_actions(self)
+        from .word_citations import install_word_actions
+        install_word_actions(self)
         install_academic_comparison_actions(self)
         install_reading_desk_actions(self)
         from .ebook_reader import install_ebook_reader
@@ -1490,6 +1492,9 @@ class DesktopFrame(WorkspaceFrame):
                 event.Veto()
                 self.report('An operation is running. Cancel it or wait before closing.')
                 return
+        from .word_citations import defer_worker_close
+        if defer_worker_close(self, event):
+            return
         super().on_close(event)
         if not event.GetVeto():
             self._closing = True

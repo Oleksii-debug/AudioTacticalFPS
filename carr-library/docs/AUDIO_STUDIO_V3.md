@@ -239,3 +239,51 @@ destruction and the same report writer. The destination answer is controlled
 for that automated probe. These additions are source-reviewed until their own
 exact-head execution is recorded; manual NVDA, physical playback and listening
 quality remain separate acceptance.
+
+
+## Explicit music directions, scene effects and channel routing
+
+Open **Role and master effect chains** from the existing production controls.
+The target list includes individual roles, scenes and the master. Edits remain
+a draft until **Apply**; **Cancel** preserves the prior plan. Closing a nested
+dialog or its owner revokes that dialog's choices.
+
+For a scene, **Scene mix and music directions…** can retain current music,
+remove it, or enable explicit directions. Available genre presets are ambient,
+cinematic, classical and electronic. Instrument families are piano, strings,
+organ, brass, woodwind, mallet and synth. Choose a key, major/minor mode and
+3/4, 4/4 or 6/8 meter. Intensity is from zero to one; fade-in and fade-out are
+seconds, each bounded to 60. The cue also retains its explicit tempo and gain.
+
+These are typed choices for the existing selected engine and reviewed profile.
+Procedural audio remains a tone preview; the corresponding instrument choices
+are represented in MIDI. A FluidSynth SoundFont or a neural model can sound
+different. The adapter does not download a runtime, silently replace an engine
+or establish an acoustic-quality verdict.
+
+A selected scene can use the existing effect types and an explicit wet/dry
+mix. Scene processing applies to the completed scene mix and keeps its exact
+frame extent. It does not move the source speech or chapter timeline.
+Independent role, music and sound-effect stems are retained before scene
+processing and final mastering, so they remain separately usable.
+
+For a role, **Role routing and stem channels…** offers normal stereo placement,
+left-only or right-only output, plus a one- or two-channel independent role stem.
+Explicit left/right routing requires centered pan. After role effects, the
+processed channels are averaged before placement into the chosen output
+channel; this is distinct from ordinary stereo panning. Mono stems are an
+explicit export choice, not an implicit loss of the master channel layout.
+
+Only an active new direction, scene processing choice or route/stem choice
+uses production-plan version four. Versions one through three retain their
+previous saved forms and existing cache identities. The current source,
+selected model/profile, effect and route choices participate in the relevant
+render identity. Changing music or scene processing does not invalidate
+unchanged raw speech unnecessarily. Completed chunks retain the existing
+cancellation, verification and resume behavior.
+
+Actual PCM routing, fixed-frame scene processing, MIDI directions, fades and
+cache reuse have dedicated contracts in the existing audio tests and native
+Studio/effect probes. Read their exact-head receipts for executed status;
+model inference, extended-duration neural continuity, physical listening and
+manual NVDA remain separate acceptance.

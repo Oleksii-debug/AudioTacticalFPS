@@ -256,3 +256,117 @@ def test_existing_studio_accepts_one_explicit_extension_as_one_undoable_draft_ed
     assert window.controller.draft.source_text == original
     assert len(window.controller.draft.edits) == 1
     assert window.controller.draft.undo() and window.controller.script == original
+
+@pytest.mark.parametrize('kind', ['routing', 'music'])
+@pytest.mark.parametrize('outcome', ['accept', 'child-destroy', 'parent-destroy',
+                                     'deleted-peer-error', 'live-error'])
+def test_new_native_modal_uses_only_live_captured_owner_and_preserves_unrelated_errors(
+        monkeypatch, kind, outcome):
+    """Deleted-peer model; the Windows probe separately performs actual Destroy."""
+    import sys
+    from carr_library.audio.models import Role, Scene, Pause
+
+    windows, invalid_reads = [], []
+    failure = RuntimeError('specific native modal failure')
+
+    class Window:
+        serial = 0
+        def __init__(self, parent=None, *, value='', choices=(), **options):
+            Window.serial += 1
+            self.identity, self.parent = Window.serial, parent
+            self.children, self.deleted, self.destroy_calls = [], False, 0
+            self.value, self.choices, self.selection = value, list(choices), 0
+            if parent is not None:
+                parent.children.append(self)
+        def GetId(self):
+            if self.deleted:
+                raise RuntimeError('wrapped native peer has been deleted')
+            return self.identity
+        def IsBeingDeleted(self):
+            return self.deleted
+        def _close(self):
+            self.deleted = True
+            for child in self.children:
+                child._close()
+        def Destroy(self):
+            if self.deleted:
+                raise AssertionError('Destroyed native peer was destroyed a second time')
+            self.destroy_calls += 1
+            self._close()
+        def _read(self):
+            if self.deleted:
+                invalid_reads.append(self.identity)
+                raise AssertionError('Deleted native control was read')
+        def SetName(self, value):
+            self.name = value
+        def SetSelection(self, value):
+            self.selection = value
+        def GetSelection(self):
+            self._read()
+            return self.selection
+        def GetStringSelection(self):
+            self._read()
+            return self.choices[self.selection]
+        def GetValue(self):
+            self._read()
+            return self.value
+        def Enable(self, value):
+            self.enabled = value
+        def Bind(self, *args):
+            pass
+        def SetSizerAndFit(self, layout):
+            pass
+        def CreateSeparatedButtonSizer(self, flags):
+            return object()
+
+    class Dialog(Window):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            windows.append(self)
+        def ShowModal(self):
+            if outcome == 'parent-destroy':
+                self.parent.Destroy()
+            elif outcome in ('child-destroy', 'deleted-peer-error'):
+                self.Destroy()
+            if outcome in ('deleted-peer-error', 'live-error'):
+                raise failure
+            return 1
+
+    class Choice(Window):
+        pass
+
+    class Sizer:
+        def __init__(self, *args, **kwargs):
+            pass
+        def Add(self, *args, **kwargs):
+            pass
+        def AddGrowableCol(self, *args):
+            pass
+
+    fake = SimpleNamespace(Dialog=Dialog, Choice=Choice, TextCtrl=Window, StaticText=Window,
+        BoxSizer=Sizer, FlexGridSizer=Sizer, DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2,
+        VERTICAL=1, EXPAND=2, ALL=4, ALIGN_CENTER_VERTICAL=8, OK=16, CANCEL=32,
+        ID_OK=1, EVT_CHOICE=object())
+    monkeypatch.setitem(sys.modules, 'wx', fake)
+    parent = Window()
+    def invoke():
+        if kind == 'routing':
+            return audio_effects.edit_role_routing(parent, Role('Narrator'), ('stereo', 2, 0))
+        return audio_effects.edit_scene_music(parent, Scene('scene-1', 'Exact scene', (Pause('pause-1', .1),)), 1, None)
+    if outcome == 'live-error':
+        with pytest.raises(RuntimeError) as raised:
+            invoke()
+        assert raised.value is failure
+    else:
+        result = invoke()
+        if outcome == 'accept':
+            if kind == 'routing':
+                assert result == Role('Narrator')
+            else:
+                assert result == (1, None)
+        else:
+            assert result is None
+    assert invalid_reads == []
+    assert len(windows) == 1 and windows[0].deleted
+    assert windows[0].destroy_calls == (0 if outcome == 'parent-destroy' else 1)
+    assert parent.deleted == (outcome == 'parent-destroy')

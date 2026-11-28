@@ -1,0 +1,178 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "voice_reading",
+  "tree": "b7a5bce1ba3ed5a109bb5398bdfd3ec3e550a69e",
+  "rows": [
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "git_blob": "41e4f86c9e1d9f3bfc26393db029216d3078226c",
+      "sha256": "a3410ca41752454b2563d0f36986587acac121e9d5f9f7993560eadb7a1f358c",
+      "bytes": 14931
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "git_blob": "a99e1c0e72c36a03ae05f55910de9ddc25070773",
+      "sha256": "f9a25c66f25584d91b0624a4e3e61c6098e5fae96dff0d0d7bf413d466a11c47",
+      "bytes": 22511
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "git_blob": "16bc20cf0ddaa887a42fc324dc9b4d7562d1e21e",
+      "sha256": "96aec55689d90f81ccf9267047b65d29281bcb627d11fabb5282a713c4753216",
+      "bytes": 150034
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "git_blob": "50d16ef14cc1b349c340b7d2027cd8e8757bc40e",
+      "sha256": "aac73a3589c72d392c1ef76398a378aaf7c22d6d5c01341ee8141594d71a5bd3",
+      "bytes": 3320
+    }
+  ],
+  "verdict": "CLEAR_IN_WORD_NATIVE_AND_SELECTOR_SCOPE",
+  "source_base": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "selector_proof": [
+    {
+      "scope": "ps-array-0",
+      "old": 113,
+      "new": 113,
+      "oldOrderedPrefix": true,
+      "added": []
+    },
+    {
+      "scope": "ps-array-1",
+      "old": 239,
+      "new": 239,
+      "oldOrderedPrefix": true,
+      "added": []
+    },
+    {
+      "scope": "ps-array-2",
+      "old": 19,
+      "new": 25,
+      "oldOrderedPrefix": true,
+      "added": [
+        "tests/citations/test_word_fields.py",
+        "tests/citations/test_word_com.py",
+        "tests/ui/test_word_citations.py",
+        "tests/ui/test_worker_lifetime.py",
+        "tests/ui/test_reading_input.py",
+        "tests/ui/test_live_desktop_controls.py"
+      ]
+    },
+    {
+      "scope": "portable-array-0",
+      "old": 210,
+      "new": 217,
+      "oldOrderedPrefix": true,
+      "unique": 217,
+      "added": [
+        "tests/citations/test_word_fields.py",
+        "tests/citations/test_word_com.py",
+        "tests/ui/test_word_citations.py",
+        "tests/ui/test_worker_lifetime.py",
+        "tests/ui/test_reading_input.py",
+        "tests/ui/test_live_desktop_controls.py",
+        "tests/ui/test_productivity.py"
+      ]
+    },
+    {
+      "scope": "focus",
+      "old": 58,
+      "new": 65,
+      "unique": 65,
+      "oldOrderedPrefix": true,
+      "added": [
+        "tests/citations/test_word_fields.py",
+        "tests/citations/test_word_com.py",
+        "tests/ui/test_word_citations.py",
+        "tests/ui/test_worker_lifetime.py",
+        "tests/ui/test_reading_input.py",
+        "tests/ui/test_live_desktop_controls.py",
+        "tests/ui/test_productivity.py"
+      ]
+    },
+    {
+      "scope": "full-bundle-installed",
+      "old": 186,
+      "new": 192,
+      "unique": 192,
+      "oldOrderedPrefix": true,
+      "added": [
+        "tests/citations/test_word_fields.py",
+        "tests/citations/test_word_com.py",
+        "tests/ui/test_word_citations.py",
+        "tests/ui/test_worker_lifetime.py",
+        "tests/ui/test_reading_input.py",
+        "tests/ui/test_live_desktop_controls.py"
+      ]
+    }
+  ],
+  "additional_counts": {
+    "main_source_unique": 264,
+    "main_source_parts": [
+      239,
+      25
+    ],
+    "audio_before": 91,
+    "audio_after": 94,
+    "audio_unique": 94,
+    "focused_serial_ocr": 8,
+    "main_serial_ocr": 4,
+    "portable_serial_ocr": 2
+  },
+  "preservation": [
+    "All old selectors retain exact order; the required lists only gain the four Word suites and selected existing reading/productivity suites.",
+    "Full installed required test-name predicates retain every old case and add three actual Word worker/lifetime cases.",
+    "Existing dependency pins, isolated execution, complete installed/source identity checks, network restrictions and old timeout values remain unchanged.",
+    "The portable uniqueness and partition checks both require the actual217 selectors, correcting the old190/210 guard mismatch.",
+    "Remote provider transcription and local ASR full-bundle report filenames are distinct."
+  ],
+  "native_contract": {
+    "script": "carr-library/scripts/windows_word_citations_smoke.py",
+    "git_blob": "0dea9e4adfc302ebd5e67a610c48c15990c231a1",
+    "schema": "carr-word-native-probe/1",
+    "focus_invocations": [
+      [
+        "source",
+        "apa"
+      ],
+      [
+        "installed",
+        "apa"
+      ],
+      [
+        "source",
+        "chicago-note"
+      ],
+      [
+        "installed",
+        "chicago-note"
+      ]
+    ],
+    "main_installed_and_full_bundle_styles": [
+      "apa",
+      "chicago-note"
+    ],
+    "mode": "modeled",
+    "checks_per_invocation": 36,
+    "unique_checks_required": true,
+    "modules_before_after": 8,
+    "same_origin_and_style_required": true,
+    "word_binding": "PASS required",
+    "office": "MODELED_NOT_QUALIFIED required",
+    "nvda": "NOT_RUN required",
+    "manual_keyboard": "NOT_RUN required",
+    "new_native_receipt_delta": "Only origin/style fields and the same eight module identities rechecked after actual scenario; action sequence and deadlines unchanged."
+  },
+  "resolved_blocker": {
+    "problem": "The new full-bundle report subdirectory was not created before its pipeline consumer.",
+    "correction": "An explicit New-Item Directory precedes the first full-bundle Word Tee-Object.",
+    "one_line_inverse_exact": true
+  },
+  "limitations": [
+    "No workflow or native scenario executed during this review.",
+    "Real Office is not qualified by the modeled sequence or binding-only check.",
+    "The separately planned reading-native gate successor was not yet provided and is not covered by this verdict."
+  ]
+}

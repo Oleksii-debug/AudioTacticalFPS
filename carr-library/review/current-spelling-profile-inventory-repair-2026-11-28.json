@@ -1,0 +1,36 @@
+{
+  "schema": "carr-observed-repair/1",
+  "status": "SOURCE_FIXED_PENDING_EXECUTION",
+  "observed_head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "run_id": 46150847004,
+  "job_id": 140996943427,
+  "raw": {
+    "sha256": "f6a6fb6d8509c99f6d4e08fb2707694b130b427e0ec38054e107b385e010089a",
+    "bytes": 1006790
+  },
+  "failure": "Existing optional spelling tests still parameterized the old 18/54 profile sizes. Current reviewed profiles contain the additional comtypes1.5.0 pin and are exactly19/55.",
+  "repair": "Update only the two parameter values to19/55. Preserve every exact pin/SBOM/component graph and original-file preservation assertion. Update the two corresponding required parametrized case IDs in the installed workflow; do not remove required cases.",
+  "test_path": "carr-library/tests/spelling/test_component.py",
+  "preimage": "04ca210563536ba976a3e8fc85dafa1b6a0a3c60",
+  "after": {
+    "sha256": "9e36bc719d3778657b46057dd492887fd4e428e1e8068a5894cf12ece4dce547",
+    "bytes": 9458
+  },
+  "inverse": [
+    {
+      "start": 126,
+      "removed": [
+        "@pytest.mark.parametrize('prefix,count', [('windows', 19), ('windows-semantic', 55)])"
+      ],
+      "added": [
+        "@pytest.mark.parametrize('prefix,count', [('windows', 18), ('windows-semantic', 54)])"
+      ]
+    }
+  ],
+  "observed_suites": {
+    "source_module_passed": 9,
+    "source_module_failed": 2,
+    "skipped": 0
+  },
+  "execution": "NOT_RUN; prior failure retained."
+}

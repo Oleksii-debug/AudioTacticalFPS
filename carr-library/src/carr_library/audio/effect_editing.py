@@ -167,15 +167,25 @@ def _music_directive(cue):
     return '[music' + options + ']'
 
 
-def _rewrite_extensions(script, editor):
-    """Change only selected typed directives, then compare the complete parsed plan."""
-    ranges = []
-    plan = parse_script(script, voice=editor.voice, language=editor.language, _ranges=ranges)
+def _extension_state(plan, editor):
     roles = tuple(replace(role, route=editor.routes[role.name][0],
                           stem_channels=editor.routes[role.name][1], pan=editor.routes[role.name][2]) for role in plan.roles)
     scenes = tuple(replace(scene, effects=editor.effects(_scene_target(scene.id)),
                            mix=editor.scene_mixes[scene.id], music=editor.scene_music[scene.id])
                    for scene in plan.scenes)
+    return roles, scenes
+
+
+def _rewrite_extensions(script, editor):
+    """Change only selected typed directives, then compare the complete parsed plan."""
+    # Role/master-only edits were already validated by _rewrite_script. Keep
+    # unchanged extension data on that single-parse path, without skipping
+    # the same typed Role/Scene validation for the captured editor state.
+    if _extension_state(editor.plan, editor) == (editor.plan.roles, editor.plan.scenes):
+        return script
+    ranges = []
+    plan = parse_script(script, voice=editor.voice, language=editor.language, _ranges=ranges)
+    roles, scenes = _extension_state(plan, editor)
     if roles == plan.roles and scenes == plan.scenes:
         return script
     lines = script.splitlines(keepends=True)

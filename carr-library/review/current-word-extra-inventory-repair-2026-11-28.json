@@ -1,0 +1,35 @@
+{
+  "schema": "carr-observed-repair/1",
+  "status": "SOURCE_FIXED_PENDING_EXECUTION",
+  "observed_head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "run_id": 46150847018,
+  "job_id": 140996942762,
+  "raw_sha256": "b9b50fcc3a790582da3b16821717a48799b511a26e4208cd1b236d0e92099f71",
+  "failure": "Existing OfflineInstallerInventoryTests built expected Windows features from an explicit old extras tuple that omitted the newly admitted word extra. Both actual profile roots correctly contain comtypes1.5.0; the expected lists did not.",
+  "repair": "Add word to both explicit Windows profile extra tuples. Keep exact equality, no duplicate roots, exact pinned version and every old assertion.",
+  "path": "carr-library/tests/packaging/test_windows_bundle.py",
+  "preimage": "1364b02facdb8339cb2001d22520ca265c22bfba",
+  "sha256": "d271ae228897b410073fdacb6780be3962021b0b7832aebd26e1a399f3554e2b",
+  "bytes": 21166,
+  "inverse": [
+    {
+      "start": 355,
+      "removed": [
+        "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\", \"ocr-language-detection\", \"word\")),",
+        "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\", \"ocr-language-detection\", \"word\"))):"
+      ],
+      "added": [
+        "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\", \"ocr-language-detection\")),",
+        "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\", \"ocr-language-detection\"))):"
+      ]
+    }
+  ],
+  "execution": "NOT_RUN; the observed prior failure is retained and not reclassified.",
+  "source_phase": {
+    "suites_passed": 7,
+    "suites_failed": 1,
+    "junit_case_passed": 255,
+    "junit_case_failed": 1,
+    "installer_lifecycle": "NOT_RUN_AFTER_SOURCE_GATE_FAILURE"
+  }
+}

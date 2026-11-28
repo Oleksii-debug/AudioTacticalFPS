@@ -353,8 +353,8 @@ package-dir = {"" = "src"}
 
 class OfflineInstallerInventoryTests(unittest.TestCase):
     def inventories(self):
-        for prefix, extras in (("windows", ("desktop", "sync", "ocr-language-detection")),
-                               ("windows-semantic", ("desktop", "sync", "semantic", "ocr-language-detection"))):
+        for prefix, extras in (("windows", ("desktop", "sync", "ocr-language-detection", "word")),
+                               ("windows-semantic", ("desktop", "sync", "semantic", "ocr-language-detection", "word"))):
             yield prefix, extras, builder.read_lock(ROOT / "packaging" / (prefix + "-cp311.lock"))
 
     def test_installer_roots_and_locks_include_declared_application_features(self):

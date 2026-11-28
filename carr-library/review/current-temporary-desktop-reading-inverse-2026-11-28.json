@@ -1,0 +1,421 @@
+{
+  "schema": "carr-exact-inverse/1",
+  "base_head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "code_tree": "941c1b0617654a941ac79935c1a8c16805effe22",
+  "remove_new_files": [
+    "carr-library/src/carr_library/ui/reading_input.py",
+    "carr-library/src/carr_library/ui/live_desktop_controls.py",
+    "carr-library/tests/ui/test_reading_input.py",
+    "carr-library/tests/ui/test_live_desktop_controls.py",
+    "carr-library/scripts/windows_live_desktop_controls_smoke.py"
+  ],
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "preimage": "76cab5d99dd47b64935d3f4ff8c38b4468a1a282",
+      "result": "01fe24523ffcd7befcbb59f06b975d4d064067fc",
+      "hunks": [
+        {
+          "oldLine": 509,
+          "newLine": 509,
+          "old": "                 playback_controls=None, playback_budget=None, ffmpeg=None, following_section=False):",
+          "new": "                 playback_controls=None, playback_budget=None, ffmpeg=None, following_section=False,\n                 remember_position=True):",
+          "oldCount": 1,
+          "newCount": 2
+        },
+        {
+          "oldLine": 517,
+          "newLine": 518,
+          "old": "",
+          "new": "        if type(remember_position) is not bool or not remember_position and location is not None:\n            raise ValueError('Ephemeral reading cannot inherit a saved book location.')\n        self.remember_position = remember_position",
+          "oldCount": 0,
+          "newCount": 3
+        },
+        {
+          "oldLine": 779,
+          "newLine": 783,
+          "old": "",
+          "new": "        if not self.remember_position:\n            self.guard()\n            return None  # Explicit ephemeral text never creates a cursor or digest history.",
+          "oldCount": 0,
+          "newCount": 3
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "preimage": "7a873a6861859edeac64d77a81846351ba4d1643",
+      "result": "ecf1bc8dda06a189a5003b15b8281f4315e709e5",
+      "hunks": [
+        {
+          "oldLine": 98,
+          "newLine": 98,
+          "old": "                 registry=None, on_ready=None):",
+          "new": "                 registry=None, on_ready=None, remember_position=True):",
+          "oldCount": 1,
+          "newCount": 1
+        },
+        {
+          "oldLine": 102,
+          "newLine": 102,
+          "old": "",
+          "new": "        if (type(remember_position) is not bool or not remember_position\n                and (location is not None or source_loader is not None)):\n            raise ValueError('Ephemeral text cannot inherit a book source or saved position.')\n        self.remember_position = remember_position\n        self.desktop_controls = None",
+          "oldCount": 0,
+          "newCount": 5
+        },
+        {
+          "oldLine": 114,
+          "newLine": 119,
+          "old": "",
+          "new": "        self.dialog_id = self.dialog.GetId()",
+          "oldCount": 0,
+          "newCount": 1
+        },
+        {
+          "oldLine": 218,
+          "newLine": 224,
+          "old": "",
+          "new": "        self.dialog.Bind(wx.EVT_WINDOW_DESTROY, self._native_destroyed)",
+          "oldCount": 0,
+          "newCount": 1
+        },
+        {
+          "oldLine": 223,
+          "newLine": 230,
+          "old": "",
+          "new": "            from .live_desktop_controls import LiveDesktopControls\n            self.desktop_controls = LiveDesktopControls(self, row)\n            self.dialog.Layout()",
+          "oldCount": 0,
+          "newCount": 3
+        },
+        {
+          "oldLine": 230,
+          "newLine": 240,
+          "old": "",
+          "new": "            if self.desktop_controls is not None:\n                self.desktop_controls.close()",
+          "oldCount": 0,
+          "newCount": 2
+        },
+        {
+          "oldLine": 236,
+          "newLine": 248,
+          "old": "",
+          "new": "            self.closed = True",
+          "oldCount": 0,
+          "newCount": 1
+        },
+        {
+          "oldLine": 286,
+          "newLine": 299,
+          "old": "        if not self.closed:",
+          "new": "        if not self.closed and not getattr(self, 'destroyed', False):",
+          "oldCount": 1,
+          "newCount": 1
+        },
+        {
+          "oldLine": 294,
+          "newLine": 307,
+          "old": "",
+          "new": "        if getattr(self, 'destroyed', False):\n            return",
+          "oldCount": 0,
+          "newCount": 2
+        },
+        {
+          "oldLine": 310,
+          "newLine": 325,
+          "old": "        if self.closed:",
+          "new": "        if self.closed or getattr(self, 'destroyed', False):",
+          "oldCount": 1,
+          "newCount": 1
+        },
+        {
+          "oldLine": 320,
+          "newLine": 335,
+          "old": "",
+          "new": "        if not getattr(self, 'remember_position', True):\n            self.controls['resume'].Disable()",
+          "oldCount": 0,
+          "newCount": 2
+        },
+        {
+          "oldLine": 384,
+          "newLine": 401,
+          "old": "",
+          "new": "            if self.close_pending or getattr(self, 'destroyed', False):\n                return",
+          "oldCount": 0,
+          "newCount": 2
+        },
+        {
+          "oldLine": 452,
+          "newLine": 471,
+          "old": "",
+          "new": "                if self.close_pending or getattr(self, 'destroyed', False):\n                    return",
+          "oldCount": 0,
+          "newCount": 2
+        },
+        {
+          "oldLine": 509,
+          "newLine": 530,
+          "old": "                                      following_section=self.through_book and self.ordinal < self.total)",
+          "new": "                                      following_section=self.through_book and self.ordinal < self.total,\n                                     remember_position=getattr(self, 'remember_position', True))",
+          "oldCount": 1,
+          "newCount": 2
+        },
+        {
+          "oldLine": 559,
+          "newLine": 581,
+          "old": "                self._say('Selected reading completed. The exact completed text cursor was saved.')",
+          "new": "                self._say('Selected reading completed. The exact completed text cursor was saved.'\n                          if getattr(self, 'remember_position', True) else\n                          'Selected reading completed. This temporary text and cursor were not saved.')",
+          "oldCount": 1,
+          "newCount": 3
+        },
+        {
+          "oldLine": 642,
+          "newLine": 666,
+          "old": "",
+          "new": "        if not getattr(self, 'remember_position', True):\n            self._say('Temporary manual or clipboard text has no saved cursor history.')\n            return",
+          "oldCount": 0,
+          "newCount": 3
+        },
+        {
+          "oldLine": 739,
+          "newLine": 766,
+          "old": "",
+          "new": "        if getattr(self, 'desktop_controls', None) is not None:\n            self.warning = self.desktop_controls.close() or self.warning",
+          "oldCount": 0,
+          "newCount": 2
+        },
+        {
+          "oldLine": 749,
+          "newLine": 778,
+          "old": "        self.timer.Stop()\n        if getattr(self, 'appearance', None) is not None:\n            self.appearance.close()\n        self.closed = True\n        self.executor.shutdown(wait=False, cancel_futures=True)",
+          "new": "        if getattr(self, 'desktop_controls', None) is not None:\n            self.warning = self.desktop_controls.close() or self.warning\n        try:\n            self.timer.Stop()\n            if getattr(self, 'appearance', None) is not None:\n                self.appearance.close()\n        except (RuntimeError, ReferenceError):\n            if not getattr(self, 'destroyed', False):\n                raise\n        self.closed = True\n        self.executor.shutdown(wait=False, cancel_futures=True)\n        if getattr(self, 'destroyed', False):\n            return",
+          "oldCount": 5,
+          "newCount": 13
+        },
+        {
+          "oldLine": 759,
+          "newLine": 796,
+          "old": "",
+          "new": "    def _native_destroyed(self, event):\n        if event.GetId() == self.dialog_id:\n            self.destroyed = True\n            if not self.closed:\n                self.close()\n        event.Skip()\n",
+          "oldCount": 0,
+          "newCount": 7
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/productivity.py",
+      "preimage": "a1a72bb82c6008a540086dd486344bc641d0c80b",
+      "result": "ce3ad1ccd9c6e02f594786a579256b11c999a332",
+      "hunks": [
+        {
+          "oldLine": 244,
+          "newLine": 244,
+          "old": "",
+          "new": "    def live_text(self, event=None):\n        from .audio_effects import _native_window_current\n        identity = self.frame.GetId()\n        try:\n            from .reading_input import show_reading_input\n            from .live_reading import show_live_reader\n            library, active = self._scope()\n            def current():\n                self._guard(library, active)\n            current()\n            text = show_reading_input(self.frame, guard=current)\n            if text is None or not _native_window_current(self.frame, identity):\n                return\n            current()\n            # A temporary source has its own exact text identity. It never\n            # inherits the active book's location, provenance or saved cursor.\n            return show_live_reader(self.frame, library.root, text,\n                title='Temporary manual or clipboard text', guard=current,\n                remember_position=False)\n        except Exception as error:\n            if _native_window_current(self.frame, identity):\n                self.frame.report(f'Temporary reading was not opened: {error}')\n",
+          "oldCount": 0,
+          "newCount": 23
+        },
+        {
+          "oldLine": 295,
+          "newLine": 318,
+          "old": "",
+          "new": "        return item",
+          "oldCount": 0,
+          "newCount": 1
+        },
+        {
+          "oldLine": 312,
+          "newLine": 336,
+          "old": "",
+          "new": "    from .command_registry import CommandSpec\n    from .keyboard_settings import register_menu_command\n    input_menu = frame.menu_bar.GetMenu(reading) if reading >= 0 else file_menu\n    input_menu.AppendSeparator()\n    input_item = append(input_menu, 'Manual or clipboard text...', narration.live_text)\n    register_menu_command(frame, CommandSpec('reading.manual_clipboard',\n        'Manual or clipboard text', 'main', ''), input_item)",
+          "oldCount": 0,
+          "newCount": 7
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "preimage": "b62055ce04cc7557a280a48e6464f63872c6571e",
+      "result": "320c2a2b38cccf07836ebf8dc0e49cd70ef5deb1",
+      "hunks": [
+        {
+          "oldLine": 480,
+          "newLine": 480,
+          "old": "",
+          "new": "\n@pytest.mark.parametrize('existing_history', [False, True])\ndef test_ephemeral_actual_pcm_completion_never_creates_or_changes_saved_cursor_history(window, existing_history):\n    value, registry, broker, queue, messages, selected, disposed = window\n    value.session.close()\n    store = SpeechPositionStore(value.root)\n    if existing_history:\n        store.remember('An independently opened original source.', 3, SpeechSettings('fixture:voice', 'en'))\n    before = store.path.read_bytes() if store.path.exists() else None\n    session = SpeechSession(value.root, value.source, SpeechSettings('fixture:voice', 'en'),\n        SpeechSelection(0, len(value.source)), registry=registry, broker=broker,\n        remember_position=False)\n    value.session, value.remember_position = session, False\n    try:\n        excerpt = session.render_next()\n        assert excerpt.frames > 0 and excerpt.selection.start == 0\n        value.player.path, value.playing = excerpt.path, True\n        value.tick()\n        drain(value, queue, predicate=lambda current: current.session is None)\n        assert session.cursor == excerpt.selection.end and session.cursor > 0\n        assert not excerpt.path.exists() and broker.snapshot()['leases'] == []\n        assert (store.path.read_bytes() if store.path.exists() else None) == before\n        assert store.load(value.source) is None\n        assert not selected\n        value.restore_cursor()\n        assert value.future is None and 'no saved cursor history' in messages[-1]\n    finally:\n        session.close()\n\n\ndef test_ephemeral_session_cannot_borrow_an_actual_book_source_location(tmp_path):\n    from carr_library.application import LibraryApp\n    from carr_library.reader.reading_desk import ReadingDesk\n    app = LibraryApp(tmp_path / 'library')\n    workspace = app.create_workspace('Synthetic owner')\n    added = app.add_text(workspace, 'Original source', 'Immutable original sentence.')\n    page = ReadingDesk(app, workspace, added['edition']).page(1)\n    with pytest.raises(ValueError, match='Ephemeral'):\n        SpeechSession(app.root, page.raw_text, SpeechSettings('fixture:voice', 'en'),\n            SpeechSelection(0, len(page.raw_text)), location=page.location,\n            remember_position=False)\n    assert not SpeechPositionStore(app.root).path.exists()\n\n\ndef test_direct_native_destroy_revokes_desktop_controls_before_actual_worker_cleanup(window):\n    value, registry, broker, queue, messages, selected, disposed = window\n    entered, release = Event(), Event()\n    value.dialog_id = 17\n    revocations, skipped = [], []\n    value.desktop_controls = SimpleNamespace(close=lambda: (revocations.append(True), '')[1])\n    def barrier():\n        entered.set()\n        assert release.wait(5), 'The actual synthesis worker was not released.'\n    registry.hook = barrier\n    session = value.session\n    value._work(session.render_next, lambda result: pytest.fail('Destroyed reader became playable.'))\n    try:\n        assert entered.wait(5)\n        value._native_destroyed(SimpleNamespace(GetId=lambda: 17, Skip=lambda: skipped.append(True)))\n        assert value.destroyed and value.close_pending and not value.closed\n        assert revocations and session.directory.exists() and value.future is not None\n    finally:\n        release.set()\n    drain(value, queue, predicate=lambda current: current.closed)\n    assert value.session is None and not session.directory.exists()\n    assert broker.snapshot()['leases'] == [] and skipped == [True]\n    assert 1 not in disposed and 'destroy' not in disposed\n",
+          "oldCount": 0,
+          "newCount": 68
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_productivity.py",
+      "preimage": "836d338f29ea4d9c45e31b38903a8df271bfa800",
+      "result": "f1cac2da53b77271cf662e4ce6737ebcfcda7c69",
+      "hunks": [
+        {
+          "oldLine": 198,
+          "newLine": 198,
+          "old": "",
+          "new": "\n@pytest.mark.parametrize('outcome', ['accept', 'cancel', 'revoked', 'destroyed'])\ndef test_manual_reading_handoff_has_no_active_book_or_history_authority(tmp_path, monkeypatch, outcome):\n    from carr_library.application import LibraryApp\n    from carr_library.reader.live_speech import SpeechPositionStore\n    from carr_library.ui.productivity import NarrationActions\n    from carr_library.ui import reading_input, live_reading\n    app = LibraryApp(tmp_path / 'library')\n    workspace = app.create_workspace('Current library')\n    dead = [False]\n    frame = SimpleNamespace(library=app, active=(workspace, None), working=False, busy=False,\n        _closing=False, GetId=lambda: 17, IsBeingDeleted=lambda: dead[0], report=Mock())\n    text, opened = 'Exact temporary Україна 😀.\\nNo source permission is inherited.', []\n    def input_dialog(parent, *, guard):\n        assert parent is frame\n        guard()\n        if outcome == 'cancel':\n            return None\n        if outcome == 'revoked':\n            frame.active = None\n        if outcome == 'destroyed':\n            dead[0] = True\n        return text\n    def reader(parent, root, source, **options):\n        options['guard']()\n        opened.append((parent, root, source, options))\n    monkeypatch.setattr(reading_input, 'show_reading_input', input_dialog)\n    monkeypatch.setattr(live_reading, 'show_live_reader', reader)\n    NarrationActions(frame).live_text()\n    if outcome == 'accept':\n        assert len(opened) == 1\n        parent, root, source, options = opened[0]\n        assert parent is frame and root == app.root and source == text\n        assert options['remember_position'] is False\n        assert 'location' not in options and 'source_loader' not in options\n        frame.report.assert_not_called()\n    else:\n        assert opened == []\n        if outcome == 'revoked':\n            assert 'changed' in frame.report.call_args.args[0]\n        else:\n            frame.report.assert_not_called()\n    assert not SpeechPositionStore(app.root).path.exists()\n",
+          "oldCount": 0,
+          "newCount": 44
+        }
+      ]
+    },
+    {
+      "path": "carr-library/docs/LIVE_SOURCE_READING.md",
+      "preimage": "d8ec33a4d10a7a56d232739ffbf241b018c9d79a",
+      "result": "bcf20aed41ea7956c0519fbe1b226a8c73828d8e",
+      "hunks": [
+        {
+          "oldLine": 111,
+          "newLine": 111,
+          "old": "## Executed acceptance and remaining qualification\n\nThe final focused Linux/Python 3.12.14 run passed all 80 cases in",
+          "new": "## Manual and clipboard text\n\nChoose **Reading → Manual or clipboard text...**. If the current desktop has no\nReading menu, the same command appears in File. You can type or paste text\nmanually, or choose **Paste current clipboard into manual text**. Nothing is\nspoken when this window opens. **Open text in the current reader** opens the\nexisting reader; choose a local voice and then **Read aloud** or **Prepare first\nexcerpt** there.\n\nThis entry is temporary. It does not create a book, an editable reading copy, a\nquotation source, clipboard history, or a saved text cursor. It does not borrow\nthe open book's location or reading position. The temporary reader's **Restore\nsaved text cursor** action is disabled. Closing the reader releases its\ntemporary audio through the same existing speech and playback owners. To keep\nan editable text project deliberately, use **New reading copy** or **Import text\nas a reading copy** instead.\n\nText is limited to two million Unicode characters. On Windows, explicit\nclipboard capture accepts only Unicode text and checks the native memory-block\nsize before copying it. Oversized, malformed, unavailable or busy clipboard\ndata is reported without silently truncating it. Capture runs on the existing\ndesktop worker. Closing the entry cancels delivery; a Windows clipboard call\nalready in progress must finish before its borrowed handle can be released.\n\n**Watch clipboard changes for this session** starts off. Enabling it stages a\ncandidate in a separate read-only preview. It does not replace the chosen text,\nopen a reader, speak, or save the candidate. Choose **Use the staged clipboard\ncandidate** explicitly, then open the reader. Turning watching off revokes\npending automatic delivery. The setting is not retained after the window\ncloses. Manual entry remains available on platforms without Windows clipboard\ncapture.\n\n## Session tray and global reading controls\n\nEach reader offers two independent choices, both off initially:\n\n- **Enable system tray reading controls for this session** creates a tray menu\n  for that exact reader: Show, Read, Pause or resume, Stop, and Close. The\n  adjacent **Minimize reader with tray controls** button becomes available only\n  while its tray icon is installed. Show restores the same reader window.\n- **Enable global reading keys for this session** registers the following\n  Windows keys. A conflicting registration is refused and any keys admitted\n  for that failed attempt are released; an existing application's key is not\n  replaced.\n\n| Global key | Current-reader action |\n| --- | --- |\n| Ctrl+Alt+F8 | Show the current reader |\n| Ctrl+Alt+F9 | Read the selected range with the explicitly selected voice |\n| Ctrl+Alt+F10 | Pause or resume current playback |\n| Ctrl+Alt+F11 | Stop current reading and release its audio |\n\nF12 is not used because [Windows reserves it for a debugger](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey).\nGlobal keys do not\nselect a replacement voice or start reading when enabled. Read and resume keep\nthe reader's current source checks. Show, Pause, Stop, Close, and disabling\nowned controls remain usable to recover or stop the current window after\nsource access changes; resuming from Pause still requires the existing source\ncheck. Closing or destroying the reader revokes its callbacks and releases only\nthe hotkeys and tray control that it owns. These options are session-only and\ndo not change the ordinary application shortcut map.\n\n## Explicit voice favorites and language defaults\n\nAfter refreshing the current local voice list, use these four native actions:\n\n- **Add selected voice to favorites** marks the current voice; the same button\n  becomes **Remove selected voice from favorites** for an existing favorite.\n- **Save selected voice for this language** stores the current, available voice\n  identity for the language code shown in the reader.\n- **Use saved voice for this language** selects only an unchanged, currently\n  available match. A missing or changed voice is reported; no substitute is\n  chosen.\n- **Clear saved voice for this language** removes that explicit language choice.\n\nRefreshing the voice list may select your previously saved matching language\nvoice, but never starts speech. A saved preference does not install an engine,\ngrant voice-cloning consent, or authorize a remote service. Explicit favorite\nor language-default edits use the current library's guarded preference writer;\ntemporary clipboard text and its cursor are not included. Unused preferences\nkeep the previous saved format. Explicit preferences use\n**carr-live-reading/2**, and complete backup restores them as passive settings:\nrestoring them does not activate a voice or start playback.\n\nThe separate native desktop-control probe,\n**windows_live_desktop_controls_smoke.py**, exercises the current desktop,\ntemporary input modal, actual Unicode clipboard, native hotkey registration and\ntray APIs, and selected SAPI PCM preparation. Its command events are automated;\nphysical keyboard use, listening, and manual NVDA remain separate\nqualification. The existing live-reader probe and its original checks remain\nrequired.\n\n## Executed acceptance and remaining qualification\n\nIn earlier acceptance, before the current additions, a focused Linux/Python\n3.12.14 run passed all 80 cases in",
+          "oldCount": 3,
+          "newCount": 96
+        },
+        {
+          "oldLine": 122,
+          "newLine": 215,
+          "old": "tests do not qualify real local voices or an audio device.",
+          "new": "tests do not qualify real local voices or an audio device. These historical\nresults do not qualify the current additions; use the exact composed commit's\nActions results and receiving records for current acceptance.",
+          "oldCount": 1,
+          "newCount": 3
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "preimage": "564b5ef66f737608b061e796f75ee660ae7fff02",
+      "result": "273dda103df8858c40c0b68b027a12c06f742ce0",
+      "hunks": [
+        {
+          "oldLine": 129,
+          "newLine": 129,
+          "old": "",
+          "new": "def _native_window_current(window, identity):\n    if window is None:\n        return identity is None\n    try:\n        return window.GetId() == identity and not window.IsBeingDeleted()\n    except (RuntimeError, ReferenceError):\n        return False\n\n",
+          "oldCount": 0,
+          "newCount": 9
+        },
+        {
+          "oldLine": 155,
+          "newLine": 164,
+          "old": "    try:\n        if dialog.ShowModal() != wx.ID_OK:",
+          "new": "    dialog_identity = dialog.GetId()\n    parent_identity = parent.GetId() if parent is not None else None\n    def current_owner():\n        return (_native_window_current(dialog, dialog_identity)\n                and _native_window_current(parent, parent_identity))\n    try:\n        if dialog.ShowModal() != wx.ID_OK or not current_owner():",
+          "oldCount": 2,
+          "newCount": 7
+        },
+        {
+          "oldLine": 160,
+          "newLine": 174,
+          "old": "    finally:\n        dialog.Destroy()",
+          "new": "    except (RuntimeError, ReferenceError):\n        if not current_owner():\n            return None\n        raise\n    finally:\n        if _native_window_current(dialog, dialog_identity):\n            dialog.Destroy()",
+          "oldCount": 2,
+          "newCount": 7
+        },
+        {
+          "oldLine": 214,
+          "newLine": 233,
+          "old": "    try:\n        if dialog.ShowModal() != wx.ID_OK:",
+          "new": "    dialog_identity = dialog.GetId()\n    parent_identity = parent.GetId() if parent is not None else None\n    def current_owner():\n        return (_native_window_current(dialog, dialog_identity)\n                and _native_window_current(parent, parent_identity))\n    try:\n        if dialog.ShowModal() != wx.ID_OK or not current_owner():",
+          "oldCount": 2,
+          "newCount": 7
+        },
+        {
+          "oldLine": 227,
+          "newLine": 251,
+          "old": "    finally:\n        dialog.Destroy()",
+          "new": "    except (RuntimeError, ReferenceError):\n        if not current_owner():\n            return None\n        raise\n    finally:\n        if _native_window_current(dialog, dialog_identity):\n            dialog.Destroy()",
+          "oldCount": 2,
+          "newCount": 7
+        },
+        {
+          "oldLine": 328,
+          "newLine": 357,
+          "old": "                if result is not None:\n                    editor.set_route(role, result.route, result.stem_channels, result.pan)",
+          "new": "                if result is None:\n                    return\n                editor.set_route(role, result.route, result.stem_channels, result.pan)",
+          "oldCount": 2,
+          "newCount": 3
+        },
+        {
+          "oldLine": 333,
+          "newLine": 363,
+          "old": "                if result is not None:\n                    editor.set_scene_mix(scene.id, result[0])\n                    editor.set_music(scene.id, result[1])",
+          "new": "                if result is None:\n                    return\n                editor.set_scene_mix(scene.id, result[0])\n                editor.set_music(scene.id, result[1])",
+          "oldCount": 3,
+          "newCount": 4
+        },
+        {
+          "oldLine": 467,
+          "newLine": 498,
+          "old": "",
+          "new": "    dialog_identity = dialog.GetId()\n    parent_identity = parent.GetId() if parent is not None else None\n    def current_owner():\n        return (_native_window_current(dialog, dialog_identity)\n                and _native_window_current(parent, parent_identity))",
+          "oldCount": 0,
+          "newCount": 5
+        },
+        {
+          "oldLine": 471,
+          "newLine": 507,
+          "old": "        return accepted if dialog.ShowModal() == wx.ID_OK else None\n    finally:\n        dialog.Destroy()",
+          "new": "        return accepted if dialog.ShowModal() == wx.ID_OK and current_owner() else None\n    except (RuntimeError, ReferenceError):\n        if not current_owner():\n            return None\n        raise\n    finally:\n        if _native_window_current(dialog, dialog_identity):\n            dialog.Destroy()",
+          "oldCount": 3,
+          "newCount": 8
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "preimage": "8c147a0b3ae62088de79094e61b7fbf0db768a31",
+      "result": "34e29ab4a158428f9bdba6a0fc39b60de4a5e040",
+      "hunks": [
+        {
+          "oldLine": 260,
+          "newLine": 260,
+          "old": "",
+          "new": "@pytest.mark.parametrize('kind', ['routing', 'music'])\n@pytest.mark.parametrize('outcome', ['accept', 'child-destroy', 'parent-destroy',\n                                     'deleted-peer-error', 'live-error'])\ndef test_new_native_modal_uses_only_live_captured_owner_and_preserves_unrelated_errors(\n        monkeypatch, kind, outcome):\n    \"\"\"Deleted-peer model; the Windows probe separately performs actual Destroy.\"\"\"\n    import sys\n    from carr_library.audio.models import Role, Scene, Pause\n\n    windows, invalid_reads = [], []\n    failure = RuntimeError('specific native modal failure')\n\n    class Window:\n        serial = 0\n        def __init__(self, parent=None, *, value='', choices=(), **options):\n            Window.serial += 1\n            self.identity, self.parent = Window.serial, parent\n            self.children, self.deleted, self.destroy_calls = [], False, 0\n            self.value, self.choices, self.selection = value, list(choices), 0\n            if parent is not None:\n                parent.children.append(self)\n        def GetId(self):\n            if self.deleted:\n                raise RuntimeError('wrapped native peer has been deleted')\n            return self.identity\n        def IsBeingDeleted(self):\n            return self.deleted\n        def _close(self):\n            self.deleted = True\n            for child in self.children:\n                child._close()\n        def Destroy(self):\n            if self.deleted:\n                raise AssertionError('Destroyed native peer was destroyed a second time')\n            self.destroy_calls += 1\n            self._close()\n        def _read(self):\n            if self.deleted:\n                invalid_reads.append(self.identity)\n                raise AssertionError('Deleted native control was read')\n        def SetName(self, value):\n            self.name = value\n        def SetSelection(self, value):\n            self.selection = value\n        def GetSelection(self):\n            self._read()\n            return self.selection\n        def GetStringSelection(self):\n            self._read()\n            return self.choices[self.selection]\n        def GetValue(self):\n            self._read()\n            return self.value\n        def Enable(self, value):\n            self.enabled = value\n        def Bind(self, *args):\n            pass\n        def SetSizerAndFit(self, layout):\n            pass\n        def CreateSeparatedButtonSizer(self, flags):\n            return object()\n\n    class Dialog(Window):\n        def __init__(self, *args, **kwargs):\n            super().__init__(*args, **kwargs)\n            windows.append(self)\n        def ShowModal(self):\n            if outcome == 'parent-destroy':\n                self.parent.Destroy()\n            elif outcome in ('child-destroy', 'deleted-peer-error'):\n                self.Destroy()\n            if outcome in ('deleted-peer-error', 'live-error'):\n                raise failure\n            return 1\n\n    class Choice(Window):\n        pass\n\n    class Sizer:\n        def __init__(self, *args, **kwargs):\n            pass\n        def Add(self, *args, **kwargs):\n            pass\n        def AddGrowableCol(self, *args):\n            pass\n\n    fake = SimpleNamespace(Dialog=Dialog, Choice=Choice, TextCtrl=Window, StaticText=Window,\n        BoxSizer=Sizer, FlexGridSizer=Sizer, DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2,\n        VERTICAL=1, EXPAND=2, ALL=4, ALIGN_CENTER_VERTICAL=8, OK=16, CANCEL=32,\n        ID_OK=1, EVT_CHOICE=object())\n    monkeypatch.setitem(sys.modules, 'wx', fake)\n    parent = Window()\n    def invoke():\n        if kind == 'routing':\n            return audio_effects.edit_role_routing(parent, Role('Narrator'), ('stereo', 2, 0))\n        return audio_effects.edit_scene_music(parent, Scene('scene-1', 'Exact scene', (Pause('pause-1', .1),)), 1, None)\n    if outcome == 'live-error':\n        with pytest.raises(RuntimeError) as raised:\n            invoke()\n        assert raised.value is failure\n    else:\n        result = invoke()\n        if outcome == 'accept':\n            if kind == 'routing':\n                assert result == Role('Narrator')\n            else:\n                assert result == (1, None)\n        else:\n            assert result is None\n    assert invalid_reads == []\n    assert len(windows) == 1 and windows[0].deleted\n    assert windows[0].destroy_calls == (0 if outcome == 'parent-destroy' else 1)\n    assert parent.deleted == (outcome == 'parent-destroy')\n",
+          "oldCount": 0,
+          "newCount": 114
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "preimage": "dd560644fa8a44a9e90531b3ca8e98f2952999a5",
+      "result": "8112763f0961a75b776c658fb8a200d2a096951e",
+      "hunks": [
+        {
+          "oldLine": 419,
+          "newLine": 419,
+          "old": "",
+          "new": "def drive_extension_destruction(wx, audio_effects, frame, check, *, private_root):\n    \"\"\"Destroy actual nested children/parents through the current editor buttons.\"\"\"\n    from carr_library.audio.effect_editing import RoleEffectEditor\n\n    def visit(kind, target):\n        source = 'Narrator: Exact lifecycle source.'\n        editor = RoleEffectEditor(source)\n        owners, captured, destroyed, failures, timers = [], [], [], [], []\n        active = [True]\n        deadline = monotonic() + 15\n        loop = wx.GUIEventLoop()\n\n        def press(button):\n            assert isinstance(button, wx.Button) and button.IsEnabled()\n            event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())\n            event.SetEventObject(button)\n            assert button.GetEventHandler().ProcessEvent(event)\n\n        def close_modal():\n            if not active[0]:\n                return\n            try:\n                owner, owner_id = owners[0]\n                title = ('Role routing and stem channels' if kind == 'routing'\n                         else 'Scene mix and music directions')\n                dialogs = [window for window in wx.GetTopLevelWindows()\n                    if isinstance(window, wx.Dialog) and window.GetParent() is owner\n                    and window.GetTitle() == title and window.IsModal()]\n                if len(dialogs) != 1:\n                    raise AssertionError('The exact new extension modal is not uniquely owned.')\n                child = dialogs[0]\n                identity = child.GetId()\n                captured.append((child, identity))\n                def on_destroy(event):\n                    if event.GetId() == identity:\n                        destroyed.append(identity)\n                    event.Skip()\n                child.Bind(wx.EVT_WINDOW_DESTROY, on_destroy)\n                (child if target == 'child' else owner).Destroy()\n            except BaseException:\n                failures.append(traceback.format_exc())\n                if owners:\n                    owner, owner_id = owners[0]\n                    for window in wx.GetTopLevelWindows():\n                        if (isinstance(window, wx.Dialog) and window.IsModal()\n                                and (window is owner or window.GetParent() is owner)):\n                            window.EndModal(wx.ID_CANCEL)\n\n        def ready(owner, fields, buttons, status):\n            if not active[0]:\n                return\n            try:\n                identity = owner.GetId()\n                owners.append((owner, identity))\n                if kind == 'music':\n                    fields['role'].SetSelection(editor.targets.index(('scene', editor.plan.scenes[0].id)))\n                    event = wx.CommandEvent(wx.EVT_CHOICE.typeId, fields['role'].GetId())\n                    event.SetEventObject(fields['role'])\n                    assert fields['role'].GetEventHandler().ProcessEvent(event)\n                wx.CallAfter(close_modal)\n                press(buttons['routing' if kind == 'routing' else 'scene_music'])\n                if audio_effects._native_window_current(owner, identity) and owner.IsModal():\n                    owner.EndModal(wx.ID_CANCEL)\n            except BaseException:\n                failures.append(traceback.format_exc())\n                if owners:\n                    owner, identity = owners[0]\n                    if audio_effects._native_window_current(owner, identity) and owner.IsModal():\n                        owner.EndModal(wx.ID_CANCEL)\n\n        def poll_destroy():\n            if not active[0]:\n                return\n            if destroyed or failures:\n                if loop.IsRunning():\n                    loop.Exit()\n            elif monotonic() >= deadline:\n                failures.append('Native extension destruction did not complete within 15 seconds.')\n                if loop.IsRunning():\n                    loop.Exit()\n            else:\n                # Existing task-view acceptance uses the same real idle pass\n                # to acknowledge pending top-level native deletion.\n                loop.ProcessIdle()\n                timers.append(wx.CallLater(10, poll_destroy))\n\n        try:\n            result = audio_effects.show_effect_editor(\n                frame, editor, private_root=private_root, on_ready=ready)\n            if not destroyed and not failures:\n                timers.append(wx.CallLater(1, poll_destroy))\n                loop.Run()\n            if failures:\n                raise AssertionError(failures[0])\n            check('native ' + kind + ' ' + target + ' Destroy revokes accepted values',\n                  result is None and editor.script() == source and len(owners) == 1\n                  and len(captured) == 1 and destroyed == [captured[0][1]])\n        finally:\n            active[0] = False\n            for timer in timers:\n                timer.Stop()\n            for window, identity in (*captured, *owners):\n                if audio_effects._native_window_current(window, identity):\n                    window.Destroy()\n\n    for kind in ('routing', 'music'):\n        for target in ('child', 'parent'):\n            visit(kind, target)\n\n",
+          "oldCount": 0,
+          "newCount": 110
+        },
+        {
+          "oldLine": 636,
+          "newLine": 746,
+          "old": "",
+          "new": "            drive_extension_destruction(wx, audio_effects, frame, check, private_root=private)",
+          "oldCount": 0,
+          "newCount": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "preimage": "dd98284e5e20e46577e1975dcc879ee78b86c96d",
+      "result": "b08a110f2b68fa8d271b3a44922650eb6359ced8",
+      "hunks": [
+        {
+          "oldLine": 99,
+          "newLine": 99,
+          "old": "                    check('all ten live reading actions are native and named', len(window.controls) == 10",
+          "new": "                    check('all fourteen live reading and preference actions are native and named',\n                          set(window.controls) == {'voices', 'read', 'prepare', 'play', 'pause', 'stop',\n                              'seek', 'resume', 'where', 'close', 'favorite', 'voice_default',\n                              'use_voice_default', 'clear_voice_default'}",
+          "oldCount": 1,
+          "newCount": 4
+        }
+      ]
+    }
+  ],
+  "algorithm": "Apply counted hunks in reverse order: replace newCount lines at newLine-1 with oldCount old lines. All inverses independently reconstruct the complete preimage."
+}

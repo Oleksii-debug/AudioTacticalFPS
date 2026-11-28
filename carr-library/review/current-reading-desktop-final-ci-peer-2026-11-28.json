@@ -1,0 +1,87 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "voice_reading",
+  "tree": "47b74aeaba8fc401723570a248323d70e45c016d",
+  "supersedes": {
+    "tree": "5f9fcd763634e7bf2718f0fd2be23832754f48cc",
+    "blob": "5db96224332141504e59ebcf8fdc24992fb1edca"
+  },
+  "native_source": {
+    "tree": "e8212db2ed7e37baabf93a4849f2c3021f5fa4c5",
+    "blob": "19b6b2f075b4a4ff49b3d4320c97a9e5cb624b7d",
+    "independent_peer_blob": "4aed886ca3a838ee03be3031869dcf678c473a3b",
+    "status": "CLEAR"
+  },
+  "rows": [
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "git_blob": "02cac299a80abd395dbb2fded0dfd8ff1b2821d6",
+      "sha256": "43efd5021ca4385799fc3f668dbb9f28a84757ca4d091406a377d35efe6afef4",
+      "bytes": 17211
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "git_blob": "5b06534e26884290fd5281113a91dea9dc2f39f7",
+      "sha256": "6c7df67af971b8ed92bce1d7b63c261250815b7aa47b9ea5d2d257a50609d804",
+      "bytes": 25215
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "git_blob": "7569fa9b75175f992a62ce36b1510a8366707248",
+      "sha256": "93d530cd6290c7b3a5c9119f2ddadc3ae6200bcd2858af34a804466ae448670e",
+      "bytes": 16700
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "git_blob": "d7457145ed0f1c60c1b804724c8c6444d46c85b6",
+      "sha256": "24aefcbc37e687c116ed2c7c5058fbf3716b70a25a1542e44a09cbac7ec038f1",
+      "bytes": 154381
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "git_blob": "50d16ef14cc1b349c340b7d2027cd8e8757bc40e",
+      "sha256": "aac73a3589c72d392c1ef76398a378aaf7c22d6d5c01341ee8141594d71a5bd3",
+      "bytes": 3320
+    }
+  ],
+  "inverse": [
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "blob": "02cac299a80abd395dbb2fded0dfd8ff1b2821d6",
+      "added_cleanup_predicates": 1,
+      "exact_inverse": true,
+      "hunks": 1
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "blob": "5b06534e26884290fd5281113a91dea9dc2f39f7",
+      "added_cleanup_predicates": 1,
+      "exact_inverse": true,
+      "hunks": 1
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "blob": "7569fa9b75175f992a62ce36b1510a8366707248",
+      "added_cleanup_predicates": 0,
+      "exact_inverse": true,
+      "hunks": 0
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "blob": "d7457145ed0f1c60c1b804724c8c6444d46c85b6",
+      "added_cleanup_predicates": 2,
+      "exact_inverse": true,
+      "hunks": 2
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "blob": "50d16ef14cc1b349c340b7d2027cd8e8757bc40e",
+      "added_cleanup_predicates": 0,
+      "exact_inverse": true,
+      "hunks": 0
+    }
+  ],
+  "finding": "Removing exactly four added cleanup==QUIESCENT predicates recovers every previously reviewed 996b byte. All CLI/schema/origin/35 unique checks/eight module keys/metrics/API flags, selectors and old timeouts remain as reviewed. The separately held native failure cleanup is now corrected and independently source-reviewed. No pending source blocker remains in this bounded CI/native scope.",
+  "execution": "NOT_RUN"
+}

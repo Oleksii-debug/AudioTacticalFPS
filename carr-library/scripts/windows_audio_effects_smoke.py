@@ -416,6 +416,116 @@ def drive_extensions(wx, show_editor, frame, editor, *, private_root, check):
             timer.Stop()
 
 
+def drive_extension_destruction(wx, audio_effects, frame, check, *, private_root):
+    """Destroy actual nested children/parents through the current editor buttons."""
+    from carr_library.audio.effect_editing import RoleEffectEditor
+
+    def visit(kind, target):
+        source = 'Narrator: Exact lifecycle source.'
+        editor = RoleEffectEditor(source)
+        owners, captured, destroyed, failures, timers = [], [], [], [], []
+        active = [True]
+        deadline = monotonic() + 15
+        loop = wx.GUIEventLoop()
+
+        def press(button):
+            assert isinstance(button, wx.Button) and button.IsEnabled()
+            event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+            event.SetEventObject(button)
+            assert button.GetEventHandler().ProcessEvent(event)
+
+        def close_modal():
+            if not active[0]:
+                return
+            try:
+                owner, owner_id = owners[0]
+                title = ('Role routing and stem channels' if kind == 'routing'
+                         else 'Scene mix and music directions')
+                dialogs = [window for window in wx.GetTopLevelWindows()
+                    if isinstance(window, wx.Dialog) and window.GetParent() is owner
+                    and window.GetTitle() == title and window.IsModal()]
+                if len(dialogs) != 1:
+                    raise AssertionError('The exact new extension modal is not uniquely owned.')
+                child = dialogs[0]
+                identity = child.GetId()
+                captured.append((child, identity))
+                def on_destroy(event):
+                    if event.GetId() == identity:
+                        destroyed.append(identity)
+                    event.Skip()
+                child.Bind(wx.EVT_WINDOW_DESTROY, on_destroy)
+                (child if target == 'child' else owner).Destroy()
+            except BaseException:
+                failures.append(traceback.format_exc())
+                if owners:
+                    owner, owner_id = owners[0]
+                    for window in wx.GetTopLevelWindows():
+                        if (isinstance(window, wx.Dialog) and window.IsModal()
+                                and (window is owner or window.GetParent() is owner)):
+                            window.EndModal(wx.ID_CANCEL)
+
+        def ready(owner, fields, buttons, status):
+            if not active[0]:
+                return
+            try:
+                identity = owner.GetId()
+                owners.append((owner, identity))
+                if kind == 'music':
+                    fields['role'].SetSelection(editor.targets.index(('scene', editor.plan.scenes[0].id)))
+                    event = wx.CommandEvent(wx.EVT_CHOICE.typeId, fields['role'].GetId())
+                    event.SetEventObject(fields['role'])
+                    assert fields['role'].GetEventHandler().ProcessEvent(event)
+                wx.CallAfter(close_modal)
+                press(buttons['routing' if kind == 'routing' else 'scene_music'])
+                if audio_effects._native_window_current(owner, identity) and owner.IsModal():
+                    owner.EndModal(wx.ID_CANCEL)
+            except BaseException:
+                failures.append(traceback.format_exc())
+                if owners:
+                    owner, identity = owners[0]
+                    if audio_effects._native_window_current(owner, identity) and owner.IsModal():
+                        owner.EndModal(wx.ID_CANCEL)
+
+        def poll_destroy():
+            if not active[0]:
+                return
+            if destroyed or failures:
+                if loop.IsRunning():
+                    loop.Exit()
+            elif monotonic() >= deadline:
+                failures.append('Native extension destruction did not complete within 15 seconds.')
+                if loop.IsRunning():
+                    loop.Exit()
+            else:
+                # Existing task-view acceptance uses the same real idle pass
+                # to acknowledge pending top-level native deletion.
+                loop.ProcessIdle()
+                timers.append(wx.CallLater(10, poll_destroy))
+
+        try:
+            result = audio_effects.show_effect_editor(
+                frame, editor, private_root=private_root, on_ready=ready)
+            if not destroyed and not failures:
+                timers.append(wx.CallLater(1, poll_destroy))
+                loop.Run()
+            if failures:
+                raise AssertionError(failures[0])
+            check('native ' + kind + ' ' + target + ' Destroy revokes accepted values',
+                  result is None and editor.script() == source and len(owners) == 1
+                  and len(captured) == 1 and destroyed == [captured[0][1]])
+        finally:
+            active[0] = False
+            for timer in timers:
+                timer.Stop()
+            for window, identity in (*captured, *owners):
+                if audio_effects._native_window_current(window, identity):
+                    window.Destroy()
+
+    for kind in ('routing', 'music'):
+        for target in ('child', 'parent'):
+            visit(kind, target)
+
+
 def run_native():
     from carr_library.native_runtime import activate_bundled_runtime
     native_handle = activate_bundled_runtime()
@@ -633,6 +743,7 @@ def run_native():
             extension = RoleEffectEditor('[role Ірина voice=fixture:local]\n# First\nІрина: Exact source.\n# Next\nNarrator: Other source.')
             drive_extensions(wx, audio_effects.show_effect_editor, frame, extension,
                              private_root=private, check=check)
+            drive_extension_destruction(wx, audio_effects, frame, check, private_root=private)
         check('no native callback failed', not errors)
         print(json.dumps(dict(status='PASS', checks=len(checks), wx=wx.version(),
                               native_controls='PASS', typed_parameters='PASS', cancellation='PASS',

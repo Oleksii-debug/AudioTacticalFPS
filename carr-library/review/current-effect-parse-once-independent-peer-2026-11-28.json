@@ -1,0 +1,31 @@
+{
+  "schema": "carr-source-peer/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "reviewer": "audio_render",
+  "candidate_tree": "92536254aad26cf940f2e8064a50006729c421f7",
+  "base_head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/effect_editing.py",
+      "blob": "2289eb51ef6d40a7dd916487e6e087eae16eda71",
+      "sha256": "c9c4109861136bf9d0d1b9d603de31c9b92d681b7944d799b1414452e1c9986e",
+      "base_blob": "ad800c8d88fa90b35728eaa1dd630337f8d7f582",
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_effect_editing.py",
+      "blob": "ce5b3f02d2743427262a5cb518535adcdb6b29e7",
+      "sha256": "6ac839c0662b35281ae4f229d5fd57038354a5d270f374053512037be841f07c",
+      "base_blob": "19a840fea7ec19f4f03b284f1ae21cb22c4fe808",
+      "inverse_exact": true,
+      "old_file_prefix": true
+    }
+  ],
+  "findings": [
+    "Typed Role/Scene replacement validation is preserved before the new unchanged-extension return.",
+    "Actual extension changes retain previous parsing/range/rewrite/full-plan equality behavior.",
+    "The complete old 43-case test file remains an exact prefix; four additive cases retain parse-count and typed-invalid-state coverage.",
+    "No product deadline, native ownership, saved format or execution gate changes."
+  ]
+}

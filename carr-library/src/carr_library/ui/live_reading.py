@@ -95,10 +95,15 @@ def validate_input(text, cursor, selection, location, source_loader, ordinal, to
 class LiveReadingDialog:
     def __init__(self, parent, root, text, *, title='Read aloud', cursor=0, selection=None,
                  location=None, guard=lambda: None, source_loader=None, ordinal=1, total=1,
-                 registry=None, on_ready=None):
+                 registry=None, on_ready=None, remember_position=True):
         validate_input(text, cursor, selection, location, source_loader, ordinal, total)
         if not callable(guard) or on_ready is not None and not callable(on_ready):
             raise ValueError('A valid reader owner is required.')
+        if (type(remember_position) is not bool or not remember_position
+                and (location is not None or source_loader is not None)):
+            raise ValueError('Ephemeral text cannot inherit a book source or saved position.')
+        self.remember_position = remember_position
+        self.desktop_controls = None
         self.root = checked_directory(Path(root).absolute())
         guard()
         import wx
@@ -111,6 +116,7 @@ class LiveReadingDialog:
         self.dialog = wx.Dialog(parent, title='Read aloud — ' + title,
                                 size=(920, 780), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.dialog.SetName('Live source reading')
+        self.dialog_id = self.dialog.GetId()
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='live-reading')
         self.cancelled = threading.Event()
         self.future = self.session = self.media_request = None
@@ -215,11 +221,15 @@ class LiveReadingDialog:
         self.dialog.SetSizer(layout)
         self.dialog.SetEscapeId(wx.ID_CLOSE)
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
+        self.dialog.Bind(wx.EVT_WINDOW_DESTROY, self._native_destroyed)
         self.voice.Bind(wx.EVT_CHOICE, self._voice_controls)
         self.timer = wx.Timer(self.dialog)
         self.dialog.Bind(wx.EVT_TIMER, self.tick, self.timer)
         self.timer.Start(100)
         try:
+            from .live_desktop_controls import LiveDesktopControls
+            self.desktop_controls = LiveDesktopControls(self, row)
+            self.dialog.Layout()
             self._select(selection or (cursor, cursor))
             from .reader_appearance import ReaderAppearance
             self.appearance = ReaderAppearance(self.dialog, self.text, self.root,
@@ -227,12 +237,15 @@ class LiveReadingDialog:
             if self.appearance.notice:
                 self._say(self.appearance.notice)
         except BaseException:
+            if self.desktop_controls is not None:
+                self.desktop_controls.close()
             if self.appearance is not None:
                 self.appearance.close()
             self.timer.Stop()
             self.player.close()
             self.unregister_player()
             self.executor.shutdown(wait=False, cancel_futures=True)
+            self.closed = True
             self.dialog.Destroy()
             raise
         self._enable()
@@ -283,7 +296,7 @@ class LiveReadingDialog:
             self.appearance.show()
 
     def _say(self, message):
-        if not self.closed:
+        if not self.closed and not getattr(self, 'destroyed', False):
             self.status.ChangeValue(str(message))
 
     def _error(self, error):
@@ -291,6 +304,8 @@ class LiveReadingDialog:
         self._enable()
 
     def _select(self, selected):
+        if getattr(self, 'destroyed', False):
+            return
         first, last = selected
         self.text.SetSelection(native_offset(self.text, self.source, first),
                                native_offset(self.text, self.source, last))
@@ -307,7 +322,7 @@ class LiveReadingDialog:
                 raise ValueError('The source changed during live reading. Reopen it explicitly.')
 
     def _enable(self):
-        if self.closed:
+        if self.closed or getattr(self, 'destroyed', False):
             return
         idle = self.future is None and self.session is None and not self.close_pending
         for control in (self.voice, self.language, self.rate, self.pitch, self.volume, self.mode,
@@ -317,6 +332,8 @@ class LiveReadingDialog:
             control.Enable(idle)
         for key in ('voices', 'read', 'prepare', 'resume'):
             self.controls[key].Enable(idle)
+        if not getattr(self, 'remember_position', True):
+            self.controls['resume'].Disable()
         for key in ('favorite', 'voice_default', 'use_voice_default', 'clear_voice_default'):
             if key in self.controls:
                 self.controls[key].Enable(idle)
@@ -381,6 +398,8 @@ class LiveReadingDialog:
             self.guard()
             return voices, devices, preferences
         def discovered(result):
+            if self.close_pending or getattr(self, 'destroyed', False):
+                return
             self.guard()
             self.voice_rows = list(result[0])
             self.voice_preferences = result[2]
@@ -449,6 +468,8 @@ class LiveReadingDialog:
                                if action == 'favorite' else preferences.for_language(language, selected))
                 return store.save_preferences(updated, expected=preferences, guard=checked)
             def saved(preferences):
+                if self.close_pending or getattr(self, 'destroyed', False):
+                    return
                 self.guard()
                 self.voice_preferences = preferences
                 self._show_voice_preferences(selected.id if selected is not None else None)
@@ -506,7 +527,8 @@ class LiveReadingDialog:
                                      registry=self.registry, guard=self.guard, location=self.location,
                                      validate_source=self._source_guard,
                                      playback_controls=controls, playback_budget=budget,
-                                      following_section=self.through_book and self.ordinal < self.total)
+                                      following_section=self.through_book and self.ordinal < self.total,
+                                     remember_position=getattr(self, 'remember_position', True))
         self.auto_advance = play
         self._prepare(play)
 
@@ -556,7 +578,9 @@ class LiveReadingDialog:
             if self.through_book and following <= self.total and not self.close_pending:
                 self._load_page(following, settings, True)
             else:
-                self._say('Selected reading completed. The exact completed text cursor was saved.')
+                self._say('Selected reading completed. The exact completed text cursor was saved.'
+                          if getattr(self, 'remember_position', True) else
+                          'Selected reading completed. This temporary text and cursor were not saved.')
         self._work(finish, finished)
 
     def play(self, event=None):
@@ -639,6 +663,9 @@ class LiveReadingDialog:
             self._error(exc)
 
     def restore_cursor(self, event=None):
+        if not getattr(self, 'remember_position', True):
+            self._say('Temporary manual or clipboard text has no saved cursor history.')
+            return
         text, location = self.source, self.location
         self.cancelled.clear()
         def load():
@@ -736,6 +763,8 @@ class LiveReadingDialog:
     def close(self, event=None):
         if self.closed:
             return
+        if getattr(self, 'desktop_controls', None) is not None:
+            self.warning = self.desktop_controls.close() or self.warning
         self.close_pending = True
         self.stop()
 
@@ -746,15 +775,30 @@ class LiveReadingDialog:
             self.paced_view.on_close()
         self.player.close()
         self.unregister_player()
-        self.timer.Stop()
-        if getattr(self, 'appearance', None) is not None:
-            self.appearance.close()
+        if getattr(self, 'desktop_controls', None) is not None:
+            self.warning = self.desktop_controls.close() or self.warning
+        try:
+            self.timer.Stop()
+            if getattr(self, 'appearance', None) is not None:
+                self.appearance.close()
+        except (RuntimeError, ReferenceError):
+            if not getattr(self, 'destroyed', False):
+                raise
         self.closed = True
         self.executor.shutdown(wait=False, cancel_futures=True)
+        if getattr(self, 'destroyed', False):
+            return
         if self.dialog.IsModal():
             self.dialog.EndModal(self.wx.ID_CLOSE)
         elif not self.showing:
             self._destroy()
+
+    def _native_destroyed(self, event):
+        if event.GetId() == self.dialog_id:
+            self.destroyed = True
+            if not self.closed:
+                self.close()
+        event.Skip()
 
     def _destroy(self):
         if not self.destroyed:

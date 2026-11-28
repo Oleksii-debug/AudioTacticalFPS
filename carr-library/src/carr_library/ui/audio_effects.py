@@ -126,6 +126,15 @@ def route_fields(role, route, stem_channels, pan):
     return replace(role, route=route, stem_channels=int(stem_channels), pan=float(pan))
 
 
+def _native_window_current(window, identity):
+    if window is None:
+        return identity is None
+    try:
+        return window.GetId() == identity and not window.IsBeingDeleted()
+    except (RuntimeError, ReferenceError):
+        return False
+
+
 def edit_role_routing(parent, role, current):
     import wx
     dialog = wx.Dialog(parent, title='Role routing and stem channels',
@@ -152,13 +161,23 @@ def edit_role_routing(parent, role, current):
     layout.Add(pan, 0, wx.EXPAND | wx.ALL, 4)
     layout.Add(dialog.CreateSeparatedButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
     dialog.SetSizerAndFit(layout)
+    dialog_identity = dialog.GetId()
+    parent_identity = parent.GetId() if parent is not None else None
+    def current_owner():
+        return (_native_window_current(dialog, dialog_identity)
+                and _native_window_current(parent, parent_identity))
     try:
-        if dialog.ShowModal() != wx.ID_OK:
+        if dialog.ShowModal() != wx.ID_OK or not current_owner():
             return None
         return route_fields(role, fields['route'].GetStringSelection(),
                             fields['stem_channels'].GetStringSelection(), pan.GetValue())
+    except (RuntimeError, ReferenceError):
+        if not current_owner():
+            return None
+        raise
     finally:
-        dialog.Destroy()
+        if _native_window_current(dialog, dialog_identity):
+            dialog.Destroy()
 
 
 def edit_scene_music(parent, scene, mix, cue):
@@ -211,8 +230,13 @@ def edit_scene_music(parent, scene, mix, cue):
     layout.Add(grid, 1, wx.EXPAND | wx.ALL, 8)
     layout.Add(dialog.CreateSeparatedButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
     dialog.SetSizerAndFit(layout)
+    dialog_identity = dialog.GetId()
+    parent_identity = parent.GetId() if parent is not None else None
+    def current_owner():
+        return (_native_window_current(dialog, dialog_identity)
+                and _native_window_current(parent, parent_identity))
     try:
-        if dialog.ShowModal() != wx.ID_OK:
+        if dialog.ShowModal() != wx.ID_OK or not current_owner():
             return None
         selected = selection.GetSelection()
         if selected not in (0, 1, 2):
@@ -224,8 +248,13 @@ def edit_scene_music(parent, scene, mix, cue):
             result = replace(base, direction=music_direction_fields(fields),
                              tempo=int(tempo.GetValue()), gain=float(gain.GetValue()))
         return number(float(mix_control.GetValue()), 0, 1, 'Scene dry/wet mix'), result
+    except (RuntimeError, ReferenceError):
+        if not current_owner():
+            return None
+        raise
     finally:
-        dialog.Destroy()
+        if _native_window_current(dialog, dialog_identity):
+            dialog.Destroy()
 
 
 def show_effect_editor(parent, editor, *, private_root, protect_destination=lambda path: None,
@@ -325,14 +354,16 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
             if action == 'routing':
                 original = next(item for item in editor.plan.roles if item.name == role)
                 result = edit_role_routing(dialog, original, editor.routes[role])
-                if result is not None:
-                    editor.set_route(role, result.route, result.stem_channels, result.pan)
+                if result is None:
+                    return
+                editor.set_route(role, result.route, result.stem_channels, result.pan)
             elif action == 'scene_music':
                 scene = next(item for item in editor.plan.scenes if item.id == role[1])
                 result = edit_scene_music(dialog, scene, editor.scene_mixes[scene.id], editor.scene_music[scene.id])
-                if result is not None:
-                    editor.set_scene_mix(scene.id, result[0])
-                    editor.set_music(scene.id, result[1])
+                if result is None:
+                    return
+                editor.set_scene_mix(scene.id, result[0])
+                editor.set_music(scene.id, result[1])
             elif action == 'add':
                 result = choose_role_effect(dialog, (target_name(role),))
                 if result is None:
@@ -464,13 +495,23 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
     chain.Bind(wx.EVT_LISTBOX, selected)
     refresh()
     role_choice.SetFocus()
+    dialog_identity = dialog.GetId()
+    parent_identity = parent.GetId() if parent is not None else None
+    def current_owner():
+        return (_native_window_current(dialog, dialog_identity)
+                and _native_window_current(parent, parent_identity))
     try:
         if on_ready is not None:
             wx.CallAfter(on_ready, dialog, {'role': role_choice, 'chain': chain,
                 'master_mix': mix, 'preset_name': preset_name, 'preset_preview': preview}, buttons, status)
-        return accepted if dialog.ShowModal() == wx.ID_OK else None
+        return accepted if dialog.ShowModal() == wx.ID_OK and current_owner() else None
+    except (RuntimeError, ReferenceError):
+        if not current_owner():
+            return None
+        raise
     finally:
-        dialog.Destroy()
+        if _native_window_current(dialog, dialog_identity):
+            dialog.Destroy()
 
 
 def effect_reference():

@@ -108,9 +108,102 @@ against the copied immutable database, and restores the bytes without retaining
 links to the old library. Historical positions can be backed up without being
 retargeted to an active revision. Temporary utterance PCM is not a backup input.
 
+## Manual and clipboard text
+
+Choose **Reading → Manual or clipboard text...**. If the current desktop has no
+Reading menu, the same command appears in File. You can type or paste text
+manually, or choose **Paste current clipboard into manual text**. Nothing is
+spoken when this window opens. **Open text in the current reader** opens the
+existing reader; choose a local voice and then **Read aloud** or **Prepare first
+excerpt** there.
+
+This entry is temporary. It does not create a book, an editable reading copy, a
+quotation source, clipboard history, or a saved text cursor. It does not borrow
+the open book's location or reading position. The temporary reader's **Restore
+saved text cursor** action is disabled. Closing the reader releases its
+temporary audio through the same existing speech and playback owners. To keep
+an editable text project deliberately, use **New reading copy** or **Import text
+as a reading copy** instead.
+
+Text is limited to two million Unicode characters. On Windows, explicit
+clipboard capture accepts only Unicode text and checks the native memory-block
+size before copying it. Oversized, malformed, unavailable or busy clipboard
+data is reported without silently truncating it. Capture runs on the existing
+desktop worker. Closing the entry cancels delivery; a Windows clipboard call
+already in progress must finish before its borrowed handle can be released.
+
+**Watch clipboard changes for this session** starts off. Enabling it stages a
+candidate in a separate read-only preview. It does not replace the chosen text,
+open a reader, speak, or save the candidate. Choose **Use the staged clipboard
+candidate** explicitly, then open the reader. Turning watching off revokes
+pending automatic delivery. The setting is not retained after the window
+closes. Manual entry remains available on platforms without Windows clipboard
+capture.
+
+## Session tray and global reading controls
+
+Each reader offers two independent choices, both off initially:
+
+- **Enable system tray reading controls for this session** creates a tray menu
+  for that exact reader: Show, Read, Pause or resume, Stop, and Close. The
+  adjacent **Minimize reader with tray controls** button becomes available only
+  while its tray icon is installed. Show restores the same reader window.
+- **Enable global reading keys for this session** registers the following
+  Windows keys. A conflicting registration is refused and any keys admitted
+  for that failed attempt are released; an existing application's key is not
+  replaced.
+
+| Global key | Current-reader action |
+| --- | --- |
+| Ctrl+Alt+F8 | Show the current reader |
+| Ctrl+Alt+F9 | Read the selected range with the explicitly selected voice |
+| Ctrl+Alt+F10 | Pause or resume current playback |
+| Ctrl+Alt+F11 | Stop current reading and release its audio |
+
+F12 is not used because [Windows reserves it for a debugger](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey).
+Global keys do not
+select a replacement voice or start reading when enabled. Read and resume keep
+the reader's current source checks. Show, Pause, Stop, Close, and disabling
+owned controls remain usable to recover or stop the current window after
+source access changes; resuming from Pause still requires the existing source
+check. Closing or destroying the reader revokes its callbacks and releases only
+the hotkeys and tray control that it owns. These options are session-only and
+do not change the ordinary application shortcut map.
+
+## Explicit voice favorites and language defaults
+
+After refreshing the current local voice list, use these four native actions:
+
+- **Add selected voice to favorites** marks the current voice; the same button
+  becomes **Remove selected voice from favorites** for an existing favorite.
+- **Save selected voice for this language** stores the current, available voice
+  identity for the language code shown in the reader.
+- **Use saved voice for this language** selects only an unchanged, currently
+  available match. A missing or changed voice is reported; no substitute is
+  chosen.
+- **Clear saved voice for this language** removes that explicit language choice.
+
+Refreshing the voice list may select your previously saved matching language
+voice, but never starts speech. A saved preference does not install an engine,
+grant voice-cloning consent, or authorize a remote service. Explicit favorite
+or language-default edits use the current library's guarded preference writer;
+temporary clipboard text and its cursor are not included. Unused preferences
+keep the previous saved format. Explicit preferences use
+**carr-live-reading/2**, and complete backup restores them as passive settings:
+restoring them does not activate a voice or start playback.
+
+The separate native desktop-control probe,
+**windows_live_desktop_controls_smoke.py**, exercises the current desktop,
+temporary input modal, actual Unicode clipboard, native hotkey registration and
+tray APIs, and selected SAPI PCM preparation. Its command events are automated;
+physical keyboard use, listening, and manual NVDA remain separate
+qualification. The existing live-reader probe and its original checks remain
+required.
+
 ## Executed acceptance and remaining qualification
 
-The final focused Linux/Python 3.12.14 run passed all 80 cases in
+In earlier acceptance, before the current additions, a focused Linux/Python
+3.12.14 run passed all 80 cases in
 `tests/reader/test_live_speech.py`, `tests/ui/test_live_reading.py`, and
 `tests/storage/test_live_reading_backup.py`, without skips. It exercised actual
 resource reservations, files, workers, immutable source libraries, full
@@ -119,7 +212,9 @@ boundaries. The prepared-audio handoff tests use actual changed PCM files and
 verify that they cannot advance the completed cursor. An earlier nine-suite
 regression run also passed all 269 cases across reading controls, keybindings,
 draft saving and complete reader/Studio backup. These counts overlap. Those
-tests do not qualify real local voices or an audio device.
+tests do not qualify real local voices or an audio device. These historical
+results do not qualify the current additions; use the exact composed commit's
+Actions results and receiving records for current acceptance.
 
 `scripts/windows_live_reading_smoke.py` is a required installed/native probe in
 the main, audio and full-bundle lanes. It uses actual wx controls and an

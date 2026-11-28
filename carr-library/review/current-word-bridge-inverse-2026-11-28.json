@@ -1,0 +1,148 @@
+{
+  "schema": "carr-exact-inverse/1",
+  "base_commit": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/citations/word_fields.py",
+      "before_git_blob": null,
+      "after_git_blob": "c7bef13cd77e6b5135c8af9b4c8fc103c543de10",
+      "after_sha256": "b33397965580532ca8a7caa439d925c969e4e96d602724dcc13da6aedaa29b3a",
+      "utf8_bytes": 30851,
+      "change": "add",
+      "inverse": "remove only this new path",
+      "hunks": null
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_com.py",
+      "before_git_blob": null,
+      "after_git_blob": "576642b2557bc18113c0c44fda370c9cef22121b",
+      "after_sha256": "bf1c5e6f5a5d42b4beb5d226208450e802900fd9c6fee4cb34e64b4de4f26bc4",
+      "utf8_bytes": 40920,
+      "change": "add",
+      "inverse": "remove only this new path",
+      "hunks": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/worker_lifetime.py",
+      "before_git_blob": null,
+      "after_git_blob": "79dd7644b1b666480888f8565417cab620900466",
+      "after_sha256": "80188e33f0c96992834ef7f3fd2c81060703095087b299df8411595825711298",
+      "utf8_bytes": 6152,
+      "change": "add",
+      "inverse": "remove only this new path",
+      "hunks": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/word_citations.py",
+      "before_git_blob": null,
+      "after_git_blob": "fa38ef3b30e77fad2349d7ded52d2257faa39ecd",
+      "after_sha256": "9df48942d2a0c3e9c637a59815f0ef6041d15d2be20eb9275ef83611b87bbeb4",
+      "utf8_bytes": 28736,
+      "change": "add",
+      "inverse": "remove only this new path",
+      "hunks": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "before_git_blob": "e5a07847826b94f7bd67929bbed02dd3dcbc3e68",
+      "after_git_blob": "b82148f75d5a2f2336d200c98364e349696a0a8e",
+      "after_sha256": "1bd637df43d6267300d1ecf855eb19a61cfda6508fc94da0d39991f75a34884d",
+      "utf8_bytes": 77230,
+      "change": "modify",
+      "inverse": "apply the after-to-before hunks in reverse order",
+      "hunks": [
+        {
+          "before": "The existing scoped panels and wx data-view grid supply the main workflows.\nLong operations run outside the UI thread; focus returns to readable status.\n\"\"\"\nfrom concurrent.futures import ThreadPoolExecutor\nfrom contextlib import contextmanager\nfrom pathlib import Path\nimport threading\n",
+          "after": "The existing scoped panels and wx data-view grid supply the main workflows.\nLong operations run outside the UI thread; focus returns to readable status.\n\"\"\"\nfrom .worker_lifetime import DesktopExecutor\nfrom contextlib import contextmanager\nfrom pathlib import Path\nimport threading\n"
+        },
+        {
+          "before": "        self.trust_controller = trust_controller\n        self.library = library\n        self.remember_data_dir = remember_data_dir\n        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='library')\n        self.cancel_event = threading.Event()\n        self.working = False\n        self._closing = False\n",
+          "after": "        self.trust_controller = trust_controller\n        self.library = library\n        self.remember_data_dir = remember_data_dir\n        self.executor = DesktopExecutor()\n        self.cancel_event = threading.Event()\n        self.working = False\n        self._closing = False\n"
+        },
+        {
+          "before": "        install_research_actions(self)\n        install_source_review_actions(self)\n        install_academic_actions(self)\n        install_academic_comparison_actions(self)\n        install_reading_desk_actions(self)\n        from .ebook_reader import install_ebook_reader\n",
+          "after": "        install_research_actions(self)\n        install_source_review_actions(self)\n        install_academic_actions(self)\n        from .word_citations import install_word_actions\n        install_word_actions(self)\n        install_academic_comparison_actions(self)\n        install_reading_desk_actions(self)\n        from .ebook_reader import install_ebook_reader\n"
+        },
+        {
+          "before": "                event.Veto()\n                self.report('An operation is running. Cancel it or wait before closing.')\n                return\n        super().on_close(event)\n        if not event.GetVeto():\n            self._closing = True\n",
+          "after": "                event.Veto()\n                self.report('An operation is running. Cancel it or wait before closing.')\n                return\n        from .word_citations import defer_worker_close\n        if defer_worker_close(self, event):\n            return\n        super().on_close(event)\n        if not event.GetVeto():\n            self._closing = True\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/fixtures/word_model.py",
+      "before_git_blob": null,
+      "after_git_blob": "3c5632ddf10f20f876649e31b6ffa2229da84a7f",
+      "after_sha256": "823f18fafcb720aca9db1f5fa68850d2cc31af3cb72bff58667df4bfcab90ada",
+      "utf8_bytes": 13541,
+      "change": "add",
+      "inverse": "remove only this new path",
+      "hunks": null
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_fields.py",
+      "before_git_blob": null,
+      "after_git_blob": "240c1cb61654d52cfec999d4b71466b07a44254a",
+      "after_sha256": "2776c8516d693a2be7c33c44caed05af821322c5dbd92f2898290811c39ba6dd",
+      "utf8_bytes": 14595,
+      "change": "add",
+      "inverse": "remove only this new path",
+      "hunks": null
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com.py",
+      "before_git_blob": null,
+      "after_git_blob": "1db7f82e2c660956668a9b48d2f709ac25affbfd",
+      "after_sha256": "7c09328502137e6bb8d167b7b3ff8267ea7d1bd69c0c0bc20e655e108001016f",
+      "utf8_bytes": 26239,
+      "change": "add",
+      "inverse": "remove only this new path",
+      "hunks": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_word_citations.py",
+      "before_git_blob": null,
+      "after_git_blob": "b0898ba78f8688b832fff4bb78361b1a20d8205c",
+      "after_sha256": "9c6a07d54b684c6b79dc5e1e2956542c0b0384bbce1ef23ecd934386f8899046",
+      "utf8_bytes": 16208,
+      "change": "add",
+      "inverse": "remove only this new path",
+      "hunks": null
+    },
+    {
+      "path": "carr-library/tests/ui/test_worker_lifetime.py",
+      "before_git_blob": null,
+      "after_git_blob": "50ec27f9ba2b1b8e861e8d57d68c57ca84ca7a2c",
+      "after_sha256": "f2a2cb357dbdbf3dc0dfc087edd8b585558d48de4935d5d65b5ba459d259b160",
+      "utf8_bytes": 7900,
+      "change": "add",
+      "inverse": "remove only this new path",
+      "hunks": null
+    },
+    {
+      "path": "carr-library/scripts/windows_word_citations_smoke.py",
+      "before_git_blob": null,
+      "after_git_blob": "0dea9e4adfc302ebd5e67a610c48c15990c231a1",
+      "after_sha256": "4ad492eda4e6dbb2c8ee7dbd46a31c1d073d7f88a5bc2e93e2f6327292082f31",
+      "utf8_bytes": 31158,
+      "change": "add",
+      "inverse": "remove only this new path",
+      "hunks": null
+    },
+    {
+      "path": "carr-library/docs/WORD_CITATION_REGENERATION.md",
+      "before_git_blob": "01e6d827c2db4adbfff41cb7976915101f1a8346",
+      "after_git_blob": "ea4e58591853f5418dba743df3ffdeaed606670a",
+      "after_sha256": "87bb04ea153d7dcca2c858bb124f72688ac25b46a3668b9eb17e33bc6115087e",
+      "utf8_bytes": 6373,
+      "change": "modify",
+      "inverse": "apply the after-to-before hunks in reverse order",
+      "hunks": [
+        {
+          "before": "note ordering, changed references, stale styles, source and destination races,\ncancellation, revoked library access, native job wiring and the CLI. Execution\nresults must be read from the matching published commit's Windows evidence.\n",
+          "after": "note ordering, changed references, stale styles, source and destination races,\ncancellation, revoked library access, native job wiring and the CLI. Execution\nresults must be read from the matching published commit's Windows evidence.\n\n\n## Review fields in an already open Word document\n\n**Academic → Review citations in open Word…** is a separate, explicit Windows\naction. Choose an existing working `.docx` outside the private library, open\nthat exact file yourself in desktop Word, and leave it as the active document.\nThe application attaches only to an already running Word instance. It never\nlaunches Word, opens another document, calls Save, closes a document, or quits\nWord. Word's own AutoSave policy remains in effect.\n\nThe optional automation binding is the reviewed Windows `comtypes==1.5.0`\npackage. If the binding or desktop Word is unavailable, the action reports that\ncondition; it does not install or download anything. Preparing the binding\ndoes not attach to Word. Native proxies are created and released on the same\nexisting desktop worker.\n\n1. Choose **Inspect open Word and references**. The result names the selected\n   document and reads the active library's current academic references.\n2. Select insertion, editing one existing CARR field, inserting a bibliography,\n   or regenerating the existing CARR fields. Choose an installed CSL style and\n   locale. An explicit locator needs its own source-review checkbox; changing\n   a choice invalidates the preview.\n3. Choose **Preview Word changes**, read the exact proposed text and document\n   name, then use **Apply reviewed Word changes** and its separate confirmation.\n\nThe adapter uses the current QuickJS/citeproc formatter and library access\nchecks. Its `carr-word-field/2` ADDIN metadata identifies individual CARR fields;\nit does not authorize another library, certify a source quotation, or make a\nhistorical locator review current. Changed source links or retained locators\nrequire a new explicit review. A note style creates native endnotes only with\nsupported continuous Arabic numbering from one. Switching an existing inline\ncitation to a note requires an explicit new citation rather than a style-only\nrefresh.\n\nOrdinary prose, foreign fields and unrelated endnotes are not rewritten. A\ntarget that touches a bookmark, comment or foreign content control is refused.\nBounded before/after checks also retain annotation names and text; the original\nhidden-bookmark listing setting is restored. Read-only/protected documents,\nactive Track Changes, a changed active document/window/cursor, a replaced\nworking file, stale references or revoked library access prevent a stale write.\nThe library's retained original files remain unchanged.\n\n**Cancel Word operation** revokes further work. An already submitted Word write\nstays owned until Word returns; cancellation does not prove that Word undid a\nwrite. If a native call or final verification leaves an uncertain partial result,\ninspect the document and make a fresh preview. The application never replays\nthe mutation automatically or invokes Undo. Closing the review waits\nasynchronously for the same worker's native release. A completed release\nfailure leaves **Retry close** available; forced window destruction does not\nbecome a successful cleanup receipt.\n\nThe native acceptance script distinguishes `--mode modeled` (actual wx controls,\nthe current worker/CSL engine and a synthetic Word object model) from\n`--mode office`. Office mode additionally requires an absolute\n`--expected-document`, `--allow-word-write`, and a 32-character lowercase\nhexadecimal `--fixture-token`. Before its first mutation it requires the exact\nalready-active test document to contain only\n`CARR Word integration TOKEN` followed by its paragraph mark, with no existing\nfields or endnotes. It never creates or opens that document for the operator.\nA modeled result does not qualify real Office behavior, manual keyboard use,\nnative file pickers or NVDA. Read results only from the exact receiving commit.\n"
+        }
+      ]
+    }
+  ]
+}

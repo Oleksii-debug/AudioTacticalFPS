@@ -241,6 +241,29 @@ class NarrationActions:
                 if active[1] is not None:
                     TopicTree(db, active[0])._visible(active[1])
 
+    def live_text(self, event=None):
+        from .audio_effects import _native_window_current
+        identity = self.frame.GetId()
+        try:
+            from .reading_input import show_reading_input
+            from .live_reading import show_live_reader
+            library, active = self._scope()
+            def current():
+                self._guard(library, active)
+            current()
+            text = show_reading_input(self.frame, guard=current)
+            if text is None or not _native_window_current(self.frame, identity):
+                return
+            current()
+            # A temporary source has its own exact text identity. It never
+            # inherits the active book's location, provenance or saved cursor.
+            return show_live_reader(self.frame, library.root, text,
+                title='Temporary manual or clipboard text', guard=current,
+                remember_position=False)
+        except Exception as error:
+            if _native_window_current(self.frame, identity):
+                self.frame.report(f'Temporary reading was not opened: {error}')
+
     def new(self, event=None):
         try:
             from ..reader.narration import NarrationStore, new_project
@@ -292,6 +315,7 @@ def install_productivity_actions(frame):
     def append(menu, label, handler):
         item = menu.Append(wx.ID_ANY, label)
         frame.Bind(wx.EVT_MENU, handler, item)
+        return item
 
     narration = NarrationActions(frame)
     file_menu = wx.Menu()
@@ -309,5 +333,12 @@ def install_productivity_actions(frame):
         append(menu, 'New editable reading copy...', narration.new)
         append(menu, 'Open saved reading copy...', narration.reopen)
 
+    from .command_registry import CommandSpec
+    from .keyboard_settings import register_menu_command
+    input_menu = frame.menu_bar.GetMenu(reading) if reading >= 0 else file_menu
+    input_menu.AppendSeparator()
+    input_item = append(input_menu, 'Manual or clipboard text...', narration.live_text)
+    register_menu_command(frame, CommandSpec('reading.manual_clipboard',
+        'Manual or clipboard text', 'main', ''), input_item)
     frame.narration_actions = narration
     return install_keyboard_settings(frame)

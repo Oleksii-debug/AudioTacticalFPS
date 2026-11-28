@@ -476,3 +476,71 @@ def test_cancel_during_fresh_preference_review_preserves_existing_record(prefere
     assert len(errors) == 1 and isinstance(errors[0], InterruptedError)
     assert SpeechPositionStore(value.root).path.read_bytes() == before
     assert value.player.calls == [] and value.session is None
+
+
+@pytest.mark.parametrize('existing_history', [False, True])
+def test_ephemeral_actual_pcm_completion_never_creates_or_changes_saved_cursor_history(window, existing_history):
+    value, registry, broker, queue, messages, selected, disposed = window
+    value.session.close()
+    store = SpeechPositionStore(value.root)
+    if existing_history:
+        store.remember('An independently opened original source.', 3, SpeechSettings('fixture:voice', 'en'))
+    before = store.path.read_bytes() if store.path.exists() else None
+    session = SpeechSession(value.root, value.source, SpeechSettings('fixture:voice', 'en'),
+        SpeechSelection(0, len(value.source)), registry=registry, broker=broker,
+        remember_position=False)
+    value.session, value.remember_position = session, False
+    try:
+        excerpt = session.render_next()
+        assert excerpt.frames > 0 and excerpt.selection.start == 0
+        value.player.path, value.playing = excerpt.path, True
+        value.tick()
+        drain(value, queue, predicate=lambda current: current.session is None)
+        assert session.cursor == excerpt.selection.end and session.cursor > 0
+        assert not excerpt.path.exists() and broker.snapshot()['leases'] == []
+        assert (store.path.read_bytes() if store.path.exists() else None) == before
+        assert store.load(value.source) is None
+        assert not selected
+        value.restore_cursor()
+        assert value.future is None and 'no saved cursor history' in messages[-1]
+    finally:
+        session.close()
+
+
+def test_ephemeral_session_cannot_borrow_an_actual_book_source_location(tmp_path):
+    from carr_library.application import LibraryApp
+    from carr_library.reader.reading_desk import ReadingDesk
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Synthetic owner')
+    added = app.add_text(workspace, 'Original source', 'Immutable original sentence.')
+    page = ReadingDesk(app, workspace, added['edition']).page(1)
+    with pytest.raises(ValueError, match='Ephemeral'):
+        SpeechSession(app.root, page.raw_text, SpeechSettings('fixture:voice', 'en'),
+            SpeechSelection(0, len(page.raw_text)), location=page.location,
+            remember_position=False)
+    assert not SpeechPositionStore(app.root).path.exists()
+
+
+def test_direct_native_destroy_revokes_desktop_controls_before_actual_worker_cleanup(window):
+    value, registry, broker, queue, messages, selected, disposed = window
+    entered, release = Event(), Event()
+    value.dialog_id = 17
+    revocations, skipped = [], []
+    value.desktop_controls = SimpleNamespace(close=lambda: (revocations.append(True), '')[1])
+    def barrier():
+        entered.set()
+        assert release.wait(5), 'The actual synthesis worker was not released.'
+    registry.hook = barrier
+    session = value.session
+    value._work(session.render_next, lambda result: pytest.fail('Destroyed reader became playable.'))
+    try:
+        assert entered.wait(5)
+        value._native_destroyed(SimpleNamespace(GetId=lambda: 17, Skip=lambda: skipped.append(True)))
+        assert value.destroyed and value.close_pending and not value.closed
+        assert revocations and session.directory.exists() and value.future is not None
+    finally:
+        release.set()
+    drain(value, queue, predicate=lambda current: current.closed)
+    assert value.session is None and not session.directory.exists()
+    assert broker.snapshot()['leases'] == [] and skipped == [True]
+    assert 1 not in disposed and 'destroy' not in disposed

@@ -478,6 +478,27 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         shutil.copyfile(HERE.parent / "docs" / "RUNNING.md", staged / "README.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_UK.txt", staged / "START_UK.txt")
         shutil.copyfile(HERE.parent / "docs" / "START_V3_UK.txt", staged / "START_V3_UK.txt")
+        # Ship the reviewed user guides under the same seal as the application.
+        guide_root = staged / "docs"
+        guide_root.mkdir()
+        for name in (
+                "AUTOMATIC_OCR.md",
+                "LIVE_SOURCE_READING.md",
+                "AUDIO_STUDIO_V3.md",
+                "LOCAL_VOICES_AND_MUSIC.md",
+                "LOCAL_MUSIC_ADAPTERS.md",
+                "REMOTE_SPEECH_TRANSCRIPTION.md",
+                "ACADEMIC_ACQUISITION.md",
+                "WORD_CITATION_REGENERATION.md",
+                "TASKS_AND_RESOURCES.md",
+                "COMPLETE_BACKUP.md",
+                "MANAGED_PLAYBACK_QUEUE.md",
+                "LEGACY_PLAYBACK_QUEUE_MIGRATION.md",
+                "SUPPLIED_TRANSCRIPTION_BACKUP.md",
+                "LOCAL_AUDIO_SETUP.md",
+                "DOCUMENT_FORMATS_V3.md",
+                "CURRENT_COMPLETION_20261128.md"):
+            shutil.copyfile(regular(HERE.parent / "docs" / name), guide_root / name)
         if spelling is not None:
             (staged / "spelling-component.json").write_bytes(spelling["manifest"])
             spelling_notice = staged / "notices" / "spelling"

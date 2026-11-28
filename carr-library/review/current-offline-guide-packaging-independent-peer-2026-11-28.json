@@ -1,0 +1,154 @@
+{
+  "schema": "carr-offline-guides-packaging-independent-peer/1",
+  "verdict": "CLEAR",
+  "scope": "SOURCE_ONLY_NOT_RUN",
+  "base_commit": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "base_tree": "46015d53034281cec029ee38aab8080fd3b87c0e",
+  "reviewed_hold_tree": "654bce3b93b489add6a166b3c501a2be4b6c5b12",
+  "final_docs_tree_reported_by_owner": "ff335e8df2a53b6744558ceb1de13f3c455d4ac1",
+  "reviewed_path": "carr-library/packaging/build_windows_bundle.py",
+  "before_git_blob": "2c25df88854cc0645906349650976fab1304f0b8",
+  "after_git_blob": "a734c3ba230a2eff537b0c85b601fe5fbc4964ff",
+  "exact_delta": {
+    "hunks": 1,
+    "added_lines": 21,
+    "whole_file_forward_and_inverse_exact": true,
+    "changes": [
+      {
+        "before": "        shutil.copyfile(HERE.parent / \"docs\" / \"RUNNING.md\", staged / \"README.txt\")\n        shutil.copyfile(HERE.parent / \"docs\" / \"START_UK.txt\", staged / \"START_UK.txt\")\n        shutil.copyfile(HERE.parent / \"docs\" / \"START_V3_UK.txt\", staged / \"START_V3_UK.txt\")\n        if spelling is not None:\n            (staged / \"spelling-component.json\").write_bytes(spelling[\"manifest\"])\n            spelling_notice = staged / \"notices\" / \"spelling\"\n",
+        "after": "        shutil.copyfile(HERE.parent / \"docs\" / \"RUNNING.md\", staged / \"README.txt\")\n        shutil.copyfile(HERE.parent / \"docs\" / \"START_UK.txt\", staged / \"START_UK.txt\")\n        shutil.copyfile(HERE.parent / \"docs\" / \"START_V3_UK.txt\", staged / \"START_V3_UK.txt\")\n        # Ship the reviewed user guides under the same seal as the application.\n        guide_root = staged / \"docs\"\n        guide_root.mkdir()\n        for name in (\n                \"AUTOMATIC_OCR.md\",\n                \"LIVE_SOURCE_READING.md\",\n                \"AUDIO_STUDIO_V3.md\",\n                \"LOCAL_VOICES_AND_MUSIC.md\",\n                \"LOCAL_MUSIC_ADAPTERS.md\",\n                \"REMOTE_SPEECH_TRANSCRIPTION.md\",\n                \"ACADEMIC_ACQUISITION.md\",\n                \"WORD_CITATION_REGENERATION.md\",\n                \"TASKS_AND_RESOURCES.md\",\n                \"COMPLETE_BACKUP.md\",\n                \"MANAGED_PLAYBACK_QUEUE.md\",\n                \"LEGACY_PLAYBACK_QUEUE_MIGRATION.md\",\n                \"SUPPLIED_TRANSCRIPTION_BACKUP.md\",\n                \"LOCAL_AUDIO_SETUP.md\",\n                \"DOCUMENT_FORMATS_V3.md\",\n                \"CURRENT_COMPLETION_20261128.md\"):\n            shutil.copyfile(regular(HERE.parent / \"docs\" / name), guide_root / name)\n        if spelling is not None:\n            (staged / \"spelling-component.json\").write_bytes(spelling[\"manifest\"])\n            spelling_notice = staged / \"notices\" / \"spelling\"\n"
+      }
+    ]
+  },
+  "guide_existence_at_exact_base": [
+    {
+      "path": "carr-library/docs/AUTOMATIC_OCR.md",
+      "git_blob": "a1da476ab6efa4a27121e361db8a1b7d7934d990",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/LIVE_SOURCE_READING.md",
+      "git_blob": "d8ec33a4d10a7a56d232739ffbf241b018c9d79a",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/AUDIO_STUDIO_V3.md",
+      "git_blob": "3afd25b2fcfcaf5a1bf4f91c27e5f1c6bb43b7cb",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_VOICES_AND_MUSIC.md",
+      "git_blob": "880a08aacc4ee92666903c77e82e624e2f5c28ef",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_MUSIC_ADAPTERS.md",
+      "git_blob": "34778088ee57e55d060bffb50916f7ff28e885f3",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/REMOTE_SPEECH_TRANSCRIPTION.md",
+      "git_blob": "7345d72d5fa966cb13bfd79f913c4d194f4e7950",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/ACADEMIC_ACQUISITION.md",
+      "git_blob": "e6497d253b7731109be1d4ba4ba21443364bb1e2",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/WORD_CITATION_REGENERATION.md",
+      "git_blob": "01e6d827c2db4adbfff41cb7976915101f1a8346",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/TASKS_AND_RESOURCES.md",
+      "git_blob": "35834735b569a169af225b8c389c793f16b23a8c",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/COMPLETE_BACKUP.md",
+      "git_blob": "999f8a3e5e7f8c18895115fe164d00b387329c23",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/MANAGED_PLAYBACK_QUEUE.md",
+      "git_blob": "c58d76cf34e61ec2931c39aaff61f9cfb7a49105",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/LEGACY_PLAYBACK_QUEUE_MIGRATION.md",
+      "git_blob": "32c31e5526f459672a538362c9525399bb4f018c",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/SUPPLIED_TRANSCRIPTION_BACKUP.md",
+      "git_blob": "7d88592b0c28615b4c4812375186772bf7f8a7b1",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_AUDIO_SETUP.md",
+      "git_blob": "c968f6003f70fa977536f805a9d1d15b32781f59",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/DOCUMENT_FORMATS_V3.md",
+      "git_blob": "0373f66fa6c61b8544c783e3d6ce037f2f03bc27",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/docs/CURRENT_COMPLETION_20261128.md",
+      "git_blob": "d7a532d7abbc1968f7719b2682aa50396f6f2d4a",
+      "mode": "100644"
+    }
+  ],
+  "findings": [
+    "All sixteen literal filenames are existing committed regular blobs. Reviewed follow-up guide prose keeps these same paths; prose itself is outside this peer scope.",
+    "The builder creates one docs child in its existing fresh TemporaryDirectory. Each named leaf passes the existing regular() check before copyfile.",
+    "There is no recursive source/docs traversal for copying, no glob of private data, no temporary path embedded into the payload, and no new execution.",
+    "The copies occur before the unchanged staged.rglob inventory, per-file SHA-256 seal, bundle-manifest write, fresh output reservation and move.",
+    "Both current install_windows.verify and native_checks._manifest accept and validate ordinary relative docs/NAME.md entries with existing path/hash/type controls.",
+    "Existing packaging fixtures load the actual builder and real project docs; reviewed fixtures do not replace HERE with a partial synthetic docs tree or assert an exclusive pre-existing file set."
+  ],
+  "inspected_compatibility_sources": [
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "git_blob": "e3e7dacdf7cabb8041813525d3749a7572c114ea"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_checks.py",
+      "git_blob": "676c9bb01f2db33b6a01f7a56ab92d186e3390c6"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "git_blob": "1364b02facdb8339cb2001d22520ca265c22bfba"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_audio_bundle.py",
+      "git_blob": "587bab23e4d0d632b36d873edfea432282527bc2"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_model_bundle.py",
+      "git_blob": "3def3e7e0b4b6a8ff451c6c1b11e25a9a2bea40e"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_launcher_bundle.py",
+      "git_blob": "963078093f6cfe441cf626b4eb6d9de7b2d9c531"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_ocr_bundle.py",
+      "git_blob": "2f8908399ce972f2b846a5c3fcd201007f8cbb7a"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_source_wheel.py",
+      "git_blob": "d217b22cb1b1a6f3e5ba3afc1fa307f60abba4d5"
+    }
+  ],
+  "limitations": [
+    "No packaging/test execution performed.",
+    "No prose, NVDA, Office, rights or final installation qualification is added.",
+    "Source seal behavior is reviewed; no raw artifact-byte inspection claim."
+  ],
+  "no_source_edits_by_peer": true,
+  "no_ref_changes": true
+}

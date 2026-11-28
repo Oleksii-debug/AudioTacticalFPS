@@ -335,3 +335,52 @@ def test_mono_voice_stem_cannot_reuse_a_non_voice_stem_label(name):
     assert Role(name).stem_channels == 2
     with pytest.raises(ValueError, match='reserved'):
         Role(name, stem_channels=1)
+
+def test_reverted_extensions_keep_role_and_master_acceptance_on_the_existing_single_parse_path(monkeypatch):
+    from carr_library.audio.models import MusicCue
+
+    calls = []
+    real = effect_editing.parse_script
+    monkeypatch.setattr(effect_editing, 'parse_script',
+                        lambda *args, **kwargs: (calls.append(1), real(*args, **kwargs))[1])
+    source = '[role Alice]\n# First\nAlice: Exact first words.\n# Second\nNarrator: Exact second words.'
+    editor = RoleEffectEditor(source)
+    scene = editor.plan.scenes[0]
+    original_role = role(editor.plan, 'Alice')
+    editor.set_route('Alice', 'right', 1, 0)
+    editor.set_route('Alice', original_role.route, original_role.stem_channels, original_role.pan)
+    editor.add(('scene', scene.id), Effect('gain', (('gain_db', -3),)))
+    editor.remove(('scene', scene.id), 0)
+    editor.set_scene_mix(scene.id, .25)
+    editor.set_scene_mix(scene.id, scene.mix)
+    editor.set_music(scene.id, MusicCue())
+    editor.set_music(scene.id, scene.music)
+    assert editor.script() == source and len(calls) == 1
+
+    effect = Effect('gain', (('gain_db', -2),))
+    editor.add('Alice', effect)
+    editor.add(None, effect)
+    accepted = real(editor.script())
+    assert len(calls) == 2
+    assert role(accepted, 'Alice').effects == accepted.master_effects == (effect,)
+    assert accepted.scenes == editor.plan.scenes
+    assert (role(accepted, 'Alice').route, role(accepted, 'Alice').stem_channels,
+            role(accepted, 'Alice').pan) == editor.routes['Alice']
+
+
+@pytest.mark.parametrize('field', ['pan', 'stem_channels', 'scene_mix'])
+def test_unchanged_numeric_values_do_not_bypass_typed_extension_validation(monkeypatch, field):
+    source = '[role Alice stem_channels=1]\nAlice: Exact words.'
+    editor = RoleEffectEditor(source)
+    if field == 'pan':
+        editor.routes['Alice'] = ('stereo', 1, False)
+    elif field == 'stem_channels':
+        editor.routes['Alice'] = ('stereo', True, 0)
+    else:
+        editor.scene_mixes[editor.plan.scenes[0].id] = True
+    def no_parse(*args, **kwargs):
+        raise AssertionError('Invalid captured extension data must fail its typed validation first.')
+    monkeypatch.setattr(effect_editing, 'parse_script', no_parse)
+    with pytest.raises(ValueError):
+        editor.script()
+    assert editor.original_script == source

@@ -1,0 +1,12 @@
+{
+  "schema": "carr-exact-inverse/1",
+  "path": ".github/workflows/carr-large-sources.yml",
+  "before_git_blob": "c084ea9d8c0c42732a9e57f843d589d7124752b0",
+  "after_git_blob": "b3647912ad39015afe5e7d32f4585c9b24d86386",
+  "hunks": [
+    {
+      "before": "          python -I -B scripts/large_source_acceptance.py --workdir \"$fixture_work\" --expected-package \"$expected_package\" --output large-source-results/actual-size.json --txt-mib ${{ matrix.txt }} --pdf-mib ${{ matrix.pdf }} --timeout 7200 2>&1 | tee large-source-results/actual-size.txt\n",
+      "after": "          python -I -B scripts/large_source_acceptance.py --workdir \"$fixture_work\" --expected-package \"$expected_package\" --output large-source-results/actual-size.json --txt-mib ${{ matrix.txt }} --pdf-mib ${{ matrix.pdf }} --timeout 7200 2>&1 | tee large-source-results/actual-size.txt\n          cat -- large-source-results/actual-size.json\n"
+    }
+  ]
+}

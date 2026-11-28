@@ -506,7 +506,8 @@ class SpeechSession:
     """
     def __init__(self, root, text, settings, selection, *, registry=None, guard=lambda: None,
                  location=None, broker=None, temporary_parent=None, validate_source=lambda: None,
-                 playback_controls=None, playback_budget=None, ffmpeg=None, following_section=False):
+                 playback_controls=None, playback_budget=None, ffmpeg=None, following_section=False,
+                 remember_position=True):
         self.root, self.text = checked_directory(root), _text(text)
         if type(settings) is not SpeechSettings or type(selection) is not SpeechSelection:
             raise ValueError('A selected source range and speech settings are required.')
@@ -514,6 +515,9 @@ class SpeechSession:
             raise ValueError('The speech range is outside its source.')
         self.settings, self.selection, self.guard, self.location = settings, selection, guard, location
         self.validate_source = validate_source
+        if type(remember_position) is not bool or not remember_position and location is not None:
+            raise ValueError('Ephemeral reading cannot inherit a saved book location.')
+        self.remember_position = remember_position
         if location is not None and (type(location) is not ReadingLocation or location.text_sha256 != text_hash(text)):
             raise ValueError('The selected speech text does not match its immutable source location.')
         self.playback_controls = PlaybackControls() if playback_controls is None else playback_controls
@@ -776,6 +780,9 @@ class SpeechSession:
                 self.cursor = completed_cursor
 
     def checkpoint(self):
+        if not self.remember_position:
+            self.guard()
+            return None  # Explicit ephemeral text never creates a cursor or digest history.
         row = SpeechPositionStore(self.root).remember(self.text, self.cursor, self.settings,
                                                       self.location, guard=self.guard)
         if self.location is not None:

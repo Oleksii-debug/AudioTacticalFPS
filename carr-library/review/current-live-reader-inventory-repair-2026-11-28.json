@@ -1,0 +1,33 @@
+{
+  "schema": "carr-observed-fixture-repair/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "base_head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "source_tree": "88754e72e0fd8c3bf0a44e27ce3799ea9f3f49ab",
+  "path": "carr-library/scripts/windows_live_reading_smoke.py",
+  "preimage": "dd98284e5e20e46577e1975dcc879ee78b86c96d",
+  "blob": "b08a110f2b68fa8d271b3a44922650eb6359ced8",
+  "sha256": "cb0c87e5e12007e286f600bb3225b2b5bb95343cd318d5dd1d69a13f1ffc55d6",
+  "observed_failure": {
+    "run": 46150847141,
+    "job": 140996943360,
+    "raw_log_blob": "d70bb00d5ab4a7186c1798372be43787d72f552d",
+    "raw_log_sha256": "3ac9f43e7874f413881cb057cf77bb6735abbd2ada95fa7b51893a4948c8dcc7",
+    "trace_blob": "4a9f1514ee5f42cc6037d4a545ad2f8560c94dd5",
+    "condition": "len(window.controls) == 10",
+    "actual_trace_printed_control_keys": false
+  },
+  "correction": "Require exact14-key current source inventory: retain all ten prior controls plus four reviewed voice-preference controls; retain every native Button and nonempty-name predicate.",
+  "proof": {
+    "inverse": "EXACT_ONE_HUNK",
+    "native_planned_checks": 47,
+    "watchdog_seconds": 90,
+    "all_other_probe_bytes": "EXACT",
+    "product_modules": "UNCHANGED"
+  },
+  "peer": {
+    "reviewer": "voice_reading",
+    "verdict": "CLEAR",
+    "scope": "Exact inverse, current UI control-set equality, retained type/name predicates/count/deadline"
+  }
+}

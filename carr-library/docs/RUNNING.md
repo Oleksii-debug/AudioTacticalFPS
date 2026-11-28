@@ -60,6 +60,11 @@ location and verify the copy before deleting that program folder. Never delete
 a folder containing your only research copy. The application does not silently
 move existing data. The installer refuses to replace an existing environment.
 
+The sealed package also includes the current Ukrainian `START_V3_UK.txt`
+and selected detailed user guides in `docs/`, including live reading, audio
+production, Word citations, acquisition, remote transcription and operation
+identities. They can be read without downloading documentation.
+
 ## Optional local audio setup
 
 The core transfer archive excludes the FFmpeg runtime. Run **SetupLocalAudio.cmd**

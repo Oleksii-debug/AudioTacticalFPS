@@ -89,6 +89,7 @@ jobs:
           mkdir -p "$fixture_work"
           expected_package=$(python -I -B -c "import carr_library; print(carr_library.__file__)")
           python -I -B scripts/large_source_acceptance.py --workdir "$fixture_work" --expected-package "$expected_package" --output large-source-results/actual-size.json --txt-mib ${{ matrix.txt }} --pdf-mib ${{ matrix.pdf }} --timeout 7200 2>&1 | tee large-source-results/actual-size.txt
+          cat -- large-source-results/actual-size.json
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
