@@ -105,7 +105,8 @@ def main():
         def fill():
             try:
                 dialog = next(window for window in wx.GetTopLevelWindows()
-                              if window.GetTitle() == 'Long-silence review criteria')
+                              if window.GetTitle() == 'Long-silence review criteria'
+                              and window.GetParent() is studio.dialog and window.IsModal())
                 fields = [control for control in descendants(dialog) if isinstance(control, wx.TextCtrl)]
                 check(visit + ': native criteria expose two named bounded text fields', len(fields) == 2
                       and fields[0].GetName() == 'Sample threshold (dBFS, -192 to 0)'
@@ -114,7 +115,12 @@ def main():
                 fields[1].SetValue('0.1')
                 check(visit + ': actual native criteria retain selected sample values',
                       fields[0].GetValue() == '-192' and fields[1].GetValue() == '0.1')
-                press(dialog.FindWindowById(wx.ID_CANCEL if cancel else wx.ID_OK))
+                button_id = wx.ID_CANCEL if cancel else wx.ID_OK
+                buttons = [control for control in descendants(dialog)
+                           if isinstance(control, wx.Button) and control.GetId() == button_id
+                           and wx.GetTopLevelParent(control) is dialog]
+                assert len(buttons) == 1, 'The current criteria modal must own one exact action button.'
+                press(buttons[0])
             except BaseException:
                 errors.append(traceback.format_exc())
                 for window in wx.GetTopLevelWindows():

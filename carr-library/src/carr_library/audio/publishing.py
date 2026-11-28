@@ -856,10 +856,12 @@ class PublicationService:
                     pass
 
         def check():
-            if cancelled() or (lease is not None and lease.cancelled()):
+            if cancelled():
                 raise PublicationCancelled('Silence review cancelled; completed audio is unchanged.')
             if monotonic() - started > self.timeout:
                 raise TimeoutError('Silence review exceeded its selected time budget.')
+            if lease is not None and lease.cancelled():
+                raise PublicationCancelled('Silence review cancelled; completed audio is unchanged.')
 
         def stopping():
             check()

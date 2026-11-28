@@ -1,0 +1,42 @@
+{
+  "schema": "carr-source-correction-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_head": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+  "path": "carr-library/scripts/windows_studio_silence_smoke.py",
+  "preimage": "59aa5430a1c7f1146efe93ede952ad9488c3f1cd",
+  "candidate_blob": "bd050c081dd1a0a8fca0b9161f067230dbc841c2",
+  "sha256": "3a31705c80b84852f708f14a66ecd68e4609ed3d8ac16b517c00f364c3cf0304",
+  "observed_failure": {
+    "run": 46144576487,
+    "job": 140977678077,
+    "evidence_tree": "966b6d09789fd121fee5e3b83ffcf286b0036b33",
+    "raw_blob": "b5a377d2304d0e107614ad1a78c9a4d36a265642",
+    "native_failure_blob": "cfb254fcbc42c6d79e190ad92335ec161bdaeb66",
+    "successful_preliminary_checks": 4,
+    "failure": "The first criteria Cancel event fails the existing enabled wx.Button predicate after unscoped FindWindowById lookup.",
+    "historical_returned_control": "NOT_LOGGED"
+  },
+  "change": [
+    "Require the named criteria window to be modal and directly owned by the current Studio dialog.",
+    "Select exactly one descendant wx.Button with the requested action ID and the criteria modal as wx.GetTopLevelParent.",
+    "Send the selected control through the unchanged type/enabled/event assertions."
+  ],
+  "preservation": {
+    "whole_file_inverse_exact": true,
+    "all_26_emitted_check_predicates_exact": true,
+    "check_callsites_unchanged": 20,
+    "native_check_count": 26,
+    "watchdog_seconds": 180,
+    "no_product_or_ui_edit": true,
+    "no_deadline_or_assertion_relaxation": true
+  },
+  "primary_api": {
+    "url": "https://docs.wxpython.org/wx.Window.html#wx.Window.FindWindowById",
+    "finding": "FindWindowById is static. With parent=None its search spans top-level frames/dialogs rather than the instance's modal descendants."
+  },
+  "peer_reviews": {
+    "root": "CLEAR",
+    "voice_reading": "CLEAR"
+  },
+  "execution": "NOT_RUN; the exact 0a01 failure remains preserved and no successful inspection is inferred."
+}

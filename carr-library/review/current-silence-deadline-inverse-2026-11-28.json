@@ -1,0 +1,31 @@
+{
+  "schema": "carr-exact-source-inverse/1",
+  "base_commit": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+  "path": "carr-library/src/carr_library/audio/publishing.py",
+  "before_git_blob": "08ea9ccc667bf92e74bc107f1dd14b746fcb0a57",
+  "after_git_blob": "8a43ce086e3eb66b12360cb91600b7958ecc8667",
+  "before": {
+    "sha256": "e83e452fcbf2a7e3d6bed0158ec290536d19cc6c2cada2a030c098c36e9ccd01",
+    "bytes": 79318
+  },
+  "after": {
+    "sha256": "333a128e7012bebb0509323f3a89f01e95825eca9462b23b4c1a42466e6cf1e9",
+    "bytes": 79431
+  },
+  "operations": [
+    {
+      "before": "        def check():\n            if cancelled() or (lease is not None and lease.cancelled()):\n                raise PublicationCancelled('Silence review cancelled; completed audio is unchanged.')\n            if monotonic() - started > self.timeout:\n                raise TimeoutError('Silence review exceeded its selected time budget.')\n",
+      "after": "        def check():\n            if cancelled():\n                raise PublicationCancelled('Silence review cancelled; completed audio is unchanged.')\n            if monotonic() - started > self.timeout:\n                raise TimeoutError('Silence review exceeded its selected time budget.')\n            if lease is not None and lease.cancelled():\n                raise PublicationCancelled('Silence review cancelled; completed audio is unchanged.')\n"
+    }
+  ],
+  "inverse": "EXACT",
+  "test": {
+    "path": "carr-library/tests/audio/test_silence_review.py",
+    "before_git_blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+    "after_git_blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+    "sha256": "54b43e8b9b03181ff05c9c435a173f2f86981212c7f0f77c061de1d3ecdc8a72",
+    "bytes": 21062,
+    "change": "NONE",
+    "cases": 50
+  }
+}
