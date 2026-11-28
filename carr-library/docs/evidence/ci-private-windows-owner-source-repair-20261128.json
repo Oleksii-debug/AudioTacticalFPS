@@ -1,0 +1,178 @@
+{
+  "schema": "carr-ci-private-windows-owner-repair/1",
+  "status": "SOURCE_GO_PENDING_INDEPENDENT_REVIEW_NOT_EXECUTED",
+  "scope": "CI private-package loader and same-owner Windows settlement delegation; two finite changes in an existing test fixture; source provenance only. No application Windows-owner implementation, oracle, workflow or ref mutation.",
+  "parent": {
+    "commit": "a0cc341320c6d9efaae6b4b610ecf821f19cdf42",
+    "tree": "45dc2e69832562560146031e9258bac1fb4c4d7f"
+  },
+  "source_finding": {
+    "classification": "SOURCE_REVIEWED_DEPENDENCY_GAP_NOT_AN_OBSERVED_RUNTIME_IMPORT_FAILURE",
+    "prior_loader": "The selected windows_process.py was executed as top-level _carr_ci_windows_process, without a package or a registered sibling import path.",
+    "required_dependency": "The retained constructor-cleanup correction resolves the actual stdlib cleanup.py owner before native admission. The private CI package must provide and verify that same-directory sibling without application initialization.",
+    "constructor_product_reviewed_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd",
+    "constructor_product_location": "carr-library/src/carr_library/audio/windows_process.py",
+    "product_integration": "The constructor correction is separately owned and must be composed before the new companion regression can pass. This component does not overwrite that application file.",
+    "ci_settlement_gap": "The old CI path bulk-terminated its Job, waited for the leader, and then accepted active_processes == 0. Its return immediately allowed the family-quiescent flag, log relay/close and report cleanup. It did not independently wait for retained descendant handles."
+  },
+  "bindings": {
+    "ci_check": {
+      "path": "carr-library/scripts/ci_check.py",
+      "before_blob": "2ba4aedcfc54952f1111a81f27ca3290201045f7",
+      "before_sha256": "ee91d04defed67f22b990ae409779c553b03bf8835668d6259fe8f3aeeae86c8",
+      "after_blob": "05c0b40b54085965ed8cae8741138a6631e1d659",
+      "after_sha256": "5347df4870f859e33a5d0d6938d493b4e19d53613926fc302d9992026fc003cc",
+      "utf8_bytes": 26064
+    },
+    "ci_fixture": {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "before_blob": "83fe1bc4fd7f96b12084effbd5bf33f819734efa",
+      "before_sha256": "f3f49ee2db867117d95c9654d92dd2b624be51b5db9be8c1383e44149b8af2e4",
+      "after_blob": "bb6a8c31b28d6a870441a26463038b3b30f67bb0",
+      "after_sha256": "64e0a37eee365d529be6aa76e3b7498bc84c32332dd5da4ff354611611004c73",
+      "utf8_bytes": 67894
+    },
+    "cleanup": {
+      "path": "carr-library/src/carr_library/audio/cleanup.py",
+      "blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7",
+      "sha256": "e9d874347b6ac392fcf45630bae3e37b1e65b2f31eb375a832a4a7ddc5b14ab1",
+      "unchanged": true,
+      "import_time_dependencies": "contextlib, os, threading; constructor retry uses only the existing pending_cleanup and wait_for_cleanup functions."
+    },
+    "existing_installer_pattern": {
+      "path": "carr-library/packaging/windows_installer/maintenance.py",
+      "blob": "fc360fc900107044354cc151126cd14cdc265095",
+      "reuse": "The same path-derived private-package pattern is used without importing the application. CI needs only windows_process and cleanup, not the installer compatibility adapter."
+    }
+  },
+  "behavior": [
+    "Resolve WINDOWS_OWNER strictly and bind a single private package path to that exact directory.",
+    "Derive a stable private namespace from the selected directory and refuse a cached package that names another directory.",
+    "Use normal registered child-module imports so relative sibling imports use the same package and Python module import locking.",
+    "Require the loaded windows_process.py and cleanup.py origins to equal the selected files before returning the launcher and before starting a native process.",
+    "Reuse the existing cached WindowsJobProcess class and existing CleanupOwner; introduce no native launcher, PID enumeration, process supervisor, or application initializer.",
+    "Stage the unchanged cleanup.py beside windows_process.py in the existing synthetic checkout fixture.",
+    "Resolve the Windows settlement function only from the already-cached launcher's registered private module, requiring the same WindowsJobProcess class object.",
+    "Delegate to that existing settle_job implementation instead of duplicating bulk termination/accounting-only cleanup.",
+    "Allow at most two same-owner attempts within the original ten-second CI envelope; pass at most five seconds per attempt and retry only subprocess.TimeoutExpired while deadline remains.",
+    "Require the owner to return True before the existing family-quiescent flag can be set. Preserve all existing pending process/log/report retention and failure behavior.",
+    "Keep the complete POSIX settlement branch byte-identical.",
+    "Tighten the old actual timeout-descendant check from a five-second post-return wait to a zero-time observation of the same retained handle; preserve the separate existing spool zero-time check."
+  ],
+  "exact_inverse": {
+    "ci_check": [
+      {
+        "before": "from contextlib import contextmanager\nimport ctypes\n",
+        "after": "from contextlib import contextmanager\n"
+      },
+      {
+        "before": "from functools import lru_cache, partial\n",
+        "after": "from functools import lru_cache, partial\nfrom hashlib import sha256\n"
+      },
+      {
+        "before": "from types import SimpleNamespace\n",
+        "after": "from types import ModuleType, SimpleNamespace\n"
+      },
+      {
+        "before": "@lru_cache(maxsize=1)\ndef _windows_launcher():\n    # Reuse the existing standalone launcher at this exact trusted checkout.\n    # No PATH lookup, taskkill ancestry scan or second native process family.\n    spec = importlib.util.spec_from_file_location('_carr_ci_windows_process', WINDOWS_OWNER)\n    if spec is None or spec.loader is None:\n        raise OSError('The current owned Windows process helper is unavailable.')\n    module = importlib.util.module_from_spec(spec)\n    spec.loader.exec_module(module)\n    return module.WindowsJobProcess\n",
+        "after": "@lru_cache(maxsize=1)\ndef _windows_launcher():\n    # Bind the existing launcher and its cleanup helper to one selected\n    # source directory, without importing the application package.\n    # No PATH lookup, taskkill ancestry scan or second native process family.\n    owner = WINDOWS_OWNER.resolve(strict=True)\n    directory = owner.parent\n    identity = sha256(str(directory).encode('utf-8')).hexdigest()[:24]\n    name = '_carr_ci_windows_' + identity\n    package = ModuleType(name)\n    package.__package__ = name\n    package.__path__ = [str(directory)]\n    package.__spec__ = importlib.util.spec_from_loader(name, loader=None, is_package=True)\n    package = sys.modules.setdefault(name, package)\n    if getattr(package, '__path__', None) != [str(directory)]:\n        raise OSError('The current owned Windows helper package has another source.')\n    module = importlib.import_module(name + '.windows_process')\n    if Path(module.__file__).resolve(strict=True) != owner:\n        raise OSError('The current owned Windows process helper has another source.')\n    cleanup = importlib.import_module(name + '.cleanup')\n    if Path(cleanup.__file__).resolve(strict=True) != directory / 'cleanup.py':\n        raise OSError('The current owned Windows cleanup helper has another source.')\n    return module.WindowsJobProcess\n"
+      },
+      {
+        "before": "    job = getattr(process, '_carr_job', None)\n    if job is None or job.handle is None:\n        raise OSError('The required suite has no retained Windows job owner.')\n    deadline = monotonic() + 10\n    handle = job.handle\n    if not job.api.kernel.TerminateJobObject(handle, 1):\n        raise job.api.error()\n    process.wait(timeout=max(0, deadline - monotonic()))\n    retained = getattr(process, '_handle', None)\n    if retained is not None:\n        retained.Close()\n    # JOBOBJECT_BASIC_ACCOUNTING_INFORMATION, as used by the current capture\n    # settlement boundary. The current launcher remains the sole job owner.\n    class Accounting(ctypes.Structure):\n        _fields_ = [('user_time', ctypes.c_int64), ('kernel_time', ctypes.c_int64),\n                    ('period_user', ctypes.c_int64), ('period_kernel', ctypes.c_int64),\n                    ('page_faults', ctypes.c_uint32), ('total_processes', ctypes.c_uint32),\n                    ('active_processes', ctypes.c_uint32), ('terminated_processes', ctypes.c_uint32)]\n    query = job.api.kernel.QueryInformationJobObject\n    query.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,\n                      ctypes.c_uint32, ctypes.c_void_p]\n    query.restype = ctypes.c_int\n    while True:\n        accounting = Accounting()\n        if not query(handle, 1, ctypes.byref(accounting), ctypes.sizeof(accounting), None):\n            raise job.api.error()\n        if accounting.active_processes == 0:\n            break\n        if monotonic() >= deadline:\n            raise TimeoutError('The required-suite Windows job did not become empty.')\n        sleep(min(.02, max(0, deadline - monotonic())))\n    # Empty-job confirmation precedes the existing owner's final close.\n    job.close()",
+        "after": "    job = getattr(process, '_carr_job', None)\n    if job is None or job.handle is None:\n        raise OSError('The required suite has no retained Windows job owner.')\n    launcher = _windows_launcher()\n    api = sys.modules.get(launcher.__module__)\n    if api is None or getattr(api, 'WindowsJobProcess', None) is not launcher:\n        raise OSError('The required suite lost its exact private Windows process owner.')\n    # Reuse the already-loaded owner's retained member-handle barrier. Two\n    # attempts share the original ten-second CI envelope; the owner admits at\n    # most five seconds per attempt and retains every uncertain native handle.\n    deadline = monotonic() + 10\n    for attempt in range(2):\n        remaining = deadline - monotonic()\n        if remaining <= 0:\n            raise TimeoutError('The required-suite Windows job did not become quiescent.')\n        try:\n            if api.settle_job(process, timeout=min(5, remaining)) is not True:\n                raise OSError('The required-suite Windows owner did not confirm cleanup.')\n            return\n        except subprocess.TimeoutExpired:\n            if attempt or monotonic() >= deadline:\n                raise"
+      }
+    ],
+    "test_ci_check": [
+      {
+        "before": "            shutil.copyfile(WINDOWS_OWNER, owner)\n",
+        "after": "            shutil.copyfile(WINDOWS_OWNER, owner)\n            shutil.copyfile(WINDOWS_OWNER.with_name('cleanup.py'), owner.with_name('cleanup.py'))\n"
+      },
+      {
+        "before": "                self.assertTrue(all(process.returncode is not None for process in processes))\n                if kernel is not None:\n                    self.assertEqual(kernel.WaitForSingleObject(observed['handle'], 5000), 0)\n",
+        "after": "                self.assertTrue(all(process.returncode is not None for process in processes))\n                if kernel is not None:\n                    self.assertEqual(kernel.WaitForSingleObject(observed['handle'], 0), 0)\n"
+      }
+    ],
+    "all_other_source_bytes_unchanged": true,
+    "posix_settlement_branch_byte_identical": true,
+    "existing_function_and_parameter_declarations_unchanged": true
+  },
+  "regression_companion": {
+    "owner": "/root/durable_native_composition",
+    "target_path": "carr-library/tests/audio/test_windows_process.py",
+    "append_only_snippet_blob": "53a7adf340745d482ce3186fdf7e94cecb07440c",
+    "snippet_sha256": "b450944fbd279dd1ea60f60e1161d943177201b2c934aec7645634b87d0a6517",
+    "function_counter": {
+      "test_ci_private_launcher_uses_selected_cleanup_after_constructor_refusal": 1
+    },
+    "selected_origin": "runner.WINDOWS_OWNER = Path(module.__file__).resolve(strict=True), where module is the actual imported carr_library.audio.windows_process in either source or installed mode.",
+    "real_paths": [
+      "actual scripts/ci_check.py loader",
+      "actual private windows_process._Job and _execute_owned",
+      "actual sibling cleanup.pending_cleanup and cleanup.wait_for_cleanup"
+    ],
+    "model": "A finite native API model gives the already-signaled owned leader and thread their exact handles, refuses the first Job close, then permits the same retained owner to close it on retry.",
+    "assertions": [
+      "no absolute application-package import",
+      "same-origin helper and cleanup",
+      "one cached launcher class",
+      "owner and child-created flag retained through both Job close attempts",
+      "leader/thread each closed once",
+      "exactly two Job close attempts",
+      "original constructor RuntimeError preserved",
+      "owner flags cleared only after cleanup completes"
+    ],
+    "included_in_this_component": false,
+    "execution": "NOT_RUN",
+    "native_integration_source_blob": "837a8c37d0bc368f6d4fee3684f30e07c454e086",
+    "integration_note": "The native owner reports the append-only snippet integrated byte-for-byte in its separately owned Windows test module. This component still changes no Windows test file."
+  },
+  "population": {
+    "test_ci_check_windows_cases": 65,
+    "existing_ci_function_and_parameter_declarations_unchanged": true,
+    "ci_runner_oracle_unchanged": true,
+    "new_windows_module_cases": 1,
+    "application_test_inventory_paths_added": 0,
+    "final_collection": "Root must collect and execute all 28 dependent selected modules on the composed successor, including the existing 65 Windows CI-runner cases. No new runtime count is claimed here.",
+    "test_ci_check_linux_cases": 65,
+    "ci_runner_windows_cases": 65,
+    "ci_runner_linux_cases": 66,
+    "ci_runner_linux_additional_fork_cases": 1,
+    "linux_aggregate_note": "The test_ci_check module itself contributes 65 cases on either platform. The ci_runner Linux aggregate adds the separate retained tests.operations.test_resource_fork case, for a total of 66."
+  },
+  "verification": {
+    "source_inverses": "Every declared inverse reconstructs the complete prior file exactly.",
+    "source_blob_readback": "Both changed source files and the separate append-only regression snippet were freshly read back from GitData and matched their authored bytes.",
+    "local_execution": "UNAVAILABLE_NOT_RUN",
+    "pytest_or_native_execution": "NOT_RUN",
+    "application_qualification": "NOT_TRANSFERRED",
+    "source_identity_followup": "Refresh current ci_check and test source bindings after composition; keep historical attestations immutable. The existing ci_runner oracle remains unchanged.",
+    "refs_workflows_runs_mutated": false,
+    "independent_source_review": {
+      "prior_loader_component": "4fc129bdfcec83a0cbbcac0ee795cfd5abf41def",
+      "prior_root": "SOURCE_GO_NOT_EXECUTED for exact private loader, fixture copy, inverse/readback and selected-origin regression.",
+      "prior_payload": "SOURCE_GO_NOT_EXECUTED for loader, fixture and regression; the proof distinguishes module65 from Linux runner66 with fork1.",
+      "settlement_authorization": "Root authorized same-owner delegation, the unchanged ten-second envelope and exact existing descendant observer tightening.",
+      "final_settlement_review": "PENDING_INDEPENDENT_SOURCE_REVIEW; no runtime claim."
+    }
+  },
+  "settlement_delegation": {
+    "normal_owner_path": "carr-library/src/carr_library/audio/windows_process.py",
+    "parent_owner_blob": "60d51e7f8f77b83a51a2eaef0f0fb73984163b86",
+    "constructor_successor_owner_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd",
+    "normal_settle_job_body_byte_identical": true,
+    "maximum_attempts": 2,
+    "maximum_attempt_seconds": 5,
+    "maximum_total_ci_envelope_seconds": 10,
+    "retry_exception": "subprocess.TimeoutExpired only",
+    "other_failure_handling": "Propagate to the unchanged _SuiteCleanupPending boundary, retaining exact process, streams and report directory; do not emit PASS.",
+    "retained_ownership": "Every retry uses the same process and its existing _Job/member handles; no new registry, job, launcher or PID-based termination.",
+    "relevant_existing_tests": [
+      "tests.packaging.test_ci_check.CIEntrypointTests.test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed",
+      "tests.packaging.test_ci_check.CurrentOwnedSpoolTests.test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup",
+      "tests.packaging.test_ci_check.CurrentOwnedSpoolTests.test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup",
+      "tests.packaging.test_ci_check.CurrentOwnedSpoolTests.test_control_signals_propagate_only_after_real_spooled_child_quiescence",
+      "tests.packaging.test_ci_check.CurrentOwnedSpoolTests.test_unconfirmed_family_retains_actual_regular_spools_without_relay"
+    ],
+    "observed_runtime_for_this_change": "NOT_RUN"
+  }
+}
