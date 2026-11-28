@@ -1,0 +1,445 @@
+name: CARR bounded automatic OCR source and installed acceptance
+
+on:
+  push:
+    branches: ['carr/ci-canonical-automatic-ocr-20261128']
+    paths:
+      - carr-library/**
+      - .github/scripts/carr_prepare_test_font.py
+      - .github/workflows/carr-automatic-ocr-diagnostic.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-automatic-ocr-focused-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  acceptance:
+    if: ${{ github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.ref == 'refs/heads/carr/ci-canonical-automatic-ocr-20261128' }}
+    name: ${{ matrix.os }} automatic OCR source 282 and installed 282
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    # New aggregate prerequisite/acceptance gate. Existing suite600, page120,
+    # optional-region12 and native-dialog90/120 second limits are unchanged.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONIOENCODING: 'utf-8'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 3
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind the exact reviewed component and complete required inventories
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          mkdir -p automatic-ocr-focused-results
+          git rev-parse HEAD > automatic-ocr-focused-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > automatic-ocr-focused-results/tested-tree.txt
+          python -I -B - <<'PY'
+          import ast, hashlib, json, pathlib, subprocess, tomllib
+          component = "c2d0db2bbaa93ec085ee7ed4b1867dd888ae56da"
+          assert subprocess.check_output(["git", "rev-parse", "HEAD^"], text=True).strip() == component
+          pins = json.loads(r'''{"../.github/scripts/carr_prepare_test_font.py":"a134a391fde47153d69dfed52da8df61965818de","packaging/prepare_windows_ocr.py":"f663d828e8c17fcfe622bef53d9b1c579b2541b3","packaging/wheel-notices/SOURCES.json":"4b2ac98b7f1097a6ff01531495ac7df1b620418d","packaging/wheel-notices/py3langid-LICENSE.txt":"0fe5497e6ec0c31a974783851d8b9d0a97cafd12","packaging/windows-ocr.lock.json":"7311c6bed03dea727f63cd369d95be44a8bb93e3","packaging/windows-semantic-cp311.lock":"e84f00e39ac0eedfb41a322fecaaf4fd88be1de7","packaging/windows-semantic-roots.in":"4deca452540fdeed3f5da9fea98885a7d26a7abf","packaging/windows-semantic-sbom.cdx.json":"f51145317865f100341421b517c13061000f5c12","pyproject.toml":"e678975ba2914ffa73bd719c505fd26a4cd22f0f","scripts/ci_check.py":"a384145f94331dc4571c3c7c59c625618f91e62c","scripts/windows_automatic_ocr_smoke.py":"ad3829008213f9dc11b26a24ca3f76c33a874b7f","src/carr_library/audio/capture_process.py":"28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/conversion/adapters.py":"24d33372871b90bf48e2ddf569f3daf9a370bfad","src/carr_library/conversion/service.py":"e388e722c87a619fb8a04a9ac935a54e025f8ea8","src/carr_library/conversion/worker.py":"024e7415f9a2584ec5c4fd4cc9122a29dde922ad","src/carr_library/extract/PY3LANGID_LICENSE":"0fe5497e6ec0c31a974783851d8b9d0a97cafd12","src/carr_library/extract/language_detection.py":"3efb1f5d10076c9fbbdc55d91e81c013d44a7a00","src/carr_library/extract/ocr-language-detector.json":"8b48a0322aa27d74433345317c417d8b679dfc89","src/carr_library/extract/ocr_languages.py":"0bdcb7c738d7440008978403b950717000fe3ba4","src/carr_library/extract/ocr_regions.py":"550a45e8e1ef50a5f2604452b07b03ea01fbe543","src/carr_library/extract/ocr_runtime.py":"511e571ea2cecdba3882769be6364f2055f14f42","src/carr_library/extract/page_ocr.py":"1e49627cfbe521de1bc57f22986c7efddcb82437","src/carr_library/extract/pinned_tessdata.py":"13541a673d10fec4a9599879e7954ff90ec092e3","src/carr_library/extract/runtime_identity.py":"085d3d1e559af2f7c7bf0738a373f04c885113fa","src/carr_library/ingest/batches.py":"592142baf447779efece27016f2e34f42823413d","src/carr_library/ingest/pipeline.py":"8b9d03992dfc66fee010723ae1a55eab012d40c3","src/carr_library/ingest/publication_identity.py":"9bfc30ffcdc22a12346dbf7a997933b51161f749","src/carr_library/ingest/retained_assets.py":"b15cd7530176093f6e84a271ad30e364c5e3ad43","src/carr_library/ingest/source_profiles.py":"cb6d58de5b60d6aff80724c84b3290c81b4fd3f7","src/carr_library/ingest/worker.py":"96318bf135f8df81028323c0dbcd4685827c8cef","src/carr_library/library_backup.py":"acc61b61d195a3894bf1cc7e67a17694c65bf899","src/carr_library/native_checks.py":"b90868c3ab4c1dbf772d362c3788093057378fe1","src/carr_library/ui/ocr_language_dialog.py":"c5182a10e2811728214e28ae34230cf3135df654","src/carr_library/ui/ocr_options.py":"2d657ab760e13c5cc59db00d15d4ad6fb0deea96","tests/conversion/test_automatic_ocr.py":"3508b6bd6027139858f2ce5590144bc1ec4c483d","tests/conversion/test_conversion.py":"3937fbf237e4b850bc1cacb21b415a009188b53b","tests/conversion/test_selected_adapters.py":"82f5102e58283ce70729a60086cbb6125c67fac6","tests/e2e/test_managed_ocr_import.py":"8c2074cd72eefd57696f0d0daeb4f93d80afe237","tests/extract/test_automatic_ocr_native.py":"8ee187c417ab4cd4b8b0d88cb24a002c318a6cbf","tests/extract/test_ocr_evidence_fidelity.py":"18005ac8a79f55da7c3d6d8954aed400ab757504","tests/extract/test_ocr_language_detection.py":"290e261df9c3b4ca17e014d4521eba132274a77c","tests/extract/test_ocr_language_regions.py":"0ac16dfe19f1d72ba7d9e1a130d5feebc2e6fe5d","tests/extract/test_ocr_languages.py":"8e4a767d986d1cc15527a89e9ff77df5859ee599","tests/extract/test_page_ocr.py":"bc621372bafb1fe6aaeb642c7e738f9bfcaa0cae","tests/ingest/test_automatic_ocr_persistence.py":"84afc35ecd79143fd87b2e5bc6f7d29a7a7d34eb","tests/ingest/test_large_source_profiles.py":"96530a2881279a8ab8ec364cb7e35522e9b34941","tests/ingest/test_publication_config_compatibility.py":"0dd67ae554b6ab054167d3a927a7ea951491b12f","tests/packaging/test_native_checks.py":"f14908a6ba019eaff295916afb6a12de02931b57","tests/packaging/test_ocr_language_detector_inventory.py":"b3851b0a50e8fb754806c1ce13ddf57167bbf24f","tests/packaging/test_source_wheel.py":"1eeb96934c98ed7bd28d71e875ef681307a45c26","tests/packaging/test_windows_bundle.py":"5b749cd5d1a48e044894b56091d616343261c169","tests/spelling/test_component.py":"7c828e1194468e439f17f116ac9555998cd372f3","tests/storage/test_automatic_ocr_backup.py":"605690236572a7e8cd1c9e9f226d565f357a9725","tests/storage/test_pending_backup.py":"e5a23b68f009967ab8a16c7831245d4f9953b968","tests/ui/test_ocr_language_dialog.py":"56717379972dd624a6c93fa0048e569957154305","tests/ui/test_ocr_options.py":"65d7f9b66acc14746a9ce595e7096572c3e3e6bb","packaging/build_windows_bundle.py":"2c25df88854cc0645906349650976fab1304f0b8","packaging/windows-cp311.lock":"5e906b9500636d4e580609b50af7c486de8058a0","packaging/trusted-client.lock":"6c4b48ac09572dc259d62d0d801057ab47c04583"}''')
+          names = json.loads(r'''{"tests/extract/test_ocr_language_detection.py":["test_actual_pinned_offline_model_classifies_long_reviewed_samples","test_installed_pool_does_not_force_detector_to_name_an_available_language","test_short_or_nonlinguistic_input_abstains_without_fabricating_language","test_language_variant_and_script_are_not_guessed","test_confidence_and_margin_are_required_before_model_selection","test_sample_is_bounded_and_exact_prefix_is_recorded","test_descriptor_and_path_replacement_cannot_pass_pin_verification","test_wrong_model_bytes_and_cancelled_pin_read_are_refused","test_config_requires_explicit_boolean_automatic_policy","test_manual_override_and_automatic_model_pool_bound","test_automatic_runtime_identity_binds_actual_detector_model_and_implementation","test_manual_runtime_identity_does_not_require_detector","test_verified_source_buffers_ignore_a_valid_but_unreviewed_bytecode_cache","test_private_classifier_namespace_collision_fails_before_source_execution","test_automatic_runtime_records_detector_absence_without_inventing_a_model","test_manual_serialization_keeps_exact_nine_fields_and_automatic_is_opt_in","test_runtime_fingerprint_keeps_exact_detector_hash_cancellation"],"tests/extract/test_ocr_language_regions.py":["test_real_detector_mixed_regions_keep_original_offsets_and_independent_raw_outputs","test_single_language_page_candidate_preserves_exact_baseline_text_and_tsv","test_outside_selected_pool_never_substitutes_an_installed_but_wrong_language","test_failed_second_pass_retains_completed_evidence_without_changing_baseline","test_empty_weak_and_over_budget_regions_keep_review_candidate","test_remaining_time_is_shared_and_never_extended_for_extra_passes","test_bad_layout_and_unavailable_detector_do_not_create_alternative","test_cancellation_is_not_reclassified_as_an_optional_detector_fallback","test_deferred_region_evidence_still_obeys_the_shared_byte_bound","test_disagreeing_baseline_layout_cannot_choose_regions_or_initialize_detector","test_conflicting_alternative_layout_cannot_replace_baseline_or_expose_word_boxes"],"tests/extract/test_automatic_ocr_native.py":["test_actual_english_ocr_detects_language_and_keeps_region_and_source_evidence","test_actual_manual_override_never_loads_or_executes_language_detector","test_actual_ocr_with_missing_detector_keeps_the_baseline_candidate","test_native_probe_environment_selection_preserves_explicit_runtime","test_actual_baseline_survives_low_confidence_or_optional_detector_timeout"],"tests/conversion/test_automatic_ocr.py":["test_actual_owned_conversion_preserves_source_and_bounded_language_evidence","test_actual_manual_raster_mode_never_constructs_a_detector","test_actual_raster_detector_absence_is_explicit_and_keeps_baseline","test_raster_optional_evidence_budget_refuses_extra_work_before_detector","test_cancellation_during_real_regional_ocr_retains_owner_until_private_stage_is_removed"],"tests/ingest/test_automatic_ocr_persistence.py":["test_manual_serialization_keeps_exact_released_json_bytes","test_prepared_request_and_actual_resumed_worker_keep_exact_choice","test_prepared_automatic_request_cannot_be_silently_retargeted","test_noncanonical_saved_opt_in_refuses_before_actual_worker_launch","test_actual_worker_refuses_config_changed_after_parent_fingerprint","test_actual_native_pdf_binds_same_config_in_request_journal_and_checkpoint","test_saved_scan_pages_and_reopened_batch_forward_choice_to_real_worker","test_conversion_service_sends_canonical_choice_to_actual_worker","test_conversion_transport_refuses_noncanonical_opt_in_before_source_read"],"tests/storage/test_automatic_ocr_backup.py":["test_actual_backup_rebinds_choice_without_starting_import_and_real_resume_keeps_receipt","test_restored_scan_pages_keep_choice_but_cannot_reactivate_external_traversal","test_restored_opt_in_candidate_still_requires_exact_explicit_review","test_even_rehashed_backup_cannot_admit_noncanonical_automatic_configuration"],"tests/packaging/test_ocr_language_detector_inventory.py":["test_full_detector_inventory_uses_existing_reviewed_numpy_and_exact_model","test_manual_core_and_trusted_profiles_do_not_gain_detector_or_numpy","test_actual_installed_detector_model_code_and_notice_match_reviewed_admission"],"tests/extract/test_page_ocr.py":["test_native_and_blank","test_real_ocr_and_mixed","test_missing_engine_and_limits","test_ocr_timeout","test_ukrainian_scan"],"tests/extract/test_ocr_evidence_fidelity.py":["test_literal_quotes_do_not_consume_ocr_rows","test_faint_scan_is_not_published_as_a_blank_page","test_invalid_layout_preserves_raw_text_without_partial_blocks","test_excessive_ocr_output_is_quarantined","test_matching_layout_does_not_erase_text_disagreement","test_matching_layout_ignores_only_spacing_and_preserves_duplicate_refusal"],"tests/ui/test_ocr_language_dialog.py":["test_filter_does_not_drop_hidden_selected_models_and_order_reaches_real_config","test_managed_profile_reuses_ordered_choice_and_resource_budgets","test_managed_fast_pinned_policy_survives_reopening","test_changing_to_managed_profile_rechecks_models_off_ui_thread","test_unavailable_model_does_not_silently_fall_back_to_english","test_empty_choice_invalid_pinned_profile_and_missing_osd_keep_dialog_open","test_saved_preset_reopens_with_order_and_missing_models_cannot_replace_current_choice","test_async_discovery_disables_accept_until_main_thread_receives_verified_result","test_destroyed_dialog_drops_late_native_discovery_result","test_invalid_runtime_does_not_leave_previous_valid_inventory_usable","test_missing_engine_reports_native_text_only_without_claiming_ocr","test_invalid_preset_file_is_preserved_but_does_not_disable_manual_model_selection","test_pack_preparation_uses_explicit_snapshot_without_activating_models","test_invalid_pack_budget_does_not_start_preparation","test_installation_requires_separate_use_and_retains_manifest_identity","test_pack_activation_binds_only_verified_inventory_and_preserves_language_intent","test_late_cancelled_pack_verification_does_not_activate","test_pack_verification_failure_preserves_previous_selection","test_successful_pack_check_recovers_acceptance_after_initial_discovery_failure","test_builtin_language_preset_keeps_selected_pack_binding","test_saved_pack_preset_revalidates_before_replacing_current_selection","test_profile_switch_discards_old_inventory_before_accepting_new_settings","test_old_profile_result_cannot_enable_a_new_profile_selection","test_saved_managed_preset_requires_fresh_profile_inventory_before_activation","test_manager_entrypoint_uses_the_shared_official_model_manager","test_explicit_automatic_choice_retains_model_order_and_all_limits","test_legacy_preset_is_an_explicit_manual_override","test_automatic_managed_preset_waits_for_fresh_inventory_and_preserves_cancel","test_automatic_choice_cannot_accept_a_missing_selected_model"],"tests/ui/test_ocr_options.py":["test_dialog_adapter_preserves_complete_model_selection","test_cancel_prevents_import_and_closes_dialog","test_text_import_needs_no_window","test_summary_distinguishes_optional_language_review_from_osd","test_selected_automatic_config_returns_only_after_explicit_acceptance"],"tests/extract/test_ocr_languages.py":["test_discovery_reports_all_safe_models_without_treating_osd_as_a_language","test_portable_inventory_is_rechecked_and_cannot_admit_unsealed_models","test_broken_explicit_runtime_does_not_fall_back_or_claim_models","test_missing_engine_is_explicit_and_does_not_run_a_process","test_runtime_change_during_discovery_is_not_presented_as_valid","test_unsafe_repeated_auxiliary_or_unbounded_selections_are_rejected","test_script_selection_does_not_bypass_pinned_profile_or_installed_inventory","test_runtime_auxiliary_data_does_not_consume_the_eight_text_model_limit","test_managed_discovery_verifies_selected_profile_before_publishing_inventory","test_empty_managed_inventory_keeps_its_selected_profile_and_never_falls_back","test_missing_engine_cannot_silently_use_a_managed_profile","test_runtime_inventory_does_not_normalize_an_invalid_model_identifier","test_runtime_inventory_is_bound_to_the_requested_model_directory","test_invalid_native_inventory_is_not_silently_filtered_into_a_valid_choice","test_invalid_discovery_budget_cannot_launch_runtime","test_capture_uses_bound_native_arguments_and_file_backed_output","test_actual_child_oversized_output_is_stopped_and_rejected","test_actual_child_cancel_is_checked_while_inventory_process_runs","test_native_timeout_is_clear_and_cannot_return_partial_inventory","test_verified_portable_manifest_includes_nested_script_hashes","test_presets_reopen_keep_order_and_require_explicit_replacement","test_interrupted_preset_write_preserves_previous_bytes_and_cleans_stage","test_writer_collision_never_loses_existing_presets","test_linked_preset_file_is_not_read_or_overwritten","test_invalid_or_unbounded_saved_preferences_fail_closed","test_managed_presets_preserve_legacy_records_and_survive_actual_backup_restore","test_invalid_profile_bindings_do_not_change_a_valid_preset_file","test_config_cannot_mix_a_managed_profile_and_an_existing_reviewed_pack","test_native_windows_script_separators_are_normalized_only_in_inventory","test_native_separator_normalization_keeps_collision_and_path_guards","test_windows_report_script_separator_is_canonicalized_only_at_engine_boundary","test_windows_report_rejects_duplicate_script_aliases_after_canonicalization","test_windows_report_separator_handling_rejects_malformed_native_identifiers","test_posix_report_does_not_reinterpret_a_literal_backslash_filename","test_windows_report_keeps_exact_count_and_directory_binding","test_runtime_diagnostic_preserves_windows_script_inventory_using_shared_parser","test_runtime_diagnostic_rejects_invalid_entries_instead_of_silently_filtering","test_automatic_preset_version_four_preserves_manual_bytes_when_removed","test_preset_automatic_field_requires_explicit_true_and_never_rewrites_prior_file","test_automatic_preset_cannot_claim_an_old_schema","test_automatic_preset_survives_real_backup_without_enabling_execution"]}''')
+          expected = json.loads(r'''{"tests/extract/test_ocr_language_detection.py":27,"tests/extract/test_ocr_language_regions.py":12,"tests/extract/test_automatic_ocr_native.py":9,"tests/conversion/test_automatic_ocr.py":6,"tests/ingest/test_automatic_ocr_persistence.py":32,"tests/storage/test_automatic_ocr_backup.py":15,"tests/packaging/test_ocr_language_detector_inventory.py":4,"tests/extract/test_page_ocr.py":5,"tests/extract/test_ocr_evidence_fidelity.py":15,"tests/ui/test_ocr_language_dialog.py":37,"tests/ui/test_ocr_options.py":11,"tests/extract/test_ocr_languages.py":109}''')
+          assert len(expected) == 12 and sum(expected.values()) == 282
+          for name, expected_blob in pins.items():
+              path = pathlib.Path(name)
+              raw = path.read_bytes()
+              assert hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest() == expected_blob, name
+              if path.suffix == ".py":
+                  compile(raw, name, "exec")
+          for name, expected_names in names.items():
+              actual = [node.name for node in ast.parse(pathlib.Path(name).read_text(encoding="utf-8")).body
+                        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_")]
+              assert actual == expected_names, (name, actual)
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          packaged = declared_source()
+          assert len(packaged) == 399
+          assert sum(name.startswith("src/carr_library/") for name in packaged) == 384
+          receipt = dict(status="PASS", source_component_commit=component, pins=pins,
+                         required_functions=names, expected_cases=expected, suite_order=list(expected), expected_per_mode=282,
+                         declared_python_count=len(packaged), packaged_source=packaged)
+          pathlib.Path("automatic-ocr-focused-results/before-source.json").write_text(
+              json.dumps(receipt, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps(receipt, sort_keys=True), flush=True)
+          PY
+          cat > automatic-ocr-focused-results/required_runner.py <<'PY'
+          """Retain bounded raw JUnit around the unchanged required-runner lifecycle."""
+          from contextlib import contextmanager
+          import hashlib
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import stat
+          import sys
+          import xml.etree.ElementTree as ET
+          
+          mode = sys.argv[1]
+          if mode not in ("source", "installed"):
+              raise SystemExit("Unknown required OCR mode")
+          root = Path("automatic-ocr-focused-results")
+          before = json.loads((root / "before-source.json").read_text(encoding="utf-8"))
+          expected = before["expected_cases"]
+          order = before["suite_order"]
+          if len(order) != 12 or set(order) != set(expected):
+              raise SystemExit("Required suite order changed")
+          runner = Path("scripts/ci_check.py")
+          raw = runner.read_bytes()
+          if hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest() != before["pins"]["scripts/ci_check.py"]:
+              raise SystemExit("The required runner changed")
+          spec = importlib.util.spec_from_file_location("_carr_automatic_ocr_required", runner)
+          checker = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = checker
+          spec.loader.exec_module(checker)
+          if checker.SUITE_TIMEOUT_SECONDS != 600:
+              raise SystemExit("The required suite deadline changed")
+          original = checker._report_directory
+          reports, errors = {}, []
+          destination = root / mode
+          destination.mkdir(exist_ok=False)
+          
+          @contextmanager
+          def capture(suite):
+              with original(suite) as temporary:
+                  try:
+                      yield temporary
+                  finally:
+                      try:
+                          if suite not in expected or suite in reports:
+                              raise ValueError("Unexpected or repeated required suite")
+                          source = Path(temporary) / "junit.xml"
+                          first = source.lstat()
+                          if not stat.S_ISREG(first.st_mode) or first.st_nlink != 1 or not 0 < first.st_size <= 2 * 1024**2:
+                              raise ValueError("Missing or over-budget raw JUnit")
+                          with source.open("rb") as stream:
+                              raw = stream.read(2 * 1024**2 + 1)
+                              last = os.fstat(stream.fileno())
+                          if (len(raw) != first.st_size or
+                                  (first.st_dev, first.st_ino, first.st_size, first.st_mtime_ns) !=
+                                  (last.st_dev, last.st_ino, last.st_size, last.st_mtime_ns)):
+                              raise ValueError("Raw JUnit changed while retaining it")
+                          selected = destination / ("%02d-" % order.index(suite) + Path(suite).name + ".xml")
+                          with selected.open("xb") as output:
+                              output.write(raw)
+                          cases = list(ET.fromstring(raw).iter("testcase"))
+                          failed = sum(any(case.find(tag) is not None for tag in ("failure", "error")) for case in cases)
+                          skipped = sum(case.find("skipped") is not None for case in cases)
+                          reports[suite] = dict(path=selected.as_posix(), bytes=len(raw),
+                              sha256=hashlib.sha256(raw).hexdigest(), cases=len(cases),
+                              failed=failed, skipped=skipped)
+                      except Exception as error:
+                          errors.append(dict(suite=suite, kind=type(error).__name__, detail=str(error)[:256]))
+          
+          checker._report_directory = capture
+          sys.argv = [str(runner), *(["--installed"] if mode == "installed" else []),
+                      "--jobs", "1", *order]
+          status = 1
+          try:
+              status = checker.main()
+          finally:
+              complete = (set(reports) == set(expected) and not errors and all(
+                  reports[suite]["cases"] == count and reports[suite]["failed"] == reports[suite]["skipped"] == 0
+                  for suite, count in expected.items()))
+              receipt = dict(mode=mode, runner_exit=status, complete=complete, reports=reports, errors=errors,
+                             runner_git_blob=before["pins"]["scripts/ci_check.py"], suite_deadline=600, jobs=1)
+              (root / (mode + "-junit.json")).write_text(json.dumps(receipt, sort_keys=True) + "\n", encoding="utf-8")
+              print(json.dumps(receipt, sort_keys=True), flush=True)
+          raise SystemExit(0 if status == 0 and complete else 1)
+          PY
+      - name: Create a fresh selected CPython environment
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python -I -B - <<'PY'
+          import os, pathlib, venv
+          root = pathlib.Path(os.environ["RUNNER_TEMP"]) / "carr-automatic-ocr-python"
+          assert not root.exists()
+          venv.EnvBuilder(with_pip=True).create(root)
+          python = root / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+          assert python.is_file()
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as stream:
+              stream.write("CARR_PYTHON=" + python.as_posix() + "\n")
+          PY
+      - name: Install the exact FULL57 application on Windows
+        if: runner.os == 'Windows'
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          "$CARR_PYTHON" -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+          "$CARR_PYTHON" -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 setuptools==84.2.1 wheel==0.48.0
+          "$CARR_PYTHON" -m pip install --no-deps --no-build-isolation .
+          "$CARR_PYTHON" -m pip check
+          "$CARR_PYTHON" -m pip list --format=json > automatic-ocr-focused-results/installed-packages.json
+      - name: Install the declared portable OCR prerequisites on Linux
+        if: runner.os == 'Linux'
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr fonts-dejavu-core
+          dpkg-query -W tesseract-ocr fonts-dejavu-core > automatic-ocr-focused-results/apt-prerequisites.txt
+          "$CARR_PYTHON" -m pip install '.[test,sync,ocr-language-detection]'
+          "$CARR_PYTHON" -m pip check
+          "$CARR_PYTHON" -m pip list --format=json > automatic-ocr-focused-results/installed-packages.json
+      - name: Prepare the existing sealed Windows OCR runtime and exact models
+        if: runner.os == 'Windows'
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $work = Join-Path $env:RUNNER_TEMP 'carr-automatic-ocr-engine'
+          New-Item -ItemType Directory -Path $work | Out-Null
+          $ocr = Join-Path $work 'ocr'
+          & $env:CARR_PYTHON -I -B packaging/prepare_windows_ocr.py --cache (Join-Path $work 'cache') --output $ocr --source-archive (Join-Path $work 'ocr-corresponding-source.tar') --download | Tee-Object automatic-ocr-focused-results/ocr-preparation.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "TESSDATA_PREFIX=$(Join-Path $ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - name: Prepare the same four hash-bound public model files on Linux
+        if: runner.os == 'Linux'
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          "$CARR_PYTHON" -I -B - <<'PY'
+          import hashlib, json, os, pathlib, subprocess, sys, urllib.request
+          from carr_library.extract.pinned_tessdata import MODELS, OSD_MODEL, REVISION
+          destination = pathlib.Path(os.environ["RUNNER_TEMP"]) / "carr-automatic-ocr-models"
+          destination.mkdir(exist_ok=False)
+          receipts = {}
+          for name, (size, expected) in {**MODELS, "osd": OSD_MODEL}.items():
+              url = f"https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/{REVISION}/{name}.traineddata"
+              with urllib.request.urlopen(url, timeout=45) as response:
+                  raw = response.read(size + 1)
+              assert len(raw) == size and hashlib.sha256(raw).hexdigest() == expected, name
+              with (destination / (name + ".traineddata")).open("xb") as stream:
+                  stream.write(raw)
+              receipts[name] = dict(source=url, bytes=size, sha256=expected)
+          value = dict(status="PASS", scope="explicit CI fixtures, not product acquisition",
+                       revision=REVISION, models=receipts)
+          pathlib.Path("automatic-ocr-focused-results/ocr-preparation.json").write_text(
+              json.dumps(value, sort_keys=True) + "\n", encoding="utf-8")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as stream:
+              stream.write("TESSDATA_PREFIX=" + str(destination) + "\n")
+          print(json.dumps(value, sort_keys=True), flush=True)
+          PY
+      - name: Prepare the exact synthetic OCR test font
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          "$CARR_PYTHON" -I -B ../.github/scripts/carr_prepare_test_font.py --report automatic-ocr-focused-results/font.json
+      - name: Require actual engine, model, detector and package identities
+        id: prerequisites
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          "$CARR_PYTHON" -I -B - <<'PY'
+          import hashlib, importlib.metadata as metadata, json, os, pathlib, re, shutil, subprocess, sys
+          from carr_library.extract.language_detection import detector_identity
+          from carr_library.extract.pinned_tessdata import MODELS, OSD_MODEL, REVISION
+          from carr_library.extract.ocr_runtime import discover_ocr_runtime
+          engine = shutil.which("tesseract")
+          assert engine is not None
+          resolved = pathlib.Path(engine).resolve(strict=True)
+          runtime = discover_ocr_runtime("eng+ukr+slk")
+          assert runtime is not None
+          model_root = pathlib.Path(os.environ["TESSDATA_PREFIX"]).resolve(strict=True)
+          models = {}
+          for name, (size, digest) in {**MODELS, "osd": OSD_MODEL}.items():
+              path = model_root / (name + ".traineddata")
+              raw = path.read_bytes()
+              assert len(raw) == size and hashlib.sha256(raw).hexdigest() == digest, name
+              models[name] = dict(bytes=size, sha256=digest)
+          version = subprocess.run([str(resolved), "--version"], capture_output=True, timeout=20, check=True)
+          languages = subprocess.run([str(resolved), "--list-langs"], capture_output=True, timeout=20, check=True)
+          assert len(version.stdout) + len(version.stderr) <= 65536 and len(languages.stdout) + len(languages.stderr) <= 65536
+          assert set(MODELS).issubset(set(languages.stdout.decode("utf-8", "strict").splitlines()))
+          assert metadata.version("py3langid") == "0.4.0" and metadata.version("numpy") == "2.3.5"
+          detector = detector_identity()
+          pins = None
+          if os.name == "nt":
+              pins = dict(re.findall(r"^([A-Za-z0-9_.-]+)==([^\s]+)", pathlib.Path(
+                  "packaging/windows-semantic-cp311.lock").read_text(encoding="utf-8"), re.M))
+              assert len(pins) == 57 and {name: metadata.version(name) for name in pins} == pins
+              assert runtime.root is not None and pathlib.Path(runtime.root).resolve() == pathlib.Path(os.environ["CARR_OCR_DIR"]).resolve()
+          receipt = dict(status="PASS", python=sys.version, engine_path=str(resolved),
+              engine_sha256=hashlib.sha256(resolved.read_bytes()).hexdigest(),
+              engine_version=version.stdout.decode("utf-8", "strict"),
+              engine_stderr=version.stderr.decode("utf-8", "strict"),
+              models=models, model_revision=REVISION, detector=detector,
+              full_dependencies=pins, detector_inference="NOT_RUN_IN_PREREQUISITE_CHECK")
+          pathlib.Path("automatic-ocr-focused-results/prerequisites.json").write_text(
+              json.dumps(receipt, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps(receipt, sort_keys=True), flush=True)
+          PY
+      - name: Require twelve complete source modules and all 282 cases
+        id: source
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          "$CARR_PYTHON" -I -B automatic-ocr-focused-results/required_runner.py source 2>&1 | tee automatic-ocr-focused-results/source.txt
+      - name: Require twelve complete isolated installed modules and all 282 cases
+        id: installed
+        if: ${{ !cancelled() && steps.prerequisites.outcome == 'success' }}
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          "$CARR_PYTHON" -I -B automatic-ocr-focused-results/required_runner.py installed 2>&1 | tee automatic-ocr-focused-results/installed.txt
+      - name: Require actual source Windows OCR chooser keyboard flow
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.prerequisites.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          "$CARR_PYTHON" -I -B scripts/windows_automatic_ocr_smoke.py --source src --report automatic-ocr-focused-results/native-source.json 2>&1 | tee automatic-ocr-focused-results/native-source.txt
+      - name: Require actual installed Windows OCR chooser keyboard flow
+        if: ${{ !cancelled() && runner.os == 'Windows' && steps.prerequisites.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          "$CARR_PYTHON" -I -B scripts/windows_automatic_ocr_smoke.py --expect-installed --report automatic-ocr-focused-results/native-installed.json 2>&1 | tee automatic-ocr-focused-results/native-installed.txt
+      - name: Verify complete receipts and unchanged declared source
+        if: ${{ !cancelled() && steps.prerequisites.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          "$CARR_PYTHON" -I -B - <<'PY'
+          import hashlib, json, os, pathlib, re, sys, tomllib
+          root = pathlib.Path("automatic-ocr-focused-results")
+          before = json.loads((root / "before-source.json").read_text(encoding="utf-8"))
+          expected = before["expected_cases"]
+          assert len(expected) == 12 and sum(expected.values()) == 282
+          results, errors, native = {}, [], {}
+          for mode in ("source", "installed"):
+              try:
+                  raw = (root / (mode + ".txt")).read_bytes()
+                  assert len(raw) <= 16 * 1024**2
+                  text = raw.decode("utf-8", "strict")
+                  rows = re.findall(r"^PASS: (tests/[^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\d.]+)\r?$", text, re.M)
+                  assert len(rows) == 12 and {name: int(count) for name, count, _ in rows} == expected, rows
+                  assert text.count("Required suites complete: 12; passed=12; failed=0") == 1
+                  saved = json.loads((root / (mode + "-junit.json")).read_text(encoding="utf-8"))
+                  assert saved["mode"] == mode and saved["runner_exit"] == 0 and saved["complete"] is True and saved["errors"] == []
+                  assert saved["suite_deadline"] == 600 and saved["jobs"] == 1
+                  assert saved["runner_git_blob"] == before["pins"]["scripts/ci_check.py"]
+                  assert set(saved["reports"]) == set(expected)
+                  for suite, count in expected.items():
+                      row = saved["reports"][suite]
+                      path = pathlib.Path(row["path"])
+                      assert path.parent == root / mode and path.name.endswith(".xml")
+                      data = path.read_bytes()
+                      assert 0 < len(data) <= 2 * 1024**2 and len(data) == row["bytes"]
+                      assert hashlib.sha256(data).hexdigest() == row["sha256"]
+                      assert row["cases"] == count and row["failed"] == row["skipped"] == 0
+                  if mode == "installed":
+                      origins = re.findall(r"^PASS: isolated installed package bytes match this exact source checkout; (\d+) declared Python files\r?$", text, re.M)
+                      assert len(origins) == 12 and all(int(value) == 399 for value in origins), origins
+                  results[mode] = [dict(suite=name, passed=int(count), elapsed_seconds=float(seconds))
+                                   for name, count, seconds in rows]
+              except Exception as error:
+                  errors.append(dict(stage=mode, kind=type(error).__name__, detail=str(error)[:2048]))
+          if os.name == "nt":
+              for mode, count in (("source", 28), ("installed", 26)):
+                  try:
+                      raw = (root / ("native-" + mode + ".json")).read_bytes()
+                      assert len(raw) <= 1024 * 1024
+                      report = json.loads(raw)
+                      assert report["result"] == "PASS" and report["errors"] == [] and report["failed_stage"] is None
+                      assert report["check_count"] == count and len(report["checks"]) == len(set(report["checks"])) == count
+                      assert len(report["source_sha256"]) == 6
+                      for module, digest in report["source_sha256"].items():
+                          source = pathlib.Path("src") / pathlib.Path(*module.split(".")).with_suffix(".py")
+                          assert hashlib.sha256(source.read_bytes()).hexdigest() == digest
+                      native[mode] = dict(status="PASS", checks=count, report_sha256=hashlib.sha256(raw).hexdigest())
+                  except Exception as error:
+                      errors.append(dict(stage="native-" + mode, kind=type(error).__name__, detail=str(error)[:2048]))
+          else:
+              native = dict(status="NOT_RUN", reason="Actual Windows native controls are a separate matrix row")
+          for name, expected_blob in before["pins"].items():
+              raw = pathlib.Path(name).read_bytes()
+              assert hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest() == expected_blob, name
+          def declared_source():
+              config = tomllib.loads(pathlib.Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = config['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.')) for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = pathlib.Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert result
+              return result
+          assert declared_source() == before["packaged_source"]
+          verdict = dict(status="PASS" if not errors else "FAIL", errors=errors, results=results, native=native,
+              source_component_commit=before["source_component_commit"],
+              tested_commit=(root / "tested-commit.txt").read_text().strip(),
+              tested_tree=(root / "tested-tree.txt").read_text().strip(),
+              declared_python_count=399, source_unchanged=True,
+              scope="bounded automatic OCR, selected installed models, real PNG/TIFF and passive persistence",
+              sealed_complete_bundle="NOT_RUN", language_accuracy_qualification="NOT_RUN",
+              physical_keyboard="NOT_RUN", nvda="NOT_RUN", rights_distribution_approval="NOT_ASSERTED")
+          (root / "verdict.json").write_text(json.dumps(verdict, sort_keys=True) + "\n", encoding="utf-8")
+          print(json.dumps(verdict, sort_keys=True), flush=True)
+          raise SystemExit(0 if not errors else 1)
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        timeout-minutes: 3
+        with:
+          name: carr-automatic-ocr-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/automatic-ocr-focused-results/*.txt
+            carr-library/automatic-ocr-focused-results/*.json
+            carr-library/automatic-ocr-focused-results/source/*.xml
+            carr-library/automatic-ocr-focused-results/installed/*.xml
+          if-no-files-found: error
+          retention-days: 3
