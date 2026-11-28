@@ -1,0 +1,158 @@
+{
+  "schema": "carr.assistant-current-owner-integration-draft/1",
+  "status": "DRAFT_DEPENDENCIES_AND_TESTS_PENDING_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "source_foundation": {
+    "deadline": "23dbccefabd54939a64e3be461579408df10776a",
+    "asr_unstarted_intent": "914df13c7c5d6fb55a297e1ccbbc8c9fa105d0ed",
+    "json_owner": "cd8ed87d16b0a46f443c3c9f970ac3c4b018c220"
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/assistant/local_tools.py",
+      "ours_blob": null,
+      "sha256": "a355826069644195d1516db0cc3765d5e87724516e1b46f682a6ba14d84fef81",
+      "utf8_bytes": 9292
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/models.py",
+      "ours_blob": "595630d271011aace3c2642fb9d7a487aaee2bc4",
+      "sha256": "fe16e87964a63d7b6f92da2d70b2aa9af2cc986b83b59d3852b88d23bc77d96a",
+      "utf8_bytes": 8601
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/validation.py",
+      "ours_blob": "0728c2d3d003440b16f8eeeab83b978672b3ee6e",
+      "sha256": "65099e26faeff11d502749e123461817de160f9436eebc3d4fedc68676c2a43a",
+      "utf8_bytes": 20128
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/service.py",
+      "ours_blob": "8cb09b7bf4bea6841baea06a91770e381e53baa9",
+      "sha256": "e845beedfa4cb91e16d29041dade42b8d8daec809deed9dd5b6f3f1f73a2d3b4",
+      "utf8_bytes": 36569
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/llm.py",
+      "ours_blob": "9eeff849727ac88c513c093959b5bca4a18a79e3",
+      "sha256": "3e70ffe5e5d21f76d325efde77397507f176ad7263ff93f6dfb612c051f24e7a",
+      "utf8_bytes": 8529
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/planner.py",
+      "ours_blob": "8d48007411cf30c6759dc08dd2f14f2a155dc19a",
+      "sha256": "60baf8ca94ec0f0a6916d2a83c0f4ce6c4dd5f8c85b423cb6314341d2733554d",
+      "utf8_bytes": 8689
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/state.py",
+      "ours_blob": "c1d9ee152ec5b05bc666fd9b4dbd19334d572763",
+      "sha256": "bf9ae5d4769752bbf61f92f1335a7ad8ead77cdcaf9c4095c8509b4274e1e306",
+      "utf8_bytes": 9082
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/backup_receipt.py",
+      "ours_blob": "206668f14890376ce2a075b4f950c94ed9dd593f",
+      "sha256": "fe31fde43d6c35d5d38314bd02fdfbc1a2734c8855b045f0205408960adb7ac5",
+      "utf8_bytes": 14097
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/snapshots.py",
+      "ours_blob": "f2bdd2c8bb0bf2df78f382aa9aaaa4d90992f325",
+      "sha256": "fb6d4d37ee9dc93a3b3f348149397208f7c415847c54fcef3f5299200c65616b",
+      "utf8_bytes": 12623
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/schedule_model.py",
+      "ours_blob": null,
+      "sha256": "3fb7d1b138fbc85184e1dd8fb03e1410f26b0bcc1691196b36973b71338f7d24",
+      "utf8_bytes": 5513
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/scheduling.py",
+      "ours_blob": null,
+      "sha256": "48870e0473459ec0230630ea0284164163f41fee53d2a4a2471c9f726a7570ad",
+      "utf8_bytes": 15238
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/schedule_cli.py",
+      "ours_blob": null,
+      "sha256": "52321a8e45330263c2d3f1bf526875e4135eed3de044dc7fdc66813c2780d476",
+      "utf8_bytes": 6399
+    }
+  ],
+  "decisions": [
+    {
+      "path": "assistant/local_tools.py",
+      "reason": "Adopt six bounded typed local adapters. Preserve existing document.convert and file-based audio.effects owners; expose incoming in-memory effect proposal explicitly as audio.script_effects."
+    },
+    {
+      "path": "assistant/models.py",
+      "reason": "Retain all current tools and the existing plan schema; add only explicit new tool names."
+    },
+    {
+      "path": "assistant/validation.py",
+      "reason": "Retain current pagination, topic, derivative, native-dispatch and v1/v2 ASR validators. Add pure local-tool shapes and scoped PCM inspection."
+    },
+    {
+      "path": "assistant/service.py",
+      "reason": "Retain exact 23dbc high-resolution deadline and all current topic/interactive/derived/ASR/trust/publication paths. Add cancellable validation, the disjoint local-tool dispatcher and a final pre-dispatch stop check after observer callbacks."
+    },
+    {
+      "path": "assistant/llm.py",
+      "reason": "Only extend the proposal tool description; retain current canonical path checks, exact gateway/profile binding and assistant.plan trust admission."
+    },
+    {
+      "path": "assistant/planner.py",
+      "reason": "Retain every current guided command, source-checksum capture and live reader/topic behavior; document the additional typed JSON tools."
+    },
+    {
+      "path": "assistant/state.py",
+      "reason": "Use shared checked JSON replacement and coherent live snapshot readers from capacity cd8. Exact backup/approval read_bytes retains path identity checks."
+    },
+    {
+      "path": "assistant/backup_receipt.py",
+      "reason": "Preserve current bounded tree receipt; add descriptor-backed native ChangeTime pins and a callback-free final content/namespace attestation."
+    },
+    {
+      "path": "assistant/snapshots.py",
+      "reason": "Add historical source/metadata checks for reader.page and saved-evidence identities for evidence.search; retain current template collection/name bounds, topics and transcription checkpoint recovery."
+    },
+    {
+      "path": "assistant/schedule_model.py",
+      "reason": "Adopt closed one-shot schedule metadata. A pending ASR plan may carry only its exact owner-validated inert initial v1/v2 intent; dispatched/prepared/completed/publication states remain ineligible."
+    },
+    {
+      "path": "assistant/scheduling.py",
+      "reason": "Adopt explicit foreground arming/session tickets using the current job lock, source/root/plan identities, expiry and one-shot dispatch. No background worker or OS scheduler. Reuse exact never-started intent validation."
+    },
+    {
+      "path": "assistant/validation.py",
+      "reason": "Keep the entire current job/intent/result validator; admit only one optional schedule field and validate its exact closed schema after all existing state checks."
+    },
+    {
+      "path": "assistant/service.py",
+      "reason": "Add schedule ticket admission and terminal settlement inside the existing job lock. Completed schedules revalidate current topic/ASR/artifact receipts without re-dispatch or rewriting the accepted result."
+    },
+    {
+      "path": "assistant/schedule_cli.py",
+      "reason": "Expose explicit schedule review/create/disable/foreground run over open_existing_library. Forward caller trust exactly and require an explicitly selected current transcription profile to execute scheduled ASR."
+    }
+  ],
+  "preserved": [
+    "Current assistant plan/job versions, topic commands and @N binding",
+    "Current checksum-bound conversion/effect derivative owners and native reader/player one-time dispatch",
+    "Current supplied-profile ASR authority and v1/v2 transcription_tools owner",
+    "Current source search continuation, completed-publication semantics and assistant/render trust admission",
+    "Current workflow template collection, distinct-name and typed restored-source validation"
+  ],
+  "pending": [
+    "Schedule CLI dispatch/queue/current-authority console closure",
+    "Native assistant schedule controls",
+    "Translation structured source/provider/UI reconciliation",
+    "Exact new and retained regression inventory plus actual runtime gates"
+  ],
+  "runtime": "NOT_RUN",
+  "full_platform_status": "NOT_QUALIFIED"
+}

@@ -34,6 +34,9 @@ Transcription needs an explicitly selected current supplied-whisper profile outs
 The source checksum and every effective setting are shown before Run. One source per step is retained
 by the existing local ASR service; exports publish to one new directory with separate provenance.
 Interrupted unbound preparation/inference requires a new reviewed plan. Accepted output is never rerun.
+Additional typed JSON tools: reader.page (edition/revision/page), evidence.search (query),
+voice.list, audio.plan, audio.script_effects (isolated in-memory script proposal),
+player.inspect (scoped PCM metadata; never starts an audio device).
 Produce audio: [script text] / Озвуч: [текст сценарію]
 Audio prose is literal narration. Only an explicit JSON audio.produce step with input_kind="script"
 or a typed script object interprets role/music/pause directions.

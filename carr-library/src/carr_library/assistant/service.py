@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile, TemporaryDirectory
-from time import monotonic
+from time import perf_counter as monotonic
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from .models import JobReport, Plan, Scope, canonical, local_path, text
@@ -16,6 +16,7 @@ from .backup_receipt import capture_backup_receipt, verify_backup_receipt
 
 
 from .validation import validate_arguments as _check_arguments
+from .local_tools import LOCAL_TOOLS, INDEPENDENT_TOOLS, validate_admission, execute as execute_local
 
 
 def _hash_file(path, cancelled=lambda: False):
@@ -41,7 +42,11 @@ def _plain(value):
 
 
 class AssistantService:
-    def __init__(self, app, *, state_dir=None, production=None, interactive=None, transcription=None):
+    def __init__(self, app, *, state_dir=None, production=None, interactive=None, transcription=None,
+                 validation_cancelled=lambda: False):
+        if not callable(validation_cancelled):
+            raise TypeError('Plan validation needs a callable cancellation signal.')
+        self.validation_cancelled = validation_cancelled
         self.app = app
         managed = app.root / 'state' / 'assistant'
         if state_dir is not None and local_path(state_dir, must_exist=False) != managed:
@@ -63,6 +68,8 @@ class AssistantService:
         return plan
 
     def validate(self, plan):
+        if self.validation_cancelled():
+            raise InterruptedError('Assistant plan validation stopped; no job was approved.')
         if not isinstance(plan, Plan):
             raise TypeError('A typed plan is required.')
         workspace = plan.scope.workspace_id
@@ -72,14 +79,19 @@ class AssistantService:
             with self.app.read(workspace):
                 pass
         for i, step in enumerate(plan.steps):
+            if self.validation_cancelled():
+                raise InterruptedError('Assistant plan validation stopped; no job was approved.')
             _check_arguments(step)
             if step.tool == 'library.create':
                 if i != 0:
                     raise ValueError('Create a new library as the first step.')
                 workspace = '<new>'
             if step.tool not in ('library.create', 'library.list', 'library.backup', 'audio.produce',
-                                 'document.convert', 'audio.effects', 'audio.transcribe') and not workspace:
+                                 'document.convert', 'audio.effects', 'audio.transcribe') and (
+                    step.tool not in INDEPENDENT_TOOLS and not workspace):
                 raise PermissionError('Choose a library before this operation.')
+            if step.tool in LOCAL_TOOLS:
+                validate_admission(self, step, plan.scope)
             if step.tool.startswith('library.import'):
                 path = plan.scope.input(step.arguments['path'])
                 if step.tool.endswith('_folder') != path.is_dir():
@@ -116,6 +128,8 @@ class AssistantService:
         validate_plan_outputs(plan)
         from .transcription_tools import validate_plan_outputs as validate_transcription_outputs
         validate_transcription_outputs(plan)
+        if self.validation_cancelled():
+            raise InterruptedError('Assistant plan validation stopped; no job was approved.')
         return plan
 
     def submit(self, plan):
@@ -255,15 +269,42 @@ class AssistantService:
             verify_backup_receipt(directory, result['backup_receipt'], max_bytes=scope.max_bytes,
                                   max_files=scope.max_files, cancelled=cancelled)
 
-    def run(self, identity, *, cancelled=lambda: False, progress=None):
+    def run(self, identity, *, cancelled=lambda: False, progress=None, _schedule_ticket=None):
         with self.store.lock(identity):
             record, plan = self._load(identity)
-            started = monotonic()
+            from .scheduling import prepare_run, settle_run
+            prepare_run(self, record, _schedule_ticket)
+            # Python 3.11 Windows monotonic uses a coarse tick counter. Keep
+            # this patch seam, but use the high-resolution monotonic counter.
+            # A positive limit smaller than this float's precision expires at
+            # the initial instant instead of admitting an expired first step.
+            deadline = monotonic() + plan.scope.max_seconds
             def stopped():
                 return (bool(cancelled()) or self.store.control(identity) != 'run'
-                        or monotonic() - started > plan.scope.max_seconds)
+                        or monotonic() >= deadline)
             def persist():
                 self.store.save(record)
+            if record['status'] == 'complete' and record.get('schedule', {}).get('state') == 'complete':
+                # A completed one-shot slot is retained evidence. Revalidate
+                # every ordinary completed-step contract without publishing a
+                # running job paired with a completed schedule.
+                for index, (step, checkpoint) in enumerate(zip(plan.steps, record['steps'])):
+                    if stopped():
+                        raise InterruptedError('Completed schedule verification stopped; the saved result is retained.')
+                    if record['workspace']:
+                        with self.app.read(record['workspace']):
+                            pass
+                    if step.tool in ('topic.list', 'topic.create', 'topic.export'):
+                        from .topic_tools import verify_completed
+                        verify_completed(self.app, step, plan.scope, record, checkpoint, stopped, index)
+                    if step.tool == 'audio.transcribe':
+                        from .transcription_tools import verify_completed
+                        verify_completed(self.app, step, plan.scope, checkpoint['intent'],
+                                         checkpoint['result'], cancelled=stopped)
+                    self._verify_completed(checkpoint['result'], plan.scope, stopped)
+                if progress:
+                    progress(len(plan.steps), len(plan.steps), 'complete')
+                return self._report(record)
             record['status'] = 'running'
             record['message'] = ''
             persist()
@@ -293,6 +334,8 @@ class AssistantService:
                     persist()
                     if progress:
                         progress(index, len(plan.steps), step.tool)
+                    if stopped():
+                        raise InterruptedError('Assistant job stopped before dispatch; completed steps are preserved.')
                     result = self._execute(step, plan.scope, record, checkpoint, persist, stopped, progress, index)
                     result = _plain(result)
                     if not isinstance(result, dict):
@@ -329,6 +372,7 @@ class AssistantService:
                     if checkpoint['status'] == 'running':
                         checkpoint['status'] = 'failed'
                         checkpoint['message'] = record['message']
+            settle_run(record, _schedule_ticket)
             persist()
             if progress:
                 progress(sum(s['status'] == 'complete' for s in record['steps']), len(plan.steps), record['status'])
@@ -379,6 +423,8 @@ class AssistantService:
         args = step.arguments
         workspace = record['workspace']
         intent = checkpoint['intent']
+        if step.tool in LOCAL_TOOLS:
+            return execute_local(self, step, scope, workspace=workspace, cancelled=cancelled)
         if step.tool == 'audio.transcribe':
             from .transcription_tools import execute
             operation_id = uuid5(NAMESPACE_URL, 'carr-assistant:' + record['id'] + ':' + str(index)).hex
