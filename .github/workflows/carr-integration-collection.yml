@@ -40,6 +40,12 @@ jobs:
           git config --global core.longpaths true
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Preserve the exact committed source bytes
+        working-directory: ${{ github.workspace }}
+        run: |
+          git config --global core.autocrlf false
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Check out the exact event commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,12 +58,6 @@ jobs:
         with:
           python-version: '3.11'
           architecture: x64
-
-      - name: Preserve the exact committed source bytes
-        working-directory: ${{ github.workspace }}
-        run: |
-          git config --global core.autocrlf false
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Compile the exact source and regression entrypoints
         run: |

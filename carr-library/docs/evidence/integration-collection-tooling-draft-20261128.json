@@ -11,7 +11,7 @@
     },
     {
       "path": ".github/workflows/carr-integration-collection.yml",
-      "sha256": "07604cc1e8cbabb78f97f38b49a6ec6165b129152dcf2fad5d180f091ddaa17b"
+      "sha256": "12fb2c8922a24da823b01882c1d5346a1ab826ec000d77db94eacdf87445f353"
     }
   ],
   "limits": {
@@ -38,5 +38,12 @@
     "Generate the exact final test/selector plan from reviewed component tree",
     "Independent tooling/source review",
     "Actual Windows collection and full runtime gates"
-  ]
+  ],
+  "peer_review": {
+    "reviewer": "durable_native_composition",
+    "status": "SOURCE_GO_AFTER_ORDER_FIX",
+    "finding": "Set core.autocrlf=false before the checkout to preserve root and .github files as well as carr-library.",
+    "unchanged_collector_blob": "d05caa6c3e0bd1d1d102f269b1d4c413a203c7e7",
+    "runtime": "NOT_RUN"
+  }
 }
