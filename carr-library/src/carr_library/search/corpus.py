@@ -427,12 +427,13 @@ def search(app, workspace, query, *, filters, limit, timeout, cancelled,
             results, selections = app._materialize_search(db, workspace, hits, control,
                 query=query, mode='semantic', collection=filters['collection'], result_mode=result_mode)
             check()
-        # Publish action handles only after all candidates, bytes and current
-        # scope have passed. Cancellation/error leaves existing handles intact.
-        app._selections.update(selections)
-        capacity = max(2000, limit)
-        while len(app._selections) > capacity:
-            del app._selections[next(iter(app._selections))]
-        return CorpusSearch(tuple(results), None, record['expected_sources'], record['scope_editions'],
+        response = CorpusSearch(tuple(results), None, record['expected_sources'], record['scope_editions'],
             'Top-k relevance over the complete selected scope; stable source ties and work diversity.',
             record['generation'], record['indexed_windows'], limit)
+    # The final lease/deadline check and resource release must also succeed
+    # before publishing action handles. A failed exit leaves old handles intact.
+    app._selections.update(selections)
+    capacity = max(2000, limit)
+    while len(app._selections) > capacity:
+        del app._selections[next(iter(app._selections))]
+    return response

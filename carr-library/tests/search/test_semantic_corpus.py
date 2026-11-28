@@ -533,3 +533,30 @@ def test_explicit_smaller_entry_budget_trims_only_unbound_residency(corpus):
     with smaller.open() as db:
         assert db.execute('SELECT count(*) FROM vector').fetchone()[0] == 4
     assert current == original and not current['complete'] and current['indexed_windows'] == 0
+
+
+def test_final_lease_exit_cancellation_cannot_publish_unreturned_action_handles(corpus):
+    from contextlib import contextmanager
+    from carr_library.operations.broker import ResourceBroker
+    from carr_library.search import corpus as service
+    app, ranker, workspace = corpus
+    seed(app, workspace, ['Railway current exact source.'])
+    assert build(app, workspace).complete
+    hit, = search(app, workspace)
+    previous = dict(app._selections)
+    stop = [False]
+    original = service._operation
+
+    @contextmanager
+    def stop_at_final_exit(*args, **kwargs):
+        with original(*args, **kwargs) as admitted:
+            yield admitted
+            stop[0] = True
+
+    with patch.object(service, '_operation', stop_at_final_exit):
+        with pytest.raises(TimeoutError):
+            search(app, workspace, cancelled=lambda: stop[0])
+    assert stop[0] and app._selections == previous
+    assert app.copy(workspace, hit.ref, hit.revision, 'quote') == hit.quote
+    with ResourceBroker.for_app(app.root).idle(timeout=0):
+        assert app._selections == previous
