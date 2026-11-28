@@ -108,6 +108,7 @@ jobs:
           MAX_TOTAL = 128 * 1024 * 1024
           NATIVE = {
               "word-controls": ("scripts/windows_word_controls_smoke.py", [], 390),
+              "office": ("scripts/windows_word_citations_smoke.py", [], 360),
           }
           SELECTED = (
               "application.py",
@@ -306,6 +307,51 @@ jobs:
                   [sys.executable, "-I", "-B", "-X", "utf8", str(PROJECT / relative), *arguments],
                   env=dict(os.environ), cwd=PROJECT, timeout=seconds)
           
+          def office_result(path):
+              raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")
+              rows = []
+              for line in raw.splitlines():
+                  if line.startswith("{") and len(line) <= 2 * 1024 * 1024:
+                      try:
+                          value = json.loads(line)
+                      except ValueError:
+                          continue
+                      if isinstance(value, dict) and value.get("schema") == "carr-native-current-word-citations/1":
+                          rows.append(value)
+              if len(rows) != 1:
+                  raise AssertionError("Missing unique actual Office availability or qualification report.")
+              row = rows[0]
+              if row.get("native_keyboard") != "NOT_RUN" or row.get("actual_nvda") != "NOT_RUN":
+                  raise AssertionError("The Office host probe cannot qualify manual keyboard or NVDA.")
+              if row.get("status") == "NOT_RUN":
+                  if (row.get("actual_office") != "NOT_RUN" or row.get("checks") != 0
+                          or row.get("check_names") != [] or not isinstance(row.get("reason"), str)
+                          or not row["reason"].strip()):
+                      raise AssertionError("Office absence must retain an explicit zero-check NOT_RUN reason.")
+              elif row.get("status") == "PASS":
+                  criteria = {"exact_new_copy", "native_bound_controls", "real_insert_stable_ids",
+                              "single_word_undo_restores_snapshot", "real_edit_retains_ids",
+                              "real_bibliography_refresh", "native_story_structure",
+                              "actual_word_save_readback", "foreign_active_document_refused",
+                              "original_and_prose_preserved"}
+                  expected = {style + "." + name for style in ("apa", "chicago-note") for name in criteria}
+                  origins = {"carr_library.application", "carr_library.backup_files", "carr_library.audio.jobs",
+                             "carr_library.citations.documents", "carr_library.citations.csl",
+                             "carr_library.citations.regeneration", "carr_library.citations.word_com",
+                             "carr_library.citations.bibliography_workbench", "carr_library.research.export_file",
+                             "carr_library.ui.academic_library_dialog", "carr_library.ui.citation_styles_dialog",
+                             "carr_library.ui.word_citations_dialog"}
+                  if (row.get("actual_office") != "PASS" or row.get("controlled_boundary") is not False
+                          or type(row.get("checks")) is not int or row["checks"] != 20
+                          or type(row.get("check_names")) is not list or len(row["check_names"]) != 20
+                          or set(row["check_names"]) != expected or set(row.get("source_identity", {})) != origins):
+                      raise AssertionError("The actual Office twenty-check/current-owner proof is incomplete.")
+              else:
+                  raise AssertionError("Actual Office execution failed; it cannot become an availability result.")
+              save(OUT / "native-office-result.json", row)
+              print(json.dumps(dict(status=row["status"], native="office",
+                                    checks=row["checks"], actual_office=row["actual_office"])), flush=True)
+
           def native_result(name, path):
               raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")
               rows = []
@@ -348,10 +394,12 @@ jobs:
                   raise SystemExit(native_run(sys.argv[2]))
               elif command == "result":
                   native_result(sys.argv[2], Path(sys.argv[3]))
+              elif command == "office-result":
+                  office_result(Path(sys.argv[2]))
               else:
                   raise AssertionError("Unknown proof command.")
           PY
-          python -I -B -m py_compile ci-word-controls-components/check.py scripts/ci_check.py scripts/windows_word_controls_smoke.py tests/citations/test_word_com.py tests/ui/test_word_citations_dialog.py
+          python -I -B -m py_compile ci-word-controls-components/check.py scripts/ci_check.py scripts/windows_word_controls_smoke.py scripts/windows_word_citations_smoke.py tests/citations/test_word_com.py tests/ui/test_word_citations_dialog.py
       - name: Require all current source current Word citation and document contracts
         if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
         timeout-minutes: 12
@@ -442,6 +490,7 @@ jobs:
           MAX_TOTAL = 128 * 1024 * 1024
           NATIVE = {
               "word-controls": ("scripts/windows_word_controls_smoke.py", [], 390),
+              "office": ("scripts/windows_word_citations_smoke.py", [], 360),
           }
           SELECTED = (
               "application.py",
@@ -640,6 +689,51 @@ jobs:
                   [sys.executable, "-I", "-B", "-X", "utf8", str(PROJECT / relative), *arguments],
                   env=dict(os.environ), cwd=PROJECT, timeout=seconds)
           
+          def office_result(path):
+              raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")
+              rows = []
+              for line in raw.splitlines():
+                  if line.startswith("{") and len(line) <= 2 * 1024 * 1024:
+                      try:
+                          value = json.loads(line)
+                      except ValueError:
+                          continue
+                      if isinstance(value, dict) and value.get("schema") == "carr-native-current-word-citations/1":
+                          rows.append(value)
+              if len(rows) != 1:
+                  raise AssertionError("Missing unique actual Office availability or qualification report.")
+              row = rows[0]
+              if row.get("native_keyboard") != "NOT_RUN" or row.get("actual_nvda") != "NOT_RUN":
+                  raise AssertionError("The Office host probe cannot qualify manual keyboard or NVDA.")
+              if row.get("status") == "NOT_RUN":
+                  if (row.get("actual_office") != "NOT_RUN" or row.get("checks") != 0
+                          or row.get("check_names") != [] or not isinstance(row.get("reason"), str)
+                          or not row["reason"].strip()):
+                      raise AssertionError("Office absence must retain an explicit zero-check NOT_RUN reason.")
+              elif row.get("status") == "PASS":
+                  criteria = {"exact_new_copy", "native_bound_controls", "real_insert_stable_ids",
+                              "single_word_undo_restores_snapshot", "real_edit_retains_ids",
+                              "real_bibliography_refresh", "native_story_structure",
+                              "actual_word_save_readback", "foreign_active_document_refused",
+                              "original_and_prose_preserved"}
+                  expected = {style + "." + name for style in ("apa", "chicago-note") for name in criteria}
+                  origins = {"carr_library.application", "carr_library.backup_files", "carr_library.audio.jobs",
+                             "carr_library.citations.documents", "carr_library.citations.csl",
+                             "carr_library.citations.regeneration", "carr_library.citations.word_com",
+                             "carr_library.citations.bibliography_workbench", "carr_library.research.export_file",
+                             "carr_library.ui.academic_library_dialog", "carr_library.ui.citation_styles_dialog",
+                             "carr_library.ui.word_citations_dialog"}
+                  if (row.get("actual_office") != "PASS" or row.get("controlled_boundary") is not False
+                          or type(row.get("checks")) is not int or row["checks"] != 20
+                          or type(row.get("check_names")) is not list or len(row["check_names"]) != 20
+                          or set(row["check_names"]) != expected or set(row.get("source_identity", {})) != origins):
+                      raise AssertionError("The actual Office twenty-check/current-owner proof is incomplete.")
+              else:
+                  raise AssertionError("Actual Office execution failed; it cannot become an availability result.")
+              save(OUT / "native-office-result.json", row)
+              print(json.dumps(dict(status=row["status"], native="office",
+                                    checks=row["checks"], actual_office=row["actual_office"])), flush=True)
+
           def native_result(name, path):
               raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")
               rows = []
@@ -682,10 +776,12 @@ jobs:
                   raise SystemExit(native_run(sys.argv[2]))
               elif command == "result":
                   native_result(sys.argv[2], Path(sys.argv[3]))
+              elif command == "office-result":
+                  office_result(Path(sys.argv[2]))
               else:
                   raise AssertionError("Unknown proof command.")
           PY
-          python -I -B -m py_compile ci-word-controls-components/check.py scripts/ci_check.py scripts/windows_word_controls_smoke.py tests/citations/test_word_com.py tests/ui/test_word_citations_dialog.py
+          python -I -B -m py_compile ci-word-controls-components/check.py scripts/ci_check.py scripts/windows_word_controls_smoke.py scripts/windows_word_citations_smoke.py tests/citations/test_word_com.py tests/ui/test_word_citations_dialog.py
       - name: Require actual native Word controls and exact current owner settlement
         if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
         timeout-minutes: 8
@@ -708,6 +804,29 @@ jobs:
           }
           if ($nativeExit -ne 0) { exit $nativeExit }
           & python -I -B ci-word-controls-components/check.py result word-controls ci-word-controls-components/native-word-controls.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Record actual optional Office or explicit zero-check unavailability
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          & python -I -B ci-word-controls-components/check.py identity installed before native-office
+          if ($LASTEXITCODE -ne 0) { throw 'Native before-proof failed.' }
+          $helperHash = (Get-FileHash -LiteralPath 'ci-word-controls-components/check.py' -Algorithm SHA256).Hash
+          $receiptHash = (Get-FileHash -LiteralPath 'ci-word-controls-components/native-office-before.json' -Algorithm SHA256).Hash
+          $nativeExit = 1
+          try {
+            & python -I -B ci-word-controls-components/check.py native office 2>&1 | Tee-Object 'ci-word-controls-components/native-office.txt'
+            $nativeExit = $LASTEXITCODE
+          } finally {
+            if ((Get-FileHash -LiteralPath 'ci-word-controls-components/check.py' -Algorithm SHA256).Hash -ne $helperHash -or (Get-FileHash -LiteralPath 'ci-word-controls-components/native-office-before.json' -Algorithm SHA256).Hash -ne $receiptHash) { throw 'Native proof helper or before-receipt changed.' }
+            & python -I -B ci-word-controls-components/check.py identity installed after native-office
+            if ($LASTEXITCODE -ne 0) { throw 'Native after-proof failed.' }
+          }
+          if ($nativeExit -ne 0) { exit $nativeExit }
+          & python -I -B ci-word-controls-components/check.py office-result ci-word-controls-components/native-office.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
