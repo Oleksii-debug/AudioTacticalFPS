@@ -165,7 +165,7 @@ def real_handoff(activation_case):
     # This child waits only for the owning test's stdin. It is not represented
     # as the production maintenance host or as a validated Windows launcher.
     child = subprocess.Popen([sys.executable, '-I', '-B', '-c',
-        'import sys; print("owned-child-ready", flush=True); sys.stdin.buffer.read()'],
+        'import sys; sys.stdout.buffer.write(b"owned-child-ready\\n"); sys.stdout.buffer.flush(); sys.stdin.buffer.read()'],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     owner = activation.Handoff(child, root, request, checksum, c.value)
     try:

@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 @pytest.fixture
-def wrapper_case(configured, tmp_path, monkeypatch):
+def wrapper_case(configured, tmp_path, monkeypatch, capsys):
     path = ROOT / 'packaging/windows_installer/managed_update.py'
     spec = importlib.util.spec_from_file_location('_actual_activation_outcome_wrapper', path)
     wrapper = importlib.util.module_from_spec(spec)

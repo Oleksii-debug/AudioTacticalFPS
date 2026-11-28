@@ -20,7 +20,7 @@ from carr_library.security._files import TrustError
 @pytest.fixture
 def actual_child():
     child = subprocess.Popen([sys.executable, '-I', '-B', '-c',
-        'import sys; print("ready", flush=True); sys.stdin.buffer.read()'],
+        'import sys; sys.stdout.buffer.write(b"ready\\n"); sys.stdout.buffer.flush(); sys.stdin.buffer.read()'],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         assert child.stdout.readline() == b'ready\n'
@@ -52,7 +52,7 @@ def test_real_process_creation_image_parent_and_exit_survive_handle_capture(actu
 
 def test_actual_unsuccessful_exit_is_not_an_ordinary_close():
     child = subprocess.Popen([sys.executable, '-I', '-B', '-c',
-        'import sys; print("ready", flush=True); sys.stdin.buffer.read(); raise SystemExit(73)'],
+        'import sys; sys.stdout.buffer.write(b"ready\\n"); sys.stdout.buffer.flush(); sys.stdin.buffer.read(); raise SystemExit(73)'],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         assert child.stdout.readline() == b'ready\n'
