@@ -19,11 +19,19 @@ def checkpoint(fragment, asset):
                 provenance=fragment.provenance(asset))
 
 
-def checked_checkpoint(row, asset, identity, ordinal):
+def checkpoint_limit(profile=None):
+    from .source_profiles import OriginalTextProfile, profile_from_value
+    if profile is None:
+        return MAX_RECORD_BYTES
+    profile = profile_from_value(profile)
+    return profile.maximum_checkpoint_bytes if isinstance(profile, OriginalTextProfile) else MAX_RECORD_BYTES
+
+
+def checked_checkpoint(row, asset, identity, ordinal, *, profile=None):
     """Validate one bounded record against independently scanned source hashes."""
     raw = row['payload']
     if (row['ordinal'] != ordinal or not isinstance(raw, str)
-            or len(raw.encode('utf-8')) > MAX_RECORD_BYTES or digest(raw) != row['digest']):
+            or len(raw.encode('utf-8')) > checkpoint_limit(profile) or digest(raw) != row['digest']):
         raise IngestError('streamed checkpoint integrity failure')
     value = json.loads(raw)
     if not isinstance(value, dict) or not isinstance(value.get('raw_text'), str):
@@ -42,9 +50,25 @@ class StreamedTextIngest(Ingest):
     Only a bounded source-hash index is retained in memory. Checkpoints and
     published pages are consumed one at a time, including cross-DB recovery.
     """
-    def __init__(self, journal, storage, *, profile):
+    def __init__(self, journal, storage, *, profile, _publication_group=None):
         self.profile = profile_from_value(profile)
+        self._publication_group = _publication_group
+        if _publication_group is not None:
+            from .group_publication import _AtomicCatalogGroup
+            from .source_profiles import OriginalTextProfile
+            if (type(_publication_group) is not _AtomicCatalogGroup
+                    or getattr(storage, 'group', None) is not _publication_group
+                    or type(self.profile) is not OriginalTextProfile):
+                raise IngestError('Invalid atomic TXT journal owner.')
+            _publication_group.check(storage.storage)
         super().__init__(journal, storage)
+
+    def _checkpoint_budget(self, job, ordinal, payload, digest):
+        if self._publication_group is not None:
+            self._publication_group.checkpoint(job, ordinal, payload, digest)
+
+    def _staged_result(self, workspace, job):
+        return dict(self.inspect(workspace, job), state='group_staged', error=None)
 
     def _source(self, root, relative, *, cancelled=lambda: False):
         from ..audio.jobs import checked_directory, filename_component
@@ -83,23 +107,25 @@ class StreamedTextIngest(Ingest):
         # Reject a malicious over-budget SQLite value before materializing it.
         return self.db.execute('SELECT ordinal, CASE WHEN length(CAST(payload AS BLOB))<=? '
             'THEN payload ELSE NULL END AS payload, digest FROM checkpoint '
-            'WHERE job=? AND ordinal<=? ORDER BY ordinal', (MAX_RECORD_BYTES, job, maximum))
+            'WHERE job=? AND ordinal<=? ORDER BY ordinal', (checkpoint_limit(self.profile), job, maximum))
 
     def _pages(self, row, plan, cancelled):
         count = 0
         for count, saved in enumerate(self._rows(row['id'], row['count']), 1):
             check_cancelled(cancelled)
-            value = checked_checkpoint(saved, row['asset'], plan.fragments[count - 1], count)
+            value = checked_checkpoint(saved, row['asset'], plan.fragments[count - 1], count,
+                                       profile=self.profile)
+            self._checkpoint_budget(row['id'], count, saved['payload'], saved['digest'])
             yield Page(value['raw_text'])
         if count != row['count'] or self.db.execute('SELECT count(*) FROM checkpoint WHERE job=?',
                                                    (row['id'],)).fetchone()[0] != count:
             raise IngestError('streamed checkpoint count mismatch')
 
-    def _published(self, row, plan, cancelled):
+    def _published_state(self, row, plan, cancelled):
         revision = self.storage.db.execute('SELECT workspace,edition,asset,config FROM revision WHERE id=?',
                                            (row['id'],)).fetchone()
         if revision is None:
-            return False
+            return None
         if tuple(revision) != (row['workspace'], row['edition'], row['asset'], row['config']):
             raise IngestError('published streamed identity mismatch')
         if self.storage.db.execute('SELECT 1 FROM sealed WHERE revision=?', (row['id'],)).fetchone() is None:
@@ -112,9 +138,18 @@ class StreamedTextIngest(Ingest):
                 raise IngestError('published streamed page mismatch')
         if next(published, None) is not None:
             raise IngestError('published streamed count mismatch')
-        self.storage.check()
-        with self.transaction():
-            self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id'] else 'superseded')
+        return 'complete' if self._active(row['workspace'], row['edition']) == row['id'] else 'superseded'
+
+    def _published(self, row, plan, cancelled):
+        state = self._published_state(row, plan, cancelled)
+        if state is None:
+            return False
+        if self._publication_group is not None:
+            self._publication_group.defer(self, row, plan)
+        else:
+            self.storage.check()
+            with self.transaction():
+                self._set(row['id'], 'complete' if self._active(row['workspace'], row['edition']) == row['id'] else 'superseded')
         return True
 
     def run(self, workspace, job, root, relative, config=None, *,
@@ -131,7 +166,8 @@ class StreamedTextIngest(Ingest):
                     row['asset'], row['count'], row['config']):
                 raise IngestError('streamed source or configuration changed')
             if self._published(row, plan, cancelled):
-                return self.inspect(workspace, job)
+                return (self._staged_result(workspace, job) if self._publication_group is not None
+                        else self.inspect(workspace, job))
             if row['state'] != 'pending':
                 return self.inspect(workspace, job)
             existing = self.db.execute('SELECT count(*) FROM checkpoint WHERE job=?', (job,)).fetchone()[0]
@@ -147,13 +183,16 @@ class StreamedTextIngest(Ingest):
                         saved = next(previous, None)
                         if saved is None:
                             raise IngestError('streamed checkpoint sequence changed')
-                        checked_checkpoint(saved, row['asset'], plan.fragments[ordinal - 1], ordinal)
+                        checked_checkpoint(saved, row['asset'], plan.fragments[ordinal - 1], ordinal,
+                                           profile=self.profile)
+                        self._checkpoint_budget(job, ordinal, saved['payload'], saved['digest'])
                         continue
                     if performed >= max_steps:
                         return self.inspect(workspace, job)
                     payload = canonical(checkpoint(fragment, plan.digest))
-                    if len(payload.encode('utf-8')) > MAX_RECORD_BYTES:
+                    if len(payload.encode('utf-8')) > checkpoint_limit(self.profile):
                         raise IngestError('streamed checkpoint byte budget exceeded')
+                    self._checkpoint_budget(job, ordinal, payload, digest(payload))
                     with self.transaction():
                         self.db.execute('INSERT INTO checkpoint VALUES(?,?,?,?)',
                                         (job, ordinal, payload, digest(payload)))
@@ -172,6 +211,9 @@ class StreamedTextIngest(Ingest):
             # transaction. Once it commits, report its durable completion.
             self.storage.publish_revision(workspace, row['edition'], job, plan.digest, row['config'],
                                           self._pages(row, plan, cancelled))
+            if self._publication_group is not None:
+                self._publication_group.defer(self, row, plan)
+                return self._staged_result(workspace, job)
             with self.transaction():
                 self._set(job, 'complete')
             return self.inspect(workspace, job)

@@ -4,6 +4,7 @@ This test-only producer physically writes PCM in fixed chunks. It does not start
 a playback device, infer speech, qualify 4 GiB inputs or substitute sparse data.
 """
 from argparse import ArgumentParser
+from contextlib import closing
 from hashlib import sha256
 import json
 import os
@@ -78,6 +79,8 @@ def main(argv=None):
     from carr_library.audio.playback_processing import PlaybackControls
     from carr_library.backup_historical import DIRECTORY
     from carr_library.library_backup import create_backup, restore_backup, verify_backup
+    from carr_library.storage.revisions import Storage
+    from carr_library.storage.schema_identity import expected_schema_fingerprint
     expected = args.expected_package.resolve(strict=True)
     if Path(carr_library.__file__).resolve(strict=True) != expected:
         raise RuntimeError('Acceptance must use the explicitly selected installed product.')
@@ -115,6 +118,22 @@ def main(argv=None):
     metadata = json.loads((archive / 'manifest.json').read_bytes())
     if metadata['version'] != 2:
         raise AssertionError('The empty canonical compatibility fixture must start from basic schema 2.')
+    # Author the released V5 catalog on the already copied test snapshot.
+    # The live library and every released production decoder remain unchanged.
+    if metadata['schema_version'] == 6:
+        database = archive / 'library.sqlite'
+        with closing(Storage(database, schema_version=6)) as storage:
+            storage.check()
+            with storage.transaction():
+                storage.db.execute('DROP INDEX page_descriptor')
+                storage.db.execute('PRAGMA user_version=5')
+                storage.schema_version = 5
+                storage._check()
+        database_size, database_sha = _hash(database, stopping)
+        metadata.update(schema_version=5, schema_fingerprint=expected_schema_fingerprint(5))
+        metadata['database'].update(size_bytes=database_size, sha256=database_sha)
+    if metadata['schema_version'] != 5:
+        raise AssertionError('The historical fixture must contain the exact released V5 catalog.')
     original = work / 'physical-source' / 'fixture.wav'
     pcm_bytes = args.mib * MIB
     phase('write_physical_pcm', lambda: _physical_pcm(original, pcm_bytes, stopping))
@@ -144,7 +163,7 @@ def main(argv=None):
     phase('verify_actual_historical_backup', lambda: verify_backup(archive, manifest_pin, cancelled=stopping))
     restored_path = phase('restore_inert_history', lambda: restore_backup(
         archive, work / 'restored-library', manifest_pin, cancelled=stopping))
-    restored = open_existing_library(restored_path)
+    restored = LibraryApp(restored_path)  # Normal guarded upgrade of the unchanged V5 restore.
     check('restore leaves historical queue inactive', not (restored.root / legacy_playlist_state.NAME).exists())
     historical = restored.root / DIRECTORY / manifest_pin
     raw_member = historical / 'files' / sha256(legacy_playlist_state.NAME.encode()).hexdigest()

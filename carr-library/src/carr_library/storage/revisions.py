@@ -6,6 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 import sqlite3
 import os
+import shutil
 from tempfile import TemporaryDirectory
 
 from ..citations.anchors import Locator
@@ -132,10 +133,16 @@ WHEN EXISTS(SELECT 1 FROM import_publication WHERE revision=NEW.revision)
 BEGIN SELECT RAISE(ABORT,'import publication already exists'); END;
 '''
 SCHEMA_V5 = SCHEMA_V4.replace('PRAGMA user_version=4;', '') + IMPORT_PUBLICATION_SCHEMA + '\nPRAGMA user_version=5;\n'
-CURRENT_SCHEMA_VERSION = 5
+# A covering index keeps descriptor reads independent of raw TEXT overflow pages.
+# Released V1--V5 layouts remain byte-exact; this is a separately fingerprinted V6.
+PAGE_DESCRIPTOR_SCHEMA = '''
+CREATE INDEX page_descriptor ON page(revision,ordinal,physical,printed,verified,digest);
+'''
+SCHEMA_V6 = SCHEMA_V5.replace('PRAGMA user_version=5;', '') + PAGE_DESCRIPTOR_SCHEMA + '\nPRAGMA user_version=6;\n'
+CURRENT_SCHEMA_VERSION = 6
 # Compatibility for callers of the pre-merge application API; the DDL is canonical.
 CURRENT_SCHEMA = CURRENT_SCHEMA_VERSION
-SCHEMAS = {1: SCHEMA, 2: SCHEMA_V2, 3: SCHEMA_V3, 4: SCHEMA_V4, 5: SCHEMA_V5}
+SCHEMAS = {1: SCHEMA, 2: SCHEMA_V2, 3: SCHEMA_V3, 4: SCHEMA_V4, 5: SCHEMA_V5, 6: SCHEMA_V6}
 
 
 def _schema_signature(db):
@@ -144,7 +151,7 @@ def _schema_signature(db):
         'SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name'))
 
 
-@lru_cache(maxsize=5)
+@lru_cache(maxsize=6)
 def _expected_signature(version):
     with closing(sqlite3.connect(':memory:')) as reference:
         reference.executescript(SCHEMAS[version])
@@ -187,15 +194,18 @@ class Storage:
                         if sqlite3.complete_statement(sql):
                             self.db.execute(sql)
                             sql = ''
-                elif (version in (3, 4) and schema_version in (4, 5)
+                elif (version in (3, 4, 5) and schema_version in (4, 5, 6)
                         and version < schema_version):
                     # Validate each exact released layout and its data before
                     # extending it. The existing transaction rolls back the
-                    # entire upgrade, including a chained V3 -> V4 -> V5.
+                    # entire upgrade, including a chained V3 -> V4 -> V5 -> V6.
                     while version < schema_version:
                         self.schema_version = version
                         self._check()
-                        migration = ACADEMIC_SCHEMA if version == 3 else IMPORT_PUBLICATION_SCHEMA
+                        if version == 5:
+                            self._descriptor_migration_space()
+                        migration = {3: ACADEMIC_SCHEMA, 4: IMPORT_PUBLICATION_SCHEMA,
+                                     5: PAGE_DESCRIPTOR_SCHEMA}[version]
                         sql = ''
                         for line in migration.splitlines():
                             sql += line + '\n'
@@ -215,6 +225,30 @@ class Storage:
         except BaseException:
             self.db.close()
             raise
+
+    def _descriptor_migration_space(self):
+        """Preflight local growth inside the held, validated old-schema transaction.
+
+        Count only index metadata, without materializing source text in Python.
+        The allowance covers index growth, local rollback pages and a finite
+        margin. This is an observed free-space check, not a reserved disk quota;
+        SQLite errors anywhere in the build still roll back the entire upgrade.
+        """
+        location = self.db.execute('PRAGMA database_list').fetchone()[2]
+        if not location:  # Native in-memory/temporary databases have no main path.
+            return
+        metadata = self.db.execute("""
+            SELECT coalesce(sum(length(CAST(revision AS BLOB))
+                + coalesce(length(CAST(printed AS BLOB)),0) + 128),0)
+            FROM page
+        """).fetchone()[0]
+        # _check() has already proved each stored digest is its exact 64-byte
+        # SHA256; the fixed per-row part also includes integer/record overhead.
+        if type(metadata) is not int or metadata < 0 or metadata > (2**63 - 1 - 64*1024**2) // 4:
+            raise ValueError('Descriptor-index migration exceeds its finite size allowance.')
+        required = metadata * 4 + 64 * 1024**2
+        if shutil.disk_usage(Path(location).parent).free < required:
+            raise ValueError('Insufficient free disk space for the descriptor-index migration.')
 
     def _require_pragmas(self):
         if self.db.execute('PRAGMA foreign_keys').fetchone()[0] != 1:
@@ -281,7 +315,12 @@ class Storage:
             self.db.execute('INSERT INTO sealed VALUES(?)',(revision,))
             self.db.execute('DELETE FROM indexed WHERE id IN (SELECT id FROM active_page WHERE workspace=? AND edition=?)',(workspace,edition))
             self.db.execute('INSERT INTO active VALUES(?,?,?) ON CONFLICT(workspace,edition) DO UPDATE SET revision=excluded.revision',(workspace,edition,revision))
-            self.db.execute('INSERT INTO indexed SELECT id,raw FROM page WHERE revision=?',(revision,))
+            # Keep raw payloads out of SQLite's INSERT SELECT staging table.
+            # The held publication transaction owns this unchanged page set.
+            with closing(self.db.execute('SELECT id FROM page WHERE revision=?', (revision,))) as selected:
+                for (page_id,) in selected:
+                    self.db.execute('INSERT INTO indexed(id,raw) VALUES(?,(SELECT raw FROM page WHERE id=?))',
+                                    (page_id, page_id))
         except BaseException:
             if self.db.in_transaction:
                 self.db.execute('ROLLBACK TO stage_revision')
@@ -358,7 +397,32 @@ class Storage:
         for row in self.db.execute('SELECT raw,digest FROM page'):
             if sha256(row[0].encode()).hexdigest()!=row[1]:
                 raise ValueError('raw digest mismatch')
-        if self.db.execute('SELECT id,raw FROM active_page EXCEPT SELECT id,raw FROM indexed').fetchone() or self.db.execute('SELECT id,raw FROM indexed EXCEPT SELECT id,raw FROM active_page').fetchone():
+        # Probe unique IDs without materializing a second raw-text index.
+        # Unary + preserves EXCEPT's no-affinity comparison; IS handles NULL.
+        if self.db.execute("""
+            SELECT 1 FROM active a
+            CROSS JOIN revision r
+            CROSS JOIN page p
+            WHERE r.id=a.revision
+              AND r.workspace=a.workspace AND r.edition=a.edition
+              AND p.revision=r.id
+              AND NOT EXISTS (
+                  SELECT 1 FROM indexed i WHERE i.id=p.id
+                    AND (+i.raw COLLATE BINARY) IS (+p.raw COLLATE BINARY)
+              )
+            LIMIT 1
+        """).fetchone() or self.db.execute("""
+            SELECT 1 FROM indexed i WHERE NOT EXISTS (
+                SELECT 1 FROM page p
+                CROSS JOIN revision r
+                CROSS JOIN active a
+                WHERE p.id=i.id AND r.id=p.revision
+                  AND a.workspace=r.workspace AND a.edition=r.edition
+                  AND a.revision=r.id
+                  AND (+p.raw COLLATE BINARY) IS (+i.raw COLLATE BINARY)
+            )
+            LIMIT 1
+        """).fetchone():
             raise ValueError('active index content mismatch')
         self.db.execute("INSERT INTO page_fts(page_fts,rank) VALUES('integrity-check',1)")
         if self.schema_version >= 3:
@@ -455,7 +519,11 @@ class Storage:
             self._check_schema()
             self.db.execute("INSERT INTO page_fts(page_fts) VALUES('rebuild')")
             self.db.execute('DELETE FROM indexed')
-            self.db.execute('INSERT INTO indexed SELECT id,raw FROM active_page')
+            # The active source view does not read indexed or its FTS triggers.
+            with closing(self.db.execute('SELECT id FROM active_page')) as selected:
+                for (page_id,) in selected:
+                    self.db.execute('INSERT INTO indexed(id,raw) VALUES(?,(SELECT raw FROM page WHERE id=?))',
+                                    (page_id, page_id))
             self._check()
 
     def backup(self, path, *, cancelled=lambda: False, maximum_bytes=None):

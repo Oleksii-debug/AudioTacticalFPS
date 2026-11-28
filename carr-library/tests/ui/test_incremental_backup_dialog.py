@@ -1,13 +1,19 @@
 """Shared-worker scope guards with actual local repository operations."""
 from pathlib import Path
+import json
 import sys
 from threading import Event
 from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 
 from carr_library.application import LibraryApp
+from carr_library.backup_capacity import LARGE_SOURCE_PROFILE, RESEARCH_LIBRARY_PROFILE
 from carr_library import incremental_backup
+from carr_library.extract.page_ocr import Config
+from carr_library.ingest import worker
+from carr_library.ingest.source_profiles import OriginalTextProfile, inspect_source
 from carr_library.ui import incremental_backup_dialog as ui
 
 
@@ -45,7 +51,8 @@ def frame(tmp_path, monkeypatch):
     return result
 
 
-def select(monkeypatch, command, directories=(), texts=()):
+def select(monkeypatch, command, directories=(), texts=(), *, capacity=(True, None)):
+    monkeypatch.setattr(ui, 'choose_backup_capacity', lambda frame: capacity)
     folders, inputs = iter(directories), iter(texts)
     monkeypatch.setattr(ui, '_action', lambda frame: command)
     monkeypatch.setattr(ui, '_directory', lambda frame, title: next(folders))
@@ -93,13 +100,15 @@ def test_ui_actions_use_real_canonical_repository_and_never_switch_library(frame
     assert 'Open it explicitly' in frame.outputs[-1][1]
 
 
-@pytest.mark.parametrize('stage', ['action', 'repository', 'parent', 'checksum', 'output_parent', 'output_name'])
+@pytest.mark.parametrize('stage', ['action', 'repository', 'capacity', 'parent', 'checksum', 'output_parent', 'output_name'])
 def test_cancelled_selection_does_not_queue_or_write(frame, tmp_path, monkeypatch, stage):
     repository = tmp_path / 'repository'
     if stage == 'action':
         select(monkeypatch, None)
     elif stage == 'repository':
         select(monkeypatch, 'create', [None])
+    elif stage == 'capacity':
+        select(monkeypatch, 'create', [repository], capacity=(False, None))
     elif stage == 'parent':
         select(monkeypatch, 'create', [repository], [None])
     elif stage == 'checksum':
@@ -199,3 +208,86 @@ def test_unknown_durability_and_cleanup_outcomes_remain_truthful():
     message = ui._result_text('restore', dict(path='/new-library', staging_cleanup_pending=True,
         retained_temporary_directory='/retained-private-copy'))
     assert 'operation completed' in message.casefold() and '/retained-private-copy' in message
+
+
+@pytest.mark.parametrize('profile', [LARGE_SOURCE_PROFILE, RESEARCH_LIBRARY_PROFILE])
+def test_selected_capacity_crosses_real_incremental_create_export_restore(frame, tmp_path, monkeypatch, profile):
+    source = tmp_path / 'prepared-original.txt'
+    raw = b'Prepared original remains inert after restore.'
+    source.write_bytes(raw)
+    source_profile = OriginalTextProfile(len(raw), len(raw), 1)
+    metadata = dict(title='Prepared original', authors=[], language=None,
+        edition=None, volume=None, collections=[], work_id=uuid4().hex,
+        edition_id=uuid4().hex)
+    request = worker.prepare_request(frame.library.root, frame.workspace, source,
+        metadata, Config(), expected_manifest=inspect_source(source, source_profile).manifest(),
+        source_profile=source_profile)
+    assert request['state'] == 'pending'
+    original_assets = {path.name: path.read_bytes() for path in frame.library.assets_dir.iterdir()
+                       if path.is_file()}
+    def no_implicit_import(*args, **kwargs):
+        raise AssertionError('Backup, verify and fresh restore must not run the prepared import.')
+    monkeypatch.setattr(worker, '_invoke', no_implicit_import)
+    repository = tmp_path / 'repository'
+    incremental_backup.initialize_repository(repository)
+    choice = (True, profile)
+    select(monkeypatch, 'create', [repository], [''], capacity=choice)
+    ui.show_incremental_backup(frame)
+    created = execute(frame)
+    assert created['capacity_profile'] == profile and created['published']
+    assert profile in frame.outputs[-1][1]
+    token = created['snapshot_sha256']
+    source.unlink()  # Only the actual snapshot can now supply this pending original.
+    select(monkeypatch, 'verify', [repository], [token], capacity=choice)
+    ui.show_incremental_backup(frame)
+    assert execute(frame)['payloads_verified']
+    select(monkeypatch, 'materialize', [repository, tmp_path], [token, 'profiled-full'], capacity=choice)
+    ui.show_incremental_backup(frame)
+    exported = execute(frame)
+    manifest = json.loads((Path(exported['path']) / 'manifest.json').read_text(encoding='utf-8'))
+    assert manifest['version'] == 6 and manifest['capacity_profile'] == profile
+    select(monkeypatch, 'restore', [repository, tmp_path], [token, 'profiled-restored'], capacity=choice)
+    ui.show_incremental_backup(frame)
+    restored = execute(frame)
+    app = LibraryApp(Path(restored['path']))
+    try:
+        assert app.search(frame.workspace, 'Railway')[0].quote == 'Railway'
+        rows = app.import_requests(frame.workspace)
+        assert len(rows) == 1 and rows[0]['request_id'] == request['request_id']
+        assert rows[0]['state'] == 'pending' and rows[0]['result'] is None
+        rebound = worker.load_request(app.root, request['request_id'])
+        stable = ('version', 'request_id', 'workspace', 'metadata', 'config',
+                  'expected_manifest', 'source_profile', 'state')
+        assert {key: rebound[key] for key in stable} == {key: request[key] for key in stable}
+        assert rebound['data_dir'] == str(app.root)
+        assert Path(rebound['source']).parent == app.assets_dir
+        assert Path(rebound['source']).read_bytes() == raw
+        assert not any(key in rebound for key in
+                       ('attempt', 'publication_candidate', 'publication_watermark'))
+        assert all((app.assets_dir / name).read_bytes() == value
+                   for name, value in original_assets.items())
+    finally:
+        assert app.close_search()
+    assert frame.library.root == tmp_path / 'library' and frame.opened == []
+    assert worker.load_request(frame.library.root, request['request_id']) == request
+    assert not source.exists()
+    assert all((frame.library.assets_dir / name).read_bytes() == value
+               for name, value in original_assets.items())
+
+
+def test_capacity_review_owner_change_refuses_before_queue(frame, tmp_path, monkeypatch):
+    repository = tmp_path / 'repository'
+    select(monkeypatch, 'create', [repository], [''])
+    original = frame.library
+    before = {path.relative_to(original.root): path.read_bytes()
+              for path in original.root.rglob('*') if path.is_file()}
+    def choose(parent):
+        frame.library = LibraryApp(tmp_path / 'replacement')
+        return True, RESEARCH_LIBRARY_PROFILE
+    monkeypatch.setattr(ui, 'choose_backup_capacity', choose)
+    ui.show_incremental_backup(frame)
+    assert frame.library is not original and not frame.queued
+    assert not frame.messages and not frame.outputs  # The replaced owner receives no old-scope UI.
+    assert {path.relative_to(original.root): path.read_bytes()
+            for path in original.root.rglob('*') if path.is_file()} == before
+    assert not repository.exists()

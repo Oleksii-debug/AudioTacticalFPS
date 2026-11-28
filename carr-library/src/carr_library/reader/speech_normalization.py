@@ -1,6 +1,6 @@
 """Finite, explicit speech preparation of a separate reading-copy passage.
 
-This is a deterministic two-locale proposal, not linguistic inference, a
+This is a deterministic three-locale proposal, not linguistic inference, a
 translator or a speech engine. Every accepted edit carries its original span.
 """
 from dataclasses import dataclass
@@ -14,7 +14,7 @@ MAX_TEXT_CHARACTERS = 200_000
 MAX_OUTPUT_CHARACTERS = 1_000_000
 MAX_EDITS = 5_000
 MAX_TOKENS = 50_000
-LOCALES = ('uk-UA', 'en-US')
+LOCALES = ('uk-UA', 'en-US', 'sk-SK')
 ACTIONS = ('keep', 'read', 'skip')
 
 
@@ -35,6 +35,9 @@ class SpeechOptions:
     tables: str = 'keep'
     footnotes: str = 'keep'
     code: str = 'keep'
+    capitalize_paragraphs: bool = False
+    join_soft_hyphens: bool = False
+    join_wrapped_lines: bool = False
 
     def __post_init__(self):
         if any(type(getattr(self, name)) is not str for name in ('mode', 'locale', 'date_format',
@@ -46,13 +49,15 @@ class SpeechOptions:
                 or self.decimal_mark not in ('locale', '.', ',')
                 or self.number_style not in ('cardinal', 'digits')):
             raise ValueError('Choose verbatim or an explicit supported speech locale and format.')
-        for name in ('numbers', 'dates', 'units', 'abbreviations', 'math', 'symbols'):
+        for name in ('numbers', 'dates', 'units', 'abbreviations', 'math', 'symbols',
+                     'capitalize_paragraphs', 'join_soft_hyphens', 'join_wrapped_lines'):
             if type(getattr(self, name)) is not bool:
                 raise ValueError('Speech expansion choices must be booleans.')
         if any(getattr(self, name) not in ACTIONS for name in ('headings', 'tables', 'footnotes', 'code')):
             raise ValueError('Choose keep, read or skip for each supported structure.')
         if self.mode == 'verbatim' and (any(getattr(self, name) for name in
-                ('numbers', 'dates', 'units', 'abbreviations', 'math', 'symbols'))
+                ('numbers', 'dates', 'units', 'abbreviations', 'math', 'symbols',
+                 'capitalize_paragraphs', 'join_soft_hyphens', 'join_wrapped_lines'))
                 or any(getattr(self, name) != 'keep' for name in ('headings', 'tables', 'footnotes', 'code'))):
             raise ValueError('Verbatim mode keeps all source text and structure exactly.')
 
@@ -103,7 +108,7 @@ def validate_preview(preview):
         if (not isinstance(edit, SpeechEdit) or type(edit.start) is not int or type(edit.end) is not int
                 or not offset <= edit.start < edit.end <= len(preview.source)
                 or edit.kind not in ('number', 'date', 'unit', 'abbreviation', 'math', 'symbol',
-                                     'heading', 'table', 'footnote', 'code')
+                                     'heading', 'table', 'footnote', 'code', 'format')
                 or preview.source[edit.start:edit.end] != edit.before
                 or type(edit.after) is not str or edit.before == edit.after):
             raise ValueError('The reviewed speech spans no longer match their source.')
@@ -142,6 +147,13 @@ def _plural(value):
 
 
 def _cardinal(value, locale, feminine=False):
+    if locale == 'sk-SK':
+        from ._vendor_num2words.lang_SK import Num2Word_SK
+        # The upstream cardinal converter is used only for bounded integers.
+        # No unsupported ordinal or contextual grammatical inference is claimed.
+        if feminine and value in (1, 2):
+            return 'jedna' if value == 1 else 'dve'
+        return Num2Word_SK().to_cardinal(value)
     if locale == 'en-US':
         if value < 20:
             return _EN_SMALL[value]
@@ -177,7 +189,7 @@ def _number(token, options, *, feminine=False):
         sign, token = token[0], token[1:]
     marker = options.decimal_mark
     if marker == 'locale':
-        marker = ',' if options.locale == 'uk-UA' else '.'
+        marker = ',' if options.locale in ('uk-UA', 'sk-SK') else '.'
     if not re.fullmatch(r'[0-9]+(?:[.,][0-9]+)?', token):
         return None
     if len(token) > 25 or (',' in token or '.' in token) and marker not in token:
@@ -191,14 +203,19 @@ def _number(token, options, *, feminine=False):
     if fraction is not None and (len(fraction) > 6 or options.number_style == 'digits' and len(integer + fraction) > 18):
         return None
     locale = options.locale
-    digits = _UK_SMALL if locale == 'uk-UA' else _EN_SMALL
+    digits = (_UK_SMALL if locale == 'uk-UA' else
+              _SK_DIGITS if locale == 'sk-SK' else _EN_SMALL)
     if options.number_style == 'digits':
         spoken = ' '.join(digits[int(character)] for character in integer)
         if fraction is not None:
-            spoken += (' кома ' if marker == ',' else ' крапка ') if locale == 'uk-UA' else ' point '
+            spoken += ((' кома ' if marker == ',' else ' крапка ') if locale == 'uk-UA' else
+                       (' čiarka ' if marker == ',' else ' bodka ') if locale == 'sk-SK' else ' point ')
             spoken += ' '.join(digits[int(character)] for character in fraction)
     elif fraction is None:
         spoken = _cardinal(int(integer), locale, feminine)
+    elif locale == 'sk-SK':
+        spoken = _cardinal(int(integer), locale) + (' čiarka ' if marker == ',' else ' bodka ')
+        spoken += ' '.join(digits[int(character)] for character in fraction)
     elif locale == 'en-US':
         spoken = _cardinal(int(integer), locale) + ' point ' + ' '.join(digits[int(character)] for character in fraction)
     else:
@@ -207,6 +224,7 @@ def _number(token, options, *, feminine=False):
                   + _cardinal(part, locale, True) + ' ' + _FRACTIONS[len(fraction) - 1][0 if _plural(part) == 0 else 1])
     if sign:
         spoken = (('плюс ' if sign == '+' else 'мінус ') if locale == 'uk-UA'
+                  else ('plus ' if sign == '+' else 'mínus ') if locale == 'sk-SK'
                   else ('plus ' if sign == '+' else 'minus ')) + spoken
     return spoken
 
@@ -243,13 +261,34 @@ _UK_UNIT_ALIASES = dict(zip(
     ('м', 'см', 'мм', 'км', 'кг', 'г', 'мг', 'с', 'мс', 'хв', 'год', 'Гц', 'кГц', 'МБ', 'ГБ', 'л', 'мл', 'км/год', 'м/с', 'м²', 'м³'),
     ('m', 'cm', 'mm', 'km', 'kg', 'g', 'mg', 's', 'ms', 'min', 'h', 'Hz', 'kHz', 'MB', 'GB', 'l', 'ml', 'km/h', 'm/s', 'm²', 'm³')))
 _UNITS.update({alias: _UNITS[key] for alias, key in _UK_UNIT_ALIASES.items()})
+_SK_DIGITS = 'nula jeden dva tri štyri päť šesť sedem osem deväť'.split()
+# Fixed quantity labels, not contextual case agreement or pronunciation quality.
+_SK_UNITS = {
+    'm': ('meter', 'metre', 'metrov', False), 'cm': ('centimeter', 'centimetre', 'centimetrov', False),
+    'mm': ('milimeter', 'milimetre', 'milimetrov', False), 'km': ('kilometer', 'kilometre', 'kilometrov', False),
+    'kg': ('kilogram', 'kilogramy', 'kilogramov', False), 'g': ('gram', 'gramy', 'gramov', False),
+    'mg': ('miligram', 'miligramy', 'miligramov', False),
+    's': ('sekunda', 'sekundy', 'sekúnd', True), 'ms': ('milisekunda', 'milisekundy', 'milisekúnd', True),
+    'min': ('minúta', 'minúty', 'minút', True), 'h': ('hodina', 'hodiny', 'hodín', True),
+    'Hz': ('hertz', 'hertze', 'hertzov', False), 'kHz': ('kilohertz', 'kilohertze', 'kilohertzov', False),
+    'MB': ('megabajt', 'megabajty', 'megabajtov', False), 'GB': ('gigabajt', 'gigabajty', 'gigabajtov', False),
+    'l': ('liter', 'litre', 'litrov', False), 'ml': ('mililiter', 'mililitre', 'mililitrov', False),
+    '%': ('percento', 'percentá', 'percent', False),
+    '°C': ('stupeň Celzia', 'stupne Celzia', 'stupňov Celzia', False),
+    '°F': ('stupeň Fahrenheita', 'stupne Fahrenheita', 'stupňov Fahrenheita', False),
+    'km/h': ('kilometer za hodinu', 'kilometre za hodinu', 'kilometrov za hodinu', False),
+    'm/s': ('meter za sekundu', 'metre za sekundu', 'metrov za sekundu', False),
+    'm²': ('štvorcový meter', 'štvorcové metre', 'štvorcových metrov', False),
+    'm³': ('kubický meter', 'kubické metre', 'kubických metrov', False),
+}
 _UNIT_PATTERN = '|'.join(re.escape(key) for key in sorted(_UNITS, key=len, reverse=True))
 _NUM = r'[+-]?[0-9]+(?:[.,][0-9]+)?'
 _QUANTITY = re.compile(r'(' + _NUM + r')([ \t]*)(' + _UNIT_PATTERN + r')')
 _EN_ABBREVIATIONS = {'e.g.': 'for example', 'i.e.': 'that is', 'etc.': 'et cetera', 'approx.': 'approximately'}
 _UK_ABBREVIATIONS = {'напр.': 'наприклад', 'прибл.': 'приблизно', 'і т. д.': 'і так далі', 'і т. ін.': 'і таке інше'}
+_SK_ABBREVIATIONS = {'napr.': 'napríklad', 't. j.': 'to jest', 'atď.': 'a tak ďalej', 'pribl.': 'približne'}
 _ABBREVIATIONS = '|'.join(re.escape(key) for key in sorted(
-    {*_EN_ABBREVIATIONS, *_UK_ABBREVIATIONS}, key=len, reverse=True))
+    {*_EN_ABBREVIATIONS, *_UK_ABBREVIATIONS, *_SK_ABBREVIATIONS}, key=len, reverse=True))
 _OPERATORS = {
     '+': ('plus', 'плюс'), '-': ('minus', 'мінус'), '−': ('minus', 'мінус'),
     '*': ('times', 'помножити на'), '×': ('times', 'помножити на'),
@@ -265,6 +304,16 @@ _SYMBOLS = {
     '±': ('plus or minus', 'плюс або мінус'), '∞': ('infinity', 'нескінченність'),
     '√': ('square root sign', 'знак квадратного кореня'), '∑': ('summation sign', 'знак суми'),
     '∫': ('integral sign', 'знак інтеграла'),
+}
+_SK_OPERATORS = {
+    '+': 'plus', '-': 'mínus', '−': 'mínus', '*': 'krát', '×': 'krát',
+    '/': 'delené', '÷': 'delené', '=': 'rovná sa', '<': 'menšie ako', '>': 'väčšie ako',
+    '≤': 'menšie alebo rovné', '≥': 'väčšie alebo rovné', '^': 'na mocninu',
+}
+_SK_SYMBOLS = {
+    '&': 'ampersand', '%': 'znak percenta', '@': 'zavináč', '#': 'mriežka',
+    '$': 'znak dolára', '€': 'znak eura', '£': 'znak libry', '±': 'plus alebo mínus',
+    '∞': 'nekonečno', '√': 'znak odmocniny', '∑': 'znak súčtu', '∫': 'znak integrálu',
 }
 # Whole nonselected/invalid dates are never partially reinterpreted as math.
 _TOKEN = re.compile(
@@ -300,7 +349,7 @@ def _date(token, options):
             if not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', token):
                 return None
             year, month, day = map(int, token.split('-'))
-        elif options.locale == 'uk-UA':
+        elif options.locale in ('uk-UA', 'sk-SK'):
             if not re.fullmatch(r'[0-9]{2}\.[0-9]{2}\.[0-9]{4}', token):
                 return None
             day, month, year = map(int, token.split('.'))
@@ -309,6 +358,9 @@ def _date(token, options):
                 return None
             month, day, year = map(int, token.split('/'))
         date(year, month, day)
+        if options.locale == 'sk-SK':
+            return (f'deň {_cardinal(day, options.locale)}, mesiac {_cardinal(month, options.locale)}, '
+                    f'rok {_cardinal(year, options.locale)}')
         if options.locale == 'uk-UA':
             return f'{_UK_ORDINALS[day - 1]} {_UK_MONTHS[month - 1]}, рік {_cardinal(year, options.locale)}'
         return f'{_EN_MONTHS[month - 1]} {_EN_ORDINALS[day - 1]}, year {_cardinal(year, options.locale)}'
@@ -342,6 +394,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
     numerator, denominator = float(timeout).as_integer_ratio()
     deadline = perf_counter_ns() + numerator * 1_000_000_000 // denominator
     edits, notices, tokens = [], set(), 0
+    plain_rows, protected = set(), []
 
     def check():
         if cancelled():
@@ -359,9 +412,13 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
             raise ValueError('The prepared speech exceeds its output allowance.')
         edits.append(SpeechEdit(start, end, text[start:end], replacement, kind))
 
-    uk = options.locale == 'uk-UA'
+    uk, sk = options.locale == 'uk-UA', options.locale == 'sk-SK'
+    locale_index = int(uk)
+    sk_labels = {'Footnote ': 'Poznámka ', 'Code.': 'Kód.', 'End code.': 'Koniec kódu.',
+                 'Column ': 'Stĺpec ', 'Row ': 'Riadok ', 'Table.': 'Tabuľka.',
+                 'Heading level ': 'Nadpis úrovne '}
     def label(english, ukrainian):
-        return ukrainian if uk else english
+        return sk_labels[english] if sk else ukrainian if uk else english
 
     def convert(match, following):
         kind, token = match.lastgroup, match.group()
@@ -387,7 +444,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
             number, space, unit = _QUANTITY.fullmatch(token).groups()
             if unit in _UK_UNIT_ALIASES and not uk:
                 return token, kind
-            forms = _UNITS[unit]
+            forms = _SK_UNITS[unit] if sk else _UNITS[unit]
             if not (options.numbers or options.units or options.symbols and unit == '%'):
                 return token, kind
             checked = _number(number, options, feminine=forms[-1])
@@ -399,10 +456,18 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                 unsigned = number.lstrip('+-')
                 decimal = '.' in unsigned or ',' in unsigned
                 integer = int(re.split('[.,]', unsigned)[0])
-                noun = forms[5 if decimal else 2 + _plural(integer)] if uk else forms[0 if not decimal and integer == 1 else 1]
+                if sk:
+                    if decimal:
+                        # Avoid inventing fractional case agreement. A labelled
+                        # unit remains explicit and stable for any digit fraction.
+                        noun = 'jednotka ' + forms[0]
+                    else:
+                        noun = forms[0 if integer == 1 else 1 if 2 <= integer <= 4 else 2]
+                else:
+                    noun = forms[5 if decimal else 2 + _plural(integer)] if uk else forms[0 if not decimal and integer == 1 else 1]
                 return spoken + ' ' + noun, kind
             if options.symbols and unit == '%':
-                return spoken + ' ' + _SYMBOLS['%'][int(uk)], kind
+                return spoken + ' ' + (_SK_SYMBOLS['%'] if sk else _SYMBOLS['%'][locale_index]), kind
             return spoken + space + unit, kind
         if kind == 'math':
             if not options.math:
@@ -428,7 +493,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                     operator = token[cursor]
                     if operator not in _OPERATORS:
                         return token, kind
-                    result.append(_OPERATORS[operator][int(uk)])
+                    result.append(_SK_OPERATORS[operator] if sk else _OPERATORS[operator][locale_index])
                     cursor += 1
                 expecting_number = not expecting_number
                 if len(result) > 33:
@@ -436,7 +501,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                     return token, kind
             return (' '.join(result), kind) if not expecting_number else (token, kind)
         if kind == 'abbreviation':
-            mapping = _UK_ABBREVIATIONS if uk else _EN_ABBREVIATIONS
+            mapping = _SK_ABBREVIATIONS if sk else _UK_ABBREVIATIONS if uk else _EN_ABBREVIATIONS
             replacement = mapping.get(token.casefold()) if options.abbreviations else None
             if replacement is None:
                 return token, kind
@@ -455,7 +520,7 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
         before = match.string[:match.start()]
         left = ' ' if before and not before[-1].isspace() else ''
         right = ' ' if following and not following[0].isspace() and following[0] not in ',.;:!?)]}' else ''
-        return left + _SYMBOLS[token][int(uk)] + right, kind
+        return left + (_SK_SYMBOLS[token] if sk else _SYMBOLS[token][locale_index]) + right, kind
 
     def plain(value, offset=None):
         nonlocal tokens
@@ -466,6 +531,8 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
             if tokens > MAX_TOKENS:
                 raise ValueError('The speech token allowance is exhausted. Select a smaller passage.')
             replacement, kind = convert(match, value[match.end():])
+            if offset is not None and kind in ('protected', 'identifier'):
+                protected.append((offset + match.start(), offset + match.end()))
             parts.extend((value[end:match.start()], replacement))
             if offset is not None and replacement != match.group():
                 add(offset + match.start(), offset + match.end(), replacement, kind)
@@ -562,8 +629,60 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
                             len(heading.group(1)), options.locale) + ': ' + plain(heading.group(2)) + _ending(line)
                     add(offsets[index], offsets[index] + len(line), replacement, 'heading')
             else:
+                plain_rows.add(index)
                 plain(line, offsets[index])
             index += 1
+
+        # These are explicit layout choices only. No comma, question mark,
+        # sentence-final punctuation, proper name or ambiguous hyphen is guessed.
+        formatting = []
+        for row in sorted(plain_rows):
+            check()
+            line = lines[row]
+            body = line.rstrip('\r\n')
+            first = len(body) - len(body.lstrip(' \t'))
+            if first == len(body):
+                continue
+            start = offsets[row] + first
+            paragraph_start = row == 0 or row - 1 not in plain_rows or not lines[row - 1].strip()
+            if options.capitalize_paragraphs and paragraph_start and body[first].islower():
+                upper = body[first].upper()
+                existing = next((index for index, edit in enumerate(edits)
+                                 if edit.start <= start < edit.end), None)
+                if existing is not None and edits[existing].start == start:
+                    edit = edits[existing]
+                    if edit.after and edit.after[0].islower():
+                        edits[existing] = SpeechEdit(edit.start, edit.end, edit.before,
+                                                    edit.after[0].upper() + edit.after[1:], edit.kind)
+                elif existing is None:
+                    formatting.append((start, start + 1, upper))
+            if row + 1 not in plain_rows or not _ending(line):
+                continue
+            following = lines[row + 1].rstrip('\r\n')
+            indent = len(following) - len(following.lstrip(' \t'))
+            if not following or indent == len(following):
+                continue
+            end = offsets[row + 1] + indent
+            if (options.join_soft_hyphens and body.endswith('\u00ad') and len(body) >= 2
+                    and body[-2].isalpha() and following[indent].isalpha()):
+                formatting.append((offsets[row] + len(body) - 1, end, ''))
+            elif (options.join_wrapped_lines and body and body[-1].isalpha()
+                    and following[indent].islower()):
+                formatting.append((offsets[row] + len(body), end, ' '))
+        for start, end, after in formatting:
+            check()
+            if any(start < finish and begin < end for begin, finish in protected):
+                notices.add('Protected identifiers, URLs and inline code keep their exact layout.')
+                continue
+            if any(start < edit.end and edit.start < end for edit in edits):
+                notices.add('An overlapping layout proposal was kept for manual review.')
+                continue
+            add(start, end, after, 'format')
+        if options.capitalize_paragraphs or options.join_soft_hyphens or options.join_wrapped_lines:
+            notices.add('Layout is explicit: blank paragraphs and recognized structures stay separate; ambiguous hyphens and sentence punctuation are not inferred.')
+        if sk:
+            notices.add('Slovak uses bounded upstream cardinal words and explicit date/unit labels; contextual case agreement and speech quality are not inferred.')
+        edits.sort(key=lambda edit: edit.start)
     check()
     pieces, offset = [], 0
     output_length = len(text)

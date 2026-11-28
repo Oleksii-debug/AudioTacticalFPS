@@ -11,9 +11,12 @@ from threading import Event
 
 import pytest
 
+from tests.storage.backup_compat_fixture import released_v5_snapshot
+
 from carr_library.application import LibraryApp
 from carr_library.assistant import AssistantService, Scope
 from carr_library.backup_historical import DIRECTORY as HISTORICAL
+from carr_library.backup_capacity import LARGE_SOURCE_PROFILE
 from carr_library.library_backup import create_backup, restore_backup, verify_backup, INCOMPLETE
 from carr_library.reader.reading_desk import ReadingDesk
 from carr_library.reader.reading_state import ReadingState
@@ -232,6 +235,7 @@ def _legacy(tmp_path, version):
     folder = tmp_path / 'legacy'
     create_backup(app, folder)
     manifest = json.loads((folder / 'manifest.json').read_bytes())
+    released_v5_snapshot(folder, manifest)
     manifest.pop('sidecars')
     shutil.rmtree(folder / 'sidecars')
     if version == 3:
@@ -274,12 +278,32 @@ def test_legacy_state_is_inert_hash_bound_and_survives_current_rebackup(tmp_path
     assert AssistantService(reopened).jobs() == ()
     source.unlink()
     if version == 4:
-        final = reopened.run_import_batch(workspace, batch['batch_id'])
+        from carr_library.extract.page_ocr import Config
+        from carr_library.ingest.source_profiles import OriginalTextProfile
+        from carr_library.ingest.worker import load_request
+        # Historical queue bytes are evidence, never restored execution authority.
+        archived_before = _bytes(archive)
+        assert reopened.import_requests(workspace) == ()
+        assert not tuple((reopened.root / 'import-batches').glob('*.json'))
+        recovery = reopened.historical_imports(workspace)
+        item, = [item for item in recovery.list_saved()
+                 if item.request_id == batch['rows'][0]['request_id']]
+        preview = recovery.review(item, source_profile=OriginalTextProfile(1024 * 1024),
+                                  config=Config())
+        prepared = recovery.adopt(preview, acknowledge_new_request=True)
+        assert prepared.state == 'pending' and prepared.request_id != item.request_id
+        request = load_request(reopened.root, prepared.request_id)
+        assert request['historical_origin']['request_id'] == item.request_id
+        assert not any(key in request for key in ('job', 'attempt', 'publication_candidate'))
+        final = reopened.resume_import(workspace, prepared.request_id, timeout=60)
         assert final['state'] == 'complete'
+        assert _bytes(archive) == archived_before
     second = tmp_path / 'second'
-    second_digest = create_backup(reopened, second)
+    capacity_profile = LARGE_SOURCE_PROFILE if version == 4 else None
+    second_digest = create_backup(reopened, second, capacity_profile=capacity_profile)
     result = verify_backup(second, second_digest)
-    assert result['version'] == 5
+    assert result['version'] == (6 if version == 4 else 5)
+    assert result.get('capacity_profile') == capacity_profile
     again = restore_backup(second, tmp_path / 'again', second_digest)
     assert _bytes(again / HISTORICAL / digest) == _bytes(archive)
 

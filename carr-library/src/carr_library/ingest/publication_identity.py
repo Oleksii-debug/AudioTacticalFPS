@@ -3,7 +3,7 @@
 This module stores no receipts and defines no schema. The canonical
 import_publication row remains the sole committed publication authority.
 """
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 import json
 import re
 
@@ -58,29 +58,20 @@ def _registration(value):
 
 
 
-# Exact persisted configuration before and after verified offline pack support.
-# Reading the earlier form does not rewrite its immutable journal/receipt hash.
-_LEGACY_CONFIG_FIELDS = frozenset((
-    'languages', 'dpi', 'timeout', 'max_pixels', 'orientation', 'model_policy',
-    'model_profile'))
-
-
 def validate_configuration(value):
-    """Read either released config shape; reject partial or unknown settings."""
-    from ..extract.page_ocr import Config
-    current = set(asdict(Config()))
-    if (not isinstance(value, dict)
-            or set(value) not in (current, _LEGACY_CONFIG_FIELDS)):
-        raise ValueError('Invalid publication configuration fields.')
-    if any(type(value[key]) is not int for key in ('dpi', 'timeout', 'max_pixels')):
-        raise ValueError('Invalid publication configuration resource limits.')
-    return Config(**value)
+    """Read exact released/current shapes without rewriting their frozen fields."""
+    from ..extract.page_ocr import config_from_dict
+    return config_from_dict(value)
 
 
 def _request(value):
     if (not isinstance(value, dict) or type(value.get('version')) is not int
-            or value['version'] not in (1, 2, 3)
-            or set(value) != (REQUEST_FIELDS if value['version'] == 1 else REQUEST_FIELDS | {'source_profile'})):
+            or value['version'] not in (1, 2, 3)):
+        raise ValueError('Invalid publication request schema.')
+    fields = REQUEST_FIELDS if value['version'] == 1 else REQUEST_FIELDS | {'source_profile'}
+    if 'historical_origin' in value and value['version'] >= 2:
+        fields = fields | {'historical_origin'}
+    if set(value) != fields:
         raise ValueError('Invalid publication request schema.')
     result = dict(value)
     profile = None
@@ -103,6 +94,10 @@ def _request(value):
     for name in ('pinned_asset', 'resume_job'):
         if value[name] is not None:
             _hex(value[name], 64)
+    if 'historical_origin' in value:
+        from .historical_identity import request_origin
+        result['historical_origin'] = request_origin(value['historical_origin'],
+            result['expected_manifest'], result['pinned_asset'])
     return result
 
 
@@ -115,6 +110,8 @@ def request_identity(record):
                  pinned_asset=record.get('asset_sha256'), resume_job=record.get('job'))
     if record['version'] >= 2:
         value['source_profile'] = record.get('source_profile')
+    if 'historical_origin' in record:
+        value['historical_origin'] = record['historical_origin']
     result = _canonical(_request(value))
     if len(result.encode('utf-8')) > MAX_IDENTITY:
         raise ValueError('Publication request identity exceeds its limit.')

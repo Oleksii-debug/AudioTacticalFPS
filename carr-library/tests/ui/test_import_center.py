@@ -77,6 +77,7 @@ def center(monkeypatch, tmp_path):
 
     frame.run_job = Mock(side_effect=run_job)
     view = ImportCenterActions()
+    view.IsBeingDeleted = lambda: False
     view.frame, view.library, view.workspace = frame, library, 'library'
     view.busy = view.closed = False
     view.batch, view.summaries = deepcopy(saved['first']), ()
@@ -84,6 +85,7 @@ def center(monkeypatch, tmp_path):
     view.collection, view.languages = Control(selection=1), Control(selection=3)
     view.ocr_config = Config(languages='eng+ukr+slk')
     view.recursive = Control(value=True)
+    view.atomic_txt = Control(value=False)
     view.batches, view.rows = Control(), Control(selection=0)
     view.details, view.status, view.cancel = Control(), Control(), Control()
     view.cancel.Disable()

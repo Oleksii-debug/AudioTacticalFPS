@@ -65,6 +65,11 @@ def load_request(root, request_id):
             raise ValueError('Source profile does not match the saved request version.')
     elif 'source_profile' in record:
         raise ValueError('Legacy import cannot acquire a streamed source profile.')
+    if 'historical_origin' in record:
+        from .historical_identity import request_origin
+        request_origin(record['historical_origin'], record.get('expected_manifest'), record.get('asset_sha256'))
+        if record['version'] < 2:
+            raise ValueError('Historical adoption requires an explicit current source profile.')
     return record
 
 
@@ -108,6 +113,8 @@ def _request_identity(record):
         'metadata', 'config', 'expected_manifest')}
     if record['version'] >= 2:
         value['source_profile'] = record['source_profile']
+    if 'historical_origin' in record:
+        value['historical_origin'] = record['historical_origin']
     return value
 
 
@@ -228,6 +235,7 @@ def record_publication_candidate(root, request_id, db, workspace, revision, *,
                    (('version', 'request_id', 'data_dir', 'source', 'workspace',
                     'metadata', 'config', 'expected_manifest') +
                     (('source_profile',) if expected['version'] >= 2 else ())))
+            or record.get('historical_origin') != expected.get('historical_origin')
             or config is None
             or asdict(config) != asdict(validate_configuration(expected['config']))
             or expected['pinned_asset'] not in (None, record.get('asset_sha256'))
@@ -247,6 +255,16 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
     record = load_request(root, request_id)
     if initial is not None and _request_identity(record) != _request_identity(initial):
         raise ValueError('Import request changed after this worker launch.')
+    from ..application import LibraryApp
+    # The stopped child may have left a hot catalog rollback journal before it
+    # recorded any publication candidate. Recover through the existing guarded
+    # writer while the family is quiescent, before callers resume read-only use.
+    app = LibraryApp(root)
+    return _reconcile_publication_in_app(app, record, request_id, attempt)
+
+
+def _reconcile_publication_in_app(app, record, request_id, attempt):
+    """The same receipt proof, after this caller has fully checked the catalog."""
     candidate = record.get('publication_candidate')
     if candidate is None:
         return None
@@ -260,10 +278,8 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
             or type(candidate.get('completed')) is not int or candidate['completed'] < 1
             or not isinstance(candidate.get('manifest'), dict)):
         raise ValueError('Import publication candidate changed.')
-    from ..application import LibraryApp
     from ..citations.anchors import Identity
 
-    app = LibraryApp(root)
     with app.read(record['workspace']) as db:
         receipt = db.execute('SELECT request_id,attempt,sha256 FROM import_publication '
                              'WHERE revision=?', (candidate['revision'],)).fetchone()
@@ -313,9 +329,9 @@ class RuntimeBoundIngest(Ingest):
     def _validated(self, row):
         settings = json.loads(row['config'])
         if settings.get('kind') == 'physical_page':
-            from ..extract.page_ocr import Config
+            from ..extract.page_ocr import Config, config_from_dict
             from ..extract.runtime_identity import runtime_identity
-            if settings.get('runtime_identity') != runtime_identity(Config(**settings['config'])):
+            if settings.get('runtime_identity') != runtime_identity(config_from_dict(settings['config'])):
                 raise ValueError('Extraction runtime changed; this import cannot resume with mixed results.')
         # Existing run calls this after extraction inside its checkpoint write
         # transaction. A changed runtime rolls that checkpoint back atomically.
@@ -366,7 +382,7 @@ class RuntimeBoundIngest(Ingest):
 
 
 @contextmanager
-def request_lock(root, request_id):
+def _request_file_lock(root, request_id):
     from filelock import FileLock, Timeout
     lock_path = _path(root, request_id).with_suffix('.lock')
     if os.path.lexists(lock_path):
@@ -379,6 +395,17 @@ def request_lock(root, request_id):
             yield
     except Timeout as exc:
         raise ValueError('This import request is already running.') from exc
+
+
+@contextmanager
+def request_lock(root, request_id):
+    # The barrier ends after the actual individual lock is held. It does not
+    # serialize active parsers or replace the request's native ownership.
+    from .snapshot_guard import import_admission
+    with ExitStack() as owned:
+        with import_admission(root):
+            owned.enter_context(_request_file_lock(root, request_id))
+        yield
 
 
 def _review_path(root, request_id):
@@ -510,7 +537,7 @@ def _stop(process):
     stop_owned_process(process)
 
 def _request_record(root, workspace, source, metadata, config, request_id, expected_manifest=None,
-                    source_profile=None):
+                    source_profile=None, historical_origin=None):
     metadata = dict(metadata)
     if metadata.get('title') in (None, ''):
         metadata['title'] = Path(source).stem
@@ -539,12 +566,17 @@ def _request_record(root, workspace, source, metadata, config, request_id, expec
                 or profile is not None and expected_manifest['mime'] != profile.mime):
             raise ValueError('Invalid planned source manifest.')
         record['expected_manifest'] = dict(expected_manifest)
+    if historical_origin is not None:
+        from .historical_identity import request_origin
+        if profile is None:
+            raise ValueError('Historical adoption requires an explicit current source profile.')
+        record['historical_origin'] = request_origin(historical_origin, record.get('expected_manifest'))
     # Compare the exact representation persisted by JSON, including sequences.
     return json.loads(canonical(record))
 
 
 def prepare_request(root, workspace, source, metadata, config, *, request_id=None,
-                    expected_manifest=None, source_profile=None):
+                    expected_manifest=None, source_profile=None, historical_origin=None):
     """Persist stable import identities without opening or processing the source.
 
     A batch can save its request ID first and safely repeat this preparation
@@ -553,7 +585,7 @@ def prepare_request(root, workspace, source, metadata, config, *, request_id=Non
     request_id = request_id or uuid4().hex
     with request_lock(root, request_id):
         planned = _request_record(root, workspace, source, metadata, config,
-                                  request_id, expected_manifest, source_profile)
+                                  request_id, expected_manifest, source_profile, historical_origin)
         try:
             existing = load_request(root, request_id)
         except FileNotFoundError:
@@ -561,7 +593,8 @@ def prepare_request(root, workspace, source, metadata, config, *, request_id=Non
             return planned
         identity = set(planned) - {'state'}
         if (any(existing.get(key) != planned[key] for key in identity)
-                or existing.get('expected_manifest') != planned.get('expected_manifest')):
+                or existing.get('expected_manifest') != planned.get('expected_manifest')
+                or existing.get('historical_origin') != planned.get('historical_origin')):
             raise ValueError('Persisted import request differs from its planned identity.')
         return existing
 
@@ -698,11 +731,293 @@ def _execute_request(root, workspace, record, request_id, *, cancelled, timeout,
     return result
 
 
+def _checked_group_records(root, workspace, records, atomic_group):
+    """Freeze bounded current original-text identities; progress is not authority."""
+    from .group_policy import group_policy_from_value
+    from .publication_identity import request_identity
+    from .source_profiles import OriginalTextProfile, profile_from_value
+    policy = group_policy_from_value(atomic_group)
+    if not isinstance(records, (tuple, list)) or not 1 <= len(records) <= policy.maximum_requests:
+        raise ValueError('Choose a nonempty bounded atomic import group.')
+    expected_root = str(Path(root).resolve())
+    seen, frozen = set(), []
+    source_bytes = fragments = identity_bytes = 0
+    for record in records:
+        if (not isinstance(record, dict) or record.get('version') != 3
+                or record.get('workspace') != workspace or record.get('data_dir') != expected_root
+                or record.get('request_id') in seen):
+            raise ValueError('Atomic import request ownership changed.')
+        identity = request_identity(record)
+        profile = profile_from_value(record['source_profile'])
+        manifest = record.get('expected_manifest')
+        if (type(profile) is not OriginalTextProfile or manifest is None
+                or manifest['mime'] != 'text/plain'
+                or Path(record['source']).suffix.casefold() != '.txt'):
+            raise ValueError('Atomic groups require explicitly planned original-text requests.')
+        seen.add(record['request_id'])
+        source_bytes += manifest['size']
+        fragments += profile.maximum_fragments
+        identity_bytes += len(identity.encode('utf-8'))
+        policy.check_usage(requests=len(seen), source_bytes=source_bytes,
+                           fragments=fragments, identity_bytes=identity_bytes)
+        frozen.append((json.loads(canonical(record)), identity))
+    return policy, tuple(frozen), source_bytes
+
+
+def run_request_group(root, workspace, request_ids, *, atomic_group, cancelled=lambda: False,
+                      timeout=120.0, broker=None):
+    """Run one explicit bounded group through the existing native supervisor.
+
+    The batch owns its normal batch lock. This admission barrier excludes new
+    request/snapshot owners while actual target locks are probed one at a time;
+    no collection of per-request native descriptors is retained.
+    """
+    from dataclasses import replace
+    from ..audio.jobs import checked_directory
+    from ..operations import ResourceBroker, ResourceCancelled, ResourceTimeout, ResourceStateError
+    from ..operations.admission import document_request
+    from .group_policy import AtomicImportGroup, MAX_GROUP_SECONDS
+    from .snapshot_guard import import_admission
+    if (type(atomic_group) is not AtomicImportGroup or not callable(cancelled)
+            or type(timeout) not in (int, float) or not math.isfinite(timeout)
+            or not 0.1 <= timeout <= MAX_GROUP_SECONDS
+            or not isinstance(request_ids, (tuple, list))
+            or not 1 <= len(request_ids) <= atomic_group.maximum_requests
+            or len(set(request_ids)) != len(request_ids)):
+        raise ValueError('Invalid atomic import group execution options.')
+    library = checked_directory(root)
+    with import_admission(library) as check_owner:
+        records = []
+        for request_id in request_ids:
+            check_owner()
+            with _request_file_lock(library, request_id):
+                records.append(load_request(library, request_id))
+        policy, frozen, source_bytes = _checked_group_records(
+            library, workspace, records, atomic_group)
+
+        def stop():
+            value = bool(cancelled())
+            check_owner()
+            return value
+
+        try:
+            selected = broker or ResourceBroker.for_app(library, cancelled=stop)
+            if not isinstance(selected, ResourceBroker):
+                raise TypeError('Use the shared typed local resource coordinator.')
+            if (selected.root != library / 'runtime' / 'resources'
+                    or selected.policy_path != library / 'state' / 'operations' / 'resources.json'):
+                raise ResourceStateError('The resource coordinator belongs to another library directory.')
+            from ..backup_files import regular
+            catalog_bytes = regular(library / 'library.sqlite').st_size
+            request = document_request(library, Path(gettempdir()), selected.limits)
+            request = replace(request, disk_bytes=max(request.disk_bytes, catalog_bytes
+                + source_bytes * 10 + policy.maximum_checkpoint_bytes * 2 + 128 * 1024**2))
+            group_id = uuid4().hex
+            with selected.reserve(request, operation_id='document-group:' + group_id,
+                                  cancelled=stop, timeout=60) as lease:
+                check_owner()
+                # A progress/resource callback cannot transfer a prepared request.
+                for record, _ in frozen:
+                    if load_request(library, record['request_id']) != record:
+                        raise ValueError('An atomic import request changed during admission.')
+                if regular(library / 'library.sqlite').st_size > catalog_bytes:
+                    raise ResourceStateError('The catalog grew after atomic group disk admission; retry.')
+                return _execute_request_group(library, workspace, frozen, policy, group_id,
+                    cancelled=lambda: _group_stop(lease, check_owner), timeout=timeout,
+                    native_finished=lease.release, check_owner=check_owner)
+        except (ResourceCancelled, ResourceTimeout) as exc:
+            # No fresh native attempt was issued while waiting for the lease.
+            state = 'cancelled' if isinstance(exc, ResourceCancelled) else 'timed_out'
+            return tuple(dict(state=state, request_id=record['request_id'], isolated=True,
+                              message=str(exc)) for record, _ in frozen)
+
+
+def _group_stop(lease, check_owner):
+    stopped = lease.cancelled()
+    check_owner()
+    return stopped
+
+
+def _execute_request_group(root, workspace, frozen, policy, group_id, *,
+                           cancelled, timeout, native_finished, check_owner):
+    from ..application import LibraryApp
+    from .publication_identity import PublicationAttempt
+    results, pending, prior_entries, prior_results = {}, [], [], []
+    recovered_app = None
+    try:
+        # A lost previous acknowledgement must be recovered before a new attempt
+        # can clear its candidate. One actual full check serves this finite group.
+        # Also recover a stopped child's hot journal when it died before it
+        # could write any candidate hint; read-only child binding is later.
+        recovered_app = LibraryApp(root)
+        for record, identity in frozen:
+            check_owner()
+            request_id = record['request_id']
+            if load_request(root, request_id) != record:
+                raise ValueError('An atomic import request changed before launch.')
+            committed = None
+            if recovered_app is not None and record.get('publication_candidate') is not None:
+                committed = _reconcile_publication_in_app(
+                    recovered_app, record, request_id, record.get('attempt'))
+            if committed is not None:
+                result = dict(committed, request_id=request_id, isolated=True)
+                prior_entries.append((record, PublicationAttempt(record['attempt'], identity)))
+                prior_results.append(result)
+                results[request_id] = result
+            elif record.get('state') == 'complete':
+                raise ValueError('This completed request needs individual receipt recovery.')
+            else:
+                pending.append((record, identity))
+        if prior_entries:
+            recovered_app._settle_import_group(tuple(prior_entries), tuple(prior_results),
+                                                atomic_group=policy)
+            for result in prior_results:
+                check_owner()
+                record_progress(root, result['request_id'], state=result['state'], result=result)
+    finally:
+        if recovered_app is not None and recovered_app.close_search() is not True:
+            raise ValueError('Recovered atomic import owners did not finish closing.')
+    if not pending:
+        native_finished()
+        return tuple(results[record['request_id']] for record, _ in frozen)
+    launched = []
+    for record, identity in pending:
+        check_owner()
+        attempt = uuid4().hex
+        next_record = dict(record, state='running', attempt=attempt, publication_candidate=None)
+        next_record.pop('publication_watermark', None)
+        _store(root, record['request_id'], next_record)
+        launched.append((next_record, attempt, sha256(identity.encode('utf-8')).hexdigest(), identity))
+    started = False
+
+    def worker_started():
+        nonlocal started
+        started = True
+
+    outcome = _invoke(dict(action='import_group', data_dir=str(root), workspace=workspace,
+        group_id=group_id, atomic_group=policy.to_dict(), timeout=timeout,
+        requests=[dict(request_id=record['request_id'], attempt_id=attempt,
+                       request_sha256=fingerprint) for record, attempt, fingerprint, _ in launched]),
+        timeout=timeout, cancelled=cancelled, on_started=worker_started)
+    # The unchanged supervisor has settled the entire family before this point.
+    native_finished()
+    check_owner()
+    success = (outcome.get('state') == 'complete' and outcome.get('group_id') == group_id
+               and type(outcome.get('completed')) is int
+               and outcome['completed'] == len(launched))
+    if outcome.get('state') == 'complete' and not success:
+        outcome = dict(state='failed', message='Atomic import worker reply identity changed.')
+    app = LibraryApp(root) if started else None
+    committed_entries, committed_results, settled = [], [], []
+    try:
+        for initial, attempt, _, identity in launched:
+            check_owner()
+            request_id = initial['request_id']
+            current = load_request(root, request_id)
+            if (_request_identity(current) != _request_identity(initial)
+                    or current.get('attempt') != attempt):
+                raise ValueError('An atomic import request changed before result settlement.')
+            committed = (_reconcile_publication_in_app(app, current, request_id, attempt)
+                         if app is not None else None)
+            if committed is not None:
+                result = dict(committed, request_id=request_id, isolated=True)
+                if success:
+                    result.pop('publication_recovered', None)
+                    result.pop('recovered_publication', None)
+                    result['message'] = 'Atomic import group committed and the exact source was verified.'
+                else:
+                    result['worker_state'] = outcome.get('state', 'failed')
+                committed_entries.append((initial, PublicationAttempt(attempt, identity)))
+                committed_results.append(result)
+            else:
+                state = outcome.get('state', 'failed')
+                if state not in ('cancelled', 'timed_out', 'failed'):
+                    state = 'failed'
+                result = dict(state=state, request_id=request_id, isolated=True,
+                    message=outcome.get('message') or
+                    'This atomic group did not verify a committed publication; saved checkpoints remain.')
+            settled.append(result)
+            results[request_id] = result
+        if committed_entries:
+            app._settle_import_group(tuple(committed_entries), tuple(committed_results),
+                                    atomic_group=policy)
+        for result in settled:
+            check_owner()
+            record_progress(root, result['request_id'], state=result['state'], result=result)
+    finally:
+        if app is not None and app.close_search() is not True:
+            raise ValueError('Atomic import result owners did not finish closing.')
+    return tuple(results[record['request_id']] for record, _ in frozen)
+
+
+def _execute_group_message(message):
+    """Current isolated worker entry; one checked app owns the catalog group."""
+    from ..application import open_existing_library
+    from .group_policy import group_policy_from_value
+    from .publication_identity import PublicationAttempt
+    policy = group_policy_from_value(message['atomic_group'])
+    members = message['requests']
+    if (type(message['group_id']) is not str
+            or not re.fullmatch('[0-9a-f]{32}', message['group_id'])
+            or not isinstance(members, list) or not 1 <= len(members) <= policy.maximum_requests):
+        raise ValueError('Invalid atomic import worker membership.')
+    records, attempts, seen_attempts = [], [], set()
+    for item in members:
+        if (type(item) is not dict
+                or set(item) != {'request_id', 'attempt_id', 'request_sha256'}
+                or type(item['attempt_id']) is not str
+                or not re.fullmatch('[0-9a-f]{32}', item['attempt_id'])
+                or item['attempt_id'] in seen_attempts
+                or type(item['request_sha256']) is not str
+                or not re.fullmatch('[0-9a-f]{64}', item['request_sha256'])):
+            raise ValueError('Invalid atomic import worker attempt.')
+        seen_attempts.add(item['attempt_id'])
+        records.append(load_request(message['data_dir'], item['request_id']))
+        attempts.append(item)
+    _, frozen, _ = _checked_group_records(
+        message['data_dir'], message['workspace'], records, policy)
+    entries = []
+    for (record, identity), item in zip(frozen, attempts):
+        if (record.get('attempt') != item['attempt_id']
+                or sha256(identity.encode('utf-8')).hexdigest() != item['request_sha256']):
+            raise ValueError('Atomic import request changed before its native attempt.')
+        attempt = PublicationAttempt(item['attempt_id'], identity)
+        attempt.request()
+        entries.append((record, attempt))
+    # Opening does not migrate or claim a full validation. _import_group owns
+    # the checked baseline and unchanged full precommit graph validation.
+    app = open_existing_library(message['data_dir'])
+    deadline = time.monotonic() + message['timeout']
+    try:
+        outcomes = app._import_group(message['workspace'], tuple(entries),
+                                    atomic_group=policy,
+                                    cancelled=lambda: time.monotonic() >= deadline)
+        if (not isinstance(outcomes, (tuple, list)) or len(outcomes) != len(entries)
+                or any(not isinstance(result, dict)
+                       or result.get('request_id') != record['request_id']
+                       or result.get('state') not in ('complete', 'superseded')
+                       for result, (record, _) in zip(outcomes, entries))):
+            raise ValueError('The atomic group did not return its exact committed results.')
+        for result, (record, attempt) in zip(outcomes, entries):
+            current = load_request(message['data_dir'], record['request_id'])
+            if (_request_identity(current) != _request_identity(record)
+                    or current.get('attempt') != attempt.attempt_id):
+                raise ValueError('Atomic import request changed after group commit.')
+            record_progress(message['data_dir'], record['request_id'],
+                            state=result['state'], result=result)
+        return dict(state='complete', group_id=message['group_id'], completed=len(entries))
+    finally:
+        if app.close_search() is not True:
+            raise ValueError('The atomic import worker owners did not finish closing.')
+
+
 def _invoke(message, *, timeout, cancelled=lambda: False, on_started=None):
     """One process supervisor for import and render operations."""
     from ..audio.capture_process import start_owned_process
+    from .group_policy import MAX_GROUP_MESSAGE
     payload = canonical(message).encode('utf-8')
-    if len(payload) > MAX_REQUEST:
+    limit = MAX_GROUP_MESSAGE if message.get('action') == 'import_group' else MAX_REQUEST
+    if len(payload) > limit:
         raise ValueError('Import request is too large.')
     if cancelled():
         return {'state': 'cancelled', 'message': 'Import cancelled before native parsing.'}
@@ -841,17 +1156,22 @@ def isolated_render_file_fingerprint(path, physical, profile, *, expected_digest
 
 def main():
     try:
-        raw = sys.stdin.buffer.read(MAX_REQUEST + 1)
-        if len(raw) > MAX_REQUEST:
+        from .group_policy import MAX_GROUP_MESSAGE
+        raw = sys.stdin.buffer.read(MAX_GROUP_MESSAGE + 1)
+        if len(raw) > MAX_GROUP_MESSAGE:
             raise ValueError('Import worker request exceeded its limit.')
         message = json.loads(raw)
+        if (not isinstance(message, dict) or
+                len(raw) > (MAX_GROUP_MESSAGE if message.get('action') == 'import_group' else MAX_REQUEST)):
+            raise ValueError('Import worker request exceeded its limit.')
         import_keys = {'data_dir', 'request_id', 'attempt_id', 'request_sha256', 'source', 'timeout'}
         render_keys = {'action', 'source', 'sha256', 'physical', 'timeout'}
         file_render_keys = render_keys | {'source_size', 'source_identity', 'source_profile'}
         conversion_keys = {'action', 'source', 'output', 'report', 'sha256', 'source_size',
                            'budget', 'ocr_config', 'timeout'}
         conversion_adapter_keys = conversion_keys | {'adapter'}
-        if not isinstance(message, dict) or set(message) not in (import_keys, render_keys, file_render_keys, conversion_keys, conversion_adapter_keys):
+        group_keys = {'action', 'data_dir', 'workspace', 'group_id', 'atomic_group', 'timeout', 'requests'}
+        if not isinstance(message, dict) or set(message) not in (import_keys, render_keys, file_render_keys, conversion_keys, conversion_adapter_keys, group_keys):
             raise ValueError('Invalid import worker request schema.')
         timeout = message['timeout']
         if (type(timeout) not in (int, float) or not math.isfinite(timeout)
@@ -863,6 +1183,13 @@ def main():
             raise PermissionError('Network access is disabled in the import worker.')
         socket.create_connection = socket.getaddrinfo = denied
         socket.socket.connect = socket.socket.connect_ex = denied
+        if set(message) == group_keys:
+            if message['action'] != 'import_group':
+                raise ValueError('Invalid atomic import worker action.')
+            with redirect_stdout(sys.stderr):
+                result = _execute_group_message(message)
+            print(canonical({'result': result}))
+            return 0
         if set(message) in (conversion_keys, conversion_adapter_keys):
             if message['action'] != 'convert':
                 raise ValueError('Invalid document conversion action.')
@@ -918,7 +1245,7 @@ def main():
                 sha256(identity.encode('utf-8')).hexdigest() != message['request_sha256']):
             raise ValueError('Import request changed before this worker attempt.')
         from ..application import LibraryApp
-        from ..extract.page_ocr import Config
+        from ..extract.page_ocr import Config, config_from_dict
         metadata = dict(record['metadata'])
         if not isinstance(metadata['authors'], list) or not isinstance(metadata['collections'], list):
             raise ValueError('Invalid import metadata sequences.')
@@ -931,7 +1258,7 @@ def main():
                 source = (app.assets.resolve(record['asset_sha256'], profile=record['source_profile'])
                           if record['version'] >= 2 else app.assets.resolve(record['asset_sha256']))
             result = app._import_file(record['workspace'], source, **metadata,
-                                      config=Config(**record['config']),
+                                      config=config_from_dict(record['config']),
                                       _request_id=record['request_id'], _resume_job=record.get('job'),
                                       _expected_manifest=record.get('expected_manifest'),
                                       _publication_attempt=attempt,

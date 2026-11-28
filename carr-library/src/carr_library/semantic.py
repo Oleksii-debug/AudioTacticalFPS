@@ -128,7 +128,16 @@ class OfflineSemanticRanker:
         return self.rank(query, candidates)
 
     def rank(self, query, candidates, *, cancelled=lambda: False, timeout=60.0, cache=None):
+        # Preserve the established direct-call deadline and result shape.
         if not callable(cancelled) or type(timeout) not in (int, float) or not 0 < timeout <= 60:
+            raise ValueError('Invalid semantic runtime budget.')
+        selected_cache = cache if cache is not None else getattr(self, 'cache', None)
+        return [key for key, _ in self.scores(query, candidates, cancelled=cancelled,
+                                             timeout=timeout, cache=selected_cache)]
+
+    def scores(self, query, candidates, *, cancelled=lambda: False, timeout=60.0, cache=None):
+        """Score one bounded batch with the current tokenizer/embedding authority."""
+        if not callable(cancelled) or type(timeout) not in (int, float) or not math.isfinite(timeout) or not 0 < timeout <= 24 * 60 * 60:
             raise ValueError('Invalid semantic runtime budget.')
         deadline = monotonic() + timeout
         latched = False
@@ -140,7 +149,8 @@ class OfflineSemanticRanker:
                 raise TimeoutError('Semantic search cancelled or timed out.')
 
         check()
-        candidates = tuple(candidates)
+        from itertools import islice
+        candidates = tuple(islice(candidates, 501))
         if len(candidates) > 500:
             raise ValueError('Semantic candidate budget exceeded.')
         keys = [key for key, _ in candidates]
@@ -166,7 +176,7 @@ class OfflineSemanticRanker:
         # Cache keys include the exact model/preprocessor, current source text
         # and workspace/revision/window. Authorization and complete token checks
         # above are never replaced by cache membership.
-        cache = cache if cache is not None else getattr(self, 'cache', None)
+        # This new full-scope batch receives its caller's exact cache choice.
         identities = []
         cached = {}
         if cache is not None:
@@ -203,7 +213,7 @@ class OfflineSemanticRanker:
         check()
         # Similarity is a retrieval heuristic, never a probability or source
         # verification. Existing BM25/RRF supplies the lexical fallback.
-        return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
+        return [(key, score) for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
                 if score >= self.minimum_similarity]
 
 

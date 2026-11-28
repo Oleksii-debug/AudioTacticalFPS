@@ -8,6 +8,8 @@ import wave
 
 import pytest
 
+from tests.storage.backup_compat_fixture import released_v5_snapshot
+
 from carr_library.application import LibraryApp, open_existing_library
 from carr_library.audio import legacy_playlist as migration
 from carr_library.audio.legacy_playlist_state import NAME, PROVENANCE_NAME, provenance_assets
@@ -192,6 +194,7 @@ def test_archived_queue_import_never_needs_old_absolute_root_or_source_device(tm
     archive = tmp_path / 'canonical backup'
     create_backup(app, archive)
     metadata = json.loads((archive / 'manifest.json').read_bytes())
+    released_v5_snapshot(archive, metadata)
     entries = []
     for name in (NAME, old['items'][0]['filename']):
         path = archive / name
@@ -330,3 +333,30 @@ def test_last_publication_boundary_has_no_external_callback_after_any_staged_pin
     assert not state['changed'], 'No observer may run after the last bounded native verification begins.'
     published = result.project_path.parent.parent / state['first'].relative_to(state['root'])
     assert published.read_bytes() == state['original']
+
+
+def test_released_v2_queue_migrates_to_same_current_owner_with_passive_endpoint(tmp_path, monkeypatch):
+    app, source, original, old = _fixture(tmp_path)
+    old['schema'] = 'carr-playback-queue/2'
+    old['skips'] = [1, 3600]
+    old['output'] = dict(index=255, endpoint_id='historical-endpoint-only', name='Former output 😀',
+        channels=2, manufacturer=0xffffffff, product=0xffffffff,
+        driver_version=0xffffffff, formats=0xffffffff, support=0xffffffff)
+    saved = _encode(old)
+    (source / NAME).write_bytes(saved)
+    original_bytes = original.read_bytes()
+    def forbidden(*args, **kwargs):
+        raise AssertionError('A retained version 2 queue cannot activate playback.')
+    monkeypatch.setattr('carr_library.audio.player.WavePlayer', forbidden)
+    review = migration.review_root(app.root, source, voice='sapi5:default', language='uk')
+    result = migration.import_reviewed(review)
+    current = PlaylistStore(app.root, result.project_id)
+    state = current.review().state
+    assert (state.index, state.frame, state.accuracy) == (1, 21, 'historical_cursor')
+    assert state.controls == PlaybackControls()
+    assert [item.label for item in state.items] == [item['label'] for item in old['items']]
+    retained = json.loads((current.audio / PROVENANCE_NAME).read_bytes())
+    assert retained['queue_utf8'].encode() == saved
+    assert json.loads(retained['queue_utf8'])['output'] == old['output']
+    original.unlink()
+    assert all(path.read_bytes() == original_bytes for path in current.paths(current.review()))

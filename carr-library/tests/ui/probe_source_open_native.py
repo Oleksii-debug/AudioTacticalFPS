@@ -72,7 +72,20 @@ def main():
         def later(callback, milliseconds=20):
             wx.CallLater(milliseconds, lambda: guarded(callback))
 
+        def reveal(control):
+            viewport = panel.search_viewport
+            assert isinstance(viewport, wx.ScrolledWindow)
+            assert control.GetParent() is viewport
+            step = viewport.GetScrollPixelsPerUnit()[1]
+            assert step > 0
+            logical = viewport.CalcUnscrolledPosition(control.GetPosition())
+            viewport.Scroll(-1, max(0, (logical.y - 8) // step))
+            viewport.Update()
+            assert viewport.GetClientRect().Contains(control.GetRect()), control.GetName()
+
         def click(button):
+            reveal(button)
+            panel.search_viewport.Update()
             assert button.IsShownOnScreen() and button.IsEnabled()
             event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
             event.SetEventObject(button)
@@ -111,7 +124,7 @@ def main():
             panel.grid.focus_row(row)
             selected = panel.selected()
             assert selected.workspace == workspace and selected.title == 'Selected source'
-            buttons = [child for child in panel.GetChildren() if isinstance(child, wx.Button)
+            buttons = [child for child in panel.search_viewport.GetChildren() if isinstance(child, wx.Button)
                        and child.GetLabel().replace('&', '') == 'Open original source file']
             assert len(buttons) == 1, 'Exactly one original-source action should be available.'
             click(buttons[0])
@@ -180,6 +193,7 @@ def main():
             timeout.Stop()
             wx.LaunchDefaultApplication = original_viewer
             frame.executor.shutdown(wait=True, cancel_futures=True)
+            assert library.close_search() is True, 'The source search owner did not release its files.'
             if frame:
                 frame.Destroy()
                 gui.ProcessPendingEvents()

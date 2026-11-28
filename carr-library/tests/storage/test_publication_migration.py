@@ -11,7 +11,8 @@ import pytest
 
 from carr_library.application import LibraryApp
 from carr_library.storage import revisions
-from carr_library.storage.revisions import Storage, _expected_signature, _schema_signature
+from carr_library.storage.revisions import (Storage, CURRENT_SCHEMA_VERSION,
+                                           _expected_signature, _schema_signature)
 from carr_library.storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
 
 
@@ -121,12 +122,12 @@ def test_app_migrates_exact_old_schema_without_manufacturing_receipts(tmp_path, 
         before = source_rows(old.db)
     app = LibraryApp(path.parent)
     with app.read() as db:
-        assert db.execute('PRAGMA user_version').fetchone()[0] == 5
-        assert _schema_signature(db) == _expected_signature(5)
+        assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION
+        assert _schema_signature(db) == _expected_signature(CURRENT_SCHEMA_VERSION)
         assert source_rows(db) == before
         assert db.execute('SELECT count(*) FROM import_publication').fetchone()[0] == 0
     assert app.evidence('a', 'topic')[0].anchor.identity.revision == 'old'
-    with closing(Storage(path, schema_version=5)) as reopened:
+    with closing(Storage(path, schema_version=CURRENT_SCHEMA_VERSION)) as reopened:
         reopened.check()
         assert source_rows(reopened.db) == before
 

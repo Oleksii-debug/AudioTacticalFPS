@@ -28,6 +28,7 @@ def run_native(argv=None):
         'carr_library.incremental_backup', 'carr_library.incremental_backup_cli',
         'carr_library.sync.vault', 'carr_library.file_publication',
         'carr_library.ui.incremental_backup_dialog',
+        'carr_library.ui.backup_capacity', 'carr_library.backup_capacity',
     )
     origins = {}
     for name in modules:
@@ -87,7 +88,7 @@ def run_native(argv=None):
             def command(action, folders=(), texts=(), *, cancel_action=False):
                 paths, values = list(folders), list(texts)
                 completed, errors, output, timers = [], [], [], []
-                seen_action, seen_texts = [], []
+                seen_action, seen_texts, seen_capacity = [], [], []
                 deadline = monotonic() + 60
                 def visit():
                     try:
@@ -99,15 +100,25 @@ def run_native(argv=None):
                         if dialogs:
                             dialog = dialogs[-1]
                             if isinstance(dialog, wx.SingleChoiceDialog):
-                                if not seen_action:
-                                    seen_action.append(True)
-                                    assert dialog.GetName() == 'Incremental backup action'
-                                    if cancel_action:
-                                        click(dialog.FindWindowById(wx.ID_CANCEL))
-                                        completed.append(True)
-                                    else:
-                                        dialog.SetSelection(action)
+                                if dialog.GetName() == 'Incremental backup action':
+                                    if not seen_action:
+                                        seen_action.append(True)
+                                        if cancel_action:
+                                            click(dialog.FindWindowById(wx.ID_CANCEL))
+                                            completed.append(True)
+                                        else:
+                                            dialog.SetSelection(action)
+                                            click(dialog.FindWindowById(wx.ID_OK))
+                                elif dialog.GetTitle() == 'Complete-backup capacity':
+                                    if not seen_capacity:
+                                        assert seen_action and action != 0 and not cancel_action
+                                        assert dialog.GetSelection() == 0
+                                        dialog.SetSelection(0)
+                                        assert dialog.GetSelection() == 0
+                                        seen_capacity.append(dialog.GetId())
                                         click(dialog.FindWindowById(wx.ID_OK))
+                                else:
+                                    raise AssertionError('Unexpected native choice dialog: ' + dialog.GetTitle())
                             elif isinstance(dialog, wx.TextEntryDialog):
                                 if dialog.GetId() not in seen_texts:
                                     seen_texts.append(dialog.GetId())
@@ -154,6 +165,7 @@ def run_native(argv=None):
                 if errors:
                     raise errors[0]
                 assert completed == [True] and not paths and not values
+                assert len(seen_capacity) == (0 if action == 0 or cancel_action else 1)
                 return output[0] if output else None
 
             repository = root / 'Знімки'

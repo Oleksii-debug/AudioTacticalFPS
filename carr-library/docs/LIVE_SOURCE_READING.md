@@ -27,8 +27,33 @@ Pause and precise seeking require its native Windows backend. **Where am I?**
 shows the source location, utterance range, measured duration and the player's
 reported position accuracy. Voice-native synthesis rate, pitch and volume are
 enabled only when the chosen voice advertises those controls; they do not
-silently substitute a different voice. Independent live playback speed/pitch
-remain a separate player implementation task.
+silently substitute a different voice. Independent playback speed, pitch, volume
+and balance use the current FFmpeg preparation owner and the same shared player.
+They leave the original utterance and source text unchanged. Time-stretched
+playback reports its original-time mapping as an estimate.
+
+
+## Explicit source A–B and sleep
+
+Place the native text caret at A and choose **Set source A**, then place it
+after A and choose **Set source B**. **Repeat source A–B** starts an explicitly
+selected range within that same source location. The range may span several
+utterances. Each completed pass releases the preceding PCM before the same
+session prepares A again; current source and selected-voice checks run again.
+Changing the source location invalidates the markers. An ordinary **Read
+aloud** or **Prepare first excerpt** starts a new non-repeating session.
+
+The **Sleep timer** accepts seconds from greater than zero through 86400; zero
+disables it. **Apply sleep timer** changes the current session's monotonic
+deadline. Expiry also stops paused playback and signals an active preparation
+through its existing cancellation path. The owner waits for its real worker
+and output handles to settle before reporting cleanup complete. Stop and close
+revoke repetition and the deadline; neither is a passive restart instruction.
+
+A native peer can disappear while genuine work is pending. Its cached native
+identity withdraws future UI delivery immediately. The existing cleanup owner
+retains that exact future, player, session and temporary PCM until they close;
+its retry never accesses the deleted controls.
 
 ## Lifetime, cancellation and source integrity
 
@@ -95,3 +120,19 @@ Unicode source highlights, focus, stop, durable resume and modal cleanup. A
 probe is accepted only when the exact composed source executes successfully;
 adding it to a workflow is not a passing result. Physical listening, manual
 NVDA and language-specific voice quality remain separately reported evidence.
+
+
+## Current A–B/sleep qualification boundary
+
+The additive current-owner port is covered by
+`tests/reader/test_live_range_navigation.py` and
+`tests/ui/test_live_range_controls.py`. They exercise actual current
+libraries, retained originals, worker/child cancellation, selected PCM leases
+and same-owner range/deadline cleanup. The new installed Windows probe
+`scripts/windows_live_range_smoke.py` uses native named controls and keys,
+actual SAPI synthesis and independent FFmpeg processing. Its output device
+progress is an explicitly controlled fixture holding the actual PCM handle.
+
+At this source checkpoint those new component runs are **NOT_RUN**. The
+historical counts above remain historical; no earlier voice, OS, native,
+physical-device or accessibility result qualifies this composition.

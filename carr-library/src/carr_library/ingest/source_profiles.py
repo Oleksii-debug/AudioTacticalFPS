@@ -16,6 +16,9 @@ MAX_LARGE_TIMEOUT = 7200
 SCHEMA = 'carr-large-source-profile/1'
 TEXT_ADAPTER = 'strict-utf8-stream-v2'
 PDF_ADAPTER = 'page_ocr-file-v1'
+ORIGINAL_TEXT_SCHEMA = 'carr-original-text-profile/1'
+ORIGINAL_TEXT_ADAPTER = 'strict-utf8-original-v1'
+MAX_ORIGINAL_SEGMENT_BYTES = 8 * MIB
 
 
 @dataclass(frozen=True)
@@ -37,6 +40,46 @@ class LargeTextProfile:
     def configuration(self):
         return dict(adapter=TEXT_ADAPTER, kind='logical_segment', fragment_chars=64 * 1024,
                     maximum_fragments=MAX_TEXT_FRAGMENTS, maximum_bytes=self.maximum_bytes)
+
+
+@dataclass(frozen=True)
+class OriginalTextProfile:
+    """Explicit strict UTF-8 form-feed segments, without implicit subdivision."""
+    maximum_bytes: int = MAX_ORIGINAL_BYTES
+    maximum_segment_bytes: int = MAX_ORIGINAL_SEGMENT_BYTES
+    maximum_segments: int = MAX_TEXT_FRAGMENTS
+
+    mime = 'text/plain'
+    suffix = '.txt'
+    maximum_timeout = MAX_LARGE_TIMEOUT
+    maximum_checkpoint_bytes = 16 * MIB
+
+    def __post_init__(self):
+        _maximum(self.maximum_bytes)
+        if (type(self.maximum_segment_bytes) is not int
+                or not 1 <= self.maximum_segment_bytes <= MAX_ORIGINAL_SEGMENT_BYTES
+                or type(self.maximum_segments) is not int
+                or not 1 <= self.maximum_segments <= MAX_TEXT_FRAGMENTS):
+            raise ValueError('Choose finite original-segment byte and count allowances.')
+
+    @property
+    def maximum_fragments(self):
+        return self.maximum_segments
+
+    @property
+    def maximum_records(self):
+        return self.maximum_segments
+
+    def to_dict(self):
+        return dict(schema=ORIGINAL_TEXT_SCHEMA, maximum_bytes=self.maximum_bytes,
+                    maximum_segment_bytes=self.maximum_segment_bytes,
+                    maximum_segments=self.maximum_segments)
+
+    def configuration(self):
+        return dict(adapter=ORIGINAL_TEXT_ADAPTER, kind='logical_segment',
+                    maximum_bytes=self.maximum_bytes,
+                    maximum_segment_bytes=self.maximum_segment_bytes,
+                    maximum_segments=self.maximum_segments)
 
 
 @dataclass(frozen=True)
@@ -68,12 +111,17 @@ def _maximum(value):
 
 
 def is_large(value):
-    return isinstance(value, (LargeTextProfile, PdfProfile))
+    return isinstance(value, (LargeTextProfile, OriginalTextProfile, PdfProfile))
 
 
 def profile_from_value(value):
-    if isinstance(value, (LargeTextProfile, PdfProfile)):
+    if isinstance(value, (LargeTextProfile, OriginalTextProfile, PdfProfile)):
         return value
+    if type(value) is dict and value.get('schema') == ORIGINAL_TEXT_SCHEMA:
+        if set(value) != {'schema', 'maximum_bytes', 'maximum_segment_bytes', 'maximum_segments'}:
+            raise ValueError('Invalid original-segment text profile.')
+        return OriginalTextProfile(value['maximum_bytes'], value['maximum_segment_bytes'],
+                                   value['maximum_segments'])
     if type(value) is dict and value.get('schema') == SCHEMA:
         if set(value) != {'schema', 'format', 'maximum_bytes'} or value['format'] not in ('txt', 'pdf'):
             raise ValueError('Invalid large-source profile.')
@@ -87,6 +135,13 @@ def profile_from_config(value):
         value = json.loads(value)
     if type(value) is not dict:
         return None
+    if value.get('adapter') == ORIGINAL_TEXT_ADAPTER:
+        profile = OriginalTextProfile(value.get('maximum_bytes'),
+                                      value.get('maximum_segment_bytes'),
+                                      value.get('maximum_segments'))
+        if value != profile.configuration():
+            raise ValueError('Invalid original-segment text extraction identity.')
+        return profile
     if value.get('adapter') == TEXT_ADAPTER:
         profile = LargeTextProfile(value.get('maximum_bytes'))
         if value != profile.configuration():
@@ -119,13 +174,22 @@ def catalog_profile(db, asset, mime, size):
         return None
     if mime not in ('text/plain', 'application/pdf') or size > MAX_ORIGINAL_BYTES:
         raise ValueError('The original exceeds its supported format-specific byte limit.')
-    selected = None
+    selected, historical = None, False
+    from .historical_text import CONFIG as HISTORICAL_TXT, HistoricalTextProfile
     for row in db.execute('SELECT DISTINCT r.config FROM revision r JOIN sealed s '
                           'ON s.revision=r.id WHERE r.asset=?', (asset,)):
+        if mime == 'text/plain' and row[0] == HISTORICAL_TXT:
+            historical = True
+            continue
         profile = profile_from_config(row[0])
         if profile is not None and profile.mime == mime and size <= profile.maximum_bytes:
             if selected is None or profile.maximum_bytes > selected.maximum_bytes:
                 selected = profile
+    if selected is None and historical:
+        # A sealed released revision authorizes retaining/proving these exact
+        # original bytes only. This type is deliberately absent from the public
+        # request/profile decoder, so it cannot start an old import implicitly.
+        return HistoricalTextProfile(size)
     if selected is None:
         raise ValueError('A large original has no exact sealed source profile.')
     return selected

@@ -59,7 +59,7 @@ class TrustController:
             lines.append(self.refresh.message)
         if self._notice is not None:
             lines.append(self._notice)
-        lines.append('Signed offline update checks are available.' if self.updates is not None
+        lines.append('Signed update checks are available for the explicitly configured source.' if self.updates is not None
                      else 'No signed update source has been configured for this installation.')
         lines.append('Updates and renewal never remove access to reading, export, backups, recovery or prior outputs.')
         return '\n\n'.join(lines)
@@ -133,10 +133,26 @@ class TrustController:
         return ClientUpdateProvider(self.context, self.updates, repository, self.target).check_release(
             self.context, cancelled=cancelled)
 
-    def download_review(self, repository, release, *, cancelled=lambda: False):
-        if self.updates is None:
-            raise TrustError('No independently trusted update repository is configured.')
-        return self.updates.download(repository, self.target, reviewed_sha256=release.sha256, cancelled=cancelled)
+    def _update_release(self, release):
+        from .updates import Release
+        if (self.updates is None or type(release) is not Release
+                or release.target != self.target
+                or (release.product, release.channel) != (self.updates.policy.product, self.updates.policy.channel)):
+            raise TrustError('Review the exact release from this configured product, channel and target.')
+
+    def inspect_download(self, repository, release, *, cancelled=lambda: False):
+        self._update_release(release)
+        return self.updates.paused_download(repository, release, cancelled=cancelled)
+
+    def discard_download(self, repository, release):
+        self._update_release(release)
+        return self.updates.cancel_download(repository, release)
+
+    def download_review(self, repository, release, *, cancelled=lambda: False,
+                        paused=None, resume=False, progress=None):
+        self._update_release(release)
+        return self.updates.download(repository, self.target, reviewed_sha256=release.sha256,
+                                     cancelled=cancelled, paused=paused, resume=resume, progress=progress)
 
 
 def release_text(release):

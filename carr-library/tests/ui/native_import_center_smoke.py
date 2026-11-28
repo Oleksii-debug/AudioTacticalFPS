@@ -16,6 +16,9 @@ import wx
 
 from carr_library.application import LibraryApp
 from carr_library.ui.desktop_app import DesktopFrame
+from carr_library.ingest import worker as import_worker
+from carr_library.ingest.group_policy import AtomicImportGroup
+from carr_library.ingest.source_profiles import OriginalTextProfile
 
 
 def main():
@@ -34,6 +37,22 @@ def main():
         frame = DesktopFrame(library)
         frame.Show()
         geometry = []
+        desktop_executor = frame.executor
+        original_invoke = import_worker._invoke
+        group_calls = []
+        group_sources = root / 'selected atomic TXT'
+        group_sources.mkdir()
+        group_originals = {
+            'group-one.txt': b'Atomic railway source.\r\n\f\fExact empty middle field.',
+            'group-two.txt': 'Pôvodný druhý text.\fExact atomic ending.'.encode('utf-8'),
+        }
+        for name, raw in group_originals.items():
+            (group_sources / name).write_bytes(raw)
+
+        def observed_group_invoke(message, **options):
+            result = original_invoke(message, **options)
+            group_calls.append((json.loads(json.dumps(message)), json.loads(json.dumps(result))))
+            return result
 
         def bounds(window, *, client=False):
             point = window.ClientToScreen((0, 0)) if client else window.GetScreenPosition()
@@ -107,6 +126,7 @@ def main():
             wx.YieldIfNeeded()
             assert wx.Window.FindFocus() is dialog.status
             assert_footer()
+            state['ordinary_batch_id'] = dialog.batch['batch_id']
             state['completed'] = True
             dialog.close()
 
@@ -209,13 +229,143 @@ def main():
             except BaseException:
                 fail()
 
+        def group_wait(predicate, callback):
+            try:
+                if errors:
+                    return
+                if time.monotonic() - started > 90:
+                    raise AssertionError('Import Center native acceptance exceeded its deadline.')
+                if predicate():
+                    callback()
+                else:
+                    wx.CallLater(30, group_wait, predicate, callback)
+            except BaseException:
+                fail()
+
+        def group_imported():
+            dialog = state['dialog']
+            assert not dialog.busy and dialog.batch['counts']['complete'] == 2, dialog.status.GetValue()
+            assert frame.executor is desktop_executor
+            assert len(group_calls) == 1
+            message, result = group_calls[0]
+            assert message['action'] == 'import_group'
+            assert message['atomic_group'] == AtomicImportGroup().to_dict()
+            assert result['state'] == 'complete' and result['completed'] == 2
+            assert {row['request_id'] for row in message['requests']} == state['group_request_ids']
+            assert all(row['result']['isolated'] for row in dialog.batch['rows'])
+            with library.read(workspace) as db:
+                assert db.execute('SELECT count(*) FROM import_publication').fetchone()[0] == 3
+            hit, = library.search(workspace, 'Atomic railway source')
+            assert library.copy(workspace, hit.ref, hit.revision, 'quote') == 'Atomic railway source'
+            for name, raw in group_originals.items():
+                assert (group_sources / name).read_bytes() == raw
+            state['group_batch_id'] = dialog.batch['batch_id']
+            saved = library.import_batch(workspace, state['group_batch_id'])
+            assert saved['source_profile'] == OriginalTextProfile(
+                64*1024**2, 8*1024**2, 256).to_dict()
+            assert 'atomic_group' not in saved
+            state['atomic_group_completed'] = True
+            import_worker._invoke = original_invoke
+            dialog.close()
+
+        def group_start_key():
+            try:
+                dialog = state['dialog']
+                start = state['group_start']
+                assert wx.Window.FindFocus() is start
+                assert_visible(start, dialog.body)
+                assert state['simulator'].Char(wx.WXK_SPACE)
+                group_wait(lambda: dialog.busy or dialog.batch['counts'].get('complete') == 2,
+                           lambda: poll(group_imported))
+            except BaseException:
+                fail()
+
+        def group_planned():
+            dialog = state['dialog']
+            assert dialog.batch['version'] == 3 and dialog.batch['counts']['queued'] == 2
+            assert dialog.batch['source_profile'] == OriginalTextProfile(
+                64*1024**2, 8*1024**2, 256).to_dict()
+            assert dialog.atomic_txt.GetValue()
+            assert len(library.browse(workspace)) == 1 and not group_calls
+            state['group_request_ids'] = {row['request_id'] for row in dialog.batch['rows']}
+            start, = [child for child in dialog.body.GetChildren()
+                      if isinstance(child, wx.Button) and child.GetLabel() == '&Start queued files']
+            state['group_start'] = start
+            import_worker._invoke = observed_group_invoke
+            start.SetFocus()
+            wx.CallAfter(group_start_key)
+
+        def group_selected():
+            dialog = state['dialog']
+            assert dialog.atomic_txt.GetValue()
+            old = library.root / 'import-batches' / (state['ordinary_batch_id'] + '.json')
+            before = old.read_bytes()
+            dialog.run()
+            assert not dialog.busy and 'saved original-TXT plan' in dialog.status.GetValue()
+            assert old.read_bytes() == before and not group_calls
+            state['ordinary_plan_group_refused'] = True
+            dialog.plan((group_sources,))
+            assert dialog.busy and not dialog.atomic_txt.IsEnabled()
+            wx.CallLater(50, poll, group_planned)
+
+        def group_toggle_key():
+            try:
+                dialog = state['dialog']
+                assert wx.Window.FindFocus() is dialog.atomic_txt
+                assert_visible(dialog.atomic_txt, dialog.body)
+                assert state['simulator'].Char(wx.WXK_SPACE)
+                group_wait(lambda: dialog.atomic_txt.GetValue(), group_selected)
+            except BaseException:
+                fail()
+
+        def group_begin():
+            try:
+                dialog, = [window for window in wx.GetTopLevelWindows()
+                           if window.GetTitle() == 'Import Center' and window.IsShown()]
+                state['dialog'] = dialog
+                state['phase'] = 'explicit original-TXT group control'
+                assert dialog.atomic_txt.GetName() == 'Atomic groups for original TXT sources'
+                assert not dialog.atomic_txt.GetValue() and dialog.atomic_txt.IsEnabled()
+                assert dialog.batch['batch_id'] == state['ordinary_batch_id']
+                assert frame.executor is desktop_executor
+                dialog.atomic_txt.SetFocus()
+                wx.CallAfter(group_toggle_key)
+            except BaseException:
+                fail()
+
+        def group_reopened():
+            try:
+                dialog, = [window for window in wx.GetTopLevelWindows()
+                           if window.GetTitle() == 'Import Center' and window.IsShown()]
+                state['dialog'] = dialog
+                state['phase'] = 'atomic result reopened without default opt-in'
+                assert dialog.batch['batch_id'] == state['group_batch_id']
+                assert dialog.batch['counts']['complete'] == 2
+                assert not dialog.atomic_txt.GetValue()
+                assert {row['request_id'] for row in dialog.batch['rows']} == state['group_request_ids']
+                assert frame.executor is desktop_executor
+                assert_footer()
+                state['atomic_result_reopened'] = True
+                dialog.close()
+            except BaseException:
+                fail()
+
         # ScrolledPanel queues its size setup during construction. Let that
         # real event settle before checking geometry or injecting native keys.
-        wx.CallAfter(lambda: wx.CallAfter(begin))
-        frame.import_center()
-        if not errors:
-            wx.CallAfter(lambda: wx.CallAfter(reopened))
+        try:
+            wx.CallAfter(lambda: wx.CallAfter(begin))
             frame.import_center()
+            if not errors:
+                wx.CallAfter(lambda: wx.CallAfter(reopened))
+                frame.import_center()
+            if not errors:
+                wx.CallAfter(lambda: wx.CallAfter(group_begin))
+                frame.import_center()
+            if not errors:
+                wx.CallAfter(lambda: wx.CallAfter(group_reopened))
+                frame.import_center()
+        finally:
+            import_worker._invoke = original_invoke
         frame._closing = True
         frame.executor.shutdown(wait=True, cancel_futures=True)
         frame.Destroy()
@@ -224,11 +374,21 @@ def main():
             raise AssertionError('\n'.join(errors))
         assert state.get('completed'), 'Import Center did not complete the native workflow.'
         assert state.get('keyboard_scrolling') and state.get('reopened')
+        assert state.get('ordinary_plan_group_refused')
+        assert state.get('atomic_group_completed') and state.get('atomic_result_reopened')
         print(json.dumps({'status': 'PASS', 'native_controls': 'PASS',
                           'planned_import_search_reopen': 'PASS',
                           'native_tab_scroll_after_resize': 'PASS',
                           'saved_batch_focus_visible_on_reopen': 'PASS',
                           'fixed_status_cancel_close': 'PASS',
+                          'atomic_checkbox_native_keyboard': 'PASS',
+                          'ordinary_plan_group_refused': 'PASS',
+                          'actual_two_member_group_one_owned_worker': 'PASS',
+                          'atomic_result_reopened_without_default_opt_in': 'PASS',
+                          'group_native_invocations': len(group_calls),
+                          'group_actual_members': len(group_calls[0][0]['requests']),
+                          'controlled_seams': ['authored selected source folders',
+                              'delegating observation of the unchanged owned worker'],
                           'geometry': geometry, 'nvda': 'NOT_RUN'}))
     return 0
 

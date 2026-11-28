@@ -19,6 +19,7 @@ from carr_library.transcription_service import TranscriptionService
 from carr_library.transcription_receipt import validate_settings
 from carr_library.transcription_state import read_definition
 from tests.storage.legacy_transcription_fixture import canonical_data, current_runtime, put, digest
+from tests.storage.backup_compat_fixture import released_v5_snapshot
 
 
 def app_at(tmp_path):
@@ -36,6 +37,7 @@ def common_backup(app, target, fixture):
     create_backup(app, target)
     manifest_path = target / 'manifest.json'
     manifest = json.loads(manifest_path.read_bytes())
+    released_v5_snapshot(target, manifest)
     if manifest.pop('pending', None) is not None:
         shutil.rmtree(target / 'pending')
     manifest.pop('sidecars', None)
@@ -431,9 +433,11 @@ def test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_env
     manifest[field] = entries
     extra_names = set()
     if shape in ('state-v4', 'state-v5'):
-        # This pure envelope check does not attest a pending component; the
-        # complete-library parser retains its existing independent validator.
-        manifest['pending'] = {} if shape == 'state-v4' else None
+        # This pure envelope check supplies the exact empty released pending
+        # shape; it does not attest any component bytes or access data_dir.
+        manifest['pending'] = (dict(version=1, data_dir='/historical/library',
+                                    files=[], assets=[], sources=[])
+                               if shape == 'state-v4' else None)
     if shape == 'state-v5':
         manifest['reading_state'] = dict(filename='reading-state.json',
                                          size_bytes=1, sha256='4' * 64)

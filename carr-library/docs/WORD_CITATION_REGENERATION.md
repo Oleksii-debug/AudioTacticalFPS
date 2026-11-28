@@ -43,3 +43,11 @@ second formatting engine. Source tests exercise actual CSL/OOXML roundtrips,
 note ordering, changed references, stale styles, source and destination races,
 cancellation, revoked library access, native job wiring and the CLI. Execution
 results must be read from the matching published commit's Windows evidence.
+
+## Optional live Word controls
+
+For insert, edit and refresh actions in a new working copy of an active desktop
+Word document, see [Desktop Word citation working copies](WORD_DESKTOP_INTEGRATION.md).
+The existing **Regenerate saved citation document...** action above continues to
+use its saved snapshot and requires a new output filename. The live controls
+require a fresh current formatter preview and a separately reviewed Word copy.

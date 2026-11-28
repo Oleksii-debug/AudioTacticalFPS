@@ -12,6 +12,7 @@ import sys
 import pytest
 
 from carr_library.application import LibraryApp
+from carr_library.backup_capacity import LARGE_SOURCE_PROFILE, RESEARCH_LIBRARY_PROFILE
 from carr_library import incremental_backup as incremental
 from carr_library.sync import vault as transport
 from carr_library.library_backup import verify_backup
@@ -595,3 +596,66 @@ def test_shared_resource_cleanup_failure_cannot_hide_committed_snapshot(saved, m
     assert second['status'] == 'attention'
     assert transport.Vault.open_existing(repository).head() == second['snapshot_sha256']
     assert incremental.verify_snapshot(repository, second['snapshot_sha256'])['payloads_verified']
+
+
+@pytest.mark.parametrize('profile', [LARGE_SOURCE_PROFILE, RESEARCH_LIBRARY_PROFILE])
+def test_named_current_complete_profiles_reuse_and_restore_exact_pending_bytes(tmp_path, profile):
+    app, workspace, repository = _library(tmp_path)
+    first = incremental.create_snapshot(app, repository, capacity_profile=profile)
+    assert first['capacity_profile'] == profile and first['published']
+    second = incremental.create_snapshot(app, repository, parent=first['snapshot_sha256'],
+                                         capacity_profile=profile)
+    assert second['reused_chunks'] > 0 and second['reused_bytes'] > 0
+    assert second['snapshot_sha256'] != first['snapshot_sha256']
+    token = second['snapshot_sha256']
+    assert incremental.verify_snapshot(repository, token, capacity_profile=profile)['payloads_verified']
+    complete = incremental.materialize_snapshot(repository, token, tmp_path / 'complete',
+                                                 capacity_profile=profile)
+    manifest = verify_backup(Path(complete['path']), complete['backup_manifest_sha256'])
+    assert manifest['version'] == 6 and manifest['capacity_profile'] == profile
+    assert manifest['pending']['version'] == 4 and manifest['pending']['capacity_profile'] == profile
+    assert all(path.stat().st_nlink == 1 for path in Path(complete['path']).rglob('*') if path.is_file())
+    root = tmp_path / 'restored-profile'
+    restored = incremental.restore_snapshot(repository, token, root, capacity_profile=profile)
+    assert restored['capacity_profile'] == profile and restored['restored']
+    opened = LibraryApp(root)
+    try:
+        assert opened.search(workspace, 'Railway')[0].quote == 'Railway'
+        assert opened.import_requests(workspace) == app.import_requests(workspace)
+        assert (opened.assets_dir / next(app.assets_dir.iterdir()).name).read_bytes() == next(app.assets_dir.iterdir()).read_bytes()
+        assert not (root / '.restore-incomplete').exists()
+    finally:
+        assert opened.close_search()
+        assert app.close_search()
+
+
+@pytest.mark.parametrize('selected', [None, LARGE_SOURCE_PROFILE])
+def test_research_snapshot_requires_covering_profile_before_publication(tmp_path, selected, monkeypatch):
+    app, _, repository = _library(tmp_path)
+    result = incremental.create_snapshot(app, repository, capacity_profile=RESEARCH_LIBRARY_PROFILE)
+    token = result['snapshot_sha256']
+    def forbidden(*args, **kwargs):
+        raise AssertionError('An unselected larger profile must not enter full database/journal verification.')
+    monkeypatch.setattr(incremental.library_backup, 'verify_backup', forbidden)
+    target = tmp_path / 'refused'
+    before = {p.relative_to(repository): sha256(p.read_bytes()).hexdigest()
+              for p in repository.rglob('*') if p.is_file()}
+    with pytest.raises(ValueError, match='covering this snapshot'):
+        incremental.verify_snapshot(repository, token, capacity_profile=selected)
+    with pytest.raises(ValueError, match='covering this snapshot'):
+        incremental.materialize_snapshot(repository, token, target, capacity_profile=selected)
+    with pytest.raises(ValueError, match='covering this snapshot'):
+        incremental.restore_snapshot(repository, token, target, capacity_profile=selected)
+    assert not target.exists()
+    assert {p.relative_to(repository): sha256(p.read_bytes()).hexdigest()
+            for p in repository.rglob('*') if p.is_file()} == before
+    assert not list(tmp_path.glob('.carr-incremental-*'))
+    assert app.close_search()
+
+
+@pytest.mark.parametrize('invalid', [True, '', 'research-library-v2', {'capacity_profile': RESEARCH_LIBRARY_PROFILE}])
+def test_invalid_capacity_never_creates_a_repository(tmp_path, invalid):
+    target = tmp_path / 'repository'
+    with pytest.raises(ValueError):
+        incremental.initialize_repository(target, capacity_profile=invalid)
+    assert not target.exists()

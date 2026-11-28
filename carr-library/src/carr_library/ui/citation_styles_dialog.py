@@ -18,6 +18,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
         def __init__(self):
             super().__init__(parent, title='Citation styles and bibliography', size=(860, 800),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self._native_id = self.GetId()
+            self.word_request = None
             self.workbench = BibliographyWorkbench(controller)
             self.selected_identity = selected_identity
             self.styles = available_styles()
@@ -79,6 +81,11 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
             self.regenerate_button = wx.Button(self, label='Regenerate saved citation document...')
             self.regenerate_button.Bind(wx.EVT_BUTTON, self.on_regenerate)
             layout.Add(self.regenerate_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            self.word_button = wx.Button(self, label='Open &Word citation controls...')
+            self.word_button.SetName('Open optional desktop Word citation working copy controls')
+            self.word_button.Bind(wx.EVT_BUTTON, self.on_word)
+            self.word_button.Enable(False)
+            layout.Add(self.word_button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             self.status = wx.TextCtrl(self, value='Choose a style and preview the selected references.',
                                       style=wx.TE_MULTILINE | wx.TE_READONLY)
             self.status.SetName('Citation formatting status')
@@ -111,6 +118,8 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 control.Enable(not pending)
             for control in (self.copy_bibliography, self.copy_citations, self.export_button):
                 control.Enable(not pending and self.preview is not None)
+            self.word_button.Enable(not pending and self.preview is not None
+                                    and type(self.preview.style) is str)
 
         def on_options_changed(self, event=None):
             self.cancelled.set()
@@ -213,6 +222,34 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 self.report('Bibliography copied.' if part == 'bibliography' else 'Citation examples copied.')
             except Exception as exc:
                 self.report(f'Text not copied: {exc}')
+
+        def on_word(self, event=None):
+            if not self.alive or self.pending is not None:
+                return
+            try:
+                from .word_citations_dialog import _host, _live
+                if not _live(self, self._native_id):
+                    return
+                host = _host(parent)
+                active = getattr(host, 'active', None)
+                if (getattr(host, 'library', None) is not controller.library
+                        or active is None or active[0] != controller.workspace
+                        or getattr(host, '_closing', False)
+                        or getattr(host, 'working', False) or getattr(host, 'busy', False)):
+                    raise ValueError('Finish the current operation in this library before opening Word controls.')
+                self.workbench.check(self.preview)
+                if self.preview is not self.workbench._last_preview or type(self.preview.style) is not str:
+                    raise ValueError('Preview one bundled citation style before opening Word controls.')
+                self.word_request = (self.workbench, self.preview)
+                # The parent owns the actual native-destruction handoff. No
+                # second modal loop is entered from this event handler.
+                if self.IsModal():
+                    self.EndModal(wx.ID_OK)
+                else:
+                    self.SetReturnCode(wx.ID_OK)
+                    self.Hide()
+            except Exception as error:
+                self.report('Word controls could not open: ' + str(error)[:2000])
 
         def on_regenerate(self, event=None):
             if self.pending is not None:
@@ -354,7 +391,7 @@ def create_citation_styles_dialog(parent, controller, *, selected_identity=None,
                 self.Hide()
 
         def on_destroy(self, event):
-            if event.GetEventObject() is self:
+            if event.GetId() == self._native_id:
                 self.alive = False
                 self.cancelled.set()
                 if self.pending is not None:

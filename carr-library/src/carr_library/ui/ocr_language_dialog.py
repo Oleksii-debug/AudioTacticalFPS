@@ -1,11 +1,10 @@
 """Native installed OCR model selection; no model downloads or source changes."""
-from dataclasses import replace
 from pathlib import Path
 
 from ..extract.ocr_languages import (MAX_SELECTED_MODELS, OcrLanguageError,
     discover_languages, load_presets, model_label, store_preset, delete_preset,
     split_languages)
-from ..extract.page_ocr import Config
+from ..extract.page_ocr import Config, reviewed_config
 from ..extract.pinned_tessdata import POLICY
 
 MODEL_PROFILES = ('installed', 'fast', 'best')
@@ -110,7 +109,8 @@ class OcrOptionsActions:
         if self.catalog.model_profile != model_profile:
             raise OcrLanguageError('Check the selected model profile before using these settings.')
         pack = getattr(self, 'active_pack', None)
-        config = replace(self.initial, languages='+'.join(self.selected_codes),
+        config = reviewed_config(self.initial, languages='+'.join(self.selected_codes),
+                         automatic_languages=self.automatic.GetValue(),
                          orientation=self.orientation.GetValue(),
                          model_policy=('default', POLICY)[index],
                          model_profile=model_profile,
@@ -176,6 +176,7 @@ class OcrOptionsActions:
                 self.selected_codes = list(split_languages(settings['languages']))
                 self.profile.SetSelection(0 if settings['model_policy'] == 'default' else 1)
                 self.orientation.SetValue(settings['orientation'])
+                self.automatic.SetValue(settings.get('automatic_languages', False))
                 self.filter_models()
                 self._show_selected(0)
                 self.chosen.SetFocus()
@@ -557,7 +558,7 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
         def __init__(self):
             super().__init__(parent, title='Text recognition languages', size=(800, 730),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
-            self.initial = initial or Config()
+            self.initial = reviewed_config(initial or Config())
             self.active_model_profile = self.initial.model_profile
             self.active_pack = ((self.initial.model_pack_path, self.initial.model_pack_sha256)
                                 if self.initial.model_pack_path else None)
@@ -575,7 +576,7 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
             selection = wx.Panel(self.pages)
             layout = wx.BoxSizer(wx.VERTICAL)
             introduction = wx.StaticText(selection, label='Choose installed languages or script models for scanned pages. '
-                'Filter, add models, then order them. Automatic language detection is not enabled. '
+                'Filter, add models, then order them. Optional automatic selection uses only this pool. '
                 'Originals stay unchanged and recognized text still requires review.')
             introduction.Wrap(730)
             layout.Add(introduction, 0, wx.EXPAND | wx.ALL, 8)
@@ -633,6 +634,10 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
             self.orientation.SetName('Check page orientation with the installed OSD model')
             self.orientation.SetValue(self.initial.orientation)
             layout.Add(self.orientation, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            self.automatic = wx.CheckBox(selection, label='Automatically select languages from the reviewed pool')
+            self.automatic.SetName('Automatically select languages from the reviewed pool')
+            self.automatic.SetValue(self.initial.automatic_languages)
+            layout.Add(self.automatic, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             selection.SetSizer(layout)
             self.pages.AddPage(selection, 'Recognition languages')
             self.pages.AddPage(self.create_pack_page(self.pages), 'Offline packs')

@@ -58,7 +58,8 @@ def reader(tmp_path, request):
     stops, starts = [], []
     return SimpleNamespace(root=root, source=source, bounds=bounds, store=store, controller=controller,
         editor=editor, frame=frame, dialog=SimpleNamespace(GetParent=lambda: frame),
-        flags={'closed': False, 'text_dirty': False}, preview=SimpleNamespace(busy=False),
+        flags={'closed': False, 'text_dirty': False,
+               'pronunciation_language': '', 'pronunciation_voice': ''}, preview=SimpleNamespace(busy=False),
         timer=SimpleNamespace(Stop=lambda: stops.append(True), StartOnce=starts.append),
         stops=stops, starts=starts, factory=None, messages=[])
 
@@ -107,7 +108,7 @@ def test_hook_reports_draft_storage_failure_without_undoing_accepted_text(reader
     assert reader.controller.project.original_text == reader.source
 
 
-@pytest.mark.parametrize('change', ['native-text', 'selection', 'revision', 'closed', 'source-revoked'])
+@pytest.mark.parametrize('change', ['native-text', 'selection', 'revision', 'language', 'voice', 'closed', 'source-revoked'])
 def test_hook_rechecks_exact_live_editor_before_apply(reader, change):
     def opened(parent, **callbacks):
         snapshot = callbacks['capture']()
@@ -121,6 +122,10 @@ def test_hook_rechecks_exact_live_editor_before_apply(reader, change):
         elif change == 'revision':
             reader.controller.apply('Independent accepted revision', label='Explicit other edit')
             reader.editor.ChangeValue(reader.controller.pending_text)
+        elif change == 'language':
+            reader.flags['pronunciation_language'] = 'sk-SK'
+        elif change == 'voice':
+            reader.flags['pronunciation_voice'] = 'reviewed:other-voice'
         elif change == 'closed':
             reader.flags['closed'] = True
         else:

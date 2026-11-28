@@ -113,8 +113,9 @@ class _SearchBudget:
 
 class _CatalogPublisher:
     """Keep the existing ingest journal, with one atomic catalog publication."""
-    def __init__(self, storage, registration):
+    def __init__(self, storage, registration, *, _group=None):
         self.storage, self.record = storage, registration
+        self.group = _group
         self.db = storage.db
         self.review_records = lambda: ()
         self.published_here = False
@@ -123,7 +124,9 @@ class _CatalogPublisher:
     def publish_revision(self, workspace, edition, revision, asset, config, pages):
         if edition != self.record.edition_id or asset != self.record.manifest['sha256']:
             raise ValueError('Import identity changed.')
-        with self.storage.transaction():
+        transaction = (self.storage.transaction() if self.group is None else
+                       self.group.publication(self))
+        with transaction:
             LibraryApp._authorize(self.db, workspace)
             register_batch(Catalog(self.db, workspace), (self.record,))
             self.storage.stage_revision(workspace, edition, revision, asset, config, pages)
@@ -144,11 +147,17 @@ class _CatalogPublisher:
                      review['render_sha256'], review['renderer'], review['reviewer']))
             # Reject inconsistent candidates while this publication can still
             # roll back every catalog, source, review and search-index write.
-            self.storage._check()
+            if self.group is None:
+                self.storage._check()
             self.before_commit(workspace, revision)
-        self.published_here = True
+        # An explicit group has only released its SAVEPOINT here. It is never
+        # reported as a committed per-request publication before outer COMMIT.
+        self.published_here = self.group is None
 
     def check(self):
+        if self.group is not None:
+            self.group.check(self.storage)
+            return None
         return self.storage.check()
 
 
@@ -169,6 +178,8 @@ class LibraryApp:
         self.semantic_ranker = semantic_ranker
         self.semantic_cache = None
         self._selections = {}
+        from .search.ranking import CursorOwner
+        self._ranking_owner = CursorOwner(self)
         with exclusive_writer(self.root):
             self._check_database_paths()
             with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
@@ -588,6 +599,13 @@ class LibraryApp:
                                      result=request.get('result')))
             return tuple(rows)
 
+    def historical_imports(self, workspace):
+        """Capture a review owner for inert historical requests; never start one."""
+        from .ingest.historical_adoption import HistoricalImports
+        with self.read(workspace):
+            pass
+        return HistoricalImports(self, workspace)
+
     def plan_import_batch(self, workspace, paths, *, collections=(), recursive=True,
                           config=None, cancelled=lambda: False):
         """Inspect selected files and persist a resumable private import queue."""
@@ -597,12 +615,13 @@ class LibraryApp:
 
     def plan_import_batch_page(self, workspace, paths, *, collections=(), recursive=True,
                                config=None, file_budget=5000, entry_budget=20000,
-                               timeout=60.0, cancelled=lambda: False):
+                               timeout=60.0, cancelled=lambda: False, source_profile=None):
         """Review one bounded source scan page without starting an import."""
         from .ingest.batches import ImportBatchStore
         return ImportBatchStore(self).plan_page(workspace, paths, collections=collections,
             recursive=recursive, config=config, file_budget=file_budget,
-            entry_budget=entry_budget, timeout=timeout, cancelled=cancelled)
+            entry_budget=entry_budget, timeout=timeout, cancelled=cancelled,
+            source_profile=source_profile)
 
     def continue_import_scan(self, workspace, batch_id, *, file_budget=None, entry_budget=None,
                              timeout=None, cancelled=lambda: False):
@@ -620,10 +639,11 @@ class LibraryApp:
         return ImportBatchStore(self).get(workspace, batch_id)
 
     def run_import_batch(self, workspace, batch_id, *, cancelled=lambda: False,
-                         timeout=120.0, retry_failed=False, progress=None):
+                         timeout=120.0, retry_failed=False, progress=None, atomic_group=None):
         from .ingest.batches import ImportBatchStore
+        options = {} if atomic_group is None else dict(atomic_group=atomic_group)
         return ImportBatchStore(self).run(workspace, batch_id, cancelled=cancelled,
-            timeout=timeout, retry_failed=retry_failed, progress=progress)
+            timeout=timeout, retry_failed=retry_failed, progress=progress, **options)
 
     def set_import_batch_row(self, workspace, batch_id, row_id, *, included):
         from .ingest.batches import ImportBatchStore
@@ -643,11 +663,49 @@ class LibraryApp:
             return confirm_review(self.root, workspace, request_id, reviewer,
                                   confirmed=confirmed, expected_checksum=expected_checksum, cancelled=cancelled)
 
+    @contextmanager
+    def _import_read(self, workspace, group):
+        if group is None:
+            with self.read(workspace) as db:
+                yield db
+            return
+        from .ingest.group_publication import _AtomicCatalogGroup
+        if type(group) is not _AtomicCatalogGroup or group.app is not self:
+            raise ValueError('The import has no current atomic group owner.')
+        group.check()
+        self._authorize(group.storage.db, workspace)
+        yield group.storage.db
+        group.check()
+
+    @contextmanager
+    def _import_storage(self, group):
+        if group is not None:
+            from .ingest.group_publication import _AtomicCatalogGroup
+            if type(group) is not _AtomicCatalogGroup or group.app is not self:
+                raise ValueError('The import has no current atomic group owner.')
+            group.check()
+            yield group.storage
+            group.check()
+            return
+        with exclusive_writer(self.root):
+            self._check_database_paths()
+            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
+                yield storage
+
+    def _import_group(self, workspace, entries, *, atomic_group, cancelled=lambda: False):
+        from .ingest.group_publication import import_group
+        return import_group(self, workspace, entries, atomic_group=atomic_group,
+                            cancelled=cancelled)
+
+    def _settle_import_group(self, entries, results, *, atomic_group):
+        from .ingest.group_publication import settle_import_group
+        return settle_import_group(self, entries, results, atomic_group=atomic_group)
+
     def _import_file(self, workspace, path, *, title=None, authors=(), language=None,
                      edition=None, volume=None, collections=(), work_id=None,
                      edition_id=None, cancelled=lambda: False, config=None,
                      _request_id=None, _resume_job=None, _expected_manifest=None,
-                     _publication_attempt=None, _source_profile=None):
+                     _publication_attempt=None, _source_profile=None, _publication_group=None):
         """Retain original bytes and reuse resumable ingest with atomic publication.
 
         A completed TXT import is independently verified against original bytes.
@@ -657,11 +715,19 @@ class LibraryApp:
         from .extract.page_ocr import Config
         path = Path(path).absolute()
         collections = tuple(collections)
-        with self.read(workspace) as db:
+        with self._import_read(workspace, _publication_group) as db:
             catalog = Catalog(db, workspace)
             for collection in collections:
                 catalog._active_collection(collection)
         profile = None
+        if _publication_group is not None:
+            from .ingest.group_publication import _AtomicCatalogGroup
+            from .ingest.source_profiles import OriginalTextProfile, profile_from_value
+            if (type(_publication_group) is not _AtomicCatalogGroup
+                    or _publication_group.app is not self
+                    or type(profile_from_value(_source_profile)) is not OriginalTextProfile):
+                raise ValueError('Atomic imports require the current original-TXT group owner.')
+            _publication_group.check()
         if _source_profile is not None:
             from .ingest.source_profiles import inspect_source, profile_from_value
             profile = profile_from_value(_source_profile)
@@ -676,135 +742,135 @@ class LibraryApp:
         record = Registration(work_id or uuid4().hex, edition_id or uuid4().hex,
             asset.manifest(), _metadata(title) or path.stem, tuple(authors), language,
             edition, volume, tuple(collections))
-        with exclusive_writer(self.root):
-            self._check_database_paths()
-            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
-                self._authorize(storage.db, workspace)
-                for collection in collections:
-                    Catalog(storage.db, workspace)._active_collection(collection)
-                if profile is not None:
-                    retained = self.assets.retain_file(path, asset.mime, asset.digest, asset.size,
-                        profile=profile, expected_identity=asset.identity, cancelled=cancelled)
+        with self._import_storage(_publication_group) as storage:
+            self._authorize(storage.db, workspace)
+            for collection in collections:
+                Catalog(storage.db, workspace)._active_collection(collection)
+            if profile is not None:
+                retained = self.assets.retain_file(path, asset.mime, asset.digest, asset.size,
+                    profile=profile, expected_identity=asset.identity, cancelled=cancelled)
+            else:
+                retained = self.assets.retain(asset.data, asset.mime, asset.digest)
+            from .ingest.worker import (RuntimeBoundIngest, load_reviews, record_progress,
+                                        record_publication_candidate)
+            record_progress(self.root, _request_id, asset_sha256=asset.digest)
+            publisher = _CatalogPublisher(storage, record, _group=_publication_group)
+            publisher.before_commit = lambda scope, revision: record_publication_candidate(
+                self.root, _request_id, storage.db, scope, revision,
+                publication_attempt=_publication_attempt, config=config or Config())
+            if asset.mime in EXTENDED_MIMES or asset.mime in (
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    'application/epub+zip'):
+                if asset.mime == 'application/epub+zip':
+                    from .extract.epub_ordered import extract_epub
+                    from .reader.ebook_contents import extraction_settings
+                    extracted = extract_epub(asset.data)
+                    source_format = 'EPUB'
+                    settings = extraction_settings(extracted)
+                elif asset.mime == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+                    from .extract.docx_ordered import extract_docx
+                    extracted = extract_docx(asset.data)
+                    source_format = 'DOCX'
+                    # Preserve the original configuration and revision identities.
+                    settings = canonical({'adapter': 'python-docx-ordered-v1', 'kind': 'logical_segment',
+                                          'provenance': extracted['provenance']})
                 else:
-                    retained = self.assets.retain(asset.data, asset.mime, asset.digest)
-                from .ingest.worker import (RuntimeBoundIngest, load_reviews, record_progress,
-                                            record_publication_candidate)
-                record_progress(self.root, _request_id, asset_sha256=asset.digest)
-                publisher = _CatalogPublisher(storage, record)
-                publisher.before_commit = lambda scope, revision: record_publication_candidate(
-                    self.root, _request_id, storage.db, scope, revision,
-                    publication_attempt=_publication_attempt, config=config or Config())
-                if asset.mime in EXTENDED_MIMES or asset.mime in (
-                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                        'application/epub+zip'):
-                    if asset.mime == 'application/epub+zip':
-                        from .extract.epub_ordered import extract_epub
-                        from .reader.ebook_contents import extraction_settings
-                        extracted = extract_epub(asset.data)
-                        source_format = 'EPUB'
-                        settings = extraction_settings(extracted)
-                    elif asset.mime == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
-                        from .extract.docx_ordered import extract_docx
-                        extracted = extract_docx(asset.data)
-                        source_format = 'DOCX'
-                        # Preserve the original configuration and revision identities.
-                        settings = canonical({'adapter': 'python-docx-ordered-v1', 'kind': 'logical_segment',
-                                              'provenance': extracted['provenance']})
-                    else:
-                        from .extract.document_formats import extract_document, extraction_settings
-                        extracted = extract_document(asset.data, SUFFIXES[asset.mime], cancelled=cancelled)
-                        source_format = FORMAT_BY_MIME[asset.mime].name
-                        settings = canonical(extraction_settings(extracted, asset.mime))
-                    if cancelled():
-                        raise InterruptedError('Import cancelled.')
-                    revision = sha256(canonical([workspace, record.edition_id, asset.digest, settings])
-                                      .encode('utf-8')).hexdigest()
-                    prior = storage.db.execute('SELECT workspace,edition,asset,config FROM revision WHERE id=?',
-                                               (revision,)).fetchone()
-                    if prior is None:
-                        publisher.publish_revision(workspace, record.edition_id, revision, asset.digest, settings,
-                            tuple(Page(r['raw_text']) for r in extracted['records']))
-                    else:
-                        if tuple(prior) != (workspace, record.edition_id, asset.digest, settings):
-                            raise ValueError(f'Published {source_format} import identity changed.')
-                        pages = storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
-                            'FROM page WHERE revision=? ORDER BY ordinal', (revision,)).fetchall()
-                        expected = tuple((i, None, None, 0, r['raw_text'], r['text_sha256'])
-                                         for i, r in enumerate(extracted['records'], 1))
-                        if (tuple(tuple(p) for p in pages) != expected or not storage.db.execute(
-                                'SELECT 1 FROM sealed WHERE revision=?', (revision,)).fetchone()):
-                            raise ValueError(f'Published {source_format} import differs from retained source bytes.')
-                        with storage.transaction():
+                    from .extract.document_formats import extract_document, extraction_settings
+                    extracted = extract_document(asset.data, SUFFIXES[asset.mime], cancelled=cancelled)
+                    source_format = FORMAT_BY_MIME[asset.mime].name
+                    settings = canonical(extraction_settings(extracted, asset.mime))
+                if cancelled():
+                    raise InterruptedError('Import cancelled.')
+                revision = sha256(canonical([workspace, record.edition_id, asset.digest, settings])
+                                  .encode('utf-8')).hexdigest()
+                prior = storage.db.execute('SELECT workspace,edition,asset,config FROM revision WHERE id=?',
+                                           (revision,)).fetchone()
+                if prior is None:
+                    publisher.publish_revision(workspace, record.edition_id, revision, asset.digest, settings,
+                        tuple(Page(r['raw_text']) for r in extracted['records']))
+                else:
+                    if tuple(prior) != (workspace, record.edition_id, asset.digest, settings):
+                        raise ValueError(f'Published {source_format} import identity changed.')
+                    pages = storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
+                        'FROM page WHERE revision=? ORDER BY ordinal', (revision,)).fetchall()
+                    expected = tuple((i, None, None, 0, r['raw_text'], r['text_sha256'])
+                                     for i, r in enumerate(extracted['records'], 1))
+                    if (tuple(tuple(p) for p in pages) != expected or not storage.db.execute(
+                            'SELECT 1 FROM sealed WHERE revision=?', (revision,)).fetchone()):
+                        raise ValueError(f'Published {source_format} import differs from retained source bytes.')
+                    with storage.transaction():
+                        register_batch(Catalog(storage.db, workspace), (record,))
+                        # Replays may add memberships; validate before exposing them.
+                        storage._check()
+                publisher.check()
+                return {'state': 'complete', 'edition': record.edition_id, 'id': revision,
+                        'completed': len(extracted['records']), 'verified': False,
+                        'format': source_format, 'warnings': extracted['warnings'],
+                        'message': f'{source_format} imported as unverified logical segments; '
+                                   'printed pages are unknown. ' + (
+                                       FORMAT_BY_MIME[asset.mime].limitations if asset.mime in EXTENDED_MIMES else '')}
+            engine = RuntimeBoundIngest if asset.mime == 'application/pdf' else Ingest
+            extra = (dict(reviews=load_reviews(self.root, _request_id),
+                          review_asset=retained if profile is not None else asset.data)
+                     if asset.mime == 'application/pdf' else {})
+            if profile is not None:
+                from .ingest.source_profiles import PdfProfile
+                if isinstance(profile, PdfProfile):
+                    from .ingest.file_pdf_ingest import FilePdfIngest
+                    engine, extra = FilePdfIngest, dict(extra, profile=profile)
+                else:
+                    from .ingest.streamed_ingest import StreamedTextIngest
+                    engine, extra = StreamedTextIngest, dict(profile=profile)
+                    if _publication_group is not None:
+                        extra['_publication_group'] = _publication_group
+            with closing(engine(self.root / 'imports.sqlite', publisher, **extra)) as ingest:
+                if isinstance(ingest, RuntimeBoundIngest):
+                    publisher.review_records = lambda: tuple(ingest.validated_reviews.values())
+                settings = config or Config()
+                if _resume_job is not None:
+                    previous = ingest.inspect(workspace, _resume_job)
+                    if previous['edition'] != record.edition_id or previous['asset'] != asset.digest:
+                        raise ValueError('Import resume identity differs from the retained source.')
+                    job = _resume_job
+                    if previous['state'] in ('failed', 'cancelled', 'quarantined'):
+                        ingest.retry(workspace, job)
+                else:
+                    job = ingest.start(workspace, record.edition_id, self.assets_dir, retained.name, settings,
+                                       **({'cancelled': cancelled} if profile is not None else {}))
+                record_progress(self.root, _request_id, job=job)
+                result = ingest.run(workspace, job, self.assets_dir, retained.name, settings, cancelled=cancelled)
+                if result['state'] in ('complete', 'superseded'):
+                    # A terminal journal state is not proof of publication.
+                    # Validate the sealed source and active/result identity
+                    # even when the journal has no previously stored revision.
+                    with storage.transaction():
+                        self._authorize(storage.db, workspace)
+                        current = storage.db.execute(
+                            'SELECT r.workspace,r.edition,r.asset,a.revision FROM revision r '
+                            'JOIN sealed s ON s.revision=r.id LEFT JOIN active a '
+                            'ON a.workspace=r.workspace AND a.edition=r.edition WHERE r.id=?',
+                            (job,)).fetchone()
+                        if (current is None or tuple(current[:3]) !=
+                                (workspace, record.edition_id, asset.digest)
+                                or current[3] is None):
+                            raise ValueError('Completed import is missing its sealed source revision.')
+                        if (current[3] == job) != (result['state'] == 'complete'):
+                            raise ValueError('Completed import active revision changed.')
+                        if not publisher.published_here:
+                            if cancelled():
+                                raise InterruptedError('Import cancelled before catalog registration.')
+                            # A replay may add membership with exact current
+                            # metadata, including after a metadata revision.
+                            # Registration rejects stale metadata atomically;
+                            # it never reactivates the old source revision.
                             register_batch(Catalog(storage.db, workspace), (record,))
-                            # Replays may add memberships; validate before exposing them.
                             storage._check()
-                    publisher.check()
-                    return {'state': 'complete', 'edition': record.edition_id, 'id': revision,
-                            'completed': len(extracted['records']), 'verified': False,
-                            'format': source_format, 'warnings': extracted['warnings'],
-                            'message': f'{source_format} imported as unverified logical segments; '
-                                       'printed pages are unknown. ' + (
-                                           FORMAT_BY_MIME[asset.mime].limitations if asset.mime in EXTENDED_MIMES else '')}
-                engine = RuntimeBoundIngest if asset.mime == 'application/pdf' else Ingest
-                extra = (dict(reviews=load_reviews(self.root, _request_id),
-                              review_asset=retained if profile is not None else asset.data)
-                         if asset.mime == 'application/pdf' else {})
-                if profile is not None:
-                    from .ingest.source_profiles import PdfProfile
-                    if isinstance(profile, PdfProfile):
-                        from .ingest.file_pdf_ingest import FilePdfIngest
-                        engine, extra = FilePdfIngest, dict(extra, profile=profile)
-                    else:
-                        from .ingest.streamed_ingest import StreamedTextIngest
-                        engine, extra = StreamedTextIngest, dict(profile=profile)
-                with closing(engine(self.root / 'imports.sqlite', publisher, **extra)) as ingest:
-                    if isinstance(ingest, RuntimeBoundIngest):
-                        publisher.review_records = lambda: tuple(ingest.validated_reviews.values())
-                    settings = config or Config()
-                    if _resume_job is not None:
-                        previous = ingest.inspect(workspace, _resume_job)
-                        if previous['edition'] != record.edition_id or previous['asset'] != asset.digest:
-                            raise ValueError('Import resume identity differs from the retained source.')
-                        job = _resume_job
-                        if previous['state'] in ('failed', 'cancelled', 'quarantined'):
-                            ingest.retry(workspace, job)
-                    else:
-                        job = ingest.start(workspace, record.edition_id, self.assets_dir, retained.name, settings,
-                                           **({'cancelled': cancelled} if profile is not None else {}))
-                    record_progress(self.root, _request_id, job=job)
-                    result = ingest.run(workspace, job, self.assets_dir, retained.name, settings, cancelled=cancelled)
-                    if result['state'] in ('complete', 'superseded'):
-                        # A terminal journal state is not proof of publication.
-                        # Validate the sealed source and active/result identity
-                        # even when the journal has no previously stored revision.
-                        with storage.transaction():
-                            self._authorize(storage.db, workspace)
-                            current = storage.db.execute(
-                                'SELECT r.workspace,r.edition,r.asset,a.revision FROM revision r '
-                                'JOIN sealed s ON s.revision=r.id LEFT JOIN active a '
-                                'ON a.workspace=r.workspace AND a.edition=r.edition WHERE r.id=?',
-                                (job,)).fetchone()
-                            if (current is None or tuple(current[:3]) !=
-                                    (workspace, record.edition_id, asset.digest)
-                                    or current[3] is None):
-                                raise ValueError('Completed import is missing its sealed source revision.')
-                            if (current[3] == job) != (result['state'] == 'complete'):
-                                raise ValueError('Completed import active revision changed.')
-                            if not publisher.published_here:
-                                if cancelled():
-                                    raise InterruptedError('Import cancelled before catalog registration.')
-                                # A replay may add membership with exact current
-                                # metadata, including after a metadata revision.
-                                # Registration rejects stale metadata atomically;
-                                # it never reactivates the old source revision.
-                                register_batch(Catalog(storage.db, workspace), (record,))
-                                storage._check()
-                                if cancelled():
-                                    raise InterruptedError('Import registration cancelled before commit.')
-                            # Initial publication already registered and checked
-                            # this request inside the source publication transaction.
-                    result['verified'] = asset.mime == 'text/plain' and result['state'] == 'complete'
-                    return result
+                            if cancelled():
+                                raise InterruptedError('Import registration cancelled before commit.')
+                        # Initial publication already registered and checked
+                        # this request inside the source publication transaction.
+                result['verified'] = asset.mime == 'text/plain' and result['state'] == 'complete'
+                return result
 
     def import_files(self, workspace, paths, *, progress=None, **metadata):
         """Import selected files and observe their actual completed outcomes."""
@@ -901,13 +967,19 @@ class LibraryApp:
             raise InterruptedError('Source verification cancelled.')
         return original.data
 
-    def _loaders(self, db, workspace, *, cancelled=lambda: False):
-        resolve_asset = lambda identity: self._asset_bytes(db, workspace, identity, cancelled=cancelled)
+    def _loaders(self, db, workspace, *, cancelled=lambda: False, originals=None):
+        resolve_asset = (lambda identity: self._asset_bytes(db, workspace, identity, cancelled=cancelled)
+                         if originals is None else originals.resolve_bytes(db, identity, cancelled=cancelled))
         text = strict_text_attestor(db, workspace, resolve_asset)
         from .citations.streamed_text_attestation import streamed_text_attestor
         streamed_paths = {}
-        streamed = streamed_text_attestor(db, workspace, lambda identity: self._retained_source(
-            db, workspace, identity, checked_assets=streamed_paths, cancelled=cancelled)[0], cancelled=cancelled)
+        streamed = streamed_text_attestor(db, workspace, lambda identity: (
+            self._retained_source(db, workspace, identity, checked_assets=streamed_paths, cancelled=cancelled)[0]
+            if originals is None else originals.resolve_path(db, identity, cancelled=cancelled)), cancelled=cancelled)
+        from .citations.legacy_text_attestation import historical_text_attestor
+        historical = historical_text_attestor(db, workspace, lambda identity: (
+            self._retained_source(db, workspace, identity, checked_assets=streamed_paths, cancelled=cancelled)[0]
+            if originals is None else originals.resolve_path(db, identity, cancelled=cancelled)), cancelled=cancelled)
 
         def review(identity, physical):
             row = db.execute('SELECT raw_sha256,render_sha256,renderer,reviewer FROM source_page_review '
@@ -919,14 +991,19 @@ class LibraryApp:
         pdf = pdf_review_attestor(workspace, resolve_asset, review,
             renderer=lambda data, physical: isolated_render_fingerprint(data, physical, cancelled=cancelled))
         from .citations.file_pdf_attestation import file_pdf_attestor
-        file_pdf = file_pdf_attestor(db, workspace, lambda identity: self._retained_source(
-            db, workspace, identity, cancelled=cancelled)[0], review, cancelled=cancelled)
+        file_pdf = file_pdf_attestor(db, workspace, lambda identity: (
+            self._retained_source(db, workspace, identity, cancelled=cancelled)[0]
+            if originals is None else originals.resolve_path(db, identity, cancelled=cancelled)), review, cancelled=cancelled)
 
         def attest(identity, locator, raw_hash):
             if cancelled():
                 raise InterruptedError('Source verification cancelled.')
-            verified = (text(identity, locator, raw_hash) or streamed(identity, locator, raw_hash)
-                        or file_pdf(identity, locator, raw_hash) or pdf(identity, locator, raw_hash))
+            verified = text(identity, locator, raw_hash) or streamed(identity, locator, raw_hash)
+            if not verified and historical(identity, locator, raw_hash):
+                # The historical full read performs its final cancellation
+                # callback inside its held-descriptor identity proof.
+                return True
+            verified = verified or file_pdf(identity, locator, raw_hash) or pdf(identity, locator, raw_hash)
             if cancelled():
                 raise InterruptedError('Source verification cancelled.')
             return verified
@@ -1033,55 +1110,176 @@ class LibraryApp:
             del self._selections[next(iter(self._selections))]
         return tuple(results)
 
+    def _ranked_model_identity(self):
+        ranker = self.semantic_ranker
+        return None if ranker is None else (
+            id(ranker), id(getattr(ranker, 'engine', None)), id(getattr(ranker, 'tokenizer', None)),
+            getattr(ranker, 'minimum_similarity', None), str(getattr(ranker, 'directory', '')))
+
+    def close_search(self):
+        """Withdraw ranked cursors; return True only after actual owner cleanup."""
+        return self._ranking_owner.close()
+
     def search_page(self, workspace, query, *, cursor=None, mode='phrase', collection=None,
                     title=None, author=None, language=None, edition=None, limit=100,
-                    page_budget=500, character_budget=5_000_000, timeout=60.0,
+                    page_budget=500, character_budget=5_000_000, timeout=None,
                     cancelled=lambda: False, authorized_topic=None, on_status=None,
-                    result_mode=None):
-        """A resumable, bounded page; a cursor never grants source permissions.
+                    result_mode=None, ranking_scope='window', resources=None):
+        """Current source pagination, or an explicit complete selected-scope rank.
 
-        Literal matches follow source order. Thematic/semantic scores are local
-        to each at-most-``limit``-segment candidate window. An empty page with a
-        continuation means more sources remain, not that the whole query had
-        no matches. Each request owns a fresh read transaction and deadline.
+        Window mode keeps the existing string continuation and source-order API.
+        Full thematic/semantic ranking exhausts the selected scope first, then
+        issues same-owner opaque page cursors over the completed private order.
+        Every call rechecks current originals before granting quotation handles.
         """
-        from .search.pagination import SearchPage, candidates, decode_cursor, encode_cursor, query_binding
-        if result_mode not in (None, 'short', 'thematic'):
-            raise ValueError('Choose Short quotations or Thematic excerpts.')
-        if on_status is not None and not callable(on_status):
-            raise ValueError('Search status callback must be callable.')
+        from dataclasses import replace
+        from .search.pagination import (SearchPage, candidates, decode_cursor,
+                                       encode_cursor, query_binding, _scope_snapshot)
+        from .search.ranking import CursorOwner, SearchResources, scope_identity, MAX_TIMEOUT_SECONDS
+        from .search.originals import PageOriginals
+        from .catalog.read_views import _selection
+        from .catalog.membership import _identity
+        _identity(workspace)
+        if collection is not None:
+            _identity(collection)
+        if authorized_topic is not None:
+            _identity(authorized_topic)
+        for value in (title, author, language, edition):
+            _metadata(value)
+        if (ranking_scope not in ('window', 'all')
+                or ranking_scope == 'all' and mode not in ('thematic', 'semantic')
+                or type(limit) is not int or not 1 <= limit <= 100
+                or not isinstance(query, str) or not query.strip() or len(query) > literal.MAX_QUERY
+                or result_mode not in (None, 'short', 'thematic')
+                or not callable(cancelled)
+                or on_status is not None and not callable(on_status)):
+            raise ValueError('Choose valid bounded search options.')
+        explicit_resources = resources is not None
+        if resources is None:
+            resources = SearchResources(timeout=60.0 if timeout is None else timeout)
+        elif type(resources) is not SearchResources:
+            raise ValueError('A validated search resource budget is required.')
+        elif timeout is not None:
+            resources = replace(resources, timeout=timeout)
+        complete = ranking_scope == 'all'
+        owner = self._ranking_owner if complete else CursorOwner(self)
+        if owner.closed:
+            if cursor is not None:
+                raise ValueError('This search cursor has no current owner. Restart search.')
+            if not owner.reopen():
+                raise RuntimeError('The previous search is still releasing its owner.')
+        model = self._ranked_model_identity()
         filters = dict(collection=collection, title=title, author=author, language=language, edition=edition)
         options = dict(mode=mode, filters=filters, result_mode=result_mode, topic=authorized_topic)
-        with self._search_read(workspace, timeout, cancelled, maximum=3600.0) as (db, budget):
-            if authorized_topic is not None:
-                TopicTree(db, workspace)._visible(authorized_topic)
-            from .catalog.read_views import _selection
-            _selection(Catalog(db, workspace), **filters)
-            binding = query_binding(self.root, self.database, workspace, query, options)
-            previous = decode_cursor(cursor) if cursor is not None else None
-            hits, continuation, scanned, count = candidates(db, workspace, query,
-                binding=binding, cursor=cursor, mode=mode, filters=filters, limit=limit,
-                page_budget=page_budget, character_budget=character_budget, budget=budget,
-                ranker=self.semantic_ranker, cache=self.semantic_cache, on_status=on_status)
-            results, selections = self._materialize_search(db, workspace, hits, budget,
-                query=query, mode=mode, collection=collection, result_mode=result_mode,
-                previous_display=previous['display'] if previous else None)
-            if continuation is not None and results:
-                last = selections[results[-1].ref]
-                continuation['display'] = [last.edition, last.revision, last.ordinal, last.start, last.end]
-            next_cursor = encode_cursor(continuation) if continuation is not None else None
-        self._selections.update(selections)
-        while len(self._selections) > 2000:
-            del self._selections[next(iter(self._selections))]
-        ordering = ('Source edition, segment and raw offset.' if mode in ('phrase', 'word', 'terms', 'advanced')
-                    else 'Source windows in edition/segment order; relevance is local to each window.')
-        return SearchPage(tuple(results), next_cursor, scanned, count, ordering)
+        scope = scope_identity(self.root, workspace, query, mode, result_mode,
+            dict(filters, topic=authorized_topic, resources=resources.identity,
+                 ranking_scope=ranking_scope, model=model if complete else None))
+        originals = PageOriginals(self, workspace, resources)
+        transient_closed = False
+        try:
+            with owner.operation(self, scope, cursor if complete else None, resources) as (saved, epoch):
+                ranked, created = None, False
+                try:
+                    with self._search_read(workspace, resources.timeout,
+                            lambda: owner.closed or cancelled(), maximum=MAX_TIMEOUT_SECONDS) as (db, budget):
+                        if authorized_topic is not None:
+                            TopicTree(db, workspace)._visible(authorized_topic)
+                        catalog = Catalog(db, workspace)
+                        _, selected, parameters = _selection(catalog, **filters)
+                        if complete:
+                            from .search.ranked_scope import RankedScope
+                            thematic._groups(query)
+                            if self._ranked_model_identity() != model:
+                                raise ValueError('The local ranking model changed. Restart search.')
+                            _, count = _scope_snapshot(db, selected, parameters, budget.check)
+                            if saved is None:
+                                offset = 0
+                                ranked = RankedScope(self, resources, available_bytes=owner.available_disk(resources))
+                                created = True
+                                ranked.build(self, db, catalog, workspace, query, mode, filters, scope, budget, on_status)
+                            else:
+                                if (type(saved) is not dict or set(saved) != {'schema', 'order', 'offset'}
+                                        or saved['schema'] != 'carr-full-scope-page/1'
+                                        or type(saved['offset']) is not int or saved['offset'] < 0):
+                                    raise ValueError('Invalid completed ranking continuation.')
+                                offset = saved['offset']
+                                ranked = owner.ranked(saved['order'])
+                            hits, more = ranked.read(db, catalog, workspace, query, mode, filters,
+                                                     offset=offset, limit=limit, budget=budget)
+                            previous = None
+                            scanned = ranked.source_pages
+                        else:
+                            binding_options = (dict(options, resources=resources.identity)
+                                               if explicit_resources else options)
+                            binding = query_binding(self.root, self.database, workspace, query, binding_options)
+                            previous = decode_cursor(cursor) if cursor is not None else None
+                            selected_characters = (min(character_budget, resources.source_characters)
+                                                   if explicit_resources else character_budget)
+                            hits, continuation, scanned, count = candidates(db, workspace, query,
+                                binding=binding, cursor=cursor, mode=mode, filters=filters, limit=limit,
+                                page_budget=page_budget, character_budget=selected_characters, budget=budget,
+                                ranker=self.semantic_ranker, cache=self.semantic_cache, on_status=on_status,
+                                resources=resources if explicit_resources else None)
+                        results, selections = self._materialize_search(db, workspace, hits, budget,
+                            query=query, mode=mode, collection=collection, result_mode=result_mode,
+                            previous_display=previous['display'] if previous else None, originals=originals)
+                        if not complete and continuation is not None and results:
+                            last = selections[results[-1].ref]
+                            continuation['display'] = [last.edition, last.revision, last.ordinal, last.start, last.end]
+                    try:
+                        originals.validate(owner, epoch, budget)
+                    except InterruptedError as exc:
+                        if budget.stopped():
+                            raise TimeoutError('Search cancelled or timed out.') from exc
+                        raise
+                    budget.check()
+                    owner.check(self, epoch)
+                    if complete:
+                        if self._ranked_model_identity() != model:
+                            raise ValueError('The local ranking model changed during retrieval. Restart search.')
+                        order = owner.retain_ranked(ranked) if created else saved['order']
+                        current_value = dict(schema='carr-full-scope-page/1', order=order, offset=offset)
+                        current = owner.issue(scope, epoch, current_value, resources)
+                        following = (owner.issue(scope, epoch, dict(current_value, offset=offset + limit), resources)
+                                     if more else None)
+                        ordering = ('Complete selected-scope hybrid relevance order; source verification is separate.'
+                                    if ranked.semantic else
+                                    'Complete selected-scope keyword relevance order; source verification is separate.')
+                        page = SearchPage(tuple(results), following, scanned, count, ordering,
+                            current_cursor=current, ranking_scope='all', total_results=ranked.total,
+                            index_bytes=ranked.index_bytes, updated_index_rows=ranked.changed_rows,
+                            source_characters=ranked.source_characters)
+                    else:
+                        following = encode_cursor(continuation) if continuation is not None else None
+                        ordering = ('Source edition, segment and raw offset.' if mode in ('phrase', 'word', 'terms', 'advanced')
+                                    else 'Source windows in edition/segment order; relevance is local to each window.')
+                        page = SearchPage(tuple(results), following, scanned, count, ordering, current_cursor=cursor)
+                except BaseException:
+                    if created and ranked is not None:
+                        try:
+                            if not ranked.close():
+                                owner.retain_ranked(ranked)
+                        except BaseException:
+                            owner.retain_ranked(ranked)
+                    raise
+            if not complete:
+                transient_closed = owner.close()
+                if not transient_closed:
+                    raise RuntimeError('The source-page observer is still releasing its owner.')
+            self._selections.update(selections)
+            while len(self._selections) > 2000:
+                del self._selections[next(iter(self._selections))]
+            return page
+        finally:
+            originals.close()
+            if not complete and not transient_closed:
+                owner.close()
 
     def _materialize_search(self, db, workspace, hits, budget, *, query, mode,
-                            collection, result_mode, previous_display=None):
+                            collection, result_mode, previous_display=None, originals=None):
         # Catalog selection, active source selection, and metadata materialization
         # all share this read transaction. No cached edition filters cross snapshots.
-        loader, metadata, attestor = self._loaders(db, workspace, cancelled=budget.stopped)
+        loader, metadata, attestor = self._loaders(db, workspace, cancelled=budget.stopped, originals=originals)
         results = []
         selections = {}
         shown = {tuple(previous_display)} if previous_display is not None else set()
@@ -1098,6 +1296,8 @@ class LibraryApp:
             selected, identity, locator, raw, meta = self._resolve_selection(
                 db, workspace, selections[ref], hit['revision_id'],
                 checked_assets=checked_assets, cancelled=budget.stopped)
+            if originals is not None:
+                originals.register(db, identity, checked_assets=checked_assets, cancelled=budget.stopped)
             if raw[selected.start:selected.end] != hit['raw_quote']:
                 raise ValueError('Search quotation differs from the original source.')
             if result_mode is not None:
@@ -1357,13 +1557,23 @@ class LibraryApp:
 
 
 
-def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60):
+def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60,
+                          _maintenance_schema=None):
     """Bind the current reader services without creating or migrating a library.
 
     Construction performs only local path and read-only schema checks. Explicit
     mutation methods on the returned application retain their ordinary writer
     guards; this helper does not grant permission to mutate anything.
+
+    The private V5 maintenance binding defers SQL validation until the existing
+    maintenance owner holds its real idle, writer and installation leases. This
+    permits that owner to recover a hot rollback journal without an early live
+    upgrade. Ordinary readers still require the exact current schema.
     """
+    if (_maintenance_schema is not None and
+            (type(_maintenance_schema) is not int or _maintenance_schema != 5
+             or CURRENT_SCHEMA_VERSION != 6)):
+        raise ValueError('Only the explicit V5-to-V6 maintenance binding is supported.')
     from .audio.jobs import checked_directory, regular_file
     from .backup_files import optional_present
     budget = _SearchBudget(timeout, cancelled)
@@ -1382,9 +1592,19 @@ def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60):
     app.assets = RetainedAssets(assets_dir)
     app.semantic_ranker = app.semantic_cache = None
     app._selections = {}
+    from .search.ranking import CursorOwner
+    app._ranking_owner = CursorOwner(app)
     app._check_database_paths()
-    with app.read(budget=budget):
-        budget.check()
+    if _maintenance_schema is None:
+        with app.read(budget=budget):
+            budget.check()
+    else:
+        # No SQL is opened here. The transaction rechecks these exact native
+        # identities before its observed-schema Storage recovery and snapshot.
+        assets_identity = assets_dir.stat()
+        app._maintenance_schema_binding = (
+            5, root_identity, (original.st_dev, original.st_ino),
+            (assets_identity.st_dev, assets_identity.st_ino))
     current = regular_file(database)
     if (current.st_nlink != 1 or (current.st_dev, current.st_ino) !=
             (original.st_dev, original.st_ino)

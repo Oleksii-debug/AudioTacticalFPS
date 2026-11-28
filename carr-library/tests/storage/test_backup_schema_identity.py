@@ -51,13 +51,13 @@ def forbid_writable_storage(monkeypatch):
 def test_historical_backup_names_exact_schema_and_restores_research(backup, tmp_path):
     app, workspace, topic, directory, manifest = backup
     assert manifest['version'] == 2
-    assert manifest['schema_version'] == CURRENT_SCHEMA_VERSION
+    assert manifest['schema_version'] == 5
     assert set(manifest) == {'version', 'kind', 'schema_version',
                              'schema_fingerprint', 'database', 'assets'}
     with closing(sqlite3.connect((directory / 'library.sqlite').as_uri() + '?mode=ro',
                                  uri=True)) as db:
         assert manifest['schema_fingerprint'] == schema_fingerprint(db)
-    assert manifest['schema_fingerprint'] == expected_schema_fingerprint(CURRENT_SCHEMA_VERSION)
+    assert manifest['schema_fingerprint'] == expected_schema_fingerprint(5)
     digest = write_manifest(directory, manifest)
     original = bundle_bytes(directory)
     target = restore_backup(directory, tmp_path / 'restored', digest)

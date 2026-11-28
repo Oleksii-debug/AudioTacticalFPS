@@ -77,11 +77,18 @@ data directory. Each planned document receives stable request, work and edition
 identities before processing. Restarting the program reconciles the same
 request, including an import that finished immediately before an interruption.
 
-The existing checked library backup includes completed library records and their
-retained sources. It **does not include unfinished import plans, worker journals
-or pending review requests**. Continue these on the original installation, or
-create a fresh plan after moving to a restored data directory. A text report is
-an outcome record, not a restorable copy of the import queue.
+A checked complete library backup includes saved import plans, current requests
+and review records, the import journal and its verified checkpoints, and the
+exact originals needed by those records, within the selected backup limits.
+Pause imports before backing up and select a capacity profile that covers any
+profiled imports; active import owners or missing or changed required originals
+cause refusal. Restore preserves the request, job and checkpoint identities and
+review evidence, rebinds sources to restored originals, and removes
+launch-specific authority without starting a worker. Continue restored current
+requests explicitly; saved folder-scan cursors remain inactive, so create a new
+plan to scan further external files. Supported older historical archives use
+the separate review, Prepare and Run steps described in Historical import
+recovery. A text report records outcomes and cannot restore an import queue.
 
 ## Workflow research and implementation boundary
 
@@ -103,3 +110,51 @@ separate operation from bibliographic duplicate suggestions.
 Automated service and native-control checks are reported separately from manual
 Windows 11/NVDA acceptance. Passing automated checks does not certify screen
 reader speech or every keyboard interaction on the user's machine.
+
+## Optional atomic groups for original TXT
+
+**Atomic groups for original TXT sources** is unchecked by default. Select it
+before adding files or a folder to create a plan with the explicit original-TXT
+profile: at most 64 MiB per source, 8 MiB per form-feed segment and 256 segments
+per source. Existing scan limits still apply.
+
+A group admits at most 1000 requests and 64 MiB of original bytes in total.
+The saved per-source fragment limits and the selected resource and execution
+budgets can reduce its membership. These are admission limits, not a throughput
+promise. Uncheck the option to use the ordinary import paths and their existing
+format and size choices.
+
+For **Start queued files**, the checked option requires an already saved
+original-TXT plan whose eligible files are all TXT and fit the selected bounds.
+It refuses an incompatible older or mixed-format plan before scheduling a group;
+it does not convert that saved plan or change its request IDs. The checkbox
+returns to unchecked when the center is reopened.
+
+All admitted members publish in one canonical catalog transaction. Cancellation
+or failure before its COMMIT publishes none of that group. Retained extraction
+checkpoints can support a later explicit retry or resume of the same requests.
+A committed group remains published if cancellation arrives afterward, and
+recovery reconciles its actual receipts. Progress can therefore advance by
+several completed files at once after the durable group acknowledgement;
+extraction progress alone is not a publication acknowledgement.
+
+## Run a saved plan from the command line
+
+The existing library and a saved plan must already exist. Replace the path,
+workspace ID and 32-character lowercase hexadecimal batch ID in this example:
+
+```text
+python -m carr_library import-batch --data-dir "/path/to/private-library" --workspace WORKSPACE_ID --batch BATCH_ID --atomic-txt-group
+```
+
+The command runs the same saved requests through the current import worker.
+It does not create a library or plan. Omit `--atomic-txt-group` for the ordinary
+saved-plan behavior. Add `--retry-failed` to explicitly retry failed or reviewed
+requests.
+
+`--timeout` defaults to 120 seconds per owned worker. Atomic groups accept
+0.1–600 seconds; ordinary imports accept 0.1–7200 seconds. A saved source profile
+may impose a lower limit. The command prints the actual batch result as JSON and
+returns zero only when that batch is complete and its owned library search
+resources have closed. A refused cleanup reports failure while preserving any
+already committed publications.

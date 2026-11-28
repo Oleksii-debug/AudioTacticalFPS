@@ -8,6 +8,7 @@ Neither this service nor setup moves or restores the user's research directory.
 """
 from __future__ import annotations
 
+from contextlib import nullcontext
 from dataclasses import asdict
 import hashlib
 import os
@@ -23,6 +24,7 @@ from .anchors import Anchor
 from .installation import UpdateTransaction, WindowsBundleAdapter, unpack
 from .updates import Release, require_verified_package, _cancel
 from .windows_registration import WindowsRegistration, validate_snapshot
+from . import descriptor_migration
 
 
 UNINSTALL_FILES = ('unins000.exe', 'unins000.dat', 'unins000.msg')
@@ -274,7 +276,13 @@ class WindowsManagedSetupAdapter:
 
 class ManagedUpdateTransaction(UpdateTransaction):
     """The existing trusted transaction with standard-installer wrapper recovery."""
-    def __init__(self, app, installed, work, policy, anchor, adapter, *, idle_lease, clock=time.time):
+    def __init__(self, app, installed, work, policy, anchor, adapter, *, idle_lease,
+                 clock=time.time, data_migration=None):
+        if data_migration is not None and (
+                type(data_migration) is not str or data_migration != descriptor_migration.NAME
+                or policy.data_schema != 6):
+            raise TrustError('Only the explicit V6-target descriptor migration is supported.')
+        self.data_migration = data_migration
         self.root = directory(installed)
         self.installed = self.root / 'app'
         self.app, self.policy, self.anchor, self.adapter = app, policy, anchor, adapter
@@ -300,17 +308,26 @@ class ManagedUpdateTransaction(UpdateTransaction):
         value = json_value(read_bytes(self.journal, 16384), maximum=16384)
         fields = {'version', 'kind', 'phase', 'program', 'data', 'transaction', 'backup',
                   'backup_sha256', 'proof_sha256', 'wrapper_sha256', 'before', 'release'}
-        if (type(value) is not dict or set(value) != fields or type(value['version']) is not int
-                or value['version'] != 1 or value['kind'] != 'standard-setup'
-                or value['phase'] not in ('prepared', 'activating', 'health-checked', 'complete', 'rolled-back')
+        version = value.get('version') if type(value) is dict else None
+        phases = ('prepared', 'activating', 'health-checked', 'complete', 'rolled-back')
+        if version == 2:
+            fields.add('migration')
+            phases += ('migrating-data', 'data-migrated', 'reversing-data', 'data-reversed')
+        if (type(value) is not dict or set(value) != fields or type(version) is not int
+                or version not in (1, 2) or value['kind'] != 'standard-setup'
+                or value['phase'] not in phases
                 or value['program'] != str(self.root) or value['data'] != str(self.app.root)
                 or not isinstance(value['transaction'], str)
                 or not re.fullmatch('[0-9a-f]{32}', value['transaction'])
                 or value['backup'] != 'backup-' + value['transaction']
                 or type(value['release']) is not dict or set(value['release']) != set(Release.__dataclass_fields__)):
             raise TrustError('Unsupported or retargeted managed update recovery journal.')
+        if version == 2:
+            descriptor_migration.validate(value['migration'])
         before = Anchor.decode(json_bytes(value['before']))
         release = Release(**value['release'])
+        if version == 2 and release.data_schema != 6:
+            raise TrustError('The managed migration target must declare schema V6.')
         if (type(release.build) is not int or release.build <= before.sequence
                 or (release.product, release.channel, release.data_schema) !=
                    (self.policy.product, self.policy.channel, self.policy.data_schema)
@@ -328,8 +345,67 @@ class ManagedUpdateTransaction(UpdateTransaction):
             raise TrustError('The managed update proof belongs to another installation or release.')
         return value, before, release
 
-    def _rollback(self, record, owner):
+    def _verified_data_snapshot(self, record):
+        plan = descriptor_migration.validate(record['migration'])
+        frozen = descriptor_migration.verified_archive(
+            self.work / record['backup'], record['backup_sha256'])
+        if frozen != plan['catalog']:
+            raise TrustError('The migration proof differs from its verified V5 snapshot.')
+        descriptor_migration.binding(self.app, plan)
+        return plan
+
+    def _migration_graph(self, record):
+        """Use complete-backup owners only while the migration is nonterminal."""
+        if record['version'] == 1:
+            return nullcontext(None)
+        from ..library_backup import _preserved_source_graph
+        return _preserved_source_graph(self.app, self.work / record['backup'],
+                                       record['backup_sha256'])
+
+    def _require_migration_graph(self, record, required, check_graph):
+        if check_graph is None:
+            raise TrustError('The nonterminal migration requires its held complete-backup owners.')
+        plan = record['migration']
+        descriptor_migration.require_live(self.app, plan, required=required)
+        if check_graph() is not True:
+            raise TrustError('The preserved complete library graph was not verified.')
+        descriptor_migration.binding(self.app, plan)
+
+    def _terminal_migration(self, record, before, release):
+        """Terminal receipts still require the matching schema, anchor and program."""
+        plan = self._verified_data_snapshot(record)
+        current = self.anchor.load()
+        wanted = 6 if record['phase'] == 'complete' else 5
+        if ((wanted == 6 and (current.sequence, current.digest) != (release.build, release.sha256))
+                or (wanted == 5 and current != before)):
+            raise TrustError('The terminal migration receipt disagrees with protected update state.')
+        descriptor_migration.recover_observed(self.app, plan, required=wanted)
+        stage, previous, _ = self._paths(record)
+        marker = self.adapter.verify_current(self.root)
+        proof = protocol.decode_proof(read_bytes(previous / protocol.PROOF_FILE, protocol.MAX_PROOF),
+                                      record['proof_sha256'])
+        selected = proof['new' if wanted == 6 else 'old']
+        if any(marker[key] != selected[key] for key in ('bundle_sha256', 'setup_sha256')):
+            raise TrustError('The terminal migration receipt names another installed program.')
+        if wanted == 6 and not self.adapter.health(self.root, stage, release):
+            raise TrustError('The completed migrated installation needs reviewed recovery.')
+        descriptor_migration.binding(self.app, plan)
+
+    def _rollback(self, record, owner, *, check_graph=None):
         _, previous, _ = self._paths(record)
+        if record['version'] == 2:
+            before = Anchor.decode(json_bytes(record['before']))
+            if self.anchor.load() != before:
+                raise TrustError('Protected update state changed; schema reversal is refused.')
+            plan = self._verified_data_snapshot(record)
+            observed = descriptor_migration.recover_observed(self.app, plan)
+            self._require_migration_graph(record, observed, check_graph)
+            self._write(record, 'reversing-data')
+            descriptor_migration.inverse(self.app, plan)
+            self._write(record, 'data-reversed')
+            if self.anchor.load() != before:
+                raise TrustError('Protected update state changed; old-program readiness is refused.')
+            self._require_migration_graph(record, 5, check_graph)
         self.adapter.restore(self.root, previous / protocol.PROOF_FILE, record['proof_sha256'],
                              record['wrapper_sha256'], owner)
         self._write(record, 'rolled-back')
@@ -340,21 +416,38 @@ class ManagedUpdateTransaction(UpdateTransaction):
         with locked(self.work, '.update.lock'), self.idle_lease(), \
                 self.adapter.maintenance.installation_lease(self.root, exclusive=True) as owner:
             record, before, release = self._record()
+            if record['version'] == 1 and self.data_migration is not None:
+                raise TrustError('A version-one journal grants no schema-migration recovery authority.')
+            if record['version'] == 2 and self.data_migration != descriptor_migration.NAME:
+                raise TrustError('Recover this migration with its explicit V6-host data-migration selection.')
             if record['phase'] in ('complete', 'rolled-back'):
+                if record['version'] == 2:
+                    self._terminal_migration(record, before, release)
                 return record['phase']
-            current = self.anchor.load()
-            stage, previous, _ = self._paths(record)
-            if current.sequence == release.build and current.digest == release.sha256:
-                if not self.adapter.health(self.root, stage, release):
-                    raise TrustError('A committed managed update needs reviewed recovery; its previous files remain retained.')
-                self.adapter.maintenance.finish_upgrade(self.root,
-                    proof_file=previous / protocol.PROOF_FILE, proof_sha256=record['proof_sha256'], owner=owner)
-                self._write(record, 'complete')
-                return 'complete'
-            if current != before:
-                raise TrustError('Protected update state changed; automatic rollback is refused.')
-            self._rollback(record, owner)
-            return 'rolled-back'
+            # Validate the journal-bound archive before taking graph owners.
+            # Their entry does not open live SQLite; hot recovery follows under
+            # the existing library writer and installation lease.
+            if record['version'] == 2:
+                plan = self._verified_data_snapshot(record)
+            with self._migration_graph(record) as check_graph:
+                current = self.anchor.load()
+                stage, previous, _ = self._paths(record)
+                if current.sequence == release.build and current.digest == release.sha256:
+                    if record['version'] == 2:
+                        descriptor_migration.recover_observed(self.app, plan, required=6)
+                        self._require_migration_graph(record, 6, check_graph)
+                    if not self.adapter.health(self.root, stage, release):
+                        raise TrustError('A committed managed update needs reviewed recovery; its previous files remain retained.')
+                    if record['version'] == 2:
+                        self._require_migration_graph(record, 6, check_graph)
+                    self.adapter.maintenance.finish_upgrade(self.root,
+                        proof_file=previous / protocol.PROOF_FILE, proof_sha256=record['proof_sha256'], owner=owner)
+                    self._write(record, 'complete')
+                    return 'complete'
+                if current != before:
+                    raise TrustError('Protected update state changed; automatic rollback is refused.')
+                self._rollback(record, owner, check_graph=check_graph)
+                return 'rolled-back'
 
     def apply(self, package, *, cancelled=lambda: False):
         from ..library_backup import create_backup
@@ -367,15 +460,22 @@ class ManagedUpdateTransaction(UpdateTransaction):
         with locked(self.work, '.update.lock'), self.idle_lease(), \
                 self.adapter.maintenance.installation_lease(self.root, exclusive=True) as owner:
             if os.path.lexists(self.journal):
-                existing, _, _ = self._record()
+                existing, old_before, old_release = self._record()
                 if existing['phase'] not in ('complete', 'rolled-back'):
                     raise TrustError('Recover the pending managed update before preparing another.')
+                if existing['version'] == 2:
+                    self._terminal_migration(existing, old_before, old_release)
             before, now = self.anchor.load(), int(self.clock())
             if now + 300 < before.max_utc:
                 raise TrustError('The system clock moved backwards; update approval requires review.')
             if release.build <= max(before.sequence, self.policy.current_build):
                 raise TrustError('Protected update state refuses a rollback or replay.')
             self.adapter.verify_current(self.root)
+            captured = None
+            if self.data_migration is not None:
+                _cancel(cancelled)
+                captured = descriptor_migration.binding(self.app)
+                descriptor_migration.recover_observed(self.app, captured, required=5)
             token = uuid.uuid4().hex
             record = dict(version=1, kind='standard-setup', phase='prepared', program=str(self.root),
                           data=str(self.app.root), transaction=token, backup='backup-' + token,
@@ -388,30 +488,56 @@ class ManagedUpdateTransaction(UpdateTransaction):
             record['proof_sha256'], record['wrapper_sha256'] = self.adapter.capture(
                 self.root, stage, previous, release, token)
             _cancel(cancelled)
-            record['backup_sha256'] = create_backup(self.app, self.work / record['backup'], cancelled=cancelled)
-            _cancel(cancelled)
-            self._write(record, 'prepared')
-            with exclusive_writer(self.app.root):
-                try:
-                    self._write(record, 'activating')
-                    self.adapter.activate(self.root, stage, release, previous / protocol.PROOF_FILE,
-                                          record['proof_sha256'], owner, cancelled)
-                    _cancel(cancelled)
-                    if not self.adapter.health(self.root, stage, release):
-                        raise TrustError('The new standard installation failed its complete health check.')
-                    self._write(record, 'health-checked')
-                    replacement = Anchor(release.build, release.sha256, max(before.max_utc, now))
-                    self.anchor.compare_and_set(before, replacement, guard=lambda: _cancel(cancelled))
-                    self.adapter.maintenance.finish_upgrade(self.root,
-                        proof_file=previous / protocol.PROOF_FILE, proof_sha256=record['proof_sha256'], owner=owner)
-                except BaseException:
-                    # Even a native setup exception is delivered only after its
-                    # owned family is quiescent. A committed anchor never rolls
-                    # back: recovery finishes B under this same exclusive lease.
-                    if self.anchor.load() == before:
-                        self._rollback(record, owner)
-                    raise
-            self._write(record, 'complete')
+            if captured is None:
+                record['backup_sha256'] = create_backup(self.app, self.work / record['backup'], cancelled=cancelled)
+            else:
+                _cancel(cancelled)
+                descriptor_migration.binding(self.app, captured)
+                record['backup_sha256'] = create_backup(self.app, self.work / record['backup'],
+                    source_schema_version=5, cancelled=cancelled)
+                record['migration'] = descriptor_migration.prepare(self.app,
+                    self.work / record['backup'], record['backup_sha256'], captured, cancelled=cancelled)
+                record['version'] = 2
+            with self._migration_graph(record) as check_graph:
+                _cancel(cancelled)
+                if record['version'] == 2:
+                    self._require_migration_graph(record, 5, check_graph)
+                self._write(record, 'prepared')
+                with exclusive_writer(self.app.root):
+                    try:
+                        self._write(record, 'activating')
+                        self.adapter.activate(self.root, stage, release, previous / protocol.PROOF_FILE,
+                                              record['proof_sha256'], owner, cancelled)
+                        _cancel(cancelled)
+                        if record['version'] == 2:
+                            self._require_migration_graph(record, 5, check_graph)
+                            self._write(record, 'migrating-data')
+                            # The user callback has returned before the complete
+                            # graph proof. No caller callback runs between that
+                            # proof and the fixed Storage index transaction.
+                            descriptor_migration.migrate(self.app, record['migration'])
+                            _cancel(cancelled)
+                            self._require_migration_graph(record, 6, check_graph)
+                            self._write(record, 'data-migrated')
+                        if not self.adapter.health(self.root, stage, release):
+                            raise TrustError('The new standard installation failed its complete health check.')
+                        self._write(record, 'health-checked')
+                        replacement = Anchor(release.build, release.sha256, max(before.max_utc, now))
+                        def commit_guard():
+                            _cancel(cancelled)
+                            if record['version'] == 2:
+                                self._require_migration_graph(record, 6, check_graph)
+                        self.anchor.compare_and_set(before, replacement, guard=commit_guard)
+                        self.adapter.maintenance.finish_upgrade(self.root,
+                            proof_file=previous / protocol.PROOF_FILE, proof_sha256=record['proof_sha256'], owner=owner)
+                    except BaseException:
+                        # Even a native setup exception is delivered only after
+                        # its owned family is quiescent. A committed anchor never
+                        # rolls back; recovery finishes B under the same owners.
+                        if self.anchor.load() == before:
+                            self._rollback(record, owner, check_graph=check_graph)
+                        raise
+                self._write(record, 'complete')
             return {'status': 'complete', 'version': release.version, 'build': release.build,
                     'source_commit': release.source_commit, 'previous': str(previous),
                     'backup': str(self.work / record['backup']), 'backup_sha256': record['backup_sha256'],

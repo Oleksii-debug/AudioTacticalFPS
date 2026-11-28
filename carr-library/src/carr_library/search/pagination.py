@@ -16,6 +16,7 @@ import unicodedata
 from ..catalog.membership import Catalog
 from ..catalog.read_views import _selection
 from . import literal, thematic
+from .ranking import SearchCursor
 
 
 SCHEMA = 'carr-source-search-cursor/1'
@@ -29,10 +30,16 @@ _HASH = re.compile('[0-9a-f]{64}\\Z')
 @dataclass(frozen=True)
 class SearchPage:
     results: tuple
-    next_cursor: str | None
+    next_cursor: str | SearchCursor | None
     scanned_segments: int
     scope_editions: int
     ordering: str
+    current_cursor: str | SearchCursor | None = None
+    ranking_scope: str = 'window'
+    total_results: int | None = None
+    index_bytes: int = 0
+    updated_index_rows: int = 0
+    source_characters: int = 0
 
     @property
     def complete(self):
@@ -209,7 +216,7 @@ def _literal_matches(raw, query, mode, compiled, check):
 
 def candidates(db, workspace, query, *, binding, cursor=None, mode='phrase',
                filters=None, limit=100, page_budget=500, character_budget=MAX_PAGE_CHARACTERS,
-               budget, ranker=None, cache=None, on_status=None):
+               budget, ranker=None, cache=None, on_status=None, resources=None):
     """Return raw hits, a continuation record, inspected segments and scope size.
 
     Literal order is stable edition/segment/raw offset. Ranked pages inspect at
@@ -217,10 +224,16 @@ def candidates(db, workspace, query, *, binding, cursor=None, mode='phrase',
     in that window's result page. More source windows remain reachable even if
     an earlier window has zero matches. No global-rank claim is made.
     """
+    maximum_characters = MAX_PAGE_CHARACTERS
+    if resources is not None:
+        from .ranking import SearchResources
+        if type(resources) is not SearchResources:
+            raise ValueError('A validated search resource budget is required.')
+        maximum_characters = resources.source_characters
     if (mode not in ('phrase', 'word', 'terms', 'advanced', 'thematic', 'semantic')
             or type(limit) is not int or not 1 <= limit <= MAX_PAGE_RESULTS
             or type(page_budget) is not int or not 1 <= page_budget <= MAX_PAGE_SOURCES
-            or type(character_budget) is not int or not 1 <= character_budget <= MAX_PAGE_CHARACTERS
+            or type(character_budget) is not int or not 1 <= character_budget <= maximum_characters
             or not isinstance(query, str) or not query.strip() or len(query) > literal.MAX_QUERY
             or any(unicodedata.category(c) in ('Cc', 'Cs') and c not in '\t\n\r' for c in query)):
         raise ValueError('Choose a bounded source-search page and a nonblank query.')

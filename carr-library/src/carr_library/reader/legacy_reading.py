@@ -28,6 +28,7 @@ MAX_SESSIONS = 1000
 MAX_SESSION_SNAPSHOT_BYTES = 64 * 1024 * 1024
 MAX_CHARACTERS = 2_000_000
 MAX_EDITS = 500
+MAX_COMPOUND_CHANGES = 5000
 MAX_POSITIONS = 10000
 # Selected slice count stays bounded; absolute positions can name a later
 # fragment of an explicitly admitted large source. Database binding is required.
@@ -190,6 +191,22 @@ class Edit:
 
 
 @dataclass(frozen=True)
+class CompoundChange:
+    start: int
+    end: int
+    before: str
+    after: str
+
+
+@dataclass(frozen=True)
+class CompoundEdit:
+    changes: tuple[CompoundChange, ...]
+    label: str
+    before_sha256: str
+    after_sha256: str
+
+
+@dataclass(frozen=True)
 class MappedRun:
     text: str
     source_start: int | None
@@ -230,13 +247,80 @@ def _initial_runs(text, anchor):
     return tuple(result)
 
 
+
+def _compound_runs(runs, edit, cancelled, *, maximum_runs):
+    """Replay one released v3 action while keeping its exact interior offsets."""
+    current = ''.join(run.text for run in runs)
+    if sha256(current.encode('utf-8')).hexdigest() != edit.before_sha256:
+        raise ValueError('The compound reading input checksum does not match.')
+    length, previous = len(current), 0
+    for change in edit.changes:
+        _cancel(cancelled)
+        if (not previous <= change.start < change.end <= len(current)
+                or current[change.start:change.end] != change.before
+                or change.before == change.after):
+            raise ValueError('Compound reading changes do not match their exact preceding text.')
+        length += len(change.after) - len(change.before)
+        if length > MAX_CHARACTERS:
+            raise ValueError('Compound reading history exceeds the character budget.')
+        previous = change.end
+    result, index, offset, position = [], 0, 0, 0
+
+    def take(end):
+        nonlocal index, offset, position
+        selected = []
+        while position < end:
+            _cancel(cancelled)
+            if index >= len(runs):
+                raise ValueError('The compound reading map does not cover its preceding text.')
+            run = runs[index]
+            count = min(end - position, len(run.text) - offset)
+            start = run.source_start + offset if run.exact else run.source_start
+            finish = start + count if run.exact else run.source_end
+            selected.append(MappedRun(run.text[offset:offset + count], start, finish, run.exact))
+            position += count
+            offset += count
+            if offset == len(run.text):
+                index, offset = index + 1, 0
+        return selected
+
+    for change in edit.changes:
+        _cancel(cancelled)
+        result.extend(take(change.start))
+        removed = take(change.end)
+        known = [run for run in removed if run.source_start is not None]
+        begin = min((run.source_start for run in known), default=None)
+        end = max((run.source_end for run in known), default=None)
+        if change.after:
+            result.append(MappedRun(change.after, begin, end, False))
+    result.extend(take(len(current)))
+    if len(result) > maximum_runs:
+        raise ValueError('Legacy reading history exceeds the source-map budget.')
+    value = ''.join(run.text for run in result)
+    if len(value) != length or sha256(value.encode('utf-8')).hexdigest() != edit.after_sha256:
+        raise ValueError('The compound reading output checksum does not match.')
+    _cancel(cancelled)
+    return tuple(result)
+
 def _replay(source, anchor, edits, selected, cancelled):
     """Keep at most the selected revision and current piece sequence in memory."""
     runs = _initial_runs(source, anchor)
+    compound_changes = sum(len(edit.changes) for edit in edits if type(edit) is CompoundEdit)
+    # A nonempty mapped run consumes at least one of the retained characters.
+    # Flat histories keep their original bound. Compound histories add only
+    # the split allowance justified by their actual bounded serialized edits.
+    maximum_runs = (_MAX_RUNS if not compound_changes else
+                    min(MAX_CHARACTERS, _MAX_RUNS + 2 * compound_changes))
     chosen = runs if selected == 0 else None
     length = len(source)
     for index, edit in enumerate(edits, 1):
         _cancel(cancelled)
+        if type(edit) is CompoundEdit:
+            runs = _compound_runs(runs, edit, cancelled, maximum_runs=maximum_runs)
+            length = sum(len(run.text) for run in runs)
+            if index == selected:
+                chosen = runs
+            continue
         if not 0 <= edit.start <= edit.end <= length:
             raise ValueError('The legacy edit does not address its exact preceding revision.')
         before, tail = _split(runs, edit.start)
@@ -251,7 +335,7 @@ def _replay(source, anchor, edits, selected, cancelled):
         end = max((run.source_end for run in known), default=None)
         middle = (MappedRun(edit.replacement, start, end, False),) if edit.replacement else ()
         runs, length = before + middle + after, size
-        if len(runs) > _MAX_RUNS:
+        if len(runs) > maximum_runs:
             raise ValueError('Legacy reading history exceeds the source-map budget.')
         if index == selected:
             chosen = runs
@@ -277,7 +361,7 @@ class LegacySnapshot:
     source_text: str
     source_sha256: str
     source_anchor: SourceAnchor | None
-    edits: tuple[Edit, ...]
+    edits: tuple[Edit | CompoundEdit, ...]
     saved_revision: int
     selected_revision: int
     runs: tuple[MappedRun, ...]
@@ -326,9 +410,13 @@ def decode_snapshot(raw, *, revision=None, cancelled=lambda: False):
                                        value['cursor'], value['audio_seconds'])
             value = value['document']
         fields = {'schema', 'title', 'source_text', 'source_sha256', 'edits', 'revision'}
-        if type(value) is not dict or value.get('schema') not in ('carr.reading-copy.v1', 'carr.reading-copy.v2'):
-            raise ValueError('Choose a canonical reading-copy v1 or v2 JSON file.')
+        if type(value) is not dict or value.get('schema') not in (
+                'carr.reading-copy.v1', 'carr.reading-copy.v2', 'carr.reading-copy.v3'):
+            raise ValueError('Choose a canonical reading-copy v1, v2 or v3 JSON file.')
         version2 = value['schema'] == 'carr.reading-copy.v2'
+        version3 = value['schema'] == 'carr.reading-copy.v3'
+        if version3:
+            fields.add('source_anchor')
         if version2:
             extras = set(value) - fields
             if extras not in ({'source_anchor'}, {'source_origin'}):
@@ -341,6 +429,8 @@ def decode_snapshot(raw, *, revision=None, cancelled=lambda: False):
         if _digest(value['source_sha256']) != sha256(source.encode('utf-8')).hexdigest():
             raise ValueError('The legacy source snapshot checksum does not match.')
         anchor = None
+        if version3 and value['source_anchor'] is not None:
+            anchor = validate_anchor(value['source_anchor'], source)
         if version2:
             if 'source_origin' in value:
                 anchor = _old_anchor(value['source_origin'], source, flag='text_verified')
@@ -350,15 +440,36 @@ def decode_snapshot(raw, *, revision=None, cancelled=lambda: False):
                 anchor = validate_anchor(value['source_anchor'], source)
         if type(value['edits']) is not list or len(value['edits']) > MAX_EDITS:
             raise ValueError('Invalid legacy reading history length.')
-        edits = []
+        edits, compound = [], False
         for row in value['edits']:
             _cancel(cancelled)
+            if version3 and type(row) is dict and set(row) == {
+                    'changes', 'label', 'before_sha256', 'after_sha256'}:
+                if (type(row['changes']) is not list
+                        or not 1 <= len(row['changes']) <= MAX_COMPOUND_CHANGES):
+                    raise ValueError('Invalid compound reading change count.')
+                changes = []
+                for change in row['changes']:
+                    _cancel(cancelled)
+                    if (type(change) is not dict or set(change) != {'start', 'end', 'before', 'after'}
+                            or type(change['start']) is not int or type(change['end']) is not int):
+                        raise ValueError('Invalid compound reading range fields.')
+                    changes.append(CompoundChange(change['start'], change['end'],
+                        _text(change['before'], 'compound previous text'),
+                        _text(change['after'], 'compound prepared text', maximum=1_000_000)))
+                edits.append(CompoundEdit(tuple(changes),
+                    _text(row['label'], 'legacy edit label', maximum=256, empty=False),
+                    _digest(row['before_sha256']), _digest(row['after_sha256'])))
+                compound = True
+                continue
             if (type(row) is not dict or set(row) != {'start', 'end', 'replacement', 'label'}
                     or type(row['start']) is not int or type(row['end']) is not int):
                 raise ValueError('Invalid legacy reading edit.')
             edits.append(Edit(row['start'], row['end'],
                 _text(row['replacement'], 'legacy replacement'),
                 _text(row['label'], 'legacy edit label', maximum=256, empty=False)))
+        if version3 and not compound:
+            raise ValueError('Version 3 reading history requires an actual compound action.')
         saved = value['revision']
         selected = saved if revision is None else revision
         if any(type(position) is not int or not 0 <= position <= len(edits) for position in (saved, selected)):

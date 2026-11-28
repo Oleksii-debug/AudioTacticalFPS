@@ -7,8 +7,11 @@ import shutil
 
 import pytest
 
+from tests.storage.backup_compat_fixture import released_v5_snapshot
+
 from carr_library.application import LibraryApp
 from carr_library.backup_historical import DIRECTORY
+from carr_library.backup_capacity import LARGE_SOURCE_PROFILE
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
 from carr_library.progress import decode_preferences, load_preferences
 from carr_library.reader.reading_desk import ReadingDesk
@@ -52,6 +55,7 @@ def source_fixture(tmp_path, *, family='common', pending=False, reading=True):
     folder = tmp_path / 'canonical-backup'
     create_backup(app, folder)
     manifest = json.loads((folder / 'manifest.json').read_bytes())
+    released_v5_snapshot(folder, manifest)
     # This test transforms only the enclosing envelope of a real checked
     # database/originals/pending snapshot into the exact canonical wire format.
     for entry in manifest.pop('sidecars', []):
@@ -119,11 +123,30 @@ def test_exact_canonical_formats_restore_reading_and_pending_without_activating_
         assert (restored / 'progress-preferences.json').read_bytes() == payloads['progress-preferences.json']
     source.unlink()
     if pending:
-        completed = current.run_import_batch(workspace, batch['batch_id'])
+        from carr_library.extract.page_ocr import Config
+        from carr_library.ingest.source_profiles import OriginalTextProfile
+        from carr_library.ingest.worker import load_request
+        # Historical queue bytes are evidence, never restored execution authority.
+        archived_before = contents(archive)
+        assert current.import_requests(workspace) == ()
+        assert not tuple((current.root / 'import-batches').glob('*.json'))
+        recovery = current.historical_imports(workspace)
+        item, = [item for item in recovery.list_saved()
+                 if item.request_id == batch['rows'][0]['request_id']]
+        preview = recovery.review(item, source_profile=OriginalTextProfile(1024 * 1024),
+                                  config=Config())
+        prepared = recovery.adopt(preview, acknowledge_new_request=True)
+        assert prepared.state == 'pending' and prepared.request_id != item.request_id
+        request = load_request(current.root, prepared.request_id)
+        assert request['historical_origin']['request_id'] == item.request_id
+        assert not any(key in request for key in ('job', 'attempt', 'publication_candidate'))
+        completed = current.resume_import(workspace, prepared.request_id, timeout=60)
         assert completed['state'] == 'complete'
+        assert contents(archive) == archived_before
         assert current.search(workspace, 'Queued canonical')[0].quote == 'Queued canonical'
     second = tmp_path / 'second'
-    new_digest = create_backup(current, second)
+    new_digest = create_backup(current, second,
+                               capacity_profile=LARGE_SOURCE_PROFILE if pending else None)
     verify_backup(second, new_digest)
     again = restore_backup(second, tmp_path / 'again', new_digest)
     assert contents(again / DIRECTORY / digest) == contents(archive)
@@ -157,6 +180,7 @@ def test_common_v4_keeps_nested_session_and_current_reading_history_bound_to_dat
     folder = tmp_path / 'common-history'
     create_backup(app, folder)
     manifest = json.loads((folder / 'manifest.json').read_bytes())
+    released_v5_snapshot(folder, manifest)
     entries = []
     for item in manifest['sidecars']:
         name = item['path']
