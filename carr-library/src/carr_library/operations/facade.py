@@ -26,6 +26,8 @@ _LOCATIONS = {
     'studio': ('audio-projects', True, 1024 * 1024),
     'audio-batch': ('audio-batches', True, 16 * 1024 * 1024),
     'translation': ('state/translation', False, 64 * 1024 * 1024),
+    'recording': ('state/studio/recordings', False, 65536),
+    'media': ('media-conversion-jobs', True, 8 * 1024 * 1024),
 }
 _TERMINAL = {'complete', 'cancelled', 'failed', 'attention', 'superseded',
              'quarantined', 'conflict', 'timed_out'}
@@ -120,7 +122,7 @@ def resource_view(snapshot):
         request = ResourceRequest.from_dict(row['request'])
         operation = row.get('operation_id')
         if (type(operation) is not str or re.fullmatch(
-                r'(?:asr|studio|audio-batch|audio-export|document|assistant|translation|import):[0-9a-f]{32}', operation) is None):
+                r'(?:asr|studio|audio-batch|audio-export|document|assistant|translation|import|recording|media):[0-9a-f]{32}', operation) is None):
             operation = 'other'
         leases.append({
             'id': row['id'], 'operation_id': operation,
@@ -141,13 +143,13 @@ def resource_view(snapshot):
 
 
 class OperationFacade:
-    def __init__(self, app, *, broker=None, assistant=None, transcription=None, audio_batches=None):
+    def __init__(self, app, *, broker=None, assistant=None, transcription=None, audio_batches=None, media=None):
         self.app = app
         self.root = local_path(app.root, exists=True)
         info = regular(self.root, directory=True)
         self._root_identity = (info.st_dev, info.st_ino)
         self.broker = broker
-        self.services = {'assistant': assistant, 'asr': transcription, 'audio-batch': audio_batches}
+        self.services = {'assistant': assistant, 'asr': transcription, 'audio-batch': audio_batches, 'media': media}
         self._validate_scope()
 
     def _validate_scope(self):
@@ -172,6 +174,11 @@ class OperationFacade:
         if batch is not None and (Path(batch.library).absolute() != self.root
                 or Path(batch.root).absolute() != self.root / 'audio-batches'):
             raise ResourceStateError('The audio queue service belongs to another data directory.')
+
+        media = self.services['media']
+        if media is not None and (Path(media.library_root).absolute() != self.root
+                or Path(media.root).absolute() != self.root / 'media-conversion-jobs'):
+            raise ResourceStateError('The media conversion service belongs to another data directory.')
 
     def _path(self, kind, identity):
         if kind not in _LOCATIONS or type(identity) is not str or not _ID.fullmatch(identity):
@@ -201,6 +208,8 @@ class OperationFacade:
             return ('cancel',) if status == 'paused' else ('pause', 'cancel')
         if kind == 'asr' and status in ('verifying', 'running', 'paused'):
             return ('cancel',) if status == 'paused' else ('pause', 'cancel')
+        if kind == 'media' and status == 'running':
+            return ('pause', 'cancel')
         return ()
 
     def _read_view(self, kind, identity, budget):
@@ -230,6 +239,20 @@ class OperationFacade:
             updated, unit = _stamp(data['updated']), 'chunks'
             phase = ('Stored translation checkpoint; accepted chunks.' if bound else
                      'Archived translation binding; reopen Translation to review access.')
+        elif kind == 'recording':
+            from ..audio.recording import validate_recording_receipt
+            validate_recording_receipt(data, recording_id=identity)
+            status, completed, total = 'complete', data['audio']['frames'], data['audio']['frames']
+            updated, unit = _stamp(data['created']), 'PCM frames'
+            phase = 'Stored capture receipt; opening the saved recording verifies its PCM bytes.'
+        elif kind == 'media':
+            from ..audio.media_types import validate_definition, validate_job
+            definition = validate_definition(budget.read(path.parent / 'definition.json', 8 * 1024 * 1024),
+                                             job_id=identity)
+            validate_job(data, definition, job_id=identity)
+            status, completed, total = data['status'], data['completed'], data['total']
+            updated, unit = _stamp(data['updated']), 'files'
+            phase = 'Stored conversion checkpoint; verify outputs in Audio and video conversion.'
         elif kind == 'import':
             from ..ingest.batches import ImportBatchStore
             # _validate is the current store's pure validator; do not call its
@@ -403,6 +426,9 @@ class OperationFacade:
                 from ..audio.batches import AudioBatchService
                 service = AudioBatchService(self.root, broker=self.broker,
                     trust_controller=getattr(self.app, 'trust_controller', None))
+            elif kind == 'media':
+                from ..audio.media_conversion import MediaConversionService
+                service = MediaConversionService(self.root)
             elif kind == 'asr':
                 from ..transcription_service import TranscriptionService
                 service = TranscriptionService(self.root)
@@ -411,7 +437,7 @@ class OperationFacade:
                 service = AssistantService(self.app)
             self.services[kind] = service
         self._validate_scope()
-        if kind == 'audio-batch':
+        if kind in ('audio-batch', 'media'):
             service.control(identity, action)
         elif kind == 'asr':
             service.control(identity, 'stop' if action == 'cancel' else 'pause')

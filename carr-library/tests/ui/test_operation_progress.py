@@ -91,6 +91,26 @@ class PresenterTests(unittest.TestCase):
             wx_module=self.wx, notifications=self.audio, clock=lambda: self.now[0], start_timer=False)
         self.addCleanup(self.presenter.close)
 
+    def test_changed_library_migrates_canonical_settings_with_speech_explicitly_muted(self):
+        root = self.root / 'canonical-library'
+        path = root / 'state' / 'ui' / 'progress.json'
+        path.parent.mkdir(parents=True)
+        raw = (json.dumps({'schema': 1, 'preferences': {
+            'mode': 'both', 'interval_seconds': 120, 'volume': .4,
+            'quiet': False, 'background': True, 'mute_during_audio': True}}) + '\r\n').encode('utf-8')
+        path.write_bytes(raw)
+        self.frame.library = SimpleNamespace(root=root)
+        self.presenter.change_root()
+        prefs = self.presenter.preferences
+        self.assertEqual((prefs.mode, prefs.interval_seconds, prefs.voice_id), ('beep_speech', 120, ''))
+        self.assertTrue(prefs.muted)
+        self.assertIsNone(self.audio.registry)
+        self.assertIn('Speech stays muted', self.presenter.load_notice)
+        self.assertEqual(path.read_bytes(), raw)
+        self.assertEqual(load_preferences(root), prefs)
+        with self.assertRaisesRegex(ValueError, 'explicit local voice'):
+            self.presenter.configure(replace(prefs, muted=False))
+
     def test_unknown_total_is_indeterminate_and_does_not_take_focus(self):
         self.presenter.start('Hashing source')
         self.presenter.tick()
@@ -266,6 +286,79 @@ class PresenterTests(unittest.TestCase):
         self.assertTrue(self.audio.environment_values['media_active'])
         remove()
         self.assertFalse(self.audio.environment_values['media_active'])
+
+
+    def test_recording_hold_requires_known_stopped_content_and_quiet_notifications(self):
+        class Player:
+            state = 'playing'
+        player = Player()
+        remove = self.presenter.register_player(player)
+        hold = self.presenter.hold_audio(recording=True)
+        self.assertFalse(hold.ready)
+        player.state = 'paused'
+        self.assertFalse(hold.ready)
+        player.state = 'stopped'
+        self.audio.quiescent = False
+        self.assertFalse(hold.ready)
+        self.audio.quiescent = True
+        self.assertTrue(hold.ready)
+        self.assertTrue(self.audio.preferences.quiet)
+        hold.close()
+        remove()
+        self.assertFalse(self.presenter._recording_holds)
+
+    def test_unknown_content_status_never_grants_microphone_admission(self):
+        class Player:
+            @property
+            def state(self):
+                raise OSError('Native output status is unknown')
+        player = Player()
+        self.presenter.register_player(player)
+        hold = self.presenter.hold_audio(recording=True)
+        try:
+            self.assertFalse(hold.ready)
+        finally:
+            hold.close()
+
+    def test_recording_hold_blocks_new_playback_and_other_recording_holds(self):
+        hold = self.presenter.hold_audio(recording=True)
+        starts, errors = [], []
+        self.assertIsNone(self.presenter.media_action(lambda: starts.append(True), failed=errors.append))
+        self.assertEqual(starts, [])
+        self.assertEqual(len(errors), 1)
+        with self.assertRaisesRegex(RuntimeError, 'Another recording'):
+            self.presenter.hold_audio(recording=True)
+        hold.close()
+        self.presenter.media_action(lambda: starts.append(True), failed=errors.append)
+        self.assertEqual(starts, [True])
+
+    def test_capture_cannot_overtake_an_existing_queued_content_handoff(self):
+        self.audio.quiescent = False
+        request = self.presenter.media_action(lambda: None)
+        with self.assertRaisesRegex(RuntimeError, 'playback handoff'):
+            self.presenter.hold_audio(recording=True)
+        self.assertFalse(self.presenter._recording_holds)
+        request.close()
+
+    def test_native_cleanup_thread_keeps_quiet_until_main_loop_observes_release(self):
+        hold = self.presenter.hold_audio(recording=True)
+        thread = threading.Thread(target=hold.close)
+        thread.start()
+        thread.join(2)
+        self.assertFalse(thread.is_alive())
+        self.assertTrue(self.presenter._recording_holds)
+        self.assertTrue(self.audio.preferences.quiet)
+        self.assertEqual(len(self.wx.posted), 1)
+        self.wx.posted.pop(0)()
+        self.assertFalse(self.presenter._recording_holds)
+        self.assertFalse(self.presenter._holds)
+
+    def test_failed_quiet_admission_does_not_leave_an_unreachable_recording_token(self):
+        with patch.object(self.audio, 'configure', side_effect=RuntimeError('Rejected notification change')):
+            with self.assertRaisesRegex(RuntimeError, 'Rejected notification'):
+                self.presenter.hold_audio(recording=True)
+        self.assertFalse(self.presenter._recording_holds)
+        self.assertFalse(self.presenter._holds)
 
 
 class VoiceBindingTests(unittest.TestCase):
