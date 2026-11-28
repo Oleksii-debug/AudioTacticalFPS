@@ -745,13 +745,15 @@ def test_live_monitor_retains_actual_backend_owner_until_confirmed_close(monkeyp
         player._thread.join(3)
         assert not player.monitor_quiescent and hub.media_active
         assert len(retained) == 1 and retained[0].handle.value
+        backend = retained[0]
         with pytest.raises(PlaybackError):
             player.confirm_monitor_shutdown()
         assert not player.monitor_quiescent and hub.media_active
+        assert retained == [backend] and backend.handle.value
         api.reset_error = 0
         assert player.confirm_monitor_shutdown() is True
         assert player.monitor_quiescent and not hub.media_active
-        assert not retained[0].handle.value
+        assert not backend.handle.value and retained == []
     finally:
         api.reset_error = 0
         for backend in retained:

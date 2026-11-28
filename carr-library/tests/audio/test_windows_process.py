@@ -197,9 +197,6 @@ def test_windows_stop_closes_owned_job_even_after_helper_exit(monkeypatch, exite
     calls = []
     monkeypatch.setattr(engines, 'os', SimpleNamespace(name='nt'))
     monkeypatch.setattr(recording_process, 'os', SimpleNamespace(name='nt'))
-    monkeypatch.setattr(recording_process, 'time', SimpleNamespace(
-        monotonic=lambda: 10.0,
-        sleep=lambda seconds: calls.append(('sleep', seconds))))
     monkeypatch.setattr(engines.subprocess, 'run',
                         lambda *args, **kwargs: pytest.fail('Cleanup must not launch a PID-based tree killer.'))
 
@@ -253,7 +250,11 @@ def test_windows_stop_closes_owned_job_even_after_helper_exit(monkeypatch, exite
     process._carr_job = SimpleNamespace(handle=101, api=SimpleNamespace(
         kernel=Kernel(), error=lambda: AssertionError('Synthetic native API failed.')),
         close=lambda: pytest.fail('The retained job must not close before native accounting settles.'))
-    engines._stop(process)
+    # Observe the clock used by windows_process.settle_job itself.
+    with monkeypatch.context() as clock:
+        clock.setattr(time, 'monotonic', lambda: 10.0)
+        clock.setattr(time, 'sleep', lambda seconds: calls.append(('sleep', seconds)))
+        engines._stop(process)
     assert calls == [
         ('terminate-job', 101, 1), ('wait', 5), 'leader-handle',
         ('active-processes', 1), ('sleep', .02), ('active-processes', 0),

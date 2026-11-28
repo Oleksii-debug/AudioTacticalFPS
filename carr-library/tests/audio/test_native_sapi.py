@@ -382,6 +382,7 @@ def test_fixed_factory_rejects_foreign_class_before_com_admission():
 
 def test_native_engine_stop_waits_for_existing_job_accounting(monkeypatch):
     import ctypes
+    import time
     from carr_library.audio import recording_process
     events = []
     active = iter((1, 0))
@@ -409,9 +410,11 @@ def test_native_engine_stop_waits_for_existing_job_accounting(monkeypatch):
                               _handle=SimpleNamespace(Close=lambda: events.append('close-leader-handle')))
     monkeypatch.setattr(api, 'os', SimpleNamespace(name='nt'))
     monkeypatch.setattr(recording_process, 'os', SimpleNamespace(name='nt'))
-    monkeypatch.setattr(recording_process, 'time', SimpleNamespace(
-        monotonic=lambda: 0, sleep=lambda delay: events.append(('wait', delay))))
-    api._stop(process)
+    # The shared settlement owner imports this stdlib module at the call site.
+    with monkeypatch.context() as clock:
+        clock.setattr(time, 'monotonic', lambda: 0)
+        clock.setattr(time, 'sleep', lambda delay: events.append(('wait', delay)))
+        api._stop(process)
     assert events == ['terminate-family', 'leader-exited', 'close-leader-handle',
                       ('active', 1), ('wait', .02), ('active', 0), 'close-empty-job']
     assert job.handle is None

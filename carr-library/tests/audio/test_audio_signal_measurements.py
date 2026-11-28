@@ -122,18 +122,29 @@ def test_actual_loudness_measurement_reports_expected_gain_difference(tmp_path, 
 
 
 def test_actual_running_ffmpeg_process_is_terminated_by_cancellation(ffmpeg, monkeypatch):
-    processes = []
-    popen = subprocess.Popen
+    from carr_library.audio import ffmpeg as ffmpeg_module
+    processes, launch_times, live_at_cancel = [], [], []
+    start_owned = ffmpeg_module.start_owned_process
 
     def tracked_process(*args, **kwargs):
-        process = popen(*args, **kwargs)
+        process = start_owned(*args, **kwargs)
         processes.append(process)
+        launch_times.append(time.monotonic())
         return process
 
-    monkeypatch.setattr(subprocess, "Popen", tracked_process)
+    def cancelled():
+        if not launch_times or time.monotonic() - launch_times[0] <= .2:
+            return False
+        live_at_cancel.append(processes[0].poll() is None)
+        return True
+
+    monkeypatch.setattr(ffmpeg_module, "start_owned_process", tracked_process)
     started = time.monotonic()
     with pytest.raises(RenderCancelled):
         run_ffmpeg(ffmpeg, ["-f", "lavfi", "-i", "anullsrc=r=8000:cl=mono", "-f", "null", "-"],
-                   cancelled=lambda: time.monotonic() - started > .2)
+                   cancelled=cancelled)
     assert time.monotonic() - started < 10
+    assert len(processes) == 1 and live_at_cancel and all(live_at_cancel)
     assert processes and all(process.poll() is not None for process in processes)
+    if sys.platform == "win32":
+        assert processes[0]._carr_job.handle is None
