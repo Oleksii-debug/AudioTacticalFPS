@@ -17,6 +17,7 @@ from ..citations.anchors import format_citation
 from ..research.export_file import write_export, write_binary_export, export_completion
 from .export_destination import approve_export_destination
 from ..reader.source_file import prepare_source_file, launch_source_file
+from .source_launch import call_on_ui
 from ..research.saved_topic_query import SavedTopicQueries
 from ..research.topic_tree import TopicTree
 from ..reader.context import open_context
@@ -473,11 +474,18 @@ class DesktopSearchPanel(PagedSearchPanel):
                 raise ValueError('The selection changed. Select the source again.')
 
         def prepare():
-            # Read only captured scope here; native selection controls belong to
-            # the UI thread. The service rechecks topic access in its transaction.
+            # File copying and complete original/view verification stay on the
+            # existing worker. Only the final checked native opener is queued
+            # onto wx; its worker keeps both exact readers alive until it returns.
             check_context()
-            return prepare_source_file(library, *selection, authorized_topic=topic,
-                                       cancelled=cancelled)
+            source = prepare_source_file(library, *selection, authorized_topic=topic,
+                                         cancelled=cancelled)
+            if (source.identity.workspace, source.ref, source.identity.revision) != selection:
+                raise ValueError('The prepared source changed. Select the source again.')
+            launch_source_file(library, source, launch, authorized_topic=topic,
+                cancelled=cancelled, native_dispatch=lambda action: call_on_ui(
+                    wx.CallAfter, action, cancelled=cancelled))
+            return source
 
         def launch(path):
             # Source validation may take time. Check scope again immediately
@@ -486,21 +494,25 @@ class DesktopSearchPanel(PagedSearchPanel):
             return wx.LaunchDefaultApplication(path)
 
         def ready(source):
-            try:
-                check_selection()
-                if (source.identity.workspace, source.ref, source.identity.revision) != selection:
-                    raise ValueError('The prepared source changed. Select the source again.')
-                launch_source_file(library, source, launch, authorized_topic=topic,
-                                   cancelled=cancelled)
-                self.status.ChangeValue(f'Opened a viewing copy of {source.title}. '
-                    f'Source location: {source.locator.display()}. '
-                    'Use the external viewer to navigate to this location. '
-                    'The retained original is unchanged.')
-            except Exception as exc:
-                self.status.ChangeValue(f'Original not opened: {exc}')
+            # The native action already returned successfully. A later Stop
+            # cannot turn that acknowledgement into "not opened".
+            if (getattr(self.frame, '_closing', False)
+                    or self.frame.library is not library or self.bound_library is not library
+                    or self.frame.active != active or self._context_epoch != epoch):
+                return
+            self.status.ChangeValue(f'Opened a viewing copy of {source.title}. '
+                f'Source location: {source.locator.display()}. '
+                'Use the external viewer to navigate to this location. '
+                'The retained original is unchanged.')
             self.status.SetFocus()
 
-        self.frame.run_job('Preparing original source file', prepare, ready)
+        def failed(error):
+            if getattr(self.frame, '_closing', False):
+                return
+            self.status.ChangeValue(f'Original not opened: {error}')
+            self.status.SetFocus()
+
+        self.frame.run_job('Preparing and verifying original source file', prepare, ready, failed=failed)
 
     def save_selected(self, event):
         if self.frame.working:
@@ -1129,7 +1141,7 @@ class DesktopFrame(WorkspaceFrame):
 
                 def approve_and_resume():
                     self.library.confirm_import_review(workspace,request_id,reviewer,
-                        confirmed=True,expected_checksum=page['checksum'])
+                        confirmed=True,expected_checksum=page['checksum'], cancelled=self.cancel_event.is_set)
                     return self.library.resume_import(workspace,request_id,
                         cancelled=self.cancel_event.is_set)
 
@@ -1150,7 +1162,8 @@ class DesktopFrame(WorkspaceFrame):
                 self.run_job('Saving page review and resuming import',approve_and_resume,resumed)
 
             self.run_job('Preparing imported page for review',
-                lambda: self.library.pending_review(workspace,request_id),prepared)
+                lambda: self.library.pending_review(workspace,request_id,
+                    cancelled=self.cancel_event.is_set),prepared)
         except Exception as exc:
             self.report(f'Imported page review was not started: {exc}')
 
@@ -1282,6 +1295,13 @@ class DesktopFrame(WorkspaceFrame):
         show_snapshot_dialog(self, event)
 
     def backup(self, event):
+        from .backup_capacity import choose_backup_capacity
+        library = self.library
+        accepted, capacity_profile = choose_backup_capacity(self)
+        if not accepted:
+            return
+        if self.library is not library:
+            raise ValueError('The library folder changed. Choose the backup again.')
         dialog = wx.DirDialog(self, 'Choose a parent folder for a backup of libraries and retained import jobs')
         try:
             if dialog.ShowModal() != wx.ID_OK:
@@ -1289,6 +1309,8 @@ class DesktopFrame(WorkspaceFrame):
             parent = Path(dialog.GetPath())
         finally:
             dialog.Destroy()
+        if self.library is not library:
+            raise ValueError('The library folder changed. Choose the backup again.')
         from datetime import datetime
         destination = parent / ('ResearchLibrary-backup-' + datetime.now().strftime('%Y%m%d-%H%M%S'))
         def done(checksum):
@@ -1298,8 +1320,12 @@ class DesktopFrame(WorkspaceFrame):
                 'Retained import jobs, required source snapshots and pending reviews are included. '
                 'External model packs and credentials require separate recovery; inspect the manifest.\n\n'
                 f'Keep this checksum separately; it is needed to verify a restore:\n{checksum}')
-        self.run_job('Backing up all libraries', lambda: self.library.backup(
-            destination, cancelled=self.cancel_event.is_set), done)
+        def operation():
+            if self.library is not library:
+                raise ValueError('The library folder changed before backup started.')
+            return library.backup(destination, capacity_profile=capacity_profile,
+                                  cancelled=self.cancel_event.is_set)
+        self.run_job('Backing up all libraries', operation, done)
 
     def restore_backup(self, event):
         dialog = wx.DirDialog(self, 'Select the backup folder')

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "universal-research-library"
-version = "0.2.0.dev2"
+version = "0.2.0.dev3"
 description = "Offline academic libraries, reading plans and exact source quotations with accessible desktop controls"
 readme = "docs/RUNNING.md"
 requires-python = ">=3.11"
@@ -37,6 +37,9 @@ license-files = [
 [project.optional-dependencies]
 desktop = ["wxPython==4.2.4", "pywin32==312; sys_platform == 'win32'"]
 sync = ["cryptography==50.0.2"]
+spelling = ["spylls==0.1.7+carr.1"]
+trusted-client = ["cryptography==50.0.2", "tuf==7.0.1", "securesystemslib==1.6.0",
+                  "urllib3==2.8.0", "cffi==2.1.1", "pycparser==3.12"]
 word = ["pywin32==312; sys_platform == 'win32'"]
 trust = [
   "cryptography==50.0.2",
@@ -117,6 +120,7 @@ bootstrap = "bootstrap"
 [tool.setuptools.package-data]
 "*" = ["*.sql", "*.md", "LICENSE", "UPSTREAM.json", "_rispy_LICENSE"]
 "carr_library.citations" = ["_vendor_citeproc/*", "styles/*"]
+"carr_library.reader" = ["spellcheck_backend.json"]
 "carr_library.extract" = ["ocr-model-catalog.json", "TESSDATA_FAST_LICENSE", "TESSDATA_BEST_LICENSE"]
 
 "carr_library.language_qualification" = ["data/*.md"]
