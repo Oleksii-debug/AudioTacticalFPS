@@ -1,0 +1,436 @@
+{
+  "schema": "carr.trusted-client-platform-selection-repair/1",
+  "status": "SOURCE_REVIEW_PENDING_NOT_RUN",
+  "date": "2026-11-28",
+  "parent": "efcaeaa77535c9227f04185cf15d175661598fca",
+  "parent_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+  "observed": {
+    "run_id": 46156904591,
+    "job_id": 141015453832,
+    "attempt": 1,
+    "event": "pull_request",
+    "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+    "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904591/job/141015453832",
+    "job_name": "Signed client / ubuntu-24.04 / CPython 3.11",
+    "started_at": "2026-11-28T15:24:46Z",
+    "completed_at": "2026-11-28T15:25:19Z",
+    "status": "completed",
+    "conclusion": "failure",
+    "log": {
+      "decoded_characters": 183614,
+      "utf8_bytes": 184896,
+      "sha256": "1fdf174a1a1bfd26816cea02fcf87e24dc10f790835ed750e913b0ae740b0385"
+    },
+    "source_contract_step": {
+      "number": 7,
+      "name": "Require offline signatures, replay, protected-anchor and recovery boundaries",
+      "literal_selectors": 11,
+      "case_starts": 230,
+      "passed": 222,
+      "failed": 7,
+      "skipped": 1,
+      "suites_passed": 9,
+      "suites_failed": 2,
+      "rows": [
+        {
+          "verdict": "PASS",
+          "selector": "tests/security/test_anchor_locking.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "verdict": "PASS",
+          "selector": "tests/security/test_canonical_boundary.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "verdict": "PASS",
+          "selector": "tests/security/test_controller.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "verdict": "FAIL",
+          "selector": "tests/security/test_entitlements.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 1,
+          "pytest_exit": 0
+        },
+        {
+          "verdict": "PASS",
+          "selector": "tests/security/test_independent_review_boundaries.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "verdict": "PASS",
+          "selector": "tests/security/test_idle_renewal.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "verdict": "PASS",
+          "selector": "tests/security/test_refresh.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "verdict": "PASS",
+          "selector": "tests/security/test_publication_integrity.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "verdict": "PASS",
+          "selector": "tests/security/test_updates.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "verdict": "FAIL",
+          "selector": "tests/security/test_installation.py",
+          "passed": 28,
+          "failed": 7,
+          "skipped": 0,
+          "pytest_exit": 1
+        },
+        {
+          "verdict": "PASS",
+          "selector": "tests/ui/test_desktop_handlers.py",
+          "passed": 75,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ],
+      "function_counter": {
+        "tests/security/test_anchor_locking.py": {
+          "test_other_process_holding_client_lock_cannot_race_anchor_advance": 1
+        },
+        "tests/security/test_canonical_boundary.py": {
+          "test_anchor_uses_canonical_profile_reference_and_preserves_monotonic_state": 1,
+          "test_anchor_rejects_rebound_or_malformed_protected_value_without_rewriting": 6,
+          "test_wrong_profile_reference_and_missing_anchor_never_provision_or_read_another_identity": 1,
+          "test_expired_signed_grant_preserves_every_canonical_user_data_action": 10,
+          "test_entitlement_provider_rejects_other_installation_context": 3,
+          "test_controller_requires_explicit_context_and_never_treats_declaration_as_qualification": 1,
+          "test_real_tuf_offer_uses_canonical_protocol_but_is_not_install_authority": 1
+        },
+        "tests/security/test_controller.py": {
+          "test_private_status_has_no_import_or_update_configuration": 1,
+          "test_owner_terms_are_reviewed_as_actual_text_before_import": 1,
+          "test_cli_checks_and_downloads_an_actual_signed_local_repository": 1,
+          "test_cli_verifies_without_installing_or_claiming_authority": 1,
+          "test_desktop_installs_help_hook": 1,
+          "test_cancelled_explicit_import_does_not_advance_protected_state": 1,
+          "test_schedule_observer_failure_keeps_successful_signed_import": 1,
+          "test_manual_job_rejects_late_transport_reply_without_advancing_grant": 2,
+          "test_manual_budget_expired_in_local_vault_read_never_starts_transport": 1
+        },
+        "tests/security/test_entitlements.py": {
+          "test_private_default_and_protected_operations_need_no_key_or_connection": 1,
+          "test_signed_import_requires_exact_review_and_terms_then_survives_restart": 1,
+          "test_bad_signed_response_never_replaces_last_verified_grant": 15,
+          "test_structural_and_crypto_rejection": 5,
+          "test_replay_nonce_and_terms_change_require_review": 1,
+          "test_key_rotation_uses_independently_pinned_overlap_and_rejects_backslide": 1,
+          "test_outage_expiry_clock_rollback_and_revocation_preserve_data_and_started_lease": 1,
+          "test_crash_safe_last_valid_publication": 2,
+          "test_replacing_saved_state_with_old_signed_token_is_detected": 1,
+          "test_private_state_rejects_links": 1,
+          "test_vault_errors_are_fixed_and_never_leak_credentials": 1,
+          "test_real_windows_vault_anchor_roundtrip": 1
+        },
+        "tests/security/test_independent_review_boundaries.py": {
+          "test_arbitrary_path_and_checksum_cannot_enter_unpack_without_tuf_proof": 1,
+          "test_replacement_after_package_verification_cannot_supply_extracted_bytes": 1,
+          "test_verified_package_proof_cannot_be_copied_to_different_release_bytes": 1,
+          "test_renewal_cannot_advance_anchor_after_stop_during_local_acceptance": 2
+        },
+        "tests/security/test_idle_renewal.py": {
+          "test_actual_idle_host_renews_without_clicks_and_stays_off_until_explicit_opt_in": 1,
+          "test_blocked_vault_check_does_not_block_data_save_or_shutdown_and_cannot_launch_late": 1,
+          "test_missing_or_withdrawn_canonical_renewal_capability_never_calls_transport": 1,
+          "test_late_signed_reply_after_time_budget_cannot_advance_protected_state": 1
+        },
+        "tests/security/test_refresh.py": {
+          "test_unattended_refresh_cadence_is_separate_from_expiry_and_retains_terms": 2,
+          "test_failed_refresh_backoff_survives_restart_and_never_logs_secrets": 1,
+          "test_terms_change_stops_automatic_retries_until_review": 1,
+          "test_hung_adapter_does_not_block_ui_or_spawn_retries_and_late_response_is_ignored": 1
+        },
+        "tests/security/test_publication_integrity.py": {
+          "test_in_place_rewrite_after_snapshot_cannot_replace_extracted_bytes": 1,
+          "test_consuming_a_verified_package_still_applies_current_package_budget": 1,
+          "test_real_bundle_verifier_and_signed_release_share_exact_source_identity": 2,
+          "test_inventoried_source_receipt_cannot_disagree_with_signed_release": 4,
+          "test_health_refuses_another_source_commit_before_starting_installed_python": 1,
+          "test_source_receipt_cannot_be_added_outside_verified_inventory": 1,
+          "test_stop_during_final_canonical_vault_compare_prevents_protected_put": 2,
+          "test_close_after_protected_advance_finishes_committed_grant_publication": 1,
+          "test_program_only_updater_refuses_managed_installer_ownership_before_verifying_or_launching": 1,
+          "test_update_native_runner_uses_the_shared_owned_tree_and_fixed_diagnostic_budget": 1,
+          "test_update_cannot_return_to_rollback_while_native_cleanup_is_unconfirmed": 1,
+          "test_native_cleanup_defers_interrupt_and_retries_without_background_thread": 2
+        },
+        "tests/security/test_updates.py": {
+          "test_real_tuf_metadata_and_download_are_bound_to_independent_root_and_exact_review": 1,
+          "test_signed_wrong_product_channel_schema_or_downgrade_is_refused": 8,
+          "test_unknown_publisher_cannot_replace_bootstrap_even_with_matching_cache_name": 1,
+          "test_tuf_rejects_expired_and_rolled_back_timestamp": 1,
+          "test_tuf_rejects_mixed_metadata_and_tampered_target": 1,
+          "test_tuf_root_rotation_requires_previous_and_new_authority": 2,
+          "test_local_fetcher_has_no_network_or_redirect_fallback": 6,
+          "test_cancelled_download_leaves_no_published_package": 1,
+          "test_linked_repository_target_rejected": 1,
+          "test_fetcher_resource_cap_is_independent_of_signed_length": 1
+        },
+        "tests/security/test_installation.py": {
+          "test_signed_a_to_b_real_stage_backup_activation_and_checked_restore_preserve_library": 1,
+          "test_failed_health_restores_a_and_keeps_checked_backup": 1,
+          "test_process_death_between_renames_recovers_a_without_touching_data": 2,
+          "test_crash_after_protected_commit_finalizes_b_instead_of_rolling_back": 1,
+          "test_protected_store_failure_rolls_back_without_losing_data": 1,
+          "test_active_work_refuses_update_before_any_stage_or_backup": 1,
+          "test_changed_package_and_redirected_recovery_paths_are_rejected": 1,
+          "test_even_signed_archive_cannot_escape_staging": 8,
+          "test_budget_and_link_members_rejected": 1,
+          "test_plain_checksum_cannot_masquerade_as_a_tuf_verified_package": 1,
+          "test_forged_zip_directory_count_is_bounded_before_zipinfo_allocation": 1,
+          "test_aliased_parent_directories_are_refused_even_when_signed": 1,
+          "test_failed_preupdate_backup_never_activates_candidate": 1,
+          "test_portable_adapter_refuses_managed_slots_before_verifier_or_process": 8,
+          "test_portable_transaction_refuses_managed_slot_before_stage_backup_or_activation": 4,
+          "test_portable_named_slot_without_managed_marker_keeps_existing_real_verifier": 2
+        },
+        "tests/ui/test_desktop_handlers.py": {
+          "test_combined_menus_keep_import_and_academic_actions_without_shortcut_collision": 1,
+          "test_repeated_enter_does_not_clear_an_active_search": 1,
+          "test_actual_menu_installers_compose_before_keyboard_inventory": 1,
+          "test_async_result_cannot_repopulate_changed_scope": 1,
+          "test_refresh_collections_clears_revoked_results_and_keeps_explicit_scope": 1,
+          "test_job_disables_mutable_controls_and_restores_them_on_completion": 1,
+          "test_failed_submit_does_not_leave_application_disabled": 1,
+          "test_running_job_vetoes_normal_close": 1,
+          "test_forced_close_blocks_late_ui_callbacks": 2,
+          "test_saved_query_results_use_human_readable_source_and_notes": 1,
+          "test_pdf_review_delegates_to_the_source_review_controller": 1,
+          "test_unverified_preview_keeps_the_bound_topic_authorization": 1,
+          "test_save_quotation_keeps_the_bound_topic_authorization": 1,
+          "test_save_quotation_distinguishes_same_name_topics_without_retargeting": 2,
+          "test_save_quotation_cancel_does_not_save_or_start_job": 1,
+          "test_save_quotation_rejects_missing_or_invalid_topic_choice": 2,
+          "test_verified_context_loads_in_job_before_opening_page_dialog": 1,
+          "test_late_verified_copy_cannot_write_clipboard_after_selection_changes": 3,
+          "test_copy_clipboard_work_happens_only_in_ui_completion": 1,
+          "test_cancelled_copy_does_not_publish_verified_text": 1,
+          "test_copy_cancelled_after_verification_keeps_clipboard_unchanged": 1,
+          "test_scanned_pdf_import_reuses_canonical_recognition_config": 4,
+          "test_cancelled_recognition_choice_imports_nothing": 1,
+          "test_text_and_docx_import_reuse_helper_config_without_language_dialog": 1,
+          "test_recognition_configuration_error_prevents_import_and_is_readable": 1,
+          "test_pending_import_review_requires_explicit_approval_of_displayed_page": 3,
+          "test_changed_pending_page_cannot_resume_after_failed_review": 1,
+          "test_no_pending_review_starts_no_approval": 1,
+          "test_failed_open_retains_current_library_and_draft": 1,
+          "test_folder_switch_remembers_only_valid_opened_library": 1,
+          "test_bound_services_recheck_topic_in_the_source_transaction": 1,
+          "test_import_uses_the_chosen_recognition_configuration": 1,
+          "test_cancelled_canonical_config_starts_no_import": 1,
+          "test_save_duplicate_topic_labels_route_by_original_id": 1,
+          "test_save_topic_dialog_cancel_or_invalid_selection_never_saves": 3,
+          "test_save_presentation_equivalent_topic_labels": 6,
+          "test_real_topic_save_labels_are_distinct_without_changing_names_or_routing": 6,
+          "test_main_close_waits_for_save_all_and_only_retries_after_durable_success": 1,
+          "test_failed_save_all_cancels_main_close_without_shutting_down_workers": 1,
+          "test_frame_progress_retains_durable_success_after_late_cancel": 1,
+          "test_frame_progress_keeps_real_failure_after_cancel_request": 1,
+          "test_old_library_job_callback_cannot_touch_new_window_state": 1,
+          "test_folder_switch_during_work_never_rebinds_current_job": 1,
+          "test_cancelled_import_summary_keeps_all_selected_files_in_the_total": 1,
+          "test_progress_start_failure_does_not_cancel_actual_publication": 1,
+          "test_progress_completion_observer_failure_preserves_actual_publication": 2,
+          "test_progress_failure_observer_cannot_hide_actual_service_error": 2,
+          "test_progress_binding_failure_runs_operation_once_without_masking_result": 4
+        }
+      }
+    },
+    "platform_skip": {
+      "node": "tests/security/test_entitlements.py::test_real_windows_vault_anchor_roundtrip",
+      "actual_log_excerpt": "CASE_START tests/security/test_entitlements.py::test_real_windows_vault_anchor_roundtrip\ns                                                                        [100%]\n------------- generated xml file: /tmp/carr-ci-itj50umw/junit.xml --------------",
+      "actual_module_summary": "30 passed, 1 skipped",
+      "source_decorator": "@pytest.mark.skipif(os.name != 'nt', reason='Native Windows Credential Manager check.')",
+      "source_reason_scope": "The skipped node and module total are directly logged; the reason is read from the exact immutable test source."
+    },
+    "other_failures": {
+      "cases": 7,
+      "module": "tests/security/test_installation.py",
+      "exception": "UnboundLocalError for file_identity at pending_backup._entry line186",
+      "repair": "ff79e4af52967163b9e36d343539fbf3c164b0ed",
+      "scope": "Separate observed product defect; this workflow-only component does not repair or hide those failures."
+    },
+    "artifact": {
+      "id": 15268918782,
+      "name": "trusted-client-ubuntu-24.04-efcaeaa77535c9227f04185cf15d175661598fca",
+      "size_bytes": 380865,
+      "sha256": "20b11ce94699fc81d1650619882e92ec751a59db0b04b8435f6fd8a0d66bd8f2",
+      "api_uploader_match": true,
+      "zip_read": "NOT_RUN"
+    }
+  },
+  "current_contract": {
+    "runner": "carr-library/scripts/ci_check.py",
+    "predicate": "returncode == 0 and passed > 0 and failed == skipped == 0",
+    "entitlement_module_cases": 31,
+    "windows_only_cases": 1,
+    "other_entitlement_cases": 30,
+    "other_source_modules": 10
+  },
+  "change": {
+    "workflow": ".github/workflows/carr-trusted-client.yml",
+    "before_blob": "0b25e04418ca4369330952cb5ed1af8cb928a683",
+    "before_sha256": "8658da2a9014dd5ae6bb5bda3c8cafcd4c272dbc05d0fb3021611486ebd4a08c",
+    "after_sha256": "768cb87b5797793116deb0554f507979e256b5f722a7d2137fe9cbf4c897d114",
+    "description": "Use one closed Bash array at the existing entitlement argument position. Windows selects the unchanged whole module; Linux explicitly selects all eleven other current test functions; an unknown or missing RUNNER_OS exits before invoking the required runner.",
+    "windows": {
+      "selectors": [
+        "tests/security/test_anchor_locking.py",
+        "tests/security/test_canonical_boundary.py",
+        "tests/security/test_controller.py",
+        "tests/security/test_entitlements.py",
+        "tests/security/test_idle_renewal.py",
+        "tests/security/test_independent_review_boundaries.py",
+        "tests/security/test_installation.py",
+        "tests/security/test_publication_integrity.py",
+        "tests/security/test_refresh.py",
+        "tests/security/test_updates.py",
+        "tests/ui/test_desktop_handlers.py"
+      ],
+      "selector_count": 11,
+      "case_count": 230,
+      "includes_real_windows_vault_roundtrip": true
+    },
+    "linux": {
+      "selectors": [
+        "tests/security/test_anchor_locking.py",
+        "tests/security/test_canonical_boundary.py",
+        "tests/security/test_controller.py",
+        "tests/security/test_entitlements.py::test_private_default_and_protected_operations_need_no_key_or_connection",
+        "tests/security/test_entitlements.py::test_signed_import_requires_exact_review_and_terms_then_survives_restart",
+        "tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant",
+        "tests/security/test_entitlements.py::test_structural_and_crypto_rejection",
+        "tests/security/test_entitlements.py::test_replay_nonce_and_terms_change_require_review",
+        "tests/security/test_entitlements.py::test_key_rotation_uses_independently_pinned_overlap_and_rejects_backslide",
+        "tests/security/test_entitlements.py::test_outage_expiry_clock_rollback_and_revocation_preserve_data_and_started_lease",
+        "tests/security/test_entitlements.py::test_crash_safe_last_valid_publication",
+        "tests/security/test_entitlements.py::test_replacing_saved_state_with_old_signed_token_is_detected",
+        "tests/security/test_entitlements.py::test_private_state_rejects_links",
+        "tests/security/test_entitlements.py::test_vault_errors_are_fixed_and_never_leak_credentials",
+        "tests/security/test_idle_renewal.py",
+        "tests/security/test_independent_review_boundaries.py",
+        "tests/security/test_installation.py",
+        "tests/security/test_publication_integrity.py",
+        "tests/security/test_refresh.py",
+        "tests/security/test_updates.py",
+        "tests/ui/test_desktop_handlers.py"
+      ],
+      "selector_count": 21,
+      "case_count": 229,
+      "excluded_node": "tests/security/test_entitlements.py::test_real_windows_vault_anchor_roundtrip"
+    },
+    "populations_scope": "These are source-contract-step populations from the exact previous raw/collected Counter, not totals for the complete workflow. Current successor execution is NOT_RUN."
+  },
+  "source_bindings": [
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "blob": "0b25e04418ca4369330952cb5ed1af8cb928a683",
+      "sha256": "8658da2a9014dd5ae6bb5bda3c8cafcd4c272dbc05d0fb3021611486ebd4a08c"
+    },
+    {
+      "path": "carr-library/tests/security/test_entitlements.py",
+      "blob": "986693550663515d5af28c4ebe353e9847aaa4a0",
+      "sha256": "083fcefda108e894f26ac36b3bea81d011541287d3bd906b76112b408ebe0c47"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "blob": "2ba4aedcfc54952f1111a81f27ca3290201045f7",
+      "sha256": "ee91d04defed67f22b990ae409779c553b03bf8835668d6259fe8f3aeeae86c8"
+    },
+    {
+      "path": "carr-library/scripts/v3_acceptance_oracles.json",
+      "blob": "5e310a4a3ce5636762dc163b58447f22e7214576",
+      "sha256": "b4f7c9158e2fbcd6a33bb2490335d5e16fefbedf2e515c4d497b57c437ca6a96"
+    }
+  ],
+  "inverse_hunks": [
+    {
+      "before": "          set -euo pipefail\n          python scripts/ci_check.py --jobs 3 \\\n            tests/security/test_anchor_locking.py \\\n",
+      "after": "          set -euo pipefail\n          case \"${RUNNER_OS:-}\" in\n            Windows)\n              entitlement_suites=(tests/security/test_entitlements.py)\n              ;;\n            Linux)\n              # The real Credential Manager round trip remains required on Windows.\n              entitlement_suites=(\n                tests/security/test_entitlements.py::test_private_default_and_protected_operations_need_no_key_or_connection\n                tests/security/test_entitlements.py::test_signed_import_requires_exact_review_and_terms_then_survives_restart\n                tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant\n                tests/security/test_entitlements.py::test_structural_and_crypto_rejection\n                tests/security/test_entitlements.py::test_replay_nonce_and_terms_change_require_review\n                tests/security/test_entitlements.py::test_key_rotation_uses_independently_pinned_overlap_and_rejects_backslide\n                tests/security/test_entitlements.py::test_outage_expiry_clock_rollback_and_revocation_preserve_data_and_started_lease\n                tests/security/test_entitlements.py::test_crash_safe_last_valid_publication\n                tests/security/test_entitlements.py::test_replacing_saved_state_with_old_signed_token_is_detected\n                tests/security/test_entitlements.py::test_private_state_rejects_links\n                tests/security/test_entitlements.py::test_vault_errors_are_fixed_and_never_leak_credentials\n              )\n              ;;\n            *)\n              echo \"Unsupported trusted-client runner: ${RUNNER_OS:-unset}\" >&2\n              exit 1\n              ;;\n          esac\n          python scripts/ci_check.py --jobs 3 \\\n            tests/security/test_anchor_locking.py \\\n"
+    },
+    {
+      "before": "            tests/security/test_entitlements.py \\\n",
+      "after": "            \"${entitlement_suites[@]}\" \\\n"
+    }
+  ],
+  "independent_source_checks": {
+    "inverse": true,
+    "all_other_steps_exact": true,
+    "windows_selectors": 11,
+    "linux_selectors": 21,
+    "windows_step_cases": 230,
+    "linux_step_cases": 229,
+    "entitlement_windows": 31,
+    "entitlement_linux": 30,
+    "other_modules": 10,
+    "actual_totals": {
+      "passed": 222,
+      "failed": 7,
+      "skipped": 1
+    },
+    "full_counter_matches": true
+  },
+  "preserved": {
+    "test_source_bytes": true,
+    "application_source_bytes": true,
+    "oracles": true,
+    "strict_zero_skip": true,
+    "other_ten_module_arguments_and_order": true,
+    "ci_check_jobs": 3,
+    "source_step_minutes": 10,
+    "job_minutes": 20,
+    "before_after_binders": true,
+    "native_windows_vault_step": true,
+    "native_windows_ui_step": true,
+    "dependency_pins": true,
+    "head_event_binding": true,
+    "artifact_step": true,
+    "cancel_in_progress": false,
+    "no_new_workflow": true
+  },
+  "limits": {
+    "source_and_test_execution": "NOT_RUN",
+    "artifact_zip_read": "NOT_RUN",
+    "native_vault_qualification": "Requires actual Windows execution; not simulated on Linux.",
+    "result_transfer": false,
+    "main_reader_pins": "This auxiliary workflow is not one of the 32 individual main-reader pins. Its exact bytes remain covered by the full source-binding inventory on the eventual candidate.",
+    "main_workflow": "UNCHANGED"
+  }
+}

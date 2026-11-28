@@ -227,11 +227,36 @@ jobs:
         timeout-minutes: 10
         run: |
           set -euo pipefail
+          case "${RUNNER_OS:-}" in
+            Windows)
+              entitlement_suites=(tests/security/test_entitlements.py)
+              ;;
+            Linux)
+              # The real Credential Manager round trip remains required on Windows.
+              entitlement_suites=(
+                tests/security/test_entitlements.py::test_private_default_and_protected_operations_need_no_key_or_connection
+                tests/security/test_entitlements.py::test_signed_import_requires_exact_review_and_terms_then_survives_restart
+                tests/security/test_entitlements.py::test_bad_signed_response_never_replaces_last_verified_grant
+                tests/security/test_entitlements.py::test_structural_and_crypto_rejection
+                tests/security/test_entitlements.py::test_replay_nonce_and_terms_change_require_review
+                tests/security/test_entitlements.py::test_key_rotation_uses_independently_pinned_overlap_and_rejects_backslide
+                tests/security/test_entitlements.py::test_outage_expiry_clock_rollback_and_revocation_preserve_data_and_started_lease
+                tests/security/test_entitlements.py::test_crash_safe_last_valid_publication
+                tests/security/test_entitlements.py::test_replacing_saved_state_with_old_signed_token_is_detected
+                tests/security/test_entitlements.py::test_private_state_rejects_links
+                tests/security/test_entitlements.py::test_vault_errors_are_fixed_and_never_leak_credentials
+              )
+              ;;
+            *)
+              echo "Unsupported trusted-client runner: ${RUNNER_OS:-unset}" >&2
+              exit 1
+              ;;
+          esac
           python scripts/ci_check.py --jobs 3 \
             tests/security/test_anchor_locking.py \
             tests/security/test_canonical_boundary.py \
             tests/security/test_controller.py \
-            tests/security/test_entitlements.py \
+            "${entitlement_suites[@]}" \
             tests/security/test_idle_renewal.py \
             tests/security/test_independent_review_boundaries.py \
             tests/security/test_installation.py \
