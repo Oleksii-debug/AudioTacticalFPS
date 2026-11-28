@@ -1217,6 +1217,24 @@ def _prepare_external_runtime(args, standard, current_maintenance, record_a, *,
         preparation='unchanged captured A maintenance.install and offline bootstrap, exact wheel --no-compile')
 
 
+def _terminal_pending(transaction, phase, release):
+    """Observe the real protected terminal history; it is not an empty anchor."""
+    selected = transaction._record()
+    if selected is None or selected[0]['phase'] != phase or selected[2] != release:
+        raise RuntimeError('The protected managed terminal record has the wrong phase or release.')
+    pending = transaction.pending_anchor.load()
+    if (pending != transaction._pending_expected or pending.sequence <= 0
+            or pending.digest is None):
+        raise RuntimeError('The protected managed terminal checkpoint changed during observation.')
+    active = transaction.anchor.load()
+    if ((phase == 'rolled-back' and active != selected[1])
+            or (phase == 'complete' and not transaction._committed(active, release))):
+        raise RuntimeError('The protected active anchor differs from the terminal transaction.')
+    return dict(phase=phase, generation=pending.sequence, record_sha256=pending.digest,
+                transaction=selected[0]['transaction'], active=asdict(active),
+                release=asdict(release))
+
+
 def _rollback_and_configured_recovery(standard, old, native, app, workspace, root,
                                      recovery, policy, active, pending, package,
                                      configuration, report, expected, completed):
@@ -1259,6 +1277,7 @@ def _rollback_and_configured_recovery(standard, old, native, app, workspace, roo
             raise RuntimeError('Actual B health was not followed by the intentional rollback refusal.')
     finally:
         native.health = real_health
+    rollback_pending = _terminal_pending(transaction, 'rolled-back', package.release)
     completed('actual B health precedes fixture refusal and complete exact A rollback',
               len(health_calls) == 1 and exact_a())
     old._check_source(app, workspace)
@@ -1293,6 +1312,7 @@ def _rollback_and_configured_recovery(standard, old, native, app, workspace, roo
         '--configuration-sha256', configuration.sha256, '--recover'],
         cwd=configuration.runtime, log=log, timeout=1800)
     recovered = _last_json_receipt(log)
+    recovery_pending = _terminal_pending(transaction, 'rolled-back', package.release)
     completed('configured production recovery restores actual interrupted B to exact A',
               recovered.get('status') == 'rolled-back'
               and recovered.get('transaction_phase') == 'rolled-back'
@@ -1303,6 +1323,7 @@ def _rollback_and_configured_recovery(standard, old, native, app, workspace, roo
     standard.owned_process([root / 'app/ResearchLibrary.exe', '--check-installation'], cwd=recovery,
         log=report / 'configured-recovered-A-check.txt', timeout=300)
     return dict(actual_b_health=health_calls, rollback='PASS', configured_recovery=recovered,
+                rollback_pending=rollback_pending, recovery_pending=recovery_pending,
                 recovery_log_sha256=digest(log), fixture_fault='after actual B health only; production host unchanged')
 
 
@@ -1315,7 +1336,8 @@ def probe(args):
     from carr_library.application import LibraryApp
     from carr_library.library_backup import restore_backup, verify_backup
     from carr_library.security.anchors import Anchor, WindowsVaultAnchor
-    from carr_library.security.managed_installation import WindowsManagedSetupAdapter
+    from carr_library.security.managed_installation import WindowsManagedSetupAdapter, ManagedUpdateTransaction
+    from carr_library.operations import ResourceBroker
     from carr_library.security.updates import LocalRepositoryClient
     from carr_library.security.update_handoff import OwnerUpdateConfiguration
     from carr_library.progress import ProgressPreferences, save_preferences
@@ -1482,6 +1504,9 @@ def probe(args):
             actual_native_restart='PASS', actual_update='PASS',
             actual_restart=restart, actual_ui_result_sha256=digest(plan['ui_result']),
             vetoed_handoffs=ui['vetoed_handoffs'])
+        terminal = ManagedUpdateTransaction(app, root, recovery, policy, anchor, native,
+            pending_anchor=pending_anchor, idle_lease=ResourceBroker.for_app(app.root).idle)
+        result['complete_pending'] = _terminal_pending(terminal, 'complete', package.release)
         marker_b = native.verify_current(root)
         completed('real separate host records completed B and protected build two',
                   marker_b['bundle_sha256'] == target_report['bundle_manifest_sha256']
