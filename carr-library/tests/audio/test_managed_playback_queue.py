@@ -298,6 +298,7 @@ def test_actual_same_size_rewrite_with_restored_mtime_revokes_cached_queue(proje
 
 
 def test_optional_queue_lookup_permission_is_not_an_empty_queue(project, monkeypatch):
+    from carr_library.ingest.restore import RestoreError
     _, _, store, paths = project
     real_lstat = type(store.path).lstat
     def denied(path, *args, **kwargs):
@@ -305,8 +306,10 @@ def test_optional_queue_lookup_permission_is_not_an_empty_queue(project, monkeyp
             raise PermissionError('Synthetic denied queue lookup')
         return real_lstat(path, *args, **kwargs)
     monkeypatch.setattr(type(store.path), 'lstat', denied)
-    with pytest.raises(PermissionError, match='denied'):
+    with pytest.raises(RestoreError, match='could not be inspected') as refused:
         module.inspect_queue(store.audio, store.project_id)
+    assert type(refused.value.__cause__) is PermissionError
+    assert str(refused.value.__cause__) == 'Synthetic denied queue lookup'
 
 
 def test_optional_queue_lookup_under_regular_file_is_not_absence(tmp_path):

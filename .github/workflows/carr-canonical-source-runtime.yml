@@ -182,6 +182,12 @@ jobs:
           & $env:CARR_PYTHON -I -B -c "import json,pathlib,sys,pythoncom,pywintypes,win32com.client; assert all(pathlib.Path(m.__file__).resolve().is_relative_to(pathlib.Path(sys.prefix).resolve()) for m in (pythoncom,pywintypes,win32com.client)); pythoncom.CoInitializeEx(pythoncom.COINIT_APARTMENTTHREADED); pythoncom.CoUninitialize(); print(json.dumps({'status':'PASS','pinned_pywin32_native_abi':'PASS','actual_office':'NOT_RUN'}))" | Tee-Object 'ci-results/word-runtime-abi.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      - name: Collect the exact repaired source test identities
+        timeout-minutes: 15
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/integration_collection.py --plan scripts/integration_collection_plan.json --output ci-results/integration-collection-repair.jsonl --jobs 3 2>&1 | Tee-Object 'ci-results/integration-collection-repair.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
       - name: Prove fixed PowerShell native classification before bundle work
         timeout-minutes: 4
         run: |

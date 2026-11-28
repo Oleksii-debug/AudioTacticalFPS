@@ -53,6 +53,9 @@ def test_preallocated_prepare_never_adopts_or_overwrites_existing_job(
         prepared_environment, kind):
     app, manifest, source, settings = prepared_environment()
     fixed = 'c' * 32
+    # Construct the foreign entry inside the deliberately lazy job namespace.
+    assert not app.root.exists()
+    app.root.mkdir()
     existing = app.root / fixed
     if kind == 'directory':
         existing.mkdir()

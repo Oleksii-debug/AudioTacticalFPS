@@ -73,13 +73,21 @@ def test_nested_and_overlapping_explicit_roots_are_not_repeated(tmp_path):
     assert all(page.examined_files <= 1 and page.scanned_entries <= 3 for page in pages)
 
 
-def test_no_recursive_scan_reports_subfolder_without_opening_it(tmp_path):
+def test_no_recursive_scan_reports_subfolder_without_opening_it(tmp_path, monkeypatch):
     root = tmp_path / 'selected'
     write(root / 'a.txt')
     write(root / 'nested/b.txt')
+    scandir = batch_scan.os.scandir
+    def selected_root_only(path):
+        assert Path(path) != root / 'nested', 'Nonrecursive scan opened the subfolder'
+        return scandir(path)
+    monkeypatch.setattr(batch_scan.os, 'scandir', selected_root_only)
     rows, _ = all_pages([root], recursive=False, max_entries=1)
-    assert [row['file'] for row in rows] == ['a.txt', 'nested']
-    assert rows[1]['state'] == 'rejected' and 'recursive' in rows[1]['message']
+    # The cursor binds native enumeration order; only each bounded page is sorted.
+    assert sorted(row['file'] for row in rows) == ['a.txt', 'nested']
+    by_name = {row['file']: row for row in rows}
+    assert by_name['a.txt']['state'] == 'queued'
+    assert by_name['nested']['state'] == 'rejected' and 'recursive' in by_name['nested']['message']
 
 
 def test_replaced_directory_refuses_old_position_without_opening_new_files(tmp_path, monkeypatch):

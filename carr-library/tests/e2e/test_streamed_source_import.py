@@ -184,12 +184,17 @@ def test_pdf_and_streamed_request_allowances_remain_separate(tmp_path):
 def test_sealed_profile_lookup_preserves_bounded_pdf_and_rejects_bare_large_text():
     from carr_library.ingest.streamed_text import catalog_profile
     from carr_library.catalog.streaming_pdf import MAX_PDF_BYTES
+    from carr_library.ingest.source_profiles import MAX_ORIGINAL_BYTES
     with sqlite3.connect(':memory:') as db:
-        # The existing PDF contract is independent of the streamed TXT tables.
+        # The historical file-backed PDF allowance still needs no profile tables.
         assert catalog_profile(db, 'a' * 64, 'application/pdf', 65 * 1024**2) is None
+        assert catalog_profile(db, 'a' * 64, 'application/pdf', MAX_PDF_BYTES) is None
         with pytest.raises(ValueError, match='format-specific'):
-            catalog_profile(db, 'a' * 64, 'application/pdf', MAX_PDF_BYTES + 1)
+            catalog_profile(db, 'a' * 64, 'application/pdf', MAX_ORIGINAL_BYTES + 1)
         db.execute('CREATE TABLE revision(id TEXT, asset TEXT, config TEXT)')
         db.execute('CREATE TABLE sealed(revision TEXT)')
-        with pytest.raises(ValueError, match='sealed streamed-text'):
+        # Explicit larger PDF and TXT admission requires an exact sealed profile.
+        with pytest.raises(ValueError, match='no exact sealed source profile'):
+            catalog_profile(db, 'a' * 64, 'application/pdf', MAX_PDF_BYTES + 1)
+        with pytest.raises(ValueError, match='no exact sealed source profile'):
             catalog_profile(db, 'a' * 64, 'text/plain', 65 * 1024**2)

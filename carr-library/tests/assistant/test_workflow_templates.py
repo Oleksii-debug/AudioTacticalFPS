@@ -574,6 +574,7 @@ def test_template_inventory_never_ignores_unrecognized_or_aliased_state(
 
 def test_denied_optional_template_root_is_not_treated_as_absent(environment, monkeypatch):
     from pathlib import Path
+    from carr_library.ingest.restore import RestoreError
     app, *_, service, _ = environment
     store = service.workflow_templates()
     original = Path.lstat
@@ -582,8 +583,10 @@ def test_denied_optional_template_root_is_not_treated_as_absent(environment, mon
             raise PermissionError('synthetic denied template namespace')
         return original(path, *args, **kwargs)
     monkeypatch.setattr(Path, 'lstat', denied)
-    with pytest.raises(PermissionError, match='denied'):
+    with pytest.raises(RestoreError, match='Backup state could not be inspected') as refused:
         store.list()
+    assert isinstance(refused.value.__cause__, PermissionError)
+    assert str(refused.value.__cause__) == 'synthetic denied template namespace'
     assert service.jobs() == ()
 
 

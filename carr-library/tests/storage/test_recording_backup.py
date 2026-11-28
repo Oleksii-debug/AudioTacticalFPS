@@ -21,6 +21,7 @@ from carr_library.audio.recording import (
     RecordingOptions, RecordingService, validate_recording_receipt, unverified_recording_files,
 )
 from carr_library.library_backup import restore_backup, verify_backup
+from carr_library.ingest.restore import RestoreError
 from carr_library.ui.recording_dialog import create_recording_project
 
 
@@ -81,7 +82,7 @@ def test_active_capture_guard_refuses_snapshot_without_misclassifying_worker(tmp
     service, _ = retained(app)
     target = tmp_path / 'backup'
     with FileLock(service.root / '.recording.lock', timeout=0):
-        with pytest.raises(RuntimeError, match='active'):
+        with pytest.raises(RestoreError, match=r'^A microphone recording or cleanup is active; retry the backup after it stops\.$'):
             app.backup(target)
     assert not (target / 'manifest.json').exists()
     digest = app.backup(tmp_path / 'idle-backup')

@@ -1,0 +1,51 @@
+{
+  "schema": "carr.canonical-observed-translation-and-scope-repair/1",
+  "status": "SOURCE_REPAIRED_REEXECUTION_REQUIRED",
+  "parent": "efcaeaa77535c9227f04185cf15d175661598fca",
+  "observed": [
+    {
+      "run": 46156904624,
+      "job": 141015453515,
+      "log_bytes": 2852404,
+      "log_sha256": "91f0904c75a053424e67b8d2e0a6094cb88b26a9e9e3f26dd143d0f8d7a0343c",
+      "failures": [
+        "Seven actual translation CLI cases raise NameError for sha256 in structured review.",
+        "The structured review digest refusal is correct PermissionError under the current lock; one new test expects an obsolete message.",
+        "The old document.convert pure saved-scope validation correctly refuses as ValueError before any adapter; one new shared typed-tool test assumed player.inspect PermissionError for both owners."
+      ]
+    },
+    {
+      "run": 46156904570,
+      "job": 141015453450,
+      "log_bytes": 917167,
+      "log_sha256": "b8b6d3c43605716b26c8a0ac0ad9c10fbaa773a01de18249b66d5e2e574bca67",
+      "failure": "The actual structured local CLI loopback also reaches the same undefined sha256."
+    }
+  ],
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/translation_cli.py",
+      "change": "Import hashlib.sha256 used by the exact structured review record; keep existing digest bytes, authority and CLI behavior."
+    },
+    {
+      "path": "carr-library/tests/assistant/test_translation_structure.py",
+      "change": "Require the exact current PermissionError message; keep no-vault/no-request/no-job-mutation assertions unchanged."
+    },
+    {
+      "path": "carr-library/tests/assistant/test_typed_local_tools.py",
+      "change": "Keep the two owners' existing exact error types distinct, require the derivative scope message, and explicitly retain source bytes/no output. Do not change product scope checks."
+    }
+  ],
+  "test_functions_and_parameter_lists_unchanged": true,
+  "changed_test_selectors": [
+    "tests/assistant/test_translation_structure.py",
+    "tests/assistant/test_typed_local_tools.py"
+  ],
+  "required_followup": "Actual finite collection of changed test blobs and exact runtime execution on the composed successor.",
+  "runtime_acceptance": "NOT_RUN",
+  "superseded_unlaunched_component": {
+    "commit": "5d11615afa5ea473a22dbc684afa24457c06523e",
+    "reason": "Independent peer review caught JS replacement-string suffix interpolation at the anchored regex. Rebuilt the exact single-line test edit from immutable efca using a callback. This component was never launched or moved onto a source ref.",
+    "repair": "Only the intended strict message regex differs; the complete inverse reconstructs the original test bytes, and every test definition is identical."
+  }
+}

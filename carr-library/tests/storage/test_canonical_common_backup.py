@@ -319,8 +319,9 @@ def test_distinct_canonical_progress_schema_is_exact_and_bounded(changes):
 
 @pytest.mark.parametrize('mode', ['off', 'beep', 'speech', 'beep_speech'])
 def test_canonical_progress_mapping_preserves_choices_without_admitting_voice(mode):
-    selected = decode_preferences(canonical_preferences(mode=mode, volume=100))
-    assert selected.mode == mode and selected.volume == 1 and selected.interval_seconds == 7
-    assert selected.background and selected.suppress_during_media
-    assert selected.muted == (mode in ('speech', 'beep_speech'))
-    assert selected.voice_id == selected.voice_language == selected.voice_fingerprint == ''
+    for muted in (False, True):
+        selected = decode_preferences(canonical_preferences(mode=mode, volume=100, muted=muted))
+        assert selected.mode == mode and selected.volume == 1 and selected.interval_seconds == 7
+        assert selected.background and selected.suppress_during_media
+        assert selected.muted is muted
+        assert selected.voice_id == selected.voice_language == selected.voice_fingerprint == ''

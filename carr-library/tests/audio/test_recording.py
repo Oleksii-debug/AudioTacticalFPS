@@ -459,7 +459,7 @@ def test_backup_rejects_unknown_recording_state_instead_of_omitting_it(tmp_path)
     service = RecordingService(app.root)
     unregistered = service.root / 'unknown-original.wav'
     unregistered.write_bytes(b'Original data without a supported retained identity')
-    with pytest.raises(ValueError, match='Unknown retained recording'):
+    with pytest.raises(ValueError, match=r'^The recording namespace contains an unregistered file\.$'):
         app.backup(tmp_path / 'refused-backup')
     assert not (tmp_path / 'refused-backup').exists()
     assert unregistered.read_bytes().startswith(b'Original data')
@@ -489,9 +489,13 @@ def test_backup_checks_copied_recording_against_its_receipt_before_publication(c
 
 
 @pytest.mark.parametrize('extension,size,message', [
-    ('wav', 2 * 1024**3 + 1, 'recording sidecar byte limit'),
-    ('json', 64 * 1024 + 1, 'recording sidecar byte limit'),
+    ('wav', 2 * 1024**3 + 1, '^Recording sidecar count or byte limit$'),
+    ('json', 64 * 1024 + 1, '^Recording sidecar count or byte limit$'),
     ('json', 0, 'invalid backup sidecar manifest entry'),
+], ids=[
+    'wav-2147483649-recording sidecar byte limit',
+    'json-65537-recording sidecar byte limit',
+    'json-0-invalid backup sidecar manifest entry',
 ])
 def test_recording_manifest_limits_fail_before_opening_payload_files(tmp_path, monkeypatch, extension, size, message):
     from carr_library import library_backup

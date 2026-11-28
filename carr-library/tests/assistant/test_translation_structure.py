@@ -153,7 +153,7 @@ def test_reviewed_job_digest_is_checked_under_current_job_lock_before_any_reques
     service, profile, vault, transport = ready
     identity = submit(service, profile, capture_text('Unchanged source.'))
     before = service.jobs.load(identity)
-    with pytest.raises(PermissionError, match='reviewed translation job'):
+    with pytest.raises(PermissionError, match=r'^The saved translation changed after review\. Inspect it before an explicit run\.$'):
         service.resume(identity, expected_job_sha256='0' * 64)
     assert not text_calls(transport) and service.jobs.load(identity) == before
     digest = sha256(canonical(before).encode('utf-8')).hexdigest()

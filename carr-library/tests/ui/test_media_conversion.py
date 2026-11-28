@@ -359,7 +359,8 @@ def test_installer_registers_one_shared_command_with_no_default_collision(monkey
         GetMenuLabel=lambda index: '&Tools', GetMenu=lambda index: menu), Bind=Mock())
     registered = []
     if installed:
-        def register(spec, item):
+        def register(spec, item, *, fallback_unassigned=False):
+            assert fallback_unassigned is False
             registry.register(spec)
             registry.validate(overrides)
             registered.append((spec, item))

@@ -1,0 +1,983 @@
+{
+  "schema": "carr.efca-native-adjacent-fixture-contract-repair/1",
+  "status": "SOURCE_REPAIRS_NOT_EXECUTED",
+  "date_utc": "2026-11-28",
+  "parent": {
+    "commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+    "tree": "a58d732c7170eadb9ad3d665763a78fd67a64048"
+  },
+  "actual_completed_failed_jobs": {
+    "portable": {
+      "run_id": 46156904624,
+      "job_id": 141015453515,
+      "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
+      "job_status": "completed",
+      "job_conclusion": "failure",
+      "started_at": "2026-11-28T14:57:38Z",
+      "completed_at": "2026-11-28T15:01:13Z",
+      "log": {
+        "decoded_characters": 2851096,
+        "utf8_bytes": 2852404,
+        "sha256": "91f0904c75a053424e67b8d2e0a6094cb88b26a9e9e3f26dd143d0f8d7a0343c"
+      },
+      "artifact": {
+        "id": 15268655924,
+        "name": "portable-shared-efcaeaa77535c9227f04185cf15d175661598fca",
+        "size_bytes": 537363,
+        "sha256": "cdd567e70c61d226f605ee36e7176a36c38cb34c771b75bc938398509fbf3a5c",
+        "uploader_digest_match": true,
+        "uploader_id_size_match": true,
+        "zip_read": "NOT_RUN"
+      }
+    },
+    "v3": {
+      "run_id": 46156904570,
+      "job_id": 141015453450,
+      "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
+      "job_status": "completed",
+      "job_conclusion": "failure",
+      "started_at": "2026-11-28T14:58:37Z",
+      "completed_at": "2026-11-28T15:00:50Z",
+      "log": {
+        "decoded_characters": 915951,
+        "utf8_bytes": 917167,
+        "sha256": "b8b6d3c43605716b26c8a0ac0ad9c10fbaa773a01de18249b66d5e2e574bca67"
+      },
+      "artifact": {
+        "id": 15268306273,
+        "name": "carr-v3-contracts-ubuntu-24.04-efcaeaa77535c9227f04185cf15d175661598fca-1",
+        "size_bytes": 433930,
+        "sha256": "6a29e093c5c684a88b7d7eb546e076f6a05cd5b1c0013974dd9bf6d7a455e8d7",
+        "uploader_digest_match": true,
+        "uploader_id_size_match": true,
+        "zip_read": "NOT_RUN"
+      }
+    }
+  },
+  "selected_failure_summary_rows": [
+    {
+      "lane": "portable",
+      "line": 12107,
+      "text": "FAILED tests/spelling/test_component.py::test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-17] - AssertionError: assert (18 == 17)"
+    },
+    {
+      "lane": "portable",
+      "line": 12109,
+      "text": "FAILED tests/spelling/test_component.py::test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic-53] - AssertionError: assert (54 == 53)"
+    },
+    {
+      "lane": "portable",
+      "line": 18068,
+      "text": "FAILED tests/search/test_source_pagination.py::test_strict_cursor_shape_and_current_authorization - AssertionError: Regex pattern did not match."
+    },
+    {
+      "lane": "portable",
+      "line": 18239,
+      "text": "FAILED tests/e2e/test_search_pages_cli.py::test_cli_continuation_refuses_changed_query_without_partial_json - assert 'start a new search' in 'research library: the search continuation belongs to another query, scope or data folder.\\n'"
+    },
+    {
+      "lane": "portable",
+      "line": 24646,
+      "text": "FAILED tests/assistant/test_workflow_templates.py::test_denied_optional_template_root_is_not_treated_as_absent - carr_library.ingest.restore.RestoreError: Backup state could not be inspected; retry when its registered paths are accessible."
+    },
+    {
+      "lane": "v3",
+      "line": 1260,
+      "text": "FAILED tests/e2e/test_source_file.py::test_cancel_after_copy_verification_removes_only_the_new_copy - TypeError: test_cancel_after_copy_verification_removes_only_the_new_copy.<locals>.cancel_after_check() got an unexpected keyword argument 'cancelled'"
+    },
+    {
+      "lane": "v3",
+      "line": 2382,
+      "text": "FAILED tests/assistant/test_workflow_templates.py::test_denied_optional_template_root_is_not_treated_as_absent - carr_library.ingest.restore.RestoreError: Backup state could not be inspected; retry when its registered paths are accessible."
+    },
+    {
+      "lane": "v3",
+      "line": 5600,
+      "text": "FAILED tests/e2e/test_source_file.py::test_cancel_after_copy_verification_removes_only_the_new_copy - TypeError: test_cancel_after_copy_verification_removes_only_the_new_copy.<locals>.cancel_after_check() got an unexpected keyword argument 'cancelled'"
+    },
+    {
+      "lane": "v3",
+      "line": 6726,
+      "text": "FAILED tests/assistant/test_workflow_templates.py::test_denied_optional_template_root_is_not_treated_as_absent - carr_library.ingest.restore.RestoreError: Backup state could not be inspected; retry when its registered paths are accessible."
+    }
+  ],
+  "selected_module_verdicts": {
+    "portable": [
+      "FAIL: tests/spelling/test_component.py: junit_passed=9, failed=2, skipped=0, pytest_exit=1",
+      "FAIL: tests/search/test_source_pagination.py: junit_passed=19, failed=1, skipped=0, pytest_exit=1",
+      "FAIL: tests/e2e/test_search_pages_cli.py: junit_passed=7, failed=1, skipped=0, pytest_exit=1",
+      "FAIL: tests/assistant/test_workflow_templates.py: junit_passed=46, failed=11, skipped=0, pytest_exit=1"
+    ],
+    "v3": [
+      "FAIL: tests/e2e/test_source_file.py: junit_passed=24, failed=1, skipped=0, pytest_exit=1",
+      "FAIL: tests/assistant/test_workflow_templates.py: junit_passed=46, failed=11, skipped=0, pytest_exit=1",
+      "FAIL: tests/e2e/test_source_file.py: junit_passed=24, failed=1, skipped=0, pytest_exit=1",
+      "FAIL: tests/assistant/test_workflow_templates.py: junit_passed=46, failed=11, skipped=0, pytest_exit=1"
+    ]
+  },
+  "diagnosis": [
+    {
+      "case": "spelling profile Windows and semantic parameter cases",
+      "observed": "18 != 17 and 54 != 53 at the exact component-count assertion",
+      "contract": "The selected current Windows and semantic lock/SBOM pairs contain exactly 18 and 54 identical name/version entries; the optional code-only spelling package remains absent from both base profiles.",
+      "repair": "Update only the two expected base counts; retain complete original components/dependencies, append-one semantics and byte-exact unchanged base-file assertions."
+    },
+    {
+      "case": "test_cancel_after_copy_verification_removes_only_the_new_copy",
+      "observed": "The test spy rejects cancelled= before the actual _view_matches verifier can run.",
+      "contract": "_view_matches has an explicit keyword-only cancelled parameter; the normal source fixture forwards the same Event.is_set predicate into the verified private-copy read.",
+      "repair": "Forward the keyword to the unchanged real verifier, require its exact callback and a true verification result, then set the same Event; retain InterruptedError and private-copy cleanup/source-byte checks."
+    },
+    {
+      "case": "test_strict_cursor_shape_and_current_authorization",
+      "observed": "After archival the continuation was rejected by query/scope binding, before the expected archive admission error.",
+      "contract": "The cursor includes limit in its bound policy. It was created with limit=1 but resumed with the default 100; matching policy reaches the unchanged LibraryApp.read authorization which refuses archived libraries.",
+      "repair": "Pass the original limit=1 on the archived resume; retain the original archived error assertion and strict malformed-cursor case."
+    },
+    {
+      "case": "test_cli_continuation_refuses_changed_query_without_partial_json",
+      "observed": "CLI correctly exits 1 with no stdout, reporting the existing query/scope/data-folder continuation error instead of the incoming fixture's different wording.",
+      "contract": "The selected current decode_cursor intentionally rejects a changed bound query. Exact CLI formatting is Research Library plus that current message; the original query can still resume its retained next result.",
+      "repair": "Preserve limit=1 so query is the changed input; assert the exact current diagnostic, retain no partial JSON, exit 1/no traceback and the original successful retry/quote assertions."
+    },
+    {
+      "case": "test_denied_optional_template_root_is_not_treated_as_absent",
+      "observed": "The intentional optional_present boundary raises RestoreError from the synthetic PermissionError; it does not report an empty template collection.",
+      "contract": "Current state_paths delegates inaccessible-name handling to the single typed backup_files.optional_present boundary, which preserves the original OSError as __cause__.",
+      "repair": "Require RestoreError and the exact PermissionError cause/text; retain the denied-root fixture and no-job-creation assertion. No broader exception catch is introduced."
+    }
+  ],
+  "source_contract_bindings": [
+    {
+      "path": "carr-library/src/carr_library/reader/source_file.py",
+      "blob": "8c5c85ef6357904845dc68b9e5be9c4731d09b68",
+      "sha256": "c1c5db3b6d364e387479e31ce1edba311e92df1253f1e98e934fb5d04111f1a4"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "blob": "826678774cd1a48a10e6857db361e439afafeaef",
+      "sha256": "00df3aad77ff559f8ab684a10e25653429a49d640fa9b3462ee84623f664ffb4"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/federated.py",
+      "blob": "4a5038f5a12ce9e6deafab5192132503975d1634",
+      "sha256": "e9b560004ccedce72827cd5c9703549b49284cc9ecd32bd4d80e54377101bd7a"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/templates.py",
+      "blob": "34401f52859f3898406d1ee87db9e5664e65ffc8",
+      "sha256": "ed4c71b7387c12d32904185f86ff1c0478a49c2e74afdeb8d72c3301eac68ed8"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_files.py",
+      "blob": "64ff4a8d576383359832a4066151e66d40778429",
+      "sha256": "bd234637ea06b71136e24c70881edfb2e5eff982aa8502cedd297e69db1665cf"
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "blob": "9e29ea98f8d280f86de78948de002e5593c4850c",
+      "sha256": "4e49bacae7e7b805d5f9219ca4baeb14b413786c3db787d5aba4ab72a48397c5"
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "blob": "6cb188cd11872ef00e7d62f922d78f172517a2af",
+      "sha256": "5df3812eb83eaa2b3bb168442cd5d77c2f2ca232919565150ff2d5da15ac5eb1"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "blob": "96b9a0d1bbf2cdbf981c579065bb815f6c72adea",
+      "sha256": "afe1ca05432eecb877702b3b71948944702004b014e1c8ce69e1ce9d3aa00b9b"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "blob": "84d9bf13dd2998517d99d5add029fe8990da7f4d",
+      "sha256": "16408b034b545a020fe2d880bad95eff2193c53eb3897d0565bc2ee0ada22e55"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "950f5a9ed9082eee456d539ea4f5904ca4d3ff54",
+      "sha256": "0287e9a0c5b3ef572e2d332960dfe1377bf8d746a04b5d6ad4ccc0fb11942e06"
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "blob": "91ab4da9130032745e5f51a7134b2e0986247a7c",
+      "sha256": "fc70031f603c82146940235e646ff8834848c5276daddf881b080111ceba37a8"
+    }
+  ],
+  "profile_verification": [
+    {
+      "prefix": "windows",
+      "lock_blob": "9e29ea98f8d280f86de78948de002e5593c4850c",
+      "sbom_blob": "6cb188cd11872ef00e7d62f922d78f172517a2af",
+      "pins": {
+        "defusedxml": "0.7.1",
+        "filelock": "3.29.0",
+        "lxml": "6.1.3",
+        "numpy": "2.4.6",
+        "pillow": "13.0.0",
+        "platformdirs": "4.10.0",
+        "pypdf": "7.1.1",
+        "pypdfium2": "5.13.0",
+        "python-docx": "1.2.0",
+        "typing-extensions": "4.16.0",
+        "wxpython": "4.2.4",
+        "bibtexparser": "2.1.0",
+        "pylatexenc": "2.11",
+        "quickjs-ng": "0.18.0.2",
+        "cryptography": "50.0.2",
+        "cffi": "2.1.1",
+        "pycparser": "3.12",
+        "pywin32": "312"
+      },
+      "components": {
+        "defusedxml": "0.7.1",
+        "filelock": "3.29.0",
+        "lxml": "6.1.3",
+        "numpy": "2.4.6",
+        "pillow": "13.0.0",
+        "platformdirs": "4.10.0",
+        "pypdf": "7.1.1",
+        "pypdfium2": "5.13.0",
+        "python-docx": "1.2.0",
+        "typing-extensions": "4.16.0",
+        "wxpython": "4.2.4",
+        "bibtexparser": "2.1.0",
+        "pylatexenc": "2.11",
+        "quickjs-ng": "0.18.0.2",
+        "cffi": "2.1.1",
+        "cryptography": "50.0.2",
+        "pycparser": "3.12",
+        "pywin32": "312"
+      },
+      "pin_count": 18,
+      "component_count": 18,
+      "same": true
+    },
+    {
+      "prefix": "windows-semantic",
+      "lock_blob": "96b9a0d1bbf2cdbf981c579065bb815f6c72adea",
+      "sbom_blob": "84d9bf13dd2998517d99d5add029fe8990da7f4d",
+      "pins": {
+        "defusedxml": "0.7.1",
+        "annotated-doc": "0.0.7",
+        "annotated-types": "0.8.0",
+        "anyio": "4.16.0",
+        "certifi": "2026.11.20",
+        "charset-normalizer": "3.5.3",
+        "colorama": "0.4.6",
+        "fastembed": "0.9.1",
+        "filelock": "3.29.0",
+        "flatbuffers": "25.12.19",
+        "fsspec": "2026.9.0",
+        "h11": "0.16.0",
+        "hf-xet": "1.8.0",
+        "httpcore": "1.0.9",
+        "httpx": "0.28.1",
+        "huggingface-hub": "1.16.1",
+        "idna": "3.20",
+        "loguru": "0.7.3",
+        "lxml": "6.1.3",
+        "markdown-it-py": "4.3.0",
+        "mdurl": "0.1.2",
+        "mmh3": "5.3.1",
+        "numpy": "2.3.5",
+        "onnxruntime": "1.32.0",
+        "packaging": "26.4",
+        "pillow": "13.0.0",
+        "platformdirs": "4.10.0",
+        "protobuf": "7.36.2",
+        "py-rust-stemmers": "0.1.8",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "pygments": "2.21.0",
+        "pypdf": "7.1.1",
+        "pypdfium2": "5.13.0",
+        "python-docx": "1.2.0",
+        "pyyaml": "6.0.4",
+        "requests": "2.34.2",
+        "rich": "15.0.0",
+        "shellingham": "1.5.4",
+        "tokenizers": "0.23.3",
+        "tqdm": "4.70.1",
+        "typer": "0.29.3",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.5",
+        "urllib3": "2.8.0",
+        "win32-setctime": "1.2.1",
+        "wxpython": "4.2.4",
+        "bibtexparser": "2.1.0",
+        "pylatexenc": "2.11",
+        "quickjs-ng": "0.18.0.2",
+        "cryptography": "50.0.2",
+        "cffi": "2.1.1",
+        "pycparser": "3.12",
+        "pywin32": "312"
+      },
+      "components": {
+        "annotated-doc": "0.0.7",
+        "annotated-types": "0.8.0",
+        "anyio": "4.16.0",
+        "certifi": "2026.11.20",
+        "charset-normalizer": "3.5.3",
+        "colorama": "0.4.6",
+        "defusedxml": "0.7.1",
+        "fastembed": "0.9.1",
+        "filelock": "3.29.0",
+        "flatbuffers": "25.12.19",
+        "fsspec": "2026.9.0",
+        "h11": "0.16.0",
+        "hf-xet": "1.8.0",
+        "httpcore": "1.0.9",
+        "httpx": "0.28.1",
+        "huggingface-hub": "1.16.1",
+        "idna": "3.20",
+        "loguru": "0.7.3",
+        "lxml": "6.1.3",
+        "markdown-it-py": "4.3.0",
+        "mdurl": "0.1.2",
+        "mmh3": "5.3.1",
+        "numpy": "2.3.5",
+        "onnxruntime": "1.32.0",
+        "packaging": "26.4",
+        "pillow": "13.0.0",
+        "platformdirs": "4.10.0",
+        "protobuf": "7.36.2",
+        "py-rust-stemmers": "0.1.8",
+        "pydantic": "2.14.4",
+        "pydantic-core": "2.50.5",
+        "pygments": "2.21.0",
+        "pypdf": "7.1.1",
+        "pypdfium2": "5.13.0",
+        "python-docx": "1.2.0",
+        "pyyaml": "6.0.4",
+        "requests": "2.34.2",
+        "rich": "15.0.0",
+        "shellingham": "1.5.4",
+        "tokenizers": "0.23.3",
+        "tqdm": "4.70.1",
+        "typer": "0.29.3",
+        "typing-extensions": "4.16.0",
+        "typing-inspection": "0.4.5",
+        "urllib3": "2.8.0",
+        "win32-setctime": "1.2.1",
+        "wxpython": "4.2.4",
+        "bibtexparser": "2.1.0",
+        "pylatexenc": "2.11",
+        "quickjs-ng": "0.18.0.2",
+        "cffi": "2.1.1",
+        "cryptography": "50.0.2",
+        "pycparser": "3.12",
+        "pywin32": "312"
+      },
+      "pin_count": 54,
+      "component_count": 54,
+      "same": true
+    }
+  ],
+  "changes": [
+    {
+      "path": "carr-library/tests/spelling/test_component.py",
+      "old_blob": "e46012b79410e5c17ca7f6e882b259da9ea36a5e",
+      "new_blob": "04ca210563536ba976a3e8fc85dafa1b6a0a3c60",
+      "old_sha256": "e60e5a217d383526eb0b3a5a16459d0440ba5f8305992d5844548c92feedeabf",
+      "new_sha256": "9ce92bdbb819b5cab5784112392ac7e5e798e52a94be98478777aaca2562e214",
+      "edits": [
+        {
+          "before": "@pytest.mark.parametrize('prefix,count', [('windows', 17), ('windows-semantic', 53)])",
+          "after": "@pytest.mark.parametrize('prefix,count', [('windows', 18), ('windows-semantic', 54)])"
+        }
+      ],
+      "diff": {
+        "added": 1,
+        "removed": 1,
+        "hunks": [
+          [
+            {
+              "kind": " ",
+              "old": 124,
+              "new": 124,
+              "text": "        output / 'install.lock').read_text(encoding='utf-8')"
+            },
+            {
+              "kind": " ",
+              "old": 125,
+              "new": 125,
+              "text": ""
+            },
+            {
+              "kind": " ",
+              "old": 126,
+              "new": 126,
+              "text": ""
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 127,
+              "text": "@pytest.mark.parametrize('prefix,count', [('windows', 18), ('windows-semantic', 54)])"
+            },
+            {
+              "kind": "-",
+              "old": 127,
+              "new": null,
+              "text": "@pytest.mark.parametrize('prefix,count', [('windows', 17), ('windows-semantic', 53)])"
+            },
+            {
+              "kind": " ",
+              "old": 128,
+              "new": 128,
+              "text": "def test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended("
+            },
+            {
+              "kind": " ",
+              "old": 129,
+              "new": 129,
+              "text": "        prepared_code_wheel, prefix, count):"
+            },
+            {
+              "kind": " ",
+              "old": 130,
+              "new": 130,
+              "text": "    builder, _, _ = packaging_modules()"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "path": "carr-library/tests/e2e/test_source_file.py",
+      "old_blob": "102fabc29155d05800f95d305570dcb766aed601",
+      "new_blob": "e91a31401010249ca699a30edea3168486cf9709",
+      "old_sha256": "64e3fb1cc7b75f2fab8ffad344b14d2e8239b36a589419dd26f9810e325f19a5",
+      "new_sha256": "c9cadb164885203df3a720121639c82dc18ae0ba97c9163e0359ff99e497125c",
+      "edits": [
+        {
+          "before": "    def cancel_after_check(*args):\n        result = check(*args)\n        cancelled.set()\n",
+          "after": "    def cancel_after_check(*args, **kwargs):\n        assert set(kwargs) == {'cancelled'}\n        assert kwargs['cancelled'] == cancelled.is_set\n        result = check(*args, **kwargs)\n        assert result is True\n        cancelled.set()\n"
+        }
+      ],
+      "diff": {
+        "added": 5,
+        "removed": 2,
+        "hunks": [
+          [
+            {
+              "kind": " ",
+              "old": 156,
+              "new": 156,
+              "text": "    app,workspace,_,_,imported,hit,raw = source"
+            },
+            {
+              "kind": " ",
+              "old": 157,
+              "new": 157,
+              "text": "    cancelled = Event()"
+            },
+            {
+              "kind": " ",
+              "old": 158,
+              "new": 158,
+              "text": "    check = source_file._view_matches"
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 159,
+              "text": "    def cancel_after_check(*args, **kwargs):"
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 160,
+              "text": "        assert set(kwargs) == {'cancelled'}"
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 161,
+              "text": "        assert kwargs['cancelled'] == cancelled.is_set"
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 162,
+              "text": "        result = check(*args, **kwargs)"
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 163,
+              "text": "        assert result is True"
+            },
+            {
+              "kind": "-",
+              "old": 159,
+              "new": null,
+              "text": "    def cancel_after_check(*args):"
+            },
+            {
+              "kind": "-",
+              "old": 160,
+              "new": null,
+              "text": "        result = check(*args)"
+            },
+            {
+              "kind": " ",
+              "old": 161,
+              "new": 164,
+              "text": "        cancelled.set()"
+            },
+            {
+              "kind": " ",
+              "old": 162,
+              "new": 165,
+              "text": "        return result"
+            },
+            {
+              "kind": " ",
+              "old": 163,
+              "new": 166,
+              "text": "    monkeypatch.setattr(source_file,'_view_matches',cancel_after_check)"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "path": "carr-library/tests/search/test_source_pagination.py",
+      "old_blob": "83d12a36cefcbfe2fc86b3ca28bc88c0fbe5a69b",
+      "new_blob": "00d99d9d2c2171032ce92b7fdf52dc1afe5933a0",
+      "old_sha256": "b985c2bf3cf92c2413aa621b89a62b3e891b3d70184097f5f06ff7f2b632fea9",
+      "new_sha256": "ec7881de8a657660bfa398955c63cb3386af343cf3630b2ff6e79eb4b8cd3a2f",
+      "edits": [
+        {
+          "before": "    with pytest.raises(ValueError, match='archived'):\n        app.search_page(workspace, 'Railway', cursor=first.next_cursor)\n",
+          "after": "    with pytest.raises(ValueError, match='archived'):\n        app.search_page(workspace, 'Railway', limit=1, cursor=first.next_cursor)\n"
+        }
+      ],
+      "diff": {
+        "added": 1,
+        "removed": 1,
+        "hunks": [
+          [
+            {
+              "kind": " ",
+              "old": 193,
+              "new": 193,
+              "text": "            value['kind'], value['binding'], value['state']))"
+            },
+            {
+              "kind": " ",
+              "old": 194,
+              "new": 194,
+              "text": "    app.archive_workspace(workspace)"
+            },
+            {
+              "kind": " ",
+              "old": 195,
+              "new": 195,
+              "text": "    with pytest.raises(ValueError, match='archived'):"
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 196,
+              "text": "        app.search_page(workspace, 'Railway', limit=1, cursor=first.next_cursor)"
+            },
+            {
+              "kind": "-",
+              "old": 196,
+              "new": null,
+              "text": "        app.search_page(workspace, 'Railway', cursor=first.next_cursor)"
+            },
+            {
+              "kind": " ",
+              "old": 197,
+              "new": 197,
+              "text": ""
+            },
+            {
+              "kind": " ",
+              "old": 198,
+              "new": 198,
+              "text": ""
+            },
+            {
+              "kind": " ",
+              "old": 199,
+              "new": 199,
+              "text": "def test_presentation_deduplicates_adjacent_page_boundary(app):"
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "path": "carr-library/tests/e2e/test_search_pages_cli.py",
+      "old_blob": "4047bdcaf3646e1d1e69e29fe8a0cf5fc7c331da",
+      "new_blob": "c8ed1d9f53c444b337f60fe359a789236d326111",
+      "old_sha256": "b59f276415dfcfea742811a61d9f93fbca4a85d7a41a924cfe0adbf688d9005f",
+      "new_sha256": "0ffe62786cf25749bb873edf9c20bd4dfdcd4e3aaacf87e689e5662d00295d5b",
+      "edits": [
+        {
+          "before": "    refused = invoke(app.root, '--search', 'different', '--workspace', workspace,\n        '--search-cursor', first['next_cursor'], expected=1)\n    assert not refused.stdout.strip()\n    assert 'start a new search' in refused.stderr.lower()\n",
+          "after": "    refused = invoke(app.root, '--search', 'different', '--workspace', workspace,\n        '--limit-per-library', '1', '--search-cursor', first['next_cursor'], expected=1)\n    assert not refused.stdout.strip()\n    assert refused.stderr.strip() == (\n        'Research Library: The search continuation belongs to another query, scope or data folder.')\n"
+        }
+      ],
+      "diff": {
+        "added": 3,
+        "removed": 2,
+        "hunks": [
+          [
+            {
+              "kind": " ",
+              "old": 132,
+              "new": 132,
+              "text": "    first = run_page(app, [workspace], limit_per_library=1)"
+            },
+            {
+              "kind": " ",
+              "old": 133,
+              "new": 133,
+              "text": "    assert first['next_cursor']"
+            },
+            {
+              "kind": " ",
+              "old": 134,
+              "new": 134,
+              "text": "    refused = invoke(app.root, '--search', 'different', '--workspace', workspace,"
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 135,
+              "text": "        '--limit-per-library', '1', '--search-cursor', first['next_cursor'], expected=1)"
+            },
+            {
+              "kind": "-",
+              "old": 135,
+              "new": null,
+              "text": "        '--search-cursor', first['next_cursor'], expected=1)"
+            },
+            {
+              "kind": " ",
+              "old": 136,
+              "new": 136,
+              "text": "    assert not refused.stdout.strip()"
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 137,
+              "text": "    assert refused.stderr.strip() == ("
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 138,
+              "text": "        'Research Library: The search continuation belongs to another query, scope or data folder.')"
+            },
+            {
+              "kind": "-",
+              "old": 137,
+              "new": null,
+              "text": "    assert 'start a new search' in refused.stderr.lower()"
+            },
+            {
+              "kind": " ",
+              "old": 138,
+              "new": 139,
+              "text": "    retried = run_page(app, [workspace], cursor=first['next_cursor'], limit_per_library=1)"
+            },
+            {
+              "kind": " ",
+              "old": 139,
+              "new": 140,
+              "text": "    assert retried['libraries'][0]['results'][0]['quote'] == 'Railway second.'"
+            },
+            {
+              "kind": " ",
+              "old": 140,
+              "new": 141,
+              "text": ""
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "path": "carr-library/tests/assistant/test_workflow_templates.py",
+      "old_blob": "c1962a0988c012a36922e6155f62806d60b15c52",
+      "new_blob": "6ce5593df25f067b7fb841b95f9459f3a17ce0a5",
+      "old_sha256": "400f30fedfd4e2d96315a0f6304fb0734e4f6d1448c5f7a37231cb8eec72b7be",
+      "new_sha256": "01724330ba0dfef490334046445fde047e71648b5a5b320893c245a30213eb61",
+      "edits": [
+        {
+          "before": "def test_denied_optional_template_root_is_not_treated_as_absent(environment, monkeypatch):\n    from pathlib import Path\n",
+          "after": "def test_denied_optional_template_root_is_not_treated_as_absent(environment, monkeypatch):\n    from pathlib import Path\n    from carr_library.ingest.restore import RestoreError\n"
+        },
+        {
+          "before": "    with pytest.raises(PermissionError, match='denied'):\n        store.list()\n    assert service.jobs() == ()\n",
+          "after": "    with pytest.raises(RestoreError, match='Backup state could not be inspected') as refused:\n        store.list()\n    assert isinstance(refused.value.__cause__, PermissionError)\n    assert str(refused.value.__cause__) == 'synthetic denied template namespace'\n    assert service.jobs() == ()\n"
+        }
+      ],
+      "diff": {
+        "added": 4,
+        "removed": 1,
+        "hunks": [
+          [
+            {
+              "kind": " ",
+              "old": 574,
+              "new": 574,
+              "text": ""
+            },
+            {
+              "kind": " ",
+              "old": 575,
+              "new": 575,
+              "text": "def test_denied_optional_template_root_is_not_treated_as_absent(environment, monkeypatch):"
+            },
+            {
+              "kind": " ",
+              "old": 576,
+              "new": 576,
+              "text": "    from pathlib import Path"
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 577,
+              "text": "    from carr_library.ingest.restore import RestoreError"
+            },
+            {
+              "kind": " ",
+              "old": 577,
+              "new": 578,
+              "text": "    app, *_, service, _ = environment"
+            },
+            {
+              "kind": " ",
+              "old": 578,
+              "new": 579,
+              "text": "    store = service.workflow_templates()"
+            },
+            {
+              "kind": " ",
+              "old": 579,
+              "new": 580,
+              "text": "    original = Path.lstat"
+            }
+          ],
+          [
+            {
+              "kind": " ",
+              "old": 582,
+              "new": 583,
+              "text": "            raise PermissionError('synthetic denied template namespace')"
+            },
+            {
+              "kind": " ",
+              "old": 583,
+              "new": 584,
+              "text": "        return original(path, *args, **kwargs)"
+            },
+            {
+              "kind": " ",
+              "old": 584,
+              "new": 585,
+              "text": "    monkeypatch.setattr(Path, 'lstat', denied)"
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 586,
+              "text": "    with pytest.raises(RestoreError, match='Backup state could not be inspected') as refused:"
+            },
+            {
+              "kind": "-",
+              "old": 585,
+              "new": null,
+              "text": "    with pytest.raises(PermissionError, match='denied'):"
+            },
+            {
+              "kind": " ",
+              "old": 586,
+              "new": 587,
+              "text": "        store.list()"
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 588,
+              "text": "    assert isinstance(refused.value.__cause__, PermissionError)"
+            },
+            {
+              "kind": "+",
+              "old": null,
+              "new": 589,
+              "text": "    assert str(refused.value.__cause__) == 'synthetic denied template namespace'"
+            },
+            {
+              "kind": " ",
+              "old": 587,
+              "new": 590,
+              "text": "    assert service.jobs() == ()"
+            },
+            {
+              "kind": " ",
+              "old": 588,
+              "new": 591,
+              "text": ""
+            },
+            {
+              "kind": " ",
+              "old": 589,
+              "new": 592,
+              "text": ""
+            }
+          ]
+        ]
+      }
+    }
+  ],
+  "retained_collection": {
+    "source_oracle": {
+      "path": "carr-library/scripts/v3_acceptance_oracles.json",
+      "blob": "5e310a4a3ce5636762dc163b58447f22e7214576"
+    },
+    "modules": [
+      {
+        "module": "tests.spelling.test_component",
+        "functions": {
+          "test_installed_backend_preserves_all_upstream_python_and_has_no_dictionary_payload": 1,
+          "test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract": 4,
+          "test_optional_builder_refuses_wrong_input_before_creating_output": 1,
+          "test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs": 1,
+          "test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended": 2,
+          "test_repack_refuses_unreviewed_input_without_creating_an_output": 1,
+          "test_source_lock_and_runtime_manifest_pin_the_same_derived_component": 1
+        },
+        "total": 11,
+        "function_definitions": 7,
+        "function_definitions_unchanged": true
+      },
+      {
+        "module": "tests.e2e.test_source_file",
+        "functions": {
+          "test_archived_bound_topic_is_rechecked_before_native_launch": 1,
+          "test_authority_is_rechecked_between_preparation_and_launch": 3,
+          "test_cancel_after_copy_verification_removes_only_the_new_copy": 1,
+          "test_cancel_before_preparation_creates_no_viewing_copy": 1,
+          "test_cancellation_is_rechecked_at_the_native_launch_boundary": 1,
+          "test_changed_view_copy_is_rejected_at_native_launch": 3,
+          "test_docx_copy_retains_format_and_is_not_citation_approval": 1,
+          "test_exact_retained_original_is_opened_as_a_separate_private_copy": 1,
+          "test_foreign_scope_or_stale_selection_rejected_before_reading_assets": 1,
+          "test_invalid_retained_source_is_never_launched": 6,
+          "test_launcher_failure_is_readable_and_keeps_source_unchanged": 1,
+          "test_metadata_change_preserves_selected_historical_source": 1,
+          "test_pdf_preview_can_open_original_without_granting_review": 1,
+          "test_view_directory_symlink_is_rejected": 1,
+          "test_viewer_edits_never_change_the_original_and_are_not_overwritten": 2
+        },
+        "total": 25,
+        "function_definitions": 15,
+        "function_definitions_unchanged": true
+      },
+      {
+        "module": "tests.search.test_source_pagination",
+        "functions": {
+          "test_cancelled_page_preserves_previous_selection_and_cursor_retry": 1,
+          "test_catalog_only_edition_is_allowed_without_an_active_source_revision": 1,
+          "test_changed_original_is_a_hard_integrity_error": 1,
+          "test_character_budget_does_not_load_next_oversized_source": 1,
+          "test_cursor_cannot_rebind_scope_or_silently_mix_catalog_versions": 5,
+          "test_empty_candidate_windows_are_not_reported_as_exhaustion": 6,
+          "test_mismatched_active_asset_is_not_silently_filtered_from_complete_search": 1,
+          "test_one_source_more_than_one_hundred_matches_and_reopen": 1,
+          "test_presentation_deduplicates_adjacent_page_boundary": 1,
+          "test_real_601_edition_catalog_all_results_reachable_and_exact": 1,
+          "test_strict_cursor_shape_and_current_authorization": 1
+        },
+        "total": 20,
+        "function_definitions": 11,
+        "function_definitions_unchanged": true
+      },
+      {
+        "module": "tests.e2e.test_search_pages_cli",
+        "functions": {
+          "test_cli_continuation_refuses_changed_query_without_partial_json": 1,
+          "test_cli_empty_window_is_continuable_and_never_false_completion": 1,
+          "test_cli_pages_all_twenty_five_explicitly_selected_libraries": 1,
+          "test_isolated_cli_reopens_and_reaches_every_retained_source_segment": 1,
+          "test_paging_flags_without_search_create_no_library": 4
+        },
+        "total": 8,
+        "function_definitions": 5,
+        "function_definitions_unchanged": true
+      },
+      {
+        "module": "tests.assistant.test_workflow_templates",
+        "functions": {
+          "test_batch_expands_only_selected_typed_steps_in_reviewed_order": 1,
+          "test_cancellation_after_inventory_refuses_a_real_state_write": 1,
+          "test_cancelled_template_snapshot_does_not_publish_completion": 1,
+          "test_collection_budget_counts_real_file_bytes_and_record_count": 1,
+          "test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_locks": 1,
+          "test_complete_backup_restores_inert_templates_without_inspecting_literal_paths": 1,
+          "test_create_only_racing_same_bytes_remain_another_publishers_change": 1,
+          "test_denied_optional_template_root_is_not_treated_as_absent": 1,
+          "test_draft_budget_is_checked_before_building_the_complete_expansion": 1,
+          "test_exact_legacy_template_native_lock_prevents_concurrent_publication_or_snapshot": 2,
+          "test_existing_native_guards_refuse_template_publication": 2,
+          "test_export_import_creates_new_identity_without_saved_scope": 1,
+          "test_import_rejects_authority_or_invalid_shape_before_saving": 10,
+          "test_import_uses_shared_strict_json_parser": 4,
+          "test_loaded_workflow_requires_fresh_preview_and_separate_actual_run": 1,
+          "test_manifest_keeps_independent_template_and_existing_job_budgets": 3,
+          "test_name_collision_cannot_overwrite_another_template": 1,
+          "test_native_guard_release_failure_keeps_exact_committed_receipt": 2,
+          "test_only_exact_private_uncommitted_scratch_is_excluded": 1,
+          "test_post_commit_directory_sync_failure_preserves_exact_change_receipt": 2,
+          "test_reading_empty_templates_never_creates_a_store_or_job": 1,
+          "test_real_hard_link_is_refused_before_template_import": 1,
+          "test_rehashed_backup_cannot_import_template_scope": 1,
+          "test_replaced_library_identity_cannot_retarget_existing_store": 1,
+          "test_restored_interactive_template_retains_no_dispatch_authority": 1,
+          "test_saved_and_returned_arguments_do_not_alias_the_input_plan": 1,
+          "test_saved_job_reuse_discards_old_approval_without_opening_old_paths": 1,
+          "test_schedule_review_does_not_interpret_template_ids_as_jobs": 1,
+          "test_template_inventory_never_ignores_unrecognized_or_aliased_state": 4,
+          "test_template_write_cannot_change_actual_backup_inventory": 2,
+          "test_two_instances_require_exact_revision_for_save_remove_and_export": 1,
+          "test_unknown_or_linked_template_entries_never_disappear_from_backup": 4
+        },
+        "total": 57,
+        "function_definitions": 32,
+        "function_definitions_unchanged": true
+      }
+    ],
+    "total_cases": 121,
+    "function_definitions": 70,
+    "new_cases": 0,
+    "meaning": "These are the previously observed function multiplicities. The corrected source bytes have not yet been recollected or executed."
+  },
+  "scope": {
+    "application_files_changed": 0,
+    "test_files_changed": 5,
+    "evidence_files_added": 1,
+    "workflow_files_changed": 0,
+    "oracle_files_changed": 0,
+    "refs_changed": false,
+    "runs_started": false
+  },
+  "limits": {
+    "repaired_execution": "NOT_RUN",
+    "repaired_collection": "NOT_RUN",
+    "artifact_zip_read": "NOT_RUN",
+    "other_template_failures": "Ten other template failures in each retained summary are the separately owned pending_backup file_identity defect; this component does not claim to repair or execute them.",
+    "native_lanes": "The separately recorded efca native self-test failures remain failures; no feature PASS or successor runtime result is inferred.",
+    "full_v3": "NOT_QUALIFIED"
+  }
+}

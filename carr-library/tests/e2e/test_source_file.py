@@ -156,8 +156,11 @@ def test_cancel_after_copy_verification_removes_only_the_new_copy(source,monkeyp
     app,workspace,_,_,imported,hit,raw = source
     cancelled = Event()
     check = source_file._view_matches
-    def cancel_after_check(*args):
-        result = check(*args)
+    def cancel_after_check(*args, **kwargs):
+        assert set(kwargs) == {'cancelled'}
+        assert kwargs['cancelled'] == cancelled.is_set
+        result = check(*args, **kwargs)
+        assert result is True
         cancelled.set()
         return result
     monkeypatch.setattr(source_file,'_view_matches',cancel_after_check)
