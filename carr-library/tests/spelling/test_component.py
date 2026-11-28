@@ -135,13 +135,67 @@ def test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is
     pins = builder.read_lock(lock)
     assert len(pins) == count and 'spylls' not in pins
     base = json.loads(original[1])
-    assert len(base['components']) == count
+    vendor_files = builder.vendored_sources_from_package(Path(spellcheck.__file__).parents[1])
+    base_pins = builder.verify_runtime_sbom(base, pins, vendor_files=vendor_files)
+    assert len(base_pins) == count and len(base['components']) == count + 1
     accepted = builder.spellcheck_snapshot(prepared_code_wheel)
     extended = json.loads(builder.spellcheck_sbom_bytes(base, accepted))
-    assert len(extended['components']) == count + 1
+    assert len(extended['components']) == count + 2
     assert extended['components'][:-1] == base['components']
     assert extended['dependencies'][:-1] == base.get('dependencies', [])
     assert (lock.read_bytes(), bom_path.read_bytes()) == original
+
+
+def test_actual_vendor_and_code_only_spelling_seal_together(tmp_path, prepared_code_wheel):
+    builder, installer, make_wheel = packaging_modules()
+    wheels = tmp_path / 'combined-base-wheels'
+    wheels.mkdir()
+    dependency = make_wheel(wheels, 'fixture')
+    lock = tmp_path / 'combined-base.lock'
+    lock.write_text('fixture==1.0 --hash=sha256:' + builder.sha256(dependency) + '\n',
+                    encoding='utf-8')
+    app = make_wheel(tmp_path, 'universal_research_library',
+                     requires=['fixture==1.0'], entrypoint=True)
+    vendor_files = builder.vendored_sources_from_package(Path(spellcheck.__file__).parents[1])
+    assert len(vendor_files) == 8
+    with ZipFile(app, 'a') as archive:
+        for name, raw in vendor_files.items():
+            archive.writestr('carr_library/reader/_vendor_num2words/' + name, raw)
+    shipped = json.loads((Path(__file__).parents[2] /
+                          'packaging/windows-sbom.cdx.json').read_bytes())
+    vendor = next(row for row in shipped['components']
+                  if row.get('bom-ref') == 'carr-vendored-num2words-sk@0.5.14')
+    base = dict(bomFormat='CycloneDX', specVersion='1.5',
+                metadata=dict(component={'bom-ref': 'synthetic-application'}),
+                components=[dict(name='fixture', version='1.0',
+                                 **{'bom-ref': 'pypi:fixture@1.0'}), vendor],
+                dependencies=[
+                    dict(ref='synthetic-application',
+                         dependsOn=['pypi:fixture@1.0', vendor['bom-ref']]),
+                    dict(ref='pypi:fixture@1.0', dependsOn=[]),
+                    dict(ref=vendor['bom-ref'], dependsOn=[]),
+                ])
+    sbom = tmp_path / 'combined-base-sbom.json'
+    sbom.write_text(json.dumps(base), encoding='utf-8')
+    before = app.read_bytes(), lock.read_bytes(), sbom.read_bytes(), dependency.read_bytes()
+    output = tmp_path / 'combined-bundle'
+    result = builder.build_bundle(app, wheels, lock, output, sbom=sbom,
+                                  spellcheck_wheel=prepared_code_wheel)
+    assert result['wheels'] == 3
+    installer.verify(output)
+    sealed = json.loads((output / 'runtime-sbom.cdx.json').read_bytes())
+    assert sealed['components'][:-1] == base['components']
+    assert sealed['dependencies'][:-1] == base['dependencies']
+    sealed_files, sealed_digest = builder.vendored_sources_from_wheel(output / 'wheelhouse' / app.name)
+    assert sealed_files == vendor_files and sealed_digest == builder.sha256(app)
+    pins = builder.read_lock(output / 'install.lock')
+    assert pins.pop('universal-research-library')[0] == '1.0'
+    components = builder.verify_runtime_sbom(sealed, pins, vendor_files=sealed_files)
+    assert {name: row['version'] for name, row in components.items()} == {
+        'fixture': '1.0', 'spylls': '0.1.7+carr.1'}
+    assert len(sealed['components']) == 3
+    assert before == (app.read_bytes(), lock.read_bytes(), sbom.read_bytes(),
+                      dependency.read_bytes())
 
 
 @pytest.mark.parametrize('change', ['declaration', 'install-lock', 'version', 'wheel'])

@@ -1,0 +1,324 @@
+name: Canonical vendored source and optional spelling packaging review
+
+on:
+  push:
+    branches: [carr/canonical-vendor-packaging-review-20261128]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canonical-vendor-packaging-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+env:
+  CARR_COMPONENT_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  ORT_DISABLE_TELEMETRY: '1'
+  DO_NOT_TRACK: '1'
+
+jobs:
+  common:
+    name: ${{ matrix.os }} source and isolated installed vendor-packaging
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install the actual current portable package
+        id: install
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -m pip install '.[test,sync,trusted-client]'
+          python -m pip check
+          python -I -B - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          import subprocess, sys, tempfile, urllib.request
+          root = Path(tempfile.mkdtemp(prefix="carr-reviewed-spelling-", dir=os.environ["RUNNER_TEMP"]))
+          source = root / "upstream"
+          optional = root / "optional"
+          source.mkdir()
+          optional.mkdir()
+          original = source / "spylls-0.1.7-py2.py3-none-any.whl"
+          url = "https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl"
+          with urllib.request.urlopen(url, timeout=60) as response:
+              raw = response.read(1509483)
+          if (len(raw) != 1509482 or hashlib.sha256(raw).hexdigest() !=
+                  "0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776"):
+              raise AssertionError("The selected upstream spelling wheel changed.")
+          with original.open("xb") as stream:
+              stream.write(raw)
+          wheel = optional / "spylls-0.1.7+carr.1-py2.py3-none-any.whl"
+          subprocess.run([sys.executable, "-I", "-B", "scripts/repack_spellcheck.py",
+                          str(original), str(wheel)], check=True, timeout=60)
+          subprocess.run([sys.executable, "-m", "pip", "install", "--no-index", "--no-deps",
+                          "--require-hashes", "--find-links", str(optional),
+                          "-r", "packaging/spellcheck.lock"], check=True, timeout=120)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as environment:
+              environment.write("CARR_SPELLCHECK_WHEEL=" + str(wheel) + "\n")
+          print(json.dumps(dict(status="PASS", spelling_wheel_bytes=wheel.stat().st_size,
+                                spelling_wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest())))
+          PY
+          python -m pip check
+      - name: Prepare the bounded current-owner identity and report helper
+        id: proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-vendor-packaging-components
+          cat > ci-vendor-packaging-components/check.py <<'PY'
+          from __future__ import annotations
+          import hashlib
+          import importlib
+          import importlib.metadata as metadata
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import stat
+          import subprocess
+          import sys
+          import sysconfig
+          import tomllib
+          
+          PROJECT = Path(__file__).resolve().parents[1]
+          OUT = PROJECT / "ci-vendor-packaging-components"
+          MAX_FILE = 16 * 1024 * 1024
+          MAX_TOTAL = 128 * 1024 * 1024
+          SELECTED = (
+              "reader/spellcheck.py",
+              "reader/_vendor_num2words/__init__.py",
+              "reader/_vendor_num2words/base.py",
+              "reader/_vendor_num2words/compat.py",
+              "reader/_vendor_num2words/currency.py",
+              "reader/_vendor_num2words/lang_SK.py",
+              "reader/_vendor_num2words/utils.py",
+              "reader/_vendor_num2words/UPSTREAM.json",
+              "reader/_vendor_num2words/COPYING",
+              "native_checks.py",
+              "native_file_metadata.py",
+              "audio/jobs.py",
+          )
+          
+          def stamp(info):
+              return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,
+                      info.st_mtime_ns, info.st_ctime_ns, getattr(info, "st_file_attributes", 0))
+          
+          def read(path, maximum=MAX_FILE):
+              before = path.lstat()
+              if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                      or getattr(before, "st_file_attributes", 0) & 0x400
+                      or not 0 <= before.st_size <= maximum):
+                  raise AssertionError("Not an admitted regular proof file: " + str(path))
+              with path.open("rb") as stream:
+                  if stamp(os.fstat(stream.fileno())) != stamp(before):
+                      raise AssertionError("Proof file changed before read.")
+                  raw = stream.read(maximum + 1)
+                  after = os.fstat(stream.fileno())
+              if stamp(after) != stamp(before) or stamp(path.lstat()) != stamp(before) or len(raw) != before.st_size:
+                  raise AssertionError("Proof file changed during read.")
+              return raw
+          
+          def git(*arguments):
+              result = subprocess.run(["git", *arguments], cwd=PROJECT.parent, check=True,
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+              if len(result.stdout) > 2 * 1024 * 1024:
+                  raise AssertionError("Git proof exceeded its bound.")
+              return result.stdout
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          def committed_sources():
+              head = git("rev-parse", "HEAD").decode("ascii").strip()
+              expected = os.environ["CARR_COMPONENT_HEAD"]
+              if head != expected or len(head) != 40:
+                  raise AssertionError("Checkout is not the exact selected event head.")
+              tracked = {}
+              total = 0
+              for record in git("ls-tree", "-rz", "--full-tree", "HEAD", "--", "carr-library").split(b"\0"):
+                  if not record:
+                      continue
+                  header, raw_name = record.split(b"\t", 1)
+                  mode, kind, identity = header.decode("ascii").split(" ")
+                  name = raw_name.decode("utf-8")
+                  if kind != "blob":
+                      continue
+                  relative = Path(name).relative_to("carr-library").as_posix()
+                  if not (relative.endswith(".py") or relative == "pyproject.toml"
+                          or relative.startswith("packaging/") and relative.endswith((".lock", ".json", ".txt"))
+                          or relative.startswith(("src/carr_library/", "bootstrap/"))
+                             and relative.endswith((".sql", ".json", ".md", "LICENSE", "COPYING", "CPAL", "AGPLv3"))):
+                      continue
+                  if mode not in ("100644", "100755"):
+                      raise AssertionError("Unexpected proof source mode.")
+                  raw = read(PROJECT / relative)
+                  total += len(raw)
+                  if total > MAX_TOTAL or len(tracked) >= 5000:
+                      raise AssertionError("Source proof exceeded its bound.")
+                  actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw,
+                                        usedforsecurity=False).hexdigest()
+                  if actual != identity:
+                      raise AssertionError("Source bytes differ from exact Git head: " + relative)
+                  tracked[relative] = sha(raw)
+              if not tracked or git("rev-parse", "HEAD").decode("ascii").strip() != head:
+                  raise AssertionError("Source proof lost its checkout identity.")
+              return head, tracked
+          
+          def expected_package():
+              configuration = tomllib.loads(read(PROJECT / "pyproject.toml").decode("utf-8"))
+              setup = configuration["tool"]["setuptools"]
+              packages = setup["packages"]
+              patterns = setup.get("package-data", {})
+              if setup.get("include-package-data") is not False or type(packages) is not list:
+                  raise AssertionError("This gate requires the current explicit package declarations.")
+              expected = {"carr_library": {}, "bootstrap": {}}
+              for package in packages:
+                  root, *parts = package.split(".")
+                  if root not in expected or not all(part.isidentifier() for part in (root, *parts)):
+                      raise AssertionError("Unexpected package declaration.")
+                  source_root = PROJECT / ("src/carr_library" if root == "carr_library" else "bootstrap")
+                  directory = source_root.joinpath(*parts)
+                  candidates = set(directory.glob("*.py"))
+                  for pattern in [*patterns.get("*", []), *patterns.get(package, [])]:
+                      candidates.update(path for path in directory.glob(pattern) if path.is_file())
+                  for path in candidates:
+                      relative = path.relative_to(source_root).as_posix()
+                      expected[root][relative] = sha(read(path))
+              if not all(expected.values()):
+                  raise AssertionError("Missing declared package inventory.")
+              return expected
+          
+          def capture(mode):
+              if mode not in ("source", "installed"):
+                  raise AssertionError("Unknown origin mode.")
+              head, source = committed_sources()
+              expected = expected_package()
+              if mode == "source":
+                  sys.path[:0] = [str(PROJECT / "src"), str(PROJECT)]
+              roots, inventories = {}, {}
+              for name in ("carr_library", "bootstrap"):
+                  root = Path(importlib.import_module(name).__file__).resolve(strict=True).parent
+                  source_root = (PROJECT / ("src/carr_library" if name == "carr_library" else "bootstrap")).resolve()
+                  if mode == "source" and root != source_root:
+                      raise AssertionError("Source mode imported another package.")
+                  if mode == "installed" and (root == source_root or not root.is_relative_to(Path(sys.prefix).resolve())):
+                      raise AssertionError("Installed mode was source-shadowed.")
+                  actual = {}
+                  if mode == "source":
+                      paths = [root / relative for relative in expected[name]]
+                  else:
+                      paths = [path for path in root.rglob("*") if path.is_file()
+                               and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo")]
+                  for path in paths:
+                      actual[path.relative_to(root).as_posix()] = sha(read(path))
+                  if actual != expected[name]:
+                      raise AssertionError("Declared installed/source package inventory differs: " + name)
+                  roots[name] = str(root)
+                  inventories[name] = actual
+              selected = {relative: inventories["carr_library"][relative] for relative in SELECTED}
+              purelib = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)
+              distributions = [d for d in metadata.distributions(path=[str(purelib)])
+                               if d.metadata.get("Name") == "universal-research-library"]
+              if len(distributions) != 1:
+                  raise AssertionError("Exactly one installed project distribution is required.")
+              distribution = distributions[0]
+              info = {}
+              for member in distribution.files or ():
+                  if ".dist-info/" not in str(member):
+                      continue
+                  path = Path(distribution.locate_file(member)).resolve(strict=True)
+                  if not path.is_relative_to(purelib):
+                      raise AssertionError("Distribution metadata escaped purelib.")
+                  info[str(member)] = sha(read(path))
+              if not info or not any(name.endswith("/METADATA") for name in info):
+                  raise AssertionError("Installed distribution metadata is absent.")
+              return dict(schema="carr-canonical-vendor-packaging-proof/1", head=head, mode=mode,
+                          source=source, roots=roots, packages=inventories, selected_files=selected,
+                          installed_dist_info=info, helper_sha256=sha(read(Path(__file__))))
+          
+          def save(path, value):
+              raw = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")
+              if len(raw) > 8 * 1024 * 1024:
+                  raise AssertionError("Proof receipt exceeded its bound.")
+              with path.open("xb") as stream:
+                  stream.write(raw)
+          
+          def identity(mode, stage, label):
+              actual = capture(mode)
+              before = OUT / (label + "-before.json")
+              if stage == "before":
+                  save(before, actual)
+              elif stage == "after":
+                  expected = json.loads(read(before, 8 * 1024 * 1024))
+                  if actual != expected:
+                      raise AssertionError("Package, sources, helper or installed metadata changed during acceptance.")
+                  save(OUT / (label + "-after.json"), actual)
+              else:
+                  raise AssertionError("Unknown proof phase.")
+              python_files = sum(name.endswith(".py") for rows in actual["packages"].values() for name in rows)
+              print(json.dumps(dict(status="PASS", proof=label, phase=stage, head=actual["head"],
+                                    package_python_files=python_files,
+                                    package_entries=sum(map(len, actual["packages"].values())),
+                                    selected_files=len(actual["selected_files"]),
+                                    source_files=len(actual["source"]),
+                                    dist_info_files=len(actual["installed_dist_info"]),
+                                    inventory_sha256=sha(json.dumps(actual["packages"], sort_keys=True).encode()))),
+                    flush=True)
+          
+          if __name__ == "__main__":
+              if sys.argv[1] != "identity" or len(sys.argv) != 5:
+                  raise AssertionError("Choose the exact bounded identity operation.")
+              identity(*sys.argv[2:])
+          PY
+          python -I -B -m py_compile ci-vendor-packaging-components/check.py scripts/ci_check.py packaging/build_windows_bundle.py packaging/source_wheel.py scripts/repack_spellcheck.py
+      - name: Require all current source vendor-packaging contracts
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          python ci-vendor-packaging-components/check.py identity source before source
+          result=0
+          python scripts/ci_check.py --jobs 2 tests/packaging/test_windows_bundle.py tests/spelling/test_component.py 2>&1 | tee ci-vendor-packaging-components/source-tests.txt || result=$?
+          python ci-vendor-packaging-components/check.py identity source after source
+          exit "$result"
+      - name: Require all current installed vendor-packaging contracts
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B ci-vendor-packaging-components/check.py identity installed before installed
+          result=0
+          python -I -B scripts/ci_check.py --installed --jobs 2 tests/packaging/test_windows_bundle.py tests/spelling/test_component.py 2>&1 | tee ci-vendor-packaging-components/installed-tests.txt || result=$?
+          python -I -B ci-vendor-packaging-components/check.py identity installed after installed
+          exit "$result"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-vendor-packaging-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/ci-vendor-packaging-components/
+          if-no-files-found: error
+          retention-days: 14
