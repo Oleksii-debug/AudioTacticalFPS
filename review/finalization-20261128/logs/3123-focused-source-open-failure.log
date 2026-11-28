@@ -1,0 +1,831 @@
+﻿2026-11-28T11:40:31.0916333Z Current runner version: '2.338.2'
+2026-11-28T11:40:31.0936496Z ##[group]Runner Image Provisioner
+2026-11-28T11:40:31.0937075Z Hosted Compute Agent
+2026-11-28T11:40:31.0937460Z Version: 20261111.635
+2026-11-28T11:40:31.0937847Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T11:40:31.0938253Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T11:40:31.0938677Z Worker ID: {c19ca24a-08bb-4bd6-8b38-a1916e31f0ba}
+2026-11-28T11:40:31.0939109Z Region: westus2
+2026-11-28T11:40:31.0939454Z Cloud: Azure
+2026-11-28T11:40:31.0939782Z ##[endgroup]
+2026-11-28T11:40:31.0940631Z ##[group]Operating System
+2026-11-28T11:40:31.0941004Z Microsoft Windows Server 2022
+2026-11-28T11:40:31.0941426Z 10.0.20348
+2026-11-28T11:40:31.0941716Z Datacenter
+2026-11-28T11:40:31.0942048Z ##[endgroup]
+2026-11-28T11:40:31.0942373Z ##[group]Runner Image
+2026-11-28T11:40:31.0942718Z Image: windows-2022
+2026-11-28T11:40:31.0943030Z Version: 20261123.376.1
+2026-11-28T11:40:31.0944004Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-11-28T11:40:31.0944839Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-11-28T11:40:31.0945357Z ##[endgroup]
+2026-11-28T11:40:31.0946010Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T11:40:31.0947221Z Contents: read
+2026-11-28T11:40:31.0947540Z Metadata: read
+2026-11-28T11:40:31.0947859Z ##[endgroup]
+2026-11-28T11:40:31.0949371Z Secret source: Actions
+2026-11-28T11:40:31.0949887Z Cache mode: write
+2026-11-28T11:40:31.0950270Z Prepare workflow directory
+2026-11-28T11:40:31.1437889Z Prepare all required actions
+2026-11-28T11:40:31.1497569Z Getting action download info
+2026-11-28T11:40:31.5668513Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-28T11:40:31.6361734Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-28T11:40:31.7190770Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-28T11:40:31.8867735Z Complete job name: Actual source opening and Research Search Center
+2026-11-28T11:40:32.0140936Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-28T11:40:32.0141788Z with:
+2026-11-28T11:40:32.0142025Z   persist-credentials: false
+2026-11-28T11:40:32.0142328Z   ref: 3123f2bebf89f4799aed336f9d8ecbabc57b3768
+2026-11-28T11:40:32.0142678Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T11:40:32.0145233Z   token: ***
+2026-11-28T11:40:32.0145453Z   ssh-strict: true
+2026-11-28T11:40:32.0145681Z   ssh-user: git
+2026-11-28T11:40:32.0145898Z   clean: true
+2026-11-28T11:40:32.0146132Z   sparse-checkout-cone-mode: true
+2026-11-28T11:40:32.0146407Z   fetch-depth: 1
+2026-11-28T11:40:32.0146627Z   fetch-tags: false
+2026-11-28T11:40:32.0146856Z   show-progress: true
+2026-11-28T11:40:32.0147106Z   lfs: false
+2026-11-28T11:40:32.0147317Z   submodules: false
+2026-11-28T11:40:32.0147553Z   set-safe-directory: true
+2026-11-28T11:40:32.0147822Z   allow-unsafe-pr-checkout: false
+2026-11-28T11:40:32.0148179Z env:
+2026-11-28T11:40:32.0148409Z   PYTHONUTF8: 1
+2026-11-28T11:40:32.0148640Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T11:40:32.0148892Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:40:32.0149125Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:40:32.0149366Z   DO_NOT_TRACK: 1
+2026-11-28T11:40:32.0149582Z ##[endgroup]
+2026-11-28T11:40:32.1193431Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T11:40:32.1194519Z ##[group]Getting Git version info
+2026-11-28T11:40:32.1194893Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T11:40:32.1704921Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T11:40:32.4225585Z git version 2.56.1.windows.1
+2026-11-28T11:40:32.4257534Z ##[endgroup]
+2026-11-28T11:40:32.4268365Z Temporarily overriding HOME='D:\a\_temp\22f2da07-06c7-4ea4-b573-af0c94d20fdd' before making global git config changes
+2026-11-28T11:40:32.4272896Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T11:40:32.4277725Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T11:40:32.4741408Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T11:40:32.4744228Z ##[group]Determining repository object format
+2026-11-28T11:40:32.4745732Z ##[endgroup]
+2026-11-28T11:40:32.4746177Z ##[group]Initializing the repository
+2026-11-28T11:40:32.4752910Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T11:40:32.5267627Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-28T11:40:32.5302033Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T11:40:32.5780302Z ##[endgroup]
+2026-11-28T11:40:32.5781171Z ##[group]Disabling automatic garbage collection
+2026-11-28T11:40:32.5788467Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-28T11:40:32.6032278Z ##[endgroup]
+2026-11-28T11:40:32.6033320Z ##[group]Setting up auth
+2026-11-28T11:40:32.6034095Z Removing SSH command configuration
+2026-11-28T11:40:32.6040061Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T11:40:32.6277190Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T11:40:33.6687508Z Removing HTTP extra header
+2026-11-28T11:40:33.6695581Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T11:40:33.6936399Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T11:40:34.0685620Z Removing includeIf entries pointing to credentials config files
+2026-11-28T11:40:34.0692603Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T11:40:34.0965460Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T11:40:34.4915801Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-b5d9b2db-38dd-4815-a389-e51e6d5dade1.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-28T11:40:34.5161314Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-b5d9b2db-38dd-4815-a389-e51e6d5dade1.config
+2026-11-28T11:40:34.5394260Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-b5d9b2db-38dd-4815-a389-e51e6d5dade1.config
+2026-11-28T11:40:34.5665848Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b5d9b2db-38dd-4815-a389-e51e6d5dade1.config
+2026-11-28T11:40:34.5901635Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b5d9b2db-38dd-4815-a389-e51e6d5dade1.config
+2026-11-28T11:40:34.6144993Z ##[endgroup]
+2026-11-28T11:40:34.6145420Z ##[group]Fetching the repository
+2026-11-28T11:40:34.6155756Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 3123f2bebf89f4799aed336f9d8ecbabc57b3768
+2026-11-28T11:40:36.3931854Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T11:40:36.3933433Z  * branch            3123f2bebf89f4799aed336f9d8ecbabc57b3768 -> FETCH_HEAD
+2026-11-28T11:40:36.3971296Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 3123f2bebf89f4799aed336f9d8ecbabc57b3768^{object}
+2026-11-28T11:40:36.4239521Z 3123f2bebf89f4799aed336f9d8ecbabc57b3768
+2026-11-28T11:40:36.4270458Z ##[endgroup]
+2026-11-28T11:40:36.4270866Z ##[group]Determining the checkout info
+2026-11-28T11:40:36.4271629Z ##[endgroup]
+2026-11-28T11:40:36.4281738Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-28T11:40:36.4563700Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-28T11:40:36.4808562Z ##[group]Checking out the ref
+2026-11-28T11:40:36.4816156Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 3123f2bebf89f4799aed336f9d8ecbabc57b3768
+2026-11-28T11:40:36.7494374Z Note: switching to '3123f2bebf89f4799aed336f9d8ecbabc57b3768'.
+2026-11-28T11:40:36.7494660Z 
+2026-11-28T11:40:36.7494786Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T11:40:36.7495253Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T11:40:36.7495527Z state without impacting any branches by switching back to a branch.
+2026-11-28T11:40:36.7495687Z 
+2026-11-28T11:40:36.7495806Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T11:40:36.7496060Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T11:40:36.7496209Z 
+2026-11-28T11:40:36.7496342Z   git switch -c <new-branch-name>
+2026-11-28T11:40:36.7496444Z 
+2026-11-28T11:40:36.7496510Z Or undo this operation with:
+2026-11-28T11:40:36.7496630Z 
+2026-11-28T11:40:36.7496676Z   git switch -
+2026-11-28T11:40:36.7496773Z 
+2026-11-28T11:40:36.7496906Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T11:40:36.7497104Z 
+2026-11-28T11:40:36.7497226Z HEAD is now at 3123f2b Run independent source-opening review jobs concurrently
+2026-11-28T11:40:36.7584801Z ##[endgroup]
+2026-11-28T11:40:36.7919024Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-28T11:40:36.8142283Z 3123f2bebf89f4799aed336f9d8ecbabc57b3768
+2026-11-28T11:40:36.8171644Z ##[group]Removing auth
+2026-11-28T11:40:36.8171977Z Removing SSH command configuration
+2026-11-28T11:40:36.8179421Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T11:40:36.8427970Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T11:40:37.2613281Z Removing HTTP extra header
+2026-11-28T11:40:37.2622097Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T11:40:37.2875538Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T11:40:37.7001350Z Removing includeIf entries pointing to credentials config files
+2026-11-28T11:40:37.7008466Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T11:40:37.7218527Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T11:40:37.7219380Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T11:40:37.7219805Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T11:40:37.7220133Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T11:40:37.7252327Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T11:40:37.7475571Z D:\a\_temp\git-credentials-b5d9b2db-38dd-4815-a389-e51e6d5dade1.config
+2026-11-28T11:40:37.7508194Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-b5d9b2db\-38dd\-4815\-a389\-e51e6d5dade1\.config
+2026-11-28T11:40:37.7769807Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T11:40:37.7986448Z D:\a\_temp\git-credentials-b5d9b2db-38dd-4815-a389-e51e6d5dade1.config
+2026-11-28T11:40:37.8019478Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-b5d9b2db\-38dd\-4815\-a389\-e51e6d5dade1\.config
+2026-11-28T11:40:37.8265459Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T11:40:37.8475310Z /github/runner_temp/git-credentials-b5d9b2db-38dd-4815-a389-e51e6d5dade1.config
+2026-11-28T11:40:37.8507839Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b5d9b2db\-38dd\-4815\-a389\-e51e6d5dade1\.config
+2026-11-28T11:40:37.8760161Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T11:40:37.8970193Z /github/runner_temp/git-credentials-b5d9b2db-38dd-4815-a389-e51e6d5dade1.config
+2026-11-28T11:40:37.9001810Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b5d9b2db\-38dd\-4815\-a389\-e51e6d5dade1\.config
+2026-11-28T11:40:37.9255775Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T11:40:38.3123992Z Removing credentials config 'D:\a\_temp\git-credentials-b5d9b2db-38dd-4815-a389-e51e6d5dade1.config'
+2026-11-28T11:40:38.3134327Z ##[endgroup]
+2026-11-28T11:40:38.3522899Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-28T11:40:38.3523206Z with:
+2026-11-28T11:40:38.3523337Z   python-version: 3.11
+2026-11-28T11:40:38.3523474Z   check-latest: false
+2026-11-28T11:40:38.3525368Z   token: ***
+2026-11-28T11:40:38.3525570Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-28T11:40:38.3525814Z   update-environment: true
+2026-11-28T11:40:38.3525963Z   allow-prereleases: false
+2026-11-28T11:40:38.3526103Z   freethreaded: false
+2026-11-28T11:40:38.3526235Z env:
+2026-11-28T11:40:38.3526350Z   PYTHONUTF8: 1
+2026-11-28T11:40:38.3526490Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T11:40:38.3526634Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:40:38.3526774Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:40:38.3526912Z   DO_NOT_TRACK: 1
+2026-11-28T11:40:38.3527030Z ##[endgroup]
+2026-11-28T11:40:38.4639455Z ##[group]Installed versions
+2026-11-28T11:40:38.4736335Z Successfully set up CPython (3.11.9)
+2026-11-28T11:40:38.4736899Z ##[endgroup]
+2026-11-28T11:40:38.4958836Z ##[group]Run New-Item -ItemType Directory -Force 'ci-final-scope' | Out-Null
+2026-11-28T11:40:38.4959361Z [36;1mNew-Item -ItemType Directory -Force 'ci-final-scope' | Out-Null[0m
+2026-11-28T11:40:38.4959717Z [36;1mpython -m pip install --require-hashes -r packaging/windows-cp311.lock[0m
+2026-11-28T11:40:38.4960016Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:40:38.4960238Z [36;1mpython -m pip install --no-deps .[0m
+2026-11-28T11:40:38.4960450Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:40:38.5073586Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T11:40:38.5073840Z env:
+2026-11-28T11:40:38.5074179Z   PYTHONUTF8: 1
+2026-11-28T11:40:38.5074313Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T11:40:38.5074454Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:40:38.5074576Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:40:38.5074791Z   DO_NOT_TRACK: 1
+2026-11-28T11:40:38.5075068Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:40:38.5075383Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T11:40:38.5075654Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:40:38.5075895Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:40:38.5076134Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:40:38.5076345Z ##[endgroup]
+2026-11-28T11:40:42.4028774Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 1))
+2026-11-28T11:40:42.5523026Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-11-28T11:40:42.6667950Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 3))
+2026-11-28T11:40:42.6756299Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-11-28T11:40:42.7383470Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 5))
+2026-11-28T11:40:42.7468596Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-11-28T11:40:42.9840946Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 8))
+2026-11-28T11:40:42.9962116Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-11-28T11:40:43.2173105Z      ---------------------------------------- 4.0/4.0 MB 18.5 MB/s  0:00:00
+2026-11-28T11:40:43.4049492Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 185))
+2026-11-28T11:40:43.4152165Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-11-28T11:40:43.6806602Z      ---------------------------------------- 12.6/12.6 MB 46.6 MB/s  0:00:00
+2026-11-28T11:40:43.8299033Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 258))
+2026-11-28T11:40:43.8391249Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-11-28T11:40:43.9584175Z      ---------------------------------------- 7.3/7.3 MB 64.4 MB/s  0:00:00
+2026-11-28T11:40:43.9960479Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 342))
+2026-11-28T11:40:44.0077529Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-11-28T11:40:44.0493744Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 345))
+2026-11-28T11:40:44.0579014Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-11-28T11:40:44.1536503Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 348))
+2026-11-28T11:40:44.1657682Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-11-28T11:40:44.2269028Z      ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-11-28T11:40:44.2583448Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 371))
+2026-11-28T11:40:44.2669308Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-11-28T11:40:44.3074663Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 374))
+2026-11-28T11:40:44.3158256Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-28T11:40:44.3676233Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 377))
+2026-11-28T11:40:44.3770635Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-11-28T11:40:44.6379839Z      ---------------------------------------- 16.5/16.5 MB 61.4 MB/s  0:00:00
+2026-11-28T11:40:44.6770106Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 407))
+2026-11-28T11:40:44.6868919Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-11-28T11:40:44.7246272Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 409))
+2026-11-28T11:40:44.7330014Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-11-28T11:40:44.7761648Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 411))
+2026-11-28T11:40:44.7871374Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-11-28T11:40:44.8303053Z Collecting py3langid==0.4.0 (from -r packaging/windows-cp311.lock (line 415))
+2026-11-28T11:40:44.8418522Z   Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-11-28T11:40:44.9060900Z      ---------------------------------------- 4.6/4.6 MB 70.0 MB/s  0:00:00
+2026-11-28T11:40:45.0550978Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, py3langid
+2026-11-28T11:40:53.0348490Z 
+2026-11-28T11:40:53.0359505Z Successfully installed bibtexparser-2.1.0 comtypes-1.5.0 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 py3langid-0.4.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-11-28T11:40:54.0377909Z Processing .\.
+2026-11-28T11:40:54.0402933Z   Installing build dependencies: started
+2026-11-28T11:40:56.4516243Z   Installing build dependencies: finished with status 'done'
+2026-11-28T11:40:56.4528402Z   Getting requirements to build wheel: started
+2026-11-28T11:40:57.0717417Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-28T11:40:57.0736809Z   Preparing metadata (pyproject.toml): started
+2026-11-28T11:40:57.6210716Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-28T11:40:57.6255417Z Building wheels for collected packages: universal-research-library
+2026-11-28T11:40:57.6271552Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-11-28T11:40:58.9206287Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-11-28T11:40:58.9217810Z   C:\Users\runneradmin\AppData\Local\Temp\pip-build-env-x12ymt5v\overlay\Lib\site-packages\setuptools\command\build_py.py:215: BuildBackendWarning: Package 'bootstrap.vendor.cairn_extractors' is absent from the `packages` configuration.
+2026-11-28T11:40:58.9218752Z   !!
+2026-11-28T11:40:58.9218918Z   
+2026-11-28T11:40:58.9219138Z           ********************************************************************************
+2026-11-28T11:40:58.9219409Z           ############################
+2026-11-28T11:40:58.9219630Z           # Package would be ignored #
+2026-11-28T11:40:58.9219845Z           ############################
+2026-11-28T11:40:58.9220193Z           Python recognizes 'bootstrap.vendor.cairn_extractors' as an importable package[^1],
+2026-11-28T11:40:58.9220619Z           but it is absent from setuptools' `packages` configuration.
+2026-11-28T11:40:58.9220882Z   
+2026-11-28T11:40:58.9221188Z           This leads to an ambiguous overall configuration. If you want to distribute this
+2026-11-28T11:40:58.9221541Z           package, please make sure that 'bootstrap.vendor.cairn_extractors' is explicitly added
+2026-11-28T11:40:58.9221812Z           to the `packages` configuration field.
+2026-11-28T11:40:58.9221972Z   
+2026-11-28T11:40:58.9222137Z           Alternatively, you can also rely on setuptools' discovery methods
+2026-11-28T11:40:58.9223605Z           (for example by using `find_namespace_packages(...)`/`find_namespace:`
+2026-11-28T11:40:58.9223991Z           instead of `find_packages(...)`/`find:`).
+2026-11-28T11:40:58.9224231Z   
+2026-11-28T11:40:58.9224492Z           You can read more about "package discovery" on setuptools documentation page:
+2026-11-28T11:40:58.9224885Z   
+2026-11-28T11:40:58.9225457Z           - https://setuptools.pypa.io/en/latest/userguide/package_discovery.html
+2026-11-28T11:40:58.9225724Z   
+2026-11-28T11:40:58.9225914Z           If you don't want 'bootstrap.vendor.cairn_extractors' to be distributed and are
+2026-11-28T11:40:58.9226216Z           already explicitly excluding 'bootstrap.vendor.cairn_extractors' via
+2026-11-28T11:40:58.9226660Z           `find_namespace_packages(...)/find_namespace` or `find_packages(...)/find`,
+2026-11-28T11:40:58.9226991Z           you can try to use `exclude_package_data`, or `include-package-data=False` in
+2026-11-28T11:40:58.9227299Z           combination with a more fine grained `package-data` configuration.
+2026-11-28T11:40:58.9227505Z   
+2026-11-28T11:40:58.9227690Z           You can read more about "package data files" on setuptools documentation page:
+2026-11-28T11:40:58.9227924Z   
+2026-11-28T11:40:58.9228095Z           - https://setuptools.pypa.io/en/latest/userguide/datafiles.html
+2026-11-28T11:40:58.9228316Z   
+2026-11-28T11:40:58.9228408Z   
+2026-11-28T11:40:58.9228586Z           [^1]: For Python, any directory (with suitable naming) can be imported,
+2026-11-28T11:40:58.9228841Z                 even if it does not contain any `.py` files.
+2026-11-28T11:40:58.9229075Z                 On the other hand, currently there is no concept of package data
+2026-11-28T11:40:58.9229330Z                 directory, all directories are treated like packages.
+2026-11-28T11:40:58.9229546Z           ********************************************************************************
+2026-11-28T11:40:58.9229745Z   
+2026-11-28T11:40:58.9229889Z   !!
+2026-11-28T11:40:58.9230052Z     check.warn(importable)
+2026-11-28T11:40:58.9230974Z   C:\Users\runneradmin\AppData\Local\Temp\pip-build-env-x12ymt5v\overlay\Lib\site-packages\setuptools\command\build_py.py:215: BuildBackendWarning: Package 'carr_library.academic_integration.locales' is absent from the `packages` configuration.
+2026-11-28T11:40:58.9231883Z   !!
+2026-11-28T11:40:58.9232022Z   
+2026-11-28T11:40:58.9232213Z           ********************************************************************************
+2026-11-28T11:40:58.9232462Z           ############################
+2026-11-28T11:40:58.9232608Z           # Package would be ignored #
+2026-11-28T11:40:58.9232748Z           ############################
+2026-11-28T11:40:58.9232986Z           Python recognizes 'carr_library.academic_integration.locales' as an importable package[^1],
+2026-11-28T11:40:58.9233278Z           but it is absent from setuptools' `packages` configuration.
+2026-11-28T11:40:58.9233447Z   
+2026-11-28T11:40:58.9233617Z           This leads to an ambiguous overall configuration. If you want to distribute this
+2026-11-28T11:40:58.9233955Z           package, please make sure that 'carr_library.academic_integration.locales' is explicitly added
+2026-11-28T11:40:58.9234219Z           to the `packages` configuration field.
+2026-11-28T11:40:58.9234364Z   
+2026-11-28T11:40:58.9234530Z           Alternatively, you can also rely on setuptools' discovery methods
+2026-11-28T11:40:58.9234794Z           (for example by using `find_namespace_packages(...)`/`find_namespace:`
+2026-11-28T11:40:58.9235035Z           instead of `find_packages(...)`/`find:`).
+2026-11-28T11:40:58.9235195Z   
+2026-11-28T11:40:58.9235364Z           You can read more about "package discovery" on setuptools documentation page:
+2026-11-28T11:40:58.9235583Z   
+2026-11-28T11:40:58.9235762Z           - https://setuptools.pypa.io/en/latest/userguide/package_discovery.html
+2026-11-28T11:40:58.9235975Z   
+2026-11-28T11:40:58.9236246Z           If you don't want 'carr_library.academic_integration.locales' to be distributed and are
+2026-11-28T11:40:58.9236584Z           already explicitly excluding 'carr_library.academic_integration.locales' via
+2026-11-28T11:40:58.9236905Z           `find_namespace_packages(...)/find_namespace` or `find_packages(...)/find`,
+2026-11-28T11:40:58.9237284Z           you can try to use `exclude_package_data`, or `include-package-data=False` in
+2026-11-28T11:40:58.9237730Z           combination with a more fine grained `package-data` configuration.
+2026-11-28T11:40:58.9238023Z   
+2026-11-28T11:40:58.9238271Z           You can read more about "package data files" on setuptools documentation page:
+2026-11-28T11:40:58.9238594Z   
+2026-11-28T11:40:58.9238835Z           - https://setuptools.pypa.io/en/latest/userguide/datafiles.html
+2026-11-28T11:40:58.9239318Z   
+2026-11-28T11:40:58.9239446Z   
+2026-11-28T11:40:58.9239678Z           [^1]: For Python, any directory (with suitable naming) can be imported,
+2026-11-28T11:40:58.9240047Z                 even if it does not contain any `.py` files.
+2026-11-28T11:40:58.9240401Z                 On the other hand, currently there is no concept of package data
+2026-11-28T11:40:58.9240773Z                 directory, all directories are treated like packages.
+2026-11-28T11:40:58.9241071Z           ********************************************************************************
+2026-11-28T11:40:58.9241232Z   
+2026-11-28T11:40:58.9241315Z   !!
+2026-11-28T11:40:58.9241418Z     check.warn(importable)
+2026-11-28T11:40:58.9241963Z   C:\Users\runneradmin\AppData\Local\Temp\pip-build-env-x12ymt5v\overlay\Lib\site-packages\setuptools\command\build_py.py:215: BuildBackendWarning: Package 'carr_library.academic_integration.styles' is absent from the `packages` configuration.
+2026-11-28T11:40:58.9242492Z   !!
+2026-11-28T11:40:58.9242581Z   
+2026-11-28T11:40:58.9242700Z           ********************************************************************************
+2026-11-28T11:40:58.9242867Z           ############################
+2026-11-28T11:40:58.9243012Z           # Package would be ignored #
+2026-11-28T11:40:58.9243262Z           ############################
+2026-11-28T11:40:58.9243619Z           Python recognizes 'carr_library.academic_integration.styles' as an importable package[^1],
+2026-11-28T11:40:58.9244052Z           but it is absent from setuptools' `packages` configuration.
+2026-11-28T11:40:58.9244319Z   
+2026-11-28T11:40:58.9244580Z           This leads to an ambiguous overall configuration. If you want to distribute this
+2026-11-28T11:40:58.9245081Z           package, please make sure that 'carr_library.academic_integration.styles' is explicitly added
+2026-11-28T11:40:58.9245501Z           to the `packages` configuration field.
+2026-11-28T11:40:58.9245734Z   
+2026-11-28T11:40:58.9245895Z           Alternatively, you can also rely on setuptools' discovery methods
+2026-11-28T11:40:58.9246156Z           (for example by using `find_namespace_packages(...)`/`find_namespace:`
+2026-11-28T11:40:58.9246373Z           instead of `find_packages(...)`/`find:`).
+2026-11-28T11:40:58.9246521Z   
+2026-11-28T11:40:58.9246695Z           You can read more about "package discovery" on setuptools documentation page:
+2026-11-28T11:40:58.9246923Z   
+2026-11-28T11:40:58.9247096Z           - https://setuptools.pypa.io/en/latest/userguide/package_discovery.html
+2026-11-28T11:40:58.9247301Z   
+2026-11-28T11:40:58.9247483Z           If you don't want 'carr_library.academic_integration.styles' to be distributed and are
+2026-11-28T11:40:58.9247799Z           already explicitly excluding 'carr_library.academic_integration.styles' via
+2026-11-28T11:40:58.9248089Z           `find_namespace_packages(...)/find_namespace` or `find_packages(...)/find`,
+2026-11-28T11:40:58.9248376Z           you can try to use `exclude_package_data`, or `include-package-data=False` in
+2026-11-28T11:40:58.9248730Z           combination with a more fine grained `package-data` configuration.
+2026-11-28T11:40:58.9249029Z   
+2026-11-28T11:40:58.9249396Z           You can read more about "package data files" on setuptools documentation page:
+2026-11-28T11:40:58.9249721Z   
+2026-11-28T11:40:58.9249941Z           - https://setuptools.pypa.io/en/latest/userguide/datafiles.html
+2026-11-28T11:40:58.9250237Z   
+2026-11-28T11:40:58.9250364Z   
+2026-11-28T11:40:58.9250585Z           [^1]: For Python, any directory (with suitable naming) can be imported,
+2026-11-28T11:40:58.9250928Z                 even if it does not contain any `.py` files.
+2026-11-28T11:40:58.9251379Z                 On the other hand, currently there is no concept of package data
+2026-11-28T11:40:58.9251810Z                 directory, all directories are treated like packages.
+2026-11-28T11:40:58.9252021Z           ********************************************************************************
+2026-11-28T11:40:58.9252282Z   
+2026-11-28T11:40:58.9252367Z   !!
+2026-11-28T11:40:58.9252473Z     check.warn(importable)
+2026-11-28T11:40:58.9253043Z   C:\Users\runneradmin\AppData\Local\Temp\pip-build-env-x12ymt5v\overlay\Lib\site-packages\setuptools\command\build_py.py:215: BuildBackendWarning: Package 'carr_library.academic_integration.vendor' is absent from the `packages` configuration.
+2026-11-28T11:40:58.9254001Z   !!
+2026-11-28T11:40:58.9254132Z   
+2026-11-28T11:40:58.9254322Z           ********************************************************************************
+2026-11-28T11:40:58.9254587Z           ############################
+2026-11-28T11:40:58.9254811Z           # Package would be ignored #
+2026-11-28T11:40:58.9255022Z           ############################
+2026-11-28T11:40:58.9255420Z           Python recognizes 'carr_library.academic_integration.vendor' as an importable package[^1],
+2026-11-28T11:40:58.9255922Z           but it is absent from setuptools' `packages` configuration.
+2026-11-28T11:40:58.9256204Z   
+2026-11-28T11:40:58.9256487Z           This leads to an ambiguous overall configuration. If you want to distribute this
+2026-11-28T11:40:58.9257054Z           package, please make sure that 'carr_library.academic_integration.vendor' is explicitly added
+2026-11-28T11:40:58.9257483Z           to the `packages` configuration field.
+2026-11-28T11:40:58.9257714Z   
+2026-11-28T11:40:58.9257957Z           Alternatively, you can also rely on setuptools' discovery methods
+2026-11-28T11:40:58.9258376Z           (for example by using `find_namespace_packages(...)`/`find_namespace:`
+2026-11-28T11:40:58.9258725Z           instead of `find_packages(...)`/`find:`).
+2026-11-28T11:40:58.9258979Z   
+2026-11-28T11:40:58.9259246Z           You can read more about "package discovery" on setuptools documentation page:
+2026-11-28T11:40:58.9259575Z   
+2026-11-28T11:40:58.9259831Z           - https://setuptools.pypa.io/en/latest/userguide/package_discovery.html
+2026-11-28T11:40:58.9260040Z   
+2026-11-28T11:40:58.9260231Z           If you don't want 'carr_library.academic_integration.vendor' to be distributed and are
+2026-11-28T11:40:58.9260535Z           already explicitly excluding 'carr_library.academic_integration.vendor' via
+2026-11-28T11:40:58.9260817Z           `find_namespace_packages(...)/find_namespace` or `find_packages(...)/find`,
+2026-11-28T11:40:58.9261097Z           you can try to use `exclude_package_data`, or `include-package-data=False` in
+2026-11-28T11:40:58.9261369Z           combination with a more fine grained `package-data` configuration.
+2026-11-28T11:40:58.9261558Z   
+2026-11-28T11:40:58.9261722Z           You can read more about "package data files" on setuptools documentation page:
+2026-11-28T11:40:58.9261927Z   
+2026-11-28T11:40:58.9262075Z           - https://setuptools.pypa.io/en/latest/userguide/datafiles.html
+2026-11-28T11:40:58.9262262Z   
+2026-11-28T11:40:58.9262345Z   
+2026-11-28T11:40:58.9262498Z           [^1]: For Python, any directory (with suitable naming) can be imported,
+2026-11-28T11:40:58.9262721Z                 even if it does not contain any `.py` files.
+2026-11-28T11:40:58.9263572Z                 On the other hand, currently there is no concept of package data
+2026-11-28T11:40:58.9263807Z                 directory, all directories are treated like packages.
+2026-11-28T11:40:58.9264009Z           ********************************************************************************
+2026-11-28T11:40:58.9264168Z   
+2026-11-28T11:40:58.9264257Z   !!
+2026-11-28T11:40:58.9264362Z     check.warn(importable)
+2026-11-28T11:40:58.9264894Z   C:\Users\runneradmin\AppData\Local\Temp\pip-build-env-x12ymt5v\overlay\Lib\site-packages\setuptools\command\build_py.py:215: BuildBackendWarning: Package 'carr_library.citations._vendor_citeproc' is absent from the `packages` configuration.
+2026-11-28T11:40:58.9265508Z   !!
+2026-11-28T11:40:58.9265596Z   
+2026-11-28T11:40:58.9266380Z           ********************************************************************************
+2026-11-28T11:40:58.9266682Z           ############################
+2026-11-28T11:40:58.9266950Z           # Package would be ignored #
+2026-11-28T11:40:58.9267207Z           ############################
+2026-11-28T11:40:58.9267613Z           Python recognizes 'carr_library.citations._vendor_citeproc' as an importable package[^1],
+2026-11-28T11:40:58.9267958Z           but it is absent from setuptools' `packages` configuration.
+2026-11-28T11:40:58.9268136Z   
+2026-11-28T11:40:58.9268306Z           This leads to an ambiguous overall configuration. If you want to distribute this
+2026-11-28T11:40:58.9268625Z           package, please make sure that 'carr_library.citations._vendor_citeproc' is explicitly added
+2026-11-28T11:40:58.9268887Z           to the `packages` configuration field.
+2026-11-28T11:40:58.9269032Z   
+2026-11-28T11:40:58.9269181Z           Alternatively, you can also rely on setuptools' discovery methods
+2026-11-28T11:40:58.9269432Z           (for example by using `find_namespace_packages(...)`/`find_namespace:`
+2026-11-28T11:40:58.9269652Z           instead of `find_packages(...)`/`find:`).
+2026-11-28T11:40:58.9269801Z   
+2026-11-28T11:40:58.9269970Z           You can read more about "package discovery" on setuptools documentation page:
+2026-11-28T11:40:58.9270176Z   
+2026-11-28T11:40:58.9270345Z           - https://setuptools.pypa.io/en/latest/userguide/package_discovery.html
+2026-11-28T11:40:58.9270548Z   
+2026-11-28T11:40:58.9270725Z           If you don't want 'carr_library.citations._vendor_citeproc' to be distributed and are
+2026-11-28T11:40:58.9271022Z           already explicitly excluding 'carr_library.citations._vendor_citeproc' via
+2026-11-28T11:40:58.9271302Z           `find_namespace_packages(...)/find_namespace` or `find_packages(...)/find`,
+2026-11-28T11:40:58.9271583Z           you can try to use `exclude_package_data`, or `include-package-data=False` in
+2026-11-28T11:40:58.9271854Z           combination with a more fine grained `package-data` configuration.
+2026-11-28T11:40:58.9272043Z   
+2026-11-28T11:40:58.9272215Z           You can read more about "package data files" on setuptools documentation page:
+2026-11-28T11:40:58.9272423Z   
+2026-11-28T11:40:58.9272575Z           - https://setuptools.pypa.io/en/latest/userguide/datafiles.html
+2026-11-28T11:40:58.9272772Z   
+2026-11-28T11:40:58.9272854Z   
+2026-11-28T11:40:58.9273004Z           [^1]: For Python, any directory (with suitable naming) can be imported,
+2026-11-28T11:40:58.9273226Z                 even if it does not contain any `.py` files.
+2026-11-28T11:40:58.9273439Z                 On the other hand, currently there is no concept of package data
+2026-11-28T11:40:58.9273666Z                 directory, all directories are treated like packages.
+2026-11-28T11:40:58.9273867Z           ********************************************************************************
+2026-11-28T11:40:58.9274028Z   
+2026-11-28T11:40:58.9274117Z   !!
+2026-11-28T11:40:58.9274222Z     check.warn(importable)
+2026-11-28T11:40:58.9274808Z   C:\Users\runneradmin\AppData\Local\Temp\pip-build-env-x12ymt5v\overlay\Lib\site-packages\setuptools\command\build_py.py:215: BuildBackendWarning: Package 'carr_library.citations.styles' is absent from the `packages` configuration.
+2026-11-28T11:40:58.9275315Z   !!
+2026-11-28T11:40:58.9275405Z   
+2026-11-28T11:40:58.9275528Z           ********************************************************************************
+2026-11-28T11:40:58.9275699Z           ############################
+2026-11-28T11:40:58.9275842Z           # Package would be ignored #
+2026-11-28T11:40:58.9275981Z           ############################
+2026-11-28T11:40:58.9276195Z           Python recognizes 'carr_library.citations.styles' as an importable package[^1],
+2026-11-28T11:40:58.9276467Z           but it is absent from setuptools' `packages` configuration.
+2026-11-28T11:40:58.9276638Z   
+2026-11-28T11:40:58.9276860Z           This leads to an ambiguous overall configuration. If you want to distribute this
+2026-11-28T11:40:58.9277158Z           package, please make sure that 'carr_library.citations.styles' is explicitly added
+2026-11-28T11:40:58.9277399Z           to the `packages` configuration field.
+2026-11-28T11:40:58.9277541Z   
+2026-11-28T11:40:58.9277689Z           Alternatively, you can also rely on setuptools' discovery methods
+2026-11-28T11:40:58.9277936Z           (for example by using `find_namespace_packages(...)`/`find_namespace:`
+2026-11-28T11:40:58.9278148Z           instead of `find_packages(...)`/`find:`).
+2026-11-28T11:40:58.9278296Z   
+2026-11-28T11:40:58.9278458Z           You can read more about "package discovery" on setuptools documentation page:
+2026-11-28T11:40:58.9278665Z   
+2026-11-28T11:40:58.9278826Z           - https://setuptools.pypa.io/en/latest/userguide/package_discovery.html
+2026-11-28T11:40:58.9279028Z   
+2026-11-28T11:40:58.9279184Z           If you don't want 'carr_library.citations.styles' to be distributed and are
+2026-11-28T11:40:58.9279445Z           already explicitly excluding 'carr_library.citations.styles' via
+2026-11-28T11:40:58.9279714Z           `find_namespace_packages(...)/find_namespace` or `find_packages(...)/find`,
+2026-11-28T11:40:58.9279997Z           you can try to use `exclude_package_data`, or `include-package-data=False` in
+2026-11-28T11:40:58.9280272Z           combination with a more fine grained `package-data` configuration.
+2026-11-28T11:40:58.9280461Z   
+2026-11-28T11:40:58.9280627Z           You can read more about "package data files" on setuptools documentation page:
+2026-11-28T11:40:58.9280831Z   
+2026-11-28T11:40:58.9280982Z           - https://setuptools.pypa.io/en/latest/userguide/datafiles.html
+2026-11-28T11:40:58.9281176Z   
+2026-11-28T11:40:58.9281264Z   
+2026-11-28T11:40:58.9281411Z           [^1]: For Python, any directory (with suitable naming) can be imported,
+2026-11-28T11:40:58.9281633Z                 even if it does not contain any `.py` files.
+2026-11-28T11:40:58.9281851Z                 On the other hand, currently there is no concept of package data
+2026-11-28T11:40:58.9282081Z                 directory, all directories are treated like packages.
+2026-11-28T11:40:58.9282284Z           ********************************************************************************
+2026-11-28T11:40:58.9282445Z   
+2026-11-28T11:40:58.9282535Z   !!
+2026-11-28T11:40:58.9282635Z     check.warn(importable)
+2026-11-28T11:40:58.9283148Z   C:\Users\runneradmin\AppData\Local\Temp\pip-build-env-x12ymt5v\overlay\Lib\site-packages\setuptools\command\build_py.py:215: BuildBackendWarning: Package 'carr_library.language_qualification.data' is absent from the `packages` configuration.
+2026-11-28T11:40:58.9283671Z   !!
+2026-11-28T11:40:58.9283762Z   
+2026-11-28T11:40:58.9283883Z           ********************************************************************************
+2026-11-28T11:40:58.9284056Z           ############################
+2026-11-28T11:40:58.9284195Z           # Package would be ignored #
+2026-11-28T11:40:58.9284331Z           ############################
+2026-11-28T11:40:58.9284567Z           Python recognizes 'carr_library.language_qualification.data' as an importable package[^1],
+2026-11-28T11:40:58.9284907Z           but it is absent from setuptools' `packages` configuration.
+2026-11-28T11:40:58.9285080Z   
+2026-11-28T11:40:58.9285249Z           This leads to an ambiguous overall configuration. If you want to distribute this
+2026-11-28T11:40:58.9285575Z           package, please make sure that 'carr_library.language_qualification.data' is explicitly added
+2026-11-28T11:40:58.9285838Z           to the `packages` configuration field.
+2026-11-28T11:40:58.9285980Z   
+2026-11-28T11:40:58.9286129Z           Alternatively, you can also rely on setuptools' discovery methods
+2026-11-28T11:40:58.9286378Z           (for example by using `find_namespace_packages(...)`/`find_namespace:`
+2026-11-28T11:40:58.9286591Z           instead of `find_packages(...)`/`find:`).
+2026-11-28T11:40:58.9286786Z   
+2026-11-28T11:40:58.9286950Z           You can read more about "package discovery" on setuptools documentation page:
+2026-11-28T11:40:58.9287159Z   
+2026-11-28T11:40:58.9287327Z           - https://setuptools.pypa.io/en/latest/userguide/package_discovery.html
+2026-11-28T11:40:58.9287530Z   
+2026-11-28T11:40:58.9287711Z           If you don't want 'carr_library.language_qualification.data' to be distributed and are
+2026-11-28T11:40:58.9288017Z           already explicitly excluding 'carr_library.language_qualification.data' via
+2026-11-28T11:40:58.9288303Z           `find_namespace_packages(...)/find_namespace` or `find_packages(...)/find`,
+2026-11-28T11:40:58.9288586Z           you can try to use `exclude_package_data`, or `include-package-data=False` in
+2026-11-28T11:40:58.9288855Z           combination with a more fine grained `package-data` configuration.
+2026-11-28T11:40:58.9289042Z   
+2026-11-28T11:40:58.9289211Z           You can read more about "package data files" on setuptools documentation page:
+2026-11-28T11:40:58.9289423Z   
+2026-11-28T11:40:58.9289572Z           - https://setuptools.pypa.io/en/latest/userguide/datafiles.html
+2026-11-28T11:40:58.9289767Z   
+2026-11-28T11:40:58.9289853Z   
+2026-11-28T11:40:58.9290003Z           [^1]: For Python, any directory (with suitable naming) can be imported,
+2026-11-28T11:40:58.9290228Z                 even if it does not contain any `.py` files.
+2026-11-28T11:40:58.9290451Z                 On the other hand, currently there is no concept of package data
+2026-11-28T11:40:58.9290680Z                 directory, all directories are treated like packages.
+2026-11-28T11:40:58.9290887Z           ********************************************************************************
+2026-11-28T11:40:58.9291057Z   
+2026-11-28T11:40:58.9291144Z   !!
+2026-11-28T11:40:58.9291244Z     check.warn(importable)
+2026-11-28T11:40:58.9308963Z   Created wheel for universal-research-library: filename=universal_research_library-0.3.0.dev1-py3-none-any.whl size=2766774 sha256=f90c3a1bca9e0bf22d52a82259a659fcfce3f8e44e498763e6c24772972b832f
+2026-11-28T11:40:58.9309843Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-32yhphf7\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-11-28T11:40:58.9366832Z Successfully built universal-research-library
+2026-11-28T11:40:58.9554113Z Installing collected packages: universal-research-library
+2026-11-28T11:41:01.1194334Z Successfully installed universal-research-library-0.3.0.dev1
+2026-11-28T11:41:01.2361947Z ##[group]Run $audio = Join-Path $env:RUNNER_TEMP 'carr-final-scope-audio'
+2026-11-28T11:41:01.2362332Z [36;1m$audio = Join-Path $env:RUNNER_TEMP 'carr-final-scope-audio'[0m
+2026-11-28T11:41:01.2362860Z [36;1mpython packaging/prepare_windows_audio.py --cache (Join-Path $env:RUNNER_TEMP 'carr-final-scope-audio-cache') --output $audio --download | Tee-Object 'ci-final-scope/audio-provisioning.json'[0m
+2026-11-28T11:41:01.2363361Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:41:01.2363562Z [36;1m$ffmpeg = Join-Path $audio 'bin/ffmpeg.exe'[0m
+2026-11-28T11:41:01.2363756Z [36;1m$ffprobe = Join-Path $audio 'bin/ffprobe.exe'[0m
+2026-11-28T11:41:01.2363922Z [36;1m@{[0m
+2026-11-28T11:41:01.2364085Z [36;1m  schema=1; status='PASS'; bundled=$false; runtime_root=$audio;[0m
+2026-11-28T11:41:01.2364438Z [36;1m  ffmpeg=@{path=$ffmpeg;sha256=(Get-FileHash -LiteralPath $ffmpeg -Algorithm SHA256).Hash.ToLowerInvariant()};[0m
+2026-11-28T11:41:01.2364917Z [36;1m  ffprobe=@{path=$ffprobe;sha256=(Get-FileHash -LiteralPath $ffprobe -Algorithm SHA256).Hash.ToLowerInvariant()}[0m
+2026-11-28T11:41:01.2365374Z [36;1m} | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath 'ci-final-scope/external-test-audio-binding.json' -Encoding utf8[0m
+2026-11-28T11:41:01.2365784Z [36;1m(Join-Path $audio 'bin') | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append[0m
+2026-11-28T11:41:01.2394908Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T11:41:01.2395105Z env:
+2026-11-28T11:41:01.2395212Z   PYTHONUTF8: 1
+2026-11-28T11:41:01.2395337Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T11:41:01.2395471Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:41:01.2395590Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:41:01.2395712Z   DO_NOT_TRACK: 1
+2026-11-28T11:41:01.2395868Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:01.2396123Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T11:41:01.2396386Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:01.2396612Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:01.2396835Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:01.2397017Z ##[endgroup]
+2026-11-28T11:41:04.5457160Z {"application_runtime_network": false, "bin_dir": "D:\\a\\_temp\\carr-final-scope-audio\\bin", "download_default": false, "execution_test": "NOT_RUN", "files": 4, "lock_sha256": "15e6e0232e6903e6791776adf5f4ea7e2ba8bd757c35f1f2854ecee3435b4d95", "output": "D:\\a\\_temp\\carr-final-scope-audio", "public_binary_distribution": false, "status": "VERIFIED_AND_PREPARED"}
+2026-11-28T11:41:04.8376205Z ##[group]Run python -I -B -X utf8 -c "import runpy; suite=runpy.run_path('tests/packaging/test_preparation_notice_closure.py'); suite['test_installed_slovak_notice_is_discoverable_and_exact_in_about_inventory'](); print('CARR_INSTALLED_PREPARATION_NOTICE_CLOSURE PASS')" 2>&1 | Tee-Object 'ci-final-scope/preparation-notice-closure.txt'
+2026-11-28T11:41:04.8377496Z [36;1mpython -I -B -X utf8 -c "import runpy; suite=runpy.run_path('tests/packaging/test_preparation_notice_closure.py'); suite['test_installed_slovak_notice_is_discoverable_and_exact_in_about_inventory'](); print('CARR_INSTALLED_PREPARATION_NOTICE_CLOSURE PASS')" 2>&1 | Tee-Object 'ci-final-scope/preparation-notice-closure.txt'[0m
+2026-11-28T11:41:04.8378211Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:41:04.8404705Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T11:41:04.8404911Z env:
+2026-11-28T11:41:04.8405032Z   PYTHONUTF8: 1
+2026-11-28T11:41:04.8405197Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T11:41:04.8405343Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:41:04.8405464Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:41:04.8405590Z   DO_NOT_TRACK: 1
+2026-11-28T11:41:04.8405748Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:04.8406004Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T11:41:04.8406261Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:04.8406493Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:04.8406715Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:04.8406890Z ##[endgroup]
+2026-11-28T11:41:05.1685093Z CARR_INSTALLED_PREPARATION_NOTICE_CLOSURE PASS
+2026-11-28T11:41:05.2289481Z ##[group]Run @'
+2026-11-28T11:41:05.2289722Z [36;1m@'[0m
+2026-11-28T11:41:05.2289850Z [36;1mfrom hashlib import sha1, sha256[0m
+2026-11-28T11:41:05.2290023Z [36;1mimport importlib.util[0m
+2026-11-28T11:41:05.2290158Z [36;1mimport json[0m
+2026-11-28T11:41:05.2290276Z [36;1mimport os[0m
+2026-11-28T11:41:05.2290398Z [36;1mfrom pathlib import Path[0m
+2026-11-28T11:41:05.2290548Z [36;1mimport subprocess[0m
+2026-11-28T11:41:05.2290679Z [36;1mimport sys[0m
+2026-11-28T11:41:05.2290788Z [36;1m[0m
+2026-11-28T11:41:05.2290901Z [36;1mproject = Path.cwd().resolve()[0m
+2026-11-28T11:41:05.2291062Z [36;1mrepository = project.parent[0m
+2026-11-28T11:41:05.2291251Z [36;1mexpected_head = os.environ["CARR_SOURCE_OPEN_HEAD"][0m
+2026-11-28T11:41:05.2291483Z [36;1moutput = project / "ci-final-scope" / "source-open"[0m
+2026-11-28T11:41:05.2291696Z [36;1moutput.mkdir(parents=True, exist_ok=True)[0m
+2026-11-28T11:41:05.2292111Z [36;1mhelper_path = project / "scripts" / "run_final_scope_native.py"[0m
+2026-11-28T11:41:05.2292321Z [36;1mselected = {}[0m
+2026-11-28T11:41:05.2292460Z [36;1mentries = subprocess.check_output([0m
+2026-11-28T11:41:05.2292695Z [36;1m    ["git", "ls-tree", "-r", "-z", "--full-tree", expected_head, "carr-library"],[0m
+2026-11-28T11:41:05.2292930Z [36;1m    cwd=repository, timeout=30)[0m
+2026-11-28T11:41:05.2293093Z [36;1mfor entry in entries.split(b"\0"):[0m
+2026-11-28T11:41:05.2293250Z [36;1m    if not entry:[0m
+2026-11-28T11:41:05.2293377Z [36;1m        continue[0m
+2026-11-28T11:41:05.2293531Z [36;1m    header, raw_name = entry.split(b"\t", 1)[0m
+2026-11-28T11:41:05.2293736Z [36;1m    mode, kind, blob = header.decode("ascii").split()[0m
+2026-11-28T11:41:05.2293974Z [36;1m    name = raw_name.decode("utf-8").removeprefix("carr-library/")[0m
+2026-11-28T11:41:05.2294257Z [36;1m    if (name.endswith(".py") or name.startswith("src/carr_library/")[0m
+2026-11-28T11:41:05.2294508Z [36;1m            or name == "scripts/final_scope_native.json"[0m
+2026-11-28T11:41:05.2294715Z [36;1m            or name.endswith("_native_oracle.json")):[0m
+2026-11-28T11:41:05.2294933Z [36;1m        assert mode in ("100644", "100755") and kind == "blob", name[0m
+2026-11-28T11:41:05.2295134Z [36;1m        selected[name] = blob[0m
+2026-11-28T11:41:05.2295304Z [36;1mhelper_raw = helper_path.read_bytes()[0m
+2026-11-28T11:41:05.2295537Z [36;1mhelper_blob = sha1(b"blob " + str(len(helper_raw)).encode("ascii") + b"\0" +[0m
+2026-11-28T11:41:05.2295801Z [36;1m                  helper_raw, usedforsecurity=False).hexdigest()[0m
+2026-11-28T11:41:05.2296057Z [36;1massert selected["scripts/run_final_scope_native.py"] == helper_blob[0m
+2026-11-28T11:41:05.2296378Z [36;1mspec = importlib.util.spec_from_file_location("reviewed_identity_helpers", helper_path)[0m
+2026-11-28T11:41:05.2296666Z [36;1mhelper = importlib.util.module_from_spec(spec)[0m
+2026-11-28T11:41:05.2296857Z [36;1mspec.loader.exec_module(helper)[0m
+2026-11-28T11:41:05.2297004Z [36;1m[0m
+2026-11-28T11:41:05.2297115Z [36;1mdef source_identity():[0m
+2026-11-28T11:41:05.2297381Z [36;1m    assert helper.git_value(repository, "rev-parse", "HEAD").decode("ascii").strip() == expected_head[0m
+2026-11-28T11:41:05.2297651Z [36;1m    values = {}[0m
+2026-11-28T11:41:05.2297805Z [36;1m    for name, blob in sorted(selected.items()):[0m
+2026-11-28T11:41:05.2298010Z [36;1m        raw = helper.regular_bytes(project / name)[0m
+2026-11-28T11:41:05.2298243Z [36;1m        assert sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw,[0m
+2026-11-28T11:41:05.2298492Z [36;1m                    usedforsecurity=False).hexdigest() == blob, name[0m
+2026-11-28T11:41:05.2298705Z [36;1m        values[name] = sha256(raw).hexdigest()[0m
+2026-11-28T11:41:05.2298869Z [36;1m    return values[0m
+2026-11-28T11:41:05.2298989Z [36;1m[0m
+2026-11-28T11:41:05.2299099Z [36;1mbefore = source_identity()[0m
+2026-11-28T11:41:05.2300263Z [36;1msource = project / "src" / "carr_library"[0m
+2026-11-28T11:41:05.2300536Z [36;1minstalled = Path(importlib.util.find_spec("carr_library").origin).resolve().parent[0m
+2026-11-28T11:41:05.2300813Z [36;1massert not installed.is_relative_to(repository)[0m
+2026-11-28T11:41:05.2301052Z [36;1mexpected_package = {name.removeprefix("src/carr_library/"): value[0m
+2026-11-28T11:41:05.2301285Z [36;1m                    for name, value in before.items()[0m
+2026-11-28T11:41:05.2301491Z [36;1m                    if name.startswith("src/carr_library/") and[0m
+2026-11-28T11:41:05.2301773Z [36;1m                    (name.endswith(".py") or name.removeprefix("src/carr_library/") in helper.ASSETS)}[0m
+2026-11-28T11:41:05.2302075Z [36;1massert helper.package_inventory(source) == expected_package[0m
+2026-11-28T11:41:05.2302336Z [36;1massert helper.package_inventory(installed) == expected_package[0m
+2026-11-28T11:41:05.2302630Z [36;1mproof = {"schema": "carr-source-open-focused-binding/1", "head": expected_head,[0m
+2026-11-28T11:41:05.2302991Z [36;1m         "source_sha256": before, "package_sha256": expected_package,[0m
+2026-11-28T11:41:05.2303489Z [36;1m         "package_python_files": sum(name.endswith(".py") for name in expected_package),[0m
+2026-11-28T11:41:05.2303819Z [36;1m         "package_data_files": len(helper.ASSETS), "installed": str(installed),[0m
+2026-11-28T11:41:05.2304102Z [36;1m         "status": "RUNNING", "physical_viewer": "NOT_RUN", "NVDA": "NOT_RUN",[0m
+2026-11-28T11:41:05.2304381Z [36;1m         "offline_firewall": "NOT_ASSERTED; final main gate remains required"}[0m
+2026-11-28T11:41:05.2304727Z [36;1m(output / "before.json").write_text(json.dumps(proof, sort_keys=True, indent=2) + "\n", encoding="utf-8")[0m
+2026-11-28T11:41:05.2304999Z [36;1mcompleted = None[0m
+2026-11-28T11:41:05.2305124Z [36;1mtry:[0m
+2026-11-28T11:41:05.2305229Z [36;1m    try:[0m
+2026-11-28T11:41:05.2305361Z [36;1m        completed = subprocess.run([0m
+2026-11-28T11:41:05.2305552Z [36;1m            [sys.executable, "-I", "-B", "-X", "utf8",[0m
+2026-11-28T11:41:05.2305773Z [36;1m             str(project / "tests/ui/probe_source_open_native.py")],[0m
+2026-11-28T11:41:05.2306005Z [36;1m            cwd=project, capture_output=True, timeout=120)[0m
+2026-11-28T11:41:05.2306213Z [36;1m    except subprocess.TimeoutExpired as error:[0m
+2026-11-28T11:41:05.2306432Z [36;1m        (output / "stdout.txt").write_bytes(error.stdout or b"")[0m
+2026-11-28T11:41:05.2306670Z [36;1m        (output / "stderr.txt").write_bytes(error.stderr or b"")[0m
+2026-11-28T11:41:05.2306859Z [36;1m        raise[0m
+2026-11-28T11:41:05.2307025Z [36;1m    (output / "stdout.txt").write_bytes(completed.stdout)[0m
+2026-11-28T11:41:05.2307251Z [36;1m    (output / "stderr.txt").write_bytes(completed.stderr)[0m
+2026-11-28T11:41:05.2307446Z [36;1m    if completed.returncode:[0m
+2026-11-28T11:41:05.2307664Z [36;1m        print(completed.stdout.decode("utf-8", errors="replace")[-8192:])[0m
+2026-11-28T11:41:05.2307980Z [36;1m        print(completed.stderr.decode("utf-8", errors="replace")[-8192:], file=sys.stderr)[0m
+2026-11-28T11:41:05.2308312Z [36;1m    assert completed.returncode == 0, "The actual original-source probe failed."[0m
+2026-11-28T11:41:05.2308547Z [36;1m    records = [][0m
+2026-11-28T11:41:05.2308731Z [36;1m    for line in completed.stdout.decode("utf-8").splitlines():[0m
+2026-11-28T11:41:05.2308945Z [36;1m        if line.lstrip().startswith("{"):[0m
+2026-11-28T11:41:05.2309121Z [36;1m            records.append(json.loads(line))[0m
+2026-11-28T11:41:05.2309289Z [36;1m    assert len(records) == 1[0m
+2026-11-28T11:41:05.2309439Z [36;1m    result = records[0][0m
+2026-11-28T11:41:05.2309607Z [36;1m    assert result.get("status") == "PASS"[0m
+2026-11-28T11:41:05.2309792Z [36;1m    assert len(result.get("checks", [])) == 8[0m
+2026-11-28T11:41:05.2310016Z [36;1m    assert result.get("federated_search", {}).get("status") == "PASS"[0m
+2026-11-28T11:41:05.2310617Z [36;1m    proof["probe"] = result[0m
+2026-11-28T11:41:05.2310798Z [36;1m    proof["status"] = "PASS_INSTALLED_SOURCE_OPEN"[0m
+2026-11-28T11:41:05.2310971Z [36;1mfinally:[0m
+2026-11-28T11:41:05.2311103Z [36;1m    assert source_identity() == before[0m
+2026-11-28T11:41:05.2311318Z [36;1m    assert helper.package_inventory(source) == expected_package[0m
+2026-11-28T11:41:05.2311579Z [36;1m    assert helper.package_inventory(installed) == expected_package[0m
+2026-11-28T11:41:05.2311804Z [36;1m    proof["exact_identity_after"] = "PASS"[0m
+2026-11-28T11:41:05.2312034Z [36;1m    proof["returncode"] = completed.returncode if completed else None[0m
+2026-11-28T11:41:05.2312380Z [36;1m    (output / "result.json").write_text(json.dumps(proof, sort_keys=True, indent=2) + "\n", encoding="utf-8")[0m
+2026-11-28T11:41:05.2312709Z [36;1m    print(json.dumps({key: value for key, value in proof.items()[0m
+2026-11-28T11:41:05.2312976Z [36;1m                      if key not in ("source_sha256", "package_sha256")}, sort_keys=True))[0m
+2026-11-28T11:41:05.2313268Z [36;1m'@ | python -I -B -X utf8 -[0m
+2026-11-28T11:41:05.2313443Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:41:05.2340228Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T11:41:05.2340427Z env:
+2026-11-28T11:41:05.2340535Z   PYTHONUTF8: 1
+2026-11-28T11:41:05.2340665Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T11:41:05.2340799Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:41:05.2340919Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:41:05.2341039Z   DO_NOT_TRACK: 1
+2026-11-28T11:41:05.2341211Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:05.2341472Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T11:41:05.2341735Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:05.2341965Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:05.2342200Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:05.2342438Z   CARR_SOURCE_OPEN_HEAD: 3123f2bebf89f4799aed336f9d8ecbabc57b3768
+2026-11-28T11:41:05.2342630Z ##[endgroup]
+2026-11-28T11:41:09.5131853Z Traceback (most recent call last):
+2026-11-28T11:41:09.5132045Z 
+2026-11-28T11:41:09.5137057Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\shutil.py", line 632, in _rmtree_unsafe
+2026-11-28T11:41:09.5137291Z 
+2026-11-28T11:41:09.5137350Z     os.unlink(fullname)
+2026-11-28T11:41:09.5137444Z 
+2026-11-28T11:41:09.5137864Z PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\research-source-open-native-em5h3vxl\\private library\\library.sqlite'
+2026-11-28T11:41:09.5138366Z 
+2026-11-28T11:41:09.5138369Z 
+2026-11-28T11:41:09.5138371Z 
+2026-11-28T11:41:09.5138486Z During handling of the above exception, another exception occurred:
+2026-11-28T11:41:09.5138646Z 
+2026-11-28T11:41:09.5138675Z 
+2026-11-28T11:41:09.5138696Z 
+2026-11-28T11:41:09.5138761Z Traceback (most recent call last):
+2026-11-28T11:41:09.5138866Z 
+2026-11-28T11:41:09.5139112Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\tests\ui\probe_source_open_native.py", line 197, in <module>
+2026-11-28T11:41:09.5139390Z 
+2026-11-28T11:41:09.5139445Z     raise SystemExit(main())
+2026-11-28T11:41:09.5139539Z 
+2026-11-28T11:41:09.5139589Z                      ^^^^^^
+2026-11-28T11:41:09.5139669Z 
+2026-11-28T11:41:09.5140009Z   File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\tests\ui\probe_source_open_native.py", line 35, in main
+2026-11-28T11:41:09.5140316Z 
+2026-11-28T11:41:09.5140460Z     with TemporaryDirectory(prefix='research-source-open-native-') as temporary:
+2026-11-28T11:41:09.5140650Z 
+2026-11-28T11:41:09.5140802Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\tempfile.py", line 943, in __exit__
+2026-11-28T11:41:09.5141017Z 
+2026-11-28T11:41:09.5141088Z     self.cleanup()
+2026-11-28T11:41:09.5141172Z 
+2026-11-28T11:41:09.5141702Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\tempfile.py", line 947, in cleanup
+2026-11-28T11:41:09.5141920Z 
+2026-11-28T11:41:09.5142029Z     self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+2026-11-28T11:41:09.5142220Z 
+2026-11-28T11:41:09.5142383Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\tempfile.py", line 929, in _rmtree
+2026-11-28T11:41:09.5142588Z 
+2026-11-28T11:41:09.5142660Z     _shutil.rmtree(name, onerror=onerror)
+2026-11-28T11:41:09.5142780Z 
+2026-11-28T11:41:09.5142937Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\shutil.py", line 787, in rmtree
+2026-11-28T11:41:09.5143148Z 
+2026-11-28T11:41:09.5143213Z     return _rmtree_unsafe(path, onerror)
+2026-11-28T11:41:09.5143330Z 
+2026-11-28T11:41:09.5143392Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T11:41:09.5143491Z 
+2026-11-28T11:41:09.5143670Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\shutil.py", line 629, in _rmtree_unsafe
+2026-11-28T11:41:09.5144025Z 
+2026-11-28T11:41:09.5144089Z     _rmtree_unsafe(fullname, onerror)
+2026-11-28T11:41:09.5144199Z 
+2026-11-28T11:41:09.5144399Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\shutil.py", line 634, in _rmtree_unsafe
+2026-11-28T11:41:09.5144618Z 
+2026-11-28T11:41:09.5144702Z     onerror(os.unlink, fullname, sys.exc_info())
+2026-11-28T11:41:09.5144833Z 
+2026-11-28T11:41:09.5144998Z   File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\tempfile.py", line 893, in onerror
+2026-11-28T11:41:09.5145191Z 
+2026-11-28T11:41:09.5145248Z     _os.unlink(path)
+2026-11-28T11:41:09.5145339Z 
+2026-11-28T11:41:09.5145920Z PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\research-source-open-native-em5h3vxl\\private library\\library.sqlite'
+2026-11-28T11:41:09.5146661Z 
+2026-11-28T11:41:09.5146664Z 
+2026-11-28T11:41:09.7361278Z Traceback (most recent call last):
+2026-11-28T11:41:09.7361628Z 
+2026-11-28T11:41:09.7361935Z   File "<stdin>", line 81, in <module>
+2026-11-28T11:41:09.7362256Z AssertionError: The actual original-source probe failed.
+2026-11-28T11:41:09.7363666Z {"NVDA": "NOT_RUN", "exact_identity_after": "PASS", "head": "3123f2bebf89f4799aed336f9d8ecbabc57b3768", "installed": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library", "offline_firewall": "NOT_ASSERTED; final main gate remains required", "package_data_files": 22, "package_python_files": 426, "physical_viewer": "NOT_RUN", "returncode": 1, "schema": "carr-source-open-focused-binding/1", "status": "RUNNING"}
+2026-11-28T11:41:09.7789969Z ##[error]Process completed with exit code 1.
+2026-11-28T11:41:09.7900783Z ##[group]Run New-Item -ItemType Directory -Force 'ci-final-scope' | Out-Null
+2026-11-28T11:41:09.7901173Z [36;1mNew-Item -ItemType Directory -Force 'ci-final-scope' | Out-Null[0m
+2026-11-28T11:41:09.7901483Z [36;1mgit rev-parse HEAD | Set-Content 'ci-final-scope/head.txt' -Encoding utf8[0m
+2026-11-28T11:41:09.7901825Z [36;1mgit rev-parse 'HEAD^{tree}' | Set-Content 'ci-final-scope/tree.txt' -Encoding utf8[0m
+2026-11-28T11:41:09.7902165Z [36;1mpython -m pip freeze | Set-Content 'ci-final-scope/packages.txt' -Encoding utf8[0m
+2026-11-28T11:41:09.7928592Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T11:41:09.7928800Z env:
+2026-11-28T11:41:09.7928911Z   PYTHONUTF8: 1
+2026-11-28T11:41:09.7929048Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T11:41:09.7929189Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:41:09.7929309Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:41:09.7929436Z   DO_NOT_TRACK: 1
+2026-11-28T11:41:09.7929640Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:09.7929912Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T11:41:09.7930186Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:09.7930430Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:09.7930678Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:09.7930871Z ##[endgroup]
+2026-11-28T11:41:10.3228523Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-28T11:41:10.3228818Z with:
+2026-11-28T11:41:10.3229002Z   name: source-open-native-3123f2bebf89f4799aed336f9d8ecbabc57b3768
+2026-11-28T11:41:10.3229220Z   path: carr-library/ci-final-scope
+2026-11-28T11:41:10.3229369Z   if-no-files-found: error
+2026-11-28T11:41:10.3229499Z   compression-level: 6
+2026-11-28T11:41:10.3229614Z   overwrite: false
+2026-11-28T11:41:10.3229733Z   include-hidden-files: false
+2026-11-28T11:41:10.3229862Z   archive: true
+2026-11-28T11:41:10.3229974Z env:
+2026-11-28T11:41:10.3230071Z   PYTHONUTF8: 1
+2026-11-28T11:41:10.3230191Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T11:41:10.3230320Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:41:10.3230433Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:41:10.3231189Z   DO_NOT_TRACK: 1
+2026-11-28T11:41:10.3231344Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:10.3231622Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T11:41:10.3231878Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:10.3232102Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:10.3232322Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:41:10.3232497Z ##[endgroup]
+2026-11-28T11:41:10.4554962Z With the provided path, there will be 10 files uploaded
+2026-11-28T11:41:10.4558760Z Artifact name is valid!
+2026-11-28T11:41:10.4559764Z Root directory input is valid!
+2026-11-28T11:41:10.8183506Z Uploading artifact: source-open-native-3123f2bebf89f4799aed336f9d8ecbabc57b3768.zip
+2026-11-28T11:41:10.8208621Z Beginning upload of artifact content to blob storage
+2026-11-28T11:41:11.3542215Z Uploaded bytes 169748
+2026-11-28T11:41:11.4303588Z Finished uploading artifact content to blob storage!
+2026-11-28T11:41:11.4304236Z SHA256 digest of uploaded artifact is bf02293306a25b5354cc40613fc2cfde2292f7c6e2019ff1f88fae91c5984932
+2026-11-28T11:41:11.4304873Z Finalizing artifact upload
+2026-11-28T11:41:11.9107771Z Artifact source-open-native-3123f2bebf89f4799aed336f9d8ecbabc57b3768 successfully finalized. Artifact ID 15261886438
+2026-11-28T11:41:11.9108812Z Artifact source-open-native-3123f2bebf89f4799aed336f9d8ecbabc57b3768 has been successfully uploaded! Final size is 169748 bytes. Artifact ID is 15261886438
+2026-11-28T11:41:11.9113621Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46139692570/artifacts/15261886438
+2026-11-28T11:41:11.9370500Z Post job cleanup.
+2026-11-28T11:41:12.0547581Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T11:41:12.0768778Z git version 2.56.1.windows.1
+2026-11-28T11:41:12.0820513Z Temporarily overriding HOME='D:\a\_temp\0acc0641-6261-4127-bb6f-3a4ccba48c02' before making global git config changes
+2026-11-28T11:41:12.0821312Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T11:41:12.0830481Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T11:41:12.1094737Z Removing SSH command configuration
+2026-11-28T11:41:12.1105141Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T11:41:12.1359783Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T11:41:12.5244282Z Removing HTTP extra header
+2026-11-28T11:41:12.5252446Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T11:41:12.5495881Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T11:41:12.9603941Z Removing includeIf entries pointing to credentials config files
+2026-11-28T11:41:12.9614554Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T11:41:12.9870421Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T11:41:13.4167260Z Cleaning up orphan processes

@@ -1,0 +1,912 @@
+﻿2026-11-28T11:09:06.9456373Z Current runner version: '2.338.2'
+2026-11-28T11:09:06.9480061Z ##[group]Runner Image Provisioner
+2026-11-28T11:09:06.9480769Z Hosted Compute Agent
+2026-11-28T11:09:06.9481258Z Version: 20261111.635
+2026-11-28T11:09:06.9481741Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T11:09:06.9482345Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T11:09:06.9482883Z Worker ID: {b933bb52-ef9a-4fcf-a5cd-63d9fa35865e}
+2026-11-28T11:09:06.9483440Z Region: eastus2
+2026-11-28T11:09:06.9483875Z Cloud: Azure
+2026-11-28T11:09:06.9484292Z ##[endgroup]
+2026-11-28T11:09:06.9485390Z ##[group]Operating System
+2026-11-28T11:09:06.9485861Z Microsoft Windows Server 2022
+2026-11-28T11:09:06.9486438Z 10.0.20348
+2026-11-28T11:09:06.9486858Z Datacenter
+2026-11-28T11:09:06.9487247Z ##[endgroup]
+2026-11-28T11:09:06.9487710Z ##[group]Runner Image
+2026-11-28T11:09:06.9488141Z Image: windows-2022
+2026-11-28T11:09:06.9488565Z Version: 20261123.376.1
+2026-11-28T11:09:06.9489811Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-11-28T11:09:06.9490997Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-11-28T11:09:06.9491778Z ##[endgroup]
+2026-11-28T11:09:06.9492684Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T11:09:06.9494261Z Contents: read
+2026-11-28T11:09:06.9494707Z Metadata: read
+2026-11-28T11:09:06.9495136Z ##[endgroup]
+2026-11-28T11:09:06.9496919Z Secret source: Actions
+2026-11-28T11:09:06.9497695Z Cache mode: write
+2026-11-28T11:09:06.9498254Z Prepare workflow directory
+2026-11-28T11:09:06.9940703Z Prepare all required actions
+2026-11-28T11:09:06.9982989Z Getting action download info
+2026-11-28T11:09:07.1465034Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-28T11:09:07.3550454Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-28T11:09:07.6252920Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-28T11:09:08.0938492Z Complete job name: Windows x64 / CPython 3.11 / installed bibliography
+2026-11-28T11:09:08.6279436Z ##[group]Run git config --global core.autocrlf false
+2026-11-28T11:09:08.6280865Z [36;1mgit config --global core.autocrlf false[0m
+2026-11-28T11:09:08.6282026Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:09:08.6367195Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T11:09:08.6368562Z env:
+2026-11-28T11:09:08.6369216Z   PYTHONUTF8: 1
+2026-11-28T11:09:08.6369942Z   PYTHONUNBUFFERED: 1
+2026-11-28T11:09:08.6370737Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T11:09:08.6371690Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T11:09:08.6372496Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:09:08.6373232Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T11:09:08.6374119Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-11-28T11:09:08.6375004Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:09:08.6375796Z   DO_NOT_TRACK: 1
+2026-11-28T11:09:08.6376779Z   EXPECTED_SOURCE_COMMIT: 57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:09:08.6377940Z ##[endgroup]
+2026-11-28T11:09:10.9326787Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-28T11:09:10.9327228Z with:
+2026-11-28T11:09:10.9327448Z   ref: 57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:09:10.9327717Z   persist-credentials: false
+2026-11-28T11:09:10.9327961Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T11:09:10.9329977Z   token: ***
+2026-11-28T11:09:10.9330167Z   ssh-strict: true
+2026-11-28T11:09:10.9330351Z   ssh-user: git
+2026-11-28T11:09:10.9330527Z   clean: true
+2026-11-28T11:09:10.9330715Z   sparse-checkout-cone-mode: true
+2026-11-28T11:09:10.9330934Z   fetch-depth: 1
+2026-11-28T11:09:10.9331114Z   fetch-tags: false
+2026-11-28T11:09:10.9331308Z   show-progress: true
+2026-11-28T11:09:10.9332684Z   lfs: false
+2026-11-28T11:09:10.9332872Z   submodules: false
+2026-11-28T11:09:10.9333100Z   set-safe-directory: true
+2026-11-28T11:09:10.9333319Z   allow-unsafe-pr-checkout: false
+2026-11-28T11:09:10.9333547Z env:
+2026-11-28T11:09:10.9333752Z   PYTHONUTF8: 1
+2026-11-28T11:09:10.9333948Z   PYTHONUNBUFFERED: 1
+2026-11-28T11:09:10.9334146Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T11:09:10.9334380Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T11:09:10.9334581Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:09:10.9334765Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T11:09:10.9334983Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-11-28T11:09:10.9335203Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:09:10.9335397Z   DO_NOT_TRACK: 1
+2026-11-28T11:09:10.9335642Z   EXPECTED_SOURCE_COMMIT: 57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:09:10.9335941Z ##[endgroup]
+2026-11-28T11:09:11.0760241Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T11:09:11.0761501Z ##[group]Getting Git version info
+2026-11-28T11:09:11.0761906Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T11:09:11.2068546Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T11:09:11.2298048Z git version 2.56.1.windows.1
+2026-11-28T11:09:11.2326342Z ##[endgroup]
+2026-11-28T11:09:11.2333832Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\9b0bea23-47df-4641-975a-995ac75280cd\.gitconfig'
+2026-11-28T11:09:11.2349558Z Temporarily overriding HOME='D:\a\_temp\9b0bea23-47df-4641-975a-995ac75280cd' before making global git config changes
+2026-11-28T11:09:11.2350154Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T11:09:11.2357880Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T11:09:11.2589305Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T11:09:11.2592461Z ##[group]Determining repository object format
+2026-11-28T11:09:11.2593962Z ##[endgroup]
+2026-11-28T11:09:11.2594336Z ##[group]Initializing the repository
+2026-11-28T11:09:11.2601516Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T11:09:11.4391132Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-28T11:09:11.4425266Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T11:09:11.7435805Z ##[endgroup]
+2026-11-28T11:09:11.7436246Z ##[group]Disabling automatic garbage collection
+2026-11-28T11:09:11.7443826Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-28T11:09:11.7676241Z ##[endgroup]
+2026-11-28T11:09:11.7676557Z ##[group]Setting up auth
+2026-11-28T11:09:11.7676998Z Removing SSH command configuration
+2026-11-28T11:09:11.7689920Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T11:09:11.7938242Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T11:09:17.3331776Z Removing HTTP extra header
+2026-11-28T11:09:17.3342317Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T11:09:17.3577917Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T11:09:17.7786975Z Removing includeIf entries pointing to credentials config files
+2026-11-28T11:09:17.7795582Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T11:09:17.8044276Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T11:09:18.2013586Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-364a8836-c3d6-4ce5-a3b8-e1a48293ea2e.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-28T11:09:18.2264806Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-364a8836-c3d6-4ce5-a3b8-e1a48293ea2e.config
+2026-11-28T11:09:18.2508286Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-364a8836-c3d6-4ce5-a3b8-e1a48293ea2e.config
+2026-11-28T11:09:18.3008699Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-364a8836-c3d6-4ce5-a3b8-e1a48293ea2e.config
+2026-11-28T11:09:18.3274610Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-364a8836-c3d6-4ce5-a3b8-e1a48293ea2e.config
+2026-11-28T11:09:18.3527755Z ##[endgroup]
+2026-11-28T11:09:18.3528134Z ##[group]Fetching the repository
+2026-11-28T11:09:18.3542620Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:09:22.5351845Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T11:09:22.5352549Z  * branch            57bd81ebabc0df2ffc4106c44b94805ee2da7588 -> FETCH_HEAD
+2026-11-28T11:09:22.5388845Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 57bd81ebabc0df2ffc4106c44b94805ee2da7588^{object}
+2026-11-28T11:09:22.5892901Z 57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:09:22.5916359Z ##[endgroup]
+2026-11-28T11:09:22.5916805Z ##[group]Determining the checkout info
+2026-11-28T11:09:22.5917714Z ##[endgroup]
+2026-11-28T11:09:22.5924402Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-28T11:09:22.6192046Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-28T11:09:22.6424316Z ##[group]Checking out the ref
+2026-11-28T11:09:22.6431386Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:09:23.0397831Z Note: switching to '57bd81ebabc0df2ffc4106c44b94805ee2da7588'.
+2026-11-28T11:09:23.0398177Z 
+2026-11-28T11:09:23.0398402Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T11:09:23.0398885Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T11:09:23.0399416Z state without impacting any branches by switching back to a branch.
+2026-11-28T11:09:23.0399705Z 
+2026-11-28T11:09:23.0399890Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T11:09:23.0400391Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T11:09:23.0400666Z 
+2026-11-28T11:09:23.0400799Z   git switch -c <new-branch-name>
+2026-11-28T11:09:23.0400998Z 
+2026-11-28T11:09:23.0401105Z Or undo this operation with:
+2026-11-28T11:09:23.0402218Z 
+2026-11-28T11:09:23.0402340Z   git switch -
+2026-11-28T11:09:23.0402480Z 
+2026-11-28T11:09:23.0402751Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T11:09:23.0403126Z 
+2026-11-28T11:09:23.0403521Z HEAD is now at 57bd81e Acknowledge actual native destruction and select adequate large-tier disk profiles
+2026-11-28T11:09:23.0748266Z ##[endgroup]
+2026-11-28T11:09:23.1485136Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-28T11:09:23.1714471Z 57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:09:23.1741067Z ##[group]Removing auth
+2026-11-28T11:09:23.1741291Z Removing SSH command configuration
+2026-11-28T11:09:23.1748684Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T11:09:23.1985001Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T11:09:23.6536564Z Removing HTTP extra header
+2026-11-28T11:09:23.6544458Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T11:09:23.6779502Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T11:09:24.0784046Z Removing includeIf entries pointing to credentials config files
+2026-11-28T11:09:24.0791219Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T11:09:24.1014615Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T11:09:24.1015512Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T11:09:24.1015944Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T11:09:24.1016239Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T11:09:24.1045217Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T11:09:24.1260914Z D:\a\_temp\git-credentials-364a8836-c3d6-4ce5-a3b8-e1a48293ea2e.config
+2026-11-28T11:09:24.1292518Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-364a8836\-c3d6\-4ce5\-a3b8\-e1a48293ea2e\.config
+2026-11-28T11:09:24.1553194Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T11:09:24.1778162Z D:\a\_temp\git-credentials-364a8836-c3d6-4ce5-a3b8-e1a48293ea2e.config
+2026-11-28T11:09:24.1816106Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-364a8836\-c3d6\-4ce5\-a3b8\-e1a48293ea2e\.config
+2026-11-28T11:09:24.2069037Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T11:09:24.2282712Z /github/runner_temp/git-credentials-364a8836-c3d6-4ce5-a3b8-e1a48293ea2e.config
+2026-11-28T11:09:24.2308002Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-364a8836\-c3d6\-4ce5\-a3b8\-e1a48293ea2e\.config
+2026-11-28T11:09:24.2547646Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T11:09:24.2756601Z /github/runner_temp/git-credentials-364a8836-c3d6-4ce5-a3b8-e1a48293ea2e.config
+2026-11-28T11:09:24.2782502Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-364a8836\-c3d6\-4ce5\-a3b8\-e1a48293ea2e\.config
+2026-11-28T11:09:24.3017129Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T11:09:24.6857010Z Removing credentials config 'D:\a\_temp\git-credentials-364a8836-c3d6-4ce5-a3b8-e1a48293ea2e.config'
+2026-11-28T11:09:24.6866497Z ##[endgroup]
+2026-11-28T11:09:24.7122272Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-28T11:09:24.7122634Z with:
+2026-11-28T11:09:24.7122796Z   python-version: 3.11
+2026-11-28T11:09:24.7122974Z   architecture: x64
+2026-11-28T11:09:24.7123321Z   check-latest: false
+2026-11-28T11:09:24.7125806Z   token: ***
+2026-11-28T11:09:24.7126072Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-28T11:09:24.7126462Z   update-environment: true
+2026-11-28T11:09:24.7126681Z   allow-prereleases: false
+2026-11-28T11:09:24.7126854Z   freethreaded: false
+2026-11-28T11:09:24.7127010Z env:
+2026-11-28T11:09:24.7127155Z   PYTHONUTF8: 1
+2026-11-28T11:09:24.7127308Z   PYTHONUNBUFFERED: 1
+2026-11-28T11:09:24.7127480Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T11:09:24.7127676Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T11:09:24.7127843Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:09:24.7128004Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T11:09:24.7128228Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-11-28T11:09:24.7128416Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:09:24.7128583Z   DO_NOT_TRACK: 1
+2026-11-28T11:09:24.7128808Z   EXPECTED_SOURCE_COMMIT: 57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:09:24.7129068Z ##[endgroup]
+2026-11-28T11:09:24.8246533Z ##[group]Installed versions
+2026-11-28T11:09:24.8556091Z Successfully set up CPython (3.11.9)
+2026-11-28T11:09:24.8556537Z ##[endgroup]
+2026-11-28T11:09:24.8740013Z ##[group]Run $environment = Join-Path $env:RUNNER_TEMP 'carr-bibliography-python'
+2026-11-28T11:09:24.8740568Z [36;1m$environment = Join-Path $env:RUNNER_TEMP 'carr-bibliography-python'[0m
+2026-11-28T11:09:24.8740954Z [36;1m$wheelDirectory = Join-Path $env:RUNNER_TEMP 'carr-bibliography-wheel'[0m
+2026-11-28T11:09:24.8741256Z [36;1mpython -m venv $environment[0m
+2026-11-28T11:09:24.8741487Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:09:24.8741769Z [36;1m$python = Join-Path $environment 'Scripts/python.exe'[0m
+2026-11-28T11:09:24.8742131Z [36;1m"CARR_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-11-28T11:09:24.8742563Z [36;1mNew-Item -ItemType Directory -Force 'ci-bibliography-results' | Out-Null[0m
+2026-11-28T11:09:24.8742962Z [36;1m$sourceCommit = (git rev-parse HEAD).Trim()[0m
+2026-11-28T11:09:24.8743266Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:09:24.8743688Z [36;1mif ($sourceCommit -cne $env:EXPECTED_SOURCE_COMMIT) { throw 'Checkout does not match the exact event head.' }[0m
+2026-11-28T11:09:24.8744171Z [36;1m$sourceCommit | Set-Content 'ci-bibliography-results/tested-commit.txt'[0m
+2026-11-28T11:09:24.8744612Z [36;1m& $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-11-28T11:09:24.8744981Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:09:24.8745299Z [36;1m& $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9[0m
+2026-11-28T11:09:24.8745653Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:09:24.8745944Z [36;1m& $python -m pip wheel --no-deps --wheel-dir $wheelDirectory .[0m
+2026-11-28T11:09:24.8746234Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:09:24.8746553Z [36;1m$wheels = @(Get-ChildItem -LiteralPath $wheelDirectory -Filter '*.whl')[0m
+2026-11-28T11:09:24.8746931Z [36;1mif ($wheels.Count -ne 1) { throw 'Exactly one application wheel is required.' }[0m
+2026-11-28T11:09:24.8747221Z [36;1m$verify = @'[0m
+2026-11-28T11:09:24.8747386Z [36;1mimport json, runpy, sys[0m
+2026-11-28T11:09:24.8747576Z [36;1mfrom pathlib import Path[0m
+2026-11-28T11:09:24.8747885Z [36;1mverify = runpy.run_path('packaging/source_wheel.py')['verify_application_wheel'][0m
+2026-11-28T11:09:24.8748278Z [36;1mevidence = verify(Path(sys.argv[1]), Path.cwd().parent, sys.argv[2])[0m
+2026-11-28T11:09:24.8748583Z [36;1mprint(json.dumps(evidence, sort_keys=True))[0m
+2026-11-28T11:09:24.8748799Z [36;1m'@[0m
+2026-11-28T11:09:24.8749150Z [36;1m& $python -I -c $verify $wheels[0].FullName $sourceCommit | Tee-Object 'ci-bibliography-results/wheel-source-proof.json'[0m
+2026-11-28T11:09:24.8749577Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:09:24.8750468Z [36;1m& $python -m pip install --no-deps $wheels[0].FullName[0m
+2026-11-28T11:09:24.8750747Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:09:24.8750980Z [36;1m& $python -m pip check[0m
+2026-11-28T11:09:24.8751184Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:09:24.8751563Z [36;1m& $python -m pip list --format=json | Set-Content 'ci-bibliography-results/installed-packages.json'[0m
+2026-11-28T11:09:24.8751933Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:09:24.8752845Z [36;1m& $python -I -c "import json,platform,sqlite3,struct,sys,wx; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),sqlite=sqlite3.sqlite_version,wx=wx.version())))" | Tee-Object 'ci-bibliography-results/native-runtime.json'[0m
+2026-11-28T11:09:24.8753808Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:09:24.9097791Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T11:09:24.9098085Z env:
+2026-11-28T11:09:24.9099911Z   PYTHONUTF8: 1
+2026-11-28T11:09:24.9100101Z   PYTHONUNBUFFERED: 1
+2026-11-28T11:09:24.9100290Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T11:09:24.9100485Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T11:09:24.9100648Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:09:24.9100802Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T11:09:24.9100981Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-11-28T11:09:24.9101172Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:09:24.9101330Z   DO_NOT_TRACK: 1
+2026-11-28T11:09:24.9101563Z   EXPECTED_SOURCE_COMMIT: 57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:09:24.9101890Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:09:24.9102243Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T11:09:24.9102577Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:09:24.9102913Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:09:24.9103211Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:09:24.9103445Z ##[endgroup]
+2026-11-28T11:09:43.4561115Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 1))
+2026-11-28T11:09:43.6088444Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-11-28T11:09:43.7008546Z      -------------------------------------- 325.6/325.6 kB 4.0 MB/s eta 0:00:00
+2026-11-28T11:09:43.7493187Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 3))
+2026-11-28T11:09:43.7571185Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-11-28T11:09:43.8953649Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 5))
+2026-11-28T11:09:43.9040866Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-11-28T11:09:44.2054616Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 8))
+2026-11-28T11:09:44.2139934Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-11-28T11:09:44.4141679Z      ---------------------------------------- 4.0/4.0 MB 19.8 MB/s eta 0:00:00
+2026-11-28T11:09:44.6477669Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 185))
+2026-11-28T11:09:44.6603092Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-11-28T11:09:44.8658115Z      --------------------------------------- 12.6/12.6 MB 59.4 MB/s eta 0:00:00
+2026-11-28T11:09:45.0611882Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 258))
+2026-11-28T11:09:45.0699984Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-11-28T11:09:45.1485717Z      ---------------------------------------- 7.3/7.3 MB 92.0 MB/s eta 0:00:00
+2026-11-28T11:09:45.1934457Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 342))
+2026-11-28T11:09:45.2017591Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-11-28T11:09:45.2585815Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 345))
+2026-11-28T11:09:45.2665270Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-11-28T11:09:45.2888572Z      ------------------------------------- 421.0/421.0 kB 27.4 MB/s eta 0:00:00
+2026-11-28T11:09:45.4032281Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 348))
+2026-11-28T11:09:45.4133967Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-11-28T11:09:45.4873904Z      ---------------------------------------- 3.9/3.9 MB 49.7 MB/s eta 0:00:00
+2026-11-28T11:09:45.5184959Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 371))
+2026-11-28T11:09:45.5262742Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-11-28T11:09:45.5448481Z      ------------------------------------- 253.0/253.0 kB 16.2 MB/s eta 0:00:00
+2026-11-28T11:09:45.5752319Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 374))
+2026-11-28T11:09:45.5830187Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-28T11:09:45.6030650Z      ---------------------------------------- 45.6/45.6 kB 2.2 MB/s eta 0:00:00
+2026-11-28T11:09:45.6550104Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 377))
+2026-11-28T11:09:45.6636835Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-11-28T11:09:45.8183801Z      --------------------------------------- 16.5/16.5 MB 81.8 MB/s eta 0:00:00
+2026-11-28T11:09:45.8638994Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 407))
+2026-11-28T11:09:45.8720358Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-11-28T11:09:45.8903573Z      ---------------------------------------- 50.1/50.1 kB 2.5 MB/s eta 0:00:00
+2026-11-28T11:09:45.9202587Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 409))
+2026-11-28T11:09:45.9282562Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-11-28T11:09:45.9485556Z      -------------------------------------- 137.5/137.5 kB 8.5 MB/s eta 0:00:00
+2026-11-28T11:09:46.0082638Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 411))
+2026-11-28T11:09:46.0167166Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-11-28T11:09:46.0397630Z      ------------------------------------- 401.4/401.4 kB 26.1 MB/s eta 0:00:00
+2026-11-28T11:09:46.0658603Z Collecting py3langid==0.4.0 (from -r packaging/windows-cp311.lock (line 415))
+2026-11-28T11:09:46.0738989Z   Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-11-28T11:09:46.1210551Z      ---------------------------------------- 4.6/4.6 MB 97.7 MB/s eta 0:00:00
+2026-11-28T11:09:46.2498793Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, py3langid
+2026-11-28T11:09:51.1870400Z Successfully installed bibtexparser-2.1.0 comtypes-1.5.0 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 py3langid-0.4.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-11-28T11:09:52.5175412Z Collecting pytest==9.0.2
+2026-11-28T11:09:52.6908600Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-11-28T11:09:52.8370067Z Collecting reportlab==4.4.9
+2026-11-28T11:09:52.8468741Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-11-28T11:09:52.9016427Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-11-28T11:09:52.9100920Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-11-28T11:09:52.9715645Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-11-28T11:09:52.9796416Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-28T11:09:53.0566996Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-11-28T11:09:53.0645169Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-11-28T11:09:53.1104843Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-11-28T11:09:53.1191902Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-28T11:09:53.1831602Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-11-28T11:09:53.1906720Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T11:09:53.2155114Z Requirement already satisfied: pillow>=9.0.0 in d:\a\_temp\carr-bibliography-python\lib\site-packages (from reportlab==4.4.9) (13.0.0)
+2026-11-28T11:09:53.3592157Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-11-28T11:09:53.3671116Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl.metadata (44 kB)
+2026-11-28T11:09:53.3951481Z      ---------------------------------------- 44.2/44.2 kB 2.1 MB/s eta 0:00:00
+2026-11-28T11:09:53.4272086Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-11-28T11:09:53.4802957Z    ---------------------------------------- 374.8/374.8 kB 7.8 MB/s eta 0:00:00
+2026-11-28T11:09:53.4905423Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-11-28T11:09:53.6019764Z    ---------------------------------------- 2.0/2.0 MB 17.7 MB/s eta 0:00:00
+2026-11-28T11:09:53.6094794Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-11-28T11:09:53.6400625Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-28T11:09:53.6643086Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-11-28T11:09:53.7081467Z    ---------------------------------------- 140.0/140.0 kB 4.2 MB/s eta 0:00:00
+2026-11-28T11:09:53.7156411Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-28T11:09:53.7652535Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-28T11:09:53.8231860Z    ---------------------------------------- 1.3/1.3 MB 20.0 MB/s eta 0:00:00
+2026-11-28T11:09:53.8322778Z Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-11-28T11:09:53.8540897Z    ---------------------------------------- 212.9/212.9 kB 6.3 MB/s eta 0:00:00
+2026-11-28T11:09:53.9770945Z Installing collected packages: pygments, pluggy, packaging, iniconfig, colorama, charset-normalizer, reportlab, pytest
+2026-11-28T11:09:55.7346755Z Successfully installed charset-normalizer-3.5.3 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2 reportlab-4.4.9
+2026-11-28T11:09:57.7770961Z Processing d:\a\audiotacticalfps\audiotacticalfps\carr-library
+2026-11-28T11:09:57.7807895Z   Installing build dependencies: started
+2026-11-28T11:10:41.0793214Z   Installing build dependencies: finished with status 'done'
+2026-11-28T11:10:41.0806653Z   Getting requirements to build wheel: started
+2026-11-28T11:10:41.6978206Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-28T11:10:41.7000750Z   Preparing metadata (pyproject.toml): started
+2026-11-28T11:10:42.1881222Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-28T11:10:42.2065632Z Building wheels for collected packages: universal-research-library
+2026-11-28T11:10:42.2086526Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-11-28T11:10:43.5702115Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-11-28T11:10:43.5739780Z   Created wheel for universal-research-library: filename=universal_research_library-0.3.0.dev1-py3-none-any.whl size=2766774 sha256=eb05fc2a82f30ef2daf698b3339181bfe19065d51f01605a99543c4a2102395d
+2026-11-28T11:10:43.5741260Z   Stored in directory: c:\users\runneradmin\appdata\local\pip\cache\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-11-28T11:10:43.5835112Z Successfully built universal-research-library
+2026-11-28T11:10:56.8413986Z {"payload_files": 537, "project_name": "universal-research-library", "project_version": "0.3.0.dev1", "required_runtime_files": 441, "source_commit": "57bd81ebabc0df2ffc4106c44b94805ee2da7588", "source_tree": "b58326e5724c64eea195814ac198c4237720292c", "wheel_sha256": "eb05fc2a82f30ef2daf698b3339181bfe19065d51f01605a99543c4a2102395d"}
+2026-11-28T11:10:57.7869966Z Processing d:\a\_temp\carr-bibliography-wheel\universal_research_library-0.3.0.dev1-py3-none-any.whl
+2026-11-28T11:10:57.8152435Z Installing collected packages: universal-research-library
+2026-11-28T11:10:59.2263945Z Successfully installed universal-research-library-0.3.0.dev1
+2026-11-28T11:10:59.6900813Z No broken requirements found.
+2026-11-28T11:11:00.6172045Z {"python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "windows": "Windows-10-10.0.20348-SP0", "sqlite": "3.45.1", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"}
+2026-11-28T11:11:00.6570658Z ##[group]Run & $env:CARR_PYTHON -I -B scripts/windows_citation_styles_smoke.py 2>&1 | Tee-Object 'ci-bibliography-results/native-citation-styles.txt'
+2026-11-28T11:11:00.6571507Z [36;1m& $env:CARR_PYTHON -I -B scripts/windows_citation_styles_smoke.py 2>&1 | Tee-Object 'ci-bibliography-results/native-citation-styles.txt'[0m
+2026-11-28T11:11:00.6572030Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:11:00.6601547Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T11:11:00.6601805Z env:
+2026-11-28T11:11:00.6601942Z   PYTHONUTF8: 1
+2026-11-28T11:11:00.6602096Z   PYTHONUNBUFFERED: 1
+2026-11-28T11:11:00.6602267Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T11:11:00.6602457Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T11:11:00.6602617Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:11:00.6602765Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T11:11:00.6602946Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-11-28T11:11:00.6603178Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:11:00.6603339Z   DO_NOT_TRACK: 1
+2026-11-28T11:11:00.6603551Z   EXPECTED_SOURCE_COMMIT: 57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:11:00.6603859Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:11:00.6604186Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T11:11:00.6604513Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:11:00.6604811Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:11:00.6605114Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:11:00.6605422Z   CARR_PYTHON: D:\a\_temp\carr-bibliography-python\Scripts\python.exe
+2026-11-28T11:11:00.6605674Z ##[endgroup]
+2026-11-28T11:11:01.1395100Z PASS: isolated installed CPython 3.11 x64 is running
+2026-11-28T11:11:01.1398008Z PASS: all feature modules come from this environment site-packages
+2026-11-28T11:11:01.1399685Z PASS: wx uses native Windows controls
+2026-11-28T11:11:01.1401314Z PASS: the pinned bibliography and native dependencies are installed
+2026-11-28T11:11:02.3900198Z PASS: BibTeX preview resolves safe macros and Unicode without importing
+2026-11-28T11:11:02.5394720Z PASS: native BibTeX review starts with no selected imports
+2026-11-28T11:11:02.5401261Z PASS: native BibTeX details expose key provenance and unsupported metadata
+2026-11-28T11:11:02.5407859Z {"foreground_class": "#32770", "foreground_handle": 327840, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [], "target": "References to import; Space selects or clears an entry", "target_handle": 131588, "thread_active_handle": 327840, "thread_focus_handle": 131588, "top_active": true, "top_handle": 327840, "wx_focus": "References to import; Space selects or clears an entry", "wx_focus_class": "CheckListBox"}
+2026-11-28T11:11:02.5415227Z {"foreground_class": "#32770", "foreground_handle": 327840, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [], "target": "References to import; Space selects or clears an entry", "target_handle": 131588, "thread_active_handle": 327840, "thread_focus_handle": 131588, "top_active": true, "top_handle": 327840, "wx_focus": "References to import; Space selects or clears an entry", "wx_focus_class": "CheckListBox"}
+2026-11-28T11:11:02.6780214Z PASS: Space selects exactly the intended native import row
+2026-11-28T11:11:02.6782071Z PASS: native action button is keyboard reachable
+2026-11-28T11:11:02.6796201Z {"foreground_class": "#32770", "foreground_handle": 327840, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}], "target": "button", "target_handle": 66096, "thread_active_handle": 327840, "thread_focus_handle": 66096, "top_active": true, "top_handle": 327840, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:02.6803467Z {"foreground_class": "#32770", "foreground_handle": 327840, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}], "target": "button", "target_handle": 66096, "thread_active_handle": 327840, "thread_focus_handle": 66096, "top_active": true, "top_handle": 327840, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:02.8226262Z PASS: native BibTeX import keeps an application identity and source key provenance
+2026-11-28T11:11:02.9169042Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "Citation style", "target_handle": 66106, "thread_active_handle": 66100, "thread_focus_handle": 66106, "top_active": true, "top_handle": 66100, "wx_focus": "Citation style", "wx_focus_class": "Choice"}
+2026-11-28T11:11:02.9171773Z PASS: citation controls have explicit accessible names and read-only results
+2026-11-28T11:11:02.9172177Z PASS: copy and export require a completed preview
+2026-11-28T11:11:02.9175112Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 9", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "Citation style", "target_handle": 66106, "thread_active_handle": 66100, "thread_focus_handle": 66106, "top_active": true, "top_handle": 66100, "wx_focus": "Citation style", "wx_focus_class": "Choice"}
+2026-11-28T11:11:03.0539000Z PASS: real Tab traverses from citation style to reference scope
+2026-11-28T11:11:03.0541559Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 9", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}], "target": "References to format; independent of list filters", "target_handle": 66110, "thread_active_handle": 66100, "thread_focus_handle": 66110, "top_active": true, "top_handle": 66100, "wx_focus": "References to format; independent of list filters", "wx_focus_class": "Choice"}
+2026-11-28T11:11:03.1947867Z PASS: real Shift+Tab returns from reference scope to citation style
+2026-11-28T11:11:03.1948585Z PASS: native action button is keyboard reachable
+2026-11-28T11:11:03.1958776Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}], "target": "button", "target_handle": 66132, "thread_active_handle": 66100, "thread_focus_handle": 66132, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:03.1968201Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}], "target": "button", "target_handle": 66132, "thread_active_handle": 66100, "thread_focus_handle": 66132, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:03.3351878Z PASS: async formatting disables changing options while keeping Close available
+2026-11-28T11:11:03.4644138Z PASS: real formatting executes outside the native UI thread
+2026-11-28T11:11:03.4645183Z PASS: completed preview is readable, focused and enables publication actions
+2026-11-28T11:11:03.4646076Z PASS: selected-reference preview preserves literal names and excludes other records
+2026-11-28T11:11:03.4647146Z PASS: native action button is keyboard reachable
+2026-11-28T11:11:03.4652072Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66136, "thread_active_handle": 66100, "thread_focus_handle": 66136, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:03.4657077Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66136, "thread_active_handle": 66100, "thread_focus_handle": 66136, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:03.6200813Z PASS: native bibliography button copies exactly the current formatted text
+2026-11-28T11:11:03.6201435Z PASS: native action button is keyboard reachable
+2026-11-28T11:11:03.6210098Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66138, "thread_active_handle": 66100, "thread_focus_handle": 66138, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:03.6216308Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66138, "thread_active_handle": 66100, "thread_focus_handle": 66138, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:03.7582457Z PASS: native citation button copies exactly the current citation examples
+2026-11-28T11:11:03.7891291Z PASS: native action button is keyboard reachable
+2026-11-28T11:11:03.7901492Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66136, "thread_active_handle": 66100, "thread_focus_handle": 66136, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:03.7907459Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66136, "thread_active_handle": 66100, "thread_focus_handle": 66136, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:03.9301428Z PASS: changed metadata prevents native clipboard replacement and focuses the reason
+2026-11-28T11:11:03.9320837Z PASS: changed metadata also prevents service export
+2026-11-28T11:11:03.9321668Z PASS: rejected stale export leaves no output
+2026-11-28T11:11:03.9336899Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "References to format; independent of list filters", "target_handle": 66110, "thread_active_handle": 66100, "thread_focus_handle": 66110, "top_active": true, "top_handle": 66100, "wx_focus": "References to format; independent of list filters", "wx_focus_class": "Choice"}
+2026-11-28T11:11:03.9347954Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 313", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "References to format; independent of list filters", "target_handle": 66110, "thread_active_handle": 66100, "thread_focus_handle": 66110, "top_active": true, "top_handle": 66100, "wx_focus": "References to format; independent of list filters", "wx_focus_class": "Choice"}
+2026-11-28T11:11:04.0725906Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}], "target": "Author-name convention; organisations can be enclosed in braces", "target_handle": 66114, "thread_active_handle": 66100, "thread_focus_handle": 66114, "top_active": true, "top_handle": 66100, "wx_focus": "Author-name convention; organisations can be enclosed in braces", "wx_focus_class": "Choice"}
+2026-11-28T11:11:04.0734489Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 312", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}], "target": "Author-name convention; organisations can be enclosed in braces", "target_handle": 66114, "thread_active_handle": 66100, "thread_focus_handle": 66114, "top_active": true, "top_handle": 66100, "wx_focus": "Author-name convention; organisations can be enclosed in braces", "wx_focus_class": "Choice"}
+2026-11-28T11:11:04.2001163Z PASS: native action button is keyboard reachable
+2026-11-28T11:11:04.2018173Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}], "target": "button", "target_handle": 66132, "thread_active_handle": 66100, "thread_focus_handle": 66132, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:04.2028877Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}], "target": "button", "target_handle": 66132, "thread_active_handle": 66100, "thread_focus_handle": 66132, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:04.3517671Z PASS: async formatting disables changing options while keeping Close available
+2026-11-28T11:11:04.3518597Z PASS: real formatting executes outside the native UI thread
+2026-11-28T11:11:04.3519178Z PASS: completed preview is readable, focused and enables publication actions
+2026-11-28T11:11:04.3519866Z PASS: all-active scope excludes archived and foreign references and private notes
+2026-11-28T11:11:04.3537098Z PASS: explicit personal names format while protected corporate names remain literal
+2026-11-28T11:11:04.3537755Z PASS: a preview cannot be copied through another library controller
+2026-11-28T11:11:04.3752745Z PASS: installed service exports exact UTF-8 plain text
+2026-11-28T11:11:04.3806877Z PASS: create-only export refuses an existing destination
+2026-11-28T11:11:04.3807388Z PASS: refused create-only export preserves the existing bytes
+2026-11-28T11:11:04.4778088Z PASS: installed service exports inert self-contained HTML
+2026-11-28T11:11:04.6497325Z PASS: installed service exports an editable Word bibliography
+2026-11-28T11:11:04.6499502Z PASS: Word bibliography contains no external relationships
+2026-11-28T11:11:04.6525795Z PASS: cancelled export reports cancellation
+2026-11-28T11:11:04.6526326Z PASS: cancelled export creates no destination
+2026-11-28T11:11:04.6531500Z PASS: native action button is keyboard reachable
+2026-11-28T11:11:04.6548675Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66130, "thread_active_handle": 66100, "thread_focus_handle": 66130, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:04.6563012Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [{"control": "References to import; Space selects or clears an entry", "event": "down", "key": 32}, {"control": "References to import; Space selects or clears an entry", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66130, "thread_active_handle": 66100, "thread_focus_handle": 66130, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:04.6962525Z PASS: native custom-style action requests its explicit local picker
+2026-11-28T11:11:04.7899508Z PASS: real local style loading captures exact bytes and updates the native selector
+2026-11-28T11:11:04.7900866Z PASS: native action button is keyboard reachable
+2026-11-28T11:11:04.7918952Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66132, "thread_active_handle": 66100, "thread_focus_handle": 66132, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:04.7929029Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [{"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66132, "thread_active_handle": 66100, "thread_focus_handle": 66132, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:04.9304501Z PASS: async formatting disables changing options while keeping Close available
+2026-11-28T11:11:04.9305217Z PASS: real formatting executes outside the native UI thread
+2026-11-28T11:11:04.9305768Z PASS: completed preview is readable, focused and enables publication actions
+2026-11-28T11:11:04.9306362Z PASS: native preview uses the actual custom CSL engine and both active references
+2026-11-28T11:11:05.0066824Z PASS: custom export preserves the captured style after its file changes
+2026-11-28T11:11:05.0067376Z PASS: native action button is keyboard reachable
+2026-11-28T11:11:05.0080851Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66130, "thread_active_handle": 66100, "thread_focus_handle": 66130, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:05.0089332Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [{"control": "References to format; independent of list filters", "event": "up", "key": 9}, {"control": "References to format; independent of list filters", "event": "down", "key": 306}, {"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66130, "thread_active_handle": 66100, "thread_focus_handle": 66130, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:05.0398305Z PASS: native custom-style action requests its explicit local picker
+2026-11-28T11:11:05.1335858Z PASS: native custom-style load failure preserves the valid snapshot and preview
+2026-11-28T11:11:05.1336494Z PASS: the controlled file choices have both been disposed
+2026-11-28T11:11:05.1355227Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "Citation style", "target_handle": 66106, "thread_active_handle": 66100, "thread_focus_handle": 66106, "top_active": true, "top_handle": 66100, "wx_focus": "Citation style", "wx_focus_class": "Choice"}
+2026-11-28T11:11:05.1367045Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 315", "recent_key_events": [{"control": "Citation style", "event": "up", "key": 9}, {"control": "Citation style", "event": "up", "key": 306}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "Citation style", "target_handle": 66106, "thread_active_handle": 66100, "thread_focus_handle": 66106, "top_active": true, "top_handle": 66100, "wx_focus": "Citation style", "wx_focus_class": "Choice"}
+2026-11-28T11:11:05.2750103Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 315", "recent_key_events": [{"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}], "target": "Citation style", "target_handle": 66106, "thread_active_handle": 66100, "thread_focus_handle": 66106, "top_active": true, "top_handle": 66100, "wx_focus": "Citation style", "wx_focus_class": "Choice"}
+2026-11-28T11:11:05.4151789Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 315", "recent_key_events": [{"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}], "target": "Citation style", "target_handle": 66106, "thread_active_handle": 66100, "thread_focus_handle": 66106, "top_active": true, "top_handle": 66100, "wx_focus": "Citation style", "wx_focus_class": "Choice"}
+2026-11-28T11:11:05.5550957Z PASS: native keyboard selection returns from the custom style to Harvard
+2026-11-28T11:11:05.5892503Z PASS: native action button is keyboard reachable
+2026-11-28T11:11:05.5909053Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}], "target": "button", "target_handle": 66132, "thread_active_handle": 66100, "thread_focus_handle": 66132, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:05.5919727Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [{"control": "button", "event": "up", "key": 32}, {"control": "References to format; independent of list filters", "event": "down", "key": 313}, {"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}], "target": "button", "target_handle": 66132, "thread_active_handle": 66100, "thread_focus_handle": 66132, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:05.7271567Z PASS: async formatting disables changing options while keeping Close available
+2026-11-28T11:11:05.7272161Z PASS: real formatting executes outside the native UI thread
+2026-11-28T11:11:05.7272650Z PASS: async validation failure is focused and leaves no publishable preview
+2026-11-28T11:11:05.7587584Z PASS: native action button is keyboard reachable
+2026-11-28T11:11:05.7601414Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66132, "thread_active_handle": 66100, "thread_focus_handle": 66132, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:05.7611841Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [{"control": "References to format; independent of list filters", "event": "char", "key": 313}, {"control": "References to format; independent of list filters", "event": "up", "key": 313}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66132, "thread_active_handle": 66100, "thread_focus_handle": 66132, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:05.8988954Z PASS: async formatting disables changing options while keeping Close available
+2026-11-28T11:11:05.8989562Z PASS: real formatting executes outside the native UI thread
+2026-11-28T11:11:05.8990019Z PASS: completed preview is readable, focused and enables publication actions
+2026-11-28T11:11:05.9299680Z PASS: native action button is keyboard reachable
+2026-11-28T11:11:05.9313730Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "native focus ready; foreground request=True", "recent_key_events": [{"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66132, "thread_active_handle": 66100, "thread_focus_handle": 66132, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:05.9326093Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 32", "recent_key_events": [{"control": "Author-name convention; organisations can be enclosed in braces", "event": "down", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "char", "key": 312}, {"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "button", "target_handle": 66132, "thread_active_handle": 66100, "thread_focus_handle": 66132, "top_active": true, "top_handle": 66100, "wx_focus": "button", "wx_focus_class": "Button"}
+2026-11-28T11:11:06.0724064Z {"foreground_class": "#32770", "foreground_handle": 66100, "main_loop_exists": true, "native_input_diagnostic": "before native key 27", "recent_key_events": [{"control": "Author-name convention; organisations can be enclosed in braces", "event": "up", "key": 312}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "Citation style", "event": "down", "key": 315}, {"control": "Citation style", "event": "char", "key": 315}, {"control": "Citation style", "event": "up", "key": 315}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}, {"control": "button", "event": "down", "key": 32}, {"control": "button", "event": "up", "key": 32}], "target": "Formatted bibliography and citation examples", "target_handle": 66134, "thread_active_handle": 66100, "thread_focus_handle": 66134, "top_active": true, "top_handle": 66100, "wx_focus": "Formatted bibliography and citation examples", "wx_focus_class": "TextCtrl"}
+2026-11-28T11:11:06.2434443Z PASS: Escape closes the native dialog and cancels its queued real worker job
+2026-11-28T11:11:06.2435094Z PASS: a cancelled callback cannot publish a preview after the window closes
+2026-11-28T11:11:06.2680198Z PASS: bibliography work preserves retained originals and exact saved source evidence
+2026-11-28T11:11:06.2680810Z PASS: all bibliography operations stayed offline
+2026-11-28T11:11:06.2797862Z {"checks": 69, "custom_style_file_choice": "controlled path only", "installed_modules": {"carr_library.citations.bibliography_workbench": "b9178766082eb38164daec7812d255b02d7333009a077cc494d0835908889d7f", "carr_library.citations.csl": "b3825fd495180ff4e55175811b3a8a9ed6176e898a5e0c64e2d94792d180769b", "carr_library.research.bibtex_import": "1aa6ba1a25a52ff5df759464de629f30544ee1caa52948a3735fc626d9a19379", "carr_library.ui.academic_library_dialog": "26002996e1f62c086c6d9d052e9f695e251e1c44ceb0b8a2eaaac250cdbad597", "carr_library.ui.citation_styles_dialog": "3592cab471a72a1dce104f24d6cc14f20afac2d3e7afa56ecc91dccbe9eba401"}, "installer": "NOT_RUN", "manual_keyboard": "NOT_RUN", "native_clipboard": "PASS", "native_custom_style": "PASS", "native_file_pickers": "NOT_RUN", "native_keyboard": "PASS", "nvda": "NOT_RUN", "platform": "Windows-10-10.0.20348-SP0", "python": "3.11.9", "result": "PASS", "service_exports": ["text", "html", "docx"], "style": "harvard", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"}
+2026-11-28T11:11:06.4050715Z ##[group]Run $suites = @(
+2026-11-28T11:11:06.4051024Z [36;1m$suites = @([0m
+2026-11-28T11:11:06.4051238Z [36;1m  'tests/research/test_bibtex_import.py',[0m
+2026-11-28T11:11:06.4051507Z [36;1m  'tests/research/test_academic_library.py',[0m
+2026-11-28T11:11:06.4051771Z [36;1m  'tests/research/test_csl_author_boundaries.py',[0m
+2026-11-28T11:11:06.4052024Z [36;1m  'tests/citations/test_csl.py',[0m
+2026-11-28T11:11:06.4052249Z [36;1m  'tests/citations/test_custom_csl.py',[0m
+2026-11-28T11:11:06.4052511Z [36;1m  'tests/citations/test_bibliography_workbench.py',[0m
+2026-11-28T11:11:06.4052780Z [36;1m  'tests/citations/test_custom_workbench.py',[0m
+2026-11-28T11:11:06.4053037Z [36;1m  'tests/ui/test_citation_styles_jobs.py',[0m
+2026-11-28T11:11:06.4053279Z [36;1m  'tests/ui/test_academic_library_dialog.py',[0m
+2026-11-28T11:11:06.4053513Z [36;1m  'tests/ui/test_academic_actions.py',[0m
+2026-11-28T11:11:06.4053795Z [36;1m  'tests/ui/test_academic_export_handler.py',[0m
+2026-11-28T11:11:06.4054060Z [36;1m  'tests/catalog/test_bibliography.py',[0m
+2026-11-28T11:11:06.4054310Z [36;1m  'tests/catalog/test_reference_exchange.py',[0m
+2026-11-28T11:11:06.4054574Z [36;1m  'tests/ingest/test_import_replay_identity.py',[0m
+2026-11-28T11:11:06.4054844Z [36;1m  'tests/ingest/test_txt_replay_registration.py',[0m
+2026-11-28T11:11:06.4055106Z [36;1m  'tests/reader/test_export_no_clobber.py',[0m
+2026-11-28T11:11:06.4055358Z [36;1m  'tests/reader/test_export_reconciliation.py',[0m
+2026-11-28T11:11:06.4055612Z [36;1m  'tests/reader/test_file_export.py',[0m
+2026-11-28T11:11:06.4055848Z [36;1m  'tests/reader/test_binary_file_export.py',[0m
+2026-11-28T11:11:06.4056086Z [36;1m  'tests/reader/test_academic_documents.py',[0m
+2026-11-28T11:11:06.4056329Z [36;1m  'tests/reader/test_bibliographic_locators.py',[0m
+2026-11-28T11:11:06.4056576Z [36;1m  'tests/reader/test_evidence_export.py',[0m
+2026-11-28T11:11:06.4056818Z [36;1m  'tests/storage/test_academic_migration.py',[0m
+2026-11-28T11:11:06.4057299Z [36;1m  'tests/e2e/test_academic_workflow.py',[0m
+2026-11-28T11:11:06.4057529Z [36;1m  'tests/e2e/test_academic_workflows.py',[0m
+2026-11-28T11:11:06.4057771Z [36;1m  'tests/e2e/test_academic_document_export.py',[0m
+2026-11-28T11:11:06.4058013Z [36;1m  'tests/e2e/test_export_destination.py'[0m
+2026-11-28T11:11:06.4058213Z [36;1m)[0m
+2026-11-28T11:11:06.4058568Z [36;1m& $env:CARR_PYTHON scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object 'ci-bibliography-results/strict-acceptance.txt'[0m
+2026-11-28T11:11:06.4059000Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T11:11:06.4089883Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T11:11:06.4090154Z env:
+2026-11-28T11:11:06.4090297Z   PYTHONUTF8: 1
+2026-11-28T11:11:06.4090453Z   PYTHONUNBUFFERED: 1
+2026-11-28T11:11:06.4090626Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T11:11:06.4090823Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T11:11:06.4091014Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:11:06.4091174Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T11:11:06.4091350Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-11-28T11:11:06.4091529Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:11:06.4091688Z   DO_NOT_TRACK: 1
+2026-11-28T11:11:06.4091911Z   EXPECTED_SOURCE_COMMIT: 57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:11:06.4092226Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:11:06.4092554Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T11:11:06.4092886Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:11:06.4093189Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:11:06.4093486Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:11:06.4093796Z   CARR_PYTHON: D:\a\_temp\carr-bibliography-python\Scripts\python.exe
+2026-11-28T11:11:06.4094054Z ##[endgroup]
+2026-11-28T11:11:07.2504742Z ============================= test session starts =============================
+2026-11-28T11:11:07.2505872Z ============================= test session starts =============================
+2026-11-28T11:11:07.2506621Z ============================= test session starts =============================
+2026-11-28T11:11:07.2507324Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:11:07.2508080Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:11:07.2508727Z configfile: pyproject.toml
+2026-11-28T11:11:07.2509258Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:11:07.2509925Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:11:07.2510531Z configfile: pyproject.toml
+2026-11-28T11:11:07.2511089Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:11:07.2511799Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:11:07.2512391Z configfile: pyproject.toml
+2026-11-28T11:11:07.4159744Z collected 95 items
+2026-11-28T11:11:07.4160261Z 
+2026-11-28T11:11:07.4200223Z tests\research\test_bibtex_import.py collected 107 items
+2026-11-28T11:11:07.4204952Z 
+2026-11-28T11:11:07.4477954Z tests\research\test_academic_library.py .collected 20 items
+2026-11-28T11:11:07.4478489Z 
+2026-11-28T11:11:12.0036276Z tests\research\test_csl_author_boundaries.py ......................................... [ 36%]
+2026-11-28T11:11:18.6095309Z .........................................................................             [100%]
+2026-11-28T11:11:18.6096023Z 
+2026-11-28T11:11:18.6097428Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-qgswktki\junit.xml -
+2026-11-28T11:11:18.6102714Z ============================= 95 passed in 11.37s =============================
+2026-11-28T11:11:18.6846609Z PASS: tests/research/test_bibtex_import.py: junit_passed=95, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:11:18.7283677Z .        [100%]
+2026-11-28T11:11:18.7284492Z 
+2026-11-28T11:11:18.7287423Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-e4vqqgck\junit.xml -
+2026-11-28T11:11:18.7288204Z ============================= 20 passed in 11.49s =============================
+2026-11-28T11:11:18.8161306Z PASS: tests/research/test_csl_author_boundaries.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:11:18.9302861Z ============================= test session starts =============================
+2026-11-28T11:11:18.9327171Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:11:18.9327804Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:11:18.9329267Z configfile: pyproject.toml
+2026-11-28T11:11:18.9934965Z collected 79 items
+2026-11-28T11:11:18.9935680Z 
+2026-11-28T11:11:19.0574362Z tests\citations\test_csl.py .============================= test session starts =============================
+2026-11-28T11:11:19.0600311Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:11:19.0601227Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:11:19.0602058Z configfile: pyproject.toml
+2026-11-28T11:11:19.1294605Z collected 132 items
+2026-11-28T11:11:19.1295923Z 
+2026-11-28T11:11:20.2383374Z tests\citations\test_custom_csl.py ..................................... [ 28%]
+2026-11-28T11:11:20.3845113Z ........................................................................ [ 82%]
+2026-11-28T11:11:20.7950350Z ........................                                                  [100%]
+2026-11-28T11:11:20.7950991Z 
+2026-11-28T11:11:20.7951471Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ysi5n_nl\junit.xml -
+2026-11-28T11:11:20.7952160Z ============================= 132 passed in 1.74s =============================
+2026-11-28T11:11:20.8409826Z PASS: tests/citations/test_custom_csl.py: junit_passed=132, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:11:21.0680294Z ============================= test session starts =============================
+2026-11-28T11:11:21.0710523Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:11:21.0711669Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:11:21.0712566Z configfile: pyproject.toml
+2026-11-28T11:11:21.3052988Z collected 26 items
+2026-11-28T11:11:21.3054659Z 
+2026-11-28T11:12:07.8682676Z tests\citations\test_bibliography_workbench.py .............................................. [ 29%]
+2026-11-28T11:12:21.1590462Z ......................................... [ 55%]
+2026-11-28T11:12:21.8593985Z ...................................                                      [100%]
+2026-11-28T11:12:21.8594576Z 
+2026-11-28T11:12:21.8595392Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-96lz4lsj\junit.xml -
+2026-11-28T11:12:21.8596255Z ======================== 79 passed in 62.93s (0:01:02) ========================
+2026-11-28T11:12:21.9074609Z PASS: tests/citations/test_csl.py: junit_passed=79, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:12:22.1215805Z ============================= test session starts =============================
+2026-11-28T11:12:22.1241322Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:12:22.1242545Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:12:22.1243359Z configfile: pyproject.toml
+2026-11-28T11:12:22.3673187Z .collected 20 items
+2026-11-28T11:12:22.3675459Z 
+2026-11-28T11:12:25.2764827Z tests\citations\test_custom_workbench.py .....................            [100%]
+2026-11-28T11:12:25.2766568Z 
+2026-11-28T11:12:25.2767996Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-swjgdfcm\junit.xml -
+2026-11-28T11:12:25.2768831Z ============================= 20 passed in 3.16s ==============================
+2026-11-28T11:12:25.3605426Z PASS: tests/citations/test_custom_workbench.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:12:25.6185584Z ============================= test session starts =============================
+2026-11-28T11:12:25.6213646Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:12:25.6214252Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:12:25.6214691Z configfile: pyproject.toml
+2026-11-28T11:12:25.8387937Z collected 23 items
+2026-11-28T11:12:25.8390350Z 
+2026-11-28T11:12:25.9801731Z tests\ui\test_citation_styles_jobs.py .......................            [100%]
+2026-11-28T11:12:25.9802202Z 
+2026-11-28T11:12:25.9802519Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-pjb378vy\junit.xml -
+2026-11-28T11:12:25.9803201Z ============================= 23 passed in 0.36s ==============================
+2026-11-28T11:12:26.0434415Z PASS: tests/ui/test_citation_styles_jobs.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:12:26.2516359Z ============================= test session starts =============================
+2026-11-28T11:12:26.2541931Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:12:26.2543586Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:12:26.2544318Z configfile: pyproject.toml
+2026-11-28T11:12:26.5705467Z collected 53 items
+2026-11-28T11:12:26.5707717Z 
+2026-11-28T11:12:36.8162569Z tests\ui\test_academic_library_dialog.py ................................... [ 58%]
+2026-11-28T11:12:45.9720711Z .........................                                                   [100%]
+2026-11-28T11:12:45.9721135Z 
+2026-11-28T11:12:45.9721441Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-d5g_rw63\junit.xml -
+2026-11-28T11:12:45.9722188Z ============================= 53 passed in 19.72s =============================
+2026-11-28T11:12:46.1113640Z PASS: tests/ui/test_academic_library_dialog.py: junit_passed=53, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:12:46.3738456Z ============================= test session starts =============================
+2026-11-28T11:12:46.3767828Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:12:46.3769547Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:12:46.3770092Z configfile: pyproject.toml
+2026-11-28T11:12:46.5319251Z collected 57 items
+2026-11-28T11:12:46.5321509Z 
+2026-11-28T11:12:47.5376504Z tests\ui\test_academic_actions.py ...................................... [ 66%]
+2026-11-28T11:12:48.1354350Z ....................                                                      [100%]
+2026-11-28T11:12:48.1354774Z 
+2026-11-28T11:12:48.1355085Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-z62tlc14\junit.xml -
+2026-11-28T11:12:48.1355788Z ============================= 57 passed in 1.76s ==============================
+2026-11-28T11:12:48.2749542Z PASS: tests/ui/test_academic_actions.py: junit_passed=57, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:12:48.5074484Z ============================= test session starts =============================
+2026-11-28T11:12:48.5104997Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:12:48.5106596Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:12:48.5107189Z configfile: pyproject.toml
+2026-11-28T11:12:48.7997161Z collected 59 items
+2026-11-28T11:12:48.7999848Z 
+2026-11-28T11:13:22.1219352Z tests\ui\test_academic_export_handler.py ................................................... [ 52%]
+2026-11-28T11:13:47.4310662Z ..............................................                                             [100%]
+2026-11-28T11:13:47.4311035Z 
+2026-11-28T11:13:47.4314835Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-grn_2iei\junit.xml -
+2026-11-28T11:13:47.4315811Z ============================= 59 passed in 58.92s =============================
+2026-11-28T11:13:47.6272728Z PASS: tests/ui/test_academic_export_handler.py: junit_passed=59, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:13:47.8419129Z ============================= test session starts =============================
+2026-11-28T11:13:47.8449083Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:13:47.8449915Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:13:47.8450327Z configfile: pyproject.toml
+2026-11-28T11:13:47.9583393Z collected 39 items
+2026-11-28T11:13:47.9585266Z 
+2026-11-28T11:13:55.7375253Z tests\catalog\test_bibliography.py ........................................ [ 94%]
+2026-11-28T11:13:56.1827895Z ..                                                                       [100%]
+2026-11-28T11:13:56.1828265Z 
+2026-11-28T11:13:56.1829274Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-2_n9aa8_\junit.xml -
+2026-11-28T11:13:56.1829879Z ============================= 39 passed in 8.34s ==============================
+2026-11-28T11:13:56.2725893Z PASS: tests/catalog/test_bibliography.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:13:56.5157300Z ============================= test session starts =============================
+2026-11-28T11:13:56.5179453Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:13:56.5180455Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:13:56.5181006Z configfile: pyproject.toml
+2026-11-28T11:13:56.5863914Z collected 64 items
+2026-11-28T11:13:56.5866198Z 
+2026-11-28T11:13:56.6218508Z tests\catalog\test_reference_exchange.py ............................... [ 48%]
+2026-11-28T11:13:56.6612057Z .................................                                        [100%]
+2026-11-28T11:13:56.6612494Z 
+2026-11-28T11:13:56.6613286Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-7lhuls49\junit.xml -
+2026-11-28T11:13:56.6613854Z ============================= 64 passed in 0.15s ==============================
+2026-11-28T11:13:56.7054077Z PASS: tests/catalog/test_reference_exchange.py: junit_passed=64, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:13:56.9517774Z .============================= test session starts =============================
+2026-11-28T11:13:56.9547618Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:13:56.9548195Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:13:56.9548747Z configfile: pyproject.toml
+2026-11-28T11:13:57.1161675Z collected 22 items
+2026-11-28T11:13:57.1163175Z 
+2026-11-28T11:14:22.6184113Z tests\ingest\test_import_replay_identity.py ........................... [ 96%]
+2026-11-28T11:14:25.4498631Z .....       [100%]
+2026-11-28T11:14:25.4498940Z 
+2026-11-28T11:14:25.4499274Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-2tsk20qi\junit.xml -
+2026-11-28T11:14:25.4499977Z ============================= 22 passed in 28.50s =============================
+2026-11-28T11:14:25.5645458Z PASS: tests/ingest/test_import_replay_identity.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:14:25.7751142Z ============================= test session starts =============================
+2026-11-28T11:14:25.7783312Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:14:25.7784251Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:14:25.7784915Z configfile: pyproject.toml
+2026-11-28T11:14:26.1688131Z collected 7 items
+2026-11-28T11:14:26.1689065Z 
+2026-11-28T11:14:30.5572174Z tests\ingest\test_txt_replay_registration.py ......                                                                        [100%]
+2026-11-28T11:14:30.5572704Z 
+2026-11-28T11:14:30.5573013Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-wnb0we89\junit.xml -
+2026-11-28T11:14:30.5573619Z ======================= 26 passed in 189.49s (0:03:09) ========================
+2026-11-28T11:14:30.6613336Z PASS: tests/citations/test_bibliography_workbench.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:14:30.8615409Z ============================= test session starts =============================
+2026-11-28T11:14:30.8638098Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:14:30.8638990Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:14:30.8639584Z configfile: pyproject.toml
+2026-11-28T11:14:30.9655391Z .collected 104 items
+2026-11-28T11:14:30.9657331Z 
+2026-11-28T11:14:31.6799037Z tests\reader\test_export_no_clobber.py .................................. [ 31%]
+2026-11-28T11:14:34.3378562Z ...........................                     [100%]
+2026-11-28T11:14:34.3378877Z 
+2026-11-28T11:14:34.3379203Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ixfsxvs0\junit.xml -
+2026-11-28T11:14:34.3379810Z ============================== 7 passed in 8.56s ==============================
+2026-11-28T11:14:34.4397934Z PASS: tests/ingest/test_txt_replay_registration.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:14:34.6613380Z ============================= test session starts =============================
+2026-11-28T11:14:34.6635956Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:14:34.6636997Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:14:34.6637516Z configfile: pyproject.toml
+2026-11-28T11:14:34.7038822Z collected 20 items
+2026-11-28T11:14:34.7039250Z 
+2026-11-28T11:14:35.0688143Z tests\reader\test_export_reconciliation.py .....................          [100%]
+2026-11-28T11:14:35.0688631Z 
+2026-11-28T11:14:35.0691226Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-5ia6x9v8\junit.xml -
+2026-11-28T11:14:35.0691860Z ============================= 20 passed in 0.41s ==============================
+2026-11-28T11:14:35.1168967Z PASS: tests/reader/test_export_reconciliation.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:14:35.3325730Z ........============================= test session starts =============================
+2026-11-28T11:14:35.3349275Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:14:35.3350839Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:14:35.3351357Z configfile: pyproject.toml
+2026-11-28T11:14:35.3872633Z ...collected 54 items
+2026-11-28T11:14:35.3874519Z 
+2026-11-28T11:14:35.8579447Z tests\reader\test_file_export.py ........................................................... [ 72%]
+2026-11-28T11:14:36.0568488Z .......................                                                          [100%]
+2026-11-28T11:14:36.0568895Z 
+2026-11-28T11:14:36.0569246Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-oogvmb8o\junit.xml -
+2026-11-28T11:14:36.0569866Z ============================= 54 passed in 0.72s ==============================
+2026-11-28T11:14:36.1663106Z PASS: tests/reader/test_file_export.py: junit_passed=54, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:14:36.3711799Z .============================= test session starts =============================
+2026-11-28T11:14:36.3744515Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:14:36.3745122Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:14:36.3745505Z configfile: pyproject.toml
+2026-11-28T11:14:36.4336758Z collected 35 items
+2026-11-28T11:14:36.4338070Z 
+2026-11-28T11:14:36.6771386Z tests\reader\test_binary_file_export.py ................................ [ 91%]
+2026-11-28T11:14:36.7520600Z ...                                                                      [100%]
+2026-11-28T11:14:36.7520937Z 
+2026-11-28T11:14:36.7521621Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-ae7ag4iq\junit.xml -
+2026-11-28T11:14:36.7522454Z ============================= 35 passed in 0.38s ==============================
+2026-11-28T11:14:36.8064349Z PASS: tests/reader/test_binary_file_export.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:14:37.0414436Z ============================= test session starts =============================
+2026-11-28T11:14:37.0444793Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:14:37.0446256Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:14:37.0447106Z configfile: pyproject.toml
+2026-11-28T11:14:37.2770397Z collected 41 items
+2026-11-28T11:14:37.2773481Z 
+2026-11-28T11:14:38.0860254Z tests\reader\test_academic_documents.py ................................. [ 78%]
+2026-11-28T11:14:40.2601212Z .........                                                                [100%]
+2026-11-28T11:14:40.2601572Z 
+2026-11-28T11:14:40.2601864Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-59g8prva\junit.xml -
+2026-11-28T11:14:40.2602513Z ============================= 41 passed in 3.22s ==============================
+2026-11-28T11:14:40.4069880Z PASS: tests/reader/test_academic_documents.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:14:40.6384403Z .============================= test session starts =============================
+2026-11-28T11:14:40.6406966Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:14:40.6408266Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:14:40.6408748Z configfile: pyproject.toml
+2026-11-28T11:14:40.6850276Z collected 6 items
+2026-11-28T11:14:40.6852113Z 
+2026-11-28T11:14:40.7073803Z tests\reader\test_bibliographic_locators.py ......                       [100%]
+2026-11-28T11:14:40.7074350Z 
+2026-11-28T11:14:40.7075030Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-g2nhtcal\junit.xml -
+2026-11-28T11:14:40.7075732Z ============================== 6 passed in 0.07s ==============================
+2026-11-28T11:14:40.7558462Z PASS: tests/reader/test_bibliographic_locators.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:14:40.9979881Z ============================= test session starts =============================
+2026-11-28T11:14:41.0009380Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:14:41.0009969Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:14:41.0010679Z configfile: pyproject.toml
+2026-11-28T11:14:41.0514358Z collected 40 items
+2026-11-28T11:14:41.0516533Z 
+2026-11-28T11:14:41.1022741Z tests\reader\test_evidence_export.py ................................... [ 87%]
+2026-11-28T11:14:41.1186274Z .....                                                                    [100%]
+2026-11-28T11:14:41.1186702Z 
+2026-11-28T11:14:41.1187614Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-_u3ad2vd\junit.xml -
+2026-11-28T11:14:41.1188686Z ============================= 40 passed in 0.12s ==============================
+2026-11-28T11:14:41.1635823Z PASS: tests/reader/test_evidence_export.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:14:41.3786494Z ============================= test session starts =============================
+2026-11-28T11:14:41.3819660Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:14:41.3820605Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:14:41.3821240Z configfile: pyproject.toml
+2026-11-28T11:14:41.7658535Z collected 32 items
+2026-11-28T11:14:41.7660916Z 
+2026-11-28T11:14:54.7080261Z tests\storage\test_academic_migration.py .....................................  [100%]
+2026-11-28T11:14:54.7080740Z 
+2026-11-28T11:14:54.7081042Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-v49ng1jc\junit.xml -
+2026-11-28T11:14:54.7081659Z ============================ 104 passed in 23.85s =============================
+2026-11-28T11:14:54.8758062Z PASS: tests/reader/test_export_no_clobber.py: junit_passed=104, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:14:55.0565937Z ============================= test session starts =============================
+2026-11-28T11:14:55.0588944Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:14:55.0589893Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:14:55.0590299Z configfile: pyproject.toml
+2026-11-28T11:14:55.2224024Z collected 6 items
+2026-11-28T11:14:55.2225406Z 
+2026-11-28T11:14:57.9061201Z tests\e2e\test_academic_workflow.py ........ [ 96%]
+2026-11-28T11:14:58.9657952Z ..                                                                        [100%]
+2026-11-28T11:14:58.9658338Z 
+2026-11-28T11:14:58.9658665Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-osi3ng1w\junit.xml -
+2026-11-28T11:14:58.9659305Z ============================= 32 passed in 17.59s =============================
+2026-11-28T11:14:59.0651370Z PASS: tests/storage/test_academic_migration.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:14:59.2688276Z .============================= test session starts =============================
+2026-11-28T11:14:59.2712676Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:14:59.2713278Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:14:59.2714530Z configfile: pyproject.toml
+2026-11-28T11:14:59.4179669Z collected 4 items
+2026-11-28T11:14:59.4181355Z 
+2026-11-28T11:15:00.2669972Z tests\e2e\test_academic_workflows.py .                               [100%]
+2026-11-28T11:15:00.2670454Z 
+2026-11-28T11:15:00.2671054Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-xq2tawqi\junit.xml -
+2026-11-28T11:15:00.2671691Z ============================== 6 passed in 5.21s ==============================
+2026-11-28T11:15:00.3426061Z .PASS: tests/e2e/test_academic_workflow.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:15:00.5268143Z ============================= test session starts =============================
+2026-11-28T11:15:00.5289472Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:15:00.5290064Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:15:00.5290731Z configfile: pyproject.toml
+2026-11-28T11:15:00.6528993Z collected 10 items
+2026-11-28T11:15:00.6530318Z 
+2026-11-28T11:15:07.5376172Z tests\e2e\test_academic_document_export.py ........                                [100%]
+2026-11-28T11:15:07.5376915Z 
+2026-11-28T11:15:07.5377217Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-olab1fhn\junit.xml -
+2026-11-28T11:15:07.5377640Z ============================== 4 passed in 8.27s ==============================
+2026-11-28T11:15:07.6065640Z PASS: tests/e2e/test_academic_workflows.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:15:07.7885547Z ============================= test session starts =============================
+2026-11-28T11:15:07.7908362Z platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+2026-11-28T11:15:07.7908933Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-11-28T11:15:07.7909963Z configfile: pyproject.toml
+2026-11-28T11:15:08.0603227Z collected 7 items
+2026-11-28T11:15:08.0605463Z 
+2026-11-28T11:15:17.0849535Z tests\e2e\test_export_destination.py ............                             [100%]
+2026-11-28T11:15:17.0849986Z 
+2026-11-28T11:15:17.0850377Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-2g5it3jo\junit.xml -
+2026-11-28T11:15:17.0850967Z ============================== 7 passed in 9.30s ==============================
+2026-11-28T11:15:17.1926905Z PASS: tests/e2e/test_export_destination.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:15:20.1998968Z ....                    [100%]
+2026-11-28T11:15:20.1999250Z 
+2026-11-28T11:15:20.1999650Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-b94v2c27\junit.xml -
+2026-11-28T11:15:20.2000251Z ============================= 10 passed in 19.67s =============================
+2026-11-28T11:15:20.2838440Z PASS: tests/e2e/test_academic_document_export.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:15:30.8745364Z ....... [ 97%]
+2026-11-28T11:15:35.4791028Z ...                                                                      [100%]
+2026-11-28T11:15:35.4791409Z 
+2026-11-28T11:15:35.4791756Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-qa74zfws\junit.xml -
+2026-11-28T11:15:35.4792622Z ======================= 107 passed in 268.24s (0:04:28) =======================
+2026-11-28T11:15:35.5938254Z PASS: tests/research/test_academic_library.py: junit_passed=107, failed=0, skipped=0, pytest_exit=0
+2026-11-28T11:15:35.5939174Z Required suites complete: 27; passed=27; failed=0
+2026-11-28T11:15:35.6870608Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-28T11:15:35.6871053Z with:
+2026-11-28T11:15:35.6871328Z   name: bibliography-windows-57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:15:35.6871674Z   path: carr-library/ci-bibliography-results/
+2026-11-28T11:15:35.6871915Z   if-no-files-found: error
+2026-11-28T11:15:35.6872105Z   retention-days: 7
+2026-11-28T11:15:35.6872269Z   compression-level: 6
+2026-11-28T11:15:35.6872447Z   overwrite: false
+2026-11-28T11:15:35.6872636Z   include-hidden-files: false
+2026-11-28T11:15:35.6872855Z   archive: true
+2026-11-28T11:15:35.6873038Z env:
+2026-11-28T11:15:35.6873189Z   PYTHONUTF8: 1
+2026-11-28T11:15:35.6873353Z   PYTHONUNBUFFERED: 1
+2026-11-28T11:15:35.6873546Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-11-28T11:15:35.6873795Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T11:15:35.6873979Z   HF_HUB_OFFLINE: 1
+2026-11-28T11:15:35.6874149Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T11:15:35.6874392Z   HF_HUB_DISABLE_IMPLICIT_TOKEN: 1
+2026-11-28T11:15:35.6874596Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T11:15:35.6874778Z   DO_NOT_TRACK: 1
+2026-11-28T11:15:35.6875027Z   EXPECTED_SOURCE_COMMIT: 57bd81ebabc0df2ffc4106c44b94805ee2da7588
+2026-11-28T11:15:35.6875385Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:15:35.6875751Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T11:15:35.6876114Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:15:35.6876452Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:15:35.6876784Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T11:15:35.6877125Z   CARR_PYTHON: D:\a\_temp\carr-bibliography-python\Scripts\python.exe
+2026-11-28T11:15:35.6877405Z ##[endgroup]
+2026-11-28T11:15:35.8345609Z With the provided path, there will be 6 files uploaded
+2026-11-28T11:15:35.8349845Z Artifact name is valid!
+2026-11-28T11:15:35.8351230Z Root directory input is valid!
+2026-11-28T11:15:36.0627536Z Uploading artifact: bibliography-windows-57bd81ebabc0df2ffc4106c44b94805ee2da7588.zip
+2026-11-28T11:15:36.0660872Z Beginning upload of artifact content to blob storage
+2026-11-28T11:15:36.1325696Z Uploaded bytes 6633
+2026-11-28T11:15:36.1444855Z Finished uploading artifact content to blob storage!
+2026-11-28T11:15:36.1445598Z SHA256 digest of uploaded artifact is 1fc881526cbede70daa6d8e5bd05920b62e434877b7b3115f93844203c8f6247
+2026-11-28T11:15:36.1446506Z Finalizing artifact upload
+2026-11-28T11:15:36.5042741Z Artifact bibliography-windows-57bd81ebabc0df2ffc4106c44b94805ee2da7588 successfully finalized. Artifact ID 15261315834
+2026-11-28T11:15:36.5043619Z Artifact bibliography-windows-57bd81ebabc0df2ffc4106c44b94805ee2da7588 has been successfully uploaded! Final size is 6633 bytes. Artifact ID is 15261315834
+2026-11-28T11:15:36.5049424Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46136589151/artifacts/15261315834
+2026-11-28T11:15:36.5306601Z Post job cleanup.
+2026-11-28T11:15:36.6673650Z Post job cleanup.
+2026-11-28T11:15:36.8244282Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T11:15:36.8507178Z git version 2.56.1.windows.1
+2026-11-28T11:15:36.8546741Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\434756e4-bc9e-4059-be23-e49519e916f4\.gitconfig'
+2026-11-28T11:15:36.8562513Z Temporarily overriding HOME='D:\a\_temp\434756e4-bc9e-4059-be23-e49519e916f4' before making global git config changes
+2026-11-28T11:15:36.8563315Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T11:15:36.8571941Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T11:15:36.8801500Z Removing SSH command configuration
+2026-11-28T11:15:36.8809825Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T11:15:36.9062797Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T11:15:37.3435999Z Removing HTTP extra header
+2026-11-28T11:15:37.3444721Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T11:15:37.3678887Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T11:15:37.7652575Z Removing includeIf entries pointing to credentials config files
+2026-11-28T11:15:37.7661875Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T11:15:37.7901986Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T11:15:38.1941564Z Cleaning up orphan processes
