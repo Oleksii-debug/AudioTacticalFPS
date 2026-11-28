@@ -1,0 +1,408 @@
+{
+  "schema": "resonance-chm-native-diagnostic/1",
+  "status": "FAIL; fix qualification pending",
+  "source_commit": "7c4649e08cc2794ac8fbb2a4050d5fa926dd0430",
+  "workflow_run": 46168726893,
+  "job_id": 141052050430,
+  "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46168726893/job/141052050430",
+  "log": {
+    "characters": 253219,
+    "sha256": "0b06f27e26fa42403547391b244ef2bf4705982ee6cf2e0231da5cd5e95f7cb7"
+  },
+  "strict_totals": {
+    "suites": 6,
+    "passed": 222,
+    "failed": 0,
+    "skipped": 0
+  },
+  "receipt": {
+    "schema": "carr-current-calibre-acceptance/1",
+    "result": "FAIL",
+    "mode": "installed",
+    "stage": "calibre_eight",
+    "checks": [
+      "source_modules_before",
+      "loaded_modules_before",
+      "runtime_inputs_before",
+      "selected_core_before",
+      "actual_calibre_version",
+      "actual_pandoc_version",
+      "fixture_prc",
+      "fixture_mobi",
+      "fixture_azw",
+      "fixture_azw3",
+      "fixture_lit",
+      "fixture_tcr",
+      "fixture_chm",
+      "fixture_djvu",
+      "fixture_manifest",
+      "temporary_files_removed",
+      "selected_core_after",
+      "pandoc_after",
+      "runtime_inputs_after",
+      "source_modules_after",
+      "loaded_modules_after"
+    ],
+    "error": {
+      "message": "The existing document reader could not produce a complete derivative. ConversionUnavailable: Selected Calibre could not convert this unprotected document (exit 1).",
+      "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_calibre_acceptance.py\", line 841, in main\n    qualify(args, report)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_calibre_acceptance.py\", line 817, in qualify\n    raise pending\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\current_calibre_acceptance.py\", line 720, in qualify\n    result = acceptance.qualify(calibre, manifest)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\calibre_conversion_acceptance.py\", line 93, in qualify\n    result = converter.extract(source, f'{index:02d}-reading.txt', broker=broker)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\conversion\\service.py\", line 142, in extract\n    return self._extract(source, output, cancelled=lease.cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\conversion\\service.py\", line 229, in _extract\n    raise ConversionError('The existing document reader could not produce a complete derivative. ' +\ncarr_library.conversion.models.ConversionError: The existing document reader could not produce a complete derivative. ConversionUnavailable: Selected Calibre could not convert this unprotected document (exit 1).\n",
+      "type": "ConversionError"
+    },
+    "cleanup_errors": null,
+    "verification_errors": null,
+    "native_owners": [
+      {
+        "actual_job_and_process_handles_closed": true,
+        "constructed": true,
+        "diagnostic_streams_closed": true,
+        "phase": "version_calibre",
+        "pid": 3092,
+        "request_directory_removed": null,
+        "returncode": 0,
+        "worker_trace": null
+      },
+      {
+        "actual_job_and_process_handles_closed": true,
+        "constructed": true,
+        "diagnostic_streams_closed": true,
+        "phase": "version_pandoc",
+        "pid": 7928,
+        "request_directory_removed": null,
+        "returncode": 0,
+        "worker_trace": null
+      },
+      {
+        "actual_job_and_process_handles_closed": true,
+        "constructed": true,
+        "diagnostic_streams_closed": true,
+        "phase": "fixture_mobi",
+        "pid": 7608,
+        "request_directory_removed": null,
+        "returncode": 0,
+        "worker_trace": null
+      },
+      {
+        "actual_job_and_process_handles_closed": true,
+        "constructed": true,
+        "diagnostic_streams_closed": true,
+        "phase": "fixture_azw3",
+        "pid": 7232,
+        "request_directory_removed": null,
+        "returncode": 0,
+        "worker_trace": null
+      },
+      {
+        "actual_job_and_process_handles_closed": true,
+        "constructed": true,
+        "diagnostic_streams_closed": true,
+        "phase": "fixture_lit",
+        "pid": 6428,
+        "request_directory_removed": null,
+        "returncode": 0,
+        "worker_trace": null
+      },
+      {
+        "actual_job_and_process_handles_closed": true,
+        "constructed": true,
+        "diagnostic_streams_closed": true,
+        "phase": "fixture_tcr",
+        "pid": 1696,
+        "request_directory_removed": null,
+        "returncode": 0,
+        "worker_trace": null
+      },
+      {
+        "actual_job_and_process_handles_closed": true,
+        "constructed": true,
+        "diagnostic_streams_closed": true,
+        "phase": "calibre_eight",
+        "pid": 4268,
+        "request_directory_removed": true,
+        "returncode": 0,
+        "worker_trace": {
+          "bootstrap_sha256": "6e59f28e37d99d1371c20ce2cf5dc7cd297400ce54739917e91a70aa460c4220",
+          "events": [
+            {
+              "kind": "ready",
+              "native_adapter": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\lib\\site-packages\\carr_library\\conversion\\calibre.py",
+              "schema": "carr-calibre-worker-observation/1",
+              "worker": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\lib\\site-packages\\carr_library\\ingest\\worker.py"
+            }
+          ],
+          "requested_bootstrap_sha256": "3ef47fdaf8f4c34b1b092eddc5e3803e23d89d521a7735554c750ca82dcd7780",
+          "retained_bytes": 330,
+          "stderr_bytes": 330,
+          "tail_truncated": false
+        }
+      },
+      {
+        "actual_job_and_process_handles_closed": true,
+        "constructed": true,
+        "diagnostic_streams_closed": true,
+        "phase": "calibre_eight",
+        "pid": 1940,
+        "request_directory_removed": true,
+        "returncode": 0,
+        "worker_trace": {
+          "bootstrap_sha256": "6e59f28e37d99d1371c20ce2cf5dc7cd297400ce54739917e91a70aa460c4220",
+          "events": [
+            {
+              "kind": "ready",
+              "native_adapter": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\lib\\site-packages\\carr_library\\conversion\\calibre.py",
+              "schema": "carr-calibre-worker-observation/1",
+              "worker": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\lib\\site-packages\\carr_library\\ingest\\worker.py"
+            }
+          ],
+          "requested_bootstrap_sha256": "3ef47fdaf8f4c34b1b092eddc5e3803e23d89d521a7735554c750ca82dcd7780",
+          "retained_bytes": 330,
+          "stderr_bytes": 330,
+          "tail_truncated": false
+        }
+      },
+      {
+        "actual_job_and_process_handles_closed": true,
+        "constructed": true,
+        "diagnostic_streams_closed": true,
+        "phase": "calibre_eight",
+        "pid": 7140,
+        "request_directory_removed": true,
+        "returncode": 2,
+        "worker_trace": {
+          "bootstrap_sha256": "6e59f28e37d99d1371c20ce2cf5dc7cd297400ce54739917e91a70aa460c4220",
+          "events": [
+            {
+              "kind": "ready",
+              "native_adapter": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\lib\\site-packages\\carr_library\\conversion\\calibre.py",
+              "schema": "carr-calibre-worker-observation/1",
+              "worker": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\lib\\site-packages\\carr_library\\ingest\\worker.py"
+            },
+            {
+              "adapter": "c:\\hostedtoolcache\\windows\\python\\3.11.9\\x64\\lib\\site-packages\\carr_library\\conversion\\calibre.py",
+              "arguments": [
+                "D:\\a\\_temp\\carr-current-selected-46168726893-1\\expanded\\calibre\\PFiles64\\Calibre2\\ebook-convert.exe",
+                "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-calibre-qualified-ykwvad1m\\reading\\.carr-conversion-uipbropx\\source.chm",
+                "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-calibre-qualified-ykwvad1m\\reading\\.carr-conversion-uipbropx\\calibre-reading.txt",
+                "--txt-output-encoding=utf-8",
+                "--txt-output-formatting=plain",
+                "--newline=unix",
+                "--max-line-length=0"
+              ],
+              "arguments_complete": true,
+              "cwd": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-calibre-qualified-ykwvad1m\\reading\\.carr-conversion-uipbropx",
+              "kind": "native_failure",
+              "line": 284,
+              "returncode": 1,
+              "schema": "carr-calibre-worker-observation/1",
+              "stderr": {
+                "bytes": 859,
+                "complete": true,
+                "encoding": "hex",
+                "raw_hex": "54726163656261636b20286d6f737420726563656e742063616c6c206c617374293a0d0a202046696c65202272756e70792e7079222c206c696e65203230332c20696e205f72756e5f6d6f64756c655f61735f6d61696e0d0a202046696c65202272756e70792e7079222c206c696e652038382c20696e205f72756e5f636f64650d0a202046696c652022736974652e7079222c206c696e652039392c20696e203c6d6f64756c653e0d0a202046696c652022736974652e7079222c206c696e652039342c20696e206d61696e0d0a202046696c652022736974652e7079222c206c696e652035302c20696e2072756e5f656e7472795f706f696e740d0a202046696c65202263616c696272655c65626f6f6b735c636f6e76657273696f6e5c636c692e7079222c206c696e65203439372c20696e206d61696e0d0a202046696c65202263616c696272655c65626f6f6b735c636f6e76657273696f6e5c706c756d6265722e7079222c206c696e6520313239352c20696e2072756e0d0a202046696c65202263616c696272655c637573746f6d697a655c636f6e76657273696f6e2e7079222c206c696e65203239342c20696e205f5f63616c6c5f5f0d0a202046696c65202263616c696272655c65626f6f6b735c636f6e76657273696f6e5c706c7567696e735c63686d5f696e7075742e7079222c206c696e652036382c20696e20636f6e766572740d0a202046696c65202263616c696272655c65626f6f6b735c636f6e76657273696f6e5c706c7567696e735c63686d5f696e7075742e7079222c206c696e652033362c20696e205f63686d746f68746d6c0d0a202046696c65202263616c696272655c65626f6f6b735c63686d5c7265616465722e7079222c206c696e652036372c20696e205f5f696e69745f5f0d0a63616c696272652e65626f6f6b732e63686d2e7265616465722e43484d4572726f723a20556e61626c6520746f206f70656e2043484d2066696c6520276227433a5c5c55736572735c5c72756e6e657261646d696e5c5c417070446174615c5c4c6f63616c5c5c54656d705c5c636172722d63616c696272652d7175616c69666965642d796b77766164316d5c5c72656164696e675c5c2e636172722d636f6e76657273696f6e2d75697062726f70785c5c736f757263652e63686d27270d0a",
+                "retained_bytes": 859,
+                "retained_sha256": "2d2e9ac8cfa7cf0eee896fb1e0c54806fd2f484c419e0b02fdc8297955ae1b01"
+              },
+              "stdout": {
+                "bytes": 253,
+                "complete": true,
+                "encoding": "hex",
+                "raw_hex": "436f6e76657273696f6e206f7074696f6e73206368616e6765642066726f6d2064656661756c74733a0d0a20206e65776c696e653a2027756e6978270d0a312520436f6e76657274696e6720696e70757420746f2048544d4c2e2e2e0d0a496e707574466f726d6174506c7567696e3a2043484d20496e7075742072756e6e696e670d0a6f6e20433a5c55736572735c72756e6e657261646d696e5c417070446174615c4c6f63616c5c54656d705c636172722d63616c696272652d7175616c69666965642d796b77766164316d5c72656164696e675c2e636172722d636f6e76657273696f6e2d75697062726f70785c736f757263652e63686d0d0a",
+                "retained_bytes": 253,
+                "retained_sha256": "86a1d6221b06aaaf823a6aecea9058a63c451dfff3354c09ce2758c16b827759"
+              }
+            },
+            {
+              "error_type": "ConversionUnavailable",
+              "frames": [
+                {
+                  "file": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ingest\\worker.py",
+                  "function": "main",
+                  "line": 871,
+                  "locals": {}
+                },
+                {
+                  "file": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\conversion\\worker.py",
+                  "function": "convert_request",
+                  "line": 102,
+                  "locals": {
+                    "output": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-calibre-qualified-ykwvad1m\\reading\\.carr-conversion-uipbropx\\reading.txt",
+                    "stage": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-calibre-qualified-ykwvad1m\\reading\\.carr-conversion-uipbropx"
+                  }
+                },
+                {
+                  "file": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\conversion\\adapters.py",
+                  "function": "selected_records",
+                  "line": 213,
+                  "locals": {}
+                },
+                {
+                  "file": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\conversion\\calibre.py",
+                  "function": "calibre_records",
+                  "line": 316,
+                  "locals": {
+                    "output": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-calibre-qualified-ykwvad1m\\reading\\.carr-conversion-uipbropx\\calibre-reading.txt"
+                  }
+                },
+                {
+                  "file": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\conversion\\calibre.py",
+                  "function": "_run",
+                  "line": 284,
+                  "locals": {
+                    "output": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-calibre-qualified-ykwvad1m\\reading\\.carr-conversion-uipbropx\\calibre-reading.txt",
+                    "stage": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-calibre-qualified-ykwvad1m\\reading\\.carr-conversion-uipbropx"
+                  }
+                }
+              ],
+              "frames_omitted": 0,
+              "kind": "exception",
+              "message": "Selected Calibre could not convert this unprotected document (exit 1).",
+              "schema": "carr-calibre-worker-observation/1",
+              "trace_truncated": false
+            }
+          ],
+          "requested_bootstrap_sha256": "3ef47fdaf8f4c34b1b092eddc5e3803e23d89d521a7735554c750ca82dcd7780",
+          "retained_bytes": 5557,
+          "stderr_bytes": 5557,
+          "tail_truncated": false
+        }
+      }
+    ],
+    "leases": [
+      {
+        "cleanup_pending": false,
+        "id": "ed38c3c2af8a433a8f888d7d25323aaf",
+        "lock_held": false,
+        "native_family_quiet_before_release": true,
+        "record_remaining": false,
+        "released": true
+      },
+      {
+        "cleanup_pending": false,
+        "id": "7d29309fba22458d80204dd5c59fa973",
+        "lock_held": false,
+        "native_family_quiet_before_release": true,
+        "record_remaining": false,
+        "released": true
+      },
+      {
+        "cleanup_pending": false,
+        "id": "7c9ef61c696b448cba1c687ad6b80dde",
+        "lock_held": false,
+        "native_family_quiet_before_release": true,
+        "record_remaining": false,
+        "released": true
+      },
+      {
+        "cleanup_pending": false,
+        "id": "ec6434c946634c298032ee42b1d2f43b",
+        "lock_held": false,
+        "native_family_quiet_before_release": true,
+        "record_remaining": false,
+        "released": true
+      },
+      {
+        "cleanup_pending": false,
+        "id": "12d81e7197e64807b5e832b24dcde26e",
+        "lock_held": false,
+        "native_family_quiet_before_release": true,
+        "record_remaining": false,
+        "released": true
+      },
+      {
+        "cleanup_pending": false,
+        "id": "4bcc432592654257bf3e8e1bdfed171e",
+        "lock_held": false,
+        "native_family_quiet_before_release": true,
+        "record_remaining": false,
+        "released": true
+      },
+      {
+        "cleanup_pending": false,
+        "id": "21f5711e782c4b3d888752d40a53b051",
+        "lock_held": false,
+        "native_family_quiet_before_release": true,
+        "record_remaining": false,
+        "released": true
+      },
+      {
+        "cleanup_pending": false,
+        "id": "5d9bd667ec9d430ab156577fd53614a2",
+        "lock_held": false,
+        "native_family_quiet_before_release": true,
+        "record_remaining": false,
+        "released": true
+      },
+      {
+        "cleanup_pending": false,
+        "id": "d6e1b88cffad41d0bddcc8b4ff54afc0",
+        "lock_held": false,
+        "native_family_quiet_before_release": true,
+        "record_remaining": false,
+        "released": true
+      }
+    ],
+    "version_bytes": {
+      "calibre": {
+        "complete": true,
+        "encoding": "hex",
+        "raw_hex": "65626f6f6b2d636f6e766572742e657865202863616c6962726520392e31392e30290d0a437265617465642062793a204b6f76696420476f79616c203c6b6f766964406b6f766964676f79616c2e6e65743e0d0a",
+        "retained_bytes": 84,
+        "sha256": "1a1736b6eb33982cb77068c3fdb81550fbb2e5c4f0eb03480df5c7534752e55b",
+        "stderr_bytes": 0,
+        "stdout_bytes": 84
+      },
+      "pandoc": {
+        "complete": true,
+        "encoding": "hex",
+        "raw_hex": "70616e646f6320332e31340d0a46656174757265733a202b736572766572202b6c75610d0a536372697074696e6720656e67696e653a204c756120352e340d0a557365722064617461206469726563746f72793a20433a5c55736572735c72756e6e657261646d696e5c417070446174615c526f616d696e675c70616e646f630d0a436f707972696768742028432920323030362d32303235204a6f686e204d61634661726c616e652e205765623a202068747470733a2f2f70616e646f632e6f72670d0a54686973206973206672656520736f6674776172653b207365652074686520736f7572636520666f7220636f7079696e6720636f6e646974696f6e732e205468657265206973206e6f0d0a77617272616e74792c206e6f74206576656e20666f72206d65726368616e746162696c697479206f72206669746e65737320666f72206120706172746963756c617220707572706f73652e0d0a",
+        "retained_bytes": 349,
+        "sha256": "ff9d04e9428cf0bb8ddf5359cefa6ca3210e9b0cb602b93fe4317e60f86d8211",
+        "stderr_bytes": 0,
+        "stdout_bytes": 349
+      }
+    },
+    "child_exit": 1,
+    "report_sha256": "f4584d2122b5180ef01482e9212afa535d1247c5dd8ff6c25b4a9e1130fd191d"
+  },
+  "decoded_complete_native_streams": {
+    "stdout": {
+      "text": "Conversion options changed from defaults:\r\n  newline: 'unix'\r\n1% Converting input to HTML...\r\nInputFormatPlugin: CHM Input running\r\non C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-calibre-qualified-ykwvad1m\\reading\\.carr-conversion-uipbropx\\source.chm\r\n",
+      "bytes": 253,
+      "sha256": "86a1d6221b06aaaf823a6aecea9058a63c451dfff3354c09ce2758c16b827759"
+    },
+    "stderr": {
+      "text": "Traceback (most recent call last):\r\n  File \"runpy.py\", line 203, in _run_module_as_main\r\n  File \"runpy.py\", line 88, in _run_code\r\n  File \"site.py\", line 99, in <module>\r\n  File \"site.py\", line 94, in main\r\n  File \"site.py\", line 50, in run_entry_point\r\n  File \"calibre\\ebooks\\conversion\\cli.py\", line 497, in main\r\n  File \"calibre\\ebooks\\conversion\\plumber.py\", line 1295, in run\r\n  File \"calibre\\customize\\conversion.py\", line 294, in __call__\r\n  File \"calibre\\ebooks\\conversion\\plugins\\chm_input.py\", line 68, in convert\r\n  File \"calibre\\ebooks\\conversion\\plugins\\chm_input.py\", line 36, in _chmtohtml\r\n  File \"calibre\\ebooks\\chm\\reader.py\", line 67, in __init__\r\ncalibre.ebooks.chm.reader.CHMError: Unable to open CHM file 'b'C:\\\\Users\\\\runneradmin\\\\AppData\\\\Local\\\\Temp\\\\carr-calibre-qualified-ykwvad1m\\\\reading\\\\.carr-conversion-uipbropx\\\\source.chm''\r\n",
+      "bytes": 859,
+      "sha256": "2d2e9ac8cfa7cf0eee896fb1e0c54806fd2f484c419e0b02fdc8297955ae1b01"
+    }
+  },
+  "diagnosis": {
+    "observed": "The actual Calibre CHMInput/CHMReader failed to open the retained ASCII-staged CHM input while the canonical verified reader held that original snapshot.",
+    "source_support": [
+      {
+        "repository": "jedwing/CHMLib",
+        "commit": "11f50f16714a584c482b6f7b469fb7edd611f869",
+        "path": "src/chm_lib.c",
+        "git_blob": "ffd213c4f66d4319b7bf95ef31eac78b65dad6b9",
+        "finding": "Non-PPC Windows CreateFileA requests GENERIC_READ with share mode0."
+      },
+      {
+        "repository": "kovidgoyal/calibre",
+        "commit": "d69ad111794cf2032264d2b02b3f9b9adfb139a2",
+        "path": "bypy/sources.json",
+        "git_blob": "8408ff89e4aad7c6a2998d57ab188492e7a3fc04",
+        "finding": "Build source declaration includes CHMLib0.40; this declaration is not source attestation of the acquired MSI."
+      }
+    ],
+    "qualification": "Causal fix is source-supported and must pass actual exclusive-open control and the unchanged native eight-format gate. This diagnostic alone does not establish fixed runtime success.",
+    "fix_source": "950741428f87964371a3f90ba1ef17d135b302dd",
+    "fix_run": 46177154213,
+    "fix_job": 141078334682,
+    "fix_at_record": "QUEUED"
+  },
+  "limits": [
+    "Original verified snapshot identity, provenance and lease were not weakened.",
+    "Fixture bytes, original eight formats and assertions remain unchanged.",
+    "Diagnostic instrumentation is absent from the qualification source.",
+    "Artifact ZIP/member bytes were not inspected."
+  ]
+}
