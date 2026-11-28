@@ -461,7 +461,9 @@ class ManagedUpdateTransaction(UpdateTransaction):
 
         def guard():
             self._require_owner()
-            if self._load_pending() != expected or read_bytes(target, self.MAX_RECORD) != raw:
+            # The store performs its fresh expected-value comparison before
+            # invoking this guard; do not recursively acquire its own lock.
+            if read_bytes(target, self.MAX_RECORD) != raw:
                 raise TrustError('The managed recovery checkpoint changed before protected publication.')
 
         self.pending_anchor.compare_and_set(expected, replacement, guard=guard)

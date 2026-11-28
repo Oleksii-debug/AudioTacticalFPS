@@ -61,6 +61,10 @@ and bindings through the existing credential vault; the updater never creates,
 resets or silently adopts a missing protected credential. Equal active/pending
 objects or vault identities are refused. Rebinding a live transaction's stores,
 vault backend, roots or policy also refuses.
+Both stores remain under the existing transaction lock. A configured store must
+compare the expected value freshly and invoke the final guard before writing;
+the guard checks retained bytes and owner bindings without recursively loading
+that store.
 
 The active anchor keeps its existing TUF build/target identity. A separate
 pending generation selects one immutable recovery record, bounded to 16 KiB,
