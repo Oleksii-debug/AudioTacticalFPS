@@ -146,6 +146,19 @@ def main():
             wx.UIActionSimulator().Char(wx.WXK_TAB)
             wx.CallLater(50, await_focus, dialog.status, footer_focused)
 
+        def tab_to_bottom():
+            dialog = state['dialog']
+            focus = wx.Window.FindFocus()
+            if focus is state['last_action']:
+                assert state['tabs'] > 0
+                bottom_visible()
+                return
+            assert state['tabs'] < 80, 'Native Tab did not reach the lower import action.'
+            assert focus is not None and wx.GetTopLevelParent(focus) is dialog
+            state['tabs'] += 1
+            assert wx.UIActionSimulator().Char(wx.WXK_TAB)
+            wx.CallLater(35, poll, tab_to_bottom)
+
         def minimum_layout():
             dialog = state['dialog']
             layout_snapshot('minimum')
@@ -166,8 +179,9 @@ def main():
                        if isinstance(child, wx.Button) and child.GetLabel() == 'Save re&port...']
             assert action.IsEnabled() and action.AcceptsFocusFromKeyboard()
             state['last_action'] = action
-            action.SetFocus()
-            wx.CallLater(50, await_focus, action, bottom_visible)
+            state['tabs'] = 0
+            dialog.collection.SetFocus()
+            wx.CallLater(50, await_focus, dialog.collection, tab_to_bottom)
 
         def begin():
             try:

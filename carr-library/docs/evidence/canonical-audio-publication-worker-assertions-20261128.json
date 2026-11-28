@@ -1,0 +1,89 @@
+{
+  "schema": "carr-canonical-retained-assertion-closure/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "date_utc": "2026-11-28",
+  "base_commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "required_cases": 23,
+  "function_count": 12,
+  "tests": {
+    "carr-library/tests/audio/test_model_inventory.py": {
+      "test_complete_inventory_refuses_unreadable_descendants": 2,
+      "test_unlisted_uppercase_python_file_is_rejected_with_the_complete_inventory": 1,
+      "test_every_empty_directory_counts_before_large_inventory_allocation": 1,
+      "test_cancel_during_traversal_prevents_asset_hash_or_runtime_admission": 1,
+      "test_complete_inventory_reports_missing_declared_file_without_inference": 1,
+      "test_incomplete_inventory_refuses_current_local_profile_admission": 1
+    },
+    "carr-library/tests/ingest/test_worker_process_ownership.py": {
+      "test_import_waits_for_owned_descendants_before_returning_or_unwinding": 2
+    },
+    "carr-library/tests/audio/test_publication_cleanup.py": {
+      "test_real_release_failure_returns_exact_committed_receipt_with_warning": 6,
+      "test_precommit_failure_remains_failure_and_prepared_receipt_is_not_accepted": 3,
+      "test_complete_receipt_never_turns_unconfirmed_native_owner_into_normal_success": 2,
+      "test_unconfirmed_final_receipt_write_still_requires_explicit_verification": 1,
+      "test_postcommit_control_signal_propagates_with_accepted_receipt": 2
+    }
+  },
+  "mapping": [
+    {
+      "incoming": "tests/audio/test_model_inventory.py",
+      "current": "tests/audio/test_model_inventory.py",
+      "cases": 7,
+      "change": "Only missing-declared-file assertion uses the current exact FileNotFoundError and missing.bin identity; other six cases remain byte-identical. No model owner or refusal is changed.",
+      "existing": "Existing test_model_manifest inventory unreadability, redaction, closure, cancellation and budget cases remain."
+    },
+    {
+      "incoming": "tests/ingest/test_worker_process_ownership.py",
+      "current": "tests/ingest/test_worker_process_ownership.py",
+      "cases": 2,
+      "change": "Only the launch spy targets current audio.engines._start_process and its stdin keyword. Real descendant startup, callback refusal, stream lifetime and no late write remain exact.",
+      "existing": "Current test_owned_family real success/cancellation/read-only-input cases remain; current worker owner is reused."
+    },
+    {
+      "incoming": "tests/audio/test_publication_cleanup.py",
+      "current": "tests/audio/test_publication_cleanup.py",
+      "cases": 14,
+      "change": "Byte-identical incoming suite using existing current publication fixtures and 8ce book/measured fixtures.",
+      "existing": "EPUB, DAISY and measured PCM actual publication receipts must survive post-commit guard errors; pending native owners and control signals remain failures/signals with the exact accepted receipt."
+    }
+  ],
+  "dependencies": [
+    {
+      "commit": "8ce6c8db27ee1f5c17057393d5f66603ffe5c15b",
+      "purpose": "Current book/measured production and publication completion boundary plus test fixtures."
+    },
+    {
+      "commit": "0efac63b58548908bcece5a589f3d918b592e7f1",
+      "purpose": "Current retained cleanup exception/owner compatibility alias."
+    },
+    {
+      "commit": "2e3f83428571d9124cda085e4d17ef7677dbe86d",
+      "purpose": "Current process-family settlement composition."
+    }
+  ],
+  "files": [
+    {
+      "path": "carr-library/tests/audio/test_model_inventory.py",
+      "sha256": "99b48018750dc5216953e1d0c64bc2792ab1dcf3d31dba8c96bd84e40b37c335"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_worker_process_ownership.py",
+      "sha256": "7c0e7440696d5dbc0d621dc1c924633463a327f36f3937f3a29b365dd0757011"
+    },
+    {
+      "path": "carr-library/tests/audio/test_publication_cleanup.py",
+      "sha256": "643d2b8818f67baa63f866c4f697e8f6c56d100a7262401752e1d8edc5d2a0a7"
+    }
+  ],
+  "execution": {
+    "syntax": "NOT_RUN",
+    "portable": "NOT_RUN",
+    "native": "NOT_RUN"
+  },
+  "limits": [
+    "All old source/test files are retained; this component adds three test modules and evidence only.",
+    "No synthetic fixture establishes model inference, voice quality or a physical playback device."
+  ]
+}

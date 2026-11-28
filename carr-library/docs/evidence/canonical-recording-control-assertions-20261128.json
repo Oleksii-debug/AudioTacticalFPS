@@ -1,0 +1,225 @@
+{
+  "schema": "carr-canonical-recording-control-assertion-closure/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "date_utc": "2026-11-28",
+  "base_commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "incoming_test": {
+    "path": "tests/audio/test_recording_controls.py",
+    "blob": "3f85e1fcb465b8ae04e5938d508f9fa1adfc982c",
+    "cases": 35,
+    "functions": 19
+  },
+  "assertion_mapping": [
+    {
+      "incoming_function": "test_actual_pause_closes_capture_then_resume_retains_exact_segment_frames",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_pause.py::test_actual_pause_closes_owned_capture_and_resumes_exact_recorded_duration",
+        "tests/audio/test_recording_controls.py::test_actual_pause_retains_exact_quiescent_part_bytes_and_monotone_progress"
+      ]
+    },
+    {
+      "incoming_function": "test_stop_while_paused_publishes_retained_frames_without_reopening_input",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_pause.py::test_stop_during_pause_saves_existing_parts_without_reopening_device"
+      ]
+    },
+    {
+      "incoming_function": "test_cancel_while_paused_discards_only_unfinished_take",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_pause.py::test_cancel_during_pause_discards_parts_and_releases_device_admission",
+        "tests/audio/test_recording_controls.py::test_cancelled_paused_take_preserves_existing_original_bytes"
+      ]
+    },
+    {
+      "incoming_function": "test_changed_runtime_while_paused_refuses_before_second_input",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_pause.py::test_changed_runtime_before_resume_refuses_another_device_open"
+      ]
+    },
+    {
+      "incoming_function": "test_initial_pause_never_opens_input_and_has_bounded_wait",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_controls.py::test_initial_pause_timeout_never_opens_input_or_publishes_empty_audio"
+      ]
+    },
+    {
+      "incoming_function": "test_controlled_default_never_opens_monitor_and_legacy_receipt_stays_v1",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_controls.py::test_default_capture_never_opens_output_and_keeps_exact_current_receipt_variants",
+        "tests/audio/test_recording_compatibility.py::test_recording_receipt_variants_preserve_exact_passive_bytes"
+      ]
+    },
+    {
+      "incoming_function": "test_monitor_taps_actual_same_pcm_with_bounded_blocks_and_no_second_input",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_monitor.py::test_actual_live_pipe_precedes_publication_and_equals_saved_pcm",
+        "tests/audio/test_recording_monitor.py::test_actual_monitor_stream_stays_bounded_across_device_pause_and_resume"
+      ]
+    },
+    {
+      "incoming_function": "test_unconfirmed_monitor_close_retains_owned_state_and_blocks_another_capture",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_monitor.py::test_monitor_cleanup_retains_saved_recording_and_shared_leases_until_exact_output_is_closed",
+        "tests/audio/test_recording_controls.py::test_input_and_output_pending_owners_both_hold_current_stage_and_admission"
+      ]
+    },
+    {
+      "incoming_function": "test_changed_completed_segment_refuses_assembly_and_publication",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_controls.py::test_actual_child_cannot_replace_part_after_held_pcm_hash"
+      ]
+    },
+    {
+      "incoming_function": "test_real_child_cannot_change_and_restore_segment_after_genuine_hash",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_controls.py::test_actual_child_cannot_replace_part_after_held_pcm_hash"
+      ]
+    },
+    {
+      "incoming_function": "test_late_cancel_after_controlled_publication_retains_committed_receipt",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_pause.py::test_late_cancel_after_paused_publication_keeps_the_committed_original"
+      ]
+    },
+    {
+      "incoming_function": "test_v2_backup_restore_verifies_retained_frames_without_engine_or_input_authority",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_pause.py::test_paused_retake_roundtrips_complete_backup_with_original_identity",
+        "tests/audio/test_recording_compatibility.py::test_recording_receipt_variants_preserve_exact_passive_bytes"
+      ]
+    },
+    {
+      "incoming_function": "test_receipt_rejects_unknown_authority_noncontiguous_frames_and_invalid_monitor_counts",
+      "incoming_multiplicity": 10,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_compatibility.py::test_segmented_receipt_refuses_mixed_schema_or_new_authority"
+      ]
+    },
+    {
+      "incoming_function": "test_updated_whole_file_receipt_cannot_hide_changed_retained_pcm_range",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_compatibility.py::test_updated_whole_file_hash_cannot_hide_incoming_segment_mutation"
+      ]
+    },
+    {
+      "incoming_function": "test_unchanged_v1_receipt_remains_passively_readable",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_compatibility.py::test_recording_receipt_variants_preserve_exact_passive_bytes"
+      ]
+    },
+    {
+      "incoming_function": "test_input_and_output_pending_owners_both_hold_stage_until_quiescent",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_controls.py::test_input_and_output_pending_owners_both_hold_current_stage_and_admission"
+      ]
+    },
+    {
+      "incoming_function": "test_controlled_receipt_checks_range_hash_before_studio_backup",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_controls.py::test_recording_studio_reference_cannot_reseal_a_different_part_hash"
+      ]
+    },
+    {
+      "incoming_function": "test_only_bounded_owned_segment_stage_names_are_registered",
+      "incoming_multiplicity": 8,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_controls.py::test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner"
+      ]
+    },
+    {
+      "incoming_function": "test_crash_segment_bytes_are_retained_in_typed_backup_without_device_authority",
+      "incoming_multiplicity": 1,
+      "current_assertion_owners": [
+        "tests/audio/test_recording_controls.py::test_crash_segment_bytes_roundtrip_passively_and_unadmitted_segment_refuses_backup"
+      ]
+    }
+  ],
+  "new_tests": {
+    "path": "tests/audio/test_recording_controls.py",
+    "sha256": "f45262cbe1250132e8418e10a058b9e36299ff6e2defefe264f4d00afd4e0782",
+    "cases": 17,
+    "functions": 9,
+    "counter": {
+      "test_actual_pause_retains_exact_quiescent_part_bytes_and_monotone_progress": 1,
+      "test_cancelled_paused_take_preserves_existing_original_bytes": 1,
+      "test_initial_pause_timeout_never_opens_input_or_publishes_empty_audio": 1,
+      "test_default_capture_never_opens_output_and_keeps_exact_current_receipt_variants": 1,
+      "test_actual_child_cannot_replace_part_after_held_pcm_hash": 2,
+      "test_input_and_output_pending_owners_both_hold_current_stage_and_admission": 1,
+      "test_recording_studio_reference_cannot_reseal_a_different_part_hash": 1,
+      "test_crash_segment_bytes_roundtrip_passively_and_unadmitted_segment_refuses_backup": 1,
+      "test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner": 8
+    }
+  },
+  "retained_test_sources": [
+    {
+      "path": "tests/audio/test_recording.py",
+      "blob": "375720b56cd235b20060c1473690c782f30c247f"
+    },
+    {
+      "path": "tests/audio/test_recording_pause.py",
+      "blob": "dbb62dd736fedecab5b3ed6bdebc68bf0db1e08d"
+    },
+    {
+      "path": "tests/audio/test_recording_monitor.py",
+      "blob": "3af71dd86231b1fe02f8807363b8fcdefdcf2f75"
+    },
+    {
+      "path": "tests/audio/test_recording_compatibility.py",
+      "blob": "76ea4bc7aa518a9b751e020d3041cbf8c6cef5c1",
+      "cases": 50
+    }
+  ],
+  "owner_decisions": [
+    "Active capture retains the current callback(state, seconds), current explicit monitor=True plus freshly discovered monitor_device_id, current capture-v3 sample parts and retake lineage. The incoming segmented-v2 exact schema is admitted passively through the single closed validator; it is never guessed from arbitrary fields or used to replace current capture-v3.",
+    "Current PCMPlayer retains one bounded output owner across pause/resume and proves no new input/PCM during acknowledged pause. This is not a claim that an output device is closed and reopened on every pause, as the incoming DryMonitor implementation did.",
+    "New actual-part tests compare final PCM with exactly quiescent source-part bytes, check monotone sample progress and attack the held reader after its genuine PCM hash. Windows must deny the child write; POSIX must refuse changed or change-and-restored identity before publication.",
+    "A pending input family and pending output owner must both be quiescent before the same stage, runtime reader and resource reservation are released.",
+    "Current whole/source-bound Studio backup validates active-v3 range hashes. Incoming segmented-v2 range and malformed-monitor counters remain tested in the existing compatibility module.",
+    "Interrupted capture and segment files are copied/restored passively by the one top-level recording_backup adapter. No audio.recording_backup parallel dispatcher or recording_monitor supervisor is added."
+  ],
+  "dependencies": [
+    {
+      "commit": "18cec55d1b4174a1ab5dfc0ddce592f829e361c9",
+      "purpose": "Current capture/closed incoming receipt union and passive recovery enumeration."
+    },
+    {
+      "commit": "d78160b2cd7f4f12c83a97ce614dc5554f3a20eb",
+      "purpose": "Typed recording reference and create_recording_project."
+    },
+    {
+      "commit": "5b10c6683cb0c5f952af39b5f669caef61630907",
+      "purpose": "Latest current audio.backup retains recording input provenance."
+    },
+    {
+      "commit": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "purpose": "Single typed complete-backup recording dispatcher and interrupted segment policy."
+    }
+  ],
+  "execution": {
+    "syntax": "NOT_RUN",
+    "portable": "NOT_RUN",
+    "native": "NOT_RUN"
+  },
+  "limits": [
+    "All existing recording, pause, monitor and compatibility tests are retained unchanged.",
+    "Synthetic FFmpeg and synthetic output boundaries do not qualify physical microphones, output hardware, acoustic latency or NVDA."
+  ]
+}

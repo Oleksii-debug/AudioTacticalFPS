@@ -129,7 +129,8 @@ def run_native(args, progress, runtime_owner):
             wx.MessageBox, wx.DirDialog = approve, ExportSelection
             deadline = monotonic() + 45
             phase, final = [0], {}
-            timer = wx.Timer(frame)
+            timer = None
+            active = [True]
 
             def child(dialog, name):
                 found = wx.FindWindowByName(name, dialog)
@@ -148,7 +149,10 @@ def run_native(args, progress, runtime_owner):
                 event.SetEventObject(found)
                 found.GetEventHandler().ProcessEvent(event)
 
-            def drive(event):
+            def drive(event=None):
+                nonlocal timer
+                if not active[0]:
+                    return
                 dialogs = [window for window in wx.GetTopLevelWindows()
                            if isinstance(window, wx.Dialog) and window.GetTitle() == 'Translation — selected text derivatives']
                 dialog = dialogs[0] if dialogs else None
@@ -225,20 +229,25 @@ def run_native(args, progress, runtime_owner):
                             actual_google_api='NOT_RUN', actual_credential_vault='PASS',
                             explicit_advanced_model=True, glossary_verified=True, directional_languages=True, nvda='NOT_RUN')
                         phase[0] = 5
+                        active[0] = False
                         timer.Stop()
                         button(dialog, 'Close')
                         progress('native-controls-complete', synthetic_requests=len(requests))
                 except BaseException as exc:
                     failures.append(type(exc).__name__ + ': ' + str(exc))
+                    active[0] = False
                     timer.Stop()
                     frame.cancel_event.set()
                     if dialog is not None:
                         close = wx.CloseEvent(wx.EVT_CLOSE.typeId, dialog.GetId())
                         dialog.GetEventHandler().ProcessEvent(close)
                     progress('native-flow-failed', failures=failures[-4:])
+                finally:
+                    if active[0]:
+                        timer = wx.CallLater(50, drive)
 
-            frame.Bind(wx.EVT_TIMER, drive, timer)
-            timer.Start(50)
+            # Keep the bounded driver independent of the disabled modal parent.
+            timer = wx.CallLater(50, drive)
             def show_owned_modal():
                 try:
                     progress('opening-owned-modal')
@@ -255,6 +264,7 @@ def run_native(args, progress, runtime_owner):
             try:
                 app.MainLoop()
             finally:
+                active[0] = False
                 timer.Stop()
                 frame._closing = True
                 frame.cancel_event.set()

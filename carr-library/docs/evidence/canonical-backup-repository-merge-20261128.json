@@ -1,0 +1,171 @@
+{
+  "schema": 1,
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "scope": "Add the complete-backup/Vault repository workflow beside the retained complete-snapshot owner, using one existing native menu and explicit format selection.",
+  "resolutions": [
+    "Keep current incremental_backup.py, incremental_cli.py, tests/storage/test_incremental_backup.py, tests/test_incremental_cli.py, tests/ui/test_incremental_snapshots.py and scripts/windows_incremental_backup_smoke.py unchanged.",
+    "Map incoming repository code to backup_repository.py and CLI backup-repository. Retain the original snapshots CLI.",
+    "Reuse library.incremental_snapshots. Add one explicitly named Chunked backup repository actions button inside its dialog; retain current fields, four actions and worker ownership.",
+    "Do not register a second top-level incremental command. The compatibility installer returns the current installed action.",
+    "Reuse shared Vault immutable transport and complete-library verification. Restore publishes a new directory and never switches the active library or resumes old jobs.",
+    "Retain ResourceBroker admission, no-clobber publication, independent tokens and post-commit durability/cleanup reporting.",
+    "Save the additional native probe under windows_backup_repository_smoke.py, preserving the old gate. Emit PASS after frame/worker and native-runtime cleanup.",
+    "Map the actual crash-child import to backup_repository, retaining explicit adapter and Vault origin checks."
+  ],
+  "dependencies": {
+    "root_component": "5a3b4d2c4606bc0d307824cd5181b5a34fc0d84b",
+    "root_api": [
+      "__main__: backup-repository dispatch with snapshots retained",
+      "application.open_existing_library: read-only existing library admission",
+      "desktop: one current snapshots menu and current run_job"
+    ],
+    "shared_state_components": [
+      "097ec94661206f0eb50a60be546770d9e89f3d60",
+      "cd8ed87d16b0a46f443c3c9f970ac3c4b018c220",
+      "00924ff3abebbb6ff594b97decf745e55b4ce1aa"
+    ],
+    "same_merge_required_sources": {
+      "carr-library/src/carr_library/library_backup.py": "ce3c9f8cbfaed2c67d469438727ce4bbd763add86d7111da42413fc38bab138c",
+      "carr-library/src/carr_library/pending_backup.py": "570719c46bfe7cd9d93bc57df36dcf4ca3b14ea72683fe939d573e029c3fbac4",
+      "carr-library/src/carr_library/sync/vault.py": "73e88ae882eac51cf1f50f3f49827369fc0dd4686dab393c97cd7ef45bae3529",
+      "carr-library/src/carr_library/storage/revisions.py": "9dbb5a0f14909c2e21158c892b6506d3a1ce76d3f5846108f22e90ce9687a6d9"
+    }
+  },
+  "files": {
+    "carr-library/src/carr_library/backup_repository.py": {
+      "sha256": "6a31b7d6b64c34ca536459aa710d2f9dc26a56293c18c7fee1846da707756f8a",
+      "prior_git_blob": null
+    },
+    "carr-library/src/carr_library/incremental_backup_cli.py": {
+      "sha256": "3c85c833eda90fe6f9329b7a362825390995301b421470cd9baf86bc555de894",
+      "prior_git_blob": null
+    },
+    "carr-library/src/carr_library/ui/incremental_backup_dialog.py": {
+      "sha256": "caadfd90affbde65a0517d82035b9f8740df74f0acb77d3c5a060eb8aa065632",
+      "prior_git_blob": null
+    },
+    "carr-library/src/carr_library/ui/incremental_backup.py": {
+      "sha256": "0ad243f24408c11873558b71acc8a435cd046f7791a00084ae2d7ec9a3bd09de",
+      "prior_git_blob": "aa7491b6f9bc5d3f3e1d815f3b711129275bb583"
+    },
+    "carr-library/tests/storage/test_backup_repository.py": {
+      "sha256": "730fb1dc63f0799f335d8f707ca1ffb49f94b514c839990cdf8b2e37213ea944",
+      "prior_git_blob": null
+    },
+    "carr-library/tests/storage/test_incremental_backup_cli.py": {
+      "sha256": "e1c986ca3f3331cc5ff7268868cbdd42775f48998812ba090643b5a974ee7ee8",
+      "prior_git_blob": null
+    },
+    "carr-library/tests/ui/test_incremental_backup_dialog.py": {
+      "sha256": "fa53b157f2f4aa145ab25f0364eae24ce9fcc9d68b76aedacce563318c6cecd2",
+      "prior_git_blob": null
+    },
+    "carr-library/scripts/windows_backup_repository_smoke.py": {
+      "sha256": "307adbc1a96492827ab5fec16248bec0a3dc52e6d1ea0e7fbc4170e0f9f98af3",
+      "prior_git_blob": null
+    }
+  },
+  "tests": {
+    "execution": "NOT_RUN",
+    "added_module_counters": {
+      "carr-library/tests/storage/test_backup_repository.py": {
+        "counter": {
+          "test_explicit_initialization_refuses_existing_and_missing_repositories": 1,
+          "test_unchanged_payloads_are_reused_without_rewriting_or_hardlinking": 1,
+          "test_changed_and_deleted_sidecars_restore_three_independent_actual_revisions": 1,
+          "test_child_restores_without_parent_replay_but_new_missing_parent_is_refused": 1,
+          "test_corrupt_reusable_payload_is_never_repaired_or_published": 2,
+          "test_listing_is_not_payload_verification_and_unmarked_descriptors_are_not_snapshots": 1,
+          "test_resealed_descriptor_cannot_introduce_hostile_paths": 7,
+          "test_full_canonical_namespace_and_database_validation_are_authoritative": 1,
+          "test_extra_hashed_payload_is_not_a_permitted_canonical_sidecar": 1,
+          "test_hostile_links_are_rejected_without_writing_destination": 4,
+          "test_complete_materialization_is_independent_single_link_and_no_clobber": 1,
+          "test_cancellation_before_commit_keeps_previous_snapshot_and_no_completed_successor": 1,
+          "test_late_cancel_after_commit_keeps_published_identity": 1,
+          "test_sync_failure_after_visible_commit_reports_published_with_unconfirmed_durability": 1,
+          "test_history_budget_does_not_prevent_explicit_token_recovery": 1,
+          "test_canonical_budget_refuses_successor_without_mutating_old_history": 1,
+          "test_actual_process_death_preserves_older_snapshot_and_commit_boundary": 4,
+          "test_reusable_object_is_rehashed_even_when_size_and_timestamp_are_preserved": 1,
+          "test_payload_mutation_during_opened_read_is_rejected": 1,
+          "test_existing_repository_writer_blocks_successor_without_damage": 1,
+          "test_prepared_pending_source_restores_without_external_original": 1,
+          "test_current_recording_originals_restore_without_device_or_process": 2,
+          "test_current_completed_translation_remains_passive_and_exports_after_incremental_restore": 1,
+          "test_materialization_competing_complete_directory_is_not_claimed_as_ours": 1,
+          "test_shared_resource_cleanup_failure_cannot_hide_committed_snapshot": 1
+        },
+        "unresolved": [],
+        "total": 39,
+        "functions": 25
+      },
+      "carr-library/tests/storage/test_incremental_backup_cli.py": {
+        "counter": {
+          "test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revisions": 1,
+          "test_actual_cli_requires_existing_library_and_never_initializes_implicitly": 1,
+          "test_actual_cli_no_clobber_and_wrong_independent_digest_refuse_publication": 1,
+          "test_existing_cli_dispatch_remains_available": 1
+        },
+        "unresolved": [],
+        "total": 4,
+        "functions": 4
+      },
+      "carr-library/tests/ui/test_incremental_backup_dialog.py": {
+        "counter": {
+          "test_ui_actions_use_real_canonical_repository_and_never_switch_library": 1,
+          "test_cancelled_selection_does_not_queue_or_write": 6,
+          "test_queued_snapshot_checks_actual_library_scope_before_any_write": 4,
+          "test_late_scope_change_suppresses_old_ui_but_preserves_committed_result": 1,
+          "test_late_cancel_still_displays_committed_snapshot_identity": 1,
+          "test_new_repository_folder_name_cannot_escape_explicit_parent": 4,
+          "test_invalid_independent_token_fails_before_queue": 1,
+          "test_native_entry_registers_one_stable_shared_command": 1,
+          "test_unknown_durability_and_cleanup_outcomes_remain_truthful": 1
+        },
+        "unresolved": [],
+        "total": 20,
+        "functions": 9
+      }
+    },
+    "declared_cases": 63,
+    "old_test_files_unchanged": true
+  },
+  "native": {
+    "execution": "NOT_RUN",
+    "command": "python -I scripts/windows_backup_repository_smoke.py --native --source-root src",
+    "checks": [
+      "shared command registry, native menu dispatch and explicit repository format",
+      "actual action and checksum/name dialogs; readable result focus",
+      "two canonical snapshots with reused chunks and explicit parent token",
+      "native complete verification, ordinary full export and new-root restore",
+      "actual original quotations survive restored data",
+      "native action/hash cancellation has no new publication",
+      "restoration leaves the existing library active"
+    ],
+    "installed_origins": [
+      "carr_library.backup_repository",
+      "carr_library.incremental_backup_cli",
+      "carr_library.sync.vault",
+      "carr_library.file_publication",
+      "carr_library.ui.incremental_backup",
+      "carr_library.ui.incremental_backup_dialog"
+    ],
+    "terminal_fields": [
+      "status",
+      "checks",
+      "origins",
+      "manual_nvda",
+      "physical_media",
+      "power_loss",
+      "folder_picker"
+    ],
+    "limits": "Actual native controls over synthetic local data; folder selection is explicit fixture input. Manual NVDA, removable media and power-loss qualification remain NOT_RUN."
+  },
+  "limitations": [
+    "Unreferenced source component with explicit integration dependencies; not a standalone tested application.",
+    "No syntax, portable/native execution, archive publication, ref mutation or release qualification occurred."
+  ]
+}

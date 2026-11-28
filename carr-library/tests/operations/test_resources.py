@@ -696,3 +696,252 @@ if __name__ == '__main__':
         test_actual_process_contention_has_no_overlapping_admission(Path(sys.argv[3]))
     else:
         raise SystemExit('Unknown resource process fixture scenario.')
+
+
+@pytest.mark.parametrize('name', ('NUL', 'gate.lock:stream', 'gate.lock.'))
+def test_absent_unowned_lock_leaf_keeps_portable_filename_refusals(tmp_path, name):
+    from carr_library.operations import _locks
+    with pytest.raises(ValueError, match='local filename|Alternate streams'):
+        _locks.NativeLock(tmp_path / name)
+    assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize('boundary', ('construction', 'acquisition'))
+def test_released_lock_leaf_may_disappear_before_native_acquisition(tmp_path, monkeypatch, boundary):
+    from carr_library.operations import _locks
+    path = tmp_path / '.released.lock'
+    path.write_bytes(b'')
+    existing = _locks.NativeLock(path) if boundary == 'acquisition' else None
+    original, removed = _locks.regular, []
+
+    def release_cleanup(selected, *, directory=False):
+        if Path(selected) == path and not removed:
+            # WindowsFileLock removes its unowned leaf after releasing the
+            # native lock. Interleave that real filesystem change precisely
+            # between the next owner's presence and metadata observations.
+            path.unlink()
+            removed.append(True)
+        return original(selected, directory=directory)
+
+    monkeypatch.setattr(_locks, 'regular', release_cleanup)
+    lock = existing or _locks.NativeLock(path)
+    try:
+        assert lock.acquire() is True and lock.held
+        assert removed == [True]
+        info, held = path.stat(), os.fstat(lock.lock._context.lock_file_fd)
+        assert (info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
+    finally:
+        lock.release()
+
+
+
+def _release_during_local_path_validation(monkeypatch, path, replacement, *, repetitions=1):
+    """Reproduce a real missing metadata read, then change the unowned leaf."""
+    from carr_library.operations import _locks
+    original, changed = _locks.regular, []
+
+    def observed(selected, *, directory=False):
+        if Path(selected) == path and len(changed) < repetitions:
+            changed.append(True)
+            path.unlink()
+            try:
+                return original(selected, directory=directory)
+            except FileNotFoundError:
+                replacement()
+                raise
+        return original(selected, directory=directory)
+
+    monkeypatch.setattr(_locks, 'regular', observed)
+    return changed
+
+
+@pytest.mark.parametrize('boundary', ('construction', 'acquisition'))
+@pytest.mark.parametrize('repetitions', (1, 2))
+def test_released_lock_leaf_recreated_before_missing_observation_recovers(tmp_path, monkeypatch, boundary, repetitions):
+    from carr_library.operations import _locks
+    path = tmp_path / '.recreated.lock'
+    path.write_bytes(b'')
+    existing = _locks.NativeLock(path) if boundary == 'acquisition' else None
+    changed = _release_during_local_path_validation(
+        monkeypatch, path, lambda: path.write_bytes(b''), repetitions=repetitions)
+    lock = existing or _locks.NativeLock(path)
+    try:
+        assert lock.acquire() is True and lock.held
+        assert changed == [True] * repetitions
+        info, held = path.stat(), os.fstat(lock.lock._context.lock_file_fd)
+        assert (info.st_dev, info.st_ino) == (held.st_dev, held.st_ino)
+    finally:
+        lock.release()
+
+
+@pytest.mark.parametrize('boundary', ('construction', 'acquisition'))
+@pytest.mark.parametrize('replacement', ('hardlink', 'directory', 'reparse'))
+def test_recreated_unowned_lock_is_revalidated_before_native_open(tmp_path, monkeypatch, boundary, replacement):
+    from carr_library.operations import _locks
+    path, outside = tmp_path / '.recreated.lock', tmp_path / 'unrelated-state'
+    path.write_bytes(b'')
+    outside.write_bytes(b'Preserve unrelated bytes.')
+    existing = _locks.NativeLock(path) if boundary == 'acquisition' else None
+    reparse = []
+
+    def replace_leaf():
+        if replacement == 'hardlink':
+            os.link(outside, path)
+        elif replacement == 'directory':
+            path.mkdir()
+        else:
+            path.write_bytes(b'')
+            reparse.append(True)
+
+    # Exercise the Windows reparse metadata refusal on either host without
+    # requiring permission to create a symlink or following an actual target.
+    original_lstat = Path.lstat
+    def attributes(selected, *args, **kwargs):
+        info = original_lstat(selected, *args, **kwargs)
+        if Path(selected) == path and reparse:
+            values = {name: getattr(info, name) for name in dir(info) if name.startswith('st_')}
+            values['st_file_attributes'] = getattr(info, 'st_file_attributes', 0) | 0x400
+            return SimpleNamespace(**values)
+        return info
+
+    monkeypatch.setattr(Path, 'lstat', attributes)
+    changed = _release_during_local_path_validation(monkeypatch, path, replace_leaf)
+    if existing is not None:
+        def refuse_native_open(*args, **kwargs):
+            pytest.fail('An unsafe replacement reached native lock acquisition.')
+        monkeypatch.setattr(existing.lock, 'acquire', refuse_native_open)
+    with pytest.raises(ValueError, match='hard-link|regular local audio file|Reparse'):
+        lock = existing or _locks.NativeLock(path)
+        lock.acquire()
+    assert changed == [True]
+    assert existing is None or not existing.held
+    assert outside.read_bytes() == b'Preserve unrelated bytes.'
+
+
+@pytest.mark.parametrize('replacement', ('missing', 'file'))
+def test_released_leaf_does_not_hide_a_missing_or_non_directory_parent(tmp_path, monkeypatch, replacement):
+    from carr_library.operations import _locks
+    parent = tmp_path / 'runtime'
+    parent.mkdir()
+    path = parent / '.released.lock'
+    path.write_bytes(b'')
+    lock = _locks.NativeLock(path)
+
+    def replace_parent():
+        parent.rmdir()
+        if replacement == 'file':
+            parent.write_bytes(b'Preserve the replacement parent.')
+
+    changed = _release_during_local_path_validation(monkeypatch, path, replace_parent)
+    with pytest.raises((OSError, ValueError)):
+        lock.acquire()
+    assert changed == [True] and not lock.held
+    if replacement == 'file':
+        assert parent.read_bytes() == b'Preserve the replacement parent.'
+    else:
+        assert not parent.exists()
+
+
+def test_recreated_unowned_leaf_does_not_hide_a_denied_validation(tmp_path, monkeypatch):
+    from carr_library.operations import _locks
+    path = tmp_path / '.recreated.lock'
+    path.write_bytes(b'')
+    lock = _locks.NativeLock(path)
+    changed = _release_during_local_path_validation(
+        monkeypatch, path, lambda: path.write_bytes(b''))
+    original, denied = _locks.regular, PermissionError('fixture denied metadata')
+
+    def denied_leaf(selected, **kwargs):
+        if Path(selected) == path and changed:
+            raise denied
+        return original(selected, **kwargs)
+
+    monkeypatch.setattr(_locks, 'regular', denied_leaf)
+    with pytest.raises(PermissionError) as caught:
+        lock.acquire()
+    assert caught.value is denied
+    assert changed == [True] and not lock.held
+
+
+def test_repeated_unowned_leaf_churn_fails_without_native_acquisition(tmp_path, monkeypatch):
+    from carr_library.operations import _locks
+    path = tmp_path / '.unstable.lock'
+    path.write_bytes(b'')
+    lock = _locks.NativeLock(path)
+    changed = _release_during_local_path_validation(
+        monkeypatch, path, lambda: path.write_bytes(b''), repetitions=10)
+
+    def refuse_native_open(*args, **kwargs):
+        pytest.fail('An unstable path reached native lock acquisition.')
+
+    monkeypatch.setattr(lock.lock, 'acquire', refuse_native_open)
+    with pytest.raises(ResourceStateError, match='kept changing before native acquisition'):
+        lock.acquire()
+    assert changed == [True] * 3
+    assert not lock.held and path.read_bytes() == b''
+
+
+@pytest.mark.parametrize('boundary', ('construction', 'acquisition'))
+@pytest.mark.parametrize('phase', ('initial', 'recreated'))
+@pytest.mark.parametrize('error_type', (PermissionError, OSError))
+def test_unowned_leaf_metadata_errors_are_not_absence(tmp_path, monkeypatch, boundary, phase, error_type):
+    from carr_library.operations import _locks
+    path = tmp_path / '.denied.lock'
+    sentinel = b'Unowned bytes must survive refused native acquisition.'
+    path.write_bytes(sentinel)
+    lock = _locks.NativeLock(path) if boundary == 'acquisition' else None
+    original_lstat = os.lstat
+    denied = error_type('fixture leaf metadata failure')
+    observed = []
+    try:
+        with monkeypatch.context() as fault:
+            changed = (_release_during_local_path_validation(
+                fault, path, lambda: path.write_bytes(sentinel))
+                if phase == 'recreated' else [])
+
+            def metadata(selected, *args, **kwargs):
+                info = original_lstat(selected, *args, **kwargs)
+                if (isinstance(selected, (str, bytes, os.PathLike))
+                        and Path(os.fsdecode(selected)) == path
+                        and (phase == 'initial' or changed)):
+                    observed.append(True)
+                    raise denied
+                return info
+
+            # lexists uses os.lstat, whereas Path.lstat has its own stat
+            # route. Inject the same real-file denial into both boundaries.
+            fault.setattr(os, 'lstat', metadata)
+            fault.setattr(Path, 'lstat', metadata)
+            with pytest.raises(error_type) as caught:
+                lock = lock or _locks.NativeLock(path)
+                lock.acquire()
+            assert caught.value is denied
+            assert observed == [True]
+            assert changed == ([True] if phase == 'recreated' else [])
+            assert lock is None or not lock.held
+        assert path.read_bytes() == sentinel
+    finally:
+        if lock is not None and lock.held:
+            lock.release()
+
+
+def test_unowned_lock_replacement_still_rejects_a_hardlink_alias(tmp_path, monkeypatch):
+    from carr_library.operations import _locks
+    path, outside = tmp_path / '.replaced.lock', tmp_path / 'other-state'
+    path.write_bytes(b'')
+    outside.write_bytes(b'Preserve this unrelated state.')
+    lock = _locks.NativeLock(path)
+    original, replaced = _locks.regular, []
+
+    def changed(selected, *, directory=False):
+        if Path(selected) == path and not replaced:
+            path.unlink()
+            os.link(outside, path)
+            replaced.append(True)
+        return original(selected, directory=directory)
+
+    monkeypatch.setattr(_locks, 'regular', changed)
+    with pytest.raises(ValueError, match='hard-link'):
+        lock.acquire()
+    assert not lock.held
+    assert outside.read_bytes() == b'Preserve this unrelated state.'

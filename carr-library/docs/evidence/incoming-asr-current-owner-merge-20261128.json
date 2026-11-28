@@ -1,0 +1,135 @@
+{
+  "schema": "carr-incoming-asr-current-owner-merge/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "base_blob": "048eba3a1c686e943c41bce70bbdd9b6c512c5ac",
+      "source_sha256": "649146fef46852596b1fd807ab7b2bffc8c97bd0babcb5de6f9ea517980b6dea",
+      "resolution": "Preallocated job and definition binding, existing owner settles before receipt and log closure; trust/bootstrap/status/observer retained."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "base_blob": null,
+      "source_sha256": "c2c7b7b6cfefe00c8285919303d305974a3437a2f8e2e98f6073da5598860025",
+      "resolution": "Reuse exact current ingest full-family settlement including POSIX quiescence; Windows/private helper unchanged."
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_exports.py",
+      "base_blob": null,
+      "source_sha256": "1333c5161766f3e5340886c22f57354aaa9120d5a97cb94ede139d1da46c6734",
+      "resolution": "Incoming verified retained-format exports using the current receipt-SHA copy contract."
+    },
+    {
+      "path": "carr-library/src/carr_library/supplied_transcription_cli.py",
+      "base_blob": null,
+      "source_sha256": "b7cff96f3fbad544bc7b4f1fba2b29caf13c4b5497d880f9a4c9f8c6336682cc",
+      "resolution": "Explicit new transcription command route, shared current store/service and trust; old transcribe CLI unchanged."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "base_blob": "2c44ee1a85d70316b2fa514316b5b0b700abade4",
+      "source_sha256": "738e19cad5e3bba8020561ce330734d83f2bb63c4200b303669634c19fb9d4ac",
+      "resolution": "Re-export current TranscriptionSession; all legacy chooser/worker UI retained."
+    },
+    {
+      "path": "carr-library/tests/test_supplied_transcription_cli.py",
+      "base_blob": null,
+      "source_sha256": "02cd25b647cf7918995781cad565ee64a0fcc6d064937c6bba3a1809c61bfd92",
+      "resolution": "Incoming18 CLI cases on new explicit route, current launcher seam; old CLI tests untouched."
+    },
+    {
+      "path": "carr-library/tests/test_transcription_exports.py",
+      "base_blob": null,
+      "source_sha256": "cb83e2fc28a31f5799d41776a712b3813b862e58559887b8f8c2a2d135b92eee",
+      "resolution": "Incoming12 explicit retained-result export/ownership/cancellation/durability cases unchanged."
+    },
+    {
+      "path": "carr-library/tests/test_transcription_job_binding.py",
+      "base_blob": null,
+      "source_sha256": "2c51a37b1b130e0b286e05b7ebb615575cc073a27a24ff087fcdcea16543ce6c",
+      "resolution": "21 new declared service/export cases; real synthetic children and unchanged public owner."
+    }
+  ],
+  "preserved": [
+    "Existing workspace transcribe CLI, current supplied worker bootstrap/status replacement/read_worker_status and observer detachment remain.",
+    "Current explicit trust controller and admission, runtime/input review, supplied_transcription_backup completion verification remain.",
+    "Both current transcription namespaces retain their existing schemas. No saved job is guessed or automatically migrated.",
+    "All existing tests and workflow/oracle files are unchanged.",
+    "All actual child fixtures use a declared synthetic protocol peer, never Whisper inference or a model/language quality claim."
+  ],
+  "additions": [
+    "Optional preallocated 32-lowercase-hex job ID is rejected before runtime review if malformed, and may never adopt or overwrite an existing job.",
+    "Optional exact canonical-definition SHA is checked under namespace/job/worker guards and resource admission before execution archival or launch.",
+    "Current process family settles before final diagnostics/receipt verification and before the regular log closes; stop/control/error state semantics stay explicit.",
+    "Compatibility stop delegates to current ingest.worker._stop, including the exact POSIX quiescence and retained-cleanup boundary; no second process supervisor.",
+    "Explicit new supplied_transcription_cli provides inspection/registration/submission/reprepare/status/verified read/edit/export over the same current service/store; root transcription alias selects it, old transcribe remains unchanged.",
+    "Incoming new-only retained-format export passes accepted receipt SHA into current publish_new before final directory publication.",
+    "New preparation/spelling UI imports share the existing TranscriptionSession by re-export; legacy profile chooser remains."
+  ],
+  "dependencies": [
+    {
+      "commit": "0efac63b58548908bcece5a589f3d918b592e7f1",
+      "contract": "Compose process compatibility windows_process/windows_job/cleanup/capture_types/recording_process first. This component supersedes only capture_process.py with the shared POSIX+Windows settlement delegate."
+    },
+    {
+      "commit": "55fce075a4c22f3ddc87ef5f26ffc78a52adabf7",
+      "contract": "Profile worker changes retain ingest.worker._stop byte-for-byte; either current or this composed worker supplies the same settlement function."
+    },
+    {
+      "commit": "1f26f00e79674309fbad63bdf5dc91b8d86d85dc",
+      "contract": "Root owns explicit __main__ transcription -> supplied_transcription_cli.main(argv, trust_controller=...) route; transcribe -> current transcription_cli remains."
+    }
+  ],
+  "test_function_counter": {
+    "tests.test_supplied_transcription_cli": {
+      "test_inspection_registration_and_explicit_submit_do_not_launch": 1,
+      "test_invalid_flags_do_not_create_a_library": 5,
+      "test_manifest_replacement_after_cli_selection_is_not_implicitly_accepted": 1,
+      "test_disabled_registered_profile_cannot_prepare": 1,
+      "test_recursive_scan_is_explicit_and_frozen_at_prepare": 1,
+      "test_status_is_recorded_metadata_not_completion_authority": 1,
+      "test_controls_request_existing_worker_flags_without_claiming_acknowledgement": 1,
+      "test_real_protocol_cli_run_restart_and_read_after_original_runtime_removal": 1,
+      "test_zero_exit_without_receipt_does_not_become_cli_success": 1,
+      "test_reprepare_uses_retained_inputs_and_keeps_old_job_immutable": 1,
+      "test_separate_reading_edit_and_export_preserve_accepted_transcript": 1,
+      "test_top_level_route_and_isolated_installed_origin": 1,
+      "test_unicode_json_receipt_survives_actual_cp1252_output": 2
+    },
+    "tests.test_transcription_exports": {
+      "test_exact_saved_outputs_export_offline_as_independent_files": 1,
+      "test_single_format_selection_and_missing_format_refusal": 1,
+      "test_existing_destination_is_refused_before_verifying_or_reading_transcripts": 1,
+      "test_changed_transcript_cannot_export_as_accepted": 1,
+      "test_copy_cancel_removes_only_owned_stage": 1,
+      "test_cancel_during_final_directory_flush_is_before_commit": 1,
+      "test_post_move_sync_failure_is_explicit_and_retains_published_directory": 1,
+      "test_stop_after_commit_does_not_relabel_completed_export": 1,
+      "test_private_library_destination_is_refused": 1,
+      "test_resource_cleanup_failure_does_not_hide_committed_export": 1,
+      "test_parent_substitution_during_final_flush_cannot_redirect_publication": 1,
+      "test_stage_substitution_during_final_flush_never_publishes_foreign_content": 1
+    },
+    "tests.test_transcription_job_binding": {
+      "test_preallocated_job_identity_is_validated_before_runtime_review": 6,
+      "test_preallocated_prepare_retains_exact_identity_and_existing_random_default": 1,
+      "test_preallocated_prepare_never_adopts_or_overwrites_existing_job": 2,
+      "test_definition_pin_rejects_invalid_hash_before_reading_job": 4,
+      "test_changed_definition_pin_refuses_before_execution_archival_or_launch": 1,
+      "test_exact_definition_pin_uses_current_bootstrap_and_accepts_real_protocol": 1,
+      "test_owned_family_is_settled_before_completion_and_regular_log_close": 1,
+      "test_cancelled_or_timed_out_worker_keeps_log_until_owned_shutdown": 2,
+      "test_final_diagnostic_bound_catches_real_child_bytes_written_after_last_poll_check": 2,
+      "test_export_rechecks_copied_bytes_against_accepted_receipt_before_publication": 1
+    }
+  },
+  "declared_new_cases": 51,
+  "scope_limits": [
+    "This off-ref source checkpoint requires the listed process/root interface composition before execution; it is not a standalone qualification head.",
+    "No Python compilation, pytest, native worker, archive, model or Windows execution was available or claimed.",
+    "Assistant intent preallocation and additional UI controls will be separate reviewed deltas; this service checkpoint does not reinterpret old assistant intent schemas."
+  ]
+}

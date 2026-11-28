@@ -85,3 +85,53 @@ def test_actual_verified_ffmpeg_prepares_independent_tempo_and_pitch(
     finally:
         session.close()
         operation.close()
+
+
+@pytest.mark.parametrize('tempo,speed', [(1, 1), (2, 1), (.5, 1), (2, 1.5), (1, 2)])
+def test_original_time_mapping_composes_measured_utterance_and_recorded_playback(tmp_path, tempo, speed):
+    from carr_library.audio.capture_types import AudioBudget
+    from carr_library.audio.playback_processing import PlaybackControls
+    selected = os.environ.get('CARR_FFMPEG')
+    assert selected and Path(selected).is_absolute(), 'This required gate must supply its pinned CARR_FFMPEG.'
+    runtime = discover_playback_runtime(selected)
+    assert runtime is not None
+    root = tmp_path / 'library'
+    root.mkdir()
+    engine = engine_type()()
+    broker = ResourceBroker.for_app(root,
+        limits=ResourceLimits(cpu_slots=1, memory_bytes=128 * 1024**2))
+    operation = SpeechOperation(playback=PlaybackSettings(tempo, 0), playback_runtime=runtime)
+    controls = PlaybackControls(speed=speed, volume=.4, pan=-.5)
+    session = SpeechSession(root, 'Exact source.', SpeechSettings('fixture:voice', 'en'),
+        SpeechSelection(0, 13), registry=engine, broker=broker, operation=operation,
+        playback_controls=controls,
+        playback_budget=AudioBudget(threads=1, max_output_bytes=8 * 1024**2, reserve_disk_bytes=0),
+        ffmpeg=runtime.path)
+    try:
+        excerpt = session.render_next()
+        prepared = session._prepared_playback
+        assert prepared is not None and prepared.audio != excerpt.path
+        assert excerpt.playback == PlaybackSettings(tempo, 0)
+        assert prepared.source_sha256 == excerpt.sha256 == sha256(excerpt.path.read_bytes()).hexdigest()
+        assert session.source_duration == 2 and excerpt.text_sha256 == text_hash('Exact source.')
+        assert session.source_to_audio(2) == pytest.approx(session.playback_duration)
+        assert session.source_to_audio(1) == pytest.approx(session.playback_duration / 2, abs=2 / excerpt.sample_rate)
+        assert session.audio_to_source(session.playback_duration) == pytest.approx(2)
+        assert session.audio_to_source(session.playback_duration / 2) == pytest.approx(1, abs=2 / excerpt.synthesis_sample_rate)
+        expected = 'sample_frames' if tempo == speed == 1 else 'estimated_after_time_stretch'
+        assert session.source_time_accuracy == expected
+        with pytest.raises(ValueError):
+            session.source_to_audio(2.01)
+        with pytest.raises(ValueError):
+            session.audio_to_source(session.playback_duration + .01)
+        session.pin_playback()
+        session.check_playback()
+        assert session._playback_reader is not None and prepared._reader is not None
+        assert session.cursor == 0 and broker.snapshot()['leases'] == []
+        outputs = excerpt.path, prepared.audio
+        session.release(completed=True)
+        assert session.cursor == 13 and session.text == 'Exact source.'
+        assert all(not path.exists() for path in outputs)
+    finally:
+        session.close()
+        operation.close()

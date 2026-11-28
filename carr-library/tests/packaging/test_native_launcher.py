@@ -222,8 +222,11 @@ class NativeLauncherBundleTests(unittest.TestCase):
         (runtime_notices / "SYNTHETIC.txt").write_text("Test fixture only.", encoding="utf-8")
         docs = self.packaging.parent / "docs"
         docs.mkdir()
-        for name in ("RUNNING.md", "START_UK.txt"):
+        for name in ("RUNNING.md", "START_UK.txt", "START_V3_UK.txt", "LOCAL_AUDIO_SETUP.md"):
             (docs / name).write_text("Synthetic bundle test.", encoding="utf-8")
+        (self.packaging / "audio-runtime").mkdir()
+        shutil.copyfile(ROOT / "packaging/audio-runtime/source-lock.json",
+                        self.packaging / "audio-runtime/source-lock.json")
         self.runtime = self.root / "python.tar.gz"
         runtime_bytes = b"Synthetic Python placeholder; never executed."
         with tarfile.open(self.runtime, "w:gz") as archive:

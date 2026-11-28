@@ -1,0 +1,182 @@
+{
+  "schema": 1,
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "scope": "Canonical storage transaction/capacity and shared Vault post-commit semantics; no replacement of the current snapshot store.",
+  "resolutions": [
+    "Adopt CURRENT_SCHEMA alias while retaining canonical schema/DDL. Validate the migration inside its existing transaction so invalid source state cannot commit an upgrade.",
+    "Use fixed per-revision locator query forms to permit the existing indexes; retain all locator/physical-page refusal predicates.",
+    "Add explicit callable cancellation and finite optional maximum_bytes to Storage.backup, using 256-page SQLite copy callbacks, actual staged byte checks and existing no-clobber publication.",
+    "Add Vault.open_existing/create=False without read-triggered initialization. Preserve immutable hash/identity checks, single-link local paths and concurrent-writer exclusion.",
+    "Retain actual commit identity when post-commit directory synchronization or lock cleanup is unconfirmed; errors never certify absent output after publication.",
+    "Verify private materialization before canonical restore; finish disposable read staging before user-visible publication and report public destination/durability after the atomic commit.",
+    "Adopt the reviewed automatic test_vault merge rather than incoming deletions. Retain all original service/Vault/CLI test function identities; add actual commit-boundary/migration/query-shape cases."
+  ],
+  "files": {
+    "carr-library/src/carr_library/storage/revisions.py": {
+      "sha256": "9dbb5a0f14909c2e21158c892b6506d3a1ce76d3f5846108f22e90ce9687a6d9",
+      "before_git_blob": "0e326329b65b519a7743503ee2967211fd19897b"
+    },
+    "carr-library/src/carr_library/sync/service.py": {
+      "sha256": "f9e72095aefdf22be5b0d16611106d873d1d0e21e6ba3b82318c03fdd82d605e",
+      "before_git_blob": "bcd5662d3af323b9643a0ae0cdd3354dea80c657"
+    },
+    "carr-library/src/carr_library/sync/vault.py": {
+      "sha256": "73e88ae882eac51cf1f50f3f49827369fc0dd4686dab393c97cd7ef45bae3529",
+      "before_git_blob": "d688feb16650a374961e8d99f1d3629751d9f176"
+    },
+    "carr-library/tests/storage/test_publication_migration.py": {
+      "sha256": "226daeb3dd9d2b324ff0367e69cdea350597acbe37621b9a5c6c348710c5cb32",
+      "before_git_blob": null
+    },
+    "carr-library/tests/storage/test_scoped_locator_capacity.py": {
+      "sha256": "95bdf27dbc8747f58f9bbaacdbd29ee2d844fe9d3314589978486a3f932d25ab",
+      "before_git_blob": null
+    },
+    "carr-library/tests/sync/test_service.py": {
+      "sha256": "d09d4409fe2ea6f70e06a3582f757ed0e835210c9b1f53a306ff2926d6e9be89",
+      "before_git_blob": "589acbe925127ee809c1c36437030f4a08931af5"
+    },
+    "carr-library/tests/sync/test_service_commit_boundaries.py": {
+      "sha256": "4e11aa7983c0bb4f8161ecd254c2815b97cdf365b5be36f30ac1a732d15fbffb",
+      "before_git_blob": null
+    },
+    "carr-library/tests/sync/test_vault.py": {
+      "sha256": "db8509264053c72a45891cdba69b6174d5de8aad8108684c20b84312cffe9e46",
+      "before_git_blob": "9cd414ae8b9dee1279e1c3c4e71edf83e65fd483"
+    },
+    "carr-library/tests/sync/test_cli.py": {
+      "sha256": "749df25c111f83294418664224a7221848f6eae6e542ce29917aeb10edc93f5c",
+      "before_git_blob": "bcd1854e976aab380caacaba135d8ca13e38eaf5"
+    }
+  },
+  "tests": {
+    "execution": "NOT_RUN",
+    "counters": {
+      "carr-library/tests/storage/test_publication_migration.py": {
+        "counter": {
+          "test_released_v4_schema_fingerprint_remains_exact": 1,
+          "test_canonical_v5_schema_signature_and_fingerprint_remain_exact": 1,
+          "test_incompatible_draft_v5_is_rejected_without_changing_database_bytes": 3,
+          "test_app_migrates_exact_old_schema_without_manufacturing_receipts": 2,
+          "test_invalid_prior_schema_or_data_is_not_legitimized_by_migration": 6,
+          "test_migration_failure_rolls_back_the_entire_chain": 4,
+          "test_native_exit_during_receipt_migration": 8
+        },
+        "unresolved": [],
+        "total": 25,
+        "functions": 7
+      },
+      "carr-library/tests/storage/test_scoped_locator_capacity.py": {
+        "counter": {
+          "test_scoped_locator_validation_does_not_scan_unrelated_books": 1,
+          "test_scoped_publication_keeps_original_locator_refusals_and_rolls_back": 3
+        },
+        "unresolved": [],
+        "total": 4,
+        "functions": 2
+      },
+      "carr-library/tests/sync/test_service.py": {
+        "counter": {
+          "test_all_libraries_archived_metadata_and_quote_survive_roundtrip": 1,
+          "test_empty_library_keeps_required_empty_original_directory": 1,
+          "test_real_encrypted_roundtrip_opaque_payload_and_operation_password": 1,
+          "test_independent_token_required_and_invalid_restore_creates_nothing": 5,
+          "test_two_devices_history_conflicts_require_explicit_recovery": 1,
+          "test_unknown_nonempty_vault_cannot_be_adopted_by_refresh": 1,
+          "test_cancelled_publish_reuses_only_verified_prepared_payload": 2,
+          "test_changed_cached_payload_and_matching_cache_hash_cannot_change_library": 1,
+          "test_restore_cancellation_at_final_status_never_publishes": 1,
+          "test_restore_destination_race_keeps_existing_directory": 1,
+          "test_published_receipt_survives_local_history_write_failure": 1,
+          "test_replaced_data_folder_is_rejected_before_any_transfer": 1,
+          "test_scopes_existing_destination_and_nested_paths_are_rejected": 1
+        },
+        "unresolved": [],
+        "total": 18,
+        "functions": 13
+      },
+      "carr-library/tests/sync/test_service_commit_boundaries.py": {
+        "counter": {
+          "test_history_read_never_initializes_a_missing_or_empty_vault": 2,
+          "test_history_read_rejects_foreign_folder_without_adding_vault_files": 1,
+          "test_inspection_never_initializes_a_missing_vault": 1,
+          "test_prepare_cleanup_failure_precedes_publication_and_old_copy_still_restores": 1,
+          "test_head_commit_survives_flush_failure_as_visible_unconfirmed_receipt": 1,
+          "test_cache_cleanup_failure_cannot_hide_commit_or_call_status_after_commit": 1,
+          "test_restore_flush_failure_keeps_exact_destination_and_recovery_code": 1,
+          "test_restore_cleanup_failure_is_not_reported_as_absent_output": 1,
+          "test_verified_read_staging_cleanup_finishes_before_destination_publication": 1,
+          "test_private_materialize_warning_never_bypasses_content_validation": 2,
+          "test_unreadable_verified_subtree_never_publishes_a_partial_restore": 1,
+          "test_actual_operation_lock_release_preserves_committed_recovery_identity": 2
+        },
+        "unresolved": [],
+        "total": 15,
+        "functions": 12
+      },
+      "carr-library/tests/sync/test_vault.py": {
+        "counter": {
+          "test_actual_library_backup_transfer_restore_search_and_quote": 1,
+          "test_opaque_tree_unicode_empty_directories_and_deduplicated_bytes": 1,
+          "test_cancelled_publish_keeps_verified_chunks_for_reopened_resume": 1,
+          "test_process_exit_releases_lock_and_resumes_durable_verified_chunks": 2,
+          "test_parent_compare_conflicts_preserve_current_generation": 1,
+          "test_concurrent_writer_cannot_publish_or_evict_inflight_generation": 1,
+          "test_corrupted_chunk_rejects_restore_and_reuse_without_overwrite": 1,
+          "test_manifest_tampering_and_missing_independent_token_fail_before_publication": 1,
+          "test_cancelled_materialize_does_not_expose_partial_directory": 1,
+          "test_changed_prepared_tree_cannot_be_committed": 2,
+          "test_existing_destination_and_racing_directory_are_never_overwritten": 1,
+          "test_failure_before_atomic_publication_leaves_destination_absent": 1,
+          "test_linked_payload_file_is_rejected": 2,
+          "test_linked_ancestor_and_directory_are_rejected": 1,
+          "test_nonlocal_ambiguous_or_traversal_roots_are_rejected": 8,
+          "test_native_absolute_local_drive_paths_remain_supported": 1,
+          "test_missing_local_parent_is_not_misclassified_as_a_remote_path": 1,
+          "test_even_independently_hashed_manifest_cannot_escape_destination": 12,
+          "test_resource_budgets_and_unrelated_files_are_preserved": 1,
+          "test_path_bytes_are_bounded_during_inventory_before_chunk_writes": 1,
+          "test_exclusive_file_publication_on_the_actual_platform": 1,
+          "test_unknown_files_are_not_deleted_by_listing_or_resume": 1,
+          "test_selected_root_replacement_is_rejected": 1,
+          "test_nested_source_vault_and_destination_are_refused": 1,
+          "test_empty_opaque_payload_and_progress_failure_do_not_confuse_completion": 1,
+          "test_open_existing_never_creates_or_adopts_missing_metadata": 1,
+          "test_post_materialization_sync_failure_reports_visible_complete_destination": 1,
+          "test_reused_chunk_retries_its_own_directory_durability_before_head": 1,
+          "test_actual_writer_release_failure_preserves_published_receipt": 1,
+          "test_actual_materialize_lock_release_failure_reports_complete_destination": 1
+        },
+        "unresolved": [],
+        "total": 51,
+        "functions": 30
+      },
+      "carr-library/tests/sync/test_cli.py": {
+        "counter": {
+          "test_cli_real_publish_inspect_restore_without_echoing_password": 2,
+          "test_publish_requires_explicit_plain_or_hidden_secret_and_parent": 1,
+          "test_password_never_accepted_as_argument_or_printed_on_failure": 1,
+          "test_missing_library_does_not_initialize_data_on_read_request": 1
+        },
+        "unresolved": [],
+        "total": 5,
+        "functions": 4
+      }
+    },
+    "declared_cases": 118,
+    "retained_existing_cases": 69,
+    "added_cases": 49,
+    "old_revisions_test_file_unchanged": true
+  },
+  "dependencies": [
+    "Current backup/restore, verified source inventory, shared exclusive directory publisher and current ResourceBroker stay authoritative.",
+    "Current typed JSON publication is supplied by cd8ed87d16b0a46f443c3c9f970ac3c4b018c220; observer-safe progress and source guards remain separate reviewed components.",
+    "Root integrates the existing-library read-only API and dev3 metadata separately."
+  ],
+  "limits": [
+    "No runtime, syntax, storage benchmark, power-loss or Windows qualification claim.",
+    "The native Git assessment has two best common ancestors; this is an explicit semantic reconciliation of exact current and incoming source, not a claim of a unique effective base."
+  ]
+}

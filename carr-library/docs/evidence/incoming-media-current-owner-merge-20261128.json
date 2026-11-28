@@ -1,0 +1,183 @@
+{
+  "schema": "carr-source-component/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "base": {
+    "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+    "tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2"
+  },
+  "incoming": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "service_blob": "52851986cd8eb7c90ed0d88eeaffd064b9c1d993"
+  },
+  "decision": "Keep the current selected-stream PCM owner and expose the incoming prepared-media queue through a separate implementation and the existing public media_conversion module.",
+  "api": {
+    "public_module": "carr_library.audio.media_conversion",
+    "additions": [
+      "MediaConversionService",
+      "read_definition",
+      "verified_results"
+    ],
+    "service_implementation": "carr_library.audio.media_service",
+    "namespace": "media-conversion-jobs",
+    "library_binding": "service.library_root; service.root == library_root / 'media-conversion-jobs'",
+    "trust": "Explicit optional current TrustController; fresh inspection/conversion use audio.render admission; completed byte-verified replay uses no new authority, capacity or runtime.",
+    "media": "Explicit local audio stream; fixed demuxer/protocol allowlist; sibling selected FFprobe; 16/24-bit lossless and bounded title/artist/album metadata.",
+    "persistence": "Current atomic_json/project_lock/verified_reader/publish_new(expected_sha256)/publish_noreplace only."
+  },
+  "retained": [
+    "Every old low-level media_conversion function is byte-exact.",
+    "Current source holds, resource coordinator and native family cleanup precede stage release.",
+    "Current complete-media replay rechecks all input/output receipt bytes and preserves status/receipts.",
+    "Original retention and public export pass the reviewed SHA before any destination publication.",
+    "No source path is exported in the public media receipt.",
+    "No current audio-batch, recording, reader-overlay or long-silence inspection source is replaced."
+  ],
+  "dependencies": [
+    "0efac process compatibility closure plus 33f capture_process wait_for_cleanup export",
+    "capacity current audio/jobs.py receipt-aware publisher and OperationFacade media branch",
+    "root DesktopFrame installs install_media_actions once",
+    "existing supplied TranscriptionSession current-root/worker lifecycle via 8cc"
+  ],
+  "tests": {
+    "function_counter": {
+      "tests/audio/test_media_conversion.py": {
+        "test_actual_formats_decode_and_export_without_altering_original": 13,
+        "test_actual_video_extraction_uses_explicit_selected_audio_stream": 1,
+        "test_cancellation_between_items_preserves_first_output_and_resumes_only_pending": 1,
+        "test_current_run_pause_control_is_acknowledged_without_reusing_old_control": 1,
+        "test_cancel_after_last_publication_reports_durable_completion": 1,
+        "test_changed_input_bytes_are_refused_before_new_output": 2,
+        "test_matching_result_after_directory_sync_failure_is_resynced_before_resume": 1,
+        "test_pending_family_cleanup_keeps_staging_and_resource_lease_alive": 1,
+        "test_verified_output_changed_before_receipt_publication_is_refused": 1,
+        "test_shared_item_deadline_includes_all_probe_and_decode_steps": 1,
+        "test_metadata_presets_are_inert_typed_and_never_overwrite": 1,
+        "test_invalid_encoding_fields_are_rejected": 6,
+        "test_native_codec_rate_is_an_explicit_choice": 2,
+        "test_playlist_and_video_without_audio_are_not_silent_audio_defaults": 1,
+        "test_source_link_is_not_imported_as_an_independent_original": 1,
+        "test_readonly_output_verification_does_not_require_the_optional_runtime": 1,
+        "test_export_carries_the_parent_selected_before_a_later_native_confirmation": 1,
+        "test_current_host_refusal_precedes_new_media_runtime_or_state": 2,
+        "test_verified_completed_media_replay_needs_no_new_authority_capacity_or_runtime": 1,
+        "test_media_original_copy_passes_exact_reviewed_hash_before_publication": 1,
+        "test_media_export_rejects_copy_time_hash_change_without_publishing": 1,
+        "test_media_public_surface_preserves_low_level_pcm_and_passive_backup_owners": 1
+      },
+      "tests/ui/test_media_conversion.py": {
+        "test_native_output_fields_reuse_typed_profile_and_preserve_unicode_tags": 1,
+        "test_native_invalid_values_are_rejected_by_same_profile_contract": 2,
+        "test_missing_native_selection_cannot_reuse_an_implicit_audio_format": 1,
+        "test_multitrack_inputs_require_explicit_audio_index_and_single_track_batch_is_separate": 1,
+        "test_reinspection_drops_old_stream_choices_instead_of_reusing_changed_metadata": 1,
+        "test_preparation_is_separate_from_start_and_freezes_source_and_output_settings": 1,
+        "test_new_job_reenables_controls_without_mutating_frozen_preparation": 1,
+        "test_ambiguous_native_stream_choice_is_empty_until_explicit_selection": 1,
+        "test_pause_and_stop_target_only_current_running_media_job": 1,
+        "test_modal_close_waits_for_settled_operation_and_discards_late_callbacks": 1,
+        "test_changed_library_settlement_closes_even_when_shared_frame_suppresses_callback": 1,
+        "test_saved_job_refresh_preserves_exact_identity_or_clears_it_without_neighbor_control": 1,
+        "test_readonly_output_verification_never_requires_runtime_selection": 1,
+        "test_stale_progress_cannot_touch_settled_or_replaced_operation": 1,
+        "test_folder_selection_is_direct_bounded_and_does_not_follow_playlist_references": 1,
+        "test_folder_selection_refuses_hardlinked_original": 1,
+        "test_installer_registers_one_shared_command_with_no_default_collision": 2
+      }
+    },
+    "required_cases": {
+      "tests/audio/test_media_conversion.py": 42,
+      "tests/ui/test_media_conversion.py": 19
+    },
+    "incoming_cases_preserved": 55,
+    "additional_owner_cases": 6,
+    "changed_incoming_test_hunk": "Only the monkeypatch implementation import selects media_service; public MediaConversionService import and all incoming assertions remain.",
+    "runtime": "NOT_RUN"
+  },
+  "native": {
+    "path": "scripts/windows_media_conversion_smoke.py",
+    "invocation": "python scripts/windows_media_conversion_smoke.py --native --output <fresh-receipt.json>",
+    "checks": [
+      "actual Windows wx controls",
+      "media UI comes from the installed package",
+      "owned real media modal",
+      "all eight output settings have distinct accessible names",
+      "actual typed audio choices and bitrate spin",
+      "distinct native media action mnemonics",
+      "enabled named media button: inspect",
+      "native media command dispatch: inspect",
+      "actual FFprobe inspection retains Unicode original",
+      "inspection does not silently prepare or start",
+      "enabled named media button: apply",
+      "native media command dispatch: apply",
+      "native choices become the exact typed 24-bit FLAC request",
+      "enabled named media button: prepare",
+      "native media command dispatch: prepare",
+      "Prepare retains sources and freezes all output controls without conversion",
+      "prepared title and source preserve exact Unicode",
+      "enabled named media button: start",
+      "native media command dispatch: start",
+      "actual FFmpeg conversion and complete decode accepted one exact output",
+      "original bytes stay unchanged and native resources are quiescent",
+      "enabled named media button: new",
+      "native media command dispatch: new",
+      "New unlocks controls without changing the saved complete job",
+      "enabled named media button: inspect",
+      "native media command dispatch: inspect",
+      "enabled named media button: close",
+      "native media command dispatch: close",
+      "closing retains native controls until the active operation settles",
+      "close completed only after operation cancellation was acknowledged"
+    ],
+    "required_checks": 30,
+    "physical_audio": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "runtime": "NOT_RUN"
+  },
+  "sources": [
+    {
+      "path": "carr-library/src/carr_library/audio/media_service.py",
+      "sha256": "d05d8683242e5bd2d6e391cc3874263ccf981ee99f8e5b2654ea3eb09c7c829e",
+      "utf8_bytes": 25022
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "sha256": "591d544c11b2895f1bcf7ac84c8e16739dfbcb7f0dc5282cf20c63f38e4a9bad",
+      "utf8_bytes": 13876
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_types.py",
+      "sha256": "cf6f243ba10cc6fce1a4d1b95b49630b2cd8e5316d7f7c25cd36c10001617de8",
+      "utf8_bytes": 16060
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_worker.py",
+      "sha256": "bb78764ec3d041888a50eea7df9cfa43d6c0e8cdab080fba51c6ad09349632d3",
+      "utf8_bytes": 13495
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_backup.py",
+      "sha256": "96c5fba9c452fa99bbae83b78b5d40329f57a36c59dff20c1b63c2475f334e57",
+      "utf8_bytes": 9253
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_conversion.py",
+      "sha256": "58f8055c2cca6a6d99bc916463ed06038c2960d221b3bdb6baf7555214d6643f",
+      "utf8_bytes": 37739
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_conversion.py",
+      "sha256": "fb4c65228e3183727c6feccc3a8d8451886612932153480c221cb91fac73370c",
+      "utf8_bytes": 20583
+    },
+    {
+      "path": "carr-library/tests/ui/test_media_conversion.py",
+      "sha256": "171084abaca94a44c8e71903c7ca4aed1f3073245ca14a778f4e8d5460996372",
+      "utf8_bytes": 16067
+    },
+    {
+      "path": "carr-library/scripts/windows_media_conversion_smoke.py",
+      "sha256": "377622881e530fb6f0e23af9c8c0acd4e13d1a2ccce3e340b499bc26790054f0",
+      "utf8_bytes": 13362
+    }
+  ]
+}

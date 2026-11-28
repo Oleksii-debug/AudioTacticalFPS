@@ -151,6 +151,8 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
     from carr_library.ui.trust_status import install_trust_actions
     from carr_library.ui.audio_studio import install_audio_studio_actions
     from carr_library.ui.recording_dialog import install_recording_actions
+    from carr_library.ui.book_batch_dialog import install_book_batch_actions
+    from carr_library.ui.media_conversion import install_media_actions
     from carr_library.ui.api_connections import install_api_connection_actions
     from carr_library.ui.assistant_dialog import install_assistant_actions
     from carr_library.ui.translation_dialog import install_translation_actions
@@ -164,6 +166,8 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
     real_installers = {
         'install_trust_actions': Mock(wraps=install_trust_actions),
         'install_audio_studio_actions': Mock(wraps=install_audio_studio_actions),
+        'install_book_batch_actions': Mock(wraps=install_book_batch_actions),
+        'install_media_actions': Mock(wraps=install_media_actions),
         'install_recording_actions': Mock(wraps=install_recording_actions),
         'install_api_connection_actions': Mock(wraps=install_api_connection_actions),
         'install_assistant_actions': Mock(wraps=install_assistant_actions),
@@ -191,6 +195,8 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
     assert len(mnemonics) == len(set(mnemonics))
     assert 'Open Audio Studio...\tCtrl+Alt+A' in labels
     assert labels.count('Record microphone and manage saved inputs...') == 1
+    assert labels.count('Review multiple books for audio...') == 1
+    assert labels.count('Audio and video conversion...') == 1
     assert 'AI and API &connections...' in labels
     assert labels.count('Local assistant...\tCtrl+Alt+J') == 1
     assert labels.count('Translate selected te&xt...') == 1
@@ -207,7 +213,8 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
         'audio.recording', 'translation.text', 'conversion.documents', 'conversion.formats',
         'engines.local', 'operations.tasks',
         'reading.import_legacy_copy', 'reading.open_legacy_history', 'delivery.trust_status',
-        'reading.publication', 'audio.saved_queue', 'translation.scope'}
+        'reading.publication', 'audio.saved_queue', 'translation.scope',
+        'audio.book-batch', 'conversion.audio'}
     assert 'Documents' not in menus
     tools_labels = {item.title for item in menus['&Tools'].items if item.title is not None}
     assert tools_labels == {'Local assistant...\tCtrl+Alt+J', 'Translate selected te&xt...',
@@ -216,7 +223,8 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
                             'Reading conversion formats and limits...',
                             'Local engine &profiles...', 'Tasks and &resources...',
                             'Import earlier reading history or reader session...',
-                            'Open retained reading-copy history...'}
+                            'Open retained reading-copy history...',
+                            'Audio and video conversion...'}
     assert 'Academic library...\tCtrl+Shift+B' in labels
     assert 'DOI lookup and open-access sources...' in labels
     assert 'Document formats' in labels
@@ -336,6 +344,8 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
         menu_globals = env['DesktopFrame']._menus.__code__.co_names
         for module_name, action_name in (
                 ('audio_studio', 'install_audio_studio_actions'),
+                ('book_batch_dialog', 'install_book_batch_actions'),
+                ('media_conversion', 'install_media_actions'),
                 ('recording_dialog', 'install_recording_actions'),
                 ('api_connections', 'install_api_connection_actions'),
                 ('assistant_dialog', 'install_assistant_actions'),
@@ -393,7 +403,8 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
         for command in ('translation.text', 'conversion.documents', 'conversion.formats',
                         'engines.local', 'operations.tasks',
                         'reading.import_legacy_copy', 'reading.open_legacy_history',
-                        'reading.publication', 'audio.saved_queue', 'translation.scope'):
+                        'reading.publication', 'audio.saved_queue', 'translation.scope',
+                        'audio.book-batch', 'conversion.audio'):
             assert command in keyboard.bindings
         assert bindings.get('Tools/Local assistant') == 'Ctrl+Alt+J'
         assert 'Options/Keyboard shortcuts' in bindings
@@ -416,7 +427,8 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
         tool_items = {item.GetId() for item in tools.GetMenuItems() if not item.IsSeparator()}
         for command in ('translation.text', 'conversion.documents', 'conversion.formats',
                         'engines.local', 'operations.tasks',
-                        'reading.import_legacy_copy', 'reading.open_legacy_history', 'translation.scope'):
+                        'reading.import_legacy_copy', 'reading.open_legacy_history', 'translation.scope',
+                        'conversion.audio'):
             assert keyboard.bindings[command].item.GetId() in tool_items
         assert not hasattr(value, 'keyboard_actions')
     finally:
@@ -801,7 +813,7 @@ def test_pending_import_review_requires_explicit_approval_of_displayed_page(clas
     _,prepare,display = f.run_job.call_args.args
     f.library.pending_review.assert_not_called()
     display(prepare())
-    f.library.pending_review.assert_called_once_with('a','request')
+    f.library.pending_review.assert_called_once_with('a','request', cancelled=f.cancel_event.is_set)
     shown = env['show_text'].call_args.args[2]
     assert 'Original.pdf' in shown and 'Physical PDF page 2' in shown
     assert page['raw_text'] in shown
@@ -812,7 +824,7 @@ def test_pending_import_review_requires_explicit_approval_of_displayed_page(clas
         f.library.resume_import.return_value = {'state':'quarantined'}
         complete(approve())
         f.library.confirm_import_review.assert_called_once_with('a','request','Person',
-            confirmed=True,expected_checksum=page['checksum'])
+            confirmed=True,expected_checksum=page['checksum'], cancelled=f.cancel_event.is_set)
         assert f.library.resume_import.call_args.args == ('a','request')
         assert 'Another page needs independent review' in f.report.call_args.args[0]
     else:
@@ -1190,3 +1202,135 @@ def test_cancelled_import_summary_keeps_all_selected_files_in_the_total(classes,
     assert '1 of 3 selected books imported' in text
     assert '1 remaining selected files were not attempted' in text
     assert 'second.txt: cancelled' in text
+
+
+def test_progress_start_failure_does_not_cancel_actual_publication(classes, tmp_path):
+    value = observed_frame(classes, tmp_path)
+    value.operation_progress.start = Mock(side_effect=RuntimeError('Synthetic observer unavailable'))
+    future, done, failed = Future(), Mock(), Mock()
+    value.executor.submit.return_value = future
+    output = tmp_path / 'committed.txt'
+    def publish():
+        output.write_text('Committed despite unavailable progress', encoding='utf-8')
+        return {'state': 'complete'}
+    value.run_job('Publish', publish, done, failed)
+    actual = value.executor.submit.call_args.args[0]()
+    future.set_result(actual)
+    classes[1].pop()()
+    done.assert_called_once_with(actual)
+    failed.assert_not_called()
+    value.operation_progress.start.assert_called_once()
+    assert output.read_text(encoding='utf-8') == 'Committed despite unavailable progress'
+    assert not value.working and not value.busy
+    assert 'Progress reporting is unavailable' in value.report.call_args.args[0]
+
+
+@pytest.mark.parametrize('observer', ['finish_result', 'tick'])
+def test_progress_completion_observer_failure_preserves_actual_publication(classes, tmp_path, monkeypatch, observer):
+    from carr_library.ui import progress_view
+    value = observed_frame(classes, tmp_path)
+    fault = Mock(side_effect=RuntimeError('Synthetic observer unavailable'))
+    if observer == 'finish_result':
+        # The existing shared worker owns completion; the native view is its observer.
+        monkeypatch.setattr(progress_view, 'finish_result', fault)
+    else:
+        value.operation_progress.tick = fault
+    future, done, failed = Future(), Mock(), Mock()
+    value.executor.submit.return_value = future
+    output = tmp_path / 'committed.txt'
+    def publish():
+        output.write_bytes(b'Committed result must reach its callback')
+        return {'state': 'complete'}
+    value.run_job('Publish', publish, done, failed)
+    actual = value.executor.submit.call_args.args[0]()
+    future.set_result(actual)
+    classes[1].pop()()
+    done.assert_called_once_with(actual)
+    failed.assert_not_called()
+    assert fault.called, 'The selected current observer seam must actually fail.'
+    assert output.read_bytes() == b'Committed result must reach its callback'
+    assert not value.working and not value.busy
+    if observer == 'finish_result':
+        assert 'progress reporting is unavailable' in value.report.call_args.args[0].casefold()
+        assert value.operation_progress.event.state == 'paused'
+        assert not value.operation_progress.event.verified
+    else:
+        # A display-only tick failure cannot revoke the authoritative completed result.
+        assert value.operation_progress.event.state == 'complete'
+        assert value.operation_progress.event.verified
+
+
+@pytest.mark.parametrize('error,observer', [
+    (OSError('Actual publication failed'), 'fail'),
+    (InterruptedError('Actual operation stopped'), 'cancel'),
+], ids=['service-error', 'acknowledged-cancellation'])
+def test_progress_failure_observer_cannot_hide_actual_service_error(classes, tmp_path, error, observer):
+    value = observed_frame(classes, tmp_path)
+    future, done, failed = Future(), Mock(), Mock()
+    value.executor.submit.return_value = future
+    def operation():
+        raise error
+    value.run_job('Publish', operation, done, failed)
+    fault = Mock(side_effect=RuntimeError('Synthetic observer unavailable'))
+    setattr(value.operation_progress.reporter, observer, fault)
+    with pytest.raises(type(error)) as raised:
+        value.executor.submit.call_args.args[0]()
+    assert raised.value is error
+    value.cancel_event.set()
+    future.set_exception(error)
+    classes[1].pop()()
+    failed.assert_called_once_with(error)
+    done.assert_not_called()
+    assert fault.called, 'The current reporter must exercise the unavailable failure observer.'
+    assert str(error) in value.report.call_args.args[0]
+    assert 'Synthetic observer' not in value.report.call_args.args[0]
+    assert not value.working and not value.busy
+
+
+@pytest.mark.parametrize('stage', ['enter', 'exit'])
+@pytest.mark.parametrize('service_error', [False, True], ids=['success', 'failure'])
+def test_progress_binding_failure_runs_operation_once_without_masking_result(
+        classes, tmp_path, stage, service_error):
+    value = observed_frame(classes, tmp_path)
+    binding_calls = []
+    class Binding:
+        def __enter__(self):
+            binding_calls.append('enter')
+            if stage == 'enter':
+                raise RuntimeError('Synthetic context entry failed')
+        def __exit__(self, *error):
+            binding_calls.append('exit')
+            if stage == 'exit':
+                raise RuntimeError('Synthetic context release failed')
+    future, done, failed = Future(), Mock(), Mock()
+    value.executor.submit.return_value = future
+    output, calls = tmp_path / 'committed.txt', []
+    error = OSError('Actual service failure stays authoritative')
+    def operation():
+        calls.append('started')
+        if service_error:
+            raise error
+        output.write_bytes(b'One actual publication')
+        return {'state': 'complete'}
+    value.run_job('Publish', operation, done, failed)
+    binding = value.operation_progress.reporter.bind = Mock(return_value=Binding())
+    if service_error:
+        with pytest.raises(OSError) as raised:
+            value.executor.submit.call_args.args[0]()
+        assert raised.value is error
+        future.set_exception(error)
+    else:
+        future.set_result(value.executor.submit.call_args.args[0]())
+    classes[1].pop()()
+    binding.assert_called_once_with()
+    assert binding_calls == (['enter'] if stage == 'enter' else ['enter', 'exit'])
+    assert calls == ['started']
+    assert not value.working and not value.busy
+    if service_error:
+        failed.assert_called_once_with(error)
+        done.assert_not_called()
+        assert not output.exists()
+    else:
+        done.assert_called_once_with({'state': 'complete'})
+        failed.assert_not_called()
+        assert output.read_bytes() == b'One actual publication'

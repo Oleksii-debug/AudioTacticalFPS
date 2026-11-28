@@ -118,8 +118,11 @@ class StreamedTextIngest(Ingest):
         return True
 
     def run(self, workspace, job, root, relative, config=None, *,
-            max_steps=MAX_FRAGMENTS + 1, cancelled=lambda: False):
-        if type(max_steps) is not int or not 1 <= max_steps <= MAX_FRAGMENTS + 1:
+            max_steps=None, cancelled=lambda: False):
+        maximum = self.profile.maximum_fragments + 1
+        if max_steps is None:
+            max_steps = maximum
+        if type(max_steps) is not int or not 1 <= max_steps <= maximum:
             raise IngestError('invalid streamed step limit')
         row = self._job(workspace, job)
         try:

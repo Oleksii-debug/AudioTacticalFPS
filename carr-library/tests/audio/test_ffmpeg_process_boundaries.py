@@ -1,6 +1,6 @@
 """Actual child-process boundary regressions for the current FFmpeg runner.
 
-The selected command is wrapped only at Popen to run an isolated Python child
+The selected command is wrapped only at the existing owned launcher to run an isolated Python child
 with controlled diagnostics. These cases exercise the actual temporary log,
 polling and cleanup; they do not stand in for actual FFmpeg signal tests.
 """
@@ -20,14 +20,14 @@ LIMIT = 1024 * 1024
 
 @pytest.fixture
 def children(monkeypatch):
-    original = subprocess.Popen
+    original = ffmpeg.start_owned_process
     launched, logs = [], []
 
     def select(code, *, finished=False):
         def start(command, **options):
             assert command == [str(Path(sys.executable).resolve()), '-hide_banner',
                                '-nostdin', '-loglevel', 'error', 'fixture-only']
-            assert options['stdin'] == subprocess.DEVNULL
+            assert not options.get('stdin_pipe', False) and options.get('stdin_file') is None
             assert options['stdout'] == subprocess.DEVNULL
             logs.append(options['stderr'])
             child = original([sys.executable, '-I', '-B', '-c', code], **options)
@@ -37,14 +37,12 @@ def children(monkeypatch):
                 # timing: the runner's first poll must already see completion.
                 child.wait(timeout=10)
             return child
-        monkeypatch.setattr(subprocess, 'Popen', start)
+        monkeypatch.setattr(ffmpeg, 'start_owned_process', start)
 
     yield select, launched, logs
     # Retain ownership even when a regression makes the assertions fail.
     for child in launched:
-        if child.poll() is None:
-            child.terminate()
-            child.wait(timeout=5)
+        ffmpeg.stop_owned_process(child)
 
 
 def invoke(**options):
@@ -87,7 +85,7 @@ def test_running_child_is_settled_before_diagnostic_overflow_returns(children):
 def test_cancel_before_spawn_does_not_start_a_child(monkeypatch):
     def forbidden(*args, **kwargs):
         pytest.fail('Cancelled FFmpeg work must not start a process.')
-    monkeypatch.setattr(subprocess, 'Popen', forbidden)
+    monkeypatch.setattr(ffmpeg, 'start_owned_process', forbidden)
     with pytest.raises(RenderCancelled):
         invoke(cancelled=lambda: True)
 
@@ -108,7 +106,7 @@ def test_launch_failure_closes_only_the_owned_diagnostic_file(monkeypatch):
     def fail(command, **options):
         logs.append(options['stderr'])
         raise original_error
-    monkeypatch.setattr(subprocess, 'Popen', fail)
+    monkeypatch.setattr(ffmpeg, 'start_owned_process', fail)
     with pytest.raises(OSError, match='child admission') as outcome:
         invoke()
     assert outcome.value is original_error

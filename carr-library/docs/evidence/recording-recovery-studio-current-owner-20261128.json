@@ -1,0 +1,106 @@
+{
+  "schema": "carr-source-integration-evidence/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "component": "Retained recording recovery and explicit independent Studio input",
+  "base_commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "base_tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2",
+  "prerequisites": [
+    {
+      "commit": "3a9a47c541f161ae0693ddddf9a119eb13d717fe",
+      "role": "Single recording namespace, closed receipt variants and current capture owner."
+    },
+    {
+      "commit": "8ce6c8db27ee1f5c17057393d5f66603ffe5c15b",
+      "role": "Book-aware Studio source reference; its exact prior source hunks are retained."
+    }
+  ],
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/audio/recording.py",
+      "before_87d1_blob": "e6a0393f9fce40cbf363e1b7f3c2dceed44b0c41",
+      "after_blob": "d1a13f49048752df400eb64c5d556c1762b64449",
+      "sha256": "b3dd228fef11b98278812d16a00c3b6c1b1e083025ee27d832675a25e3392e0d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/recording_dialog.py",
+      "before_87d1_blob": "ee032649be73379e85c3ac946243fbff1ef1208e",
+      "after_blob": "508e1c4aa7f44d4373bbcf94ac090d9c4c4b4f1e",
+      "sha256": "33d02c89524db7fc78587bb737aa299e3c3a37b685656d6dee8fb26841f76e19"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "before_87d1_blob": "6abb5c173dfe3ceec79733b571f92fc620ca7568",
+      "after_blob": "ab83c3d829acc514d0bee00122fa0c75def6c1a8",
+      "sha256": "6a87a43a3780d9bde3145b9f70e4ee4d03373a7df5b3860cfd262583dfc857e4"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "before_87d1_blob": "065861b06fae5cfc8f4f5d3abe5401da66d3a3c4",
+      "after_blob": "9f9c95a64a9b473915eeb014bc50bad66546b354",
+      "sha256": "9be594ee8636044ee7e8cfe4e97c2a227e1a15729b2e6f4bbdba2c444a089665"
+    },
+    {
+      "path": "carr-library/tests/audio/test_recording_compatibility.py",
+      "before_87d1_blob": null,
+      "after_blob": "a661d3c8adb4b502a71800875e8db06c2db62ac0",
+      "sha256": "7796be7dcb3644bfdb94124f70f227b7d1417db2df46063a3694d0cef45bf6d0"
+    },
+    {
+      "path": "carr-library/tests/ui/test_recording_dialog.py",
+      "before_87d1_blob": "1f90e10c7515aa6a2d53b783c2d36a405b4fc273",
+      "after_blob": "c572321fa846fe07b632ed4d5dcb768988d836af",
+      "sha256": "3886c2731ab5358dc4efff066a2769826ff4b576820f13b325400e1cc242e755"
+    }
+  ],
+  "contract": {
+    "recovery": "The existing passive unverified_recording_files API includes exact final unreceipted WAV names and closed .pending-recording-<8-character> stage names, including empty unfinished capture.wav. It neither decodes nor activates media.",
+    "bounds": {
+      "entries": 30000,
+      "file_bytes": 2147483648,
+      "aggregate_bytes": 34359738368,
+      "segments_per_stage": 128,
+      "extra_stage_names": [
+        "capture.wav",
+        "part.wav"
+      ]
+    },
+    "identity": "Regular single-link local paths and root/stage identities are rechecked; replacement, foreign stage artifacts, cancellation and over-budget originals are refused without deletion.",
+    "studio": "The existing managed project publisher copies a verified recording into a separate asset with expected identity and SHA256. Only after publication does the current Studio controller reopen it. Source recording and receipt remain unchanged.",
+    "source_reference": "The closed microphone-recording reference binds original text/source ID and receipt; derivative edits retain and verify the original input asset even after removing its Sound directive.",
+    "ui": "Existing recording modal, current host executor/progress, semantic command identity and menu deduplication remain. Explicit selection offers a separate project title, forwards library trust, and rechecks library/close/cancel state before showing the resulting Studio.",
+    "book_backup": "Current book source-reference validation is added to the same passive project decoder; standalone snapshots refuse book parts whose retained plan/original require complete library backup."
+  },
+  "tests": {
+    "recording_compatibility": {
+      "old_cases": 39,
+      "added_cases": 10,
+      "total_cases": 49,
+      "old_assertions_and_populations_retained": true,
+      "one_existing_fixture_correction": "Import dataclasses.replace used by the previously authored shared-memory-refusal case; no case or assertion change.",
+      "added_function_counter": {
+        "test_inert_recovery_lists_final_and_empty_interrupted_originals_without_activation": 1,
+        "test_inert_recording_recovery_refuses_shared_originals": 2,
+        "test_interrupted_recording_inventory_has_closed_artifact_names": 3,
+        "test_inert_recording_inventory_cancellation_preserves_originals": 1,
+        "test_inert_recording_inventory_refuses_replaced_namespace": 1,
+        "test_inert_recording_recovery_has_finite_byte_allowances": 2
+      }
+    },
+    "recording_dialog": {
+      "old_source_prefix_exact": true,
+      "old_function_identities": 24,
+      "added_cases": 4,
+      "added_function_counter": {
+        "test_recording_project_action_uses_existing_host_and_rechecks_completion_scope": 4
+      }
+    },
+    "additional_current_storage_cases": "The capacity-owned incoming recording-backup suite separately covers actual create/reopen/derivative/mutation/cancellation/backup roundtrips against these same APIs.",
+    "execution": "NOT_RUN"
+  },
+  "limits": [
+    "No physical microphone/output-device or new native runtime qualification is claimed.",
+    "Current windows_recording_smoke.py, current retake and pause families, and all prior recording test populations are retained.",
+    "The sole top-level recording_backup adapter is composed separately by capacity; there is no second recording namespace or backup owner.",
+    "Current ordinary library authority, process-family settlement, durable publication and completed-audio inspection are preserved."
+  ]
+}

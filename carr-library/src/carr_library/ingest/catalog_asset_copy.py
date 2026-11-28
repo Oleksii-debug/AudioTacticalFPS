@@ -61,7 +61,7 @@ def catalog_inventory(db, *, include_all_workspaces=False,
         if (not isinstance(digest, str) or not re.fullmatch(r'[0-9a-f]{64}', digest)
                 or mime not in SUFFIXES or type(size) is not int or size < 1):
             raise RetentionError('invalid or unsupported catalog asset manifest')
-        from .streamed_text import catalog_profile
+        from .source_profiles import catalog_profile
         profile = catalog_profile(db, digest, mime, size)
         total += size
         if total > max_bytes:

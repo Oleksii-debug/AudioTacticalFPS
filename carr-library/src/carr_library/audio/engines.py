@@ -240,6 +240,8 @@ def _stop(process):
         from .recording_process import _stop_owned
         _stop_owned(process)
         return
+    if getattr(process, '_carr_posix_quiescent', False):
+        return
     # Every worker is started in its own session. The group can still own
     # live descendants after its leader has exited; poll() alone is not a
     # cleanup boundary for that group.
@@ -261,6 +263,15 @@ def _stop(process):
         process.wait(timeout=5)
     except subprocess.TimeoutExpired:
         pass
+    # Reuse the existing bounded exact-group proof. A leader exit alone does
+    # not release child-held streams, PCM or the caller's admission scope.
+    from ..ingest.worker import _posix_group_quiescent
+    deadline = time.monotonic() + 2
+    while not _posix_group_quiescent(process.pid):
+        if time.monotonic() >= deadline:
+            raise RuntimeError('The local engine process family has not confirmed shutdown.')
+        time.sleep(.02)
+    process._carr_posix_quiescent = True
 
 
 def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, cwd=None,
@@ -277,51 +288,55 @@ def _run(command, *, data=b'', cancelled=lambda: False, timeout=300, env=None, c
 
     # Local workers must not create report or TLS-key files through inherited
     # diagnostic settings. Copy explicit mappings as well; never change callers.
-    environment = {key: value for key, value in (os.environ if env is None else env).items()
-                   if key.upper() not in {'FFREPORT', 'SSLKEYLOGFILE'}}
-    with tempfile.TemporaryFile() as incoming, tempfile.TemporaryFile() as outgoing, tempfile.TemporaryFile() as errors:
-        incoming.write(data)
-        incoming.seek(0)
-        process = _start_process([str(item) for item in command], stdin=incoming, stdout=outgoing,
-                                 stderr=errors, shell=False, env=environment, cwd=cwd)
-        try:
-            while True:
-                check()
-                status = process.poll()
-                if max(os.fstat(outgoing.fileno()).st_size, os.fstat(errors.fileno()).st_size) > MAX_LOG_BYTES:
-                    raise RuntimeError('The local engine exceeded its diagnostic byte budget.')
-                if output is not None:
-                    try:
-                        info = Path(output).lstat()
-                    except FileNotFoundError:
-                        info = None
-                    if info is not None and (not stat.S_ISREG(info.st_mode)
-                            or info.st_size > MAX_PCM_BYTES + 4096):
-                        raise ValueError('A speech segment exceeds the configured PCM budget or is not a regular file.')
-                if status is not None:
-                    break
-                time.sleep(.03)
-            if process.returncode:
-                # Engine diagnostics can contain book text, local paths or keys.
-                # The normal application error carries only a bounded exit status.
-                raise EngineUnavailable(f'Local engine failed with exit code {process.returncode}.')
-            stream = errors if return_stderr else outgoing
-            stream.seek(0)
-            result = stream.read(MAX_LOG_BYTES + 1)
-            check()
-            return result
-        finally:
+    from .recording_process import native_audio_environment
+    environment = native_audio_environment(env)
+    # The child borrows an explicit read-only input handle. Keep its private
+    # source and both diagnostics until existing family settlement completes.
+    with tempfile.TemporaryDirectory(prefix='carr-engine-input-') as temporary:
+        input_path = Path(temporary) / 'stdin.bin'
+        with input_path.open('xb') as captured:
+            captured.write(data)
+        with input_path.open('rb') as incoming, tempfile.TemporaryFile() as outgoing, tempfile.TemporaryFile() as errors:
+            process = _start_process([str(item) for item in command], stdin=incoming, stdout=outgoing,
+                                     stderr=errors, shell=False, env=environment, cwd=cwd)
             try:
-                _stop(process)
-            except BaseException as error:
-                # Native family settlement precedes closing these streams or
-                # unwinding the caller's PCM/staging/admission scopes.
-                from .cleanup import pending_cleanup, wait_for_cleanup
-                pending = pending_cleanup(lambda: _stop(process),
-                    message='Local engine cleanup is pending; its staging and admission remain held.')
-                wait_for_cleanup(pending)
-                if not isinstance(error, Exception):
-                    raise
+                while True:
+                    check()
+                    status = process.poll()
+                    if max(os.fstat(outgoing.fileno()).st_size, os.fstat(errors.fileno()).st_size) > MAX_LOG_BYTES:
+                        raise RuntimeError('The local engine exceeded its diagnostic byte budget.')
+                    if output is not None:
+                        try:
+                            info = Path(output).lstat()
+                        except FileNotFoundError:
+                            info = None
+                        if info is not None and (not stat.S_ISREG(info.st_mode)
+                                or info.st_size > MAX_PCM_BYTES + 4096):
+                            raise ValueError('A speech segment exceeds the configured PCM budget or is not a regular file.')
+                    if status is not None:
+                        break
+                    time.sleep(.03)
+                if process.returncode:
+                    # Engine diagnostics can contain book text, local paths or keys.
+                    # The normal application error carries only a bounded exit status.
+                    raise EngineUnavailable(f'Local engine failed with exit code {process.returncode}.')
+                stream = errors if return_stderr else outgoing
+                stream.seek(0)
+                result = stream.read(MAX_LOG_BYTES + 1)
+                check()
+                return result
+            finally:
+                try:
+                    _stop(process)
+                except BaseException as error:
+                    # Native family settlement precedes closing these streams or
+                    # unwinding the caller's PCM/staging/admission scopes.
+                    from .cleanup import pending_cleanup, wait_for_cleanup
+                    pending = pending_cleanup(lambda: _stop(process),
+                        message='Local engine cleanup is pending; its staging and admission remain held.')
+                    wait_for_cleanup(pending)
+                    if not isinstance(error, Exception):
+                        raise
 
 
 _SAPI_SCRIPT = r'''
@@ -993,6 +1008,12 @@ class DordiaiVoicesEngine:
                                      env=offline_environment(), shell=False)
             started = time.monotonic()
             total = 0
+            def checked_reply():
+                _cancelled(cancelled)
+                if time.monotonic() - started >= self.timeout:
+                    raise TimeoutError('dordiai-voices exceeded its per-segment time budget.')
+                if os.fstat(errors.fileno()).st_size > MAX_LOG_BYTES:
+                    raise EngineUnavailable('dordiai-voices exceeded its diagnostic byte budget.')
             try:
                 reader.start()
                 writer.start()
@@ -1023,6 +1044,9 @@ class DordiaiVoicesEngine:
                             row = replies.get(timeout=.05)
                         except queue.Empty:
                             continue
+                        # Queue waits and final PCM writes can cross the deadline
+                        # or cancellation boundary before a one-shot completion.
+                        checked_reply()
                         if isinstance(row, Exception):
                             raise row
                         if not isinstance(row, dict):
@@ -1055,6 +1079,7 @@ class DordiaiVoicesEngine:
                         if 'pcm' in row:
                             break
                         send({'mode': 'next'})
+                checked_reply()
                 if not total:
                     raise ValueError('dordiai-voices produced no audio.')
             finally:

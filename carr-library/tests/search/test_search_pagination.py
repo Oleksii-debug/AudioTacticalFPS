@@ -392,3 +392,110 @@ def test_pre_cancelled_search_does_not_hash_scope_or_read_sources(corpus, monkey
     monkeypatch.setattr(app, '_search_read', forbidden)
     with pytest.raises(TimeoutError):
         app.search_page(workspace, 'Needle', cancelled=lambda: True)
+
+
+@pytest.mark.parametrize('explicit', (101, 20000, SearchPageBudget(pages=20000)))
+def test_explicit_source_budget_reads_actual_additional_sources_without_changing_default(tmp_path, explicit):
+    app = LibraryApp(tmp_path / 'private')
+    workspace = app.create_workspace('257 synthetic source pages')
+    publish_text_corpus(app, workspace, text='\f'.join('Source page.' for _ in range(257)))
+    ordinary = app.search_page(workspace, 'Absent')
+    assert ordinary.source_pages_examined == 100 and ordinary.next_cursor is not None
+    actual = app.search_page(workspace, 'Absent', page_budget=explicit)
+    count = 101 if explicit == 101 else 257
+    assert actual.source_pages_examined == count
+    assert actual.total_source_pages == 257 and actual.total_editions == 1
+    assert actual.results == ()
+    assert (actual.next_cursor is None) is (count == 257)
+
+
+@pytest.mark.parametrize('mode', ('thematic', 'semantic'))
+def test_explicit_large_policy_keeps_complete_ranked_source_windows(tmp_path, monkeypatch, mode):
+    app = LibraryApp(tmp_path / 'private')
+    workspace = app.create_workspace('257 bounded ranked sources')
+    publish_text_corpus(app, workspace, text='\f'.join('Needle source.' for _ in range(257)))
+    actual, windows = pagination.thematic.search_active, []
+
+    def observed(*args, **kwargs):
+        windows.append(tuple(kwargs['page_ids']))
+        return actual(*args, **kwargs)
+
+    monkeypatch.setattr(pagination.thematic, 'search_active', observed)
+    result = list(pages(app, workspace, mode=mode, page_budget=20000, limit=100))
+    assert windows and all(0 < len(window) <= 100 for window in windows)
+    assert len({identity for window in windows for identity in window}) == 257
+    assert result[-1].source_pages_examined == 257 and result[-1].next_cursor is None
+    assert sum(len(page.results) for page in result) == 257
+
+
+def test_equivalent_numeric_policy_retires_previous_page_handles(corpus):
+    app, workspace, *_ = corpus
+    first = app.search_page(workspace, 'Needle', limit=1, page_budget=100)
+    second = app.search_page(workspace, 'Needle', limit=1, page_budget=SearchPageBudget(),
+                             cursor=first.next_cursor)
+    assert second.page_number == 2 and second.results[0].ref != first.results[0].ref
+    with pytest.raises(ValueError, match='Select a result'):
+        app.copy(workspace, first.results[0].ref, first.results[0].revision, 'quote')
+    hit = second.results[0]
+    assert app.copy(workspace, hit.ref, hit.revision, 'quote') == 'Needle'
+
+
+@pytest.mark.parametrize('changes', (dict(page_budget=101), dict(character_budget=4999999)))
+def test_effective_explicit_policy_is_bound_to_continuation(corpus, changes):
+    app, workspace, *_ = corpus
+    first = app.search_page(workspace, 'Needle', limit=1, page_budget=100)
+    before = dict(app._selections)
+    with pytest.raises(ValueError, match='another query'):
+        app.search_page(workspace, 'Needle', limit=1, cursor=first.next_cursor, **changes)
+    assert app._selections == before
+
+
+@pytest.mark.parametrize('options', (
+    dict(page_budget=True), dict(page_budget=0), dict(page_budget=20001),
+    dict(page_budget=100.0), dict(page_budget={}),
+    dict(character_budget=True), dict(character_budget=0),
+    dict(character_budget=5000001), dict(character_budget=100.0),
+))
+def test_explicit_policy_rejects_invalid_types_and_unbounded_limits(corpus, options):
+    app, workspace, *_ = corpus
+    with pytest.raises(ValueError):
+        app.search_page(workspace, 'Needle', **options)
+    assert app._selections == {}
+
+
+def test_explicit_character_budget_stops_before_second_source(tmp_path):
+    app = LibraryApp(tmp_path / 'private')
+    workspace = app.create_workspace('Character budget')
+    publish_text_corpus(app, workspace, text='First source.\fSecond source.')
+    first = app.search_page(workspace, 'Absent', page_budget=20000, character_budget=13)
+    assert first.source_pages_examined == 1 and first.next_cursor is not None
+    second = app.search_page(workspace, 'Absent', page_budget=20000, character_budget=13,
+                             cursor=first.next_cursor)
+    assert second.source_pages_examined == 2 and second.next_cursor is None
+
+
+def test_explicit_federated_library_slice_is_exact_and_bound(tmp_path):
+    app = LibraryApp(tmp_path / 'private')
+    selected = tuple(app.create_workspace(f'Budgeted library {i}') for i in range(4))
+    publish_text_corpus(app, selected[-1])
+    service = FederatedSearch(app)
+    first = service.search_page(selected, 'Needle', library_budget=2, page_budget=20000)
+    assert first.hits == () and first.libraries_examined == 2 and first.next_cursor
+    with pytest.raises(ValueError, match='another query'):
+        service.search_page(selected, 'Needle', library_budget=3, page_budget=20000,
+                            cursor=first.next_cursor)
+    assert service.current is first.session
+    second = service.search_page(selected, 'Needle', library_budget=2,
+                                 page_budget=SearchPageBudget(pages=20000),
+                                 cursor=first.next_cursor)
+    assert [hit.workspace for hit in second.hits] == [selected[-1]]
+    assert second.libraries_examined == 4 and second.next_cursor is None
+
+
+@pytest.mark.parametrize('invalid', (True, 0, 21, 2.0))
+def test_federated_library_slice_rejects_invalid_policy(corpus, invalid):
+    app, workspace, *_ = corpus
+    service = FederatedSearch(app)
+    with pytest.raises(ValueError, match='libraries per search'):
+        service.search_page((workspace,), 'Needle', library_budget=invalid)
+    assert service.current is None

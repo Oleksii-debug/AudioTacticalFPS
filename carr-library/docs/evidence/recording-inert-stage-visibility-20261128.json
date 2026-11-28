@@ -1,0 +1,54 @@
+{
+  "schema": "carr-source-composition/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "base_commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "base_tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2",
+  "predecessor": "d78160b2cd7f4f12c83a97ce614dc5554f3a20eb",
+  "scope": "Only passive visibility of stage names already admitted by the sole backup dispatcher",
+  "reason": "The backup dispatcher accepts .pending-recording-[A-Za-z0-9_-]+ stage directory names. Passive recovery must show the same retained inert originals after restoration. This does not assert that historical producers used every admitted suffix.",
+  "source_delta": {
+    "path": "carr-library/src/carr_library/audio/recording.py",
+    "before_blob": "d1a13f49048752df400eb64c5d556c1762b64449",
+    "after_blob": "b04864daa858c93f5b68862ecd06a07b82c4c409",
+    "changed_hunks": 1,
+    "changed_line": "Only the directory suffix matcher; active producer names and exact child names are unchanged."
+  },
+  "boundaries_retained": [
+    "local ordinary single-link files",
+    "root and stage inode identities",
+    "capture.wav/part.wav or segment-000.wav through segment-127.wav only",
+    "30,000 visited entries",
+    "2 GiB per file",
+    "32 GiB aggregate",
+    "cancellation",
+    "no decode, runtime selection, device access or execution"
+  ],
+  "tests": {
+    "path": "carr-library/tests/audio/test_recording_compatibility.py",
+    "before_blob": "a661d3c8adb4b502a71800875e8db06c2db62ac0",
+    "old_population": 49,
+    "old_bytes_unchanged_prefix": true,
+    "added_function_counter": {
+      "test_inert_recording_recovery_keeps_every_backup_admitted_stage_visible": 1
+    },
+    "expected_population": 50,
+    "execution": "NOT_RUN"
+  },
+  "bindings": [
+    {
+      "path": "carr-library/src/carr_library/audio/recording.py",
+      "after_blob": "b04864daa858c93f5b68862ecd06a07b82c4c409",
+      "sha256": "90930166e9f5485273d6fc398871e269de125d7fb6857d541193f356bc5521bc"
+    },
+    {
+      "path": "carr-library/tests/audio/test_recording_compatibility.py",
+      "after_blob": "76ea4bc7aa518a9b751e020d3041cbf8c6cef5c1",
+      "sha256": "e8403dddf80d05e746fdf55cf54d907bbf66350ce68074d065385696125bd5c8"
+    }
+  ],
+  "dependencies": [
+    "d781 current recording/Studio composition",
+    "c45f8b recording_backup admission"
+  ],
+  "qualification": "No runtime, capture, restore, backup or release claim is made."
+}

@@ -133,6 +133,8 @@ BEGIN SELECT RAISE(ABORT,'import publication already exists'); END;
 '''
 SCHEMA_V5 = SCHEMA_V4.replace('PRAGMA user_version=4;', '') + IMPORT_PUBLICATION_SCHEMA + '\nPRAGMA user_version=5;\n'
 CURRENT_SCHEMA_VERSION = 5
+# Compatibility for callers of the pre-merge application API; the DDL is canonical.
+CURRENT_SCHEMA = CURRENT_SCHEMA_VERSION
 SCHEMAS = {1: SCHEMA, 2: SCHEMA_V2, 3: SCHEMA_V3, 4: SCHEMA_V4, 5: SCHEMA_V5}
 
 
@@ -204,6 +206,8 @@ class Storage:
                             raise ValueError('incomplete storage schema migration')
                         version += 1
                         self.db.execute(f'PRAGMA user_version={version}')
+                    self.schema_version = version
+                    self._check()
                 elif version not in SCHEMAS or (schema_version is not None and version != schema_version):
                     raise ValueError('unsupported or mismatched schema version; no live upgrade')
                 self.schema_version = version
@@ -295,13 +299,19 @@ class Storage:
     def _check_locators(self, revision=None):
         # Native SQLite window functions validate sequence and locator kind.
         # Existing schema derives kind from physical IS NULL; no migration here.
+        # A bound nullable OR prevents SQLite from seeking the existing
+        # (revision, ordinal) index and scans every book for each new revision.
+        # Choose only between these two fixed query shapes; identities remain
+        # bound parameters and all locator checks stay identical.
+        selected = '' if revision is None else ' WHERE revision=?'
+        parameters = () if revision is None else (revision,)
         invalid = self.db.execute("""
             WITH ordered AS (
                 SELECT ordinal, physical, printed, verified,
                     row_number() OVER w AS expected,
                     lag(physical) OVER w AS previous_physical,
                     lag(physical IS NULL) OVER w AS previous_logical
-                FROM page WHERE (? IS NULL OR revision=?)
+                FROM page""" + selected + """
                 WINDOW w AS (PARTITION BY revision ORDER BY ordinal)
             )
             SELECT 1 FROM ordered WHERE ordinal != expected
@@ -312,14 +322,14 @@ class Storage:
                 OR (expected>1 AND previous_logical != (physical IS NULL))
                 OR (physical IS NOT NULL AND physical <= previous_physical)
             LIMIT 1
-        """, (revision, revision)).fetchone()
+        """, parameters).fetchone()
         if invalid:
             raise sqlite3.IntegrityError('invalid source locator sequence or label')
         # Apply the citation boundary to every authoritative label, including
         # inactive historical revisions checked before backup or recovery.
         for physical, printed in self.db.execute(
-                'SELECT physical,printed FROM page WHERE verified=1 AND (? IS NULL OR revision=?)',
-                (revision, revision)):
+                'SELECT physical,printed FROM page WHERE verified=1'
+                + ('' if revision is None else ' AND revision=?'), parameters):
             try:
                 Locator('physical_page', physical, printed, True)
             except ValueError as exc:
@@ -448,7 +458,7 @@ class Storage:
             self.db.execute('INSERT INTO indexed SELECT id,raw FROM active_page')
             self._check()
 
-    def backup(self, path):
+    def backup(self, path, *, cancelled=lambda: False, maximum_bytes=None):
         """Publish a checked SQLite snapshot without replacing any existing path.
 
         Requires a local filesystem supporting hard links. Interrupted processes
@@ -456,6 +466,13 @@ class Storage:
         The caller must own a stable private parent directory and exclude
         concurrent namespace writers; these checks are not a hostile-directory lock.
         """
+        if not callable(cancelled) or (maximum_bytes is not None and
+                (type(maximum_bytes) is not int or not 1 <= maximum_bytes <= 64 * 1024**3)):
+            raise ValueError('invalid backup cancellation or byte budget')
+        def check():
+            if cancelled():
+                raise InterruptedError('Database backup cancelled before publication.')
+        check()
         if self.db.in_transaction:
             raise ValueError('backup forbidden inside publication transaction')
         self._require_pragmas()
@@ -467,17 +484,32 @@ class Storage:
             staged = Path(work) / 'snapshot.db'
             dst = sqlite3.connect(staged)
             try:
-                self.db.backup(dst)
+                page_size = self.db.execute('PRAGMA page_size').fetchone()[0]
+                def progress(status, remaining, total):
+                    check()
+                    if maximum_bytes is not None and total * page_size > maximum_bytes:
+                        raise ValueError('database exceeds the selected backup byte budget')
+                self.db.backup(dst, pages=256, progress=progress)
                 # A backup of a WAL source may retain the WAL file format.
                 # Convert only the private snapshot to a standalone database.
                 if dst.execute('PRAGMA journal_mode=DELETE').fetchone()[0] != 'delete':
                     raise ValueError('snapshot journal mode is not DELETE')
             finally:
                 dst.close()
+            check()
+            if maximum_bytes is not None and staged.stat().st_size > maximum_bytes:
+                raise ValueError('database exceeds the selected backup byte budget')
             copy = Storage(staged)
             try:
-                copy.check()
+                copy.db.set_progress_handler(lambda: int(bool(cancelled())), 10000)
+                try:
+                    copy.check()
+                except sqlite3.Error:
+                    check()
+                    raise
+                check()
             finally:
+                copy.db.set_progress_handler(None, 0)
                 copy.close()
             if _sidecars(staged):
                 raise ValueError('snapshot has sidecars')
@@ -487,6 +519,7 @@ class Storage:
             # Unsupported filesystems fail closed; no overwrite/copy fallback.
             if _sidecars(path):
                 raise FileExistsError(path)
+            check()
             os.link(staged, path)
 
 

@@ -1,0 +1,23 @@
+{
+  "schema": "carr-native-job-accounting-compatibility/1",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "base": "0efac63b58548908bcece5a589f3d918b592e7f1",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "reason": "Incoming installer probe must observe its exact owned descendant family completing naturally before the existing explicit close boundary.",
+  "api": "audio.windows_process.active_job_processes(process) -> int",
+  "preserved": "settle_job and all launcher/private helper functions are byte-exact; no PID enumeration, termination, handle close or publication occurs in the query.",
+  "source_sha256": "bdc3a9cf81890f8c1173cf658147d7a545b9985e6739b03c0dc0e6cff8733e58",
+  "test_sha256": "23867793ba9c12ac4014c6d23c36287bc915771dba393c18e66cd135543203ae",
+  "new_cases": 5,
+  "total_declared_compatibility_cases": 20,
+  "counter": {
+    "test_active_job_count_borrows_exact_native_owner_without_termination": 1,
+    "test_active_job_count_refuses_missing_native_ownership": 2,
+    "test_active_job_query_failure_preserves_handle_and_never_implies_quiescence": 1,
+    "test_active_job_query_refuses_an_owner_replaced_during_observation": 1
+  },
+  "dependencies": [
+    "Compose the other0efac compatibility paths unchanged.",
+    "Installer private source-hash closure must use this exact windows_process successor."
+  ]
+}

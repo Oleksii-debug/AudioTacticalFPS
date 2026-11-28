@@ -8,23 +8,27 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime, timezone
+import hashlib
 import importlib.util
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shutil
 import struct
 import sys
 import tempfile
 from uuid import uuid4
+import urllib.parse
 
 from carr_library.audio import runtime
-from carr_library.audio.jobs import file_identity, verified_reader
+from carr_library.audio.jobs import checked_directory, file_identity, publish_new, verified_reader
 from carr_library.audio.model_manifest import local_path
 from carr_library.data_paths import guard_data_directory, program_directories
+from carr_library.installation_lease import installed_entrypoint
 
 HERE = Path(__file__).absolute().parent
 HEADROOM = 64 * 1024 ** 2
+MAX_LOCK_BYTES = 64 * 1024
 
 
 def _installation_root():
@@ -33,9 +37,53 @@ def _installation_root():
     return local_path(HERE.parent)
 
 
+def _unique(items):
+    result = {}
+    for key, value in items:
+        if key in result:
+            raise ValueError('The audio source lock contains a duplicate field.')
+        result[key] = value
+    return result
+
+
+def inputs():
+    """Check the existing lock against the current runtime's compiled pins."""
+    path = HERE / 'audio-runtime' / 'source-lock.json'
+    with verified_reader(path) as stream:
+        size = os.fstat(stream.fileno()).st_size
+        if not 0 < size <= MAX_LOCK_BYTES:
+            raise ValueError('The audio source lock exceeds its byte budget.')
+        raw = stream.read(MAX_LOCK_BYTES + 1)
+        if len(raw) != size or len(raw) > MAX_LOCK_BYTES:
+            raise ValueError('The audio source lock changed beyond its byte budget.')
+    value = json.loads(raw, object_pairs_hook=_unique)
+    expected = {'url': runtime.FFMPEG_ARCHIVE_URL,
+                'size_bytes': runtime.FFMPEG_ARCHIVE_BYTES,
+                'sha256': runtime.FFMPEG_ARCHIVE_SHA256}
+    if (type(value) is not dict or type(value.get('version')) is not int or value['version'] != 1
+            or value.get('archive') != expected
+            or value.get('upstream_source', {}).get('commit') != runtime.FFMPEG_SOURCE_COMMIT):
+        raise ValueError('The source lock differs from the existing reviewed FULL runtime.')
+    prefix = value.get('package_root')
+    expected_files = {}
+    for relative, size, checksum in runtime.ARCHIVE_MEMBERS.values():
+        parts = PurePosixPath(relative).parts
+        if not parts or parts[0] != prefix:
+            raise ValueError('The source lock has a different archive layout.')
+        expected_files[PurePosixPath(*parts[1:]).as_posix()] = {
+            'size_bytes': size, 'sha256': checksum}
+    if value.get('original_files') != expected_files:
+        raise ValueError('The source lock does not retain the complete original inventory.')
+    return {'name': 'ffmpeg-pinned.zip',
+            'url': expected['url'], 'bytes': expected['size_bytes'],
+            'sha256': expected['sha256'], 'source_lock_sha256': hashlib.sha256(raw).hexdigest()}
+
+
 def _load_preparer():
     path = local_path(HERE / 'prepare_ffmpeg_runtime.py')
     runtime.regular_file(path)
+    if path.stat().st_size > 128 * 1024:
+        raise ValueError('The fixed audio preparer exceeds its source byte budget.')
     specification = importlib.util.spec_from_file_location('carr_explicit_local_audio_prepare', path)
     if specification is None or specification.loader is None:
         raise RuntimeError('The installed audio preparation helper is unavailable.')
@@ -126,6 +174,11 @@ def _require_windows():
 
 
 def prepare_local(reviewed):
+    """Retain the explicit native-verified preparation API."""
+    return _prepare_local(reviewed, verify_native=True)
+
+
+def _prepare_local(reviewed, *, verify_native):
     _require_windows()
     if not isinstance(reviewed, dict) or reviewed.get('archive') is None:
         raise ValueError('Select the existing pinned archive before preparing audio.')
@@ -144,15 +197,16 @@ def prepare_local(reviewed):
         runtime.trusted_directory(output.parent)
         output.mkdir(mode=0o700, exist_ok=False)
         runtime.trusted_directory(output)
-        prepared = preparer.prepare(Path(current['archive']), output / 'runtime', verify_native=True)
+        prepared = preparer.prepare(Path(current['archive']), output / 'runtime', verify_native=verify_native)
         verified = runtime.verify_runtime(output / 'runtime')
-        if prepared != verified or verified.get('native_validation', {}).get('status') != 'PASS':
-            raise ValueError('Prepared runtime lacks the required actual native verification.')
+        expected_status = 'PASS' if verify_native else 'NOT_RUN'
+        if prepared != verified or verified.get('native_validation', {}).get('status') != expected_status:
+            raise ValueError('Prepared runtime differs from the selected verification mode.')
     return {
         'schema': 1, 'status': 'prepared', 'runtime_version': runtime.FFMPEG_VERSION,
         'runtime_directory': str(output / 'runtime'),
         'archive_sha256': runtime.FFMPEG_ARCHIVE_SHA256,
-        'native_verification': 'PASS', 'downloads': False, 'engine_settings_changed': False,
+        'native_verification': expected_status, 'downloads': False, 'engine_settings_changed': False,
         'ffmpeg': str(output / 'runtime' / 'ffmpeg.exe'),
         'ffprobe': str(output / 'runtime' / 'ffprobe.exe'),
         'next_action': 'Choose these verified executables in the current library engine settings.',
@@ -190,10 +244,61 @@ def download_local(reviewed):
     return {**result, 'downloads': True, 'acquisition': acquisition}
 
 
+def _remote_url(value):
+    """Reuse the current preparer's one fixed HTTPS admission policy."""
+    return _load_preparer()._download_url(value)
+
+
+def _download(record, directory):
+    if record != inputs():
+        raise ValueError('The reviewed audio download plan changed.')
+    preparer = _load_preparer()
+    receipt = preparer.acquire_archive(checked_directory(directory))
+    selected = Path(receipt['archive'])
+    if (selected.name != record['name'] or receipt['archive_bytes'] != record['bytes']
+            or receipt['archive_sha256'] != record['sha256'] or record != inputs()):
+        raise ValueError('The acquired archive or source lock differs from the reviewed plan.')
+    return selected
+
+
+def _prepare(output, record, *, archive=None, library_root=None):
+    """Prepare exact files only; this explicit mode never executes FFmpeg."""
+    _require_windows()
+    output = _external_destination(output, library_root)
+    if record != inputs():
+        raise ValueError('The audio plan changed after confirmation.')
+    reviewed = plan(archive, output, library_root=library_root, download=archive is None)
+    if archive is not None:
+        with verified_reader(reviewed['archive'], expected_identity=tuple(reviewed['archive_identity'])) as stream:
+            if hashlib.file_digest(stream, 'sha256').hexdigest() != record['sha256']:
+                raise ValueError('The archive differs from the pinned FULL runtime.')
+    parent = _existing_parent(output)
+    if shutil.disk_usage(parent).free < reviewed['required_free_bytes']:
+        raise OSError('Not enough free space for the archive, independent preparation and retained runtime.')
+    if archive is None:
+        with tempfile.TemporaryDirectory(prefix='.carr-audio-acquire-', dir=parent) as temporary:
+            selected = _download(record, Path(temporary))
+            result = _prepare_local(plan(selected, output, library_root=library_root), verify_native=False)
+            # Retain the selected exact archive as incoming file-only setup did.
+            publish_new(selected, output / record['name'], expected_sha256=record['sha256'])
+    else:
+        result = _prepare_local(reviewed, verify_native=False)
+    if record != inputs():
+        raise ValueError('The source lock changed during local audio preparation.')
+    return {'runtime': result['runtime_directory'], 'ffmpeg': result['ffmpeg'],
+            'ffprobe': result['ffprobe'], 'archive_sha256': record['sha256'],
+            'source_lock_sha256': record['source_lock_sha256'],
+            'files': len(runtime.ARCHIVE_MEMBERS), 'native_execution': 'NOT_RUN',
+            'registration_changed': False}
+
+
+@installed_entrypoint
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--archive', type=Path, help='Existing pinned archive; this manual path stays offline.')
-    parser.add_argument('--destination', type=Path, help='New external audio work folder.')
+    parser.add_argument('--destination', type=Path, help='New external audio work folder for explicit native verification.')
+    parser.add_argument('--output', type=Path, help='New external folder for file-only preparation; no native execution.')
+    parser.add_argument('--files-only', action='store_true', help='Prepare pinned files without executing the audio programs.')
     parser.add_argument('--library-root', type=Path, help='Current library to keep separate from audio files.')
     consent = parser.add_mutually_exclusive_group()
     consent.add_argument('--prepare', action='store_true', help='Explicitly prepare and execute fixed version/filter checks.')
@@ -202,7 +307,27 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.download and args.archive is not None:
         parser.error('--download cannot be combined with --archive.')
+    if args.output is not None and args.destination is not None:
+        parser.error('Choose one output or destination directory.')
+    if args.prepare and (args.files_only or args.output is not None):
+        parser.error('--prepare selects native verification; choose file-only preparation separately.')
     try:
+        if args.files_only or args.output is not None:
+            record = inputs()
+            output = _external_destination(args.output or args.destination or _default_destination(),
+                                           args.library_root)
+            print(json.dumps({'mode': 'files-only', 'source': record, 'output': str(output),
+                'native_execution': 'NOT_RUN', 'engine_settings_changed': False,
+                'rights': 'Private local preparation; no redistribution approval.'},
+                ensure_ascii=False, sort_keys=True, indent=2))
+            if not args.download and not args.interactive:
+                return 0
+            if args.interactive and input('Type YES to prepare these exact files without executing audio programs: ').strip() != 'YES':
+                print('Cancelled before download or runtime preparation.')
+                return 0
+            result = _prepare(output, record, archive=args.archive, library_root=args.library_root)
+            print(json.dumps(result, ensure_ascii=False, sort_keys=True, indent=2))
+            return 0
         downloading = args.download or (args.interactive and args.archive is None)
         reviewed = plan(args.archive, args.destination, library_root=args.library_root,
                         download=downloading)

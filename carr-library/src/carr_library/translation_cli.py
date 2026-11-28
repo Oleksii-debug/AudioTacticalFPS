@@ -9,14 +9,33 @@ import sys
 from threading import Event
 
 from .application import LibraryApp
-from .assistant.models import canonical
+from .assistant.models import canonical, local_path
 from .assistant.translation import TranslationService, language_approval, translation_approval, _assemble_translation
 from .assistant.translation_scope import TranslationScopeService
 from .assistant.translation_scope_state import scope_approval
 from .assistant.translation_selection import DocumentSelection, capture_selection
-from .assistant.translation_state import MAX_SOURCE_CHARACTERS, split_text, text_hash
-from .audio.jobs import verified_reader
+from .assistant.translation_state import MAX_SOURCE_CHARACTERS, split_text, text_hash, job_parts
+from .assistant.translation_structure import capture_text, capture_library, source_text, structure_hash
+from .assistant.validation import decode_state_json
+from .audio.jobs import regular_file, verified_reader
 from .installation_lease import installed_entrypoint
+
+
+def _json(value):
+    print(json.dumps(value, ensure_ascii=True, indent=2, allow_nan=False))
+
+
+def _read(path, maximum):
+    source = local_path(path)
+    info = regular_file(source)
+    if not 0 < info.st_size <= maximum:
+        raise ValueError('The selected input exceeds its explicit bounded file allowance.')
+    with verified_reader(source) as stream:
+        raw = stream.read(maximum + 1)
+        if len(raw) != info.st_size or len(raw) > maximum or stream.read(1):
+            raise ValueError('The selected input changed while it was read.')
+    return raw
+
 
 
 def parser():
@@ -35,6 +54,9 @@ def parser():
         source = command.add_mutually_exclusive_group(required=True)
         source.add_argument('--input', type=Path, help='Explicit UTF-8 text; exact bytes retained as a plain-text source.')
         source.add_argument('--workspace', help='Existing library workspace for authenticated retained documents.')
+        source.add_argument('--selection', type=Path, help='JSON array of exact ordered retained document, range or chapter selections.')
+        command.add_argument('--structured', action='store_true', help='Preserve explicit paragraph structure for an input text file.')
+        command.add_argument('--markdown', action='store_true', help='Preserve ATX headings and literal fenced code in an explicit structure profile.')
         command.add_argument('--edition', action='append', default=[])
         command.add_argument('--scope-mode', choices=('document', 'chapter', 'batch'), default='document')
         command.add_argument('--chapter', type=int)
@@ -60,6 +82,9 @@ def parser():
                                  help='Explicitly permit the reviewed endpoint, including loopback.')
             command.add_argument('--approve-job-sha256', required=True,
                                  help='Exact validated checkpoint hash from queue or inspect.')
+        if name == 'read':
+            command.add_argument('--part', choices=('original', 'translation', 'structure'),
+                                 help='Inspect one selected-text or structured component; omitted keeps the existing complete derivative response.')
         if name == 'export':
             command.add_argument('--destination', type=Path, required=True)
     return root
@@ -84,6 +109,26 @@ def _input(args):
     return value
 
 
+def review(service, profile, document, *, source, target, budget_micros, title, rate='', glossary=''):
+    if type(budget_micros) is not int or not 0 <= budget_micros <= 10**12:
+        raise ValueError('Choose an explicit bounded integer USD reservation.')
+    value = source_text(document)
+    preview = service.preview(profile, value, source, target, rate_per_million=rate or None,
+                              glossary=glossary, structure=document)
+    if preview['estimated_cost'] is not None:
+        from decimal import Decimal
+        if Decimal(preview['estimated_cost']) * 1000000 > budget_micros:
+            raise ValueError('The entered estimate exceeds the selected reservation.')
+    record = {'schema': 'carr-translation-review/1', 'profile_fingerprint': profile.fingerprint,
+              'profile_id': profile.id, 'source': source, 'target': target, 'title': title,
+              'source_sha256': preview['source_sha256'], 'structure_sha256': structure_hash(document),
+              'budget_micros': budget_micros, 'currency': 'USD', 'rate': rate, 'glossary': glossary,
+              'language_catalog_sha256': preview['language_catalog_sha256']}
+    return {**preview, **record,
+            'review_sha256': sha256(canonical(record).encode('utf-8')).hexdigest(),
+            'text_transferred': False, 'network_performed': False}
+
+
 def _review(service, library, args, cancelled):
     profile = _profile(service, args.profile)
     if type(args.budget_micros) is not int or not 0 <= args.budget_micros <= 10**12:
@@ -91,6 +136,8 @@ def _review(service, library, args, cancelled):
     if profile.local and (args.budget_micros != 0 or args.rate or args.glossary):
         raise ValueError('Local translation requires zero remote reservation, no price and no glossary.')
     if args.workspace is not None:
+        if args.markdown or args.structured:
+            raise ValueError('Use --selection for structured retained sources, or the existing --workspace scoped owner without structure flags.')
         if not args.edition or (args.chapter is not None and args.scope_mode != 'chapter'):
             raise ValueError('Select retained editions and a matching document/chapter/batch mode.')
         selection = capture_selection(library, args.workspace,
@@ -101,6 +148,18 @@ def _review(service, library, args, cancelled):
                                 rate=args.rate, glossary=args.glossary, cancelled=cancelled)
         return profile, owner, selection, dict(preview, scoped=True, network_performed=False,
                                                profile_fingerprint=profile.fingerprint)
+    if args.selection is not None or args.markdown or args.structured:
+        if args.edition or args.chapter is not None or args.scope_mode != 'document':
+            raise ValueError('Edition and chapter selectors require the existing --workspace scoped owner.')
+        if args.selection is not None:
+            selections = decode_state_json(_read(args.selection, 128 * 1024))
+            document = capture_library(library, selections, markdown=args.markdown, cancelled=cancelled)
+        else:
+            document = capture_text(_input(args), title=args.title,
+                                    markdown=args.markdown, cancelled=cancelled)
+        preview = review(service, profile, document, source=args.source, target=args.target,
+            budget_micros=args.budget_micros, title=args.title, rate=args.rate, glossary=args.glossary)
+        return profile, service, document, dict(preview, scoped=False, structured=True)
     value = _input(args)
     preview = service.preview(profile, value, args.source, args.target,
                               rate_per_million=args.rate or None, glossary=args.glossary)
@@ -117,13 +176,23 @@ def _review(service, library, args, cancelled):
 
 
 @installed_entrypoint
-def main(argv=None, *, service_factory=TranslationService, library_factory=LibraryApp):
+def main(argv=None, *, service_factory=TranslationService, library_factory=LibraryApp,
+         trust_controller=None):
     args = parser().parse_args(argv)
     stopped = Event()
-    previous = signal.getsignal(signal.SIGINT)
-    signal.signal(signal.SIGINT, lambda *_: stopped.set())
+    previous = None
     try:
-        library = library_factory(args.data_dir)
+        previous = signal.signal(signal.SIGINT, lambda *_: stopped.set())
+    except ValueError:
+        pass  # The calling thread retains its existing signal owner.
+    try:
+        if getattr(args, 'selection', None) is not None:
+            from .application import open_existing_library
+            library = open_existing_library(args.data_dir, cancelled=stopped.is_set,
+                **({'trust_controller': trust_controller} if trust_controller is not None else {}))
+        else:
+            library = library_factory(args.data_dir,
+                **({'trust_controller': trust_controller} if trust_controller is not None else {}))
         service = service_factory(library.root)
         if service.root != library.root:
             raise ValueError('Translation must use the explicitly selected library.')
@@ -157,15 +226,24 @@ def main(argv=None, *, service_factory=TranslationService, library_factory=Libra
                         glossary=args.glossary, rate=args.rate)
                     identity = owner.submit(profile, value, args.source, args.target, args.budget_micros,
                         approval=permit, glossary=args.glossary, rate=args.rate, cancelled=stopped.is_set)
-                    job = owner.plans.load(identity)
+                    saved = owner.plans
                 else:
+                    document = value if preview.get('structured', False) else None
+                    value = source_text(document) if document is not None else value
                     permit = translation_approval(profile, value, args.source, args.target,
-                                                  args.budget_micros, glossary=args.glossary)
+                        args.budget_micros, glossary=args.glossary, structure=document)
                     identity = owner.submit(profile, value, args.source, args.target, approval=permit,
-                                            glossary=args.glossary, title=args.title)
-                    job = owner.jobs.load(identity)
-                result = dict(id=identity, status=job['status'], scoped=preview['scoped'],
-                              job_sha256=text_hash(canonical(job)), network_performed=False)
+                        glossary=args.glossary, title=args.title, structure=document, cancelled=stopped.is_set)
+                    saved = owner.jobs
+                # The returned identity owns a committed job even if a subsequent
+                # read needs attention; never invite a duplicate queue operation.
+                result = dict(id=identity, status='queued', scoped=preview['scoped'],
+                              text_transferred=False, network_performed=False)
+                try:
+                    job = saved.load(identity)
+                    result.update(status=job['status'], job_sha256=text_hash(canonical(job)))
+                except Exception as exc:
+                    result.update(status='queued_inspection_pending', warning=str(exc))
         else:
             owner = TranslationScopeService(library, service=service) if args.scoped else service
             if command == 'list':
@@ -184,12 +262,20 @@ def main(argv=None, *, service_factory=TranslationService, library_factory=Libra
                 else:
                     if args.scoped:
                         raise ValueError('Use export for authenticated scoped structure and bilingual derivatives.')
-                    if job['status'] != 'complete':
-                        raise ValueError('Finish every selected-text chunk before reading its complete derivative.')
-                    service._receipt_integrity(job)
-                    result = dict(id=args.job, original=job['source_text'],
-                                  translated=_assemble_translation(split_text(job['source_text']), job['receipts']))
-        print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+                    if args.part in ('original', 'structure'):
+                        result = dict(id=args.job, status=job['status'], part=args.part,
+                                      quotation_authority=False,
+                                      value=job['source_text'] if args.part == 'original' else job.get('structure'))
+                    else:
+                        if job['status'] != 'complete':
+                            raise ValueError('Finish every selected-text chunk before reading its complete derivative.')
+                        service._receipt_integrity(job)
+                        translated = _assemble_translation(job_parts(job)[0], job['receipts'])
+                        result = (dict(id=args.job, status=job['status'], part='translation',
+                                       quotation_authority=False, value=translated)
+                                  if args.part else
+                                  dict(id=args.job, original=job['source_text'], translated=translated))
+        _json(result)
         if command == 'run' and result['status'] != 'complete':
             return 130 if result['status'] == 'paused' else 1
         return 0
@@ -200,7 +286,8 @@ def main(argv=None, *, service_factory=TranslationService, library_factory=Libra
         print('Translation: ' + str(error), file=sys.stderr)
         return 1
     finally:
-        signal.signal(signal.SIGINT, previous)
+        if previous is not None:
+            signal.signal(signal.SIGINT, previous)
 
 
 if __name__ == '__main__':

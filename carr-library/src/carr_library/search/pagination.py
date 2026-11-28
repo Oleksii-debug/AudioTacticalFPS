@@ -8,7 +8,7 @@ No cursor authorizes a quotation: ordinary source actions still resolve and
 verify their retained original bytes.
 """
 from base64 import b64decode, urlsafe_b64encode
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from hashlib import sha256
 import json
 import re
@@ -36,12 +36,27 @@ class SearchPageBudget:
     empty_catalog_batches: int = 20
 
     def __post_init__(self):
-        for value, maximum in ((self.editions, 500), (self.pages, 100),
+        for value, maximum in ((self.editions, 500), (self.pages, literal.MAX_PAGES),
                                (self.characters, literal.MAX_CHARS),
                                (self.fingerprint_rows, 2**63 - 1),
                                (self.empty_catalog_batches, 100)):
             if type(value) is not int or not 1 <= value <= maximum:
                 raise ValueError('Invalid search page resource budget.')
+
+
+def normalize_page_budget(value=None, character_budget=None):
+    """Normalize an explicit request policy; ordinary defaults remain unchanged."""
+    if value is None:
+        policy = SearchPageBudget()
+    elif type(value) is int:
+        policy = SearchPageBudget(pages=value)
+    elif type(value) is SearchPageBudget:
+        policy = value
+    else:
+        raise ValueError('A declared search page resource budget is required.')
+    if character_budget is not None:
+        policy = replace(policy, characters=character_budget)
+    return policy
 
 
 @dataclass(frozen=True)
@@ -243,7 +258,7 @@ def _source_batch(db, catalog, filters, policy, budget, state):
 def search_page(app, workspace, query, *, mode='phrase', collection=None, title=None,
                 author=None, language=None, edition=None, limit=100, timeout=60.0,
                 cancelled=lambda: False, authorized_topic=None, on_status=None,
-                result_mode=None, cursor=None, page_budget=None):
+                result_mode=None, cursor=None, page_budget=None, character_budget=None):
     from ..application import _SearchBudget
     operation = _SearchBudget(timeout, cancelled)
     operation.check()
@@ -258,9 +273,7 @@ def search_page(app, workspace, query, *, mode='phrase', collection=None, title=
         raise ValueError('Enter a bounded nonblank search query.')
     if on_status is not None and not callable(on_status):
         raise ValueError('Search status callback must be callable.')
-    policy = page_budget if page_budget is not None else SearchPageBudget()
-    if type(policy) is not SearchPageBudget:
-        raise ValueError('A declared search page resource budget is required.')
+    policy = normalize_page_budget(page_budget, character_budget)
     workspace = _identity(workspace)
     collection = _identity(collection) if collection is not None else None
     authorized_topic = _identity(authorized_topic) if authorized_topic is not None else None
@@ -288,7 +301,12 @@ def search_page(app, workspace, query, *, mode='phrase', collection=None, title=
         if state['scanned'] > page_count:
             raise ValueError('Search continuation exceeds its source scope.')
         state['snapshot'] = snapshot
-        allowed, source_rows, complete = _source_batch(db, catalog, filters, policy, budget, state)
+        # Existing rankers return at most 100 results. Keep their source windows
+        # at 100 even when the caller explicitly admits a larger literal batch,
+        # so continuation never skips lower-ranked sources in that batch.
+        window = (replace(policy, pages=min(policy.pages, 100))
+                  if mode in ('thematic', 'semantic') else policy)
+        allowed, source_rows, complete = _source_batch(db, catalog, filters, window, budget, state)
         hits = []
         batch_done = True
         if source_rows:

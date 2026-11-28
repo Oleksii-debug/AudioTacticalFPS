@@ -1,0 +1,444 @@
+name: CARR portable shared contracts
+
+on:
+  pull_request:
+    branches: [carr-library]
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-portable-shared.yml
+  push:
+    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-portable-shared.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-portable-shared-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+env:
+  CARR_EXPECTED_SOURCE_COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+
+jobs:
+  portable-shared-contracts:
+    name: Linux / portable shared state and process boundaries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - name: Preserve the exact committed source bytes
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          git config --global core.autocrlf false
+
+      - name: Check out the exact event commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - name: Set up CPython
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install the actual local speech and conversion tools required by portable acceptance
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg pandoc tesseract-ocr tesseract-ocr-eng
+          ffmpeg -hide_banner -version
+          pandoc --version
+          tesseract --version
+      - name: Install the existing portable dependency profile and record source identity
+        run: |
+          set -euo pipefail
+          mkdir -p portable-shared-results
+          git rev-parse HEAD > portable-shared-results/tested-commit.txt
+          python -m pip install '.[test,sync]'
+          python -m pip check
+          python -m pip list --format=json > portable-shared-results/installed-packages.json
+          python -m compileall -q src tests scripts
+          python -I -c "from carr_library.operations import ResourceBroker,OperationFacade; from carr_library.reader.legacy_reading import LegacyReadingStore; from carr_library.runtime_settings import EngineProfileStore; print('Installed shared modules imported successfully.')"
+      - name: Prepare the same optional code-only spelling component
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          spelling_root="$RUNNER_TEMP/carr-reviewed-spelling"
+          mkdir -p "$spelling_root/upstream" "$spelling_root/optional"
+          spelling_upstream="$spelling_root/upstream/spylls-0.1.7-py2.py3-none-any.whl"
+          python -I -B -c "import hashlib,pathlib,sys,urllib.request; r=urllib.request.urlopen('https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl',timeout=60); data=r.read(1509483); r.close(); assert len(data)==1509482 and hashlib.sha256(data).hexdigest()=='0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776'; pathlib.Path(sys.argv[1]).write_bytes(data)" "$spelling_upstream"
+          spelling_wheel="$spelling_root/optional/spylls-0.1.7+carr.1-py2.py3-none-any.whl"
+          python scripts/repack_spellcheck.py "$spelling_upstream" "$spelling_wheel" | tee portable-shared-results/spelling-component-repack.txt
+          python -m pip install --no-index --no-deps --require-hashes --find-links "$spelling_root/optional" -r packaging/spellcheck.lock
+          echo "CARR_SPELLCHECK_WHEEL=$spelling_wheel" >> "$GITHUB_ENV"
+      - name: Bind exact source and complete installed payload before acceptance
+        id: auxiliary_binding
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          binding="$RUNNER_TEMP/carr-auxiliary-source-binding.py"
+          python -I -B -c "import pathlib,sys; stream=pathlib.Path(sys.argv[1]).open('x',encoding='utf-8',newline='\n'); stream.write(sys.stdin.read()); stream.close()" "$binding" <<'PY'
+          import hashlib
+          import importlib
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import stat
+          import subprocess
+          import sys
+          import tomllib
+          
+          project = Path.cwd().resolve(strict=True)
+          repository = project.parent
+          phase = sys.argv[1]
+          assert phase in ('source', 'before', 'after') and sys.flags.isolated and sys.flags.dont_write_bytecode
+          
+          def git(*arguments):
+              return subprocess.check_output(
+                  ['git', '--no-replace-objects', *arguments], cwd=repository,
+                  env=dict(os.environ, GIT_NO_LAZY_FETCH='1', GIT_TERMINAL_PROMPT='0'),
+                  timeout=30)
+          
+          source = os.environ['CARR_EXPECTED_SOURCE_COMMIT']
+          assert re.fullmatch(r'[0-9a-f]{40}', source)
+          assert source == git('rev-parse', 'HEAD').decode('ascii').strip()
+          event = os.environ['GITHUB_EVENT_NAME']
+          assert event in ('push', 'pull_request', 'workflow_dispatch')
+          if event == 'pull_request':
+              event_path = Path(os.environ['GITHUB_EVENT_PATH'])
+              assert event_path.stat().st_size <= 4 * 1024 * 1024
+              event_head = json.loads(event_path.read_text(encoding='utf-8'))['pull_request']['head']['sha']
+              assert source == event_head
+          else:
+              assert source == os.environ['GITHUB_SHA']
+          tree = git('rev-parse', 'HEAD^{tree}').decode('ascii').strip()
+          assert re.fullmatch(r'[0-9a-f]{40}', tree)
+          assert not git('diff', '--name-only', 'HEAD', '--', ':/').strip()
+          assert git('rev-parse', 'HEAD:carr-library/packaging/source_wheel.py').decode('ascii').strip() == 'bba3d0cda29b475d51347434d832af9187840547'
+          
+          def file_hash(path, git_blob=None):
+              digest = hashlib.sha256()
+              with path.open('rb') as stream:
+                  opened = os.fstat(stream.fileno())
+                  assert stat.S_ISREG(opened.st_mode), str(path)
+                  object_digest = hashlib.sha1(b'blob ' + str(opened.st_size).encode('ascii') + b'\0')
+                  observed_size = 0
+                  while chunk := stream.read(1024 * 1024):
+                      digest.update(chunk)
+                      object_digest.update(chunk)
+                      observed_size += len(chunk)
+              assert observed_size == opened.st_size, str(path)
+              if git_blob is not None:
+                  assert re.fullmatch(r'[0-9a-f]{40}', git_blob) and object_digest.hexdigest() == git_blob, str(path)
+              return digest.hexdigest()
+          
+          entries, checkout = {}, {}
+          for raw in git('ls-tree', '-rz', '--full-tree', 'HEAD').split(b'\0'):
+              if not raw:
+                  continue
+              header, raw_name = raw.split(b'\t', 1)
+              mode, kind, identity = header.decode('ascii').split()
+              name = raw_name.decode('utf-8')
+              assert kind == 'blob' and mode in ('100644', '100755'), name
+              path = repository / name
+              info = path.lstat()
+              assert stat.S_ISREG(info.st_mode) and not path.is_symlink(), name
+              assert not getattr(info, 'st_file_attributes', 0) & 0x400, name
+              assert path.resolve(strict=True).is_relative_to(repository), name
+              entries[name] = (mode, kind, identity)
+              checkout[name] = {'mode': mode, 'git_blob': identity, 'sha256': file_hash(path, identity)}
+          assert checkout
+          
+          spec = importlib.util.spec_from_file_location(
+              '_native_main_source_wheel', project / 'packaging' / 'source_wheel.py')
+          recipe = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(recipe)
+          metadata = tomllib.loads(recipe._blob(repository, entries, 'carr-library/pyproject.toml').decode('utf-8'))
+          admitted, required = recipe._inventory(metadata, entries)
+          assert required and {name.split('/')[0] for name in admitted} == {'carr_library', 'bootstrap'}
+          expected = {name: checkout[origin]['sha256'] for name, origin in admitted.items()}
+          origins, installed = {}, {}
+          if phase != 'source':
+              prefix = Path(sys.prefix).resolve(strict=True)
+              for package in ('carr_library', 'bootstrap'):
+                  origin = Path(importlib.import_module(package).__file__).resolve(strict=True)
+                  assert origin.is_relative_to(prefix) and 'site-packages' in {part.casefold() for part in origin.parts}
+                  origins[package] = str(origin)
+                  for path in origin.parent.rglob('*'):
+                      info = path.lstat()
+                      assert not path.is_symlink() and not getattr(info, 'st_file_attributes', 0) & 0x400, str(path)
+                      assert path.resolve(strict=True).is_relative_to(origin.parent), str(path)
+                      if stat.S_ISDIR(info.st_mode):
+                          continue
+                      assert stat.S_ISREG(info.st_mode), str(path)
+                      relative = path.relative_to(origin.parent)
+                      if '__pycache__' in relative.parts and path.suffix == '.pyc':
+                          continue
+                      installed[package + '/' + relative.as_posix()] = file_hash(path)
+              assert installed == expected, 'Complete installed package payload differs from the selected source recipe.'
+          identity = {
+              'source_commit': source, 'source_tree': tree,
+              'run_id': int(os.environ['GITHUB_RUN_ID']), 'run_attempt': int(os.environ['GITHUB_RUN_ATTEMPT']),
+              'lane': os.environ['GITHUB_JOB'], 'event': event,
+              'installed_validation': phase != 'source',
+              'isolated': True, 'python': sys.version, 'python_executable': str(Path(sys.executable).resolve(strict=True)),
+              'binding_script_sha256': file_hash(Path(__file__)),
+              'module_origins': origins, 'tracked_source': checkout, 'installed_package_files': installed,
+              'required_runtime_files': len(required),
+              'main_workflow_git_blob': entries['.github/workflows/carr-windows.yml'][2],
+              'package_recipe_git_blob': 'bba3d0cda29b475d51347434d832af9187840547',
+          }
+          results_name = sys.argv[2]
+          assert results_name in ('capacity-contract-results', 'capacity-results', 'large-source-results',
+                                  'legacy-queue-results', 'managed-update-results', 'trusted-results',
+                                  'v3-contract-results', 'portable-shared-results', 'ci-results/capacity')
+          results = (project / results_name).resolve(strict=True)
+          assert results.is_dir() and results.is_relative_to(project)
+          if phase == 'after':
+              before = json.loads((results / 'auxiliary-binding-before.json').read_text(encoding='utf-8'))
+              assert before['schema'] == 'carr-auxiliary-source-binding/1' and before['status'] == 'PASS' and before['phase'] == 'before'
+              assert before['identity'] == identity, 'Source, installed payload, interpreter or binding changed during the copied gates.'
+          report = {'schema': 'carr-auxiliary-source-binding/1', 'status': 'PASS', 'phase': phase, 'identity': identity}
+          output = results / ('auxiliary-binding-' + phase + '.json')
+          with output.open('x', encoding='utf-8') as stream:
+              json.dump(report, stream, ensure_ascii=False, sort_keys=True, indent=2)
+              stream.write('\n')
+              stream.flush()
+              os.fsync(stream.fileno())
+          print(json.dumps({'status': 'PASS', 'phase': phase, 'source_commit': source, 'source_tree': tree,
+                            'tracked_files': len(checkout), 'installed_package_files': len(installed),
+                            'receipt_sha256': file_hash(output)}, sort_keys=True), flush=True)
+          PY
+          binding_hash=$(python -I -B -c "import hashlib,pathlib,sys; print(hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest())" "$binding")
+          echo "CARR_AUXILIARY_BINDER=$binding" >> "$GITHUB_ENV"
+          echo "CARR_AUXILIARY_BINDER_SHA256=$binding_hash" >> "$GITHUB_ENV"
+          python -I -B -X utf8 "$binding" before portable-shared-results 2>&1 | tee portable-shared-results/auxiliary-binding-before.txt
+
+      - name: Require portable publication, recovery and resource contracts
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 3 \
+            tests/test_transcription_receipt.py \
+            tests/test_transcription_service.py \
+            tests/test_transcription_cli.py \
+            tests/test_supplied_transcription_cli.py \
+            tests/test_transcription_job_binding.py \
+            tests/test_transcription_exports.py \
+            tests/storage/test_transcription_backup.py \
+            tests/storage/test_legacy_transcription_recovery.py \
+            tests/ui/test_legacy_transcription_recovery.py \
+            tests/operations/test_resources.py \
+            tests/operations/test_portable_policy_location.py \
+            tests/packaging/test_native_launcher_bundle.py \
+            tests/packaging/test_standard_installer.py \
+            tests/packaging/test_app_slot_installer.py \
+            tests/audio/test_capture_ownership.py \
+            tests/audio/test_owned_audio_processes.py \
+            tests/ingest/test_worker_process_ownership.py \
+            tests/audio/test_recording.py \
+            tests/storage/test_recording_backup.py \
+            tests/ui/test_recording_dialog.py \
+            tests/ui/test_operation_progress.py \
+            tests/audio/test_publication.py \
+            tests/ui/test_audio_publication.py \
+            tests/audio/test_clips.py \
+            tests/audio/test_effect_editing.py \
+            tests/audio/test_master_effects.py \
+            tests/reader/test_media_overlay.py \
+            tests/audio/test_playback_processing.py \
+            tests/audio/test_playback_configuration.py \
+            tests/ui/test_playback_controls.py \
+            tests/reader/test_live_playback_controls.py \
+            tests/reader/test_recorded_playback_controls.py \
+            tests/audio/test_recording_controls.py \
+            tests/audio/test_recording_monitor.py \
+            tests/audio/test_playback_devices.py \
+            tests/ui/test_reader_playback_controls.py \
+            tests/audio/test_media_conversion.py \
+            tests/storage/test_media_conversion_backup.py \
+            tests/ui/test_media_conversion.py \
+            tests/audio/test_clip_input_ownership.py \
+            tests/audio/test_clip_consolidation.py \
+            tests/ui/test_audio_effect_editing.py \
+            tests/audio/test_clip_render.py \
+            tests/ui/test_audio_clips.py \
+            tests/reader/test_live_speech.py \
+            tests/ui/test_live_reading.py \
+            tests/ui/test_media_overlay.py \
+            tests/reader/test_publication_state.py \
+            tests/reader/test_appearance.py \
+            tests/ui/test_reader_appearance.py \
+            tests/reader/test_pacing.py \
+            tests/reader/test_book_source.py \
+            tests/reader/test_speech_normalization.py \
+            tests/ui/test_speech_preparation.py \
+            tests/ui/test_speech_preparation_hooks.py \
+            tests/ui/test_paced_reading.py \
+            tests/ui/test_paced_reader_hooks.py \
+            tests/storage/test_incremental_backup.py \
+            tests/storage/test_backup_repository.py \
+            tests/storage/test_incremental_backup_cli.py \
+            tests/ui/test_incremental_backup_dialog.py \
+            tests/sync/test_vault.py \
+            tests/sync/test_service_commit_boundaries.py \
+            tests/spelling/test_component.py \
+            tests/spelling/test_spellcheck.py \
+            tests/spelling/test_session.py \
+            tests/spelling/test_handlers.py \
+            tests/spelling/test_reader_hook.py \
+            tests/storage/test_live_reading_backup.py \
+            tests/storage/test_optional_backup_roots.py \
+            tests/ui/test_audio_native_probe_policy.py \
+            tests/audio/test_publication_fsync.py \
+            tests/audio/test_canonical_project_import.py \
+            tests/ui/test_legacy_studio_import.py \
+            tests/conversion/test_selected_adapters.py \
+            tests/conversion/test_office_selection.py \
+            tests/conversion/test_selected_adapters_native.py \
+            tests/storage/test_legacy_ui_preferences.py \
+            tests/audio/test_model_inventory.py \
+            tests/audio/test_model_snapshot.py \
+            tests/storage/test_legacy_state_portability.py \
+            tests/storage/test_canonical_common_backup.py \
+            tests/operations/test_state.py \
+            tests/operations/test_transcription_admission.py \
+            tests/operations/test_heavy_admission.py \
+            tests/operations/test_facade.py \
+            tests/operations/test_policy.py \
+            tests/ui/test_operations_dialog.py \
+            tests/e2e/test_operations_cli.py \
+            tests/search/test_source_pagination.py \
+            tests/search/test_federated_pagination.py \
+            tests/e2e/test_search_pages_cli.py \
+            tests/ui/test_search_paging.py \
+            tests/ingest/test_scan_pagination.py \
+            tests/e2e/test_import_scan_pages.py \
+            tests/e2e/test_import_scan_continuation.py \
+            tests/storage/test_scan_pages_backup.py \
+            tests/ui/test_import_scan_pages.py \
+            tests/ingest/test_streamed_text.py \
+            tests/ingest/test_streamed_ingest.py \
+            tests/citations/test_streamed_text_attestation.py \
+            tests/reader/test_streamed_source_view.py \
+            tests/ui/test_source_launch.py \
+            tests/ui/test_source_open_handler.py \
+            tests/reader/test_export_reconciliation.py \
+            tests/reader/test_export_publication_boundary.py \
+            tests/ui/test_academic_actions.py \
+            tests/ui/test_academic_library_dialog.py \
+            tests/ui/test_catalog_tools_dialog.py \
+            tests/ui/test_reading_desk_actions.py \
+            tests/ui/test_import_center.py \
+            tests/ui/test_academic_export_handler.py \
+            tests/ui/probe_catalog_insights_actions.py \
+            tests/e2e/test_streamed_source_import.py \
+            tests/storage/test_streamed_source_backup.py \
+            tests/e2e/test_streamed_import_cli.py \
+            tests/ui/test_streamed_import.py \
+            tests/storage/test_publication_migration.py \
+            tests/ingest/test_canonical_publication_binding.py \
+            tests/ingest/test_publication_config_compatibility.py \
+            tests/e2e/test_import_worker_publication.py \
+            tests/ingest/test_worker_publication_boundary.py \
+            tests/audio/test_engine_profiles.py \
+            tests/audio/test_job_integrity.py \
+            tests/storage/test_state_json_reader.py \
+            tests/ui/test_engine_settings.py \
+            tests/reader/test_scoped_pronunciation.py \
+            tests/ui/test_pronunciation_preview.py \
+            tests/reader/test_legacy_reading_import.py \
+            tests/storage/test_legacy_reading_backup.py \
+            tests/ui/test_reading_import.py \
+            tests/e2e/test_google_translation_v3.py \
+            tests/assistant/test_translation_advanced.py \
+            tests/assistant/test_translation_structure.py \
+            tests/ui/test_translation_structure.py \
+            tests/test_translation_cli.py \
+            tests/storage/test_translation_structure_backup.py \
+            tests/test_open_existing_library.py \
+            tests/assistant/test_workflow_templates.py \
+            tests/assistant/test_workflow_template_handlers.py \
+            tests/assistant/test_transcription_tool.py \
+            tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py \
+            tests/ui/test_measured_book_dialog.py \
+            tests/ingest/test_large_source_profiles.py \
+            tests/storage/test_large_source_backup.py \
+            tests/e2e/test_large_import_cli.py \
+            tests/e2e/test_large_source_fixture.py \
+            tests/ui/test_large_source_import.py \
+            tests/ui/test_backup_capacity.py \
+            tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py \
+            tests/audio/test_book_duration_cli.py \
+            tests/audio/test_book_plans.py \
+            tests/storage/test_book_audio_backup.py \
+            tests/ui/test_book_batch_dialog.py \
+            tests/conversion/test_calibre_selection.py \
+            tests/conversion/test_calibre_process_ownership.py \
+            tests/assistant/test_typed_local_tools.py \
+            tests/assistant/test_scheduling.py \
+            tests/assistant/test_scheduling_cli.py \
+            tests/assistant/test_scheduling_handlers.py \
+            tests/storage/test_scoped_locator_capacity.py \
+            tests/packaging/test_library_corpus_benchmark.py \
+            tests/audio/test_book_batch.py \
+            tests/ui/test_translation_advanced.py \
+            tests/assistant/test_local_llm.py \
+            tests/assistant/test_planning_handlers.py \
+            tests/assistant/test_planning_runtime.py \
+            tests/assistant/test_canonical_backup.py \
+            tests/assistant/test_dialog_lifecycle.py \
+            tests/assistant/test_local_assistant.py \
+            tests/assistant/test_execution_deadline.py \
+            tests/assistant/test_production_bridge.py \
+            tests/e2e/test_provider_gateway.py \
+            tests/e2e/test_google_translation_gateway.py \
+            tests/assistant/test_translation.py \
+            tests/ui/test_translation_dialog.py \
+            tests/packaging/test_ci_check.py \
+            tests/packaging/test_local_audio_setup.py \
+            tests/packaging/test_local_audio_setup_source_lock.py \
+            tests/ui/test_desktop_handlers.py \
+            2>&1 | tee portable-shared-results/strict-contracts.txt
+      - name: Require actual local HTTP and separate reviewed CLI execution
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py 2>&1 | tee portable-shared-results/local-planning-loopback.txt
+      - name: Recheck exact source and installed payload after acceptance
+        if: ${{ !cancelled() && steps.auxiliary_binding.outcome == 'success' }}
+        timeout-minutes: 4
+        shell: bash
+        run: |
+          set -euo pipefail
+          binding="$CARR_AUXILIARY_BINDER"
+          python -I -B -c "import hashlib,os,pathlib,sys; assert hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest()==os.environ['CARR_AUXILIARY_BINDER_SHA256']" "$binding"
+          python -I -B -X utf8 "$binding" after portable-shared-results 2>&1 | tee portable-shared-results/auxiliary-binding-after.txt
+
+      - name: Preserve portable source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: portable-shared-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/portable-shared-results/
+          if-no-files-found: error
+          retention-days: 7

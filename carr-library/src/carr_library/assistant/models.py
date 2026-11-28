@@ -13,6 +13,7 @@ TOOLS = frozenset({
     'library.import_folder', 'library.search', 'library.extract',
     'library.backup', 'audio.produce', 'document.convert', 'audio.effects',
     'reader.control', 'player.control', 'topic.list', 'topic.create', 'topic.export', 'audio.transcribe',
+    'reader.page', 'evidence.search', 'voice.list', 'audio.plan', 'audio.script_effects', 'player.inspect',
 })
 SCHEMA = 'carr-assistant-plan/1'
 

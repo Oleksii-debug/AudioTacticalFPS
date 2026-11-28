@@ -1,0 +1,268 @@
+{
+  "schema": 1,
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "scope": "Add the reviewed optional spelling component and source-locked local-audio file preparation while retaining current atomic bundle/source/installer authority.",
+  "resolutions": [
+    "Keep packaging/source_wheel.py byte-identical to current bba3d0c, including its strict exact source-tree validation and dynamic committed project version.",
+    "Retain current staged bundle ownership, all input/output overlap checks, source-wheel byte attestation, sealed manifest and exclusive atomic publication. Add launcher_dir through the existing strict PE/source/toolchain capture, followed by exact Git source-commit verification.",
+    "Retain current bundled_native_launcher spelling; recognize incoming bundled_launcher only as an additive boolean alias, requiring agreement when both occur.",
+    "Keep the base 18/54 dependency inventories and exact pins unchanged. Change only root dev3/document-revision SBOM identity; optional Spylls stays separately pinned and requires its code provenance, license, source manifest, lock and optional SBOM.",
+    "Retain existing default plan, --destination, --prepare, explicit download and native verification paths. Add --output/--files-only through the same preparer, with a sealed source lock and native_execution NOT_RUN. No engine/settings registration is introduced.",
+    "Use the same fixed HTTPS download owner; explicit TLS certificate verification, no inherited proxy, fixed redirect hosts, finite socket/global time and size limits, disk headroom, exact bytes/hash and existing no-clobber cleanup remain.",
+    "Keep all current packaging regressions. Adapt only the response fixture's read1 seam, exact sealed setup closure, strict current native-launcher evidence and dual-spelling coverage.",
+    "Include the incoming LOCAL_AUDIO_SETUP.md and START_V3_UK.txt exactly as requested for dependency closure. Root owns final wording adaptation to the combined current installer/CLI; these documents alone are not an accepted delivery or rights profile."
+  ],
+  "files": {
+    "carr-library/packaging/build_windows_bundle.py": {
+      "sha256": "4407c54763341669280b58ab1fdd026cc67135a271b11c8a39b8e63a96f484b5",
+      "before_git_blob": "bbc9796e465eef4e658a641b79125b3485b10b1a"
+    },
+    "carr-library/packaging/prepare_ffmpeg_runtime.py": {
+      "sha256": "db312291b5169f1c89ef7177d7816947646aea41ec68075a39ce357fb07c7154",
+      "before_git_blob": "4ed56f7a1eecc6cfe9d7750c32abd2b7400925a4"
+    },
+    "carr-library/packaging/setup_local_audio.py": {
+      "sha256": "c001ea1a0f6ed6e88beed4db34605c0008b09a3731e5cc67ed2c8e765f2309c2",
+      "before_git_blob": "886542875e19bd0d95e7bf47211fc417efba0ef9"
+    },
+    "carr-library/src/carr_library/native_checks.py": {
+      "sha256": "66cd80625b29b515daf45474f6906ca74fb316cdf456fe6b574b3d284d65cefe",
+      "before_git_blob": "4134e1c8ec1271cf6876e8afea8a56c5a8471117"
+    },
+    "carr-library/packaging/spellcheck.lock": {
+      "sha256": "48298b3334d9c85f80a7ac1432825d8f493cb6f696d658ee9697dd472106e6da",
+      "before_git_blob": null
+    },
+    "carr-library/packaging/spellcheck-sbom.json": {
+      "sha256": "013e3087790ac1e003c09c1e8195becbde5c786de37c92afcf902e845d6d2016",
+      "before_git_blob": null
+    },
+    "carr-library/packaging/windows-sbom.cdx.json": {
+      "sha256": "5df3812eb83eaa2b3bb168442cd5d77c2f2ca232919565150ff2d5da15ac5eb1",
+      "before_git_blob": "cdfcd1fb165ab1d52d4d3485d17863a10b705e0f"
+    },
+    "carr-library/packaging/windows-semantic-sbom.cdx.json": {
+      "sha256": "16408b034b545a020fe2d880bad95eff2193c53eb3897d0565bc2ee0ada22e55",
+      "before_git_blob": "cf0c28cc6188fa6543e698a8fe2f097fec67a39b"
+    },
+    "carr-library/docs/LOCAL_AUDIO_SETUP.md": {
+      "sha256": "f7c2c9eac2f3ad949cd559ca38e7ec9a498cdccd3e05123f38ec8b8f58f2e5ee",
+      "before_git_blob": "3707eeac43ee5fc15e8dd63964510c0a41b7607e"
+    },
+    "carr-library/docs/START_V3_UK.txt": {
+      "sha256": "0dfb4d7079a802ab8affcace46a63650ccfb108c2164db58aa9dc11deaf36fc3",
+      "before_git_blob": "9ff3bdf123f35a055c2c559336870ae892f3b986"
+    },
+    "carr-library/tests/packaging/test_audio_acquisition.py": {
+      "sha256": "0603e3b8555f478cb82040980478813e8e2e2bde31064cabe72896c3456f9591",
+      "before_git_blob": "4d9f1440af7cef91dd110a45358c61a6da7a3e42"
+    },
+    "carr-library/tests/packaging/test_local_audio_setup_source_lock.py": {
+      "sha256": "aac246292af232df1e4540a21ed84b3e77740ee3fc8f68d4475b730698dec39c",
+      "before_git_blob": null
+    },
+    "carr-library/tests/packaging/test_windows_bundle.py": {
+      "sha256": "645ff22c32b62e0a256d02b0d391f80229b42b014f2f50a1393542eb760d8d4a",
+      "before_git_blob": "292c8e6f9dfb1c87e77fe9e400bb1b5bf947db42"
+    },
+    "carr-library/tests/packaging/test_native_checks.py": {
+      "sha256": "5ea93454c62f167d47ff832bdc0bc95a1b0c5654e94d6b0e99bb14b9362feec0",
+      "before_git_blob": "e69c293c9325f395a447ffdba500ac223830eb77"
+    },
+    "carr-library/tests/packaging/test_native_launcher_bundle.py": {
+      "sha256": "c33217afe69c1679cfcdeeba3fea901617b1b2c26de2b65f8fd01a74a1fe4941",
+      "before_git_blob": null
+    },
+    "carr-library/tests/packaging/test_native_launcher.py": {
+      "sha256": "bc717d26bba9e928fb74ec49909d89efc7273de577ddfaea793307de31667f03",
+      "before_git_blob": "a15d7ce7cd5f88080c059c8f8aa8d5fbbb3b58b2"
+    },
+    "carr-library/tests/packaging/test_source_wheel.py": {
+      "sha256": "de71108a9317d001438a0c45369c261915c1e5edaa20fd1a2f4912c5117376de",
+      "before_git_blob": "934fd7faab35e30344babd0e77de3d381192a313"
+    }
+  },
+  "tests": {
+    "execution": "NOT_RUN",
+    "counters": {
+      "carr-library/tests/packaging/test_audio_acquisition.py": {
+        "counter": {
+          "test_exact_pinned_bytes_publish_through_real_no_replace_owner": 1,
+          "test_approved_https_redirect_is_checked_by_actual_urllib_before_streaming": 5,
+          "test_denied_redirect_never_opens_second_connection_and_closes_response": 8,
+          "test_control_ambiguous_or_credential_urls_fail_before_request_construction": 6,
+          "test_body_size_and_digest_are_checked_without_trusting_absent_length": 3,
+          "test_unexpected_response_metadata_is_refused_before_body_read": 8,
+          "test_redirect_loop_stays_bounded_and_removes_owned_partial": 1,
+          "test_existing_even_matching_archive_is_not_adopted_or_downloaded": 1,
+          "test_cancel_timeout_and_transport_failures_settle_response_and_partial": 5,
+          "test_destination_created_during_download_is_preserved_by_atomic_publication": 1,
+          "test_downloaded_source_is_rehashed_during_copy_before_publication": 1,
+          "test_changed_directory_owner_refuses_before_publication": 1,
+          "test_partial_cleanup_does_not_remove_a_replacement_foreign_file": 1,
+          "test_download_directory_admission_precedes_any_network": 3
+        },
+        "unresolved": [],
+        "total": 45,
+        "functions": 14
+      },
+      "carr-library/tests/packaging/test_local_audio_setup_source_lock.py": {
+        "counter": {
+          "test_default_plan_does_not_load_preparer_write_or_download": 1,
+          "test_interactive_refusal_preserves_selected_sources": 3,
+          "test_explicit_download_uses_existing_preparer_and_retains_full_inventory": 1,
+          "test_explicit_existing_archive_needs_no_network_or_registration": 1,
+          "test_refusal_precedes_download_or_output_publication": 5,
+          "test_download_failure_never_publishes_or_executes_unverified_archive": 5,
+          "test_download_cannot_replace_a_concurrent_destination": 1,
+          "test_lock_must_match_current_full_identity_and_inventory": 3,
+          "test_redirects_cannot_expand_the_fixed_public_https_scope": 6,
+          "test_source_lock_read_is_bounded_even_if_the_observed_payload_grows": 1,
+          "test_download_revisits_deadline_between_single_buffer_reads": 1
+        },
+        "unresolved": [],
+        "total": 28,
+        "functions": 11
+      },
+      "carr-library/tests/packaging/test_windows_bundle.py": {
+        "counter": {
+          "WindowsBundleTests.test_complete_bundle_verifies_without_network": 1,
+          "WindowsBundleTests.test_sbom_exact_bytes_are_sealed_and_tampering_is_rejected": 1,
+          "WindowsBundleTests.test_sbom_initial_mismatch_rejected": 1,
+          "WindowsBundleTests.test_duplicate_sbom_component_rejected": 1,
+          "WindowsBundleTests.test_sbom_replaced_after_validation_cannot_change_sealed_bytes": 1,
+          "WindowsBundleTests.test_changed_wheel_rejected_before_output": 1,
+          "WindowsBundleTests.test_missing_or_extra_wheel_rejected": 1,
+          "WindowsBundleTests.test_platform_and_dependency_contracts_rejected": 1,
+          "WindowsBundleTests.test_application_without_entrypoint_rejected": 1,
+          "WindowsBundleTests.test_source_commit_does_not_certify_an_unrelated_application_wheel": 1,
+          "WindowsBundleTests.test_exact_verified_historical_tree_is_preserved_in_bundle": 1,
+          "WindowsBundleTests.test_failed_staging_preserves_inputs_and_removes_owned_stage": 1,
+          "WindowsBundleTests.test_atomic_publication_failure_leaves_no_partial_output": 1,
+          "WindowsBundleTests.test_concurrent_foreign_output_is_never_overwritten_or_removed": 1,
+          "WindowsBundleTests.test_replaced_stage_is_refused_and_foreign_directory_is_not_cleaned": 1,
+          "WindowsBundleTests.test_error_after_atomic_commit_preserves_complete_verified_bundle": 1,
+          "WindowsBundleTests.test_output_inside_wheelhouse_is_rejected_before_any_staging": 1,
+          "WindowsBundleTests.test_new_nested_output_parents_remain_supported": 1,
+          "WindowsBundleTests.test_alias_ancestor_is_refused_before_creating_any_nested_parent": 1,
+          "WindowsBundleTests.test_application_replaced_after_source_verification_is_rejected": 1,
+          "WindowsBundleTests.test_existing_installation_preserved": 1,
+          "WindowsBundleTests.test_installer_detects_tampering_and_extra_wheels": 1,
+          "WindowsBundleTests.test_manifest_path_escape_rejected": 1,
+          "WindowsBundleTests.test_lock_rejects_network_options_and_missing_hashes": 1,
+          "WindowsBundleTests.test_actual_sealed_builder_manifest_reaches_native_installation_checks": 1,
+          "WindowsBundleTests.test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate": 1,
+          "OfflineInstallerInventoryTests.test_installer_roots_and_locks_include_declared_application_features": 1,
+          "OfflineInstallerInventoryTests.test_sync_download_pins_are_identical_in_each_offline_installer": 1,
+          "OfflineInstallerInventoryTests.test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph": 1
+        },
+        "unresolved": [],
+        "total": 29,
+        "functions": 29
+      },
+      "carr-library/tests/packaging/test_native_checks.py": {
+        "counter": {
+          "test_base_native_extensions_are_loaded_without_optional_engines": 1,
+          "test_loader_handle_survives_imports_and_closes_on_success_or_failure": 2,
+          "test_missing_native_dll_is_failure_json_and_nonzero": 4,
+          "test_runtime_loader_failure_prevents_native_imports": 1,
+          "test_native_runtime_flag_is_delegated_to_canonical_loader": 2,
+          "test_optional_semantic_uses_shared_policy_before_tokenizers": 1,
+          "test_failed_telemetry_policy_fails_before_tokenizer_or_ocr": 1,
+          "test_bundled_ocr_reuses_canonical_check_and_restores_environment": 2,
+          "test_invalid_manifest_rejected_before_native_imports": 11,
+          "test_current_bundle_flags_preserve_native_dependency_checks": 4,
+          "test_current_bundle_flags_reject_nonboolean_values_before_imports": 6,
+          "test_current_optional_flags_are_preserved_for_native_admission": 6,
+          "test_optional_flags_reject_non_boolean_values_before_loading": 12,
+          "test_legacy_manifest_without_additive_optional_fields_remains_supported": 1,
+          "test_exact_source_tree_identity_is_accepted_without_changing_manifest": 1,
+          "test_invalid_source_tree_is_rejected_before_native_loading": 6,
+          "test_two_launcher_spellings_cannot_disagree_before_loading": 2
+        },
+        "unresolved": [],
+        "total": 63,
+        "functions": 17,
+        "resolution": "Four literal NATIVE_MODULES entries in the same native_checks.py; exact existing parametrization unchanged."
+      },
+      "carr-library/tests/packaging/test_native_launcher_bundle.py": {
+        "counter": {
+          "test_exact_committed_sources_and_bom_receipt_return_only_admitted_bytes": 1,
+          "test_changed_or_incomplete_receipt_cannot_certify_a_native_launcher": 6,
+          "test_binary_changed_after_build_receipt_is_rejected": 1,
+          "test_unbound_source_is_not_a_releasable_native_input": 4,
+          "test_native_bundle_preflight_requires_bundled_python_before_any_publication": 1,
+          "test_installer_rejects_incomplete_or_unannounced_native_payload": 3,
+          "test_complete_native_inventory_verifies_and_detects_payload_changes": 2
+        },
+        "unresolved": [],
+        "total": 18,
+        "functions": 7
+      },
+      "carr-library/tests/packaging/test_native_launcher.py": {
+        "counter": {
+          "NativeLauncherAdmissionTests.test_exact_executable_and_evidence_snapshots_are_returned": 1,
+          "NativeLauncherAdmissionTests.test_different_current_source_is_rejected": 1,
+          "NativeLauncherAdmissionTests.test_changed_executable_is_not_certified_by_old_evidence": 1,
+          "NativeLauncherAdmissionTests.test_duplicate_json_fields_are_rejected": 1,
+          "NativeLauncherAdmissionTests.test_missing_or_unknown_source_fields_are_rejected": 1,
+          "NativeLauncherAdmissionTests.test_invalid_toolchain_claims_are_rejected": 1,
+          "NativeLauncherAdmissionTests.test_wrong_pe_subsystem_is_rejected": 1,
+          "NativeLauncherAdmissionTests.test_oversized_executable_and_report_are_rejected": 1,
+          "NativeLauncherAdmissionTests.test_actual_mutation_during_capture_is_rejected": 1,
+          "NativeLauncherAdmissionTests.test_directory_instead_of_native_executable_is_rejected": 1,
+          "NativeLauncherAdmissionTests.test_other_executable_name_is_rejected": 1,
+          "NativeLauncherBundleTests.test_launcher_and_evidence_must_be_supplied_together": 1,
+          "NativeLauncherBundleTests.test_native_launcher_requires_bundled_python": 1,
+          "NativeLauncherBundleTests.test_bundle_seals_both_exact_files_and_rejects_tampering": 1,
+          "NativeLauncherBundleTests.test_input_replacement_after_capture_cannot_change_sealed_bytes": 1,
+          "NativeLauncherBundleTests.test_existing_installation_is_preserved": 1,
+          "NativeLauncherBundleTests.test_unannounced_native_files_are_rejected": 1,
+          "NativeLauncherBundleTests.test_invalid_native_launcher_flag_is_rejected": 1,
+          "NativeLauncherBundleTests.test_announced_launcher_requires_complete_manifest_and_python": 1
+        },
+        "unresolved": [],
+        "total": 19,
+        "functions": 19
+      },
+      "carr-library/tests/packaging/test_source_wheel.py": {
+        "counter": {
+          "test_exact_historical_commit_verified_independently_of_checkout_head": 1,
+          "test_same_version_stale_wheel_cannot_be_labeled_as_new_commit": 1,
+          "test_required_runtime_file_cannot_be_omitted_with_updated_record": 2,
+          "test_modified_runtime_and_data_rejected_even_with_valid_record": 1,
+          "test_declared_documentation_and_license_cannot_be_omitted": 2,
+          "test_undeclared_payload_rejected_despite_complete_record": 4,
+          "test_path_alias_and_bytecode_rejected": 5,
+          "test_duplicate_zip_member_rejected": 1,
+          "test_zip_symlink_rejected": 1,
+          "test_record_must_be_complete_unique_and_correct": 3,
+          "test_commit_identity_must_resolve_exactly_and_locally": 3,
+          "test_metadata_identity_and_entry_points_are_bound_to_committed_project": 1,
+          "test_actual_sdist_builds_verified_wheel_and_keeps_ci_helpers_without_private_payloads": 1,
+          "test_development_version_matches_package_and_build_metadata": 1,
+          "test_development_sbom_relabels_only_root_identity_and_document_revision": 2,
+          "test_development_version_preserves_exact_runtime_input_pins": 3
+        },
+        "unresolved": [],
+        "total": 32,
+        "functions": 16
+      }
+    },
+    "declared_cases": 234,
+    "retained_existing_cases": 152,
+    "added_cases": 82
+  },
+  "dependencies": [
+    "Root dev3 pyproject/__init__ metadata and retained complete lock pins.",
+    "Native spelling backend JSON/license/source provenance in a0974f75e352c1eb103985cfd95e4b1787f9b5f0.",
+    "Existing current runtime/source-lock and owned audio process/preparer APIs.",
+    "Installer compatibility component 31fb0a2d7304c9712cb2630e112dd4e9717f0611 supplies the two typed installer layouts; historical O/A sources and versions remain historical."
+  ],
+  "limits": [
+    "No runtime, download, Windows native tests, packaging/build execution, rights approval or public binary publication.",
+    "All additions are an off-ref source component; current tests must execute on the composed dev3 successor."
+  ]
+}

@@ -41,13 +41,32 @@ def finish_observed(reporter, result, *, cancelled=False):
 
 
 def run_observed(reporter, operation, *, finalize=True):
-    """Bind one host reporter inside the actual existing worker thread."""
+    """Run once; an unavailable progress observer cannot gate domain work."""
+    binding = None
     try:
-        with reporter.bind():
-            result = operation()
+        candidate = reporter.bind()
+        candidate.__enter__()
+    except Exception:
+        pass
+    else:
+        binding = candidate
+    try:
+        result = operation()
     except BaseException as error:
-        fail_operation(reporter, error)
-        raise
+        if binding is not None:
+            try:
+                binding.__exit__(type(error), error, error.__traceback__)
+            except BaseException:
+                pass  # Preserve the original service/control exception.
+        try:
+            fail_operation(reporter, error)
+        finally:
+            raise
+    if binding is not None:
+        try:
+            binding.__exit__(None, None, None)
+        except Exception:
+            pass  # Returned work is never retried because an observer detached.
     if finalize:
         finish_observed(reporter, result)
     return result

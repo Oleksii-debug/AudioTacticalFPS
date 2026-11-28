@@ -8,6 +8,8 @@ import weakref
 
 from filelock import FileLock, Timeout, UnixFileLock, WindowsFileLock
 from ..audio.model_manifest import local_path as _asset_path
+from ..audio.jobs import checked_directory
+from ..audio.paths import filename_component
 from ._state import local_path, regular
 from .models import ResourceStateError
 
@@ -35,30 +37,50 @@ if hasattr(os, 'register_at_fork'):
     os.register_at_fork(before=_GUARD.acquire, after_in_parent=_GUARD.release, after_in_child=_after_fork)
 
 
-def _unheld_path(value):
-    """Check an ephemeral lock candidate before the native backend owns it.
+def _leaf_present(path):
+    """Only an absent leaf is benign; denied metadata must stop admission."""
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False
+    return True
 
-    The pinned Windows backend removes its lock file after releasing it. A
-    concurrent owner's ordinary release may therefore remove only the leaf
-    between validation calls. Missing parents, aliases and validation errors
-    still fail; the owned descriptor/path checks below remain strict.
+
+def _unheld_path(value):
+    """A released Windows lock may disappear before our native acquisition.
+
+    Absence of the unowned leaf is benign; a recreated leaf is revalidated.
+    Its existing parent and every present replacement still pass the normal
+    local-file checks. Repeated changes fail after bounded observations; the
+    acquired descriptor is compared with the path again before admission.
     """
-    # Resolving a Windows leaf that disappears between final-path probes can
-    # retain a device prefix. Validate the caller's original spelling, but do
-    # not promote that transient resolved spelling into path authority.
+    # Never normalize an explicitly supplied UNC/device/ADS namespace away.
+    # The raw spelling remains subject to the existing full asset guard.
     raw = os.fspath(value)
     _asset_path(raw, must_exist=False)
-    lexical = Path(raw).absolute()
-    parent = local_path(lexical.parent, exists=True)
-    path = parent / lexical.name
-    regular(parent, directory=True)
-    try:
-        regular(path)
-    except FileNotFoundError:
-        # Only the released leaf may vanish; never recreate or admit through
-        # a removed, redirected, inaccessible or non-directory parent.
-        regular(parent, directory=True)
-    return path
+    path = Path(raw).absolute()
+    filename_component(path.name)
+    for _ in range(3):
+        try:
+            # Windows realpath validates a stripped extended prefix with a
+            # second native lookup. A disappearing unowned leaf can keep that
+            # prefix, so resolve only its existing, fully checked parent.
+            parent = checked_directory(local_path(path.parent, exists=True))
+            regular(parent, directory=True)
+            checked = parent / path.name
+            if _leaf_present(checked):
+                regular(checked)
+            return checked
+        except FileNotFoundError:
+            parent = checked_directory(local_path(path.parent, exists=True))
+            regular(parent, directory=True)
+            checked = parent / path.name
+            if not _leaf_present(checked):
+                return checked
+            # Another contender recreated the unowned leaf. Revalidate its
+            # current type, aliases and parent instead of rethrowing an old
+            # missing-file observation or accepting an unchecked replacement.
+    raise ResourceStateError('A resource lock path kept changing before native acquisition.')
 
 
 class NativeLock:

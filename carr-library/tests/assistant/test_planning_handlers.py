@@ -139,9 +139,9 @@ def native_handlers(tmp_path, monkeypatch):
     monkeypatch.setattr(ProviderGateway, 'perform', synthetic_request)
     def ready(dialog, controls):
         e.controls = controls
-    def show(scenario):
+    def show(scenario, **options):
         e.scenario = scenario
-        assistant_dialog.show_assistant(e.frame, on_ready=ready)
+        assistant_dialog.show_assistant(e.frame, on_ready=ready, **options)
         return e
     e.show = show
     e.press = lambda name: e.controls[name].bindings[wx.EVT_BUTTON](None)
@@ -445,3 +445,35 @@ def test_silent_change_of_reviewed_goal_requires_fresh_preview(native_handlers):
         assert AssistantService(e.app).jobs() == () and e.app.workspaces() == ()
     native_handlers.show(scenario)
 
+
+
+def test_schedule_controls_retain_explicit_native_context_and_validation_cancellation(
+        native_handlers, monkeypatch):
+    e = native_handlers
+    parent, interactive, production = object(), object(), object()
+    goal = 'Покажи бібліотеки'
+    services = []
+    original_init = AssistantService.__init__
+    def capture(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+        services.append(self)
+    monkeypatch.setattr(AssistantService, '__init__', capture)
+    def scenario(e):
+        assert e.dialog.parent is parent
+        assert e.controls['instruction'].GetValue() == goal
+        service, = services
+        assert service.app is e.app and service.interactive is interactive
+        assert service.production is production
+        assert callable(service.validation_cancelled) and not service.validation_cancelled()
+        assert e.controls['transcription_profile'].GetSelection() == 0
+        assert e.controls['templates'].enabled and e.controls['schedules'].enabled
+        assert not e.controls['schedule'].enabled and not e.controls['disarm'].enabled
+        e.press('preview')
+        assert not e.controls['templates'].enabled and not e.controls['schedules'].enabled
+        e.finish()
+        assert e.controls['run'].enabled and e.controls['schedule'].enabled
+        assert e.controls['templates'].enabled and e.controls['schedules'].enabled
+        assert service.jobs() == () and e.app.workspaces() == ()
+    e.show(scenario, production=production, interactive=interactive, parent=parent, initial_goal=goal)
+    assert len(services) == 1 and services[0].validation_cancelled()
+    assert e.executor.shutdowns == [{'wait': False, 'cancel_futures': True}]

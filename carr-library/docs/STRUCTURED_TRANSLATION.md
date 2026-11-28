@@ -138,3 +138,16 @@ synthetic source text and synthetic transport replies. A successful synthetic
 run does not qualify real Google service availability, paid-account billing,
 linguistic quality, manual NVDA operation, or preservation of original visual
 document layout. Those claims are not emitted by the gate.
+
+
+## Explicit retained structure in the selected-text workspace
+
+The existing **Translate documents, chapters or batch** scope owner and its saved files remain unchanged. The selected-text translation workspace additionally offers **Choose documents or chapters**, **Preserve paragraph or Markdown structure**, and **Use editable selected text**. These are explicit source choices.
+
+The added structure record preserves document order, source ranges, paragraph boundaries and ATX heading levels. Markdown fence contents and literal markers remain exact local text and are excluded from provider requests. Other document layout is not reconstructed.
+
+Plain Basic/Advanced and `carr-translation-local-job/1` jobs retain their formats. Explicit structured Basic/Advanced work uses `carr-translation-job/3`; explicit structured local work uses `carr-translation-job/4`. Current receipt/ledger checks, uncertain-request refusals and old scope backup validators remain active.
+
+The CLI keeps `--workspace`, `--edition` and `--scope-mode`. Add `--selection FILE.json` for an ordered retained-source selection; use `--structured` or `--markdown` with an input text file for explicit structure. These flags do not silently change an older plain-text request. Preview hashes bind exact text, structure, language catalog, profile and budget. Queue requires the current preview; Run requires the exact saved job hash and separate endpoint permission.
+
+Original sources are revalidated before a structured job is committed and before each new request. Accepted output is durable before progress reporting. Source whitespace at chunk joins is reconstructed for exports without changing the original provider receipts or decoded ledger digests. Completed exports include structured JSON and bilingual HTML in addition to existing original/translation/narration/provenance files. Restored derivatives remain inspectable; restored queued jobs do not acquire remote authority.

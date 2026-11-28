@@ -78,3 +78,10 @@ Protocol references reviewed against the public upstream API:
 - https://docs.libretranslate.com/api/operations/languages/
 - https://docs.libretranslate.com/api/operations/translate/
 - Protocol donor: LibreTranslate v1.10.0, commit 29aea44cc80100401497fb62db813a3f3a504e84.
+
+
+## Explicit structured local jobs
+
+Plain local jobs remain `carr-translation-local-job/1`; existing scoped jobs continue through their current child owner. Selecting explicit document/paragraph/Markdown structure adds the separate `carr-translation-job/4` contract. Both require the selected loopback origin, zero remote reservation, no credentials and the current exact directional language inventory.
+
+The structured profile keeps literal code/markers local, preserves ordered source context, and adds structured derivative exports. It retains current decoded-output ledger binding and detection-mode checks. Historical content, a model name or a saved endpoint does not establish local runtime identity, offline egress or language quality.

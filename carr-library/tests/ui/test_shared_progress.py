@@ -447,5 +447,81 @@ class NotificationPlaybackTests(unittest.TestCase):
                         player.close()
 
 
+class ProgressObserverIsolationTests(unittest.TestCase):
+    def test_enter_failure_does_not_prevent_or_retry_service(self):
+        from carr_library.ui.progress_view import run_observed
+        reporter = ProgressHub().start('Observed operation')
+        calls, result = [], object()
+        class Binding:
+            def __enter__(self):
+                raise RuntimeError('Observer detached before binding.')
+            def __exit__(self, *args):
+                raise AssertionError('A failed enter must not be exited.')
+        reporter.bind = lambda: Binding()
+        self.assertIs(run_observed(reporter, lambda: (calls.append('run'), result)[1]), result)
+        self.assertEqual(calls, ['run'])
+        self.assertEqual(reporter.event.state, 'complete')
+
+    def test_exit_failure_after_success_preserves_exact_result(self):
+        from carr_library.ui.progress_view import run_observed
+        reporter = ProgressHub().start('Observed operation')
+        calls, result = [], object()
+        class Binding:
+            def __enter__(self):
+                calls.append('enter')
+            def __exit__(self, *args):
+                calls.append(('exit', args))
+                raise RuntimeError('Observer detached after work.')
+        reporter.bind = lambda: Binding()
+        self.assertIs(run_observed(reporter, lambda: (calls.append('run'), result)[1]), result)
+        self.assertEqual(calls, ['enter', 'run', ('exit', (None, None, None))])
+        self.assertEqual(reporter.event.state, 'complete')
+
+    def test_exit_failure_during_service_failure_preserves_exception(self):
+        from carr_library.ui.progress_view import run_observed
+        reporter = ProgressHub().start('Observed operation')
+        calls, original = [], ValueError('Actual service failure.')
+        class Binding:
+            def __enter__(self):
+                calls.append('enter')
+            def __exit__(self, kind, error, traceback):
+                calls.append('exit')
+                self_seen.append((kind, error, traceback))
+                raise RuntimeError('Independent observer failure.')
+        self_seen = []
+        reporter.bind = lambda: Binding()
+        def operation():
+            calls.append('run')
+            raise original
+        with self.assertRaises(ValueError) as observed:
+            run_observed(reporter, operation)
+        self.assertIs(observed.exception, original)
+        self.assertEqual(calls, ['enter', 'run', 'exit'])
+        self.assertEqual(self_seen[0][:2], (ValueError, original))
+        self.assertIsNotNone(self_seen[0][2])
+        self.assertEqual(reporter.event.state, 'failed')
+
+    def test_binding_cannot_suppress_service_control_exception(self):
+        from carr_library.ui.progress_view import run_observed
+        for kind in (KeyboardInterrupt, SystemExit):
+            with self.subTest(control=kind.__name__):
+                reporter = ProgressHub().start('Observed operation')
+                calls, original = [], kind('Actual control boundary.')
+                class Binding:
+                    def __enter__(self):
+                        calls.append('enter')
+                    def __exit__(self, *args):
+                        calls.append('exit')
+                        return True
+                reporter.bind = lambda: Binding()
+                def operation():
+                    calls.append('run')
+                    raise original
+                with self.assertRaises(kind) as observed:
+                    run_observed(reporter, operation)
+                self.assertIs(observed.exception, original)
+                self.assertEqual(calls, ['enter', 'run', 'exit'])
+
+
 if __name__ == '__main__':
     unittest.main()

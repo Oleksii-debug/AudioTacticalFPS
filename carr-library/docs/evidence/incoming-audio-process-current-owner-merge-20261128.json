@@ -1,0 +1,125 @@
+{
+  "schema": "carr-source-integration-evidence/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "component": "Incoming audio process boundaries through retained current owners",
+  "base_commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "base_tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2",
+  "incoming_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "dependencies": [
+    {
+      "commit": "0efac63b58548908bcece5a589f3d918b592e7f1",
+      "contract": "Current native process/cleanup compatibility closure and recording_process environment."
+    },
+    {
+      "commit": "08a7e264a0f9cb06007dc1718635605621872a9e",
+      "contract": "Latest retained Windows job accounting helper."
+    },
+    {
+      "commit": "33f181c9ab3ac2e61547242eff485c97c41aa0ff",
+      "contract": "Latest capture_process adapter43862062; its complete earlier APIs remain."
+    }
+  ],
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "before_87d1_blob": "d076e29af23e845fdeafd750be14f83af5ab79b3",
+      "after_blob": "57beac582bc87e9a81595dc4c3fe9dc5b207016c",
+      "sha256": "4b9fe0da4972083f3cd04250aea06d8df375ede4e34b78e4a3588ed597a29f3d"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "before_87d1_blob": "8d6de25b95df92be03b25955244aee6c16602963",
+      "after_blob": "8a8961dedfec9ed760cec3200bb4b1d8e6a22103",
+      "sha256": "1def34c0500448b59538f130455333b31636bf79233b3615461f6c670a0f12d6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "before_87d1_blob": null,
+      "after_blob": "6b010742dec50f801b1f37b86c5425d8e88d01b0",
+      "sha256": "65b5cdded46b315f9ddea401713b6eab2e24e6293734f6724aee6dfa85ba9242"
+    },
+    {
+      "path": "carr-library/tests/audio/test_ffmpeg_process_boundaries.py",
+      "before_87d1_blob": "7163c59d80daf6ad8cf89d72602012809081725a",
+      "after_blob": "73cad752fbd36f797df00b63f4e36560d42e149a",
+      "sha256": "f14277a51d363257fc04e587057d3fc7a51d22fd5a93e3425015b9906b227e75"
+    },
+    {
+      "path": "carr-library/tests/audio/test_local_voice_helper.py",
+      "before_87d1_blob": "85edae85f0de7f1fdce09d34f32be2e163edd9e7",
+      "after_blob": "165eabcc3f67c2ba4f671f10d47376cd3201383d",
+      "sha256": "b007fbeceedbd4bada12ea0032a8604bfab1a8841d665be346da98c02ee76af5"
+    },
+    {
+      "path": "carr-library/tests/audio/test_owned_audio_processes.py",
+      "before_87d1_blob": null,
+      "after_blob": "149fa9fc282e88e118b2e4972ad568fc56a6ca57",
+      "sha256": "3fe60a3c230d33e1e99836fcaa9cb6ae6ad946b7f7f3eeb9014d88ed58fa5fcb"
+    }
+  ],
+  "resolution": {
+    "ffmpeg": "Both codec rendering and version identity use the existing owned launcher/settlement bridge. Full family settlement precedes final 1MiB log checks/read; cancellation and outer resource/staging ownership remain. Version still has its 10-second bound; render lifetime remains with caller cancellation and admission.",
+    "speech": "Retain _start_process/_stop and current retry/held-stream owner. The private input file is opened read-only. After existing POSIX group termination, reuse ingest.worker._posix_group_quiescent for bounded exact-group confirmation; retain current Windows job accounting.",
+    "stream": "Current thread construction remains before native admission. Start failures remain within current try/finally settlement. Recheck cancellation, deadline and log budget after blocking reply retrieval and after final PCM. Existing reader/writer joins, retained-cleanup retries and all catalogue/protocol checks remain.",
+    "admission": "The compatibility start_owned_process boundary waits for an explicitly supplied AudioCleanupPending owner before borrowed streams unwind, then preserves the failure/interrupt.",
+    "environment": "Speech and FFmpeg share the current native_audio_environment copy/filter for ambient FFREPORT and SSLKEYLOGFILE; no new caller command or environment authority."
+  },
+  "preserved": [
+    "Entire completed-audio silence scanner and criteria/hashes",
+    "PCM16 allow_empty capture-part option",
+    "Native SAPI/explicit compatibility host and exact architecture admission",
+    "Dordiai availability/routes/current manifest checks",
+    "Punctuation and current voice control/cache/publication behavior",
+    "Current selected executable and outer held source/runtime inventories",
+    "All seven existing FFmpeg boundary cases and all existing helper case identities"
+  ],
+  "tests": {
+    "incoming_owned_processes": {
+      "incoming_blob": "7933c55f8e7240766e18ec2c5b803411648055d0",
+      "retained_cases": 27,
+      "added_cases": 6,
+      "total_cases": 33,
+      "function_counter": {
+        "test_process_liveness_probe_does_not_resurrect_a_reaped_child": 2,
+        "test_adapter_reaps_actual_descendant_after_its_leader_exits": 8,
+        "test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible": 1,
+        "test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock": 1,
+        "test_wait_defers_interrupt_until_the_retained_owner_is_quiescent": 2,
+        "test_stop_defers_its_initial_interrupt_before_unwinding_native_resources": 2,
+        "test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early": 1,
+        "test_stream_thread_admission_failure_reaps_actual_owned_child": 2,
+        "test_fast_codec_diagnostic_overflow_is_checked_after_actual_exit": 2,
+        "test_version_identity_keeps_combined_output_hash_and_failure_diagnostics": 1,
+        "test_ffmpeg_retains_error_tail_while_speech_errors_remain_redacted": 1,
+        "test_ffmpeg_duration_remains_owned_by_caller_cancellation": 1,
+        "test_first_cleanup_status_interrupt_still_settles_an_event_only_owner": 2,
+        "test_confirmed_family_cleanup_is_idempotent_without_resignalling_pid": 1,
+        "test_codec_final_log_limit_is_checked_after_family_settlement": 2,
+        "test_stream_final_reply_rechecks_cancellation_and_deadline": 4
+      },
+      "adaptations": [
+        "Use current engine _start_process/_stop and capture/ingestion settlement seams.",
+        "Thread construction failure correctly starts zero children because the current owner constructs threads before launch; start failure still settles the actual launched child.",
+        "Idempotence uses the actual current _carr_ingest_quiescent marker.",
+        "Injected startup pending cleanup targets the retained launcher, not a second Windows supervisor.",
+        "Publish the real descendant PID record with a closed temporary file plus atomic rename, so cancellation cannot observe a partial ready marker."
+      ]
+    },
+    "ffmpeg_boundaries": {
+      "cases": 7,
+      "all_function_and_param_identities_retained": true,
+      "fixture_change": "Redirect at ffmpeg.start_owned_process and settle the actual family in fixture cleanup."
+    },
+    "local_voice_helper": {
+      "all_counts_and_assertions_retained": true,
+      "fixture_change": "Its temporary-file observer also passes through the real TemporaryDirectory used by the read-only stdin source."
+    },
+    "execution": "NOT_RUN"
+  },
+  "limits": [
+    "Actual child fixtures are synthetic Python workers, not voice-model, physical-device or FFmpeg quality qualification.",
+    "No current or incoming historical PASS transfers to this source.",
+    "No alternate native owner or implementation of process-group discovery is introduced; the existing finite ingestion proof is reused.",
+    "No workflow, gate, ref or runtime lock is changed."
+  ]
+}

@@ -1,8 +1,10 @@
 """Selected local media through the existing owned FFmpeg process boundary.
 
-No ffprobe, PATH discovery, URL, playlist, shell argument, or imported runtime
-setting is accepted. The reviewed demuxer and one explicit audio stream are
-fixed before decoding. Completed output is decoded again before publication.
+The existing selected-stream PCM helpers do not use ffprobe, PATH discovery,
+URLs, playlists or imported runtime settings. The separate prepared-media
+service below exposes the explicit FFmpeg/FFprobe review workflow without
+changing those low-level helpers. Every completed output is verified before
+publication.
 """
 from contextlib import contextmanager
 from dataclasses import asdict
@@ -255,3 +257,8 @@ def verify_encoded(path, scratch, *, ffmpeg, preset, cancelled=lambda: False):
                   'sample_rate': info.rate, 'channels': info.channels, 'frames': info.frames}
     scratch.unlink()
     return result
+
+
+# Prepared-media callers share these public names while the existing selected
+# PCM/audio-batch helpers above retain their original contracts.
+from .media_service import MediaConversionService, read_definition, verified_results

@@ -1,0 +1,294 @@
+{
+  "schema": "carr-canonical-capture-ownership-test-composition/1",
+  "status": "SOURCE_REVIEW_REQUIRED_NOT_EXECUTED",
+  "parent_commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "parent_tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2",
+  "incoming_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "incoming_test": {
+    "path": "carr-library/tests/audio/test_capture_ownership.py",
+    "git_blob": "29ce8bc044523aff5f03ada0336031af207975fd",
+    "sha256": "c737c53c763a10b0521a2f1637d7b12bb933a7b1a6e358e64c4317b5e3a25af5",
+    "declared_cases": 31,
+    "declared_functions": 18
+  },
+  "changed_paths": [
+    "carr-library/tests/audio/test_capture_ownership.py",
+    "carr-library/docs/evidence/canonical-capture-ownership-test-composition-20261128.json"
+  ],
+  "product_changes": false,
+  "dependency_source_bindings": [
+    {
+      "commit": "0efac63b58548908bcece5a589f3d918b592e7f1",
+      "path": "carr-library/src/carr_library/audio/cleanup.py",
+      "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7",
+      "sha256": "e9d874347b6ac392fcf45630bae3e37b1e65b2f31eb375a832a4a7ddc5b14ab1"
+    },
+    {
+      "commit": "0efac63b58548908bcece5a589f3d918b592e7f1",
+      "path": "carr-library/src/carr_library/audio/recording_process.py",
+      "git_blob": "356ec9ba8362173e11a04647329c0386ced49ad9",
+      "sha256": "00662b35ac627ee0e8c782341087935225bf4858f6b5d8eedca27c15c9ea1732"
+    },
+    {
+      "commit": "0efac63b58548908bcece5a589f3d918b592e7f1",
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "git_blob": "b91f27657b6d6bfbe88919297364505f5cee53d7",
+      "sha256": "f2abfa53fea0c69ecbf628e84c6dbeeaa92e3bca1e2a246cc05404b0d805a736"
+    },
+    {
+      "commit": "08a7e264a0f9cb06007dc1718635605621872a9e",
+      "path": "carr-library/src/carr_library/audio/windows_process.py",
+      "git_blob": "487d73bed9e2c691dc7cc6980a2fb9ef2b6a4959",
+      "sha256": "bdc3a9cf81890f8c1173cf658147d7a545b9985e6739b03c0dc0e6cff8733e58"
+    },
+    {
+      "commit": "08a7e264a0f9cb06007dc1718635605621872a9e",
+      "path": "carr-library/tests/audio/test_native_process_compatibility.py",
+      "git_blob": "c97ee1d565ee56dbbf7e232bca9cef5a67da7697",
+      "sha256": "23867793ba9c12ac4014c6d23c36287bc915771dba393c18e66cd135543203ae"
+    },
+    {
+      "commit": "2e3f83428571d9124cda085e4d17ef7677dbe86d",
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "git_blob": "6b010742dec50f801b1f37b86c5425d8e88d01b0",
+      "sha256": "65b5cdded46b315f9ddea401713b6eab2e24e6293734f6724aee6dfa85ba9242"
+    },
+    {
+      "commit": "2e3f83428571d9124cda085e4d17ef7677dbe86d",
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "git_blob": "8a8961dedfec9ed760cec3200bb4b1d8e6a22103",
+      "sha256": "1def34c0500448b59538f130455333b31636bf79233b3615461f6c670a0f12d6"
+    },
+    {
+      "commit": "8cc65de6149fcbaa8aa0d9179580c9b3f9b5e5ea",
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "git_blob": "22ea65b3ed5b6c218cd660d15b78e90aa05de338",
+      "sha256": "5a2e3ef34402492fac63512cc4de65cbd48a9cef3015978de0f52d8f5f0b16ef"
+    }
+  ],
+  "public_contracts": {
+    "declared_cases": 18,
+    "functions": 13,
+    "case_counts": {
+      "test_real_owned_stop_delivers_only_fixed_quit_command": 1,
+      "test_explicit_diagnostic_exit_preserves_exit_code_and_does_not_bypass_budget": 1,
+      "test_ambient_ffreport_is_removed_without_mutating_selected_environment": 1,
+      "test_runner_retains_failed_cleanup_and_delivers_quiescence_callback": 1,
+      "test_retained_state_lock_releases_only_after_cross_thread_quiescence": 1,
+      "test_cleanup_callbacks_do_not_erase_quiescence_or_skip_other_callbacks": 1,
+      "test_reader_thread_admission_failure_still_reaps_actual_child": 2,
+      "test_both_ambient_diagnostic_writers_are_removed_without_mutating_environment": 1,
+      "test_shared_owner_discard_mode_requires_no_drain_thread_on_windows": 1,
+      "test_shared_owner_rejects_implicit_or_unowned_standard_handles": 5,
+      "test_explicit_streams_keep_caller_ownership_and_require_readonly_input": 1,
+      "test_native_shared_owner_uses_only_explicit_caller_streams": 1,
+      "test_shared_owner_never_combines_interactive_and_file_input": 1
+    },
+    "unchanged_function_bodies": [
+      "test_real_owned_stop_delivers_only_fixed_quit_command",
+      "test_explicit_diagnostic_exit_preserves_exit_code_and_does_not_bypass_budget",
+      "test_ambient_ffreport_is_removed_without_mutating_selected_environment",
+      "test_retained_state_lock_releases_only_after_cross_thread_quiescence",
+      "test_cleanup_callbacks_do_not_erase_quiescence_or_skip_other_callbacks",
+      "test_both_ambient_diagnostic_writers_are_removed_without_mutating_environment",
+      "test_shared_owner_discard_mode_requires_no_drain_thread_on_windows",
+      "test_shared_owner_rejects_implicit_or_unowned_standard_handles",
+      "test_explicit_streams_keep_caller_ownership_and_require_readonly_input",
+      "test_native_shared_owner_uses_only_explicit_caller_streams",
+      "test_shared_owner_never_combines_interactive_and_file_input"
+    ],
+    "adapted_functions": [
+      "test_runner_retains_failed_cleanup_and_delivers_quiescence_callback",
+      "test_reader_thread_admission_failure_still_reaps_actual_child"
+    ],
+    "adaptations": [
+      "The pending-cleanup injection targets recording_process._stop_owned, the exact runner's current cleanup seam, on both operating systems.",
+      "The existing background CleanupOwner retry and early/late callback assertions remain. Fixture finally calls the existing wait_for_cleanup before releasing the monkeypatch.",
+      "The two reader-admission cases wrap recording_process._start_process and recording_process.threading.Thread. They retain the real launched child and original exit/closed-pipe assertions."
+    ]
+  },
+  "current_owner_additions": {
+    "declared_cases": 6,
+    "functions": 3,
+    "case_counts": {
+      "test_current_owner_failure_retains_job_and_pipes_until_explicit_retry": 4,
+      "test_current_owner_observes_late_descendants_without_pid_discovery": 1,
+      "test_current_owner_accounting_timeout_retains_exact_job_for_retry": 1
+    },
+    "synthetic_api_boundary": "New fault models call the actual current JobProcess.close and windows_process.settle_job. They provide only the retained job's native API, real ctypes accounting layout, bounded stdlib wait and owned pipe objects. They do not run a native kernel or launch a process.",
+    "preserved_invariants": [
+      "same retained job handle on failure and retry",
+      "owned pipes remain open until confirmed settlement",
+      "bounded leader wait before job accounting",
+      "changing descendant accounting cannot authorize early close",
+      "job accounting deadline preserves native ownership",
+      "OpenProcess/IsProcessInJob/TerminateProcess are forbidden",
+      "successful close is idempotent"
+    ]
+  },
+  "incoming_private_cases": {
+    "declared_cases": 13,
+    "case_dispositions": [
+      {
+        "incoming_case": "test_failed_native_cleanup_keeps_unconfirmed_job_handle[query]",
+        "current_cases": [
+          "tests/audio/test_native_process_compatibility.py::test_shared_job_failure_retains_native_handle_for_same_owner[query]",
+          "tests/audio/test_native_process_compatibility.py::test_active_job_query_failure_preserves_handle_and_never_implies_quiescence"
+        ],
+        "disposition": "Same current job remains open after an unsuccessful accounting query."
+      },
+      {
+        "incoming_case": "test_failed_native_cleanup_keeps_unconfirmed_job_handle[terminate]",
+        "current_cases": [
+          "tests/audio/test_capture_ownership.py::test_current_owner_failure_retains_job_and_pipes_until_explicit_retry[terminate]"
+        ],
+        "disposition": "The current whole-job termination failure preserves that exact job and all owned streams until an explicit successful retry."
+      },
+      {
+        "incoming_case": "test_failed_native_cleanup_keeps_unconfirmed_job_handle[wait]",
+        "current_cases": [
+          "tests/audio/test_capture_ownership.py::test_current_owner_failure_retains_job_and_pipes_until_explicit_retry[wait-timeout]"
+        ],
+        "disposition": "The current retained leader wait remains bounded and its timeout cannot close the job or streams."
+      },
+      {
+        "incoming_case": "test_failed_native_cleanup_keeps_unconfirmed_job_handle[exit-code]",
+        "current_cases": [
+          "tests/audio/test_capture_ownership.py::test_current_owner_failure_retains_job_and_pipes_until_explicit_retry[wait-error]"
+        ],
+        "disposition": "The stdlib-owned wait is authoritative. Its error remains observable; no separate GetExitCodeProcess implementation is reintroduced."
+      },
+      {
+        "incoming_case": "test_failed_native_cleanup_keeps_unconfirmed_job_handle[close-root]",
+        "current_cases": [
+          "tests/audio/test_capture_ownership.py::test_current_owner_failure_retains_job_and_pipes_until_explicit_retry[close-leader]"
+        ],
+        "disposition": "Leader-handle close refusal retains the family job and owned streams until retry."
+      },
+      {
+        "incoming_case": "test_failed_native_cleanup_keeps_unconfirmed_job_handle[close-job]",
+        "current_cases": [
+          "tests/audio/test_native_process_compatibility.py::test_shared_job_failure_retains_native_handle_for_same_owner[close]"
+        ],
+        "disposition": "Current whole-job CloseHandle refusal retains the same native job handle."
+      },
+      {
+        "incoming_case": "test_failed_native_cleanup_keeps_unconfirmed_job_handle[close-member]",
+        "current_cases": [
+          "tests/audio/test_native_process_compatibility.py::test_shared_job_settlement_waits_for_descendants_before_handle_close",
+          "tests/audio/test_capture_ownership.py::test_current_owner_observes_late_descendants_without_pid_discovery"
+        ],
+        "disposition": "The current owner has no individually opened descendant handles. Its global job remains open until current accounting is zero; an alternate member-close implementation is not added."
+      },
+      {
+        "incoming_case": "test_job_cleanup_waits_for_signaled_handles_and_recaptures_a_late_child",
+        "current_cases": [
+          "tests/audio/test_capture_ownership.py::test_current_owner_observes_late_descendants_without_pid_discovery"
+        ],
+        "disposition": "Synthetic current-job accounting changes 1 to 2 to 0 while the exact job stays retained; close occurs only after zero. This is not a claim of independently waiting each descendant's process handle."
+      },
+      {
+        "incoming_case": "test_job_cleanup_never_terminates_a_recycled_pid_outside_its_private_job",
+        "current_cases": [
+          "tests/audio/test_capture_ownership.py::test_current_owner_observes_late_descendants_without_pid_discovery",
+          "tests/audio/test_native_process_compatibility.py::test_active_job_query_refuses_an_owner_replaced_during_observation"
+        ],
+        "disposition": "PID discovery, membership lookup and PID termination are forbidden sentinels. The current native job remains the only authority."
+      },
+      {
+        "incoming_case": "test_exit_racing_termination_still_requires_a_bounded_signaled_handle[signaled]",
+        "current_cases": [
+          "tests/audio/test_capture_ownership.py::test_current_owner_observes_late_descendants_without_pid_discovery",
+          "tests/audio/test_capture_ownership.py::test_current_owner_failure_retains_job_and_pipes_until_explicit_retry[terminate]"
+        ],
+        "disposition": "The current job path requires a successful bounded stdlib leader wait and zero job accounting. A failed job-termination call refuses safely and can be retried; no equivalence to the removed per-member termination race is claimed."
+      },
+      {
+        "incoming_case": "test_exit_racing_termination_still_requires_a_bounded_signaled_handle[timeout]",
+        "current_cases": [
+          "tests/audio/test_capture_ownership.py::test_current_owner_failure_retains_job_and_pipes_until_explicit_retry[wait-timeout]",
+          "tests/audio/test_capture_ownership.py::test_current_owner_accounting_timeout_retains_exact_job_for_retry"
+        ],
+        "disposition": "Both the leader-wait timeout and a still-active job at the accounting deadline retain current ownership."
+      },
+      {
+        "incoming_case": "test_exit_racing_termination_still_requires_a_bounded_signaled_handle[failed]",
+        "current_cases": [
+          "tests/audio/test_capture_ownership.py::test_current_owner_failure_retains_job_and_pipes_until_explicit_retry[wait-error]"
+        ],
+        "disposition": "A failed current wait does not turn into quiescence or release any owned pipe/job."
+      },
+      {
+        "incoming_case": "test_owned_handle_survives_accounting_removal_and_a_timed_out_wait",
+        "current_cases": [
+          "tests/audio/test_capture_ownership.py::test_current_owner_failure_retains_job_and_pipes_until_explicit_retry[wait-timeout]",
+          "tests/audio/test_capture_ownership.py::test_current_owner_accounting_timeout_retains_exact_job_for_retry"
+        ],
+        "disposition": "The current owner cannot reach accounting/close before the retained leader wait succeeds and preserves the exact job across an accounting timeout. Removed per-member inventory is not emulated."
+      }
+    ],
+    "limitation": "The retired private _ProcessInfo/_members/PID-enumeration implementation is not part of the composed application. Its raw per-member API identities are explicitly replaced by the current-owner predicates above, not silently counted as executed or retained verbatim."
+  },
+  "retained_compatibility_module": {
+    "path": "carr-library/tests/audio/test_native_process_compatibility.py",
+    "git_blob": "c97ee1d565ee56dbbf7e232bca9cef5a67da7697",
+    "declared_cases": 20,
+    "changed": false,
+    "case_counts": {
+      "test_capture_compatibility_reuses_current_public_errors_and_runner": 1,
+      "test_start_compatibility_uses_one_existing_launcher": 2,
+      "test_start_compatibility_rejects_invalid_launch_before_owner": 5,
+      "test_explicit_regular_streams_stay_caller_owned": 1,
+      "test_installer_helper_closure_imports_without_application": 1,
+      "test_shared_job_settlement_waits_for_descendants_before_handle_close": 1,
+      "test_shared_job_failure_retains_native_handle_for_same_owner": 2,
+      "test_capture_windows_settlement_delegates_to_shared_owner": 1,
+      "test_compatibility_close_releases_only_owned_pipes_after_settlement": 1,
+      "test_active_job_count_borrows_exact_native_owner_without_termination": 1,
+      "test_active_job_count_refuses_missing_native_ownership": 2,
+      "test_active_job_query_failure_preserves_handle_and_never_implies_quiescence": 1,
+      "test_active_job_query_refuses_an_owner_replaced_during_observation": 1
+    }
+  },
+  "current_test": {
+    "path": "carr-library/tests/audio/test_capture_ownership.py",
+    "sha256": "568140753f521944bd6a5d791434aff6a1fcd4d11eb16de06db50648a8675018",
+    "declared_cases": 24,
+    "declared_functions": 16,
+    "case_counts": {
+      "test_real_owned_stop_delivers_only_fixed_quit_command": 1,
+      "test_explicit_diagnostic_exit_preserves_exit_code_and_does_not_bypass_budget": 1,
+      "test_ambient_ffreport_is_removed_without_mutating_selected_environment": 1,
+      "test_runner_retains_failed_cleanup_and_delivers_quiescence_callback": 1,
+      "test_retained_state_lock_releases_only_after_cross_thread_quiescence": 1,
+      "test_cleanup_callbacks_do_not_erase_quiescence_or_skip_other_callbacks": 1,
+      "test_reader_thread_admission_failure_still_reaps_actual_child": 2,
+      "test_both_ambient_diagnostic_writers_are_removed_without_mutating_environment": 1,
+      "test_shared_owner_discard_mode_requires_no_drain_thread_on_windows": 1,
+      "test_shared_owner_rejects_implicit_or_unowned_standard_handles": 5,
+      "test_explicit_streams_keep_caller_ownership_and_require_readonly_input": 1,
+      "test_native_shared_owner_uses_only_explicit_caller_streams": 1,
+      "test_shared_owner_never_combines_interactive_and_file_input": 1,
+      "test_current_owner_failure_retains_job_and_pipes_until_explicit_retry": 4,
+      "test_current_owner_observes_late_descendants_without_pid_discovery": 1,
+      "test_current_owner_accounting_timeout_retains_exact_job_for_retry": 1
+    }
+  },
+  "scope": {
+    "source_only": true,
+    "python_syntax": "NOT_RUN",
+    "pytest_collection": "NOT_RUN",
+    "portable_runtime": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "existing_refs_changed": false,
+    "application_qualification": "NOT_RUN"
+  },
+  "verification": {
+    "static_declared_counts": true,
+    "all_18_public_case_identities_retained": true,
+    "only_two_public_function_bodies_adapted": true,
+    "all_13_incoming_private_case_dispositions_present": true,
+    "old_parent_paths_unchanged": true,
+    "note": "These are source and GitData readback assertions, not pytest collection or execution."
+  }
+}

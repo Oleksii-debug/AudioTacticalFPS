@@ -53,15 +53,17 @@ def load_request(root, request_id):
             or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
         raise ValueError('Invalid import request file.')
     record = json.loads(path.read_text(encoding='utf-8'))
-    if (not isinstance(record, dict) or type(record.get('version')) is not int or record['version'] not in (1, 2)
+    if (not isinstance(record, dict) or type(record.get('version')) is not int or record['version'] not in (1, 2, 3)
             or record.get('request_id') != request_id
             or record.get('data_dir') != str(Path(root).resolve())):
         raise ValueError('Import request identity changed.')
-    if record['version'] == 2:
-        from .streamed_text import profile_from_value
-        profile_from_value(record.get('source_profile'))
+    if record['version'] >= 2:
+        from .source_profiles import is_large, profile_from_value
+        profile = profile_from_value(record.get('source_profile'))
+        if is_large(profile) != (record['version'] == 3):
+            raise ValueError('Import source profile version changed.')
         if 'pdf_max_bytes' in record:
-            raise ValueError('Streamed text cannot acquire a PDF byte allowance.')
+            raise ValueError('An explicit source profile cannot acquire a legacy PDF byte allowance.')
     elif 'source_profile' in record:
         raise ValueError('Legacy import cannot acquire a streamed source profile.')
     return record
@@ -107,7 +109,7 @@ def _request_identity(record):
         'metadata', 'config', 'expected_manifest')}
     if 'pdf_max_bytes' in record:
         result['pdf_max_bytes'] = record['pdf_max_bytes']
-    if record['version'] == 2:
+    if record['version'] >= 2:
         result['source_profile'] = record['source_profile']
     return result
 
@@ -130,10 +132,14 @@ def _publication_state(db, record, revision, *, allow_superseded=False):
                      (revision,)).fetchone()
     if row is None:
         return None
-    if record['version'] == 2:
-        from .streamed_text import profile_from_value
-        if row[3] != canonical(profile_from_value(record['source_profile']).configuration()):
-            raise ValueError('Streamed publication configuration changed.')
+    if record['version'] >= 2:
+        from .source_profiles import profile_from_value
+        from .source_profiles import profile_from_config, PdfProfile
+        profile = profile_from_value(record['source_profile'])
+        if profile_from_config(row[3]) != profile:
+            raise ValueError('File-backed publication configuration changed.')
+        if isinstance(profile, PdfProfile) and json.loads(row[3])['config'] != record['config']:
+            raise ValueError('File-backed PDF publication settings changed.')
     active = db.execute('SELECT revision FROM active WHERE workspace=? AND edition=?',
                         (workspace, metadata['edition_id'])).fetchone()
     historical = active is not None and active[0] != revision and allow_superseded
@@ -328,9 +334,7 @@ class RuntimeBoundIngest(Ingest):
         review = self.reviews.get(str(physical))
         if review is None:
             return False
-        from ..catalog.streaming_pdf import FileAsset
-        review_digest = (self.review_asset.digest if isinstance(self.review_asset, FileAsset) else
-                         sha256(self.review_asset).hexdigest() if isinstance(self.review_asset, bytes) else None)
+        review_digest = self._review_digest()
         if (record.get('status') != 'review_required' or not record.get('raw_text', '').strip()
                 or type(physical) is not int or review_digest is None
                 or not isinstance(review, dict)
@@ -342,12 +346,20 @@ class RuntimeBoundIngest(Ingest):
                 or not isinstance(review.get('reviewer'), str) or not review['reviewer'].strip()):
             raise ValueError('Reviewed checkpoint identity differs from the extracted source.')
         if physical not in self.validated_reviews:
-            from ..citations.pdf_review_attestation import render_fingerprint
-            renderer, fingerprint = render_fingerprint(self.review_asset, physical)
+            renderer, fingerprint = self._render_review(physical)
             if review.get('renderer') != renderer or review.get('render_sha256') != fingerprint:
                 raise ValueError('Reviewed PDF page rendering changed.')
             self.validated_reviews[physical] = dict(review)
         return True
+
+    def _review_digest(self):
+        from ..catalog.streaming_pdf import FileAsset
+        return (self.review_asset.digest if isinstance(self.review_asset, FileAsset) else
+                sha256(self.review_asset).hexdigest() if isinstance(self.review_asset, bytes) else None)
+
+    def _render_review(self, physical):
+        from ..citations.pdf_review_attestation import render_fingerprint
+        return render_fingerprint(self.review_asset, physical)
 
     def retry(self, workspace, job):
         # Approved quarantine keeps the exact original checkpoint; ordinary
@@ -404,7 +416,11 @@ def load_reviews(root, request_id):
     return result
 
 
-def _pending_review(root, workspace, request_id):
+def _pending_review(root, workspace, request_id, *, cancelled=lambda: False):
+    from .streamed_text import check_cancelled
+    if not callable(cancelled):
+        raise ValueError('A review cancellation callback is required.')
+    check_cancelled(cancelled)
     request = load_request(root, request_id)
     if request.get('workspace') != workspace:
         raise ValueError('Import request belongs to another library.')
@@ -421,9 +437,11 @@ def _pending_review(root, workspace, request_id):
             raise ValueError('Import review job identity changed.')
         if job['state'] != 'quarantined':
             return None
-        row = db.execute('SELECT ordinal,payload,digest FROM checkpoint WHERE job=? '
-                         'ORDER BY ordinal DESC LIMIT 1', (job['id'],)).fetchone()
-        if row is None or sha256(row['payload'].encode('utf-8')).hexdigest() != row['digest']:
+        row = db.execute('SELECT ordinal,CASE WHEN length(CAST(payload AS BLOB))<=? '
+                         'THEN payload ELSE NULL END AS payload,digest FROM checkpoint WHERE job=? '
+                         'ORDER BY ordinal DESC LIMIT 1', (16 * 1024**2, job['id'])).fetchone()
+        if (row is None or not isinstance(row['payload'], str)
+                or sha256(row['payload'].encode('utf-8')).hexdigest() != row['digest']):
             raise ValueError('Import review checkpoint integrity failed.')
         record = json.loads(row['payload'])
         if (canonical(record) != row['payload'] or record.get('status') != 'review_required'
@@ -433,11 +451,19 @@ def _pending_review(root, workspace, request_id):
                 or not isinstance(record.get('raw_text'), str) or not record['raw_text'].strip()):
             raise ValueError('No intact extracted PDF text is available for review.')
         from .retained_assets import RetainedAssets
-        from ..catalog.streaming_pdf import FileAsset, snapshot_original
-        path = RetainedAssets(Path(root) / 'originals').resolve(job['asset'])
-        original = snapshot_original(path.parent, path.name)
-        data = original if isinstance(original, FileAsset) else original.data
-        renderer, fingerprint = isolated_render_fingerprint(data, row['ordinal'])
+        from .source_profiles import profile_from_config, PdfProfile
+        profile = profile_from_config(job['config'])
+        if isinstance(profile, PdfProfile):
+            path = RetainedAssets(Path(root) / 'originals').resolve(job['asset'], profile=profile, cancelled=cancelled)
+            renderer, fingerprint = isolated_render_file_fingerprint(path, row['ordinal'], profile,
+                                                                    expected_digest=job['asset'], cancelled=cancelled)
+        else:
+            from ..catalog.streaming_pdf import FileAsset, snapshot_original
+            path = RetainedAssets(Path(root) / 'originals').resolve(job['asset'], cancelled=cancelled)
+            original = snapshot_original(path.parent, path.name, cancelled=cancelled)
+            data = original if isinstance(original, FileAsset) else original.data
+            renderer, fingerprint = isolated_render_fingerprint(data, row['ordinal'], cancelled=cancelled)
+        check_cancelled(cancelled)
         binding = dict(request_id=request_id, workspace=workspace, job=job['id'], edition=job['edition'],
                        asset_sha256=job['asset'], physical=row['ordinal'],
                        raw_sha256=sha256(record['raw_text'].encode('utf-8')).hexdigest(),
@@ -447,19 +473,20 @@ def _pending_review(root, workspace, request_id):
                     checksum=sha256(canonical(binding).encode('utf-8')).hexdigest())
 
 
-def pending_review(root, workspace, request_id):
+def pending_review(root, workspace, request_id, *, cancelled=lambda: False):
     with request_lock(root, request_id):
-        return _pending_review(root, workspace, request_id)
+        return _pending_review(root, workspace, request_id, cancelled=cancelled)
 
 
-def confirm_review(root, workspace, request_id, reviewer, *, confirmed, expected_checksum):
+def confirm_review(root, workspace, request_id, reviewer, *, confirmed, expected_checksum,
+                   cancelled=lambda: False):
     if confirmed is not True:
         raise ValueError('Independent comparison with the original PDF page must be confirmed.')
     if (not isinstance(reviewer, str) or not reviewer.strip() or len(reviewer) > 512
             or '\x00' in reviewer):
         raise ValueError('Enter the reviewer identity.')
     with request_lock(root, request_id):
-        current = _pending_review(root, workspace, request_id)
+        current = _pending_review(root, workspace, request_id, cancelled=cancelled)
         if current is None or current['checksum'] != expected_checksum:
             raise ValueError('The displayed review changed; reopen the pending page.')
         approval = {key: value for key, value in current.items()
@@ -480,12 +507,13 @@ def confirm_review(root, workspace, request_id, reviewer, *, confirmed, expected
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
+            from .streamed_text import check_cancelled
+            check_cancelled(cancelled)
             os.replace(temporary, path)
         finally:
             temporary.unlink(missing_ok=True)
         return dict(request_id=request_id, physical=current['physical'], state='reviewed',
                     checksum=current['checksum'])
-
 
 def _posix_group_quiescent(group):
     """Confirm no live member remains; Linux zombies cannot retain writers.
@@ -580,11 +608,11 @@ def _request_record(root, workspace, source, metadata, config, request_id, expec
                   metadata=metadata, config=asdict(config), state='pending')
     profile = None
     if source_profile is not None:
-        from .streamed_text import profile_from_value
+        from .source_profiles import is_large, profile_from_value
         profile = profile_from_value(source_profile)
-        if Path(source).suffix.casefold() != '.txt' or pdf_max_bytes is not None:
-            raise ValueError('Streamed text requests require .txt and an independent byte allowance.')
-        record.update(version=2, source_profile=profile.to_dict())
+        if Path(source).suffix.casefold() != profile.suffix or pdf_max_bytes is not None:
+            raise ValueError('The explicit source profile requires its own suffix and byte allowance.')
+        record.update(version=3 if is_large(profile) else 2, source_profile=profile.to_dict())
     from ..catalog.streaming_pdf import MAX_PDF_BYTES, pdf_budget, valid_original_size
     if pdf_max_bytes is not None:
         record['pdf_max_bytes'] = pdf_budget(pdf_max_bytes)
@@ -598,7 +626,7 @@ def _request_record(root, workspace, source, metadata, config, request_id, expec
                 or (profile is None and not valid_original_size(
                     expected_manifest['mime'], expected_manifest['size'],
                     pdf_max_bytes=record.get('pdf_max_bytes', MAX_PDF_BYTES)))
-                or (profile is not None and (expected_manifest['mime'] != 'text/plain'
+                or (profile is not None and (expected_manifest['mime'] != profile.mime
                     or not 0 < expected_manifest['size'] <= profile.maximum_bytes))):
             raise ValueError('Invalid planned source manifest.')
         record['expected_manifest'] = dict(expected_manifest)
@@ -655,12 +683,11 @@ def _published_after_stop(app, initial, attempt_id):
 def _run_request(root, workspace, source, metadata, config, *, cancelled,
                  timeout, request_id, new, broker=None, pdf_max_bytes=None, source_profile=None):
     if (not callable(cancelled) or type(timeout) not in (int, float)
-            or not math.isfinite(timeout) or not 0.1 <= timeout <= 600):
-        raise ValueError('Import timeout must be between 0.1 and 600 seconds.')
+            or not math.isfinite(timeout) or not 0.1 <= timeout <= 7200):
+        raise ValueError('Import timeout must fit the selected finite source profile.')
     if new:
         record = _request_record(root, workspace, source, metadata, config, request_id,
                                  pdf_max_bytes=pdf_max_bytes, source_profile=source_profile)
-        _store(root, request_id, record, create=True)
     else:
         record = load_request(root, request_id)
         if record.get('workspace') != workspace:
@@ -668,11 +695,18 @@ def _run_request(root, workspace, source, metadata, config, *, cancelled,
         if pdf_max_bytes is not None and record.get('pdf_max_bytes') != pdf_max_bytes:
             raise ValueError('Import PDF byte budget changed; prepare a new request.')
         if source_profile is not None:
-            from .streamed_text import profile_from_value
+            from .source_profiles import profile_from_value
             if record.get('source_profile') != profile_from_value(source_profile).to_dict():
                 raise ValueError('Import source profile changed; prepare a new request.')
-        if record.get('state') == 'complete' and isinstance(record.get('result'), dict):
-            return dict(record['result'], request_id=request_id, isolated=True)
+    from .source_profiles import profile_from_value
+    maximum_timeout = (profile_from_value(record['source_profile']).maximum_timeout
+                       if record['version'] >= 2 else 600)
+    if timeout > maximum_timeout:
+        raise ValueError('Import timeout exceeds its selected finite source profile.')
+    if new:
+        _store(root, request_id, record, create=True)
+    elif record.get('state') == 'complete' and isinstance(record.get('result'), dict):
+        return dict(record['result'], request_id=request_id, isolated=True)
     from ..audio.jobs import checked_directory
     from ..operations import ResourceBroker, ResourceCancelled, ResourceStateError
     from ..operations.admission import document_request
@@ -698,8 +732,8 @@ def _run_request(root, workspace, source, metadata, config, *, cancelled,
         from ..catalog.streaming_pdf import MAX_PDF_BYTES, valid_original_size
         from ..audio.jobs import regular_file
         profile = None
-        if record['version'] == 2:
-            from .streamed_text import profile_from_value
+        if record['version'] >= 2:
+            from .source_profiles import profile_from_value
             profile = profile_from_value(record['source_profile'])
         source_path = Path(record['source'])
         if record.get('asset_sha256'):
@@ -712,14 +746,21 @@ def _run_request(root, workspace, source, metadata, config, *, cancelled,
             raise ValueError('Hard-linked source files are not imported.')
         if ((profile is None and not valid_original_size(source_mime, source_info.st_size,
                     pdf_max_bytes=record.get('pdf_max_bytes', MAX_PDF_BYTES)))
-                or (profile is not None and (source_path.suffix.casefold() != '.txt'
+                or (profile is not None and (source_path.suffix.casefold() != profile.suffix
                     or not 0 < source_info.st_size <= profile.maximum_bytes))):
             raise ValueError('Document original exceeds its declared format byte budget.')
         from ..catalog.intake import MAX_BYTES
         pdf_limit = (min(record.get('pdf_max_bytes', MAX_PDF_BYTES),
-                         max(MAX_BYTES, source_info.st_size)) if source_mime == 'application/pdf' else None)
-        request = document_request(library, Path(gettempdir()), selected.limits,
-                                   original_bytes=pdf_limit or source_info.st_size)
+                         max(MAX_BYTES, source_info.st_size))
+                     if profile is None and source_mime == 'application/pdf' else None)
+        from .source_profiles import is_large
+        if is_large(profile):
+            from dataclasses import replace
+            request = replace(document_request(library, Path(gettempdir()), selected.limits),
+                              memory_bytes=2 * 1024**3)
+        else:
+            request = document_request(library, Path(gettempdir()), selected.limits,
+                                       original_bytes=pdf_limit or source_info.st_size)
         if profile is not None:
             from dataclasses import replace
             # Original, escaped checkpoints, authoritative pages and index scratch.
@@ -887,14 +928,14 @@ def _invoke(message, *, timeout, cancelled=lambda: False, on_started=None):
         return result
 
 
-def _resource_limits(timeout):
+def _resource_limits(timeout, *, memory_bytes=3 * 1024**3):
     try:
         import resource
     except ImportError:
         return
     # Runtime libraries and a bounded 64 MiB source fit well below this address
     # limit. Windows uses process/time isolation; POSIX limits are not claimed there.
-    for key, value in ((resource.RLIMIT_AS, 3 * 1024**3),
+    for key, value in ((resource.RLIMIT_AS, memory_bytes),
                        (resource.RLIMIT_CPU, max(1, math.ceil(timeout)))):
         _, hard = resource.getrlimit(key)
         limit = value if hard == resource.RLIM_INFINITY else min(value, hard)
@@ -934,6 +975,39 @@ def isolated_render_fingerprint(data, physical, *, cancelled=lambda: False):
     return result['renderer'], result['fingerprint']
 
 
+def isolated_render_file_fingerprint(path, physical, profile, *, expected_digest,
+                                      cancelled=lambda: False):
+    """Current isolated renderer over an exact caller-held retained PDF."""
+    from ..audio.jobs import file_identity, regular_file, verified_reader
+    from .source_profiles import PdfProfile, profile_from_value
+    from .file_pdf import _hash
+    if (not callable(cancelled) or type(expected_digest) is not str
+            or re.fullmatch('[0-9a-f]{64}', expected_digest) is None):
+        raise ValueError('A file-backed PDF review needs an exact digest and cancellation callback.')
+    profile = profile_from_value(profile)
+    if not isinstance(profile, PdfProfile) or type(physical) is not int or not 1 <= physical <= 1000:
+        raise ValueError('Invalid file-backed PDF review selection.')
+    path = Path(path)
+    info = regular_file(path)
+    if info.st_nlink != 1 or not 0 < info.st_size <= profile.maximum_bytes:
+        raise ValueError('Invalid file-backed PDF review original.')
+    identity = file_identity(info)
+    with verified_reader(path, expected_identity=identity) as held:
+        if _hash(held, info.st_size, cancelled) != expected_digest:
+            raise ValueError('The reviewed PDF original checksum changed.')
+        result = _invoke(dict(action='render_file', source=str(path), sha256=expected_digest,
+            source_size=info.st_size, source_identity=list(identity), source_profile=profile.to_dict(),
+            physical=physical, timeout=30), timeout=30, cancelled=cancelled)
+    if (isinstance(result, dict) and result.get('state') == 'cancelled') or cancelled():
+        raise InterruptedError('PDF source verification cancelled.')
+    if (type(result) is not dict or set(result) != {'renderer', 'fingerprint'}
+            or type(result['renderer']) is not str or not result['renderer']
+            or type(result['fingerprint']) is not str
+            or re.fullmatch('[0-9a-f]{64}', result['fingerprint']) is None):
+        raise ValueError('The isolated file-backed renderer could not verify this page.')
+    return result['renderer'], result['fingerprint']
+
+
 def main():
     try:
         raw = sys.stdin.buffer.read(MAX_REQUEST + 1)
@@ -944,14 +1018,16 @@ def main():
         file_import_keys = import_keys | {'pdf_max_bytes'}
         render_keys = {'action', 'source', 'sha256', 'physical', 'timeout'}
         file_render_keys = render_keys | {'source_size', 'source_identity'}
+        profile_render_keys = file_render_keys | {'source_profile'}
         conversion_keys = {'action', 'source', 'output', 'report', 'sha256', 'source_size',
                            'budget', 'ocr_config', 'timeout'}
         conversion_adapter_keys = conversion_keys | {'adapter'}
         conversion_encoding_keys = conversion_keys | {'text_encoding'}
-        if not isinstance(message, dict) or set(message) not in (import_keys, file_import_keys, render_keys, file_render_keys, conversion_keys, conversion_adapter_keys, conversion_encoding_keys):
+        if not isinstance(message, dict) or set(message) not in (import_keys, file_import_keys, render_keys, file_render_keys, profile_render_keys, conversion_keys, conversion_adapter_keys, conversion_encoding_keys):
             raise ValueError('Invalid import worker request schema.')
         timeout = message['timeout']
-        if type(timeout) not in (int, float) or not math.isfinite(timeout) or not 0.1 <= timeout <= 600:
+        if (type(timeout) not in (int, float) or not math.isfinite(timeout)
+                or not 0.1 <= timeout <= (7200 if set(message) == import_keys else 600)):
             raise ValueError('Invalid import worker timeout.')
         _resource_limits(timeout)
         import socket
@@ -966,6 +1042,18 @@ def main():
             with redirect_stdout(sys.stderr):
                 result = convert_request(message)
             print(canonical({'result': result}))
+            return 0
+        if set(message) == profile_render_keys:
+            if message['action'] != 'render_file' or type(message['source']) is not str:
+                raise ValueError('Invalid file-backed PDF render request.')
+            from .file_pdf import open_pdf
+            from ..citations.pdf_review_attestation import render_document_fingerprint
+            with redirect_stdout(sys.stderr):
+                with open_pdf(message['source'], message['source_profile'],
+                        expected_digest=message['sha256'], expected_size=message['source_size'],
+                        expected_identity=message['source_identity']) as (_, document, _):
+                    renderer, fingerprint = render_document_fingerprint(document, message['physical'])
+            print(canonical({'result': dict(renderer=renderer, fingerprint=fingerprint)}))
             return 0
         if set(message) in (render_keys, file_render_keys):
             if message['action'] != 'render' or not isinstance(message['source'], str):
@@ -990,6 +1078,13 @@ def main():
             print(canonical({'result': dict(renderer=renderer, fingerprint=fingerprint)}))
             return 0
         record = load_request(message['data_dir'], message['request_id'])
+        from .source_profiles import profile_from_value
+        allowed_timeout = (profile_from_value(record['source_profile']).maximum_timeout
+                           if record['version'] >= 2 else 600)
+        if timeout > allowed_timeout:
+            raise ValueError('The worker timeout differs from its saved source profile.')
+        if record['version'] == 3:
+            _resource_limits(timeout, memory_bytes=2 * 1024**3)
         if (not isinstance(record.get('metadata'), dict) or set(record['metadata']) != FIELDS
                 or not isinstance(record.get('config'), dict)
                 or not isinstance(record.get('workspace'), str)
@@ -1007,8 +1102,8 @@ def main():
         from ..extract.page_ocr import Config
         from ..catalog.streaming_pdf import MAX_PDF_BYTES, pdf_budget
         pdf_limit = record.get('pdf_max_bytes', MAX_PDF_BYTES)
-        if record['version'] == 2 and 'pdf_max_bytes' in message:
-            raise ValueError('Streamed text cannot use a PDF launch allowance.')
+        if record['version'] >= 2 and 'pdf_max_bytes' in message:
+            raise ValueError('An explicit source profile cannot use a legacy PDF launch allowance.')
         if 'pdf_max_bytes' in message:
             admitted = pdf_budget(message['pdf_max_bytes'])
             if admitted > pdf_limit:

@@ -1,0 +1,74 @@
+{
+  "schema": "carr-translation-structure-native-current-owner-composition/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_REVIEWED_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "incoming_path": "carr-library/scripts/windows_translation_smoke.py",
+  "incoming_blob": "4be2d478226f892d78c4ea515867d85aa63f6dd6",
+  "new_path": "carr-library/scripts/windows_translation_structure_smoke.py",
+  "sha256": "02db5687a775675c204649774612f1e4031b43954449c8e233f620cf6baa29ef",
+  "adaptation": "Distinct filename preserves the current qualified Basic producer and local/Advanced/scope probes. Only the canonical selected-library root seam is added after mkdir and before LibraryApp/ProfileStore/TranslationService. All incoming assertions, native events, nested source selection, requested structured export, source hashing, loop bounds and final receipt fields remain.",
+  "source_dependencies": [
+    {
+      "commit": "03c8e4fc7c8d3df91143f9946cd26b1985dd80c9",
+      "path": "src/carr_library/ui/translation_dialog.py",
+      "blob": "b9e2a9a5d9174aa8eb2a3ea83aaa7b0a95d6c7e9"
+    },
+    {
+      "commit": "03c8e4fc7c8d3df91143f9946cd26b1985dd80c9",
+      "path": "src/carr_library/ui/translation_sources.py",
+      "blob": "02e2c2b5eacbc691e770e104c3351a18d897e455"
+    },
+    {
+      "commit": "03c8e4fc7c8d3df91143f9946cd26b1985dd80c9",
+      "path": "src/carr_library/assistant/translation.py",
+      "blob": "39300fd5588e0c94f32953a2df2e49794029d597"
+    }
+  ],
+  "native": {
+    "invocations": [
+      "python -I -B scripts/windows_translation_structure_smoke.py --output ci-results/canonical-native-translation-structure.json",
+      "python -I -B scripts/windows_translation_structure_smoke.py --local --output ci-results/canonical-native-translation-structure-local.json"
+    ],
+    "callback_deadline_seconds": 90,
+    "faulthandler_seconds": 100,
+    "assertion_sites": 31,
+    "required_fields": {
+      "schema": "carr-native-translation-smoke/1",
+      "status": "PASS",
+      "native_controls": true,
+      "native_retained_document_selection": true,
+      "structured_export": true,
+      "synthetic_provider_requests": 2,
+      "exact_reviewed_pair": "en->uk",
+      "source_immutable": true,
+      "quotation_authority": false,
+      "approval_and_folder_picker": "injected explicit synthetic decisions",
+      "actual_google_api": "NOT_RUN",
+      "actual_credential_vault": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "local_runtime_inference": "NOT_RUN",
+      "local_model_identity": "NOT_ATTESTED",
+      "transport": "Injected synthetic responses; actual loopback transport has a separate strict suite"
+    },
+    "variable_fields": {
+      "installed_module": "Resolved installed providers module, refused if inside checkout source; the canonical-native full binder verifies the entire installed package payload.",
+      "derivative_hashes": "Every actual exported derivative SHA256 is independently rehashed in the producer.",
+      "adapter": [
+        "google-translation-v2",
+        "libretranslate-local"
+      ]
+    },
+    "cleanup": "The parent-independent driver exits the outer MainLoop only after show_translation returns. Before any PASS JSON is written, normal cleanup cancels/settles the same frame executor, restores MessageBox/DirDialog/source-picker substitutions, stops retained timers, destroys the frame and exits the TemporaryDirectory owner.",
+    "limits": "Synthetic provider/vault and folder approval decisions; real installed native controls and actual retained document capture/export. No network/provider billing, model inference, translation quality, credential-vault, NVDA or physical audio qualification."
+  },
+  "verification": {
+    "inverse_two_line_insert_exact": true,
+    "syntax": "NOT_RUN",
+    "collection": "NOT_RUN",
+    "native": "NOT_RUN",
+    "main_or_auxiliary_result_transfer": false
+  },
+  "workflow_hook": "Canonical-native translation lane runs both modes; root retains all current main/focused Basic/local/Advanced producers and their oracles unchanged."
+}

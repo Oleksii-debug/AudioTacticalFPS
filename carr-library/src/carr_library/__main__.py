@@ -68,12 +68,27 @@ from .installation_lease import installed_entrypoint
 @installed_entrypoint(allow_bootstrap_self_test=True)
 def main(argv=None, *, trust_controller=None):
     arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments and arguments[0] == 'books':
+        from .audio.book_cli import main as books_main
+        return books_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))
+    if arguments and arguments[0] == 'backup-repository':
+        from .incremental_backup_cli import main as repository_main
+        return repository_main(arguments[1:])
+    if arguments and arguments[0] == 'import-large':
+        from .large_import_cli import main as large_main
+        return large_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))
+    if arguments and arguments[0] == 'translation':
+        from .translation_cli import main as translation_main
+        return translation_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))
     if arguments and arguments[0] == '--carr-sapi-native-worker':
         from .audio.sapi_native_worker import main as sapi_worker_main
         return sapi_worker_main(arguments[1:])
     if arguments and arguments[0] == 'import-text':
         from .streamed_import_cli import main as streamed_import_main
         return streamed_import_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))
+    if arguments and arguments[0] == 'transcription':
+        from .supplied_transcription_cli import main as supplied_transcription_main
+        return supplied_transcription_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))
     if arguments and arguments[0] == 'transcribe':
         from .transcription_cli import main as transcription_main
         return transcription_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))
@@ -97,6 +112,8 @@ def main(argv=None, *, trust_controller=None):
     parser.add_argument('--model-dir', type=Path, help='Verified local MiniLM model directory')
     parser.add_argument('--model-manifest', type=Path, help='Pinned model manifest outside the model directory')
     parser.add_argument('--backup', type=Path, help='Back up all local libraries to a new directory')
+    parser.add_argument('--backup-capacity-profile', choices=('large-source-v1',),
+                        help='Explicit larger complete-backup budget; ordinary limits remain the default')
     parser.add_argument('--restore', type=Path, help='Restore a backup to a new --data-dir')
     parser.add_argument('--manifest-sha256', help='Previously recorded backup manifest checksum')
     ocr = parser.add_mutually_exclusive_group()
@@ -137,13 +154,35 @@ def main(argv=None, *, trust_controller=None):
     parser.add_argument('--edition', help='Exact edition filter for --search')
     parser.add_argument('--limit-per-library', type=int, default=20,
                         help='Results per library in legacy search, or per continuation page, 1 to 100')
-    parser.add_argument('--search-page', action='store_true',
+    parser.add_argument('--search-page', '--search-pages', dest='search_page', action='store_true',
                         help='Return one bounded search page and a continuation cursor for all selected sources')
     parser.add_argument('--search-cursor',
                         help='Continue a prior --search-page with exactly the same query, scope and options')
+    parser.add_argument('--search-page-sources', type=int,
+                        help='Explicit maximum source pages per continuation request, 1 to 20000 (default 100)')
+    parser.add_argument('--search-library-budget', type=int, default=20,
+                        help='Maximum selected libraries inspected per continuation request, 1 to 20')
+    parser.add_argument('--search-timeout', type=float,
+                        help='Cooperative search deadline in seconds, greater than 0 and at most 60')
     from .audio_cli import add_audio_arguments, audio_requested, validate_audio_arguments, run_audio
     add_audio_arguments(parser)
     args = parser.parse_args(arguments)
+    if args.backup_capacity_profile is not None and args.backup is None:
+        parser.error('--backup-capacity-profile requires --backup.')
+    search_controls = (args.search_page or args.search_cursor is not None
+                       or args.search_page_sources is not None
+                       or args.search_library_budget != 20 or args.search_timeout is not None)
+    if search_controls and args.search is None:
+        parser.error('Search continuation and budget options require --search and --workspace.')
+    if args.search_page_sources is not None and not 1 <= args.search_page_sources <= 20000:
+        parser.error('--search-page-sources must be between 1 and 20000.')
+    if not 1 <= args.search_library_budget <= 20:
+        parser.error('--search-library-budget must be between 1 and 20.')
+    if args.search_timeout is not None and not 0 < args.search_timeout <= 60:
+        parser.error('--search-timeout must be greater than 0 and at most 60 seconds.')
+    if (args.search_page_sources is not None or args.search_library_budget != 20) and not (
+            args.search_page or args.search_cursor is not None):
+        parser.error('Per-page source and library budgets require --search-page or --search-cursor.')
     ocr_operation = (args.list_ocr_models or args.install_ocr_models is not None
                      or args.verify_ocr_models is not None)
     operations = (args.self_test, bool(args.backup), bool(args.restore), args.document_formats,
@@ -252,11 +291,15 @@ def main(argv=None, *, trust_controller=None):
             service = FederatedSearch(app)
             paged = args.search_page or args.search_cursor is not None
             search = service.search_page if paged else service.search
-            continuation = {'cursor': args.search_cursor} if paged else {}
+            continuation = ({'cursor': args.search_cursor,
+                             'page_budget': args.search_page_sources,
+                             'library_budget': args.search_library_budget} if paged else {})
             session = search(args.workspaces, args.search,
                 mode=args.search_mode, result_mode=args.result_mode, title=args.title,
                 author=args.author, language=args.language, edition=args.edition,
-                limit_per_library=args.limit_per_library, on_status=notices.append, **continuation)
+                limit_per_library=args.limit_per_library, on_status=notices.append,
+                timeout=args.search_timeout if args.search_timeout is not None else 60.0,
+                **continuation)
             page_info = ({'next_cursor': session.next_cursor, 'page_number': session.page_number,
                           'libraries_examined': session.libraries_examined,
                           'total_libraries': session.total_libraries,
@@ -272,7 +315,7 @@ def main(argv=None, *, trust_controller=None):
                               for group in session.groups], **page_info}, ensure_ascii=False, indent=2))
             return 0
         if args.backup:
-            checksum = app.backup(args.backup)
+            checksum = app.backup(args.backup, capacity_profile=args.backup_capacity_profile)
             print(f'Backup complete. Keep this manifest checksum separately: {checksum}')
             return 0
         try:

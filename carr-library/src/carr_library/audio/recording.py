@@ -35,13 +35,24 @@ _CAPTURE = threading.Lock()
 _ID = re.compile(r'[0-9a-f]{32}')
 _HASH = re.compile(r'[0-9a-f]{64}')
 MAX_CAPTURE_PARTS = 128
+MAX_RECORDING_SEGMENTS = MAX_CAPTURE_PARTS
 MAX_PAUSED_SECONDS = 24 * 3600
+_SEGMENT = re.compile(r'segment-(?:00[0-9]|0[1-9][0-9]|1[01][0-9]|12[0-7])\.wav\Z')
+_FRAME_NOTICE = 'Retained PCM frames only; paused wall time is omitted. Review joins before use.'
+
+
+def is_recording_stage_name(name):
+    return type(name) is str and (name in ('capture.wav', 'part.wav') or _SEGMENT.fullmatch(name) is not None)
 
 
 def _text(value, label, maximum=512):
     if (not isinstance(value, str) or not value.strip() or len(value) > maximum
             or any(ord(char) < 32 for char in value)):
         raise ValueError(f'Invalid {label}.')
+    try:
+        value.encode('utf-8')
+    except UnicodeError as exc:
+        raise ValueError(f'Invalid Unicode in {label}.') from exc
     return value
 
 
@@ -115,7 +126,7 @@ class RecordingOptions:
             raise ValueError('The selected recording duration exceeds its PCM byte allowance.')
 
 
-def validate_recording_receipt(value, *, recording_id=None):
+def _validate_current_recording_receipt(value, *, recording_id=None):
     """Validate a saved recording declaration without opening files or devices."""
     identity = value.get('id') if type(value) is dict else None
     if (type(identity) is not str or _ID.fullmatch(identity) is None
@@ -197,24 +208,162 @@ def validate_recording_receipt(value, *, recording_id=None):
     return value
 
 
-def unverified_recording_files(library_root):
-    """List owned final WAVs without receipts; never inspect or activate audio."""
+
+def validate_recording_receipt(value, *, recording_id=None):
+    """Decode the two exact historical v2 shapes without translating receipts."""
+    segmented_fields = {'schema', 'id', 'filename', 'title', 'created', 'source',
+        'ffmpeg_sha256', 'audio', 'limits', 'completion', 'segments', 'monitoring', 'timeline'}
+    if (type(value) is not dict or value.get('schema') != 'carr-recording/2'
+            or set(value) != segmented_fields):
+        return _validate_current_recording_receipt(value, recording_id=recording_id)
+    # The common v1 fields have identical semantics. Only the closed incoming
+    # segmented-v2 shape gets this additional passive range/monitor decoder.
+    common = {key: item for key, item in value.items() if key not in {'segments', 'monitoring', 'timeline'}}
+    common['schema'] = 'carr-recording/1'
+    _validate_current_recording_receipt(common, recording_id=recording_id)
+    audio = value['audio']
+    segments = value['segments']
+    if (type(segments) is not list or not 1 <= len(segments) <= MAX_RECORDING_SEGMENTS
+            or value['timeline'] != _FRAME_NOTICE):
+        raise ValueError('Invalid recording segment receipt.')
+    position = 0
+    for index, segment in enumerate(segments):
+        if (type(segment) is not dict or set(segment) != {'start_frame', 'frames', 'pcm_sha256', 'ended_by'}
+                or type(segment['start_frame']) is not int or segment['start_frame'] != position
+                or type(segment['frames']) is not int or not 0 < segment['frames'] <= audio['frames'] - position
+                or type(segment['pcm_sha256']) is not str or _HASH.fullmatch(segment['pcm_sha256']) is None
+                or segment['ended_by'] not in ('paused', 'stopped', 'duration-limit', 'device-ended')
+                or index < len(segments) - 1 and segment['ended_by'] != 'paused'):
+            raise ValueError('Invalid contiguous recording segment range.')
+        position += segment['frames']
+    if position != audio['frames']:
+        raise ValueError('Recording segments do not cover the retained PCM frames.')
+    monitoring = value['monitoring']
+    if (type(monitoring) is not dict or set(monitoring) != {
+            'enabled', 'output_identity', 'submitted_frames', 'dropped_frames'}
+            or type(monitoring['enabled']) is not bool
+            or any(type(monitoring[key]) is not int or not 0 <= monitoring[key] <= position
+                   for key in ('submitted_frames', 'dropped_frames'))
+            or monitoring['submitted_frames'] + monitoring['dropped_frames'] > position
+            or monitoring['enabled'] and (type(monitoring['output_identity']) is not str
+                or _HASH.fullmatch(monitoring['output_identity']) is None)
+            or not monitoring['enabled'] and (monitoring['output_identity'] is not None
+                or monitoring['submitted_frames'] or monitoring['dropped_frames'])):
+        raise ValueError('Invalid recording monitoring receipt.')
+    return value
+
+def verify_recording_segments(path, value, *, cancelled=lambda: False):
+    """Validate exact retained PCM ranges without activating a runtime/device."""
+    from .ffmpeg import wav_info
+    validate_recording_receipt(value)
+    if 'segments' not in value:
+        RecordingService._verify_capture_parts(path, value, cancelled)
+        return
+    with verified_reader(path) as stream:
+        audio, info = value['audio'], wav_info(path)
+        if (info.rate, info.channels, info.frames) != (
+                audio['sample_rate'], audio['channels'], audio['frames']):
+            raise ValueError('Recording segment format differs from its retained PCM.')
+        stream.seek(info.data_offset)
+        width = info.channels * 2
+        for segment in value['segments']:
+            digest, remaining = sha256(), segment['frames']
+            while remaining:
+                if cancelled():
+                    raise AudioCancelled('Recording segment verification cancelled.')
+                count = min(remaining, 32768)
+                data = stream.read(count * width)
+                if len(data) != count * width:
+                    raise ValueError('A retained recording segment is truncated.')
+                digest.update(data)
+                remaining -= count
+            if digest.hexdigest() != segment['pcm_sha256']:
+                raise ValueError('A retained recording segment differs from its frame hash.')
+
+
+REFERENCE_KIND = 'microphone-recording'
+
+
+def recording_reference(value):
+    if type(value) is not dict:
+        raise ValueError('Invalid recording source receipt.')
+    receipt = {key: item for key, item in value.items() if key not in ('path', 'monitor')}
+    validate_recording_receipt(receipt)
+    return {'kind': REFERENCE_KIND, 'asset': 'recording-' + receipt['id'] + '.wav',
+            'receipt': receipt}
+
+
+def validate_recording_reference(value, *, original_text=None, source_id=None):
+    if (type(value) is not dict or set(value) != {'kind', 'asset', 'receipt'}
+            or value['kind'] != REFERENCE_KIND):
+        raise ValueError('Invalid retained microphone source reference.')
+    receipt = validate_recording_receipt(value['receipt'])
+    expected = 'recording-' + receipt['id'] + '.wav'
+    if value['asset'] != expected:
+        raise ValueError('The recording source must use its owned relative WAV asset.')
+    if original_text is not None and original_text != '[sound ' + expected + ']\n':
+        raise ValueError('The Studio original differs from its retained recording source.')
+    expected_source = 'recording:' + receipt['id'] + ':' + receipt['audio']['sha256']
+    if source_id is not None and source_id != expected_source:
+        raise ValueError('The Studio source identity differs from its recording receipt.')
+    return value
+
+
+
+def unverified_recording_files(library_root, *, cancelled=lambda: False):
+    """List inert final/interrupted originals without decoding or activation."""
     library = local_path(library_root, exists=True)
     root = local_path(library / 'state' / 'studio' / 'recordings', root=library)
-    if not root.exists():
+    if not os.path.lexists(root):
         return ()
-    regular(root, directory=True)
-    result = []
-    for count, entry in enumerate(root.iterdir()):
-        if count >= 10000:
-            raise ValueError('The recording inventory exceeds its item allowance.')
-        if entry.suffix != '.wav' or _ID.fullmatch(entry.stem) is None:
-            continue
-        if os.path.lexists(root / (entry.stem + '.json')):
-            continue
-        path = local_path(entry, root=root, exists=True)
-        regular(path)
+    before = regular(root, directory=True)
+    identity = before.st_dev, before.st_ino
+    result, count, total = [], 0, 0
+
+    def add(path):
+        nonlocal total
+        path = local_path(path, root=root, exists=True)
+        info = regular(path)
+        if info.st_size > 2 * 1024**3:
+            raise ValueError('An interrupted recording exceeds its original byte allowance.')
+        total += info.st_size
+        if total > 32 * 1024**3:
+            raise ValueError('The recovery recordings exceed their aggregate byte allowance.')
         result.append(path)
+
+    with os.scandir(root) as entries:
+        for entry in entries:
+            if cancelled():
+                raise AudioCancelled('Recording recovery inventory cancelled.')
+            count += 1
+            if count > 30000:
+                raise ValueError('The recording inventory exceeds its item allowance.')
+            if re.fullmatch(r'\.pending-recording-[A-Za-z0-9_-]+', entry.name):
+                directory = local_path(entry.path, root=root, exists=True)
+                info = regular(directory, directory=True)
+                owned = info.st_dev, info.st_ino
+                with os.scandir(directory) as children:
+                    for index, child in enumerate(children, 1):
+                        if cancelled():
+                            raise AudioCancelled('Recording recovery inventory cancelled.')
+                        count += 1
+                        if (count > 30000 or index > MAX_RECORDING_SEGMENTS + 2
+                                or not is_recording_stage_name(child.name)):
+                            raise ValueError('An interrupted recording contains an unsupported artifact.')
+                        add(Path(child.path))
+                info = regular(directory, directory=True)
+                if (info.st_dev, info.st_ino) != owned:
+                    raise ValueError('The interrupted recording directory changed during inventory.')
+                continue
+            path = Path(entry.path)
+            if path.suffix != '.wav' or _ID.fullmatch(path.stem) is None:
+                continue
+            if os.path.lexists(root / (path.stem + '.json')):
+                continue
+            add(path)
+    after = regular(local_path(root, root=library, exists=True), directory=True)
+    if (after.st_dev, after.st_ino) != identity:
+        raise ValueError('The selected recording namespace changed during inventory.')
     return tuple(sorted(result))
 
 
@@ -233,17 +382,32 @@ class _CaptureReservation:
     def __init__(self, root, progress_hub=None):
         from filelock import FileLock, Timeout
         self.root = local_path(root, exists=True)
+        info = regular(self.root, directory=True)
+        self.root_identity = (info.st_dev, info.st_ino)
         self.directory = None
+        self.directory_identity = None
+        self.runtime_context = None
         self.owner = None
         self.identity = uuid4().hex
         self.admission = self.lease = None
         self.deferred = False
         self.closed = False
         self.cleanup_error = None
+        self.release_retry_required = False
         self.activity = None
         self._guard = threading.Lock()
         self.lock = None
+        # Retry a failed release only for a new explicit capture, never an
+        # active reservation whose actual native owner is still running.
+        with _PENDING_CAPTURE_LOCK:
+            retained = tuple(_PENDING_CAPTURES)
+        release_pending = False
+        for reservation in retained:
+            if reservation.release_retry_required and not reservation.close():
+                release_pending = True
         if not _CAPTURE.acquire(blocking=False):
+            if release_pending:
+                raise RuntimeError('Previous recording cleanup could not release its admission lock. Retry Start; no microphone was opened.')
             raise RuntimeError('Another microphone recording or cleanup is active. Confirm it has stopped first.')
         try:
             path = self.root / '.recording.lock'
@@ -273,9 +437,23 @@ class _CaptureReservation:
         self.admission, self.lease = context, lease
         return lease
 
+    def bind_runtime(self, path):
+        if self.runtime_context is not None:
+            raise RuntimeError('The capture runtime is already retained.')
+        context = verified_reader(path)
+        context.__enter__()
+        self.runtime_context = context
+
+    def release_runtime(self):
+        context, self.runtime_context = self.runtime_context, None
+        if context is not None:
+            context.__exit__(None, None, None)
+
     def staging(self):
         if self.directory is None:
             self.directory = Path(mkdtemp(prefix='.pending-recording-', dir=self.root))
+            info = regular(self.directory, directory=True)
+            self.directory_identity = (info.st_dev, info.st_ino)
         return self.directory
 
     def retain(self, owner):
@@ -293,10 +471,29 @@ class _CaptureReservation:
             if self.owner is not None and not self.owner.quiescent:
                 return False
             try:
+                self.release_runtime()
+            except (OSError, RuntimeError, ValueError) as exc:
+                self.cleanup_error = str(exc)
+            try:
                 if self.directory is not None and os.path.lexists(self.directory):
+                    root_info = regular(local_path(self.root, exists=True), directory=True)
                     local_path(self.directory, root=self.root, exists=True)
-                    regular(self.directory, directory=True)
-                    shutil.rmtree(self.directory)
+                    info = regular(self.directory, directory=True)
+                    if ((root_info.st_dev, root_info.st_ino) != self.root_identity
+                            or (info.st_dev, info.st_ino) != self.directory_identity):
+                        self.cleanup_error = 'The private recording stage changed identity; its current path was retained.'
+                        self.release_retry_required = True
+                        return False
+                    children = []
+                    with os.scandir(self.directory) as entries:
+                        for entry in entries:
+                            if not is_recording_stage_name(entry.name) or len(children) >= MAX_RECORDING_SEGMENTS + 2:
+                                raise ValueError('The private capture stage contains an unknown file; it was retained.')
+                            regular(entry.path)
+                            children.append(Path(entry.path))
+                    for path in children:
+                        path.unlink()
+                    self.directory.rmdir()
             except (OSError, ValueError) as exc:
                 # Native silence is already established. Leave failed cleanup
                 # exact and inert; it must not erase a committed original.
@@ -305,15 +502,19 @@ class _CaptureReservation:
                 try:
                     self.admission.__exit__(None, None, None)
                 except Exception as exc:
-                    # Native shutdown is confirmed; a reporting/state cleanup
-                    # error must not keep the microphone itself reserved.
+                    # Do not forget an unreleased owned admission context.
+                    # A later explicit capture may retry this exact release.
                     self.cleanup_error = str(exc)
+                    self.release_retry_required = True
+                    return False
                 self.admission = self.lease = None
             try:
                 self.lock.release()
             except Exception as exc:
                 self.cleanup_error = str(exc)
+                self.release_retry_required = True
                 return False
+            self.release_retry_required = False
             self.closed = True
             _CAPTURE.release()
             if self.activity is not None:
@@ -330,11 +531,14 @@ class _CaptureReservation:
 class RecordingService:
     def __init__(self, library_root, *, runtime=None, ffmpeg=None, progress_hub=None, resource_broker=None):
         self.library_root = local_path(library_root, exists=True)
+        library_info = regular(self.library_root, directory=True)
         self.root = local_path(self.library_root / 'state' / 'studio' / 'recordings')
         # Namespace creation uses the existing outer backup/publication guard.
         # An already-running backup cannot miss a newly created recording root.
         with exclusive_writer(self.library_root):
             self.root.mkdir(parents=True, exist_ok=True, mode=0o700)
+        directory_info = regular(self.root, directory=True)
+        self._roots = ((library_info.st_dev, library_info.st_ino), (directory_info.st_dev, directory_info.st_ino))
         if runtime is not None and ffmpeg is not None:
             raise ValueError('Select one configured FFmpeg runtime.')
         self.runtime, self.ffmpeg = runtime, ffmpeg
@@ -343,7 +547,14 @@ class RecordingService:
         self._devices, self._engine_hash = {}, None
         self._outputs = {}
 
+    def _validate_root(self):
+        library = regular(local_path(self.library_root, exists=True), directory=True)
+        directory = regular(local_path(self.root, root=self.library_root, exists=True), directory=True)
+        if ((library.st_dev, library.st_ino), (directory.st_dev, directory.st_ino)) != self._roots:
+            raise ValueError('The recording library changed. Reopen the recording window.')
+
     def _runtime(self):
+        self._validate_root()
         selected = getattr(self.runtime, 'ffmpeg', self.ffmpeg)
         binary = resolve_ffmpeg(selected)
         if binary is None:
@@ -425,12 +636,18 @@ class RecordingService:
         if retake_of is not None and (type(retake_of) is not str or _ID.fullmatch(retake_of) is None):
             raise ValueError('Choose an existing saved recording for another take.')
         from ..operations.broker import ResourceBroker
-        from ..operations.models import ResourceRequest, ResourceCancelled
+        from ..operations.models import ResourceRequest, ResourceCancelled, ResourceUnavailable
         from .playback import PlaybackError
+        self._validate_root()
         reservation = _CaptureReservation(self.root, self.progress_hub)
         admitted, player, saved, pending = False, None, None, None
         try:
             broker = self.resource_broker or ResourceBroker.for_app(self.library_root, cancelled=cancelled)
+            if (broker.root != self.library_root / 'runtime' / 'resources'
+                    or broker.policy_path != self.library_root / 'state' / 'operations' / 'resources.json'):
+                raise ValueError('The recording resource coordinator belongs to another library.')
+            if broker.limits.memory_bytes <= 0:
+                raise ResourceUnavailable('Configure a positive declared memory allowance before recording.')
             maximum_pcm = options.max_seconds * options.sample_rate * options.channels * 2 + 4096
             devices = ('microphone:' + device.id,)
             if monitor:
@@ -442,6 +659,7 @@ class RecordingService:
                 cancelled=lambda: cancelled() or (not admitted and stop_requested()),
                 timeout=60, run_timeout=None))
             admitted = True
+            self._validate_root()
             if cancelled() or stop_requested():
                 raise AudioCancelled('Recording stopped before opening the microphone.')
             checked_cancelled = lease.cancelled
@@ -509,6 +727,7 @@ class RecordingService:
         output, receipt = self.root / (identity + '.wav'), self.root / (identity + '.json')
         if os.path.lexists(output) or os.path.lexists(receipt):
             raise FileExistsError('The recording identity already exists; no microphone was opened.')
+        reservation.bind_runtime(self.runtime.ffmpeg)
         if _digest(self.runtime.ffmpeg, cancelled) != self._engine_hash:
             raise ValueError('The FFmpeg runtime changed. Refresh microphones before recording.')
         budget = AudioBudget(timeout=options.max_seconds + 20, max_output_bytes=options.max_bytes,
@@ -568,12 +787,21 @@ class RecordingService:
             value['capture'] = capture
             value.setdefault('retake', None)
         validate_recording_receipt(value, recording_id=identity)
+        verify_recording_segments(staged, value, cancelled=cancelled)
+        self._validate_root()
         if cancelled():
             raise AudioCancelled('Recording cancelled before original publication.')
         publish_noreplace(staged, output)
         try:
-            atomic_json(receipt, value)
-        except (OSError, ValueError) as exc:
+            # Publication has committed. Verify and hold those exact bytes
+            # before acknowledging a receipt; a late Stop cannot remove them.
+            with verified_reader(output):
+                if self._audio(output, options, lambda: False) != audio:
+                    raise ValueError('The recorded original changed during publication.')
+                verify_recording_segments(output, value)
+                self._validate_root()
+                atomic_json(receipt, value)
+        except (OSError, ValueError, RuntimeError) as exc:
             raise AudioError(f'The recorded WAV was retained at {output}, but its receipt could not be saved. Preserve the file for recovery.') from exc
         saved = {**value, 'path': str(output)}
         if monitor is not None:
@@ -824,6 +1052,7 @@ class RecordingService:
                     'sample_width': 2, 'duration_seconds': audio.frames / audio.rate}
 
     def _receipt(self, identity):
+        self._validate_root()
         if not isinstance(identity, str) or _ID.fullmatch(identity) is None:
             raise ValueError('Invalid recording identity.')
         path = local_path(self.root / (identity + '.json'), root=self.root, exists=True)
@@ -853,10 +1082,11 @@ class RecordingService:
         output = self.root / value['filename']
         if self._audio(output, options, cancelled) != value['audio']:
             raise ValueError('The retained recording differs from its verified receipt.')
-        self._verify_capture_parts(output, value, cancelled)
+        verify_recording_segments(output, value, cancelled=cancelled)
         return {**value, 'path': str(output)}
 
     def list(self, *, cancelled=lambda: False):
+        self._validate_root()
         paths = []
         for count, path in enumerate(self.root.iterdir()):
             if count >= 20000:
@@ -895,7 +1125,8 @@ class RecordingService:
                     staged = assets / ('.recording-' + uuid4().hex)
                     try:
                         publish_file(source, staged, cancelled=cancelled,
-                                     expected_identity=file_identity(regular(source)))
+                                     expected_identity=file_identity(regular(source)),
+                                     expected_sha256=value['audio']['sha256'])
                         if _digest(staged, cancelled) != value['audio']['sha256']:
                             raise ValueError('The selected recording changed before retention.')
                         if cancelled():

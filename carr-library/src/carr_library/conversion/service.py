@@ -263,8 +263,16 @@ class ConversionService:
             elif suffix in OFFICE_SUFFIXES:
                 message['adapter'] = dict(kind='libreoffice', runtime=self.office.snapshot(cancelled=cancelled))
             try:
-                result = _invoke(message,
-                    timeout=self.budget.timeout, cancelled=cancelled)
+                with ExitStack() as native_inputs:
+                    if suffix in LEGACY_SUFFIXES:
+                        from .legacy_runtime import admitted_runtime
+                        native_inputs.enter_context(admitted_runtime(
+                            message['adapter']['runtime'], stage, kind_for(suffix),
+                            monotonic() + self.budget.timeout))
+                        native_inputs.enter_context(verified_reader(
+                            snapshot, expected_identity=file_identity(regular_file(snapshot))))
+                    result = _invoke(message,
+                        timeout=self.budget.timeout, cancelled=cancelled)
             except Exception as error:
                 if suffix in OFFICE_SUFFIXES:
                     from .office import progress_detail

@@ -1,0 +1,2781 @@
+{
+  "schema": "carr-owned-domain-final-resolution/1",
+  "status": "SOURCE_ONLY_COLLECTION_AND_EXECUTION_PENDING",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "merge_bases": {
+    "best": [
+      "e5c64a5245583f8f8b404a0f042f6ca438c24d7f",
+      "5355942a230b23458d96c195a8b0d85253d7b32a"
+    ],
+    "unique": false,
+    "note": "Semantic comparisons use exact current/incoming files; recursive merge stages are not asserted identical to the recorded e5 tree."
+  },
+  "scope": "Capacity agent packaging/security/storage/backup/progress/operations/sync and shared audio/jobs owner. Root and peer application/audio/UI/translation/workflow domains remain separate.",
+  "source_components": [
+    {
+      "commit": "097ec94661206f0eb50a60be546770d9e89f3d60",
+      "paths": [
+        "carr-library/src/carr_library/keyboard_preferences.py",
+        "carr-library/src/carr_library/progress.py",
+        "carr-library/src/carr_library/legacy_ui_preferences.py",
+        "carr-library/tests/storage/test_legacy_ui_preferences.py",
+        "carr-library/src/carr_library/ui/progress_view.py",
+        "carr-library/tests/ui/test_shared_progress.py",
+        "carr-library/docs/evidence/canonical-state-preferences-merge-20261128.json"
+      ]
+    },
+    {
+      "commit": "367193ef5f639eb7c3f38e9b7fcf308c52872044",
+      "paths": [
+        "carr-library/scripts/ci_check.py",
+        "carr-library/scripts/installed_sync_probe.py",
+        "carr-library/tests/packaging/test_ci_check.py",
+        "carr-library/docs/evidence/canonical-ci-owner-merge-20261128.json"
+      ]
+    },
+    {
+      "commit": "cd8ed87d16b0a46f443c3c9f970ac3c4b018c220",
+      "paths": [
+        "carr-library/src/carr_library/audio/jobs.py",
+        "carr-library/tests/storage/test_state_json_reader.py",
+        "carr-library/tests/audio/test_job_integrity.py",
+        "carr-library/docs/evidence/canonical-json-publication-merge-20261128.json"
+      ]
+    },
+    {
+      "commit": "00924ff3abebbb6ff594b97decf745e55b4ce1aa",
+      "paths": [
+        "carr-library/src/carr_library/security/credentials.py",
+        "carr-library/src/carr_library/security/anchors.py",
+        "carr-library/src/carr_library/security/refresh.py",
+        "carr-library/tests/security/test_current_host_adoption.py",
+        "carr-library/src/carr_library/operations/_locks.py",
+        "carr-library/tests/operations/test_resources.py",
+        "carr-library/tests/ui/test_progress_view.py",
+        "carr-library/docs/evidence/canonical-state-owner-merge-20261128.json"
+      ]
+    },
+    {
+      "commit": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "paths": [
+        "carr-library/src/carr_library/installation_lease.py",
+        "carr-library/src/carr_library/security/installation.py",
+        "carr-library/src/carr_library/security/managed_installation.py",
+        "carr-library/src/carr_library/security/windows_registration.py",
+        "carr-library/src/carr_library/managed_installation.py",
+        "carr-library/packaging/windows_installer/maintenance.py",
+        "carr-library/packaging/windows_installer/README.md",
+        "carr-library/packaging/windows_installer/build_setup.py",
+        "carr-library/packaging/windows_installer/create_update_target.py",
+        "carr-library/packaging/windows_installer/prepare_inno.ps1",
+        "carr-library/packaging/windows_installer/setup.iss.in",
+        "carr-library/packaging/windows_installer/toolchain.lock.json",
+        "carr-library/packaging/windows_installer/windows_ci_steps.yml",
+        "carr-library/packaging/install_windows.py",
+        "carr-library/packaging/native-launcher/launcher.c",
+        "carr-library/scripts/windows_standard_installer_smoke.py",
+        "carr-library/scripts/windows_managed_update_smoke.py",
+        "carr-library/tests/packaging/test_installation_lease.py",
+        "carr-library/tests/packaging/test_app_slot_installer.py",
+        "carr-library/tests/packaging/test_managed_launch_boundary.py",
+        "carr-library/tests/packaging/test_managed_update_native_policy.py",
+        "carr-library/tests/security/test_managed_installation.py",
+        "carr-library/tests/security/test_managed_registration.py",
+        "carr-library/docs/evidence/canonical-installer-owner-merge-20261128.json"
+      ]
+    },
+    {
+      "commit": "951816d926a73701e0c24ddb51cc7cbe4d5d42e1",
+      "paths": [
+        "carr-library/src/carr_library/backup_repository.py",
+        "carr-library/src/carr_library/incremental_backup_cli.py",
+        "carr-library/src/carr_library/ui/incremental_backup_dialog.py",
+        "carr-library/src/carr_library/ui/incremental_backup.py",
+        "carr-library/tests/storage/test_backup_repository.py",
+        "carr-library/tests/storage/test_incremental_backup_cli.py",
+        "carr-library/tests/ui/test_incremental_backup_dialog.py",
+        "carr-library/scripts/windows_backup_repository_smoke.py",
+        "carr-library/docs/evidence/canonical-backup-repository-merge-20261128.json"
+      ]
+    },
+    {
+      "commit": "ccb7c46f3d9acdf76102b037a0d45ccc102ea4ca",
+      "paths": [
+        "carr-library/src/carr_library/storage/revisions.py",
+        "carr-library/src/carr_library/sync/service.py",
+        "carr-library/src/carr_library/sync/vault.py",
+        "carr-library/tests/storage/test_publication_migration.py",
+        "carr-library/tests/storage/test_scoped_locator_capacity.py",
+        "carr-library/tests/sync/test_service.py",
+        "carr-library/tests/sync/test_service_commit_boundaries.py",
+        "carr-library/tests/sync/test_vault.py",
+        "carr-library/tests/sync/test_cli.py",
+        "carr-library/docs/evidence/canonical-storage-sync-owner-merge-20261128.json"
+      ]
+    },
+    {
+      "commit": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "paths": [
+        "carr-library/packaging/build_windows_bundle.py",
+        "carr-library/packaging/prepare_ffmpeg_runtime.py",
+        "carr-library/packaging/setup_local_audio.py",
+        "carr-library/src/carr_library/native_checks.py",
+        "carr-library/packaging/spellcheck.lock",
+        "carr-library/packaging/spellcheck-sbom.json",
+        "carr-library/packaging/windows-sbom.cdx.json",
+        "carr-library/packaging/windows-semantic-sbom.cdx.json",
+        "carr-library/docs/LOCAL_AUDIO_SETUP.md",
+        "carr-library/docs/START_V3_UK.txt",
+        "carr-library/tests/packaging/test_audio_acquisition.py",
+        "carr-library/tests/packaging/test_local_audio_setup_source_lock.py",
+        "carr-library/tests/packaging/test_windows_bundle.py",
+        "carr-library/tests/packaging/test_native_checks.py",
+        "carr-library/tests/packaging/test_native_launcher_bundle.py",
+        "carr-library/tests/packaging/test_native_launcher.py",
+        "carr-library/tests/packaging/test_source_wheel.py",
+        "carr-library/docs/evidence/canonical-bundle-local-audio-merge-20261128.json"
+      ]
+    },
+    {
+      "commit": "2e54d41b0ff755b8bd70f3ecc182c9c311c1a04e",
+      "paths": [
+        "carr-library/src/carr_library/operations/facade.py",
+        "carr-library/src/carr_library/operations/policy_backup.py",
+        "carr-library/src/carr_library/ui/operation_progress.py",
+        "carr-library/tests/ui/test_operation_progress.py",
+        "carr-library/tests/operations/test_facade.py",
+        "carr-library/tests/security/test_publication_integrity.py",
+        "carr-library/tests/security/test_windows_vault.py",
+        "carr-library/docs/evidence/canonical-operation-observer-merge-20261128.json"
+      ]
+    },
+    {
+      "commit": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "paths": [
+        "carr-library/src/carr_library/library_backup.py",
+        "carr-library/src/carr_library/backup_capacity.py",
+        "carr-library/src/carr_library/pending_backup.py",
+        "carr-library/src/carr_library/recording_backup.py",
+        "carr-library/src/carr_library/backup_historical.py",
+        "carr-library/src/carr_library/backup_legacy_state.py",
+        "carr-library/src/carr_library/ui/backup_capacity.py",
+        "carr-library/tests/ui/test_backup_capacity.py",
+        "carr-library/tests/storage/test_backup_pending_integration.py",
+        "carr-library/tests/storage/test_legacy_reading_backup.py",
+        "carr-library/tests/storage/test_supplied_transcription_backup.py",
+        "carr-library/tests/storage/test_pending_backup.py",
+        "carr-library/tests/storage/test_book_audio_backup.py",
+        "carr-library/tests/storage/test_canonical_common_backup.py",
+        "carr-library/tests/storage/test_legacy_playlist_backup.py",
+        "carr-library/tests/storage/test_large_source_backup.py",
+        "carr-library/tests/storage/test_optional_backup_roots.py",
+        "carr-library/tests/storage/test_recording_backup.py",
+        "carr-library/tests/storage/test_media_conversion_backup.py",
+        "carr-library/tests/storage/test_legacy_state_portability.py",
+        "carr-library/tests/storage/test_legacy_transcription_recovery.py",
+        "carr-library/tests/storage/test_scan_pages_backup.py",
+        "carr-library/docs/evidence/canonical-complete-backup-owner-merge-20261128.json"
+      ]
+    }
+  ],
+  "final_file_bindings": {
+    "carr-library/src/carr_library/keyboard_preferences.py": {
+      "before_git_blob": "6d2b28b2a5c9704d0b4ea99ffb107d0937523aa4",
+      "incoming_path": "carr-library/src/carr_library/keyboard_preferences.py",
+      "incoming_git_blob": "c1356f198030e5acbb68ccaa7ccd784eb3ab68a4",
+      "final_git_blob": "c1356f198030e5acbb68ccaa7ccd784eb3ab68a4",
+      "sha256": "60dae28c3b7e82ea5f96933c602b4318e408229b73f61cebe6d31e14abe165cd",
+      "component": "097ec94661206f0eb50a60be546770d9e89f3d60",
+      "resolution": "current CAS plus incoming optional source_guard; no current condition removed"
+    },
+    "carr-library/src/carr_library/progress.py": {
+      "before_git_blob": "f5443f7591dbc5598aa1d70c9cc26319e81c01d2",
+      "incoming_path": "carr-library/src/carr_library/progress.py",
+      "incoming_git_blob": "5d4faf5ede53bec754ea6c7c535218c000f80f0c",
+      "final_git_blob": "06f12017a7f7c75f5e85483e3d2bb39c2b3868f5",
+      "sha256": "d450ccb715ef271b47cfd9eed8f18848691bb6bf52a1c85e0151eb4d1cfe7314",
+      "component": "097ec94661206f0eb50a60be546770d9e89f3d60",
+      "resolution": "retain current CAS, bounded units, passive decoding and committed-save semantics; add guarded absent-only migration and120second preferences"
+    },
+    "carr-library/src/carr_library/legacy_ui_preferences.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/src/carr_library/legacy_ui_preferences.py",
+      "incoming_git_blob": "4f9c1006eefac6101d78913e1443e57e68d8f879",
+      "final_git_blob": "4f9c1006eefac6101d78913e1443e57e68d8f879",
+      "sha256": "12a7c61ac3bcfe345126db04b2d58e3734c1a41cbc2d658cbe66eacf9f4ad495",
+      "component": "097ec94661206f0eb50a60be546770d9e89f3d60",
+      "resolution": "incoming new exact owner/test; depends on additive existing CAS APIs"
+    },
+    "carr-library/tests/storage/test_legacy_ui_preferences.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_legacy_ui_preferences.py",
+      "incoming_git_blob": "41724c41bcecfeef5b284a8b6663815cdc5dfff2",
+      "final_git_blob": "bb68f6adfc372de7eae4b3b275e3a67a5acfb5d5",
+      "sha256": "787d439b0d1355db6bc99f1003c3a3799d23d7e024b5145e5db4aad306c53506",
+      "component": "097ec94661206f0eb50a60be546770d9e89f3d60",
+      "resolution": "incoming new exact owner/test; depends on additive existing CAS APIs"
+    },
+    "carr-library/src/carr_library/ui/progress_view.py": {
+      "before_git_blob": "ea35f204220d6e8b4d19414773295d7813fda5d2",
+      "incoming_path": "carr-library/src/carr_library/ui/progress_view.py",
+      "incoming_git_blob": null,
+      "final_git_blob": "4f00edcc821baa91e31fa9da6bf667adf313656c",
+      "sha256": "d6df61adfcaf410b03da8b2866cfdce6c63c363b059664c692204462aff046b8",
+      "component": "097ec94661206f0eb50a60be546770d9e89f3d60",
+      "resolution": "exactly-once current worker result; shield observer bind/exit errors; retain current Future finalization API"
+    },
+    "carr-library/tests/ui/test_shared_progress.py": {
+      "before_git_blob": "57ae94bb50fb5ac9591227768e52fe4159444544",
+      "incoming_path": "carr-library/tests/ui/test_shared_progress.py",
+      "incoming_git_blob": "42de23fb0c4d5b852574018b42bf54438817408d",
+      "final_git_blob": "5c927d03b7823db1c01c3726735d2a1c749731e2",
+      "sha256": "add132b40da10dac8c6a400acbdf0029618df1569db5a463469838de9474b27c",
+      "component": "097ec94661206f0eb50a60be546770d9e89f3d60",
+      "resolution": "all current cases retained; four new exactly-once observer boundary cases, one with two control subtests"
+    },
+    "carr-library/scripts/ci_check.py": {
+      "before_git_blob": "2d04b9b269ae85c24349ae8d4ad9b295737866fb",
+      "incoming_path": "carr-library/scripts/ci_check.py",
+      "incoming_git_blob": "a384145f94331dc4571c3c7c59c625618f91e62c",
+      "final_git_blob": "2ba4aedcfc54952f1111a81f27ca3290201045f7",
+      "sha256": "ee91d04defed67f22b990ae409779c553b03bf8835668d6259fe8f3aeeae86c8",
+      "component": "367193ef5f639eb7c3f38e9b7fcf308c52872044",
+      "resolution": "existing stdlib owner/watchdog and900/1200/1800 budgets retained; incoming regular bounded spools plus installed inventory; unchanged suite verdict format; retain unconfirmed streams"
+    },
+    "carr-library/tests/packaging/test_ci_check.py": {
+      "before_git_blob": "8d08c67ce8a09b75b420dad84d674e9544d7e0d7",
+      "incoming_path": "carr-library/tests/packaging/test_ci_check.py",
+      "incoming_git_blob": "24261df8d07a8cdbf508642e1fbdaec70aaca086",
+      "final_git_blob": "83fe1bc4fd7f96b12084effbd5bf33f819734efa",
+      "sha256": "f3f49ee2db867117d95c9654d92dd2b624be51b5db9be8c1383e44149b8af2e4",
+      "component": "367193ef5f639eb7c3f38e9b7fcf308c52872044",
+      "resolution": "all48current cases retained, one fixture adds required real-spool factory; incoming16additional cases on current owner and one retained-spool regression"
+    },
+    "carr-library/scripts/installed_sync_probe.py": {
+      "before_git_blob": "6357381bbfd8c40a12ff1192e4630d6b44833eb4",
+      "incoming_path": "carr-library/scripts/installed_sync_probe.py",
+      "incoming_git_blob": "65f5a2d0f1dbfbf613ea03a50c9298b721fe3987",
+      "final_git_blob": "59edc6866765692a518b5f48058b6c44e8b3a397",
+      "sha256": "0353ceaebce247ac35c88908c61d43aca77e79a05c0498d04f43c1442bb90068",
+      "component": "367193ef5f639eb7c3f38e9b7fcf308c52872044",
+      "resolution": "incoming exact installed identity protocol; current runner retained-family report owner and PASS only after cleanup"
+    },
+    "carr-library/src/carr_library/audio/jobs.py": {
+      "before_git_blob": "f903172a16ac537f6f29adf213a1174ac737a69a",
+      "incoming_path": "carr-library/src/carr_library/audio/jobs.py",
+      "incoming_git_blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "final_git_blob": "738bd7df0a060974fe8806160cfe488f6cdb72d9",
+      "sha256": "9182d66144cd477f1795c37ccc9676ddd531f2bbfabfec04052801ea3665a73c",
+      "component": "cd8ed87d16b0a46f443c3c9f970ac3c4b018c220",
+      "resolution": "add bounded read_json_bytes and one pinned native JSON publisher; preserve immutable reader, expected_sha256 publication, ChunkCache digest, committed-close semantics and legacy private API"
+    },
+    "carr-library/tests/storage/test_state_json_reader.py": {
+      "before_git_blob": "f49f65182a99037232c49b85a30c34512d28b8c7",
+      "incoming_path": "carr-library/tests/storage/test_state_json_reader.py",
+      "incoming_git_blob": "7318914bdc261c9fa23fdf46178bd686942375e1",
+      "final_git_blob": "0d9a6b78e1bd936c1874addc8d88e6403540c990",
+      "sha256": "66265febd515b91938b75e8669d5fa331d915b8405db12fef0d6cce4e112cb22",
+      "component": "cd8ed87d16b0a46f443c3c9f970ac3c4b018c220",
+      "resolution": "all existing reader/publication/CAS/child tests retained; close assertions now require both native pins; incoming20publisher cases plus3raw-decoder cases"
+    },
+    "carr-library/tests/audio/test_job_integrity.py": {
+      "before_git_blob": "015d4c13a10c9babce315e2bdd4be8e31e05d74e",
+      "incoming_path": "carr-library/tests/audio/test_job_integrity.py",
+      "incoming_git_blob": "e2e6d1d5494bc70ec8f6d16b152b3a2511ee054b",
+      "final_git_blob": "ae8e18d94dcf59aeb874da27f96975f81dcae2ed",
+      "sha256": "dc5dfe5dd90a4d4fc2b680ce8eb407f53f85e00322cb97091d78e899f753db3f",
+      "component": "cd8ed87d16b0a46f443c3c9f970ac3c4b018c220",
+      "resolution": "current integrity/digest/deferred-write cases retained; add incoming concurrent immutable readers test"
+    },
+    "carr-library/tests/ui/test_progress_view.py": {
+      "before_git_blob": "f1b683759810ab5609e0aca05d694aed7ea8efba",
+      "incoming_path": "carr-library/tests/ui/test_progress_view.py",
+      "incoming_git_blob": null,
+      "final_git_blob": "70e5923d34865797f412c7648b679cdc832d764f",
+      "sha256": "e46045bd16557a7658b42bed1c2aea9f936cb20c3efca0199cbd20a39ef8e417",
+      "component": "00924ff3abebbb6ff594b97decf745e55b4ce1aa",
+      "resolution": "all current actual-host tests retained; add exact-once start/busy/stale-reporter boundaries against root5a3 desktop"
+    },
+    "carr-library/src/carr_library/operations/_locks.py": {
+      "before_git_blob": "2c5dfc67a8c8b5162384f1b785fc74eb0b4f48bd",
+      "incoming_path": "carr-library/src/carr_library/operations/_locks.py",
+      "incoming_git_blob": "ba39ee8380c70b8088632a8feda8c2879b568ec2",
+      "final_git_blob": "a150ecfc017bee750934ad3003e7c8732f1709fd",
+      "sha256": "3ba15b1da795b6958419b0025e3f4f0fbb7b93625dc15fda2eda2dfb77b9f18d",
+      "component": "00924ff3abebbb6ff594b97decf745e55b4ce1aa",
+      "resolution": "raw caller validation and lexical parent authority retained; add finite three-observation recreated-leaf revalidation; all descriptor/fork/release owner code exact"
+    },
+    "carr-library/src/carr_library/storage/revisions.py": {
+      "before_git_blob": "0e326329b65b519a7743503ee2967211fd19897b",
+      "incoming_path": "carr-library/src/carr_library/storage/revisions.py",
+      "incoming_git_blob": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+      "final_git_blob": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+      "sha256": "9dbb5a0f14909c2e21158c892b6506d3a1ce76d3f5846108f22e90ce9687a6d9",
+      "component": "ccb7c46f3d9acdf76102b037a0d45ccc102ea4ca",
+      "resolution": "ours equals common base; adopt incoming fixed indexed locator queries, migration validation and optional bounded cancellable native SQLite backup"
+    },
+    "carr-library/src/carr_library/security/credentials.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/src/carr_library/security/credentials.py",
+      "incoming_git_blob": "6c712c24c78b70e072fe4424c477677153338598",
+      "final_git_blob": "12c1fca760e017fd9c25615cf9ed3b2bb5e73f2d",
+      "sha256": "4b421eb5270ad6f27620bc1452e4720d0156efcfbbd3215db0f1c3ec58ee0737",
+      "component": "00924ff3abebbb6ff594b97decf745e55b4ce1aa",
+      "resolution": "two closed explicit reference formats, exact old binding bytes, incoming profile-qualified mapping; one OS vault and no read-time migration"
+    },
+    "carr-library/src/carr_library/security/anchors.py": {
+      "before_git_blob": "3e5266d20c1b322706f4019164ea9258d54c44de",
+      "incoming_path": "carr-library/src/carr_library/security/anchors.py",
+      "incoming_git_blob": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5",
+      "final_git_blob": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5",
+      "sha256": "56219a0e7b5a88897fc508e137a224d6e4a22601433ccad6f7502e72e7c322cd",
+      "component": "00924ff3abebbb6ff594b97decf745e55b4ce1aa",
+      "resolution": "use shared two-format credential mapping while retaining all current monotonic/guard/idle behavior"
+    },
+    "carr-library/src/carr_library/security/refresh.py": {
+      "before_git_blob": "727a18488740297bc6a3acd3fd9929c0f51d9ac0",
+      "incoming_path": "carr-library/src/carr_library/security/refresh.py",
+      "incoming_git_blob": "2d9343fd065b7895c269eb39ee6a05acfc790c9e",
+      "final_git_blob": "2d9343fd065b7895c269eb39ee6a05acfc790c9e",
+      "sha256": "f5e1888af66e3c9e4c8ddd34896dcbcefe8cd530066dc0f514f42668f3611a79",
+      "component": "00924ff3abebbb6ff594b97decf745e55b4ce1aa",
+      "resolution": "use shared two-format credential mapping while retaining all current monotonic/guard/idle behavior"
+    },
+    "carr-library/tests/security/test_current_host_adoption.py": {
+      "before_git_blob": "60681bacd488f966e3e4478af3f251aba40b3925",
+      "incoming_path": "carr-library/tests/security/test_current_host_adoption.py",
+      "incoming_git_blob": null,
+      "final_git_blob": "acb2adaae7ef43a460d84f13536ee8ac1b880d61",
+      "sha256": "cbc5d550c011c09f96adb385cc9430e9b48f02bc825fefb76eef74611b4b7d06",
+      "component": "00924ff3abebbb6ff594b97decf745e55b4ce1aa",
+      "resolution": "all current cases retained; exact old100-char profile binding, new profile-qualified binding and closed namespace refusals"
+    },
+    "carr-library/tests/operations/test_resources.py": {
+      "before_git_blob": "9dd24a64f10f737551fe2742d094d4291b6ebe4a",
+      "incoming_path": "carr-library/tests/operations/test_resources.py",
+      "incoming_git_blob": "a975835e8e4f28cbbe997a28be532973b0eae445",
+      "final_git_blob": "1a3727191a87c623ab45ead7710ebd315636f20f",
+      "sha256": "a1c0b498c4cd5c0a2567c7a02f800e5189acf3be374b709e23114d2fa257cc60",
+      "component": "00924ff3abebbb6ff594b97decf745e55b4ce1aa",
+      "resolution": "retain all40 current cases and concrete internally-prefixed resolver cases; add incoming28 recreated/denied/portable leaf cases, admitting original guard diagnostic for explicit ADS; incoming equivalent parent-resolution requirement remains covered by existing two real resolver cases"
+    },
+    "carr-library/src/carr_library/ui/operation_progress.py": {
+      "before_git_blob": "184bafc318e701f4001e5d3d45c558292541efe2",
+      "incoming_path": "carr-library/src/carr_library/ui/operation_progress.py",
+      "incoming_git_blob": "c9f0f590d88ea49fb25bd12ace9dccb0693eac14",
+      "final_git_blob": "8dd7518754f5e19956367c9ea5d4dff8fde220a1",
+      "sha256": "7f3f7df0f9520fd8833c956e246b853a56517cc250ca255a7b8038e745915b64",
+      "component": "2e54d41b0ff755b8bd70f3ecc182c9c311c1a04e",
+      "resolution": "retain current shared hub, CAS/native query controls/library and player ownership; add typed recording quiet holds plus guarded legacy migration and120second explicit interval"
+    },
+    "carr-library/src/carr_library/sync/service.py": {
+      "before_git_blob": "bcd5662d3af323b9643a0ae0cdd3354dea80c657",
+      "incoming_path": "carr-library/src/carr_library/sync/service.py",
+      "incoming_git_blob": "51ac8c550594591879dc682ebcf3d6345d15ee79",
+      "final_git_blob": "51ac8c550594591879dc682ebcf3d6345d15ee79",
+      "sha256": "f9e72095aefdf22be5b0d16611106d873d1d0e21e6ba3b82318c03fdd82d605e",
+      "component": "ccb7c46f3d9acdf76102b037a0d45ccc102ea4ca",
+      "resolution": "all current snapshot authentication/root/cancellation logic retained; incoming explicit open-existing and postpublication durability/cleanup receipt handling"
+    },
+    "carr-library/src/carr_library/sync/vault.py": {
+      "before_git_blob": "d688feb16650a374961e8d99f1d3629751d9f176",
+      "incoming_path": "carr-library/src/carr_library/sync/vault.py",
+      "incoming_git_blob": "c4050c90e927ad7f981d7e248d8d0e1e8a3c2de6",
+      "final_git_blob": "c4050c90e927ad7f981d7e248d8d0e1e8a3c2de6",
+      "sha256": "73e88ae882eac51cf1f50f3f49827369fc0dd4686dab393c97cd7ef45bae3529",
+      "component": "ccb7c46f3d9acdf76102b037a0d45ccc102ea4ca",
+      "resolution": "all current snapshot authentication/root/cancellation logic retained; incoming explicit open-existing and postpublication durability/cleanup receipt handling"
+    },
+    "carr-library/src/carr_library/backup_repository.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/src/carr_library/incremental_backup.py",
+      "incoming_git_blob": "e16835c93efb97776b82c58d89f17a724318a93a",
+      "final_git_blob": "e16835c93efb97776b82c58d89f17a724318a93a",
+      "sha256": "6a31b7d6b64c34ca536459aa710d2f9dc26a56293c18c7fee1846da707756f8a",
+      "component": "951816d926a73701e0c24ddb51cc7cbe4d5d42e1",
+      "resolution": "preserve new incoming Vault chunked format under explicit distinct owner; existing incremental_backup complete-file format unchanged"
+    },
+    "carr-library/src/carr_library/incremental_backup_cli.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/src/carr_library/incremental_backup_cli.py",
+      "incoming_git_blob": "fc769085370fb44f796205b9d3efd20ed03af7a4",
+      "final_git_blob": "296d9c994fa3c0474e22d69b46e09ee85cbf67c4",
+      "sha256": "3c85c833eda90fe6f9329b7a362825390995301b421470cd9baf86bc555de894",
+      "component": "951816d926a73701e0c24ddb51cc7cbe4d5d42e1",
+      "resolution": "incoming explicit new CLI uses renamed Vault owner and root's read-only existing-library admission; current snapshots CLI unchanged"
+    },
+    "carr-library/src/carr_library/ui/incremental_backup_dialog.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/src/carr_library/ui/incremental_backup_dialog.py",
+      "incoming_git_blob": "1f572ddbec3342bd648ce47b2c68ff43bbd79aec",
+      "final_git_blob": "e0c6138da63908f62bcabf3def4d9ded47d46ace",
+      "sha256": "caadfd90affbde65a0517d82035b9f8740df74f0acb77d3c5a060eb8aa065632",
+      "component": "951816d926a73701e0c24ddb51cc7cbe4d5d42e1",
+      "resolution": "incoming explicit chunked actions retained inside current snapshots UI; compatibility installer does not add duplicate top-level menu"
+    },
+    "carr-library/src/carr_library/ui/incremental_backup.py": {
+      "before_git_blob": "aa7491b6f9bc5d3f3e1d815f3b711129275bb583",
+      "incoming_path": "carr-library/src/carr_library/ui/incremental_backup.py",
+      "incoming_git_blob": null,
+      "final_git_blob": "8e7d8c96bed6a6ae3c1e0036899d69d8c681c7c2",
+      "sha256": "0ad243f24408c11873558b71acc8a435cd046f7791a00084ae2d7ec9a3bd09de",
+      "component": "951816d926a73701e0c24ddb51cc7cbe4d5d42e1",
+      "resolution": "all existing actions and dataclass receipt display retained; one named button explicitly opens chunked repository actions after owning modal closes"
+    },
+    "carr-library/src/carr_library/library_backup.py": {
+      "before_git_blob": "d89f91ba63904cc052fdd6d7ffd3853f267bc61e",
+      "incoming_path": "carr-library/src/carr_library/library_backup.py",
+      "incoming_git_blob": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a",
+      "final_git_blob": "9dff42fe9ff685705243b5727c97c28897091dde",
+      "sha256": "ce3c9f8cbfaed2c67d469438727ce4bbd763add86d7111da42413fc38bab138c",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "in progress semantic union; explicit version6capacity and guarded registered-reader restore, all current typed namespaces/source revalidation retained; new media/book/recording additions pending"
+    },
+    "carr-library/src/carr_library/backup_capacity.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/src/carr_library/backup_capacity.py",
+      "incoming_git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "final_git_blob": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "sha256": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/src/carr_library/pending_backup.py": {
+      "before_git_blob": "40dc27d9e22a86ba8a714a981bf2d5048dedc913",
+      "incoming_path": "carr-library/src/carr_library/pending_backup.py",
+      "incoming_git_blob": "b17e40e8f94ed9c3b0d6e46ecf147570945b49ca",
+      "final_git_blob": "44e81372a8d0805a6221f2cb546a721ffe0472ba",
+      "sha256": "69d9c7f7efb9686e3f3ae34398614d4463379daa0876c48071c0237854196c80",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "explicit requestv3 and pendingv4 capacity; current v1PDF allowance/v2text, result asset binding, native FileAsset checks and batchv2 cursor schema retained; bounded checkpoint SQL and guarded live-journal recovery"
+    },
+    "carr-library/src/carr_library/installation_lease.py": {
+      "before_git_blob": "e2854ac131a9e472004054a0d68b8ea4b8595fef",
+      "incoming_path": "carr-library/src/carr_library/installation_lease.py",
+      "incoming_git_blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "final_git_blob": "df2b30e9bb6f30b6a6600342168f39ac987a521c",
+      "sha256": "d8d2bf47f27bf0f4ac6753baf4de7e738df1d4943528244987239292a5dfe84f",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/src/carr_library/security/installation.py": {
+      "before_git_blob": "d51c82ec7b0757517719f5d638d928e605be9a66",
+      "incoming_path": "carr-library/src/carr_library/security/installation.py",
+      "incoming_git_blob": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1",
+      "final_git_blob": "a5adc4991658e2f5bfd63aed40ccf86685edfac9",
+      "sha256": "838924c78014b4fd5e5a0b821ebe9c2223311ee1b1838bce7ec9d76fd3eb791c",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/src/carr_library/security/managed_installation.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/src/carr_library/security/managed_installation.py",
+      "incoming_git_blob": "65131da37888860f9027c48dac752da32c8c21e4",
+      "final_git_blob": "2943b321c1a4453ece70b087a0b4db16ddfb25b4",
+      "sha256": "e23faaab23e4162b2ce27c4068046828e75878862f27a081d61b694576ae768d",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/windows_installer/maintenance.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/packaging/windows_installer/maintenance.py",
+      "incoming_git_blob": "61ce446587afc47802c7a375f5623aad69def497",
+      "final_git_blob": "fc360fc900107044354cc151126cd14cdc265095",
+      "sha256": "2bfad988ddad7ca9d256e0d2b556cc35be9950da1d939faa4068103dbdfbceb3",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/packaging/test_installation_lease.py": {
+      "before_git_blob": "974c295a24589e97e8a9afb8a11670c041b21957",
+      "incoming_path": "carr-library/tests/packaging/test_installation_lease.py",
+      "incoming_git_blob": null,
+      "final_git_blob": "e6826f8c24d81816f191d56acc64339472f61fab",
+      "sha256": "2817c90d0cbebb4037741a9d64d25f6d544c1a23a9e8136386137104a386d5e9",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/install_windows.py": {
+      "before_git_blob": "b72dafbc6affb1a4f1fd77cc15ae49ae02fb2c25",
+      "incoming_path": "carr-library/packaging/install_windows.py",
+      "incoming_git_blob": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+      "final_git_blob": "33f2ef9759c77816ea556a10a80038f698b3b964",
+      "sha256": "1fa6c063274d4d972990e6e3131dc6b4bc70b88eac6bfd5fdf12597c832bb583",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/src/carr_library/native_checks.py": {
+      "before_git_blob": "4134e1c8ec1271cf6876e8afea8a56c5a8471117",
+      "incoming_path": "carr-library/src/carr_library/native_checks.py",
+      "incoming_git_blob": "676c9bb01f2db33b6a01f7a56ab92d186e3390c6",
+      "final_git_blob": "b1566ff3141b481e956af8a2b4e8eb5d648746d4",
+      "sha256": "66cd80625b29b515daf45474f6906ca74fb316cdf456fe6b574b3d284d65cefe",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/native-launcher/launcher.c": {
+      "before_git_blob": "5847a76fb79ebf544677212beea125b076fd0b55",
+      "incoming_path": "carr-library/packaging/native-launcher/launcher.c",
+      "incoming_git_blob": "ba94779d7d914fd3a32345fed4c3210cbd729a17",
+      "final_git_blob": "5e45b09d7bb72bef4189fcf0c53b57d09ba6f946",
+      "sha256": "fe2a75dcbb0e46584f7a5e6a0b4f4425f9096e310c8b7650506586272ffd1684",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/build_windows_bundle.py": {
+      "before_git_blob": "bbc9796e465eef4e658a641b79125b3485b10b1a",
+      "incoming_path": "carr-library/packaging/build_windows_bundle.py",
+      "incoming_git_blob": "2c25df88854cc0645906349650976fab1304f0b8",
+      "final_git_blob": "c1537000fcce4cc7e07f297967c49b6dbd7003c1",
+      "sha256": "4407c54763341669280b58ab1fdd026cc67135a271b11c8a39b8e63a96f484b5",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/packaging/test_source_wheel.py": {
+      "before_git_blob": "934fd7faab35e30344babd0e77de3d381192a313",
+      "incoming_path": "carr-library/tests/packaging/test_source_wheel.py",
+      "incoming_git_blob": "d217b22cb1b1a6f3e5ba3afc1fa307f60abba4d5",
+      "final_git_blob": "6a6c3886e49f08c15a3979d609e133f75877a8e2",
+      "sha256": "de71108a9317d001438a0c45369c261915c1e5edaa20fd1a2f4912c5117376de",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/windows-sbom.cdx.json": {
+      "before_git_blob": "cdfcd1fb165ab1d52d4d3485d17863a10b705e0f",
+      "incoming_path": "carr-library/packaging/windows-sbom.cdx.json",
+      "incoming_git_blob": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592",
+      "final_git_blob": "6cb188cd11872ef00e7d62f922d78f172517a2af",
+      "sha256": "5df3812eb83eaa2b3bb168442cd5d77c2f2ca232919565150ff2d5da15ac5eb1",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/windows-semantic-sbom.cdx.json": {
+      "before_git_blob": "cf0c28cc6188fa6543e698a8fe2f097fec67a39b",
+      "incoming_path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "incoming_git_blob": "fa676a4f0c53324660e0c3a90d1396b5a5662c68",
+      "final_git_blob": "84d9bf13dd2998517d99d5add029fe8990da7f4d",
+      "sha256": "16408b034b545a020fe2d880bad95eff2193c53eb3897d0565bc2ee0ada22e55",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/docs/LOCAL_AUDIO_SETUP.md": {
+      "before_git_blob": "3707eeac43ee5fc15e8dd63964510c0a41b7607e",
+      "incoming_path": "carr-library/docs/LOCAL_AUDIO_SETUP.md",
+      "incoming_git_blob": "c968f6003f70fa977536f805a9d1d15b32781f59",
+      "final_git_blob": "c968f6003f70fa977536f805a9d1d15b32781f59",
+      "sha256": "f7c2c9eac2f3ad949cd559ca38e7ec9a498cdccd3e05123f38ec8b8f58f2e5ee",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/docs/START_V3_UK.txt": {
+      "before_git_blob": "9ff3bdf123f35a055c2c559336870ae892f3b986",
+      "incoming_path": "carr-library/docs/START_V3_UK.txt",
+      "incoming_git_blob": "51a0e0048ef0eec4a11cc3990d9b289d86ad4a66",
+      "final_git_blob": "51a0e0048ef0eec4a11cc3990d9b289d86ad4a66",
+      "sha256": "0dfb4d7079a802ab8affcace46a63650ccfb108c2164db58aa9dc11deaf36fc3",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/spellcheck-sbom.json": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/packaging/spellcheck-sbom.json",
+      "incoming_git_blob": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+      "final_git_blob": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+      "sha256": "013e3087790ac1e003c09c1e8195becbde5c786de37c92afcf902e845d6d2016",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/spellcheck.lock": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/packaging/spellcheck.lock",
+      "incoming_git_blob": "bfb377fc44e6b10a0645e0ed5c414431fa687d93",
+      "final_git_blob": "bfb377fc44e6b10a0645e0ed5c414431fa687d93",
+      "sha256": "48298b3334d9c85f80a7ac1432825d8f493cb6f696d658ee9697dd472106e6da",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/src/carr_library/operations/policy_backup.py": {
+      "before_git_blob": "3b963251046e97f65d56b6e62115acf055384e08",
+      "incoming_path": "carr-library/src/carr_library/operations/policy_backup.py",
+      "incoming_git_blob": "2eb505330a6367fc549de26cf86e095b0ed77785",
+      "final_git_blob": "ed7206e20ed17f2db6979ddf175904b475a9d754",
+      "sha256": "34cbf568b87d91a625b19b8f63cb8488393e2d68bf5c4483faaba0bb6a234d88",
+      "component": "2e54d41b0ff755b8bd70f3ecc182c9c311c1a04e",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/sync/test_vault.py": {
+      "before_git_blob": "9cd414ae8b9dee1279e1c3c4e71edf83e65fd483",
+      "incoming_path": "carr-library/tests/sync/test_vault.py",
+      "incoming_git_blob": "793f6f61387bd50ca7b3571037bc93f07b2da62e",
+      "final_git_blob": "b25cf78bbe85e782365b9938199a97d577bcb27a",
+      "sha256": "db8509264053c72a45891cdba69b6174d5de8aad8108684c20b84312cffe9e46",
+      "component": "ccb7c46f3d9acdf76102b037a0d45ccc102ea4ca",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/ui/test_operation_progress.py": {
+      "before_git_blob": "c604c6112f5c40a172e1c8622acdfc4412f8bc1e",
+      "incoming_path": "carr-library/tests/ui/test_operation_progress.py",
+      "incoming_git_blob": "c9209258424c446077748e987bb5fbb38ea8e587",
+      "final_git_blob": "d7a3a770731ce5acca8cecf807a387e124bf036b",
+      "sha256": "98b12d35a11f73c6462fdd72fe32f9b9cd52901cabdf327a2e91e494180e22ad",
+      "component": "2e54d41b0ff755b8bd70f3ecc182c9c311c1a04e",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/src/carr_library/backup_historical.py": {
+      "before_git_blob": "042df6d693567d867b0dee15f0b988743216b8fd",
+      "incoming_path": "carr-library/src/carr_library/backup_historical.py",
+      "incoming_git_blob": "dca07e8496c54c26ea29508242b4c4d2d73d1d88",
+      "final_git_blob": "daebb38206f10bfcf427409a867789253618ea2b",
+      "sha256": "b60cc63ada82ac73544ac0915e0783a4cb6e7296a53938156583f2b55dfe9cfe",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/src/carr_library/backup_legacy_state.py": {
+      "before_git_blob": "3c779aecea200867073fec098f85bc448d267400",
+      "incoming_path": "carr-library/src/carr_library/backup_legacy_state.py",
+      "incoming_git_blob": "86503944ff2b4e39756895594e5eee6956caee4f",
+      "final_git_blob": "628d69707b1feeeacded9d673f06b8cc84586bf1",
+      "sha256": "1f0d2718e1e380566cad1795d726fc47ff97a69e679703f64d6b829f9b918deb",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/src/carr_library/operations/facade.py": {
+      "before_git_blob": "0b7df17c0c7ab7ea60b5bf0e9bd0df120a7a0219",
+      "incoming_path": "carr-library/src/carr_library/operations/facade.py",
+      "incoming_git_blob": "e8ba79d2b93340823d2b4687a2060efd0fc6e33f",
+      "final_git_blob": "b2613dc4f654535d888b5138a809fef99278a82a",
+      "sha256": "d98c59ab4aad715fb1eb3244cacff69f490db1cce24a67e31c37db3809dd7c73",
+      "component": "2e54d41b0ff755b8bd70f3ecc182c9c311c1a04e",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/windows_installer/README.md": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/packaging/windows_installer/README.md",
+      "incoming_git_blob": "ecc11775260bfd7ea81715fa5025a78e6b291d4e",
+      "final_git_blob": "ecc11775260bfd7ea81715fa5025a78e6b291d4e",
+      "sha256": "867eb48a6213d61e521af4b5e9b1197710c18c55c1e0f63201920e4ce519bd03",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/windows_installer/build_setup.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/packaging/windows_installer/build_setup.py",
+      "incoming_git_blob": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "final_git_blob": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "sha256": "e897a8defc0c5c561a82a94c216be55e5246c788a6c739eed3b9a8662b0e041d",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/windows_installer/create_update_target.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/packaging/windows_installer/create_update_target.py",
+      "incoming_git_blob": "347846c571030fb30ee809562985ab643c644b6b",
+      "final_git_blob": "347846c571030fb30ee809562985ab643c644b6b",
+      "sha256": "e7fa31a4ffba048ce1098130755f183108e56085e5a6d6dd4f35b3e8b570bc5d",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/windows_installer/prepare_inno.ps1": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/packaging/windows_installer/prepare_inno.ps1",
+      "incoming_git_blob": "8222437089386c87599299d45bf4ea2ce84f2db9",
+      "final_git_blob": "8222437089386c87599299d45bf4ea2ce84f2db9",
+      "sha256": "06b5b37e667ca3dec40d470404c7cc3067c28a20571e45979095ec40ac794dc7",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/windows_installer/setup.iss.in": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/packaging/windows_installer/setup.iss.in",
+      "incoming_git_blob": "4b8ad93718e4e04e088478648247552ca1969ac8",
+      "final_git_blob": "4b8ad93718e4e04e088478648247552ca1969ac8",
+      "sha256": "1e6e1510da51718b813a7b1707a388ce3102d2bf0d7220954e8e8d13189e8bdb",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/windows_installer/toolchain.lock.json": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/packaging/windows_installer/toolchain.lock.json",
+      "incoming_git_blob": "5092ad9c032b5b497f00b841295263a997534f9c",
+      "final_git_blob": "5092ad9c032b5b497f00b841295263a997534f9c",
+      "sha256": "5e23b0faa37b56c39cd14598c929f18ff9e7d969a5c38d5517fb4a19feae0bb5",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/windows_installer/windows_ci_steps.yml": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/packaging/windows_installer/windows_ci_steps.yml",
+      "incoming_git_blob": "8cea4156701529e227e8fb2d48189e4b3e648751",
+      "final_git_blob": "8cea4156701529e227e8fb2d48189e4b3e648751",
+      "sha256": "0946d3ce11c6b05bac9ec6aa909009fe27581a9827550fcafabee827a8cbe44b",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/src/carr_library/managed_installation.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/src/carr_library/managed_installation.py",
+      "incoming_git_blob": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+      "final_git_blob": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+      "sha256": "1582a4f24401e98345210d08b013b1a9a50f87e9f694597cc498f3db1a761e93",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/src/carr_library/security/windows_registration.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/src/carr_library/security/windows_registration.py",
+      "incoming_git_blob": "26c0438eaeb094d67d6f4de2006785d059ffe9c4",
+      "final_git_blob": "26c0438eaeb094d67d6f4de2006785d059ffe9c4",
+      "sha256": "fb1b15d9fb031e4260e66205bd79109901bdd830f91477f129f89f29f3bba1c5",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/security/test_managed_installation.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/security/test_managed_installation.py",
+      "incoming_git_blob": "d2286bdcfe80f82731ff1d1831adb4b876ea8443",
+      "final_git_blob": "1f1249e137b1d7e349adf3f8e0ed497fda0ad9e7",
+      "sha256": "a86de827f9817e2002c0481676393c101118b19eec4fcfb05c76c7845d7f5f58",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/packaging/test_app_slot_installer.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/packaging/test_standard_installer.py",
+      "incoming_git_blob": "c299a1cebc30cd562fc116df6065ec5f94fcf235",
+      "final_git_blob": "08cfef41fdb75bacf119076b1c52a16ae8090aee",
+      "sha256": "62fe8f93848b3df74e9588ffebfd1016a2ddf7187c6890db72a5d6af7b9f6345",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/scripts/windows_standard_installer_smoke.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/scripts/windows_standard_installer_smoke.py",
+      "incoming_git_blob": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+      "final_git_blob": "4d7550538166b144b5fd648bb39d6b1592dab122",
+      "sha256": "66e93ddd58fe8d68499ac6956c972c5b835c9ab9c62de236c96f5fb2a32df740",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_backup_repository.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_incremental_backup.py",
+      "incoming_git_blob": "c4e4f7e0d988c404330895c86f1718d382c35ae5",
+      "final_git_blob": "ff548ba71de886c4bc4cfd5d53792556e1f99950",
+      "sha256": "730fb1dc63f0799f335d8f707ca1ffb49f94b514c839990cdf8b2e37213ea944",
+      "component": "951816d926a73701e0c24ddb51cc7cbe4d5d42e1",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_incremental_backup_cli.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_incremental_backup_cli.py",
+      "incoming_git_blob": "96151c05c0dd31bd7ee82c365b570d1ab3439b92",
+      "final_git_blob": "96151c05c0dd31bd7ee82c365b570d1ab3439b92",
+      "sha256": "e1c986ca3f3331cc5ff7268868cbdd42775f48998812ba090643b5a974ee7ee8",
+      "component": "951816d926a73701e0c24ddb51cc7cbe4d5d42e1",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/src/carr_library/ui/backup_capacity.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/src/carr_library/ui/backup_capacity.py",
+      "incoming_git_blob": "c0ac6fcd6c5260f9a27bdf9a4e08307fb17af5ab",
+      "final_git_blob": "c0ac6fcd6c5260f9a27bdf9a4e08307fb17af5ab",
+      "sha256": "1fa9ab3d2ee77921e23cbc34cc7a443fcb073a8ec0f0de6259a8d039fdc01e0f",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_scoped_locator_capacity.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_scoped_locator_capacity.py",
+      "incoming_git_blob": "489dec6a00fb8e4ae16611fefb84616a5ec77592",
+      "final_git_blob": "489dec6a00fb8e4ae16611fefb84616a5ec77592",
+      "sha256": "95bdf27dbc8747f58f9bbaacdbd29ee2d844fe9d3314589978486a3f932d25ab",
+      "component": "ccb7c46f3d9acdf76102b037a0d45ccc102ea4ca",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/sync/test_service_commit_boundaries.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/sync/test_service_commit_boundaries.py",
+      "incoming_git_blob": "31cb87d17269334fc6ad0e3f0d6f82da0db50551",
+      "final_git_blob": "31cb87d17269334fc6ad0e3f0d6f82da0db50551",
+      "sha256": "4e11aa7983c0bb4f8161ecd254c2815b97cdf365b5be36f30ac1a732d15fbffb",
+      "component": "ccb7c46f3d9acdf76102b037a0d45ccc102ea4ca",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/sync/test_service.py": {
+      "before_git_blob": "589acbe925127ee809c1c36437030f4a08931af5",
+      "incoming_path": "carr-library/tests/sync/test_service.py",
+      "incoming_git_blob": "b6be8d2d8c90f5d466271223a2483b2fcf9f096e",
+      "final_git_blob": "b6be8d2d8c90f5d466271223a2483b2fcf9f096e",
+      "sha256": "d09d4409fe2ea6f70e06a3582f757ed0e835210c9b1f53a306ff2926d6e9be89",
+      "component": "ccb7c46f3d9acdf76102b037a0d45ccc102ea4ca",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/ui/test_backup_capacity.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/ui/test_backup_capacity.py",
+      "incoming_git_blob": "eeb90b7d68eee80126a8f405c40a83546a9368c1",
+      "final_git_blob": "eeb90b7d68eee80126a8f405c40a83546a9368c1",
+      "sha256": "ec08a79f84c83ef66d887295a0564fc546b4c5335832a7dbdd67a73c4bd25d2a",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/packaging/test_managed_launch_boundary.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/packaging/test_managed_launch_boundary.py",
+      "incoming_git_blob": "964388e7360848dc20e339e34ad46c19da13a7e4",
+      "final_git_blob": "964388e7360848dc20e339e34ad46c19da13a7e4",
+      "sha256": "2d7900ecb4c3793901e671fb5ecad43ad9598e62e79caea23b13ef8fe32ff24b",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/security/test_managed_registration.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/security/test_managed_registration.py",
+      "incoming_git_blob": "1ef87a2afe3f8e20e4d8fb0b8fa34d64b295d622",
+      "final_git_blob": "1ef87a2afe3f8e20e4d8fb0b8fa34d64b295d622",
+      "sha256": "7583ed398b68fda1c762af8f1b0aeb1c0ad6e38c6c75b1ab9a928a26b206db70",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/packaging/test_managed_update_native_policy.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/packaging/test_managed_update_native_policy.py",
+      "incoming_git_blob": "02f7bca4682a64a2eaa4c9095982a65c6d5ea908",
+      "final_git_blob": "02f7bca4682a64a2eaa4c9095982a65c6d5ea908",
+      "sha256": "49aec3a083f51fb514c238ea70494c65886452bee6a1c454784644a12c6e8b20",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/scripts/windows_managed_update_smoke.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "incoming_git_blob": "76f89c293248411365cfa468011db10d9822502f",
+      "final_git_blob": "be278c6e258de5f411e879b42ce8927def3b2824",
+      "sha256": "e95c230310c6a968cbbdd867683ebf31daa7dbc895bbb7217459140982b5acb5",
+      "component": "31fb0a2d7304c9712cb2630e112dd4e9717f0611",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/prepare_ffmpeg_runtime.py": {
+      "before_git_blob": "4ed56f7a1eecc6cfe9d7750c32abd2b7400925a4",
+      "incoming_path": "carr-library/packaging/prepare_ffmpeg_runtime.py",
+      "incoming_git_blob": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+      "final_git_blob": "ad149afc4338259cb2df6e8f1e5b30799a10432c",
+      "sha256": "db312291b5169f1c89ef7177d7816947646aea41ec68075a39ce357fb07c7154",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/setup_local_audio.py": {
+      "before_git_blob": "886542875e19bd0d95e7bf47211fc417efba0ef9",
+      "incoming_path": "carr-library/packaging/setup_local_audio.py",
+      "incoming_git_blob": "fe47eeaf6a6a0809edc5485a3d872943d18c87cf",
+      "final_git_blob": "831ac3a8d0b957162c6cb6bb71f9d02a66357b16",
+      "sha256": "c001ea1a0f6ed6e88beed4db34605c0008b09a3731e5cc67ed2c8e765f2309c2",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/packaging/test_audio_acquisition.py": {
+      "before_git_blob": "4d9f1440af7cef91dd110a45358c61a6da7a3e42",
+      "incoming_path": "carr-library/tests/packaging/test_audio_acquisition.py",
+      "incoming_git_blob": null,
+      "final_git_blob": "813e69f6a09a37cace07c485289a377a97c2dfaa",
+      "sha256": "0603e3b8555f478cb82040980478813e8e2e2bde31064cabe72896c3456f9591",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/packaging/test_local_audio_setup_source_lock.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/packaging/test_local_audio_setup_source_lock.py",
+      "incoming_git_blob": null,
+      "final_git_blob": "5afe094a97402df31746cf37e11e0404341c2cef",
+      "sha256": "aac246292af232df1e4540a21ed84b3e77740ee3fc8f68d4475b730698dec39c",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/packaging/test_windows_bundle.py": {
+      "before_git_blob": "292c8e6f9dfb1c87e77fe9e400bb1b5bf947db42",
+      "incoming_path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "incoming_git_blob": "d28e52824345bc950a9d20de0071a721946c3169",
+      "final_git_blob": "56929f9929d89bbaee6bca968d2b57c084c40292",
+      "sha256": "645ff22c32b62e0a256d02b0d391f80229b42b014f2f50a1393542eb760d8d4a",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/packaging/test_native_checks.py": {
+      "before_git_blob": "e69c293c9325f395a447ffdba500ac223830eb77",
+      "incoming_path": "carr-library/tests/packaging/test_native_checks.py",
+      "incoming_git_blob": "28a3d608ba0ebb02c5d959c65f63ed6370af2221",
+      "final_git_blob": "58266a759af90ee862d399dfd8e4284034dd3a74",
+      "sha256": "5ea93454c62f167d47ff832bdc0bc95a1b0c5654e94d6b0e99bb14b9362feec0",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/packaging/test_native_launcher_bundle.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/packaging/test_native_launcher_bundle.py",
+      "incoming_git_blob": "963078093f6cfe441cf626b4eb6d9de7b2d9c531",
+      "final_git_blob": "6366ddad5df3ba9b4f3622476e8915da81f90a59",
+      "sha256": "c33217afe69c1679cfcdeeba3fea901617b1b2c26de2b65f8fd01a74a1fe4941",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/packaging/test_native_launcher.py": {
+      "before_git_blob": "a15d7ce7cd5f88080c059c8f8aa8d5fbbb3b58b2",
+      "incoming_path": "carr-library/tests/packaging/test_native_launcher.py",
+      "incoming_git_blob": null,
+      "final_git_blob": "2695907d489777c8386a774d9cba7704c5e51d25",
+      "sha256": "bc717d26bba9e928fb74ec49909d89efc7273de577ddfaea793307de31667f03",
+      "component": "55410e9599ef2f1fbead9732c0f3e239d0917d53",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/src/carr_library/recording_backup.py": {
+      "before_git_blob": "571a19a0592b074dd0f626f04465aa3d4f00d72f",
+      "incoming_path": "carr-library/src/carr_library/recording_backup.py",
+      "incoming_git_blob": null,
+      "final_git_blob": "7e2f9c71ca103d4ab2caec13fec15f979bed251a",
+      "sha256": "caf242fad35ae0e27872ef00ed1ff30dd53d69874f864cdc59bbb2d5ad9b5ce2",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/operations/test_facade.py": {
+      "before_git_blob": "d961ae8d0bd6411bcd9b8f2917a68ae3524fc2ef",
+      "incoming_path": "carr-library/tests/operations/test_facade.py",
+      "incoming_git_blob": "2846ac31fa3784c961388a944753a6bc33ab2376",
+      "final_git_blob": "550f52eab25d1a5c7590b772350f3dfe425073aa",
+      "sha256": "3e5f30ef10950a591a88c8dda3ff293c5361ba8d830441d9340c51e89ba2a66a",
+      "component": "2e54d41b0ff755b8bd70f3ecc182c9c311c1a04e",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_academic_migration.py": {
+      "before_git_blob": "f3cce4b0f3791b37e41a81ea01d721cbdc3873b7",
+      "incoming_path": "carr-library/tests/storage/test_academic_migration.py",
+      "incoming_git_blob": "1be22b0b3f1299f6560a4dc9e62ad1d5bbac7a09",
+      "final_git_blob": "1be22b0b3f1299f6560a4dc9e62ad1d5bbac7a09",
+      "sha256": "97ecee0616158c4e061b14dc3e32fc73cab8ced0bfb43d1c01a40e0b0f019d6a",
+      "component": "this ancillary component",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_backup_pending_integration.py": {
+      "before_git_blob": "cbaa49d5cb275493f59beeb1c19b589f0474f468",
+      "incoming_path": "carr-library/tests/storage/test_backup_pending_integration.py",
+      "incoming_git_blob": "6cbce099df2ab71b88255660758188a963fe9e6c",
+      "final_git_blob": "6cbce099df2ab71b88255660758188a963fe9e6c",
+      "sha256": "9c5840007b5a590d9374f1bc637236f3e9ea66b6d734fc41319b66c16b143969",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_legacy_reading_backup.py": {
+      "before_git_blob": "bf02711c4fe53aa7c256d900514af47d582925f1",
+      "incoming_path": "carr-library/tests/storage/test_legacy_reading_backup.py",
+      "incoming_git_blob": "5ae1c644de41d5cd3129719e6d164b0b880ad0a4",
+      "final_git_blob": "5a3d0811e9b7e8b68892ead7fd59d8ea5eceff6d",
+      "sha256": "dc481ef9855c08279dd1eb1cf5f22bd33d1dc65dd0de0ab22382a72fbe693482",
+      "component": "this ancillary component",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/security/test_windows_vault.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/security/test_windows_vault.py",
+      "incoming_git_blob": "c148d2083befe73821ee2b41f71c1b29ed36ae23",
+      "final_git_blob": "c148d2083befe73821ee2b41f71c1b29ed36ae23",
+      "sha256": "61d4e7c75cb3780a24c7bb851f108a1256d4bd3ecf52ff111694c12b7eeb5de6",
+      "component": "2e54d41b0ff755b8bd70f3ecc182c9c311c1a04e",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/security/test_publication_integrity.py": {
+      "before_git_blob": "22b4582511bdb937d8f486822a160cd3f74d9bed",
+      "incoming_path": "carr-library/tests/security/test_publication_integrity.py",
+      "incoming_git_blob": "fd9f8885877c39a60ebc27246c26dab145835e12",
+      "final_git_blob": "02da89539b5a134d20ac4ed25bdb07131287a45a",
+      "sha256": "159f882e3198cb7bc7815afe7efcba106c331f1fbeab7e43101a4b81bddef720",
+      "component": "2e54d41b0ff755b8bd70f3ecc182c9c311c1a04e",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/sync/test_cli.py": {
+      "before_git_blob": "bcd1854e976aab380caacaba135d8ca13e38eaf5",
+      "incoming_path": "carr-library/tests/sync/test_cli.py",
+      "incoming_git_blob": "d76b2c4eafc9d370210f2f958fb1e61666d85012",
+      "final_git_blob": "d76b2c4eafc9d370210f2f958fb1e61666d85012",
+      "sha256": "749df25c111f83294418664224a7221848f6eae6e542ce29917aeb10edc93f5c",
+      "component": "ccb7c46f3d9acdf76102b037a0d45ccc102ea4ca",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_supplied_transcription_backup.py": {
+      "before_git_blob": "d709aeb18199c8107c2140148c6d4e282b84d2fb",
+      "incoming_path": "carr-library/tests/storage/test_supplied_transcription_backup.py",
+      "incoming_git_blob": null,
+      "final_git_blob": "bafaf6dbf67b37df4a408ecffeada91cf26d457e",
+      "sha256": "3c1a327dcfbed463846645575e4a24dac623c27f375fdb60a07467056aad6e12",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_legacy_transcription_recovery.py": {
+      "before_git_blob": "0eac43ab32532884bb60378d2e12963b5ca73078",
+      "incoming_path": "carr-library/tests/storage/test_legacy_transcription_recovery.py",
+      "incoming_git_blob": "b64b87e4383869ee8046765f606c1a6b9401fd99",
+      "final_git_blob": "cfe63d79c7f7f81d8144d8b5008e1ecd03989832",
+      "sha256": "cc684de8c30639f5cf63d09c888aa879bb1949f422858e49079dedb1b0125953",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_pending_backup.py": {
+      "before_git_blob": "db182166ee69f0a126718d1e09fc3db1b93331f0",
+      "incoming_path": "carr-library/tests/storage/test_pending_backup.py",
+      "incoming_git_blob": "e5a23b68f009967ab8a16c7831245d4f9953b968",
+      "final_git_blob": "d8100fae029c9a49dd1d68614d0cfa5e61c7fd56",
+      "sha256": "6c77f7f742276c1af809e2360ab69699ddc3179386bb82b722342e161df91fe6",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/ui/test_incremental_backup_dialog.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/ui/test_incremental_backup_dialog.py",
+      "incoming_git_blob": "2ee1c55d8eff36605b9426857fd5c01e541696ab",
+      "final_git_blob": "c9d3a51c522bc7ea160705586964e0df53c5faf2",
+      "sha256": "fa53b157f2f4aa145ab25f0364eae24ce9fcc9d68b76aedacce563318c6cecd2",
+      "component": "951816d926a73701e0c24ddb51cc7cbe4d5d42e1",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/scripts/windows_backup_repository_smoke.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "incoming_git_blob": "608ee143c243eb3d129b3980678df1cead6ae041",
+      "final_git_blob": "8d8b535373ca95f5b6cfa95b18703287d537809b",
+      "sha256": "307adbc1a96492827ab5fec16248bec0a3dc52e6d1ea0e7fbc4170e0f9f98af3",
+      "component": "951816d926a73701e0c24ddb51cc7cbe4d5d42e1",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_book_audio_backup.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_book_audio_backup.py",
+      "incoming_git_blob": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
+      "final_git_blob": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
+      "sha256": "6aa4ef1de39b6e268f12dd58ecb2d55ddfae4f260517fb4e6a4f2e2dc11026e7",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_canonical_common_backup.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_canonical_common_backup.py",
+      "incoming_git_blob": "eb9d8e6d5ea5e6af7cf87a56284679b8f8db395d",
+      "final_git_blob": "eb9d8e6d5ea5e6af7cf87a56284679b8f8db395d",
+      "sha256": "817cb63f9ff845d2f3d1d1b6ed7fc08063e77c4f91dd9f6aefb8f840fcfff161",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_legacy_playlist_acceptance.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_legacy_playlist_acceptance.py",
+      "incoming_git_blob": "68c5bf5810760abaaadae1f905fd085e23f8e1be",
+      "final_git_blob": "68c5bf5810760abaaadae1f905fd085e23f8e1be",
+      "sha256": "60376a24c72f2be773e0c5726d6c9284a00aa2fedba71901e265153a6b10f5fd",
+      "component": "this ancillary component",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_legacy_playlist_backup.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_legacy_playlist_backup.py",
+      "incoming_git_blob": "c9e14c8f92993ccb6e030606c8f7918be77d216a",
+      "final_git_blob": "c9e14c8f92993ccb6e030606c8f7918be77d216a",
+      "sha256": "4bb517003f757207f81893ae996accb3484b46f075760bf56ea7c5cdf78dc486",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_large_source_backup.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_large_source_backup.py",
+      "incoming_git_blob": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43",
+      "final_git_blob": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43",
+      "sha256": "2fc97314daa2f2a886d5452908e7849e9df08b2fcba7a8b1a64eb683bcb861a5",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_publication_migration.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_publication_migration.py",
+      "incoming_git_blob": "36d8d80d7a90b94a08e2fbfc45f3230aa89f8a53",
+      "final_git_blob": "36d8d80d7a90b94a08e2fbfc45f3230aa89f8a53",
+      "sha256": "226daeb3dd9d2b324ff0367e69cdea350597acbe37621b9a5c6c348710c5cb32",
+      "component": "ccb7c46f3d9acdf76102b037a0d45ccc102ea4ca",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_optional_backup_roots.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_optional_backup_roots.py",
+      "incoming_git_blob": "9b0e6e2b148e7741f36fd2291f9193f9898f7478",
+      "final_git_blob": "c5b3a50cf17e38271d5df194e628eed0861b431d",
+      "sha256": "f4351d2abdadb2c3e8c59aac5a3e62a44cca53e82890d525170ee29d339b0345",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_recording_backup.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_recording_backup.py",
+      "incoming_git_blob": "25cf9745eeee2448f435fc3efa30567861882d8e",
+      "final_git_blob": "494c3733327b8d28be25f03e1df4a842980aea53",
+      "sha256": "f868fdd18f59cb3e62fdfb263b5e045740c637942578c9cf412ce3de879f9768",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_media_conversion_backup.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_media_conversion_backup.py",
+      "incoming_git_blob": "7266f9fb84bf03a53da000c02e24a945981071de",
+      "final_git_blob": "43ecb2a1a11bcbdf96d3819172e724987a649e01",
+      "sha256": "829fad5d6946dbfdc57a972267c30acdaaf7185430357607b42f417667637951",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_legacy_state_portability.py": {
+      "before_git_blob": "79f4a579e64ea25acc84e2e16af5892118a67dfd",
+      "incoming_path": "carr-library/tests/storage/test_legacy_state_portability.py",
+      "incoming_git_blob": "99be6e5353809bafd93a2546272285f99628400b",
+      "final_git_blob": "3a7670435a71d425f2720855ea3b04dfeaa4a9f0",
+      "sha256": "c94e2df149addead2660a69e345b3754e844173bf219f1b0ad4d36e7be6389b3",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/storage/test_scan_pages_backup.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/storage/test_scan_pages_backup.py",
+      "incoming_git_blob": "57230fd83962d5a6145c8021ac65d8cba6856837",
+      "final_git_blob": "82b39f0fbfa2702f475715f2b3e95f847ad4635c",
+      "sha256": "70eaf48b3916be851db39b984ac78a60cecd282fc6381a21dd3deaa7ecc3ac55",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/scripts/large_source_acceptance.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/scripts/large_source_acceptance.py",
+      "incoming_git_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "final_git_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "sha256": "b8d19875beb1033c34f8b0657f4674064e7d2bf7620418f8ff0134feaaf38978",
+      "component": "this ancillary component",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/scripts/benchmark_library_corpus.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/scripts/benchmark_library_corpus.py",
+      "incoming_git_blob": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a",
+      "final_git_blob": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a",
+      "sha256": "85110d26578eb74a57ebe9776137c3081bc308359a095a60a26b3eda6f4be5e4",
+      "component": "this ancillary component",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/scripts/legacy_playlist_acceptance.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "incoming_git_blob": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "final_git_blob": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "sha256": "0e55c8af1c0a6e4c6870f2bd7b54a2aad1c5c1a54885c0ba0d1286d00d7aa3aa",
+      "component": "this ancillary component",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/tests/packaging/test_library_corpus_benchmark.py": {
+      "before_git_blob": null,
+      "incoming_path": "carr-library/tests/packaging/test_library_corpus_benchmark.py",
+      "incoming_git_blob": "80b2261523153ee2add868c53eb8848953d7c65a",
+      "final_git_blob": "80b2261523153ee2add868c53eb8848953d7c65a",
+      "sha256": "33e554f96c37b5fc33073445d295a9820867db3e6197faf4758f5ae66ec978ab",
+      "component": "this ancillary component",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/add_native_runtime.py": {
+      "before_git_blob": "c85b8dd9916df0dadbc458c09786859995ea2252",
+      "incoming_path": "carr-library/packaging/add_native_runtime.py",
+      "incoming_git_blob": "f294be258b79774ab7ebcc1dc8fdad3c39194cea",
+      "final_git_blob": "f294be258b79774ab7ebcc1dc8fdad3c39194cea",
+      "sha256": "8b5daf0d36b11a29f652ff3d7ca6a3149bd83946f526d5f93ef89e315ec27984",
+      "component": "this ancillary component",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    },
+    "carr-library/packaging/native-launcher/windows_ci_steps.yml": {
+      "before_git_blob": "20ecb9fc1074d293885d5cc66313b3aa8c03aa1b",
+      "incoming_path": "carr-library/packaging/native-launcher/windows_ci_steps.yml",
+      "incoming_git_blob": "a2e2fad74517ed43523310f9acc97bdc6f1f8b6a",
+      "final_git_blob": "a2e2fad74517ed43523310f9acc97bdc6f1f8b6a",
+      "sha256": "8aeb8d44a489d9c9c1257a9682b6a80214f7ad7a79bdaba6d1c67ba673047fcf",
+      "component": "this ancillary component",
+      "resolution": "Exact finite component source/test adaptation; consult the bound component evidence. No whole-API or runtime equivalence is inferred."
+    }
+  },
+  "retained_paths": {
+    "carr-library/src/carr_library/backup_files.py": {
+      "before_git_blob": "64ff4a8d576383359832a4066151e66d40778429",
+      "incoming_git_blob": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "final_git_blob": "64ff4a8d576383359832a4066151e66d40778429",
+      "reason": "Retain current typed missing-versus-uninspectable path classification and unlinked ordinary-local authority."
+    },
+    "carr-library/src/carr_library/operations/_state.py": {
+      "before_git_blob": "3b43d3bb7b5186b1f8f58f12c375057334d381fe",
+      "incoming_git_blob": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "final_git_blob": "3b43d3bb7b5186b1f8f58f12c375057334d381fe",
+      "reason": "Keep the shared durable_state/current pinned JSON replacement owner; do not replace it with an independent os.replace sharing retry."
+    },
+    "carr-library/src/carr_library/operations/admission.py": {
+      "before_git_blob": "873fd6cf4bb8c455a890b1723c3fb63b34049cdd",
+      "incoming_git_blob": "934cbdd5bc02b824155d53a658061a70b938b010",
+      "final_git_blob": "873fd6cf4bb8c455a890b1723c3fb63b34049cdd",
+      "reason": "Preserve explicit original_bytes and scratch/disk reservation; new streamed profiles select their separate bounded request at the worker."
+    },
+    "carr-library/src/carr_library/security/__main__.py": {
+      "before_git_blob": "8ad00b59e287e1977c33f783729cb60019b0349f",
+      "incoming_git_blob": "75ef29f011139b1e2ced64182dd6825a285384b6",
+      "final_git_blob": "8ad00b59e287e1977c33f783729cb60019b0349f",
+      "reason": "Preserve injected current controller, reviewed standard update activation and signed recovery commands."
+    },
+    "carr-library/src/carr_library/security/_files.py": {
+      "before_git_blob": "17b3e7bb3e33f22a9a0218f291f33b795f43e2bc",
+      "incoming_git_blob": "eecd5c75f606741d3457ed8aef57f86556230538",
+      "final_git_blob": "17b3e7bb3e33f22a9a0218f291f33b795f43e2bc",
+      "reason": "Preserve checked_directory and retained verified_reader no-write/delete-sharing authority."
+    },
+    "carr-library/src/carr_library/security/admission.py": {
+      "before_git_blob": "70ace4b7c46e31948698861ae4fb6f3606095d45",
+      "incoming_git_blob": null,
+      "final_git_blob": "70ace4b7c46e31948698861ae4fb6f3606095d45",
+      "reason": "Retain current new-operation entitlement admission; data/export/active completion stays available."
+    },
+    "carr-library/src/carr_library/security/controller.py": {
+      "before_git_blob": "221818a1cca9f2bb18d8edd96212147ecdbea25c",
+      "incoming_git_blob": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d",
+      "final_git_blob": "221818a1cca9f2bb18d8edd96212147ecdbea25c",
+      "reason": "Preserve current exact publisher-policy binding, explicit feature mapping, standard transaction and opt-in update polling."
+    },
+    "carr-library/src/carr_library/security/polling.py": {
+      "before_git_blob": "dca8b552657feef9ed3b2d79551f5e7234f11939",
+      "incoming_git_blob": null,
+      "final_git_blob": "dca8b552657feef9ed3b2d79551f5e7234f11939",
+      "reason": "Retain current bounded explicitly configured update observer."
+    },
+    "carr-library/src/carr_library/security/standard_installation.py": {
+      "before_git_blob": "c15047e2844ce48254c46d777664aef848f3dfcf",
+      "incoming_git_blob": null,
+      "final_git_blob": "c15047e2844ce48254c46d777664aef848f3dfcf",
+      "reason": "Preserve the existing generation-based standard installation and trusted O/A/B transaction owner, separate from new app-slot managed_installation."
+    },
+    "carr-library/src/carr_library/security/standard_recovery.py": {
+      "before_git_blob": "387e5355ed9fa4bc0dba139b083a00b87283860f",
+      "incoming_git_blob": null,
+      "final_git_blob": "387e5355ed9fa4bc0dba139b083a00b87283860f",
+      "reason": "Preserve current exact source/anchor/metadata recovery and fresh verification requirements."
+    },
+    "carr-library/src/carr_library/security/standard_state.py": {
+      "before_git_blob": "154e73dac616ef36a009221c2a33e494d33df4ad",
+      "incoming_git_blob": null,
+      "final_git_blob": "154e73dac616ef36a009221c2a33e494d33df4ad",
+      "reason": "Preserve current generation transaction state and protected source authority."
+    },
+    "carr-library/src/carr_library/security/standard_windows.py": {
+      "before_git_blob": "7880fb12b71726e76a6dd9ebdae11fdbff99ee93",
+      "incoming_git_blob": null,
+      "final_git_blob": "7880fb12b71726e76a6dd9ebdae11fdbff99ee93",
+      "reason": "Preserve current OS-helper selection, shared payload health verification, native ownership and generation model."
+    },
+    "carr-library/src/carr_library/security/updates.py": {
+      "before_git_blob": "4b70ec2581351d0d3db86af117b4bf6203a1502f",
+      "incoming_git_blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "final_git_blob": "4b70ec2581351d0d3db86af117b4bf6203a1502f",
+      "reason": "Retain four-part publisher-scoped VerifiedPackage capability and no-replace publication; do not revert to unscoped proof or hardlinks."
+    },
+    "carr-library/src/carr_library/storage/README.md": {
+      "before_git_blob": "d5f98aa7233fdc7a8aecf72c020df299a008236a",
+      "incoming_git_blob": "1b0bee8778f8dd6caef1484f18c58d6f9c0f1cbd",
+      "final_git_blob": "d5f98aa7233fdc7a8aecf72c020df299a008236a",
+      "reason": "Retain current immutable V5 source receipt documentation; incoming only deletes that section."
+    },
+    "carr-library/src/carr_library/ui/operations_dialog.py": {
+      "before_git_blob": "4a4186460bda976e574482a8e4acd3dc8f9e6301",
+      "incoming_git_blob": "826b5198147993e68df8f0f4dc255625085a02d9",
+      "final_git_blob": "4a4186460bda976e574482a8e4acd3dc8f9e6301",
+      "reason": "Retain current stable command registration and typed facade UI; new facade values use the existing owner."
+    },
+    "carr-library/src/carr_library/ui/trust_status.py": {
+      "before_git_blob": "46ead2e99f06ea3e62440b871ca5de86e5563233",
+      "incoming_git_blob": "723e983a3ded2d7975521e945c385e3390149771",
+      "final_git_blob": "46ead2e99f06ea3e62440b871ca5de86e5563233",
+      "reason": "Retain the current explicitly configured trust/update display."
+    },
+    "carr-library/src/carr_library/incremental_backup.py": {
+      "before_git_blob": "7e9c0c5a2c9abc794900934a46391b4865c7afe7",
+      "incoming_git_blob": "e16835c93efb97776b82c58d89f17a724318a93a",
+      "final_git_blob": "7e9c0c5a2c9abc794900934a46391b4865c7afe7",
+      "reason": "Keep the established complete-file snapshot format; new Vault repository is separate backup_repository."
+    },
+    "carr-library/src/carr_library/progress_audio.py": {
+      "before_git_blob": "9bcc281238e9bd2fa820753e4bef5822e0b60916",
+      "incoming_git_blob": "293a036a332693a3b4ceedb4fbb80476e2e4dac5",
+      "final_git_blob": "9bcc281238e9bd2fa820753e4bef5822e0b60916",
+      "reason": "Retain current shared progress/context propagation and native quiet lifecycle."
+    },
+    "carr-library/packaging/source_wheel.py": {
+      "before_git_blob": "bba3d0cda29b475d51347434d832af9187840547",
+      "incoming_git_blob": "478de248451d59a44b35784eb808fb2974f0af67",
+      "final_git_blob": "bba3d0cda29b475d51347434d832af9187840547",
+      "reason": "Keep strict source-tree SHA validation and dynamic pyproject version; incoming weakens validation."
+    },
+    "carr-library/packaging/native-launcher/probe_pe.py": {
+      "before_git_blob": "1a0aa9b33281df7dd933870ed4ebfb1d3e8020de",
+      "incoming_git_blob": "6dc2708791108b9ebf4656e3f8480945e337d10b",
+      "final_git_blob": "1a0aa9b33281df7dd933870ed4ebfb1d3e8020de",
+      "reason": "Keep existing bounded PE byte/header/section validation."
+    },
+    "carr-library/packaging/native-launcher/probe_windows.py": {
+      "before_git_blob": "283cd108534fa77d6cba5e6e55e4bf90b50c331d",
+      "incoming_git_blob": "8c27c4d79a411a5c550e114d8978e0d08746ee76",
+      "final_git_blob": "283cd108534fa77d6cba5e6e55e4bf90b50c331d",
+      "reason": "Keep existing current runtime, argument, PATH and installed-layout regressions."
+    },
+    "carr-library/packaging/native-launcher/README.md": {
+      "before_git_blob": "53128992b4752baaeebff9d2203d5cb7ace556fa",
+      "incoming_git_blob": "070b7167e70a7d2d5b54ad97e84dc3441d3f394c",
+      "final_git_blob": "53128992b4752baaeebff9d2203d5cb7ace556fa",
+      "reason": "Keep current detailed boundary/signing/runtime documentation; root may add final app-slot wording without removing it."
+    },
+    "carr-library/packaging/SetupLocalAudio.cmd": {
+      "before_git_blob": "642685dcdee01cd739b61d2903c17f4b84539448",
+      "incoming_git_blob": "95276c45e65191c6a5ccef371959bbe6fa6a2ba7",
+      "final_git_blob": "642685dcdee01cd739b61d2903c17f4b84539448",
+      "reason": "Retain the current explicit plan-first wrapper; preparation remains an explicitly selected existing service action."
+    },
+    "carr-library/packaging/CI_ENTRYPOINT.md": {
+      "before_git_blob": "2439430d4347faf54b29c4d87b288e6ab8746e1b",
+      "incoming_git_blob": "4f2fd8788a379a27588e1586110b483cb5c1409e",
+      "final_git_blob": "2439430d4347faf54b29c4d87b288e6ab8746e1b",
+      "reason": "Retain current gate description pending root's final documentation reconciliation; no wholesale incoming runtime claim."
+    },
+    "carr-library/packaging/windows-cp311.lock": {
+      "before_git_blob": "9e29ea98f8d280f86de78948de002e5593c4850c",
+      "incoming_git_blob": "5e906b9500636d4e580609b50af7c486de8058a0",
+      "final_git_blob": "9e29ea98f8d280f86de78948de002e5593c4850c",
+      "reason": "Retain current 18-pin base closure including pywin32; no dependency deletion."
+    },
+    "carr-library/packaging/windows-roots.in": {
+      "before_git_blob": "965266e9c923b2271698c1faa2a95c34d65d88b2",
+      "incoming_git_blob": "a756376c28b24fa1d3090362ba30709c90231663",
+      "final_git_blob": "965266e9c923b2271698c1faa2a95c34d65d88b2",
+      "reason": "Retain current base requirements including native credential/COM support."
+    },
+    "carr-library/packaging/windows-semantic-cp311.lock": {
+      "before_git_blob": "96b9a0d1bbf2cdbf981c579065bb815f6c72adea",
+      "incoming_git_blob": "3d2103dff105fd1acbfba5459aaa87225c2c53e1",
+      "final_git_blob": "96b9a0d1bbf2cdbf981c579065bb815f6c72adea",
+      "reason": "Retain current 54-pin semantic closure including current Windows support."
+    },
+    "carr-library/packaging/windows-semantic-roots.in": {
+      "before_git_blob": "fb9a8d5b5eb99910ebe38e65090e05df2af998d6",
+      "incoming_git_blob": "f311cc7652ad42252c0c4be734db275caebbb7d7",
+      "final_git_blob": "fb9a8d5b5eb99910ebe38e65090e05df2af998d6",
+      "reason": "Retain current semantic requirements and Windows support."
+    },
+    "carr-library/packaging/wheel-notices/SOURCES.json": {
+      "before_git_blob": "4639fdfb928edca4723b5a10683c27008828d950",
+      "incoming_git_blob": "2479850e2fe160df01418082ae735eb8fcbb560e",
+      "final_git_blob": "4639fdfb928edca4723b5a10683c27008828d950",
+      "reason": "Retain all current component notices corresponding to the unchanged dependency locks."
+    },
+    "carr-library/scripts/windows_incremental_backup_smoke.py": {
+      "before_git_blob": "cbbcce09de9b19294ae0fa35afb49e5fef422055",
+      "incoming_git_blob": "608ee143c243eb3d129b3980678df1cead6ae041",
+      "final_git_blob": "cbbcce09de9b19294ae0fa35afb49e5fef422055",
+      "reason": "Keep old current 14-check producer; the new repository producer has its own explicit path."
+    }
+  },
+  "incoming_deleted_current_tests": [
+    {
+      "path": "carr-library/tests/operations/test_audio_batch_facade.py",
+      "before_git_blob": "3a583c02f2c9486ce224ac5e41f3fc737e0ad721",
+      "final_git_blob": "3a583c02f2c9486ce224ac5e41f3fc737e0ad721",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resource_fork.py",
+      "before_git_blob": "fee8afbe640e7528244d1c822e6069c347ada142",
+      "final_git_blob": "fee8afbe640e7528244d1c822e6069c347ada142",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/packaging/build_standard_failure_fixture.py",
+      "before_git_blob": "5df54c445158fb1404f31e231323fb9dae0c02b9",
+      "final_git_blob": "5df54c445158fb1404f31e231323fb9dae0c02b9",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_audio_acquisition.py",
+      "before_git_blob": "4d9f1440af7cef91dd110a45358c61a6da7a3e42",
+      "final_git_blob": "813e69f6a09a37cace07c485289a377a97c2dfaa",
+      "disposition": "retained current test identities with declared additive adaptation"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_component_notices.py",
+      "before_git_blob": "c9fc979e5161ec4bf390229c3eeba758aeaa3815",
+      "final_git_blob": "c9fc979e5161ec4bf390229c3eeba758aeaa3815",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installation_lease.py",
+      "before_git_blob": "974c295a24589e97e8a9afb8a11670c041b21957",
+      "final_git_blob": "e6826f8c24d81816f191d56acc64339472f61fab",
+      "disposition": "retained current test identities with declared additive adaptation"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_integrated_profile.py",
+      "before_git_blob": "afa289d51afce01b55b39dba4bb95fa146076636",
+      "final_git_blob": "afa289d51afce01b55b39dba4bb95fa146076636",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_audio_download.py",
+      "before_git_blob": "dff54f38cc93f612e451a52aa7cad5cdadbcc71a",
+      "final_git_blob": "dff54f38cc93f612e451a52aa7cad5cdadbcc71a",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_checks_manifest.py",
+      "before_git_blob": "05e2c92925d9df1002bd6cbd4786d887b34af5b7",
+      "final_git_blob": "05e2c92925d9df1002bd6cbd4786d887b34af5b7",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_launcher.py",
+      "before_git_blob": "a15d7ce7cd5f88080c059c8f8aa8d5fbbb3b58b2",
+      "final_git_blob": "2695907d489777c8386a774d9cba7704c5e51d25",
+      "disposition": "retained current test identities with declared additive adaptation"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_library_qualification.py",
+      "before_git_blob": "82558c4b06a6699daf767a427752648f92d383e3",
+      "final_git_blob": "82558c4b06a6699daf767a427752648f92d383e3",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_word_profile.py",
+      "before_git_blob": "4d672ef6f40b4c1fd0e61a321190589858fa43bb",
+      "final_git_blob": "4d672ef6f40b4c1fd0e61a321190589858fa43bb",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/security/test_audio_admission.py",
+      "before_git_blob": "7ba52497ea64c45196706b30fd84a6323138d73c",
+      "final_git_blob": "7ba52497ea64c45196706b30fd84a6323138d73c",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/security/test_audio_batch_admission.py",
+      "before_git_blob": "98f63fafb5f401ba9c539e9755d32935e607b029",
+      "final_git_blob": "98f63fafb5f401ba9c539e9755d32935e607b029",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/security/test_current_host_adoption.py",
+      "before_git_blob": "60681bacd488f966e3e4478af3f251aba40b3925",
+      "final_git_blob": "acb2adaae7ef43a460d84f13536ee8ac1b880d61",
+      "disposition": "retained current test identities with declared additive adaptation"
+    },
+    {
+      "path": "carr-library/tests/security/test_domain_admission.py",
+      "before_git_blob": "972fdfab85fddb4251602e315728f07c521b3cba",
+      "final_git_blob": "972fdfab85fddb4251602e315728f07c521b3cba",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/security/test_live_reading_admission.py",
+      "before_git_blob": "ece3dbd49539e227c77752b7adebe68993f3bcf0",
+      "final_git_blob": "ece3dbd49539e227c77752b7adebe68993f3bcf0",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/security/test_standard_health.py",
+      "before_git_blob": "4b2f6b22bd31f8bdcc24d0f3cb17c124ee3a2533",
+      "final_git_blob": "4b2f6b22bd31f8bdcc24d0f3cb17c124ee3a2533",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/security/test_standard_system_helper.py",
+      "before_git_blob": "66cefd61be3a8f7c23a78a42354a7833abf9a0a1",
+      "final_git_blob": "66cefd61be3a8f7c23a78a42354a7833abf9a0a1",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/security/test_standard_update.py",
+      "before_git_blob": "d050c44ae86d1812b231f1c6874469480ae68eaf",
+      "final_git_blob": "d050c44ae86d1812b231f1c6874469480ae68eaf",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/security/test_update_polling.py",
+      "before_git_blob": "89ed6010c07a852a67bb66a15641352a09586a43",
+      "final_git_blob": "89ed6010c07a852a67bb66a15641352a09586a43",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/storage/test_atomic_state_publication.py",
+      "before_git_blob": "a37e4c377f5baa5c85d16ad9ea8912d695089451",
+      "final_git_blob": "a37e4c377f5baa5c85d16ad9ea8912d695089451",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/storage/test_audio_batch_backup.py",
+      "before_git_blob": "e903be9451a88987742408974b255a51e7ef5b51",
+      "final_git_blob": "e903be9451a88987742408974b255a51e7ef5b51",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/storage/test_book_duration_backup.py",
+      "before_git_blob": "c9cbf6e4511bd454ff547f6648d5626059212906",
+      "final_git_blob": "c9cbf6e4511bd454ff547f6648d5626059212906",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/storage/test_historical_asr_cache_policy.py",
+      "before_git_blob": "b69e4023b9535ea5a8ae49d68f88f4ab63267777",
+      "final_git_blob": "b69e4023b9535ea5a8ae49d68f88f4ab63267777",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_reader_session_backup.py",
+      "before_git_blob": "11112a1b5a811302ff71af5a1db437cac4976cab",
+      "final_git_blob": "11112a1b5a811302ff71af5a1db437cac4976cab",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_transcription_compatibility.py",
+      "before_git_blob": "b9cd28eb84eaaeb11aa5cd58440cf48482d7ae17",
+      "final_git_blob": "b9cd28eb84eaaeb11aa5cd58440cf48482d7ae17",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/storage/test_pending_completion_binding.py",
+      "before_git_blob": "2f282ebf6623f94b6c9279fe2bc8e8973eb82e3e",
+      "final_git_blob": "2f282ebf6623f94b6c9279fe2bc8e8973eb82e3e",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/storage/test_playback_queue_backup.py",
+      "before_git_blob": "fd6172c18953a6e0a187dab014a060601d30ac1c",
+      "final_git_blob": "fd6172c18953a6e0a187dab014a060601d30ac1c",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/storage/test_preparation_backup.py",
+      "before_git_blob": "8d15d2c307ddefe4f07989974d943db70768cb80",
+      "final_git_blob": "8d15d2c307ddefe4f07989974d943db70768cb80",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/storage/test_provider_recovery.py",
+      "before_git_blob": "278b6381b005c4b307d1fb23e3340f09b90268e5",
+      "final_git_blob": "278b6381b005c4b307d1fb23e3340f09b90268e5",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/storage/test_speech_punctuation_backup.py",
+      "before_git_blob": "211fc3bfe253274be63e16ad7b4739d5416f9efe",
+      "final_git_blob": "211fc3bfe253274be63e16ad7b4739d5416f9efe",
+      "disposition": "retained byte-identical; incoming deletion not adopted"
+    },
+    {
+      "path": "carr-library/tests/storage/test_supplied_transcription_backup.py",
+      "before_git_blob": "d709aeb18199c8107c2140148c6d4e282b84d2fb",
+      "final_git_blob": "bafaf6dbf67b37df4a408ecffeada91cf26d457e",
+      "disposition": "retained current test identities with declared additive adaptation"
+    }
+  ],
+  "test_declarations": {
+    "status": "STATIC_NOT_COLLECTED",
+    "modules": {
+      "carr-library/tests/storage/test_legacy_ui_preferences.py": {
+        "counter": {
+          "test_progress_migrates_full_interval_and_flags_but_never_selects_a_voice": 4,
+          "test_current_progress_is_authoritative_even_when_old_file_is_malformed": 1,
+          "test_invalid_progress_is_never_activated_or_erased": 8,
+          "test_progress_schema_is_bounded_unique_finite_utf8": 6,
+          "test_shortcut_shape_is_checked_without_current_command_activation": 8,
+          "test_canonical_progress_mutation_during_migration_does_not_publish": 1,
+          "test_late_current_progress_file_is_never_overwritten": 1,
+          "test_foreign_hardlinked_preference_is_rejected_without_activation": 2,
+          "test_symlinked_ui_ancestor_is_not_read": 1,
+          "test_migration_and_backup_obey_actual_canonical_native_writer_lock": 2,
+          "test_complete_backup_restores_exact_canonical_and_current_bytes_without_activation": 1,
+          "test_malformed_canonical_preferences_cannot_be_called_complete_backup": 1,
+          "test_absent_only_migration_acknowledges_exact_commit_after_directory_sync_error": 1
+        },
+        "unresolved": [],
+        "total": 37,
+        "functions": 13
+      },
+      "carr-library/tests/ui/test_shared_progress.py": {
+        "counter": {
+          "ProgressStateTests.test_measured_percent_and_verified_completion": 1,
+          "ProgressStateTests.test_known_work_cannot_be_skipped_or_regress": 1,
+          "ProgressStateTests.test_changed_total_explained_and_eta_reset": 1,
+          "ProgressStateTests.test_unknown_pause_resume_failure_cancel_never_100": 1,
+          "ProgressStateTests.test_known_total_zero_requires_completion_assertion": 1,
+          "ProgressStateTests.test_separate_concurrent_subtasks_and_context": 1,
+          "ProgressStateTests.test_bounded_snapshot_does_not_drop_active_work": 1,
+          "ProgressStateTests.test_media_activity_is_nested_and_exception_safe": 1,
+          "ProgressStateTests.test_import_review_failure_and_cancel_are_not_complete": 1,
+          "ProgressStateTests.test_committed_typed_result_survives_late_cancellation_request": 1,
+          "PreferencesTests.test_defaults_roundtrip_and_strict_structure": 1,
+          "PreferencesTests.test_atomic_settings_preserve_old_file_on_failed_replace": 1,
+          "PreferencesTests.test_malformed_preferences_are_retained": 1,
+          "PreferencesTests.test_hardlinked_preferences_are_rejected": 1,
+          "EarconTests.test_actual_wave_pitch_at_0_25_50_75_100": 1,
+          "EarconTests.test_volume_scaling_silence_and_distinct_state_cues": 1,
+          "EarconTests.test_schedule_throttles_busy_concurrency_and_avoids_nested_duplicate": 1,
+          "EarconTests.test_off_mute_quiet_background_media_suppress_and_do_not_replay_completion": 1,
+          "EarconTests.test_worker_is_lazy_nonblocking_and_cancels_own_output": 1,
+          "NotificationPlaybackTests.test_actual_pcm_starting_worker_is_not_closed_before_its_device_opens": 1,
+          "NotificationPlaybackTests.test_actual_unavailable_pcm_is_reported_unless_notification_was_cancelled": 1,
+          "ProgressObserverIsolationTests.test_enter_failure_does_not_prevent_or_retry_service": 1,
+          "ProgressObserverIsolationTests.test_exit_failure_after_success_preserves_exact_result": 1,
+          "ProgressObserverIsolationTests.test_exit_failure_during_service_failure_preserves_exception": 1,
+          "ProgressObserverIsolationTests.test_binding_cannot_suppress_service_control_exception": 1
+        },
+        "unresolved": [],
+        "total": 25,
+        "functions": 25
+      },
+      "carr-library/tests/packaging/test_ci_check.py": {
+        "counter": {
+          "CIEntrypointTests.test_pass": 1,
+          "CIEntrypointTests.test_normal_fatal_handler_stays_enabled_without_scheduled_tracebacks": 1,
+          "CIEntrypointTests.test_offline_gate_blocks_connections_and_name_resolution": 1,
+          "CIEntrypointTests.test_failure_not_green": 1,
+          "CIEntrypointTests.test_empty_not_green": 1,
+          "CIEntrypointTests.test_skipped_not_green": 1,
+          "CIEntrypointTests.test_missing_suite_not_hidden_by_passing_suite": 1,
+          "CIEntrypointTests.test_inherited_pytest_addopts_cannot_turn_failure_green": 1,
+          "CIEntrypointTests.test_outside_tree_rejected": 1,
+          "CIEntrypointTests.test_explicit_nonstrict_xpass_not_green": 1,
+          "CIEntrypointTests.test_xfail_not_green": 1,
+          "CIEntrypointTests.test_mixed_pass_xpass_not_green": 1,
+          "CIEntrypointTests.test_inactive_xfail_marker_allows_pass": 1,
+          "CIEntrypointTests.test_parallel_workers_are_real_independent_processes": 1,
+          "CIEntrypointTests.test_parallel_missing_suite_cannot_hide_passing_suite": 1,
+          "CIEntrypointTests.test_parallel_skips_remain_failed_required_suites": 1,
+          "CIEntrypointTests.test_parallel_failures_remain_failed_required_suites": 1,
+          "CIEntrypointTests.test_worker_limit_is_explicit_and_bounded": 1,
+          "CIEntrypointTests.test_numeric_loopback_requires_the_explicit_fixture_path": 1,
+          "CIEntrypointTests.test_numeric_loopback_rejects_directory_and_lexical_aliases": 1,
+          "CIEntrypointTests.test_inherited_loopback_environment_does_not_change_default_offline_policy": 1,
+          "CIEntrypointTests.test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings": 1,
+          "CIEntrypointTests.test_transient_report_cleanup_permission_error_is_retried_before_pass": 1,
+          "CIEntrypointTests.test_persistent_report_cleanup_permission_error_is_named_and_never_passes": 1,
+          "CIEntrypointTests.test_report_cleanup_permission_error_preserves_original_timeout": 1,
+          "CIEntrypointTests.test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed": 1,
+          "CIEntrypointTests.test_posix_settlement_waits_for_owned_descendant_confirmation": 1,
+          "RelocatedCIChildTests.test_isolated_replay_loads_exact_sibling_helper_without_checkout_imports": 1,
+          "RelocatedCIChildTests.test_missing_exact_helper_cannot_fall_back_to_working_directory": 1,
+          "AudioCIEntrypointTests.test_normal_fatal_handler_stays_enabled_and_old_dump_option_cannot_win": 1,
+          "AudioCIEntrypointTests.test_progress_and_deliberate_optional_skip_are_preserved": 1,
+          "AudioCIEntrypointTests.test_inherited_addopts_cannot_turn_failure_into_collection_success": 1,
+          "AudioCIEntrypointTests.test_configured_addopts_cannot_replace_execution": 1,
+          "AudioCIEntrypointTests.test_inherited_plugin_selection_is_not_loaded": 1,
+          "AudioCIEntrypointTests.test_xfail_and_explicit_nonstrict_xpass_cannot_be_green": 1,
+          "AudioCIEntrypointTests.test_inactive_xfail_marker_allows_a_real_pass": 1,
+          "AudioCIEntrypointTests.test_collection_only_cannot_claim_execution": 1,
+          "AudioCIEntrypointTests.test_all_enabled_requested_long_cases_must_pass": 1,
+          "AudioCIEntrypointTests.test_missing_enabled_long_case_is_not_hidden_by_other_passes": 1,
+          "AudioCIEntrypointTests.test_skipped_enabled_long_case_is_not_hidden_by_other_passes": 1,
+          "AudioCIEntrypointTests.test_explicit_deselection_cannot_hide_requested_long_case": 1,
+          "AudioCIEntrypointTests.test_required_selection_binds_native_paths_and_exact_parameter_cases": 1,
+          "CaseWatchdogTests.test_real_short_timer_observes_an_active_child_without_private_data": 1,
+          "CaseWatchdogTests.test_completed_case_cancels_its_real_timer": 1,
+          "CaseWatchdogTests.test_stale_snapshot_and_old_finish_cannot_affect_the_new_case": 1,
+          "CaseWatchdogTests.test_session_close_suppresses_an_inflight_snapshot": 1,
+          "CaseWatchdogTests.test_diagnostic_capture_and_write_errors_do_not_raise_or_print_data": 1,
+          "CaseWatchdogTests.test_disabling_scheduled_dump_keeps_arguments_and_end_of_options": 1,
+          "CurrentOwnedSpoolTests.test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup": 1,
+          "CurrentOwnedSpoolTests.test_owned_runner_accepts_probe_directory_and_explicit_timeout": 1,
+          "CurrentOwnedSpoolTests.test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence": 1,
+          "CurrentOwnedSpoolTests.test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close": 1,
+          "CurrentOwnedSpoolTests.test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup": 1,
+          "CurrentOwnedSpoolTests.test_control_signals_propagate_only_after_real_spooled_child_quiescence": 1,
+          "CurrentOwnedSpoolTests.test_actual_spool_close_errors_preserve_timeout_and_control_signals": 1,
+          "CurrentOwnedSpoolTests.test_actual_spool_close_error_cannot_turn_success_into_a_pass": 1,
+          "CurrentOwnedSpoolTests.test_unconfirmed_family_retains_actual_regular_spools_without_relay": 1,
+          "InstalledIdentityTests.test_declared_wheel_python_excludes_unshipped_developer_probe": 1,
+          "InstalledIdentityTests.test_changed_shipped_python_is_rejected": 1,
+          "InstalledIdentityTests.test_missing_shipped_python_is_rejected": 1,
+          "InstalledIdentityTests.test_unexpected_installed_python_is_rejected": 1,
+          "InstalledIdentityTests.test_source_shadowing_is_rejected": 1,
+          "InstalledIdentityTests.test_missing_application_root_cannot_shrink_installed_verification": 1,
+          "InstalledIdentityTests.test_installed_sync_caller_runs_real_origin_and_offline_child_contract": 1,
+          "InstalledIdentityTests.test_installed_sync_caller_cannot_bypass_changed_installed_bytes": 1
+        },
+        "unresolved": [],
+        "total": 65,
+        "functions": 65
+      },
+      "carr-library/tests/storage/test_state_json_reader.py": {
+        "counter": {
+          "test_production_json_reader_allows_actual_atomic_child_replacement": 1,
+          "test_linked_json_is_rejected_before_opening_any_payload": 3,
+          "test_atomic_replacement_between_stat_and_open_is_retried": 1,
+          "test_link_substituted_after_validation_is_never_decoded": 1,
+          "test_invalid_json_still_fails_and_closes_its_read_handle": 3,
+          "test_json_byte_limit_applies_before_and_after_open": 2,
+          "test_repeated_open_races_are_bounded_and_close_every_handle": 1,
+          "test_in_place_mutation_during_read_is_rejected_before_json_decoding": 1,
+          "test_strict_status_snapshot_does_not_block_child_publication_and_retains_identity_check": 1,
+          "test_legacy_replace_still_reproduces_shared_open_target_limit": 1,
+          "test_replace_can_publish_first_unicode_state_with_actual_production_child": 1,
+          "test_create_only_publication_keeps_existing_bytes_without_replacement": 1,
+          "test_rejected_publication_preserves_committed_state_and_cleans_only_staging": 1,
+          "test_native_committed_save_is_not_reclassified_by_descriptor_close_error": 1,
+          "test_native_denied_save_keeps_its_primary_error_if_descriptor_close_raises": 1,
+          "test_generic_durable_reader_and_writer_share_actual_child_snapshots": 1,
+          "test_generic_durable_create_only_preserves_actual_competing_publication": 1,
+          "test_generic_durable_reader_keeps_32_mib_budget_before_payload_open": 1,
+          "test_generic_durable_reader_retains_strict_json_decoding": 3,
+          "test_generic_durable_failed_replacement_preserves_committed_bytes": 1,
+          "test_json_publication_rejects_unsafe_paths_without_changing_any_bytes": 6,
+          "test_native_json_request_pins_directory_and_uses_utf16_posix_rename": 1,
+          "test_native_json_failure_never_unlinks_or_falls_back": 4,
+          "test_unsupported_native_json_uses_only_unchanged_atomic_fallback": 4,
+          "test_unsupported_native_json_does_not_overwrite_changed_paths": 2,
+          "test_native_json_refuses_replaced_open_identity_before_rename": 2,
+          "test_atomic_json_failed_publication_preserves_previous_and_removes_only_own_stage": 1,
+          "test_raw_json_snapshot_preserves_exact_bytes_for_the_callers_decoder": 3
+        },
+        "unresolved": [],
+        "total": 50,
+        "functions": 28
+      },
+      "carr-library/tests/audio/test_job_integrity.py": {
+        "counter": {
+          "test_export_is_an_independent_copy_of_immutable_cache": 1,
+          "test_publication_uses_writable_flush_descriptor": 1,
+          "test_flush_failure_does_not_expose_partial_output": 1,
+          "test_atomic_move_never_replaces_existing_target": 2,
+          "test_process_death_after_rename_leaves_no_alias": 1,
+          "test_cancelled_copy_retains_source_and_no_output": 1,
+          "test_checksum_rejects_same_size_mutation_during_read": 1,
+          "test_verified_input_detects_or_prevents_an_independent_process_writer": 1,
+          "test_streamed_concat_binds_inputs_to_preflight_identity": 1,
+          "test_companions_and_metadata_are_reserved_before_seal": 1,
+          "test_cache_usage_includes_nested_quarantine": 1,
+          "test_cache_usage_includes_complete_metadata_and_companions": 1,
+          "test_project_budget_counts_existing_renders_and_music_jobs": 1,
+          "test_windows_mapped_network_drive_is_rejected": 1,
+          "test_nonobject_cache_marker_is_quarantined": 1,
+          "test_inconsistent_rf64_sample_count_is_rejected": 1,
+          "test_duplicate_pcm_chunks_cannot_change_ffmpeg_duration": 2,
+          "test_riff_size_must_describe_complete_container": 1,
+          "test_json_read_stays_bounded_when_file_grows_after_stat": 1,
+          "test_ambiguous_json_is_rejected": 3,
+          "test_audio_payload_reader_keeps_content_available_to_other_readers": 1
+        },
+        "unresolved": [],
+        "total": 25,
+        "functions": 21
+      },
+      "carr-library/tests/ui/test_progress_view.py": {
+        "counter": {
+          "test_real_measured_events_drive_bar_and_verified_only_completion_without_focus_moves": 1,
+          "test_indeterminate_cancellation_never_invents_a_percentage": 1,
+          "test_concurrent_parent_and_subtask_selection_keeps_separate_measurements": 1,
+          "test_preferences_roundtrip_and_changed_root_leave_both_settings_safe": 1,
+          "test_failed_persistence_still_mutes_immediately_but_does_not_unmute": 1,
+          "test_invalid_saved_settings_stay_untouched_and_audio_is_off": 1,
+          "test_notification_environment_uses_same_shared_media_scope_and_close_is_idempotent": 1,
+          "test_off_default_does_not_create_an_audio_thread": 1,
+          "test_semantic_commands_preserve_custom_binding_and_busy_menu_states": 1,
+          "test_actual_background_exceptions_are_distinct_and_context_is_restored": 3,
+          "test_actual_returned_commit_survives_late_cancel_and_late_ui_failure": 1,
+          "test_existing_service_pending_outcomes_do_not_announce_completion": 4,
+          "test_actual_submit_failure_closes_reporter_and_restores_controls": 1,
+          "test_cancelled_queued_future_closes_progress_even_during_host_shutdown": 1,
+          "test_observer_failure_cannot_retry_or_undo_the_returned_result": 1,
+          "test_explicit_failed_service_result_is_not_labeled_complete": 1,
+          "test_existing_void_commit_contract_uses_domain_completion_after_real_publication": 1,
+          "test_operation_terminal_receipt_is_not_completed_twice": 1,
+          "test_actual_worker_result_callback_survives_an_unavailable_progress_observer": 2,
+          "test_failed_observer_start_still_returns_actual_host_result_once": 1,
+          "test_failed_busy_observer_restores_actual_host_controls_without_retry": 1,
+          "test_failed_new_start_never_reuses_or_finalizes_prior_host_reporter": 1
+        },
+        "unresolved": [],
+        "total": 28,
+        "functions": 22
+      },
+      "carr-library/tests/security/test_current_host_adoption.py": {
+        "counter": {
+          "test_private_status_works_without_optional_crypto_network_or_background_workers": 1,
+          "test_current_vault_target_separates_product_profile_and_client_root": 3,
+          "test_real_process_death_after_tuf_publication_leaves_one_link_and_reusable_package": 1,
+          "test_tuf_publication_preserves_a_concurrent_destination": 1,
+          "test_installer_uses_actual_owned_child_and_preserves_exit_status": 2,
+          "test_installer_timeout_cleans_the_actual_started_child": 1,
+          "test_health_requires_current_native_checks_self_test_and_exact_version": 4,
+          "test_installer_child_environment_cannot_inherit_report_or_key_log_paths": 1,
+          "test_existing_anchor_reference_retains_exact_historical_vault_identity": 2,
+          "test_profile_qualified_anchor_uses_separate_binding_in_the_same_vault": 1,
+          "test_anchor_reference_formats_remain_closed_before_vault_access": 5
+        },
+        "unresolved": [],
+        "total": 22,
+        "functions": 11
+      },
+      "carr-library/tests/operations/test_resources.py": {
+        "counter": {
+          "test_unheld_lock_disappearance_during_preflight_can_be_acquired": 2,
+          "test_unheld_lock_does_not_hide_missing_parent_or_validation_error": 1,
+          "test_owned_lock_still_refuses_a_disappeared_path": 1,
+          "test_declared_cpu_memory_capacity_and_release_on_exception": 1,
+          "test_request_above_policy_never_waits_or_starts": 1,
+          "test_exclusive_configured_gpus_and_device_ids": 1,
+          "test_real_free_disk_and_same_volume_commitments": 1,
+          "test_multiple_output_directories_are_admitted_as_one_atomic_request": 1,
+          "test_waiting_cancellation_is_prompt_and_adds_no_reservation": 1,
+          "test_active_timeout_is_stop_signal_never_forced_reclaim": 1,
+          "test_policy_persistence_cannot_invalidate_live_work": 1,
+          "test_one_runtime_coordinator_cannot_bind_two_policies": 1,
+          "test_capacity_freed_after_deadline_does_not_start_late_worker": 1,
+          "test_actual_spawned_process_crash_releases_without_pid_reaping": 1,
+          "test_actual_process_contention_has_no_overlapping_admission": 1,
+          "test_bad_live_metadata_stops_admission_and_unlock_recovers": 1,
+          "test_failed_publication_releases_native_lock": 1,
+          "test_runtime_leases_outside_backup_state_and_truthful_capabilities": 1,
+          "test_paths_do_not_follow_links_and_invalid_requests_are_rejected": 1,
+          "test_native_release_can_remove_the_file_during_unheld_preflight": 2,
+          "test_optional_lock_preflight_still_rejects_hardlinks_without_touching_bytes": 2,
+          "test_lock_leaf_disappears_during_local_asset_check": 2,
+          "test_disappearing_lock_leaf_does_not_authorize_missing_parent": 2,
+          "test_unheld_lock_inspection_errors_never_become_absence": 4,
+          "test_unheld_lock_resolver_prefix_after_leaf_deletion_preserves_native_ownership": 2,
+          "test_unheld_lock_rejects_caller_namespaces_before_parent_admission": 6,
+          "test_absent_unowned_lock_leaf_keeps_portable_filename_refusals": 3,
+          "test_released_lock_leaf_may_disappear_before_native_acquisition": 2,
+          "test_released_lock_leaf_recreated_before_missing_observation_recovers": 4,
+          "test_recreated_unowned_lock_is_revalidated_before_native_open": 6,
+          "test_released_leaf_does_not_hide_a_missing_or_non_directory_parent": 2,
+          "test_recreated_unowned_leaf_does_not_hide_a_denied_validation": 1,
+          "test_repeated_unowned_leaf_churn_fails_without_native_acquisition": 1,
+          "test_unowned_leaf_metadata_errors_are_not_absence": 8,
+          "test_unowned_lock_replacement_still_rejects_a_hardlink_alias": 1
+        },
+        "unresolved": [],
+        "total": 68,
+        "functions": 35
+      },
+      "carr-library/tests/packaging/test_installation_lease.py": {
+        "counter": {
+          "test_current_managed_layout_holds_actual_shared_lease": 2,
+          "test_primary_entrypoint_holds_lease_during_real_callback": 2,
+          "test_observed_version_marker_cannot_silently_become_portable": 4,
+          "test_incomplete_generation_refuses_ordinary_entry_without_side_effects": 6,
+          "test_exact_bootstrap_check_preserves_each_existing_installer_contract": 2,
+          "test_bootstrap_requires_existing_plain_coordination_file": 1,
+          "test_portable_runtime_creates_no_installation_state": 3,
+          "test_nested_dispatch_keeps_one_os_hold_until_outer_exit": 1,
+          "test_concurrent_version_generations_share_root_until_last_operation_finishes": 1,
+          "test_real_owned_child_preserves_running_generation_during_fresh_preparation": 2,
+          "test_public_cli_cannot_enter_while_managed_files_are_exclusively_owned": 8,
+          "test_callback_error_releases_lease_without_changing_original_exception": 1,
+          "test_generator_arguments_are_delivered_once_inside_the_same_lease": 1,
+          "test_hardlinked_coordination_file_is_rejected_without_touching_other_bytes": 2,
+          "test_reparse_parent_metadata_is_rejected_before_any_lease": 2,
+          "test_actual_desktop_worker_keeps_lease_after_parent_lifecycle_returns": 1
+        },
+        "unresolved": [],
+        "total": 39,
+        "functions": 16
+      },
+      "carr-library/tests/packaging/test_source_wheel.py": {
+        "counter": {
+          "test_exact_historical_commit_verified_independently_of_checkout_head": 1,
+          "test_same_version_stale_wheel_cannot_be_labeled_as_new_commit": 1,
+          "test_required_runtime_file_cannot_be_omitted_with_updated_record": 2,
+          "test_modified_runtime_and_data_rejected_even_with_valid_record": 1,
+          "test_declared_documentation_and_license_cannot_be_omitted": 2,
+          "test_undeclared_payload_rejected_despite_complete_record": 4,
+          "test_path_alias_and_bytecode_rejected": 5,
+          "test_duplicate_zip_member_rejected": 1,
+          "test_zip_symlink_rejected": 1,
+          "test_record_must_be_complete_unique_and_correct": 3,
+          "test_commit_identity_must_resolve_exactly_and_locally": 3,
+          "test_metadata_identity_and_entry_points_are_bound_to_committed_project": 1,
+          "test_actual_sdist_builds_verified_wheel_and_keeps_ci_helpers_without_private_payloads": 1,
+          "test_development_version_matches_package_and_build_metadata": 1,
+          "test_development_sbom_relabels_only_root_identity_and_document_revision": 2,
+          "test_development_version_preserves_exact_runtime_input_pins": 3
+        },
+        "unresolved": [],
+        "total": 32,
+        "functions": 16
+      },
+      "carr-library/tests/sync/test_vault.py": {
+        "counter": {
+          "test_actual_library_backup_transfer_restore_search_and_quote": 1,
+          "test_opaque_tree_unicode_empty_directories_and_deduplicated_bytes": 1,
+          "test_cancelled_publish_keeps_verified_chunks_for_reopened_resume": 1,
+          "test_process_exit_releases_lock_and_resumes_durable_verified_chunks": 2,
+          "test_parent_compare_conflicts_preserve_current_generation": 1,
+          "test_concurrent_writer_cannot_publish_or_evict_inflight_generation": 1,
+          "test_corrupted_chunk_rejects_restore_and_reuse_without_overwrite": 1,
+          "test_manifest_tampering_and_missing_independent_token_fail_before_publication": 1,
+          "test_cancelled_materialize_does_not_expose_partial_directory": 1,
+          "test_changed_prepared_tree_cannot_be_committed": 2,
+          "test_existing_destination_and_racing_directory_are_never_overwritten": 1,
+          "test_failure_before_atomic_publication_leaves_destination_absent": 1,
+          "test_linked_payload_file_is_rejected": 2,
+          "test_linked_ancestor_and_directory_are_rejected": 1,
+          "test_nonlocal_ambiguous_or_traversal_roots_are_rejected": 8,
+          "test_native_absolute_local_drive_paths_remain_supported": 1,
+          "test_missing_local_parent_is_not_misclassified_as_a_remote_path": 1,
+          "test_even_independently_hashed_manifest_cannot_escape_destination": 12,
+          "test_resource_budgets_and_unrelated_files_are_preserved": 1,
+          "test_path_bytes_are_bounded_during_inventory_before_chunk_writes": 1,
+          "test_exclusive_file_publication_on_the_actual_platform": 1,
+          "test_unknown_files_are_not_deleted_by_listing_or_resume": 1,
+          "test_selected_root_replacement_is_rejected": 1,
+          "test_nested_source_vault_and_destination_are_refused": 1,
+          "test_empty_opaque_payload_and_progress_failure_do_not_confuse_completion": 1,
+          "test_open_existing_never_creates_or_adopts_missing_metadata": 1,
+          "test_post_materialization_sync_failure_reports_visible_complete_destination": 1,
+          "test_reused_chunk_retries_its_own_directory_durability_before_head": 1,
+          "test_actual_writer_release_failure_preserves_published_receipt": 1,
+          "test_actual_materialize_lock_release_failure_reports_complete_destination": 1
+        },
+        "unresolved": [],
+        "total": 51,
+        "functions": 30
+      },
+      "carr-library/tests/ui/test_operation_progress.py": {
+        "counter": {
+          "PresenterTests.test_changed_library_migrates_canonical_settings_with_speech_explicitly_muted": 1,
+          "PresenterTests.test_unknown_total_is_indeterminate_and_does_not_take_focus": 1,
+          "PresenterTests.test_known_gauge_never_reaches_100_before_actual_completion": 1,
+          "PresenterTests.test_cancel_request_is_not_acknowledgement_or_hidden_failure": 1,
+          "PresenterTests.test_timeout_and_nested_unknown_states_require_review": 1,
+          "PresenterTests.test_late_cancel_does_not_erase_a_committed_typed_result": 1,
+          "PresenterTests.test_old_operation_callbacks_and_notices_cannot_change_new_work": 1,
+          "PresenterTests.test_worker_binding_updates_the_existing_hub": 1,
+          "PresenterTests.test_library_change_discards_voices_old_callbacks_and_final_notices": 1,
+          "PresenterTests.test_library_switch_preserves_active_native_media_guard_on_the_same_hub": 1,
+          "PresenterTests.test_legacy_preferences_decode_and_selected_voice_roundtrip": 1,
+          "PresenterTests.test_session_quiet_does_not_change_saved_choice": 1,
+          "PresenterTests.test_content_waits_for_our_actual_output_release": 1,
+          "PresenterTests.test_failed_release_and_stale_library_never_start_content": 1,
+          "PresenterTests.test_cancelled_or_closed_content_request_ignores_late_native_timer": 1,
+          "PresenterTests.test_observed_player_state_suppresses_media_and_paused_is_not_playing": 1,
+          "PresenterTests.test_recording_hold_requires_known_stopped_content_and_quiet_notifications": 1,
+          "PresenterTests.test_unknown_content_status_never_grants_microphone_admission": 1,
+          "PresenterTests.test_recording_hold_blocks_new_playback_and_other_recording_holds": 1,
+          "PresenterTests.test_capture_cannot_overtake_an_existing_queued_content_handoff": 1,
+          "PresenterTests.test_native_cleanup_thread_keeps_quiet_until_main_loop_observes_release": 1,
+          "PresenterTests.test_failed_quiet_admission_does_not_leave_an_unreachable_recording_token": 1,
+          "VoiceBindingTests.test_voice_runtime_and_language_are_bound": 1,
+          "VoiceBindingTests.test_no_automatic_voice_fallback_or_runtime_launch_without_selection": 1,
+          "VoiceBindingTests.test_changed_runtime_cannot_synthesize_the_old_selection": 1,
+          "VoiceBindingTests.test_expected_quiet_preemption_does_not_disable_the_selected_voice": 1,
+          "test_selected_voice_and_quiet_preferences_survive_complete_backup": 1
+        },
+        "unresolved": [],
+        "total": 27,
+        "functions": 27
+      },
+      "carr-library/tests/security/test_managed_installation.py": {
+        "counter": {
+          "test_signed_managed_a_to_b_preserves_full_wrapper_and_usable_repair_uninstall": 1,
+          "test_failed_managed_activation_restores_all_of_a_without_retargeting_data": 5,
+          "test_running_application_prevents_managed_update_before_any_app_changes": 1,
+          "test_changed_program_or_uninstall_snapshot_is_not_silently_overwritten": 1,
+          "test_recovery_reopens_missing_app_gap_and_restores_original_wrapper": 1,
+          "test_committed_anchor_never_rolls_back_after_final_marker_or_journal_failure": 2,
+          "test_same_process_lease_borrow_requires_live_pid_thread_root_and_exclusivity": 1,
+          "test_modified_authenticated_setup_is_refused_before_standard_installer": 1,
+          "test_shared_application_handle_cannot_be_relabelled_as_exclusive_maintenance": 1,
+          "test_standard_update_accepts_exact_legacy_seven_helper_inventory": 1,
+          "test_upgrade_proof_rejects_retargeted_or_ambiguous_fields": 6,
+          "test_core_update_target_contains_exact_compiled_bytes_without_publisher_claim": 1,
+          "test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup": 4,
+          "test_update_target_refuses_changed_compiler_inputs_or_result": 4,
+          "test_update_target_last_publication_boundary_preserves_other_bytes": 3,
+          "test_app_slot_health_uses_current_payload_verifier_and_fixed_owned_commands": 4,
+          "test_app_slot_health_refuses_changed_source_or_completion_before_execution": 3,
+          "test_app_slot_health_rechecks_its_own_authority_after_health_commands": 3,
+          "test_app_slot_update_requires_current_publisher_verified_receipt_before_ownership": 2
+        },
+        "unresolved": [],
+        "total": 45,
+        "functions": 19
+      },
+      "carr-library/tests/packaging/test_app_slot_installer.py": {
+        "counter": {
+          "test_install_records_exact_runtime_files_and_independent_receipt": 1,
+          "test_repair_retains_changed_and_foreign_files_then_rebuilds": 1,
+          "test_failed_repair_restores_previous_complete_application_and_receipts": 1,
+          "test_prebootstrap_repair_failure_restores_previous_without_allocating_receipts": 4,
+          "test_receipt_copy_failure_keeps_original_app_at_its_path": 2,
+          "test_uninstall_refuses_changed_or_foreign_inventory_before_deleting_anything": 3,
+          "test_uninstall_removes_only_owned_program_and_leaves_external_data": 1,
+          "test_unknown_install_folder_is_not_claimed_or_changed": 1,
+          "test_data_directory_cannot_be_selected_as_install_target": 1,
+          "test_owned_paths_reject_cross_platform_aliases": 14,
+          "test_owned_manifest_tampering_fails_before_uninstall": 1,
+          "test_cached_setup_tampering_is_not_overwritten_by_repair": 1,
+          "test_shared_app_leases_exclude_maintenance_and_release_after_exception": 1,
+          "test_actual_application_entry_holds_shared_lease_for_the_whole_operation": 1,
+          "test_incomplete_bootstrap_allows_only_existing_isolated_self_test": 1,
+          "test_portable_prefix_does_not_create_installation_metadata": 1,
+          "test_reparse_parent_refused_even_when_not_a_python_symlink": 1,
+          "test_existing_hardlinked_lease_is_rejected_without_changing_target": 1,
+          "test_template_uses_exact_manifest_no_recursive_uninstall_and_standard_per_user_entries": 1,
+          "test_payload_copy_preserves_real_timestamp_pyc_and_still_rejects_rewrite": 2,
+          "test_bundle_extra_file_not_packaged": 1,
+          "test_wrong_selected_bundle_identity_fails_before_output": 1,
+          "test_binary_output_inside_git_is_refused": 1,
+          "test_wrong_compiler_receipt_cannot_execute_any_program": 1,
+          "test_fresh_install_caches_exact_original_setup_and_reviewed_helpers": 1,
+          "test_wrong_setup_source_is_rejected_before_any_cache_or_app_copy": 1,
+          "test_source_cache_never_overwrites_retained_foreign_helper": 1,
+          "test_existing_venv_is_excluded_only_by_explicit_installed_bundle_capture": 1,
+          "test_installed_bundle_capture_still_refuses_private_files_outside_venv": 1,
+          "test_native_install_success_is_gated_before_inno_registration": 1,
+          "test_bootstrap_uses_captured_owned_process_and_closes_it_on_all_exits": 3,
+          "test_captured_native_helpers_load_as_one_private_package_without_installed_app": 1,
+          "test_native_cleanup_keeps_repair_tree_and_exclusive_lease_until_confirmed": 2,
+          "test_interrupt_during_native_cleanup_is_delivered_only_after_quiescence": 1,
+          "test_shortcut_inspection_retains_exact_unicode_and_real_target_identity": 1,
+          "test_shortcut_inspection_refuses_an_existing_foreign_target": 3,
+          "test_shortcut_inspection_does_not_repair_or_guess_a_target": 4,
+          "test_shortcut_inspection_requires_the_complete_typed_inventory": 7,
+          "test_native_shortcut_probe_keeps_unicode_report_from_owned_inspection": 1,
+          "test_native_probe_fixture_populates_a_real_library": 1,
+          "test_native_probe_waits_for_second_phase_before_closing_owned_job": 1,
+          "test_native_probe_stops_owned_tree_after_descendant_timeout": 1,
+          "test_native_probe_never_queries_an_ambient_or_missing_job": 1,
+          "test_uninstall_failure_diagnostics_are_bounded_metadata_only": 2,
+          "test_nested_application_commands_share_one_actual_lease": 1,
+          "test_concurrent_application_jobs_keep_lease_until_the_last_finishes": 1,
+          "test_every_supported_cli_refuses_work_during_maintenance": 7,
+          "test_shared_entrypoint_preserves_generator_arguments_and_operation_errors": 1,
+          "test_native_probe_does_not_treat_incomplete_registry_as_an_empty_account": 3,
+          "test_generated_standard_setup_registration_matches_strict_update_health": 6
+        },
+        "unresolved": [],
+        "total": 98,
+        "functions": 50
+      },
+      "carr-library/tests/storage/test_backup_repository.py": {
+        "counter": {
+          "test_explicit_initialization_refuses_existing_and_missing_repositories": 1,
+          "test_unchanged_payloads_are_reused_without_rewriting_or_hardlinking": 1,
+          "test_changed_and_deleted_sidecars_restore_three_independent_actual_revisions": 1,
+          "test_child_restores_without_parent_replay_but_new_missing_parent_is_refused": 1,
+          "test_corrupt_reusable_payload_is_never_repaired_or_published": 2,
+          "test_listing_is_not_payload_verification_and_unmarked_descriptors_are_not_snapshots": 1,
+          "test_resealed_descriptor_cannot_introduce_hostile_paths": 7,
+          "test_full_canonical_namespace_and_database_validation_are_authoritative": 1,
+          "test_extra_hashed_payload_is_not_a_permitted_canonical_sidecar": 1,
+          "test_hostile_links_are_rejected_without_writing_destination": 4,
+          "test_complete_materialization_is_independent_single_link_and_no_clobber": 1,
+          "test_cancellation_before_commit_keeps_previous_snapshot_and_no_completed_successor": 1,
+          "test_late_cancel_after_commit_keeps_published_identity": 1,
+          "test_sync_failure_after_visible_commit_reports_published_with_unconfirmed_durability": 1,
+          "test_history_budget_does_not_prevent_explicit_token_recovery": 1,
+          "test_canonical_budget_refuses_successor_without_mutating_old_history": 1,
+          "test_actual_process_death_preserves_older_snapshot_and_commit_boundary": 4,
+          "test_reusable_object_is_rehashed_even_when_size_and_timestamp_are_preserved": 1,
+          "test_payload_mutation_during_opened_read_is_rejected": 1,
+          "test_existing_repository_writer_blocks_successor_without_damage": 1,
+          "test_prepared_pending_source_restores_without_external_original": 1,
+          "test_current_recording_originals_restore_without_device_or_process": 2,
+          "test_current_completed_translation_remains_passive_and_exports_after_incremental_restore": 1,
+          "test_materialization_competing_complete_directory_is_not_claimed_as_ours": 1,
+          "test_shared_resource_cleanup_failure_cannot_hide_committed_snapshot": 1
+        },
+        "unresolved": [],
+        "total": 39,
+        "functions": 25
+      },
+      "carr-library/tests/storage/test_incremental_backup_cli.py": {
+        "counter": {
+          "test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revisions": 1,
+          "test_actual_cli_requires_existing_library_and_never_initializes_implicitly": 1,
+          "test_actual_cli_no_clobber_and_wrong_independent_digest_refuse_publication": 1,
+          "test_existing_cli_dispatch_remains_available": 1
+        },
+        "unresolved": [],
+        "total": 4,
+        "functions": 4
+      },
+      "carr-library/tests/storage/test_scoped_locator_capacity.py": {
+        "counter": {
+          "test_scoped_locator_validation_does_not_scan_unrelated_books": 1,
+          "test_scoped_publication_keeps_original_locator_refusals_and_rolls_back": 3
+        },
+        "unresolved": [],
+        "total": 4,
+        "functions": 2
+      },
+      "carr-library/tests/sync/test_service_commit_boundaries.py": {
+        "counter": {
+          "test_history_read_never_initializes_a_missing_or_empty_vault": 2,
+          "test_history_read_rejects_foreign_folder_without_adding_vault_files": 1,
+          "test_inspection_never_initializes_a_missing_vault": 1,
+          "test_prepare_cleanup_failure_precedes_publication_and_old_copy_still_restores": 1,
+          "test_head_commit_survives_flush_failure_as_visible_unconfirmed_receipt": 1,
+          "test_cache_cleanup_failure_cannot_hide_commit_or_call_status_after_commit": 1,
+          "test_restore_flush_failure_keeps_exact_destination_and_recovery_code": 1,
+          "test_restore_cleanup_failure_is_not_reported_as_absent_output": 1,
+          "test_verified_read_staging_cleanup_finishes_before_destination_publication": 1,
+          "test_private_materialize_warning_never_bypasses_content_validation": 2,
+          "test_unreadable_verified_subtree_never_publishes_a_partial_restore": 1,
+          "test_actual_operation_lock_release_preserves_committed_recovery_identity": 2
+        },
+        "unresolved": [],
+        "total": 15,
+        "functions": 12
+      },
+      "carr-library/tests/sync/test_service.py": {
+        "counter": {
+          "test_all_libraries_archived_metadata_and_quote_survive_roundtrip": 1,
+          "test_empty_library_keeps_required_empty_original_directory": 1,
+          "test_real_encrypted_roundtrip_opaque_payload_and_operation_password": 1,
+          "test_independent_token_required_and_invalid_restore_creates_nothing": 5,
+          "test_two_devices_history_conflicts_require_explicit_recovery": 1,
+          "test_unknown_nonempty_vault_cannot_be_adopted_by_refresh": 1,
+          "test_cancelled_publish_reuses_only_verified_prepared_payload": 2,
+          "test_changed_cached_payload_and_matching_cache_hash_cannot_change_library": 1,
+          "test_restore_cancellation_at_final_status_never_publishes": 1,
+          "test_restore_destination_race_keeps_existing_directory": 1,
+          "test_published_receipt_survives_local_history_write_failure": 1,
+          "test_replaced_data_folder_is_rejected_before_any_transfer": 1,
+          "test_scopes_existing_destination_and_nested_paths_are_rejected": 1
+        },
+        "unresolved": [],
+        "total": 18,
+        "functions": 13
+      },
+      "carr-library/tests/ui/test_backup_capacity.py": {
+        "counter": {
+          "test_selected_contract_or_cancel_is_explicit": 3,
+          "test_invalid_selection_cannot_invent_backup_admission": 3
+        },
+        "unresolved": [],
+        "total": 6,
+        "functions": 2
+      },
+      "carr-library/tests/packaging/test_managed_launch_boundary.py": {
+        "counter": {
+          "test_launch_rechecks_state_after_intervening_real_maintenance_lease": 2,
+          "test_only_explicit_bootstrap_self_test_borrows_pending_installation": 2,
+          "test_pending_installation_has_no_general_launch_exception": 3,
+          "test_application_body_retains_shared_native_lease_and_busy_launch_refuses": 1
+        },
+        "unresolved": [],
+        "total": 8,
+        "functions": 4
+      },
+      "carr-library/tests/security/test_managed_registration.py": {
+        "counter": {
+          "test_failed_wrapper_retains_absent_vs_empty_key_and_restores_original_shortcuts": 2,
+          "test_partial_snapshot_is_retained_data_but_does_not_authorize_foreign_registration": 2,
+          "test_inert_absent_registration_snapshot_cannot_authorize_restore": 1,
+          "test_recovery_does_not_retarget_another_users_start_menu": 1,
+          "test_recovery_preserves_unrelated_registration_changes_for_review": 1,
+          "test_ordinary_original_capture_does_not_admit_an_empty_registration": 1,
+          "test_interrupted_registration_replay_publishes_root_first_and_can_retry": 2
+        },
+        "unresolved": [],
+        "total": 10,
+        "functions": 7
+      },
+      "carr-library/tests/packaging/test_managed_update_native_policy.py": {
+        "counter": {
+          "test_native_gate_refuses_non_windows_before_loading_or_mutating_inputs": 1,
+          "test_native_gate_refuses_changed_compiled_receipt_before_execution": 5,
+          "test_native_probe_synthetic_repository_uses_actual_tuf_verified_target": 1
+        },
+        "unresolved": [],
+        "total": 7,
+        "functions": 3
+      },
+      "carr-library/tests/packaging/test_audio_acquisition.py": {
+        "counter": {
+          "test_exact_pinned_bytes_publish_through_real_no_replace_owner": 1,
+          "test_approved_https_redirect_is_checked_by_actual_urllib_before_streaming": 5,
+          "test_denied_redirect_never_opens_second_connection_and_closes_response": 8,
+          "test_control_ambiguous_or_credential_urls_fail_before_request_construction": 6,
+          "test_body_size_and_digest_are_checked_without_trusting_absent_length": 3,
+          "test_unexpected_response_metadata_is_refused_before_body_read": 8,
+          "test_redirect_loop_stays_bounded_and_removes_owned_partial": 1,
+          "test_existing_even_matching_archive_is_not_adopted_or_downloaded": 1,
+          "test_cancel_timeout_and_transport_failures_settle_response_and_partial": 5,
+          "test_destination_created_during_download_is_preserved_by_atomic_publication": 1,
+          "test_downloaded_source_is_rehashed_during_copy_before_publication": 1,
+          "test_changed_directory_owner_refuses_before_publication": 1,
+          "test_partial_cleanup_does_not_remove_a_replacement_foreign_file": 1,
+          "test_download_directory_admission_precedes_any_network": 3
+        },
+        "unresolved": [],
+        "total": 45,
+        "functions": 14
+      },
+      "carr-library/tests/packaging/test_local_audio_setup_source_lock.py": {
+        "counter": {
+          "test_default_plan_does_not_load_preparer_write_or_download": 1,
+          "test_interactive_refusal_preserves_selected_sources": 3,
+          "test_explicit_download_uses_existing_preparer_and_retains_full_inventory": 1,
+          "test_explicit_existing_archive_needs_no_network_or_registration": 1,
+          "test_refusal_precedes_download_or_output_publication": 5,
+          "test_download_failure_never_publishes_or_executes_unverified_archive": 5,
+          "test_download_cannot_replace_a_concurrent_destination": 1,
+          "test_lock_must_match_current_full_identity_and_inventory": 3,
+          "test_redirects_cannot_expand_the_fixed_public_https_scope": 6,
+          "test_source_lock_read_is_bounded_even_if_the_observed_payload_grows": 1,
+          "test_download_revisits_deadline_between_single_buffer_reads": 1
+        },
+        "unresolved": [],
+        "total": 28,
+        "functions": 11
+      },
+      "carr-library/tests/packaging/test_windows_bundle.py": {
+        "counter": {
+          "WindowsBundleTests.test_complete_bundle_verifies_without_network": 1,
+          "WindowsBundleTests.test_sbom_exact_bytes_are_sealed_and_tampering_is_rejected": 1,
+          "WindowsBundleTests.test_sbom_initial_mismatch_rejected": 1,
+          "WindowsBundleTests.test_duplicate_sbom_component_rejected": 1,
+          "WindowsBundleTests.test_sbom_replaced_after_validation_cannot_change_sealed_bytes": 1,
+          "WindowsBundleTests.test_changed_wheel_rejected_before_output": 1,
+          "WindowsBundleTests.test_missing_or_extra_wheel_rejected": 1,
+          "WindowsBundleTests.test_platform_and_dependency_contracts_rejected": 1,
+          "WindowsBundleTests.test_application_without_entrypoint_rejected": 1,
+          "WindowsBundleTests.test_source_commit_does_not_certify_an_unrelated_application_wheel": 1,
+          "WindowsBundleTests.test_exact_verified_historical_tree_is_preserved_in_bundle": 1,
+          "WindowsBundleTests.test_failed_staging_preserves_inputs_and_removes_owned_stage": 1,
+          "WindowsBundleTests.test_atomic_publication_failure_leaves_no_partial_output": 1,
+          "WindowsBundleTests.test_concurrent_foreign_output_is_never_overwritten_or_removed": 1,
+          "WindowsBundleTests.test_replaced_stage_is_refused_and_foreign_directory_is_not_cleaned": 1,
+          "WindowsBundleTests.test_error_after_atomic_commit_preserves_complete_verified_bundle": 1,
+          "WindowsBundleTests.test_output_inside_wheelhouse_is_rejected_before_any_staging": 1,
+          "WindowsBundleTests.test_new_nested_output_parents_remain_supported": 1,
+          "WindowsBundleTests.test_alias_ancestor_is_refused_before_creating_any_nested_parent": 1,
+          "WindowsBundleTests.test_application_replaced_after_source_verification_is_rejected": 1,
+          "WindowsBundleTests.test_existing_installation_preserved": 1,
+          "WindowsBundleTests.test_installer_detects_tampering_and_extra_wheels": 1,
+          "WindowsBundleTests.test_manifest_path_escape_rejected": 1,
+          "WindowsBundleTests.test_lock_rejects_network_options_and_missing_hashes": 1,
+          "WindowsBundleTests.test_actual_sealed_builder_manifest_reaches_native_installation_checks": 1,
+          "WindowsBundleTests.test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate": 1,
+          "OfflineInstallerInventoryTests.test_installer_roots_and_locks_include_declared_application_features": 1,
+          "OfflineInstallerInventoryTests.test_sync_download_pins_are_identical_in_each_offline_installer": 1,
+          "OfflineInstallerInventoryTests.test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph": 1
+        },
+        "unresolved": [],
+        "total": 29,
+        "functions": 29
+      },
+      "carr-library/tests/packaging/test_native_checks.py": {
+        "counter": {
+          "test_base_native_extensions_are_loaded_without_optional_engines": 1,
+          "test_loader_handle_survives_imports_and_closes_on_success_or_failure": 2,
+          "test_missing_native_dll_is_failure_json_and_nonzero": null,
+          "test_runtime_loader_failure_prevents_native_imports": 1,
+          "test_native_runtime_flag_is_delegated_to_canonical_loader": 2,
+          "test_optional_semantic_uses_shared_policy_before_tokenizers": 1,
+          "test_failed_telemetry_policy_fails_before_tokenizer_or_ocr": 1,
+          "test_bundled_ocr_reuses_canonical_check_and_restores_environment": 2,
+          "test_invalid_manifest_rejected_before_native_imports": 11,
+          "test_current_bundle_flags_preserve_native_dependency_checks": 4,
+          "test_current_bundle_flags_reject_nonboolean_values_before_imports": 6,
+          "test_current_optional_flags_are_preserved_for_native_admission": 6,
+          "test_optional_flags_reject_non_boolean_values_before_loading": 12,
+          "test_legacy_manifest_without_additive_optional_fields_remains_supported": 1,
+          "test_exact_source_tree_identity_is_accepted_without_changing_manifest": 1,
+          "test_invalid_source_tree_is_rejected_before_native_loading": 6,
+          "test_two_launcher_spellings_cannot_disagree_before_loading": 2
+        },
+        "unresolved": [
+          {
+            "function": "test_missing_native_dll_is_failure_json_and_nonzero",
+            "num": null,
+            "line": 80,
+            "text": "('module', [name for _, name in native_checks.NATIVE_MODULES])"
+          }
+        ],
+        "total": null,
+        "functions": 17
+      },
+      "carr-library/tests/packaging/test_native_launcher_bundle.py": {
+        "counter": {
+          "test_exact_committed_sources_and_bom_receipt_return_only_admitted_bytes": 1,
+          "test_changed_or_incomplete_receipt_cannot_certify_a_native_launcher": 6,
+          "test_binary_changed_after_build_receipt_is_rejected": 1,
+          "test_unbound_source_is_not_a_releasable_native_input": 4,
+          "test_native_bundle_preflight_requires_bundled_python_before_any_publication": 1,
+          "test_installer_rejects_incomplete_or_unannounced_native_payload": 3,
+          "test_complete_native_inventory_verifies_and_detects_payload_changes": 2
+        },
+        "unresolved": [],
+        "total": 18,
+        "functions": 7
+      },
+      "carr-library/tests/packaging/test_native_launcher.py": {
+        "counter": {
+          "NativeLauncherAdmissionTests.test_exact_executable_and_evidence_snapshots_are_returned": 1,
+          "NativeLauncherAdmissionTests.test_different_current_source_is_rejected": 1,
+          "NativeLauncherAdmissionTests.test_changed_executable_is_not_certified_by_old_evidence": 1,
+          "NativeLauncherAdmissionTests.test_duplicate_json_fields_are_rejected": 1,
+          "NativeLauncherAdmissionTests.test_missing_or_unknown_source_fields_are_rejected": 1,
+          "NativeLauncherAdmissionTests.test_invalid_toolchain_claims_are_rejected": 1,
+          "NativeLauncherAdmissionTests.test_wrong_pe_subsystem_is_rejected": 1,
+          "NativeLauncherAdmissionTests.test_oversized_executable_and_report_are_rejected": 1,
+          "NativeLauncherAdmissionTests.test_actual_mutation_during_capture_is_rejected": 1,
+          "NativeLauncherAdmissionTests.test_directory_instead_of_native_executable_is_rejected": 1,
+          "NativeLauncherAdmissionTests.test_other_executable_name_is_rejected": 1,
+          "NativeLauncherBundleTests.test_launcher_and_evidence_must_be_supplied_together": 1,
+          "NativeLauncherBundleTests.test_native_launcher_requires_bundled_python": 1,
+          "NativeLauncherBundleTests.test_bundle_seals_both_exact_files_and_rejects_tampering": 1,
+          "NativeLauncherBundleTests.test_input_replacement_after_capture_cannot_change_sealed_bytes": 1,
+          "NativeLauncherBundleTests.test_existing_installation_is_preserved": 1,
+          "NativeLauncherBundleTests.test_unannounced_native_files_are_rejected": 1,
+          "NativeLauncherBundleTests.test_invalid_native_launcher_flag_is_rejected": 1,
+          "NativeLauncherBundleTests.test_announced_launcher_requires_complete_manifest_and_python": 1
+        },
+        "unresolved": [],
+        "total": 19,
+        "functions": 19
+      },
+      "carr-library/tests/operations/test_facade.py": {
+        "counter": {
+          "test_actual_assistant_and_import_batch_share_view_without_running_sources": 1,
+          "test_render_counter_does_not_use_scene_count_as_a_denominator": 1,
+          "test_actual_asr_control_uses_stop_flag_without_verifying_missing_inputs_or_loading_model": 1,
+          "test_asr_status_from_another_run_does_not_supply_progress": 1,
+          "test_prepared_asr_is_recorded_without_creating_execution_or_claiming_completion": 1,
+          "test_translation_uses_pure_validator_without_provider_or_credential_construction": 1,
+          "test_restored_assistant_is_inert_and_completed_rows_are_only_observations": 1,
+          "test_actual_prepared_document_request_is_visible_but_its_source_is_never_read": 1,
+          "test_malformed_or_aliased_checkpoint_cannot_hide_another_valid_job": 1,
+          "test_discovery_counts_non_job_entries_and_honours_cancel_and_byte_budget": 1,
+          "test_resource_view_exposes_reservations_without_private_paths_or_native_tokens": 1,
+          "test_scope_rebinding_and_unknown_ids_are_rejected_without_new_stores": 1,
+          "test_recording_dashboard_reads_only_typed_receipt_and_redacts_capture_metadata": 1
+        },
+        "unresolved": [],
+        "total": 13,
+        "functions": 13
+      },
+      "carr-library/tests/storage/test_academic_migration.py": {
+        "counter": {
+          "test_previous_released_schema_fingerprints_are_unchanged": 1,
+          "test_exact_v3_upgrade_is_idempotent_and_preserves_historical_sources": 1,
+          "test_invalid_v3_is_rejected_without_partial_upgrade": 2,
+          "test_interrupted_academic_ddl_rolls_back_tables_and_version": 1,
+          "test_older_storage_has_no_implicit_guessed_upgrade": 2,
+          "test_previous_backups_restore_unchanged_then_migrate_normally": 4,
+          "test_v4_backup_restores_reading_data_and_archives_without_changing_quotes": 1,
+          "test_v4_backup_rejects_corrupt_academic_data_in_archived_workspace": 4,
+          "test_process_exit_during_v4_migration": 4,
+          "test_invalid_previous_schema_is_not_upgraded_for_publication_receipts": 4,
+          "test_process_exit_during_import_receipt_migration_preserves_exact_old_data": 8
+        },
+        "unresolved": [],
+        "total": 32,
+        "functions": 11
+      },
+      "carr-library/tests/storage/test_backup_pending_integration.py": {
+        "counter": {
+          "test_v5_keeps_published_reading_and_unpublished_source_and_rebacks_up": 1,
+          "test_current_html_queue_uses_canonical_retained_format_registry": 1,
+          "test_verify_only_copies_private_journal_and_cannot_create_source_wal": 1,
+          "test_assistant_self_backup_pauses_after_real_pending_copy_and_resumes": 1,
+          "test_pending_import_writer_cannot_change_queue_during_snapshot": 1,
+          "test_restore_cancellation_after_one_real_asset_chunk_publishes_nothing": 1,
+          "test_missing_pinned_queue_source_refuses_complete_backup": 1,
+          "test_interrupted_pending_publication_keeps_restore_incomplete": 1,
+          "test_legacy_state_is_inert_hash_bound_and_survives_current_rebackup": 2,
+          "test_historical_and_current_manifest_families_cannot_be_blended": 2,
+          "test_inert_history_payload_requires_inner_provenance_even_with_new_outer_hash": 1,
+          "test_ancestor_aliases_cannot_be_hidden_before_component_validation": 3
+        },
+        "unresolved": [],
+        "total": 16,
+        "functions": 12
+      },
+      "carr-library/tests/storage/test_legacy_reading_backup.py": {
+        "counter": {
+          "test_historical_positions_survive_actual_backup_restore_and_rebackup": 1,
+          "test_old_project_format_survives_beside_imported_provenance": 1,
+          "test_missing_history_fails_before_backup_publication": 1,
+          "test_valid_hashes_cannot_rebind_a_history_to_another_library": 1,
+          "test_project_origin_must_match_retained_selected_revision": 1,
+          "test_source_bytes_are_reauthenticated_before_historical_activation": 1,
+          "test_archived_workspace_is_retained_but_not_silently_activated": 1,
+          "test_managed_audio_handoff_and_backup_preserve_the_same_compact_history": 1,
+          "test_a_forged_audio_handoff_cannot_supply_a_different_retained_history": 1,
+          "test_unimported_canonical_reader_session_is_preserved_through_backup_restore_and_import": 1,
+          "test_active_canonical_reader_writer_prevents_complete_backup": 1,
+          "test_invalid_or_foreign_canonical_session_cannot_enter_complete_backup": 4,
+          "test_new_canonical_session_during_copy_prevents_partial_complete_snapshot": 1
+        },
+        "unresolved": [],
+        "total": 16,
+        "functions": 13
+      },
+      "carr-library/tests/security/test_windows_vault.py": {
+        "counter": {
+          "test_real_windows_vault_anchor_roundtrip": 1
+        },
+        "unresolved": [],
+        "total": 1,
+        "functions": 1
+      },
+      "carr-library/tests/security/test_publication_integrity.py": {
+        "counter": {
+          "test_in_place_rewrite_after_snapshot_cannot_replace_extracted_bytes": 1,
+          "test_consuming_a_verified_package_still_applies_current_package_budget": 1,
+          "test_real_bundle_verifier_and_signed_release_share_exact_source_identity": 2,
+          "test_inventoried_source_receipt_cannot_disagree_with_signed_release": 4,
+          "test_health_refuses_another_source_commit_before_starting_installed_python": 1,
+          "test_source_receipt_cannot_be_added_outside_verified_inventory": 1,
+          "test_stop_during_final_canonical_vault_compare_prevents_protected_put": 2,
+          "test_close_after_protected_advance_finishes_committed_grant_publication": 1,
+          "test_program_only_updater_refuses_managed_installer_ownership_before_verifying_or_launching": 1,
+          "test_update_native_runner_uses_the_shared_owned_tree_and_fixed_diagnostic_budget": 1,
+          "test_update_cannot_return_to_rollback_while_native_cleanup_is_unconfirmed": 1,
+          "test_native_cleanup_defers_interrupt_and_retries_without_background_thread": 2
+        },
+        "unresolved": [],
+        "total": 18,
+        "functions": 12
+      },
+      "carr-library/tests/sync/test_cli.py": {
+        "counter": {
+          "test_cli_real_publish_inspect_restore_without_echoing_password": 2,
+          "test_publish_requires_explicit_plain_or_hidden_secret_and_parent": 1,
+          "test_password_never_accepted_as_argument_or_printed_on_failure": 1,
+          "test_missing_library_does_not_initialize_data_on_read_request": 1
+        },
+        "unresolved": [],
+        "total": 5,
+        "functions": 4
+      },
+      "carr-library/tests/storage/test_supplied_transcription_backup.py": {
+        "counter": {
+          "test_prepared_job_survives_lost_original_restore_and_rebackup": 1,
+          "test_complete_output_is_readable_after_relocation_without_runtime_or_original": 2,
+          "test_current_and_historical_execution_bytes_are_preserved_without_reactivation": 1,
+          "test_only_valid_intent_staging_and_owned_link_pair_are_copied": 2,
+          "test_external_hardlink_alias_cannot_enter_an_archive": 1,
+          "test_missing_or_foreign_intent_stage_fails_before_publication": 1,
+          "test_inference_content_and_engine_bindings_are_checked": 1,
+          "test_saved_completion_rejects_changed_binding_or_data": 7,
+          "test_saved_completion_cannot_follow_foreign_absolute_or_relative_output": 1,
+          "test_unregistered_preparation_or_input_is_not_silently_omitted": 1,
+          "test_cancellation_and_tight_budget_leave_originals_and_no_completed_backup": 1,
+          "test_native_lock_name_is_one_checked_local_basename": 4,
+          "test_actual_independent_worker_lock_blocks_complete_backup": 1,
+          "test_real_worker_timestamp_contract_preserves_overlapping_segments_and_words": 1,
+          "test_managed_inference_group_is_bound_to_historical_input_root": 1,
+          "test_nested_owner_named_json_output_is_retained_as_data": 1,
+          "test_all_three_explicit_profiles_share_one_typed_complete_backup": 1
+        },
+        "unresolved": [],
+        "total": 28,
+        "functions": 17
+      },
+      "carr-library/tests/storage/test_legacy_transcription_recovery.py": {
+        "counter": {
+          "test_live_canonical_sources_restore_only_as_inert_history_and_rebackup": 2,
+          "test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime": 1,
+          "test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion": 1,
+          "test_live_tampering_or_unregistered_files_cannot_publish_a_complete_backup": 4,
+          "test_authenticated_archive_cannot_forge_the_source_receipt_binding": 1,
+          "test_current_preparation_refuses_missing_runtime_before_publishing_new_job": 1,
+          "test_cancellation_during_original_materialization_removes_only_owned_stage": 1,
+          "test_late_stop_after_actual_prepare_returns_created_job_and_inert_link": 1,
+          "test_post_archive_move_sync_failure_retries_the_matching_durable_directory": 1,
+          "test_actual_other_process_canonical_lock_refuses_backup_without_copying": 1,
+          "test_transcription_extension_does_not_raise_other_historical_limits": 6,
+          "test_large_old_job_requires_an_explicit_current_size_subset_before_copy": 1,
+          "test_actual_prepare_commit_survives_a_following_definition_read_failure": 1,
+          "test_known_interrupted_archive_staging_never_hides_verified_jobs": 1,
+          "test_stale_running_label_is_retained_but_never_becomes_a_current_job": 1,
+          "test_opaque_archived_source_still_requires_its_inner_receipt_hash": 1,
+          "test_archived_asr_exception_does_not_admit_non_pcm_managed_audio": 1,
+          "test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope": 128,
+          "test_recomputed_outer_manifest_cannot_override_optional_historical_cache_exclusion": 2
+        },
+        "unresolved": [],
+        "total": 156,
+        "functions": 19
+      },
+      "carr-library/tests/storage/test_pending_backup.py": {
+        "counter": {
+          "test_actual_partial_import_restores_original_and_resumes_same_job": 1,
+          "test_lost_parent_reply_backup_preserves_commit_but_discards_attempt_receipt": 1,
+          "test_malformed_publication_candidate_cannot_enter_backup": 5,
+          "test_planned_batch_without_requests_captures_external_bytes_and_duplicates": 1,
+          "test_prepared_request_and_running_batch_remain_bound_after_restore": 1,
+          "test_missing_or_replaced_planned_source_never_makes_complete_backup": 4,
+          "test_empty_pending_component_and_no_unreferenced_retained_bytes": 1,
+          "test_journal_tampering_rejected_before_restore_publication": 7,
+          "test_component_tampering_and_source_retargeting_rejected": 7,
+          "test_backup_never_follows_symlinked_journal_ancestor": 1,
+          "test_cancelled_snapshot_and_restore_are_explicit": 1,
+          "test_noncanonical_and_duplicate_json_are_not_accepted": 1,
+          "test_manifest_limits_and_exact_source_bindings": 1,
+          "test_journal_online_backup_includes_committed_wal": 1,
+          "test_completed_docx_request_cannot_rebind_its_published_source": 3,
+          "test_pending_sidecar_rewrite_with_unchanged_timestamps_invalidates_snapshot": 1,
+          "test_complete_backup_recovers_only_committed_crashed_import_state": 2,
+          "test_archive_journal_verifier_does_not_recover_or_modify_hot_database": 1,
+          "test_live_journal_recovery_holds_actual_root_request_and_batch_guards": 1,
+          "test_live_recovery_cancellation_never_publishes_a_partial_backup": 2,
+          "test_live_recovery_admits_selected_journal_byte_limit_before_writable_open": 1,
+          "test_live_recovery_does_not_admit_an_unknown_committed_schema": 1
+        },
+        "unresolved": [],
+        "total": 45,
+        "functions": 22
+      },
+      "carr-library/tests/ui/test_incremental_backup_dialog.py": {
+        "counter": {
+          "test_ui_actions_use_real_canonical_repository_and_never_switch_library": 1,
+          "test_cancelled_selection_does_not_queue_or_write": 6,
+          "test_queued_snapshot_checks_actual_library_scope_before_any_write": 4,
+          "test_late_scope_change_suppresses_old_ui_but_preserves_committed_result": 1,
+          "test_late_cancel_still_displays_committed_snapshot_identity": 1,
+          "test_new_repository_folder_name_cannot_escape_explicit_parent": 4,
+          "test_invalid_independent_token_fails_before_queue": 1,
+          "test_native_entry_registers_one_stable_shared_command": 1,
+          "test_unknown_durability_and_cleanup_outcomes_remain_truthful": 1
+        },
+        "unresolved": [],
+        "total": 20,
+        "functions": 9
+      },
+      "carr-library/tests/storage/test_book_audio_backup.py": {
+        "counter": {
+          "test_pending_book_parts_restore_rebackup_and_require_fresh_output_review": 1,
+          "test_historical_workspace_can_backup_but_cannot_run_until_current_authorization": 1,
+          "test_actual_native_book_lock_refuses_snapshot_without_modifying_plan": 1,
+          "test_forged_source_metadata_rehashed_envelope_still_fails_historical_db_binding": 1,
+          "test_unknown_durable_neighbor_and_missing_plan_fail_closed": 1,
+          "test_book_review_retry_resyncs_identical_committed_record": 1,
+          "test_inventory_does_not_materialize_an_unbounded_base_directory": 1,
+          "test_historical_page_raw_bytes_are_checked_even_if_digest_is_unchanged": 1
+        },
+        "unresolved": [],
+        "total": 8,
+        "functions": 8
+      },
+      "carr-library/tests/storage/test_canonical_common_backup.py": {
+        "counter": {
+          "test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state": 4,
+          "test_empty_common_v4_inventory_is_a_valid_checked_snapshot": 1,
+          "test_common_v4_keeps_nested_session_and_current_reading_history_bound_to_database": 2,
+          "test_current_reader_bindings_remain_mandatory_inside_canonical_envelopes": 2,
+          "test_common_manifest_cannot_mix_authorities_or_hide_foreign_names": 7,
+          "test_declared_foreign_bytes_are_still_hash_checked": 2,
+          "test_restore_budget_counts_both_live_readers_and_exact_original_archive": 2,
+          "test_same_size_source_mutation_after_archive_copy_is_not_hidden_by_timestamps": 1,
+          "test_cancellation_after_historical_payload_copy_keeps_source_and_destination_absent": 1,
+          "test_distinct_canonical_progress_schema_is_exact_and_bounded": 11,
+          "test_canonical_progress_mapping_preserves_choices_without_admitting_voice": 4
+        },
+        "unresolved": [],
+        "total": 37,
+        "functions": 11
+      },
+      "carr-library/tests/storage/test_legacy_playlist_acceptance.py": {
+        "counter": {
+          "test_explicit_physical_queue_budget_covers_all_concurrent_copies": 3,
+          "test_actual_harness_refuses_disk_shortage_before_any_pcm_or_library_is_created": 1,
+          "test_physical_fixture_writer_streams_real_complete_nonempty_pcm": 1,
+          "test_physical_fixture_creation_preserves_existing_files_and_honours_cancellation": 1
+        },
+        "unresolved": [],
+        "total": 6,
+        "functions": 4
+      },
+      "carr-library/tests/storage/test_legacy_playlist_backup.py": {
+        "counter": {
+          "test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup": 4,
+          "test_historical_queue_rejects_missing_or_changed_media": 4,
+          "test_queue_schema_limits_precede_item_construction": 1,
+          "test_queue_bad_passive_fields_never_become_device_or_cursor_authority": 6,
+          "test_queue_duplicate_json_fields_and_traversal_fail_before_path_use": 1,
+          "test_declared_large_input_allowance_is_conditional_on_exact_queue_references": 1,
+          "test_cancelled_queue_hash_never_acknowledges_or_rewrites_original": 1,
+          "test_standalone_pcm_verification_refuses_actual_close_boundary_rewrite": 1,
+          "test_standalone_pcm_rechecks_bytes_when_final_metadata_pin_is_unchanged": 1,
+          "test_standalone_pcm_second_content_pass_remains_cancellable": 1
+        },
+        "unresolved": [],
+        "total": 21,
+        "functions": 10
+      },
+      "carr-library/tests/storage/test_large_source_backup.py": {
+        "counter": {
+          "test_large_v6_real_restore_resume_keeps_exact_owned_source": 3,
+          "test_explicit_v6_with_no_pending_component_has_exact_empty_sidecar_layout": 1,
+          "test_default_backup_shapes_and_limits_are_not_widened": 1,
+          "test_large_request_requires_its_explicit_backup_profile_even_when_fixture_is_small": 1,
+          "test_rehashed_archive_cannot_invent_a_profile_or_cross_component_contract": 5,
+          "test_snapshot_cancellation_after_sqlite_progress_keeps_no_final_database": 1,
+          "test_snapshot_selected_byte_limit_never_publishes_partial_database": 1,
+          "test_owned_retained_link_recovery_finishes_only_its_proven_twin": 1,
+          "test_foreign_retained_alias_is_preserved_and_refused": 1,
+          "test_prepared_pdf_restores_exact_original_and_current_page_parser": 1,
+          "test_retained_recovery_streams_inventory_and_refuses_extra_stage_children": 1
+        },
+        "unresolved": [],
+        "total": 17,
+        "functions": 11
+      },
+      "carr-library/tests/storage/test_publication_migration.py": {
+        "counter": {
+          "test_released_v4_schema_fingerprint_remains_exact": 1,
+          "test_canonical_v5_schema_signature_and_fingerprint_remain_exact": 1,
+          "test_incompatible_draft_v5_is_rejected_without_changing_database_bytes": 3,
+          "test_app_migrates_exact_old_schema_without_manufacturing_receipts": 2,
+          "test_invalid_prior_schema_or_data_is_not_legitimized_by_migration": 6,
+          "test_migration_failure_rolls_back_the_entire_chain": 4,
+          "test_native_exit_during_receipt_migration": 8
+        },
+        "unresolved": [],
+        "total": 25,
+        "functions": 7
+      },
+      "carr-library/tests/storage/test_optional_backup_roots.py": {
+        "counter": {
+          "test_complete_backup_refuses_denied_optional_producer_lookup": 26,
+          "test_genuine_absent_and_empty_optional_roots_remain_valid_roundtrip": 1,
+          "test_a_root_disappearing_after_presence_cannot_be_silently_omitted": 1,
+          "test_non_directory_ancestor_is_an_error_not_absence": 1,
+          "test_windows_missing_descendant_mapping_does_not_hide_file_parent": 1,
+          "test_dangling_link_metadata_is_present_then_rejected_by_existing_regular_guard": 1,
+          "test_unregistered_local_engine_profile_is_still_never_collected": 1,
+          "test_failed_pending_publication_enumeration_never_marks_complete": 2
+        },
+        "unresolved": [],
+        "total": 34,
+        "functions": 8
+      },
+      "carr-library/tests/storage/test_recording_backup.py": {
+        "counter": {
+          "test_saved_capture_and_inert_crash_originals_survive_deleted_root_and_rebackup": 1,
+          "test_active_capture_guard_refuses_snapshot_without_misclassifying_worker": 1,
+          "test_forged_recording_metadata_is_rejected_by_actual_snapshot": 4,
+          "test_same_size_pcm_change_does_not_pass_saved_receipt_or_backup": 1,
+          "test_recording_hardlink_and_unregistered_neighbors_are_not_silently_collected": 1,
+          "test_recording_inventory_counts_transients_and_enforces_byte_budget": 1,
+          "test_verified_recording_enters_existing_studio_as_an_independent_owned_asset": 1,
+          "test_project_creation_cancel_preserves_original_and_publishes_no_partial_project": 1,
+          "test_original_recording_reference_and_copied_pcm_remain_hash_bound": 1,
+          "test_opaque_recovery_inputs_do_not_authorize_devices_or_runtime": 1
+        },
+        "unresolved": [],
+        "total": 13,
+        "functions": 10
+      },
+      "carr-library/tests/storage/test_media_conversion_backup.py": {
+        "counter": {
+          "test_prepared_snapshot_preserves_owned_sources_and_resumes_after_originals_are_lost": 1,
+          "test_partial_snapshot_keeps_completed_output_and_only_encodes_pending_item": 1,
+          "test_complete_restore_and_rebackup_are_offline_and_preserve_exact_receipts": 1,
+          "test_snapshot_never_owns_or_copies_a_live_native_job_lock": 1,
+          "test_invalid_media_namespace_is_refused_before_backup_publication": 7,
+          "test_denied_optional_namespace_lookup_is_never_silently_omitted": 1,
+          "test_snapshot_ignores_only_unacknowledged_exact_staging_and_refuses_linked_stage": 1,
+          "test_stale_control_is_retained_as_data_and_cannot_cancel_a_new_restored_run": 1,
+          "test_snapshot_guard_matches_actual_project_lock_without_exporting_native_lock_bytes": 1,
+          "test_only_exact_current_native_lock_locations_are_excluded": 5
+        },
+        "unresolved": [],
+        "total": 20,
+        "functions": 10
+      },
+      "carr-library/tests/storage/test_legacy_state_portability.py": {
+        "counter": {
+          "test_invalid_legacy_names_are_refused_before_any_filesystem_read": 20,
+          "test_legacy_aliases_and_file_directory_conflicts_precede_destination_creation": 6,
+          "test_ordinary_unicode_and_exact_shared_ancestors_remain_valid": 1,
+          "test_actual_historical_unicode_copy_keeps_exact_original_and_streamed_bytes": 1,
+          "test_full_legacy_restore_dispatch_rejects_portability_before_missing_payload_or_publish": 4,
+          "test_historical_depth_preserves_legacy_recovery_without_relaxing_typed_state": 1,
+          "test_historical_depth_still_has_a_finite_portable_character_budget": 2,
+          "test_historical_manifest_keeps_unicode_siblings_and_exact_byte_budgets": 1,
+          "test_portable_historical_state_restores_and_rebacks_exact_inert_bytes": 1,
+          "test_invalid_historical_manifest_is_rejected_without_restore_publication": 1
+        },
+        "unresolved": [],
+        "total": 38,
+        "functions": 10
+      },
+      "carr-library/tests/storage/test_scan_pages_backup.py": {
+        "counter": {
+          "test_restore_rebackup_preserves_saved_inputs_but_never_reactivates_external_cursor": 1,
+          "test_orphan_successor_from_interrupted_parent_link_is_backed_up_and_recovered": 1,
+          "test_backup_refuses_a_live_real_scan_page_lock": 1,
+          "test_complete_backup_refuses_missing_linked_successor": 1,
+          "test_declared_scan_summary_is_revalidated_against_hashed_batch_records": 1,
+          "test_cancelled_scan_backup_publishes_no_archive_and_preserves_plan": 1
+        },
+        "unresolved": [],
+        "total": 6,
+        "functions": 6
+      },
+      "carr-library/tests/packaging/test_library_corpus_benchmark.py": {
+        "counter": {
+          "test_fixture_creates_distinct_retained_books_and_exact_source_segments": 1,
+          "test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views": 1,
+          "test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits": 1,
+          "test_measurement_percentiles_keep_observation_count_and_actual_tail": 1,
+          "test_complete_corpus_backup_reopens_every_catalog_and_exact_retained_tail": 1
+        },
+        "unresolved": [],
+        "total": 5,
+        "functions": 5
+      }
+    },
+    "unresolved": "Comprehension-dependent native_checks multiplicities remain explicitly unresolved here; the bundle component records its independently enumerated four-literal-module population. Root's actual combined source/installed collection is the final Counter authority."
+  },
+  "dependency_closure": {
+    "root_application_version": "Current root composition: dev3 metadata, open_existing_library, capacity_profile, plan_import_batch_page/continue_import_scan and observer-safe desktop; __main__/application/desktop_app not modified here.",
+    "shared_process": "08a7e264a0f9cb06007dc1718635605621872a9e plus current capture_process closure; installer loads only windows_process/windows_job/cleanup.",
+    "large_profiles_scan": [
+      "55fce075a4c22f3ddc87ef5f26ffc78a52adabf7",
+      "436f75ee984dd92ae8e992cb869ccc1e84c5d9c9"
+    ],
+    "reader_preferences": "a0974f75e352c1eb103985cfd95e4b1787f9b5f0 and current preference components",
+    "media_books_recording": [
+      "13aeaa33a4c963cc30c86a1e9ed071c0c94553d0",
+      "8ce6c8db27ee1f5c17057393d5f66603ffe5c15b",
+      "d78160b2cd7f4f12c83a97ce614dc5554f3a20eb"
+    ],
+    "legacy_queue": "PENDING payload component: exact project-local PlaylistStore/PlaybackControls and legacy review_archive/import_reviewed adapters; do not use name equivalence with old global queue.",
+    "translation": "Root owns new translation structure source and tests/storage/test_translation_structure_backup.py; no overlap here.",
+    "docs": "Root owns final wording reconciliation of exact incoming LOCAL_AUDIO_SETUP.md and START_V3_UK.txt copied in 55410.",
+    "final_gates": "Root owns main/oracle collection integration. Five incoming auxiliary workflow adaptations are a separate source component; no current scope is silently dropped."
+  },
+  "supersessions": [
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "obsolete": "84f74 checkpoint",
+      "current": "00924ff3abebbb6ff594b97decf745e55b4ce1aa",
+      "reason": "regular(directory=...) fixture forwarding"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_reading_backup.py",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "reason": "Remove only eight duplicate old function copies; every original body and the exact 16-case Counter remain."
+    },
+    {
+      "component": "951816d926a73701e0c24ddb51cc7cbe4d5d42e1",
+      "reason": "Preliminary same_merge_required_sources library/pending hashes are superseded by c45; repository implementation unchanged."
+    }
+  ],
+  "limitations": [
+    "No syntax, collection or execution was performed in this source-authoring environment.",
+    "No reference or PR was changed and no workflow was launched.",
+    "This is the finite owned-domain ledger, not proof that the entire 277-conflict repository merge is complete.",
+    "External signing, model/rights, device/NVDA and actual performance remain separate from source preservation."
+  ]
+}

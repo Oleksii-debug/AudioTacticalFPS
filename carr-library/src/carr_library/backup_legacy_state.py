@@ -18,7 +18,7 @@ MAX_STATE_FILES = 100_000
 MAX_STATE_BYTES = 32 * 1024**3
 # Only explicit typed canonical archives request this larger aggregate. The
 # generic historical default and its deep portable path bounds stay unchanged.
-MAX_TYPED_ARCHIVE_BYTES = MAX_STATE_BYTES + 512 * 1024**2 + 64 * 1024**3
+MAX_TYPED_ARCHIVE_BYTES = MAX_STATE_BYTES + 512 * 1024**2 + 64 * 1024**3 + 32 * 1024**3
 # Historical state was not restricted to the typed producers' 16 components.
 # The shared 4096-character bound makes 2048 one-character parts the maximum.
 MAX_STATE_PARTS = 2048

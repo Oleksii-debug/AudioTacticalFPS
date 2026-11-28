@@ -56,9 +56,10 @@ def validate_batch_scan(record):
         return
     from .batch_scan import validate_scan_cursor
     scan = record['scan']
-    if (not isinstance(scan, dict) or set(scan) != {
-            'roots', 'cursor', 'next_batch_id', 'previous_batch_id',
+    keys = {'roots', 'cursor', 'next_batch_id', 'previous_batch_id',
             'request_sha256', 'review_required', 'unscanned_sources'}
+    if (not isinstance(scan, dict) or set(scan) not in (
+            keys, keys | {'published_successor'})
             or not isinstance(scan['roots'], list)
             or type(scan['review_required']) is not bool
             or scan['unscanned_sources'] != 'external_not_copied'
@@ -73,6 +74,42 @@ def validate_batch_scan(record):
     if (scan['cursor'] is None) != (scan['next_batch_id'] is None):
         raise ValueError('Import scan completion differs from its next page.')
     validate_scan_cursor(scan['roots'], record['recursive'], scan['cursor'])
+    # Absence is the unchanged legacy/unacknowledged state, never evidence of
+    # publication. Only an explicitly acknowledged child is required to exist.
+    if 'published_successor' in scan:
+        acknowledgement = scan['published_successor']
+        expected = _scan_request(record['workspace'], scan['roots'], record['recursive'],
+                                 record['collections'], record['config'], scan['cursor'],
+                                 record['batch_id'])
+        if (scan['next_batch_id'] is None or not isinstance(acknowledgement, dict)
+                or set(acknowledgement) != {'version', 'batch_id', 'request_sha256'}
+                or type(acknowledgement['version']) is not int
+                or acknowledgement != {'version': 1, 'batch_id': scan['next_batch_id'],
+                                       'request_sha256': expected}):
+            raise ValueError('Invalid published import scan successor acknowledgement.')
+
+
+def validate_saved_scan_successor(parent, child):
+    """Check two validated saved pages without inspecting external sources."""
+    if (not batch_schema(parent) or not batch_schema(child)
+            or parent['version'] != 2 or child['version'] != 2):
+        raise ValueError('The saved continuation belongs to another import scan.')
+    validate_batch_scan(parent)
+    validate_batch_scan(child)
+    scan = parent['scan']
+    expected = _scan_request(parent['workspace'], scan['roots'], parent['recursive'],
+                             parent['collections'], parent['config'], scan['cursor'],
+                             parent['batch_id'])
+    if (scan['cursor'] is None or child['batch_id'] != scan['next_batch_id']
+            or child['workspace'] != parent['workspace']
+            or child['data_dir'] != parent['data_dir']
+            or child['scan']['previous_batch_id'] != parent['batch_id']
+            or child['scan']['request_sha256'] != expected
+            or child['scan']['roots'] != scan['roots']
+            or child['recursive'] != parent['recursive']
+            or child['collections'] != parent['collections']
+            or child['config'] != parent['config']):
+        raise ValueError('The saved continuation belongs to another import scan.')
 
 
 def _scan_request(workspace, roots, recursive, collections, settings, cursor, previous):
@@ -245,7 +282,11 @@ class ImportBatchStore:
                 stream.write(raw)
                 stream.flush()
                 os.fsync(stream.fileno())
-            os.replace(temporary, path)
+            if create:
+                from ..audio.jobs import publish_noreplace
+                publish_noreplace(temporary, path)
+            else:
+                os.replace(temporary, path)
             if os.name != 'nt':
                 directory = os.open(path.parent, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
                 try:
@@ -292,9 +333,18 @@ class ImportBatchStore:
         return _copy(record)
 
 
+    def plan_page(self, workspace, paths, *, collections=(), recursive=True,
+                  config=None, file_budget=5000, entry_budget=20000,
+                  timeout=60.0, cancelled=lambda: False):
+        """Review one bounded page using the existing version-2 scan contract."""
+        return self._plan_page(workspace, paths, collections=collections,
+            recursive=recursive, config=config, cancelled=cancelled,
+            file_budget=file_budget, entry_budget=entry_budget, timeout=timeout)
+
     def _plan_page(self, workspace, paths, *, collections=(), recursive=True,
                    config=None, cancelled=lambda: False, cursor=None,
-                   batch_id=None, previous=None):
+                   batch_id=None, previous=None, file_budget=None, entry_budget=None,
+                   timeout=120.0):
         from .batch_scan import MAX_EXISTING_ASSETS, scan_paths_page
         if (not isinstance(collections, (list, tuple)) or len(collections) > 128
                 or type(recursive) is not bool or not callable(cancelled)):
@@ -310,7 +360,8 @@ class ImportBatchStore:
                 'SELECT DISTINCT asset FROM catalog_edition WHERE workspace=? LIMIT ?',
                 (workspace, MAX_EXISTING_ASSETS + 1)))
         page = scan_paths_page(paths, recursive=recursive, existing_assets=existing,
-                               cursor=cursor, cancelled=cancelled)
+                               cursor=cursor, cancelled=cancelled, max_files=file_budget,
+                               max_entries=entry_budget, timeout=timeout)
         rows = [dict(row, row_id=uuid4().hex, work_id=uuid4().hex,
                      edition_id=uuid4().hex, request_id=uuid4().hex, result=None)
                 for row in page.rows]
@@ -331,7 +382,8 @@ class ImportBatchStore:
             self._store(record, create=True)
         return _copy(record)
 
-    def continue_scan(self, workspace, batch_id, *, cancelled=lambda: False):
+    def continue_scan(self, workspace, batch_id, *, file_budget=None, entry_budget=None,
+                      timeout=None, cancelled=lambda: False):
         """Publish one next page once; a lost reply reopens that same batch."""
         if not callable(cancelled):
             raise ValueError('A cancellation callback is required.')
@@ -344,32 +396,50 @@ class ImportBatchStore:
             if record['version'] != 2 or record['scan']['cursor'] is None:
                 raise ValueError('This import scan is complete. Select new sources to start another scan.')
             scan = record['scan']
-            if scan['review_required']:
-                raise ValueError('Unscanned external sources were not copied into this backup. '
-                                 'Review and select the source folders again; saved files can still be imported.')
             next_id = scan['next_batch_id']
-            expected = _scan_request(workspace, scan['roots'], record['recursive'],
-                                     record['collections'], record['config'], scan['cursor'], batch_id)
             try:
                 following = self.get(workspace, next_id)
             except FileNotFoundError:
                 following = None
+
+            def acknowledge(child):
+                validate_saved_scan_successor(record, child)
+                # A prior no-replace publication may have committed before
+                # directory synchronization failed. Reconfirm the saved child
+                # before acknowledging it in the existing parent journal.
+                from ..audio.jobs import _sync_directory
+                _sync_directory(self._path(next_id).parent)
+                if 'published_successor' not in scan:
+                    scan['published_successor'] = {
+                        'version': 1, 'batch_id': next_id,
+                        'request_sha256': child['scan']['request_sha256']}
+                    self._store(record, paused=record['state'] == 'paused')
+                return _copy(child)
+
             if following is not None:
-                if (following['version'] != 2
-                        or following['scan']['previous_batch_id'] != batch_id
-                        or following['scan']['request_sha256'] != expected
-                        or following['scan']['roots'] != scan['roots']
-                        or following['recursive'] != record['recursive']
-                        or following['collections'] != record['collections']
-                        or following['config'] != record['config']):
-                    raise ValueError('The saved continuation belongs to another import scan.')
+                validate_saved_scan_successor(record, following)
                 if cancelled():
                     raise InterruptedError('Import scan cancelled.')
-                return _copy(following)
-            return self._plan_page(workspace, scan['roots'],
+                # Reopening verified saved work does not reacquire external
+                # scan authority, including after a backup restoration.
+                return acknowledge(following)
+            if 'published_successor' in scan:
+                raise ValueError('The acknowledged published import scan successor is missing.')
+            if scan['review_required']:
+                raise ValueError('Unscanned external sources were not copied into this backup. '
+                                 'Review and select the source folders again; saved files can still be imported.')
+            bounds = {}
+            if file_budget is not None:
+                bounds['file_budget'] = file_budget
+            if entry_budget is not None:
+                bounds['entry_budget'] = entry_budget
+            if timeout is not None:
+                bounds['timeout'] = timeout
+            following = self._plan_page(workspace, scan['roots'],
                 collections=record['collections'], recursive=record['recursive'],
                 config=Config(**record['config']), cancelled=cancelled,
-                cursor=scan['cursor'], batch_id=next_id, previous=batch_id)
+                cursor=scan['cursor'], batch_id=next_id, previous=batch_id, **bounds)
+            return acknowledge(following)
 
     def get(self, workspace, batch_id):
         self._authorize(workspace)

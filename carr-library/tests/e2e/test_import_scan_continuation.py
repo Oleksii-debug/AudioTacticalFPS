@@ -143,3 +143,178 @@ def test_legacy_unpaged_batch_keeps_its_original_schema(selected):
     assert old['version'] == 1 and 'scan' not in old
     with pytest.raises(ValueError, match='complete'):
         app.continue_import_scan(workspace, old['batch_id'])
+
+
+def _write_saved_scan(app, record):
+    from carr_library.ingest.pipeline import canonical
+    path = app.root / 'import-batches' / (record['batch_id'] + '.json')
+    path.write_bytes((canonical(record) + '\n').encode('utf-8'))
+    return path
+
+
+def test_legacy_scan_read_preserves_absent_publication_acknowledgement(selected):
+    app, workspace, folder = selected
+    first = app.plan_import_batch(workspace, [folder], paged=True)
+    assert 'published_successor' not in first['scan']
+    path = app.root / 'import-batches' / (first['batch_id'] + '.json')
+    before = path.read_bytes()
+    assert LibraryApp(app.root).import_batch(workspace, first['batch_id']) == first
+    assert path.read_bytes() == before
+    assert 'published_successor' not in app.import_batch(workspace, first['batch_id'])['scan']
+
+
+@pytest.mark.parametrize('published', [False, True])
+def test_scan_child_reply_recovery_preserves_one_published_child(selected, monkeypatch, published):
+    app, workspace, folder = selected
+    first = app.plan_import_batch(workspace, [folder], paged=True)
+    original = batches.ImportBatchStore._store
+
+    class LostAcknowledgement(BaseException):
+        pass
+
+    def lose_parent_reply(self, record, **options):
+        if record['batch_id'] == first['batch_id']:
+            if published:
+                original(self, record, **options)
+            raise LostAcknowledgement()
+        return original(self, record, **options)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(batches.ImportBatchStore, '_store', lose_parent_reply)
+        with pytest.raises(LostAcknowledgement):
+            app.continue_import_scan(workspace, first['batch_id'])
+    child_id = first['scan']['next_batch_id']
+    child_path = app.root / 'import-batches' / (child_id + '.json')
+    child_before = child_path.read_bytes()
+    parent = app.import_batch(workspace, first['batch_id'])
+    assert ('published_successor' in parent['scan']) is published
+    monkeypatch.setattr(batch_scan, 'scan_paths_page',
+        lambda *a, **k: pytest.fail('An existing child must not be rescanned.'))
+    child = LibraryApp(app.root).continue_import_scan(workspace, first['batch_id'])
+    assert child['batch_id'] == child_id and child_path.read_bytes() == child_before
+    parent = app.import_batch(workspace, first['batch_id'])
+    assert parent['scan']['published_successor'] == {
+        'version': 1, 'batch_id': child_id,
+        'request_sha256': child['scan']['request_sha256']}
+    assert len(list((app.root / 'import-batches').glob('*.json'))) == 2
+    batches.validate_saved_scan_successor(parent, child)
+
+
+@pytest.mark.parametrize('legacy', [False, True])
+def test_review_required_scan_reopens_only_its_verified_saved_child(selected, monkeypatch, legacy):
+    app, workspace, folder = selected
+    first = app.plan_import_batch(workspace, [folder], paged=True)
+    child = app.continue_import_scan(workspace, first['batch_id'])
+    parent = app.import_batch(workspace, first['batch_id'])
+    parent['scan']['review_required'] = True
+    if legacy:
+        parent['scan'].pop('published_successor')
+    _write_saved_scan(app, parent)
+    child_path = app.root / 'import-batches' / (child['batch_id'] + '.json')
+    child_before = child_path.read_bytes()
+    for path in folder.iterdir():
+        path.unlink()
+    folder.rmdir()
+    monkeypatch.setattr(batch_scan, 'scan_paths_page',
+        lambda *a, **k: pytest.fail('Saved-child replay must not reacquire external scope.'))
+    assert LibraryApp(app.root).continue_import_scan(workspace, first['batch_id']) == child
+    assert child_path.read_bytes() == child_before
+    saved = app.import_batch(workspace, first['batch_id'])
+    assert saved['scan']['review_required'] is True
+    assert saved['scan']['published_successor']['batch_id'] == child['batch_id']
+
+
+@pytest.mark.parametrize('review_required', [False, True])
+def test_missing_acknowledged_scan_child_is_not_recreated(selected, monkeypatch, review_required):
+    app, workspace, folder = selected
+    first = app.plan_import_batch(workspace, [folder], paged=True)
+    child = app.continue_import_scan(workspace, first['batch_id'])
+    parent = app.import_batch(workspace, first['batch_id'])
+    parent['scan']['review_required'] = review_required
+    parent_path = _write_saved_scan(app, parent)
+    child_path = app.root / 'import-batches' / (child['batch_id'] + '.json')
+    child_path.unlink()
+    before = parent_path.read_bytes()
+    monkeypatch.setattr(batch_scan, 'scan_paths_page',
+        lambda *a, **k: pytest.fail('A previously acknowledged child must not be recreated.'))
+    with pytest.raises(ValueError, match='acknowledged.*missing'):
+        LibraryApp(app.root).continue_import_scan(workspace, first['batch_id'])
+    assert parent_path.read_bytes() == before and not child_path.exists()
+
+
+@pytest.mark.parametrize('change', [
+    'boolean-version', 'future-version', 'missing-digest', 'extra-field',
+    'foreign-child', 'foreign-request', 'null',
+])
+def test_saved_scan_acknowledgement_has_one_closed_versioned_shape(selected, change):
+    app, workspace, folder = selected
+    first = app.plan_import_batch(workspace, [folder], paged=True)
+    app.continue_import_scan(workspace, first['batch_id'])
+    parent = app.import_batch(workspace, first['batch_id'])
+    ack = parent['scan']['published_successor']
+    if change == 'boolean-version':
+        ack['version'] = True
+    elif change == 'future-version':
+        ack['version'] = 2
+    elif change == 'missing-digest':
+        del ack['request_sha256']
+    elif change == 'extra-field':
+        ack['status'] = 'complete'
+    elif change == 'foreign-child':
+        ack['batch_id'] = 'f' * 32
+    elif change == 'foreign-request':
+        ack['request_sha256'] = 'f' * 64
+    else:
+        parent['scan']['published_successor'] = None
+    path = _write_saved_scan(app, parent)
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match='acknowledgement'):
+        LibraryApp(app.root).import_batch(workspace, first['batch_id'])
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize('field', [
+    'workspace', 'data_dir', 'previous', 'request', 'roots',
+    'recursive', 'collections', 'config',
+])
+def test_passive_scan_successor_relation_refuses_foreign_saved_binding(selected, field, monkeypatch):
+    app, workspace, folder = selected
+    first = app.plan_import_batch(workspace, [folder], paged=True)
+    child = app.continue_import_scan(workspace, first['batch_id'])
+    parent = app.import_batch(workspace, first['batch_id'])
+    wrong = deepcopy(child)
+    if field in ('workspace', 'data_dir'):
+        wrong[field] += '-foreign'
+    elif field == 'previous':
+        wrong['scan']['previous_batch_id'] = 'f' * 32
+    elif field == 'request':
+        wrong['scan']['request_sha256'] = 'f' * 64
+    elif field == 'roots':
+        wrong['scan']['roots'] = [str(folder / 'foreign')]
+    elif field == 'recursive':
+        wrong['recursive'] = not wrong['recursive']
+    elif field == 'collections':
+        wrong['collections'] = ['foreign']
+    else:
+        wrong['config'] = dict(wrong['config'], foreign=True)
+    monkeypatch.setattr(batch_scan, 'scan_paths_page',
+        lambda *a, **k: pytest.fail('Passive validation must not inspect external sources.'))
+    with pytest.raises(ValueError):
+        batches.validate_saved_scan_successor(parent, wrong)
+    batches.validate_saved_scan_successor(parent, child)
+
+
+def test_cancelled_saved_child_reopen_does_not_acknowledge_or_mutate(selected, monkeypatch):
+    app, workspace, folder = selected
+    first = app.plan_import_batch(workspace, [folder], paged=True)
+    app.continue_import_scan(workspace, first['batch_id'])
+    parent = app.import_batch(workspace, first['batch_id'])
+    parent['scan'].pop('published_successor')
+    _write_saved_scan(app, parent)
+    before = {p.name: p.read_bytes() for p in (app.root / 'import-batches').glob('*.json')}
+    callbacks = iter((False, True))
+    monkeypatch.setattr(batch_scan, 'scan_paths_page',
+        lambda *a, **k: pytest.fail('Cancellation must not scan.'))
+    with pytest.raises(InterruptedError, match='cancelled'):
+        app.continue_import_scan(workspace, first['batch_id'], cancelled=lambda: next(callbacks))
+    assert {p.name: p.read_bytes() for p in (app.root / 'import-batches').glob('*.json')} == before

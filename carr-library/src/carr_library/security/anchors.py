@@ -7,26 +7,12 @@ fallback; missing state requires owner recovery rather than reprovisioning.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from hashlib import sha256
 import re
 from typing import Protocol
 
-from ..providers import WindowsCredentialVault, _ID as PROFILE_ID
+from ..providers import WindowsCredentialVault
+from .credentials import anchor_vault_identity, validate_profile_id, validate_reference
 from ._files import TrustError, json_bytes, json_value
-
-
-def validate_profile_id(profile_id):
-    if not isinstance(profile_id, str) or PROFILE_ID.fullmatch(profile_id) is None:
-        raise TrustError('Invalid credential profile identity.')
-    return profile_id
-
-
-def validate_reference(reference, profile_id):
-    """Use the current host's opaque vault reference, never a second vault."""
-    validate_profile_id(profile_id)
-    if not isinstance(reference, str) or re.fullmatch(r'url-api-[0-9a-f]{32}', reference) is None:
-        raise TrustError('Invalid current-host credential reference.')
-    return reference
 
 
 class AnchorUnavailable(TrustError):
@@ -85,13 +71,8 @@ class WindowsVaultAnchor:
             raise TrustError('The protected anchor reference belongs to another profile.') from None
         self.reference, self.binding = reference, binding
         self.product, self.profile_id = product, profile_id
-        # The existing vault keys values by opaque reference AND binding.
-        # Separate trust state from any API credential using the same reference,
-        # and bind it to this exact product/profile/client root.
-        self.vault_binding = sha256(json_bytes({
-            'kind': 'carr-trusted-client-anchor', 'version': 1,
-            'product': product, 'profile_id': profile_id, 'binding': binding,
-        })).hexdigest()
+        self.vault_reference, self.vault_binding = anchor_vault_identity(
+            reference, binding, product=product, profile_id=profile_id)
         self.vault = vault if vault is not None else WindowsCredentialVault()
 
     def encode(self, anchor: Anchor) -> str:
@@ -104,7 +85,7 @@ class WindowsVaultAnchor:
 
     def load(self):
         try:
-            raw = self.vault.get(self.reference, self.vault_binding).encode('ascii')
+            raw = self.vault.get(self.vault_reference, self.vault_binding).encode('ascii')
             value = json_value(raw, maximum=2048)
             if (type(value) is not dict
                     or set(value) != {'version', 'kind', 'product', 'profile_id', 'binding', 'anchor'}
@@ -130,6 +111,6 @@ class WindowsVaultAnchor:
         # the final reversible boundary before the protected value advances.
         guard()
         try:
-            self.vault.put(self.reference, self.vault_binding, self.encode(replacement))
+            self.vault.put(self.vault_reference, self.vault_binding, self.encode(replacement))
         except Exception:
             raise AnchorUnavailable('Could not publish protected client state. The previous grant remains recoverable.') from None

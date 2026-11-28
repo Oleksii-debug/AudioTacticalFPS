@@ -481,3 +481,171 @@ def test_restored_interactive_template_retains_no_dispatch_authority(environment
     assert value.draft == saved.draft and rebound.jobs() == ()
     with pytest.raises((ValueError, PermissionError)):
         rebound.preview(value.instruction(), Scope(workspace))
+
+
+def test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_locks(
+        environment, tmp_path):
+    app, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Canonical compatible settings', plan)
+    path = store.root / (saved.id + '.json')
+    # The donor's exact schema is accepted. Formatting is not rewritten by the
+    # snapshot or restore route, and no old scope is inferred from literal data.
+    raw = json.dumps(saved.to_dict(), ensure_ascii=False, indent=4).encode('utf-8') + b'\n  '
+    path.write_bytes(raw)
+    backup = tmp_path / 'full-backup'
+    pin = create_backup(app, backup)
+    verify_backup(backup, pin)
+    manifest = read_json(backup / 'manifest.json')
+    relative = templates.PREFIX + saved.id + '.json'
+    assert any(row['path'] == relative for row in manifest['sidecars'])
+    assert all(not row['path'].endswith('.lock') for row in manifest['sidecars'])
+    restored = restore_backup(backup, tmp_path / 'restored-full', pin)
+    assert (restored / relative).read_bytes() == raw
+    restored_service = AssistantService(LibraryApp(restored))
+    assert restored_service.workflow_templates().get(saved.id) == saved
+    assert restored_service.jobs() == ()
+    second = tmp_path / 'rebackup'
+    verify_backup(second, create_backup(restored_service.app, second))
+    assert (second / 'sidecars' / relative).read_bytes() == raw
+
+
+@pytest.mark.parametrize('operation', ['save', 'backup'])
+def test_exact_legacy_template_native_lock_prevents_concurrent_publication_or_snapshot(
+        environment, tmp_path, operation):
+    from carr_library.assistant.state import _native_guard
+    from carr_library.library_backup import RestoreError
+    from threading import Thread
+    app, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Original locked settings', plan)
+    before = (store.root / (saved.id + '.json')).read_bytes()
+    ready, release, errors = Event(), Event(), []
+    def hold():
+        try:
+            with _native_guard(store.root / '.workflow-templates.lock'):
+                ready.set()
+                if not release.wait(10):
+                    raise TimeoutError('Template native lock test did not release its owner.')
+        except BaseException as exc:
+            errors.append(exc)
+            ready.set()
+    owner = Thread(target=hold)
+    owner.start()
+    try:
+        assert ready.wait(10) and not errors
+        expected = RuntimeError if operation == 'save' else RestoreError
+        with pytest.raises(expected, match='already running|being saved|being updated'):
+            if operation == 'save':
+                store.save('Must remain unpublished', plan, previous=saved)
+            else:
+                create_backup(app, tmp_path / 'busy-snapshot')
+        assert (store.root / (saved.id + '.json')).read_bytes() == before
+        assert not (tmp_path / 'busy-snapshot' / 'manifest.json').exists()
+    finally:
+        release.set()
+        owner.join(timeout=10)
+    assert not owner.is_alive() and not errors
+
+
+@pytest.mark.parametrize('damage', ['unknown-file', 'unknown-directory', 'oversized-lock', 'aliased-stage'])
+def test_template_inventory_never_ignores_unrecognized_or_aliased_state(
+        environment, tmp_path, damage):
+    app, *_, service, plan = environment
+    store = service.workflow_templates()
+    saved = store.save('Kept original', plan)
+    path = store.root / (saved.id + '.json')
+    before = path.read_bytes()
+    if damage == 'unknown-file':
+        (store.root / '.unreviewed').write_bytes(b'opaque')
+    elif damage == 'unknown-directory':
+        (store.root / '.pending-12345678').mkdir()
+    elif damage == 'oversized-lock':
+        (store.root / '.workflow-templates.lock').write_bytes(b'not a native lock byte')
+    else:
+        os.link(path, store.root / '.pending-12345678')
+    with pytest.raises(ValueError):
+        store.list()
+    with pytest.raises(ValueError):
+        create_backup(app, tmp_path / 'invalid-snapshot')
+    assert path.read_bytes() == before
+    assert not (tmp_path / 'invalid-snapshot' / 'manifest.json').exists()
+
+
+def test_denied_optional_template_root_is_not_treated_as_absent(environment, monkeypatch):
+    from pathlib import Path
+    app, *_, service, _ = environment
+    store = service.workflow_templates()
+    original = Path.lstat
+    def denied(path, *args, **kwargs):
+        if path == store.root:
+            raise PermissionError('synthetic denied template namespace')
+        return original(path, *args, **kwargs)
+    monkeypatch.setattr(Path, 'lstat', denied)
+    with pytest.raises(PermissionError, match='denied'):
+        store.list()
+    assert service.jobs() == ()
+
+
+def test_schedule_review_does_not_interpret_template_ids_as_jobs(environment):
+    from carr_library.assistant.scheduling import ScheduleManager
+    app, *_, service, plan = environment
+    saved = service.workflow_templates().save('Only inert settings', plan)
+    before = (app.root / templates.PREFIX / (saved.id + '.json')).read_bytes()
+    assert ScheduleManager(service).review() == ()
+    assert service.jobs() == ()
+    assert (app.root / templates.PREFIX / (saved.id + '.json')).read_bytes() == before
+
+
+def test_draft_budget_is_checked_before_building_the_complete_expansion(monkeypatch):
+    from carr_library.assistant import validation
+    calls, original = [], validation.validate_arguments
+    def checked(step):
+        calls.append(step.tool)
+        return original(step)
+    monkeypatch.setattr(validation, 'validate_arguments', checked)
+    monkeypatch.setattr(templates, 'MAX_TEMPLATE_BYTES', 512)
+    row = {'tool': 'library.list', 'arguments': {}}
+    draft = {'schema': 'carr-assistant-plan/1', 'summary': '', 'steps': [row] * 128}
+    with pytest.raises(ValueError, match='budget'):
+        templates.checked_draft(draft)
+    assert 0 < len(calls) < 128
+
+
+def test_cancelled_template_snapshot_does_not_publish_completion(environment, tmp_path):
+    app, *_, service, plan = environment
+    service.workflow_templates().save('Current settings', plan)
+    with pytest.raises(InterruptedError):
+        create_backup(app, tmp_path / 'cancelled', cancelled=lambda: True)
+    assert not (tmp_path / 'cancelled' / 'manifest.json').exists()
+
+
+@pytest.mark.parametrize('operation', ['save', 'remove'])
+def test_native_guard_release_failure_keeps_exact_committed_receipt(
+        environment, monkeypatch, operation):
+    from contextlib import contextmanager
+    _, *_, service, plan = environment
+    store = service.workflow_templates()
+    old = store.save('Actual prior value', plan)
+    guard = store._write_guard
+    @contextmanager
+    def released_then_failed(*, cancelled=lambda: False):
+        with guard(cancelled=cancelled):
+            yield
+        # The actual product guards have settled; the mutation must never be
+        # reported absent or retried because later cleanup reports an error.
+        raise RuntimeError('synthetic error after actual native guard release')
+    monkeypatch.setattr(store, '_write_guard', released_then_failed)
+    with pytest.raises(TemplateChangeCommittedError) as captured:
+        if operation == 'save':
+            store.save('Actual published successor', old.draft, previous=old)
+        else:
+            store.remove(old)
+    assert captured.value.durability_confirmed is False
+    assert captured.value.operation == ('save' if operation == 'save' else 'removal')
+    if operation == 'save':
+        actual = store.get(old.id)
+        assert actual == captured.value.template
+        assert actual.name == 'Actual published successor' and actual.revision == 2
+    else:
+        assert captured.value.template == old and store.list() == ()

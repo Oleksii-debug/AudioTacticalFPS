@@ -14,7 +14,7 @@ from ..backup_files import optional_present
 from ..durable_state import atomic_json, encode, sync_directory
 from ..ingest.writer_guard import exclusive_writer
 from .models import Plan, SCHEMA, Step, canonical, text
-from .state import state_write_guard
+from .state import state_write_guard, _native_guard
 
 SCHEMA_TEMPLATE = 'carr-assistant-template/1'
 MAX_TEMPLATES = 256
@@ -73,6 +73,10 @@ def state_paths(library_root, *, cancelled=lambda: False):
                 raise ValueError('The workflow collection exceeds its bounded entry count.')
             path = Path(entry.path)
             info = regular(path)
+            if path.name == '.workflow-templates.lock':
+                if info.st_size > 1:
+                    raise ValueError('Invalid workflow template lock file.')
+                continue
             if _TEMPORARY.fullmatch(path.name):
                 continue
             relative = path.relative_to(root).as_posix()
@@ -282,8 +286,10 @@ class WorkflowTemplateStore:
             with state_write_guard(directory):
                 self._check_root()
                 audio_state.checked_directory(self.root, create=True)
-                _check_cancelled(cancelled)
-                yield
+                with template_snapshot_guard(self.library_root, writing=True):
+                    _check_cancelled(cancelled)
+                    yield
+                    self._check_root()
 
     def _path(self, identity):
         self._check_root()
@@ -324,53 +330,66 @@ class WorkflowTemplateStore:
         value = WorkflowTemplate(previous.id if previous else uuid4().hex, name,
             tuple(Step(row['tool'], row['arguments']) for row in checked['steps']),
             checked['summary'], previous.revision + 1 if previous else 1)
-        with self._write_guard(cancelled=cancelled):
-            existing = self.list(cancelled=cancelled)
-            if previous is not None:
-                current = self.get(previous.id)
-                if current.fingerprint != previous.fingerprint:
-                    raise ValueError('This workflow changed after review. Reload it before saving.')
-            elif len(existing) >= MAX_TEMPLATES:
-                raise ValueError('The workflow collection has reached 256 records.')
-            retained = [item for item in existing if item.id != value.id]
-            if any(item.name.casefold() == value.name.casefold() for item in retained):
-                raise ValueError('Choose a distinct name for this workflow template.')
-            retained_bytes = sum(max(len(encode(item.to_dict())),
-                regular(self._path(item.id)).st_size) for item in retained)
-            if retained_bytes + len(encode(value.to_dict())) > MAX_COLLECTION_BYTES:
-                raise ValueError('The workflow collection exceeds 64 MiB.')
-            path = self._path(value.id)
-            _check_cancelled(cancelled)
-            try:
-                atomic_json(path, value.to_dict(), replace=previous is not None)
-            except FileExistsError:
-                # A create-only competitor is never this attempt's receipt,
-                # even when its payload happens to be byte-for-byte equal.
-                raise
-            except OSError as error:
+        committed = False
+        try:
+            with self._write_guard(cancelled=cancelled):
+                existing = self.list(cancelled=cancelled)
+                if previous is not None:
+                    current = self.get(previous.id)
+                    if current.fingerprint != previous.fingerprint:
+                        raise ValueError('This workflow changed after review. Reload it before saving.')
+                elif len(existing) >= MAX_TEMPLATES:
+                    raise ValueError('The workflow collection has reached 256 records.')
+                retained = [item for item in existing if item.id != value.id]
+                if any(item.name.casefold() == value.name.casefold() for item in retained):
+                    raise ValueError('Choose a distinct name for this workflow template.')
+                retained_bytes = sum(max(len(encode(item.to_dict())),
+                    regular(self._path(item.id)).st_size) for item in retained)
+                if retained_bytes + len(encode(value.to_dict())) > MAX_COLLECTION_BYTES:
+                    raise ValueError('The workflow collection exceeds 64 MiB.')
+                path = self._path(value.id)
+                _check_cancelled(cancelled)
                 try:
-                    committed = self.get(value.id).fingerprint == value.fingerprint
-                except (OSError, ValueError):
-                    committed = False
-                if committed:
-                    raise TemplateChangeCommittedError('save', value) from error
-                raise
+                    atomic_json(path, value.to_dict(), replace=previous is not None)
+                except FileExistsError:
+                    # A create-only competitor is never this attempt's receipt,
+                    # even when its payload happens to be byte-for-byte equal.
+                    raise
+                except OSError as error:
+                    try:
+                        committed = self.get(value.id).fingerprint == value.fingerprint
+                    except (OSError, ValueError):
+                        committed = False
+                    if committed:
+                        raise TemplateChangeCommittedError('save', value) from error
+                    raise
+                committed = True
+        except TemplateChangeCommittedError:
+            raise
+        except Exception as error:
+            if committed:
+                raise TemplateChangeCommittedError('save', value) from error
+            raise
         return value
 
     def remove(self, previous, *, cancelled=lambda: False):
         _check_cancelled(cancelled)
         if not isinstance(previous, WorkflowTemplate):
             raise ValueError('Review the exact workflow before removing it.')
-        with self._write_guard(cancelled=cancelled):
-            if self.get(previous.id).fingerprint != previous.fingerprint:
-                raise ValueError('This workflow changed after review. Reload it before removal.')
-            path = self._path(previous.id)
-            _check_cancelled(cancelled)
-            path.unlink()
-            try:
+        committed = False
+        try:
+            with self._write_guard(cancelled=cancelled):
+                if self.get(previous.id).fingerprint != previous.fingerprint:
+                    raise ValueError('This workflow changed after review. Reload it before removal.')
+                path = self._path(previous.id)
+                _check_cancelled(cancelled)
+                path.unlink()
+                committed = True
                 sync_directory(self.root)
-            except OSError as error:
+        except Exception as error:
+            if committed:
                 raise TemplateChangeCommittedError('removal', previous) from error
+            raise
 
     def read_import(self, path):
         """Read one inert candidate before choosing its local name; never save it."""
@@ -389,3 +408,21 @@ class WorkflowTemplateStore:
         if current.fingerprint != previous.fingerprint:
             raise ValueError('This workflow changed after review. Reload it before export.')
         return json.dumps(current.to_dict(), ensure_ascii=False, indent=2, allow_nan=False) + '\n'
+
+
+@contextmanager
+def template_snapshot_guard(library_root, *, writing=False):
+    """Honor the exact legacy lock under the current application/state guards."""
+    root = audio_state.checked_directory(library_root)
+    folder = local_path(root / PREFIX.rstrip('/'), root=root)
+    if not optional_present(folder):
+        if writing:
+            raise ValueError('The selected workflow directory is unavailable.')
+        yield
+        return
+    audio_state.checked_directory(folder)
+    lock = folder / '.workflow-templates.lock'
+    if optional_present(lock) and regular(lock).st_size > 1:
+        raise ValueError('Invalid workflow template lock file.')
+    with _native_guard(lock, snapshot=not writing):
+        yield

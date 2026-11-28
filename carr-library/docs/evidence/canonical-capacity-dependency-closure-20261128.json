@@ -1,0 +1,80 @@
+{
+  "schema": "carr-capacity-dependency-closure/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_REVIEWED_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "supersedes": [
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "component": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "prior_blob": "9dff42fe9ff685705243b5727c97c28897091dde",
+      "delta": "One import plus one guard entry after the already held assistant state guard, within the existing application writer. All other c45 source bytes remain exact."
+    },
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "component": "fef3f1f54f54bb3dcf50a28d0a21bd627da8a341",
+      "prior_blob": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "delta": "Only the playlist module import changes to the explicit project_playlist compatibility owner, preserving the existing local alias. All assertions, physical byte budget and current-owner actions remain exact."
+    }
+  ],
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e39cc1e482227ef72c89b499c34d4d9addcea5d",
+      "sha256": "e9f04a92be8aa71b0398aef18683def1fc7c8910075b9a6fd964c5a9b8c43530"
+    },
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c2b58b7fa08859d4e40c3181806fff7c09256f84",
+      "sha256": "ae2b20c1e77f45555e749c0cabc8d6ddeeeef52b6455dfaef446f265e61a3e65"
+    },
+    {
+      "path": "carr-library/scripts/repack_spellcheck.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bef41d77b934540e37ad64624f69279d15a3c802",
+      "sha256": "e4ec44a833022e669a5e00500db61fe5b87f2d9b83d04e6b3ce7c1a129fbc59d"
+    }
+  ],
+  "dependencies": {
+    "templates": {
+      "component": "e9f02c6945962322f445ee6216db314eff5fb50d",
+      "blob": "34401f52859f3898406d1ee87db9e5664e65ffc8",
+      "api": "template_snapshot_guard(library_root, *, writing=False)",
+      "scope": "The exact 0–1 byte ordinary unlinked legacy .workflow-templates.lock is honored. No application/state reacquisition; current job guards/inventory checks remain. Existing retained/new template tests exercise actual concurrent save and backup refusal."
+    },
+    "project_playlist": {
+      "status": "AWAITING_EXACT_PAYLOAD_COMPONENT",
+      "api": "audio.project_playlist.PlaylistStore(root, project_id)",
+      "scope": "Explicit incoming project queue; current global audio.playlist/PlaylistStore(root) remains unchanged. No schema guessing or automatic migration."
+    },
+    "spellcheck": {
+      "source_blob": "bef41d77b934540e37ad64624f69279d15a3c802",
+      "scope": "Exact incoming deterministic code-only repacker, now included for explicit calls in collection/native/portable workflows. Pinned upstream bytes, six removed dictionary files, unchanged Python source hashes, exclusive output, deterministic RECORD and output wheel. Does not acquire input or dictionaries.",
+      "tests": "Incoming tests/spelling/test_spellcheck.py and the new Windows spelling probe remain in the native component. Final source/installed collection and real workflow execution are required."
+    }
+  },
+  "preserved": {
+    "backup_limits_and_schemas": true,
+    "backup_other_guards": true,
+    "legacy_script_assertions": true,
+    "current_global_queue": true,
+    "repacker_exact_incoming": true
+  },
+  "validation": {
+    "syntax": "NOT_RUN",
+    "collection": "NOT_RUN",
+    "application_runtime": "NOT_RUN",
+    "references_changed": false,
+    "workflow_launched": false
+  },
+  "limitations": [
+    "The earlier c45 and fef3 evidence remains historical. Only the explicit paths listed here supersede those source bindings.",
+    "This component is a source dependency closure, not a completed repository merge or runtime qualification."
+  ]
+}

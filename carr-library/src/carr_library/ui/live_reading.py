@@ -4,6 +4,8 @@ from pathlib import Path
 import threading
 
 from ..audio.player import WavePlayer
+from ..audio.capture_types import AudioBudget
+from ..audio.playback_processing import PlaybackControls
 from ..audio.playback import output_devices
 from ..audio.jobs import checked_directory
 from ..reader.live_speech import (MODES, SpeechOperation, SpeechPositionStore, SpeechSelection, SpeechSession,
@@ -182,6 +184,11 @@ class LiveReadingDialog:
         self.playback_reset.SetName('Reset independent playback controls to original synthesized PCM')
         self.playback_reset.Bind(wx.EVT_BUTTON, self.reset_playback)
         settings_grid.Add(self.playback_reset, 0, wx.EXPAND | wx.ALL, 4)
+        self.playback_volume = setting('Playback volume, 0 to 1', value='1')
+        self.playback_pan = setting('Playback balance, -1 left to 1 right', value='0')
+        self.playback_mib = setting('Temporary playback PCM allowance, MiB', value='256')
+        self.playback_timeout = setting('Playback preparation time allowance, seconds', value='120')
+        self._request_playback = None
         self.modes = list(MODES) + (['book'] if source_loader is not None else [])
         labels = ['Selected text', 'From cursor', 'Current word', 'Current line',
                   'Current sentence (punctuation boundaries)', 'Current paragraph',
@@ -358,12 +365,18 @@ class LiveReadingDialog:
         self.playback_tempo.Enable(enabled)
         self.playback_pitch.Enable(enabled)
         self.playback_reset.Enable(idle)
+        for name in ('playback_volume', 'playback_pan', 'playback_mib', 'playback_timeout'):
+            control = getattr(self, name, None)
+            if control is not None:
+                control.Enable(enabled)
 
     def reset_playback(self, event=None):
         if self.future is not None or self.session is not None or self.close_pending:
             return
         self.playback_tempo.ChangeValue('1')
         self.playback_pitch.ChangeValue('0')
+        self.playback_volume.ChangeValue('1')
+        self.playback_pan.ChangeValue('0')
         self._say('Independent playback controls reset. The next request will preserve synthesized PCM; '
                   'voice-native synthesis settings are unchanged.')
 
@@ -465,6 +478,19 @@ class LiveReadingDialog:
                              'or choose playback tempo 1 and pitch 0.')
         return result
 
+    def _additional_playback_settings(self):
+        # Tempo/pitch keep their existing request-bound runtime; additional
+        # gain/balance uses the same processor after synthesis releases its lease.
+        if not hasattr(self, 'playback_volume'):
+            return PlaybackControls(), AudioBudget()
+        controls = PlaybackControls(volume=float(self.playback_volume.GetValue()),
+                                    pan=float(self.playback_pan.GetValue()))
+        budget = AudioBudget(max_output_bytes=int(self.playback_mib.GetValue()) * 1024**2,
+                             timeout=float(self.playback_timeout.GetValue()))
+        if not controls.original and self.playback_runtime is None:
+            raise ValueError('Independent playback needs verified local FFmpeg. Refresh availability.')
+        return controls, budget
+
     def read(self, event=None, *, play=True):
         if self.future is not None or self.session is not None or self.close_pending:
             return
@@ -472,6 +498,7 @@ class LiveReadingDialog:
             self.guard()
             settings = self._settings()
             playback = self._playback_settings()
+            additional = self._additional_playback_settings()
             index = self.mode.GetSelection()
             if not 0 <= index < len(self.modes):
                 raise ValueError('Choose a reading range.')
@@ -482,6 +509,7 @@ class LiveReadingDialog:
             self.through_book = mode == 'book' and play
             if self.operation is not None:
                 self.operation.close()
+            self._request_playback = additional
             self.operation = SpeechOperation(self.trust_controller, playback=playback,
                                              playback_runtime=self.playback_runtime)
             if mode == 'book':
@@ -493,10 +521,13 @@ class LiveReadingDialog:
             self._error(exc)
 
     def _new_session(self, settings, selected, play):
+        controls, budget = (getattr(self, '_request_playback', None)
+                            or (PlaybackControls(), AudioBudget()))
         self.session = SpeechSession(self.root, self.source, settings, selected,
                                      registry=self.registry, guard=self.guard, location=self.location,
                                      validate_source=self._source_guard,
-                                     trust_controller=self.trust_controller, operation=self.operation)
+                                     trust_controller=self.trust_controller, operation=self.operation,
+                                     playback_controls=controls, playback_budget=budget)
         self.auto_advance = play
         self._prepare(play)
 
@@ -561,7 +592,7 @@ class LiveReadingDialog:
                 index = self.device.GetSelection()
                 if not 0 <= index < len(self.device_ids):
                     raise ValueError('Choose an available audio output device.')
-                self.player.play(excerpt.path, device_id=self.device_ids[index])
+                self.player.play(session.playback_path, device_id=self.device_ids[index])
                 self.playing = True
                 self.pause_requested = False
                 self._enable()
@@ -585,6 +616,10 @@ class LiveReadingDialog:
     def pause(self, event=None):
         try:
             if self.player.status().state == 'paused':
+                self.guard()
+                if self.session is None:
+                    raise ValueError('The paused reader no longer owns its prepared utterance.')
+                self.session.check_playback()
                 self.player.resume()
                 self.pause_requested = False
                 self._say('Reading resumed.')
@@ -597,7 +632,11 @@ class LiveReadingDialog:
 
     def seek(self, event=None):
         try:
-            self.player.seek(float(self.seek_seconds.GetValue()))
+            if self.session is None:
+                raise ValueError('Prepare an utterance before seeking.')
+            self.guard()
+            self.session.check_playback()
+            self.player.seek(self.session.source_to_audio(float(self.seek_seconds.GetValue())))
             self.where()
         except Exception as exc:
             self._error(exc)
@@ -606,11 +645,17 @@ class LiveReadingDialog:
         try:
             status = self.player.status()
             span = None if self.session is None or self.session.current is None else self.session.current.selection
+            mapped = ''
+            if span is not None:
+                observed = min(self.session.playback_duration, max(0.0, status.position_seconds))
+                original = self.session.audio_to_source(observed)
+                mapped = (f'Original utterance position {original:.2f} seconds; '
+                          f'mapping: {self.session.source_time_accuracy}. ')
             self._say(f'Source location {self.ordinal} of {self.total}. '
                       + (f'Utterance characters {span.start}–{span.end}. ' if span is not None else '')
                       + f'Playback {status.state}; {status.position_seconds:.2f} of '
                         f'{status.duration_seconds:.2f} seconds; position: {status.position_accuracy}. '
-                        'This is an utterance highlight, not word-level alignment.')
+                      + mapped + 'This is an utterance highlight, not word-level alignment.')
         except Exception as exc:
             self._error(exc)
 

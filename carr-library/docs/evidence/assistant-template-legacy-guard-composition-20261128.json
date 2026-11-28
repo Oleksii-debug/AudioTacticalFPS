@@ -1,0 +1,124 @@
+{
+  "schema": "carr-assistant-template-legacy-guard-composition/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_REVIEWED_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "backend_dependency": "9e7c698c48aec39974f21516fd7d0e757c6c539b",
+  "execution": {
+    "syntax": "NOT_RUN",
+    "collection": "NOT_RUN",
+    "portable": "NOT_RUN",
+    "native": "NOT_RUN",
+    "reason": "No executor is available. This component does not claim historical execution for its changed sources."
+  },
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/assistant/templates.py",
+      "baseline_blob": "aa0de0d74bf882ab5e832189c055094d857e5375",
+      "incoming_blob": "22f682116e5796a679acb854db37557ebf22f159",
+      "composed_blob": "34401f52859f3898406d1ee87db9e5664e65ffc8",
+      "sha256": "ed4c71b7387c12d32904185f86ff1c0478a49c2e74afdeb8d72c3301eac68ed8"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_workflow_templates.py",
+      "baseline_blob": "104b29ed28c8c00e76e0c9f468f0773551a27f52",
+      "incoming_blob": "cfb72c60390ce2495f7642ddf9cacc44a2720759",
+      "composed_blob": "c1962a0988c012a36922e6155f62806d60b15c52",
+      "sha256": "400f30fedfd4e2d96315a0f6304fb0734e4f6d1448c5f7a37231cb8eec72b7be"
+    }
+  ],
+  "disposition": {
+    "retained": "The current topic/reference validation, selected-root identity, hard-link refusal, exact private-stage naming, read-only inventory, 256-record/8 MiB record/64 MiB collection budgets, application-writer then state guard, optimistic revision/name checks, create-only competitor refusal, current durable_state publisher, passive restore and rebackup tests remain.",
+    "adopted": "The exact legacy .workflow-templates.lock is the only added excluded filename. It must be an ordinary unlinked file of at most one byte. The current native guard honors it under the already held application/state guards. A missing template directory remains absent for read-only inventory/snapshot. Save/removal now retain a TemplateChangeCommittedError receipt if guard completion fails after their actual mutation, without converting prepublication failures or KeyboardInterrupt/SystemExit into completion.",
+    "api": "template_snapshot_guard(library_root, *, writing=False); callers hold the existing application and assistant state guards. It does not acquire either of those guards itself.",
+    "publication": "Only successful current publication/removal sets the committed flag. Existing FileExistsError competition is never adopted. Existing publisher-specific OSError reconciliation remains unchanged.",
+    "tests": "The entire old test file is an exact prefix. Eight incoming functions add thirteen cases; their real legacy lock, passive bytes, inventory, cancellation and post-guard mutation assertions are retained. Only current _write_guard/cancelled seam and local imports are adapted."
+  },
+  "dependencies": {
+    "backup": "Capacity will add one template_snapshot_guard(root) inside c45 library_backup._locked_sidecars after state_write_guard, within the existing application writer. Without that companion, the added actual legacy-lock backup case is intentionally not satisfied.",
+    "schedule": "The added inert-template schedule review case uses ScheduleManager from the root 9e7c backend.",
+    "guards": "Root 9e7c assistant/state.py retains _native_guard snapshot borrowing for the same process/thread only."
+  },
+  "population": {
+    "module": "tests/assistant/test_workflow_templates.py",
+    "old_cases": 44,
+    "new_cases": 13,
+    "total_cases": 57,
+    "old_function_counter": {
+      "test_reading_empty_templates_never_creates_a_store_or_job": 1,
+      "test_loaded_workflow_requires_fresh_preview_and_separate_actual_run": 1,
+      "test_saved_and_returned_arguments_do_not_alias_the_input_plan": 1,
+      "test_two_instances_require_exact_revision_for_save_remove_and_export": 1,
+      "test_name_collision_cannot_overwrite_another_template": 1,
+      "test_export_import_creates_new_identity_without_saved_scope": 1,
+      "test_import_rejects_authority_or_invalid_shape_before_saving": 10,
+      "test_import_uses_shared_strict_json_parser": 4,
+      "test_batch_expands_only_selected_typed_steps_in_reviewed_order": 1,
+      "test_cancellation_after_inventory_refuses_a_real_state_write": 1,
+      "test_collection_budget_counts_real_file_bytes_and_record_count": 1,
+      "test_real_hard_link_is_refused_before_template_import": 1,
+      "test_post_commit_directory_sync_failure_preserves_exact_change_receipt": 2,
+      "test_saved_job_reuse_discards_old_approval_without_opening_old_paths": 1,
+      "test_complete_backup_restores_inert_templates_without_inspecting_literal_paths": 1,
+      "test_rehashed_backup_cannot_import_template_scope": 1,
+      "test_create_only_racing_same_bytes_remain_another_publishers_change": 1,
+      "test_template_write_cannot_change_actual_backup_inventory": 2,
+      "test_existing_native_guards_refuse_template_publication": 2,
+      "test_unknown_or_linked_template_entries_never_disappear_from_backup": 4,
+      "test_only_exact_private_uncommitted_scratch_is_excluded": 1,
+      "test_manifest_keeps_independent_template_and_existing_job_budgets": 3,
+      "test_replaced_library_identity_cannot_retarget_existing_store": 1,
+      "test_restored_interactive_template_retains_no_dispatch_authority": 1
+    },
+    "added_function_counter": {
+      "test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_locks": 1,
+      "test_exact_legacy_template_native_lock_prevents_concurrent_publication_or_snapshot": 2,
+      "test_template_inventory_never_ignores_unrecognized_or_aliased_state": 4,
+      "test_denied_optional_template_root_is_not_treated_as_absent": 1,
+      "test_schedule_review_does_not_interpret_template_ids_as_jobs": 1,
+      "test_draft_budget_is_checked_before_building_the_complete_expansion": 1,
+      "test_cancelled_template_snapshot_does_not_publish_completion": 1,
+      "test_native_guard_release_failure_keeps_exact_committed_receipt": 2
+    },
+    "expected_function_counter": {
+      "test_reading_empty_templates_never_creates_a_store_or_job": 1,
+      "test_loaded_workflow_requires_fresh_preview_and_separate_actual_run": 1,
+      "test_saved_and_returned_arguments_do_not_alias_the_input_plan": 1,
+      "test_two_instances_require_exact_revision_for_save_remove_and_export": 1,
+      "test_name_collision_cannot_overwrite_another_template": 1,
+      "test_export_import_creates_new_identity_without_saved_scope": 1,
+      "test_import_rejects_authority_or_invalid_shape_before_saving": 10,
+      "test_import_uses_shared_strict_json_parser": 4,
+      "test_batch_expands_only_selected_typed_steps_in_reviewed_order": 1,
+      "test_cancellation_after_inventory_refuses_a_real_state_write": 1,
+      "test_collection_budget_counts_real_file_bytes_and_record_count": 1,
+      "test_real_hard_link_is_refused_before_template_import": 1,
+      "test_post_commit_directory_sync_failure_preserves_exact_change_receipt": 2,
+      "test_saved_job_reuse_discards_old_approval_without_opening_old_paths": 1,
+      "test_complete_backup_restores_inert_templates_without_inspecting_literal_paths": 1,
+      "test_rehashed_backup_cannot_import_template_scope": 1,
+      "test_create_only_racing_same_bytes_remain_another_publishers_change": 1,
+      "test_template_write_cannot_change_actual_backup_inventory": 2,
+      "test_existing_native_guards_refuse_template_publication": 2,
+      "test_unknown_or_linked_template_entries_never_disappear_from_backup": 4,
+      "test_only_exact_private_uncommitted_scratch_is_excluded": 1,
+      "test_manifest_keeps_independent_template_and_existing_job_budgets": 3,
+      "test_replaced_library_identity_cannot_retarget_existing_store": 1,
+      "test_restored_interactive_template_retains_no_dispatch_authority": 1,
+      "test_complete_backup_preserves_exact_canonical_template_bytes_and_omits_locks": 1,
+      "test_exact_legacy_template_native_lock_prevents_concurrent_publication_or_snapshot": 2,
+      "test_template_inventory_never_ignores_unrecognized_or_aliased_state": 4,
+      "test_denied_optional_template_root_is_not_treated_as_absent": 1,
+      "test_schedule_review_does_not_interpret_template_ids_as_jobs": 1,
+      "test_draft_budget_is_checked_before_building_the_complete_expansion": 1,
+      "test_cancelled_template_snapshot_does_not_publish_completion": 1,
+      "test_native_guard_release_failure_keeps_exact_committed_receipt": 2
+    }
+  },
+  "limits": [
+    "No new store, job namespace, execution authority, template schema or implicit scheduled arming.",
+    "No workflow/oracle/ref changes in this component.",
+    "No result transfer from either source parent."
+  ]
+}

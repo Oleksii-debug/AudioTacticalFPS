@@ -3,7 +3,7 @@
   "base_commit": "89458b334aae13478d555cfa24a748ce6b90d778",
   "execution_status": "NOT_RUN",
   "required_preexisting_live_cases": 88,
-  "expected_new_cases": 33,
+  "expected_new_cases": 38,
   "test_functions": {
     "tests/reader/test_live_playback.py": {
       "test_playback_accepts_only_existing_finite_effect_bounds": 10,
@@ -27,7 +27,8 @@
       "test_reset_cannot_change_owned_or_prepared_request_settings": 2
     },
     "tests/reader/test_live_playback_ffmpeg.py": {
-      "test_actual_verified_ffmpeg_prepares_independent_tempo_and_pitch": 3
+      "test_actual_verified_ffmpeg_prepares_independent_tempo_and_pitch": 3,
+      "test_original_time_mapping_composes_measured_utterance_and_recorded_playback": 5
     }
   },
   "required_environment_for_real_ffmpeg_cases": [
@@ -42,7 +43,7 @@
       "--native",
       "--playback-effects"
     ],
-    "expected_checks": 32,
+    "expected_checks": 36,
     "required_check_counts": {
       "named read-only native source control": 1,
       "all ten live reading actions are native and named": 1,
@@ -75,7 +76,11 @@
       "native Unicode cursor roundtrip 8": 1,
       "native Unicode cursor roundtrip 11": 1,
       "native Unicode cursor roundtrip 38": 1,
-      "native Unicode cursor roundtrip 78": 1
+      "native Unicode cursor roundtrip 78": 1,
+      "actual SAPI PCM receives independent FFmpeg playback controls": 1,
+      "stretched reader labels original-time mapping as estimated": 1,
+      "preparation retains controlled PCM and keeps exact original source": 1,
+      "stop releases independent playback PCM": 1
     },
     "default_without_effects_expected_checks": 26,
     "required_fields": {
@@ -95,12 +100,14 @@
       "actual_sapi_pcm.frames",
       "actual_sapi_pcm.sample_rate",
       "actual_sapi_pcm.synthesis_frames",
-      "actual_sapi_pcm.synthesis_sample_rate"
+      "actual_sapi_pcm.synthesis_sample_rate",
+      "actual_sapi_pcm.controlled_frames"
     ],
     "sha256_fields": [
       "actual_sapi_pcm.pcm_sha256",
       "actual_sapi_pcm.source_sha256",
-      "actual_sapi_pcm.ffmpeg_sha256"
+      "actual_sapi_pcm.ffmpeg_sha256",
+      "actual_sapi_pcm.controlled_pcm_sha256"
     ],
     "require_ffmpeg_sha256_to_equal_gate_runtime": true,
     "require_installed_modules": [
@@ -110,7 +117,9 @@
       "carr_library.ui.narration_editor",
       "carr_library.library_backup",
       "carr_library.ui.builtin_keyboard_commands",
-      "carr_library.reader.live_playback"
+      "carr_library.reader.live_playback",
+      "carr_library.audio.playback_processing",
+      "carr_library.audio.capture_types"
     ],
     "require_installed_prefix_and_current_source_sha256": true
   }

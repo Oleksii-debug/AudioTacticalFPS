@@ -19,6 +19,7 @@ from ..native_file_metadata import stream_change_time
 from ..operations import ResourceBroker, ResourceRequest
 from . import ffmpeg as audio
 from .recording_process import CaptureBudget, run_process
+from .capture_types import AudioBudget
 from .cleanup import AudioCleanupPending, wait_for_cleanup
 from .media_conversion import runtime_identity
 from .jobs import checked_directory, file_identity, regular_file, sha256_file, verified_reader
@@ -199,6 +200,13 @@ def prepare_playback(source, controls, *, library_root, budget=None, ffmpeg=None
     if type(controls) is not PlaybackControls:
         raise TypeError('Choose typed independent playback controls.')
     budget = CaptureBudget() if budget is None else budget
+    if type(budget) is AudioBudget:
+        # This processor opens exactly one input. Preserve every applicable
+        # finite allowance while using its existing capture process owner.
+        budget = CaptureBudget(timeout=budget.timeout, max_output_bytes=budget.max_output_bytes,
+            max_log_bytes=budget.max_log_bytes, reserve_disk_bytes=budget.reserve_disk_bytes,
+            max_staging_files=budget.max_staging_files, max_alloc_bytes=budget.max_alloc_bytes,
+            threads=budget.threads)
     if type(budget) is not CaptureBudget or not callable(cancelled) or not callable(progress):
         raise TypeError('Choose the existing typed audio budget and callbacks.')
     if cancelled():

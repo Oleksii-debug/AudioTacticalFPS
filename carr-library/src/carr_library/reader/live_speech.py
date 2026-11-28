@@ -16,6 +16,8 @@ from uuid import uuid4
 
 from ..audio.engines import Voice, _request
 from ..audio.ffmpeg import wav_info
+from ..audio.capture_types import AudioBudget
+from ..audio.playback_processing import PlaybackControls, prepare_playback
 from ..audio.jobs import (atomic_json, checked_directory, file_identity, read_json,
                           regular_file, sha256_file, verified_reader)
 from ..audio.production import plan_narration
@@ -321,7 +323,8 @@ class SpeechSession:
     """
     def __init__(self, root, text, settings, selection, *, registry=None, guard=lambda: None,
                  location=None, broker=None, temporary_parent=None, validate_source=lambda: None,
-                 trust_controller=None, operation=None):
+                 trust_controller=None, operation=None, playback_controls=None,
+                 playback_budget=None, ffmpeg=None):
         from ..security.admission import checked_controller
         self.trust_controller = checked_controller(trust_controller)
         if operation is not None and (type(operation) is not SpeechOperation
@@ -338,6 +341,11 @@ class SpeechSession:
         self.validate_source = validate_source
         if location is not None and (type(location) is not ReadingLocation or location.text_sha256 != text_hash(text)):
             raise ValueError('The selected speech text does not match its immutable source location.')
+        self.playback_controls = PlaybackControls() if playback_controls is None else playback_controls
+        self.playback_budget = AudioBudget() if playback_budget is None else playback_budget
+        if type(self.playback_controls) is not PlaybackControls or type(self.playback_budget) is not AudioBudget:
+            raise TypeError('Choose typed independent playback controls and a bounded audio allowance.')
+        self.ffmpeg = ffmpeg
         self.registry = registry
         self.broker = broker
         self.cancel = threading.Event()
@@ -348,6 +356,8 @@ class SpeechSession:
         self.identity = uuid4().hex
         self._voice_identity = None
         self._playback_reader = None
+        self._prepared_playback = None
+        self.invalid_audio = False
 
     def _check(self):
         self.guard()
@@ -361,8 +371,9 @@ class SpeechSession:
         try:
             self._check()
             self.validate_source()
-            if self.current is not None:
+            if self.current is not None or self._prepared_playback is not None:
                 raise RuntimeError('Stop and release the previous utterance before preparing the next one.')
+            self.invalid_audio = False
             selected = next_utterance(self.text, self.cursor, self.selection.end)
             if selected is None:
                 self.cursor = self.selection.end
@@ -413,11 +424,27 @@ class SpeechSession:
                         raise ValueError('The selected voice/runtime changed while rendering.')
                     self.validate_source()
                     stopped()
-                    self.current = RenderedUtterance(selected, path, digest, info.frames, info.rate,
-                                                     text_hash(value), payload_identity,
-                                                     synthesis_info.frames, synthesis_info.rate, playback)
-                    return self.current
+                # Processing uses the same coordinator after synthesis releases
+                # its lease, so no nested whole-pool reservation is introduced.
+                if not self.playback_controls.original:
+                    def prepare(binary):
+                        return prepare_playback(path, self.playback_controls,
+                            library_root=self.root, budget=self.playback_budget, ffmpeg=binary,
+                            broker=self.broker, cancelled=self._check, temporary_parent=self.directory)
+                    runtime = self.operation.playback_runtime
+                    if runtime is not None:
+                        with runtime.opened(cancelled=self._check) as binary:
+                            self._prepared_playback = prepare(binary)
+                    else:
+                        self._prepared_playback = prepare(self.ffmpeg)
+                self.validate_source()
+                self._check()
+                self.current = RenderedUtterance(selected, path, digest, info.frames, info.rate,
+                    text_hash(value), payload_identity, synthesis_info.frames,
+                    synthesis_info.rate, playback)
+                return self.current
             except BaseException:
+                self._discard_prepared(validate=False)
                 synthesized.unlink(missing_ok=True)
                 if synthesized != path:
                     path.unlink(missing_ok=True)
@@ -439,9 +466,12 @@ class SpeechSession:
             self._check()
             self.validate_source()
             excerpt = self.current
+            if self.invalid_audio:
+                raise ValueError('Prepared utterance validation failed. Stop and prepare it again.')
             if excerpt is None:
                 raise ValueError('Prepare an utterance before playing it.')
             if self._playback_reader is not None:
+                self._pin_prepared()
                 return excerpt
             owner = verified_reader(excerpt.path, expected_identity=excerpt.identity)
             stream = owner.__enter__()
@@ -463,33 +493,131 @@ class SpeechSession:
                 owner.__exit__(None, None, None)
                 raise
             self._playback_reader = owner
+            try:
+                self._pin_prepared()
+            except BaseException:
+                self._unpin_playback()
+                raise
             return excerpt
         finally:
             self._lock.release()
 
+    def _pin_prepared(self):
+        if self._prepared_playback is not None:
+            self._prepared_playback.pin(cancelled=self._check)
+            self._prepared_playback.ready()
+
+    @property
+    def playback_path(self):
+        if self.current is None:
+            raise ValueError('Prepare an utterance before playing it.')
+        return (self.current.path if self._prepared_playback is None
+                else self._prepared_playback.audio)
+
+    @property
+    def playback_duration(self):
+        if self.current is None:
+            raise ValueError('Prepare an utterance before inspecting playback.')
+        return (self.current.frames / self.current.sample_rate if self._prepared_playback is None
+                else self._prepared_playback.audio_duration)
+
+    @property
+    def source_duration(self):
+        if self.current is None:
+            raise ValueError('Prepare an utterance before inspecting its source duration.')
+        current = self.current
+        if current.synthesis_frames > 0 and current.synthesis_sample_rate > 0:
+            return current.synthesis_frames / current.synthesis_sample_rate
+        return current.frames / current.sample_rate
+
+    @property
+    def source_time_accuracy(self):
+        if ((self.current is not None and self.current.playback.tempo != 1)
+                or (self._prepared_playback is not None
+                    and self._prepared_playback.source_time_accuracy == 'estimated_after_time_stretch')):
+            return 'estimated_after_time_stretch'
+        return 'sample_frames'
+
+    def source_to_audio(self, seconds):
+        if self.current is None:
+            raise ValueError('Prepare an utterance before seeking.')
+        from ..audio.models import number
+        original = number(seconds, 0, self.source_duration, 'Original utterance position')
+        prepared_duration = self.current.frames / self.current.sample_rate
+        # The existing tempo processor already transformed this utterance.
+        # Map through its measured endpoints before the optional recorded-PCM
+        # processor; never call a stretched playback second an original second.
+        prepared = (original if prepared_duration == self.source_duration else
+                    prepared_duration if original == self.source_duration else
+                    original * prepared_duration / self.source_duration)
+        if self._prepared_playback is not None:
+            return self._prepared_playback.source_to_audio(prepared)
+        return prepared
+
+    def audio_to_source(self, seconds):
+        if self.current is None:
+            raise ValueError('Prepare an utterance before inspecting its position.')
+        from ..audio.models import number
+        played = number(seconds, 0, self.playback_duration, 'Utterance playback position')
+        if self._prepared_playback is not None:
+            prepared = self._prepared_playback.audio_to_source(played)
+        else:
+            prepared = played
+        prepared_duration = self.current.frames / self.current.sample_rate
+        return (prepared if prepared_duration == self.source_duration else
+                self.source_duration if prepared == prepared_duration else
+                prepared * self.source_duration / prepared_duration)
+
+    def _discard_prepared(self, *, validate=True):
+        prepared = self._prepared_playback
+        if prepared is None:
+            return
+        error = None
+        try:
+            prepared.release()
+        except (OSError, RuntimeError, ValueError) as exc:
+            self.invalid_audio = True
+            error = exc
+        # A failed filesystem cleanup leaves this exact owner reachable for a
+        # later Stop/Close retry. Cursor acknowledgement happens only after it.
+        prepared.close()
+        self._prepared_playback = None
+        if error is not None and validate:
+            raise error
+
     def _unpin_playback(self):
         owner, self._playback_reader = self._playback_reader, None
         if owner is not None:
-            owner.__exit__(None, None, None)
+            try:
+                owner.__exit__(None, None, None)
+            except BaseException:
+                self.invalid_audio = True
+                raise
 
     def check_playback(self):
         """Cheap UI handoff check while the already verified reader stays open."""
         self._check()
-        if self.current is None or self._playback_reader is None:
+        if self.invalid_audio or self.current is None or self._playback_reader is None:
             raise ValueError('The prepared utterance has no verified playback owner.')
         if file_identity(regular_file(self.current.path)) != self.current.identity:
             raise ValueError('The prepared utterance changed while waiting for playback.')
+        if self._prepared_playback is not None:
+            self._prepared_playback.ready()
 
     def release(self, *, completed=False):
         """Call only after the existing player has released its audio handle."""
         if type(completed) is not bool:
             raise ValueError('Playback completion must be explicit.')
+        if completed and self.invalid_audio:
+            raise ValueError('A changed utterance cannot advance the saved text cursor.')
         self._unpin_playback()
+        self._discard_prepared()
         if self.current is not None:
-            if completed:
-                self.cursor = self.current.selection.end
+            completed_cursor = self.current.selection.end
             self.current.path.unlink(missing_ok=True)
             self.current = None
+            if completed:
+                self.cursor = completed_cursor
 
     def checkpoint(self):
         row = SpeechPositionStore(self.root).remember(self.text, self.cursor, self.settings,
@@ -513,6 +641,7 @@ class SpeechSession:
                 # validation failed. Completed-playback release stays strict
                 # and never advances a cursor after such a failure.
                 pass
+            self._discard_prepared(validate=False)
             self.release()
             self._temporary.cleanup()
             self.closed = True

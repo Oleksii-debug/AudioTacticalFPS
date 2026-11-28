@@ -1,0 +1,495 @@
+{
+  "schema": "carr.canonical-root-integration-draft.v2",
+  "status": "DRAFT_NOT_INTEGRATABLE_DEPENDENCIES_PENDING",
+  "base": {
+    "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+    "tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2"
+  },
+  "incoming": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "current_blob": "f38c7b02abc0bd0a9fbbfe5c494a5a5f60633a34",
+      "incoming_blob": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+      "merged_sha256": "0287e9a0c5b3ef572e2d332960dfe1377bf8d746a04b5d6ad4ccc0fb11942e06",
+      "utf8_bytes": 82548,
+      "hunks": [
+        {
+          "before": "            from .ingest.streamed_text import profile_from_value\n            source_profile = profile_from_value(source_profile)\n            if path.suffix.casefold() != '.txt' or pdf_max_bytes is not None:\n                raise ValueError('The streamed source profile requires UTF-8 .txt and its own byte allowance.')",
+          "after": "            from .ingest.source_profiles import profile_from_value\n            source_profile = profile_from_value(source_profile)\n            if pdf_max_bytes is not None:\n                raise ValueError('An explicit source profile cannot also use a PDF byte allowance.')\n            if path.suffix.casefold() != source_profile.suffix:\n                raise ValueError('The selected source format differs from its explicit profile.')",
+          "reason": "Adopt typed TXT/PDF profiles while rejecting ambiguous simultaneous legacy PDF allowance."
+        },
+        {
+          "before": "    def continue_import_scan(self, workspace, batch_id, *, cancelled=lambda: False):\n        from .ingest.batches import ImportBatchStore\n        return ImportBatchStore(self).continue_scan(workspace, batch_id, cancelled=cancelled)",
+          "after": "    def plan_import_batch_page(self, workspace, paths, *, collections=(), recursive=True,\n                               config=None, file_budget=5000, entry_budget=20000,\n                               timeout=60.0, cancelled=lambda: False):\n        \"\"\"Review one bounded source scan page without starting an import.\"\"\"\n        from .ingest.batches import ImportBatchStore\n        return ImportBatchStore(self).plan_page(workspace, paths, collections=collections,\n            recursive=recursive, config=config, file_budget=file_budget,\n            entry_budget=entry_budget, timeout=timeout, cancelled=cancelled)\n\n    def continue_import_scan(self, workspace, batch_id, *, file_budget=None, entry_budget=None,\n                             timeout=None, cancelled=lambda: False):\n        \"\"\"Continue the retained scan without changing unspecified saved budgets.\"\"\"\n        from .ingest.batches import ImportBatchStore\n        options = {name: value for name, value in (\n            ('file_budget', file_budget), ('entry_budget', entry_budget), ('timeout', timeout))\n            if value is not None}\n        return ImportBatchStore(self).continue_scan(workspace, batch_id,\n            cancelled=cancelled, **options)",
+          "reason": "Keep existing plan_import_batch(paged=...) and add explicit resumable scan policy entrypoint."
+        },
+        {
+          "before": "    def pending_review(self, workspace, request_id):",
+          "after": "    def pending_review(self, workspace, request_id, *, cancelled=lambda: False):",
+          "reason": "Propagate cancellation through retained pending review."
+        },
+        {
+          "before": "            return pending_review(self.root, workspace, request_id)",
+          "after": "            return pending_review(self.root, workspace, request_id, cancelled=cancelled)",
+          "reason": "Pending review worker uses the same cancellation source."
+        },
+        {
+          "before": "    def confirm_import_review(self, workspace, request_id, reviewer, *, confirmed=False,\n                              expected_checksum=None):",
+          "after": "    def confirm_import_review(self, workspace, request_id, reviewer, *, confirmed=False,\n                              expected_checksum=None, cancelled=lambda: False):",
+          "reason": "Make explicit review confirmation cancellation-aware."
+        },
+        {
+          "before": "                                  confirmed=confirmed, expected_checksum=expected_checksum)",
+          "after": "                                  confirmed=confirmed, expected_checksum=expected_checksum,\n                                  cancelled=cancelled)",
+          "reason": "Retain exact displayed checksum while forwarding cancellation."
+        },
+        {
+          "before": "            from .ingest.streamed_text import inspect_text, profile_from_value\n            profile = profile_from_value(_source_profile)\n            if pdf_max_bytes is not None:\n                raise ValueError('A streamed text source cannot use a PDF byte allowance.')\n            asset = inspect_text(path, profile, cancelled=cancelled)",
+          "after": "            from .ingest.source_profiles import inspect_source, profile_from_value\n            profile = profile_from_value(_source_profile)\n            if pdf_max_bytes is not None:\n                raise ValueError('An explicit source profile cannot also use a PDF byte allowance.')\n            asset = inspect_source(path, profile, cancelled=cancelled)",
+          "reason": "New file-backed profiles coexist with retained legacy FileAsset/snapshot_original default path."
+        },
+        {
+          "before": "                              review_asset=(FileAsset.capture(retained, cancelled=cancelled,\n                                            expected_manifest=asset.manifest())\n                                            if isinstance(asset, FileAsset) else asset.data))",
+          "after": "                              review_asset=(retained if profile is not None else\n                                            FileAsset.capture(retained, cancelled=cancelled,\n                                            expected_manifest=asset.manifest())\n                                            if isinstance(asset, FileAsset) else asset.data))",
+          "reason": "Profiled PDF review retains a bounded path; existing PDF capture retains authenticated FileAsset."
+        },
+        {
+          "before": "                if profile is not None:\n                    from .ingest.streamed_ingest import StreamedTextIngest\n                    engine, extra = StreamedTextIngest, dict(profile=profile)",
+          "after": "                if profile is not None:\n                    from .ingest.source_profiles import PdfProfile\n                    if isinstance(profile, PdfProfile):\n                        from .ingest.file_pdf_ingest import FilePdfIngest\n                        engine, extra = FilePdfIngest, dict(extra, profile=profile)\n                    else:\n                        from .ingest.streamed_ingest import StreamedTextIngest\n                        engine, extra = StreamedTextIngest, dict(profile=profile)",
+          "reason": "Select the explicit profile's parser without changing ordinary PDF/TXT engines."
+        },
+        {
+          "before": "                        options = (dict(pdf_max_bytes=pdf_limit, cancelled=cancelled)\n                                   if isinstance(asset, FileAsset) else",
+          "after": "                        options = (dict(pdf_max_bytes=pdf_limit, cancelled=cancelled)\n                                   if isinstance(asset, FileAsset) and profile is None else",
+          "reason": "Legacy PDF allowance is sent only to the legacy engine; profiles own their byte policies."
+        },
+        {
+          "before": "                    options = dict(pdf_max_bytes=pdf_limit) if isinstance(asset, FileAsset) else {}",
+          "after": "                    options = (dict(pdf_max_bytes=pdf_limit)\n                               if isinstance(asset, FileAsset) and profile is None else {})",
+          "reason": "Keep run policy aligned with selected engine."
+        },
+        {
+          "before": "        path, mime, size = self._retained_source(db, workspace, identity, cancelled=cancelled)\n        original = snapshot(self.assets_dir, path.name, max_bytes=size)",
+          "after": "        path, mime, size = self._retained_source(db, workspace, identity, cancelled=cancelled)\n        if size > MAX_SOURCE_BYTES:\n            raise ValueError('This original requires its bounded file-backed source adapter.')\n        original = snapshot(self.assets_dir, path.name, max_bytes=size)",
+          "reason": "Prevent large retained profiles from reaching whole-byte materialization."
+        },
+        {
+          "before": "        from .ingest.worker import isolated_render_fingerprint\n        pdf = pdf_review_attestor(workspace, resolve_asset, review,\n            renderer=lambda data, physical: isolated_render_fingerprint(data, physical, cancelled=cancelled))\n\n        def attest(identity, locator, raw_hash):\n            if cancelled():\n                raise InterruptedError('Source verification cancelled.')\n            verified = (text(identity, locator, raw_hash) or streamed(identity, locator, raw_hash)\n                        or pdf(identity, locator, raw_hash))\n            if cancelled():\n                raise InterruptedError('Source verification cancelled.')\n            return verified",
+          "after": "        from .ingest.worker import isolated_render_fingerprint\n        pdf = pdf_review_attestor(workspace, resolve_asset, review,\n            renderer=lambda data, physical: isolated_render_fingerprint(data, physical, cancelled=cancelled))\n        from .citations.file_pdf_attestation import file_pdf_attestor\n        file_pdf = file_pdf_attestor(db, workspace, lambda identity: self._retained_source(\n            db, workspace, identity, cancelled=cancelled)[0], review, cancelled=cancelled)\n\n        def attest(identity, locator, raw_hash):\n            if cancelled():\n                raise InterruptedError('Source verification cancelled.')\n            verified = (text(identity, locator, raw_hash) or streamed(identity, locator, raw_hash)\n                        or file_pdf(identity, locator, raw_hash) or pdf(identity, locator, raw_hash))\n            if cancelled():\n                raise InterruptedError('Source verification cancelled.')\n            return verified",
+          "reason": "Add profiled PDF attestation before existing PDF attestation; retain old FileAsset resolver."
+        },
+        {
+          "before": "            _, identity, locator, raw, _ = self._selected(db, workspace, ref, revision)\n            if locator.kind != 'physical_page':\n                raise ValueError('This review workflow is for physical PDF pages only.')\n            data = self._asset_original(db, workspace, identity, cancelled=cancelled)\n            renderer, fingerprint = isolated_render_fingerprint(data, locator.index, cancelled=cancelled)",
+          "after": "            _, identity, locator, raw, _ = self._selected(db, workspace, ref, revision, cancelled=cancelled)\n            if locator.kind != 'physical_page':\n                raise ValueError('This review workflow is for physical PDF pages only.')\n            from .ingest.source_profiles import profile_from_config, PdfProfile\n            extraction = db.execute('SELECT config FROM revision WHERE id=?', (revision,)).fetchone()\n            profile = profile_from_config(extraction[0]) if extraction is not None else None\n            if isinstance(profile, PdfProfile):\n                from .ingest.worker import isolated_render_file_fingerprint\n                original = self._retained_source(db, workspace, identity, cancelled=cancelled)[0]\n                renderer, fingerprint = isolated_render_file_fingerprint(\n                    original, locator.index, profile, expected_digest=identity.asset_sha256,\n                    cancelled=cancelled)\n            else:\n                data = self._asset_original(db, workspace, identity, cancelled=cancelled)\n                renderer, fingerprint = isolated_render_fingerprint(\n                    data, locator.index, cancelled=cancelled)",
+          "reason": "Review the exact profile-bound file in an owned worker while retaining existing FileAsset review."
+        },
+        {
+          "before": "            _, current, current_loc, current_raw, _ = self._selected(db, workspace, ref, revision)",
+          "after": "            _, current, current_loc, current_raw, _ = self._selected(\n                db, workspace, ref, revision, cancelled=cancelled)",
+          "reason": "Revalidate source and cancellation before committing PDF review."
+        },
+        {
+          "before": "    def backup(self, destination, *, cancelled=lambda: False):\n        from .library_backup import create_backup\n        return create_backup(self, destination, cancelled=cancelled)",
+          "after": "    def backup(self, destination, *, capacity_profile=None, cancelled=lambda: False):\n        from .library_backup import create_backup\n        return create_backup(self, destination, capacity_profile=capacity_profile, cancelled=cancelled)",
+          "reason": "Add explicit large-source backup capacity while retaining complete current backup service."
+        },
+        {
+          "before": "",
+          "after": "\ndef open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60,\n                          trust_controller=None):\n    \"\"\"Bind the current reader services without creating or migrating a library.\n\n    Construction performs only local path and read-only schema checks. Explicit\n    mutation methods on the returned application retain their ordinary writer\n    guards; this helper does not grant permission to mutate anything.\n    \"\"\"\n    from .audio.jobs import checked_directory, regular_file\n    from .backup_files import optional_present\n    budget = _SearchBudget(timeout, cancelled)\n    budget.check()\n    root = checked_directory(guard_data_directory(data_dir))\n    root_identity = (root.stat().st_dev, root.stat().st_ino)\n    if optional_present(root / '.restore-incomplete'):\n        raise ValueError('This restore is incomplete. Restore again to a new directory.')\n    database = root / 'library.sqlite'\n    original = regular_file(database)\n    if original.st_nlink != 1:\n        raise ValueError('The existing research database cannot be an alias.')\n    assets_dir = checked_directory(root / 'originals')\n    app = LibraryApp.__new__(LibraryApp)\n    from .security.admission import checked_controller\n    app.trust_controller = checked_controller(trust_controller)\n    app.root, app.database, app.assets_dir = root, database, assets_dir\n    app.assets = RetainedAssets(assets_dir)\n    app.semantic_ranker = app.semantic_cache = None\n    app._selections = {}\n    app._check_database_paths()\n    with app.read(budget=budget):\n        budget.check()\n    current = regular_file(database)\n    if (current.st_nlink != 1 or (current.st_dev, current.st_ino) !=\n            (original.st_dev, original.st_ino)\n            or (root.stat().st_dev, root.stat().st_ino) != root_identity):\n        raise ValueError('The existing library changed while opening. Select it again.')\n    budget.check()\n    return app\n",
+          "reason": "Adopt non-creating read-only existing-library binding with explicit existing trust owner; no schema migration or directory creation."
+        },
+        {
+          "before": "                    result_mode=None, cursor=None, page_budget=None):",
+          "after": "                    result_mode=None, cursor=None, page_budget=None, character_budget=None):",
+          "reason": "Forward explicit character ceiling to retained typed pagination owner."
+        },
+        {
+          "before": "            page_budget=page_budget)\n\n    def _anchor",
+          "after": "            page_budget=page_budget, character_budget=character_budget)\n\n    def _anchor",
+          "reason": "One pagination implementation enforces policy and cursor binding."
+        },
+        {
+          "before": "        \"\"\"Continue the retained scan without changing unspecified saved budgets.\"\"\"",
+          "after": "        \"\"\"Keep the existing continuation and override only explicit page budgets.\"\"\"",
+          "reason": "The retained batch-v2 schema reuses saved successors but does not persist scan budgets."
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "current_blob": "df0c144258141fb7768dabf3e9d05e4db9e28974",
+      "incoming_blob": "f5c7da411569cfabed560530997f77a2f0580740",
+      "merged_sha256": "fc70031f603c82146940235e646ff8834848c5276daddf881b080111ceba37a8",
+      "utf8_bytes": 22259,
+      "hunks": [
+        {
+          "before": "    arguments = list(sys.argv[1:] if argv is None else argv)\n",
+          "after": "    arguments = list(sys.argv[1:] if argv is None else argv)\n    if arguments and arguments[0] == 'books':\n        from .audio.book_cli import main as books_main\n        return books_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))\n    if arguments and arguments[0] == 'backup-repository':\n        from .incremental_backup_cli import main as repository_main\n        return repository_main(arguments[1:])\n    if arguments and arguments[0] == 'import-large':\n        from .large_import_cli import main as large_main\n        return large_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))\n    if arguments and arguments[0] == 'translation':\n        from .translation_cli import main as translation_main\n        return translation_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))\n",
+          "reason": "Add incoming explicit CLI routes while preserving current routes and authority propagation."
+        },
+        {
+          "before": "    if arguments and arguments[0] == 'transcribe':",
+          "after": "    if arguments and arguments[0] in ('transcribe', 'transcription'):",
+          "reason": "Keep existing transcription command and add canonical spelling as an alias."
+        },
+        {
+          "before": "    parser.add_argument('--backup', type=Path, help='Back up all local libraries to a new directory')",
+          "after": "    parser.add_argument('--backup', type=Path, help='Back up all local libraries to a new directory')\n    parser.add_argument('--backup-capacity-profile', choices=('large-source-v1',),\n                        help='Explicit larger complete-backup budget; ordinary limits remain the default')",
+          "reason": "Make larger backups an explicit profile choice."
+        },
+        {
+          "before": "    parser.add_argument('--search-page', action='store_true',\n                        help='Return one bounded search page and a continuation cursor for all selected sources')\n    parser.add_argument('--search-cursor',\n                        help='Continue a prior --search-page with exactly the same query, scope and options')",
+          "after": "    parser.add_argument('--search-page', '--search-pages', dest='search_page', action='store_true',\n                        help='Return one bounded search page and a continuation cursor for all selected sources')\n    parser.add_argument('--search-cursor',\n                        help='Continue a prior --search-page with exactly the same query, scope and options')\n    parser.add_argument('--search-page-sources', type=int,\n                        help='Explicit maximum source pages per continuation request, 1 to 20000 (default 100)')\n    parser.add_argument('--search-library-budget', type=int, default=20,\n                        help='Maximum selected libraries inspected per continuation request, 1 to 20')\n    parser.add_argument('--search-timeout', type=float,\n                        help='Cooperative search deadline in seconds, greater than 0 and at most 60')",
+          "reason": "Expose incoming capacity knobs through the retained bounded pagination owner; preserve old flag."
+        },
+        {
+          "before": "    args = parser.parse_args(arguments)\n",
+          "after": "    args = parser.parse_args(arguments)\n    if args.backup_capacity_profile is not None and args.backup is None:\n        parser.error('--backup-capacity-profile requires --backup.')\n    search_controls = (args.search_page or args.search_cursor is not None\n                       or args.search_page_sources is not None\n                       or args.search_library_budget != 20 or args.search_timeout is not None)\n    if search_controls and args.search is None:\n        parser.error('Search continuation and budget options require --search and --workspace.')\n    if args.search_page_sources is not None and not 1 <= args.search_page_sources <= 20000:\n        parser.error('--search-page-sources must be between 1 and 20000.')\n    if not 1 <= args.search_library_budget <= 20:\n        parser.error('--search-library-budget must be between 1 and 20.')\n    if args.search_timeout is not None and not 0 < args.search_timeout <= 60:\n        parser.error('--search-timeout must be greater than 0 and at most 60 seconds.')\n    if (args.search_page_sources is not None or args.search_library_budget != 20) and not (\n            args.search_page or args.search_cursor is not None):\n        parser.error('Per-page source and library budgets require --search-page or --search-cursor.')\n",
+          "reason": "Reject invalid or ignored source/library policies before any library access."
+        },
+        {
+          "before": "            continuation = {'cursor': args.search_cursor} if paged else {}",
+          "after": "            continuation = ({'cursor': args.search_cursor,\n                             'page_budget': args.search_page_sources,\n                             'library_budget': args.search_library_budget} if paged else {})",
+          "reason": "Forward exact requested page and library policy to cursor-bound service."
+        },
+        {
+          "before": "                limit_per_library=args.limit_per_library, on_status=notices.append, **continuation)",
+          "after": "                limit_per_library=args.limit_per_library, on_status=notices.append,\n                timeout=args.search_timeout if args.search_timeout is not None else 60.0,\n                **continuation)",
+          "reason": "Apply explicit timeout under unchanged service limit."
+        },
+        {
+          "before": "            checksum = app.backup(args.backup)",
+          "after": "            checksum = app.backup(args.backup, capacity_profile=args.backup_capacity_profile)",
+          "reason": "Back up under the explicitly selected capacity profile."
+        },
+        {
+          "before": "    if arguments and arguments[0] in ('transcribe', 'transcription'):",
+          "after": "    if arguments and arguments[0] == 'transcription':\n        from .supplied_transcription_cli import main as supplied_transcription_main\n        return supplied_transcription_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))\n    if arguments and arguments[0] == 'transcribe':",
+          "reason": "Preserve the old parser contract; advanced supplied transcription is an explicit distinct entrypoint."
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "current_blob": "94fde0a14c7243983e3b1fa0ee1362bc014e2100",
+      "incoming_blob": "3514c85ce92736ee26446d8b2bd6aabbf6f61b9c",
+      "merged_sha256": "8ec2e41d232de8b84fa85882f5e70bd24e244f7cace1c9eae99d0bbce4d59c65",
+      "utf8_bytes": 76561,
+      "hunks": [
+        {
+          "incoming_diff_index": 0,
+          "before": "from ..research.export_file import write_export, write_binary_export, export_completion\nfrom .export_destination import approve_export_destination\nfrom ..reader.source_file import prepare_source_file, launch_source_file\nfrom ..research.saved_topic_query import SavedTopicQueries\nfrom ..research.topic_tree import TopicTree\nfrom ..reader.context import open_context",
+          "after": "from ..research.export_file import write_export, write_binary_export, export_completion\nfrom .export_destination import approve_export_destination\nfrom ..reader.source_file import prepare_source_file, launch_source_file\nfrom .source_launch import call_on_ui\nfrom ..research.saved_topic_query import SavedTopicQueries\nfrom ..research.topic_tree import TopicTree\nfrom ..reader.context import open_context",
+          "reason": "Move whole-source verification to the worker; dispatch only the final opener on wx, retaining source readers."
+        },
+        {
+          "incoming_diff_index": 10,
+          "before": "                raise ValueError('The selection changed. Select the source again.')\n\n        def prepare():\n            # Read only captured scope here; native selection controls belong to\n            # the UI thread. The service rechecks topic access in its transaction.\n            check_context()\n            return prepare_source_file(library, *selection, authorized_topic=topic,\n                                       cancelled=cancelled)\n\n        def launch(path):\n            # Source validation may take time. Check scope again immediately",
+          "after": "                raise ValueError('The selection changed. Select the source again.')\n\n        def prepare():\n            # File copying and complete original/view verification stay on the\n            # existing worker. Only the final checked native opener is queued\n            # onto wx; its worker keeps both exact readers alive until it returns.\n            check_context()\n            source = prepare_source_file(library, *selection, authorized_topic=topic,\n                                         cancelled=cancelled)\n            if (source.identity.workspace, source.ref, source.identity.revision) != selection:\n                raise ValueError('The prepared source changed. Select the source again.')\n            launch_source_file(library, source, launch, authorized_topic=topic,\n                cancelled=cancelled, native_dispatch=lambda action: call_on_ui(\n                    wx.CallAfter, action, cancelled=cancelled))\n            return source\n\n        def launch(path):\n            # Source validation may take time. Check scope again immediately",
+          "reason": "Move whole-source verification to the worker; dispatch only the final opener on wx, retaining source readers."
+        },
+        {
+          "incoming_diff_index": 11,
+          "before": "            return wx.LaunchDefaultApplication(path)\n\n        def ready(source):\n            try:\n                check_selection()\n                if (source.identity.workspace, source.ref, source.identity.revision) != selection:\n                    raise ValueError('The prepared source changed. Select the source again.')\n                launch_source_file(library, source, launch, authorized_topic=topic,\n                                   cancelled=cancelled)\n                self.status.ChangeValue(f'Opened a viewing copy of {source.title}. '\n                    f'Source location: {source.locator.display()}. '\n                    'Use the external viewer to navigate to this location. '\n                    'The retained original is unchanged.')\n            except Exception as exc:\n                self.status.ChangeValue(f'Original not opened: {exc}')\n            self.status.SetFocus()\n\n        self.frame.run_job('Preparing original source file', prepare, ready)\n\n    def save_selected(self, event):\n        if self.frame.working:",
+          "after": "            return wx.LaunchDefaultApplication(path)\n\n        def ready(source):\n            # The native action already returned successfully. A later Stop\n            # cannot turn that acknowledgement into \"not opened\".\n            if (getattr(self.frame, '_closing', False)\n                    or self.frame.library is not library or self.bound_library is not library\n                    or self.frame.active != active or self._context_epoch != epoch):\n                return\n            self.status.ChangeValue(f'Opened a viewing copy of {source.title}. '\n                f'Source location: {source.locator.display()}. '\n                'Use the external viewer to navigate to this location. '\n                'The retained original is unchanged.')\n            self.status.SetFocus()\n\n        def failed(error):\n            if getattr(self.frame, '_closing', False):\n                return\n            self.status.ChangeValue(f'Original not opened: {error}')\n            self.status.SetFocus()\n\n        self.frame.run_job('Preparing and verifying original source file', prepare, ready, failed=failed)\n\n    def save_selected(self, event):\n        if self.frame.working:",
+          "reason": "Move whole-source verification to the worker; dispatch only the final opener on wx, retaining source readers."
+        },
+        {
+          "incoming_diff_index": 22,
+          "before": "\n                def approve_and_resume():\n                    self.library.confirm_import_review(workspace,request_id,reviewer,\n                        confirmed=True,expected_checksum=page['checksum'])\n                    return self.library.resume_import(workspace,request_id,\n                        cancelled=self.cancel_event.is_set)\n",
+          "after": "\n                def approve_and_resume():\n                    self.library.confirm_import_review(workspace,request_id,reviewer,\n                        confirmed=True,expected_checksum=page['checksum'], cancelled=self.cancel_event.is_set)\n                    return self.library.resume_import(workspace,request_id,\n                        cancelled=self.cancel_event.is_set)\n",
+          "reason": "Carry cancellation to the exact retained page review."
+        },
+        {
+          "incoming_diff_index": 23,
+          "before": "                self.run_job('Saving page review and resuming import',approve_and_resume,resumed)\n\n            self.run_job('Preparing imported page for review',\n                lambda: self.library.pending_review(workspace,request_id),prepared)\n        except Exception as exc:\n            self.report(f'Imported page review was not started: {exc}')\n",
+          "after": "                self.run_job('Saving page review and resuming import',approve_and_resume,resumed)\n\n            self.run_job('Preparing imported page for review',\n                lambda: self.library.pending_review(workspace,request_id,\n                    cancelled=self.cancel_event.is_set),prepared)\n        except Exception as exc:\n            self.report(f'Imported page review was not started: {exc}')\n",
+          "reason": "Carry cancellation to the exact retained page review."
+        },
+        {
+          "incoming_diff_index": 25,
+          "before": "            parent = Path(dialog.GetPath())\n        finally:\n            dialog.Destroy()\n        from datetime import datetime\n        destination = parent / ('ResearchLibrary-backup-' + datetime.now().strftime('%Y%m%d-%H%M%S'))\n        def done(checksum):",
+          "after": "            parent = Path(dialog.GetPath())\n        finally:\n            dialog.Destroy()\n        if self.library is not library:\n            raise ValueError('The library folder changed. Choose the backup again.')\n        from datetime import datetime\n        destination = parent / ('ResearchLibrary-backup-' + datetime.now().strftime('%Y%m%d-%H%M%S'))\n        def done(checksum):",
+          "reason": "Retain selected library identity and explicit backup profile across the worker."
+        },
+        {
+          "incoming_diff_index": 26,
+          "before": "                'Retained import jobs, required source snapshots and pending reviews are included. '\n                'External model packs and credentials require separate recovery; inspect the manifest.\\n\\n'\n                f'Keep this checksum separately; it is needed to verify a restore:\\n{checksum}')\n        self.run_job('Backing up all libraries', lambda: self.library.backup(\n            destination, cancelled=self.cancel_event.is_set), done)\n\n    def restore_backup(self, event):\n        dialog = wx.DirDialog(self, 'Select the backup folder')",
+          "after": "                'Retained import jobs, required source snapshots and pending reviews are included. '\n                'External model packs and credentials require separate recovery; inspect the manifest.\\n\\n'\n                f'Keep this checksum separately; it is needed to verify a restore:\\n{checksum}')\n        def operation():\n            if self.library is not library:\n                raise ValueError('The library folder changed before backup started.')\n            return library.backup(destination, capacity_profile=capacity_profile,\n                                  cancelled=self.cancel_event.is_set)\n        self.run_job('Backing up all libraries', operation, done)\n\n    def restore_backup(self, event):\n        dialog = wx.DirDialog(self, 'Select the backup folder')",
+          "reason": "Retain selected library identity and explicit backup profile across the worker."
+        },
+        {
+          "before": "    def backup(self, event):\n        dialog = wx.DirDialog",
+          "after": "    def backup(self, event):\n        from .backup_capacity import choose_backup_capacity\n        library = self.library\n        accepted, capacity_profile = choose_backup_capacity(self)\n        if not accepted:\n            return\n        if self.library is not library:\n            raise ValueError('The library folder changed. Choose the backup again.')\n        dialog = wx.DirDialog",
+          "reason": "Add explicit large-source backup admission while retaining incremental snapshots action."
+        },
+        {
+          "before": "        library = getattr(self, 'library', None)\n        progress = getattr(self, 'operation_progress', None)\n        self.working = self.busy = True",
+          "after": "        library = getattr(self, 'library', None)\n        progress = getattr(self, 'operation_progress', None)\n        progress_error = None\n\n        def observe(callback):\n            nonlocal progress_error\n            try:\n                return callback()\n            except Exception as exc:\n                # An observer cannot prevent or retry the actual operation.\n                progress_error = exc\n                return None\n\n        self.working = self.busy = True",
+          "reason": "Isolate progress presentation failures without changing worker admission."
+        },
+        {
+          "before": "        if view is not None:\n            view.set_busy(True)\n        else:",
+          "after": "        if view is not None:\n            observe(lambda: view.set_busy(True))\n        else:",
+          "reason": "A stale progress view must not prevent a valid actual operation."
+        },
+        {
+          "before": "            if progress is not None:\n                progress.start(title, total=progress_total, unit=progress_unit)\n                task = progress.reporter\n            else:\n                task = shared_hub(self).start(title, total=progress_total, unit=progress_unit)",
+          "after": "            if progress is not None:\n                event = observe(lambda: progress.start(\n                    title, total=progress_total, unit=progress_unit))\n                if event is not None:\n                    task = observe(lambda: progress.reporter)\n            if task is None:\n                task = observe(lambda: shared_hub(self).start(\n                    title, total=progress_total, unit=progress_unit))",
+          "reason": "Never bind or finalize an old reporter after a failed start; retain shared-hub fallback."
+        },
+        {
+          "before": "                    message = title + ': operation returned; progress status is unavailable.'\n                if progress is not None:",
+          "after": "                    message = title + ': operation returned; progress status is unavailable.'\n                if progress_error is not None and 'progress status is unavailable' not in message:\n                    message += ' Progress reporting is unavailable.'\n                if progress is not None:",
+          "reason": "Keep returned domain result authoritative and disclose failed observer status."
+        },
+        {
+          "before": "        if view is not None:\n            view.set_busy(False)\n        else:\n            for i in range(self.menu_bar.GetMenuCount()):\n                self.menu_bar.EnableTop(i, True)",
+          "after": "        if view is not None:\n            try:\n                view.set_busy(False)\n                return\n            except Exception:\n                pass  # Restore usable controls even if the observer was disposed.\n        for i in range(self.menu_bar.GetMenuCount()):\n            self.menu_bar.EnableTop(i, True)",
+          "reason": "Restore controls after observer disposal while retaining normal exact menu-state restoration."
+        },
+        {
+          "before": "        if view is not None:\n            observe(lambda: view.set_busy(True))\n        else:\n            for i in range(self.menu_bar.GetMenuCount()):\n                self.menu_bar.EnableTop(i, False)",
+          "after": "        busy_view_applied = (observe(lambda: (view.set_busy(True), True)[1])\n                             if view is not None else False)\n        if not busy_view_applied:\n            for i in range(self.menu_bar.GetMenuCount()):\n                self.menu_bar.EnableTop(i, False)",
+          "reason": "If an observer cannot apply busy controls, disable top-level commands until real worker completion."
+        },
+        {
+          "before": "from .audio_studio import install_audio_studio_actions",
+          "after": "from .audio_studio import install_audio_studio_actions\nfrom .book_batch_dialog import install_book_batch_actions",
+          "reason": "Add independent incoming book plan/batch entrypoint through the adapted owner."
+        },
+        {
+          "before": "from .document_conversion import install_conversion_actions",
+          "after": "from .document_conversion import install_conversion_actions\nfrom .media_conversion import install_media_actions",
+          "reason": "Add explicit media stream/precision/metadata conversion entrypoint."
+        },
+        {
+          "before": "        install_audio_studio_actions(self)\n",
+          "after": "        install_audio_studio_actions(self)\n        install_book_batch_actions(self)\n",
+          "reason": "Install book action exactly once; Studio does not install it transitively."
+        },
+        {
+          "before": "        install_conversion_actions(self)\n",
+          "after": "        install_conversion_actions(self)\n        install_media_actions(self)\n",
+          "reason": "Install media action exactly once without replacing document conversion."
+        }
+      ]
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "current_blob": "c1615aa86ec88a7732c1d6227407077b05a0fb6c",
+      "incoming_blob": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+      "merged_sha256": "c0c05f0eddb51964c9346b1eaa8457f684c1350ac5a1f5c18f314d6a5058fbc4",
+      "utf8_bytes": 3998,
+      "hunks": [
+        {
+          "before": "version = \"0.2.0.dev2\"",
+          "after": "version = \"0.2.0.dev3\""
+        },
+        {
+          "before": "sync = [\"cryptography==50.0.2\"]",
+          "after": "sync = [\"cryptography==50.0.2\"]\nspelling = [\"spylls==0.1.7+carr.1\"]\ntrusted-client = [\"cryptography==50.0.2\", \"tuf==7.0.1\", \"securesystemslib==1.6.0\",\n                  \"urllib3==2.8.0\", \"cffi==2.1.1\", \"pycparser==3.12\"]"
+        },
+        {
+          "before": "\"carr_library.citations\" = [\"_vendor_citeproc/*\", \"styles/*\"]",
+          "after": "\"carr_library.citations\" = [\"_vendor_citeproc/*\", \"styles/*\"]\n\"carr_library.reader\" = [\"spellcheck_backend.json\"]"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "path": "carr-library/src/carr_library/__init__.py",
+    "current_blob": "ee09576cfebe843794b34e7609dd3bb1b86b59a0",
+    "incoming_blob": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+    "before": "0.2.0.dev2",
+    "after": "0.2.0.dev3",
+    "only_version_changed": true
+  },
+  "preserved_current_contracts": [
+    "LibraryApp and desktop explicit identical trust owner",
+    "Installed entrypoint and native SAPI worker dispatch",
+    "FileAsset/snapshot_original and legacy pdf_max_bytes default path",
+    "Current pagination delegate, selected source identity, _search_hits and PageHistory Next/Previous",
+    "Public transcription(workspace) service and transcribe CLI route",
+    "Existing snapshots, import-text, assistant, translation console entrypoint",
+    "Desktop application generation lease and actual-Future finalization after closure",
+    "Original current backup/recovery/source-selection controls",
+    "Desktop pywin32 and word/trust extras"
+  ],
+  "adopted_incoming_contracts": [
+    "Typed large TXT/PDF profile dispatch and file-backed PDF attestation",
+    "Bounded retained review cancellation",
+    "Explicit batch scan API while retaining existing paged batch API",
+    "Non-creating existing-library read-only binding, with current trust owner",
+    "Explicit large backup profile",
+    "CLI aliases and strictly validated, non-ignored search capacity controls",
+    "Source opener whole-byte work on worker and only final native action on UI",
+    "Version dev3, optional spelling/trusted-client extras and spellcheck backend package data",
+    "Observer-safe actual worker startup with shared-hub fallback, conservative busy menus and unchanged post-close result finalization",
+    "Independent book-plan and media-conversion actions installed exactly once"
+  ],
+  "pending_dependencies": [
+    "Full payload/native/capacity components must be composed before any import/execution claim.",
+    "Progress run_observed observer-safe binding is provided by capacity097ec9; requested actual-host regression additions still pending.",
+    "Payload confirmed legacy TextProfile.suffix, v3 explicit profiles and current batch-v2 continuation metadata; root docstring no longer implies persisted scan budgets.",
+    "Native source-launch requires native_file_metadata.stream_change_time; search explicit20k policy remains within existing character/time windows.",
+    "Capacity complete backup profile and chooser plus incremental UI architecture remain pending.",
+    "New book/media helpers are independent of Studio; existing queue/translation/single-transcription installers remain.",
+    "Combined menu/shortcut inventory and exact tests/oracles must be reviewed and executed.",
+    "Full merged syntax/source/installed/native/main/artifact qualification remains NOT_RUN."
+  ],
+  "runtime": "NOT_RUN",
+  "full_platform_status": "NOT_QUALIFIED",
+  "previous_checkpoint": "5a3b4d2c4606bc0d307824cd5181b5a34fc0d84b",
+  "tests": {
+    "path": "carr-library/tests/e2e/test_canonical_core_integration.py",
+    "sha256": "4f9d757389aa5418d6b5fbb9fb264fe10162d8b8a06c50d06e3e68620115b29f",
+    "logical_test_functions": 5,
+    "declared_parameterized_case_count": 23,
+    "execution": "NOT_RUN",
+    "scope": [
+      "Actual CLI invalid policy admission before data creation",
+      "Actual two-library continuation through old/new aliases with source20k and library1 policies",
+      "Changed-budget cursor rejection without partial stdout",
+      "Exact authority forwarding through seven old/new dispatch routes, including separate transcribe/transcription owners",
+      "Non-creating existing-library binding retaining caller authority and unchanged database/file names"
+    ]
+  },
+  "checkpoint_changes": {
+    "reason": "Keep the historical transcribe parser unchanged and expose supplied advanced transcription through its own explicit command.",
+    "main": [
+      {
+        "oldStart": 86,
+        "newStart": 86,
+        "lines": [
+          {
+            "op": " ",
+            "old": 86,
+            "new": 86,
+            "text": "    if arguments and arguments[0] == 'import-text':"
+          },
+          {
+            "op": " ",
+            "old": 87,
+            "new": 87,
+            "text": "        from .streamed_import_cli import main as streamed_import_main"
+          },
+          {
+            "op": " ",
+            "old": 88,
+            "new": 88,
+            "text": "        return streamed_import_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))"
+          },
+          {
+            "op": "+",
+            "old": 89,
+            "new": 89,
+            "text": "    if arguments and arguments[0] == 'transcription':"
+          },
+          {
+            "op": "+",
+            "old": 89,
+            "new": 90,
+            "text": "        from .supplied_transcription_cli import main as supplied_transcription_main"
+          },
+          {
+            "op": "+",
+            "old": 89,
+            "new": 91,
+            "text": "        return supplied_transcription_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))"
+          },
+          {
+            "op": "+",
+            "old": 89,
+            "new": 92,
+            "text": "    if arguments and arguments[0] == 'transcribe':"
+          },
+          {
+            "op": "-",
+            "old": 89,
+            "new": 93,
+            "text": "    if arguments and arguments[0] in ('transcribe', 'transcription'):"
+          },
+          {
+            "op": " ",
+            "old": 90,
+            "new": 93,
+            "text": "        from .transcription_cli import main as transcription_main"
+          },
+          {
+            "op": " ",
+            "old": 91,
+            "new": 94,
+            "text": "        return transcription_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))"
+          },
+          {
+            "op": " ",
+            "old": 92,
+            "new": 95,
+            "text": "    if arguments and arguments[0] == 'snapshots':"
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "oldStart": 82,
+        "newStart": 82,
+        "lines": [
+          {
+            "op": " ",
+            "old": 82,
+            "new": 82,
+            "text": "    (\"books\", \"carr_library.audio.book_cli\"),"
+          },
+          {
+            "op": " ",
+            "old": 83,
+            "new": 83,
+            "text": "    (\"import-large\", \"carr_library.large_import_cli\"),"
+          },
+          {
+            "op": " ",
+            "old": 84,
+            "new": 84,
+            "text": "    (\"translation\", \"carr_library.translation_cli\"),"
+          },
+          {
+            "op": "+",
+            "old": 85,
+            "new": 85,
+            "text": "    (\"transcription\", \"carr_library.supplied_transcription_cli\"),"
+          },
+          {
+            "op": "-",
+            "old": 85,
+            "new": 86,
+            "text": "    (\"transcription\", \"carr_library.transcription_cli\"),"
+          },
+          {
+            "op": " ",
+            "old": 86,
+            "new": 86,
+            "text": "    (\"transcribe\", \"carr_library.transcription_cli\"),"
+          },
+          {
+            "op": " ",
+            "old": 87,
+            "new": 87,
+            "text": "    (\"import-text\", \"carr_library.streamed_import_cli\"),"
+          },
+          {
+            "op": " ",
+            "old": 88,
+            "new": 88,
+            "text": "    (\"assistant\", \"carr_library.assistant.cli\"),"
+          }
+        ]
+      }
+    ]
+  }
+}

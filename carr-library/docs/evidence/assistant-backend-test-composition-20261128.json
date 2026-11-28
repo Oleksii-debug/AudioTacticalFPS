@@ -1,0 +1,271 @@
+{
+  "schema": "carr-assistant-incoming-backend-test-composition/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_REVIEWED_NOT_EXECUTED",
+  "parent": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "current_backend": "9e7c698c48aec39974f21516fd7d0e757c6c539b",
+  "runtime": {
+    "syntax": "NOT_RUN",
+    "collection": "NOT_RUN",
+    "portable": "NOT_RUN",
+    "native": "NOT_RUN",
+    "reason": "Executor unavailable; source population declarations await the combined collection and runtime gates."
+  },
+  "source_changes": [],
+  "files": [
+    {
+      "path": "carr-library/tests/assistant/test_typed_local_tools.py",
+      "baseline_blob": null,
+      "incoming_blob": "d77cb83a069effba2a7e3021e977192d2a0ea3ea",
+      "sha256": "3a42b12e00e61e80b2c3280a2e178485a766fc875ad310380286bea5e16e8d2a",
+      "characters": 14540
+    },
+    {
+      "path": "carr-library/tests/assistant/test_scheduling.py",
+      "baseline_blob": null,
+      "incoming_blob": "afa69500852894f3e6bd0944302db9c45228dab0",
+      "sha256": "2d65e794690c8c9bcb7095d70a2200c0f49cea19cb1a3c7fac77c3fe21a21650",
+      "characters": 20020
+    },
+    {
+      "path": "carr-library/tests/assistant/test_scheduling_cli.py",
+      "baseline_blob": null,
+      "incoming_blob": "759982edb1b1d5c69fbe60aef2a02658a1d807b7",
+      "sha256": "cb64c40beeb91ca375987de55e7f7f146e7c13dd74b8dfa88f5b7ae8271e4c3a",
+      "characters": 7264
+    },
+    {
+      "path": "carr-library/tests/assistant/test_execution_deadline.py",
+      "baseline_blob": null,
+      "incoming_blob": "ee1984de777cdbd46f316f21e7456a49163baccb",
+      "sha256": "d879d8fbe800f5c96e9446f5dc653e85a1a9a520ba1849be4f62024243422d23",
+      "characters": 3908
+    },
+    {
+      "path": "carr-library/tests/assistant/test_backup_receipt.py",
+      "baseline_blob": "0ef6686668ee7cc9ed4209ed9dc93e42df0b3130",
+      "incoming_blob": "0fb3da14881b400b71409567eb7d5a96c07d0f41",
+      "sha256": "e14c7eac20ad97ba5bb5e64112979862a9bd4b90a96ca5884b4c3f3c8df07da4",
+      "characters": 13578
+    },
+    {
+      "path": "carr-library/tests/assistant/test_canonical_backup.py",
+      "baseline_blob": "4825869652275015c0e94b4f2ca29ba4c230efdf",
+      "incoming_blob": "d63aedb495cfd378ef3b6da5c4a1e0cf0f708a13",
+      "sha256": "7e6fc019c5b8a660849248d7304e75edf871b1f9db735b0270051f759aa1532f",
+      "characters": 17185
+    }
+  ],
+  "dispositions": [
+    {
+      "path": "tests/assistant/test_typed_local_tools.py",
+      "change": "Retain all incoming reader/evidence/voice/plan/player/conversion/extra-authority cases. The in-memory effect proposal is explicitly audio.script_effects; old file-based audio.effects remains protected by its original separate tests. Conversion cases supply the current mandatory selected-source SHA256 and assert the current closed derived_receipt verified_for_quotation/original_modified flags. No runtime or publication guard is weakened."
+    },
+    {
+      "path": "tests/assistant/test_scheduling.py",
+      "change": "All incoming cases are an exact prefix. Four added v1/v2 cases use real inert current approval data, then forbid runtime admission/prepare/run during schedule creation/arming. Reviewed never-started intent stays pending without executing; an uncertain prepare_dispatched flag is refused without mutation or replay."
+    },
+    {
+      "path": "tests/assistant/test_scheduling_cli.py",
+      "change": "Exact incoming file retained. Queue, approved foreground run, expiry, SIGINT, input bounds and mutual exclusion use root9e7 current CLI/observer seams."
+    },
+    {
+      "path": "tests/assistant/test_execution_deadline.py",
+      "change": "All seven incoming scenarios retained through the current monotonic patch seam. A finite stationary 1e12-second test clock makes 1e-12 below one float ULP; inclusive deadline expiry refuses the first mutation. Exact-boundary, progress-spent deadline, positive budgets and completed-step resume assertions remain. The existing23dbc eight tests and high-resolution service implementation are unchanged."
+    },
+    {
+      "path": "tests/assistant/test_backup_receipt.py",
+      "change": "Exact incoming file retained; original21-case file is an exact prefix and9 new cases verify final quiet content/native pins after late observer mutation and no callbacks after final pins begin. Current root receipt is byte-identical incoming fbef639ca833bd7b3a00f90e43f81a18491049fa."
+    },
+    {
+      "path": "tests/assistant/test_canonical_backup.py",
+      "change": "Only the two-case real control-lock test adopts incoming exact copy-then-final-verification order. It retains both original no-mutation and post-backup action assertions. Current c45 invokes one copy and one final stream check under the same current lock. All17 case identities retained."
+    }
+  ],
+  "dependencies": [
+    {
+      "commit": "9e7c698c48aec39974f21516fd7d0e757c6c539b",
+      "scope": "Current assistant scheduling/model/local_tools/service/CLI and exact incoming backup receipt; no backend source edited here."
+    },
+    {
+      "commit": "914df13c7c5d6fb55a297e1ccbbc8c9fa105d0ed",
+      "scope": "Pure is_unstarted_intent preserves exact v1/v2 shape, operation identity, false dispatch flags and absent prepared/completion/publication. The new schedule tests exercise that existing owner through ScheduleManager."
+    },
+    {
+      "commit": "c45f8b07a998aef8423f9307de197e3df51b7bfd",
+      "scope": "Current full-backup typed assistant result validation, inert retained states and lock/copy/final verification owner, plus separately reviewed template guard companion."
+    },
+    {
+      "commit": "a0974f75e352c1eb103985cfd95e4b1787f9b5f0",
+      "scope": "Current ReadingDesk/source-page and authenticated notebook fields; current qualified conversion service, native_file_metadata and existing ownership guards."
+    }
+  ],
+  "helpers": [
+    {
+      "path": "tests/assistant/transcription_fixture.py",
+      "blob": "e92b0c7cf492a569ed04f9f3f49b0d74d8a1cfe9",
+      "reason": "Synthetic inert profile/source fixture only; the new scheduling tests never launch its child and add explicit prepare/run canaries."
+    }
+  ],
+  "populations": [
+    {
+      "path": "tests/assistant/test_typed_local_tools.py",
+      "old_function_counter": {},
+      "expected_function_counter": {
+        "test_reader_uses_exact_current_scope_and_never_creates_a_search_selection": 1,
+        "test_reader_does_not_retarget_a_changed_revision": 1,
+        "test_reader_never_reads_another_workspaces_original": 1,
+        "test_new_reading_checkpoint_roundtrip_retains_historical_bytes_without_run_authority": 1,
+        "test_resealed_wrong_reader_text_is_refused_by_existing_complete_backup": 1,
+        "test_evidence_discovery_uses_current_authenticated_notebook_without_copying_quotes": 1,
+        "test_actual_conversion_uses_owned_worker_broker_and_retained_provenance": 1,
+        "test_conversion_never_adopts_an_existing_unrelated_output": 1,
+        "test_external_source_is_rejected_before_any_adapter": 2,
+        "test_effect_chain_is_a_source_preserving_proposal_not_an_edit_or_render": 1,
+        "test_master_restriction_reuses_studio_validation": 1,
+        "test_voice_inventory_and_audio_plan_do_not_synthesize_or_load_a_player": 1,
+        "test_pcm_inspection_holds_exact_bytes_without_starting_output": 1,
+        "test_new_tools_reject_extra_authority_and_coercions": 9,
+        "test_result_budget_and_cancel_leave_no_claimed_completed_step": 1,
+        "test_backup_binds_discovered_evidence_to_the_actual_saved_notebook_entry": 2
+      },
+      "old_cases": 0,
+      "cases": 26
+    },
+    {
+      "path": "tests/assistant/test_scheduling.py",
+      "old_function_counter": {},
+      "expected_function_counter": {
+        "test_saving_listing_arming_and_future_ticks_do_not_execute": 1,
+        "test_one_explicit_due_slot_uses_current_job_and_verifies_completion_once": 1,
+        "test_expired_window_is_attention_without_a_delayed_side_effect": 1,
+        "test_changed_plan_and_schedule_cannot_reuse_an_armed_pin": 1,
+        "test_ordinary_explicit_run_disables_pending_slot_without_another_executor": 1,
+        "test_clock_rollback_disarms_without_rewriting_the_pending_job": 1,
+        "test_two_live_sessions_share_the_actual_nonreentrant_job_lock": 1,
+        "test_disarming_an_inflight_tick_cancels_through_existing_checkpoint": 1,
+        "test_crash_after_action_before_completion_never_automatically_replays": 1,
+        "test_failed_claim_publication_never_dispatches_or_implicitly_retries": 1,
+        "test_full_backup_of_scheduled_job_preserves_bytes_but_never_arms_restore": 1,
+        "test_self_backup_can_borrow_only_its_existing_same_owner_job_lock": 1,
+        "test_schedule_schema_is_data_only_and_fail_closed": 9,
+        "test_schedule_definition_cannot_add_executable_or_network_controls": 1,
+        "test_completed_schedule_reverification_refuses_changed_actual_artifact_without_replaying": 1,
+        "test_cancelled_completed_schedule_verification_preserves_exact_historical_receipt": 1,
+        "test_schedule_accepts_reviewed_unstarted_transcription_intents_without_activation": 2,
+        "test_schedule_rejects_uncertain_transcription_preparation_without_replay": 2
+      },
+      "old_cases": 0,
+      "cases": 28
+    },
+    {
+      "path": "tests/assistant/test_scheduling_cli.py",
+      "old_function_counter": {},
+      "expected_function_counter": {
+        "test_cli_queue_preserves_exact_reviewed_plan_without_running": 1,
+        "test_cli_create_list_and_early_foreground_exit_never_dispatch": 1,
+        "test_cli_explicit_due_run_uses_same_checkpoint_once": 1,
+        "test_cli_missing_explicit_arm_and_changed_pins_never_run": 1,
+        "test_cli_expired_and_disabled_slots_require_review": 1,
+        "test_cli_refuses_unbounded_foreground_wait_before_opening_state": 4,
+        "test_cli_queue_and_run_are_mutually_exclusive": 1,
+        "test_cli_sigint_during_real_schedule_returns130_and_retains_checkpoint": 1
+      },
+      "old_cases": 0,
+      "cases": 11
+    },
+    {
+      "path": "tests/assistant/test_execution_deadline.py",
+      "old_function_counter": {},
+      "expected_function_counter": {
+        "test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation": 1,
+        "test_exact_deadline_before_dispatch_expires_inclusively": 1,
+        "test_positive_available_budget_still_completes_a_real_operation": 3,
+        "test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation": 1,
+        "test_completed_step_is_retained_and_resumed_without_duplicate_mutation": 1
+      },
+      "old_cases": 0,
+      "cases": 7
+    },
+    {
+      "path": "tests/assistant/test_backup_receipt.py",
+      "old_function_counter": {
+        "test_cancel_and_file_limit_apply_before_complete_receipt": 1,
+        "test_producer_manifest_hash_is_required": 1,
+        "test_real_library_backup_receipt_detects_database_tamper": 1,
+        "test_receipt_rechecks_names_after_an_earlier_directory_scan": 2,
+        "test_receipt_rejects_change_after_earlier_file_scan": 3,
+        "test_receipt_rejects_extra_fields_and_boolean_counts": 1,
+        "test_receipt_roundtrip_and_deterministic_complete_tree": 1,
+        "test_second_pass_preserves_cancellation_and_deadline": 4,
+        "test_unchanged_manifest_cannot_hide_same_size_corruption": 2,
+        "test_unexpected_tree_changes_are_not_accepted_on_resume": 4,
+        "test_whole_database_counts_towards_approved_budget": 1
+      },
+      "expected_function_counter": {
+        "test_whole_database_counts_towards_approved_budget": 1,
+        "test_receipt_roundtrip_and_deterministic_complete_tree": 1,
+        "test_unchanged_manifest_cannot_hide_same_size_corruption": 2,
+        "test_unexpected_tree_changes_are_not_accepted_on_resume": 4,
+        "test_cancel_and_file_limit_apply_before_complete_receipt": 1,
+        "test_producer_manifest_hash_is_required": 1,
+        "test_receipt_rejects_extra_fields_and_boolean_counts": 1,
+        "test_real_library_backup_receipt_detects_database_tamper": 1,
+        "test_receipt_rejects_change_after_earlier_file_scan": 3,
+        "test_receipt_rechecks_names_after_an_earlier_directory_scan": 2,
+        "test_second_pass_preserves_cancellation_and_deadline": 4,
+        "test_final_quiet_native_pins_reject_mutations_after_second_content_pass": 8,
+        "test_no_external_callback_runs_after_the_final_native_pins_begin": 1
+      },
+      "old_cases": 21,
+      "cases": 30
+    },
+    {
+      "path": "tests/assistant/test_canonical_backup.py",
+      "old_function_counter": {
+        "test_actual_self_backup_restore_rebackup_preserves_scope_and_checkpoint": 1,
+        "test_assistant_namespace_excludes_only_known_transients_and_external_folders": 1,
+        "test_busy_native_job_or_publication_lock_refuses_before_database": 2,
+        "test_concurrent_control_cannot_change_checkpoint_during_real_copy": 2,
+        "test_control_json_roundtrip_and_stale_scope_cannot_resume": 2,
+        "test_copied_thread_released_context_and_different_pid_cannot_borrow": 1,
+        "test_live_checkpoint_reader_matches_strict_backup_json": 2,
+        "test_native_snapshot_lock_survives_fork_or_spawn_boundary": 1,
+        "test_orphan_controls_and_byte_or_count_limits_fail_before_publication": 1,
+        "test_resigned_assistant_workspace_must_exist_in_snapshot": 1,
+        "test_self_backup_pauses_during_streaming_copy_and_resumes_without_overwrite": 1,
+        "test_snapshot_borrows_only_actual_guard_and_execution_remains_nonreentrant": 1,
+        "test_verification_streams_assistant_bytes_without_source_write_or_lock": 1
+      },
+      "expected_function_counter": {
+        "test_actual_self_backup_restore_rebackup_preserves_scope_and_checkpoint": 1,
+        "test_self_backup_pauses_during_streaming_copy_and_resumes_without_overwrite": 1,
+        "test_control_json_roundtrip_and_stale_scope_cannot_resume": 2,
+        "test_busy_native_job_or_publication_lock_refuses_before_database": 2,
+        "test_concurrent_control_cannot_change_checkpoint_during_real_copy": 2,
+        "test_snapshot_borrows_only_actual_guard_and_execution_remains_nonreentrant": 1,
+        "test_copied_thread_released_context_and_different_pid_cannot_borrow": 1,
+        "test_native_snapshot_lock_survives_fork_or_spawn_boundary": 1,
+        "test_verification_streams_assistant_bytes_without_source_write_or_lock": 1,
+        "test_resigned_assistant_workspace_must_exist_in_snapshot": 1,
+        "test_orphan_controls_and_byte_or_count_limits_fail_before_publication": 1,
+        "test_live_checkpoint_reader_matches_strict_backup_json": 2,
+        "test_assistant_namespace_excludes_only_known_transients_and_external_folders": 1
+      },
+      "old_cases": 17,
+      "cases": 17
+    }
+  ],
+  "totals": {
+    "modules": 6,
+    "old_cases": 38,
+    "expected_cases": 119,
+    "added_cases": 81
+  },
+  "limits": [
+    "No model, language, physical device, GUI or full-platform qualification.",
+    "No runtime result transfer from either source parent.",
+    "No runner, oracle, workflow, ref or PR changes. Root will freeze actual combined collection before gate updates."
+  ]
+}

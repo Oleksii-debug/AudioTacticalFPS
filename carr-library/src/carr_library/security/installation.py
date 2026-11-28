@@ -280,6 +280,24 @@ class WindowsBundleAdapter:
         env.update(PIP_NO_INDEX='1', PYTHONDONTWRITEBYTECODE='1', PYTHONNOUSERSITE='1')
         return env
 
+    def _run_owned(self, command, *, root, timeout):
+        from ..audio.recording_process import CaptureBudget, AudioError, run_process
+        from ..audio.cleanup import AudioCleanupPending, wait_for_cleanup
+        try:
+            return run_process([str(value) for value in command], cwd=root,
+                env=self._environment(), owned_tree=True, allow_failure=True,
+                budget=CaptureBudget(timeout=timeout, max_log_bytes=4 * 1024**2)).returncode
+        except AudioCleanupPending as error:
+            # The external maintenance worker retains its idle and installation
+            # leases while native shutdown is uncertain. Rolling the directory
+            # back before the owned child stops could retarget a live installer.
+            # This wait occurs off the desktop thread, with the owner still
+            # retrying its bounded native cleanup. There is no success fallback.
+            wait_for_cleanup(error)
+            raise TrustError('The installer needed deferred native cleanup. The update was not accepted.') from None
+        except (AudioError, OSError, subprocess.SubprocessError):
+            raise TrustError('The owned installer could not complete within its selected limits.') from None
+
     def prepare(self, root, release):
         self._require_portable(root)
         if os.name != 'nt':

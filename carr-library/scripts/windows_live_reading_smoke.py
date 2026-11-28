@@ -133,10 +133,14 @@ def main():
                               window.playback_runtime is not None and len(window.playback_runtime.sha256) == 64)
                         check('independent native playback controls are named and enabled',
                               all(isinstance(control, wx.TextCtrl) and control.GetName() and control.IsEnabled()
-                                  for control in (window.playback_tempo, window.playback_pitch))
+                                  for control in (window.playback_tempo, window.playback_pitch,
+                                                  window.playback_volume, window.playback_pan,
+                                                  window.playback_mib, window.playback_timeout))
                               and window.playback_reset.IsEnabled())
                         window.playback_tempo.ChangeValue('1.25')
                         window.playback_pitch.ChangeValue('3')
+                        window.playback_volume.ChangeValue('0.6')
+                        window.playback_pan.ChangeValue('-0.25')
                         window.playback_tempo.SetFocus()
                         state['phase'] = 'playback-tempo-focus'
                     else:
@@ -191,6 +195,24 @@ def main():
                           selected_source_offsets(window.text, source) == (first, last))
                     check('preparing does not start a device or advance cursor',
                           not window.playing and window.player.path is None and window.session.cursor == first)
+                    if options.playback_effects:
+                        controlled = window.session._prepared_playback
+                        check('actual SAPI PCM receives independent FFmpeg playback controls',
+                              controlled is not None and controlled.audio != excerpt.path
+                              and controlled.controls.volume == .6 and controlled.controls.pan == -.25
+                              and wav_info(controlled.audio).frames == info.frames
+                              and controlled.source_sha256 == metrics['pcm_sha256'])
+                        original_seconds = excerpt.synthesis_frames / excerpt.synthesis_sample_rate
+                        check('stretched reader labels original-time mapping as estimated',
+                              window.session.source_time_accuracy == 'estimated_after_time_stretch'
+                              and window.session.source_to_audio(original_seconds) == window.session.playback_duration
+                              and window.session.audio_to_source(window.session.playback_duration) == original_seconds)
+                        check('preparation retains controlled PCM and keeps exact original source',
+                              controlled._reader is not None and sha256_file(excerpt.path) == metrics['pcm_sha256']
+                              and window.session.text == source)
+                        state['controlled_pcm'] = controlled.audio
+                        metrics['controlled_pcm_sha256'] = sha256_file(controlled.audio)
+                        metrics['controlled_frames'] = controlled.audio_frames
                     state['temporary_pcm'] = excerpt.path
                     press(window.controls['stop'])
                     state['phase'] = 'stopped'
@@ -202,6 +224,8 @@ def main():
                     check('stop retains only the last completed text cursor',
                           row is not None and row['cursor'] == first)
                     check('stop releases private utterance PCM', not state['temporary_pcm'].exists())
+                    if options.playback_effects:
+                        check('stop releases independent playback PCM', not state['controlled_pcm'].exists())
                     check('book resume is exact source-bound',
                           ReadingState(app.root).resume(workspace, book['edition']) == page.location)
                     check('speech resource reservation is released', ResourceBroker.for_app(app.root).snapshot()['leases'] == [])

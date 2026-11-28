@@ -18,7 +18,12 @@ library.import(path), library.import_folder(path),
 library.search(query,mode?,limit?,cursor?), library.extract(edition,name),
 library.backup(name), audio.produce(text OR script),
 audio.transcribe(path,source_sha256,name,settings?),
-topic.list(), topic.create(name,parent?), topic.export(topic,name,format?).
+topic.list(), topic.create(name,parent?), topic.export(topic,name,format?),
+reader.page(edition,revision,page,topic?), evidence.search(query,field?,tag?,limit?,include_archived?),
+voice.list(limit?), audio.plan(text OR script), player.inspect(path),
+audio.script_effects(script,target,effects,voice?,language?,master_mix?).
+reader.page requires an exact known revision. These local inspection/planning tools never start playback.
+audio.script_effects returns an isolated in-memory script proposal and never changes an existing draft.
 Topic parent/topic may be @N only for an earlier zero-based topic.create step.
 Topic exports require a new output filename; exact source evidence and notes stay separate.
 Transcription requires an already explicitly selected local profile outside the plan.

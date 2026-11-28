@@ -1,0 +1,49 @@
+{
+  "schema": "carr.integration-collection-tooling-draft/1",
+  "status": "DRAFT_DEPENDENCIES_PENDING_NOT_EXECUTED",
+  "source_baseline": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "dependency_ci_runner": "367193ef5f639eb7c3f38e9b7fcf308c52872044",
+  "files": [
+    {
+      "path": "carr-library/scripts/integration_collection.py",
+      "sha256": "8060775f0fa8dcf4b38026d45073fb546f707d030e8ccf23de2529c7a9ca7de4"
+    },
+    {
+      "path": ".github/workflows/carr-integration-collection.yml",
+      "sha256": "12fb2c8922a24da823b01882c1d5346a1ab826ec000d77db94eacdf87445f353"
+    }
+  ],
+  "limits": {
+    "single_child_receipt": 8388608,
+    "total_jsonl": 33554432,
+    "plan": 2097152,
+    "selectors": 3000,
+    "cases_per_selector": 100000,
+    "child_seconds": 180,
+    "parallel_children": 3,
+    "workflow_minutes": 60
+  },
+  "contract": [
+    "Strict offline collection only; test bodies must never execute",
+    "Reuse current ci_check owned-family runner, bounded regular spools and retained cleanup",
+    "Every required selector must collect nonzero exact function Counters without skipped or failed collection",
+    "Advisory old suites remain explicitly diagnostic and cannot satisfy required runtime gates",
+    "Whole tracked source and complete installed package binder before and after collection",
+    "Every test-file Git blob matches the reviewed complete plan before and after collection",
+    "No source/installed/native runtime PASS transfer; use only to review exact updated acceptance populations"
+  ],
+  "pending": [
+    "Complete semantic source composition and all component dependencies",
+    "Generate the exact final test/selector plan from reviewed component tree",
+    "Independent tooling/source review",
+    "Actual Windows collection and full runtime gates"
+  ],
+  "peer_review": {
+    "reviewer": "durable_native_composition",
+    "status": "SOURCE_GO_AFTER_ORDER_FIX",
+    "finding": "Set core.autocrlf=false before the checkout to preserve root and .github files as well as carr-library.",
+    "unchanged_collector_blob": "d05caa6c3e0bd1d1d102f269b1d4c413a203c7e7",
+    "runtime": "NOT_RUN"
+  }
+}

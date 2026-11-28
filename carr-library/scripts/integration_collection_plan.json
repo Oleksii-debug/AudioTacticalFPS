@@ -1,0 +1,3323 @@
+{
+  "schema": "carr.integration-collection-plan/1",
+  "selectors": [
+    {
+      "selector": "tests/accessibility/test_pr71_catalog_scope_ux.py",
+      "required": true
+    },
+    {
+      "selector": "tests/acquisition/test_acquisition_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/acquisition/test_acquisition_security.py",
+      "required": true
+    },
+    {
+      "selector": "tests/acquisition/test_acquisition_workflow.py",
+      "required": true
+    },
+    {
+      "selector": "tests/acquisition/test_providers.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_backup_receipt.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_canonical_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_checkpoint_publication.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_derived_tools.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_dialog_lifecycle.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_execution_deadline.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_interactive_service.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_interactive_tools.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_local_assistant.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_local_llm.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_local_planning.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_planning_handlers.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_planning_runtime.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_production_bridge.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_scheduling.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_scheduling_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_scheduling_handlers.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_state_validation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_topic_crash_recovery.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_topic_state.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_topic_tools.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_transcription_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_transcription_preallocation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_transcription_recovery.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_transcription_tools.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_translation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_translation_advanced.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_translation_scopes.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_translation_structure.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_typed_local_tools.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_workflow_template_binding.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_workflow_template_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_workflow_template_handlers.py",
+      "required": true
+    },
+    {
+      "selector": "tests/assistant/test_workflow_templates.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_audio_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_audio_batches.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_audio_boundaries.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_audio_publication.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_audio_runtime.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_audio_signal_measurements.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_batch_models.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_book_batch.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_book_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_book_duration.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_book_duration_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_book_plans.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_canonical_process_signal.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_canonical_project_import.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_capture_ownership.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_chunk_cache_budget.py",
+      "required": false
+    },
+    {
+      "selector": "tests/audio/test_cleanup_wait.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_cli_signals.py",
+      "required": false
+    },
+    {
+      "selector": "tests/audio/test_clip_consolidation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_clip_input_ownership.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_clip_render.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_clips.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_completed_speech_checkpoint.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_dordiai_discovery.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_dordiai_preservation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_effect_editing.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_engine_boundaries.py",
+      "required": false
+    },
+    {
+      "selector": "tests/audio/test_engine_profiles.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_engines.py",
+      "required": false
+    },
+    {
+      "selector": "tests/audio/test_extended_effects.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_ffmpeg.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_ffmpeg_process_boundaries.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_generated_backup_authority.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_input_asset_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_job_integrity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_legacy_playlist.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_local_voice_helper.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_long_streaming_integrity.py",
+      "required": false
+    },
+    {
+      "selector": "tests/audio/test_managed_playback_queue.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_managed_projects.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_master_effects.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_measured_book_audio.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_media_conversion.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_model_inventory.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_model_manifest.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_model_snapshot.py",
+      "required": false
+    },
+    {
+      "selector": "tests/audio/test_music.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_music_adapters.py",
+      "required": false
+    },
+    {
+      "selector": "tests/audio/test_music_controls.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_narration_plan.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_native_process_compatibility.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_native_sapi.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_owned_audio_processes.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_playback.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_playback_configuration.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_playback_devices.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_playback_platform.py",
+      "required": false
+    },
+    {
+      "selector": "tests/audio/test_playback_processing.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_player.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_playlist_player_boundary.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_playlist_session.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_production.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_production_integrity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_project_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_publication.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_publication_acceptance.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_publication_cleanup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_publication_fsync.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_publish_new_digest.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_recording.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_recording_compatibility.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_recording_controls.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_recording_monitor.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_recording_pause.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_recording_process.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_retained_playlist.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_sapi_host_admission.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_studio_controls.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_subprocess_environment.py",
+      "required": false
+    },
+    {
+      "selector": "tests/audio/test_windows_fsync.py",
+      "required": true
+    },
+    {
+      "selector": "tests/audio/test_windows_process.py",
+      "required": true
+    },
+    {
+      "selector": "tests/catalog/test_application_metadata_integrity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/catalog/test_bibliography.py",
+      "required": true
+    },
+    {
+      "selector": "tests/catalog/test_catalog_panel_acceptance.py",
+      "required": true
+    },
+    {
+      "selector": "tests/catalog/test_catalog_reports.py",
+      "required": true
+    },
+    {
+      "selector": "tests/catalog/test_epub_metadata.py",
+      "required": false
+    },
+    {
+      "selector": "tests/catalog/test_insights_budget.py",
+      "required": true
+    },
+    {
+      "selector": "tests/catalog/test_intake.py",
+      "required": false
+    },
+    {
+      "selector": "tests/catalog/test_membership.py",
+      "required": false
+    },
+    {
+      "selector": "tests/catalog/test_membership_atomicity.py",
+      "required": false
+    },
+    {
+      "selector": "tests/catalog/test_metadata_backup_roundtrip.py",
+      "required": true
+    },
+    {
+      "selector": "tests/catalog/test_metadata_dialog.py",
+      "required": false
+    },
+    {
+      "selector": "tests/catalog/test_metadata_preview.py",
+      "required": false
+    },
+    {
+      "selector": "tests/catalog/test_office_intake.py",
+      "required": false
+    },
+    {
+      "selector": "tests/catalog/test_quality.py",
+      "required": true
+    },
+    {
+      "selector": "tests/catalog/test_read_views.py",
+      "required": false
+    },
+    {
+      "selector": "tests/catalog/test_read_views_v2_integration.py",
+      "required": false
+    },
+    {
+      "selector": "tests/catalog/test_reference_exchange.py",
+      "required": true
+    },
+    {
+      "selector": "tests/catalog/test_registration.py",
+      "required": false
+    },
+    {
+      "selector": "tests/catalog/test_ris_apply.py",
+      "required": true
+    },
+    {
+      "selector": "tests/catalog/test_ris_apply_v4.py",
+      "required": true
+    },
+    {
+      "selector": "tests/catalog/test_ris_preview.py",
+      "required": false
+    },
+    {
+      "selector": "tests/citations/test_anchors.py",
+      "required": false
+    },
+    {
+      "selector": "tests/citations/test_authorized_action.py",
+      "required": true
+    },
+    {
+      "selector": "tests/citations/test_bibliography_workbench.py",
+      "required": true
+    },
+    {
+      "selector": "tests/citations/test_csl.py",
+      "required": true
+    },
+    {
+      "selector": "tests/citations/test_csl_contexts.py",
+      "required": true
+    },
+    {
+      "selector": "tests/citations/test_custom_csl.py",
+      "required": true
+    },
+    {
+      "selector": "tests/citations/test_custom_workbench.py",
+      "required": true
+    },
+    {
+      "selector": "tests/citations/test_documents.py",
+      "required": true
+    },
+    {
+      "selector": "tests/citations/test_finish_label_integrity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/citations/test_finish_pdf_authority.py",
+      "required": true
+    },
+    {
+      "selector": "tests/citations/test_finish_pdf_worker.py",
+      "required": false
+    },
+    {
+      "selector": "tests/citations/test_historical.py",
+      "required": false
+    },
+    {
+      "selector": "tests/citations/test_pdf_mapping_contradiction.py",
+      "required": true
+    },
+    {
+      "selector": "tests/citations/test_pdf_review_attestation.py",
+      "required": false
+    },
+    {
+      "selector": "tests/citations/test_printed_label_attestation.py",
+      "required": false
+    },
+    {
+      "selector": "tests/citations/test_regeneration.py",
+      "required": true
+    },
+    {
+      "selector": "tests/citations/test_span_approval_integration.py",
+      "required": false
+    },
+    {
+      "selector": "tests/citations/test_streamed_text_attestation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/citations/test_text_attestation.py",
+      "required": false
+    },
+    {
+      "selector": "tests/citations/test_word_com.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_calibre_process_ownership.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_calibre_selection.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_canonical_presentation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_chm_html_recovery.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_conversion.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_conversion_ui.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_email_metadata.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_explicit_text_encoding.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_legacy_adapters.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_legacy_adapters_native.py",
+      "required": false
+    },
+    {
+      "selector": "tests/conversion/test_office_native.py",
+      "required": false
+    },
+    {
+      "selector": "tests/conversion/test_office_selection.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_office_stage_races.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_office_workspace.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_selected_adapters.py",
+      "required": true
+    },
+    {
+      "selector": "tests/conversion/test_selected_adapters_native.py",
+      "required": false
+    },
+    {
+      "selector": "tests/e2e/test_academic_document_export.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_academic_workflow.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_academic_workflows.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_advanced_research_search.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_application.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_audio_batch_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_audio_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_audio_cli_resources.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_book_duration_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_canonical_core_integration.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_catalog_insights_workflow.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_catalog_tools.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_current_topic_scope.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_data_directory_containment.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_desktop_preferences.py",
+      "required": false
+    },
+    {
+      "selector": "tests/e2e/test_epub_import.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_epub_library.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_epub_reading_desk.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_export_destination.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_extended_document_workflows.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_google_translation_gateway.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_google_translation_v3.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_import_batches.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_import_batches_ocr.py",
+      "required": false
+    },
+    {
+      "selector": "tests/e2e/test_import_files_cancellation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_import_progress.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_import_scan_continuation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_import_scan_pages.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_import_worker.py",
+      "required": false
+    },
+    {
+      "selector": "tests/e2e/test_import_worker_publication.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_large_import_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_large_pdf_original.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_large_pdf_scan_continuation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_large_source_fixture.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_managed_ocr_import.py",
+      "required": false
+    },
+    {
+      "selector": "tests/e2e/test_nested_search_clock_budget.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_notebook_research_workflow.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_offline_startup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_operations_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_pdf_review_cancellation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_provider_credential_echo.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_provider_gateway.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_provider_ledger_lifetime.py",
+      "required": false
+    },
+    {
+      "selector": "tests/e2e/test_provider_profile_import.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_provider_transport_boundaries.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_provider_transport_contract.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_research_search_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_research_workflow_roundtrip.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_research_workflows.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_result_presentation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_retained_source_search_integrity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_search_continuation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_search_deadline.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_search_operation_budget.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_search_pages_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_semantic_fallback_status.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_semantic_runtime.py",
+      "required": false
+    },
+    {
+      "selector": "tests/e2e/test_source_file.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_streamed_import_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/e2e/test_streamed_source_import.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_clipping_visibility.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_document_formats_text.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_document_formats_xml.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_docx_hidden_styles.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_docx_omitted_content.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_docx_ordered.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_epub_navigation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_epub_ordered.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_ingest_no_loss.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_managed_ocr.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_model_pack_manifest_identity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_ocr_evidence_fidelity.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_ocr_languages.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_ocr_model_catalog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_ocr_model_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_ocr_model_ids.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_ocr_model_store.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_ocr_orientation_bridge.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_ocr_pack_path_binding.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_ocr_packs.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_ocr_profile_union.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_ocr_runtime.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_odf_print_layout.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_orientation.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_page_ocr.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_page_visibility.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_partial_visibility.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_pinned_osd.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_pinned_tessdata.py",
+      "required": false
+    },
+    {
+      "selector": "tests/extract/test_runtime_identity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/extract/test_visibility_delta.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ingest/test_application_atomic_docx_gate.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_application_atomic_gate.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_asset_copy.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ingest/test_batch_scan.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_bundle.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ingest/test_canonical_publication_binding.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_canonical_worker_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_catalog_asset_copy.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ingest/test_guarded_roundtrip.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ingest/test_import_metadata_shape.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_import_publication_point.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_import_replay_identity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_import_roundtrip.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ingest/test_large_source_profiles.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_pipeline.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ingest/test_publication_config_compatibility.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_request_cleanup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_restore.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ingest/test_retained_assets.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ingest/test_retained_assets_recovery.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ingest/test_scan_continuation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_scan_pagination.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_source_profile_compatibility.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_streamed_ingest.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_streamed_text.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_streaming_pdf.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_terminal_replay_registration.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_txt_replay_registration.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_worker_isolated_launch.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_worker_owned_family.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_worker_process_ownership.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_worker_publication_boundary.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ingest/test_writer_guard.py",
+      "required": false
+    },
+    {
+      "selector": "tests/language_qualification/test_catalog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/language_qualification/test_ui.py",
+      "required": true
+    },
+    {
+      "selector": "tests/loopback/test_local_planning.py",
+      "required": false
+    },
+    {
+      "selector": "tests/loopback/test_translation_local_adapter.py",
+      "required": true
+    },
+    {
+      "selector": "tests/operations/test_audio_batch_facade.py",
+      "required": true
+    },
+    {
+      "selector": "tests/operations/test_facade.py",
+      "required": true
+    },
+    {
+      "selector": "tests/operations/test_heavy_admission.py",
+      "required": true
+    },
+    {
+      "selector": "tests/operations/test_policy.py",
+      "required": true
+    },
+    {
+      "selector": "tests/operations/test_portable_policy_location.py",
+      "required": true
+    },
+    {
+      "selector": "tests/operations/test_resource_fork.py",
+      "required": false
+    },
+    {
+      "selector": "tests/operations/test_resources.py",
+      "required": true
+    },
+    {
+      "selector": "tests/operations/test_state.py",
+      "required": true
+    },
+    {
+      "selector": "tests/operations/test_transcription_admission.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_app_slot_installer.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_audio_acquisition.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_audio_bundle.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_ci_check.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_component_notices.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_delivery_archive.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_install_bytecode.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_installation_lease.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_integrated_profile.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_library_corpus_benchmark.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_local_audio_download.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_local_audio_setup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_local_audio_setup_source_lock.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_managed_launch_boundary.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_managed_update_native_policy.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_model_bundle.py",
+      "required": false
+    },
+    {
+      "selector": "tests/packaging/test_native_checks.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_native_checks_manifest.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_native_integration.py",
+      "required": false
+    },
+    {
+      "selector": "tests/packaging/test_native_launcher.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_native_launcher_bundle.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_native_runtime.py",
+      "required": false
+    },
+    {
+      "selector": "tests/packaging/test_offline_pdf_smoke.py",
+      "required": false
+    },
+    {
+      "selector": "tests/packaging/test_offline_runtime_policy.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_prepare_windows_ocr.py",
+      "required": false
+    },
+    {
+      "selector": "tests/packaging/test_runtime_layout.py",
+      "required": false
+    },
+    {
+      "selector": "tests/packaging/test_source_wheel.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_standard_installer.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_standard_library_qualification.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_windows_bundle.py",
+      "required": true
+    },
+    {
+      "selector": "tests/packaging/test_windows_ocr_bundle.py",
+      "required": false
+    },
+    {
+      "selector": "tests/packaging/test_windows_wheelhouse.py",
+      "required": false
+    },
+    {
+      "selector": "tests/packaging/test_word_profile.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_academic_documents.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_anchored_export.py",
+      "required": false
+    },
+    {
+      "selector": "tests/reader/test_appearance.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_bibliographic_locators.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_binary_file_export.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_book_source.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_context.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_ebook_contents.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_ebook_reader.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_evidence_export.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_export_change_time.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_export_no_clobber.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_export_publication_boundary.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_export_reconciliation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_file_export.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_finish_export_formats.py",
+      "required": false
+    },
+    {
+      "selector": "tests/reader/test_historical_reader_integration.py",
+      "required": false
+    },
+    {
+      "selector": "tests/reader/test_legacy_reader_session.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_legacy_reading_import.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_literature_matrix.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_live_playback.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_live_playback_controls.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_live_playback_ffmpeg.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_live_speech.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_media_overlay.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_narration.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_narration_text.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_outline_export.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_pacing.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_publication_state.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_query_manager.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_reading_desk.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_reading_preparation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_reading_state.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_recorded_playback_controls.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_saved_evidence.py",
+      "required": false
+    },
+    {
+      "selector": "tests/reader/test_saved_span_compatibility.py",
+      "required": false
+    },
+    {
+      "selector": "tests/reader/test_saved_topic_query.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_scoped_pronunciation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_span_snapshot.py",
+      "required": false
+    },
+    {
+      "selector": "tests/reader/test_speech_normalization.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_speech_punctuation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_streamed_source_view.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_topic_literature_matrix.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_topic_search.py",
+      "required": false
+    },
+    {
+      "selector": "tests/reader/test_topic_search_runtime.py",
+      "required": true
+    },
+    {
+      "selector": "tests/reader/test_topic_tree.py",
+      "required": true
+    },
+    {
+      "selector": "tests/research/test_academic_library.py",
+      "required": true
+    },
+    {
+      "selector": "tests/research/test_bibtex_import.py",
+      "required": false
+    },
+    {
+      "selector": "tests/research/test_csl_author_boundaries.py",
+      "required": true
+    },
+    {
+      "selector": "tests/research/test_notebook_search.py",
+      "required": true
+    },
+    {
+      "selector": "tests/research/test_outline_export.py",
+      "required": true
+    },
+    {
+      "selector": "tests/research/test_review_matrix.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_advanced_search.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_capacity_query_shapes.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_federated.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_federated_epub.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_federated_independent.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_federated_pagination.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_hybrid_clock_budget.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_literal_catalog_api.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_literal_filter.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_literal_integrity.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_literal_long_source.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_literal_readonly.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_literal_scoped.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_literal_unicode_memory.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_literal_v2_composition.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_search_pagination.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_semantic_cache.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_semantic_cache_boundary.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_semantic_window_page_ranking.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_source_pagination.py",
+      "required": true
+    },
+    {
+      "selector": "tests/search/test_thematic_active_locator.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_thematic_baseline.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_thematic_budget.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_thematic_catalog_handoff.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_thematic_colon_queries.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_thematic_hybrid_fusion.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_thematic_hybrid_handoff.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_thematic_onnx_probe.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_thematic_semantic_windows.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_thematic_unicode.py",
+      "required": false
+    },
+    {
+      "selector": "tests/search/test_thematic_work_diversity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_anchor_locking.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_audio_admission.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_audio_batch_admission.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_canonical_boundary.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_controller.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_current_host_adoption.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_domain_admission.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_entitlements.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_idle_renewal.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_independent_review_boundaries.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_installation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_live_reading_admission.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_managed_installation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_managed_registration.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_publication_integrity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_refresh.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_standard_health.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_standard_system_helper.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_standard_update.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_update_polling.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_updates.py",
+      "required": true
+    },
+    {
+      "selector": "tests/security/test_windows_vault.py",
+      "required": true
+    },
+    {
+      "selector": "tests/spelling/test_component.py",
+      "required": true
+    },
+    {
+      "selector": "tests/spelling/test_handlers.py",
+      "required": true
+    },
+    {
+      "selector": "tests/spelling/test_reader_hook.py",
+      "required": true
+    },
+    {
+      "selector": "tests/spelling/test_session.py",
+      "required": true
+    },
+    {
+      "selector": "tests/spelling/test_spellcheck.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_academic_migration.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_atomic_state_publication.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_atomic_v2.py",
+      "required": false
+    },
+    {
+      "selector": "tests/storage/test_audio_batch_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_backup_assistant_state.py",
+      "required": false
+    },
+    {
+      "selector": "tests/storage/test_backup_boundary.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_backup_content_revalidation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_backup_pending_integration.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_backup_productivity_state.py",
+      "required": false
+    },
+    {
+      "selector": "tests/storage/test_backup_reading_state.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_backup_recovery_and_verify.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_backup_repository.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_backup_schema_identity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_backup_source_binding_review.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_backup_unified_audio.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_backup_v3_compatibility.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_book_audio_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_book_duration_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_canonical_common_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_catalog_composition.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_complete_pending_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_crash_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_evidence_drafts.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_finish_workspace_integrity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_historical_asr_cache_policy.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_incremental_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_incremental_backup_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_keyboard_preferences.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_large_source_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_legacy_playlist_acceptance.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_legacy_playlist_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_legacy_reader_session_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_legacy_reading_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_legacy_state_portability.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_legacy_transcription_compatibility.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_legacy_transcription_recovery.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_legacy_ui_preferences.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_library_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_library_backup_reading_state.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_live_reading_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_locator_integrity.py",
+      "required": false
+    },
+    {
+      "selector": "tests/storage/test_media_conversion_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_optional_backup_roots.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_pending_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_pending_backup_ocr.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_pending_completion_binding.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_playback_queue_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_preparation_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_printed_label_integrity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_provider_recovery.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_publication_migration.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_read_boundary.py",
+      "required": false
+    },
+    {
+      "selector": "tests/storage/test_recording_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_replace_boundary.py",
+      "required": false
+    },
+    {
+      "selector": "tests/storage/test_research_schema.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_revisions.py",
+      "required": false
+    },
+    {
+      "selector": "tests/storage/test_saved_query_v4_upgrade.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_scan_pages_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_schema_boundary.py",
+      "required": false
+    },
+    {
+      "selector": "tests/storage/test_scoped_locator_capacity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_seal_integrity.py",
+      "required": false
+    },
+    {
+      "selector": "tests/storage/test_speech_punctuation_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_state_json_reader.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_streamed_source_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_supplied_transcription_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_transcription_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_translation_structure_backup.py",
+      "required": true
+    },
+    {
+      "selector": "tests/storage/test_v2_recovery.py",
+      "required": true
+    },
+    {
+      "selector": "tests/sync/test_archive.py",
+      "required": false
+    },
+    {
+      "selector": "tests/sync/test_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/sync/test_complete_state.py",
+      "required": false
+    },
+    {
+      "selector": "tests/sync/test_crypto.py",
+      "required": false
+    },
+    {
+      "selector": "tests/sync/test_service.py",
+      "required": true
+    },
+    {
+      "selector": "tests/sync/test_service_commit_boundaries.py",
+      "required": true
+    },
+    {
+      "selector": "tests/sync/test_vault.py",
+      "required": true
+    },
+    {
+      "selector": "tests/test_delivery_contract.py",
+      "required": true
+    },
+    {
+      "selector": "tests/test_incremental_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/test_open_existing_library.py",
+      "required": true
+    },
+    {
+      "selector": "tests/test_supplied_asr_preparer.py",
+      "required": true
+    },
+    {
+      "selector": "tests/test_supplied_transcription_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/test_transcription_exports.py",
+      "required": true
+    },
+    {
+      "selector": "tests/test_transcription_job_binding.py",
+      "required": true
+    },
+    {
+      "selector": "tests/test_transcription_receipt.py",
+      "required": true
+    },
+    {
+      "selector": "tests/test_transcription_service.py",
+      "required": true
+    },
+    {
+      "selector": "tests/test_translation_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/transcription/test_legacy_history_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/transcription/test_pr99_host.py",
+      "required": true
+    },
+    {
+      "selector": "tests/transcription/test_profile_cli.py",
+      "required": true
+    },
+    {
+      "selector": "tests/transcription/test_supplied_worker_bridge.py",
+      "required": true
+    },
+    {
+      "selector": "tests/transcription/test_v5_worker_profile.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/probe_advanced_query_builder.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/probe_catalog_insights_actions.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/probe_workspace_shell.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_about_dialog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_academic_actions.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_academic_export_handler.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_academic_library_dialog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_academic_tools.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_api_connections.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_assistant_interactive.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_assistant_transcription.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_async_page_context.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ui/test_audio_batches.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_audio_clips.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_audio_effect_editing.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_audio_native_probe_policy.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_audio_playback_controls.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_audio_publication.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_audio_studio.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_audio_studio_keyboard.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_backup_capacity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_bibliography_import.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_book_batch_dialog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_book_duration.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_canonical_export_import_choices.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_catalog_quality.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_catalog_tools_dialog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_citation_styles_jobs.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_command_registry.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_desktop_evidence_jobs.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_desktop_handlers.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_desktop_query_jobs.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_desktop_result_modes.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_ebook_dialog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_ebook_reader.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_engine_settings.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_evidence_draft_recovery.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_export_destination_approval.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_federated_labels.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_federated_search.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_import_center.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_import_scan_pages.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_incremental_backup_dialog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_incremental_snapshots.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_keyboard_manager.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_keyboard_registration_compatibility.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_large_source_import.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_legacy_playlist_controls.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_legacy_reader_session.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_legacy_studio_import.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_legacy_transcription_recovery.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_literature_matrix.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_live_playback_controls.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_live_reading.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_managed_playback_queue.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_measured_book_dialog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_media_conversion.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_media_overlay.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_narration_editor.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_narration_preparation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_native_acquisition.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_notebook_search_actions.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_ocr_language_dialog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_ocr_model_manager.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_ocr_options.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_ocr_profile_options.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ui/test_ocr_selection.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_operation_progress.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_operations_dialog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_operations_policy.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_paced_reader_hooks.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_paced_reading.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_panel_handler_probes.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ui/test_playback_controls.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_playback_queue.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_portable_sync.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ui/test_productivity.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_progress_compatibility.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_progress_concurrency.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_progress_numeric_limits.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_progress_registered_voices.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_progress_view.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_pronunciation_preview.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_query_manager_actions.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_reader_appearance.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_reader_command_dispatch.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_reader_keymap_context.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_reader_playback_controls.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_reading_desk_actions.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_reading_import.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_recording_dialog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_research_actions.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_save_actions_routes.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_save_all.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_save_all_current_drafts.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_scope_bindings.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ui/test_scope_labels.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_search_model.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ui/test_search_paging.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_search_panel_accessibility.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ui/test_shared_progress.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_source_launch.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_source_open_handler.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_source_review.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ui/test_speech_preparation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_speech_preparation_hooks.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_speech_punctuation.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_streamed_import.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_studio_controls.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_topic_reordering.py",
+      "required": false
+    },
+    {
+      "selector": "tests/ui/test_transcription_v43_dialog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_translation_advanced.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_translation_dialog.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_translation_scopes.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_translation_structure.py",
+      "required": true
+    },
+    {
+      "selector": "tests/ui/test_word_citations_dialog.py",
+      "required": true
+    }
+  ],
+  "test_blobs": {
+    "tests/accessibility/test_pr71_catalog_scope_ux.py": "2c3da53c3a1bbeff05fd39f8b64c7064da82c945",
+    "tests/acquisition/test_acquisition_cli.py": "29b357cf56810c38ef1746fb673e6e1afa2f6035",
+    "tests/acquisition/test_acquisition_security.py": "f52c69249e14c1f64d122fe1148ef0624ffc6ec3",
+    "tests/acquisition/test_acquisition_workflow.py": "d50113ee74cec1d6302b2cacf3b7faf49683c0d4",
+    "tests/acquisition/test_providers.py": "95ca27d50ce169a09ef29863f204d1bc3618d40e",
+    "tests/assistant/test_backup_receipt.py": "0fb3da14881b400b71409567eb7d5a96c07d0f41",
+    "tests/assistant/test_canonical_backup.py": "d63aedb495cfd378ef3b6da5c4a1e0cf0f708a13",
+    "tests/assistant/test_checkpoint_publication.py": "21b712a36aff982380c984e3cdd6827064d68f97",
+    "tests/assistant/test_derived_tools.py": "e03e465f6017dbdf5282e10c46783ca23407694e",
+    "tests/assistant/test_dialog_lifecycle.py": "bbd71bf2cdd28c658c36274c9eb5540d3f2a9474",
+    "tests/assistant/test_execution_deadline.py": "ca4637e41d4484691b8543ae8245de61a2d1077d",
+    "tests/assistant/test_interactive_service.py": "9872e0bca20bff253a0c7e26cddbddff7f56736a",
+    "tests/assistant/test_interactive_tools.py": "d9e0d9dac43ee53e0080c7bc58626c6f6bd27ad3",
+    "tests/assistant/test_local_assistant.py": "1d9dd8871027aa7462141b04b6ef365f1e63be39",
+    "tests/assistant/test_local_llm.py": "e8187a1a11f668f76aaf116c49d20b6cbf36e6f1",
+    "tests/assistant/test_planning_handlers.py": "a0a2e2b61cf017ad057474f593deca643f134689",
+    "tests/assistant/test_planning_runtime.py": "46d1a7408d9ba9e2b817834cfb2db87bb939ccc9",
+    "tests/assistant/test_production_bridge.py": "03ca3daa63bef15544f8611e1a452f2963490bf1",
+    "tests/assistant/test_scheduling_cli.py": "759982edb1b1d5c69fbe60aef2a02658a1d807b7",
+    "tests/assistant/test_scheduling_handlers.py": "0fc90979e4976ce4e7adcfaf2b25b1569c8cd94f",
+    "tests/assistant/test_scheduling.py": "3e417edbdbe424fa58afc8f18f696222edb5924e",
+    "tests/assistant/test_state_validation.py": "3a6c4396ad78ceb161c8d9b08498c4591e1ef869",
+    "tests/assistant/test_topic_crash_recovery.py": "d2c868615b14df2d6dcee6e19ddd793030cb0c6d",
+    "tests/assistant/test_topic_state.py": "cefec33f947bc89895f747a6d0b730c5f7a43085",
+    "tests/assistant/test_topic_tools.py": "12f3b139024483a730f29315a936106a61418725",
+    "tests/assistant/test_transcription_cli.py": "ab0da7a98c4ec2f2026874a4d8598b616b8dd6e4",
+    "tests/assistant/test_transcription_preallocation.py": "7613db3d31affccfe1022646ca9e19c24b5231fd",
+    "tests/assistant/test_transcription_recovery.py": "ae6f39468e392d04b62461d035cdc0168cb5e64c",
+    "tests/assistant/test_transcription_tools.py": "5956c77bf83c0ea92d39e458b12634c7becc7d0e",
+    "tests/assistant/test_translation_advanced.py": "2865908807b09a531f657c68bad90629256a047f",
+    "tests/assistant/test_translation_scopes.py": "8f539dd55f732d4762dbc7b8c2de6e03febe6f10",
+    "tests/assistant/test_translation_structure.py": "38ce469e8a22445106111dc52588c5bdbd0227a4",
+    "tests/assistant/test_translation.py": "1bc4d65f2e49753ec2da982c3ac400b91002ceed",
+    "tests/assistant/test_typed_local_tools.py": "5cf23654c1ac834a4dc1857fa40dac07e2396c2f",
+    "tests/assistant/test_workflow_template_binding.py": "96771dd09b106629139f6c7c947d40ce8654fbe4",
+    "tests/assistant/test_workflow_template_cli.py": "d9cb7e841e9d15476d22faf1cd03d46c0a0bbe83",
+    "tests/assistant/test_workflow_template_handlers.py": "c8141167ebbfeb54d51a7f7e2244f34be83f5ac8",
+    "tests/assistant/test_workflow_templates.py": "c1962a0988c012a36922e6155f62806d60b15c52",
+    "tests/audio/test_audio_backup.py": "1828f90ea89753bc7f621e468470c379de2770c1",
+    "tests/audio/test_audio_batches.py": "7bd70bfa11949715f403b7966f65eba881c75873",
+    "tests/audio/test_audio_boundaries.py": "f61bdd9d3f2409d784db0caee3ceeb52ee7e3f06",
+    "tests/audio/test_audio_publication.py": "dcc0e6e97463d53e711787add095dc752bedf4af",
+    "tests/audio/test_audio_runtime.py": "8b2bf7a6d83db5a4b978dcee7f2d8942a8bd6c78",
+    "tests/audio/test_audio_signal_measurements.py": "82c5afcb1455fe69cbc3d69ec2598e2e43d6b305",
+    "tests/audio/test_batch_models.py": "1f7a1202f27441bf053434a5e239e9a244221c61",
+    "tests/audio/test_book_batch.py": "be753d2e0c9069e27298cf4dfbb3e726608b3c82",
+    "tests/audio/test_book_cli.py": "4385a1357f6949958daa30e6dc03af41cc327862",
+    "tests/audio/test_book_duration_cli.py": "0f7583d194af701beb3dfeb76baa23027e4fa1f3",
+    "tests/audio/test_book_duration.py": "259a5f6d77b5d12d33c3c7dd8f564ded9348d8b3",
+    "tests/audio/test_book_plans.py": "9dd9d4b64197a7969b746552ba73a70b8a8a2680",
+    "tests/audio/test_canonical_process_signal.py": "f37f108ffac81756a347e67d02b489f4e9b6f1b2",
+    "tests/audio/test_canonical_project_import.py": "a422fd3d9dd16ccfbbae2f16a6bb07b72aeea146",
+    "tests/audio/test_capture_ownership.py": "fa73103b793bcafbf657c3e254035a1a5796c578",
+    "tests/audio/test_chunk_cache_budget.py": "badfb714576adbf1d5ecbbbf1d640e08447986c5",
+    "tests/audio/test_cleanup_wait.py": "0cc65bef1af033b81c7881daac67aa4ba89e4973",
+    "tests/audio/test_cli_signals.py": "da7a0585f4aee66a2996b5b658dd392ab989fb6d",
+    "tests/audio/test_clip_consolidation.py": "1c597832b4fa7fcec8f9f8233a8ef41fd0d42bff",
+    "tests/audio/test_clip_input_ownership.py": "0c7f7bdcf2f72e94efeb6423b6b6eedbbca35d66",
+    "tests/audio/test_clip_render.py": "9b59aee69df12d18aa80dd48547b982874a48a82",
+    "tests/audio/test_clips.py": "96d98782cf6671d92f4fe83252a587ef98bcaac6",
+    "tests/audio/test_completed_speech_checkpoint.py": "4b73cf16de398cf4893b3fed69a645c2749268c3",
+    "tests/audio/test_dordiai_discovery.py": "c3fcdf5cdf9e86f6e68cc1617168a7a3e1c6d95b",
+    "tests/audio/test_dordiai_preservation.py": "ebc0f12269c5b8bf28d78646cb2a10058e729f2e",
+    "tests/audio/test_effect_editing.py": "57b80f6862ae78ede27bd8006e0bf9984c040c6a",
+    "tests/audio/test_engine_boundaries.py": "10821a9e773c0f3422937c67f22c185feb2e0aa7",
+    "tests/audio/test_engine_profiles.py": "778b3d443e441b94d1cb6d035690609facc24e3c",
+    "tests/audio/test_engines.py": "69bb34fd989c5e3823065f2e98772eb03e68b58e",
+    "tests/audio/test_extended_effects.py": "f476a9865ca0fa0bbc115e4cc54d9e1f251c3c9f",
+    "tests/audio/test_ffmpeg_process_boundaries.py": "73cad752fbd36f797df00b63f4e36560d42e149a",
+    "tests/audio/test_ffmpeg.py": "8b8ba73d8cdad13e2cb7be8fb393b25c56d612c5",
+    "tests/audio/test_generated_backup_authority.py": "b3ae0fbf4e13cb6c020e3a421cab47ab7b960abc",
+    "tests/audio/test_input_asset_backup.py": "471214d6d70fc28f14db84bdb92fc3c85f081cb2",
+    "tests/audio/test_job_integrity.py": "ae8e18d94dcf59aeb874da27f96975f81dcae2ed",
+    "tests/audio/test_legacy_playlist.py": "d640d732cd251b55a9a1b1ed5f7fdd2e4bfbd6ab",
+    "tests/audio/test_local_voice_helper.py": "165eabcc3f67c2ba4f671f10d47376cd3201383d",
+    "tests/audio/test_long_streaming_integrity.py": "c45748da2f72ebbabba90b670f4c9baf06f0d489",
+    "tests/audio/test_managed_playback_queue.py": "69f4d395a8b741ff0f7a1c1d247a2cbd71bf1dbb",
+    "tests/audio/test_managed_projects.py": "1b1a676074c12d268af41ce2a647017fba4b4f6d",
+    "tests/audio/test_master_effects.py": "a318d75f62e0ee13333e7f542ecef77406878734",
+    "tests/audio/test_measured_book_audio.py": "e895651d24d2a82c84990c195a50d4b744fcb904",
+    "tests/audio/test_media_conversion.py": "7852fb02d8496f064a0425e63effbfcb00d0dd9b",
+    "tests/audio/test_model_inventory.py": "bead6995659352fcaefdc56c8c774b47b4cce382",
+    "tests/audio/test_model_manifest.py": "3e1490c4206ccbb253e2aa943b3f31bd2336201c",
+    "tests/audio/test_model_snapshot.py": "9bc2e3378f5fb6644b4a5fe75ab2cda3664cb244",
+    "tests/audio/test_music_adapters.py": "1ee2d065d9b861cba1ab45eaf45e30c99761556b",
+    "tests/audio/test_music_controls.py": "a1bbcde3907b402893cc86ac4179b62002bb8afc",
+    "tests/audio/test_music.py": "a7349641793dda4d9659440c85c0de998a9fc92e",
+    "tests/audio/test_narration_plan.py": "71eee21db253a11201cfde5601f011db99171fbe",
+    "tests/audio/test_native_process_compatibility.py": "c97ee1d565ee56dbbf7e232bca9cef5a67da7697",
+    "tests/audio/test_native_sapi.py": "72ce61d953b4e9def75913e50a95a18508f3b874",
+    "tests/audio/test_owned_audio_processes.py": "149fa9fc282e88e118b2e4972ad568fc56a6ca57",
+    "tests/audio/test_playback_configuration.py": "e766099dd5fcdeadc63f42aee412dde128b1d19d",
+    "tests/audio/test_playback_devices.py": "219d1bf8b6e886996eb738641f345a726e5cf5d9",
+    "tests/audio/test_playback_platform.py": "f87ded23ce28220983e71be5d414523e65ed02ce",
+    "tests/audio/test_playback_processing.py": "527069f0bf8a1baecb139036addc1c61fa15d717",
+    "tests/audio/test_playback.py": "840e8ded068db1d9252c85b769a644ce0df16e00",
+    "tests/audio/test_player.py": "78f8ccbdf800901779987ea73a9d007135841a30",
+    "tests/audio/test_playlist_player_boundary.py": "934226d28754e1a2d1657ff73d1c9e4ad48b3190",
+    "tests/audio/test_playlist_session.py": "8e190469a2149ba04d37da3b3515c3c9616fcc88",
+    "tests/audio/test_production_integrity.py": "df9a2ae107d686a9cb66ee8d97be00d65c83d44b",
+    "tests/audio/test_production.py": "d4db2b25773e6b6202d7c035fbe695df3ea8da38",
+    "tests/audio/test_project_backup.py": "5cf164f9e6a82ec4709216bbe2c4177da93fe4ce",
+    "tests/audio/test_publication_acceptance.py": "ad89435a133eb792d599a03d995d92910d35d138",
+    "tests/audio/test_publication_cleanup.py": "926680854e2a651e79a14bf212e7b361181f2471",
+    "tests/audio/test_publication_fsync.py": "28703b8bf31ddc787f5d754ff14a57740e8d095b",
+    "tests/audio/test_publication.py": "132b0c08a8ceedd8d435f50d52e518e095abaa0b",
+    "tests/audio/test_publish_new_digest.py": "493b1921d783c4ede505ab52ec55b9bbf9c24544",
+    "tests/audio/test_recording_compatibility.py": "76ea4bc7aa518a9b751e020d3041cbf8c6cef5c1",
+    "tests/audio/test_recording_controls.py": "67b6c04d2edd7a66c350418cd969bfd9c83da9db",
+    "tests/audio/test_recording_monitor.py": "3af71dd86231b1fe02f8807363b8fcdefdcf2f75",
+    "tests/audio/test_recording_pause.py": "dbb62dd736fedecab5b3ed6bdebc68bf0db1e08d",
+    "tests/audio/test_recording_process.py": "f0b5711ea14db77cd066d78afa2a77e2319f426b",
+    "tests/audio/test_recording.py": "375720b56cd235b20060c1473690c782f30c247f",
+    "tests/audio/test_retained_playlist.py": "4d30442c7f2889c986a06ea4746d7e197f3ad823",
+    "tests/audio/test_sapi_host_admission.py": "2b19c8d118ba60748096f48b5e447a02c73533cf",
+    "tests/audio/test_studio_controls.py": "61c2c37e76c713798937208812f1458c0852600a",
+    "tests/audio/test_subprocess_environment.py": "51d7ab2d2a635fce6eb53016dccd9953ae43aff3",
+    "tests/audio/test_windows_fsync.py": "ab32d451c3ff6c76f3034ad2bad4dea19b6bbfca",
+    "tests/audio/test_windows_process.py": "1feefefff2168cd59d0bad1581b82c218c875601",
+    "tests/catalog/test_application_metadata_integrity.py": "3a7fc211a96eaac4b7fa675f4e90e432b0f1536e",
+    "tests/catalog/test_bibliography.py": "eb75578f8fb6b575c559c4b7c7ecc7ed59bf9478",
+    "tests/catalog/test_catalog_panel_acceptance.py": "7da7a45c34e217e2f6e2ca7db2234aee9bbc2881",
+    "tests/catalog/test_catalog_reports.py": "405a6fb0c93b44400a8b9b8560603378694de8ec",
+    "tests/catalog/test_epub_metadata.py": "c7ad365ced54c0d43dd213475528f9d93f78a664",
+    "tests/catalog/test_insights_budget.py": "850455b9c9ec061bc3f7da6a27bed02d5cedbe5f",
+    "tests/catalog/test_intake.py": "e05098fb0d9e8a18973ff9738cc01bf633632d54",
+    "tests/catalog/test_membership_atomicity.py": "5c647541d8866ce03ebdc54644cbe7e8cc698f25",
+    "tests/catalog/test_membership.py": "e167b814f13bf07f459336ffe94310d4de65a22a",
+    "tests/catalog/test_metadata_backup_roundtrip.py": "16c650d640122c750125aeb67db9290d4e07698f",
+    "tests/catalog/test_metadata_dialog.py": "47ed1cd6b63ba96183a917db09882bf02ffdae2f",
+    "tests/catalog/test_metadata_preview.py": "dd59b871a5ca3842c14b4ecab3bfbaa6bb58a834",
+    "tests/catalog/test_office_intake.py": "2b86f234f1ada3069afaab06868213d6ffe90f52",
+    "tests/catalog/test_quality.py": "62ec4487bcdd339d81b42a7a04dce37ff2a5d1c5",
+    "tests/catalog/test_read_views_v2_integration.py": "52b200a0dc67d89ffdfd8b019488ffa72d165690",
+    "tests/catalog/test_read_views.py": "21cce0614ef41d8e4223f405424174fb4572bca0",
+    "tests/catalog/test_reference_exchange.py": "501258847e241060d8bb4c0476f8abf1a04a6693",
+    "tests/catalog/test_registration.py": "d9d791b32434bca0fc8087750741a8b54744a8e2",
+    "tests/catalog/test_ris_apply_v4.py": "0c4237a1361317e95c07672c594a7675300cb963",
+    "tests/catalog/test_ris_apply.py": "a9e6d53f6a529e7ef7e493ec82f058110648479c",
+    "tests/catalog/test_ris_preview.py": "9e29df1bdcb84634320ca5600e4da54e113aab6b",
+    "tests/citations/test_anchors.py": "62230cccd3a585c8b9b80e7b6ef7309d0619fcf2",
+    "tests/citations/test_authorized_action.py": "d9ba33d00e0eb340633153d1d6565b3afed5c65f",
+    "tests/citations/test_bibliography_workbench.py": "6b44a472ed08bcfbf4d78db30d4035d7466c8d7d",
+    "tests/citations/test_csl_contexts.py": "b5eaadb910034d91a437602781f8b9bf29ea528a",
+    "tests/citations/test_csl.py": "eab5b324ba623021a7fb20cb47fc22a85164d490",
+    "tests/citations/test_custom_csl.py": "6798ffc3d2326c0aa0f96daaea715b1daabd74c2",
+    "tests/citations/test_custom_workbench.py": "6604224c79139087c380a2ea48b3e3c24429700a",
+    "tests/citations/test_documents.py": "b996126bd92d7989b699f52d7064eada894b0294",
+    "tests/citations/test_finish_label_integrity.py": "7728a0223e7d8f3cf8b9a1d6ccb24f0864959e9d",
+    "tests/citations/test_finish_pdf_authority.py": "25da00df111fa717ce43008f3a71e786ab0943de",
+    "tests/citations/test_finish_pdf_worker.py": "5eb9aafcb73ab55c67fea99b67b0bf34fdef7175",
+    "tests/citations/test_historical.py": "212758add81e2771ff9cbcfc64da0eaa99c9530e",
+    "tests/citations/test_pdf_mapping_contradiction.py": "e49bc6384178854a8a78d9d3b0e9b80bb14b51d2",
+    "tests/citations/test_pdf_review_attestation.py": "e6a8929cd11a17f30f1deb1c544314d0587c23a5",
+    "tests/citations/test_printed_label_attestation.py": "a67225286fad93add3106441f1cb7dfe855d7c8a",
+    "tests/citations/test_regeneration.py": "0f6ae4698c4d908c9d24e07c68611c2c41ee10f4",
+    "tests/citations/test_span_approval_integration.py": "3b80df5b31640da66e72ab3272b5fa49cc879e5c",
+    "tests/citations/test_streamed_text_attestation.py": "d044f474054fb39d0e1db074c317631dcaafde27",
+    "tests/citations/test_text_attestation.py": "775a17f374a0eee44adf68cfb9586a656ee60e89",
+    "tests/citations/test_word_com.py": "29cf039e6b79bd24a0cac3389effa68125c7015f",
+    "tests/conversion/test_calibre_process_ownership.py": "2c5b1f867f4cb867c1cc0eb7f1b4d13d52d3d102",
+    "tests/conversion/test_calibre_selection.py": "4681f495be0407d1cab4d8f42fc81df4c58705eb",
+    "tests/conversion/test_canonical_presentation.py": "43c7deca244c7b484c2ef8b060139140b272314a",
+    "tests/conversion/test_chm_html_recovery.py": "c15efc48983acec69279a55c68d1368783e67a7a",
+    "tests/conversion/test_conversion_ui.py": "033ac21f807632ef20177c4fa18b812e33e44773",
+    "tests/conversion/test_conversion.py": "24d6d8e1009d2fcd3eff729c36d721ef88ba783c",
+    "tests/conversion/test_email_metadata.py": "05e8c53e5be360f9e2cc4efd0feb0000725a6658",
+    "tests/conversion/test_explicit_text_encoding.py": "2114a377ce926df9cfdaf1e3e9c79f81c11574dc",
+    "tests/conversion/test_legacy_adapters_native.py": "1e9485b53f31485105103680a441c5b356f85747",
+    "tests/conversion/test_legacy_adapters.py": "abedb953a2b51c9645b96763153724ac32fb8aaf",
+    "tests/conversion/test_office_native.py": "c3e94b4878bb827059babf1739e3b5b2c35c8fb9",
+    "tests/conversion/test_office_selection.py": "2deaaba308ceccf28ccb6652055cf0d6523ed3a4",
+    "tests/conversion/test_office_stage_races.py": "4f77b1fb7f5ca4d6f392da30133030978f595419",
+    "tests/conversion/test_office_workspace.py": "2c459247ae657ed4ac3cc4d8c3795e4c3fe5bfd6",
+    "tests/conversion/test_selected_adapters_native.py": "7a36325add9bcf8c5bd29258846b83f33037ce4b",
+    "tests/conversion/test_selected_adapters.py": "7e7a3f409be2b256595ea96cf88202b4dbeb577d",
+    "tests/e2e/test_academic_document_export.py": "0d28cab884df5751c45764953c8222e9017b298f",
+    "tests/e2e/test_academic_workflow.py": "b0a44360ea4f3804bb51dee4957b30c65c2994f7",
+    "tests/e2e/test_academic_workflows.py": "35f92816f4320c7526468fed124d40f049abaae6",
+    "tests/e2e/test_advanced_research_search.py": "cb074a2b95e4aa65152c2f313d6f31bacb42e04b",
+    "tests/e2e/test_application.py": "e390fd526c31e8ddd5fa088f1fc43fdc8d661ac5",
+    "tests/e2e/test_audio_batch_cli.py": "53babf85b4cfca2afe4d6b9838a565dfaf8c3749",
+    "tests/e2e/test_audio_cli_resources.py": "4aee2aa513f4db6771298945be93e8fe51ec680d",
+    "tests/e2e/test_audio_cli.py": "db9b49dadd93f6128f26704db2a47636f59e954a",
+    "tests/e2e/test_book_duration_cli.py": "dea0d4674b32ff00baa6c9789f1a4c513a1277a9",
+    "tests/e2e/test_canonical_core_integration.py": "9b212d899b03e3968631e810e8c1373b47252a5e",
+    "tests/e2e/test_catalog_insights_workflow.py": "33de64fdfd1de8c805a2f1dec88489b2f23523d3",
+    "tests/e2e/test_catalog_tools.py": "7e8401918ee12671549f46dbe2cf0c3faa172cff",
+    "tests/e2e/test_current_topic_scope.py": "71b71223f17c51c2b08f11c92b8841cde9445ec0",
+    "tests/e2e/test_data_directory_containment.py": "6baa15e9e13f95fa610a3e581be7c2707e6f6870",
+    "tests/e2e/test_desktop_preferences.py": "989957e878f6d90c4d0ba3798d9606a3c8d8282f",
+    "tests/e2e/test_epub_import.py": "e788c2dabcb94488c9c5f52190dfee447cf9e486",
+    "tests/e2e/test_epub_library.py": "334e28f83e3428a40e532bab70c999a978683062",
+    "tests/e2e/test_epub_reading_desk.py": "d4e6a37a6415d52eea85d4a49b3d2ad74c2660b5",
+    "tests/e2e/test_export_destination.py": "8e4b1cb7d914d491d440dee5f3340439f13dc1c6",
+    "tests/e2e/test_extended_document_workflows.py": "1e74957ac863b86d97b69243a102607aee45ab7e",
+    "tests/e2e/test_google_translation_gateway.py": "5f2d1a494bcc22cbecf3f490b1c70205d263340c",
+    "tests/e2e/test_google_translation_v3.py": "41a491f7ec6a096c9347a6ea80e198d6a6cc69b6",
+    "tests/e2e/test_import_batches_ocr.py": "22b421b7ff5158f2352fa9ea8b6ac6d7e15eeccb",
+    "tests/e2e/test_import_batches.py": "5116c224707ecc089342af5a0242ab5bf8c6ec92",
+    "tests/e2e/test_import_files_cancellation.py": "423143a9a994d35839ac6342e57f525f11ff3984",
+    "tests/e2e/test_import_progress.py": "bf0205c766e9172dfbd660bd372feb8a53b3e2f0",
+    "tests/e2e/test_import_scan_continuation.py": "6fe53082a8f4edb7dbd053680319d0eb3d31ee29",
+    "tests/e2e/test_import_scan_pages.py": "16044aebf4c20a1cd311d652bc87297e6657e78b",
+    "tests/e2e/test_import_worker_publication.py": "014e57e729ff9d3cf00c158cabc699baa5804feb",
+    "tests/e2e/test_import_worker.py": "d36e31add67d749785b055d2a63141e2362a2c7b",
+    "tests/e2e/test_large_import_cli.py": "0e4d85641f3aa0e85cf0b2a53d5d381be4455eb3",
+    "tests/e2e/test_large_pdf_original.py": "3331990d4ab2502b27e9ba84be5a2a0913714546",
+    "tests/e2e/test_large_pdf_scan_continuation.py": "5498c73a2302e88d53b8c160a4b3ab1452df50f8",
+    "tests/e2e/test_large_source_fixture.py": "dbd6b7ef0d28353c68b36aba59cba4665111ac4f",
+    "tests/e2e/test_managed_ocr_import.py": "ef6525077b15009a89d38542032b201d8491b198",
+    "tests/e2e/test_nested_search_clock_budget.py": "e6091c36220fdf4e03c581e4baafe8a0739a583a",
+    "tests/e2e/test_notebook_research_workflow.py": "99cc51378f084d99578a113084c03a9e2d486ff5",
+    "tests/e2e/test_offline_startup.py": "b5c2151bda9c2904b93c47582b6a481ed00d53a8",
+    "tests/e2e/test_operations_cli.py": "37376fa60a18324ab7419d9ddb106adfdbf81a2d",
+    "tests/e2e/test_pdf_review_cancellation.py": "f84cbbb05870c47c423b5725e22230125a1920d4",
+    "tests/e2e/test_provider_credential_echo.py": "0475fa6ee2f380f42e893db291d8a0f9fcb1fe08",
+    "tests/e2e/test_provider_gateway.py": "fa97e9d11f051c20ebea0b0c8fab3145f77ec31d",
+    "tests/e2e/test_provider_ledger_lifetime.py": "5f57b6ddbb1f93255c60944e50beb455735bf5d9",
+    "tests/e2e/test_provider_profile_import.py": "b6a5d0201f4e5c2797422d68444d2bbe622566b3",
+    "tests/e2e/test_provider_transport_boundaries.py": "1bb6498f33ef028a11b8063f596b7ef04343ee88",
+    "tests/e2e/test_provider_transport_contract.py": "54a84a01318988a1cd4ae5acbe08079473daaa97",
+    "tests/e2e/test_research_search_cli.py": "b0f9105613aa76fdf3c6f80a7111fc58255a1421",
+    "tests/e2e/test_research_workflow_roundtrip.py": "af3378f4d63babdb66a924b9a083ac6fa1f7c980",
+    "tests/e2e/test_research_workflows.py": "43b84ee1940fe197c68120d56133d06ea17bffac",
+    "tests/e2e/test_result_presentation.py": "37e23ff169a18ab179d926c049436f54574582ac",
+    "tests/e2e/test_retained_source_search_integrity.py": "e76900b55329bc139e0f9fe478627877df8cd2dd",
+    "tests/e2e/test_search_continuation.py": "d17382ffa71be557a74e7be0d7db5d89ee01ecdf",
+    "tests/e2e/test_search_deadline.py": "6fda997aa70b5aedf4f9eb6e96ab0ef4c6482cb6",
+    "tests/e2e/test_search_operation_budget.py": "fc7ad34267d4346cf0f11e8c7b51f2585db5af51",
+    "tests/e2e/test_search_pages_cli.py": "4047bdcaf3646e1d1e69e29fe8a0cf5fc7c331da",
+    "tests/e2e/test_semantic_fallback_status.py": "751b4f59d53fb6fbcd03ccd4f58674f6ebc4f720",
+    "tests/e2e/test_semantic_runtime.py": "a70152aa69a6240033e22843078ffe542de93eb9",
+    "tests/e2e/test_source_file.py": "102fabc29155d05800f95d305570dcb766aed601",
+    "tests/e2e/test_streamed_import_cli.py": "e64c4610595fb347c490325d59037e6d83897dd4",
+    "tests/e2e/test_streamed_source_import.py": "132fd6d8d7917cfbca5fc7bc86c2f0a74db05582",
+    "tests/extract/test_clipping_visibility.py": "6f697bca14f5c026b27323868f080c7f4d6a26d8",
+    "tests/extract/test_document_formats_text.py": "9996293df2432b1cc81eb3bc29de668e5830caa4",
+    "tests/extract/test_document_formats_xml.py": "c7328eb9c810e179bd6b9fa9759d1a48fd2767ae",
+    "tests/extract/test_docx_hidden_styles.py": "46d3a4986af99c97e1566da18c180beb4eaf9244",
+    "tests/extract/test_docx_omitted_content.py": "85bfd111e40d6afa8e315da4e8bf5d26d84fd076",
+    "tests/extract/test_docx_ordered.py": "f27d889db99ff73ff656a3bdc7ea34d8b2edd216",
+    "tests/extract/test_epub_navigation.py": "086364870fdaf0be74fbc9027c903479da087d47",
+    "tests/extract/test_epub_ordered.py": "4b2a7d326a42b0d8f66add7a069a62aca0336d85",
+    "tests/extract/test_ingest_no_loss.py": "c32d022533d90929bc45cde02b0ab37357154c76",
+    "tests/extract/test_managed_ocr.py": "851971db09b05333bab2f471702197938022eee4",
+    "tests/extract/test_model_pack_manifest_identity.py": "8b0e6495fd066ce23262365753d7ac529cd9b376",
+    "tests/extract/test_ocr_evidence_fidelity.py": "1d18912cc4e0bcd4e692d2450748ce9c11ca03df",
+    "tests/extract/test_ocr_languages.py": "8ee3727c5a5fb76e29885278b8008dfd31f86a87",
+    "tests/extract/test_ocr_model_catalog.py": "fa51924e3cf36adbb46a6b78ee465bcd3969195a",
+    "tests/extract/test_ocr_model_cli.py": "d7e696bb932b00f1b754c1aa60606eb68661b620",
+    "tests/extract/test_ocr_model_ids.py": "c50487506e17b5d5071ee6e335d978f0c96b3587",
+    "tests/extract/test_ocr_model_store.py": "d1db430a5798cf869feafb8fc517e01367f56424",
+    "tests/extract/test_ocr_orientation_bridge.py": "c3b57d0a727a18e4f98c7b4c47587a13fb2c83e2",
+    "tests/extract/test_ocr_pack_path_binding.py": "edb676f58fa31fc61340708ea4f980b6475c0aeb",
+    "tests/extract/test_ocr_packs.py": "b4264d87cefc74f8ef06ee78814157b01ba622c7",
+    "tests/extract/test_ocr_profile_union.py": "e236f45f562d0ffae410f69964ad215ee01797d0",
+    "tests/extract/test_ocr_runtime.py": "18b3225e588f081529be4f13c1d88323d03bf502",
+    "tests/extract/test_odf_print_layout.py": "3c3faa6a0eb043f8478752e2a373ef0923ed103a",
+    "tests/extract/test_orientation.py": "78cc4cf5c2f26dfb0360f123a10ad9ca900e8030",
+    "tests/extract/test_page_ocr.py": "65a3e2a7772b4fada5cc62d89c8703367dc0c0b4",
+    "tests/extract/test_page_visibility.py": "06d63601a6e28c67738938f624d1aa4c5f3f9014",
+    "tests/extract/test_partial_visibility.py": "1fa35d95b8b2485231175304c78542e4f8e993f3",
+    "tests/extract/test_pinned_osd.py": "30e7755a820be0628f1e07b461b782f43f7d1bc4",
+    "tests/extract/test_pinned_tessdata.py": "1a198e794d8a108028872e4fdc57200009002d8a",
+    "tests/extract/test_runtime_identity.py": "0966e46b65db3bbac9e5f28db2760a1dca4c5a11",
+    "tests/extract/test_visibility_delta.py": "46c53806da3ae19d79e4281a140ad8765c1f80f6",
+    "tests/ingest/test_application_atomic_docx_gate.py": "f5331953d238476301316e8bb9d2efff3554ec40",
+    "tests/ingest/test_application_atomic_gate.py": "477093d586ec83f6bddee09530b139d1d77d6d26",
+    "tests/ingest/test_asset_copy.py": "764d85f65791549abb4da72fffb903b13ecba86b",
+    "tests/ingest/test_batch_scan.py": "3e6077556541e0cf8234fbb909c936c321b7345f",
+    "tests/ingest/test_bundle.py": "7293ae86c047a0a2190beae92e4cb94f11d7de3b",
+    "tests/ingest/test_canonical_publication_binding.py": "41cf0d5e308f0b53eccb41d268683f9ce7d35976",
+    "tests/ingest/test_canonical_worker_backup.py": "15393dee1c9064b3220c96d7ff7bc37f5c9d789c",
+    "tests/ingest/test_catalog_asset_copy.py": "8b8f469cefed009fcd5798eaf528aaab0d791eeb",
+    "tests/ingest/test_guarded_roundtrip.py": "d8b190ee49e042a65f9cfb5258af2a3bf8ba9ae3",
+    "tests/ingest/test_import_metadata_shape.py": "09c7c790ab07beb90f3300b27ff58193c0ff7e30",
+    "tests/ingest/test_import_publication_point.py": "8cdbbd19ec125fa1256262d4a1d70cb814b2cb1b",
+    "tests/ingest/test_import_replay_identity.py": "724445325865adc020416552b877d895e95a7107",
+    "tests/ingest/test_import_roundtrip.py": "80e06ae55c7883740f09f5bd1e9d4f80c504a136",
+    "tests/ingest/test_large_source_profiles.py": "6c757e83a84f059834db82864621ca67d75ed661",
+    "tests/ingest/test_pipeline.py": "11e68408f08dd08ad3cc961487354040155b10f5",
+    "tests/ingest/test_publication_config_compatibility.py": "98af00ca60b6d2bbbdbfc4d1ba7a027e8f5a07b1",
+    "tests/ingest/test_request_cleanup.py": "ada1c37c21a18cbbe7ea28b638d077243171f9d7",
+    "tests/ingest/test_restore.py": "0e950bfd2c746d1bd6974bf026ac2c3decc00bbd",
+    "tests/ingest/test_retained_assets_recovery.py": "a3faf4702b45ea2986c2fc0ee429677d8434f7d0",
+    "tests/ingest/test_retained_assets.py": "edd45add5f532d08788b4c799695a47556ea7bce",
+    "tests/ingest/test_scan_continuation.py": "b3cc6b515f46eb84b35de0c6c106c3d3b477a284",
+    "tests/ingest/test_scan_pagination.py": "fd98ce38ea8db8dfe4a79db7fd09b6c6e04763f3",
+    "tests/ingest/test_source_profile_compatibility.py": "43d4513762aae1e30e5eef5c1505b8c1053269d6",
+    "tests/ingest/test_streamed_ingest.py": "28eac1dc89d1066d9829f26ccbb8efa1c49947b1",
+    "tests/ingest/test_streamed_text.py": "758c1d87d6db0aec96da6046e0833f8dbbd6757a",
+    "tests/ingest/test_streaming_pdf.py": "7a5b7e8f4ea740cbe2a76716d48de85953771856",
+    "tests/ingest/test_terminal_replay_registration.py": "47e7e039ebdf8bcc32661b2e14d11944695057b8",
+    "tests/ingest/test_txt_replay_registration.py": "9a11a8d7375aebd320ac75ccddc4a0264f3e6ca5",
+    "tests/ingest/test_worker_isolated_launch.py": "ccca34153d9acafcc12725be7ed9c7e57237cea0",
+    "tests/ingest/test_worker_owned_family.py": "94374bd193fcf07e48464d37518c861698dbed8e",
+    "tests/ingest/test_worker_process_ownership.py": "42c373ab77a617dfd2651a3ebf7c166cd69ee727",
+    "tests/ingest/test_worker_publication_boundary.py": "21b9d3afd915f75d6bc11a2f8ae5ce33cf63be85",
+    "tests/ingest/test_writer_guard.py": "25b6e886aaf7007d2e860a32ce41d9da54cc7bad",
+    "tests/language_qualification/test_catalog.py": "df1151479d9e5e81178d04f0e4cac02dea210141",
+    "tests/language_qualification/test_ui.py": "11364b15ab8b24a8c07cd75729c2620c3239a23c",
+    "tests/loopback/test_local_planning.py": "052f67e286ad8fd6eef5ca3274575dd6c177e9ab",
+    "tests/loopback/test_translation_local_adapter.py": "d44312f3a8d4b63b25556c882e22def61c8c03d0",
+    "tests/operations/test_audio_batch_facade.py": "3a583c02f2c9486ce224ac5e41f3fc737e0ad721",
+    "tests/operations/test_facade.py": "550f52eab25d1a5c7590b772350f3dfe425073aa",
+    "tests/operations/test_heavy_admission.py": "dadbf7a51e5ad40b8f1dafe15c8a35ed365023fd",
+    "tests/operations/test_policy.py": "e5d9f6d58231496b1f3bdc6218ce38b9d1e436fc",
+    "tests/operations/test_portable_policy_location.py": "8b1ce0d7f605dc7935ab78141ed319aa9f25fe37",
+    "tests/operations/test_resource_fork.py": "fee8afbe640e7528244d1c822e6069c347ada142",
+    "tests/operations/test_resources.py": "1a3727191a87c623ab45ead7710ebd315636f20f",
+    "tests/operations/test_state.py": "af10085a69c699d58b750cadc80c8c7a575caa06",
+    "tests/operations/test_transcription_admission.py": "08414f285f9ea1ebe6a170a3cf069beb44bdcfc8",
+    "tests/packaging/test_app_slot_installer.py": "08cfef41fdb75bacf119076b1c52a16ae8090aee",
+    "tests/packaging/test_audio_acquisition.py": "813e69f6a09a37cace07c485289a377a97c2dfaa",
+    "tests/packaging/test_audio_bundle.py": "cc7001af3cc02fca0ecd6a48ae8c0018459ebb19",
+    "tests/packaging/test_ci_check.py": "83fe1bc4fd7f96b12084effbd5bf33f819734efa",
+    "tests/packaging/test_component_notices.py": "c9fc979e5161ec4bf390229c3eeba758aeaa3815",
+    "tests/packaging/test_delivery_archive.py": "8c4bd6e6ccd505914411f35eef0f68d5af6dfa5c",
+    "tests/packaging/test_install_bytecode.py": "a5d9b2c775905968d24ccac4682c469f8d3bb43c",
+    "tests/packaging/test_installation_lease.py": "e6826f8c24d81816f191d56acc64339472f61fab",
+    "tests/packaging/test_integrated_profile.py": "afa289d51afce01b55b39dba4bb95fa146076636",
+    "tests/packaging/test_library_corpus_benchmark.py": "80b2261523153ee2add868c53eb8848953d7c65a",
+    "tests/packaging/test_local_audio_download.py": "dff54f38cc93f612e451a52aa7cad5cdadbcc71a",
+    "tests/packaging/test_local_audio_setup_source_lock.py": "5afe094a97402df31746cf37e11e0404341c2cef",
+    "tests/packaging/test_local_audio_setup.py": "9369df27f0279150ceb6a43ae0db14d59b199614",
+    "tests/packaging/test_managed_launch_boundary.py": "964388e7360848dc20e339e34ad46c19da13a7e4",
+    "tests/packaging/test_managed_update_native_policy.py": "02f7bca4682a64a2eaa4c9095982a65c6d5ea908",
+    "tests/packaging/test_model_bundle.py": "3def3e7e0b4b6a8ff451c6c1b11e25a9a2bea40e",
+    "tests/packaging/test_native_checks_manifest.py": "05e2c92925d9df1002bd6cbd4786d887b34af5b7",
+    "tests/packaging/test_native_checks.py": "58266a759af90ee862d399dfd8e4284034dd3a74",
+    "tests/packaging/test_native_integration.py": "2094a35a247256a1f3b3eb45f6bb5be050fb0c5d",
+    "tests/packaging/test_native_launcher_bundle.py": "6366ddad5df3ba9b4f3622476e8915da81f90a59",
+    "tests/packaging/test_native_launcher.py": "2695907d489777c8386a774d9cba7704c5e51d25",
+    "tests/packaging/test_native_runtime.py": "654d56141e63d05627e43662131cda77b51db9a5",
+    "tests/packaging/test_offline_pdf_smoke.py": "83b0dc0fcc58a3d9656a8f5627cd3711699906bf",
+    "tests/packaging/test_offline_runtime_policy.py": "d9c5dcead80ffcef6ef7a439b743889be01e9cd6",
+    "tests/packaging/test_prepare_windows_ocr.py": "22a679ce9d86128a9daafedc3b336f11f4a0e0c3",
+    "tests/packaging/test_runtime_layout.py": "3c30721d254b333570899c0b7b22807cb8c2c9a8",
+    "tests/packaging/test_source_wheel.py": "6a6c3886e49f08c15a3979d609e133f75877a8e2",
+    "tests/packaging/test_standard_installer.py": "2010ed1aa2003e41643fdfa5d78c3bc85ec65875",
+    "tests/packaging/test_standard_library_qualification.py": "82558c4b06a6699daf767a427752648f92d383e3",
+    "tests/packaging/test_windows_bundle.py": "56929f9929d89bbaee6bca968d2b57c084c40292",
+    "tests/packaging/test_windows_ocr_bundle.py": "2f8908399ce972f2b846a5c3fcd201007f8cbb7a",
+    "tests/packaging/test_windows_wheelhouse.py": "8e66db65c76eed9bd05989f028276a5c2bc346ad",
+    "tests/packaging/test_word_profile.py": "4d672ef6f40b4c1fd0e61a321190589858fa43bb",
+    "tests/reader/test_academic_documents.py": "0bcf74f53cdad98d719c384218938110117c2e1a",
+    "tests/reader/test_anchored_export.py": "0066c2465fd373402312c8638e8540e383e70e90",
+    "tests/reader/test_appearance.py": "9ed3f9d5d702ef56e33387f84c7aae01c54834ec",
+    "tests/reader/test_bibliographic_locators.py": "8cf2b75e6fff91e39884615e4c0f5ebae4ccf335",
+    "tests/reader/test_binary_file_export.py": "86007a1658fe98c6a9161be4a3e092fce38ba73d",
+    "tests/reader/test_book_source.py": "a837676af74c95cc2ba77eda004bc7fb87278468",
+    "tests/reader/test_context.py": "ea4b636af2c7104c42992acf80486d9a5b3710bb",
+    "tests/reader/test_ebook_contents.py": "5b8ed45b74daa768ddf6ccee71d14c3f8c0764ca",
+    "tests/reader/test_ebook_reader.py": "1f9e8be4bd03dfc15b55e4d76858d0e29f8f4e84",
+    "tests/reader/test_evidence_export.py": "2c2edd02d07f87c10746d9e934edacbde54f9c9d",
+    "tests/reader/test_export_change_time.py": "bc2c0117a47d5bb73521fc4777c32888ada08179",
+    "tests/reader/test_export_no_clobber.py": "1452984a101ebe83e2b231cc2a8ebccd1c2cb7da",
+    "tests/reader/test_export_publication_boundary.py": "db2dceee443248f8374766ea730057fc9a1eff61",
+    "tests/reader/test_export_reconciliation.py": "68428dc9279a0486c2a30208081116f8513d380b",
+    "tests/reader/test_file_export.py": "19624469ef38a1879480268649924d8845e39017",
+    "tests/reader/test_finish_export_formats.py": "3c228c0b91829ade3f87ec4d8c0579e3e267fe17",
+    "tests/reader/test_historical_reader_integration.py": "8ddeba0ee9625dc3fe394810fc7f8a391e564b10",
+    "tests/reader/test_legacy_reader_session.py": "adcdcb1650d660a3da6130fb397cf6d7778afc34",
+    "tests/reader/test_legacy_reading_import.py": "b322b6b6c9334e7875d77d2efb60f3f9431d535e",
+    "tests/reader/test_literature_matrix.py": "00f9bca5b4edc8fa5df4e5bf6ec5a849048acd0b",
+    "tests/reader/test_live_playback_controls.py": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+    "tests/reader/test_live_playback_ffmpeg.py": "ce0603ee00465ec1acc370dd9b634e2aa98cbb7f",
+    "tests/reader/test_live_playback.py": "a774822b8b21e2ba06a15e2a3a62f5710e9f3663",
+    "tests/reader/test_live_speech.py": "2a8ca3c7cd0ac4a5a45ab42919d4bf306c181681",
+    "tests/reader/test_media_overlay.py": "54cce53d9378c491413ef40c6e44d436ca4ac949",
+    "tests/reader/test_narration_text.py": "9f41e3453b0776d95a2f4913860f5478acabaa69",
+    "tests/reader/test_narration.py": "0aac2a70353f891031e0a6ff5a79b753a75462ea",
+    "tests/reader/test_outline_export.py": "b8f4c45b2ef87449a61a2a0c1faa3b0ba925cd60",
+    "tests/reader/test_pacing.py": "dde4a982b3c5e697ec0b3b6c56d9343c51fa6511",
+    "tests/reader/test_publication_state.py": "b1b298095e3c6da25f1b26fbabbb86a1f46c33b6",
+    "tests/reader/test_query_manager.py": "87029250d09c5f4c1f6ace0d5ad76f8b6cacd159",
+    "tests/reader/test_reading_desk.py": "5b3e39af5a892f049f27f40685fc3bbc46af411a",
+    "tests/reader/test_reading_preparation.py": "b9416af2680c6d602060927e4b7fab6e21c4b998",
+    "tests/reader/test_reading_state.py": "21a233670e6d4152b526b0564e84aa61e3e686ac",
+    "tests/reader/test_recorded_playback_controls.py": "778b89e0177b2f9bd3a1ca0a6c7cfe7d81bbb797",
+    "tests/reader/test_saved_evidence.py": "e166b5207e0cbfc7b8cb5b52533502737273657d",
+    "tests/reader/test_saved_span_compatibility.py": "12ed41cf62293dcea68c98f8e7266951a698b0b0",
+    "tests/reader/test_saved_topic_query.py": "4fbd6138de134fec0fdbbf48c227b5d279ecffe6",
+    "tests/reader/test_scoped_pronunciation.py": "fe5c1cf6d82208e06e4d25c453b7be1354be7732",
+    "tests/reader/test_span_snapshot.py": "35352ecf6cd2b8be4c122c171dc0f7f52a86a475",
+    "tests/reader/test_speech_normalization.py": "f634c7beeadb37ed1ac6cc9a3f61d319cfb8cae2",
+    "tests/reader/test_speech_punctuation.py": "8ec43849be317a938e75ef62ed8c636b193fd295",
+    "tests/reader/test_streamed_source_view.py": "e84ae3610bbefc96fcf43f30d264b0a4ac810535",
+    "tests/reader/test_topic_literature_matrix.py": "fc2a595924c0ce76ac408912084b270d6437f732",
+    "tests/reader/test_topic_search_runtime.py": "db79cdc3d7a00e0ef6606f1ff5e501e0b39b5003",
+    "tests/reader/test_topic_search.py": "5983e6aa6155d543bc501aafb26fac4880676ac1",
+    "tests/reader/test_topic_tree.py": "0244c46e53b4010236de95ada18edd2e4e27c54c",
+    "tests/research/test_academic_library.py": "d2dd57fc804dfd64761f186afdafbab6ba9e4800",
+    "tests/research/test_bibtex_import.py": "354c27381ed40cefbc43d755f69661c1bbaeb3a8",
+    "tests/research/test_csl_author_boundaries.py": "929ff2c487a2a3d92a6c8cbc4320daeeba2bcd98",
+    "tests/research/test_notebook_search.py": "9f1c816d50ce5042edfa1fafb5ee4a618fd94466",
+    "tests/research/test_outline_export.py": "c76c8fb3499c629c4efa215cf1ff224e428a0fb0",
+    "tests/research/test_review_matrix.py": "f6f6d2b5db54bbd322f069ba946d6a9d672073a1",
+    "tests/search/test_advanced_search.py": "a02add7a9d0cac9e33d4752e0ca86deea6a3ea74",
+    "tests/search/test_capacity_query_shapes.py": "b58fed1a407b1c4b702dab924e26ce328ca834c3",
+    "tests/search/test_federated_epub.py": "4ac3d1dd68e0b00a0720272c2fe8222bfc99afac",
+    "tests/search/test_federated_independent.py": "5dfb7b38492a6d5a7b55a17c5a7d5431cd9041ee",
+    "tests/search/test_federated_pagination.py": "d9b5246c572fb4230db2d102bc6940a9473a916c",
+    "tests/search/test_federated.py": "0f87fece338e9246ad4918677fbc2ddf9badabc7",
+    "tests/search/test_hybrid_clock_budget.py": "cb2a4e5cb627bfe7186d821a57b0fc8d1fe2095f",
+    "tests/search/test_literal_catalog_api.py": "cf354754a36fce876258c5dd4392682cc54cb93b",
+    "tests/search/test_literal_filter.py": "28aa6dc1d52826164c8ef2a345dfb2ac5d99ed00",
+    "tests/search/test_literal_integrity.py": "d4369630452009bc9e08efacaea2208b3b178e65",
+    "tests/search/test_literal_long_source.py": "9845f6b0de1f4349dcb321013e5b312f6aef11b0",
+    "tests/search/test_literal_readonly.py": "545665899e3d70acc70912ad4e15619b7fb67896",
+    "tests/search/test_literal_scoped.py": "063290714c8a3efb0e685c81a89cccfbe6008316",
+    "tests/search/test_literal_unicode_memory.py": "611409d816da765f753c9a1f50f793cddfbdaaa6",
+    "tests/search/test_literal_v2_composition.py": "2d0329d5abebedf70fd07fcb03dfa5a3a9aef93e",
+    "tests/search/test_search_pagination.py": "1c2ed8c803c0f6fe8f5dcce87dc9a559a2907c3a",
+    "tests/search/test_semantic_cache_boundary.py": "be38323b642ee8e6c2bdb367e80514cd8a82f546",
+    "tests/search/test_semantic_cache.py": "b06a86e2cf62dfd4c30f121811be5530a3e07aaf",
+    "tests/search/test_semantic_window_page_ranking.py": "0b3a81d9678faae735ef973b7d651144bb2c8f54",
+    "tests/search/test_source_pagination.py": "83d12a36cefcbfe2fc86b3ca28bc88c0fbe5a69b",
+    "tests/search/test_thematic_active_locator.py": "3d4f01d4cd267fa57c294439cdacb39927fd8d6d",
+    "tests/search/test_thematic_baseline.py": "f1a896be5028eee953e1aaea963ad5278de86b25",
+    "tests/search/test_thematic_budget.py": "da2b7429c25fc68ac267da3d0704b0c188d422a9",
+    "tests/search/test_thematic_catalog_handoff.py": "de9e75b3510c22e8bc5d88b5e072e3795a2d3c71",
+    "tests/search/test_thematic_colon_queries.py": "082dccca4d731e37fe34cecb9887e82a56c8e404",
+    "tests/search/test_thematic_hybrid_fusion.py": "999bea45aaf400c4c60df3d84509db8680819b2c",
+    "tests/search/test_thematic_hybrid_handoff.py": "e4836c77c7e345ec8029d0bd39ed2dc8d0d0d600",
+    "tests/search/test_thematic_onnx_probe.py": "0d56a6b12bc5d0680ceea2073b75465d9301cee2",
+    "tests/search/test_thematic_semantic_windows.py": "589dc2173355c5497cd9f6ae2e51d2ad05198c33",
+    "tests/search/test_thematic_unicode.py": "8c502ea8df8d4ebf130e0a7562bc30e20cb06430",
+    "tests/search/test_thematic_work_diversity.py": "aaddafd05c31990ec28870a87fa751244ba9c341",
+    "tests/security/test_anchor_locking.py": "61e5f14e76c3dc3c1db7b947feb52f84243a3cbf",
+    "tests/security/test_audio_admission.py": "7ba52497ea64c45196706b30fd84a6323138d73c",
+    "tests/security/test_audio_batch_admission.py": "98f63fafb5f401ba9c539e9755d32935e607b029",
+    "tests/security/test_canonical_boundary.py": "bcf6ddb64bdae888146ff147c8322d1d05969a9d",
+    "tests/security/test_controller.py": "e93c1ad3de13be2e9c9bfaf12fd527648eb4b238",
+    "tests/security/test_current_host_adoption.py": "acb2adaae7ef43a460d84f13536ee8ac1b880d61",
+    "tests/security/test_domain_admission.py": "972fdfab85fddb4251602e315728f07c521b3cba",
+    "tests/security/test_entitlements.py": "986693550663515d5af28c4ebe353e9847aaa4a0",
+    "tests/security/test_idle_renewal.py": "dd20915259458eac119a9384ee5d610daec2275a",
+    "tests/security/test_independent_review_boundaries.py": "0b2a6b987947d7c9b43de8af03082cc69c1084e3",
+    "tests/security/test_installation.py": "a72943f6a66f30e56aa3e3bced879ca9aed5bc0d",
+    "tests/security/test_live_reading_admission.py": "ece3dbd49539e227c77752b7adebe68993f3bcf0",
+    "tests/security/test_managed_installation.py": "1f1249e137b1d7e349adf3f8e0ed497fda0ad9e7",
+    "tests/security/test_managed_registration.py": "1ef87a2afe3f8e20e4d8fb0b8fa34d64b295d622",
+    "tests/security/test_publication_integrity.py": "02da89539b5a134d20ac4ed25bdb07131287a45a",
+    "tests/security/test_refresh.py": "46b21fa8e6955c08fe7646ae1f4f0bc9cdf4771b",
+    "tests/security/test_standard_health.py": "4b2f6b22bd31f8bdcc24d0f3cb17c124ee3a2533",
+    "tests/security/test_standard_system_helper.py": "66cefd61be3a8f7c23a78a42354a7833abf9a0a1",
+    "tests/security/test_standard_update.py": "d050c44ae86d1812b231f1c6874469480ae68eaf",
+    "tests/security/test_update_polling.py": "89ed6010c07a852a67bb66a15641352a09586a43",
+    "tests/security/test_updates.py": "82c11347dcafbd650d862a3eaeb4648947b38f96",
+    "tests/security/test_windows_vault.py": "c148d2083befe73821ee2b41f71c1b29ed36ae23",
+    "tests/spelling/test_component.py": "e46012b79410e5c17ca7f6e882b259da9ea36a5e",
+    "tests/spelling/test_handlers.py": "91a2dfd948d87e35a94f75d38994ff8545698bc7",
+    "tests/spelling/test_reader_hook.py": "40580716fe247cb62968a9662bb2c5f52f2c0744",
+    "tests/spelling/test_session.py": "1f03be38576b917f7304e142d8ad7a53b340cc5f",
+    "tests/spelling/test_spellcheck.py": "d89668f669cd23a6f807283d5ade87ce009662d3",
+    "tests/storage/test_academic_migration.py": "f3cce4b0f3791b37e41a81ea01d721cbdc3873b7",
+    "tests/storage/test_atomic_state_publication.py": "a37e4c377f5baa5c85d16ad9ea8912d695089451",
+    "tests/storage/test_atomic_v2.py": "e28595a819652bbd2531b3a46ce0b85ddcf6a52d",
+    "tests/storage/test_audio_batch_backup.py": "e903be9451a88987742408974b255a51e7ef5b51",
+    "tests/storage/test_backup_assistant_state.py": "e871a055158a3f7173cf93905dcc90735717203f",
+    "tests/storage/test_backup_boundary.py": "896613d3d73ba46cfb3df571dbd0501236f84689",
+    "tests/storage/test_backup_content_revalidation.py": "9142efbc990c4f806d0a69ec390b1c38e99fe4f1",
+    "tests/storage/test_backup_pending_integration.py": "6cbce099df2ab71b88255660758188a963fe9e6c",
+    "tests/storage/test_backup_productivity_state.py": "8ef21521aa79a9b725f21d050de9802608f019a6",
+    "tests/storage/test_backup_reading_state.py": "53a6f2551aff20ec2e949f843f3c28130b3ceb50",
+    "tests/storage/test_backup_recovery_and_verify.py": "f6859783e00f38f2e2f4b1a605b6559fb1accb01",
+    "tests/storage/test_backup_repository.py": "ff548ba71de886c4bc4cfd5d53792556e1f99950",
+    "tests/storage/test_backup_schema_identity.py": "3d4627fa6495bb99ad79034d54288c889c3a0283",
+    "tests/storage/test_backup_source_binding_review.py": "323e03b6dfbdf6ae32712db2d079f086a343b37b",
+    "tests/storage/test_backup_unified_audio.py": "78ba167e65ae6c8a87bfa164aca2826910de7470",
+    "tests/storage/test_backup_v3_compatibility.py": "30d80a244b319f4098e1bbe360c1ce455f2f1c34",
+    "tests/storage/test_book_audio_backup.py": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
+    "tests/storage/test_book_duration_backup.py": "c9cbf6e4511bd454ff547f6648d5626059212906",
+    "tests/storage/test_canonical_common_backup.py": "eb9d8e6d5ea5e6af7cf87a56284679b8f8db395d",
+    "tests/storage/test_catalog_composition.py": "c627543505addb5cfba418d21fbe4a71c8bac1c5",
+    "tests/storage/test_complete_pending_backup.py": "dc7d6a9d955e4a5116a3916966bd1ab5bae45359",
+    "tests/storage/test_crash_backup.py": "1e61da6457677758a5dffd365fb577b58ada96a3",
+    "tests/storage/test_evidence_drafts.py": "6478be38517786c48e56ab7865a18eacea88b253",
+    "tests/storage/test_finish_workspace_integrity.py": "dc53e19d8bc70e6ebc5c0f8ef4e88a84df108c66",
+    "tests/storage/test_historical_asr_cache_policy.py": "b69e4023b9535ea5a8ae49d68f88f4ab63267777",
+    "tests/storage/test_incremental_backup_cli.py": "96151c05c0dd31bd7ee82c365b570d1ab3439b92",
+    "tests/storage/test_incremental_backup.py": "e3fac89bc3bf6cbba223cc5600ba7db292c0470b",
+    "tests/storage/test_keyboard_preferences.py": "a2b12f19dc58974ce56d70d8262ac077ba1ce3d0",
+    "tests/storage/test_large_source_backup.py": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43",
+    "tests/storage/test_legacy_playlist_acceptance.py": "68c5bf5810760abaaadae1f905fd085e23f8e1be",
+    "tests/storage/test_legacy_playlist_backup.py": "c9e14c8f92993ccb6e030606c8f7918be77d216a",
+    "tests/storage/test_legacy_reader_session_backup.py": "11112a1b5a811302ff71af5a1db437cac4976cab",
+    "tests/storage/test_legacy_reading_backup.py": "5a3d0811e9b7e8b68892ead7fd59d8ea5eceff6d",
+    "tests/storage/test_legacy_state_portability.py": "3a7670435a71d425f2720855ea3b04dfeaa4a9f0",
+    "tests/storage/test_legacy_transcription_compatibility.py": "b9cd28eb84eaaeb11aa5cd58440cf48482d7ae17",
+    "tests/storage/test_legacy_transcription_recovery.py": "cfe63d79c7f7f81d8144d8b5008e1ecd03989832",
+    "tests/storage/test_legacy_ui_preferences.py": "bb68f6adfc372de7eae4b3b275e3a67a5acfb5d5",
+    "tests/storage/test_library_backup_reading_state.py": "02dfead09e4331e9cd68309afc0c0179ca808f92",
+    "tests/storage/test_library_backup.py": "d9757835bea74e100b68c3d516c43b6e93252c9e",
+    "tests/storage/test_live_reading_backup.py": "b77a0b17ae19179ce1b1de952db2400c28a0ee0b",
+    "tests/storage/test_locator_integrity.py": "dcdaba8eac7bb7894de9e87df74019240db187ae",
+    "tests/storage/test_media_conversion_backup.py": "43ecb2a1a11bcbdf96d3819172e724987a649e01",
+    "tests/storage/test_optional_backup_roots.py": "c5b3a50cf17e38271d5df194e628eed0861b431d",
+    "tests/storage/test_pending_backup_ocr.py": "364056f581845ce3a7eff4c66314a55e0c7927c0",
+    "tests/storage/test_pending_backup.py": "d8100fae029c9a49dd1d68614d0cfa5e61c7fd56",
+    "tests/storage/test_pending_completion_binding.py": "2f282ebf6623f94b6c9279fe2bc8e8973eb82e3e",
+    "tests/storage/test_playback_queue_backup.py": "fd6172c18953a6e0a187dab014a060601d30ac1c",
+    "tests/storage/test_preparation_backup.py": "8d15d2c307ddefe4f07989974d943db70768cb80",
+    "tests/storage/test_printed_label_integrity.py": "0cc3cc1c0d0002c2dcda6c3a16f417ff3fe2d7d5",
+    "tests/storage/test_provider_recovery.py": "278b6381b005c4b307d1fb23e3340f09b90268e5",
+    "tests/storage/test_publication_migration.py": "36d8d80d7a90b94a08e2fbfc45f3230aa89f8a53",
+    "tests/storage/test_read_boundary.py": "4a760e122a3db3444457eeef477a3a13a98cc6db",
+    "tests/storage/test_recording_backup.py": "494c3733327b8d28be25f03e1df4a842980aea53",
+    "tests/storage/test_replace_boundary.py": "b5a3311f269ceb430c9bc46d61c01f0c3c8bf0ec",
+    "tests/storage/test_research_schema.py": "3d3896eaed6cc8ef84e8529754b50df415793efa",
+    "tests/storage/test_revisions.py": "fb852dfba3f52e998e25d5f3c7b3dabcbe0e95a9",
+    "tests/storage/test_saved_query_v4_upgrade.py": "9caebd8f5fd462de5e07f6c7ed23b4d0c2d831ff",
+    "tests/storage/test_scan_pages_backup.py": "82b39f0fbfa2702f475715f2b3e95f847ad4635c",
+    "tests/storage/test_schema_boundary.py": "2b647eb1d6d39b4b9a59a30caa41e25ad66b9f85",
+    "tests/storage/test_scoped_locator_capacity.py": "489dec6a00fb8e4ae16611fefb84616a5ec77592",
+    "tests/storage/test_seal_integrity.py": "7d59fc861845b8f1cc4513441cb51ce3c370f650",
+    "tests/storage/test_speech_punctuation_backup.py": "211fc3bfe253274be63e16ad7b4739d5416f9efe",
+    "tests/storage/test_state_json_reader.py": "0d9a6b78e1bd936c1874addc8d88e6403540c990",
+    "tests/storage/test_streamed_source_backup.py": "bdc4ee9b5a5a88d55a78a9bd96efe98523e21314",
+    "tests/storage/test_supplied_transcription_backup.py": "bafaf6dbf67b37df4a408ecffeada91cf26d457e",
+    "tests/storage/test_transcription_backup.py": "78d22720f7c3b39eed50a7104ba1b0c096dd4db2",
+    "tests/storage/test_translation_structure_backup.py": "ee122f3ca2d2c27e494dc7f77a698948f1cbbaed",
+    "tests/storage/test_v2_recovery.py": "deddcddba360a54299b249128334b3e63f228e2e",
+    "tests/sync/test_archive.py": "f167dab1147745cda47d41d8b4d5aa29463ae099",
+    "tests/sync/test_cli.py": "d76b2c4eafc9d370210f2f958fb1e61666d85012",
+    "tests/sync/test_complete_state.py": "a6f94130ad676f0fbe169ebd97de6ec69514eb5c",
+    "tests/sync/test_crypto.py": "984da68cbf1b9604f772a3b5ab75ee4af1f866d8",
+    "tests/sync/test_service_commit_boundaries.py": "31cb87d17269334fc6ad0e3f0d6f82da0db50551",
+    "tests/sync/test_service.py": "b6be8d2d8c90f5d466271223a2483b2fcf9f096e",
+    "tests/sync/test_vault.py": "b25cf78bbe85e782365b9938199a97d577bcb27a",
+    "tests/test_delivery_contract.py": "0072001867029aa950515865572d22d2a6b8288a",
+    "tests/test_incremental_cli.py": "390c82bc1ba2ecd66523f1b5b0acd4163a97f639",
+    "tests/test_open_existing_library.py": "fd597e98e9432b3c7581b3eb023066eba2ad1bca",
+    "tests/test_supplied_asr_preparer.py": "1452c10b8e45cce4681db3ac2885bbd808ff4f27",
+    "tests/test_supplied_transcription_cli.py": "06a915484e4ed0a207de6da9e920fcd2b6bd400b",
+    "tests/test_transcription_exports.py": "90d934afce8c2b261a14b4598b051e826aa97c2b",
+    "tests/test_transcription_job_binding.py": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3",
+    "tests/test_transcription_receipt.py": "85c90d11437616fb9c24d383d7529c0330b6e749",
+    "tests/test_transcription_service.py": "c305a702d144515708fae0213ec8475c16bb1d9c",
+    "tests/test_translation_cli.py": "e3244933f1175714b62a91acf80f361ac85d91ec",
+    "tests/transcription/test_legacy_history_cli.py": "b7488b593f0b6f0155cb2a918b92a85270b14ca8",
+    "tests/transcription/test_pr99_host.py": "a0e4cb5312e1cbabb40880da9838c202afbb68a2",
+    "tests/transcription/test_profile_cli.py": "632120dea2a81a137a36b0a80fb1a462ace24bb5",
+    "tests/transcription/test_supplied_worker_bridge.py": "c2536d290c531bbddaad9766d445f1869f97fbfa",
+    "tests/transcription/test_v5_worker_profile.py": "facf326a071432dc26243e4c4a1a942cfe6adc2d",
+    "tests/ui/test_about_dialog.py": "6c3c061abb0d18eab8a4a28c1219ac3f906d7ea8",
+    "tests/ui/test_academic_actions.py": "5fa90888d27e9ebf135db83c4271c4cfb6605206",
+    "tests/ui/test_academic_export_handler.py": "0c92e25d3b8c57529fe10a581cab4128059573bb",
+    "tests/ui/test_academic_library_dialog.py": "0df527624964b19a7cf27b0e91c8a7ef7e23c169",
+    "tests/ui/test_academic_tools.py": "ed360566d61334a22b63fbdb83ed4d6115310db8",
+    "tests/ui/test_api_connections.py": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+    "tests/ui/test_assistant_interactive.py": "6d62ea7990e8f3f2d71d07ab8ab981c0468fce1d",
+    "tests/ui/test_assistant_transcription.py": "95282b42d5e25f114491c396f5b88c532929307f",
+    "tests/ui/test_async_page_context.py": "24a11f300eeb8c83b15eaaecfa63e3f8f65258e8",
+    "tests/ui/test_audio_batches.py": "f43c5c5facf2a7223b0c6a981ac247e879736d67",
+    "tests/ui/test_audio_clips.py": "713d0bc24e7b6dd1a074dca5e14ffcac4e162399",
+    "tests/ui/test_audio_effect_editing.py": "acf21b2a98ed9bfe761435e07c965c522aa9afa8",
+    "tests/ui/test_audio_native_probe_policy.py": "1abd049ae0dfa1b694b932aeccdda51972324741",
+    "tests/ui/test_audio_playback_controls.py": "f402b07861a760cf8c5144bb0fd37088efc1e0f9",
+    "tests/ui/test_audio_publication.py": "ae838c6c6cef5df132f274fe4803ee200a717264",
+    "tests/ui/test_audio_studio_keyboard.py": "eba35fad208ac686159a50888926a1a92def28c5",
+    "tests/ui/test_audio_studio.py": "e9e2ecc1258e0dc7c508f5e294204c1a5b1f9e8b",
+    "tests/ui/test_backup_capacity.py": "eeb90b7d68eee80126a8f405c40a83546a9368c1",
+    "tests/ui/test_bibliography_import.py": "788a92339610289992e995395d487fbab442a40e",
+    "tests/ui/test_book_batch_dialog.py": "5a274bfd3d61f0d6e444f76e017cb59ed851adb8",
+    "tests/ui/test_book_duration.py": "164445bdc0c70c5412f2ff1092e5ac6762197cee",
+    "tests/ui/test_canonical_export_import_choices.py": "3916b0d1bfee83fd8faa74cb427e71c60b78102e",
+    "tests/ui/test_catalog_quality.py": "381b3f71adef59ac9306f665958bb397ec1024d0",
+    "tests/ui/test_catalog_tools_dialog.py": "90196bc3de3aee79c5d018f2f6163a5fea069bc5",
+    "tests/ui/test_citation_styles_jobs.py": "8dc471df58255378d2edb5be1d677c034c2255db",
+    "tests/ui/test_command_registry.py": "3c373b1b2ed680a6615d51ae76de1f8d15f80f6f",
+    "tests/ui/test_desktop_evidence_jobs.py": "61ca56eae89d962a6ff339179bf5c725c0f601d7",
+    "tests/ui/test_desktop_handlers.py": "46aae5437e2d8d4df7e834f8a8086665d1f89de0",
+    "tests/ui/test_desktop_query_jobs.py": "a5060536267c856271f9b01525e73699419135e2",
+    "tests/ui/test_desktop_result_modes.py": "f8d81c3962350b3e7e811f929952d2cddcf9cd46",
+    "tests/ui/test_ebook_dialog.py": "5b5df3e15f94a330965647eb77b33e283b307f72",
+    "tests/ui/test_ebook_reader.py": "253d0d85c450b5fcc9faa7b8a8dd95080262b0cd",
+    "tests/ui/test_engine_settings.py": "508c25872e362e8b770dc553b04f56d8ac9f65e8",
+    "tests/ui/test_evidence_draft_recovery.py": "909dfdbe61d9154631a22733e35ee1ca799f4f3f",
+    "tests/ui/test_export_destination_approval.py": "0e047df3557f0374797b97bdde843f865923a1ed",
+    "tests/ui/test_federated_labels.py": "6fd9bac9511999b39409c504ad1d8952bc51f13f",
+    "tests/ui/test_federated_search.py": "b5ed49151d2b87d8089f74e1e2ebb3212f33b2f4",
+    "tests/ui/test_import_center.py": "f9c8a7736aa163bc5f6165024a362890575be71f",
+    "tests/ui/test_import_scan_pages.py": "a7d4eb389a22fd3f26b7b039349b820533690f69",
+    "tests/ui/test_incremental_backup_dialog.py": "c9d3a51c522bc7ea160705586964e0df53c5faf2",
+    "tests/ui/test_incremental_snapshots.py": "45c549a954f779bc666c1b1429cadc8cff139c7e",
+    "tests/ui/test_keyboard_manager.py": "25e0dca02fa1a7d91b6039c2e54be71a13c9ec30",
+    "tests/ui/test_keyboard_registration_compatibility.py": "8db72a6cecbe5e090f1f0b820bb5f9189d14b92b",
+    "tests/ui/test_large_source_import.py": "7cb72164a7de539a5896b90108dc45ad3532b98b",
+    "tests/ui/test_legacy_playlist_controls.py": "f93e713f86e7f461a8f6886f015f753d0710bf01",
+    "tests/ui/test_legacy_reader_session.py": "b1d7c3631e6b76a8bdb0ae37b38901ea7f4a107c",
+    "tests/ui/test_legacy_studio_import.py": "d5a368f36197a8092eaf0cacd62223cf7695eff2",
+    "tests/ui/test_legacy_transcription_recovery.py": "0072ac96777062a7eab2751f8ee591116f075ab6",
+    "tests/ui/test_literature_matrix.py": "563416c5c5364af8d687465ce38bdb02f2160e68",
+    "tests/ui/test_live_playback_controls.py": "649c0f921acea26292fbaad2d5660aee3309b747",
+    "tests/ui/test_live_reading.py": "00507fe051bc6fdea0ad2dc11f78c485fe6ce4f3",
+    "tests/ui/test_managed_playback_queue.py": "e44137506e05f9cd5c6a9eb193e19c6494ef24f2",
+    "tests/ui/test_measured_book_dialog.py": "62413802b19d8c049cd54141a18a32d73db5fe3b",
+    "tests/ui/test_media_conversion.py": "9b1ad76fe27107f215782b7f43c73ebca9640f11",
+    "tests/ui/test_media_overlay.py": "5e3a3ff505a9423a16fbb82dbf26563173b59be2",
+    "tests/ui/test_narration_editor.py": "cceb6ee8a105662cb2d9562aa04cf7151ff3aa1f",
+    "tests/ui/test_narration_preparation.py": "44d7897ede5f74247ea49f00582f53414b0cd74b",
+    "tests/ui/test_native_acquisition.py": "b313441fc27daebac2641b6369e3d79f100dddc6",
+    "tests/ui/test_notebook_search_actions.py": "593368df6bd0f1c9290794683feec56fc945c895",
+    "tests/ui/test_ocr_language_dialog.py": "ca4e38828a4b4e5d934805fe5b472cb5bfc2a634",
+    "tests/ui/test_ocr_model_manager.py": "522aa34b08bc57fa2bb57454444cdfdba4c3916b",
+    "tests/ui/test_ocr_options.py": "cce8a79e18d73fa7efb5423f50ba9b26c56fc22a",
+    "tests/ui/test_ocr_profile_options.py": "0fe087da52253e58a3e8d04e9445f315d9c550e7",
+    "tests/ui/test_ocr_selection.py": "87de06d5885a2ed0be79cbe340b897475d216177",
+    "tests/ui/test_operation_progress.py": "d7a3a770731ce5acca8cecf807a387e124bf036b",
+    "tests/ui/test_operations_dialog.py": "a17142e19dc485df540fccf5c2ea3da6f9c3b2d3",
+    "tests/ui/test_operations_policy.py": "f033b76f132c457f6ff1533fbff96a1a84e699c5",
+    "tests/ui/test_paced_reader_hooks.py": "484f8b9adb38005a218ee0801ffa3416b65eef6a",
+    "tests/ui/test_paced_reading.py": "bf7534c850d605a41eb77095cf27c91d4aff84bd",
+    "tests/ui/test_panel_handler_probes.py": "84ee6f4c027b1d639c8fc2dea6b77b2a2d15bd64",
+    "tests/ui/test_playback_controls.py": "0595e5805fc5382ee17055679c990347c6668bfd",
+    "tests/ui/test_playback_queue.py": "b202ca325371b4b5d29433ff24f68ad7958af750",
+    "tests/ui/test_portable_sync.py": "4116045f9ecebaaebf43fd6e727f179b122635c5",
+    "tests/ui/test_productivity.py": "836d338f29ea4d9c45e31b38903a8df271bfa800",
+    "tests/ui/test_progress_compatibility.py": "c6a9145c92d4c0ea48c8e84ed7b7f81a057aac2a",
+    "tests/ui/test_progress_concurrency.py": "b6871cef08447daca749912549c16ad53f870e95",
+    "tests/ui/test_progress_numeric_limits.py": "08acb02b9b0b6d20f75e8696a948768cef1ee564",
+    "tests/ui/test_progress_registered_voices.py": "9a1b875860796c915fe1e4f7facd15c01aa4fdd1",
+    "tests/ui/test_progress_view.py": "70e5923d34865797f412c7648b679cdc832d764f",
+    "tests/ui/test_pronunciation_preview.py": "52fc4ecaf813eb5344bed0b702be3fd2833fdd79",
+    "tests/ui/test_query_manager_actions.py": "6520457dd8245e02782e4d85dcf14b903a450416",
+    "tests/ui/test_reader_appearance.py": "b8e5c2f07ec20565a4e02e3168b1cb6aceb09b50",
+    "tests/ui/test_reader_command_dispatch.py": "04e59448987c4b84f18bf1a62110d1120d78b041",
+    "tests/ui/test_reader_keymap_context.py": "ccc6d520b449113a9c63f8b586cac917682f6280",
+    "tests/ui/test_reader_playback_controls.py": "26149a66174aa3159f713d0a6ccacac6be9ba36a",
+    "tests/ui/test_reading_desk_actions.py": "b29508f098bbfff250372ed2d0763f64d61d9e02",
+    "tests/ui/test_reading_import.py": "91803345d38ad66587b5c177ba74b2ab165331ff",
+    "tests/ui/test_recording_dialog.py": "c572321fa846fe07b632ed4d5dcb768988d836af",
+    "tests/ui/test_research_actions.py": "8a86bf1c891036d7bd9d73b07cc53b43ca3899a8",
+    "tests/ui/test_save_actions_routes.py": "de2fa7e4c0f36359cfad1664a6556d86d5eebd9b",
+    "tests/ui/test_save_all_current_drafts.py": "c3ca05388704e699ec04ad44475fe108237e9df1",
+    "tests/ui/test_save_all.py": "75d540ebc92b96a99dded44120e66451ca39e140",
+    "tests/ui/test_scope_bindings.py": "2a737381b8c84485f2704bc60d73a974867614b8",
+    "tests/ui/test_scope_labels.py": "0c6410ef54a7635473894b258d3b3b20b4f6e217",
+    "tests/ui/test_search_model.py": "ecdb568549d90d41f19d320e1c779d112ecbbf7a",
+    "tests/ui/test_search_paging.py": "a4816b9593236de73072742ac8468311356afccc",
+    "tests/ui/test_search_panel_accessibility.py": "d84167f5731ad81076b0d9a29eaea7fad8295a4b",
+    "tests/ui/test_shared_progress.py": "5c927d03b7823db1c01c3726735d2a1c749731e2",
+    "tests/ui/test_source_launch.py": "14ca60fa836ef9761485727e5a1837b290e4227f",
+    "tests/ui/test_source_open_handler.py": "5ae8135460c8f5f3f423efa0aaa402e96a42ce3c",
+    "tests/ui/test_source_review.py": "bfa870256a687f9a7df7e23ff2a5aa3b0fdad019",
+    "tests/ui/test_speech_preparation_hooks.py": "524f77a974b87cee35c345b8a9cf22f8b5a9b52c",
+    "tests/ui/test_speech_preparation.py": "506c212aac5a9ee82fd06a020598761b41cc812c",
+    "tests/ui/test_speech_punctuation.py": "f2f9202b89739c035f77fbb0659892c85b979c8a",
+    "tests/ui/test_streamed_import.py": "f0eb1b83eba31b1b1757966109d7b6115d787e2f",
+    "tests/ui/test_studio_controls.py": "8cdd5a4997121310f68868799c9f66ae81f1fbe9",
+    "tests/ui/test_topic_reordering.py": "2152b0ee145f0cbb257086791c9168c5275f5974",
+    "tests/ui/test_transcription_v43_dialog.py": "2ace4cb0a267d63c1ae0e5a192757df0a7b3906c",
+    "tests/ui/test_translation_advanced.py": "c00833c2081fad99289201e2e1f3fa9b1e176c12",
+    "tests/ui/test_translation_dialog.py": "b500a8891738435b08beb5e0cb1b1d71f4f92ed0",
+    "tests/ui/test_translation_scopes.py": "dd0289bae13dafcc22ae9ac204b735dbe445013a",
+    "tests/ui/test_translation_structure.py": "4b5be36af7f2b461aaa1f595cfb03c3654bd37ad",
+    "tests/ui/test_word_citations_dialog.py": "9fdc5136b25a9fdb6f97abd23ab7e3164d54e1f3"
+  }
+}

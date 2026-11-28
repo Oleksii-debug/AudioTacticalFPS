@@ -181,3 +181,72 @@ def test_installer_child_environment_cannot_inherit_report_or_key_log_paths(monk
     environment = installation.WindowsBundleAdapter._environment()
     assert all(name not in environment for name in ('FFREPORT','SSLKEYLOGFILE','PYTHONPATH','PIP_INDEX_URL'))
     assert environment['PIP_NO_INDEX'] == '1'
+
+
+@pytest.mark.parametrize('profile_id', ['trust-test', 'a' * 100])
+def test_existing_anchor_reference_retains_exact_historical_vault_identity(profile_id):
+    from carr_library.security.credentials import anchor_vault_identity
+    from carr_library.security._files import json_bytes
+    reference, binding = 'url-api-' + '7' * 32, '8' * 64
+    expected = sha256(json_bytes({
+        'kind': 'carr-trusted-client-anchor', 'version': 1,
+        'product': 'carr-test', 'profile_id': profile_id, 'binding': binding,
+    })).hexdigest()
+    class ReadOnlyVault:
+        calls = []
+        def get(self, selected, selected_binding):
+            self.calls.append((selected, selected_binding))
+            return anchor.encode(Anchor())
+        def put(self, *args):
+            pytest.fail('Reading a retained anchor must not migrate or provision it.')
+    vault = ReadOnlyVault()
+    anchor = WindowsVaultAnchor(reference, binding, product='carr-test',
+                                profile_id=profile_id, vault=vault)
+    assert anchor_vault_identity(reference, binding, product='carr-test',
+                                 profile_id=profile_id) == (reference, expected)
+    assert anchor.load() == Anchor()
+    assert vault.calls == [(reference, expected)]
+
+
+def test_profile_qualified_anchor_uses_separate_binding_in_the_same_vault():
+    from carr_library.security.credentials import anchor_vault_identity
+    from carr_library.security._files import json_bytes
+    reference, profile, binding = 'carr/provider/trust-test/' + '7' * 32, 'trust-test', '8' * 64
+    native, expected = anchor_vault_identity(reference, binding, product='carr-test', profile_id=profile)
+    assert native == 'url-api-' + '7' * 32
+    assert expected == sha256(json_bytes({
+        'kind': 'carr-protected-anchor-vault-v1', 'product': 'carr-test',
+        'profile_id': profile, 'reference': reference, 'installation_binding': binding,
+    })).hexdigest()
+    assert expected != anchor_vault_identity(native, binding, product='carr-test',
+                                             profile_id=profile)[1]
+    values, calls = {}, []
+    class Vault:
+        def get(self, selected, selected_binding):
+            calls.append(('get', selected, selected_binding))
+            return values[(selected, selected_binding)]
+        def put(self, selected, selected_binding, value):
+            calls.append(('put', selected, selected_binding))
+            values[(selected, selected_binding)] = value
+    anchor = WindowsVaultAnchor(reference, binding, product='carr-test', profile_id=profile, vault=Vault())
+    values[(native, expected)] = anchor.encode(Anchor())
+    assert anchor.load() == Anchor() and calls == [('get', native, expected)]
+    anchor.compare_and_set(Anchor(), Anchor(1, 'a' * 64, 1))
+    assert anchor.load() == Anchor(1, 'a' * 64, 1)
+    assert {row[1:] for row in calls} == {(native, expected)}
+
+
+@pytest.mark.parametrize('reference,profile_id', [
+    ('carr/provider/other/' + '7' * 32, 'trust-test'),
+    ('carr/provider/' + 'a' * 81 + '/' + '7' * 32, 'a' * 81),
+    ('carr/provider/trust-test/' + '7' * 31, 'trust-test'),
+    ('url-api-' + 'A' * 32, 'trust-test'),
+    ('file://credential', 'trust-test'),
+])
+def test_anchor_reference_formats_remain_closed_before_vault_access(reference, profile_id):
+    class Vault:
+        def get(self, *args): pytest.fail('An invalid reference reached the vault.')
+        def put(self, *args): pytest.fail('An invalid reference reached the vault.')
+    with pytest.raises(TrustError):
+        WindowsVaultAnchor(reference, '8' * 64, product='carr-test',
+                           profile_id=profile_id, vault=Vault())

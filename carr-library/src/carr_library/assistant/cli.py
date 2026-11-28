@@ -10,6 +10,23 @@ from threading import Event
 from uuid import uuid4
 
 
+def _message(message):
+    """Bounded console observation must not invalidate a saved job."""
+    try:
+        if sys.stderr is None:
+            return
+        message = str(message)
+        truncated = len(message) > 4096
+        escaped = message[:4096].encode('ascii', 'backslashreplace').decode('ascii')
+        if truncated or len(escaped) > 4096:
+            escaped = escaped[:4093] + '...'
+        print(escaped, file=sys.stderr, flush=True)
+    except (OSError, UnicodeError, ValueError):
+        # An unavailable or closed progress stream is not operation failure.
+        # KeyboardInterrupt and SystemExit retain their normal control meaning.
+        pass
+
+
 def _data_directory(selected):
     if selected is not None:
         return Path(selected)
@@ -28,7 +45,15 @@ from ..installation_lease import installed_entrypoint
 
 @installed_entrypoint
 def main(argv=None, *, trust_controller=None):
-    parser = argparse.ArgumentParser(description='Scoped local assistant: preview first; explicit --run executes')
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if arguments[:1] == ['schedule']:
+        from .schedule_cli import main as schedule_main
+        return schedule_main(arguments[1:],
+            **({'trust_controller': trust_controller} if trust_controller is not None else {}))
+    from .planner import HELP
+    parser = argparse.ArgumentParser(
+        description='Scoped local assistant: preview first; explicit --run executes',
+        epilog=HELP, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--data-dir', type=Path)
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument('--instructions', type=Path)
@@ -53,8 +78,13 @@ def main(argv=None, *, trust_controller=None):
     parser.add_argument('--max-files', type=int)
     parser.add_argument('--max-steps', type=int)
     parser.add_argument('--max-seconds', type=float)
-    parser.add_argument('--run', action='store_true')
-    args = parser.parse_args(argv)
+    execution = parser.add_mutually_exclusive_group()
+    execution.add_argument('--run', action='store_true')
+    execution.add_argument('--queue', action='store_true',
+        help='Approve and save these exact reviewed instructions without executing them; scheduling and Run remain separate')
+    args = parser.parse_args(arguments)
+    if args.queue and (args.instructions is None or args.local_profile is not None):
+        parser.error('--queue requires reviewed instructions and cannot queue an unreviewed model proposal.')
     if args.local_profile is not None and (args.instructions is None or args.run):
         parser.error('--local-profile requires --instructions and cannot combine with --run. '
                      'Review the proposal in a separate invocation before execution.')
@@ -97,10 +127,9 @@ def main(argv=None, *, trust_controller=None):
         if args.transcription_profile is not None:
             from .transcription_tools import SelectedTranscription
             transcription = SelectedTranscription(app, args.transcription_profile, current=lambda: not stopped.is_set())
-            print('Selected local transcription profile: ' + transcription.profile.name + '; '
-                  + transcription.profile.id + '; manifest SHA-256 ' + transcription.profile.manifest_sha256,
-                  file=sys.stderr, flush=True)
-        service = AssistantService(app, production=production,
+            _message('Selected local transcription profile: ' + transcription.profile.name + '; '
+                     + transcription.profile.id + '; manifest SHA-256 ' + transcription.profile.manifest_sha256)
+        service = AssistantService(app, production=production, validation_cancelled=stopped.is_set,
             **({'transcription': transcription} if transcription is not None else {}))
         if args.templates is not None:
             from .template_cli import run_templates
@@ -134,19 +163,23 @@ def main(argv=None, *, trust_controller=None):
                 gateway = ProviderGateway(BudgetLedger(app.root / 'api-operations.sqlite'))
                 plan = propose_local_plan(service, gateway, profile, instruction, scope,
                     approval=approval, operation_id=uuid4().hex, cancelled=stopped.is_set, profile_store=store)
-                print('Local proposal only. Review its exact scope, then use a separate --run invocation.',
-                      file=sys.stderr, flush=True)
+                _message('Local proposal only. Review its exact scope, then use a separate --run invocation.')
             else:
                 plan = service.preview(instruction, scope)
             result = plan.to_dict()
-            if args.run:
+            if args.queue:
+                if stopped.is_set():
+                    raise InterruptedError('Assistant stopped before saving its reviewed plan.')
+                identity = service.submit(plan)
+                result = {'status': 'queued', 'id': identity, 'plan': plan.to_dict(),
+                          'plan_sha256': plan.digest, 'execution_started': False}
+            elif args.run:
                 if stopped.is_set():
                     raise InterruptedError('Assistant stopped before submitting its reviewed plan.')
                 identity = service.submit(plan)
-                print('Assistant job: ' + identity, file=sys.stderr, flush=True)
+                _message('Assistant job: ' + identity)
                 result = asdict(service.run(identity, cancelled=stopped.is_set,
-                    progress=lambda done, total, phase: print(f'{done}/{total}: {phase}',
-                                                              file=sys.stderr, flush=True)))
+                    progress=lambda done, total, phase: _message(f'{done}/{total}: {phase}')))
         print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
         if args.run:
             if result.get('status') in ('paused', 'cancelled'):
@@ -155,13 +188,13 @@ def main(argv=None, *, trust_controller=None):
                 return 1
         return 0
     except (KeyboardInterrupt, InterruptedError):
-        print('Assistant stopped. Saved job checkpoints remain available for review or resume.', file=sys.stderr)
+        _message('Assistant stopped. Saved job checkpoints remain available for review or resume.')
         return 130
     except (ValueError, OSError, RuntimeError, sqlite3.Error) as exc:
         if stopped.is_set():
-            print('Assistant stopped. No new plan was approved.', file=sys.stderr)
+            _message('Assistant stopped. No new plan was approved.')
             return 130
-        print('Local assistant: ' + str(exc), file=sys.stderr)
+        _message('Local assistant: ' + str(exc))
         return 1
     finally:
         signal.signal(signal.SIGINT, previous)

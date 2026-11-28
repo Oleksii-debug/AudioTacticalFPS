@@ -160,7 +160,7 @@ def _page_ids(value):
     """Optional source batch chosen by the already authorized host snapshot."""
     if value is None:
         return None
-    if (type(value) not in (tuple, list) or len(value) > 100
+    if (type(value) not in (tuple, list) or len(value) > MAX_PAGES
             or any(type(item) is not int or item < 1 for item in value)
             or len(set(value)) != len(value)):
         raise ValueError('invalid source page batch')

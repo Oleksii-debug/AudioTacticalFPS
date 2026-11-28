@@ -519,3 +519,99 @@ def test_actual_worker_result_callback_survives_an_unavailable_progress_observer
         assert not frame.working
     finally:
         frame.executor.shutdown(wait=True, cancel_futures=True)
+
+
+def test_failed_observer_start_still_returns_actual_host_result_once(monkeypatch, tmp_path):
+    frame, callbacks = _host_frame()
+    result = {'status': 'completed', 'path': str(tmp_path / 'committed')}
+    calls, delivered, failed = [], [], []
+    def operation():
+        calls.append(current_progress())
+        Path(result['path']).write_text('committed once', encoding='utf-8')
+        return result
+    def unavailable(*args, **kwargs):
+        raise RuntimeError('Synthetic unavailable observer start')
+    frame.operation_progress = SimpleNamespace(start=unavailable, set_busy=Mock(), tick=Mock())
+    monkeypatch.setattr(progress_view, 'shared_hub',
+                        lambda owner: SimpleNamespace(start=unavailable))
+    try:
+        frame.run_job('Actual service', operation, done=delivered.append, failed=failed.append)
+        _drain(frame, callbacks)
+        assert calls == [None] and delivered == [result] and delivered[0] is result
+        assert failed == [] and Path(result['path']).read_text(encoding='utf-8') == 'committed once'
+        assert not frame.working and frame.choice.IsEnabled()
+        assert not frame.cancel_button.IsEnabled()
+        assert 'progress status is unavailable' in frame.status.GetValue()
+    finally:
+        frame.executor.shutdown(wait=True, cancel_futures=True)
+
+
+def test_failed_busy_observer_restores_actual_host_controls_without_retry():
+    frame, callbacks = _host_frame()
+    entered, release = threading.Event(), threading.Event()
+    top = [True, True]
+    frame.menu_bar = SimpleNamespace(GetMenuCount=lambda: len(top),
+        EnableTop=lambda index, enabled: top.__setitem__(index, enabled))
+    busy_calls = []
+    def unavailable(value):
+        busy_calls.append(value)
+        raise RuntimeError('Synthetic unavailable busy view')
+    frame.progress_view = SimpleNamespace(set_busy=unavailable)
+    calls, delivered, failed = [], [], []
+    result = {'status': 'completed'}
+    def operation():
+        calls.append('operation')
+        entered.set()
+        assert release.wait(5)
+        return result
+    try:
+        frame.run_job('Busy observer', operation, done=delivered.append, failed=failed.append)
+        assert entered.wait(5)
+        assert top == [False, False] and not frame.choice.IsEnabled()
+        release.set()
+        _drain(frame, callbacks)
+        assert calls == ['operation'] and delivered == [result] and failed == []
+        assert busy_calls == [True, False] and top == [True, True]
+        assert frame.choice.IsEnabled() and frame.book.IsEnabled()
+        assert not frame.working and not frame.cancel_button.IsEnabled()
+        event, = frame.progress_hub.snapshot()
+        assert event.state == 'complete' and event.verified
+    finally:
+        release.set()
+        frame.executor.shutdown(wait=True, cancel_futures=True)
+
+
+def test_failed_new_start_never_reuses_or_finalizes_prior_host_reporter():
+    frame, callbacks = _host_frame()
+    old_hub = ProgressHub()
+    prior = old_hub.start('Prior operation')
+    prior.update(total=2, completed=1)
+    before = prior.event
+    accesses = []
+    class FailedStart:
+        def start(self, *args, **kwargs):
+            raise RuntimeError('Synthetic new-start failure')
+        @property
+        def reporter(self):
+            accesses.append('stale reporter accessed')
+            return prior
+        def set_busy(self, value): pass
+        def tick(self): pass
+    frame.operation_progress = FailedStart()
+    observed, delivered = [], []
+    result = {'status': 'completed'}
+    def operation():
+        observed.append(current_progress())
+        return result
+    try:
+        frame.run_job('New operation', operation, done=delivered.append)
+        _drain(frame, callbacks)
+        assert accesses == [] and delivered == [result] and delivered[0] is result
+        assert len(observed) == 1 and observed[0] is not prior
+        assert prior.event == before and not prior.event.terminal
+        event, = frame.progress_hub.snapshot()
+        assert event.operation_id == observed[0].operation_id
+        assert event.state == 'complete' and event.verified
+        assert not frame.working
+    finally:
+        frame.executor.shutdown(wait=True, cancel_futures=True)

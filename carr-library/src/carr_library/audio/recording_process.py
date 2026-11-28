@@ -100,37 +100,8 @@ def _stop_owned(process):
         if process.poll() is None:
             raise RuntimeError('The capture process has not confirmed shutdown.')
         return True
-    job = getattr(process, '_carr_job', None)
-    if job is None:
-        raise RuntimeError('Capture requires the existing owned Windows process job.')
-    deadline = time.monotonic() + 5
-    handle = job.handle
-    if handle is not None and not job.api.kernel.TerminateJobObject(handle, 1):
-        raise job.api.error()
-    process.wait(timeout=max(0, deadline - time.monotonic()))
-    # Release the leader reference before querying the full job's active count.
-    retained = getattr(process, '_handle', None)
-    if retained is not None:
-        retained.Close()
-    if handle is not None:
-        query = job.api.kernel.QueryInformationJobObject
-        query.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
-                          ctypes.c_uint32, ctypes.c_void_p]
-        query.restype = ctypes.c_int
-        while True:
-            accounting = _Accounting()
-            if not query(handle, 1, ctypes.byref(accounting), ctypes.sizeof(accounting), None):
-                raise job.api.error()
-            if accounting.active_processes == 0:
-                break
-            if time.monotonic() >= deadline:
-                raise subprocess.TimeoutExpired(process.args, 5)
-            time.sleep(min(.02, max(0, deadline - time.monotonic())))
-        # A failed close keeps the handle available to the retained owner.
-        if not job.api.kernel.CloseHandle(handle):
-            raise job.api.error()
-        job.handle = None
-    return True
+    from .windows_process import settle_job
+    return settle_job(process)
 
 def run_process(args, *, budget=None, cancelled=lambda: False,
                 watch=(), progress=None, env=None, cwd=None, owned_tree=False,
