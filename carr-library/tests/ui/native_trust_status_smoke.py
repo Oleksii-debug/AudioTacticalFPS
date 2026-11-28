@@ -121,6 +121,17 @@ def main(argv=None):
                 finally:
                     ui.show_trust_status = original
                 check('Native Help event reaches the status action', calls == [frame])
+                update_id = help_menu.FindItem('Check for updates')
+                check('Actual desktop Help exposes a separate update check', update_id != wx.NOT_FOUND)
+                update_calls = []
+                original_update = ui.show_update_check
+                ui.show_update_check = lambda host: update_calls.append(host)
+                try:
+                    event = wx.CommandEvent(wx.EVT_MENU.typeId, update_id)
+                    frame.GetEventHandler().ProcessEvent(event)
+                finally:
+                    ui.show_update_check = original_update
+                check('Native Help event reaches the explicit update check', update_calls == [frame])
                 default = ui.TrustStatusDialog(frame, TrustController())
                 default.Show()
                 yield None

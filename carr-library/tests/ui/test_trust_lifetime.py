@@ -33,10 +33,14 @@ def lifetime():
     frame.executor = SimpleNamespace(shutdown=lambda **options: events.append(('shutdown', options)))
     frame.report = Mock()
     frame.Bind = lambda kind, callback, source=None: bindings.append((kind, callback, source))
-    item = SimpleNamespace(GetId=lambda: 701,
-        GetItemLabel=lambda: 'License and signed updates',
-        GetSubMenu=lambda: None, IsSeparator=lambda: False)
-    menu = SimpleNamespace(Append=lambda *args: item, GetMenuItems=lambda: [item])
+    menu_items = []
+    def append_item(identifier, label):
+        item_id = 701 + len(menu_items)
+        item = SimpleNamespace(GetId=lambda: item_id, GetItemLabel=lambda: label,
+            GetSubMenu=lambda: None, IsSeparator=lambda: False)
+        menu_items.append(item)
+        return item
+    menu = SimpleNamespace(Append=append_item, GetMenuItems=lambda: list(menu_items))
     bar = SimpleNamespace(GetMenuCount=lambda: 1, GetMenuLabelText=lambda index: 'Help',
                           GetMenu=lambda index: menu)
     frame.GetMenuBar = lambda: bar
@@ -72,11 +76,17 @@ def lifetime():
                  '__package__': 'carr_library.ui'}
     exec(compile(ast.Module(body=[install], type_ignores=[]), str(ui / 'trust_status.py'), 'exec'), namespace)
     namespace['install_trust_actions'](frame)
+    item = menu_items[0]
     spec, registered_item = frame._pending_keyboard_commands[0]
-    assert len(frame._pending_keyboard_commands) == 1
+    assert len(frame._pending_keyboard_commands) == 2
     assert spec.command_id == 'trust.status' and spec.context == 'main'
     assert spec.default_shortcut == '' and registered_item is item
     assert next(source for kind, _, source in bindings if kind == 'menu') is item
+    update_spec, update_item = frame._pending_keyboard_commands[1]
+    assert update_spec.command_id == 'trust.update'
+    assert update_spec.label == 'Check for updates' and update_spec.context == 'main'
+    assert update_spec.default_shortcut == '' and update_item is menu_items[1]
+    assert [source for kind, _, source in bindings if kind == 'menu'] == menu_items
     class CloseEvent:
         def __init__(self):
             self.vetoed = self.skipped = False
@@ -146,3 +156,155 @@ def test_direct_destroy_fallback_ignores_children_and_stops_only_its_owner():
     probe.destroy(owner)
     assert not probe.frame.trust_client_timer.IsRunning()
     probe.polling.close.assert_called_once_with()
+
+
+
+def _review_ui(choice, available):
+    """Execute real review callbacks against explicit native-control boundaries."""
+    from carr_library.security.controller import release_text
+    from carr_library.security.updates import Release
+    controls, jobs, reports = [], [], []
+    class Control:
+        def __init__(self, *args, **kwargs):
+            self.label = kwargs.get('label', '')
+            self.value = kwargs.get('value', '')
+            self.name = None
+            self.callback = None
+            controls.append(self)
+        def SetName(self, name):
+            self.name = name
+        def SetLabel(self, label):
+            self.label = label
+        def SetFocus(self):
+            pass
+        def Add(self, *args, **kwargs):
+            pass
+        def Bind(self, event, callback):
+            self.callback = callback
+    class Dialog:
+        destroyed = False
+        def __init__(self, *args, **kwargs):
+            self.ok = Control()
+            self.choice = choice
+        def CreateStdDialogButtonSizer(self, *args):
+            return Control()
+        def FindWindow(self, identifier):
+            assert identifier == 101
+            return self.ok
+        def SetSizer(self, sizer):
+            pass
+        def ShowModal(self):
+            if self.choice == 103:
+                button = next((item for item in controls
+                               if item.label == 'Update to this version'), None)
+                if button is not None:
+                    assert button.callback is not None
+                    button.callback(None)
+            return self.choice
+        def EndModal(self, selected):
+            assert selected == 103
+            self.choice = selected
+        def Destroy(self):
+            self.destroyed = True
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            self.Destroy()
+    wx = SimpleNamespace(Dialog=Dialog, TextCtrl=Control, Button=Control,
+        BoxSizer=Control, MessageDialog=Dialog, DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2,
+        VERTICAL=4, TE_MULTILINE=8, TE_READONLY=16, EXPAND=32, ALL=64, ALIGN_RIGHT=128,
+        OK=256, CANCEL=512, ID_OK=101, ID_CANCEL=102, ID_APPLY=103, EVT_BUTTON='button',
+        YES_NO=1024, NO_DEFAULT=2048, ICON_QUESTION=4096, ID_YES=104)
+    source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/trust_status.py'
+    nodes = [node for node in ast.parse(source.read_text(encoding='utf-8')).body
+             if isinstance(node, ast.FunctionDef)
+             and node.name in ('show_update_review', '_show_managed_update_result')]
+    namespace = {'wx': wx, 'release_text': release_text}
+    exec(compile(ast.Module(body=nodes, type_ignores=[]), str(source), 'exec'), namespace)
+    cancelled = Mock(return_value=False)
+    frame = SimpleNamespace(cancel_event=SimpleNamespace(is_set=cancelled), report=reports.append)
+    def run_job(label, work, *, done, **kwargs):
+        jobs.append(SimpleNamespace(label=label, work=work, done=done))
+    frame.run_job = run_job
+    controller = SimpleNamespace(managed_update_available=available,
+        install_review=Mock(return_value={'status': 'complete'}),
+        download_review=Mock(return_value=SimpleNamespace(path=Path('verified-package.zip'))),
+        restart_update=Mock(return_value={'status': 'restart-requested', 'pid': 101}))
+    release = Release('carr-test', 'stable', '0.3.0', 3, '3' * 40, 5,
+                      'managed.zip', 123, 'a' * 64, 'Reviewed synthetic release.')
+    return SimpleNamespace(namespace=namespace, frame=frame, controller=controller, release=release,
+                           controls=controls, jobs=jobs, reports=reports, cancelled=cancelled)
+
+
+@pytest.mark.parametrize('available', [False, True])
+def test_native_review_download_choice_never_dispatches_activation(available):
+    probe = _review_ui(101, available)
+    probe.namespace['show_update_review'](probe.frame, probe.controller, 'reviewed-repository', probe.release)
+    assert len(probe.jobs) == 1 and probe.jobs[0].label == 'Prepare signed update package'
+    assert any(item.name == 'Verified update details' for item in probe.controls)
+    assert any(item.name == 'Download verified package' for item in probe.controls)
+    probe.controller.download_review.assert_not_called()
+    probe.jobs[0].work()
+    probe.controller.download_review.assert_called_once_with(
+        'reviewed-repository', probe.release, cancelled=probe.cancelled)
+    probe.controller.install_review.assert_not_called()
+    probe.controller.restart_update.assert_not_called()
+
+
+def test_native_review_update_requires_its_own_explicit_named_button_and_executor():
+    probe = _review_ui(103, True)
+    probe.namespace['show_update_review'](probe.frame, probe.controller, 'reviewed-repository', probe.release)
+    assert len(probe.jobs) == 1 and probe.jobs[0].label == 'Install reviewed signed update'
+    assert any(item.name == 'Update to this version' and item.callback is not None
+               for item in probe.controls)
+    probe.controller.install_review.assert_not_called()
+    probe.jobs[0].work()
+    probe.controller.install_review.assert_called_once_with(
+        'reviewed-repository', probe.release, accepted=True, cancelled=probe.cancelled)
+    probe.controller.download_review.assert_not_called()
+    probe.controller.restart_update.assert_not_called()
+
+
+@pytest.mark.parametrize('choice,available', [(102, False), (102, True), (103, False)])
+def test_cancelled_or_unconfigured_update_choice_starts_no_job(choice, available):
+    probe = _review_ui(choice, available)
+    probe.namespace['show_update_review'](probe.frame, probe.controller, 'reviewed-repository', probe.release)
+    assert probe.jobs == []
+    probe.controller.install_review.assert_not_called()
+    probe.controller.download_review.assert_not_called()
+    probe.controller.restart_update.assert_not_called()
+
+
+@pytest.mark.parametrize('status', ['rolled-back', 'nothing-to-recover', 'unknown'])
+def test_recovery_outcome_does_not_offer_restart_without_confirmed_completion(status):
+    probe = _review_ui(104, True)
+    probe.namespace['_show_managed_update_result'](probe.frame, probe.controller, status)
+    assert probe.reports and not probe.jobs
+    probe.controller.restart_update.assert_not_called()
+
+
+@pytest.mark.parametrize('choice,expected', [(102, 0), (104, 1)])
+def test_completed_update_restart_remains_an_independent_explicit_choice(choice, expected):
+    probe = _review_ui(choice, True)
+    probe.namespace['_show_managed_update_result'](probe.frame, probe.controller, {'status': 'complete'})
+    assert len(probe.jobs) == expected
+    probe.controller.restart_update.assert_not_called()
+    if expected:
+        assert probe.jobs[0].label == 'Restart updated application'
+        probe.jobs[0].work()
+        probe.controller.restart_update.assert_called_once_with(accepted=True)
+
+
+def test_help_update_action_reports_unconfigured_authority_without_a_chooser_or_job():
+    source = Path(__file__).resolve().parents[2] / 'src/carr_library/ui/trust_status.py'
+    function = next(node for node in ast.parse(source.read_text(encoding='utf-8')).body
+                    if isinstance(node, ast.FunctionDef) and node.name == 'show_update_check')
+    wx = SimpleNamespace(DirDialog=Mock(side_effect=AssertionError('No unconfigured repository chooser')))
+    namespace = {'wx': wx}
+    exec(compile(ast.Module(body=[function], type_ignores=[]), str(source), 'exec'), namespace)
+    frame = SimpleNamespace(report=Mock(), run_job=Mock())
+    namespace['show_update_check'](frame)
+    frame.report.assert_called_once()
+    assert 'No signed update source' in frame.report.call_args.args[0]
+    frame.run_job.assert_not_called()
+    wx.DirDialog.assert_not_called()

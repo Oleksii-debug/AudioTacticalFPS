@@ -2636,3 +2636,215 @@ def test_managed_completed_boundary_double_captures_b_then_restores_exact_a_wrap
     assert _fixed_wrapper_bytes(fixture) == a_bytes
     assert fixture.native.read_registry() == a_registry
     assert (fixture.root / service.lease_module.BOOTSTRAP_OWNER).read_bytes() == case.view.veto_bytes
+
+
+
+@pytest.fixture
+def managed_target_build(tmp_path, payload):
+    """A real prepared sealed bundle with explicitly non-executable PE bytes."""
+    source, digest = payload
+    output = tmp_path / 'managed target build Ω'
+    record = build.prepare(source, output, manifest_sha256=digest)
+    compiled = output / 'compiled'
+    compiled.mkdir()
+    executable = compiled / 'ResonanceSetup.exe'
+    executable.write_bytes(b'MZ SYNTHETIC LAYOUT FIXTURE; NOT A COMPILED OR EXECUTABLE INNO SETUP')
+    record.update(status='BUILT_NOT_INSTALLED', setup_sha256=checksum(executable.read_bytes()),
+                  setup_bytes=executable.stat().st_size,
+                  toolchain={'fixture': 'no native compilation or signature claim'})
+    (output / 'setup-build.json').write_text(json.dumps(record, sort_keys=True) + '\n', encoding='utf-8')
+    from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION
+    options = dict(product='carr-package-test', channel='synthetic', build=2,
+                   data_schema=CURRENT_SCHEMA_VERSION)
+    return output, options
+
+
+def test_managed_target_producer_matches_the_actual_bounded_reader_without_granting_trust(
+        managed_target_build, tmp_path):
+    from carr_library.security.managed_setup import _inspect
+    from carr_library.security.updates import UpdatePolicy
+    output, options = managed_target_build
+    target = tmp_path / 'managed target Ω.zip'
+    before = {path.relative_to(output): path.read_bytes()
+              for path in output.rglob('*') if path.is_file()}
+    result = build.package_managed_setup(output, target, **options)
+    assert result['status'] == 'UNSIGNED_TARGET_PREPARED'
+    assert result['tuf_authenticated'] is result['installed'] is False
+    assert result['sha256'] == checksum(target.read_bytes())
+    assert result['bytes'] == target.stat().st_size
+    assert result['manifest']['version'] == '3.0.0'
+    policy = UpdatePolicy(options['product'], options['channel'], b'{}', checksum(b'{}'), 1,
+                          data_schema=options['data_schema'])
+    with target.open('rb') as snapshot:
+        inspected = _inspect(snapshot, policy, lambda: False)
+    assert inspected.build == 2 and inspected.version == '3.0.0'
+    assert inspected.setup_sha256 == result['manifest']['setup_sha256']
+    with ZipFile(target) as archive:
+        names = archive.namelist()
+        # The source path contains "payload/", while the archive's fixed root
+        # is "bundle/"; compare the exact captured files without extra entries.
+        expected = {'managed-setup.json', 'ResonanceSetup.exe',
+                    *('helpers/' + name for name in service.HELPERS),
+                    *('bundle/' + path.relative_to('payload').as_posix()
+                      for path in before if path.parts[0] == 'payload')}
+        assert set(names) == expected and len(names) == len(set(names)) == result['file_count']
+        assert all(not item.is_dir() for item in archive.infolist())
+        assert all(item.date_time == (1980, 1, 1, 0, 0, 0) for item in archive.infolist())
+        assert json.loads(archive.read('managed-setup.json')) == result['manifest']
+    assert {path.relative_to(output): path.read_bytes()
+            for path in output.rglob('*') if path.is_file()} == before
+
+
+def test_managed_target_producer_has_stable_bytes_and_explicit_build_identity(managed_target_build, tmp_path):
+    output, options = managed_target_build
+    first, second, next_build = [tmp_path / name for name in ('first.zip', 'second.zip', 'next.zip')]
+    one = build.package_managed_setup(output, first, **options)
+    two = build.package_managed_setup(output, second, **options)
+    assert first.read_bytes() == second.read_bytes() and one['sha256'] == two['sha256']
+    three = build.package_managed_setup(output, next_build, **dict(options, build=3))
+    assert three['manifest']['build'] == 3 and three['sha256'] != one['sha256']
+    assert three['manifest']['setup_sha256'] == one['manifest']['setup_sha256']
+    assert three['tuf_authenticated'] is False
+
+
+@pytest.mark.parametrize('changed', [
+    'setup', 'helper', 'payload', 'source-identity', 'version', 'template', 'status', 'extra-helper',
+])
+def test_managed_target_producer_rejects_changed_captured_inputs_before_publication(
+        managed_target_build, tmp_path, changed):
+    output, options = managed_target_build
+    receipt = output / 'setup-build.json'
+    value = json.loads(receipt.read_bytes())
+    if changed == 'setup':
+        (output / 'compiled/ResonanceSetup.exe').write_bytes(b'changed PE fixture')
+    elif changed == 'helper':
+        (output / 'helpers/maintenance.py').write_bytes(b'changed helper fixture')
+    elif changed == 'payload':
+        (output / 'payload/README.txt').write_bytes(b'changed payload')
+    elif changed == 'template':
+        (output / 'ResonanceSetup.iss').write_bytes(b'changed compiler source')
+    elif changed == 'extra-helper':
+        (output / 'helpers/private-user-notes.txt').write_bytes(b'keep this foreign input')
+    else:
+        key = {'source-identity': 'source_commit', 'version': 'application_version',
+               'status': 'status'}[changed]
+        value[key] = {'source-identity': 'b' * 40, 'version': '9.9.9',
+                      'status': 'SOURCE_PREPARED'}[changed]
+        receipt.write_text(json.dumps(value), encoding='utf-8')
+    before = {path.relative_to(output): path.read_bytes()
+              for path in output.rglob('*') if path.is_file()}
+    target = tmp_path / 'refused.zip'
+    with pytest.raises(ValueError):
+        build.package_managed_setup(output, target, **options)
+    assert not target.exists()
+    assert {path.relative_to(output): path.read_bytes()
+            for path in output.rglob('*') if path.is_file()} == before
+
+
+@pytest.mark.parametrize('budget', ['max_files', 'max_unpacked_bytes', 'max_package_bytes'])
+def test_managed_target_producer_enforces_its_real_archive_budgets(managed_target_build, tmp_path, budget):
+    output, options = managed_target_build
+    target = tmp_path / 'over-budget.zip'
+    with pytest.raises(ValueError, match='budget|compiled managed setup'):
+        build.package_managed_setup(output, target, **options, **{budget: 1})
+    assert not target.exists()
+
+
+@pytest.mark.parametrize('field,value', [
+    ('product', '../escape'), ('channel', 'new\ncommand'), ('build', True),
+    ('build', 0), ('data_schema', True), ('data_schema', 0),
+])
+def test_managed_target_producer_rejects_invalid_explicit_identity(managed_target_build, tmp_path, field, value):
+    output, options = managed_target_build
+    target = tmp_path / 'invalid-identity.zip'
+    with pytest.raises(ValueError):
+        build.package_managed_setup(output, target, **dict(options, **{field: value}))
+    assert not target.exists()
+
+
+def test_managed_target_producer_never_replaces_an_existing_output_or_writes_into_inputs(
+        managed_target_build, tmp_path):
+    output, options = managed_target_build
+    existing = tmp_path / 'existing-private-file.zip'
+    existing.write_bytes(b'Keep these exact unrelated bytes.')
+    with pytest.raises(FileExistsError):
+        build.package_managed_setup(output, existing, **options)
+    assert existing.read_bytes() == b'Keep these exact unrelated bytes.'
+    for directory in ('payload', 'helpers', 'compiled'):
+        target = output / directory / 'not-an-input.zip'
+        with pytest.raises(ValueError, match='captured input directories'):
+            build.package_managed_setup(output, target, **options)
+        assert not target.exists()
+
+
+@pytest.mark.parametrize('relative', ['compiled/ResonanceSetup.exe', 'helpers/maintenance.py'])
+def test_managed_target_producer_refuses_actual_linked_inputs(managed_target_build, tmp_path, relative):
+    output, options = managed_target_build
+    source = output / relative
+    retained = source.read_bytes()
+    alias = tmp_path / 'linked-input'
+    os.link(source, alias)
+    target = tmp_path / 'linked-refused.zip'
+    with pytest.raises(ValueError, match='unlinked'):
+        build.package_managed_setup(output, target, **options)
+    assert not target.exists() and source.read_bytes() == alias.read_bytes() == retained
+
+
+def test_managed_target_producer_retains_a_changed_input_and_removes_only_its_incomplete_output(
+        managed_target_build, tmp_path, monkeypatch):
+    output, options = managed_target_build
+    original = build._managed_member
+    changed = output / 'payload/README.txt'
+    def race(archive, destination, name, source, expected, maximum):
+        if name == 'bundle/README.txt':
+            source.write_bytes(b'Foreign input change at the actual streaming boundary.')
+        return original(archive, destination, name, source, expected, maximum)
+    monkeypatch.setattr(build, '_managed_member', race)
+    target = tmp_path / 'interrupted-by-change.zip'
+    with pytest.raises(ValueError, match='changed during packaging'):
+        build.package_managed_setup(output, target, **options)
+    assert not target.exists()
+    assert changed.read_bytes() == b'Foreign input change at the actual streaming boundary.'
+
+
+def test_managed_target_producer_preserves_interruption_identity_without_a_ready_output(
+        managed_target_build, tmp_path, monkeypatch):
+    output, options = managed_target_build
+    interrupted = KeyboardInterrupt('synthetic package interruption')
+    def stop(*args, **kwargs):
+        raise interrupted
+    monkeypatch.setattr(build, '_managed_member', stop)
+    target = tmp_path / 'interrupted.zip'
+    with pytest.raises(KeyboardInterrupt) as caught:
+        build.package_managed_setup(output, target, **options)
+    assert caught.value is interrupted and not target.exists()
+
+
+def test_managed_target_member_streams_real_large_input_in_bounded_reads(tmp_path, monkeypatch):
+    source = tmp_path / 'streaming-input.bin'
+    raw = bytes(range(251)) * 4096
+    source.write_bytes(raw)
+    sizes = []
+    original = build.os.fdopen
+    class Reader:
+        def __init__(self, stream):
+            self.stream = stream
+        def __enter__(self):
+            self.stream.__enter__()
+            return self
+        def __exit__(self, *args):
+            return self.stream.__exit__(*args)
+        def __getattr__(self, name):
+            return getattr(self.stream, name)
+        def read(self, size=-1):
+            assert 0 <= size <= 65536
+            sizes.append(size)
+            return self.stream.read(size)
+    monkeypatch.setattr(build.os, 'fdopen', lambda *args, **kwargs: Reader(original(*args, **kwargs)))
+    target = tmp_path / 'streamed.zip'
+    with target.open('xb') as destination:
+        with ZipFile(destination, 'w') as archive:
+            build._managed_member(archive, destination, 'payload.bin', source, checksum(raw), 2 * 1024**2)
+    assert len(sizes) > 10 and max(sizes) == 65536
+    with ZipFile(target) as archive:
+        assert archive.read('payload.bin') == raw

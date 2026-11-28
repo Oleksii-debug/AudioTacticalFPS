@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
+from pathlib import Path
 import time
 from types import MappingProxyType
 
@@ -28,7 +29,8 @@ class GrantReview:
 class TrustController:
     def __init__(self, *, entitlement=None, refresh=None, updates=None, target=None, terms=None,
                  context=None, automatic_refresh=False, automatic_updates=False,
-                 update_repository=None, update_interval=3600.0, update_timeout=20.0):
+                 update_repository=None, update_interval=3600.0, update_timeout=20.0,
+                 managed_handoff=None, installed_package=None):
         if (entitlement is not None or updates is not None) and type(context) is not IntegrationContext:
             raise TrustError('Configured clients require an explicit installation context.')
         if type(automatic_refresh) is not bool or (automatic_refresh and refresh is None):
@@ -52,11 +54,37 @@ class TrustController:
         self.terms = MappingProxyType(approved_terms)
         if (updates is None) != (target is None):
             raise TrustError('Supply both the trusted update client and its target.')
+        # The already configured external helper owns activation. A dialog,
+        # downloaded pathname or background poll cannot select an updater.
+        self._managed = None
+        if managed_handoff is not None or installed_package is not None:
+            from .managed_handoff import ManagedUpdateHandoff
+            if (type(managed_handoff) is not ManagedUpdateHandoff
+                    or updates is None or managed_handoff.policy is not updates.policy
+                    or not isinstance(installed_package, Path)
+                    or installed_package != installed_package.absolute()):
+                raise TrustError('Managed activation requires this exact external owner, update policy and retained installed package.')
+            self._managed = (managed_handoff, installed_package, updates, updates.policy,
+                             managed_handoff.active_anchor, context)
         self.update_poll = None
         if update_repository is not None:
             from .polling import IdleUpdatePollHost
             self.update_poll = IdleUpdatePollHost(self, update_repository, enabled=automatic_updates,
                                                   interval=update_interval, timeout=update_timeout)
+
+    @property
+    def managed_update_available(self):
+        return self._managed is not None
+
+    def _managed_owner(self):
+        if self._managed is None:
+            raise TrustError('No external managed update host is configured.')
+        handoff, retained, client, policy, anchor, context = self._managed
+        if (self.updates is not client or client.policy is not policy
+                or handoff.policy is not policy or handoff.active_anchor is not anchor
+                or self.context is not context):
+            raise TrustError('The configured managed update owner changed.')
+        return handoff, retained
 
     def status_text(self):
         status = self.entitlement.status() if self.entitlement is not None else private_status()
@@ -71,6 +99,8 @@ class TrustController:
                      else 'No signed update source has been configured for this installation.')
         if self.update_poll is not None:
             lines.append(self.update_poll.message)
+        if self.managed_update_available:
+            lines.append('An external managed update host is configured. Installation, recovery and restart require separate explicit actions.')
         from ..portable_entry import activation_status
         lines.append(activation_status())
         lines.append('Updates and renewal never remove access to reading, export, backups, recovery or prior outputs.')
@@ -149,6 +179,47 @@ class TrustController:
         if self.updates is None:
             raise TrustError('No independently trusted update repository is configured.')
         return self.updates.download(repository, self.target, reviewed_sha256=release.sha256, cancelled=cancelled)
+
+    def install_review(self, repository, release, *, accepted=False, cancelled=lambda: False):
+        """Reacquire TUF authority in the external host after explicit review."""
+        from .managed_setup import (
+            admit_managed_update, authenticate_installed_package, review_managed_package,
+        )
+        from .updates import Release, _cancel
+        handoff, retained = self._managed_owner()
+        if accepted is not True:
+            raise TrustError('Explicit acceptance of the reviewed managed update is required.')
+        if (type(release) is not Release
+                or (release.product, release.channel, release.target) !=
+                   (self.updates.policy.product, self.updates.policy.channel, self.target)):
+            raise TrustError('The reviewed release belongs to another configured update target.')
+        _cancel(cancelled)
+        package = self.download_review(repository, release, cancelled=cancelled)
+        if package.release != release:
+            raise TrustError('The signed release changed after the displayed review.')
+        installed = authenticate_installed_package(retained, handoff.policy, handoff.active_anchor,
+                                                   cancelled=cancelled)
+        incoming = review_managed_package(package, handoff.policy, cancelled=cancelled)
+        admission = admit_managed_update(installed, incoming, handoff.policy, handoff.active_anchor,
+                                         reviewed_sha256=release.sha256, cancelled=cancelled)
+        # A blocking vault or repository read must not permit an owner swap.
+        if self._managed_owner()[0] is not handoff:
+            raise TrustError('The configured managed update owner changed.')
+        return handoff.apply(admission, cancelled=cancelled)
+
+    def recover_update(self, *, accepted=False, cancelled=lambda: False):
+        handoff, _ = self._managed_owner()
+        if accepted is not True:
+            raise TrustError('Explicit acceptance of managed update recovery is required.')
+        # Committed-B recovery authenticates its protected retained B directly.
+        # It must not require or reauthenticate the obsolete installed-A path.
+        return handoff.recover(cancelled=cancelled)
+
+    def restart_update(self, *, accepted=False):
+        handoff, _ = self._managed_owner()
+        if accepted is not True:
+            raise TrustError('Explicit acceptance of the restart is required.')
+        return handoff.restart()
 
 
 def release_text(release):
