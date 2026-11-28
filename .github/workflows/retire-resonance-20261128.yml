@@ -16,7 +16,7 @@ concurrency:
 jobs:
   retire:
     if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Review fixed queued candidates then request ordinary cancellation
@@ -183,7 +183,7 @@ jobs:
                   method=method, headers={
                       'Authorization': 'Bearer ' + token,
                       'Accept': 'application/vnd.github+json',
-                      'X-GitHub-Api-Version': '2026-03-10',
+                      'X-GitHub-Api-Version': '2022-11-28',
                       'User-Agent': 'carr-superseded-queued-retirement',
                   })
               try:
