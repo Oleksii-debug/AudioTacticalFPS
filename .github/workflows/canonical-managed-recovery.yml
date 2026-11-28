@@ -61,7 +61,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0
+          & $python -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 openpyxl==3.1.5 et-xmlfile==2.0.0 setuptools==84.2.1 wheel==0.48.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -m pip install --no-deps .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -208,7 +208,7 @@ jobs:
                   errors.append(dict(receipt_error=type(exc).__name__))
               receipt = dict(schema='carr-managed-recovery-evidence/1',
                   tested_commit=os.environ['GITHUB_SHA'],
-                  source_component_commit='ded59b6ea80f249b4352bd1e5bdc439f1da97cfd',
+                  source_component_commit='ef3d434920c9ad4f6a94a03f9b23bfbbc44c35d2',
                   ci_check_sha256=runner_sha, strict_runner_exit=exit_code,
                   suites=list(suites), expected_case_counts={key: value[1] for key, value in suites.items()},
                   junit_reports=captured, verdict=verdict, per_suite=per_suite, errors=errors,
