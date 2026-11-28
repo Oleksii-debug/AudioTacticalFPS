@@ -26,7 +26,7 @@ from . import ffmpeg as audio
 from .jobs import (atomic_json, checked_directory, file_identity, project_lock,
                    publish_noreplace, read_json, regular_file, sha256_file,
                    verified_reader, _sync_directory)
-from .models import ProductionPlan, Line, canonical, digest, number
+from .models import ProductionPlan, Line, Marker, canonical, digest, number
 from .paths import filename_component
 from ..research.export_file import ExportDestination, capture_export_destination
 
@@ -218,13 +218,25 @@ def _segments(project, timeline, check=lambda: None):
     This adapter replaces the donor's alternate Studio project schema. It uses
     our renderer's integer sample positions without re-parsing spoken text.
     """
+    timeline_fields = {'schema_version', 'sample_rate', 'source_sha256', 'chapters', 'lines', 'scenes'}
+    if isinstance(project, ProductionPlan) and project.schema_version == 4:
+        timeline_fields.update(('audio_schema_version', 'markers'))
     if (not isinstance(project, ProductionPlan) or type(timeline) is not dict
-            or set(timeline) != {'schema_version', 'sample_rate', 'source_sha256',
-                                 'chapters', 'lines', 'scenes'}
+            or set(timeline) != timeline_fields
             or type(timeline['schema_version']) is not int or timeline['schema_version'] != project.schema_version
             or type(timeline['sample_rate']) is not int or timeline['sample_rate'] != project.sample_rate
             or timeline['source_sha256'] != project.source_sha256):
         raise ValueError('The measured timeline does not belong to this typed plan and source script.')
+    if project.schema_version == 4:
+        if (type(timeline['audio_schema_version']) is not int
+                or timeline['audio_schema_version'] != project.render_schema_version
+                or type(timeline['markers']) is not list
+                or len(timeline['markers']) != len(project.markers)):
+            raise ValueError('The measured marker metadata differs from the current typed plan.')
+        for expected, recorded in zip(project.markers, timeline['markers']):
+            check()
+            if Marker.from_dict(recorded) != expected:
+                raise ValueError('The measured marker metadata differs from the current typed plan.')
     chapters, lines, scenes = timeline['chapters'], timeline['lines'], timeline['scenes']
     if (type(chapters) is not list or len(chapters) != len(project.scenes)
             or type(scenes) is not list or len(scenes) != len(project.scenes)
@@ -244,7 +256,7 @@ def _segments(project, timeline, check=lambda: None):
                 or _integer(chapter['start_frame'], 'Chapter start') != cursor
                 or _integer(chapter['end_frame'], 'Chapter end', 1, rate * 365 * 86400) <= cursor):
             raise ValueError('Measured chapters must cover the master in order with exact source titles.')
-        scene_fields = {'scene_id', 'events'} | ({'clips', 'minimum_duration'} if project.schema_version >= 2 else set())
+        scene_fields = {'scene_id', 'events'} | ({'clips', 'minimum_duration'} if project.render_schema_version >= 2 else set())
         if (type(measured) is not dict or set(measured) != scene_fields
                 or measured['scene_id'] != scene.id or type(measured['events']) is not list
                 or len(measured['events']) != len(scene.events)):
@@ -284,7 +296,7 @@ def _segments(project, timeline, check=lambda: None):
                 spoken.append((event, cursor + local, cursor + local + frames))
             local += frames
         extent = local
-        if project.schema_version >= 2:
+        if project.render_schema_version >= 2:
             from .clip_audio import clip_window
             if (type(measured['clips']) is not list or len(measured['clips']) != len(scene.clips)
                     or type(measured['minimum_duration']) not in (int, float)

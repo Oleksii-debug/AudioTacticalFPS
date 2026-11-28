@@ -302,6 +302,16 @@ class NarrationDraft:
         self._redo.clear()
         return True
 
+    def previous_texts(self):
+        """Read prior applied states, newest first, without changing undo/redo.
+
+        These are the same immutable piece snapshots already owned by this
+        validated draft. Consumers can stop after their own bounded inspection;
+        this neither replays edits nor creates a second history representation.
+        """
+        states = tuple(self._states[:-1])
+        return (''.join(piece.text for piece in state) for state in reversed(states))
+
     def undo(self):
         if not self._edits:
             return False

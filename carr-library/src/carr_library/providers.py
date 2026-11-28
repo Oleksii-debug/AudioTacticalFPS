@@ -35,7 +35,7 @@ import uuid
 MAX_REQUEST = 512 * 1024
 MAX_RESPONSE = 128 * 1024 * 1024
 _ID = re.compile(r'[a-zA-Z0-9_-]{1,100}')
-CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}
+CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects', 'transcription'}
 GOOGLE_TRANSLATION_ENDPOINT = 'https://translation.googleapis.com/language/translate/v2'
 MAX_TRANSLATION_RESPONSE = 1024 * 1024
 _LANGUAGE = re.compile(r'[a-z]{2,3}(?:-[A-Za-z0-9]{2,8}){0,3}')
@@ -173,8 +173,12 @@ class ProviderProfile:
             raise ProviderError('Select supported, distinct capabilities.')
         if self.provider == 'openai-compatible' and self.capabilities != ('llm',):
             raise ProviderError('The compatible adapter currently supports text reasoning only.')
-        if self.provider == 'elevenlabs' and set(self.capabilities) - {'tts', 'music', 'sound_effects'}:
-            raise ProviderError('The speech/music adapter only supports speech, music and sound effects.')
+        if self.provider == 'elevenlabs' and set(self.capabilities) - {'tts', 'music', 'sound_effects', 'transcription'}:
+            raise ProviderError('The ElevenLabs adapter does not provide the selected capability.')
+        if 'transcription' in self.capabilities and (
+                self.provider != 'elevenlabs' or self.capabilities != ('transcription',)
+                or self.model != 'scribe_v2'):
+            raise ProviderError('Transcription requires a dedicated ElevenLabs scribe_v2 profile.')
         if self.provider == 'google-translation-v2' and (
                 self.capabilities != ('translation',) or self.model != 'nmt'
                 or self.local or self.endpoint != GOOGLE_TRANSLATION_ENDPOINT):
@@ -434,7 +438,7 @@ class ProviderRequest:
     duration_seconds: int | None = None
 
     def __post_init__(self):
-        if self.capability not in CAPABILITIES or not isinstance(self.text, str) or not self.text.strip():
+        if self.capability not in CAPABILITIES - {'transcription'} or not isinstance(self.text, str) or not self.text.strip():
             raise ProviderError('Choose a supported task and nonempty text.')
         if len(self.text.encode('utf-8')) > MAX_REQUEST // 2 or '\x00' in self.text:
             raise ProviderError('Task text exceeds its resource budget or contains NUL.')
@@ -894,20 +898,35 @@ class BudgetLedger:
 
 class DirectTransport:
     """DNS-checked and address-pinned HTTP. No proxy, redirect or automatic retry."""
-    def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None):
+    def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None,
+             review_expires_at=None):
         return self._send('POST', profile, route, payload, headers, cancelled=cancelled,
-                          credential_expires_at=credential_expires_at)
+                          credential_expires_at=credential_expires_at, review_expires_at=review_expires_at)
 
     def get(self, profile, route, headers, *, cancelled=lambda: False, credential_expires_at=None):
         return self._send('GET', profile, route, None, headers, cancelled=cancelled,
                           credential_expires_at=credential_expires_at)
 
-    def _send(self, method, profile, route, payload, headers, *, cancelled, credential_expires_at=None):
+    def _send(self, method, profile, route, payload, headers, *, cancelled, credential_expires_at=None,
+              review_expires_at=None):
         parts = urlsplit(profile.endpoint)
         port = parts.port or (443 if parts.scheme == 'https' else 80)
         google = profile.provider in GOOGLE_TRANSLATION_PROVIDERS
         local_translation = profile.provider == LOCAL_TRANSLATION_PROVIDER
         advanced = profile.provider == 'google-translation-v3'
+        transcription = profile.provider == 'elevenlabs' and profile.capabilities == ('transcription',)
+        if transcription:
+            from .transcription_remote import (MAX_INPUT_BYTES, MAX_RESPONSE_BYTES,
+                                                profile_for_transcription, review_current)
+            profile_for_transcription(profile)
+            review_current(review_expires_at)
+            if (method != 'POST' or route != '/speech-to-text?enable_logging=true'
+                    or type(payload) is not bytes or not 0 < len(payload) <= MAX_INPUT_BYTES + 16384
+                    or not re.fullmatch(r'multipart/form-data; boundary=----carr-stt-[0-9a-f]{64}',
+                                        headers.get('Content-Type', ''))):
+                raise ProviderError('Invalid bounded transcription multipart route.')
+        elif review_expires_at is not None:
+            raise ProviderError('An audio-upload review only applies to transcription.')
         if advanced:
             expected = (':translateText' if method == 'POST' else
                         _advanced_wire(profile, GoogleAdvancedTranslationRequest(operation='languages'))[0])
@@ -923,14 +942,17 @@ class DirectTransport:
             if (method not in ('GET', 'POST') or route != expected
                     or (method == 'GET' and payload is not None) or headers):
                 raise ProviderError('Invalid local translation route or forbidden credential header.')
-        elif method != 'POST' or not re.fullmatch(r'/[a-zA-Z0-9_/-]+', route):
+        elif not transcription and (method != 'POST' or not re.fullmatch(r'/[a-zA-Z0-9_/-]+', route)):
             raise ProviderError('Invalid adapter route.')
-        maximum = MAX_TRANSLATION_RESPONSE if google or local_translation else MAX_RESPONSE
+        maximum = (MAX_RESPONSE_BYTES if transcription else
+                   MAX_TRANSLATION_RESPONSE if google or local_translation else MAX_RESPONSE)
         host = parts.hostname
         deadline = monotonic() + 120
         sent = False
 
         def active(connection=None):
+            if transcription and not sent:
+                review_current(review_expires_at)
             if advanced and not sent and time() >= credential_expires_at:
                 raise ProviderError('The OAuth token expired during this request. Renew it explicitly before another request.')
             if cancelled():
@@ -966,14 +988,15 @@ class DirectTransport:
             active(connection)
             sent = True  # Expiry gates transmission, not an already accepted response body.
             connection.request(method, parts.path.rstrip('/') + route, body=payload,
-                headers={**headers, 'Host': host_header, 'Content-Type': 'application/json',
-                         'Accept': 'application/json' if google or local_translation or route.endswith('/completions') else 'audio/mpeg',
+                headers={**headers, 'Host': host_header,
+                         'Content-Type': headers['Content-Type'] if transcription else 'application/json',
+                         'Accept': 'application/json' if transcription or google or local_translation or route.endswith('/completions') else 'audio/mpeg',
                          'Connection': 'close'})
             active(connection)
             response = connection.getresponse()
             if response.status != 200:
                 raise ProviderError(f'Provider returned HTTP {response.status}; no automatic retry was made.')
-            if (advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
+            if (transcription or advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
                 raise ProviderError('The selected translation provider returned an unexpected content type.')
             declared = response.getheader('Content-Length')
             if declared and (not declared.isdecimal() or int(declared) > maximum):
@@ -1011,13 +1034,24 @@ class ProviderGateway:
         self.transport = transport or DirectTransport()
 
     def perform(self, profile, request, *, approval, operation_id, estimated_micros,
-                cancelled=lambda: False):
-        if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest)) or not isinstance(approval, JobApproval):
+                cancelled=lambda: False, upload=None, review_expires_at=None):
+        from .transcription_remote import (TranscriptionRequest, AudioUpload, multipart,
+            profile_for_transcription, review_current, decode_response, MAX_RESPONSE_BYTES)
+        transcription = type(request) is TranscriptionRequest
+        if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest, TranscriptionRequest)) or not isinstance(approval, JobApproval):
             raise ProviderError('A typed profile, request and explicit job approval are required.')
         if approval.profile_fingerprint != profile.fingerprint or request.fingerprint(profile) not in approval.request_hashes:
             raise ProviderError('This provider, model or task data is outside the approved job.')
         if request.capability not in profile.capabilities:
             raise ProviderError('This profile does not provide the requested capability.')
+        if transcription:
+            profile_for_transcription(profile)
+            review_current(review_expires_at)
+            if (type(upload) is not AudioUpload or approval.mode != 'APPROVED_REMOTE'
+                    or approval.max_calls != 1 or approval.request_hashes != (request.fingerprint(profile),)):
+                raise ProviderError('Approve one exact retained audio upload before transcription.')
+        elif upload is not None or review_expires_at is not None:
+            raise ProviderError('Audio uploads and their review expiry only apply to typed transcription.')
         if ((profile.provider == 'google-translation-v2' and type(request) is not GoogleTranslationRequest)
                 or (profile.provider == 'google-translation-v3' and type(request) is not GoogleAdvancedTranslationRequest)
                 or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) is not LocalTranslationRequest)
@@ -1034,7 +1068,14 @@ class ProviderGateway:
             raise ProviderError('LOCAL ONLY blocks every remote provider request.')
         if cancelled():
             raise ProviderError('Provider operation cancelled before transmission.')
-        if type(request) is LocalTranslationRequest:
+        if transcription:
+            def reviewed():
+                review_current(review_expires_at)
+                return cancelled()
+            raw, content_type = multipart(request, upload, cancelled=reviewed)
+            review_current(review_expires_at)
+            route = '/speech-to-text?enable_logging=true'
+        elif type(request) is LocalTranslationRequest:
             route, body = _local_translation_wire(profile, request)
         elif isinstance(request, GoogleAdvancedTranslationRequest):
             route, body = _advanced_wire(profile, request)
@@ -1057,13 +1098,18 @@ class ProviderGateway:
         else:
             route = '/sound-generation'
             body = {'text': request.text, 'model_id': profile.model, 'duration_seconds': request.duration_seconds}
-        raw = _json(body)
-        if len(raw) > MAX_REQUEST:
-            raise ProviderError('Request exceeds its resource budget.')
-        headers = {}
+        if not transcription:
+            raw = _json(body)
+            if len(raw) > MAX_REQUEST:
+                raise ProviderError('Request exceeds its resource budget.')
+        headers = {'Content-Type': content_type} if transcription else {}
         self.ledger.reserve(operation_id, approval, request.fingerprint(profile), estimated_micros)
         submitted, secret, expires_at = False, None, None
         try:
+            if transcription:
+                review_current(review_expires_at)
+                if cancelled():
+                    raise ProviderError('Provider operation cancelled before credential access.')
             if profile.credential_ref:
                 try:
                     secret = (self.vault or WindowsCredentialVault()).get(profile.credential_ref, profile.credential_binding)
@@ -1086,6 +1132,9 @@ class ProviderGateway:
             if expires_at is not None and time() >= expires_at:
                 raise ProviderError('The OAuth token expired before transmission.')
             transport_options = {'cancelled': cancelled}
+            if transcription:
+                review_current(review_expires_at)
+                transport_options['review_expires_at'] = review_expires_at
             if expires_at is not None:
                 transport_options['credential_expires_at'] = expires_at
             submitted = True
@@ -1093,9 +1142,13 @@ class ProviderGateway:
                 output = self.transport.get(profile, route, headers, **transport_options)
             else:
                 output = self.transport.post(profile, route, raw, headers, **transport_options)
-            if not isinstance(output, bytes) or not 0 < len(output) <= MAX_RESPONSE:
+            if not isinstance(output, bytes) or not 0 < len(output) <= (MAX_RESPONSE_BYTES if transcription else MAX_RESPONSE):
                 raise ProviderError('Invalid or oversized provider result.')
-            if isinstance(request, GoogleTranslationRequest):
+            if transcription:
+                if secret and secret.encode('ascii') in output:
+                    raise ProviderError('The provider returned credential material instead of a safe transcript.')
+                decode_response(output)
+            elif isinstance(request, GoogleTranslationRequest):
                 decode_translation_response(request, output, secret=secret, profile=profile)
             elif request.capability == 'llm':
                 try:

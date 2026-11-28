@@ -136,6 +136,9 @@ def is_state_path(value):
     if split is None:
         return False
     _, tail = split
+    from .transcription_remote import remote_state_path
+    if remote_state_path(tail):
+        return True
     parts = tail.parts
     if len(parts) == 1:
         return parts[0] in _ROOT_NAMES
@@ -191,6 +194,8 @@ def allows_empty(value):
     if split is None:
         return False
     _, tail = split
+    if tail.as_posix() in ('results/remote-v1/transcript.txt', 'results/remote-v1/transcript.srt'):
+        return True
     result = _result_parts(tail)
     if result is not None:
         _, relative = result
@@ -366,6 +371,12 @@ def _transaction(value, *, name, prefix, definition, staged):
 def _inventory(job, *, cancelled):
     definition = _definition(job)
     files = _walk(job, cancelled=cancelled)
+    from .transcription_remote import JOB_SCHEMA, remote_state_path, validate_retained
+    if definition['schema'] == JOB_SCHEMA:
+        selected, _ = validate_retained(job, definition, files, cancelled=cancelled)
+        return definition, selected, {}
+    if any(remote_state_path(PurePosixPath(name)) for name in files):
+        _error('Remote result data cannot be attached to a supplied-runtime job.')
     intents, stages, declared_outputs = {}, set(), set()
     for relative, (path, _) in files.items():
         result = _result_parts(PurePosixPath(relative))
@@ -685,6 +696,9 @@ def verify_saved_completion(job, definition, *, cancelled=lambda: False):
     """
     job = checked_directory(job)
     definition = validate_definition(definition, identity=job.name)
+    from .transcription_remote import JOB_SCHEMA, saved_summary
+    if definition['schema'] == JOB_SCHEMA:
+        return saved_summary(job, definition, cancelled=cancelled)
     watched = {}
     def captured(relative, maximum):
         check_cancelled(cancelled)
@@ -776,6 +790,11 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
         definition, files, intents = _inventory(job, cancelled=cancelled)
         if read_definition(job, cancelled=cancelled) != definition:
             _error('The managed definition changed during validation.')
+        from .transcription_remote import JOB_SCHEMA
+        if definition['schema'] == JOB_SCHEMA:
+            # _inventory already applied the complete passive remote record,
+            # response, output and unchanged-file checks. No credential is read.
+            continue
         engines, inferences, owners, output_records = {}, {}, {}, {}
         for relative, (path, _) in files.items():
             check_cancelled(cancelled)
