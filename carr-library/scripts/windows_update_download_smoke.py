@@ -393,9 +393,10 @@ def _run_native():
         return actual_run_job(title, operation, done=done, failed=failed, **kwargs)
     frame.run_job = run_job
 
-    def report(transfer, value):
+    def report(transfer, value=None):
         actual_report(transfer, value)
-        if hold.armed and type(value) is int and value >= 65536:
+        observed = transfer.received if value is None else value
+        if hold.armed and type(observed) is int and observed >= 65536:
             hold.armed = False
             hold.ready.set()
             if not hold.release.wait(25):
