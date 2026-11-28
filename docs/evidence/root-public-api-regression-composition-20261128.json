@@ -1,0 +1,23 @@
+{
+  "schema": "carr.root-public-api-regression-composition.v1",
+  "status": "SOURCE_NOT_EXECUTED",
+  "base": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "core": "66ac5d388591ca1d9b297fd6683a09bf4f56781b",
+  "native": "a0974f75e352c1eb103985cfd95e4b1787f9b5f0",
+  "incoming": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "decisions": [
+    "Retain exact incoming four noncreating existing-library tests: no writable Storage/lock acquisition, no absent data initialization, no unknown-schema migration, incomplete/cancelled read refusal.",
+    "Add all incoming search-page CLI scenarios through current coherent PageHistory JSON. Map complete to next_cursor absence, selected_libraries to total_libraries, per-window scanned rows to cumulative source-page deltas, and window ordering to existing batch-local qualification. Keep exact205 sources,25selected libraries,41-page work bound, source bytes, empty continuation, changed-query refusal, and4no-search flag refusals."
+  ],
+  "files": [
+    {
+      "path": "tests/test_open_existing_library.py",
+      "sha256": "8d6ebdc7d4f9466739b83d8f15714ce1d0d7a374453acfba6d34c825ab533244"
+    },
+    {
+      "path": "tests/e2e/test_search_pages_cli.py",
+      "sha256": "b59f276415dfcfea742811a61d9f93fbca4a85d7a41a924cfe0adbf688d9005f"
+    }
+  ],
+  "runtime": "NOT_RUN"
+}
