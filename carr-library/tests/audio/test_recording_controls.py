@@ -250,4 +250,4 @@ def test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner(na
     from carr_library import recording_backup
     relative = 'state/studio/recordings/.pending-recording-abcdefgh/' + name
     assert recording.is_recording_stage_name(name) is accepted
-    assert recording_backup.is_state_path(relative) is accepted
+    assert recording_backup.state_path(relative) is accepted

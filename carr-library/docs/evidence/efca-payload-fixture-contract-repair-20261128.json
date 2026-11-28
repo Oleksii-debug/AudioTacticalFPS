@@ -1,0 +1,313 @@
+{
+  "schema": "carr-observed-payload-fixture-repair/1",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "subject_source": {
+    "commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+    "tree": "a58d732c7170eadb9ad3d665763a78fd67a64048"
+  },
+  "observed": [
+    {
+      "run_id": 46156904624,
+      "job_id": 141015453515,
+      "attempt": 1,
+      "conclusion": "failure",
+      "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+      "decoded_log_utf8_bytes": 2852404,
+      "decoded_log_sha256": "91f0904c75a053424e67b8d2e0a6094cb88b26a9e9e3f26dd143d0f8d7a0343c",
+      "scoped_failed_cases": 18,
+      "failed_case_lines": [
+        "FAILED tests/test_transcription_job_binding.py::test_preallocated_prepare_never_adopts_or_overwrites_existing_job[directory] - FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-v26mxven/pytest/test_preallocated_prepare_neve0/library-success/transcription-jobs/cccccccccccccccccccccccccccccccc'",
+        "FAILED tests/test_transcription_job_binding.py::test_preallocated_prepare_never_adopts_or_overwrites_existing_job[file] - FileNotFoundError: [Errno 2] No such file or directory: '/tmp/carr-ci-v26mxven/pytest/test_preallocated_prepare_neve1/library-success/transcription-jobs/cccccccccccccccccccccccccccccccc'",
+        "FAILED tests/storage/test_recording_backup.py::test_active_capture_guard_refuses_snapshot_without_misclassifying_worker - carr_library.ingest.restore.RestoreError: A microphone recording or cleanup is active; retry the backup after it stops.",
+        "FAILED tests/audio/test_recording.py::test_backup_rejects_unknown_recording_state_instead_of_omitting_it - AssertionError: Regex pattern did not match.",
+        "FAILED tests/audio/test_recording.py::test_recording_manifest_limits_fail_before_opening_payload_files[wav-2147483649-recording sidecar byte limit] - AssertionError: Regex pattern did not match.",
+        "FAILED tests/audio/test_recording.py::test_recording_manifest_limits_fail_before_opening_payload_files[json-65537-recording sidecar byte limit] - AssertionError: Regex pattern did not match.",
+        "FAILED tests/audio/test_recording_controls.py::test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner[joined] - AttributeError: module 'carr_library.recording_backup' has no attribute 'is_state_path'",
+        "FAILED tests/audio/test_recording_controls.py::test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner[first] - AttributeError: module 'carr_library.recording_backup' has no attribute 'is_state_path'",
+        "FAILED tests/audio/test_recording_controls.py::test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner[last] - AttributeError: module 'carr_library.recording_backup' has no attribute 'is_state_path'",
+        "FAILED tests/audio/test_recording_controls.py::test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner[overflow] - AttributeError: module 'carr_library.recording_backup' has no attribute 'is_state_path'",
+        "FAILED tests/audio/test_recording_controls.py::test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner[short] - AttributeError: module 'carr_library.recording_backup' has no attribute 'is_state_path'",
+        "FAILED tests/audio/test_recording_controls.py::test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner[oversized] - AttributeError: module 'carr_library.recording_backup' has no attribute 'is_state_path'",
+        "FAILED tests/audio/test_recording_controls.py::test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner[parent] - AttributeError: module 'carr_library.recording_backup' has no attribute 'is_state_path'",
+        "FAILED tests/audio/test_recording_controls.py::test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner[suffix] - AttributeError: module 'carr_library.recording_backup' has no attribute 'is_state_path'",
+        "FAILED tests/ui/test_media_conversion.py::test_installer_registers_one_shared_command_with_no_default_collision[after-keyboard] - TypeError: test_installer_registers_one_shared_command_with_no_default_collision.<locals>.register() got an unexpected keyword argument 'fallback_unassigned'",
+        "FAILED tests/audio/test_media_conversion.py::test_media_public_surface_preserves_low_level_pcm_and_passive_backup_owners - AttributeError: module 'carr_library.audio.media_conversion' has no attribute 'encode_native'",
+        "FAILED tests/ingest/test_scan_pagination.py::test_no_recursive_scan_reports_subfolder_without_opening_it - AssertionError: assert ['nested', 'a.txt'] == ['a.txt', 'nested']",
+        "FAILED tests/e2e/test_streamed_source_import.py::test_sealed_profile_lookup_preserves_bounded_pdf_and_rejects_bare_large_text - sqlite3.OperationalError: no such table: revision"
+      ]
+    },
+    {
+      "run_id": 46156904570,
+      "job_id": 141015453450,
+      "attempt": 1,
+      "conclusion": "failure",
+      "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+      "decoded_log_utf8_bytes": 917167,
+      "decoded_log_sha256": "b8b6d3c43605716b26c8a0ac0ad9c10fbaa773a01de18249b66d5e2e574bca67",
+      "scope": "The same two preallocated-job fixture failures occur in source and installed populations. Other failures belong to separately assigned source/backup/translation repairs."
+    }
+  ],
+  "repairs": {
+    "tests/test_transcription_job_binding.py": "The constructor deliberately leaves transcription-jobs absent. Create that fixture namespace before placing the unrelated existing directory/file; retain the actual prepare FileExistsError, exact foreign bytes and no-private-stage assertions.",
+    "tests/audio/test_recording_controls.py": "Use recording_backup.state_path, the existing sole passive path predicate, for the exact eight supported/refused names. No compatibility alias or new state owner is introduced.",
+    "tests/ui/test_media_conversion.py": "The shared keyboard wrapper always forwards fallback_unassigned. The test double accepts the current keyword and asserts it remains exactly False, retaining exact one-command, unchanged shortcut overrides and no premature dialog invocation.",
+    "tests/audio/test_media_conversion.py": "The retained low-level encoder is named encode, not encode_native. Assert that actual public callable alongside unchanged runtime_identity/decode/verify_encoded and prepared-media/backup owner identities.",
+    "tests/ingest/test_scan_pagination.py": "A cursor binds the actual scandir prefix; sorting applies separately to each bounded page. Compare the exact two-file inventory without inventing global page order, require the source queued and subfolder rejected, and intercept actual scandir to refuse opening that subfolder.",
+    "tests/e2e/test_streamed_source_import.py": "The historical PDF ceiling is 2^32-1 while the explicit profile permits up to 2^32 only with a sealed source profile. Preserve ordinary PDF admission without tables, test the historical maximum, reject beyond the explicit absolute maximum, create the existing revision/sealed fixture tables before exact unsealed-PDF/TXT refusals.",
+    "tests/audio/test_recording.py": "Actual unknown-state refusal is ValueError with the registered namespace message; typed per-file manifest overflow is RestoreError with the existing count-or-byte message. Require those exact current messages and retain foreign bytes, no destination, and refusal before payload inspection. Explicit ids preserve all original three manifest parameter node IDs.",
+    "tests/storage/test_recording_backup.py": "The sole complete-backup owner converts the actual held recording lock to RestoreError with the exact microphone-recording-or-cleanup message. Assert that type and full message, while retaining no manifest during capture and successful verified backup after lock release."
+  },
+  "changed_tests": {
+    "tests/test_transcription_job_binding.py": {
+      "before_blob": "31dfedbbcc5974c2b2cb5bebc0aeecdf8abe85c3",
+      "before_sha256": "2c51a37b1b130e0b286e05b7ebb615575cc073a27a24ff087fcdcea16543ce6c",
+      "after_sha256": "89c11f5744588ca77d482313987d73b475341918aa0293006f8c62e74e7d3896",
+      "function_counter": {
+        "test_cancelled_or_timed_out_worker_keeps_log_until_owned_shutdown": 2,
+        "test_changed_definition_pin_refuses_before_execution_archival_or_launch": 1,
+        "test_definition_pin_rejects_invalid_hash_before_reading_job": 4,
+        "test_exact_definition_pin_uses_current_bootstrap_and_accepts_real_protocol": 1,
+        "test_export_rechecks_copied_bytes_against_accepted_receipt_before_publication": 1,
+        "test_final_diagnostic_bound_catches_real_child_bytes_written_after_last_poll_check": 2,
+        "test_owned_family_is_settled_before_completion_and_regular_log_close": 1,
+        "test_preallocated_job_identity_is_validated_before_runtime_review": 6,
+        "test_preallocated_prepare_never_adopts_or_overwrites_existing_job": 2,
+        "test_preallocated_prepare_retains_exact_identity_and_existing_random_default": 1
+      },
+      "cases": 21,
+      "inverse_reconstructs_old_bytes": true
+    },
+    "tests/audio/test_recording_controls.py": {
+      "before_blob": "67b6c04d2edd7a66c350418cd969bfd9c83da9db",
+      "before_sha256": "f45262cbe1250132e8418e10a058b9e36299ff6e2defefe264f4d00afd4e0782",
+      "after_sha256": "94d7d0f5e1ff9038741cc80bf917fcb43d7010dc7e0aca166bebcc2976582055",
+      "function_counter": {
+        "test_actual_child_cannot_replace_part_after_held_pcm_hash": 2,
+        "test_actual_pause_retains_exact_quiescent_part_bytes_and_monotone_progress": 1,
+        "test_cancelled_paused_take_preserves_existing_original_bytes": 1,
+        "test_crash_segment_bytes_roundtrip_passively_and_unadmitted_segment_refuses_backup": 1,
+        "test_default_capture_never_opens_output_and_keeps_exact_current_receipt_variants": 1,
+        "test_initial_pause_timeout_never_opens_input_or_publishes_empty_audio": 1,
+        "test_input_and_output_pending_owners_both_hold_current_stage_and_admission": 1,
+        "test_only_bounded_owned_segment_stage_names_reach_the_single_backup_owner": 8,
+        "test_recording_studio_reference_cannot_reseal_a_different_part_hash": 1
+      },
+      "cases": 17,
+      "inverse_reconstructs_old_bytes": true
+    },
+    "tests/ui/test_media_conversion.py": {
+      "before_blob": "9b1ad76fe27107f215782b7f43c73ebca9640f11",
+      "before_sha256": "171084abaca94a44c8e71903c7ca4aed1f3073245ca14a778f4e8d5460996372",
+      "after_sha256": "25ee06d0fa2778b482732e51908d9c1ddea47a4b54213f3fee8317bd0ace2319",
+      "function_counter": {
+        "test_ambiguous_native_stream_choice_is_empty_until_explicit_selection": 1,
+        "test_changed_library_settlement_closes_even_when_shared_frame_suppresses_callback": 1,
+        "test_folder_selection_is_direct_bounded_and_does_not_follow_playlist_references": 1,
+        "test_folder_selection_refuses_hardlinked_original": 1,
+        "test_installer_registers_one_shared_command_with_no_default_collision": 2,
+        "test_missing_native_selection_cannot_reuse_an_implicit_audio_format": 1,
+        "test_modal_close_waits_for_settled_operation_and_discards_late_callbacks": 1,
+        "test_multitrack_inputs_require_explicit_audio_index_and_single_track_batch_is_separate": 1,
+        "test_native_invalid_values_are_rejected_by_same_profile_contract": 2,
+        "test_native_output_fields_reuse_typed_profile_and_preserve_unicode_tags": 1,
+        "test_new_job_reenables_controls_without_mutating_frozen_preparation": 1,
+        "test_pause_and_stop_target_only_current_running_media_job": 1,
+        "test_preparation_is_separate_from_start_and_freezes_source_and_output_settings": 1,
+        "test_readonly_output_verification_never_requires_runtime_selection": 1,
+        "test_reinspection_drops_old_stream_choices_instead_of_reusing_changed_metadata": 1,
+        "test_saved_job_refresh_preserves_exact_identity_or_clears_it_without_neighbor_control": 1,
+        "test_stale_progress_cannot_touch_settled_or_replaced_operation": 1
+      },
+      "cases": 19,
+      "inverse_reconstructs_old_bytes": true
+    },
+    "tests/audio/test_media_conversion.py": {
+      "before_blob": "7852fb02d8496f064a0425e63effbfcb00d0dd9b",
+      "before_sha256": "fb4c65228e3183727c6feccc3a8d8451886612932153480c221cb91fac73370c",
+      "after_sha256": "72e8499f6fc4f44f3550428a7678afd6a3350a78753ace8840a6341f76fb4967",
+      "function_counter": {
+        "test_actual_formats_decode_and_export_without_altering_original": 13,
+        "test_actual_video_extraction_uses_explicit_selected_audio_stream": 1,
+        "test_cancel_after_last_publication_reports_durable_completion": 1,
+        "test_cancellation_between_items_preserves_first_output_and_resumes_only_pending": 1,
+        "test_changed_input_bytes_are_refused_before_new_output": 2,
+        "test_current_host_refusal_precedes_new_media_runtime_or_state": 2,
+        "test_current_run_pause_control_is_acknowledged_without_reusing_old_control": 1,
+        "test_export_carries_the_parent_selected_before_a_later_native_confirmation": 1,
+        "test_invalid_encoding_fields_are_rejected": 6,
+        "test_matching_result_after_directory_sync_failure_is_resynced_before_resume": 1,
+        "test_media_export_rejects_copy_time_hash_change_without_publishing": 1,
+        "test_media_original_copy_passes_exact_reviewed_hash_before_publication": 1,
+        "test_media_public_surface_preserves_low_level_pcm_and_passive_backup_owners": 1,
+        "test_metadata_presets_are_inert_typed_and_never_overwrite": 1,
+        "test_native_codec_rate_is_an_explicit_choice": 2,
+        "test_pending_family_cleanup_keeps_staging_and_resource_lease_alive": 1,
+        "test_playlist_and_video_without_audio_are_not_silent_audio_defaults": 1,
+        "test_readonly_output_verification_does_not_require_the_optional_runtime": 1,
+        "test_shared_item_deadline_includes_all_probe_and_decode_steps": 1,
+        "test_source_link_is_not_imported_as_an_independent_original": 1,
+        "test_verified_completed_media_replay_needs_no_new_authority_capacity_or_runtime": 1,
+        "test_verified_output_changed_before_receipt_publication_is_refused": 1
+      },
+      "cases": 42,
+      "inverse_reconstructs_old_bytes": true
+    },
+    "tests/ingest/test_scan_pagination.py": {
+      "before_blob": "fd98ce38ea8db8dfe4a79db7fd09b6c6e04763f3",
+      "before_sha256": "a75909a4bf096323e68b561be89e92330c707cd5f833995f2fd564d5857addf6",
+      "after_sha256": "327929eee2450e804b9c7ecdecae2af0b3d0dbe67db4516bdbd3895ce49d7f90",
+      "function_counter": {
+        "test_actual_5003_files_all_reachable_beyond_old_global_limit": 1,
+        "test_actual_directory_larger_than_twenty_thousand_entries_is_not_dropped": 1,
+        "test_cancelled_page_does_not_consume_saved_continuation": 1,
+        "test_continuation_requires_same_explicit_roots_and_recursion": 1,
+        "test_cursor_pure_validation_never_reads_archived_paths": 1,
+        "test_duplicate_scope_uses_caller_lookup_and_page_local_bytes": 1,
+        "test_expired_page_after_real_snapshot_keeps_exact_continuation_retryable": 1,
+        "test_hardlinks_and_reparse_policy_still_fail_closed": 1,
+        "test_nested_and_overlapping_explicit_roots_are_not_repeated": 1,
+        "test_no_recursive_scan_reports_subfolder_without_opening_it": 1,
+        "test_page_guards_remain_explicit_and_before_file_reads": 6,
+        "test_rejected_basename_remains_an_inert_cursor_position": 1,
+        "test_replaced_directory_refuses_old_position_without_opening_new_files": 1
+      },
+      "cases": 18,
+      "inverse_reconstructs_old_bytes": true
+    },
+    "tests/e2e/test_streamed_source_import.py": {
+      "before_blob": "132fd6d8d7917cfbca5fc7bc86c2f0a74db05582",
+      "before_sha256": "3308baea93466d3bd4dd9b18366d0ba9f4b7bc1b089c892e7a8e1b99622fcbdb",
+      "after_sha256": "9ac8ccf45a985bd49b05cdfe624bb3e8db5bfeeb95adac68979ce46674f1323c",
+      "function_counter": {
+        "test_actual_over_64_mib_source_imports_without_the_legacy_byte_api": 1,
+        "test_explicit_streamed_import_uses_real_worker_receipt_and_independent_quote": 1,
+        "test_pdf_and_streamed_request_allowances_remain_separate": 1,
+        "test_profile_is_frozen_in_the_supervising_attempt": 1,
+        "test_real_worker_cancellation_can_resume_from_owned_bytes_after_source_is_deleted": 1,
+        "test_sealed_profile_lookup_preserves_bounded_pdf_and_rejects_bare_large_text": 1,
+        "test_whole_original_proof_is_rechecked_after_same_size_late_change": 1
+      },
+      "cases": 7,
+      "inverse_reconstructs_old_bytes": true
+    },
+    "tests/audio/test_recording.py": {
+      "before_blob": "375720b56cd235b20060c1473690c782f30c247f",
+      "before_sha256": "e2eb1d7348fb8da10918546c5cd45d3320ed84dfb18a1b2c3ca219c1d94c4275",
+      "after_sha256": "ce65712ea8f428953899d6d11a271b1013d5a1f1da7e34ee9c5c463e92153ab9",
+      "function_counter": {
+        "test_actual_cancel_discards_incomplete_capture": 1,
+        "test_actual_capture_backup_delete_original_root_restore_and_verify": 1,
+        "test_actual_capture_holds_shared_media_and_resource_admission_until_completion": 1,
+        "test_actual_graceful_stop_finalizes_short_pcm": 1,
+        "test_actual_pcm_publication_is_verified_and_reopenable": 1,
+        "test_actual_retake_retains_originals_and_uses_current_managed_sound_assets": 1,
+        "test_backup_checks_copied_recording_against_its_receipt_before_publication": 1,
+        "test_backup_preserves_unverified_original_without_decoding_it": 2,
+        "test_backup_rejects_unknown_recording_state_instead_of_omitting_it": 1,
+        "test_bad_pcm_and_changed_runtime_do_not_publish": 1,
+        "test_capture_admission_is_exclusive_and_released_after_failure": 1,
+        "test_capture_and_pending_cleanup_are_excluded_from_complete_backup": 1,
+        "test_capture_limits_are_validated_before_opening_any_device": 5,
+        "test_device_cannot_inject_another_stream_or_external_source": 4,
+        "test_device_inventory_excludes_video_and_preserves_unique_microphone_identity": 1,
+        "test_listing_rejects_malformed_audio_receipts_without_opening_saved_pcm": 5,
+        "test_new_capture_never_overwrites_an_existing_identity": 1,
+        "test_observer_failure_cannot_erase_valid_recording": 1,
+        "test_pcm_validation_cancellation_uses_the_shared_bounded_wave_reader": 1,
+        "test_pending_cleanup_returns_worker_and_keeps_staging_and_both_admission_locks": 1,
+        "test_receipt_does_not_grant_external_path_authority": 1,
+        "test_receipt_write_failure_keeps_an_inert_original_in_backup": 1,
+        "test_recording_manifest_limits_fail_before_opening_payload_files": 3,
+        "test_recording_receipt_validation_is_pure_and_rejects_incomplete_limits": 1,
+        "test_retake_binding_cannot_be_changed_or_backed_up": 2,
+        "test_unknown_device_and_early_stop_do_not_launch_any_capture": 1,
+        "test_unverified_original_listing_is_read_only_and_never_probes_audio": 1
+      },
+      "cases": 42,
+      "inverse_reconstructs_old_bytes": true
+    },
+    "tests/storage/test_recording_backup.py": {
+      "before_blob": "494c3733327b8d28be25f03e1df4a842980aea53",
+      "before_sha256": "f868fdd18f59cb3e62fdfb263b5e045740c637942578c9cf412ce3de879f9768",
+      "after_sha256": "114baa71e14404ae9d46d86edb890954ce07ad424d5329fe27b240679e524962",
+      "function_counter": {
+        "test_active_capture_guard_refuses_snapshot_without_misclassifying_worker": 1,
+        "test_forged_recording_metadata_is_rejected_by_actual_snapshot": 4,
+        "test_opaque_recovery_inputs_do_not_authorize_devices_or_runtime": 1,
+        "test_original_recording_reference_and_copied_pcm_remain_hash_bound": 1,
+        "test_project_creation_cancel_preserves_original_and_publishes_no_partial_project": 1,
+        "test_recording_hardlink_and_unregistered_neighbors_are_not_silently_collected": 1,
+        "test_recording_inventory_counts_transients_and_enforces_byte_budget": 1,
+        "test_same_size_pcm_change_does_not_pass_saved_receipt_or_backup": 1,
+        "test_saved_capture_and_inert_crash_originals_survive_deleted_root_and_rebackup": 1,
+        "test_verified_recording_enters_existing_studio_as_an_independent_owned_asset": 1
+      },
+      "cases": 13,
+      "inverse_reconstructs_old_bytes": true
+    }
+  },
+  "source_bindings": {
+    "src/carr_library/transcription_service.py": {
+      "git_blob": "e211d58d92d6dc2b8dd85ef6cf7f656edcbd4a1e",
+      "sha256": "b75a57095868a5ea2a38244d44acc2935e095cdab50daa0b29d7b166b420272c"
+    },
+    "src/carr_library/recording_backup.py": {
+      "git_blob": "7e2f9c71ca103d4ab2caec13fec15f979bed251a",
+      "sha256": "caf242fad35ae0e27872ef00ed1ff30dd53d69874f864cdc59bbb2d5ad9b5ce2"
+    },
+    "src/carr_library/audio/media_conversion.py": {
+      "git_blob": "3525f03e6534579eea379781ef061b96a55ab347",
+      "sha256": "591d544c11b2895f1bcf7ac84c8e16739dfbcb7f0dc5282cf20c63f38e4a9bad"
+    },
+    "src/carr_library/ui/keyboard_settings.py": {
+      "git_blob": "383576816465816a88ae8e91f0296c3b41ec711e",
+      "sha256": "b106450f9f18a73d89462fc7d5510f4a0108edc353bb66e4233749076d515982"
+    },
+    "src/carr_library/ingest/batch_scan.py": {
+      "git_blob": "5fc8fa7017978f35cd2cd8aada3b8a8be6204333",
+      "sha256": "3ed2bf136ad7a9105a136d9a22c32cdea15515c25bb9d1a163b08c1126d8dc37"
+    },
+    "src/carr_library/ingest/source_profiles.py": {
+      "git_blob": "6daef7c390818091b5dec307c2bc0131538d377c",
+      "sha256": "61587dac063261194c0e94b9f3dc0529e6cc3c85e137d76a1044479fb57094b0"
+    },
+    "src/carr_library/catalog/streaming_pdf.py": {
+      "git_blob": "afb2c04cb3c1ed2c5d1203655dcbc2b0a0ea6716",
+      "sha256": "b294a7f23b2042fce1d7c836d8cf1623a45d6cd15da92ad778afbe4955c54479"
+    },
+    "src/carr_library/ingest/streamed_text.py": {
+      "git_blob": "7431aa23cd64653ede7f73e37ad328a9025e6917",
+      "sha256": "cc76260921a224d422ca2b2252e556a1ba87ab4b63aeea922eb95ffeeae5c53f"
+    },
+    "src/carr_library/library_backup.py": {
+      "git_blob": "1e39cc1e482227ef72c89b499c34d4d9addcea5d",
+      "sha256": "e9f04a92be8aa71b0398aef18683def1fc7c8910075b9a6fd964c5a9b8c43530"
+    },
+    "src/carr_library/ingest/restore.py": {
+      "git_blob": "7c752b0203eb3d85bf3dfdeb2dea9a8c76013f37",
+      "sha256": "597f6dd758df252004084ad3cdadcb028ee68a5796bf2c2919098a6dfbf33859"
+    }
+  },
+  "preservation": {
+    "modified_test_files": 8,
+    "total_functions": 115,
+    "total_declared_cases": 179,
+    "added_or_removed_functions": 0,
+    "added_or_removed_cases": 0,
+    "parameter_node_ids_preserved": true,
+    "application_source_changes": 0,
+    "workflow_changes": 0,
+    "oracle_changes": 0,
+    "timeout_changes": 0,
+    "skipped_cases_added": 0,
+    "broad_exception_widening": false,
+    "independent_scope": "All other efca bytes are retained. Pending-backup shadowing and optional-presence behavior remain under the separate shared-owner review."
+  },
+  "validation": {
+    "full_inverse_of_each_recorded_hunk": "MATCHES_EXACT_EFCA_TEST_BYTES",
+    "static_old_new_counter": "IDENTICAL_AND_MATCHES_CURRENT_ACTUAL_COLLECTION",
+    "successor_execution": "NOT_RUN",
+    "source_peer_review": "PENDING",
+    "full_platform": "NOT_CLAIMED"
+  }
+}

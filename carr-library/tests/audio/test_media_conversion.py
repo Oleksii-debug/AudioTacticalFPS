@@ -417,5 +417,5 @@ def test_media_public_surface_preserves_low_level_pcm_and_passive_backup_owners(
     assert media_conversion.verified_results(service.root / identity, definition) == ()
     assert callable(media_conversion.runtime_identity)
     assert callable(media_conversion.decode)
-    assert callable(media_conversion.encode_native)
+    assert callable(media_conversion.encode)
     assert callable(media_conversion.verify_encoded)
