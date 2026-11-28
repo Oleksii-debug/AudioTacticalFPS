@@ -1,0 +1,69 @@
+{
+  "schema": "carr.collection-failure-exact-repair/1",
+  "status": "SOURCE_REPAIRS_READY_FOR_FINITE_COLLECTION",
+  "failed_source": "a61017f739290f361ed436a6c7040b82fd810d40",
+  "failed_run": 46151197822,
+  "failed_job": 140998000036,
+  "failed_log_sha256": "8697a535ca802710a036120a3f30e9a6ff1d563bee0ffb33a3d7dd6dc1943203",
+  "components": [
+    {
+      "commit": "ab2f066ab3f1c4de10237b0536748a9a812d71c4",
+      "paths": [
+        {
+          "path": "carr-library/docs/evidence/media-ui-current-owner-import-repair-20261128.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2ef5bde54534c8b0c570d59dbcfc91ff0863e5bf"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "5817bfd07df314602689610ca06287fbc35db91f"
+        }
+      ],
+      "change": "Add only existing current v43 _error_text to the existing compatibility re-export; repair actual media/desktop import without another owner."
+    },
+    {
+      "commit": "856e1eed23c35240a56c67d6b427e1f86b0f5556",
+      "paths": [
+        {
+          "path": "carr-library/docs/evidence/managed-health-test-parameter-repair-20261128.json",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "2b78acfbd491ce118efc5e909e357417b07dbbea"
+        },
+        {
+          "path": "carr-library/tests/security/test_managed_installation.py",
+          "mode": "100644",
+          "type": "blob",
+          "sha": "b92601dcb182a62ad94387fb69651ff6d8f7ef2a"
+        }
+      ],
+      "change": "Supply the existing changed parameter in its decorated health-test signature; preserve decorator, all three variants, all assertions and rest of file."
+    }
+  ],
+  "plan": {
+    "selectors": [
+      {
+        "selector": "tests/e2e/test_export_destination.py",
+        "required": true
+      },
+      {
+        "selector": "tests/security/test_managed_installation.py",
+        "required": true
+      },
+      {
+        "selector": "tests/ui/test_media_conversion.py",
+        "required": true
+      }
+    ],
+    "test_files": 662,
+    "sha256": "6d4b477dd3d62b81138229539b02ca63dcace69a18a1120a91a8aa026f1a2f0c"
+  },
+  "base_composed_source": "43b821b5f23fa595f0a33953bf1de5a1016fd2be",
+  "preserved_observed_census": "ddd6c80dd79d9c05db02e42065785bb92158eea6",
+  "source_peer_reviews": "Both exact repairs have independent bounded source GO; runtime is not inferred.",
+  "test_bodies_executed": false,
+  "runtime_acceptance": "NOT_RUN"
+}

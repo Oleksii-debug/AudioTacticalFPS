@@ -584,7 +584,7 @@ def test_app_slot_health_refuses_changed_source_or_completion_before_execution(m
 
 
 @pytest.mark.parametrize('changed', ['marker', 'registration', 'program'])
-def test_app_slot_health_rechecks_its_own_authority_after_health_commands(managed, tmp_path):
+def test_app_slot_health_rechecks_its_own_authority_after_health_commands(managed, tmp_path, changed):
     d = managed
     assert d.tx.apply(d.package)['status'] == 'complete'
     stage = tmp_path / 'health-setup'

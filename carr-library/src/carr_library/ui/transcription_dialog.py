@@ -3,7 +3,7 @@ from pathlib import Path
 import threading
 
 # Preparation and spelling forms reuse the current foreground operation owner.
-from .transcription_v43_dialog import TranscriptionSession
+from .transcription_v43_dialog import TranscriptionSession, _error_text
 
 
 PROFILE_CHOICES = (
