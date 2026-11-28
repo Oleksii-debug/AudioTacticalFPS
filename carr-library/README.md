@@ -39,6 +39,19 @@ Use `python -m carr_library --help` for explicit data-folder, backup, restore an
 model options. See [the running guide](docs/RUNNING.md) for installer and keyboard
 instructions.
 
+## Implementation and acceptance
+
+The integrated continuation adds ordered Book batches and measured PCM publication,
+structured translation, named assistant templates and foreground schedules,
+managed playback queues, explicit legacy queue import, and selected large-source
+and backup profiles through the existing services. The [finite V3 audit](docs/V3_FINITE_GAP_AUDIT_2026_11_27.md)
+keeps implementation separate from executed native, model/language, accessibility
+and distribution evidence. See [managed queue](docs/MANAGED_PLAYBACK_QUEUE.md),
+[legacy queue recovery](docs/LEGACY_PLAYBACK_QUEUE_MIGRATION.md),
+[large sources](docs/LARGE_SOURCE_PROFILES.md) and [complete backups](docs/COMPLETE_BACKUP.md)
+for the current workflow and limits. The current source remains an integration
+candidate until its own required checks pass.
+
 ## Implemented workflows
 
 - Maintain an academic reference catalog for books, articles, theses, reports
