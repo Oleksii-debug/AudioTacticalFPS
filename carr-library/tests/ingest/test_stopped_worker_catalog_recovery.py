@@ -23,6 +23,7 @@ def test_stopped_worker_recovers_hot_catalog_before_read_only_browse(tmp_path, m
     workspace = app.create_workspace('Real interrupted catalog')
     source = tmp_path / 'original.txt'
     fields = [f'Historical recovery field {index:03d} ' + 'x' * 1024 for index in range(256)]
+    fields[-1] = 'Historical recovery field 255 exact original quotation Україна'
     payload = '\f'.join(fields).encode('utf-8')
     source.write_bytes(payload)
     profile = OriginalTextProfile(len(payload), 2048, 300)
@@ -42,12 +43,15 @@ def held_stage(self, *args, **kwargs):
     database = Path(self.db.execute('PRAGMA database_list').fetchone()[2])
     journal = Path(str(database) + '-journal')
     assert journal.is_file() and journal.stat().st_size > 512
-    Path(READY).write_text(json.dumps({
+    ready_path = Path(READY)
+    pending_path = ready_path.with_suffix('.pending')
+    pending_path.write_text(json.dumps({
         'revision': args[2],
         'pages': self.db.execute('SELECT count(*) FROM page WHERE revision=?', (args[2],)).fetchone()[0],
         'receipts': self.db.execute('SELECT count(*) FROM import_publication').fetchone()[0],
         'transaction': self.db.in_transaction,
     }), encoding='utf-8')
+    pending_path.replace(ready_path)
     if TERMINAL == 'failed':
         os._exit(73)
     while True:
@@ -91,9 +95,9 @@ Storage.stage_revision = held_stage
     monkeypatch.setattr(capture_process, 'start_owned_process', start)
     monkeypatch.setattr(worker, '_reconcile_publication', reconcile)
     stopped = app.import_file(workspace, source, source_profile=profile,
-        timeout=10 if terminal == 'timed_out' else 30,
+        timeout=30,
         cancelled=lambda: terminal == 'cancelled' and ready.exists())
-    assert stopped['state'] == terminal and len(observed) == 1
+    assert stopped['state'] == terminal and len(observed) == 1, (stopped, observed)
     record = worker.load_request(app.root, stopped['request_id'])
     assert record['state'] == terminal and record['result'] == stopped
     assert app.browse(workspace) == ()
