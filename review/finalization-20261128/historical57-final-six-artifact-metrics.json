@@ -1,0 +1,811 @@
+{
+  "schema": "carr-final57-completion-summary/1",
+  "tested_head": "57bd81ebabc0df2ffc4106c44b94805ee2da7588",
+  "tested_run": 46136589122,
+  "decoded_records_blob": "d9e3b91199bbe03e570ba2b7fc2ae12886054df2",
+  "reader_raw_log": "513604719e46cc9085103f9ea039b2c35b092ec5",
+  "reader": {
+    "head": "2f6875c493edb21730aa27b5d9f93de818dfb9d8",
+    "run": 46170923882,
+    "job": 141058930184,
+    "conclusion": "success",
+    "output_artifact": {
+      "id": 15276262571,
+      "size_in_bytes": 44982,
+      "sha256": "7518e65ffb71ba10d366cfd9b99f5ee133349d35a5cc7fe0f8224e09b07f05da"
+    },
+    "source_unchanged": true
+  },
+  "scope": "Six fixed completed original jobs; decoded in memory without extraction, product import, execution or corpus replay. Later/current source qualification is NOT_ASSERTED.",
+  "limitations": [
+    "These original reports measure complete-scope ranking first-page calls plus their original source oracles; they do not measure the new canonical adapter's complete opaque ranked-page traversal.",
+    "Search scenario duration, first-page API latency, import API totals and catalog verification duration are distinct metrics.",
+    "Memory is each coordinator's own OS-reported high-water measure and each import worker's own exit peak. Simultaneous family peak was not measured and these values must not be added.",
+    "A declared search memory allowance is not an OS RSS/working-set cap.",
+    "Application-profile disk totals already contain retained originals and SQLite files; categories overlap and must not be summed. Windows allocated storage was NOT_MEASURED.",
+    "Completed catalog/search phases on a failed job do not qualify its backup/restore or whole tier.",
+    "These are synthetic-corpus and semantic_model=NOT_RUN observations; no physical/human quality claim."
+  ],
+  "failure_details_from_separate_completed_job_logs": [
+    {
+      "os": "ubuntu-24.04",
+      "tier": "text-2g",
+      "raw_log": "e6a78d8d26009e338eb90f78f6066a16f1aa90dd",
+      "reason": "Existing backup verification admission refused current available RAM after archive creation; no completed restore report."
+    },
+    {
+      "os": "ubuntu-24.04",
+      "tier": "books-50000",
+      "evidence": "00c27f9dea8a5903a57d9f4b936e769c1df2d8a8",
+      "raw_log": "73f7176a8a2a062243dd385f2103a1cf3b6726d2",
+      "reason": "Existing backup verification admission refused current available RAM after archive creation; restore NOT_RUN."
+    },
+    {
+      "os": "windows-2022",
+      "tier": "books-50000",
+      "evidence": "ec1d11e66e6ae4dedc520835da9d5889ffff9ee6",
+      "raw_log": "5c514bd633c2c52495fac0959ff91dbc19aa179b",
+      "reason": "Resume reached its declared 14,400-second allowance. Completed import count NOT_REPORTED; catalog/search/backup/restore NOT_RUN."
+    }
+  ],
+  "records": [
+    {
+      "os": "ubuntu-24.04",
+      "tier": "books-10000",
+      "original_job_conclusion": "success",
+      "original_job_id": 140987993389,
+      "artifact": {
+        "artifact_id": 15265151455,
+        "conclusion": "success",
+        "job_id": 140987993389,
+        "os": "ubuntu-24.04",
+        "sha256": "d8ee5f3f00250c669ae9364caf9e2dbe54d6aade056f82a40f756aaa2bb50dd6",
+        "size_in_bytes": 17004199,
+        "tier": "books-10000"
+      },
+      "generated": {
+        "books": 10000,
+        "original_segments": 400000,
+        "bytes": 102790003,
+        "generation_seconds": 6.752498183
+      },
+      "completed_catalog": {
+        "books": 10000,
+        "segments": 400000,
+        "measured_import_api_seconds": 990.6795403369997,
+        "measured_scan_api_seconds": 17.427572570000137,
+        "api_measurement_definition": "Measured API calls, including actual worker cleanup; coordinator downtime is excluded.",
+        "catalog_verification_scenario_seconds": 36.38610490099995,
+        "coordinator_own_peak": {
+          "coordinator_method": "resource.getrusage(RUSAGE_SELF).ru_maxrss",
+          "coordinator_peak_bytes": 48062464,
+          "largest_reaped_child_peak_bytes": 0,
+          "simultaneous_family_peak_bytes": null
+        },
+        "individual_import_worker_peaks": {
+          "maximum_worker_own_peak_bytes": 60809216,
+          "measured_worker_exits": 11,
+          "methods": [
+            "resource.getrusage(RUSAGE_SELF).ru_maxrss"
+          ],
+          "note": "Actual per-worker exit peaks; concurrent family peak is not measured.",
+          "simultaneous_family_peak_bytes": null
+        },
+        "measured_disk_categories": {
+          "application_profile": {
+            "allocated_bytes": 898043904,
+            "allocation_method": "stat.st_blocks * 512",
+            "entries": 20043,
+            "files": 20035,
+            "logical_bytes": 858247071
+          },
+          "benchmark_evidence": {
+            "allocated_bytes": 143360,
+            "allocation_method": "stat.st_blocks * 512",
+            "entries": 37,
+            "files": 35,
+            "logical_bytes": 21525
+          },
+          "external_originals": {
+            "allocated_bytes": 122880000,
+            "allocation_method": "stat.st_blocks * 512",
+            "entries": 10000,
+            "files": 10000,
+            "logical_bytes": 102790003
+          },
+          "imports.sqlite": {
+            "main": 314605568
+          },
+          "library.sqlite": {
+            "main": 408272896
+          },
+          "note": "application_profile includes retained originals and SQLite files; categories overlap.",
+          "retained_originals": {
+            "allocated_bytes": 122966016,
+            "allocation_method": "stat.st_blocks * 512",
+            "entries": 10021,
+            "files": 10021,
+            "logical_bytes": 102790948
+          }
+        }
+      },
+      "completed_search": {
+        "search_scenario_seconds": 446.232714988,
+        "source_windows": 4000,
+        "literal_page_latency": {
+          "maximum_seconds": 0.10187109399998917,
+          "minimum_seconds": 0.08078587699992568,
+          "p50_seconds": 0.08784499450007388,
+          "p95_method": "nearest rank",
+          "p95_seconds": 0.09275950699998248,
+          "samples": 4000
+        },
+        "bounded_title_anchor_latency": {
+          "maximum_seconds": 0.05069556800003738,
+          "minimum_seconds": 0.03022459300018454,
+          "p50_seconds": 0.039022788500005845,
+          "p95_method": "nearest rank",
+          "p95_seconds": 0.05014671100002488,
+          "samples": 50
+        },
+        "complete_scope_first_page_calls": [
+          {
+            "first_page_seconds": 43.116291004000004,
+            "index_bytes": 287125504,
+            "label": "first_complete_scope_call",
+            "source_pages": 400000,
+            "total_results": 400000,
+            "updated_index_rows": 400000
+          },
+          {
+            "first_page_seconds": 40.47575011499998,
+            "index_bytes": 287125504,
+            "label": "same_source_cache_reopen",
+            "source_pages": 400000,
+            "total_results": 400000,
+            "updated_index_rows": 0
+          }
+        ],
+        "coordinator_own_peak": {
+          "coordinator_method": "resource.getrusage(RUSAGE_SELF).ru_maxrss",
+          "coordinator_peak_bytes": 64016384,
+          "largest_reaped_child_peak_bytes": 0,
+          "simultaneous_family_peak_bytes": null
+        },
+        "search_memory_allowance_bytes": 67108864,
+        "semantic_model": "NOT_RUN",
+        "cold_definition": "fresh process and LibraryApp; OS and persistent search caches are not cleared",
+        "cleanup_confirmed": true
+      },
+      "backup_roundtrip": "NOT_REQUIRED_ON_THIS_TIER",
+      "actual_phase_outcomes": null
+    },
+    {
+      "os": "windows-2022",
+      "tier": "books-10000",
+      "original_job_conclusion": "success",
+      "original_job_id": 140987993410,
+      "artifact": {
+        "artifact_id": 15267108726,
+        "conclusion": "success",
+        "job_id": 140987993410,
+        "os": "windows-2022",
+        "sha256": "2853b06890a652aa615db43bbda9182db9a77465b1d532ed5dca4ac7cf441c39",
+        "size_in_bytes": 17004023,
+        "tier": "books-10000"
+      },
+      "generated": {
+        "books": 10000,
+        "original_segments": 400000,
+        "bytes": 102790003,
+        "generation_seconds": 13.022635500000092
+      },
+      "completed_catalog": {
+        "books": 10000,
+        "segments": 400000,
+        "measured_import_api_seconds": 4417.345461499999,
+        "measured_scan_api_seconds": 94.13731530000007,
+        "api_measurement_definition": "Measured API calls, including actual worker cleanup; coordinator downtime is excluded.",
+        "catalog_verification_scenario_seconds": 94.15981949999968,
+        "coordinator_own_peak": {
+          "coordinator_method": "GetProcessMemoryInfo.PeakWorkingSetSize",
+          "coordinator_peak_bytes": 60047360,
+          "largest_reaped_child_peak_bytes": null,
+          "simultaneous_family_peak_bytes": null
+        },
+        "individual_import_worker_peaks": {
+          "maximum_worker_own_peak_bytes": 45445120,
+          "measured_worker_exits": 11,
+          "methods": [
+            "GetProcessMemoryInfo.PeakWorkingSetSize"
+          ],
+          "note": "Actual per-worker exit peaks; concurrent family peak is not measured.",
+          "simultaneous_family_peak_bytes": null
+        },
+        "measured_disk_categories": {
+          "application_profile": {
+            "allocated_bytes": null,
+            "allocation_method": "NOT_MEASURED",
+            "entries": 20043,
+            "files": 20035,
+            "logical_bytes": 857695112
+          },
+          "benchmark_evidence": {
+            "allocated_bytes": null,
+            "allocation_method": "NOT_MEASURED",
+            "entries": 37,
+            "files": 35,
+            "logical_bytes": 21816
+          },
+          "external_originals": {
+            "allocated_bytes": null,
+            "allocation_method": "NOT_MEASURED",
+            "entries": 10000,
+            "files": 10000,
+            "logical_bytes": 102790003
+          },
+          "imports.sqlite": {
+            "main": 314466304
+          },
+          "library.sqlite": {
+            "main": 408080384
+          },
+          "note": "application_profile includes retained originals and SQLite files; categories overlap.",
+          "retained_originals": {
+            "allocated_bytes": null,
+            "allocation_method": "NOT_MEASURED",
+            "entries": 10021,
+            "files": 10021,
+            "logical_bytes": 102790948
+          }
+        }
+      },
+      "completed_search": {
+        "search_scenario_seconds": 1052.5135609999998,
+        "source_windows": 4000,
+        "literal_page_latency": {
+          "maximum_seconds": 0.23185379999995348,
+          "minimum_seconds": 0.18610379999972793,
+          "p50_seconds": 0.20435670000006212,
+          "p95_method": "nearest rank",
+          "p95_seconds": 0.21670110000013665,
+          "samples": 4000
+        },
+        "bounded_title_anchor_latency": {
+          "maximum_seconds": 0.179306799999722,
+          "minimum_seconds": 0.10446689999935188,
+          "p50_seconds": 0.1406926999998177,
+          "p95_method": "nearest rank",
+          "p95_seconds": 0.173569900000075,
+          "samples": 50
+        },
+        "complete_scope_first_page_calls": [
+          {
+            "first_page_seconds": 104.51861540000027,
+            "index_bytes": 287256576,
+            "label": "first_complete_scope_call",
+            "source_pages": 400000,
+            "total_results": 400000,
+            "updated_index_rows": 400000
+          },
+          {
+            "first_page_seconds": 97.24660240000048,
+            "index_bytes": 287256576,
+            "label": "same_source_cache_reopen",
+            "source_pages": 400000,
+            "total_results": 400000,
+            "updated_index_rows": 0
+          }
+        ],
+        "coordinator_own_peak": {
+          "coordinator_method": "GetProcessMemoryInfo.PeakWorkingSetSize",
+          "coordinator_peak_bytes": 60026880,
+          "largest_reaped_child_peak_bytes": null,
+          "simultaneous_family_peak_bytes": null
+        },
+        "search_memory_allowance_bytes": 67108864,
+        "semantic_model": "NOT_RUN",
+        "cold_definition": "fresh process and LibraryApp; OS and persistent search caches are not cleared",
+        "cleanup_confirmed": true
+      },
+      "backup_roundtrip": "NOT_REQUIRED_ON_THIS_TIER",
+      "actual_phase_outcomes": null
+    },
+    {
+      "os": "ubuntu-24.04",
+      "tier": "text-2g",
+      "original_job_conclusion": "failure",
+      "original_job_id": 140987993386,
+      "artifact": {
+        "artifact_id": 15268076856,
+        "conclusion": "failure",
+        "job_id": 140987993386,
+        "os": "ubuntu-24.04",
+        "sha256": "fb20379bbc6019c281bdb5ba17ba3b18fb0160f1df713ff53b08ceadcc1ddf2e",
+        "size_in_bytes": 129313,
+        "tier": "text-2g"
+      },
+      "generated": {
+        "books": 1,
+        "original_segments": 1000,
+        "bytes": 2147483648,
+        "generation_seconds": 11.337486908000017
+      },
+      "completed_catalog": {
+        "books": 1,
+        "segments": 1000,
+        "measured_import_api_seconds": 208.51953378800002,
+        "measured_scan_api_seconds": 8.077156177000006,
+        "api_measurement_definition": "Measured API calls, including actual worker cleanup; coordinator downtime is excluded.",
+        "catalog_verification_scenario_seconds": 26.46546024400004,
+        "coordinator_own_peak": {
+          "coordinator_method": "resource.getrusage(RUSAGE_SELF).ru_maxrss",
+          "coordinator_peak_bytes": 3162636288,
+          "largest_reaped_child_peak_bytes": 0,
+          "simultaneous_family_peak_bytes": null
+        },
+        "individual_import_worker_peaks": {
+          "maximum_worker_own_peak_bytes": 94298112,
+          "measured_worker_exits": 1,
+          "methods": [
+            "resource.getrusage(RUSAGE_SELF).ru_maxrss"
+          ],
+          "note": "Actual per-worker exit peaks; concurrent family peak is not measured.",
+          "simultaneous_family_peak_bytes": null
+        },
+        "measured_disk_categories": {
+          "application_profile": {
+            "allocated_bytes": 8860454912,
+            "allocation_method": "stat.st_blocks * 512",
+            "entries": 37,
+            "files": 29,
+            "logical_bytes": 8860354400
+          },
+          "benchmark_evidence": {
+            "allocated_bytes": 24576,
+            "allocation_method": "stat.st_blocks * 512",
+            "entries": 8,
+            "files": 6,
+            "logical_bytes": 8609
+          },
+          "external_originals": {
+            "allocated_bytes": 2147487744,
+            "allocation_method": "stat.st_blocks * 512",
+            "entries": 1,
+            "files": 1,
+            "logical_bytes": 2147483648
+          },
+          "imports.sqlite": {
+            "main": 2150539264
+          },
+          "library.sqlite": {
+            "main": 4562325504
+          },
+          "note": "application_profile includes retained originals and SQLite files; categories overlap.",
+          "retained_originals": {
+            "allocated_bytes": 2147573760,
+            "allocation_method": "stat.st_blocks * 512",
+            "entries": 22,
+            "files": 22,
+            "logical_bytes": 2147484593
+          }
+        }
+      },
+      "completed_search": {
+        "search_scenario_seconds": 5856.611264534,
+        "source_windows": 67,
+        "literal_page_latency": {
+          "maximum_seconds": 24.79421082300007,
+          "minimum_seconds": 22.630764087999978,
+          "p50_seconds": 24.640918972999998,
+          "p95_method": "nearest rank",
+          "p95_seconds": 24.74915927199993,
+          "samples": 67
+        },
+        "bounded_title_anchor_latency": {
+          "maximum_seconds": 21.27803889100005,
+          "minimum_seconds": 20.937395022000146,
+          "p50_seconds": 21.176709955500428,
+          "p95_method": "nearest rank",
+          "p95_seconds": 21.268192199000623,
+          "samples": 50
+        },
+        "complete_scope_first_page_calls": [
+          {
+            "first_page_seconds": 86.24070832600046,
+            "index_bytes": 2418765824,
+            "label": "first_complete_scope_call",
+            "source_pages": 1000,
+            "total_results": 1000,
+            "updated_index_rows": 1000
+          },
+          {
+            "first_page_seconds": 85.34202910299973,
+            "index_bytes": 2418765824,
+            "label": "same_source_cache_reopen",
+            "source_pages": 1000,
+            "total_results": 1000,
+            "updated_index_rows": 0
+          }
+        ],
+        "coordinator_own_peak": {
+          "coordinator_method": "resource.getrusage(RUSAGE_SELF).ru_maxrss",
+          "coordinator_peak_bytes": 1839149056,
+          "largest_reaped_child_peak_bytes": 0,
+          "simultaneous_family_peak_bytes": null
+        },
+        "search_memory_allowance_bytes": 1073741824,
+        "semantic_model": "NOT_RUN",
+        "cold_definition": "fresh process and LibraryApp; OS and persistent search caches are not cleared",
+        "cleanup_confirmed": true
+      },
+      "backup_roundtrip": "NO_COMPLETED_ROUNDTRIP_REPORT",
+      "actual_phase_outcomes": {
+        "backup": "failure",
+        "backup_preflight": "success",
+        "catalog": "success",
+        "collect": "success",
+        "generate": "success",
+        "initialize": "success",
+        "interruption": "success",
+        "resume": "success",
+        "search": "success"
+      }
+    },
+    {
+      "os": "windows-2022",
+      "tier": "text-2g",
+      "original_job_conclusion": "success",
+      "original_job_id": 140987993337,
+      "artifact": {
+        "artifact_id": 15271395465,
+        "conclusion": "success",
+        "job_id": 140987993337,
+        "os": "windows-2022",
+        "sha256": "c86a41175fb1efdcac588bede6877d110372b21f9e72c5d16febf0f2434d7fb8",
+        "size_in_bytes": 144464,
+        "tier": "text-2g"
+      },
+      "generated": {
+        "books": 1,
+        "original_segments": 1000,
+        "bytes": 2147483648,
+        "generation_seconds": 10.334362599999963
+      },
+      "completed_catalog": {
+        "books": 1,
+        "segments": 1000,
+        "measured_import_api_seconds": 342.67035629999987,
+        "measured_scan_api_seconds": 13.69652300000007,
+        "api_measurement_definition": "Measured API calls, including actual worker cleanup; coordinator downtime is excluded.",
+        "catalog_verification_scenario_seconds": 48.2518063,
+        "coordinator_own_peak": {
+          "coordinator_method": "GetProcessMemoryInfo.PeakWorkingSetSize",
+          "coordinator_peak_bytes": 2241572864,
+          "largest_reaped_child_peak_bytes": null,
+          "simultaneous_family_peak_bytes": null
+        },
+        "individual_import_worker_peaks": {
+          "maximum_worker_own_peak_bytes": 49745920,
+          "measured_worker_exits": 1,
+          "methods": [
+            "GetProcessMemoryInfo.PeakWorkingSetSize"
+          ],
+          "note": "Actual per-worker exit peaks; concurrent family peak is not measured.",
+          "simultaneous_family_peak_bytes": null
+        },
+        "measured_disk_categories": {
+          "application_profile": {
+            "allocated_bytes": null,
+            "allocation_method": "NOT_MEASURED",
+            "entries": 37,
+            "files": 29,
+            "logical_bytes": 8860354357
+          },
+          "benchmark_evidence": {
+            "allocated_bytes": null,
+            "allocation_method": "NOT_MEASURED",
+            "entries": 8,
+            "files": 6,
+            "logical_bytes": 8714
+          },
+          "external_originals": {
+            "allocated_bytes": null,
+            "allocation_method": "NOT_MEASURED",
+            "entries": 1,
+            "files": 1,
+            "logical_bytes": 2147483648
+          },
+          "imports.sqlite": {
+            "main": 2150539264
+          },
+          "library.sqlite": {
+            "main": 4562325504
+          },
+          "note": "application_profile includes retained originals and SQLite files; categories overlap.",
+          "retained_originals": {
+            "allocated_bytes": null,
+            "allocation_method": "NOT_MEASURED",
+            "entries": 22,
+            "files": 22,
+            "logical_bytes": 2147484593
+          }
+        }
+      },
+      "completed_search": {
+        "search_scenario_seconds": 9468.505013799999,
+        "source_windows": 67,
+        "literal_page_latency": {
+          "maximum_seconds": 38.92663850000008,
+          "minimum_seconds": 36.219741200000044,
+          "p50_seconds": 38.45587220000016,
+          "p95_method": "nearest rank",
+          "p95_seconds": 38.642250700000204,
+          "samples": 67
+        },
+        "bounded_title_anchor_latency": {
+          "maximum_seconds": 34.63301580000007,
+          "minimum_seconds": 34.099209599999995,
+          "p50_seconds": 34.390989699999864,
+          "p95_method": "nearest rank",
+          "p95_seconds": 34.54469080000035,
+          "samples": 50
+        },
+        "complete_scope_first_page_calls": [
+          {
+            "first_page_seconds": 115.25774049999927,
+            "index_bytes": 2418765824,
+            "label": "first_complete_scope_call",
+            "source_pages": 1000,
+            "total_results": 1000,
+            "updated_index_rows": 1000
+          },
+          {
+            "first_page_seconds": 120.87182790000043,
+            "index_bytes": 2418765824,
+            "label": "same_source_cache_reopen",
+            "source_pages": 1000,
+            "total_results": 1000,
+            "updated_index_rows": 0
+          }
+        ],
+        "coordinator_own_peak": {
+          "coordinator_method": "GetProcessMemoryInfo.PeakWorkingSetSize",
+          "coordinator_peak_bytes": 1372975104,
+          "largest_reaped_child_peak_bytes": null,
+          "simultaneous_family_peak_bytes": null
+        },
+        "search_memory_allowance_bytes": 1073741824,
+        "semantic_model": "NOT_RUN",
+        "cold_definition": "fresh process and LibraryApp; OS and persistent search caches are not cleared",
+        "cleanup_confirmed": true
+      },
+      "backup_roundtrip": {
+        "status": "BACKUP_RESTORE_VERIFIED",
+        "scenario_seconds": 1697.8205351999986,
+        "timings": {
+          "backup_seconds": 323.98321249999935,
+          "final_independent_comparison_seconds": 173.83221030000095,
+          "restore_seconds": 312.5282685000002,
+          "restored_oracle_and_copy_seconds": 470.43895950000115,
+          "source_oracle_seconds": 37.45541370000137,
+          "verify_seconds": 293.08844820000013
+        },
+        "memory": {
+          "coordinator_method": "GetProcessMemoryInfo.PeakWorkingSetSize",
+          "coordinator_peak_bytes": 2243694592,
+          "largest_reaped_child_peak_bytes": null,
+          "simultaneous_family_peak_bytes": null
+        },
+        "source_books": 1,
+        "source_segments": 1000,
+        "source_inventory_equal": true,
+        "archive_inventory_equal": true,
+        "external_originals_equal": true,
+        "catalog_equal": true,
+        "raw_equal": true,
+        "passive_restore": {
+          "automatic_resume": false,
+          "completed_rows": 1,
+          "fresh_scan_review_required": true,
+          "old_attempts_removed": true,
+          "scan_pages": 1
+        },
+        "automatic_resume": false,
+        "measured_restored": {
+          "allocated_bytes": null,
+          "allocation_method": "NOT_MEASURED",
+          "entries": 32,
+          "files": 27,
+          "logical_bytes": 8860354003
+        },
+        "measured_final_fixture": {
+          "allocated_bytes": null,
+          "allocation_method": "NOT_MEASURED",
+          "entries": 151,
+          "files": 123,
+          "logical_bytes": 33295029883
+        },
+        "measurement_scope": "actual current process plus real common4 operations; no concurrent family peak claim",
+        "final_disk_measurement_boundary": "after restore and all oracles, before writing this final report"
+      },
+      "actual_phase_outcomes": null
+    },
+    {
+      "os": "ubuntu-24.04",
+      "tier": "books-50000",
+      "original_job_conclusion": "failure",
+      "original_job_id": 140987993353,
+      "artifact": {
+        "artifact_id": 15271459002,
+        "conclusion": "failure",
+        "job_id": 140987993353,
+        "os": "ubuntu-24.04",
+        "sha256": "64e3b395503bc1a22fe3fac05ff96d112682b3a937b1f6cb64f01cb354eae914",
+        "size_in_bytes": 84686760,
+        "tier": "books-50000"
+      },
+      "generated": {
+        "books": 50000,
+        "original_segments": 2000000,
+        "bytes": 513950003,
+        "generation_seconds": 33.296749696000006
+      },
+      "completed_catalog": {
+        "books": 50000,
+        "segments": 2000000,
+        "measured_import_api_seconds": 6965.7270241760025,
+        "measured_scan_api_seconds": 110.25240615699755,
+        "api_measurement_definition": "Measured API calls, including actual worker cleanup; coordinator downtime is excluded.",
+        "catalog_verification_scenario_seconds": 859.0476032770002,
+        "coordinator_own_peak": {
+          "coordinator_method": "resource.getrusage(RUSAGE_SELF).ru_maxrss",
+          "coordinator_peak_bytes": 49991680,
+          "largest_reaped_child_peak_bytes": 0,
+          "simultaneous_family_peak_bytes": null
+        },
+        "individual_import_worker_peaks": {
+          "maximum_worker_own_peak_bytes": 60825600,
+          "measured_worker_exits": 51,
+          "methods": [
+            "resource.getrusage(RUSAGE_SELF).ru_maxrss"
+          ],
+          "note": "Actual per-worker exit peaks; concurrent family peak is not measured.",
+          "simultaneous_family_peak_bytes": null
+        },
+        "measured_disk_categories": {
+          "application_profile": {
+            "allocated_bytes": 4491108352,
+            "allocation_method": "stat.st_blocks * 512",
+            "entries": 100083,
+            "files": 100075,
+            "logical_bytes": 4292538360
+          },
+          "benchmark_evidence": {
+            "allocated_bytes": 634880,
+            "allocation_method": "stat.st_blocks * 512",
+            "entries": 157,
+            "files": 155,
+            "logical_bytes": 74358
+          },
+          "external_originals": {
+            "allocated_bytes": 614400000,
+            "allocation_method": "stat.st_blocks * 512",
+            "entries": 50000,
+            "files": 50000,
+            "logical_bytes": 513950003
+          },
+          "imports.sqlite": {
+            "main": 1573990400
+          },
+          "library.sqlite": {
+            "main": 2041708544
+          },
+          "note": "application_profile includes retained originals and SQLite files; categories overlap.",
+          "retained_originals": {
+            "allocated_bytes": 614486016,
+            "allocation_method": "stat.st_blocks * 512",
+            "entries": 50021,
+            "files": 50021,
+            "logical_bytes": 513950948
+          }
+        }
+      },
+      "completed_search": {
+        "search_scenario_seconds": 2912.1211367489996,
+        "source_windows": 20000,
+        "literal_page_latency": {
+          "maximum_seconds": 0.13205584599927533,
+          "minimum_seconds": 0.08978036099961173,
+          "p50_seconds": 0.10933980849949876,
+          "p95_method": "nearest rank",
+          "p95_seconds": 0.12041072400097619,
+          "samples": 20000
+        },
+        "bounded_title_anchor_latency": {
+          "maximum_seconds": 0.39106512400030624,
+          "minimum_seconds": 0.21213553600136947,
+          "p50_seconds": 0.2800848924989623,
+          "p95_method": "nearest rank",
+          "p95_seconds": 0.3857462370015128,
+          "samples": 50
+        },
+        "complete_scope_first_page_calls": [
+          {
+            "first_page_seconds": 343.0323617039994,
+            "index_bytes": 1435598848,
+            "label": "first_complete_scope_call",
+            "source_pages": 2000000,
+            "total_results": 2000000,
+            "updated_index_rows": 2000000
+          },
+          {
+            "first_page_seconds": 332.663157160001,
+            "index_bytes": 1435598848,
+            "label": "same_source_cache_reopen",
+            "source_pages": 2000000,
+            "total_results": 2000000,
+            "updated_index_rows": 0
+          }
+        ],
+        "coordinator_own_peak": {
+          "coordinator_method": "resource.getrusage(RUSAGE_SELF).ru_maxrss",
+          "coordinator_peak_bytes": 65703936,
+          "largest_reaped_child_peak_bytes": 0,
+          "simultaneous_family_peak_bytes": null
+        },
+        "search_memory_allowance_bytes": 67108864,
+        "semantic_model": "NOT_RUN",
+        "cold_definition": "fresh process and LibraryApp; OS and persistent search caches are not cleared",
+        "cleanup_confirmed": true
+      },
+      "backup_roundtrip": "NO_COMPLETED_ROUNDTRIP_REPORT",
+      "actual_phase_outcomes": {
+        "backup": "failure",
+        "backup_preflight": "success",
+        "catalog": "success",
+        "collect": "success",
+        "generate": "success",
+        "initialize": "success",
+        "interruption": "success",
+        "resume": "success",
+        "search": "success"
+      }
+    },
+    {
+      "os": "windows-2022",
+      "tier": "books-50000",
+      "original_job_conclusion": "failure",
+      "original_job_id": 140987993495,
+      "artifact": {
+        "artifact_id": 15272444518,
+        "conclusion": "failure",
+        "job_id": 140987993495,
+        "os": "windows-2022",
+        "sha256": "86e147f6f3c323bbbf609b694068adc466ec12e9ef82ea873c072884e9d19f4c",
+        "size_in_bytes": 84636409,
+        "tier": "books-50000"
+      },
+      "generated": {
+        "books": 50000,
+        "original_segments": 2000000,
+        "bytes": 513950003,
+        "generation_seconds": 66.8456862999999
+      },
+      "completed_catalog": null,
+      "completed_search": null,
+      "backup_roundtrip": "NO_COMPLETED_ROUNDTRIP_REPORT",
+      "actual_phase_outcomes": {
+        "backup": "skipped",
+        "backup_preflight": "success",
+        "catalog": "skipped",
+        "collect": "success",
+        "generate": "success",
+        "initialize": "success",
+        "interruption": "success",
+        "resume": "failure",
+        "search": "skipped"
+      }
+    }
+  ]
+}

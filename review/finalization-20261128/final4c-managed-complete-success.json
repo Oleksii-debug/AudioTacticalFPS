@@ -1,0 +1,197 @@
+{
+  "schema": "carr-final-managed-acceptance/1",
+  "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+  "run": 46172162670,
+  "job": 141062778308,
+  "conclusion": "success",
+  "workflow": "9fc1e82240368976188c7802312b878881b131f4",
+  "probe": "10b422730393a9c1fb16f4ecf08c6ee9539073bd",
+  "raw_log": "b99eec7c6e2a212d4de85d11f585ddb3d382ab0e",
+  "artifact": {
+    "id": 15277060457,
+    "size_in_bytes": 93687,
+    "sha256": "1713b633a1005a6678d741ad41463d8d6dd69d4fd3fec3e57e4a055701efb5be"
+  },
+  "existing_prebuild_suites": [
+    {
+      "path": "tests/security/test_managed_registration.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.3
+    },
+    {
+      "path": "tests/packaging/test_managed_launch_boundary.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.7
+    },
+    {
+      "path": "tests/packaging/test_managed_update_native_policy.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.48
+    },
+    {
+      "path": "tests/packaging/test_native_checks.py",
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.12
+    },
+    {
+      "path": "tests/packaging/test_windows_bundle.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.78
+    },
+    {
+      "path": "tests/packaging/test_local_audio_setup.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.83
+    },
+    {
+      "path": "tests/packaging/test_standard_installer.py",
+      "passed": 98,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 15.91
+    },
+    {
+      "path": "tests/security/test_managed_installation.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 41.42
+    }
+  ],
+  "independent_isolated_installed_suites": [
+    {
+      "path": "tests/security/test_maintenance_ownership.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 16.19
+    },
+    {
+      "path": "tests/security/test_managed_maintenance_entry.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 19.64
+    },
+    {
+      "path": "tests/ingest/test_writer_guard.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.49
+    },
+    {
+      "path": "tests/operations/test_resources.py",
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 8.72
+    },
+    {
+      "path": "tests/operations/test_resource_cleanup.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.23
+    },
+    {
+      "path": "tests/packaging/test_managed_maintenance_host.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 29.69
+    }
+  ],
+  "suite_counts": {
+    "prebuild_passed": 263,
+    "isolated_installed_passed": 114,
+    "failed": 0,
+    "skipped": 0
+  },
+  "installed_package_python_files": 422,
+  "native_report": {
+    "activation_entry_scope": "EXTERNAL_OPERATOR_HOST",
+    "actual_backup_restore": "PASS",
+    "actual_inno": "PASS",
+    "actual_windows_registration": "PASS",
+    "actual_windows_vault": "PASS",
+    "authenticode": "NOT_CLAIMED",
+    "configuration_digest_refusal": "PASS",
+    "external_host_identity": "PASS",
+    "external_host_proofs": [
+      {
+        "host_sha256": "0f271f3d395a8a6f41d17e43c2607869c97cdf6c430fbd182ade44de4b2b461c",
+        "package_files": 477,
+        "schema": "carr-maintenance-host-proof/1",
+        "source_and_installed_unchanged": true
+      },
+      {
+        "host_sha256": "0f271f3d395a8a6f41d17e43c2607869c97cdf6c430fbd182ade44de4b2b461c",
+        "package_files": 477,
+        "schema": "carr-maintenance-host-proof/1",
+        "source_and_installed_unchanged": true
+      },
+      {
+        "host_sha256": "0f271f3d395a8a6f41d17e43c2607869c97cdf6c430fbd182ade44de4b2b461c",
+        "package_files": 477,
+        "schema": "carr-maintenance-host-proof/1",
+        "source_and_installed_unchanged": true
+      }
+    ],
+    "external_maintenance_cli": "PASS",
+    "full_wrapper_rollback": "PASS",
+    "host_package": "D:\\a\\_temp\\carr-managed-upgrade-private\\host\\Lib\\site-packages\\carr_library\\__init__.py",
+    "live_app_exclusion": "PASS",
+    "normal_installed_activation_ui": "NOT_EXPOSED",
+    "nvda": "NOT_RUN",
+    "package_digest_refusal": "PASS",
+    "production_publisher": "NOT_CONFIGURED",
+    "public_recovery": "PASS",
+    "repair": "PASS",
+    "schema": 1,
+    "setup_a_sha256": "79b8b7beb110eb130d11229fc745e1bbdad5a71dcd10163f1e3ec08ab6ca73fb",
+    "setup_b_sha256": "c52209258aa097d38e3ffd76148307949d02d081e2f264190b6ca030352f7a12",
+    "source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+    "source_b": "4c8689770894a07201e049fc72286fbd7d597f15",
+    "status": "PASS",
+    "target_sha256": "3ec49d520176bec46c3c07897f9628f72e9f164bdea294c465e1aa45c48792d8",
+    "uninstall": "PASS",
+    "update": "PASS",
+    "user_source_preserved": "PASS"
+  },
+  "proof": {
+    "exact_head_before_after": true,
+    "parent_held_native_script_count": 7,
+    "parent_held_native_scripts_unchanged": true,
+    "external_host_receipts": 3,
+    "external_host_receipts_identical": true,
+    "external_host_package_files": 477
+  },
+  "qualification_boundary": "Actual immutable A program to current B through explicit external maintenance, same-current-schema data, real standard setup/Vault/rollback/backup/restore/Repair/Uninstall. This completed gate does not qualify the separate installed GUI route or the forthcoming genuine V5-data migration probe, nor any later head."
+}

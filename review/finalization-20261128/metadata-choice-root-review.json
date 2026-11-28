@@ -1,0 +1,33 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "reviewer": "root",
+  "verdict": "SOURCE_APPROVE",
+  "at": "2026-11-28 18:34:33 UTC",
+  "observed_failure": {
+    "head": "506117cdd8ad7d8b307ce7f30efc52db0066431e",
+    "run": 46169542500,
+    "job": 141054593022,
+    "raw": "270ba57e50da81ad0a4ccb3cf9c11b835e26fe28",
+    "contexts": "Each context 442 pass and 11 UI failures; no qualification"
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/media_metadata.py",
+      "preimage": "039a8e66c14a5cfcad2f96564905f54a86843ba5",
+      "sha": "86bc6aa46434aba4a582ac8ecd24f3d04a2bba15"
+    },
+    {
+      "path": "carr-library/tests/ui/test_media_metadata_actions.py",
+      "preimage": "becd52cb8f4232beb45cf1617e1ae03e897a1c6b",
+      "sha": "da768c927fad3863efa0b61c3e9c99f1dfaf0b94"
+    }
+  ],
+  "validator": "493524cac988a1652d5ec356e2c2035014c0168e",
+  "findings": [
+    "The existing _filename validates and returns None; exact input must be retained before validation.",
+    "The production delta is exactly one assignment split, preserving the selected name, validator, Path construction, limits and worker lifetimes.",
+    "The entire original test source is an unchanged prefix; appended three valid/plain/Unicode cases assert exact typed options and no worker/export, four invalid names retain validator refusal before admission.",
+    "All eleven original actual worker and withdrawal/lifetime cases are retained and remain required in both source and installed contexts."
+  ],
+  "runtime": "PENDING: the corrected exact source must execute common and native acceptance. No result transfer."
+}

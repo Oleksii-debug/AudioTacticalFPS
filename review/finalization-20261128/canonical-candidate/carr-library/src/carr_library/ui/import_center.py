@@ -205,14 +205,14 @@ class ImportCenterActions:
             if self._job_token is not token or not self._native_alive():
                 return
             self.busy = False
-            for control in self.mutable:
-                control.Enable()
             self.cancel.Disable()
             if (getattr(self.frame, '_closing', False) or self.frame.library is not library
                     or self.library is not library or self.workspace != workspace
                     or library.root != root):
                 self.report('The library folder changed. Reopen Import Center.')
                 return
+            for control in self.mutable:
+                control.Enable()
             if error is not None:
                 self.report(f'{title}: {error}')
             else:

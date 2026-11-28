@@ -1,0 +1,39 @@
+{
+  "schema": "carr-preserved-v5-live-graph-handoff/1",
+  "owner": "import_recovery_review",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "preimage": "e1f08fe3a025dcf6b4f910178346f4f0c34a417a",
+      "final_preimage": "4d41ecb53f71b34c451db95bbe1e4620a937d7fe",
+      "sha": "df4999eae321ffd226f7f9a9ded01cc736042157"
+    },
+    {
+      "path": "carr-library/tests/storage/test_preserved_source_graph.py",
+      "preimage": null,
+      "sha": "534b262b5b4fc2173259e0c3b2a0f83a3d61e50b"
+    }
+  ],
+  "required_existing_sources": {
+    "maintenance_app": "6fc3059bbb874727c452c98c8fa2bf688bd01d44",
+    "pending_backup": "311253aa4b49c9aa17444532f2b7648c5fb8008f",
+    "legacy_transcription": "d25f60182dbfe3749c0694708ba9842d3723bc28",
+    "catalog_asset_copy": "0f6e0fba6af9b06570cdcc0ac62139e116087148",
+    "audio_jobs": "9ebf7441da0ef8686a9e1f13103c17fba67548ad",
+    "backup_files": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972"
+  },
+  "test_dependencies": {
+    "released_v5_fixture": "dab049996779e01fb8b4056e434222a06f220081",
+    "legacy_transcription_fixture": "dc4dd718ee3338322f92d11ed7711a7758a98bea"
+  },
+  "api": "with library_backup._preserved_source_graph(app, verified_v5_path, manifest_sha256, max_sidecar_files=..., max_sidecar_bytes=...) as check_graph: ...; caller invokes check_graph() after observed-schema recovery and before inverse, health, and anchor CAS while retaining these owners.",
+  "ownership": "Caller retains existing application writer/broker/installation owners. Context adds only existing sidecar and pending owner contexts, does not open live catalog at entry, accepts no arbitrary callback, and expires the same-process/thread checker when native owners exit. Ordinary create/restore schemas and return values are unchanged.",
+  "review_receipts": [
+    "4c7984576ab2a9a6326d9dff06f5a3f931aa76ea",
+    "c2bbf72ca1d7783cb8959db30ffd7091b11f37f4",
+    "2cff1105649e297f8c112857b6b5ab4b09529769"
+  ],
+  "cases": 20,
+  "runtime": "NOT_RUN; root adds the focused file to both source and isolated-installed existing managed backup/security contexts.",
+  "no_ref_mutation": true
+}

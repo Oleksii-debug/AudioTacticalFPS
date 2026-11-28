@@ -1,0 +1,33 @@
+{
+  "schema": "carr-installed-gui-component-failure/1",
+  "head": "3f11f78ee2afb0fdd6d9c304496c13c3d0d0cd36",
+  "run": 46170598586,
+  "job": 141057914588,
+  "conclusion": "failure",
+  "probe": "db959e91a9e97d7ebfa7bda8358013e9dba8fa95",
+  "workflow": "b4acd31aef5a0c3cc731744f780e4a200f995f62",
+  "raw_log": "925e0bbdcf5d49558cf767989b6bdce179453211",
+  "artifact": {
+    "id": 15276743376,
+    "size_in_bytes": 25225,
+    "sha256": "809fc30bec63cbcd2dc0f3b830cbd7888536eda3352f0d7a0ce8768d407e79ad"
+  },
+  "observed_failure": {
+    "step": "Require real installed Help download, native consent, ordinary exit and activation",
+    "exception": "RuntimeError",
+    "message": "The complete actual source inventory is empty.",
+    "location": "scripts/windows_installed_activation_smoke.py:source_inventory",
+    "boundary": "main source proof before execute(); no native GUI criteria reached"
+  },
+  "diagnosis": {
+    "current_working_directory": "carr-library",
+    "git_call": "git ls-tree -r -z <exact-event-head>",
+    "consumer_prefix": "carr-library/",
+    "issue": "Default Git output names are relative to the current working directory, so the intended repository-relative prefix filter drops every record.",
+    "official_contract": "https://git-scm.com/docs/git-ls-tree",
+    "proposed_probe_only_successor": "a4390afb657b5b5f665ff5bc5e39b053d35f11a0",
+    "change": "Add --full-tree; exact head, bounded complete inventory, every Git blob equality and all native scenarios unchanged."
+  },
+  "status": "FAILED_BEFORE_NATIVE_GUI_SCENARIO",
+  "runtime_successor": "NOT_RUN"
+}

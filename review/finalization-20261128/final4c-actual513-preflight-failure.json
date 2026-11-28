@@ -1,0 +1,76 @@
+{
+  "schema": "carr-actual-ci-evidence/1",
+  "scope": "final4c both-OS 513MiB historical queue preflight",
+  "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+  "run_id": 46172162687,
+  "conclusion": "FAIL",
+  "windows": "b8307832580fe359228bf41606199d85e6e88670",
+  "linux": {
+    "job_id": 141062778584,
+    "completed_at": "2026-11-28T18:53:58Z",
+    "raw": "de7c1a9bc9c9f52ccc06095495d40cee4b6e3820",
+    "raw_chars": 71146,
+    "installed": {
+      "passed": 69,
+      "failed": 1,
+      "skipped": 0,
+      "suites": [
+        {
+          "path": "tests/ui/test_legacy_playlist_controls.py",
+          "status": "PASS",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.9
+        },
+        {
+          "path": "tests/storage/test_legacy_playlist_acceptance.py",
+          "status": "PASS",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.52
+        },
+        {
+          "path": "tests/storage/test_legacy_playlist_backup.py",
+          "status": "PASS",
+          "passed": 34,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.95
+        },
+        {
+          "path": "tests/audio/test_legacy_playlist.py",
+          "status": "FAIL",
+          "passed": 21,
+          "failed": 1,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 3.44
+        }
+      ]
+    },
+    "proof_lines": [
+      "PASS: isolated installed package bytes match this exact source checkout; 422 declared Python files",
+      "PASS: isolated installed package bytes match this exact source checkout; 422 declared Python files",
+      "PASS: isolated installed package bytes match this exact source checkout; 422 declared Python files",
+      "PASS: isolated installed package bytes match this exact source checkout; 422 declared Python files"
+    ],
+    "artifact_lines": [
+      "Uploaded bytes 4637",
+      "SHA256 digest of uploaded artifact is d9d1c9d5f56e4a5d3c47fd3d0707830aae5e63303055be37d5a73ddeeca88198",
+      "Artifact carr-legacy-queue-ubuntu-24.04-4c8689770894a07201e049fc72286fbd7d597f15-1 successfully finalized. Artifact ID 15276642445",
+      "Artifact carr-legacy-queue-ubuntu-24.04-4c8689770894a07201e049fc72286fbd7d597f15-1 has been successfully uploaded! Final size is 4637 bytes. Artifact ID is 15276642445"
+    ]
+  },
+  "failure": "Same authored historical v4 envelope incorrectly retained current schema6. Current loader properly refuses unsupported fictional historical6.",
+  "scenario_513m": "NOT_RUN on both OS: required contracts block the actual large scenario.",
+  "correction": {
+    "fixture": "312942cc8c6a4d8cf11c73f04eb7673709acc02e",
+    "source_review": "21a92eb357e25a195cd27526752899d0500ba9f5",
+    "runtime": "PENDING in44ae; exact released_v5_snapshot conversion, no product/assertion change."
+  }
+}

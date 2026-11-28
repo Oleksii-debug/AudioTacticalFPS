@@ -1,0 +1,1287 @@
+﻿2026-11-28T18:58:03.4371152Z Current runner version: '2.338.2'
+2026-11-28T18:58:03.4389730Z ##[group]Runner Image Provisioner
+2026-11-28T18:58:03.4390406Z Hosted Compute Agent
+2026-11-28T18:58:03.4390812Z Version: 20261111.635
+2026-11-28T18:58:03.4391332Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T18:58:03.4392216Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T18:58:03.4392738Z Worker ID: {b05953cd-05cc-4c3c-b8dc-2fe8fa1672a5}
+2026-11-28T18:58:03.4393256Z Region: us-west-2
+2026-11-28T18:58:03.4393661Z Cloud: AWS
+2026-11-28T18:58:03.4394055Z ##[endgroup]
+2026-11-28T18:58:03.4395046Z ##[group]Operating System
+2026-11-28T18:58:03.4395517Z Ubuntu
+2026-11-28T18:58:03.4395896Z 24.04.5
+2026-11-28T18:58:03.4396262Z LTS
+2026-11-28T18:58:03.4396663Z ##[endgroup]
+2026-11-28T18:58:03.4397049Z ##[group]Runner Image
+2026-11-28T18:58:03.4397455Z Image: ubuntu-24.04
+2026-11-28T18:58:03.4397872Z Version: 20261122.23.1
+2026-11-28T18:58:03.4398777Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-28T18:58:03.4399925Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-28T18:58:03.4400601Z ##[endgroup]
+2026-11-28T18:58:03.4401434Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T18:58:03.4403240Z Contents: read
+2026-11-28T18:58:03.4403711Z Metadata: read
+2026-11-28T18:58:03.4404106Z ##[endgroup]
+2026-11-28T18:58:03.4405585Z Secret source: Actions
+2026-11-28T18:58:03.4406267Z Cache mode: write
+2026-11-28T18:58:03.4406775Z Prepare workflow directory
+2026-11-28T18:58:03.4766354Z Prepare all required actions
+2026-11-28T18:58:03.4802375Z Getting action download info
+2026-11-28T18:58:03.8643270Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-28T18:58:05.0832289Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-28T18:58:05.2062272Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-28T18:58:05.4479383Z Complete job name: ubuntu-24.04 word-state source and isolated installed current Word contracts
+2026-11-28T18:58:05.5186608Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-28T18:58:05.5188106Z with:
+2026-11-28T18:58:05.5188910Z   ref: c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T18:58:05.5189937Z   persist-credentials: false
+2026-11-28T18:58:05.5190869Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T18:58:05.5197913Z   token: ***
+2026-11-28T18:58:05.5198756Z   ssh-strict: true
+2026-11-28T18:58:05.5199502Z   ssh-user: git
+2026-11-28T18:58:05.5200241Z   clean: true
+2026-11-28T18:58:05.5201003Z   sparse-checkout-cone-mode: true
+2026-11-28T18:58:05.5202033Z   fetch-depth: 1
+2026-11-28T18:58:05.5202894Z   fetch-tags: false
+2026-11-28T18:58:05.5203729Z   show-progress: true
+2026-11-28T18:58:05.5204505Z   lfs: false
+2026-11-28T18:58:05.5205246Z   submodules: false
+2026-11-28T18:58:05.5206025Z   set-safe-directory: true
+2026-11-28T18:58:05.5206939Z   allow-unsafe-pr-checkout: false
+2026-11-28T18:58:05.5208007Z env:
+2026-11-28T18:58:05.5208998Z   CARR_COMPONENT_HEAD: c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T18:58:05.5210188Z   PYTHONUTF8: 1
+2026-11-28T18:58:05.5210953Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:58:05.5211976Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:58:05.5212907Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:58:05.5213685Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:58:05.5214577Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:58:05.5215383Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:58:05.5216237Z   DO_NOT_TRACK: 1
+2026-11-28T18:58:05.5216996Z ##[endgroup]
+2026-11-28T18:58:08.6664932Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T18:58:08.6666431Z ##[group]Getting Git version info
+2026-11-28T18:58:08.6666885Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-11-28T18:58:08.6667949Z [command]/usr/bin/git version
+2026-11-28T18:58:08.9491361Z git version 2.56.1
+2026-11-28T18:58:08.9509172Z ##[endgroup]
+2026-11-28T18:58:08.9519429Z Temporarily overriding HOME='/home/runner/work/_temp/17779705-749d-4776-a966-695c4ca2ff77' before making global git config changes
+2026-11-28T18:58:08.9520526Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T18:58:08.9524734Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-28T18:58:08.9566053Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-11-28T18:58:08.9568452Z ##[group]Determining repository object format
+2026-11-28T18:58:08.9569437Z ##[endgroup]
+2026-11-28T18:58:08.9570069Z ##[group]Initializing the repository
+2026-11-28T18:58:08.9573483Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-28T18:58:08.9924756Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-28T18:58:08.9925443Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-28T18:58:08.9926027Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-28T18:58:08.9926381Z hint: call:
+2026-11-28T18:58:08.9926670Z hint:
+2026-11-28T18:58:08.9927008Z hint: 	git config --global init.defaultBranch <name>
+2026-11-28T18:58:08.9927297Z hint:
+2026-11-28T18:58:08.9927585Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-28T18:58:08.9928098Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-28T18:58:08.9928566Z hint:
+2026-11-28T18:58:08.9928845Z hint: 	git branch -m <name>
+2026-11-28T18:58:08.9929143Z hint:
+2026-11-28T18:58:08.9929541Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-28T18:58:08.9930469Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-28T18:58:08.9938184Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T18:58:08.9988360Z ##[endgroup]
+2026-11-28T18:58:08.9988900Z ##[group]Disabling automatic garbage collection
+2026-11-28T18:58:08.9991100Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-28T18:58:09.0016018Z ##[endgroup]
+2026-11-28T18:58:09.0016434Z ##[group]Setting up auth
+2026-11-28T18:58:09.0016872Z Removing SSH command configuration
+2026-11-28T18:58:09.0020111Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T18:58:09.0049558Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T18:58:09.3841120Z Removing HTTP extra header
+2026-11-28T18:58:09.3845973Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T18:58:09.3871641Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T18:58:09.4023503Z Removing includeIf entries pointing to credentials config files
+2026-11-28T18:58:09.4027702Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T18:58:09.4053503Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-28T18:58:09.4203971Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e3e02aea-99ea-4ba6-bec8-6b775982effb.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-28T18:58:09.4234594Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-e3e02aea-99ea-4ba6-bec8-6b775982effb.config
+2026-11-28T18:58:09.4263531Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e3e02aea-99ea-4ba6-bec8-6b775982effb.config
+2026-11-28T18:58:09.4279548Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-e3e02aea-99ea-4ba6-bec8-6b775982effb.config
+2026-11-28T18:58:09.4305176Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-e3e02aea-99ea-4ba6-bec8-6b775982effb.config
+2026-11-28T18:58:09.4325491Z ##[endgroup]
+2026-11-28T18:58:09.4325957Z ##[group]Fetching the repository
+2026-11-28T18:58:09.4330497Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T18:58:10.7075536Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T18:58:10.7076262Z  * branch            c86d0fc1a08c914550de9a70c9fe2268de30321f -> FETCH_HEAD
+2026-11-28T18:58:10.7084212Z [command]/usr/bin/git rev-parse --verify --quiet c86d0fc1a08c914550de9a70c9fe2268de30321f^{object}
+2026-11-28T18:58:10.7109324Z c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T18:58:10.7117190Z ##[endgroup]
+2026-11-28T18:58:10.7117619Z ##[group]Determining the checkout info
+2026-11-28T18:58:10.7118113Z ##[endgroup]
+2026-11-28T18:58:10.7118391Z [command]/usr/bin/git sparse-checkout disable
+2026-11-28T18:58:10.7174465Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-28T18:58:10.7197359Z ##[group]Checking out the ref
+2026-11-28T18:58:10.7199890Z [command]/usr/bin/git checkout --progress --force c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T18:58:10.8107331Z Note: switching to 'c86d0fc1a08c914550de9a70c9fe2268de30321f'.
+2026-11-28T18:58:10.8107607Z 
+2026-11-28T18:58:10.8107810Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T18:58:10.8108261Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T18:58:10.8108685Z state without impacting any branches by switching back to a branch.
+2026-11-28T18:58:10.8108920Z 
+2026-11-28T18:58:10.8109232Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T18:58:10.8109766Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T18:58:10.8110014Z 
+2026-11-28T18:58:10.8110186Z   git switch -c <new-branch-name>
+2026-11-28T18:58:10.8110329Z 
+2026-11-28T18:58:10.8110440Z Or undo this operation with:
+2026-11-28T18:58:10.8110619Z 
+2026-11-28T18:58:10.8110742Z   git switch -
+2026-11-28T18:58:10.8110879Z 
+2026-11-28T18:58:10.8111114Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T18:58:10.8111359Z 
+2026-11-28T18:58:10.8111566Z HEAD is now at c86d0fc Run unchanged Word acceptance in measured finite scopes
+2026-11-28T18:58:10.8120806Z ##[endgroup]
+2026-11-28T18:58:10.8160518Z [command]/usr/bin/git log -1 --format=%H
+2026-11-28T18:58:10.8181348Z c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T18:58:10.8190410Z ##[group]Removing auth
+2026-11-28T18:58:10.8190696Z Removing SSH command configuration
+2026-11-28T18:58:10.8197543Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T18:58:10.8217128Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T18:58:10.8370024Z Removing HTTP extra header
+2026-11-28T18:58:10.8373105Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T18:58:10.8395663Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T18:58:10.8542814Z Removing includeIf entries pointing to credentials config files
+2026-11-28T18:58:10.8546018Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T18:58:10.8568062Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T18:58:10.8568796Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T18:58:10.8569452Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T18:58:10.8569847Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T18:58:10.8574861Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T18:58:10.8599413Z /home/runner/work/_temp/git-credentials-e3e02aea-99ea-4ba6-bec8-6b775982effb.config
+2026-11-28T18:58:10.8606537Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e3e02aea\-99ea\-4ba6\-bec8\-6b775982effb\.config
+2026-11-28T18:58:10.8633480Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T18:58:10.8650142Z /home/runner/work/_temp/git-credentials-e3e02aea-99ea-4ba6-bec8-6b775982effb.config
+2026-11-28T18:58:10.8655785Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e3e02aea\-99ea\-4ba6\-bec8\-6b775982effb\.config
+2026-11-28T18:58:10.8681806Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T18:58:10.8700454Z /github/runner_temp/git-credentials-e3e02aea-99ea-4ba6-bec8-6b775982effb.config
+2026-11-28T18:58:10.8704243Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e3e02aea\-99ea\-4ba6\-bec8\-6b775982effb\.config
+2026-11-28T18:58:10.8727725Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T18:58:10.8745512Z /github/runner_temp/git-credentials-e3e02aea-99ea-4ba6-bec8-6b775982effb.config
+2026-11-28T18:58:10.8749601Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e3e02aea\-99ea\-4ba6\-bec8\-6b775982effb\.config
+2026-11-28T18:58:10.8773451Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-28T18:58:10.8921248Z Removing credentials config '/home/runner/work/_temp/git-credentials-e3e02aea-99ea-4ba6-bec8-6b775982effb.config'
+2026-11-28T18:58:10.8928094Z ##[endgroup]
+2026-11-28T18:58:10.9115440Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-28T18:58:10.9115801Z with:
+2026-11-28T18:58:10.9116020Z   python-version: 3.11
+2026-11-28T18:58:10.9116262Z   check-latest: false
+2026-11-28T18:58:10.9118279Z   token: ***
+2026-11-28T18:58:10.9118583Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-28T18:58:10.9118955Z   update-environment: true
+2026-11-28T18:58:10.9119210Z   allow-prereleases: false
+2026-11-28T18:58:10.9119473Z   freethreaded: false
+2026-11-28T18:58:10.9119690Z env:
+2026-11-28T18:58:10.9119951Z   CARR_COMPONENT_HEAD: c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T18:58:10.9120308Z   PYTHONUTF8: 1
+2026-11-28T18:58:10.9120543Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:58:10.9120826Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:58:10.9121077Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:58:10.9121291Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:58:10.9121558Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:58:10.9122087Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:58:10.9122385Z   DO_NOT_TRACK: 1
+2026-11-28T18:58:10.9122600Z ##[endgroup]
+2026-11-28T18:58:10.9997720Z ##[group]Installed versions
+2026-11-28T18:58:11.3272921Z Successfully set up CPython (3.11.18)
+2026-11-28T18:58:11.3273847Z ##[endgroup]
+2026-11-28T18:58:11.3358793Z ##[group]Run set -euo pipefail
+2026-11-28T18:58:11.3359212Z [36;1mset -euo pipefail[0m
+2026-11-28T18:58:11.3359545Z [36;1mpython -m pip install '.[test,sync,trusted-client]'[0m
+2026-11-28T18:58:11.3359922Z [36;1mpython -m pip check[0m
+2026-11-28T18:58:11.3360170Z [36;1mpython -I -B - <<'PY'[0m
+2026-11-28T18:58:11.3360433Z [36;1mimport hashlib, json, os[0m
+2026-11-28T18:58:11.3360692Z [36;1mfrom pathlib import Path[0m
+2026-11-28T18:58:11.3361013Z [36;1mimport subprocess, sys, tempfile, urllib.request[0m
+2026-11-28T18:58:11.3361477Z [36;1mroot = Path(tempfile.mkdtemp(prefix="carr-reviewed-spelling-", dir=os.environ["RUNNER_TEMP"]))[0m
+2026-11-28T18:58:11.3362122Z [36;1msource = root / "upstream"[0m
+2026-11-28T18:58:11.3362409Z [36;1moptional = root / "optional"[0m
+2026-11-28T18:58:11.3362699Z [36;1msource.mkdir()[0m
+2026-11-28T18:58:11.3362943Z [36;1moptional.mkdir()[0m
+2026-11-28T18:58:11.3363369Z [36;1moriginal = source / "spylls-0.1.7-py2.py3-none-any.whl"[0m
+2026-11-28T18:58:11.3363966Z [36;1murl = "https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl"[0m
+2026-11-28T18:58:11.3364572Z [36;1mwith urllib.request.urlopen(url, timeout=60) as response:[0m
+2026-11-28T18:58:11.3364947Z [36;1m    raw = response.read(1509483)[0m
+2026-11-28T18:58:11.3365265Z [36;1mif (len(raw) != 1509482 or hashlib.sha256(raw).hexdigest() !=[0m
+2026-11-28T18:58:11.3365671Z [36;1m        "0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776"):[0m
+2026-11-28T18:58:11.3366154Z [36;1m    raise AssertionError("The selected upstream spelling wheel changed.")[0m
+2026-11-28T18:58:11.3366528Z [36;1mwith original.open("xb") as stream:[0m
+2026-11-28T18:58:11.3366813Z [36;1m    stream.write(raw)[0m
+2026-11-28T18:58:11.3367124Z [36;1mwheel = optional / "spylls-0.1.7+carr.1-py2.py3-none-any.whl"[0m
+2026-11-28T18:58:11.3367553Z [36;1msubprocess.run([sys.executable, "-I", "-B", "scripts/repack_spellcheck.py",[0m
+2026-11-28T18:58:11.3367952Z [36;1m                str(original), str(wheel)], check=True, timeout=60)[0m
+2026-11-28T18:58:11.3368379Z [36;1msubprocess.run([sys.executable, "-m", "pip", "install", "--no-index", "--no-deps",[0m
+2026-11-28T18:58:11.3368826Z [36;1m                "--require-hashes", "--find-links", str(optional),[0m
+2026-11-28T18:58:11.3369206Z [36;1m                "-r", "packaging/spellcheck.lock"], check=True, timeout=120)[0m
+2026-11-28T18:58:11.3369616Z [36;1mwith open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as environment:[0m
+2026-11-28T18:58:11.3370029Z [36;1m    environment.write("CARR_SPELLCHECK_WHEEL=" + str(wheel) + "\n")[0m
+2026-11-28T18:58:11.3370457Z [36;1mprint(json.dumps(dict(status="PASS", spelling_wheel_bytes=wheel.stat().st_size,[0m
+2026-11-28T18:58:11.3370929Z [36;1m                      spelling_wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest())))[0m
+2026-11-28T18:58:11.3371303Z [36;1mPY[0m
+2026-11-28T18:58:11.3371533Z [36;1mpython -m pip check[0m
+2026-11-28T18:58:11.7950629Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-28T18:58:11.7951161Z env:
+2026-11-28T18:58:11.7951480Z   CARR_COMPONENT_HEAD: c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T18:58:11.7951803Z   PYTHONUTF8: 1
+2026-11-28T18:58:11.7952281Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:58:11.7952598Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:58:11.7952866Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:58:11.7953110Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:58:11.7953371Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:58:11.7953637Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:58:11.7953867Z   DO_NOT_TRACK: 1
+2026-11-28T18:58:11.7954144Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:11.7954548Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T18:58:11.7954952Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:11.7955594Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:11.7955954Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:11.7956295Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T18:58:11.7956616Z ##[endgroup]
+2026-11-28T18:58:16.6401425Z Processing ./.
+2026-11-28T18:58:16.6416424Z   Installing build dependencies: started
+2026-11-28T18:58:18.2726793Z   Installing build dependencies: finished with status 'done'
+2026-11-28T18:58:18.2731151Z   Getting requirements to build wheel: started
+2026-11-28T18:58:18.8446418Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-28T18:58:18.8453738Z   Preparing metadata (pyproject.toml): started
+2026-11-28T18:58:19.1799492Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-28T18:58:19.2536230Z Collecting pypdf==7.1.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.3059164Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-11-28T18:58:19.3918652Z Collecting pypdfium2==5.13.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.4004762Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-11-28T18:58:19.4277645Z Collecting python-docx==1.2.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.4357840Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-11-28T18:58:19.4568300Z Collecting platformdirs==4.10.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.4669870Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-11-28T18:58:19.4875744Z Collecting filelock==3.29.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.4974249Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-11-28T18:58:19.6194953Z Collecting Pillow==13.0.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.6282344Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-11-28T18:58:19.6433082Z Collecting defusedxml==0.7.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.6515784Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-11-28T18:58:19.6674848Z Collecting bibtexparser==2.1.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.6790795Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-11-28T18:58:19.6969689Z Collecting pylatexenc==2.11 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.7063180Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-11-28T18:58:19.7271568Z Collecting quickjs-ng==0.18.0.2 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.7373794Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-11-28T18:58:19.7518178Z Collecting py3langid==0.4.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.7617090Z   Downloading py3langid-0.4.0-py3-none-any.whl.metadata (7.1 kB)
+2026-11-28T18:58:19.8988970Z Collecting cryptography==50.0.2 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.9078465Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+2026-11-28T18:58:19.9248458Z Collecting tuf==7.0.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.9342149Z   Downloading tuf-7.0.1-py3-none-any.whl.metadata (8.1 kB)
+2026-11-28T18:58:19.9508452Z Collecting securesystemslib==1.6.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.9613600Z   Downloading securesystemslib-1.6.0-py3-none-any.whl.metadata (4.8 kB)
+2026-11-28T18:58:19.9791273Z Collecting urllib3==2.8.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:19.9878270Z   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+2026-11-28T18:58:20.0589665Z Collecting cffi==2.1.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.0675133Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-11-28T18:58:20.0808220Z Collecting pycparser==3.12 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.0887381Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-11-28T18:58:20.1097465Z Collecting pytest==9.0.2 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.1183681Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-11-28T18:58:20.1348513Z Collecting beautifulsoup4<5,>=4.12 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.1444301Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-11-28T18:58:20.1602771Z Collecting openpyxl<4,>=3.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.1686930Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T18:58:20.1750932Z Collecting packaging<27,>=25 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.1761021Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-11-28T18:58:20.2086049Z Collecting huggingface-hub==1.16.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.2168714Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-11-28T18:58:20.2936175Z Collecting reportlab==4.4.9 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.3041104Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-11-28T18:58:20.3189013Z Collecting pytesseract==0.3.13 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.3272603Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-11-28T18:58:20.6372866Z Collecting rapidfuzz==3.14.6 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.6459122Z   Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+2026-11-28T18:58:20.6649861Z Collecting nltk==3.9.2 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.6764524Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-11-28T18:58:20.7413114Z Collecting zstandard==0.25.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.7509834Z   Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.3 kB)
+2026-11-28T18:58:20.7726421Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.7811377Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-11-28T18:58:20.8197319Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.8282727Z   Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+2026-11-28T18:58:20.8441830Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.8523407Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-11-28T18:58:20.8823257Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.8909333Z   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-11-28T18:58:20.9128508Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.9214694Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-11-28T18:58:20.9422882Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.9504562Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-11-28T18:58:20.9673529Z Collecting typing-extensions>=4.1.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:20.9755154Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-11-28T18:58:20.9931378Z Collecting click (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.0016880Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-11-28T18:58:21.0195986Z Collecting joblib (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.0293126Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-11-28T18:58:21.3148357Z Collecting regex>=2021.8.3 (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.3235194Z   Downloading regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+2026-11-28T18:58:21.4549604Z Collecting numpy>=2.0.0 (from py3langid==0.4.0->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.4644793Z   Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+2026-11-28T18:58:21.5079216Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.5165653Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-28T18:58:21.5305800Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.5385550Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-28T18:58:21.5582092Z Collecting pygments>=2.7.2 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.5663376Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T18:58:21.7371158Z Collecting lxml>=3.1.0 (from python-docx==1.2.0->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.7464572Z   Downloading lxml-6.2.0-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (5.6 kB)
+2026-11-28T18:58:21.8298701Z Collecting charset-normalizer (from reportlab==4.4.9->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.8386904Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-11-28T18:58:21.8610794Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.8691507Z   Downloading soupsieve-4.1.3-py3-none-any.whl.metadata (4.4 kB)
+2026-11-28T18:58:21.8891781Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.8977929Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-11-28T18:58:21.9157811Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.9243239Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T18:58:21.9391193Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.9478058Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-11-28T18:58:21.9639495Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.9721331Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-11-28T18:58:21.9880843Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:21.9958897Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-11-28T18:58:22.0101417Z Collecting et-xmlfile (from openpyxl<4,>=3.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:22.0191374Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-11-28T18:58:22.1265382Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:22.1354680Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-11-28T18:58:22.1610981Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:22.1693535Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-11-28T18:58:22.1931457Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:22.2019232Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-11-28T18:58:22.2191770Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:22.2280271Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-11-28T18:58:22.2434445Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:22.2522889Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-11-28T18:58:22.6908933Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:22.6997307Z   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-11-28T18:58:22.7145487Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:22.7227329Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-11-28T18:58:22.7406716Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:22.7487375Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-11-28T18:58:22.7653329Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:22.7731241Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-11-28T18:58:22.7939176Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-28T18:58:22.8020681Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-11-28T18:58:22.8140011Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-11-28T18:58:22.8679574Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 158.3 MB/s  0:00:00
+2026-11-28T18:58:22.8791586Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-11-28T18:58:22.8890645Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-11-28T18:58:22.8988429Z Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-11-28T18:58:22.9085817Z Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-11-28T18:58:22.9265584Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 276.7 MB/s  0:00:00
+2026-11-28T18:58:22.9345612Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-11-28T18:58:22.9438567Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-11-28T18:58:22.9530969Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-11-28T18:58:22.9568945Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 668.2/668.2 kB 167.8 MB/s  0:00:00
+2026-11-28T18:58:22.9740813Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-11-28T18:58:22.9809327Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 259.3 MB/s  0:00:00
+2026-11-28T18:58:22.9889700Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-11-28T18:58:23.0013249Z Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-11-28T18:58:23.0299445Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.6/4.6 MB 160.3 MB/s  0:00:00
+2026-11-28T18:58:23.0382901Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-28T18:58:23.0475140Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-11-28T18:58:23.0578822Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-11-28T18:58:23.0731001Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 256.1 MB/s  0:00:00
+2026-11-28T18:58:23.0811209Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-11-28T18:58:23.0903701Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-11-28T18:58:23.1018739Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-11-28T18:58:23.1202832Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-11-28T18:58:23.1345775Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 192.3 MB/s  0:00:00
+2026-11-28T18:58:23.1426600Z Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+2026-11-28T18:58:23.1574150Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 221.0 MB/s  0:00:00
+2026-11-28T18:58:23.1676318Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-11-28T18:58:23.1815169Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 153.2 MB/s  0:00:00
+2026-11-28T18:58:23.1897935Z Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-11-28T18:58:23.1959873Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.8/874.8 kB 174.0 MB/s  0:00:00
+2026-11-28T18:58:23.2039254Z Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-11-28T18:58:23.2165364Z Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-11-28T18:58:23.2260251Z Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.6 MB)
+2026-11-28T18:58:23.2582532Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 174.1 MB/s  0:00:00
+2026-11-28T18:58:23.2666089Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-11-28T18:58:23.2764933Z Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+2026-11-28T18:58:23.3104136Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 125.7 MB/s  0:00:00
+2026-11-28T18:58:23.3191366Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-11-28T18:58:23.3292248Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-11-28T18:58:23.3394499Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-11-28T18:58:23.3426914Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-11-28T18:58:23.3510650Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-28T18:58:23.3620288Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-11-28T18:58:23.3723042Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-11-28T18:58:23.3824609Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-28T18:58:23.3925112Z Downloading lxml-6.2.0-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-11-28T18:58:23.4250074Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 164.4 MB/s  0:00:00
+2026-11-28T18:58:23.4339715Z Downloading numpy-2.4.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.9 MB)
+2026-11-28T18:58:23.5565994Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.9/16.9 MB 138.9 MB/s  0:00:00
+2026-11-28T18:58:23.5649503Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-28T18:58:23.5761081Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 113.3 MB/s  0:00:00
+2026-11-28T18:58:23.5847336Z Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+2026-11-28T18:58:23.5919192Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 108.5 MB/s  0:00:00
+2026-11-28T18:58:23.6003495Z Downloading regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (812 kB)
+2026-11-28T18:58:23.6074658Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 813.0/813.0 kB 118.9 MB/s  0:00:00
+2026-11-28T18:58:23.6157225Z Downloading soupsieve-4.1.3-py3-none-any.whl (59 kB)
+2026-11-28T18:58:23.6255435Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-11-28T18:58:23.6353748Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-11-28T18:58:23.6449786Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-11-28T18:58:23.6547697Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-11-28T18:58:23.6665847Z Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-11-28T18:58:23.6856662Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 115.3 MB/s  0:00:00
+2026-11-28T18:58:23.6937560Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-11-28T18:58:23.7037125Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-11-28T18:58:23.7159389Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-11-28T18:58:23.7257446Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-11-28T18:58:23.7347436Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-11-28T18:58:23.7451298Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-28T18:58:23.7551664Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-11-28T18:58:23.7650050Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-11-28T18:58:23.7746840Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-11-28T18:58:23.7845192Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-11-28T18:58:23.7940784Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-11-28T18:58:23.8077490Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-11-28T18:58:23.8185233Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-11-28T18:58:23.8289812Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-11-28T18:58:23.8410550Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-11-28T18:58:23.9872270Z Building wheels for collected packages: universal-research-library
+2026-11-28T18:58:23.9876383Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-11-28T18:58:24.5957472Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-11-28T18:58:24.5981722Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2259526 sha256=63137966c2cbb38ca9ea4fcd689c76513959b2ed24932fd9aad8857f66388c7d
+2026-11-28T18:58:24.5983618Z   Stored in directory: /tmp/pip-ephem-wheel-cache-fx9py2i7/wheels/8c/4a/13/69c77a7a70caad6cbb87efa216817814a8429d6f623984ab19
+2026-11-28T18:58:24.6407124Z Successfully built universal-research-library
+2026-11-28T18:58:24.7235969Z Installing collected packages: pylatexenc, zstandard, urllib3, typing-extensions, tqdm, soupsieve, shellingham, securesystemslib, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pycparser, pluggy, platformdirs, Pillow, packaging, numpy, mdurl, lxml, iniconfig, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, typing-inspection, tuf, reportlab, python-docx, pytest, pytesseract, pydantic-core, py3langid, openpyxl, markdown-it-py, joblib, httpcore, cffi, beautifulsoup4, anyio, universal-research-library, rich, pydantic, nltk, httpx, cryptography, typer, huggingface-hub
+2026-11-28T18:58:30.8635108Z 
+2026-11-28T18:58:30.8655814Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 cryptography-50.0.2 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.20 iniconfig-2.3.1 joblib-1.6.0 lxml-6.2.0 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 numpy-2.4.6 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 py3langid-0.4.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.11.25 reportlab-4.4.9 rich-15.0.0 securesystemslib-1.6.0 shellingham-1.5.4 soupsieve-4.1.3 tqdm-4.70.1 tuf-7.0.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 universal-research-library-0.2.0.dev3 urllib3-2.8.0 zstandard-0.25.0
+2026-11-28T18:58:31.1847289Z No broken requirements found.
+2026-11-28T18:58:31.3511332Z {"provenance": {"license": "MPL-2.0", "removed": ["spylls/hunspell/data/en/en_US.aff", "spylls/hunspell/data/en/en_US.dic", "spylls/hunspell/data/ru/ru.aff", "spylls/hunspell/data/ru/ru.dic", "spylls/hunspell/data/sv/sv_SE.aff", "spylls/hunspell/data/sv/sv_SE.dic"], "schema": 1, "unchanged_python_sha256": {"spylls/__init__.py": "20c8e430ededc2143396e553a3c67aac4ec483ef54efdfcb18a31cb162ca0646", "spylls/hunspell/__init__.py": "1520fb1f5297709e2f5347dac048a87978b07e39838cbbefd74c0528f6909322", "spylls/hunspell/algo/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "spylls/hunspell/algo/capitalization.py": "6082fb9bc6cad3438fb7d41b1c8056b30b0d223cf16628561812f593a0cb0cac", "spylls/hunspell/algo/lookup.py": "75e5bdf7290a409be1060b88f974fc7756184ae193363e06dec31218d30c4e8d", "spylls/hunspell/algo/ngram_suggest.py": "b3bbd435475f7691c9efa338a5303ee4f2adf2eaae38970e5572e07133b0bd38", "spylls/hunspell/algo/permutations.py": "acc56a0b94f5dbd9141f45913b656e91de2b5954aea5d5d1a09e84b5c428e7b5", "spylls/hunspell/algo/phonet_suggest.py": "696214842a75a5c830b43b77cfc7ae220819cb54bdd6c3c2b5e5df66ed204a49", "spylls/hunspell/algo/string_metrics.py": "7bd3e237798786e195914bcd869943d0565ca495325c873cd0c67a4acdbdf302", "spylls/hunspell/algo/suggest.py": "9f3764e093d5d099556320fec138f8f991d4c9316251614a029c044d46a6be9f", "spylls/hunspell/algo/trie.py": "0804af6c62179e84e5dc1ea92575397274456f07315282205cbc7ee1d5810e0c", "spylls/hunspell/data/__init__.py": "c75b53d450286bdb1f45803b43ff211ed426a93f905e1ffc4d73e57384166555", "spylls/hunspell/data/aff.py": "8f8e2ca0cee0ab4fb5be9188790b9e823ebcde9c967a7ad08fbadf60d7fb66e2", "spylls/hunspell/data/dic.py": "31dc9aea0189080fa8fb5cd13eb634175be28620ad823634d8ea88bbdb118cde", "spylls/hunspell/dictionary.py": "69746a91a30d5611cb374ddabae6a4d8ffc2eefa2916f6024fff09feb30cd855", "spylls/hunspell/readers/__init__.py": "5d1a9039b702f5a647821e1ef88d8280d3f9a64f3a794174ee52a5d4c73dcc8c", "spylls/hunspell/readers/aff.py": "45ef90f76c8dd77a5cd7ca4489c5ab9a0c578686de3ef94513a6d207494a9883", "spylls/hunspell/readers/dic.py": "4867c696de90372d506892f1788d797dd495d19b158ba688023cacf44081cdd5", "spylls/hunspell/readers/file_reader.py": "8d92e0c9fa960e634b08770841504934899eb26e9c69d46f955a57c7ea04fc99", "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "tests/test_spyll.py": "d37a84bcc4f497393192b06f34b2ea0c820e25cd827be4d42a5689bb082a9e40"}, "upstream_sha256": "0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776", "upstream_size": 1509482, "upstream_wheel": "spylls-0.1.7-py2.py3-none-any.whl", "version": "0.1.7+carr.1"}, "sha256": "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66", "size": 224323, "wheel": "spylls-0.1.7+carr.1-py2.py3-none-any.whl"}
+2026-11-28T18:58:32.0770601Z Looking in links: /home/runner/work/_temp/carr-reviewed-spelling-1fn36z14/optional
+2026-11-28T18:58:32.0808297Z Processing /home/runner/work/_temp/carr-reviewed-spelling-1fn36z14/optional/spylls-0.1.7+carr.1-py2.py3-none-any.whl (from -r packaging/spellcheck.lock (line 2))
+2026-11-28T18:58:32.1021066Z Installing collected packages: spylls
+2026-11-28T18:58:32.1226539Z Successfully installed spylls-0.1.7+carr.1
+2026-11-28T18:58:32.2035294Z {"status": "PASS", "spelling_wheel_bytes": 224323, "spelling_wheel_sha256": "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66"}
+2026-11-28T18:58:32.3637454Z No broken requirements found.
+2026-11-28T18:58:32.3943695Z ##[group]Run set -euo pipefail
+2026-11-28T18:58:32.3944871Z [36;1mset -euo pipefail[0m
+2026-11-28T18:58:32.3945166Z [36;1mmkdir -p ci-word-controls-components[0m
+2026-11-28T18:58:32.3945498Z [36;1mcat > ci-word-controls-components/check.py <<'PY'[0m
+2026-11-28T18:58:32.3945851Z [36;1mfrom __future__ import annotations[0m
+2026-11-28T18:58:32.3946128Z [36;1mimport hashlib[0m
+2026-11-28T18:58:32.3946384Z [36;1mimport importlib[0m
+2026-11-28T18:58:32.3946657Z [36;1mimport importlib.metadata as metadata[0m
+2026-11-28T18:58:32.3946938Z [36;1mimport importlib.util[0m
+2026-11-28T18:58:32.3947234Z [36;1mimport json[0m
+2026-11-28T18:58:32.3947474Z [36;1mimport os[0m
+2026-11-28T18:58:32.3947724Z [36;1mfrom pathlib import Path[0m
+2026-11-28T18:58:32.3948009Z [36;1mimport stat[0m
+2026-11-28T18:58:32.3948228Z [36;1mimport subprocess[0m
+2026-11-28T18:58:32.3948443Z [36;1mimport sys[0m
+2026-11-28T18:58:32.3948682Z [36;1mimport sysconfig[0m
+2026-11-28T18:58:32.3949007Z [36;1mimport tomllib[0m
+2026-11-28T18:58:32.3949244Z [36;1m[0m
+2026-11-28T18:58:32.3949487Z [36;1mPROJECT = Path(__file__).resolve().parents[1][0m
+2026-11-28T18:58:32.3949811Z [36;1mOUT = PROJECT / "ci-word-controls-components"[0m
+2026-11-28T18:58:32.3950127Z [36;1mMAX_FILE = 16 * 1024 * 1024[0m
+2026-11-28T18:58:32.3950382Z [36;1mMAX_TOTAL = 128 * 1024 * 1024[0m
+2026-11-28T18:58:32.3950644Z [36;1mNATIVE = {[0m
+2026-11-28T18:58:32.3950971Z [36;1m    "word-controls": ("scripts/windows_word_controls_smoke.py", [], 390),[0m
+2026-11-28T18:58:32.3951382Z [36;1m    "office": ("scripts/windows_word_citations_smoke.py", [], 360),[0m
+2026-11-28T18:58:32.3951719Z [36;1m}[0m
+2026-11-28T18:58:32.3952165Z [36;1mSELECTED = ([0m
+2026-11-28T18:58:32.3952429Z [36;1m    "application.py",[0m
+2026-11-28T18:58:32.3952672Z [36;1m    "backup_files.py",[0m
+2026-11-28T18:58:32.3952916Z [36;1m    "citations/documents.py",[0m
+2026-11-28T18:58:32.3953222Z [36;1m    "citations/csl.py",[0m
+2026-11-28T18:58:32.3953495Z [36;1m    "citations/regeneration.py",[0m
+2026-11-28T18:58:32.3953805Z [36;1m    "citations/word_com.py",[0m
+2026-11-28T18:58:32.3954086Z [36;1m    "citations/bibliography_workbench.py",[0m
+2026-11-28T18:58:32.3954366Z [36;1m    "reader/narration_text.py",[0m
+2026-11-28T18:58:32.3954671Z [36;1m    "audio/jobs.py",[0m
+2026-11-28T18:58:32.3954930Z [36;1m    "research/academic_library.py",[0m
+2026-11-28T18:58:32.3955211Z [36;1m    "research/export_file.py",[0m
+2026-11-28T18:58:32.3955484Z [36;1m    "ui/desktop_app.py",[0m
+2026-11-28T18:58:32.3955755Z [36;1m    "ui/academic_library_dialog.py",[0m
+2026-11-28T18:58:32.3956326Z [36;1m    "ui/citation_styles_dialog.py",[0m
+2026-11-28T18:58:32.3956609Z [36;1m    "ui/word_citations_dialog.py",[0m
+2026-11-28T18:58:32.3956884Z [36;1m    "ui/operation_progress.py",[0m
+2026-11-28T18:58:32.3957156Z [36;1m    "progress.py",[0m
+2026-11-28T18:58:32.3957405Z [36;1m    "operations/__init__.py",[0m
+2026-11-28T18:58:32.3957752Z [36;1m    "operations/admission.py",[0m
+2026-11-28T18:58:32.3957998Z [36;1m)[0m
+2026-11-28T18:58:32.3958184Z [36;1m[0m
+2026-11-28T18:58:32.3958435Z [36;1mdef stamp(info):[0m
+2026-11-28T18:58:32.3958763Z [36;1m    return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,[0m
+2026-11-28T18:58:32.3959233Z [36;1m            info.st_mtime_ns, info.st_ctime_ns, getattr(info, "st_file_attributes", 0))[0m
+2026-11-28T18:58:32.3959576Z [36;1m[0m
+2026-11-28T18:58:32.3959791Z [36;1mdef read(path, maximum=MAX_FILE):[0m
+2026-11-28T18:58:32.3960091Z [36;1m    before = path.lstat()[0m
+2026-11-28T18:58:32.3960565Z [36;1m    if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1[0m
+2026-11-28T18:58:32.3960946Z [36;1m            or getattr(before, "st_file_attributes", 0) & 0x400[0m
+2026-11-28T18:58:32.3961323Z [36;1m            or not 0 <= before.st_size <= maximum):[0m
+2026-11-28T18:58:32.3961696Z [36;1m        raise AssertionError("Not an admitted regular proof file: " + str(path))[0m
+2026-11-28T18:58:32.3962366Z [36;1m    with path.open("rb") as stream:[0m
+2026-11-28T18:58:32.3962718Z [36;1m        if stamp(os.fstat(stream.fileno())) != stamp(before):[0m
+2026-11-28T18:58:32.3963093Z [36;1m            raise AssertionError("Proof file changed before read.")[0m
+2026-11-28T18:58:32.3963440Z [36;1m        raw = stream.read(maximum + 1)[0m
+2026-11-28T18:58:32.3963741Z [36;1m        after = os.fstat(stream.fileno())[0m
+2026-11-28T18:58:32.3964210Z [36;1m    if stamp(after) != stamp(before) or stamp(path.lstat()) != stamp(before) or len(raw) != before.st_size:[0m
+2026-11-28T18:58:32.3964728Z [36;1m        raise AssertionError("Proof file changed during read.")[0m
+2026-11-28T18:58:32.3965055Z [36;1m    return raw[0m
+2026-11-28T18:58:32.3965288Z [36;1m[0m
+2026-11-28T18:58:32.3965502Z [36;1mdef git(*arguments):[0m
+2026-11-28T18:58:32.3965883Z [36;1m    result = subprocess.run(["git", *arguments], cwd=PROJECT.parent, check=True,[0m
+2026-11-28T18:58:32.3966348Z [36;1m                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)[0m
+2026-11-28T18:58:32.3966721Z [36;1m    if len(result.stdout) > 2 * 1024 * 1024:[0m
+2026-11-28T18:58:32.3967056Z [36;1m        raise AssertionError("Git proof exceeded its bound.")[0m
+2026-11-28T18:58:32.3967373Z [36;1m    return result.stdout[0m
+2026-11-28T18:58:32.3967628Z [36;1m[0m
+2026-11-28T18:58:32.3967851Z [36;1mdef sha(raw):[0m
+2026-11-28T18:58:32.3968170Z [36;1m    return hashlib.sha256(raw).hexdigest()[0m
+2026-11-28T18:58:32.3968445Z [36;1m[0m
+2026-11-28T18:58:32.3968652Z [36;1mdef committed_sources():[0m
+2026-11-28T18:58:32.3968965Z [36;1m    head = git("rev-parse", "HEAD").decode("ascii").strip()[0m
+2026-11-28T18:58:32.3969323Z [36;1m    expected = os.environ["CARR_COMPONENT_HEAD"][0m
+2026-11-28T18:58:32.3969628Z [36;1m    if head != expected or len(head) != 40:[0m
+2026-11-28T18:58:32.3970014Z [36;1m        raise AssertionError("Checkout is not the exact selected event head.")[0m
+2026-11-28T18:58:32.3970364Z [36;1m    tracked = {}[0m
+2026-11-28T18:58:32.3970641Z [36;1m    total = 0[0m
+2026-11-28T18:58:32.3971009Z [36;1m    for record in git("ls-tree", "-rz", "--full-tree", "HEAD", "--", "carr-library").split(b"\0"):[0m
+2026-11-28T18:58:32.3971367Z [36;1m        if not record:[0m
+2026-11-28T18:58:32.3971627Z [36;1m            continue[0m
+2026-11-28T18:58:32.3972258Z [36;1m        header, raw_name = record.split(b"\t", 1)[0m
+2026-11-28T18:58:32.3972611Z [36;1m        mode, kind, identity = header.decode("ascii").split(" ")[0m
+2026-11-28T18:58:32.3972951Z [36;1m        name = raw_name.decode("utf-8")[0m
+2026-11-28T18:58:32.3973223Z [36;1m        if kind != "blob":[0m
+2026-11-28T18:58:32.3973496Z [36;1m            continue[0m
+2026-11-28T18:58:32.3973789Z [36;1m        relative = Path(name).relative_to("carr-library").as_posix()[0m
+2026-11-28T18:58:32.3974181Z [36;1m        if not (relative.endswith(".py") or relative == "pyproject.toml"[0m
+2026-11-28T18:58:32.3974588Z [36;1m                or relative == "scripts/about_native_oracle.json"[0m
+2026-11-28T18:58:32.3974965Z [36;1m                or relative.startswith(("src/carr_library/", "bootstrap/"))[0m
+2026-11-28T18:58:32.3975428Z [36;1m                   and relative.endswith((".sql", ".json", ".md", "LICENSE", "COPYING", "CPAL", "AGPLv3"))):[0m
+2026-11-28T18:58:32.3975837Z [36;1m            continue[0m
+2026-11-28T18:58:32.3976096Z [36;1m        if mode not in ("100644", "100755"):[0m
+2026-11-28T18:58:32.3976442Z [36;1m            raise AssertionError("Unexpected proof source mode.")[0m
+2026-11-28T18:58:32.3976855Z [36;1m        raw = read(PROJECT / relative)[0m
+2026-11-28T18:58:32.3977137Z [36;1m        total += len(raw)[0m
+2026-11-28T18:58:32.3977412Z [36;1m        if total > MAX_TOTAL or len(tracked) >= 5000:[0m
+2026-11-28T18:58:32.3977741Z [36;1m            raise AssertionError("Source proof exceeded its bound.")[0m
+2026-11-28T18:58:32.3978252Z [36;1m        actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw,[0m
+2026-11-28T18:58:32.3978756Z [36;1m                              usedforsecurity=False).hexdigest()[0m
+2026-11-28T18:58:32.3979075Z [36;1m        if actual != identity:[0m
+2026-11-28T18:58:32.3979430Z [36;1m            raise AssertionError("Source bytes differ from exact Git head: " + relative)[0m
+2026-11-28T18:58:32.3979807Z [36;1m        tracked[relative] = sha(raw)[0m
+2026-11-28T18:58:32.3980173Z [36;1m    if not tracked or git("rev-parse", "HEAD").decode("ascii").strip() != head:[0m
+2026-11-28T18:58:32.3980579Z [36;1m        raise AssertionError("Source proof lost its checkout identity.")[0m
+2026-11-28T18:58:32.3980952Z [36;1m    return head, tracked[0m
+2026-11-28T18:58:32.3981183Z [36;1m[0m
+2026-11-28T18:58:32.3981400Z [36;1mdef expected_package():[0m
+2026-11-28T18:58:32.3981774Z [36;1m    configuration = tomllib.loads(read(PROJECT / "pyproject.toml").decode("utf-8"))[0m
+2026-11-28T18:58:32.3982316Z [36;1m    setup = configuration["tool"]["setuptools"][0m
+2026-11-28T18:58:32.3982623Z [36;1m    packages = setup["packages"][0m
+2026-11-28T18:58:32.3982917Z [36;1m    patterns = setup.get("package-data", {})[0m
+2026-11-28T18:58:32.3983327Z [36;1m    if setup.get("include-package-data") is not False or type(packages) is not list:[0m
+2026-11-28T18:58:32.3983833Z [36;1m        raise AssertionError("This gate requires the current explicit package declarations.")[0m
+2026-11-28T18:58:32.3984239Z [36;1m    expected = {"carr_library": {}, "bootstrap": {}}[0m
+2026-11-28T18:58:32.3984538Z [36;1m    for package in packages:[0m
+2026-11-28T18:58:32.3984827Z [36;1m        root, *parts = package.split(".")[0m
+2026-11-28T18:58:32.3985217Z [36;1m        if root not in expected or not all(part.isidentifier() for part in (root, *parts)):[0m
+2026-11-28T18:58:32.3985645Z [36;1m            raise AssertionError("Unexpected package declaration.")[0m
+2026-11-28T18:58:32.3986100Z [36;1m        source_root = PROJECT / ("src/carr_library" if root == "carr_library" else "bootstrap")[0m
+2026-11-28T18:58:32.3986504Z [36;1m        directory = source_root.joinpath(*parts)[0m
+2026-11-28T18:58:32.3986826Z [36;1m        candidates = set(directory.glob("*.py"))[0m
+2026-11-28T18:58:32.3987193Z [36;1m        for pattern in [*patterns.get("*", []), *patterns.get(package, [])]:[0m
+2026-11-28T18:58:32.3987650Z [36;1m            candidates.update(path for path in directory.glob(pattern) if path.is_file())[0m
+2026-11-28T18:58:32.3988019Z [36;1m        for path in candidates:[0m
+2026-11-28T18:58:32.3988345Z [36;1m            relative = path.relative_to(source_root).as_posix()[0m
+2026-11-28T18:58:32.3988706Z [36;1m            expected[root][relative] = sha(read(path))[0m
+2026-11-28T18:58:32.3989007Z [36;1m    if not all(expected.values()):[0m
+2026-11-28T18:58:32.3989348Z [36;1m        raise AssertionError("Missing declared package inventory.")[0m
+2026-11-28T18:58:32.3989670Z [36;1m    return expected[0m
+2026-11-28T18:58:32.3989883Z [36;1m[0m
+2026-11-28T18:58:32.3990108Z [36;1mdef capture(mode):[0m
+2026-11-28T18:58:32.3990385Z [36;1m    if mode not in ("source", "installed"):[0m
+2026-11-28T18:58:32.3990726Z [36;1m        raise AssertionError("Unknown origin mode.")[0m
+2026-11-28T18:58:32.3991020Z [36;1m    head, source = committed_sources()[0m
+2026-11-28T18:58:32.3991285Z [36;1m    expected = expected_package()[0m
+2026-11-28T18:58:32.3991597Z [36;1m    if mode == "source":[0m
+2026-11-28T18:58:32.3991880Z [36;1m        sys.path[:0] = [str(PROJECT / "src"), str(PROJECT)][0m
+2026-11-28T18:58:32.3992358Z [36;1m    roots, inventories = {}, {}[0m
+2026-11-28T18:58:32.3992743Z [36;1m    for name in ("carr_library", "bootstrap"):[0m
+2026-11-28T18:58:32.3993123Z [36;1m        root = Path(importlib.import_module(name).__file__).resolve(strict=True).parent[0m
+2026-11-28T18:58:32.3993678Z [36;1m        source_root = (PROJECT / ("src/carr_library" if name == "carr_library" else "bootstrap")).resolve()[0m
+2026-11-28T18:58:32.3994137Z [36;1m        if mode == "source" and root != source_root:[0m
+2026-11-28T18:58:32.3994495Z [36;1m            raise AssertionError("Source mode imported another package.")[0m
+2026-11-28T18:58:32.3994970Z [36;1m        if mode == "installed" and (root == source_root or not root.is_relative_to(Path(sys.prefix).resolve())):[0m
+2026-11-28T18:58:32.3995434Z [36;1m            raise AssertionError("Installed mode was source-shadowed.")[0m
+2026-11-28T18:58:32.3995810Z [36;1m        actual = {}[0m
+2026-11-28T18:58:32.3996050Z [36;1m        if mode == "source":[0m
+2026-11-28T18:58:32.3996353Z [36;1m            paths = [root / relative for relative in expected[name]][0m
+2026-11-28T18:58:32.3996661Z [36;1m        else:[0m
+2026-11-28T18:58:32.3996950Z [36;1m            paths = [path for path in root.rglob("*") if path.is_file()[0m
+2026-11-28T18:58:32.3997392Z [36;1m                     and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo")][0m
+2026-11-28T18:58:32.3997745Z [36;1m        for path in paths:[0m
+2026-11-28T18:58:32.3998080Z [36;1m            actual[path.relative_to(root).as_posix()] = sha(read(path))[0m
+2026-11-28T18:58:32.3998412Z [36;1m        if actual != expected[name]:[0m
+2026-11-28T18:58:32.3998815Z [36;1m            raise AssertionError("Declared installed/source package inventory differs: " + name)[0m
+2026-11-28T18:58:32.3999215Z [36;1m        roots[name] = str(root)[0m
+2026-11-28T18:58:32.3999479Z [36;1m        inventories[name] = actual[0m
+2026-11-28T18:58:32.3999840Z [36;1m    selected = {relative: inventories["carr_library"][relative] for relative in SELECTED}[0m
+2026-11-28T18:58:32.4000307Z [36;1m    purelib = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)[0m
+2026-11-28T18:58:32.4000764Z [36;1m    distributions = [d for d in metadata.distributions(path=[str(purelib)])[0m
+2026-11-28T18:58:32.4001189Z [36;1m                     if d.metadata.get("Name") == "universal-research-library"][0m
+2026-11-28T18:58:32.4001524Z [36;1m    if len(distributions) != 1:[0m
+2026-11-28T18:58:32.4002025Z [36;1m        raise AssertionError("Exactly one installed project distribution is required.")[0m
+2026-11-28T18:58:32.4002454Z [36;1m    distribution = distributions[0][0m
+2026-11-28T18:58:32.4002736Z [36;1m    info = {}[0m
+2026-11-28T18:58:32.4002987Z [36;1m    for member in distribution.files or ():[0m
+2026-11-28T18:58:32.4003318Z [36;1m        if ".dist-info/" not in str(member):[0m
+2026-11-28T18:58:32.4003576Z [36;1m            continue[0m
+2026-11-28T18:58:32.4003902Z [36;1m        path = Path(distribution.locate_file(member)).resolve(strict=True)[0m
+2026-11-28T18:58:32.4004297Z [36;1m        if not path.is_relative_to(purelib):[0m
+2026-11-28T18:58:32.4004642Z [36;1m            raise AssertionError("Distribution metadata escaped purelib.")[0m
+2026-11-28T18:58:32.4004999Z [36;1m        info[str(member)] = sha(read(path))[0m
+2026-11-28T18:58:32.4005338Z [36;1m    if not info or not any(name.endswith("/METADATA") for name in info):[0m
+2026-11-28T18:58:32.4005767Z [36;1m        raise AssertionError("Installed distribution metadata is absent.")[0m
+2026-11-28T18:58:32.4006234Z [36;1m    return dict(schema="carr-canonical-word-controls-proof/1", head=head, mode=mode,[0m
+2026-11-28T18:58:32.4006714Z [36;1m                source=source, roots=roots, packages=inventories, selected_files=selected,[0m
+2026-11-28T18:58:32.4007167Z [36;1m                installed_dist_info=info, helper_sha256=sha(read(Path(__file__))))[0m
+2026-11-28T18:58:32.4007493Z [36;1m[0m
+2026-11-28T18:58:32.4007715Z [36;1mdef save(path, value):[0m
+2026-11-28T18:58:32.4008054Z [36;1m    raw = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")[0m
+2026-11-28T18:58:32.4008485Z [36;1m    if len(raw) > 8 * 1024 * 1024:[0m
+2026-11-28T18:58:32.4008814Z [36;1m        raise AssertionError("Proof receipt exceeded its bound.")[0m
+2026-11-28T18:58:32.4009143Z [36;1m    with path.open("xb") as stream:[0m
+2026-11-28T18:58:32.4009436Z [36;1m        stream.write(raw)[0m
+2026-11-28T18:58:32.4009731Z [36;1m[0m
+2026-11-28T18:58:32.4009990Z [36;1mdef identity(mode, stage, label):[0m
+2026-11-28T18:58:32.4010269Z [36;1m    actual = capture(mode)[0m
+2026-11-28T18:58:32.4010537Z [36;1m    before = OUT / (label + "-before.json")[0m
+2026-11-28T18:58:32.4010837Z [36;1m    if stage == "before":[0m
+2026-11-28T18:58:32.4011087Z [36;1m        save(before, actual)[0m
+2026-11-28T18:58:32.4011331Z [36;1m    elif stage == "after":[0m
+2026-11-28T18:58:32.4011665Z [36;1m        expected = json.loads(read(before, 8 * 1024 * 1024))[0m
+2026-11-28T18:58:32.4012135Z [36;1m        if actual != expected:[0m
+2026-11-28T18:58:32.4012590Z [36;1m            raise AssertionError("Package, sources, helper or installed metadata changed during acceptance.")[0m
+2026-11-28T18:58:32.4013024Z [36;1m        save(OUT / (label + "-after.json"), actual)[0m
+2026-11-28T18:58:32.4013342Z [36;1m    else:[0m
+2026-11-28T18:58:32.4013623Z [36;1m        raise AssertionError("Unknown proof phase.")[0m
+2026-11-28T18:58:32.4014036Z [36;1m    python_files = sum(name.endswith(".py") for rows in actual["packages"].values() for name in rows)[0m
+2026-11-28T18:58:32.4014574Z [36;1m    print(json.dumps(dict(status="PASS", proof=label, phase=stage, head=actual["head"],[0m
+2026-11-28T18:58:32.4014969Z [36;1m                          package_python_files=python_files,[0m
+2026-11-28T18:58:32.4015321Z [36;1m                          package_entries=sum(map(len, actual["packages"].values())),[0m
+2026-11-28T18:58:32.4015719Z [36;1m                          selected_files=len(actual["selected_files"]),[0m
+2026-11-28T18:58:32.4016062Z [36;1m                          source_files=len(actual["source"]),[0m
+2026-11-28T18:58:32.4016416Z [36;1m                          dist_info_files=len(actual["installed_dist_info"]),[0m
+2026-11-28T18:58:32.4016884Z [36;1m                          inventory_sha256=sha(json.dumps(actual["packages"], sort_keys=True).encode()))),[0m
+2026-11-28T18:58:32.4017254Z [36;1m          flush=True)[0m
+2026-11-28T18:58:32.4017507Z [36;1m[0m
+2026-11-28T18:58:32.4017716Z [36;1mdef native_run(name):[0m
+2026-11-28T18:58:32.4018001Z [36;1m    relative, arguments, seconds = NATIVE[name][0m
+2026-11-28T18:58:32.4018586Z [36;1m    specification = importlib.util.spec_from_file_location("_canonical_required_runner", PROJECT / "scripts/ci_check.py")[0m
+2026-11-28T18:58:32.4019099Z [36;1m    runner = importlib.util.module_from_spec(specification)[0m
+2026-11-28T18:58:32.4019483Z [36;1m    specification.loader.exec_module(runner)[0m
+2026-11-28T18:58:32.4019783Z [36;1m    return runner._run_test_process([0m
+2026-11-28T18:58:32.4020166Z [36;1m        [sys.executable, "-I", "-B", "-X", "utf8", str(PROJECT / relative), *arguments],[0m
+2026-11-28T18:58:32.4020577Z [36;1m        env=dict(os.environ), cwd=PROJECT, timeout=seconds)[0m
+2026-11-28T18:58:32.4020861Z [36;1m[0m
+2026-11-28T18:58:32.4021082Z [36;1mdef office_result(path):[0m
+2026-11-28T18:58:32.4021370Z [36;1m    raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")[0m
+2026-11-28T18:58:32.4021698Z [36;1m    rows = [][0m
+2026-11-28T18:58:32.4022100Z [36;1m    for line in raw.splitlines():[0m
+2026-11-28T18:58:32.4022419Z [36;1m        if line.startswith("{") and len(line) <= 2 * 1024 * 1024:[0m
+2026-11-28T18:58:32.4022731Z [36;1m            try:[0m
+2026-11-28T18:58:32.4022979Z [36;1m                value = json.loads(line)[0m
+2026-11-28T18:58:32.4023266Z [36;1m            except ValueError:[0m
+2026-11-28T18:58:32.4023535Z [36;1m                continue[0m
+2026-11-28T18:58:32.4023920Z [36;1m            if isinstance(value, dict) and value.get("schema") == "carr-native-current-word-citations/1":[0m
+2026-11-28T18:58:32.4024442Z [36;1m                rows.append(value)[0m
+2026-11-28T18:58:32.4024721Z [36;1m    if len(rows) != 1:[0m
+2026-11-28T18:58:32.4025088Z [36;1m        raise AssertionError("Missing unique actual Office availability or qualification report.")[0m
+2026-11-28T18:58:32.4025492Z [36;1m    row = rows[0][0m
+2026-11-28T18:58:32.4025857Z [36;1m    if row.get("native_keyboard") != "NOT_RUN" or row.get("actual_nvda") != "NOT_RUN":[0m
+2026-11-28T18:58:32.4026335Z [36;1m        raise AssertionError("The Office host probe cannot qualify manual keyboard or NVDA.")[0m
+2026-11-28T18:58:32.4026739Z [36;1m    if row.get("status") == "NOT_RUN":[0m
+2026-11-28T18:58:32.4027080Z [36;1m        if (row.get("actual_office") != "NOT_RUN" or row.get("checks") != 0[0m
+2026-11-28T18:58:32.4027496Z [36;1m                or row.get("check_names") != [] or not isinstance(row.get("reason"), str)[0m
+2026-11-28T18:58:32.4027857Z [36;1m                or not row["reason"].strip()):[0m
+2026-11-28T18:58:32.4028261Z [36;1m            raise AssertionError("Office absence must retain an explicit zero-check NOT_RUN reason.")[0m
+2026-11-28T18:58:32.4028679Z [36;1m    elif row.get("status") == "PASS":[0m
+2026-11-28T18:58:32.4029034Z [36;1m        criteria = {"exact_new_copy", "native_bound_controls", "real_insert_stable_ids",[0m
+2026-11-28T18:58:32.4029494Z [36;1m                    "single_word_undo_restores_snapshot", "real_edit_retains_ids",[0m
+2026-11-28T18:58:32.4029882Z [36;1m                    "real_bibliography_refresh", "native_story_structure",[0m
+2026-11-28T18:58:32.4030267Z [36;1m                    "actual_word_save_readback", "foreign_active_document_refused",[0m
+2026-11-28T18:58:32.4030651Z [36;1m                    "original_and_prose_preserved"}[0m
+2026-11-28T18:58:32.4031039Z [36;1m        expected = {style + "." + name for style in ("apa", "chicago-note") for name in criteria}[0m
+2026-11-28T18:58:32.4031552Z [36;1m        origins = {"carr_library.application", "carr_library.backup_files", "carr_library.audio.jobs",[0m
+2026-11-28T18:58:32.4032169Z [36;1m                   "carr_library.citations.documents", "carr_library.citations.csl",[0m
+2026-11-28T18:58:32.4032626Z [36;1m                   "carr_library.citations.regeneration", "carr_library.citations.word_com",[0m
+2026-11-28T18:58:32.4033155Z [36;1m                   "carr_library.citations.bibliography_workbench", "carr_library.research.export_file",[0m
+2026-11-28T18:58:32.4033681Z [36;1m                   "carr_library.ui.academic_library_dialog", "carr_library.ui.citation_styles_dialog",[0m
+2026-11-28T18:58:32.4034102Z [36;1m                   "carr_library.ui.word_citations_dialog"}[0m
+2026-11-28T18:58:32.4034521Z [36;1m        if (row.get("actual_office") != "PASS" or row.get("controlled_boundary") is not False[0m
+2026-11-28T18:58:32.4034937Z [36;1m                or type(row.get("checks")) is not int or row["checks"] != 20[0m
+2026-11-28T18:58:32.4035398Z [36;1m                or type(row.get("check_names")) is not list or len(row["check_names"]) != 20[0m
+2026-11-28T18:58:32.4035865Z [36;1m                or set(row["check_names"]) != expected or set(row.get("source_identity", {})) != origins):[0m
+2026-11-28T18:58:32.4036387Z [36;1m            raise AssertionError("The actual Office twenty-check/current-owner proof is incomplete.")[0m
+2026-11-28T18:58:32.4036781Z [36;1m    else:[0m
+2026-11-28T18:58:32.4037201Z [36;1m        raise AssertionError("Actual Office execution failed; it cannot become an availability result.")[0m
+2026-11-28T18:58:32.4037658Z [36;1m    save(OUT / "native-office-result.json", row)[0m
+2026-11-28T18:58:32.4038010Z [36;1m    print(json.dumps(dict(status=row["status"], native="office",[0m
+2026-11-28T18:58:32.4038452Z [36;1m                          checks=row["checks"], actual_office=row["actual_office"])), flush=True)[0m
+2026-11-28T18:58:32.4038801Z [36;1m[0m
+2026-11-28T18:58:32.4039018Z [36;1mdef native_result(name, path):[0m
+2026-11-28T18:58:32.4039420Z [36;1m    raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")[0m
+2026-11-28T18:58:32.4039750Z [36;1m    rows = [][0m
+2026-11-28T18:58:32.4040010Z [36;1m    for line in raw.splitlines():[0m
+2026-11-28T18:58:32.4040328Z [36;1m        if line.startswith("{") and len(line) <= 2 * 1024 * 1024:[0m
+2026-11-28T18:58:32.4040692Z [36;1m            try:[0m
+2026-11-28T18:58:32.4040994Z [36;1m                value = json.loads(line)[0m
+2026-11-28T18:58:32.4041278Z [36;1m            except ValueError:[0m
+2026-11-28T18:58:32.4041535Z [36;1m                continue[0m
+2026-11-28T18:58:32.4041877Z [36;1m            if isinstance(value, dict) and "actual_native_word_controls" in value:[0m
+2026-11-28T18:58:32.4042428Z [36;1m                rows.append(value)[0m
+2026-11-28T18:58:32.4042755Z [36;1m    if name != "word-controls" or len(rows) != 1:[0m
+2026-11-28T18:58:32.4043149Z [36;1m        raise AssertionError("Missing unique actual current Word-controls report.")[0m
+2026-11-28T18:58:32.4043524Z [36;1m    row = rows[0][0m
+2026-11-28T18:58:32.4043851Z [36;1m    criteria = ("actual_formatter_handoff", "actual_native_word_controls",[0m
+2026-11-28T18:58:32.4044285Z [36;1m                "create_only_copy", "typed_locator_review", "insert_edit_refresh",[0m
+2026-11-28T18:58:32.4044702Z [36;1m                "current_schema_preserved", "exact_desktop_executor",[0m
+2026-11-28T18:58:32.4045150Z [36;1m                "uncertain_host_inspection", "pending_owner_retained", "source_preserved")[0m
+2026-11-28T18:58:32.4045589Z [36;1m    origins = {"carr_library.application", "carr_library.backup_files",[0m
+2026-11-28T18:58:32.4046036Z [36;1m               "carr_library.citations.documents", "carr_library.citations.csl",[0m
+2026-11-28T18:58:32.4046500Z [36;1m               "carr_library.citations.regeneration", "carr_library.citations.word_com",[0m
+2026-11-28T18:58:32.4046987Z [36;1m               "carr_library.ui.desktop_app", "carr_library.ui.academic_library_dialog",[0m
+2026-11-28T18:58:32.4047493Z [36;1m               "carr_library.ui.citation_styles_dialog", "carr_library.ui.word_citations_dialog",[0m
+2026-11-28T18:58:32.4048012Z [36;1m               "carr_library.citations.bibliography_workbench", "carr_library.research.export_file"}[0m
+2026-11-28T18:58:32.4048503Z [36;1m    if (row.get("result") != "PASS" or type(row.get("checks")) is not int[0m
+2026-11-28T18:58:32.4048895Z [36;1m            or row["checks"] <= 0 or set(row.get("origins", {})) != origins[0m
+2026-11-28T18:58:32.4049267Z [36;1m            or any(row.get(flag) != "PASS" for flag in criteria)[0m
+2026-11-28T18:58:32.4049607Z [36;1m            or any(row.get(flag) != "NOT_RUN" for flag in[0m
+2026-11-28T18:58:32.4050020Z [36;1m                   ("actual_office", "actual_com_attachment", "physical_keyboard", "NVDA"))):[0m
+2026-11-28T18:58:32.4050509Z [36;1m        raise AssertionError("Actual current Word-controls criteria did not pass.")[0m
+2026-11-28T18:58:32.4050924Z [36;1m    save(OUT / ("native-" + name + "-result.json"), row)[0m
+2026-11-28T18:58:32.4051316Z [36;1m    print(json.dumps(dict(status="PASS", native=name, checks=row["checks"],[0m
+2026-11-28T18:58:32.4051739Z [36;1m                          firewall="NOT_ASSERTED_BY_THIS_COMPONENT_GATE")), flush=True)[0m
+2026-11-28T18:58:32.4052199Z [36;1m[0m
+2026-11-28T18:58:32.4052472Z [36;1mif __name__ == "__main__":[0m
+2026-11-28T18:58:32.4052772Z [36;1m    command = sys.argv[1][0m
+2026-11-28T18:58:32.4053043Z [36;1m    if command == "identity":[0m
+2026-11-28T18:58:32.4053309Z [36;1m        identity(*sys.argv[2:])[0m
+2026-11-28T18:58:32.4053562Z [36;1m    elif command == "native":[0m
+2026-11-28T18:58:32.4053880Z [36;1m        raise SystemExit(native_run(sys.argv[2]))[0m
+2026-11-28T18:58:32.4054167Z [36;1m    elif command == "result":[0m
+2026-11-28T18:58:32.4054455Z [36;1m        native_result(sys.argv[2], Path(sys.argv[3]))[0m
+2026-11-28T18:58:32.4054759Z [36;1m    elif command == "office-result":[0m
+2026-11-28T18:58:32.4055122Z [36;1m        office_result(Path(sys.argv[2]))[0m
+2026-11-28T18:58:32.4055414Z [36;1m    else:[0m
+2026-11-28T18:58:32.4055677Z [36;1m        raise AssertionError("Unknown proof command.")[0m
+2026-11-28T18:58:32.4055966Z [36;1mPY[0m
+2026-11-28T18:58:32.4057412Z [36;1mpython -I -B -m py_compile ci-word-controls-components/check.py scripts/ci_check.py scripts/windows_word_controls_smoke.py scripts/windows_word_citations_smoke.py tests/citations/_word_com_fixture.py tests/citations/test_word_com.py tests/citations/test_word_com_csl.py tests/citations/test_word_com_sources.py tests/citations/test_word_com_authority.py tests/citations/test_word_com_recovery.py tests/citations/test_word_com_documents.py tests/citations/test_word_com_datastore.py tests/citations/test_word_com_runtime.py tests/ui/test_word_citations_dialog.py[0m
+2026-11-28T18:58:32.4084091Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-28T18:58:32.4084402Z env:
+2026-11-28T18:58:32.4084728Z   CARR_COMPONENT_HEAD: c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T18:58:32.4085029Z   PYTHONUTF8: 1
+2026-11-28T18:58:32.4085267Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:58:32.4085560Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:58:32.4085814Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:58:32.4086041Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:58:32.4086300Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:58:32.4086533Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:58:32.4086786Z   DO_NOT_TRACK: 1
+2026-11-28T18:58:32.4087046Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:32.4087405Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T18:58:32.4087822Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:32.4088144Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:32.4088492Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:32.4088832Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T18:58:32.4089363Z   CARR_SPELLCHECK_WHEEL: /home/runner/work/_temp/carr-reviewed-spelling-1fn36z14/optional/spylls-0.1.7+carr.1-py2.py3-none-any.whl
+2026-11-28T18:58:32.4089852Z ##[endgroup]
+2026-11-28T18:58:32.4636127Z ##[group]Run set -euo pipefail
+2026-11-28T18:58:32.4636496Z [36;1mset -euo pipefail[0m
+2026-11-28T18:58:32.4636891Z [36;1mpython ci-word-controls-components/check.py identity source before source[0m
+2026-11-28T18:58:32.4637264Z [36;1mresult=0[0m
+2026-11-28T18:58:32.4637486Z [36;1msuites=()[0m
+2026-11-28T18:58:32.4637721Z [36;1mcase 'word-state' in[0m
+2026-11-28T18:58:32.4637963Z [36;1m  formatting)[0m
+2026-11-28T18:58:32.4638213Z [36;1m    suites=([0m
+2026-11-28T18:58:32.4638481Z [36;1m      tests/citations/test_bibliography_workbench.py[0m
+2026-11-28T18:58:32.4638825Z [36;1m      tests/citations/test_documents.py[0m
+2026-11-28T18:58:32.4639133Z [36;1m      tests/citations/test_regeneration.py[0m
+2026-11-28T18:58:32.4639439Z [36;1m      tests/citations/test_csl.py[0m
+2026-11-28T18:58:32.4639752Z [36;1m      tests/citations/test_csl_contexts.py[0m
+2026-11-28T18:58:32.4640041Z [36;1m      tests/citations/test_custom_csl.py[0m
+2026-11-28T18:58:32.4640455Z [36;1m      tests/citations/test_custom_workbench.py[0m
+2026-11-28T18:58:32.4640776Z [36;1m      tests/research/test_academic_library.py[0m
+2026-11-28T18:58:32.4641098Z [36;1m      tests/e2e/test_academic_document_export.py[0m
+2026-11-28T18:58:32.4641440Z [36;1m      tests/packaging/test_windows_bundle.py[0m
+2026-11-28T18:58:32.4641759Z [36;1m      tests/spelling/test_component.py[0m
+2026-11-28T18:58:32.4642237Z [36;1m    )[0m
+2026-11-28T18:58:32.4642444Z [36;1m    ;;[0m
+2026-11-28T18:58:32.4642662Z [36;1m  interface)[0m
+2026-11-28T18:58:32.4642916Z [36;1m    suites=([0m
+2026-11-28T18:58:32.4643165Z [36;1m      tests/ui/test_word_citations_dialog.py[0m
+2026-11-28T18:58:32.4643460Z [36;1m      tests/ui/test_citation_styles_jobs.py[0m
+2026-11-28T18:58:32.4643771Z [36;1m      tests/ui/test_academic_library_dialog.py[0m
+2026-11-28T18:58:32.4644204Z [36;1m      tests/ui/test_academic_export_handler.py[0m
+2026-11-28T18:58:32.4644535Z [36;1m      tests/reader/test_narration_text.py[0m
+2026-11-28T18:58:32.4644853Z [36;1m      tests/reader/test_export_publication_boundary.py[0m
+2026-11-28T18:58:32.4645223Z [36;1m      tests/audio/test_job_integrity.py[0m
+2026-11-28T18:58:32.4645514Z [36;1m    )[0m
+2026-11-28T18:58:32.4645740Z [36;1m    ;;[0m
+2026-11-28T18:58:32.4645966Z [36;1m  word-sources)[0m
+2026-11-28T18:58:32.4646198Z [36;1m    suites=([0m
+2026-11-28T18:58:32.4646435Z [36;1m      tests/citations/test_word_com_csl.py[0m
+2026-11-28T18:58:32.4646797Z [36;1m      tests/citations/test_word_com_sources.py[0m
+2026-11-28T18:58:32.4647110Z [36;1m      tests/citations/test_word_com_authority.py[0m
+2026-11-28T18:58:32.4647423Z [36;1m      tests/citations/test_word_com.py[0m
+2026-11-28T18:58:32.4647685Z [36;1m    )[0m
+2026-11-28T18:58:32.4647876Z [36;1m    ;;[0m
+2026-11-28T18:58:32.4648133Z [36;1m  word-state)[0m
+2026-11-28T18:58:32.4648360Z [36;1m    suites=([0m
+2026-11-28T18:58:32.4648614Z [36;1m      tests/citations/test_word_com_recovery.py[0m
+2026-11-28T18:58:32.4648963Z [36;1m      tests/citations/test_word_com_documents.py[0m
+2026-11-28T18:58:32.4649265Z [36;1m      tests/citations/test_word_com_datastore.py[0m
+2026-11-28T18:58:32.4649614Z [36;1m      tests/citations/test_word_com_runtime.py[0m
+2026-11-28T18:58:32.4649880Z [36;1m    )[0m
+2026-11-28T18:58:32.4650081Z [36;1m    ;;[0m
+2026-11-28T18:58:32.4650369Z [36;1m  *) echo 'Unknown required Word contract scope' >&2; exit 1 ;;[0m
+2026-11-28T18:58:32.4650679Z [36;1mesac[0m
+2026-11-28T18:58:32.4650979Z [36;1mif [[ 'Linux' == 'Linux' && 'word-state' == 'formatting' ]]; then[0m
+2026-11-28T18:58:32.4651373Z [36;1m  suites+=(tests/citations/test_word_reader_posix.py)[0m
+2026-11-28T18:58:32.4651662Z [36;1mfi[0m
+2026-11-28T18:58:32.4652233Z [36;1mpython scripts/ci_check.py --jobs 2 "${suites[@]}" 2>&1 | tee ci-word-controls-components/source-tests.txt || result=$?[0m
+2026-11-28T18:58:32.4652781Z [36;1mpython ci-word-controls-components/check.py identity source after source[0m
+2026-11-28T18:58:32.4653283Z [36;1mexit "$result"[0m
+2026-11-28T18:58:32.4677034Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-28T18:58:32.4677362Z env:
+2026-11-28T18:58:32.4677659Z   CARR_COMPONENT_HEAD: c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T18:58:32.4678030Z   PYTHONUTF8: 1
+2026-11-28T18:58:32.4678269Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:58:32.4678547Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:58:32.4678810Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:58:32.4679039Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:58:32.4679312Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:58:32.4679548Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:58:32.4679767Z   DO_NOT_TRACK: 1
+2026-11-28T18:58:32.4680084Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:32.4680468Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T18:58:32.4680853Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:32.4681203Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:32.4681522Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:32.4681998Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T18:58:32.4682547Z   CARR_SPELLCHECK_WHEEL: /home/runner/work/_temp/carr-reviewed-spelling-1fn36z14/optional/spylls-0.1.7+carr.1-py2.py3-none-any.whl
+2026-11-28T18:58:32.4683085Z ##[endgroup]
+2026-11-28T18:58:32.6224451Z {"status": "PASS", "proof": "source", "phase": "before", "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f", "package_python_files": 407, "package_entries": 479, "selected_files": 19, "source_files": 1171, "dist_info_files": 20, "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"}
+2026-11-28T18:58:32.9413582Z RUN: required suite: tests/citations/test_word_com_recovery.py
+2026-11-28T18:58:32.9415745Z RUN: required suite: tests/citations/test_word_com_documents.py
+2026-11-28T18:58:33.8910157Z ============================= test session starts ==============================
+2026-11-28T18:58:33.8910843Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T18:58:33.8911374Z cachedir: .pytest_cache
+2026-11-28T18:58:33.8911744Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T18:58:33.8912406Z configfile: pyproject.toml
+2026-11-28T18:58:33.8912768Z collecting ... collected 0 items / 1 error
+2026-11-28T18:58:33.8912951Z 
+2026-11-28T18:58:33.8913122Z ==================================== ERRORS ====================================
+2026-11-28T18:58:33.8913576Z __________ ERROR collecting tests/citations/test_word_com_recovery.py __________
+2026-11-28T18:58:33.8914238Z ImportError while importing test module '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/tests/citations/test_word_com_recovery.py'.
+2026-11-28T18:58:33.8914922Z Hint: make sure your test modules/packages have valid Python names.
+2026-11-28T18:58:33.8915413Z Traceback:
+2026-11-28T18:58:33.8915940Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/_pytest/python.py:507: in importtestmodule
+2026-11-28T18:58:33.8916534Z     mod = import_path(
+2026-11-28T18:58:33.8917023Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/_pytest/pathlib.py:587: in import_path
+2026-11-28T18:58:33.8917532Z     importlib.import_module(module_name)
+2026-11-28T18:58:33.8917979Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/importlib/__init__.py:126: in import_module
+2026-11-28T18:58:33.8918428Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-11-28T18:58:33.8918840Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T18:58:33.8919173Z <frozen importlib._bootstrap>:1204: in _gcd_import
+2026-11-28T18:58:33.8919517Z     ???
+2026-11-28T18:58:33.8919839Z <frozen importlib._bootstrap>:1176: in _find_and_load
+2026-11-28T18:58:33.8920154Z     ???
+2026-11-28T18:58:33.8920660Z <frozen importlib._bootstrap>:1147: in _find_and_load_unlocked
+2026-11-28T18:58:33.8921068Z     ???
+2026-11-28T18:58:33.8921396Z <frozen importlib._bootstrap>:690: in _load_unlocked
+2026-11-28T18:58:33.8921777Z     ???
+2026-11-28T18:58:33.8922553Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/_pytest/assertion/rewrite.py:197: in exec_module
+2026-11-28T18:58:33.8923223Z     exec(co, module.__dict__)
+2026-11-28T18:58:33.8923643Z tests/citations/test_word_com_recovery.py:28: in <module>
+2026-11-28T18:58:33.8924085Z     from ._word_com_fixture import (
+2026-11-28T18:58:33.8924519Z E   ImportError: attempted relative import with no known parent package
+2026-11-28T18:58:33.8925102Z ------------- generated xml file: /tmp/carr-ci-e0wndohj/junit.xml --------------
+2026-11-28T18:58:33.8925576Z =========================== short test summary info ============================
+2026-11-28T18:58:33.8925996Z ERROR tests/citations/test_word_com_recovery.py
+2026-11-28T18:58:33.8926465Z !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+2026-11-28T18:58:33.8926940Z =============================== 1 error in 0.34s ===============================
+2026-11-28T18:58:33.8927395Z ============================= test session starts ==============================
+2026-11-28T18:58:33.8928008Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T18:58:33.8928579Z cachedir: .pytest_cache
+2026-11-28T18:58:33.8929065Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T18:58:33.8929621Z configfile: pyproject.toml
+2026-11-28T18:58:33.8929950Z collecting ... collected 0 items / 1 error
+2026-11-28T18:58:33.8930140Z 
+2026-11-28T18:58:33.8930307Z ==================================== ERRORS ====================================
+2026-11-28T18:58:33.8930883Z _________ ERROR collecting tests/citations/test_word_com_documents.py __________
+2026-11-28T18:58:33.8931614Z ImportError while importing test module '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/tests/citations/test_word_com_documents.py'.
+2026-11-28T18:58:33.8932589Z Hint: make sure your test modules/packages have valid Python names.
+2026-11-28T18:58:33.8932984Z Traceback:
+2026-11-28T18:58:33.8933512Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/_pytest/python.py:507: in importtestmodule
+2026-11-28T18:58:33.8934125Z     mod = import_path(
+2026-11-28T18:58:33.8934612Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/_pytest/pathlib.py:587: in import_path
+2026-11-28T18:58:33.8935208Z     importlib.import_module(module_name)
+2026-11-28T18:58:33.8935775Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/importlib/__init__.py:126: in import_module
+2026-11-28T18:58:33.8936415Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-11-28T18:58:33.8936918Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T18:58:33.8937414Z <frozen importlib._bootstrap>:1204: in _gcd_import
+2026-11-28T18:58:33.8937829Z     ???
+2026-11-28T18:58:33.8938311Z <frozen importlib._bootstrap>:1176: in _find_and_load
+2026-11-28T18:58:33.8938723Z     ???
+2026-11-28T18:58:33.8939148Z <frozen importlib._bootstrap>:1147: in _find_and_load_unlocked
+2026-11-28T18:58:33.8939568Z     ???
+2026-11-28T18:58:33.8939893Z <frozen importlib._bootstrap>:690: in _load_unlocked
+2026-11-28T18:58:33.8940319Z     ???
+2026-11-28T18:58:33.8940872Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/_pytest/assertion/rewrite.py:197: in exec_module
+2026-11-28T18:58:33.8941602Z     exec(co, module.__dict__)
+2026-11-28T18:58:33.8942251Z tests/citations/test_word_com_documents.py:28: in <module>
+2026-11-28T18:58:33.8942695Z     from ._word_com_fixture import (
+2026-11-28T18:58:33.8943216Z E   ImportError: attempted relative import with no known parent package
+2026-11-28T18:58:33.8943850Z ------------- generated xml file: /tmp/carr-ci-_iizp8g5/junit.xml --------------
+2026-11-28T18:58:33.8944638Z =========================== short test summary info ============================
+2026-11-28T18:58:33.8945089Z ERROR tests/citations/test_word_com_documents.py
+2026-11-28T18:58:33.8945512Z !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+2026-11-28T18:58:33.8946027Z =============================== 1 error in 0.34s ===============================
+2026-11-28T18:58:33.8946703Z FAIL: tests/citations/test_word_com_recovery.py: junit_passed=0, failed=1, skipped=0, pytest_exit=2, elapsed_seconds=0.95
+2026-11-28T18:58:33.8947416Z RUN: required suite: tests/citations/test_word_com_datastore.py
+2026-11-28T18:58:33.8948135Z FAIL: tests/citations/test_word_com_documents.py: junit_passed=0, failed=1, skipped=0, pytest_exit=2, elapsed_seconds=0.95
+2026-11-28T18:58:33.8948826Z RUN: required suite: tests/citations/test_word_com_runtime.py
+2026-11-28T18:58:34.3449054Z ============================= test session starts ==============================
+2026-11-28T18:58:34.3449891Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T18:58:34.3450575Z cachedir: .pytest_cache
+2026-11-28T18:58:34.3451046Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T18:58:34.3451563Z configfile: pyproject.toml
+2026-11-28T18:58:34.3452192Z collecting ... collected 0 items / 1 error
+2026-11-28T18:58:34.3452427Z 
+2026-11-28T18:58:34.3452640Z ==================================== ERRORS ====================================
+2026-11-28T18:58:34.3453186Z _________ ERROR collecting tests/citations/test_word_com_datastore.py __________
+2026-11-28T18:58:34.3453906Z ImportError while importing test module '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/tests/citations/test_word_com_datastore.py'.
+2026-11-28T18:58:34.3454669Z Hint: make sure your test modules/packages have valid Python names.
+2026-11-28T18:58:34.3455252Z Traceback:
+2026-11-28T18:58:34.3455641Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/_pytest/python.py:507: in importtestmodule
+2026-11-28T18:58:34.3456056Z     mod = import_path(
+2026-11-28T18:58:34.3456432Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/_pytest/pathlib.py:587: in import_path
+2026-11-28T18:58:34.3456854Z     importlib.import_module(module_name)
+2026-11-28T18:58:34.3457264Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/importlib/__init__.py:126: in import_module
+2026-11-28T18:58:34.3457699Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-11-28T18:58:34.3458015Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T18:58:34.3458507Z <frozen importlib._bootstrap>:1204: in _gcd_import
+2026-11-28T18:58:34.3458779Z     ???
+2026-11-28T18:58:34.3459047Z <frozen importlib._bootstrap>:1176: in _find_and_load
+2026-11-28T18:58:34.3459319Z     ???
+2026-11-28T18:58:34.3459572Z <frozen importlib._bootstrap>:1147: in _find_and_load_unlocked
+2026-11-28T18:58:34.3459859Z     ???
+2026-11-28T18:58:34.3460102Z <frozen importlib._bootstrap>:690: in _load_unlocked
+2026-11-28T18:58:34.3460381Z     ???
+2026-11-28T18:58:34.3460749Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/_pytest/assertion/rewrite.py:197: in exec_module
+2026-11-28T18:58:34.3461185Z     exec(co, module.__dict__)
+2026-11-28T18:58:34.3461470Z tests/citations/test_word_com_datastore.py:28: in <module>
+2026-11-28T18:58:34.3461788Z     from ._word_com_fixture import (
+2026-11-28T18:58:34.3462348Z E   ImportError: attempted relative import with no known parent package
+2026-11-28T18:58:34.3462797Z ------------- generated xml file: /tmp/carr-ci-dldng12y/junit.xml --------------
+2026-11-28T18:58:34.3463154Z =========================== short test summary info ============================
+2026-11-28T18:58:34.3463491Z ERROR tests/citations/test_word_com_datastore.py
+2026-11-28T18:58:34.3463857Z !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+2026-11-28T18:58:34.3464279Z =============================== 1 error in 0.24s ===============================
+2026-11-28T18:58:34.3464600Z ============================= test session starts ==============================
+2026-11-28T18:58:34.3465027Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T18:58:34.3465459Z cachedir: .pytest_cache
+2026-11-28T18:58:34.3465773Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T18:58:34.3466110Z configfile: pyproject.toml
+2026-11-28T18:58:34.3466370Z collecting ... collected 0 items / 1 error
+2026-11-28T18:58:34.3466553Z 
+2026-11-28T18:58:34.3466683Z ==================================== ERRORS ====================================
+2026-11-28T18:58:34.3467079Z __________ ERROR collecting tests/citations/test_word_com_runtime.py ___________
+2026-11-28T18:58:34.3467657Z ImportError while importing test module '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/tests/citations/test_word_com_runtime.py'.
+2026-11-28T18:58:34.3468214Z Hint: make sure your test modules/packages have valid Python names.
+2026-11-28T18:58:34.3468524Z Traceback:
+2026-11-28T18:58:34.3468890Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/_pytest/python.py:507: in importtestmodule
+2026-11-28T18:58:34.3469332Z     mod = import_path(
+2026-11-28T18:58:34.3469694Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/_pytest/pathlib.py:587: in import_path
+2026-11-28T18:58:34.3470105Z     importlib.import_module(module_name)
+2026-11-28T18:58:34.3470490Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/importlib/__init__.py:126: in import_module
+2026-11-28T18:58:34.3470908Z     return _bootstrap._gcd_import(name[level:], package, level)
+2026-11-28T18:58:34.3471245Z            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-11-28T18:58:34.3471582Z <frozen importlib._bootstrap>:1204: in _gcd_import
+2026-11-28T18:58:34.3471838Z     ???
+2026-11-28T18:58:34.3472318Z <frozen importlib._bootstrap>:1176: in _find_and_load
+2026-11-28T18:58:34.3472591Z     ???
+2026-11-28T18:58:34.3472879Z <frozen importlib._bootstrap>:1147: in _find_and_load_unlocked
+2026-11-28T18:58:34.3473175Z     ???
+2026-11-28T18:58:34.3473380Z <frozen importlib._bootstrap>:690: in _load_unlocked
+2026-11-28T18:58:34.3474068Z     ???
+2026-11-28T18:58:34.3474435Z /opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/_pytest/assertion/rewrite.py:197: in exec_module
+2026-11-28T18:58:34.3474875Z     exec(co, module.__dict__)
+2026-11-28T18:58:34.3475168Z tests/citations/test_word_com_runtime.py:28: in <module>
+2026-11-28T18:58:34.3475466Z     from ._word_com_fixture import (
+2026-11-28T18:58:34.3475806Z E   ImportError: attempted relative import with no known parent package
+2026-11-28T18:58:34.3476205Z ------------- generated xml file: /tmp/carr-ci-zdpfldcw/junit.xml --------------
+2026-11-28T18:58:34.3476598Z =========================== short test summary info ============================
+2026-11-28T18:58:34.3476922Z ERROR tests/citations/test_word_com_runtime.py
+2026-11-28T18:58:34.3477246Z !!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+2026-11-28T18:58:34.3477597Z =============================== 1 error in 0.25s ===============================
+2026-11-28T18:58:34.3478110Z FAIL: tests/citations/test_word_com_datastore.py: junit_passed=0, failed=1, skipped=0, pytest_exit=2, elapsed_seconds=0.45
+2026-11-28T18:58:34.3478691Z FAIL: tests/citations/test_word_com_runtime.py: junit_passed=0, failed=1, skipped=0, pytest_exit=2, elapsed_seconds=0.45
+2026-11-28T18:58:34.3479131Z Required suites complete: 4; passed=0; failed=4
+2026-11-28T18:58:34.5036496Z {"status": "PASS", "proof": "source", "phase": "after", "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f", "package_python_files": 407, "package_entries": 479, "selected_files": 19, "source_files": 1171, "dist_info_files": 20, "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"}
+2026-11-28T18:58:34.5140014Z ##[error]Process completed with exit code 1.
+2026-11-28T18:58:34.5186569Z ##[group]Run set -euo pipefail
+2026-11-28T18:58:34.5186943Z [36;1mset -euo pipefail[0m
+2026-11-28T18:58:34.5187347Z [36;1mpython -I -B ci-word-controls-components/check.py identity installed before installed[0m
+2026-11-28T18:58:34.5187734Z [36;1mresult=0[0m
+2026-11-28T18:58:34.5187961Z [36;1msuites=()[0m
+2026-11-28T18:58:34.5188182Z [36;1mcase 'word-state' in[0m
+2026-11-28T18:58:34.5188448Z [36;1m  formatting)[0m
+2026-11-28T18:58:34.5188687Z [36;1m    suites=([0m
+2026-11-28T18:58:34.5188937Z [36;1m      tests/citations/test_bibliography_workbench.py[0m
+2026-11-28T18:58:34.5189264Z [36;1m      tests/citations/test_documents.py[0m
+2026-11-28T18:58:34.5189552Z [36;1m      tests/citations/test_regeneration.py[0m
+2026-11-28T18:58:34.5189837Z [36;1m      tests/citations/test_csl.py[0m
+2026-11-28T18:58:34.5190155Z [36;1m      tests/citations/test_csl_contexts.py[0m
+2026-11-28T18:58:34.5190436Z [36;1m      tests/citations/test_custom_csl.py[0m
+2026-11-28T18:58:34.5190805Z [36;1m      tests/citations/test_custom_workbench.py[0m
+2026-11-28T18:58:34.5191101Z [36;1m      tests/research/test_academic_library.py[0m
+2026-11-28T18:58:34.5191455Z [36;1m      tests/e2e/test_academic_document_export.py[0m
+2026-11-28T18:58:34.5191767Z [36;1m      tests/packaging/test_windows_bundle.py[0m
+2026-11-28T18:58:34.5192349Z [36;1m      tests/spelling/test_component.py[0m
+2026-11-28T18:58:34.5192627Z [36;1m    )[0m
+2026-11-28T18:58:34.5192821Z [36;1m    ;;[0m
+2026-11-28T18:58:34.5193040Z [36;1m  interface)[0m
+2026-11-28T18:58:34.5193280Z [36;1m    suites=([0m
+2026-11-28T18:58:34.5193504Z [36;1m      tests/ui/test_word_citations_dialog.py[0m
+2026-11-28T18:58:34.5193837Z [36;1m      tests/ui/test_citation_styles_jobs.py[0m
+2026-11-28T18:58:34.5194133Z [36;1m      tests/ui/test_academic_library_dialog.py[0m
+2026-11-28T18:58:34.5194546Z [36;1m      tests/ui/test_academic_export_handler.py[0m
+2026-11-28T18:58:34.5194838Z [36;1m      tests/reader/test_narration_text.py[0m
+2026-11-28T18:58:34.5195129Z [36;1m      tests/reader/test_export_publication_boundary.py[0m
+2026-11-28T18:58:34.5195458Z [36;1m      tests/audio/test_job_integrity.py[0m
+2026-11-28T18:58:34.5195708Z [36;1m    )[0m
+2026-11-28T18:58:34.5195926Z [36;1m    ;;[0m
+2026-11-28T18:58:34.5196164Z [36;1m  word-sources)[0m
+2026-11-28T18:58:34.5196385Z [36;1m    suites=([0m
+2026-11-28T18:58:34.5196660Z [36;1m      tests/citations/test_word_com_csl.py[0m
+2026-11-28T18:58:34.5196971Z [36;1m      tests/citations/test_word_com_sources.py[0m
+2026-11-28T18:58:34.5197304Z [36;1m      tests/citations/test_word_com_authority.py[0m
+2026-11-28T18:58:34.5197615Z [36;1m      tests/citations/test_word_com.py[0m
+2026-11-28T18:58:34.5197870Z [36;1m    )[0m
+2026-11-28T18:58:34.5198084Z [36;1m    ;;[0m
+2026-11-28T18:58:34.5198292Z [36;1m  word-state)[0m
+2026-11-28T18:58:34.5198557Z [36;1m    suites=([0m
+2026-11-28T18:58:34.5198808Z [36;1m      tests/citations/test_word_com_recovery.py[0m
+2026-11-28T18:58:34.5199114Z [36;1m      tests/citations/test_word_com_documents.py[0m
+2026-11-28T18:58:34.5199479Z [36;1m      tests/citations/test_word_com_datastore.py[0m
+2026-11-28T18:58:34.5199778Z [36;1m      tests/citations/test_word_com_runtime.py[0m
+2026-11-28T18:58:34.5200052Z [36;1m    )[0m
+2026-11-28T18:58:34.5200272Z [36;1m    ;;[0m
+2026-11-28T18:58:34.5200536Z [36;1m  *) echo 'Unknown required Word contract scope' >&2; exit 1 ;;[0m
+2026-11-28T18:58:34.5200872Z [36;1mesac[0m
+2026-11-28T18:58:34.5201130Z [36;1mif [[ 'Linux' == 'Linux' && 'word-state' == 'formatting' ]]; then[0m
+2026-11-28T18:58:34.5201489Z [36;1m  suites+=(tests/citations/test_word_reader_posix.py)[0m
+2026-11-28T18:58:34.5201790Z [36;1mfi[0m
+2026-11-28T18:58:34.5202454Z [36;1mpython -I -B scripts/ci_check.py --installed --jobs 2 "${suites[@]}" 2>&1 | tee ci-word-controls-components/installed-tests.txt || result=$?[0m
+2026-11-28T18:58:34.5203168Z [36;1mpython -I -B ci-word-controls-components/check.py identity installed after installed[0m
+2026-11-28T18:58:34.5203560Z [36;1mexit "$result"[0m
+2026-11-28T18:58:34.5227742Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-28T18:58:34.5228038Z env:
+2026-11-28T18:58:34.5228336Z   CARR_COMPONENT_HEAD: c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T18:58:34.5228659Z   PYTHONUTF8: 1
+2026-11-28T18:58:34.5228880Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:58:34.5229155Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:58:34.5229397Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:58:34.5229623Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:58:34.5229909Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:58:34.5230134Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:58:34.5230376Z   DO_NOT_TRACK: 1
+2026-11-28T18:58:34.5230640Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:34.5231018Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T18:58:34.5231401Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:34.5231742Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:34.5232277Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T18:58:34.5232632Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T18:58:34.5233140Z   CARR_SPELLCHECK_WHEEL: /home/runner/work/_temp/carr-reviewed-spelling-1fn36z14/optional/spylls-0.1.7+carr.1-py2.py3-none-any.whl
+2026-11-28T18:58:34.5233616Z ##[endgroup]
+2026-11-28T18:58:34.6822398Z {"status": "PASS", "proof": "installed", "phase": "before", "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f", "package_python_files": 407, "package_entries": 479, "selected_files": 19, "source_files": 1171, "dist_info_files": 20, "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"}
+2026-11-28T18:58:34.7324880Z RUN: required suite: tests/citations/test_word_com_recovery.py
+2026-11-28T18:58:34.7325498Z RUN: required suite: tests/citations/test_word_com_documents.py
+2026-11-28T18:59:37.7505452Z PASS: isolated installed package bytes match this exact source checkout; 407 declared Python files
+2026-11-28T18:59:37.7506357Z ============================= test session starts ==============================
+2026-11-28T18:59:37.7506982Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T18:59:37.7507530Z cachedir: .pytest_cache
+2026-11-28T18:59:37.7508004Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T18:59:37.7508499Z configfile: pyproject.toml
+2026-11-28T18:59:37.7508851Z collecting ... collected 12 items
+2026-11-28T18:59:37.7509095Z 
+2026-11-28T18:59:37.7509555Z tests/citations/test_word_com_documents.py::test_word_renamed_utf16_part_retains_current_schema_and_canonical_checksum PASSED [  8%]
+2026-11-28T18:59:37.7510531Z tests/citations/test_word_com_documents.py::test_active_or_external_docx_content_refused_before_word_open[addition0] PASSED [ 16%]
+2026-11-28T18:59:37.7511479Z tests/citations/test_word_com_documents.py::test_active_or_external_docx_content_refused_before_word_open[addition1] PASSED [ 25%]
+2026-11-28T18:59:37.7512891Z tests/citations/test_word_com_documents.py::test_active_or_external_docx_content_refused_before_word_open[addition2] PASSED [ 33%]
+2026-11-28T18:59:37.7513835Z tests/citations/test_word_com_documents.py::test_active_or_external_docx_content_refused_before_word_open[addition3] PASSED [ 41%]
+2026-11-28T18:59:37.7514732Z tests/citations/test_word_com_documents.py::test_declared_entities_never_enter_native_metadata_codec[utf-8] PASSED [ 50%]
+2026-11-28T18:59:37.7515657Z tests/citations/test_word_com_documents.py::test_declared_entities_never_enter_native_metadata_codec[utf-16] PASSED [ 58%]
+2026-11-28T18:59:37.7516494Z tests/citations/test_word_com_documents.py::test_snapshot_checksum_and_xml_byte_budget_are_strict PASSED [ 66%]
+2026-11-28T18:59:37.7517544Z tests/citations/test_word_com_documents.py::test_device_stream_and_network_paths_refused_before_any_probe[NUL.docx] PASSED [ 75%]
+2026-11-28T18:59:37.7518509Z tests/citations/test_word_com_documents.py::test_device_stream_and_network_paths_refused_before_any_probe[C:\\source.docx:stream] PASSED [ 83%]
+2026-11-28T18:59:37.7519436Z tests/citations/test_word_com_documents.py::test_device_stream_and_network_paths_refused_before_any_probe[\\\\server\\source.docx] PASSED [ 91%]
+2026-11-28T18:59:37.7520405Z tests/citations/test_word_com_documents.py::test_offsets_and_current_writer_bookmarks_use_the_exact_existing_contract PASSED [100%]
+2026-11-28T18:59:37.7520914Z 
+2026-11-28T18:59:37.7521231Z ------------- generated xml file: /tmp/carr-ci-9rev9f8o/junit.xml --------------
+2026-11-28T18:59:37.7521755Z ============================= slowest 5 durations ==============================
+2026-11-28T18:59:37.7522638Z 8.93s call     tests/citations/test_word_com_documents.py::test_active_or_external_docx_content_refused_before_word_open[addition1]
+2026-11-28T18:59:37.7523519Z 8.93s call     tests/citations/test_word_com_documents.py::test_offsets_and_current_writer_bookmarks_use_the_exact_existing_contract
+2026-11-28T18:59:37.7524403Z 8.92s call     tests/citations/test_word_com_documents.py::test_active_or_external_docx_content_refused_before_word_open[addition3]
+2026-11-28T18:59:37.7525374Z 8.89s call     tests/citations/test_word_com_documents.py::test_active_or_external_docx_content_refused_before_word_open[addition2]
+2026-11-28T18:59:37.7526285Z 8.86s call     tests/citations/test_word_com_documents.py::test_word_renamed_utf16_part_retains_current_schema_and_canonical_checksum
+2026-11-28T18:59:37.7526926Z ======================== 12 passed in 62.76s (0:01:02) =========================
+2026-11-28T18:59:37.7527419Z PASS: tests/citations/test_word_com_documents.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=63.02
+2026-11-28T18:59:37.7528060Z RUN: required suite: tests/citations/test_word_com_datastore.py
+2026-11-28T19:00:22.1001215Z PASS: isolated installed package bytes match this exact source checkout; 407 declared Python files
+2026-11-28T19:00:22.1002113Z ============================= test session starts ==============================
+2026-11-28T19:00:22.1003001Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T19:00:22.1003540Z cachedir: .pytest_cache
+2026-11-28T19:00:22.1004131Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T19:00:22.1004602Z configfile: pyproject.toml
+2026-11-28T19:00:22.1004904Z collecting ... collected 6 items
+2026-11-28T19:00:22.1005140Z 
+2026-11-28T19:00:22.1005707Z tests/citations/test_word_com_datastore.py::test_real_export_has_one_standard_datastore_identity_without_changing_payload PASSED [ 16%]
+2026-11-28T19:00:22.1006665Z tests/citations/test_word_com_datastore.py::test_word_datastore_aliases_and_foreign_namespace_never_reach_open[missing] PASSED [ 33%]
+2026-11-28T19:00:22.1007682Z tests/citations/test_word_com_datastore.py::test_word_datastore_aliases_and_foreign_namespace_never_reach_open[duplicate-identity] PASSED [ 50%]
+2026-11-28T19:00:22.1008633Z tests/citations/test_word_com_datastore.py::test_word_datastore_aliases_and_foreign_namespace_never_reach_open[foreign-namespace] PASSED [ 66%]
+2026-11-28T19:00:22.1009557Z tests/citations/test_word_com_datastore.py::test_word_datastore_aliases_and_foreign_namespace_never_reach_open[wrong-schema] PASSED [ 83%]
+2026-11-28T19:00:22.1010439Z tests/citations/test_word_com_datastore.py::test_current_held_reader_refuses_over_budget_hardlinks_and_initial_cancel PASSED [100%]
+2026-11-28T19:00:22.1010773Z 
+2026-11-28T19:00:22.1010963Z ------------- generated xml file: /tmp/carr-ci-ovf3c0il/junit.xml --------------
+2026-11-28T19:00:22.1011387Z ============================= slowest 5 durations ==============================
+2026-11-28T19:00:22.1012060Z 8.85s call     tests/citations/test_word_com_datastore.py::test_real_export_has_one_standard_datastore_identity_without_changing_payload
+2026-11-28T19:00:22.1012967Z 8.81s call     tests/citations/test_word_com_datastore.py::test_word_datastore_aliases_and_foreign_namespace_never_reach_open[duplicate-identity]
+2026-11-28T19:00:22.1013858Z 8.79s call     tests/citations/test_word_com_datastore.py::test_word_datastore_aliases_and_foreign_namespace_never_reach_open[missing]
+2026-11-28T19:00:22.1014737Z 8.72s call     tests/citations/test_word_com_datastore.py::test_word_datastore_aliases_and_foreign_namespace_never_reach_open[foreign-namespace]
+2026-11-28T19:00:22.1015416Z 8.71s call     tests/citations/test_word_com_datastore.py::test_word_datastore_aliases_and_foreign_namespace_never_reach_open[wrong-schema]
+2026-11-28T19:00:22.1015925Z ============================== 6 passed in 44.08s ==============================
+2026-11-28T19:00:22.1016555Z PASS: tests/citations/test_word_com_datastore.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=44.35
+2026-11-28T19:00:22.1017192Z RUN: required suite: tests/citations/test_word_com_runtime.py
+2026-11-28T19:00:22.4031404Z PASS: isolated installed package bytes match this exact source checkout; 407 declared Python files
+2026-11-28T19:00:22.4032077Z ============================= test session starts ==============================
+2026-11-28T19:00:22.4032561Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T19:00:22.4033088Z cachedir: .pytest_cache
+2026-11-28T19:00:22.4033419Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T19:00:22.4033759Z configfile: pyproject.toml
+2026-11-28T19:00:22.4034045Z collecting ... collected 13 items
+2026-11-28T19:00:22.4034269Z 
+2026-11-28T19:00:22.4034557Z tests/citations/test_word_com_runtime.py::test_platform_absence_never_claims_office_qualification PASSED [  7%]
+2026-11-28T19:00:22.4036703Z tests/citations/test_word_com_runtime.py::test_named_native_undo_group_never_undoes_unrelated_host_actions[start] PASSED [ 15%]
+2026-11-28T19:00:22.4037688Z tests/citations/test_word_com_runtime.py::test_named_native_undo_group_never_undoes_unrelated_host_actions[body] PASSED [ 23%]
+2026-11-28T19:00:22.4038451Z tests/citations/test_word_com_runtime.py::test_named_native_undo_group_never_undoes_unrelated_host_actions[end] PASSED [ 30%]
+2026-11-28T19:00:22.4039354Z tests/citations/test_word_com_runtime.py::test_sta_is_explicit_on_actual_worker_and_refused_before_attach_on_changed_mode[available] PASSED [ 38%]
+2026-11-28T19:00:22.4040393Z tests/citations/test_word_com_runtime.py::test_sta_is_explicit_on_actual_worker_and_refused_before_attach_on_changed_mode[not-running] PASSED [ 46%]
+2026-11-28T19:00:22.4041292Z tests/citations/test_word_com_runtime.py::test_sta_is_explicit_on_actual_worker_and_refused_before_attach_on_changed_mode[unexpected-com-error] PASSED [ 53%]
+2026-11-28T19:00:22.4042530Z tests/citations/test_word_com_runtime.py::test_sta_is_explicit_on_actual_worker_and_refused_before_attach_on_changed_mode[changed-mode] PASSED [ 61%]
+2026-11-28T19:00:22.4043238Z tests/citations/test_word_com_runtime.py::test_all_session_document_proxies_detach_before_balanced_sta_release[success] PASSED [ 69%]
+2026-11-28T19:00:22.4043908Z tests/citations/test_word_com_runtime.py::test_all_session_document_proxies_detach_before_balanced_sta_release[exception] PASSED [ 76%]
+2026-11-28T19:00:22.4044574Z tests/citations/test_word_com_runtime.py::test_all_session_document_proxies_detach_before_balanced_sta_release[cancel] PASSED [ 84%]
+2026-11-28T19:00:22.4045292Z tests/citations/test_word_com_runtime.py::test_runtime_first_import_is_owned_by_main_and_worker_never_imports_it PASSED [ 92%]
+2026-11-28T19:00:22.4045925Z tests/citations/test_word_com_runtime.py::test_worker_cannot_trigger_first_import_and_unowned_prior_import_is_refused PASSED [100%]
+2026-11-28T19:00:22.4046266Z 
+2026-11-28T19:00:22.4046465Z ------------- generated xml file: /tmp/carr-ci-etdjz907/junit.xml --------------
+2026-11-28T19:00:22.4046876Z ============================= slowest 5 durations ==============================
+2026-11-28T19:00:22.4047534Z 0.00s call     tests/citations/test_word_com_runtime.py::test_sta_is_explicit_on_actual_worker_and_refused_before_attach_on_changed_mode[available]
+2026-11-28T19:00:22.4048229Z 0.00s call     tests/citations/test_word_com_runtime.py::test_runtime_first_import_is_owned_by_main_and_worker_never_imports_it
+2026-11-28T19:00:22.4048831Z 0.00s call     tests/citations/test_word_com_runtime.py::test_all_session_document_proxies_detach_before_balanced_sta_release[cancel]
+2026-11-28T19:00:22.4049468Z 0.00s call     tests/citations/test_word_com_runtime.py::test_sta_is_explicit_on_actual_worker_and_refused_before_attach_on_changed_mode[not-running]
+2026-11-28T19:00:22.4050207Z 0.00s call     tests/citations/test_word_com_runtime.py::test_sta_is_explicit_on_actual_worker_and_refused_before_attach_on_changed_mode[unexpected-com-error]
+2026-11-28T19:00:22.4050754Z ============================== 13 passed in 0.08s ==============================
+2026-11-28T19:00:22.4051229Z PASS: tests/citations/test_word_com_runtime.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+2026-11-28T19:00:47.7244509Z PASS: isolated installed package bytes match this exact source checkout; 407 declared Python files
+2026-11-28T19:00:47.7245226Z ============================= test session starts ==============================
+2026-11-28T19:00:47.7246595Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-11-28T19:00:47.7247175Z cachedir: .pytest_cache
+2026-11-28T19:00:47.7247655Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-11-28T19:00:47.7248138Z configfile: pyproject.toml
+2026-11-28T19:00:47.7248481Z collecting ... collected 6 items
+2026-11-28T19:00:47.7248681Z 
+2026-11-28T19:00:47.7249204Z tests/citations/test_word_com_recovery.py::test_uncertain_committed_host_action_blocks_replay_then_exact_inspection_recovers PASSED [ 16%]
+2026-11-28T19:00:47.7250445Z tests/citations/test_word_com_recovery.py::test_partial_host_action_stays_blocked_without_automatic_undo_or_retry PASSED [ 33%]
+2026-11-28T19:00:47.7251409Z tests/citations/test_word_com_recovery.py::test_late_cancellation_after_confirmed_host_write_is_completed_not_rollback PASSED [ 50%]
+2026-11-28T19:00:47.7252655Z tests/citations/test_word_com_recovery.py::test_explicit_inspect_accepts_exact_prior_snapshot_after_user_native_undo PASSED [ 66%]
+2026-11-28T19:00:47.7253616Z tests/citations/test_word_com_recovery.py::test_library_revocation_inside_apply_preserves_original_and_requires_inspection PASSED [ 83%]
+2026-11-28T19:00:47.7254535Z tests/citations/test_word_com_recovery.py::test_advisory_progress_cannot_change_real_publication_outcome PASSED [100%]
+2026-11-28T19:00:47.7255003Z 
+2026-11-28T19:00:47.7255237Z ------------- generated xml file: /tmp/carr-ci-rrjdt4gv/junit.xml --------------
+2026-11-28T19:00:47.7255841Z ============================= slowest 5 durations ==============================
+2026-11-28T19:00:47.7256585Z 22.27s call     tests/citations/test_word_com_recovery.py::test_uncertain_committed_host_action_blocks_replay_then_exact_inspection_recovers
+2026-11-28T19:00:47.7257540Z 22.23s call     tests/citations/test_word_com_recovery.py::test_late_cancellation_after_confirmed_host_write_is_completed_not_rollback
+2026-11-28T19:00:47.7258385Z 22.19s call     tests/citations/test_word_com_recovery.py::test_partial_host_action_stays_blocked_without_automatic_undo_or_retry
+2026-11-28T19:00:47.7259215Z 22.05s call     tests/citations/test_word_com_recovery.py::test_explicit_inspect_accepts_exact_prior_snapshot_after_user_native_undo
+2026-11-28T19:00:47.7259994Z 21.77s call     tests/citations/test_word_com_recovery.py::test_advisory_progress_cannot_change_real_publication_outcome
+2026-11-28T19:00:47.7260753Z ======================== 6 passed in 132.71s (0:02:12) =========================
+2026-11-28T19:00:47.7261368Z PASS: tests/citations/test_word_com_recovery.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=132.99
+2026-11-28T19:00:47.7262198Z Required suites complete: 4; passed=4; failed=0
+2026-11-28T19:00:47.8886478Z {"status": "PASS", "proof": "installed", "phase": "after", "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f", "package_python_files": 407, "package_entries": 479, "selected_files": 19, "source_files": 1171, "dist_info_files": 20, "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"}
+2026-11-28T19:00:47.9036613Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-28T19:00:47.9036984Z with:
+2026-11-28T19:00:47.9037391Z   name: canonical-word-controls-ubuntu-24.04-word-state-c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T19:00:47.9037876Z   path: carr-library/ci-word-controls-components/
+2026-11-28T19:00:47.9038194Z   if-no-files-found: error
+2026-11-28T19:00:47.9038466Z   retention-days: 14
+2026-11-28T19:00:47.9038720Z   compression-level: 6
+2026-11-28T19:00:47.9038965Z   overwrite: false
+2026-11-28T19:00:47.9039238Z   include-hidden-files: false
+2026-11-28T19:00:47.9039540Z   archive: true
+2026-11-28T19:00:47.9039770Z env:
+2026-11-28T19:00:47.9040120Z   CARR_COMPONENT_HEAD: c86d0fc1a08c914550de9a70c9fe2268de30321f
+2026-11-28T19:00:47.9040430Z   PYTHONUTF8: 1
+2026-11-28T19:00:47.9040672Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T19:00:47.9040952Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T19:00:47.9041223Z   HF_HUB_OFFLINE: 1
+2026-11-28T19:00:47.9041532Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T19:00:47.9041791Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T19:00:47.9042218Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T19:00:47.9042461Z   DO_NOT_TRACK: 1
+2026-11-28T19:00:47.9042915Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T19:00:47.9043296Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T19:00:47.9043676Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T19:00:47.9044132Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T19:00:47.9044458Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T19:00:47.9044828Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T19:00:47.9045357Z   CARR_SPELLCHECK_WHEEL: /home/runner/work/_temp/carr-reviewed-spelling-1fn36z14/optional/spylls-0.1.7+carr.1-py2.py3-none-any.whl
+2026-11-28T19:00:47.9045865Z ##[endgroup]
+2026-11-28T19:00:48.0184188Z With the provided path, there will be 8 files uploaded
+2026-11-28T19:00:48.0185266Z Artifact name is valid!
+2026-11-28T19:00:48.0185915Z Root directory input is valid!
+2026-11-28T19:00:48.5644065Z Uploading artifact: canonical-word-controls-ubuntu-24.04-word-state-c86d0fc1a08c914550de9a70c9fe2268de30321f.zip
+2026-11-28T19:00:48.5670747Z Beginning upload of artifact content to blob storage
+2026-11-28T19:00:49.3513317Z Uploaded bytes 331876
+2026-11-28T19:00:49.4425573Z Finished uploading artifact content to blob storage!
+2026-11-28T19:00:49.4426428Z SHA256 digest of uploaded artifact is d6969013f3a78cf895e13c92f5b1c9806e9657da0890b1887c4647fd81b3a5ae
+2026-11-28T19:00:49.4426900Z Finalizing artifact upload
+2026-11-28T19:00:50.0038456Z Artifact canonical-word-controls-ubuntu-24.04-word-state-c86d0fc1a08c914550de9a70c9fe2268de30321f successfully finalized. Artifact ID 15275794674
+2026-11-28T19:00:50.0039491Z Artifact canonical-word-controls-ubuntu-24.04-word-state-c86d0fc1a08c914550de9a70c9fe2268de30321f has been successfully uploaded! Final size is 331876 bytes. Artifact ID is 15275794674
+2026-11-28T19:00:50.0040638Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46169639033/artifacts/15275794674
+2026-11-28T19:00:50.0199153Z Post job cleanup.
+2026-11-28T19:00:50.0967928Z [command]/usr/bin/git version
+2026-11-28T19:00:50.0999831Z git version 2.56.1
+2026-11-28T19:00:50.1029447Z Temporarily overriding HOME='/home/runner/work/_temp/9598712a-6720-446e-989a-427268061130' before making global git config changes
+2026-11-28T19:00:50.1030273Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T19:00:50.1034617Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-28T19:00:50.1060328Z Removing SSH command configuration
+2026-11-28T19:00:50.1065985Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T19:00:50.1091474Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T19:00:50.1267006Z Removing HTTP extra header
+2026-11-28T19:00:50.1267679Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T19:00:50.1294533Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T19:00:50.1468741Z Removing includeIf entries pointing to credentials config files
+2026-11-28T19:00:50.1475335Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T19:00:50.1501687Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-28T19:00:50.1795973Z Cleaning up orphan processes

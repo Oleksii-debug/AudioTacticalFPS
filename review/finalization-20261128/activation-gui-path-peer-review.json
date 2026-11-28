@@ -1,0 +1,16 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewed_utc": "2026-11-28 19:11:54 UTC",
+  "verdict": "SOURCE_APPROVE",
+  "before": "db959e91a9e97d7ebfa7bda8358013e9dba8fa95",
+  "after": "a4390afb657b5b5f665ff5bc5e39b053d35f11a0",
+  "scope": "One-token source inventory path correction in installed GUI native probe",
+  "mechanical_reversal_exact": true,
+  "checks": [
+    "Only --full-tree is added to the existing recursive NUL-delimited ls-tree invocation.",
+    "The same current-HEAD equality, exact carr-library/ prefix, regular Git modes, 10000-file and64MiB per-file bounds, actual blob hash comparison and nonempty assertion remain byte-exact.",
+    "Repository-relative names now match the unchanged prefix and HERE.parent lookup when git runs from carr-library. No native criterion, process/action, deadline or source grant is changed."
+  ],
+  "runtime": "NOT_RUN for this successor; the original pre-execute empty-inventory failure stays separate."
+}

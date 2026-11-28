@@ -1,0 +1,38 @@
+{
+  "schema": "carr-exact-final-head-failure/1",
+  "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+  "run": 46172162663,
+  "job": 141062778144,
+  "status": "FAILED",
+  "raw": "8b22d7d3605627022a55909752993b51e2bd0528",
+  "source": {
+    "passed": 413,
+    "failed": 4,
+    "seconds": 139.69
+  },
+  "native": "NOT_RUN_AFTER_SOURCE_FAILURE",
+  "failures": [
+    {
+      "test": "test_actual_menu_installers_compose_before_keyboard_inventory",
+      "cause": "The real research-merge installer now requires native GetId and EVT_WINDOW_DESTROY, but the headless menu protocol fixture omits both.",
+      "correction": {
+        "path": "carr-library/tests/ui/test_desktop_handlers.py",
+        "preimage": "b85af88bf3c740ce50fa25ba8c761af8a8f97ebd",
+        "sha": "8ba3aa33580e7db3b917f4e43cce56fd1769680d",
+        "change": "Two required headless wx protocol surfaces added; every installer and original assertion unchanged",
+        "runtime": "PENDING"
+      }
+    },
+    {
+      "test": "test_selected_capacity_crosses_real_incremental_create_export_restore[large-source-v1/research-library-v1]",
+      "cause": "Prior fixture asserted nonexistent pending requests after inline import.",
+      "selected_correction": "0c5031311092b1282ac69bed99f3699ddbf93e43"
+    },
+    {
+      "test": "test_capacity_review_owner_change_refuses_before_queue",
+      "cause": "Prior assertion incorrectly expected UI reporting to the replaced owner.",
+      "selected_correction": "0c5031311092b1282ac69bed99f3699ddbf93e43"
+    }
+  ],
+  "qualification": "Keep actual failed head visible. A next corrected final head must execute maintained sync and native transfer."
+}

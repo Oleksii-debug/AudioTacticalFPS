@@ -1,0 +1,53 @@
+{
+  "schema": "carr-current-corpus-contract-failure/1",
+  "head": "498661d965e9aad886e5e168640795557bd19fdf",
+  "run": 46161690082,
+  "job": 141038685937,
+  "os": "windows-2022",
+  "status": "FAILED",
+  "raw_git_blob": "8824a160232894ae8d73aa59beb0745be6f173cd",
+  "raw_characters": 174579,
+  "source": {
+    "passed": 150,
+    "failed": 1,
+    "skipped": 0,
+    "suites": 7
+  },
+  "installed": {
+    "passed": 150,
+    "failed": 1,
+    "skipped": 0,
+    "suites": 7
+  },
+  "failure": "tests/scale/test_library_backup_benchmark.py::test_first_use_guard_preparation_is_measured_before_the_full_immutable_baseline",
+  "observed": "Both contexts completed the real backup/verify/fresh restore before rejecting unchanged before/after input inventories. The fixture required a persistent disposable FileLock leaf after its owner released it.",
+  "known_source_correction": "785d538be6e3bc5e95c55368f43d9fb07ddf3334",
+  "corrected_final_head": "4c8689770894a07201e049fc72286fbd7d597f15",
+  "qualification": "No result transfer. The final head includes the reviewed held-lock observation fix and must execute its own contracts and twelve corpus tiers.",
+  "proof": {
+    "phases": 4,
+    "package_python_files": 406,
+    "package_entries": 478,
+    "selected_files": 40,
+    "source_files": 1201,
+    "dist_info_files": 20,
+    "inventory_sha256": "0492ba8a96ff9aa1da72a8983d48406b31e2c5879a2e70f01379c3720608954c"
+  },
+  "corpus_tiers": "SKIPPED because the contracts dependency failed",
+  "summaries": [
+    "============================= 24 passed in 2.18s ==============================",
+    "============================= 27 passed in 58.81s =============================",
+    "======================== 1 failed, 20 passed in 56.93s ========================",
+    "============================= 19 passed in 6.38s ==============================",
+    "============================= 13 passed in 14.51s =============================",
+    "============================= 28 passed in 9.76s ==============================",
+    "============================= 19 passed in 22.07s =============================",
+    "============================= 24 passed in 1.78s ==============================",
+    "======================== 1 failed, 20 passed in 54.06s ========================",
+    "============================= 27 passed in 58.16s =============================",
+    "============================= 19 passed in 5.44s ==============================",
+    "============================= 13 passed in 12.50s =============================",
+    "============================= 28 passed in 6.52s ==============================",
+    "============================= 19 passed in 19.43s ============================="
+  ]
+}

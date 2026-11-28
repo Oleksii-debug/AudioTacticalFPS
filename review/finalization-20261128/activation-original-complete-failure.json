@@ -1,0 +1,810 @@
+{
+  "schema": "carr-installed-activation-common-evidence/1",
+  "recorded_at": "2026-11-28 18:56:10 UTC",
+  "head": "401ab4dfc1af65ab37fd1644a5e668b155ca60ad",
+  "run_id": 46167582919,
+  "status": "FAILURE",
+  "jobs": [
+    {
+      "job_id": 141048441342,
+      "os": "windows-2022",
+      "conclusion": "failure",
+      "raw_log_git_blob": "554ed68e108a38d76c2bdefe214bae4f8ff47ad1",
+      "contexts": [
+        {
+          "context": "source",
+          "suites": 20,
+          "passed": 313,
+          "failed_or_error": 30,
+          "skipped": 0,
+          "suite_results": [
+            {
+              "suite": "tests/security/test_maintenance_ownership.py",
+              "passed": 14,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 18
+            },
+            {
+              "suite": "tests/security/test_managed_maintenance_entry.py",
+              "passed": 14,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 21.62
+            },
+            {
+              "suite": "tests/packaging/test_managed_maintenance_host.py",
+              "passed": 21,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 24.31
+            },
+            {
+              "suite": "tests/security/test_managed_registration.py",
+              "passed": 10,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.89
+            },
+            {
+              "suite": "tests/security/test_installation.py",
+              "passed": 21,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 17.03
+            },
+            {
+              "suite": "tests/security/test_updates.py",
+              "passed": 23,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.64
+            },
+            {
+              "suite": "tests/security/test_canonical_boundary.py",
+              "passed": 27,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.33
+            },
+            {
+              "suite": "tests/security/test_independent_review_boundaries.py",
+              "passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.06
+            },
+            {
+              "suite": "tests/ingest/test_writer_guard.py",
+              "passed": 12,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.05
+            },
+            {
+              "suite": "tests/security/test_managed_installation.py",
+              "passed": 33,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 47
+            },
+            {
+              "suite": "tests/operations/test_heavy_admission.py",
+              "passed": 15,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.42
+            },
+            {
+              "suite": "tests/operations/test_resources.py",
+              "passed": 48,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 8.92
+            },
+            {
+              "suite": "tests/operations/test_policy.py",
+              "passed": 19,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.55
+            },
+            {
+              "suite": "tests/operations/test_state.py",
+              "passed": 6,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.61
+            },
+            {
+              "suite": "tests/operations/test_resource_cleanup.py",
+              "passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.56
+            },
+            {
+              "suite": "tests/operations/test_facade.py",
+              "passed": 13,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.81
+            },
+            {
+              "suite": "tests/security/test_installed_activation.py",
+              "passed": 18,
+              "failed_or_error": 5,
+              "skipped": 0,
+              "pytest_exit": 1,
+              "elapsed_seconds": 16.7
+            },
+            {
+              "suite": "tests/ui/test_update_activation_lifetime.py",
+              "passed": 0,
+              "failed_or_error": 20,
+              "skipped": 0,
+              "pytest_exit": 1,
+              "elapsed_seconds": 18.92
+            },
+            {
+              "suite": "tests/security/test_installed_activation_windows.py",
+              "passed": 6,
+              "failed_or_error": 2,
+              "skipped": 0,
+              "pytest_exit": 1,
+              "elapsed_seconds": 0.53
+            },
+            {
+              "suite": "tests/security/test_activation_outcome_observers.py",
+              "passed": 3,
+              "failed_or_error": 3,
+              "skipped": 0,
+              "pytest_exit": 1,
+              "elapsed_seconds": 53.02
+            }
+          ]
+        },
+        {
+          "context": "installed",
+          "suites": 20,
+          "passed": 313,
+          "failed_or_error": 30,
+          "skipped": 0,
+          "suite_results": [
+            {
+              "suite": "tests/security/test_maintenance_ownership.py",
+              "passed": 14,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 18.23
+            },
+            {
+              "suite": "tests/security/test_managed_maintenance_entry.py",
+              "passed": 14,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 22.59
+            },
+            {
+              "suite": "tests/packaging/test_managed_maintenance_host.py",
+              "passed": 21,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 26.47
+            },
+            {
+              "suite": "tests/security/test_managed_registration.py",
+              "passed": 10,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.86
+            },
+            {
+              "suite": "tests/security/test_installation.py",
+              "passed": 21,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 14.38
+            },
+            {
+              "suite": "tests/security/test_updates.py",
+              "passed": 23,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.67
+            },
+            {
+              "suite": "tests/security/test_managed_installation.py",
+              "passed": 33,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 41.72
+            },
+            {
+              "suite": "tests/security/test_canonical_boundary.py",
+              "passed": 27,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.81
+            },
+            {
+              "suite": "tests/security/test_independent_review_boundaries.py",
+              "passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.11
+            },
+            {
+              "suite": "tests/ingest/test_writer_guard.py",
+              "passed": 12,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.17
+            },
+            {
+              "suite": "tests/operations/test_heavy_admission.py",
+              "passed": 15,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.75
+            },
+            {
+              "suite": "tests/operations/test_policy.py",
+              "passed": 19,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.28
+            },
+            {
+              "suite": "tests/operations/test_state.py",
+              "passed": 6,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.66
+            },
+            {
+              "suite": "tests/operations/test_resources.py",
+              "passed": 48,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 8.2
+            },
+            {
+              "suite": "tests/operations/test_resource_cleanup.py",
+              "passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.91
+            },
+            {
+              "suite": "tests/operations/test_facade.py",
+              "passed": 13,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.89
+            },
+            {
+              "suite": "tests/security/test_installed_activation.py",
+              "passed": 18,
+              "failed_or_error": 5,
+              "skipped": 0,
+              "pytest_exit": 1,
+              "elapsed_seconds": 16.36
+            },
+            {
+              "suite": "tests/ui/test_update_activation_lifetime.py",
+              "passed": 0,
+              "failed_or_error": 20,
+              "skipped": 0,
+              "pytest_exit": 1,
+              "elapsed_seconds": 18.73
+            },
+            {
+              "suite": "tests/security/test_installed_activation_windows.py",
+              "passed": 6,
+              "failed_or_error": 2,
+              "skipped": 0,
+              "pytest_exit": 1,
+              "elapsed_seconds": 1.22
+            },
+            {
+              "suite": "tests/security/test_activation_outcome_observers.py",
+              "passed": 3,
+              "failed_or_error": 3,
+              "skipped": 0,
+              "pytest_exit": 1,
+              "elapsed_seconds": 56.7
+            }
+          ]
+        }
+      ],
+      "identity_receipts": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "401ab4dfc1af65ab37fd1644a5e668b155ca60ad",
+          "package_python_files": 408,
+          "package_entries": 480,
+          "selected_files": 31,
+          "source_files": 1200,
+          "dist_info_files": 20,
+          "inventory_sha256": "1ead533cfda22b4ccacc8c40fb9b02324dfa34fa712268e65e13884b7056595d"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "401ab4dfc1af65ab37fd1644a5e668b155ca60ad",
+          "package_python_files": 408,
+          "package_entries": 480,
+          "selected_files": 31,
+          "source_files": 1200,
+          "dist_info_files": 20,
+          "inventory_sha256": "1ead533cfda22b4ccacc8c40fb9b02324dfa34fa712268e65e13884b7056595d"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "401ab4dfc1af65ab37fd1644a5e668b155ca60ad",
+          "package_python_files": 408,
+          "package_entries": 480,
+          "selected_files": 31,
+          "source_files": 1200,
+          "dist_info_files": 20,
+          "inventory_sha256": "1ead533cfda22b4ccacc8c40fb9b02324dfa34fa712268e65e13884b7056595d"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "401ab4dfc1af65ab37fd1644a5e668b155ca60ad",
+          "package_python_files": 408,
+          "package_entries": 480,
+          "selected_files": 31,
+          "source_files": 1200,
+          "dist_info_files": 20,
+          "inventory_sha256": "1ead533cfda22b4ccacc8c40fb9b02324dfa34fa712268e65e13884b7056595d"
+        }
+      ]
+    },
+    {
+      "job_id": 141048441559,
+      "os": "ubuntu-24.04",
+      "conclusion": "failure",
+      "raw_log_git_blob": "b98eae8628be6dbda59d4b7bff740a67d32fd8a4",
+      "contexts": [
+        {
+          "context": "source",
+          "suites": 19,
+          "passed": 332,
+          "failed_or_error": 3,
+          "skipped": 0,
+          "suite_results": [
+            {
+              "suite": "tests/security/test_managed_maintenance_entry.py",
+              "passed": 14,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 4.15
+            },
+            {
+              "suite": "tests/packaging/test_managed_maintenance_host.py",
+              "passed": 21,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.56
+            },
+            {
+              "suite": "tests/security/test_maintenance_ownership.py",
+              "passed": 14,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 7.88
+            },
+            {
+              "suite": "tests/security/test_managed_registration.py",
+              "passed": 10,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.54
+            },
+            {
+              "suite": "tests/security/test_installation.py",
+              "passed": 21,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.84
+            },
+            {
+              "suite": "tests/security/test_updates.py",
+              "passed": 23,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.7
+            },
+            {
+              "suite": "tests/security/test_canonical_boundary.py",
+              "passed": 27,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.71
+            },
+            {
+              "suite": "tests/security/test_managed_installation.py",
+              "passed": 33,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 7.1
+            },
+            {
+              "suite": "tests/security/test_independent_review_boundaries.py",
+              "passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.59
+            },
+            {
+              "suite": "tests/ingest/test_writer_guard.py",
+              "passed": 12,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.8
+            },
+            {
+              "suite": "tests/operations/test_heavy_admission.py",
+              "passed": 15,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.09
+            },
+            {
+              "suite": "tests/operations/test_policy.py",
+              "passed": 19,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.31
+            },
+            {
+              "suite": "tests/operations/test_resources.py",
+              "passed": 48,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.9
+            },
+            {
+              "suite": "tests/operations/test_state.py",
+              "passed": 6,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.4
+            },
+            {
+              "suite": "tests/operations/test_resource_cleanup.py",
+              "passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.89
+            },
+            {
+              "suite": "tests/operations/test_facade.py",
+              "passed": 13,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.27
+            },
+            {
+              "suite": "tests/security/test_installed_activation.py",
+              "passed": 23,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.56
+            },
+            {
+              "suite": "tests/security/test_activation_outcome_observers.py",
+              "passed": 3,
+              "failed_or_error": 3,
+              "skipped": 0,
+              "pytest_exit": 1,
+              "elapsed_seconds": 5.48
+            },
+            {
+              "suite": "tests/ui/test_update_activation_lifetime.py",
+              "passed": 20,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 4.13
+            }
+          ]
+        },
+        {
+          "context": "installed",
+          "suites": 19,
+          "passed": 332,
+          "failed_or_error": 3,
+          "skipped": 0,
+          "suite_results": [
+            {
+              "suite": "tests/security/test_managed_maintenance_entry.py",
+              "passed": 14,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.53
+            },
+            {
+              "suite": "tests/packaging/test_managed_maintenance_host.py",
+              "passed": 21,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.61
+            },
+            {
+              "suite": "tests/security/test_maintenance_ownership.py",
+              "passed": 14,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 7.45
+            },
+            {
+              "suite": "tests/security/test_managed_registration.py",
+              "passed": 10,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.51
+            },
+            {
+              "suite": "tests/security/test_installation.py",
+              "passed": 21,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.51
+            },
+            {
+              "suite": "tests/security/test_updates.py",
+              "passed": 23,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.72
+            },
+            {
+              "suite": "tests/security/test_managed_installation.py",
+              "passed": 33,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 6.64
+            },
+            {
+              "suite": "tests/security/test_canonical_boundary.py",
+              "passed": 27,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.66
+            },
+            {
+              "suite": "tests/security/test_independent_review_boundaries.py",
+              "passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.61
+            },
+            {
+              "suite": "tests/ingest/test_writer_guard.py",
+              "passed": 12,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.74
+            },
+            {
+              "suite": "tests/operations/test_heavy_admission.py",
+              "passed": 15,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.99
+            },
+            {
+              "suite": "tests/operations/test_policy.py",
+              "passed": 19,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.04
+            },
+            {
+              "suite": "tests/operations/test_state.py",
+              "passed": 6,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.43
+            },
+            {
+              "suite": "tests/operations/test_resources.py",
+              "passed": 48,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 2.75
+            },
+            {
+              "suite": "tests/operations/test_resource_cleanup.py",
+              "passed": 5,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 0.92
+            },
+            {
+              "suite": "tests/operations/test_facade.py",
+              "passed": 13,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 1.08
+            },
+            {
+              "suite": "tests/security/test_installed_activation.py",
+              "passed": 23,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.33
+            },
+            {
+              "suite": "tests/security/test_activation_outcome_observers.py",
+              "passed": 3,
+              "failed_or_error": 3,
+              "skipped": 0,
+              "pytest_exit": 1,
+              "elapsed_seconds": 5.31
+            },
+            {
+              "suite": "tests/ui/test_update_activation_lifetime.py",
+              "passed": 20,
+              "failed_or_error": 0,
+              "skipped": 0,
+              "pytest_exit": 0,
+              "elapsed_seconds": 3.75
+            }
+          ]
+        }
+      ],
+      "identity_receipts": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "401ab4dfc1af65ab37fd1644a5e668b155ca60ad",
+          "package_python_files": 408,
+          "package_entries": 480,
+          "selected_files": 31,
+          "source_files": 1200,
+          "dist_info_files": 20,
+          "inventory_sha256": "1ead533cfda22b4ccacc8c40fb9b02324dfa34fa712268e65e13884b7056595d"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "401ab4dfc1af65ab37fd1644a5e668b155ca60ad",
+          "package_python_files": 408,
+          "package_entries": 480,
+          "selected_files": 31,
+          "source_files": 1200,
+          "dist_info_files": 20,
+          "inventory_sha256": "1ead533cfda22b4ccacc8c40fb9b02324dfa34fa712268e65e13884b7056595d"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "401ab4dfc1af65ab37fd1644a5e668b155ca60ad",
+          "package_python_files": 408,
+          "package_entries": 480,
+          "selected_files": 31,
+          "source_files": 1200,
+          "dist_info_files": 20,
+          "inventory_sha256": "1ead533cfda22b4ccacc8c40fb9b02324dfa34fa712268e65e13884b7056595d"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "401ab4dfc1af65ab37fd1644a5e668b155ca60ad",
+          "package_python_files": 408,
+          "package_entries": 480,
+          "selected_files": 31,
+          "source_files": 1200,
+          "dist_info_files": 20,
+          "inventory_sha256": "1ead533cfda22b4ccacc8c40fb9b02324dfa34fa712268e65e13884b7056595d"
+        }
+      ]
+    }
+  ],
+  "observed_failures": [
+    {
+      "scope": "Windows source and installed",
+      "cause": "Authored child print emits CRLF; exact byte readiness expects LF.",
+      "affected_suites": {
+        "tests/security/test_installed_activation.py": 5,
+        "tests/ui/test_update_activation_lifetime.py": 20,
+        "tests/security/test_installed_activation_windows.py": 2
+      }
+    },
+    {
+      "scope": "Both OS, source and installed",
+      "cause": "Portable wrapper fixture captures sys.stderr before capsys activation; the exact expected warning appears in actual captured stderr, while the per-test CaptureResult.err is empty.",
+      "affected_suites": {
+        "tests/security/test_activation_outcome_observers.py": 3
+      }
+    }
+  ],
+  "source_corrections": {
+    "activation-test": "5f345671fe8d32994750f0a9c721fec557243066",
+    "windows-test": "97b134593963f91d3605684e5ad2f08038b473df",
+    "outcome-test": "d0f497de834fb77730a04b9e33c6d5098a76c229"
+  },
+  "correction_runtime": "NOT_RUN",
+  "limits": "No product change or installed GUI/native full-chain acceptance is inferred from these partial common results. All four before/after package and exact-head proofs completed; no component outcome transfers to final4c."
+}

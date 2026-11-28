@@ -1,0 +1,702 @@
+{
+  "schema": "carr-component-qualification/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+  "tree": "c500a6f17a036e7164e27ea856646aae5649c6ac",
+  "run": 46169639033,
+  "captured_utc": "2026-11-28 19:09:23 UTC",
+  "status": "PARTIAL_COMPONENT_FAILURE",
+  "complete_scopes": [
+    "word-sources",
+    "word-state"
+  ],
+  "per_os": {
+    "windows-2022": {
+      "source_collection_errors": 8,
+      "installed_passed": 58,
+      "installed_suites": 8
+    },
+    "ubuntu-24.04": {
+      "source_collection_errors": 8,
+      "installed_passed": 58,
+      "installed_suites": 8
+    }
+  },
+  "records": [
+    {
+      "job": 141054901252,
+      "os": "windows-2022",
+      "scope": "word-sources",
+      "status": "FAILURE",
+      "raw_log_blob": "1b666d95369731df86c0346f0be0c1bd48d28b11",
+      "contexts": {
+        "source": [
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_sources.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 1.12
+          },
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_csl.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 1.12
+          },
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_authority.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 0.84
+          },
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 0.86
+          }
+        ],
+        "installed": [
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_csl.py",
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 258.92
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_sources.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 446.55
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com.py",
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 88.8
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_authority.py",
+            "passed": 8,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 317.66
+          }
+        ]
+      },
+      "proofs": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        }
+      ],
+      "errors": [
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_sources.py",
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_csl.py",
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_authority.py",
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com.py",
+        "##[error]Process completed with exit code 1."
+      ],
+      "artifact": {
+        "id": 15276816111,
+        "node_id": "MDg6QXJ0aWZhY3QxNTI3NjgxNjExMQ==",
+        "name": "canonical-word-controls-windows-2022-word-sources-c86d0fc1a08c914550de9a70c9fe2268de30321f",
+        "size_in_bytes": 331593,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15276816111",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15276816111/zip",
+        "expired": false,
+        "digest": "sha256:9c69eefae64b984d6ba18ec2edf49fd6ef5da3f60584a958aeee017c31c8c0cd",
+        "created_at": "2026-11-28T18:57:57Z",
+        "updated_at": "2026-11-28T18:57:57Z",
+        "expires_at": "2026-12-12T18:57:56Z",
+        "workflow_run": {
+          "id": 46169639033,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/canonical-word-controls-review-20261128",
+          "head_sha": "c86d0fc1a08c914550de9a70c9fe2268de30321f"
+        }
+      }
+    },
+    {
+      "job": 141054901244,
+      "os": "windows-2022",
+      "scope": "word-state",
+      "status": "FAILURE",
+      "raw_log_blob": "8220b1229ca2829823d0726d5a9c85e2073234d0",
+      "contexts": {
+        "source": [
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_recovery.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 1.05
+          },
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_documents.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 1.05
+          },
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_datastore.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 0.95
+          },
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_runtime.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 0.95
+          }
+        ],
+        "installed": [
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_documents.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 153.49
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_datastore.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 110.55
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_runtime.py",
+            "passed": 13,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 0.62
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_recovery.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 315.33
+          }
+        ]
+      },
+      "proofs": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        }
+      ],
+      "errors": [
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_recovery.py",
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_documents.py",
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_datastore.py",
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_runtime.py",
+        "##[error]Process completed with exit code 1."
+      ],
+      "artifact": {
+        "id": 15276990965,
+        "node_id": "MDg6QXJ0aWZhY3QxNTI3Njk5MDk2NQ==",
+        "name": "canonical-word-controls-windows-2022-word-state-c86d0fc1a08c914550de9a70c9fe2268de30321f",
+        "size_in_bytes": 332036,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15276990965",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15276990965/zip",
+        "expired": false,
+        "digest": "sha256:9a245a385f68937edd903b313f0ceb9dae36c7f95c851991b22102766bf5a847",
+        "created_at": "2026-11-28T19:00:33Z",
+        "updated_at": "2026-11-28T19:00:33Z",
+        "expires_at": "2026-12-12T19:00:32Z",
+        "workflow_run": {
+          "id": 46169639033,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/canonical-word-controls-review-20261128",
+          "head_sha": "c86d0fc1a08c914550de9a70c9fe2268de30321f"
+        }
+      }
+    },
+    {
+      "job": 141054901332,
+      "os": "ubuntu-24.04",
+      "scope": "word-sources",
+      "status": "FAILURE",
+      "raw_log_blob": "aa71d1242c059bf81bc80c9b99cbdfed3b105acc",
+      "contexts": {
+        "source": [
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_sources.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 0.93
+          },
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_csl.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 0.94
+          },
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 0.75
+          },
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_authority.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 0.8
+          }
+        ],
+        "installed": [
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_csl.py",
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 151.74
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_sources.py",
+            "passed": 9,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 270.85
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com.py",
+            "passed": 2,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 52.39
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_authority.py",
+            "passed": 8,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 194.91
+          }
+        ]
+      },
+      "proofs": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        }
+      ],
+      "errors": [
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_sources.py",
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_csl.py",
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com.py",
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_authority.py",
+        "##[error]Process completed with exit code 1."
+      ],
+      "artifact": {
+        "id": 15276817257,
+        "node_id": "MDg6QXJ0aWZhY3QxNTI3NjgxNzI1Nw==",
+        "name": "canonical-word-controls-ubuntu-24.04-word-sources-c86d0fc1a08c914550de9a70c9fe2268de30321f",
+        "size_in_bytes": 331435,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15276817257",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15276817257/zip",
+        "expired": false,
+        "digest": "sha256:f1819d2dbd808110c1c422ea5ff05b985f0e19bcf467fb2385d048e6f60033f6",
+        "created_at": "2026-11-28T19:07:15Z",
+        "updated_at": "2026-11-28T19:07:15Z",
+        "expires_at": "2026-12-12T19:07:14Z",
+        "workflow_run": {
+          "id": 46169639033,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/canonical-word-controls-review-20261128",
+          "head_sha": "c86d0fc1a08c914550de9a70c9fe2268de30321f"
+        }
+      }
+    },
+    {
+      "job": 141054901299,
+      "os": "ubuntu-24.04",
+      "scope": "word-state",
+      "status": "FAILURE",
+      "raw_log_blob": "698e02e1da19335928307e41a03fd423a1759fbc",
+      "contexts": {
+        "source": [
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_recovery.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 0.95
+          },
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_documents.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 0.95
+          },
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_datastore.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 0.45
+          },
+          {
+            "status": "FAIL",
+            "suite": "tests/citations/test_word_com_runtime.py",
+            "passed": 0,
+            "failed": 1,
+            "skipped": 0,
+            "exit": 2,
+            "elapsed_seconds": 0.45
+          }
+        ],
+        "installed": [
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_documents.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 63.02
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_datastore.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 44.35
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_runtime.py",
+            "passed": 13,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 0.3
+          },
+          {
+            "status": "PASS",
+            "suite": "tests/citations/test_word_com_recovery.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "elapsed_seconds": 132.99
+          }
+        ]
+      },
+      "proofs": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "c86d0fc1a08c914550de9a70c9fe2268de30321f",
+          "package_python_files": 407,
+          "package_entries": 479,
+          "selected_files": 19,
+          "source_files": 1171,
+          "dist_info_files": 20,
+          "inventory_sha256": "75bb8cdd5b6950f756012a55f0e898321ec825f8eabcb9e92277fee228455453"
+        }
+      ],
+      "errors": [
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_recovery.py",
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_documents.py",
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_datastore.py",
+        "E   ImportError: attempted relative import with no known parent package",
+        "ERROR tests/citations/test_word_com_runtime.py",
+        "##[error]Process completed with exit code 1."
+      ],
+      "artifact": {
+        "id": 15275794674,
+        "node_id": "MDg6QXJ0aWZhY3QxNTI3NTc5NDY3NA==",
+        "name": "canonical-word-controls-ubuntu-24.04-word-state-c86d0fc1a08c914550de9a70c9fe2268de30321f",
+        "size_in_bytes": 331876,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15275794674",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15275794674/zip",
+        "expired": false,
+        "digest": "sha256:d6969013f3a78cf895e13c92f5b1c9806e9657da0890b1887c4647fd81b3a5ae",
+        "created_at": "2026-11-28T19:00:49Z",
+        "updated_at": "2026-11-28T19:00:49Z",
+        "expires_at": "2026-12-12T19:00:48Z",
+        "workflow_run": {
+          "id": 46169639033,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/canonical-word-controls-review-20261128",
+          "head_sha": "c86d0fc1a08c914550de9a70c9fe2268de30321f"
+        }
+      }
+    }
+  ],
+  "related_passes": {
+    "linux_interface_evidence": "9cea8a68e5cd7ca6d39320fec3832de3e3c8a098",
+    "native_evidence": "48dd714ecdb3c57be22b24bb35c1566946c3aa68"
+  },
+  "findings": [
+    "All58 partitioned Word cases pass installed on each OS within the existing600-second suite/12-minute context limits; each job retains both before/after source and installed proofs.",
+    "Every one of the eight source suites on each OS fails at collection only with attempted relative import with no known parent package; no test bodies execute in those source contexts.",
+    "The genuine package initializer51f329 is a separate source correction absent from this head. No corrected-source or final-head PASS is inferred.",
+    "Both formatting jobs and Windows interface remain queued at this capture; the complete component verdict is still failure because the recorded source collections failed."
+  ],
+  "runtime_profile_unchanged": true
+}

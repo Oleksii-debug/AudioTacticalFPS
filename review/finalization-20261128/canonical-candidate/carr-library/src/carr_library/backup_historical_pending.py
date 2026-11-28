@@ -652,16 +652,36 @@ class PendingEvidence:
 
 
 def recheck_component(source, metadata, evidence):
-    """Final original-stamp sweep with no caller callback or new source grant."""
+    """Callback-free final byte proof followed by the original identity sweep."""
     source = local_path(source, exists=True)
     info = regular(source, directory=True)
     if (info.st_dev, info.st_ino) != evidence.root_identity:
         raise ValueError('Historical pending root changed after verification.')
     entries = payload_entries(metadata)
-    _inventory(source, entries, lambda: False)
+    started = time.monotonic()
+    def bounded():
+        if time.monotonic() - started >= 600:
+            raise TimeoutError('Historical pending evidence exceeded its verification deadline.')
+        return False
+    _inventory(source, entries, bounded)
+    for entry in entries:
+        path = local_path(source / entry['filename'], root=source, exists=True)
+        expected = evidence.identities[entry['filename']]
+        if file_identity(regular_file(path)) != expected:
+            raise ValueError('Historical pending evidence changed after review.')
+        try:
+            _, identity = _read_file(path, entry, bounded)
+        except (ValueError, RuntimeError) as exc:
+            raise ValueError('Historical pending evidence changed after review.') from exc
+        if identity != expected:
+            raise ValueError('Historical pending evidence changed after review.')
+    _inventory(source, entries, bounded)
     for name, identity in evidence.identities.items():
         if file_identity(regular_file(local_path(source / name, root=source, exists=True))) != identity:
             raise ValueError('Historical pending evidence changed after review.')
+    info = regular(local_path(source, exists=True), directory=True)
+    if (info.st_dev, info.st_ino) != evidence.root_identity:
+        raise ValueError('Historical pending root changed after verification.')
 
 
 def verify_component(source, metadata, *, stored=False, target=None, catalog=None,

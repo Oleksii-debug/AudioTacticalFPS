@@ -1,0 +1,926 @@
+﻿2026-11-28T18:28:52.5089869Z Current runner version: '2.338.2'
+2026-11-28T18:28:52.5108658Z ##[group]Runner Image Provisioner
+2026-11-28T18:28:52.5109197Z Hosted Compute Agent
+2026-11-28T18:28:52.5109510Z Version: 20261111.635
+2026-11-28T18:28:52.5109843Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T18:28:52.5110260Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T18:28:52.5110636Z Worker ID: {6fda2e79-760a-4677-976f-46613cb24ab3}
+2026-11-28T18:28:52.5111026Z Region: westus3
+2026-11-28T18:28:52.5111340Z Cloud: Azure
+2026-11-28T18:28:52.5111638Z ##[endgroup]
+2026-11-28T18:28:52.5112389Z ##[group]Operating System
+2026-11-28T18:28:52.5112751Z Microsoft Windows Server 2022
+2026-11-28T18:28:52.5113103Z 10.0.20348
+2026-11-28T18:28:52.5113396Z Datacenter
+2026-11-28T18:28:52.5113678Z ##[endgroup]
+2026-11-28T18:28:52.5113978Z ##[group]Runner Image
+2026-11-28T18:28:52.5114311Z Image: windows-2022
+2026-11-28T18:28:52.5114636Z Version: 20261123.376.1
+2026-11-28T18:28:52.5115532Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-11-28T18:28:52.5116367Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-11-28T18:28:52.5116885Z ##[endgroup]
+2026-11-28T18:28:52.5117511Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T18:28:52.5118621Z Contents: read
+2026-11-28T18:28:52.5118916Z Metadata: read
+2026-11-28T18:28:52.5119242Z ##[endgroup]
+2026-11-28T18:28:52.5120662Z Secret source: Actions
+2026-11-28T18:28:52.5121204Z Cache mode: write
+2026-11-28T18:28:52.5121591Z Prepare workflow directory
+2026-11-28T18:28:52.5510044Z Prepare all required actions
+2026-11-28T18:28:52.5552324Z Getting action download info
+2026-11-28T18:28:52.8769381Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-28T18:28:52.9521271Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-28T18:28:53.0418898Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-28T18:28:53.2214480Z Complete job name: Windows current Studio silence and interchange
+2026-11-28T18:28:53.3662857Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-28T18:28:53.3663664Z with:
+2026-11-28T18:28:53.3663916Z   ref: ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:28:53.3664243Z   persist-credentials: false
+2026-11-28T18:28:53.3664541Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T18:28:53.3667023Z   token: ***
+2026-11-28T18:28:53.3667244Z   ssh-strict: true
+2026-11-28T18:28:53.3667466Z   ssh-user: git
+2026-11-28T18:28:53.3667681Z   clean: true
+2026-11-28T18:28:53.3667911Z   sparse-checkout-cone-mode: true
+2026-11-28T18:28:53.3668179Z   fetch-depth: 1
+2026-11-28T18:28:53.3668401Z   fetch-tags: false
+2026-11-28T18:28:53.3668628Z   show-progress: true
+2026-11-28T18:28:53.3668886Z   lfs: false
+2026-11-28T18:28:53.3669093Z   submodules: false
+2026-11-28T18:28:53.3669331Z   set-safe-directory: true
+2026-11-28T18:28:53.3669597Z   allow-unsafe-pr-checkout: false
+2026-11-28T18:28:53.3669948Z env:
+2026-11-28T18:28:53.3670256Z   CARR_COMPONENT_HEAD: ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:28:53.3670609Z   PYTHONUTF8: 1
+2026-11-28T18:28:53.3670840Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:28:53.3671114Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:28:53.3671382Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:28:53.3671613Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:28:53.3671870Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:28:53.3672118Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:28:53.3672355Z   DO_NOT_TRACK: 1
+2026-11-28T18:28:53.3672566Z ##[endgroup]
+2026-11-28T18:28:53.4907268Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T18:28:53.4909277Z ##[group]Getting Git version info
+2026-11-28T18:28:53.4909936Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T18:28:53.5487232Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T18:28:53.8917926Z git version 2.56.1.windows.1
+2026-11-28T18:28:53.8951128Z ##[endgroup]
+2026-11-28T18:28:53.8962497Z Temporarily overriding HOME='D:\a\_temp\7d830947-0ef6-49e6-be36-00629db1f4b3' before making global git config changes
+2026-11-28T18:28:53.8963619Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T18:28:53.8970234Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T18:28:53.9563036Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T18:28:53.9565995Z ##[group]Determining repository object format
+2026-11-28T18:28:53.9567827Z ##[endgroup]
+2026-11-28T18:28:53.9568582Z ##[group]Initializing the repository
+2026-11-28T18:28:53.9575311Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T18:28:54.0324024Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-28T18:28:54.0355633Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T18:28:54.1047309Z ##[endgroup]
+2026-11-28T18:28:54.1048143Z ##[group]Disabling automatic garbage collection
+2026-11-28T18:28:54.1053983Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-28T18:28:54.1349429Z ##[endgroup]
+2026-11-28T18:28:54.1350294Z ##[group]Setting up auth
+2026-11-28T18:28:54.1350904Z Removing SSH command configuration
+2026-11-28T18:28:54.1356880Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T18:28:54.1607083Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T18:28:55.5462125Z Removing HTTP extra header
+2026-11-28T18:28:55.5470951Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T18:28:55.5729462Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T18:28:55.9914037Z Removing includeIf entries pointing to credentials config files
+2026-11-28T18:28:55.9922091Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T18:28:56.0169689Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T18:28:56.4391910Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-27c3b901-ae8c-4e01-b2a3-abf889d10a9b.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-28T18:28:56.4799218Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-27c3b901-ae8c-4e01-b2a3-abf889d10a9b.config
+2026-11-28T18:28:56.5051806Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-27c3b901-ae8c-4e01-b2a3-abf889d10a9b.config
+2026-11-28T18:28:56.5339122Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-27c3b901-ae8c-4e01-b2a3-abf889d10a9b.config
+2026-11-28T18:28:56.5572360Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-27c3b901-ae8c-4e01-b2a3-abf889d10a9b.config
+2026-11-28T18:28:56.5819410Z ##[endgroup]
+2026-11-28T18:28:56.5819756Z ##[group]Fetching the repository
+2026-11-28T18:28:56.5829085Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:28:58.6545467Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T18:28:58.6545970Z  * branch            ad69fca7dd7393d3a5f7723078ca520149523720 -> FETCH_HEAD
+2026-11-28T18:28:58.6580142Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet ad69fca7dd7393d3a5f7723078ca520149523720^{object}
+2026-11-28T18:28:58.6852227Z ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:28:58.6876188Z ##[endgroup]
+2026-11-28T18:28:58.6876560Z ##[group]Determining the checkout info
+2026-11-28T18:28:58.6877124Z ##[endgroup]
+2026-11-28T18:28:58.6885290Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-28T18:28:58.7155669Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-28T18:28:58.7392499Z ##[group]Checking out the ref
+2026-11-28T18:28:58.7399847Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:28:58.9579816Z Note: switching to 'ad69fca7dd7393d3a5f7723078ca520149523720'.
+2026-11-28T18:28:58.9580234Z 
+2026-11-28T18:28:58.9580453Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T18:28:58.9580761Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T18:28:58.9581083Z state without impacting any branches by switching back to a branch.
+2026-11-28T18:28:58.9581233Z 
+2026-11-28T18:28:58.9581381Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T18:28:58.9581619Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T18:28:58.9581762Z 
+2026-11-28T18:28:58.9581867Z   git switch -c <new-branch-name>
+2026-11-28T18:28:58.9581989Z 
+2026-11-28T18:28:58.9582051Z Or undo this operation with:
+2026-11-28T18:28:58.9582147Z 
+2026-11-28T18:28:58.9582203Z   git switch -
+2026-11-28T18:28:58.9582266Z 
+2026-11-28T18:28:58.9583079Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T18:28:58.9583248Z 
+2026-11-28T18:28:58.9583399Z HEAD is now at ad69fca Correct three observed current audio qualification fixtures
+2026-11-28T18:28:58.9681923Z ##[endgroup]
+2026-11-28T18:28:59.0017512Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-28T18:28:59.0226147Z ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:28:59.0256352Z ##[group]Removing auth
+2026-11-28T18:28:59.0256794Z Removing SSH command configuration
+2026-11-28T18:28:59.0263420Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T18:28:59.0507285Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T18:28:59.4548972Z Removing HTTP extra header
+2026-11-28T18:28:59.4558253Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T18:28:59.4815641Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T18:28:59.8478482Z Removing includeIf entries pointing to credentials config files
+2026-11-28T18:28:59.8485991Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T18:28:59.8693303Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T18:28:59.8693796Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T18:28:59.8694614Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T18:28:59.8694901Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T18:28:59.8728434Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T18:28:59.8932248Z D:\a\_temp\git-credentials-27c3b901-ae8c-4e01-b2a3-abf889d10a9b.config
+2026-11-28T18:28:59.8963267Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-27c3b901\-ae8c\-4e01\-b2a3\-abf889d10a9b\.config
+2026-11-28T18:28:59.9192758Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T18:28:59.9392230Z D:\a\_temp\git-credentials-27c3b901-ae8c-4e01-b2a3-abf889d10a9b.config
+2026-11-28T18:28:59.9423183Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-27c3b901\-ae8c\-4e01\-b2a3\-abf889d10a9b\.config
+2026-11-28T18:28:59.9661062Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T18:28:59.9861435Z /github/runner_temp/git-credentials-27c3b901-ae8c-4e01-b2a3-abf889d10a9b.config
+2026-11-28T18:28:59.9894695Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-27c3b901\-ae8c\-4e01\-b2a3\-abf889d10a9b\.config
+2026-11-28T18:29:00.0148383Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T18:29:00.0351568Z /github/runner_temp/git-credentials-27c3b901-ae8c-4e01-b2a3-abf889d10a9b.config
+2026-11-28T18:29:00.0382297Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-27c3b901\-ae8c\-4e01\-b2a3\-abf889d10a9b\.config
+2026-11-28T18:29:00.0614279Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T18:29:00.5866689Z Removing credentials config 'D:\a\_temp\git-credentials-27c3b901-ae8c-4e01-b2a3-abf889d10a9b.config'
+2026-11-28T18:29:00.5876419Z ##[endgroup]
+2026-11-28T18:29:00.6223241Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-28T18:29:00.6223508Z with:
+2026-11-28T18:29:00.6223622Z   python-version: 3.11
+2026-11-28T18:29:00.6223745Z   check-latest: false
+2026-11-28T18:29:00.6225379Z   token: ***
+2026-11-28T18:29:00.6225569Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-28T18:29:00.6225790Z   update-environment: true
+2026-11-28T18:29:00.6225921Z   allow-prereleases: false
+2026-11-28T18:29:00.6226058Z   freethreaded: false
+2026-11-28T18:29:00.6226177Z env:
+2026-11-28T18:29:00.6226324Z   CARR_COMPONENT_HEAD: ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:29:00.6226505Z   PYTHONUTF8: 1
+2026-11-28T18:29:00.6226618Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:29:00.6226756Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:29:00.6226890Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:29:00.6227004Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:29:00.6227132Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:29:00.6227283Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:29:00.6227400Z   DO_NOT_TRACK: 1
+2026-11-28T18:29:00.6227503Z ##[endgroup]
+2026-11-28T18:29:00.7257021Z ##[group]Installed versions
+2026-11-28T18:29:00.7370840Z Successfully set up CPython (3.11.9)
+2026-11-28T18:29:00.7371212Z ##[endgroup]
+2026-11-28T18:29:00.7590871Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-11-28T18:29:00.7591230Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-11-28T18:29:00.7591766Z [36;1m& python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-11-28T18:29:00.7592074Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T18:29:00.7592270Z [36;1m& python -m pip install --no-deps .[0m
+2026-11-28T18:29:00.7592451Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T18:29:00.7592626Z [36;1m& python -m pip check[0m
+2026-11-28T18:29:00.7592786Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T18:29:00.7717466Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T18:29:00.7717695Z env:
+2026-11-28T18:29:00.7717935Z   CARR_COMPONENT_HEAD: ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:29:00.7718145Z   PYTHONUTF8: 1
+2026-11-28T18:29:00.7718269Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:29:00.7718463Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:29:00.7718597Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:29:00.7718715Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:29:00.7718858Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:29:00.7718984Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:29:00.7719106Z   DO_NOT_TRACK: 1
+2026-11-28T18:29:00.7719261Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:00.7719548Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T18:29:00.7719804Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:00.7720024Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:00.7720245Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:00.7720437Z ##[endgroup]
+2026-11-28T18:29:05.4760066Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 1))
+2026-11-28T18:29:05.5947245Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-11-28T18:29:05.6970296Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 3))
+2026-11-28T18:29:05.7012477Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-11-28T18:29:05.9104741Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 6))
+2026-11-28T18:29:05.9169801Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-11-28T18:29:06.0071909Z      ---------------------------------------- 4.0/4.0 MB 48.3 MB/s  0:00:00
+2026-11-28T18:29:06.1363996Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 183))
+2026-11-28T18:29:06.1414532Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-11-28T18:29:06.3547736Z      ---------------------------------------- 12.6/12.6 MB 60.8 MB/s  0:00:00
+2026-11-28T18:29:06.5037389Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 256))
+2026-11-28T18:29:06.5118696Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-11-28T18:29:06.6630536Z      ---------------------------------------- 7.3/7.3 MB 56.1 MB/s  0:00:00
+2026-11-28T18:29:06.7140832Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 340))
+2026-11-28T18:29:06.7195537Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-11-28T18:29:06.7688039Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 343))
+2026-11-28T18:29:06.7731950Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-11-28T18:29:06.8696881Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 346))
+2026-11-28T18:29:06.8764930Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-11-28T18:29:06.9683966Z      ---------------------------------------- 3.9/3.9 MB 38.5 MB/s  0:00:00
+2026-11-28T18:29:07.0019529Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 369))
+2026-11-28T18:29:07.0059841Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-11-28T18:29:07.0543912Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 372))
+2026-11-28T18:29:07.0589666Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-28T18:29:07.1680706Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 375))
+2026-11-28T18:29:07.1735715Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-11-28T18:29:07.4456784Z      ---------------------------------------- 16.5/16.5 MB 57.7 MB/s  0:00:00
+2026-11-28T18:29:07.4896486Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 405))
+2026-11-28T18:29:07.4956720Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-11-28T18:29:07.5436697Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 407))
+2026-11-28T18:29:07.5491124Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-11-28T18:29:07.6021119Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 409))
+2026-11-28T18:29:07.6086491Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-11-28T18:29:07.7966540Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-11-28T18:29:07.8047746Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-11-28T18:29:07.8705239Z      ---------------------------------------- 3.8/3.8 MB 57.5 MB/s  0:00:00
+2026-11-28T18:29:07.9527745Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 415))
+2026-11-28T18:29:07.9576626Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-11-28T18:29:08.0042191Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 417))
+2026-11-28T18:29:08.0086446Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-28T18:29:08.2170246Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-11-28T18:29:16.9914655Z 
+2026-11-28T18:29:16.9925949Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-11-28T18:29:18.3615434Z Processing .\.
+2026-11-28T18:29:18.3636499Z   Installing build dependencies: started
+2026-11-28T18:29:20.4764915Z   Installing build dependencies: finished with status 'done'
+2026-11-28T18:29:20.4776111Z   Getting requirements to build wheel: started
+2026-11-28T18:29:20.9676421Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-28T18:29:20.9695339Z   Preparing metadata (pyproject.toml): started
+2026-11-28T18:29:21.5780495Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-28T18:29:21.5822541Z Building wheels for collected packages: universal-research-library
+2026-11-28T18:29:21.5838019Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-11-28T18:29:22.6833266Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-11-28T18:29:22.6895236Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2146525 sha256=e1ac88ccff0dd8cc06680b813a1de0cc9a9fcbeb39518ddd469ada68e0859ef7
+2026-11-28T18:29:22.6896361Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-p218lgz2\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-11-28T18:29:22.6950857Z Successfully built universal-research-library
+2026-11-28T18:29:22.7132178Z Installing collected packages: universal-research-library
+2026-11-28T18:29:25.0629002Z Successfully installed universal-research-library-0.2.0.dev3
+2026-11-28T18:29:25.3093847Z No broken requirements found.
+2026-11-28T18:29:25.4065979Z ##[group]Run New-Item -ItemType Directory -Force 'ci-audio-interchange-components' | Out-Null
+2026-11-28T18:29:25.4066453Z [36;1mNew-Item -ItemType Directory -Force 'ci-audio-interchange-components' | Out-Null[0m
+2026-11-28T18:29:25.4066898Z [36;1m$audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'[0m
+2026-11-28T18:29:25.4067151Z [36;1mNew-Item -ItemType Directory -Force $audioRoot | Out-Null[0m
+2026-11-28T18:29:25.4067769Z [36;1m$pin = & python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json[0m
+2026-11-28T18:29:25.4068376Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T18:29:25.4068607Z [36;1m$archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'[0m
+2026-11-28T18:29:25.4068832Z [36;1mInvoke-WebRequest -Uri $pin.url -OutFile $archive[0m
+2026-11-28T18:29:25.4069370Z [36;1mif ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }[0m
+2026-11-28T18:29:25.4069861Z [36;1m$audioBin = Join-Path $audioRoot 'audio-runtime'[0m
+2026-11-28T18:29:25.4070302Z [36;1m& python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native | Tee-Object 'ci-audio-interchange-components/audio-runtime.json'[0m
+2026-11-28T18:29:25.4070733Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T18:29:25.4071004Z [36;1m"CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-11-28T18:29:25.4071396Z [36;1m"CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-11-28T18:29:25.4071745Z [36;1m$audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append[0m
+2026-11-28T18:29:25.4101486Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T18:29:25.4101722Z env:
+2026-11-28T18:29:25.4101907Z   CARR_COMPONENT_HEAD: ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:29:25.4102136Z   PYTHONUTF8: 1
+2026-11-28T18:29:25.4102274Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:29:25.4102444Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:29:25.4102600Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:29:25.4102719Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:29:25.4102860Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:29:25.4102997Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:29:25.4103125Z   DO_NOT_TRACK: 1
+2026-11-28T18:29:25.4103303Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:25.4103578Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T18:29:25.4103893Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:25.4104153Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:25.4104413Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:25.4104610Z ##[endgroup]
+2026-11-28T18:29:37.4868784Z {"archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48", "archive_url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip", "build_license": "GPL v3 (upstream static build)", "build_provider": "https://www.gyan.dev/ffmpeg/builds/", "distribution": "private personal-use package", "files": {"FFmpeg-LICENSE.txt": {"bytes": 35147, "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"}, "FFmpeg-README.txt": {"bytes": 48006, "sha256": "25b75c3ab76c07ddabc1d2312543b1d1795b1f745b349db4c18e58a77e448ec8"}, "doc/bootstrap.min.css": {"bytes": 109483, "sha256": "3cedecf2b8064b4a56ba47bda04544e1b21d71c83a12e7b5709e7c7976ead70e"}, "doc/community.html": {"bytes": 13505, "sha256": "ed1a149ca1f5129e31b71f7bf6547a690bbefed1f94b24d3b6cf15b9b5e7cac6"}, "doc/default.css": {"bytes": 2494, "sha256": "504c4a0980e6ec809da02ce16b73151622a2fdfb4409098c7ce96c1cac9b3735"}, "doc/developer.html": {"bytes": 65770, "sha256": "66a1bb540a7ed37077c8b58a6a0c2c8f23fe7fc27de5e051cf34d0bd115c5015"}, "doc/drawvg-reference.html": {"bytes": 147341, "sha256": "e63e3aa79935d162c5e29e8feac866ae899ae0073f45595b3a029b42a897db90"}, "doc/faq.html": {"bytes": 63714, "sha256": "30c660c6163137c633ee1d949cc33c625699c50cd83eaa95bfe98a7e92f8af15"}, "doc/fate.html": {"bytes": 18768, "sha256": "603ae75dc972d486d4901c222ec881d6bb903058311dfcc9cda9f6471c50e3aa"}, "doc/ffmpeg-all.html": {"bytes": 3224525, "sha256": "431caccf07e6423a9a4e5b9b8fa45e61f93f8ca325a417485056e6f81873fc84"}, "doc/ffmpeg-bitstream-filters.html": {"bytes": 76435, "sha256": "8fe083ccf77a34fe08a6b90959e32a0d44d67b5a61aae4071bfe31097c1b6fe2"}, "doc/ffmpeg-codecs.html": {"bytes": 403895, "sha256": "098d10db727b96cf3443b3aa5db766518c15bfcbf0190cbd38ff929ba85b3471"}, "doc/ffmpeg-devices.html": {"bytes": 114015, "sha256": "f76ff7375ce43aa8c6ed078b1f69b8245257e4f9ece6b336fadd0cc8e72f947f"}, "doc/ffmpeg-filters.html": {"bytes": 1730368, "sha256": "4ba35c618de8aa40d8b793c3e53bd966cb7a7b9ba1902ede2110c5eede885613"}, "doc/ffmpeg-formats.html": {"bytes": 348374, "sha256": "712edb8efb5d870b3f39d353c9aa210a558d7534448953bab0cfe61a891ac997"}, "doc/ffmpeg-protocols.html": {"bytes": 135480, "sha256": "62feafab48d3094bb1541d07ceca415463b4225667b738d693d02571ba312f81"}, "doc/ffmpeg-resampler.html": {"bytes": 13818, "sha256": "ef33b5c00313e980fd8bef875e48ad49534f8d4da3acd62c2cb121cf2f767986"}, "doc/ffmpeg-scaler.html": {"bytes": 12981, "sha256": "77a322683a61362bf302e67fe62560f6c5a4ccb7ef944f5fb7e2e797685436ff"}, "doc/ffmpeg-utils.html": {"bytes": 55775, "sha256": "f0acb1ad146da71c65450b975f6e7e102eed03ee40eb9163e5d7b70df2e82146"}, "doc/ffmpeg.html": {"bytes": 222726, "sha256": "7173ca2dc2054a899dc5d5537747bd533c274a0478d07c398b7de07461fe804c"}, "doc/ffplay-all.html": {"bytes": 2459520, "sha256": "f19df677301e04ffd84d489af67af73b83777faecaf19cba9092d1540f99fd05"}, "doc/ffplay.html": {"bytes": 43483, "sha256": "89f943be9d67ac48cb0426fa2c2eba73cc4a1b338af554351989352077750377"}, "doc/ffprobe-all.html": {"bytes": 2475191, "sha256": "3ae7589850cc8a00c25f256c5daf163ed071b77e757740de144ff7d0fabf323a"}, "doc/ffprobe.html": {"bytes": 59074, "sha256": "42c13f1a1a3a968c83ca41c889d4fa1c2d0de2e0a6bd6cc4a0f03200237bf887"}, "doc/general.html": {"bytes": 133869, "sha256": "2ced7095e846aa054e98ae80abb313c5045341001f799c9c335d74c7b3d0def7"}, "doc/git-howto.html": {"bytes": 27737, "sha256": "e44ed6484fa73f819c59494c68be232728319250bd86c6e32a760ddca620e108"}, "doc/libavcodec.html": {"bytes": 3147, "sha256": "faf8dd1ae157374e92a685970fa28f21e0df8a2dfb8c3ea99e58d6d956bee879"}, "doc/libavdevice.html": {"bytes": 3026, "sha256": "cea441629a753d099d8b1032f0814a87cfa113d830f8fcdebd047738cb5481ac"}, "doc/libavfilter.html": {"bytes": 3092, "sha256": "d02ec4ed1dddb7cb09f9c4e9f2bf38810b3050f6db5f839f398bd6561cab4322"}, "doc/libavformat.html": {"bytes": 3122, "sha256": "49f9fdced269207bfd3a6bcb63738b3f1dcf2b3c7641eba509fd46f37c5cebcc"}, "doc/libavutil.html": {"bytes": 3621, "sha256": "ba59342959874520f152b8df5eedde47295929a43e29646392e03c6fcdc2d8e9"}, "doc/libswresample.html": {"bytes": 4005, "sha256": "f66d2d2e5f29ba56f47d2855d5cd8f276bf207241d024a5a06d0564b96d52bf5"}, "doc/libswscale.html": {"bytes": 3621, "sha256": "41859c7b95dd3d1089e2189c2dc81b1da920557e66ec181a1f8fe04dcc829118"}, "doc/mailing-list-faq.html": {"bytes": 31209, "sha256": "e6a26273f248a5ca7f4354fc8b19e4d0bceeefc3c7aa492db58072fdc9e6a944"}, "doc/nut.html": {"bytes": 11279, "sha256": "3c42c776be67cf21b69dd5a2fe3dd6b08cc196eb9bbb2a9886366b2efa139ce6"}, "doc/platform.html": {"bytes": 18861, "sha256": "fd77fdd1ada6252bebb335c6523116b97b4226ddd2ff147b923d0b07ec148a44"}, "doc/style.min.css": {"bytes": 6523, "sha256": "02496d7bdbd48d0f332dc94b62668906cbeabc3a8592253d5dfe2e5196522660"}, "ffmpeg.exe": {"bytes": 231078400, "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"}, "ffplay.exe": {"bytes": 232610304, "sha256": "35fa7c57b0c9e7fe64991f70dff52c5a273fce47d0fc329e7820362108590700"}, "ffprobe.exe": {"bytes": 230862848, "sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"}, "presets/libvpx-1080p.ffpreset": {"bytes": 227, "sha256": "cf0dca9d029e0aa29c242e5a7ecfb202a55ae41c1acdf5e2e59bf281a0136251"}, "presets/libvpx-1080p50_60.ffpreset": {"bytes": 227, "sha256": "4d32bed9032caf8bf4ef8e4bcac427f482c6191396ef6b11f075a264da3a8def"}, "presets/libvpx-360p.ffpreset": {"bytes": 219, "sha256": "c2ccd70a941c9b7003e364d7cc0296e8f3dea78cc3a87ccdcaae7c39a1a05b79"}, "presets/libvpx-720p.ffpreset": {"bytes": 227, "sha256": "5bcac409c81ec0e11091801d5d1322b5ec6a9bb8617d7dda022acfea0d498d52"}, "presets/libvpx-720p50_60.ffpreset": {"bytes": 227, "sha256": "b08a5ae448cb3cccd23faa6f42c8dbf61ead1a8381fce65636aa01a4a142cb8e"}}, "name": "FFmpeg Windows full", "native_validation": {"filter_count": 586, "helpers": {"ffplay": "ffplay version 9.1-full_build-www.gyan.dev Copyright (c) 2003-2026 the FFmpeg developers", "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"}, "license_report": "ffmpeg is free software; you can redistribute it and/or modify\r\nit under the terms of the GNU General Public License as published by\r\nthe Free Software Foundation; either version 3 of the License, or\r\n(at your option) any later version.\r\n\r\nffmpeg is distributed in the hope that it will be useful,\r\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\r\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\nGNU General Public License for more details.\r\n\r\nYou should have received a copy of the GNU General Public License\r\nalong with ffmpeg.  If not, see <http://www.gnu.org/licenses/>.\r\n", "platform": "Windows", "required_filters": ["aresample", "atrim", "asetpts", "volume", "highpass", "lowpass", "equalizer", "acompressor", "agate", "afftdn", "aecho", "pan", "aformat", "afade", "anullsrc", "concat", "apad", "amix", "asplit", "anull", "sidechaincompress", "alimiter", "sine", "adelay", "loudnorm", "asetnsamples", "flite"], "status": "PASS", "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"}, "network_at_runtime": "Application supplies file-only input protocol allowlist.", "platform": "Windows x86-64", "schema": 1, "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5", "source_url": "https://github.com/FFmpeg/FFmpeg/tree/74e4393595cf2b5857f0da925c4e0dd74ea306e5", "version": "9.1"}
+2026-11-28T18:29:37.5402541Z ##[group]Run set -euo pipefail
+2026-11-28T18:29:37.5403239Z [36;1mset -euo pipefail[0m
+2026-11-28T18:29:37.5403397Z [36;1mmkdir -p ci-audio-interchange-components[0m
+2026-11-28T18:29:37.5403614Z [36;1mcat > ci-audio-interchange-components/check.py <<'PY'[0m
+2026-11-28T18:29:37.5403814Z [36;1mfrom __future__ import annotations[0m
+2026-11-28T18:29:37.5403968Z [36;1mimport hashlib[0m
+2026-11-28T18:29:37.5404096Z [36;1mimport importlib[0m
+2026-11-28T18:29:37.5404237Z [36;1mimport importlib.metadata as metadata[0m
+2026-11-28T18:29:37.5404397Z [36;1mimport importlib.util[0m
+2026-11-28T18:29:37.5404525Z [36;1mimport json[0m
+2026-11-28T18:29:37.5404637Z [36;1mimport os[0m
+2026-11-28T18:29:37.5404767Z [36;1mfrom pathlib import Path[0m
+2026-11-28T18:29:37.5404919Z [36;1mimport stat[0m
+2026-11-28T18:29:37.5405035Z [36;1mimport subprocess[0m
+2026-11-28T18:29:37.5405160Z [36;1mimport sys[0m
+2026-11-28T18:29:37.5405278Z [36;1mimport sysconfig[0m
+2026-11-28T18:29:37.5405442Z [36;1mimport tomllib[0m
+2026-11-28T18:29:37.5405558Z [36;1m[0m
+2026-11-28T18:29:37.5405691Z [36;1mPROJECT = Path(__file__).resolve().parents[1][0m
+2026-11-28T18:29:37.5405892Z [36;1mOUT = PROJECT / "ci-audio-interchange-components"[0m
+2026-11-28T18:29:37.5406075Z [36;1mMAX_FILE = 16 * 1024 * 1024[0m
+2026-11-28T18:29:37.5406214Z [36;1mMAX_TOTAL = 128 * 1024 * 1024[0m
+2026-11-28T18:29:37.5406350Z [36;1mNATIVE = {[0m
+2026-11-28T18:29:37.5406571Z [36;1m    "audio-interchange": ("scripts/windows_audio_interchange_silence_smoke.py", [], 390),[0m
+2026-11-28T18:29:37.5406807Z [36;1m}[0m
+2026-11-28T18:29:37.5406914Z [36;1mSELECTED = ([0m
+2026-11-28T18:29:37.5407035Z [36;1m    "application.py",[0m
+2026-11-28T18:29:37.5407745Z [36;1m    "backup_files.py",[0m
+2026-11-28T18:29:37.5407883Z [36;1m    "native_file_metadata.py",[0m
+2026-11-28T18:29:37.5408032Z [36;1m    "ui/desktop_app.py",[0m
+2026-11-28T18:29:37.5408171Z [36;1m    "ui/audio_studio.py",[0m
+2026-11-28T18:29:37.5408309Z [36;1m    "ui/operation_progress.py",[0m
+2026-11-28T18:29:37.5408455Z [36;1m    "audio/production.py",[0m
+2026-11-28T18:29:37.5408597Z [36;1m    "audio/publishing.py",[0m
+2026-11-28T18:29:37.5408732Z [36;1m    "audio/interchange.py",[0m
+2026-11-28T18:29:37.5408870Z [36;1m    "audio/silence.py",[0m
+2026-11-28T18:29:37.5409001Z [36;1m    "audio/models.py",[0m
+2026-11-28T18:29:37.5409130Z [36;1m    "audio/jobs.py",[0m
+2026-11-28T18:29:37.5409256Z [36;1m    "audio/managed.py",[0m
+2026-11-28T18:29:37.5409383Z [36;1m    "audio/backup.py",[0m
+2026-11-28T18:29:37.5409508Z [36;1m    "audio/runtime.py",[0m
+2026-11-28T18:29:37.5409633Z [36;1m    "audio/ffmpeg.py",[0m
+2026-11-28T18:29:37.5409759Z [36;1m    "audio/engines.py",[0m
+2026-11-28T18:29:37.5409892Z [36;1m    "audio/player.py",[0m
+2026-11-28T18:29:37.5410028Z [36;1m    "audio/capture_process.py",[0m
+2026-11-28T18:29:37.5410171Z [36;1m    "audio/capture_types.py",[0m
+2026-11-28T18:29:37.5410311Z [36;1m    "audio/cleanup.py",[0m
+2026-11-28T18:29:37.5410441Z [36;1m    "operations/broker.py",[0m
+2026-11-28T18:29:37.5410579Z [36;1m    "operations/models.py",[0m
+2026-11-28T18:29:37.5410708Z [36;1m)[0m
+2026-11-28T18:29:37.5410806Z [36;1m[0m
+2026-11-28T18:29:37.5410906Z [36;1mdef stamp(info):[0m
+2026-11-28T18:29:37.5411110Z [36;1m    return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,[0m
+2026-11-28T18:29:37.5411409Z [36;1m            info.st_mtime_ns, info.st_ctime_ns, getattr(info, "st_file_attributes", 0))[0m
+2026-11-28T18:29:37.5411620Z [36;1m[0m
+2026-11-28T18:29:37.5411737Z [36;1mdef read(path, maximum=MAX_FILE):[0m
+2026-11-28T18:29:37.5411888Z [36;1m    before = path.lstat()[0m
+2026-11-28T18:29:37.5412077Z [36;1m    if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1[0m
+2026-11-28T18:29:37.5412298Z [36;1m            or getattr(before, "st_file_attributes", 0) & 0x400[0m
+2026-11-28T18:29:37.5413314Z [36;1m            or not 0 <= before.st_size <= maximum):[0m
+2026-11-28T18:29:37.5413564Z [36;1m        raise AssertionError("Not an admitted regular proof file: " + str(path))[0m
+2026-11-28T18:29:37.5413790Z [36;1m    with path.open("rb") as stream:[0m
+2026-11-28T18:29:37.5413977Z [36;1m        if stamp(os.fstat(stream.fileno())) != stamp(before):[0m
+2026-11-28T18:29:37.5414205Z [36;1m            raise AssertionError("Proof file changed before read.")[0m
+2026-11-28T18:29:37.5414423Z [36;1m        raw = stream.read(maximum + 1)[0m
+2026-11-28T18:29:37.5414596Z [36;1m        after = os.fstat(stream.fileno())[0m
+2026-11-28T18:29:37.5414869Z [36;1m    if stamp(after) != stamp(before) or stamp(path.lstat()) != stamp(before) or len(raw) != before.st_size:[0m
+2026-11-28T18:29:37.5415173Z [36;1m        raise AssertionError("Proof file changed during read.")[0m
+2026-11-28T18:29:37.5415359Z [36;1m    return raw[0m
+2026-11-28T18:29:37.5415472Z [36;1m[0m
+2026-11-28T18:29:37.5415576Z [36;1mdef git(*arguments):[0m
+2026-11-28T18:29:37.5415779Z [36;1m    result = subprocess.run(["git", *arguments], cwd=PROJECT.parent, check=True,[0m
+2026-11-28T18:29:37.5416063Z [36;1m                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)[0m
+2026-11-28T18:29:37.5416293Z [36;1m    if len(result.stdout) > 2 * 1024 * 1024:[0m
+2026-11-28T18:29:37.5416485Z [36;1m        raise AssertionError("Git proof exceeded its bound.")[0m
+2026-11-28T18:29:37.5416671Z [36;1m    return result.stdout[0m
+2026-11-28T18:29:37.5430680Z [36;1m[0m
+2026-11-28T18:29:37.5430805Z [36;1mdef sha(raw):[0m
+2026-11-28T18:29:37.5430953Z [36;1m    return hashlib.sha256(raw).hexdigest()[0m
+2026-11-28T18:29:37.5431112Z [36;1m[0m
+2026-11-28T18:29:37.5431228Z [36;1mdef committed_sources():[0m
+2026-11-28T18:29:37.5431509Z [36;1m    head = git("rev-parse", "HEAD").decode("ascii").strip()[0m
+2026-11-28T18:29:37.5431738Z [36;1m    expected = os.environ["CARR_COMPONENT_HEAD"][0m
+2026-11-28T18:29:37.5431934Z [36;1m    if head != expected or len(head) != 40:[0m
+2026-11-28T18:29:37.5432172Z [36;1m        raise AssertionError("Checkout is not the exact selected event head.")[0m
+2026-11-28T18:29:37.5432404Z [36;1m    tracked = {}[0m
+2026-11-28T18:29:37.5432528Z [36;1m    total = 0[0m
+2026-11-28T18:29:37.5432753Z [36;1m    for record in git("ls-tree", "-rz", "--full-tree", "HEAD", "--", "carr-library").split(b"\0"):[0m
+2026-11-28T18:29:37.5432990Z [36;1m        if not record:[0m
+2026-11-28T18:29:37.5433121Z [36;1m            continue[0m
+2026-11-28T18:29:37.5433281Z [36;1m        header, raw_name = record.split(b"\t", 1)[0m
+2026-11-28T18:29:37.5433490Z [36;1m        mode, kind, identity = header.decode("ascii").split(" ")[0m
+2026-11-28T18:29:37.5433689Z [36;1m        name = raw_name.decode("utf-8")[0m
+2026-11-28T18:29:37.5433845Z [36;1m        if kind != "blob":[0m
+2026-11-28T18:29:37.5433977Z [36;1m            continue[0m
+2026-11-28T18:29:37.5434154Z [36;1m        relative = Path(name).relative_to("carr-library").as_posix()[0m
+2026-11-28T18:29:37.5434407Z [36;1m        if not (relative.endswith(".py") or relative == "pyproject.toml"[0m
+2026-11-28T18:29:37.5434649Z [36;1m                or relative == "scripts/about_native_oracle.json"[0m
+2026-11-28T18:29:37.5434885Z [36;1m                or relative.startswith(("src/carr_library/", "bootstrap/"))[0m
+2026-11-28T18:29:37.5435176Z [36;1m                   and relative.endswith((".sql", ".json", ".md", "LICENSE", "COPYING", "CPAL", "AGPLv3"))):[0m
+2026-11-28T18:29:37.5435414Z [36;1m            continue[0m
+2026-11-28T18:29:37.5435551Z [36;1m        if mode not in ("100644", "100755"):[0m
+2026-11-28T18:29:37.5435746Z [36;1m            raise AssertionError("Unexpected proof source mode.")[0m
+2026-11-28T18:29:37.5435942Z [36;1m        raw = read(PROJECT / relative)[0m
+2026-11-28T18:29:37.5436095Z [36;1m        total += len(raw)[0m
+2026-11-28T18:29:37.5436627Z [36;1m        if total > MAX_TOTAL or len(tracked) >= 5000:[0m
+2026-11-28T18:29:37.5436842Z [36;1m            raise AssertionError("Source proof exceeded its bound.")[0m
+2026-11-28T18:29:37.5437101Z [36;1m        actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw,[0m
+2026-11-28T18:29:37.5437345Z [36;1m                              usedforsecurity=False).hexdigest()[0m
+2026-11-28T18:29:37.5437518Z [36;1m        if actual != identity:[0m
+2026-11-28T18:29:37.5437740Z [36;1m            raise AssertionError("Source bytes differ from exact Git head: " + relative)[0m
+2026-11-28T18:29:37.5437973Z [36;1m        tracked[relative] = sha(raw)[0m
+2026-11-28T18:29:37.5438188Z [36;1m    if not tracked or git("rev-parse", "HEAD").decode("ascii").strip() != head:[0m
+2026-11-28T18:29:37.5438461Z [36;1m        raise AssertionError("Source proof lost its checkout identity.")[0m
+2026-11-28T18:29:37.5438665Z [36;1m    return head, tracked[0m
+2026-11-28T18:29:37.5438793Z [36;1m[0m
+2026-11-28T18:29:37.5438904Z [36;1mdef expected_package():[0m
+2026-11-28T18:29:37.5439117Z [36;1m    configuration = tomllib.loads(read(PROJECT / "pyproject.toml").decode("utf-8"))[0m
+2026-11-28T18:29:37.5439361Z [36;1m    setup = configuration["tool"]["setuptools"][0m
+2026-11-28T18:29:37.5439529Z [36;1m    packages = setup["packages"][0m
+2026-11-28T18:29:37.5439694Z [36;1m    patterns = setup.get("package-data", {})[0m
+2026-11-28T18:29:37.5439945Z [36;1m    if setup.get("include-package-data") is not False or type(packages) is not list:[0m
+2026-11-28T18:29:37.5440265Z [36;1m        raise AssertionError("This gate requires the current explicit package declarations.")[0m
+2026-11-28T18:29:37.5440528Z [36;1m    expected = {"carr_library": {}, "bootstrap": {}}[0m
+2026-11-28T18:29:37.5440752Z [36;1m    for package in packages:[0m
+2026-11-28T18:29:37.5440910Z [36;1m        root, *parts = package.split(".")[0m
+2026-11-28T18:29:37.5441148Z [36;1m        if root not in expected or not all(part.isidentifier() for part in (root, *parts)):[0m
+2026-11-28T18:29:37.5441423Z [36;1m            raise AssertionError("Unexpected package declaration.")[0m
+2026-11-28T18:29:37.5441704Z [36;1m        source_root = PROJECT / ("src/carr_library" if root == "carr_library" else "bootstrap")[0m
+2026-11-28T18:29:37.5441960Z [36;1m        directory = source_root.joinpath(*parts)[0m
+2026-11-28T18:29:37.5442149Z [36;1m        candidates = set(directory.glob("*.py"))[0m
+2026-11-28T18:29:37.5442365Z [36;1m        for pattern in [*patterns.get("*", []), *patterns.get(package, [])]:[0m
+2026-11-28T18:29:37.5442651Z [36;1m            candidates.update(path for path in directory.glob(pattern) if path.is_file())[0m
+2026-11-28T18:29:37.5442885Z [36;1m        for path in candidates:[0m
+2026-11-28T18:29:37.5443066Z [36;1m            relative = path.relative_to(source_root).as_posix()[0m
+2026-11-28T18:29:37.5443276Z [36;1m            expected[root][relative] = sha(read(path))[0m
+2026-11-28T18:29:37.5443457Z [36;1m    if not all(expected.values()):[0m
+2026-11-28T18:29:37.5443658Z [36;1m        raise AssertionError("Missing declared package inventory.")[0m
+2026-11-28T18:29:37.5443849Z [36;1m    return expected[0m
+2026-11-28T18:29:37.5443972Z [36;1m[0m
+2026-11-28T18:29:37.5444075Z [36;1mdef capture(mode):[0m
+2026-11-28T18:29:37.5444221Z [36;1m    if mode not in ("source", "installed"):[0m
+2026-11-28T18:29:37.5444401Z [36;1m        raise AssertionError("Unknown origin mode.")[0m
+2026-11-28T18:29:37.5444587Z [36;1m    head, source = committed_sources()[0m
+2026-11-28T18:29:37.5444749Z [36;1m    expected = expected_package()[0m
+2026-11-28T18:29:37.5444897Z [36;1m    if mode == "source":[0m
+2026-11-28T18:29:37.5445061Z [36;1m        sys.path[:0] = [str(PROJECT / "src"), str(PROJECT)][0m
+2026-11-28T18:29:37.5445240Z [36;1m    roots, inventories = {}, {}[0m
+2026-11-28T18:29:37.5445402Z [36;1m    for name in ("carr_library", "bootstrap"):[0m
+2026-11-28T18:29:37.5445688Z [36;1m        root = Path(importlib.import_module(name).__file__).resolve(strict=True).parent[0m
+2026-11-28T18:29:37.5446018Z [36;1m        source_root = (PROJECT / ("src/carr_library" if name == "carr_library" else "bootstrap")).resolve()[0m
+2026-11-28T18:29:37.5446296Z [36;1m        if mode == "source" and root != source_root:[0m
+2026-11-28T18:29:37.5446516Z [36;1m            raise AssertionError("Source mode imported another package.")[0m
+2026-11-28T18:29:37.5446834Z [36;1m        if mode == "installed" and (root == source_root or not root.is_relative_to(Path(sys.prefix).resolve())):[0m
+2026-11-28T18:29:37.5447147Z [36;1m            raise AssertionError("Installed mode was source-shadowed.")[0m
+2026-11-28T18:29:37.5447344Z [36;1m        actual = {}[0m
+2026-11-28T18:29:37.5447473Z [36;1m        if mode == "source":[0m
+2026-11-28T18:29:37.5447660Z [36;1m            paths = [root / relative for relative in expected[name]][0m
+2026-11-28T18:29:37.5447847Z [36;1m        else:[0m
+2026-11-28T18:29:37.5448013Z [36;1m            paths = [path for path in root.rglob("*") if path.is_file()[0m
+2026-11-28T18:29:37.5448286Z [36;1m                     and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo")][0m
+2026-11-28T18:29:37.5448513Z [36;1m        for path in paths:[0m
+2026-11-28T18:29:37.5448698Z [36;1m            actual[path.relative_to(root).as_posix()] = sha(read(path))[0m
+2026-11-28T18:29:37.5448901Z [36;1m        if actual != expected[name]:[0m
+2026-11-28T18:29:37.5449144Z [36;1m            raise AssertionError("Declared installed/source package inventory differs: " + name)[0m
+2026-11-28T18:29:37.5449392Z [36;1m        roots[name] = str(root)[0m
+2026-11-28T18:29:37.5449540Z [36;1m        inventories[name] = actual[0m
+2026-11-28T18:29:37.5449824Z [36;1m    selected = {relative: inventories["carr_library"][relative] for relative in SELECTED}[0m
+2026-11-28T18:29:37.5450118Z [36;1m    purelib = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)[0m
+2026-11-28T18:29:37.5450395Z [36;1m    distributions = [d for d in metadata.distributions(path=[str(purelib)])[0m
+2026-11-28T18:29:37.5450659Z [36;1m                     if d.metadata.get("Name") == "universal-research-library"][0m
+2026-11-28T18:29:37.5450866Z [36;1m    if len(distributions) != 1:[0m
+2026-11-28T18:29:37.5451091Z [36;1m        raise AssertionError("Exactly one installed project distribution is required.")[0m
+2026-11-28T18:29:37.5451336Z [36;1m    distribution = distributions[0][0m
+2026-11-28T18:29:37.5451479Z [36;1m    info = {}[0m
+2026-11-28T18:29:37.5451617Z [36;1m    for member in distribution.files or ():[0m
+2026-11-28T18:29:37.5451790Z [36;1m        if ".dist-info/" not in str(member):[0m
+2026-11-28T18:29:37.5451943Z [36;1m            continue[0m
+2026-11-28T18:29:37.5452129Z [36;1m        path = Path(distribution.locate_file(member)).resolve(strict=True)[0m
+2026-11-28T18:29:37.5452349Z [36;1m        if not path.is_relative_to(purelib):[0m
+2026-11-28T18:29:37.5452560Z [36;1m            raise AssertionError("Distribution metadata escaped purelib.")[0m
+2026-11-28T18:29:37.5452781Z [36;1m        info[str(member)] = sha(read(path))[0m
+2026-11-28T18:29:37.5452990Z [36;1m    if not info or not any(name.endswith("/METADATA") for name in info):[0m
+2026-11-28T18:29:37.5453247Z [36;1m        raise AssertionError("Installed distribution metadata is absent.")[0m
+2026-11-28T18:29:37.5453550Z [36;1m    return dict(schema="carr-canonical-audio-interchange-proof/1", head=head, mode=mode,[0m
+2026-11-28T18:29:37.5453875Z [36;1m                source=source, roots=roots, packages=inventories, selected_files=selected,[0m
+2026-11-28T18:29:37.5454159Z [36;1m                installed_dist_info=info, helper_sha256=sha(read(Path(__file__))))[0m
+2026-11-28T18:29:37.5454365Z [36;1m[0m
+2026-11-28T18:29:37.5454472Z [36;1mdef save(path, value):[0m
+2026-11-28T18:29:37.5454666Z [36;1m    raw = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")[0m
+2026-11-28T18:29:37.5454926Z [36;1m    if len(raw) > 8 * 1024 * 1024:[0m
+2026-11-28T18:29:37.5455122Z [36;1m        raise AssertionError("Proof receipt exceeded its bound.")[0m
+2026-11-28T18:29:37.5455338Z [36;1m    with path.open("xb") as stream:[0m
+2026-11-28T18:29:37.5455489Z [36;1m        stream.write(raw)[0m
+2026-11-28T18:29:37.5455621Z [36;1m[0m
+2026-11-28T18:29:37.5455732Z [36;1mdef identity(mode, stage, label):[0m
+2026-11-28T18:29:37.5455883Z [36;1m    actual = capture(mode)[0m
+2026-11-28T18:29:37.5456038Z [36;1m    before = OUT / (label + "-before.json")[0m
+2026-11-28T18:29:37.5456198Z [36;1m    if stage == "before":[0m
+2026-11-28T18:29:37.5456332Z [36;1m        save(before, actual)[0m
+2026-11-28T18:29:37.5456477Z [36;1m    elif stage == "after":[0m
+2026-11-28T18:29:37.5456651Z [36;1m        expected = json.loads(read(before, 8 * 1024 * 1024))[0m
+2026-11-28T18:29:37.5456832Z [36;1m        if actual != expected:[0m
+2026-11-28T18:29:37.5457094Z [36;1m            raise AssertionError("Package, sources, helper or installed metadata changed during acceptance.")[0m
+2026-11-28T18:29:37.5457385Z [36;1m        save(OUT / (label + "-after.json"), actual)[0m
+2026-11-28T18:29:37.5457542Z [36;1m    else:[0m
+2026-11-28T18:29:37.5457683Z [36;1m        raise AssertionError("Unknown proof phase.")[0m
+2026-11-28T18:29:37.5457954Z [36;1m    python_files = sum(name.endswith(".py") for rows in actual["packages"].values() for name in rows)[0m
+2026-11-28T18:29:37.5458295Z [36;1m    print(json.dumps(dict(status="PASS", proof=label, phase=stage, head=actual["head"],[0m
+2026-11-28T18:29:37.5458552Z [36;1m                          package_python_files=python_files,[0m
+2026-11-28T18:29:37.5458781Z [36;1m                          package_entries=sum(map(len, actual["packages"].values())),[0m
+2026-11-28T18:29:37.5459061Z [36;1m                          selected_files=len(actual["selected_files"]),[0m
+2026-11-28T18:29:37.5459265Z [36;1m                          source_files=len(actual["source"]),[0m
+2026-11-28T18:29:37.5459475Z [36;1m                          dist_info_files=len(actual["installed_dist_info"]),[0m
+2026-11-28T18:29:37.5459754Z [36;1m                          inventory_sha256=sha(json.dumps(actual["packages"], sort_keys=True).encode()))),[0m
+2026-11-28T18:29:37.5459989Z [36;1m          flush=True)[0m
+2026-11-28T18:29:37.5460108Z [36;1m[0m
+2026-11-28T18:29:37.5460208Z [36;1mdef native_run(name):[0m
+2026-11-28T18:29:37.5460359Z [36;1m    relative, arguments, seconds = NATIVE[name][0m
+2026-11-28T18:29:37.5460675Z [36;1m    specification = importlib.util.spec_from_file_location("_canonical_required_runner", PROJECT / "scripts/ci_check.py")[0m
+2026-11-28T18:29:37.5461006Z [36;1m    runner = importlib.util.module_from_spec(specification)[0m
+2026-11-28T18:29:37.5461214Z [36;1m    specification.loader.exec_module(runner)[0m
+2026-11-28T18:29:37.5461385Z [36;1m    return runner._run_test_process([0m
+2026-11-28T18:29:37.5461603Z [36;1m        [sys.executable, "-I", "-B", "-X", "utf8", str(PROJECT / relative), *arguments],[0m
+2026-11-28T18:29:37.5461847Z [36;1m        env=dict(os.environ), cwd=PROJECT, timeout=seconds)[0m
+2026-11-28T18:29:37.5462013Z [36;1m[0m
+2026-11-28T18:29:37.5462121Z [36;1mdef native_result(name, path):[0m
+2026-11-28T18:29:37.5462300Z [36;1m    raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")[0m
+2026-11-28T18:29:37.5462469Z [36;1m    candidates = [][0m
+2026-11-28T18:29:37.5462606Z [36;1m    for line in raw.splitlines():[0m
+2026-11-28T18:29:37.5462781Z [36;1m        if line.startswith("{") and len(line) <= 2 * 1024 * 1024:[0m
+2026-11-28T18:29:37.5462952Z [36;1m            try:[0m
+2026-11-28T18:29:37.5463083Z [36;1m                value = json.loads(line)[0m
+2026-11-28T18:29:37.5463238Z [36;1m            except ValueError:[0m
+2026-11-28T18:29:37.5463375Z [36;1m                continue[0m
+2026-11-28T18:29:37.5463518Z [36;1m            if isinstance(value, dict):[0m
+2026-11-28T18:29:37.5463995Z [36;1m                candidates.append(value)[0m
+2026-11-28T18:29:37.5464196Z [36;1m    rows = [row for row in candidates if row.get("result") == "PASS"[0m
+2026-11-28T18:29:37.5464414Z [36;1m            and "explicit_silence_criteria" in row][0m
+2026-11-28T18:29:37.5464610Z [36;1m    if name != "audio-interchange" or len(rows) != 1:[0m
+2026-11-28T18:29:37.5464868Z [36;1m        raise AssertionError("Missing unique actual current audio-interchange report.")[0m
+2026-11-28T18:29:37.5465095Z [36;1m    row = rows[0][0m
+2026-11-28T18:29:37.5465888Z [36;1m    expected_checks = ["current_menu_and_named_controls","actual_saved_project_and_complete_graph","invalid_criteria_before_admission","typed_criteria_exact_intervals","complete_readonly_report_identity","minimum_duration_excludes_spans","actual_cancel_has_no_report","close_retains_genuine_worker_until_completion","one_current_studio_executor_and_late_callback","unchanged_audio_source_and_cue_lrc","current_owner_cleanup"][0m
+2026-11-28T18:29:37.5466726Z [36;1m    if (row.get("checks") != expected_checks[0m
+2026-11-28T18:29:37.5466972Z [36;1m            or type(row.get("native_key_checks")) is not int or row["native_key_checks"] <= 0[0m
+2026-11-28T18:29:37.5467220Z [36;1m            or len(row.get("source_identity", {})) != 23[0m
+2026-11-28T18:29:37.5467412Z [36;1m            or len(row.get("script_identity", {})) != 2[0m
+2026-11-28T18:29:37.5467605Z [36;1m            or any(row.get(flag) != "PASS" for flag in ([0m
+2026-11-28T18:29:37.5467826Z [36;1m                "native_keyboard_automation", "current_completed_graph",[0m
+2026-11-28T18:29:37.5468060Z [36;1m                "explicit_silence_criteria", "same_studio_worker"))[0m
+2026-11-28T18:29:37.5468272Z [36;1m            or any(row.get(flag) != "NOT_RUN" for flag in ([0m
+2026-11-28T18:29:37.5468535Z [36;1m                "physical_audio", "speech_quality", "native_file_picker",[0m
+2026-11-28T18:29:37.5468735Z [36;1m                "editor_application_import", "NVDA"))):[0m
+2026-11-28T18:29:37.5468985Z [36;1m        raise AssertionError("Actual current audio-interchange criteria did not pass.")[0m
+2026-11-28T18:29:37.5469244Z [36;1m    save(OUT / ("native-" + name + "-result.json"), row)[0m
+2026-11-28T18:29:37.5469481Z [36;1m    print(json.dumps(dict(status="PASS", native=name, checks=row["checks"],[0m
+2026-11-28T18:29:37.5469727Z [36;1m                          native_key_checks=row["native_key_checks"],[0m
+2026-11-28T18:29:37.5469959Z [36;1m                          firewall="NOT_ASSERTED_BY_THIS_COMPONENT_GATE")), flush=True)[0m
+2026-11-28T18:29:37.5470155Z [36;1m[0m
+2026-11-28T18:29:37.5470256Z [36;1mif __name__ == "__main__":[0m
+2026-11-28T18:29:37.5470397Z [36;1m    command = sys.argv[1][0m
+2026-11-28T18:29:37.5470540Z [36;1m    if command == "identity":[0m
+2026-11-28T18:29:37.5470680Z [36;1m        identity(*sys.argv[2:])[0m
+2026-11-28T18:29:37.5470828Z [36;1m    elif command == "native":[0m
+2026-11-28T18:29:37.5470989Z [36;1m        raise SystemExit(native_run(sys.argv[2]))[0m
+2026-11-28T18:29:37.5471153Z [36;1m    elif command == "result":[0m
+2026-11-28T18:29:37.5471315Z [36;1m        native_result(sys.argv[2], Path(sys.argv[3]))[0m
+2026-11-28T18:29:37.5471475Z [36;1m    else:[0m
+2026-11-28T18:29:37.5471615Z [36;1m        raise AssertionError("Unknown proof command.")[0m
+2026-11-28T18:29:37.5471775Z [36;1mPY[0m
+2026-11-28T18:29:37.5472215Z [36;1mpython -I -B -m py_compile ci-audio-interchange-components/check.py scripts/ci_check.py scripts/windows_speech_preparation_smoke.py scripts/windows_audio_interchange_silence_smoke.py scripts/probe_cue_interchange.py[0m
+2026-11-28T18:29:37.5481298Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-28T18:29:37.5481516Z env:
+2026-11-28T18:29:37.5481670Z   CARR_COMPONENT_HEAD: ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:29:37.5481850Z   PYTHONUTF8: 1
+2026-11-28T18:29:37.5481969Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:29:37.5482160Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:29:37.5482289Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:29:37.5482402Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:29:37.5482535Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:29:37.5482661Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:29:37.5482783Z   DO_NOT_TRACK: 1
+2026-11-28T18:29:37.5482933Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:37.5483183Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T18:29:37.5483417Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:37.5483642Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:37.5483854Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:37.5484068Z   CARR_CI_AUDIO_DIR: D:\a\_temp\carr-pinned-audio\audio-runtime
+2026-11-28T18:29:37.5484293Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T18:29:37.5484480Z ##[endgroup]
+2026-11-28T18:29:37.8381639Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-11-28T18:29:37.8381915Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-11-28T18:29:37.8382133Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-11-28T18:29:37.8382477Z [36;1m& python -I -B ci-audio-interchange-components/check.py identity installed before native-audio-interchange[0m
+2026-11-28T18:29:37.8382830Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Native before-proof failed.' }[0m
+2026-11-28T18:29:37.8383194Z [36;1m$helperHash = (Get-FileHash -LiteralPath 'ci-audio-interchange-components/check.py' -Algorithm SHA256).Hash[0m
+2026-11-28T18:29:37.8383689Z [36;1m$receiptHash = (Get-FileHash -LiteralPath 'ci-audio-interchange-components/native-audio-interchange-before.json' -Algorithm SHA256).Hash[0m
+2026-11-28T18:29:37.8384181Z [36;1m$nativeExit = 1[0m
+2026-11-28T18:29:37.8384299Z [36;1mtry {[0m
+2026-11-28T18:29:37.8384679Z [36;1m  & python -I -B ci-audio-interchange-components/check.py native audio-interchange 2>&1 | Tee-Object 'ci-audio-interchange-components/native-audio-interchange.txt'[0m
+2026-11-28T18:29:37.8385069Z [36;1m  $nativeExit = $LASTEXITCODE[0m
+2026-11-28T18:29:37.8385205Z [36;1m} finally {[0m
+2026-11-28T18:29:37.8385848Z [36;1m  if ((Get-FileHash -LiteralPath 'ci-audio-interchange-components/check.py' -Algorithm SHA256).Hash -ne $helperHash -or (Get-FileHash -LiteralPath 'ci-audio-interchange-components/native-audio-interchange-before.json' -Algorithm SHA256).Hash -ne $receiptHash) { throw 'Native proof helper or before-receipt changed.' }[0m
+2026-11-28T18:29:37.8386670Z [36;1m  & python -I -B ci-audio-interchange-components/check.py identity installed after native-audio-interchange[0m
+2026-11-28T18:29:37.8387001Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Native after-proof failed.' }[0m
+2026-11-28T18:29:37.8387189Z [36;1m}[0m
+2026-11-28T18:29:37.8387309Z [36;1mif ($nativeExit -ne 0) { exit $nativeExit }[0m
+2026-11-28T18:29:37.8387691Z [36;1m& python -I -B ci-audio-interchange-components/check.py result audio-interchange ci-audio-interchange-components/native-audio-interchange.txt[0m
+2026-11-28T18:29:37.8388070Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T18:29:37.8412442Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T18:29:37.8412633Z env:
+2026-11-28T18:29:37.8412784Z   CARR_COMPONENT_HEAD: ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:29:37.8412962Z   PYTHONUTF8: 1
+2026-11-28T18:29:37.8413075Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:29:37.8413214Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:29:37.8413349Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:29:37.8413462Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:29:37.8413586Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:29:37.8413711Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:29:37.8413822Z   DO_NOT_TRACK: 1
+2026-11-28T18:29:37.8413967Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:37.8414214Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T18:29:37.8414454Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:37.8414667Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:37.8414878Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:37.8415094Z   CARR_CI_AUDIO_DIR: D:\a\_temp\carr-pinned-audio\audio-runtime
+2026-11-28T18:29:37.8415318Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T18:29:37.8415500Z ##[endgroup]
+2026-11-28T18:29:43.4931255Z {"status": "PASS", "proof": "native-audio-interchange", "phase": "before", "head": "ad69fca7dd7393d3a5f7723078ca520149523720", "package_python_files": 387, "package_entries": 458, "selected_files": 23, "source_files": 1097, "dist_info_files": 20, "inventory_sha256": "b5a60f8d5763bd62d57d32495ab6fcc7d6dd97c4b50ea1d218bb3ed9e3f444aa"}
+2026-11-28T18:29:48.7549115Z PASS: actual nested-modal failure returns child before parent
+2026-11-28T18:29:48.7549569Z 
+2026-11-28T18:29:48.7549740Z PASS: actual failed modal owners receive one native destruction each
+2026-11-28T18:29:48.7551160Z 
+2026-11-28T18:29:48.7552695Z PASS: the authored root retains the actual ordinary directory identity
+2026-11-28T18:29:48.7553516Z 
+2026-11-28T18:29:48.7554932Z PASS: the provisioned current FFmpeg is a real local executable
+2026-11-28T18:29:48.7555706Z 
+2026-11-28T18:29:48.7557213Z PASS: the genuine current render produced the expected authored frame graph
+2026-11-28T18:29:48.7558479Z 
+2026-11-28T18:29:48.7560232Z PASS: native menu inventory is finite
+2026-11-28T18:29:48.7561177Z 
+2026-11-28T18:29:48.7562477Z PASS: exactly one actual Audio menu exists
+2026-11-28T18:29:48.7563761Z 
+2026-11-28T18:29:48.7565409Z PASS: the actual Audio Studio command is unique
+2026-11-28T18:29:48.7566741Z 
+2026-11-28T18:29:48.7568010Z PASS: native modifier down
+2026-11-28T18:29:48.7569098Z 
+2026-11-28T18:29:48.7570320Z PASS: native key down
+2026-11-28T18:29:48.7571456Z 
+2026-11-28T18:29:48.7572686Z PASS: native key released
+2026-11-28T18:29:48.7573790Z 
+2026-11-28T18:29:48.7575000Z PASS: native key released
+2026-11-28T18:29:48.7576106Z 
+2026-11-28T18:29:48.7577390Z PASS: native key down
+2026-11-28T18:29:48.7578478Z 
+2026-11-28T18:29:48.7579681Z PASS: native key released
+2026-11-28T18:29:48.7580680Z 
+2026-11-28T18:29:48.7581886Z PASS: native key down
+2026-11-28T18:29:48.7583060Z 
+2026-11-28T18:29:48.7585632Z PASS: native key released
+2026-11-28T18:29:48.7586636Z 
+2026-11-28T18:29:48.7587869Z PASS: current_menu_and_named_controls
+2026-11-28T18:29:48.7588847Z 
+2026-11-28T18:29:48.7589981Z PASS: one actual named button: Saved library projects
+2026-11-28T18:29:48.7590909Z 
+2026-11-28T18:29:48.7592019Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7592956Z 
+2026-11-28T18:29:48.7594729Z PASS: native key down
+2026-11-28T18:29:48.7595752Z 
+2026-11-28T18:29:48.7597497Z PASS: native key released
+2026-11-28T18:29:48.7598602Z 
+2026-11-28T18:29:48.7600193Z PASS: the actual saved-project list contains the authored current project
+2026-11-28T18:29:48.7601151Z 
+2026-11-28T18:29:48.7602870Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7603855Z 
+2026-11-28T18:29:48.7605093Z PASS: native key down
+2026-11-28T18:29:48.7606458Z 
+2026-11-28T18:29:48.7607059Z PASS: native key released
+2026-11-28T18:29:48.7607946Z 
+2026-11-28T18:29:48.7608995Z PASS: native key down
+2026-11-28T18:29:48.7609906Z 
+2026-11-28T18:29:48.7610982Z PASS: native key released
+2026-11-28T18:29:48.7611887Z 
+2026-11-28T18:29:48.7613005Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7613867Z 
+2026-11-28T18:29:48.7614912Z PASS: native key down
+2026-11-28T18:29:48.7615803Z 
+2026-11-28T18:29:48.7616890Z PASS: native key released
+2026-11-28T18:29:48.7617757Z 
+2026-11-28T18:29:48.7618965Z PASS: actual_saved_project_and_complete_graph
+2026-11-28T18:29:48.7619797Z 
+2026-11-28T18:29:48.7620870Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7621697Z 
+2026-11-28T18:29:48.7622705Z PASS: native key down
+2026-11-28T18:29:48.7623612Z 
+2026-11-28T18:29:48.7624657Z PASS: native key released
+2026-11-28T18:29:48.7625585Z 
+2026-11-28T18:29:48.7626644Z PASS: native key down
+2026-11-28T18:29:48.7627562Z 
+2026-11-28T18:29:48.7628550Z PASS: native key released
+2026-11-28T18:29:48.7629346Z 
+2026-11-28T18:29:48.7630819Z PASS: native key down
+2026-11-28T18:29:48.7631613Z 
+2026-11-28T18:29:48.7632584Z PASS: native key released
+2026-11-28T18:29:48.7633388Z 
+2026-11-28T18:29:48.7634506Z PASS: one actual named button: Inspect completed audio for silence
+2026-11-28T18:29:48.7635245Z 
+2026-11-28T18:29:48.7636203Z PASS: both explicit silence criteria have exact accessible names
+2026-11-28T18:29:48.7636981Z 
+2026-11-28T18:29:48.7638101Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7638912Z 
+2026-11-28T18:29:48.7639953Z PASS: native modifier down
+2026-11-28T18:29:48.7641383Z 
+2026-11-28T18:29:48.7641665Z PASS: native key down
+2026-11-28T18:29:48.7642557Z 
+2026-11-28T18:29:48.7643491Z PASS: native key released
+2026-11-28T18:29:48.7644297Z 
+2026-11-28T18:29:48.7645388Z PASS: native key released
+2026-11-28T18:29:48.7646145Z 
+2026-11-28T18:29:48.7647089Z PASS: native ASCII typing accepted
+2026-11-28T18:29:48.7647854Z 
+2026-11-28T18:29:48.7648838Z PASS: native key down
+2026-11-28T18:29:48.7649651Z 
+2026-11-28T18:29:48.7650662Z PASS: native key released
+2026-11-28T18:29:48.7651477Z 
+2026-11-28T18:29:48.7652563Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7653339Z 
+2026-11-28T18:29:48.7654340Z PASS: native key down
+2026-11-28T18:29:48.7655143Z 
+2026-11-28T18:29:48.7656144Z PASS: native key released
+2026-11-28T18:29:48.7656846Z 
+2026-11-28T18:29:48.7657915Z PASS: invalid_criteria_before_admission
+2026-11-28T18:29:48.7658720Z 
+2026-11-28T18:29:48.7659814Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7660591Z 
+2026-11-28T18:29:48.7661541Z PASS: native modifier down
+2026-11-28T18:29:48.7662331Z 
+2026-11-28T18:29:48.7663330Z PASS: native key down
+2026-11-28T18:29:48.7664112Z 
+2026-11-28T18:29:48.7665126Z PASS: native key released
+2026-11-28T18:29:48.7665874Z 
+2026-11-28T18:29:48.7666863Z PASS: native key released
+2026-11-28T18:29:48.7667649Z 
+2026-11-28T18:29:48.7668633Z PASS: native ASCII typing accepted
+2026-11-28T18:29:48.7669377Z 
+2026-11-28T18:29:48.7670379Z PASS: native key down
+2026-11-28T18:29:48.7671209Z 
+2026-11-28T18:29:48.7672165Z PASS: native key released
+2026-11-28T18:29:48.7672966Z 
+2026-11-28T18:29:48.7673938Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7674718Z 
+2026-11-28T18:29:48.7675730Z PASS: native modifier down
+2026-11-28T18:29:48.7676514Z 
+2026-11-28T18:29:48.7677509Z PASS: native key down
+2026-11-28T18:29:48.7678237Z 
+2026-11-28T18:29:48.7679212Z PASS: native key released
+2026-11-28T18:29:48.7680008Z 
+2026-11-28T18:29:48.7680972Z PASS: native key released
+2026-11-28T18:29:48.7681748Z 
+2026-11-28T18:29:48.7682741Z PASS: native ASCII typing accepted
+2026-11-28T18:29:48.7683535Z 
+2026-11-28T18:29:48.7684485Z PASS: native key down
+2026-11-28T18:29:48.7685236Z 
+2026-11-28T18:29:48.7686201Z PASS: native key released
+2026-11-28T18:29:48.7686971Z 
+2026-11-28T18:29:48.7688065Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7688812Z 
+2026-11-28T18:29:48.7689709Z PASS: native key down
+2026-11-28T18:29:48.7690531Z 
+2026-11-28T18:29:48.7691526Z PASS: native key released
+2026-11-28T18:29:48.7692343Z 
+2026-11-28T18:29:48.7693405Z PASS: typed_criteria_exact_intervals
+2026-11-28T18:29:48.7694165Z 
+2026-11-28T18:29:48.7695198Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7695950Z 
+2026-11-28T18:29:48.7696933Z PASS: complete_readonly_report_identity
+2026-11-28T18:29:48.7697736Z 
+2026-11-28T18:29:48.7698685Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7699444Z 
+2026-11-28T18:29:48.7700436Z PASS: native modifier down
+2026-11-28T18:29:48.7701244Z 
+2026-11-28T18:29:48.7702219Z PASS: native key down
+2026-11-28T18:29:48.7703001Z 
+2026-11-28T18:29:48.7703948Z PASS: native key released
+2026-11-28T18:29:48.7704779Z 
+2026-11-28T18:29:48.7705768Z PASS: native key released
+2026-11-28T18:29:48.7706519Z 
+2026-11-28T18:29:48.7707507Z PASS: native ASCII typing accepted
+2026-11-28T18:29:48.7708299Z 
+2026-11-28T18:29:48.7709300Z PASS: native key down
+2026-11-28T18:29:48.7710090Z 
+2026-11-28T18:29:48.7711060Z PASS: native key released
+2026-11-28T18:29:48.7711931Z 
+2026-11-28T18:29:48.7712950Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7713693Z 
+2026-11-28T18:29:48.7714685Z PASS: native key down
+2026-11-28T18:29:48.7715466Z 
+2026-11-28T18:29:48.7716452Z PASS: native key released
+2026-11-28T18:29:48.7717229Z 
+2026-11-28T18:29:48.7718282Z PASS: minimum_duration_excludes_spans
+2026-11-28T18:29:48.7719062Z 
+2026-11-28T18:29:48.7721030Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7721699Z 
+2026-11-28T18:29:48.7722658Z PASS: native modifier down
+2026-11-28T18:29:48.7723542Z 
+2026-11-28T18:29:48.7724683Z PASS: native key down
+2026-11-28T18:29:48.7725536Z 
+2026-11-28T18:29:48.7726529Z PASS: native key released
+2026-11-28T18:29:48.7727330Z 
+2026-11-28T18:29:48.7728349Z PASS: native key released
+2026-11-28T18:29:48.7729151Z 
+2026-11-28T18:29:48.7730165Z PASS: native ASCII typing accepted
+2026-11-28T18:29:48.7730968Z 
+2026-11-28T18:29:48.7731953Z PASS: native key down
+2026-11-28T18:29:48.7732723Z 
+2026-11-28T18:29:48.7733722Z PASS: native key released
+2026-11-28T18:29:48.7734478Z 
+2026-11-28T18:29:48.7735522Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7736315Z 
+2026-11-28T18:29:48.7737217Z PASS: native key down
+2026-11-28T18:29:48.7738010Z 
+2026-11-28T18:29:48.7738946Z PASS: native key released
+2026-11-28T18:29:48.7739770Z 
+2026-11-28T18:29:48.7740897Z PASS: actual cancellation begins while the same Studio worker owns the scan
+2026-11-28T18:29:48.7741605Z 
+2026-11-28T18:29:48.7742571Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7743391Z 
+2026-11-28T18:29:48.7744391Z PASS: native key down
+2026-11-28T18:29:48.7745177Z 
+2026-11-28T18:29:48.7746148Z PASS: native key released
+2026-11-28T18:29:48.7746915Z 
+2026-11-28T18:29:48.7748027Z PASS: cancellation is acknowledged before actual scan release
+2026-11-28T18:29:48.7748774Z 
+2026-11-28T18:29:48.7749706Z PASS: actual_cancel_has_no_report
+2026-11-28T18:29:48.7750536Z 
+2026-11-28T18:29:48.7751555Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7752406Z 
+2026-11-28T18:29:48.7753384Z PASS: native key down
+2026-11-28T18:29:48.7754152Z 
+2026-11-28T18:29:48.7755153Z PASS: native key released
+2026-11-28T18:29:48.7755948Z 
+2026-11-28T18:29:48.7756954Z PASS: one actual named button: Close Audio Studio
+2026-11-28T18:29:48.7757713Z 
+2026-11-28T18:29:48.7759049Z PASS: named control is alive, visible and enabled
+2026-11-28T18:29:48.7759877Z 
+2026-11-28T18:29:48.7760847Z PASS: native key down
+2026-11-28T18:29:48.7761622Z 
+2026-11-28T18:29:48.7762608Z PASS: native key released
+2026-11-28T18:29:48.7763404Z 
+2026-11-28T18:29:48.7764457Z PASS: Close retains the genuine unfinished worker and native owner
+2026-11-28T18:29:48.7765212Z 
+2026-11-28T18:29:48.7766196Z PASS: close_retains_genuine_worker_until_completion
+2026-11-28T18:29:48.7766942Z 
+2026-11-28T18:29:48.7767973Z PASS: one_current_studio_executor_and_late_callback
+2026-11-28T18:29:48.7768729Z 
+2026-11-28T18:29:48.7769728Z PASS: unchanged_audio_source_and_cue_lrc
+2026-11-28T18:29:48.7770468Z 
+2026-11-28T18:29:48.7771457Z PASS: current_owner_cleanup
+2026-11-28T18:29:48.7772260Z 
+2026-11-28T18:29:48.7773244Z PASS: all selected installed module bytes remain exact
+2026-11-28T18:29:48.7774031Z 
+2026-11-28T18:29:48.7775024Z PASS: the selected probe and owned-modal helper remain exact
+2026-11-28T18:29:48.7775804Z 
+2026-11-28T18:29:48.7776836Z PASS: the same real FFmpeg executable remains exact
+2026-11-28T18:29:48.7777604Z 
+2026-11-28T18:29:48.7792089Z {"result": "PASS", "checks": ["current_menu_and_named_controls", "actual_saved_project_and_complete_graph", "invalid_criteria_before_admission", "typed_criteria_exact_intervals", "complete_readonly_report_identity", "minimum_duration_excludes_spans", "actual_cancel_has_no_report", "close_retains_genuine_worker_until_completion", "one_current_studio_executor_and_late_callback", "unchanged_audio_source_and_cue_lrc", "current_owner_cleanup"], "native_key_checks": 118, "native_keyboard_automation": "PASS", "current_completed_graph": "PASS", "explicit_silence_criteria": "PASS", "same_studio_worker": "PASS", "source_identity": {"carr_library.application": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\application.py", "sha256": "1a308976cbb1ec33c0ff53333cac3bd89e547b52845badb10af39f868504b3e5"}, "carr_library.backup_files": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\backup_files.py", "sha256": "9f6c35c983bd98e563e8e3daaee1d2675bad1d678c7897129dba9169b9e4f879"}, "carr_library.native_file_metadata": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\native_file_metadata.py", "sha256": "cabb32f0f8b5a6eb717fba829ffe1e4ab060be59cf12ca911208cf78a79fb4c9"}, "carr_library.ui.desktop_app": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py", "sha256": "6574056df07111f18fb9b41799607fc5cd19c6f5176d21e71f81747903e38014"}, "carr_library.ui.audio_studio": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\audio_studio.py", "sha256": "0de70e4f47f84041949dfabf77cd3e6adc2f220e32612413d229cf1bbc7f77ba"}, "carr_library.ui.operation_progress": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\operation_progress.py", "sha256": "d8ccad0389614f4211c97fa6b48b96bb67889823e393b53737ef86290576cf2c"}, "carr_library.audio.production": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\production.py", "sha256": "84b2138cf8265943d511be695b845af4197fbaaab122e83bb2d6f27801136b67"}, "carr_library.audio.publishing": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\publishing.py", "sha256": "b8e58d35d1936b5049acf8976fe4ff8fa2549fb6ec97efb00cad1543e5183622"}, "carr_library.audio.interchange": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\interchange.py", "sha256": "67fef6a2abff4d5cae2992724db5e158a5c5afe1878dedf7f97bbf38cdb9f02c"}, "carr_library.audio.silence": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\silence.py", "sha256": "688861d3e6ee66c686030e0bffe1c73a2f9f3fd5201a89e87cf40b9bd1c9fe9f"}, "carr_library.audio.models": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\models.py", "sha256": "88d597c9604bc4679f083521604e55215918f5b1e1de162a1fe640c037ff931f"}, "carr_library.audio.jobs": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\jobs.py", "sha256": "9ad9313fddb8b79f021ee5ab85a291c1215c051be58432b2fc613ccf92acae0b"}, "carr_library.audio.managed": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\managed.py", "sha256": "ce79f657b238dae30a683774a44674269a31689591d440c471f900d9d6952045"}, "carr_library.audio.backup": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\backup.py", "sha256": "e8b42c8af2598778e1f846cdfe510b00f9dddde38f7c3a5671bec9eb93acbee5"}, "carr_library.audio.runtime": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\runtime.py", "sha256": "21fed0c421384166fdc47eac47ee393f1cb53e8f037bf15df856b6e0853481a9"}, "carr_library.audio.ffmpeg": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\ffmpeg.py", "sha256": "6166c7891961bd0355188220726e588df83159b16041ce261c662295ad39c16a"}, "carr_library.audio.engines": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\engines.py", "sha256": "4190406003e9b0be89d68f84a3916b58f0aca6d109e03398f25d5acb67d20c19"}, "carr_library.audio.player": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\player.py", "sha256": "6ceeb8285644d17805590b8b703691f4e8b03e00d3c91ed9e808f874e73b40bf"}, "carr_library.audio.capture_process": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\capture_process.py", "sha256": "6cf641160ee4341334a8f0951e96dab5fa623b12eae70262b11b60955fa22ca1"}, "carr_library.audio.capture_types": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\capture_types.py", "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb"}, "carr_library.audio.cleanup": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\cleanup.py", "sha256": "35f76d0157bf5c67756314fd28d95fbfc88b677d419daaec3374245fa3a6768e"}, "carr_library.operations.broker": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\operations\\broker.py", "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb"}, "carr_library.operations.models": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\operations\\models.py", "sha256": "cb711ae7bde38c77fe039678afe1b57b56bd85d653fb982284fbef43f62b2545"}}, "script_identity": {"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_audio_interchange_silence_smoke.py": "217db067f3e6195b63d2361168cf685b0484d7bd1ee26b78a7ebc2c326dca1bc", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_speech_preparation_smoke.py": "3fd8a18c613cc7360a42b3cc17ef59f0d12640564cc0f07c369923a26681d835"}, "ffmpeg_identity": ["D:\\a\\_temp\\carr-pinned-audio\\audio-runtime\\ffmpeg.exe", "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"], "speech_quality": "NOT_RUN", "physical_audio": "NOT_RUN", "native_file_picker": "NOT_RUN", "editor_application_import": "NOT_RUN", "NVDA": "NOT_RUN", "controlled_seams": ["authored constant PCM and enumerated fixture voice", "initial actual saved-project selection", "hold during genuine scan and after genuine completed report"]}
+2026-11-28T18:29:48.7804012Z 
+2026-11-28T18:29:54.3065498Z {"status": "PASS", "proof": "native-audio-interchange", "phase": "after", "head": "ad69fca7dd7393d3a5f7723078ca520149523720", "package_python_files": 387, "package_entries": 458, "selected_files": 23, "source_files": 1097, "dist_info_files": 20, "inventory_sha256": "b5a60f8d5763bd62d57d32495ab6fcc7d6dd97c4b50ea1d218bb3ed9e3f444aa"}
+2026-11-28T18:29:54.3780849Z {"status": "PASS", "native": "audio-interchange", "checks": ["current_menu_and_named_controls", "actual_saved_project_and_complete_graph", "invalid_criteria_before_admission", "typed_criteria_exact_intervals", "complete_readonly_report_identity", "minimum_duration_excludes_spans", "actual_cancel_has_no_report", "close_retains_genuine_worker_until_completion", "one_current_studio_executor_and_late_callback", "unchanged_audio_source_and_cue_lrc", "current_owner_cleanup"], "native_key_checks": 118, "firewall": "NOT_ASSERTED_BY_THIS_COMPONENT_GATE"}
+2026-11-28T18:29:54.4283767Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-28T18:29:54.4284093Z with:
+2026-11-28T18:29:54.4284376Z   name: canonical-audio-interchange-native-ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:29:54.4284709Z   path: carr-library/ci-audio-interchange-components/
+2026-11-28T18:29:54.4292501Z   if-no-files-found: error
+2026-11-28T18:29:54.4292638Z   retention-days: 14
+2026-11-28T18:29:54.4292761Z   compression-level: 6
+2026-11-28T18:29:54.4292876Z   overwrite: false
+2026-11-28T18:29:54.4292994Z   include-hidden-files: false
+2026-11-28T18:29:54.4293126Z   archive: true
+2026-11-28T18:29:54.4293231Z env:
+2026-11-28T18:29:54.4293379Z   CARR_COMPONENT_HEAD: ad69fca7dd7393d3a5f7723078ca520149523720
+2026-11-28T18:29:54.4293562Z   PYTHONUTF8: 1
+2026-11-28T18:29:54.4293679Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T18:29:54.4293823Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T18:29:54.4293959Z   HF_HUB_OFFLINE: 1
+2026-11-28T18:29:54.4294098Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T18:29:54.4294226Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T18:29:54.4294353Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T18:29:54.4294471Z   DO_NOT_TRACK: 1
+2026-11-28T18:29:54.4294622Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:54.4294871Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T18:29:54.4295118Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:54.4295341Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:54.4295558Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T18:29:54.4295775Z   CARR_CI_AUDIO_DIR: D:\a\_temp\carr-pinned-audio\audio-runtime
+2026-11-28T18:29:54.4296004Z   CARR_FFMPEG: D:\a\_temp\carr-pinned-audio\audio-runtime\ffmpeg.exe
+2026-11-28T18:29:54.4296189Z ##[endgroup]
+2026-11-28T18:29:54.5473399Z With the provided path, there will be 7 files uploaded
+2026-11-28T18:29:54.5476532Z Artifact name is valid!
+2026-11-28T18:29:54.5477475Z Root directory input is valid!
+2026-11-28T18:29:54.8826155Z Uploading artifact: canonical-audio-interchange-native-ad69fca7dd7393d3a5f7723078ca520149523720.zip
+2026-11-28T18:29:54.8850102Z Beginning upload of artifact content to blob storage
+2026-11-28T18:29:55.3114132Z Uploaded bytes 171127
+2026-11-28T18:29:55.3678798Z Finished uploading artifact content to blob storage!
+2026-11-28T18:29:55.3680183Z SHA256 digest of uploaded artifact is b406630de9b91d2b81d56f71845b717c5c12e03adc5d235ddc35561c25260e33
+2026-11-28T18:29:55.3680590Z Finalizing artifact upload
+2026-11-28T18:29:55.8603540Z Artifact canonical-audio-interchange-native-ad69fca7dd7393d3a5f7723078ca520149523720 successfully finalized. Artifact ID 15275707099
+2026-11-28T18:29:55.8604195Z Artifact canonical-audio-interchange-native-ad69fca7dd7393d3a5f7723078ca520149523720 has been successfully uploaded! Final size is 171127 bytes. Artifact ID is 15275707099
+2026-11-28T18:29:55.8608819Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163355156/artifacts/15275707099
+2026-11-28T18:29:55.8839245Z Post job cleanup.
+2026-11-28T18:29:55.9960550Z Post job cleanup.
+2026-11-28T18:29:56.1082602Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T18:29:56.1303267Z git version 2.56.1.windows.1
+2026-11-28T18:29:56.1348317Z Temporarily overriding HOME='D:\a\_temp\2aa9b5fd-d4df-481f-aaf5-cf472151f66e' before making global git config changes
+2026-11-28T18:29:56.1349000Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T18:29:56.1358173Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T18:29:56.1602046Z Removing SSH command configuration
+2026-11-28T18:29:56.1610362Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T18:29:56.1845396Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T18:29:56.6103204Z Removing HTTP extra header
+2026-11-28T18:29:56.6111342Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T18:29:56.6329820Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T18:29:57.0040641Z Removing includeIf entries pointing to credentials config files
+2026-11-28T18:29:57.0050051Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T18:29:57.0284672Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T18:29:57.4252444Z Cleaning up orphan processes

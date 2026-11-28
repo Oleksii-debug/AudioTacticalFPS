@@ -255,6 +255,7 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
     wx = env['wx']
     wx.Menu, wx.MenuBar, wx.Dialog, wx.Button = Menu, MenuBar, object, Mock(return_value=Mock())
     wx.ID_ANY, wx.ALL, wx.EVT_MENU, wx.EVT_BUTTON = -1, 1, 'menu', 'button'
+    wx.EVT_WINDOW_DESTROY = 'window-destroy'
     wx.NOT_FOUND = -1
     monkeypatch.setitem(sys.modules, 'wx', wx)
     existing_modules = set(sys.modules)
@@ -308,6 +309,7 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
         value.host, value.layout = Mock(), Mock()
         value.Bind, value.Unbind, value.SetMenuBar = Mock(), Mock(), Mock()
         value.GetMenuBar = lambda: value.menu_bar
+        value.GetId = lambda: 1001
         value._menus()
         keyboard = install_productivity_actions(value)
         current = collect_commands(value.menu_bar)
