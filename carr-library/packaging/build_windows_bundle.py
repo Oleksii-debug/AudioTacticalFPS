@@ -497,7 +497,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                 "SUPPLIED_TRANSCRIPTION_BACKUP.md",
                 "LOCAL_AUDIO_SETUP.md",
                 "DOCUMENT_FORMATS_V3.md",
-                "CURRENT_COMPLETION_20261128.md"):
+                "CURRENT_COMPLETION_20261128.md",
+                "MANAGED_MAINTENANCE.md"):
             shutil.copyfile(regular(HERE.parent / "docs" / name), guide_root / name)
         if spelling is not None:
             (staged / "spelling-component.json").write_bytes(spelling["manifest"])

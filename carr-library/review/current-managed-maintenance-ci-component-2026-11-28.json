@@ -1,0 +1,284 @@
+{
+  "schema": "carr-managed-maintenance-ci-component/1",
+  "status": "CLEAR_SOURCE_ONLY_NOT_RUN",
+  "base": {
+    "commit": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+    "tree": "e6b737f578353acc91bc78819ac9bf0198a508ee"
+  },
+  "source_tree": "ab067bdc2edfe373b11a5d103aafc56daa56d3e6",
+  "files": [
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "before": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+      "after": "b32a60eef7d9950a9a6d2a66d5749677975900ee",
+      "inverse_hunks": 1,
+      "sha256": "ecbd5d7534117e12cba2ebd5444303a9de9efc30a8a142b4f65754fc12fa5e69",
+      "bytes": 5931
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "before": "0a4cc3d9942ae1e8e5cc92d8639dfb062f18981c",
+      "after": "8fe41cfac36aeaaa159dbce17826d406021e0ba3",
+      "inverse_hunks": 9,
+      "sha256": "626ecc4ec9a678467c12a56a11c4f12322491e7d371441d9f5b25f635ba4b827",
+      "bytes": 28391
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "before": "a734c3ba230a2eff537b0c85b601fe5fbc4964ff",
+      "after": "360c933081ddefa7ce42a4ee5d77ce4eb2f0ae7f",
+      "inverse_hunks": 1,
+      "sha256": "367c1183dd102fc06667b0d9dbb82015d5b961b010c18d87c08cedb459d452af",
+      "bytes": 31724
+    }
+  ],
+  "reason": "Wire the fixed V5-to-V6 managed transition into actual source/installed and immutable-A native acceptance while retaining the current verification and packaging profile.",
+  "selection": {
+    "new": [
+      "tests/security/test_descriptor_migration.py",
+      "tests/storage/test_preserved_source_graph.py",
+      "tests/security/test_managed_descriptor_migration.py",
+      "tests/security/test_maintenance_ownership.py",
+      "tests/security/test_managed_maintenance_entry.py",
+      "tests/packaging/test_managed_maintenance_host.py"
+    ],
+    "unchanged_owner_controls": [
+      "tests/ingest/test_writer_guard.py",
+      "tests/operations/test_resources.py",
+      "tests/operations/test_heavy_admission.py"
+    ],
+    "source_modes": [
+      "trusted Linux",
+      "trusted Windows",
+      "managed Windows"
+    ],
+    "installed_modes": [
+      "trusted Linux",
+      "trusted Windows",
+      "independent managed Windows host"
+    ],
+    "native": "Separate current-schema and actual installed-A V5-to-V6 scenarios"
+  },
+  "retained": [
+    "All existing trusted-client source/installed checks and their Linux/Windows matrix remain present.",
+    "All existing managed source selectors, immutable A source, A17/B22 wheel profiles, separately qualified57 semantic profile, pinned compiler/runtime checks and setup boundaries remain present.",
+    "Existing job/step/suite deadlines are not increased. Added portable gates have8-minute bounds; actual descriptor probe has12-minute workflow and660-second owned-operation bounds.",
+    "The actual current-schema native probe remains separately executed and now verifies the explicit external operator CLI, bootstrap digest, package digest and journal recovery contract.",
+    "Full current source-bound wheel and installed namespace are verified before and always after managed gates. Before/after outputs must match except phase.",
+    "All16 existing sealed guides remain in the builder; MANAGED_MAINTENANCE.md is one additive guide. No pyproject, dependency or native setup helper changes."
+  ],
+  "actual_a_contract": {
+    "source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+    "source_b": "Exact PR or push event SHA; bound independently before build and checked after each native probe.",
+    "actual_probe": "carr-library/scripts/windows_managed_descriptor_migration_smoke.py",
+    "probe_blob": "eb6032a0abe113d9ee8532b2b88f40d0dcffc1a0",
+    "source_schema": 5,
+    "target_schema": 6,
+    "criteria": 12,
+    "owned_operation_deadline_seconds": 660,
+    "required_proofs": "Three identical external-host proofs, unchanged full current source/installed/helper inventory, complete A/B wheel receipts and protected fixture cleanup.",
+    "claim_scope": "EXPLICIT_V6_EXTERNAL_HOST; normal installed GUI remains the separate current-schema gate."
+  },
+  "peer": {
+    "tree": "5dc9772f910fe3cbc998549479b03baa45b9f89f",
+    "blob": "b6de4e5fbf0501be02c21cb7638805e382222e94",
+    "reviewer": "voice_reading",
+    "status": "CLEAR_SOURCE_ONLY_NOT_RUN"
+  },
+  "inverse": "current-managed-maintenance-ci-inverse-2026-11-28.json",
+  "execution": "NOT_RUN",
+  "limits": [
+    "No runtime result is inferred from source inspection or historical donor acceptance.",
+    "No production publisher, Authenticode, physical audio, private engine or human NVDA qualification is claimed."
+  ],
+  "resolved_peer_findings": [
+    {
+      "finding": "CARR_MANAGED_EXPECTED_B referenced but unbound",
+      "resolved": "Bind exact PR or push event SHA in job env and require initial checkout equals it before building.",
+      "reviewer": "voice_reading",
+      "prior_tree": "753440d7ad06a1946a6b083984b3f0ca660bb7cf"
+    },
+    {
+      "reviewer": "audio_render",
+      "finding": "The newly added test_resource_cleanup.py selector does not exist in the current source.",
+      "resolved": "Use the actual unchanged test_heavy_admission.py for renderer/document lease-through-cleanup and cancelled-before-launch controls; verify every final selector exists in the composed current source.",
+      "actual_control_blob": "dadbf7a51e5ad40b8f1dafe15c8a35ed365023fd",
+      "superseded_overlay": "f1597a5363bc6c6b54fc2b140dd92af8d1cbb543"
+    }
+  ],
+  "selector_peer": {
+    "tree": "c5bf3ed4979034602e116ff0970a4241559968ff",
+    "blob": "d3ddc0909f0f19e5b1042649a920d1400ce11e37",
+    "reviewer": "voice_reading",
+    "status": "CLEAR_SOURCE_ONLY_NOT_RUN",
+    "supersedes": "The earlier peer's missing selector-existence check; all other reviewed interfaces and limits remain unchanged."
+  },
+  "literal_selector_inventory": [
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "selectors": [
+        {
+          "path": "tests/ui/native_trust_status_smoke.py",
+          "blob": "466bf8cb7876ff72784b42ca919695eef43914df"
+        },
+        {
+          "path": "tests/security/test_anchor_locking.py",
+          "blob": "61e5f14e76c3dc3c1db7b947feb52f84243a3cbf"
+        },
+        {
+          "path": "tests/security/test_canonical_boundary.py",
+          "blob": "48e406c2aab270f81b953a0a543c0cc68af6f921"
+        },
+        {
+          "path": "tests/security/test_controller.py",
+          "blob": "0f639d22177d8ee79eb20fcbefc1f025ed395960"
+        },
+        {
+          "path": "tests/security/test_entitlements.py",
+          "blob": "0868f809da41ebad0f0cbe5f5a853271e1941568"
+        },
+        {
+          "path": "tests/security/test_idle_renewal.py",
+          "blob": "848beca6763df86358e88c844bc1b66a4dca92ca"
+        },
+        {
+          "path": "tests/security/test_independent_review_boundaries.py",
+          "blob": "0b2a6b987947d7c9b43de8af03082cc69c1084e3"
+        },
+        {
+          "path": "tests/security/test_installation.py",
+          "blob": "2e715838fcc1ea5afe24064ba4e986886be567a7"
+        },
+        {
+          "path": "tests/security/test_publication_integrity.py",
+          "blob": "fd9f8885877c39a60ebc27246c26dab145835e12"
+        },
+        {
+          "path": "tests/security/test_refresh.py",
+          "blob": "46b21fa8e6955c08fe7646ae1f4f0bc9cdf4771b"
+        },
+        {
+          "path": "tests/security/test_updates.py",
+          "blob": "82c11347dcafbd650d862a3eaeb4648947b38f96"
+        },
+        {
+          "path": "tests/ui/test_desktop_handlers.py",
+          "blob": "afd47a5d252089b27877451c1f3e74f03429c2c4"
+        },
+        {
+          "path": "tests/security/test_descriptor_migration.py",
+          "blob": "fc213c2a405bbb78c1a4af73b9e7bd6987a173e3"
+        },
+        {
+          "path": "tests/storage/test_preserved_source_graph.py",
+          "blob": "a71ca863d6394a783a332174ea421e1b83e39fd6"
+        },
+        {
+          "path": "tests/security/test_managed_descriptor_migration.py",
+          "blob": "c41a41492f5ff4e5a378a76589509ca159839f35"
+        },
+        {
+          "path": "tests/security/test_maintenance_ownership.py",
+          "blob": "8211bfbe62f32669323674aceb53a83cd073f113"
+        },
+        {
+          "path": "tests/security/test_managed_maintenance_entry.py",
+          "blob": "bbd4959fb611cffad8f03e56e34a7ae575a69fcb"
+        },
+        {
+          "path": "tests/packaging/test_managed_maintenance_host.py",
+          "blob": "1f817540ebd98a4951c8a7e0d9385d5116825758"
+        },
+        {
+          "path": "tests/ingest/test_writer_guard.py",
+          "blob": "25b6e886aaf7007d2e860a32ce41d9da54cc7bad"
+        },
+        {
+          "path": "tests/operations/test_resources.py",
+          "blob": "a975835e8e4f28cbbe997a28be532973b0eae445"
+        },
+        {
+          "path": "tests/operations/test_heavy_admission.py",
+          "blob": "dadbf7a51e5ad40b8f1dafe15c8a35ed365023fd"
+        },
+        {
+          "path": "tests/security/test_windows_vault.py",
+          "blob": "c148d2083befe73821ee2b41f71c1b29ed36ae23"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "selectors": [
+        {
+          "path": "tests/security/test_managed_installation.py",
+          "blob": "d2286bdcfe80f82731ff1d1831adb4b876ea8443"
+        },
+        {
+          "path": "tests/security/test_managed_registration.py",
+          "blob": "1ef87a2afe3f8e20e4d8fb0b8fa34d64b295d622"
+        },
+        {
+          "path": "tests/packaging/test_standard_installer.py",
+          "blob": "c299a1cebc30cd562fc116df6065ec5f94fcf235"
+        },
+        {
+          "path": "tests/packaging/test_managed_launch_boundary.py",
+          "blob": "964388e7360848dc20e339e34ad46c19da13a7e4"
+        },
+        {
+          "path": "tests/packaging/test_managed_update_native_policy.py",
+          "blob": "02f7bca4682a64a2eaa4c9095982a65c6d5ea908"
+        },
+        {
+          "path": "tests/packaging/test_native_checks.py",
+          "blob": "28a3d608ba0ebb02c5d959c65f63ed6370af2221"
+        },
+        {
+          "path": "tests/packaging/test_windows_bundle.py",
+          "blob": "653b209d2c51b36638a7726c0f24bdcdec63af29"
+        },
+        {
+          "path": "tests/packaging/test_local_audio_setup.py",
+          "blob": "c0a32b7eea724a665e4218743fe1e3f0ced1b8da"
+        },
+        {
+          "path": "tests/security/test_descriptor_migration.py",
+          "blob": "fc213c2a405bbb78c1a4af73b9e7bd6987a173e3"
+        },
+        {
+          "path": "tests/storage/test_preserved_source_graph.py",
+          "blob": "a71ca863d6394a783a332174ea421e1b83e39fd6"
+        },
+        {
+          "path": "tests/security/test_managed_descriptor_migration.py",
+          "blob": "c41a41492f5ff4e5a378a76589509ca159839f35"
+        },
+        {
+          "path": "tests/security/test_maintenance_ownership.py",
+          "blob": "8211bfbe62f32669323674aceb53a83cd073f113"
+        },
+        {
+          "path": "tests/security/test_managed_maintenance_entry.py",
+          "blob": "bbd4959fb611cffad8f03e56e34a7ae575a69fcb"
+        },
+        {
+          "path": "tests/packaging/test_managed_maintenance_host.py",
+          "blob": "1f817540ebd98a4951c8a7e0d9385d5116825758"
+        },
+        {
+          "path": "tests/ingest/test_writer_guard.py",
+          "blob": "25b6e886aaf7007d2e860a32ce41d9da54cc7bad"
+        },
+        {
+          "path": "tests/operations/test_resources.py",
+          "blob": "a975835e8e4f28cbbe997a28be532973b0eae445"
+        },
+        {
+          "path": "tests/operations/test_heavy_admission.py",
+          "blob": "dadbf7a51e5ad40b8f1dafe15c8a35ed365023fd"
+        }
+      ]
+    }
+  ]
+}

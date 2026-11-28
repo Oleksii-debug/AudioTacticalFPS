@@ -44,3 +44,36 @@ def historical_backup(folder):
 def create_historical_backup(app, destination, **kwargs):
     create_backup(app, destination, **kwargs)
     return historical_backup(destination)
+
+
+def released_v5_snapshot(folder, manifest):
+    """Author a released-layout test snapshot; never downgrade a live library.
+
+    The input is the actual completed backup's private database copy. V6 adds
+    only a derived index; dropping exactly that index restores the released V5
+    signature, which the existing full validator must accept before resealing.
+    """
+    from contextlib import closing
+    from hashlib import file_digest
+    from carr_library.storage.revisions import Storage
+    from carr_library.storage.schema_identity import expected_schema_fingerprint
+
+    folder = Path(folder)
+    if manifest['schema_version'] in (3, 4, 5):
+        return  # An already released layout is left byte-exact.
+    assert manifest['schema_version'] == 6
+    path = folder / manifest['database']['filename']
+    assert path == folder / 'library.sqlite'
+    with closing(Storage(path, schema_version=6, require_existing_schema=True)) as storage:
+        storage.check()
+        with storage.transaction():
+            storage.db.execute('DROP INDEX page_descriptor_inventory')
+            storage.db.execute('PRAGMA user_version=5')
+            storage.schema_version = 5
+            storage._check()
+    with path.open('rb') as stream:
+        checksum = file_digest(stream, 'sha256').hexdigest()
+    manifest['schema_version'] = 5
+    manifest['schema_fingerprint'] = expected_schema_fingerprint(5)
+    manifest['database'].update(size_bytes=path.stat().st_size, sha256=checksum)
+

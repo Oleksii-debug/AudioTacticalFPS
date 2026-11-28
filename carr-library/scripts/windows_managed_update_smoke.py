@@ -8,7 +8,6 @@ Python, backup and rollback are real; this does not claim NVDA acceptance.
 from __future__ import annotations
 
 import argparse
-from contextlib import nullcontext
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import importlib.util
@@ -26,8 +25,9 @@ from carr_library.application import LibraryApp
 from carr_library.library_backup import restore_backup, verify_backup
 from carr_library.security._files import TrustError, json_bytes, json_value, read_bytes
 from carr_library.security.anchors import Anchor, WindowsVaultAnchor
-from carr_library.security.managed_installation import ManagedUpdateTransaction, WindowsManagedSetupAdapter
-from carr_library.security.updates import LocalRepositoryClient, UpdatePolicy
+from carr_library.security.managed_installation import WindowsManagedSetupAdapter
+from carr_library.security import maintenance as maintenance_entry
+from carr_library.security.updates import UpdatePolicy
 from carr_library.storage.revisions import SCHEMAS
 from carr_library.audio.capture_types import AudioCleanupPending
 
@@ -162,21 +162,76 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
     old_inventory = maintenance.inventory(root / 'app')
     repository = work / 'synthetic signed repository'
     policy = _repository(repository, target / target_report['target'], target_report)
-    client = LocalRepositoryClient(work / 'verified target cache', policy)
-    reviewed = client.check(repository, 'managed-update.zip')
-    package = client.download(repository, 'managed-update.zip', reviewed_sha256=reviewed.sha256)
+    bootstrap_file = work / 'reviewed publisher root.json'
+    bootstrap_file.write_bytes(policy.bootstrap)
+    bootstrap_digest = policy.bootstrap_sha256
+    cache = work / 'verified target cache'
+    reviewed_digest = target_report['sha256']
+    external_host = HERE.parent / 'packaging/windows_installer/managed_update.py'
     token = uuid.uuid4().hex
     profile = 'native-managed-' + token
     anchor = WindowsVaultAnchor('carr/provider/' + profile + '/' + token,
         sha256(str(root).encode('utf-8')).hexdigest(), product=policy.product, profile_id=profile)
     provisioned = finished = False
+    external_proofs = []
+
+    def arguments(action, *, bootstrap_sha256=bootstrap_digest,
+                  package_sha256=reviewed_digest):
+        values = [action, '--program', str(root), '--data', str(app.root),
+                  '--recovery', str(work / 'update recovery'),
+                  '--repository', str(repository), '--bootstrap', str(bootstrap_file),
+                  '--bootstrap-sha256', bootstrap_sha256,
+                  '--product', policy.product, '--channel', policy.channel,
+                  '--current-build', str(policy.current_build),
+                  '--cache', str(cache), '--target', 'managed-update.zip',
+                  '--anchor-profile', profile, '--anchor-reference', anchor.reference]
+        if action == 'apply':
+            values.extend(('--package-sha256', package_sha256))
+        return values
+
+    def external(action, label, *, expected_failure=None, **changes):
+        log = report / (label + '.log')
+        standard.owned_process(
+            [sys.executable, '-I', '-B', '-X', 'utf8', external_host,
+             *arguments(action, **changes)], cwd=work, log=log,
+            timeout=1800 if expected_failure is None else 120,
+            success=expected_failure is None)
+        raw = read_bytes(log, 2 * 1024 * 1024).decode('utf-8')
+        if expected_failure is not None:
+            if expected_failure not in raw:
+                raise RuntimeError('The public maintenance refusal had another cause: ' + label)
+            return None
+        records = [json.loads(line) for line in raw.splitlines()
+                   if line.startswith('{') and line.endswith('}')]
+        results = [item for item in records
+                   if item.get('schema') == 'carr-managed-maintenance/1']
+        proofs = [item for item in records
+                  if item.get('schema') == 'carr-maintenance-host-proof/1']
+        if (len(results) != 1 or len(proofs) != 1
+                or results[0].get('operation') != action
+                or results[0].get('bootstrap_sha256') != bootstrap_digest
+                or results[0].get('source_kind') != 'local'
+                or results[0].get('target') != 'managed-update.zip'
+                or proofs[0].get('source_and_installed_unchanged') is not True
+                or type(proofs[0].get('package_files')) is not int
+                or proofs[0]['package_files'] <= 0
+                or not re.fullmatch('[0-9a-f]{64}', proofs[0].get('host_sha256', ''))):
+            raise RuntimeError('The public maintenance entry did not prove its exact external host.')
+        external_proofs.append(proofs[0])
+        return results[0]
+
     try:
         # Explicitly provision only this random, temporary native test identity.
         anchor.vault.put(anchor.vault_reference, anchor.vault_binding,
                          anchor.encode(Anchor(1, record_a['setup_sha256'], int(time.time()))))
         provisioned = True
-        transaction = ManagedUpdateTransaction(app, root, work / 'update recovery',
-            policy, anchor, native, idle_lease=nullcontext)
+        external('apply', 'bootstrap-digest-refusal',
+                 bootstrap_sha256='0' * 64, expected_failure='Bootstrap trust')
+        external('apply', 'package-digest-refusal',
+                 package_sha256='0' * 64, expected_failure='changed after review')
+        if (read_bytes(root / maintenance.MARKER, 8192) != old_marker
+                or anchor.load().sequence != 1):
+            raise RuntimeError('A public review refusal changed the current installation.')
         python_a = root / 'app/.venv/Scripts/python.exe'
         ready, release = work / 'held-A-ready', work / 'held-A-release'
         try:
@@ -188,13 +243,8 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
             raise
         try:
             standard.wait_ready(ready, child)
-            try:
-                transaction.apply(package)
-            except RuntimeError as error:
-                if 'Close Resonance' not in str(error):
-                    raise
-            else:
-                raise RuntimeError('A live installed A application did not block the update.')
+            external('apply', 'running-application-refusal',
+                     expected_failure='Close Resonance')
             if child.poll() is not None or read_bytes(root / maintenance.MARKER, 8192) != old_marker:
                 raise RuntimeError('Refused update changed or stopped the running A installation.')
         finally:
@@ -213,15 +263,27 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
             return False
 
         native.health = reject_after_real_health
+        actual_adapter_factory = maintenance_entry.WindowsManagedSetupAdapter
+
+        def selected_native(owner):
+            if owner is not maintenance:
+                raise RuntimeError('The public entry selected another maintenance owner.')
+            return native
+
+        maintenance_entry.WindowsManagedSetupAdapter = selected_native
         try:
             try:
-                transaction.apply(package)
+                # The real public parser, signed client, idle owners and current
+                # transaction run in this external host. Only the already-real
+                # native health result is refused to exercise complete rollback.
+                maintenance_entry.main(arguments('apply'), maintenance=maintenance)
             except TrustError as error:
                 if 'complete health check' not in str(error):
                     raise
             else:
                 raise RuntimeError('The intentional post-B health refusal did not trigger recovery.')
         finally:
+            maintenance_entry.WindowsManagedSetupAdapter = actual_adapter_factory
             native.health = actual_health
         if (read_bytes(root / maintenance.MARKER, 8192) != old_marker
                 or read_bytes(root / maintenance.OWNER, maintenance.MAX_MANIFEST) != old_owner
@@ -233,10 +295,21 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
         _check_source(app, workspace)
         standard.owned_process([root / 'app/ResearchLibrary.exe', '--check-installation'],
             cwd=work, log=report / 'restored-A-native-check.log', timeout=300)
+        recovered = external('recover', 'public-recovery-after-rollback')
+        if recovered['status'] != 'rolled-back':
+            raise RuntimeError('The public recovery entry did not preserve the actual rollback.')
         print('MANAGED_STAGE commit-real-B', flush=True)
-        accepted = transaction.apply(package)
+        accepted = external('apply', 'public-commit-real-B')
         if accepted['status'] != 'complete' or anchor.load().sequence != 2:
             raise RuntimeError('The actual managed update did not commit its protected state.')
+        if (accepted.get('reviewed_package_sha256') != reviewed_digest
+                or accepted.get('data_retargeted') is not False):
+            raise RuntimeError('The public entry lost the reviewed package or data-root binding.')
+        recovered = external('recover', 'public-recovery-after-commit')
+        if recovered['status'] != 'complete' or anchor.load().sequence != 2:
+            raise RuntimeError('The public recovery entry did not preserve the committed B installation.')
+        if len(external_proofs) != 3 or len({p['host_sha256'] for p in external_proofs}) != 1:
+            raise RuntimeError('The public maintenance operations did not use one unchanged external host.')
         previous = Path(accepted['previous'])
         if (maintenance.inventory(previous / 'app') != old_inventory
                 or read_bytes(previous / maintenance.OWNER, maintenance.MAX_MANIFEST) != old_owner
@@ -274,6 +347,11 @@ def probe(setup_a, evidence_a, prepared_b, source_a, source_b, work, report):
             actual_inno='PASS', actual_windows_registration='PASS', actual_windows_vault='PASS',
             live_app_exclusion='PASS', full_wrapper_rollback='PASS', actual_backup_restore='PASS',
             update='PASS', repair='PASS', uninstall='PASS', user_source_preserved='PASS',
+            external_maintenance_cli='PASS', external_host_identity='PASS',
+            bootstrap_digest_refusal='PASS', package_digest_refusal='PASS',
+            public_recovery='PASS', external_host_proofs=external_proofs,
+            activation_entry_scope='EXTERNAL_OPERATOR_HOST',
+            normal_installed_activation_ui='NOT_EXPOSED',
             production_publisher='NOT_CONFIGURED', authenticode='NOT_CLAIMED', nvda='NOT_RUN')
         (report / 'managed-update.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n',
                                                   encoding='utf-8')

@@ -1,0 +1,187 @@
+{
+  "schema": "carr-source-component-review/1",
+  "component": "current managed V5-to-V6 transaction and held-owner borrowing",
+  "date": "2026-11-28",
+  "base_commit": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+  "base_tree": "e6b737f578353acc91bc78819ac9bf0198a508ee",
+  "source_test_tree": "c68b29322e75ebf9cb7d9212c2d64f28671cf26a",
+  "status": "SOURCE_ONLY",
+  "runtime": "NOT_RUN",
+  "donor": {
+    "commit": "910bff9d5f8b5804056c3211605fa499cc510748",
+    "scope": "Only the fixed v2 managed transaction and private native-owner borrowing plus two portable test modules. No donor policies, remote client, GUI activation, Storage rewrite, or builder changes."
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "preimage": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "postimage": "8096b5fec42742a0fcbf374bc0c649229633b712",
+      "bytes": 24135,
+      "sha256": "e0c337c165c4e84a6891b61729dd5ec05b7e14b9cf852d3cf940e5cb42243fde",
+      "donor": "93a5efb8037fcadc3cf644a1b1a2ddf289652166",
+      "planned_cases": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "preimage": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "postimage": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "bytes": 6676,
+      "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692",
+      "donor": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "planned_cases": null
+    },
+    {
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "preimage": "65131da37888860f9027c48dac752da32c8c21e4",
+      "postimage": "b241b29066e76d1d05c0ca54776141b8dec5194e",
+      "bytes": 32655,
+      "sha256": "8c9206927acd11faeda7fa47493eed998b8e3916c8087e76806c4a0d18283390",
+      "donor": "b241b29066e76d1d05c0ca54776141b8dec5194e",
+      "planned_cases": null
+    },
+    {
+      "path": "carr-library/tests/security/test_managed_descriptor_migration.py",
+      "preimage": null,
+      "postimage": "c41a41492f5ff4e5a378a76589509ca159839f35",
+      "bytes": 31896,
+      "sha256": "e28d41db1eb7c850f74d4936172974121cd5b7b424d7b9d1df2c23a0f01bab94",
+      "donor": "edeffac5da965d1e49ffc835d767ef85b8f2d0cd",
+      "planned_cases": 34
+    },
+    {
+      "path": "carr-library/tests/security/test_maintenance_ownership.py",
+      "preimage": null,
+      "postimage": "8211bfbe62f32669323674aceb53a83cd073f113",
+      "bytes": 11090,
+      "sha256": "7f2e00ef519f257aa64043edd3851eb1ce34308b24338b96608bf86a8f9c8068",
+      "donor": "faad52bf6d268e981a801983a31f2adb96b0ee15",
+      "planned_cases": 14
+    }
+  ],
+  "mechanical_preservation": {
+    "resource_lease_class_byte_exact": true,
+    "resource_active_and_admission_tail_byte_exact": true,
+    "ingest_session_tail_byte_exact": true,
+    "setup_adapter_byte_exact": true
+  },
+  "inverse": {
+    "path": "carr-library/review/current-managed-descriptor-transaction-inverse-2026-11-28.json",
+    "all_three_whole_file_inverses_exact": true,
+    "source_hunks": {
+      "broker": 5,
+      "writer": 5,
+      "transaction": 10
+    },
+    "added_tests_removed_to_recover_base": true
+  },
+  "behavior": [
+    "Private borrowing is limited to a newly held native owner in the same thread and PID. Both named root and actual retained native descriptor identities must still match; permission alone never grants entry.",
+    "Ordinary writer/admission nesting remains nonreentrant. Nested full snapshots borrow while the outer owner stays held; other threads and owned child processes must acquire the real native locks.",
+    "Only the exact v5-to-v6-page-descriptor selection with a V6 target admits version2. Version1 defaults and protocol fields remain; version1 recovery cannot be reinterpreted as migration.",
+    "The existing complete backup is created with explicit source_schema_version=5. Its verified manifest, exact V5 fingerprint, typed full logical-catalog proof and native root/database/original identities bind the fixed plan.",
+    "Nonterminal graph owners stay held across program activation, index migration, health and anchor boundaries. The zero-argument whole-graph checker accepts no caller callback; final callback guards precede graph verification.",
+    "Before the protected anchor commits, inverse is allowed only after archive, current observed schema, native bindings and the entire current data graph match the recorded V5 snapshot. It removes only the current fixed derived index.",
+    "After the protected anchor commits, errors never authorize inverse. Recovery may finish the already selected B side while preserving current data; incompatible state is refused with program/data retained.",
+    "Completed/rolled-back v2 receipts still verify archive, protected anchor, current exact schema and matching program. They allow legitimate later user data edits rather than comparing that terminal live data to the old snapshot."
+  ],
+  "test_plan": {
+    "portable": [
+      {
+        "file": "tests/security/test_managed_descriptor_migration.py",
+        "functions": 20,
+        "cases": 34,
+        "skip_xfail": 0
+      },
+      {
+        "file": "tests/security/test_maintenance_ownership.py",
+        "functions": 8,
+        "cases": 14,
+        "skip_xfail": 0
+      }
+    ],
+    "planned_total": 48,
+    "execution": "NOT_RUN",
+    "preserved_old_suites": [
+      {
+        "path": "tests/security/test_managed_installation.py",
+        "blob": "d2286bdcfe80f82731ff1d1831adb4b876ea8443"
+      },
+      {
+        "path": "tests/ingest/test_writer_guard.py",
+        "blob": "25b6e886aaf7007d2e860a32ce41d9da54cc7bad"
+      },
+      {
+        "path": "tests/operations/test_resources.py",
+        "blob": "a975835e8e4f28cbbe997a28be532973b0eae445"
+      }
+    ],
+    "real_controls": [
+      "Actual full backup and passive V5 restoration; exact native lock contention from other thread and owned child.",
+      "Six persisted os._exit(73) crash boundaries around index, reversal and protected anchor.",
+      "Actual selected SQLite CREATE INDEX page_descriptor_inventory with cache1/spill, nonempty hot rollback journal, read-only SQLITE_READONLY_ROLLBACK counterfactual and actual owned recovery.",
+      "Cancellation, health failure, RuntimeError/KeyboardInterrupt/SystemExit, inverse refusal, foreign native identity, hardlinked journal, changed complete graph, protected anchor drift and later legitimate user edits."
+    ],
+    "adaptations": [
+      "Only current absent close_search calls removed; actual current reads own and close their connections.",
+      "Current index name and actual selected SQLite connection replace the donor-only migration-cache hook.",
+      "Child options preserve current_build as an int, converting only Path values.",
+      "The explicit local operator parser replaces unavailable configuration/GUI arguments. No GUI migration authority is added."
+    ],
+    "unchanged_waits": {
+      "maintenance_admission_seconds": 5,
+      "owned_child_seconds": 12,
+      "crash_child_seconds": 30,
+      "thread_wait_seconds": 5,
+      "fixture_many_import_seconds": 60
+    },
+    "no_skips_or_xfails": true
+  },
+  "dependencies": [
+    {
+      "component": "descriptor leaf/preserved V5 backup/App binding/helper",
+      "tree": "d528c61f86cb0bc277f936c80123d5176881ac35",
+      "pins": [
+        "ac5c06ee3c9e34863b972810c3b89ec7051079ec",
+        "2ea68ce84bea938b4630f07c76f39396231b94d7",
+        "b700de3627343fb2ce7e16c95a4edb9e4dc96308",
+        "c32cff4153ac898def5c232adc110fcab8ad29de"
+      ]
+    },
+    {
+      "component": "external local operator entry/shared test helpers",
+      "tree": "9eebabeff67430a06e26106c1910005e78a58382",
+      "pins": [
+        "73f00c06979983bafe3d63c4e4c23d3485cd38b2",
+        "bbd4959fb611cffad8f03e56e34a7ae575a69fcb"
+      ]
+    }
+  ],
+  "independent_reviews": [
+    {
+      "scope": "native-owner borrowing plus14 portable fixture/API cases",
+      "reviewer": "voice_reading",
+      "verdict": "CLEAR",
+      "tree": "e54614367d7d100a7986eddb43970075453e7a36",
+      "blob": "8836de88426e2168fba76d472256376d9a4d0563"
+    },
+    {
+      "scope": "34 transaction fixture/API cases",
+      "reviewer": "locate_project",
+      "verdict": "CLEAR",
+      "tree": "a9975d4bc5f9bec63c650bfcb86834aa34bf2fa7",
+      "blob": "4a3aaadb4493e12ecea1a16aad1fa92a749e4a4a"
+    },
+    {
+      "scope": "production version2 transaction",
+      "reviewer": "root",
+      "verdict": "PENDING",
+      "tree": null,
+      "blob": null
+    }
+  ],
+  "limitations": [
+    "All additions are source-reviewed only; current Linux/Windows source and isolated-installed gates still must execute them.",
+    "Actual immutable installed-A to installed-B migration and installer rollback belong to the separate Windows probe, not these portable fixtures.",
+    "No existing product branch, ref, CI limit, native assertion or required gate was changed by this component."
+  ]
+}

@@ -1,0 +1,273 @@
+{
+  "schema": "carr-exact-source-inverse/1",
+  "base_head": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+  "base_tree": "e6b737f578353acc91bc78819ac9bf0198a508ee",
+  "component_tree": "9b18ccb9985bc0ebde5a71cd3b0412cf131e9f8b",
+  "encoding": "UTF-8",
+  "line_indices": "zero-based; apply literal inverse hunks in descending after_start order",
+  "entries": [
+    {
+      "path": "carr-library/src/carr_library/security/maintenance.py",
+      "before_blob": null,
+      "after_blob": "73f00c06979983bafe3d63c4e4c23d3485cd38b2",
+      "operation": "remove exact newly added file",
+      "after_sha256": "012eae667ec887066b877c9457d718171359fd0cca555b438749e461d81fbdf1"
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/managed_update.py",
+      "before_blob": null,
+      "after_blob": "b71c682369983c307b458ae43c0b04051b8b2181",
+      "operation": "remove exact newly added file",
+      "after_sha256": "e6701caf84078ec55a62aeb59a44c14f9178153175de0de152261821aa4ccd6a"
+    },
+    {
+      "path": "carr-library/tests/security/test_managed_maintenance_entry.py",
+      "before_blob": null,
+      "after_blob": "bbd4959fb611cffad8f03e56e34a7ae575a69fcb",
+      "operation": "remove exact newly added file",
+      "after_sha256": "994c5f1823c777c88557abf27171f7755253f8378fff076fbdc4d80fdac84999"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_managed_maintenance_host.py",
+      "before_blob": null,
+      "after_blob": "1f817540ebd98a4951c8a7e0d9385d5116825758",
+      "operation": "remove exact newly added file",
+      "after_sha256": "220b8999017f1f1700a4f169c4dacc6a2b9a50d64814f3bd089275b7459f164f"
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "before_blob": "76f89c293248411365cfa468011db10d9822502f",
+      "after_blob": "eb2d2d655597f2f3e6b855f9e0a13954df480ee5",
+      "inverse_hunks": [
+        {
+          "before_start": 10,
+          "after_start": 10,
+          "deleted": [
+            "from contextlib import nullcontext"
+          ],
+          "added": []
+        },
+        {
+          "before_start": 28,
+          "after_start": 27,
+          "deleted": [
+            "from carr_library.security.managed_installation import ManagedUpdateTransaction, WindowsManagedSetupAdapter",
+            "from carr_library.security.updates import LocalRepositoryClient, UpdatePolicy"
+          ],
+          "added": [
+            "from carr_library.security.managed_installation import WindowsManagedSetupAdapter",
+            "from carr_library.security import maintenance as maintenance_entry",
+            "from carr_library.security.updates import UpdatePolicy"
+          ]
+        },
+        {
+          "before_start": 164,
+          "after_start": 164,
+          "deleted": [
+            "    client = LocalRepositoryClient(work / 'verified target cache', policy)",
+            "    reviewed = client.check(repository, 'managed-update.zip')",
+            "    package = client.download(repository, 'managed-update.zip', reviewed_sha256=reviewed.sha256)"
+          ],
+          "added": [
+            "    bootstrap_file = work / 'reviewed publisher root.json'",
+            "    bootstrap_file.write_bytes(policy.bootstrap)",
+            "    bootstrap_digest = policy.bootstrap_sha256",
+            "    cache = work / 'verified target cache'",
+            "    reviewed_digest = target_report['sha256']",
+            "    external_host = HERE.parent / 'packaging/windows_installer/managed_update.py'"
+          ]
+        },
+        {
+          "before_start": 172,
+          "after_start": 175,
+          "deleted": [],
+          "added": [
+            "    external_proofs = []",
+            "",
+            "    def arguments(action, *, bootstrap_sha256=bootstrap_digest,",
+            "                  package_sha256=reviewed_digest):",
+            "        values = [action, '--program', str(root), '--data', str(app.root),",
+            "                  '--recovery', str(work / 'update recovery'),",
+            "                  '--repository', str(repository), '--bootstrap', str(bootstrap_file),",
+            "                  '--bootstrap-sha256', bootstrap_sha256,",
+            "                  '--product', policy.product, '--channel', policy.channel,",
+            "                  '--current-build', str(policy.current_build),",
+            "                  '--cache', str(cache), '--target', 'managed-update.zip',",
+            "                  '--anchor-profile', profile, '--anchor-reference', anchor.reference]",
+            "        if action == 'apply':",
+            "            values.extend(('--package-sha256', package_sha256))",
+            "        return values",
+            "",
+            "    def external(action, label, *, expected_failure=None, **changes):",
+            "        log = report / (label + '.log')",
+            "        standard.owned_process(",
+            "            [sys.executable, '-I', '-B', '-X', 'utf8', external_host,",
+            "             *arguments(action, **changes)], cwd=work, log=log,",
+            "            timeout=1800 if expected_failure is None else 120,",
+            "            success=expected_failure is None)",
+            "        raw = read_bytes(log, 2 * 1024 * 1024).decode('utf-8')",
+            "        if expected_failure is not None:",
+            "            if expected_failure not in raw:",
+            "                raise RuntimeError('The public maintenance refusal had another cause: ' + label)",
+            "            return None",
+            "        records = [json.loads(line) for line in raw.splitlines()",
+            "                   if line.startswith('{') and line.endswith('}')]",
+            "        results = [item for item in records",
+            "                   if item.get('schema') == 'carr-managed-maintenance/1']",
+            "        proofs = [item for item in records",
+            "                  if item.get('schema') == 'carr-maintenance-host-proof/1']",
+            "        if (len(results) != 1 or len(proofs) != 1",
+            "                or results[0].get('operation') != action",
+            "                or results[0].get('bootstrap_sha256') != bootstrap_digest",
+            "                or results[0].get('source_kind') != 'local'",
+            "                or results[0].get('target') != 'managed-update.zip'",
+            "                or proofs[0].get('source_and_installed_unchanged') is not True",
+            "                or type(proofs[0].get('package_files')) is not int",
+            "                or proofs[0]['package_files'] <= 0",
+            "                or not re.fullmatch('[0-9a-f]{64}', proofs[0].get('host_sha256', ''))):",
+            "            raise RuntimeError('The public maintenance entry did not prove its exact external host.')",
+            "        external_proofs.append(proofs[0])",
+            "        return results[0]",
+            ""
+          ]
+        },
+        {
+          "before_start": 177,
+          "after_start": 227,
+          "deleted": [
+            "        transaction = ManagedUpdateTransaction(app, root, work / 'update recovery',",
+            "            policy, anchor, native, idle_lease=nullcontext)"
+          ],
+          "added": [
+            "        external('apply', 'bootstrap-digest-refusal',",
+            "                 bootstrap_sha256='0' * 64, expected_failure='Bootstrap trust')",
+            "        external('apply', 'package-digest-refusal',",
+            "                 package_sha256='0' * 64, expected_failure='changed after review')",
+            "        if (read_bytes(root / maintenance.MARKER, 8192) != old_marker",
+            "                or anchor.load().sequence != 1):",
+            "            raise RuntimeError('A public review refusal changed the current installation.')"
+          ]
+        },
+        {
+          "before_start": 190,
+          "after_start": 245,
+          "deleted": [
+            "            try:",
+            "                transaction.apply(package)",
+            "            except RuntimeError as error:",
+            "                if 'Close Resonance' not in str(error):",
+            "                    raise",
+            "            else:",
+            "                raise RuntimeError('A live installed A application did not block the update.')"
+          ],
+          "added": [
+            "            external('apply', 'running-application-refusal',",
+            "                     expected_failure='Close Resonance')"
+          ]
+        },
+        {
+          "before_start": 215,
+          "after_start": 265,
+          "deleted": [],
+          "added": [
+            "        actual_adapter_factory = maintenance_entry.WindowsManagedSetupAdapter",
+            "",
+            "        def selected_native(owner):",
+            "            if owner is not maintenance:",
+            "                raise RuntimeError('The public entry selected another maintenance owner.')",
+            "            return native",
+            "",
+            "        maintenance_entry.WindowsManagedSetupAdapter = selected_native"
+          ]
+        },
+        {
+          "before_start": 217,
+          "after_start": 275,
+          "deleted": [
+            "                transaction.apply(package)"
+          ],
+          "added": [
+            "                # The real public parser, signed client, idle owners and current",
+            "                # transaction run in this external host. Only the already-real",
+            "                # native health result is refused to exercise complete rollback.",
+            "                maintenance_entry.main(arguments('apply'), maintenance=maintenance)"
+          ]
+        },
+        {
+          "before_start": 224,
+          "after_start": 285,
+          "deleted": [],
+          "added": [
+            "            maintenance_entry.WindowsManagedSetupAdapter = actual_adapter_factory"
+          ]
+        },
+        {
+          "before_start": 235,
+          "after_start": 297,
+          "deleted": [],
+          "added": [
+            "        recovered = external('recover', 'public-recovery-after-rollback')",
+            "        if recovered['status'] != 'rolled-back':",
+            "            raise RuntimeError('The public recovery entry did not preserve the actual rollback.')"
+          ]
+        },
+        {
+          "before_start": 236,
+          "after_start": 301,
+          "deleted": [
+            "        accepted = transaction.apply(package)"
+          ],
+          "added": [
+            "        accepted = external('apply', 'public-commit-real-B')"
+          ]
+        },
+        {
+          "before_start": 239,
+          "after_start": 304,
+          "deleted": [],
+          "added": [
+            "        if (accepted.get('reviewed_package_sha256') != reviewed_digest",
+            "                or accepted.get('data_retargeted') is not False):",
+            "            raise RuntimeError('The public entry lost the reviewed package or data-root binding.')",
+            "        recovered = external('recover', 'public-recovery-after-commit')",
+            "        if recovered['status'] != 'complete' or anchor.load().sequence != 2:",
+            "            raise RuntimeError('The public recovery entry did not preserve the committed B installation.')",
+            "        if len(external_proofs) != 3 or len({p['host_sha256'] for p in external_proofs}) != 1:",
+            "            raise RuntimeError('The public maintenance operations did not use one unchanged external host.')"
+          ]
+        },
+        {
+          "before_start": 276,
+          "after_start": 349,
+          "deleted": [],
+          "added": [
+            "            external_maintenance_cli='PASS', external_host_identity='PASS',",
+            "            bootstrap_digest_refusal='PASS', package_digest_refusal='PASS',",
+            "            public_recovery='PASS', external_host_proofs=external_proofs,",
+            "            activation_entry_scope='EXTERNAL_OPERATOR_HOST',",
+            "            normal_installed_activation_ui='NOT_EXPOSED',"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_descriptor_migration_smoke.py",
+      "before_blob": null,
+      "after_blob": "eb6032a0abe113d9ee8532b2b88f40d0dcffc1a0",
+      "operation": "remove exact newly added file",
+      "after_sha256": "a6ad4f57bc45e27cf390a1a2ff6af749466d3819036032905bd4d70ecee7a72f"
+    },
+    {
+      "path": "carr-library/docs/MANAGED_MAINTENANCE.md",
+      "before_blob": null,
+      "after_blob": "834ec2cb4b9b365544a4fb916c1be3b23c745e71",
+      "operation": "remove exact newly added file",
+      "after_sha256": "c9d5e3b5b12d9e35af23a69342636c3476c5e8bcbb6bb04a6898270573c09d86"
+    }
+  ],
+  "validation": {
+    "existing_probe_inverse_recovers_complete_preimage": true,
+    "new_files_absent_in_base": true,
+    "scope": "No reference, commit or workflow dispatch changes."
+  }
+}

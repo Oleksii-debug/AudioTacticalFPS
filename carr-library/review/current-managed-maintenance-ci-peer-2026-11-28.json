@@ -1,0 +1,95 @@
+{
+  "schema": "carr-bounded-independent-peer/1",
+  "date": "2026-11-28",
+  "reviewer": "/root/voice_reading",
+  "status": "CLEAR_SOURCE_ONLY_NOT_RUN",
+  "base": {
+    "head": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+    "tree": "e6b737f578353acc91bc78819ac9bf0198a508ee"
+  },
+  "component_tree": "471452d3c225b9e290de39c03f0692b86fcddcfa",
+  "reviewed": [
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "blob": "6cd7678ac08f06ecaf7fabbe5fa51fa54c1640d8",
+      "sha256": "c42076dcfeef09c83372e80df19d22893b6e8b47cb930091dc19cb398459d887",
+      "bytes": 28392,
+      "preimage": "0a4cc3d9942ae1e8e5cc92d8639dfb062f18981c"
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "blob": "4f67459e4916b4ac4e77a8ba0261dab99736f593",
+      "sha256": "eecbc10014fb88da5e7bbab6e5c60ba1f1680b5de9d6d97035493e6b746f504d",
+      "bytes": 5932,
+      "preimage": "4c95aa64c626ffb7ea5588446284ab50b41c3e07"
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "blob": "360c933081ddefa7ce42a4ee5d77ce4eb2f0ae7f",
+      "sha256": "367c1183dd102fc06667b0d9dbb82015d5b961b010c18d87c08cedb459d452af",
+      "bytes": 31724,
+      "preimage": "a734c3ba230a2eff537b0c85b601fe5fbc4964ff"
+    }
+  ],
+  "finding_and_correction": {
+    "rejected_tree": "753440d7ad06a1946a6b083984b3f0ca660bb7cf",
+    "issue": "The native finally blocks compared HEAD to an undefined CARR_MANAGED_EXPECTED_B environment variable.",
+    "successor": "The job now binds that variable directly to the exact PR/push event SHA and refuses initial sourceB mismatch before building. The exact two-hunk delta leaves the other candidate bytes unchanged."
+  },
+  "findings": [
+    "All prior trust selectors and native Windows controls remain, with one additive nine-selector source-and-isolated-installed contract gate under the current offline ci_check policy.",
+    "Managed source adds exactly the six new suites to the original eight; its separate installed gate covers the same nine suites as trust. No old selector or deadline was removed or increased.",
+    "A remains fixed to commit665acf2c1fdb5a30a05ef31c482eb02dcaf1e141. Both exact checkout identities and the current A17/B22 wheel profiles are retained through the existing source-wheel/setup construction.",
+    "The current installed B wheel is bound before test/native execution using verify_current_install6392a8d4 and the existing complete source-wheel, required Python and installed RECORD policies. The after check runs whenever that independent before step succeeded, including a later test or native failure, and requires equality after removing only phase.",
+    "The current-schema native probe invocation matches eb2d2d65 and retains every old PASS field. Added receipt checks require actual local public-entry approvals/recovery and exactly three unchanged complete external-host identities, with the explicit operator-only scope.",
+    "The actual-A native invocation matches eb6032a0, including the immutable A source checkout. It requires the twelve exact ordered unique criteria, schema5-to6, finite positive elapsed time at most660seconds, actual installed A/B source wheel receipts, protected fixture cleanup and three host proofs equal to the parent host.",
+    "Native source/helper files are checked against their selected Git blobs before each invocation, SHA256-compared in finally and joined to the exact event HEAD. Native return status remains authoritative; failed outcomes are not converted into a PASS.",
+    "The bundle builder adds only MANAGED_MAINTENANCE.md to the existing sealed guide list; all previous guides and the subsequent whole-bundle manifest construction remain intact."
+  ],
+  "selectors": [
+    "tests/security/test_descriptor_migration.py",
+    "tests/storage/test_preserved_source_graph.py",
+    "tests/security/test_managed_descriptor_migration.py",
+    "tests/security/test_maintenance_ownership.py",
+    "tests/security/test_managed_maintenance_entry.py",
+    "tests/packaging/test_managed_maintenance_host.py",
+    "tests/ingest/test_writer_guard.py",
+    "tests/operations/test_resources.py",
+    "tests/operations/test_resource_cleanup.py"
+  ],
+  "api_bindings": {
+    "verify_current_install": "6392a8d4e603cea5c2dafc05f6b83da980e9174f",
+    "source_wheel": "478de248451d59a44b35784eb808fb2974f0af67",
+    "current_schema_probe": "eb2d2d655597f2f3e6b855f9e0a13954df480ee5",
+    "actual_a_probe": "eb6032a0abe113d9ee8532b2b88f40d0dcffc1a0",
+    "host_wrapper": "b71c682369983c307b458ae43c0b04051b8b2181",
+    "guide": "834ec2cb4b9b365544a4fb916c1be3b23c745e71"
+  },
+  "validation": {
+    "full_three_file_reads": true,
+    "exact_inverses": [
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "hunks": 9,
+        "exact": true
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "hunks": 1,
+        "exact": true
+      },
+      {
+        "path": "carr-library/packaging/build_windows_bundle.py",
+        "hunks": 1,
+        "exact": true
+      }
+    ],
+    "source_only": true,
+    "runtime": "NOT_RUN",
+    "refs_mutated": false
+  },
+  "limits": [
+    "No YAML dispatch, actual installation or native migration was run by this review.",
+    "The actual-A operator route does not qualify automatic activation by an unmodified installed V5 client, publisher readiness, Authenticode or human NVDA."
+  ]
+}

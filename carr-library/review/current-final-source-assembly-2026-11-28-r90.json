@@ -1,0 +1,455 @@
+{
+  "schema": "carr-current-final-source-assembly/2",
+  "revision": "r90",
+  "status": "SOURCE_COMPOSED_NOT_RUN",
+  "requirement": "Updated technical project V3-16 and V3-18: verified managed update with rollback-safe data transition and actual immutable old-A populated-data recovery.",
+  "base": {
+    "commit": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+    "tree": "e6b737f578353acc91bc78819ac9bf0198a508ee"
+  },
+  "canonical_checked": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "technical_issue": 1,
+    "technical_issue_updated_at": "2026-11-27T16:44:15Z",
+    "technical_issue_body_sha256": "22f227a37837334801ed1788c4231f1189be9b3dca16e30bc0c9c3590eac5f84"
+  },
+  "assembled_tree_before_this_record": "d0ab5760f7a614ad7e780df9062273ba7ae0f88a",
+  "stats": {
+    "base_files": 1615,
+    "files": 1643,
+    "changed_existing": 10,
+    "new_paths": 28,
+    "preserved_unselected": 1605,
+    "old_runtime_python": 391,
+    "runtime_python": 393,
+    "runtime_changed_existing": 5,
+    "runtime_new": 2,
+    "src_payload": 447,
+    "old_source_package_python": 376,
+    "source_package_python": 378,
+    "runtime_preserved": 386,
+    "bootstrap_python": 15
+  },
+  "preservation": "All 1615 base blob paths remain. All 1605 paths outside the 10 existing-file overlays retain exact blobs and modes. All 38 selected paths match their reviewed component trees.",
+  "components": [
+    {
+      "name": "transaction",
+      "tree": "06a7510f023c75c3c2bf08dd05de2985e37a4100",
+      "files": [
+        {
+          "path": "carr-library/review/current-managed-descriptor-transaction-inverse-2026-11-28.json",
+          "mode": "100644",
+          "sha": "09192011d29c33e5b8e74b4f7fb7ec356f2bb3cc"
+        },
+        {
+          "path": "carr-library/review/current-managed-descriptor-transaction-review-2026-11-28.json",
+          "mode": "100644",
+          "sha": "f9fbe3871de1c3aee935d303183c4ecabbc82f82"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+          "mode": "100644",
+          "sha": "8c8d6526b53d8a7461c3f868c733de49944206b6"
+        },
+        {
+          "path": "carr-library/src/carr_library/operations/broker.py",
+          "mode": "100644",
+          "sha": "8096b5fec42742a0fcbf374bc0c649229633b712"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/managed_installation.py",
+          "mode": "100644",
+          "sha": "b241b29066e76d1d05c0ca54776141b8dec5194e"
+        },
+        {
+          "path": "carr-library/tests/security/test_maintenance_ownership.py",
+          "mode": "100644",
+          "sha": "8211bfbe62f32669323674aceb53a83cd073f113"
+        },
+        {
+          "path": "carr-library/tests/security/test_managed_descriptor_migration.py",
+          "mode": "100644",
+          "sha": "c41a41492f5ff4e5a378a76589509ca159839f35"
+        }
+      ]
+    },
+    {
+      "name": "storage_final",
+      "tree": "da507f2d9bb57dad5ecc6a1650ebc79a6e86b25e",
+      "files": [
+        {
+          "path": "carr-library/review/current-descriptor-leaf-test-api-peer-2026-11-28.json",
+          "mode": "100644",
+          "sha": "43334b2bcdbe5a7ded365493d41dadc4730af084"
+        },
+        {
+          "path": "carr-library/review/current-managed-descriptor-leaf-component-2026-11-28.json",
+          "mode": "100644",
+          "sha": "4dff639d2d6ef4720b20603ddbd5d4983ff7ccd5"
+        },
+        {
+          "path": "carr-library/review/current-managed-descriptor-leaf-inverse-2026-11-28.json",
+          "mode": "100644",
+          "sha": "8e4e737ee7f840f19eaca85eec3c98fa14d2fcbd"
+        },
+        {
+          "path": "carr-library/review/current-preserved-v5-graph-test-api-peer-2026-11-28.json",
+          "mode": "100644",
+          "sha": "d817d74b2424a68f1008f3e3421faf193da4e5ae"
+        },
+        {
+          "path": "carr-library/src/carr_library/application.py",
+          "mode": "100644",
+          "sha": "b700de3627343fb2ce7e16c95a4edb9e4dc96308"
+        },
+        {
+          "path": "carr-library/src/carr_library/library_backup.py",
+          "mode": "100644",
+          "sha": "2ea68ce84bea938b4630f07c76f39396231b94d7"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/descriptor_migration.py",
+          "mode": "100644",
+          "sha": "ac5c06ee3c9e34863b972810c3b89ec7051079ec"
+        },
+        {
+          "path": "carr-library/tests/security/test_descriptor_migration.py",
+          "mode": "100644",
+          "sha": "fc213c2a405bbb78c1a4af73b9e7bd6987a173e3"
+        },
+        {
+          "path": "carr-library/tests/storage/backup_compat_fixture.py",
+          "mode": "100644",
+          "sha": "c32cff4153ac898def5c232adc110fcab8ad29de"
+        },
+        {
+          "path": "carr-library/tests/storage/test_preserved_source_graph.py",
+          "mode": "100644",
+          "sha": "a71ca863d6394a783a332174ea421e1b83e39fd6"
+        }
+      ]
+    },
+    {
+      "name": "host",
+      "tree": "812538cdeddde84d83156a230ea2fb30711fbed0",
+      "files": [
+        {
+          "path": "carr-library/docs/MANAGED_MAINTENANCE.md",
+          "mode": "100644",
+          "sha": "834ec2cb4b9b365544a4fb916c1be3b23c745e71"
+        },
+        {
+          "path": "carr-library/packaging/windows_installer/managed_update.py",
+          "mode": "100644",
+          "sha": "b71c682369983c307b458ae43c0b04051b8b2181"
+        },
+        {
+          "path": "carr-library/review/current-managed-maintenance-entry-inverse-2026-11-28.json",
+          "mode": "100644",
+          "sha": "00ad73d6212c18cd38797a25f50da97100fe7b69"
+        },
+        {
+          "path": "carr-library/review/current-managed-maintenance-entry-source-2026-11-28.json",
+          "mode": "100644",
+          "sha": "244ab47a7c6ecb926a77e4556d1c6dc6029e099a"
+        },
+        {
+          "path": "carr-library/scripts/windows_managed_descriptor_migration_smoke.py",
+          "mode": "100644",
+          "sha": "eb6032a0abe113d9ee8532b2b88f40d0dcffc1a0"
+        },
+        {
+          "path": "carr-library/scripts/windows_managed_update_smoke.py",
+          "mode": "100644",
+          "sha": "eb2d2d655597f2f3e6b855f9e0a13954df480ee5"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/maintenance.py",
+          "mode": "100644",
+          "sha": "73f00c06979983bafe3d63c4e4c23d3485cd38b2"
+        },
+        {
+          "path": "carr-library/tests/packaging/test_managed_maintenance_host.py",
+          "mode": "100644",
+          "sha": "1f817540ebd98a4951c8a7e0d9385d5116825758"
+        },
+        {
+          "path": "carr-library/tests/security/test_managed_maintenance_entry.py",
+          "mode": "100644",
+          "sha": "bbd4959fb611cffad8f03e56e34a7ae575a69fcb"
+        }
+      ]
+    },
+    {
+      "name": "ci_component",
+      "tree": "e468f06d9b02f225ab92f8f99c72c8fbdee6a0ae",
+      "files": [
+        {
+          "path": ".github/workflows/carr-managed-update.yml",
+          "mode": "100644",
+          "sha": "8fe41cfac36aeaaa159dbce17826d406021e0ba3"
+        },
+        {
+          "path": ".github/workflows/carr-trusted-client.yml",
+          "mode": "100644",
+          "sha": "b32a60eef7d9950a9a6d2a66d5749677975900ee"
+        },
+        {
+          "path": "carr-library/packaging/build_windows_bundle.py",
+          "mode": "100644",
+          "sha": "360c933081ddefa7ce42a4ee5d77ce4eb2f0ae7f"
+        },
+        {
+          "path": "carr-library/review/current-managed-maintenance-ci-component-2026-11-28.json",
+          "mode": "100644",
+          "sha": "8c5a6b4a384a3a3f1cecd9cbff31c9a1649a49cd"
+        },
+        {
+          "path": "carr-library/review/current-managed-maintenance-ci-inverse-2026-11-28.json",
+          "mode": "100644",
+          "sha": "28b79f7b55aa47719013a12e1818069350b4295d"
+        }
+      ]
+    },
+    {
+      "name": "ci_peer",
+      "tree": "5dc9772f910fe3cbc998549479b03baa45b9f89f",
+      "files": [
+        {
+          "path": "carr-library/review/current-managed-maintenance-ci-peer-2026-11-28.json",
+          "mode": "100644",
+          "sha": "b6de4e5fbf0501be02c21cb7638805e382222e94"
+        }
+      ]
+    },
+    {
+      "name": "ci_selector_peer",
+      "tree": "c5bf3ed4979034602e116ff0970a4241559968ff",
+      "files": [
+        {
+          "path": "carr-library/review/current-managed-maintenance-ci-selector-peer-2026-11-28.json",
+          "mode": "100644",
+          "sha": "d3ddc0909f0f19e5b1042649a920d1400ce11e37"
+        }
+      ]
+    },
+    {
+      "name": "root_production_peer",
+      "tree": "b4ca41b396b025fe2284663f42a32e39c8ff34f3",
+      "files": [
+        {
+          "path": "carr-library/review/current-managed-descriptor-root-production-peer-2026-11-28.json",
+          "mode": "100644",
+          "sha": "f6703ce78a554eaaea84d70c9bb133131cc46b0d"
+        }
+      ]
+    },
+    {
+      "name": "transaction_and_actual_a_peers",
+      "tree": "a9975d4bc5f9bec63c650bfcb86834aa34bf2fa7",
+      "files": [
+        {
+          "path": "carr-library/review/current-managed-descriptor-native-api-peer-2026-11-28.json",
+          "mode": "100644",
+          "sha": "cfe805afa0d9f741692db0f66ced657244efcaa4"
+        },
+        {
+          "path": "carr-library/review/current-managed-descriptor-transaction-test-peer-2026-11-28.json",
+          "mode": "100644",
+          "sha": "4a3aaadb4493e12ecea1a16aad1fa92a749e4a4a"
+        }
+      ]
+    },
+    {
+      "name": "owner_peer",
+      "tree": "e54614367d7d100a7986eddb43970075453e7a36",
+      "files": [
+        {
+          "path": "carr-library/review/current-managed-maintenance-ownership-peer-2026-11-28.json",
+          "mode": "100644",
+          "sha": "8836de88426e2168fba76d472256376d9a4d0563"
+        }
+      ]
+    },
+    {
+      "name": "entry_host_peer",
+      "tree": "3bf71c055228e5e7bf872c8112199e01297ae10c",
+      "files": [
+        {
+          "path": "carr-library/review/current-managed-maintenance-entry-api-peer-2026-11-28.json",
+          "mode": "100644",
+          "sha": "d16adeb2ecc79741da61b7d212f95ae8ade0e0c6"
+        }
+      ]
+    }
+  ],
+  "runtime_inventory": {
+    "declared_package_manifest_blob": "e53caac6ab9f0e505894b1184c961f6683d8477f",
+    "packages": [
+      "carr_library",
+      "carr_library.assistant",
+      "carr_library.audio",
+      "carr_library.acquisition",
+      "carr_library.catalog",
+      "carr_library.catalog._filetype",
+      "carr_library.citations",
+      "carr_library.conversion",
+      "carr_library.extract",
+      "carr_library.ingest",
+      "carr_library.operations",
+      "carr_library.language_qualification",
+      "carr_library.reader",
+      "carr_library.research",
+      "carr_library.research._vendor_rispy",
+      "carr_library.security",
+      "carr_library.search",
+      "carr_library.search._vendor",
+      "carr_library.search._vendor.rifflux",
+      "carr_library.storage",
+      "carr_library.sync",
+      "carr_library.ui",
+      "carr_library.ui._vendor",
+      "carr_library.ui._vendor.wx_grid",
+      "bootstrap",
+      "bootstrap.vendor",
+      "bootstrap.vendor.cairn_extractors"
+    ],
+    "files": 393,
+    "sha256": "cd5333b6501e9b8aaf46e93a21a18f50846365b77baee72846b626a09e9fb189",
+    "changed_existing": [
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "package": "carr_library",
+        "git_blob": "b700de3627343fb2ce7e16c95a4edb9e4dc96308",
+        "bytes": 84044
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+        "package": "carr_library.ingest",
+        "git_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+        "bytes": 6676
+      },
+      {
+        "path": "carr-library/src/carr_library/library_backup.py",
+        "package": "carr_library",
+        "git_blob": "2ea68ce84bea938b4630f07c76f39396231b94d7",
+        "bytes": 101963
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/broker.py",
+        "package": "carr_library.operations",
+        "git_blob": "8096b5fec42742a0fcbf374bc0c649229633b712",
+        "bytes": 24135
+      },
+      {
+        "path": "carr-library/src/carr_library/security/managed_installation.py",
+        "package": "carr_library.security",
+        "git_blob": "b241b29066e76d1d05c0ca54776141b8dec5194e",
+        "bytes": 32655
+      }
+    ],
+    "added": [
+      {
+        "path": "carr-library/src/carr_library/security/descriptor_migration.py",
+        "package": "carr_library.security",
+        "git_blob": "ac5c06ee3c9e34863b972810c3b89ec7051079ec",
+        "bytes": 13283
+      },
+      {
+        "path": "carr-library/src/carr_library/security/maintenance.py",
+        "package": "carr_library.security",
+        "git_blob": "73f00c06979983bafe3d63c4e4c23d3485cd38b2",
+        "bytes": 7872
+      }
+    ],
+    "retained_existing": 386
+  },
+  "tests": {
+    "planned_new_cases": 141,
+    "not_actual_collection": true,
+    "modules": [
+      {
+        "path": "tests/security/test_descriptor_migration.py",
+        "planned_cases": 29
+      },
+      {
+        "path": "tests/storage/test_preserved_source_graph.py",
+        "planned_cases": 20
+      },
+      {
+        "path": "tests/security/test_managed_descriptor_migration.py",
+        "planned_cases": 34
+      },
+      {
+        "path": "tests/security/test_maintenance_ownership.py",
+        "planned_cases": 14
+      },
+      {
+        "path": "tests/security/test_managed_maintenance_entry.py",
+        "planned_cases": 21
+      },
+      {
+        "path": "tests/packaging/test_managed_maintenance_host.py",
+        "planned_cases": 23
+      }
+    ],
+    "coverage": {
+      "new": [
+        "tests/security/test_descriptor_migration.py",
+        "tests/storage/test_preserved_source_graph.py",
+        "tests/security/test_managed_descriptor_migration.py",
+        "tests/security/test_maintenance_ownership.py",
+        "tests/security/test_managed_maintenance_entry.py",
+        "tests/packaging/test_managed_maintenance_host.py"
+      ],
+      "unchanged_owner_controls": [
+        "tests/ingest/test_writer_guard.py",
+        "tests/operations/test_resources.py",
+        "tests/operations/test_heavy_admission.py"
+      ],
+      "source_modes": [
+        "trusted Linux",
+        "trusted Windows",
+        "managed Windows"
+      ],
+      "installed_modes": [
+        "trusted Linux",
+        "trusted Windows",
+        "independent managed Windows host"
+      ],
+      "native": "Separate current-schema and actual installed-A V5-to-V6 scenarios"
+    },
+    "old_test_modules_unchanged": true,
+    "old_fixture_prefix_preserved": true
+  },
+  "decisions": [
+    "Reuse the independently reviewed donor only through explicit fixed-transition source/test/probe adapters; no whole donor branch merge.",
+    "Retain the current required-existing schema guards, current complete-backup/pending APIs, current page_descriptor_inventory and all ordinary capacities.",
+    "Use only an explicit independently reviewed external operator host; no new installed GUI activation, endpoint configuration store or implicit publisher/anchor provisioning.",
+    "Require complete preserved V5 snapshot and graph before the fixed migration, and exact original protected anchor before any inverse. Retain B after anchor commit.",
+    "Verify the full current source-bound wheel, installed namespace and external helper before/after native acceptance, with unchanged existing time bounds.",
+    "Seal the added maintenance operator guide with all existing guides. Current core 22, semantic 57 and historical A 17 dependency profiles remain unchanged."
+  ],
+  "receiving_limits": [
+    "The fd84 source/installed/native checks are still separate and queued at the most recent receiving snapshot. No parent or donor result qualifies this successor.",
+    "The historical 1cb V6 Windows/Linux 2 GiB receipts remain exact-head evidence for their measured scenarios only.",
+    "No human NVDA, physical audio path, real Office/private engine, production Authenticode/publisher or public distribution is claimed by this source assembly.",
+    "All current-head acceptance requires actual completed CI receipts. Local Python execution is unavailable in this session."
+  ],
+  "expected_final_blob_count": 1644,
+  "resolved_source_review_findings": [
+    {
+      "finding": "CARR_MANAGED_EXPECTED_B referenced but unbound",
+      "resolved": "Bind exact PR or push event SHA in job env and require initial checkout equals it before building.",
+      "reviewer": "voice_reading",
+      "prior_tree": "753440d7ad06a1946a6b083984b3f0ca660bb7cf"
+    },
+    {
+      "reviewer": "audio_render",
+      "finding": "The newly added test_resource_cleanup.py selector does not exist in the current source.",
+      "resolved": "Use the actual unchanged test_heavy_admission.py for renderer/document lease-through-cleanup and cancelled-before-launch controls; verify every final selector exists in the composed current source.",
+      "actual_control_blob": "dadbf7a51e5ad40b8f1dafe15c8a35ed365023fd",
+      "superseded_overlay": "f1597a5363bc6c6b54fc2b140dd92af8d1cbb543"
+    }
+  ]
+}

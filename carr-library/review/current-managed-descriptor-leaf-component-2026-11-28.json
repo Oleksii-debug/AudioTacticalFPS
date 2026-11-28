@@ -1,0 +1,182 @@
+{
+  "schema": "carr-managed-descriptor-leaf-component/1",
+  "recorded_at_utc": "2026-11-28 20:58:43 UTC",
+  "status": "SOURCE_REVIEWED_TEST_API_CLEAR_NOT_RUN",
+  "composition_status": "HOLD_PENDING_ROOT_PRODUCTION_PEER_AND_CUMULATIVE_COMPOSITION",
+  "base": {
+    "commit": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+    "tree": "e6b737f578353acc91bc78819ac9bf0198a508ee"
+  },
+  "coherent_source_test_tree": "ce60fdf7aa3813002eac4b44e1859197f2980b8a",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "before": "6173ee79adc25ff39a088944ab6f840acb39fb99",
+      "after": "b700de3627343fb2ce7e16c95a4edb9e4dc96308",
+      "utf8_bytes": 84044,
+      "sha256": "ba47b0f7febb14ee048e117a87583738ab1277f71920550cfb72493d79a46985",
+      "hunks": 4
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "before": "d858f0a9d65dd333f26e8c5d2f5bea0d8cc6f482",
+      "after": "2ea68ce84bea938b4630f07c76f39396231b94d7",
+      "utf8_bytes": 101963,
+      "sha256": "9c3ea1a52033c776250adffd11298c26c70840106013325af86c71b2f3b9568c",
+      "hunks": 9
+    },
+    {
+      "path": "carr-library/src/carr_library/security/descriptor_migration.py",
+      "before": null,
+      "after": "ac5c06ee3c9e34863b972810c3b89ec7051079ec",
+      "utf8_bytes": 13283,
+      "sha256": "95123ed611e010fa421a9a9cf8397d26dc9885c9fb4d01a833a48928e5371cbf"
+    },
+    {
+      "path": "carr-library/tests/storage/backup_compat_fixture.py",
+      "before": "d859713ad5d19c4c4aaa4ace60bed7414aae926c",
+      "after": "c32cff4153ac898def5c232adc110fcab8ad29de",
+      "utf8_bytes": 3474,
+      "sha256": "7bd7c389a5feacbf0c1bf203c83d2e8a524faa5308b0e65495246f2d6ae069fa",
+      "hunks": 1,
+      "entire_old_prefix_exact": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_preserved_source_graph.py",
+      "before": null,
+      "after": "a71ca863d6394a783a332174ea421e1b83e39fd6",
+      "utf8_bytes": 14046,
+      "sha256": "7683ac095db90f3582add9e9117310561a22022933f2bc6afc1023a6f4e9234f"
+    },
+    {
+      "path": "carr-library/tests/security/test_descriptor_migration.py",
+      "before": null,
+      "after": "fc213c2a405bbb78c1a4af73b9e7bd6987a173e3",
+      "utf8_bytes": 19412,
+      "sha256": "e4fd87027ebea5f5f944c94e6ffa89521768e09b99813c101357ac3e611ce234"
+    }
+  ],
+  "requirement": "V3-16: verified managed update with a rollback-safe migration. The previously qualified current-B-host-data scenario does not prove that immutable installed A can create and reopen a V5 catalog after a failed B/V6 migration.",
+  "reuse": {
+    "donor_head": "910bff9d5f8b5804056c3211605fa499cc510748",
+    "donor_tree": "d66f94d25ee83cfb157217bfd3e6cfe0d17ba59a",
+    "descriptor_blob": "3ea0cac2a616c5c50983cc874b4b57fd4ecd7236",
+    "backup_blob": "df4999eae321ffd226f7f9a9ded01cc736042157",
+    "graph_test_blob": "534b262b5b4fc2173259e0c3b2a0f83a3d61e50b",
+    "donor_fixture_blob": "dab049996779e01fb8b4056e434222a06f220081",
+    "feasibility_review": "4c6834226359d382e6f71dcba7a98eb0d4d66dd1",
+    "method": "Adapt only the fixed descriptor leaf, complete-backup graph and explicit V5 snapshot seam. The current pending APIs, r89 required-existing recovery admission, private native identities and page_descriptor_inventory name are retained.",
+    "excluded": [
+      "Donor Reader/search/ranking changes",
+      "Donor Storage FTS/free-space helpers and descriptor index name",
+      "Donor backup historical/pending/capacity expansions",
+      "HTTPS/configuration stores or GUI handoff",
+      "Any schema downgrade from a committed B protected anchor"
+    ]
+  },
+  "interfaces": {
+    "app": "open_existing_library(data_dir, *, cancelled=lambda:False, timeout=60, _maintenance_schema=None)",
+    "app_default": "Unchanged exact current-V6 read-only admission. Actual V5 is refused without the explicit private selector.",
+    "app_v5": "Only strict int5 while CURRENT is6. Capture exact native root/database/original-directory identities without SQL; ownership and observed-schema recovery belong to the external maintenance transaction.",
+    "backup": "create_backup(..., capacity_profile=None, source_schema_version=None, cancelled=...)",
+    "backup_default": "All old default schema, format, capacity and validation semantics stay on the existing path.",
+    "backup_v5": "Only explicit strict int5. Check exact V5 fingerprint and native source identity before both live and private Storage constructors; require_existing_schema prevents initialization/chained migration.",
+    "graph": "_preserved_source_graph(app, source, expected_manifest_sha256, *, max_sidecar_files=..., max_sidecar_bytes=...) yields a zero-argument checker under the existing native graph owners.",
+    "leaf_exports": [
+      "NAME",
+      "binding",
+      "validate",
+      "recover_observed",
+      "catalog",
+      "verified_archive",
+      "prepare",
+      "require_live",
+      "migrate",
+      "inverse"
+    ],
+    "plan_fields": [
+      "name",
+      "from_schema",
+      "to_schema",
+      "from_fingerprint",
+      "to_fingerprint",
+      "root_identity",
+      "database_identity",
+      "originals_identity",
+      "catalog"
+    ],
+    "catalog_fields": [
+      "sha256",
+      "tables",
+      "rows"
+    ],
+    "fixed_name": "v5-to-v6-page-descriptor",
+    "fixed_index": "page_descriptor_inventory"
+  },
+  "owner_boundaries": [
+    "This component does not create a competing lock, installer, registry, protected store, update client, source catalog or schema framework.",
+    "Audio's coordinated transaction holds the existing idle broker, writer and installation owners, persists version2 phases and permits the inverse only before the unchanged old protected anchor.",
+    "The preserved graph acquires current project/sidecar/import owners without opening live SQL. The caller performs native hot-journal recovery before invoking its same-thread, active-lifetime, callback-free graph checker.",
+    "The graph compares exact source bytes, normalized legacy-transcription state, declared archive namespace, current typed pending rows and source bindings. Complete typed catalog proof permits only the derived-index/schema transition.",
+    "Ordinary V6/full backup/default paths and all existing pending source/profile APIs remain unchanged."
+  ],
+  "recovery_guards": [
+    "Admit an existing SQLite header5/6 and capture/recheck the fixed native paths.",
+    "Retain the current mutable-snapshot native file handle for independent identity; it permits native SQLite write/delete sharing and is not claimed as write exclusion.",
+    "Observe the existing file through mode=rw, query_only, then explicitly close that connection before admitting Storage with its exact observed5/6 and require_existing_schema=True.",
+    "Reject recovered0, unknown schemas, mismatched selected versions, replaced files and aliases before initialization or upgrade; compare held/named identities around the observer and exact Storage owner.",
+    "The fixed inverse drops only page_descriptor_inventory in the existing transaction, sets version5, performs complete validation, and rechecks every typed catalog row. It does not replace the database with archived bytes or erase later user work."
+  ],
+  "tests": {
+    "selected_modules": [
+      {
+        "path": "tests/security/test_descriptor_migration.py",
+        "planned_cases": 29
+      },
+      {
+        "path": "tests/storage/test_preserved_source_graph.py",
+        "planned_cases": 20
+      }
+    ],
+    "total_planned_new_cases": 49,
+    "fixture_helper": "tests/storage/backup_compat_fixture.py",
+    "helper_old_prefix_preserved": true,
+    "old_test_functions_or_assertions_changed": 0,
+    "actual_fixture_assertions": [
+      "Actual private V5 full-backup authoring/passive restore followed by current index migration and exact typed-row/original/archive checks.",
+      "Real subprocess CREATE INDEX with cache_size1/spill and exit73, independent read-only hot-journal refusal, then actual native SQLite recovery under the existing writer.",
+      "Mode=rw observer closes before Storage; observed0/7, late0 and same-byte replacement controls cannot initialize or migrate unexpected data.",
+      "Post-migration user edits are retained and prevent inverse; cancellation preserves the observed side for owned recovery.",
+      "Real LargeTextProfile prepared source, exact DELETE/WAL journal rows, same-size restored-mtime edits, missing/added graph members, current legacy normalization, expired checker and another-thread refusal."
+    ],
+    "modeled_boundaries": [
+      "Unexpected recovered0/7 controls model a post-header transition with real SQLite writes; they are distinct from the real hot-journal subprocess.",
+      "The portable V5 authoring helper changes only a completed private backup; immutable installed-A creation/reopen is a separate native probe."
+    ],
+    "execution": "NOT_RUN"
+  },
+  "peers": {
+    "leaf29": {
+      "reviewer": "audio_render",
+      "tree": "e351c1e65203ac44f597d7b7def878325c58dad5",
+      "blob": "43334b2bcdbe5a7ded365493d41dadc4730af084",
+      "scope": "29 planned descriptor fixture/API cases",
+      "status": "CLEAR_SOURCE_ONLY_NOT_RUN"
+    },
+    "graph20": {
+      "reviewer": "voice_reading",
+      "tree": "6788efdb3f22b831bbb63a00b67cd87602aa2bc3",
+      "blob": "d817d74b2424a68f1008f3e3421faf193da4e5ae",
+      "scope": "20 planned preserved-graph fixture/API cases",
+      "status": "CLEAR_SOURCE_ONLY_NOT_RUN"
+    }
+  },
+  "exact_inverse": "current-managed-descriptor-leaf-inverse-2026-11-28.json",
+  "limits": [
+    "No source or test execution is claimed. Planned test counts are not actual collection/JUnit results.",
+    "The coordinated manager, owner borrowing, external host/entry and actual-A native probe require their separate reviews and combined exact-head qualification.",
+    "Previously received current-B-host managed PASS and historical donor PASS do not qualify this new transition.",
+    "No automatic rollback after B protected anchor commit, no restoring over subsequent user edits, no program/data retargeting, no private runtime or production publisher authority.",
+    "Physical SQLite file byte identity across a derived-index create/drop is not claimed; exact schema5/6, full typed catalog contents, originals, sidecars/pending graph and the complete archived snapshot are the maintained invariants."
+  ]
+}
