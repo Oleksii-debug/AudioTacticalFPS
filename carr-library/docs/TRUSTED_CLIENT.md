@@ -180,7 +180,23 @@ Extraction rejects links, traversal, Windows special/alternate-stream names,
 duplicate/case-aliased paths, file/directory collisions, encryption and injected
 virtual environments. Target bytes, entries, unpacked bytes, free disk and
 cancellation are bounded. Failed staging never becomes current. Verified
-downloads are reusable; partial byte-range download resume is not claimed.
+downloads are reusable.
+
+Stopping a local download retains an inert, hash-named prefix in the existing
+download cache. Choosing Download again, including after a process restart,
+refreshes the signed metadata and requires the reviewed target digest again.
+The client compares every retained prefix byte with the freshly opened local
+repository source before appending only the remaining bytes. A changed prefix,
+unsafe file, expired metadata or changed reviewed target refuses continuation.
+The existing TUF client still verifies the complete signed target length and
+hashes, and a second full verification and final cancellation check precede
+publication of a `VerifiedPackage`. Partial bytes never authorize installation.
+The same cache lock excludes competing download owners; a complete cached target
+is freshly verified and reused. Cancel uses the existing job control, and retry
+of the same Download action resumes this local copy. A checkpoint for a different
+signed target is retained as inert data for explicit cache review.
+This is local-file copy recovery, not an HTTP Range transport or a configured
+publisher service; it does not change the independent activation boundary.
 
 ## Installation transaction
 
