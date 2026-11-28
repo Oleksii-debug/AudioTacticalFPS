@@ -1,0 +1,36 @@
+{
+  "schema": "carr-playback-budget-compatibility/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "base": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "dependencies": [
+    "0efac63b58548908bcece5a589f3d918b592e7f1 capture_types/current process bridge",
+    "8cc65de6149fcbaa8aa0d9179580c9b3f9b5e5ea full-family capture_process settlement"
+  ],
+  "resolution": "Only exact incoming AudioBudget is normalized to the existing CaptureBudget. Single-source processor retains all applicable seven finite allowances; old/default CaptureBudget and all current source, broker, media, lifetime and mapping guards remain unchanged. Subclasses/duck types stay refused.",
+  "capture_process": "One public re-export of existing cleanup.wait_for_cleanup restores the reviewed incoming media-worker import; no settlement owner change.",
+  "source": [
+    {
+      "path": "src/carr_library/audio/playback_processing.py",
+      "before_blob": "fd8eba678b5f03d205ae1138b511980791f13505",
+      "sha256": "95f71e63edf404c3fdbeb01e9e913981683ca97f3c0dbc74598196bba16f40fa"
+    },
+    {
+      "path": "src/carr_library/audio/capture_process.py",
+      "prior_component_blob": "5c91043cf345a0fe9b08fec06b072207fd691424",
+      "sha256": "1b32b9fc9159cd73f0a35638187175b66076c911a28a4634ebfc80e50190abf0"
+    },
+    {
+      "path": "tests/audio/test_playback_processing.py",
+      "before_blob": "0a55fffe6f7719f6defb1d22b28f7130a39d3950",
+      "sha256": "9447a670acce90f34466b8fff550607469f0e10c8461df5f87dc1bc129ad0dd6",
+      "old_prefix_exact": true,
+      "added_cases": 7,
+      "added_function_counter": {
+        "test_compatible_budget_uses_exact_existing_processor_and_allowances": 2,
+        "test_compatible_budget_refuses_unreviewed_types_before_input_io": 3,
+        "test_compatible_budget_preserves_byte_refusal_before_runtime_resolution": 2
+      }
+    }
+  ],
+  "execution": "NOT_RUN"
+}
