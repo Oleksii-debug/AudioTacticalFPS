@@ -158,3 +158,87 @@ def test_extra_missing_and_adjacent_override_files_cannot_change_host_authority(
         (here / 'installation_lease.py').write_bytes((source / 'installation_lease.py').read_bytes())
     with pytest.raises(RuntimeError, match='differs|override'):
         host._host(owners)
+
+
+def test_real_current_namespaces_retain_exact_installed_package_authority(host):
+    import importlib
+    import carr_library
+    from carr_library.application import LibraryApp
+
+    package = Path(carr_library.__file__).resolve().parent
+    names = ('catalog', 'citations', 'extract', 'ingest', 'reader', 'research', 'search', 'storage')
+    actual = [importlib.import_module('carr_library.' + name) for name in names]
+    assert all(getattr(module, '__file__', None) is None for module in actual)
+    before = host._inventory(package)
+    assert LibraryApp.__module__ == 'carr_library.application'
+    assert host._loaded_origins(package, before) is None
+    assert host._inventory(package) == before
+
+
+@pytest.mark.parametrize('change', ['foreign-only', 'second-portion', 'duplicate-portion'])
+def test_real_namespace_cannot_gain_a_foreign_or_second_import_portion(
+        host, tmp_path, monkeypatch, change):
+    import importlib
+    import carr_library
+
+    namespace = importlib.import_module('carr_library.catalog')
+    package = Path(carr_library.__file__).resolve().parent
+    expected = package / 'catalog'
+    foreign = tmp_path / 'foreign-catalog'
+    foreign.mkdir()
+    values = ([str(foreign)] if change == 'foreign-only'
+              else [str(expected), str(foreign)] if change == 'second-portion'
+              else [str(expected), str(expected)])
+    before = host._inventory(package)
+    with monkeypatch.context() as patch:
+        patch.setattr(namespace, '__path__', values)
+        patch.setattr(namespace.__spec__, 'submodule_search_locations', values)
+        with pytest.raises(RuntimeError, match='namespace.*carr_library.catalog'):
+            host._loaded_origins(package, before)
+    assert host._loaded_origins(package, before) is None
+    assert host._inventory(package) == before
+
+
+def test_a_regular_current_module_cannot_drop_its_file_origin(host, monkeypatch):
+    import carr_library
+    from carr_library.ingest import writer_guard
+
+    package = Path(carr_library.__file__).resolve().parent
+    before = host._inventory(package)
+    assert writer_guard.__spec__.origin == writer_guard.__file__
+    with monkeypatch.context() as patch:
+        patch.setattr(writer_guard, '__file__', None)
+        with pytest.raises(RuntimeError, match='namespace.*carr_library.ingest.writer_guard'):
+            host._loaded_origins(package, before)
+    assert host._loaded_origins(package, before) is None
+
+
+def test_foreign_loaded_file_is_still_refused(host, tmp_path, monkeypatch):
+    from types import ModuleType
+    import carr_library
+
+    package = Path(carr_library.__file__).resolve().parent
+    before = host._inventory(package)
+    path = tmp_path / 'inert-foreign.py'
+    path.write_text('raise AssertionError("This file must never execute.")\n', encoding='utf-8')
+    foreign = ModuleType('carr_library.unreviewed_file')
+    foreign.__file__ = str(path)
+    with monkeypatch.context() as patch:
+        patch.setitem(sys.modules, foreign.__name__, foreign)
+        with pytest.raises(RuntimeError, match='another package root: carr_library.unreviewed_file'):
+            host._loaded_origins(package, before)
+    assert host._loaded_origins(package, before) is None
+
+
+def test_namespace_directory_must_belong_to_complete_reviewed_inventory(host):
+    import importlib
+    import carr_library
+
+    importlib.import_module('carr_library.catalog')
+    package = Path(carr_library.__file__).resolve().parent
+    before = host._inventory(package)
+    missing = {name: value for name, value in before.items() if not name.startswith('catalog/')}
+    assert len(missing) < len(before)
+    with pytest.raises(RuntimeError, match='namespace.*carr_library.catalog'):
+        host._loaded_origins(package, missing)
+    assert host._loaded_origins(package, before) is None
