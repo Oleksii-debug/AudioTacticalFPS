@@ -1,0 +1,298 @@
+{
+  "schema": "carr.resource-active-timeout-fixture-repair/1",
+  "status": "SOURCE_REVIEWED_NOT_EXECUTED",
+  "parent": {
+    "commit": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+    "tree": "704ee43261e2133dfc33402de08cb8952b3df7a5",
+    "tracked_leaf_files": 2201
+  },
+  "observed_failure": {
+    "source_commit": "a0cc341320c6d9efaae6b4b610ecf821f19cdf42",
+    "source_tree": "45dc2e69832562560146031e9258bac1fb4c4d7f",
+    "run_id": 46169540384,
+    "job_id": 141054586312,
+    "run_attempt": 1,
+    "branch": "carr/canonical-repair-validation-a0cc-20261128-d3a",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-11-28T17:15:54Z",
+    "updated_at": "2026-11-28T18:51:40Z",
+    "raw_log": {
+      "utf8_bytes": 1165540,
+      "sha256": "182b5b420cb2a1e89fad2c109f541a615adbabc11f62a441518a0cb204c94998"
+    },
+    "artifact": {
+      "id": 15276795998,
+      "name": "carr-canonical-repair-validation-a0cc341320c6d9efaae6b4b610ecf821f19cdf42-1",
+      "bytes": 313336,
+      "digest": "sha256:a4c4c07486675a86e641d39bc1fb2c4628e0bbdb6982e042a2a8c8c037ac8f09",
+      "expired": false,
+      "archive_read": false
+    },
+    "relevant_steps": [
+      {
+        "name": "Collect the exact repaired source test identities",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17
+      },
+      {
+        "name": "Execute every case in the exact repaired source modules",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 24
+      },
+      {
+        "name": "Require the exact collected qualified runtime population",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 25
+      },
+      {
+        "name": "Require unchanged complete source and installed package after repaired source execution",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 26
+      },
+      {
+        "name": "Preserve exact repaired source evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 27
+      }
+    ],
+    "selector": "tests/operations/test_resources.py",
+    "case": "test_active_timeout_is_stop_signal_never_forced_reclaim",
+    "exact_suite_receipt": "FAIL: tests/operations/test_resources.py: junit_passed=67, failed=1, skipped=0, pytest_exit=1",
+    "traceback": {
+      "line_scope": "One-based decoded raw log lines after removing each leading ISO timestamp and its separating space; remaining CR bytes are retained.",
+      "first_line": 8333,
+      "last_line": 8361,
+      "text": "___________ test_active_timeout_is_stop_signal_never_forced_reclaim ___________\r\n\r\nbroker = <carr_library.operations.broker.ResourceBroker object at 0x0000018E00792990>\r\n\r\n    def test_active_timeout_is_stop_signal_never_forced_reclaim(broker):\r\n>       with broker.reserve(ResourceRequest(cpu_slots=2), operation_id='timed', timeout=0, run_timeout=.01) as lease:\r\n\r\ntests\\operations\\test_resources.py:244: \r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\nC:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\contextlib.py:137: in __enter__\r\n    return next(self.gen)\r\n           ^^^^^^^^^^^^^^\r\nsrc\\carr_library\\operations\\broker.py:368: in reserve\r\n    lease.checkpoint()\r\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\r\n\r\nself = <carr_library.operations.broker.ResourceLease object at 0x0000018E007C4910>\r\n\r\n    def checkpoint(self):\r\n        if self._pid != os.getpid() or self._released or not self._lock.held:\r\n            raise ResourceStateError('This resource reservation is not held by the current process.')\r\n        self._stopped = self._stopped or bool(self._cancelled())\r\n        if self._stopped:\r\n            raise ResourceCancelled('Operation cancelled; finish native worker cleanup before leaving the reservation.')\r\n        if self._timeout is not None and time.monotonic() - self._started >= self._timeout:\r\n>           raise ResourceTimeout('Operation exceeded its cooperative execution time allowance.')\r\nE           carr_library.operations.models.ResourceTimeout: Operation exceeded its cooperative execution time allowance.\r\n\r\nsrc\\carr_library\\operations\\broker.py:69: ResourceTimeout\r"
+    },
+    "direct_observation": "ResourceTimeout is raised by the initial ResourceLease.checkpoint during context-manager entry. The test's with-body and its time.sleep(.02) have not executed.",
+    "observation_limit": "The trace contains no sampled monotonic values or measurement isolating scheduler, filesystem or native-lock latency. No particular delay source or clock defect is asserted."
+  },
+  "diagnosis": {
+    "exact_current_owner": {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "git_blob": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "utf8_bytes": 21965,
+      "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb",
+      "same_bytes_at_a0cc_and_5a01": true
+    },
+    "source_flow": [
+      "ResourceLease.__init__ stores time.monotonic() after actual lease metadata publication and native-lock acquisition.",
+      "reserve then unwinds the actual admission gate and calls lease.checkpoint before yielding to the caller.",
+      "The original fixture demands that this real entry path fit within its 0.01-second allowance before it can execute the intended timed-out-but-still-held assertions.",
+      "The production initial checkpoint correctly refuses an already-expired operation. It does not forcibly release a live worker's reservation.",
+      "The fixture needs deterministic control of the time transition after admission, rather than a larger budget or removal of the initial production checkpoint."
+    ],
+    "classification": "Fixture timing assumption confirmed by the observed entry failure and exact source flow; no production defect identified in this scope."
+  },
+  "repair": {
+    "path": "carr-library/tests/operations/test_resources.py",
+    "before": {
+      "git_blob": "8956677432138c4896da84fcf6dba479f7436524",
+      "utf8_bytes": 41580,
+      "sha256": "f963becd883a8503f19e8b71fbf25daba9ec598d1376997697dfb5dd708d8359"
+    },
+    "after": {
+      "utf8_bytes": 42403,
+      "sha256": "b896d0c1e216bce3bbd27969edec665181ab0695df5210fa72bfe25da9d59f5f"
+    },
+    "function_identity": "tests.operations.test_resources::test_active_timeout_is_stop_signal_never_forced_reclaim",
+    "behavior": [
+      "Replace only the operations.broker module's time binding with a SimpleNamespace; do not mutate the process-wide stdlib time module.",
+      "Keep real sleep and wall-clock metadata functions, the real broker, actual NativeLock, on-disk publication, active-lease inspection and normal release.",
+      "Hold the broker scheduling clock at zero during actual admission, then require cancellation false and checkpoint success at 0.009 seconds.",
+      "Advance to exactly 0.01 seconds; require cancellation true and the original ResourceTimeout execution-time assertion.",
+      "Require the same live lease record, held native-owner flag and two reserved CPU slots after expiry. Keep the original rejected second-reservation assertion.",
+      "Require that the failed competing request leaves the same lease record present, then require released native ownership, no lease and zero CPU commitment after normal context exit."
+    ],
+    "budget_seconds": 0.01,
+    "budget_increased": false,
+    "post_timeout_grace_added": false,
+    "before_function": "def test_active_timeout_is_stop_signal_never_forced_reclaim(broker):\n    with broker.reserve(ResourceRequest(cpu_slots=2), operation_id='timed', timeout=0, run_timeout=.01) as lease:\n        time.sleep(.02)\n        assert lease.cancelled()\n        with pytest.raises(ResourceTimeout, match='execution time'):\n            lease.checkpoint()\n        with pytest.raises(ResourceTimeout):\n            with broker.reserve(ResourceRequest(), operation_id='still-blocked', timeout=0):\n                pytest.fail('A live timed-out worker lost its reservation before cleanup.')\n    assert not broker.snapshot()['leases']\n\n\n",
+    "after_function": "def test_active_timeout_is_stop_signal_never_forced_reclaim(broker, monkeypatch):\n    import carr_library.operations.broker as module\n    clock = [0.0]\n    # Real admission and native lock cleanup may exceed 10 ms before yielding.\n    # Advance the broker's module-local clock only after the real lease is held.\n    monkeypatch.setattr(module, 'time', SimpleNamespace(\n        monotonic=lambda: clock[0], sleep=time.sleep, time=time.time))\n    with broker.reserve(ResourceRequest(cpu_slots=2), operation_id='timed', timeout=0, run_timeout=.01) as lease:\n        clock[0] = .009\n        assert not lease.cancelled()\n        lease.checkpoint()\n        clock[0] = .01\n        assert lease.cancelled()\n        with pytest.raises(ResourceTimeout, match='execution time'):\n            lease.checkpoint()\n        assert lease._lock.held and not lease._released\n        snapshot = broker.snapshot()\n        assert snapshot['leases'] == [lease.record]\n        assert snapshot['usage']['cpu_slots'] == 2\n        with pytest.raises(ResourceTimeout):\n            with broker.reserve(ResourceRequest(), operation_id='still-blocked', timeout=0):\n                pytest.fail('A live timed-out worker lost its reservation before cleanup.')\n        assert broker.snapshot()['leases'] == [lease.record]\n    assert lease._released and not lease._lock.held\n    assert not broker.snapshot()['leases']\n    assert broker.snapshot()['usage']['cpu_slots'] == 0\n\n\n",
+    "inverse_hunks": [
+      {
+        "at": [
+          243,
+          243
+        ],
+        "before": "def test_active_timeout_is_stop_signal_never_forced_reclaim(broker):",
+        "after": "def test_active_timeout_is_stop_signal_never_forced_reclaim(broker, monkeypatch):\n    import carr_library.operations.broker as module\n    clock = [0.0]\n    # Real admission and native lock cleanup may exceed 10 ms before yielding.\n    # Advance the broker's module-local clock only after the real lease is held.\n    monkeypatch.setattr(module, 'time', SimpleNamespace(\n        monotonic=lambda: clock[0], sleep=time.sleep, time=time.time))",
+        "context": "        assert len(broker.snapshot()['leases']) == 1\n\n\ndef test_active_timeout_is_stop_signal_never_forced_reclaim(broker, monkeypatch):\n    import carr_library.operations.broker as module\n    clock = [0.0]\n    # Real admission and native lock cleanup may exceed 10 ms before yielding.\n    # Advance the broker's module-local clock only after the real lease is held.\n    monkeypatch.setattr(module, 'time', SimpleNamespace(\n        monotonic=lambda: clock[0], sleep=time.sleep, time=time.time))\n    with broker.reserve(ResourceRequest(cpu_slots=2), operation_id='timed', timeout=0, run_timeout=.01) as lease:\n        clock[0] = .009\n        assert not lease.cancelled()"
+      },
+      {
+        "at": [
+          245,
+          251
+        ],
+        "before": "        time.sleep(.02)",
+        "after": "        clock[0] = .009\n        assert not lease.cancelled()\n        lease.checkpoint()\n        clock[0] = .01",
+        "context": "    monkeypatch.setattr(module, 'time', SimpleNamespace(\n        monotonic=lambda: clock[0], sleep=time.sleep, time=time.time))\n    with broker.reserve(ResourceRequest(cpu_slots=2), operation_id='timed', timeout=0, run_timeout=.01) as lease:\n        clock[0] = .009\n        assert not lease.cancelled()\n        lease.checkpoint()\n        clock[0] = .01\n        assert lease.cancelled()\n        with pytest.raises(ResourceTimeout, match='execution time'):\n            lease.checkpoint()"
+      },
+      {
+        "at": [
+          249,
+          258
+        ],
+        "before": "",
+        "after": "        assert lease._lock.held and not lease._released\n        snapshot = broker.snapshot()\n        assert snapshot['leases'] == [lease.record]\n        assert snapshot['usage']['cpu_slots'] == 2",
+        "context": "        assert lease.cancelled()\n        with pytest.raises(ResourceTimeout, match='execution time'):\n            lease.checkpoint()\n        assert lease._lock.held and not lease._released\n        snapshot = broker.snapshot()\n        assert snapshot['leases'] == [lease.record]\n        assert snapshot['usage']['cpu_slots'] == 2\n        with pytest.raises(ResourceTimeout):\n            with broker.reserve(ResourceRequest(), operation_id='still-blocked', timeout=0):\n                pytest.fail('A live timed-out worker lost its reservation before cleanup.')"
+      },
+      {
+        "at": [
+          252,
+          265
+        ],
+        "before": "",
+        "after": "        assert broker.snapshot()['leases'] == [lease.record]\n    assert lease._released and not lease._lock.held",
+        "context": "        with pytest.raises(ResourceTimeout):\n            with broker.reserve(ResourceRequest(), operation_id='still-blocked', timeout=0):\n                pytest.fail('A live timed-out worker lost its reservation before cleanup.')\n        assert broker.snapshot()['leases'] == [lease.record]\n    assert lease._released and not lease._lock.held\n    assert not broker.snapshot()['leases']\n    assert broker.snapshot()['usage']['cpu_slots'] == 0\n"
+      },
+      {
+        "at": [
+          253,
+          268
+        ],
+        "before": "",
+        "after": "    assert broker.snapshot()['usage']['cpu_slots'] == 0",
+        "context": "        assert broker.snapshot()['leases'] == [lease.record]\n    assert lease._released and not lease._lock.held\n    assert not broker.snapshot()['leases']\n    assert broker.snapshot()['usage']['cpu_slots'] == 0\n\n\ndef test_policy_persistence_cannot_invalidate_live_work(broker):"
+      }
+    ],
+    "full_function_inverse_exact": true,
+    "all_other_bytes_exact": true,
+    "all_original_assertions_retained": true,
+    "all_other_test_bodies_and_parameter_declarations_exact": true,
+    "application_files_changed": 0,
+    "workflows_changed": 0,
+    "oracles_changed": 0
+  },
+  "population": {
+    "actual_a0cc_collection_row": {
+      "case_count": 68,
+      "collection_exit": 0,
+      "collection_failures": [],
+      "functions": {
+        "tests.operations.test_resources": {
+          "test_absent_unowned_lock_leaf_keeps_portable_filename_refusals": 3,
+          "test_active_timeout_is_stop_signal_never_forced_reclaim": 1,
+          "test_actual_process_contention_has_no_overlapping_admission": 1,
+          "test_actual_spawned_process_crash_releases_without_pid_reaping": 1,
+          "test_bad_live_metadata_stops_admission_and_unlock_recovers": 1,
+          "test_capacity_freed_after_deadline_does_not_start_late_worker": 1,
+          "test_declared_cpu_memory_capacity_and_release_on_exception": 1,
+          "test_disappearing_lock_leaf_does_not_authorize_missing_parent": 2,
+          "test_exclusive_configured_gpus_and_device_ids": 1,
+          "test_failed_publication_releases_native_lock": 1,
+          "test_lock_leaf_disappears_during_local_asset_check": 2,
+          "test_multiple_output_directories_are_admitted_as_one_atomic_request": 1,
+          "test_native_release_can_remove_the_file_during_unheld_preflight": 2,
+          "test_one_runtime_coordinator_cannot_bind_two_policies": 1,
+          "test_optional_lock_preflight_still_rejects_hardlinks_without_touching_bytes": 2,
+          "test_owned_lock_still_refuses_a_disappeared_path": 1,
+          "test_paths_do_not_follow_links_and_invalid_requests_are_rejected": 1,
+          "test_policy_persistence_cannot_invalidate_live_work": 1,
+          "test_real_free_disk_and_same_volume_commitments": 1,
+          "test_recreated_unowned_leaf_does_not_hide_a_denied_validation": 1,
+          "test_recreated_unowned_lock_is_revalidated_before_native_open": 6,
+          "test_released_leaf_does_not_hide_a_missing_or_non_directory_parent": 2,
+          "test_released_lock_leaf_may_disappear_before_native_acquisition": 2,
+          "test_released_lock_leaf_recreated_before_missing_observation_recovers": 4,
+          "test_repeated_unowned_leaf_churn_fails_without_native_acquisition": 1,
+          "test_request_above_policy_never_waits_or_starts": 1,
+          "test_runtime_leases_outside_backup_state_and_truthful_capabilities": 1,
+          "test_unheld_lock_disappearance_during_preflight_can_be_acquired": 2,
+          "test_unheld_lock_does_not_hide_missing_parent_or_validation_error": 1,
+          "test_unheld_lock_inspection_errors_never_become_absence": 4,
+          "test_unheld_lock_rejects_caller_namespaces_before_parent_admission": 6,
+          "test_unheld_lock_resolver_prefix_after_leaf_deletion_preserves_native_ownership": 2,
+          "test_unowned_leaf_metadata_errors_are_not_absence": 8,
+          "test_unowned_lock_replacement_still_rejects_a_hardlink_alias": 1,
+          "test_waiting_cancellation_is_prompt_and_adds_no_reservation": 1
+        }
+      },
+      "process_exit": 0,
+      "qualified_functions": {
+        "tests.operations.test_resources": {
+          "test_absent_unowned_lock_leaf_keeps_portable_filename_refusals": 3,
+          "test_active_timeout_is_stop_signal_never_forced_reclaim": 1,
+          "test_actual_process_contention_has_no_overlapping_admission": 1,
+          "test_actual_spawned_process_crash_releases_without_pid_reaping": 1,
+          "test_bad_live_metadata_stops_admission_and_unlock_recovers": 1,
+          "test_capacity_freed_after_deadline_does_not_start_late_worker": 1,
+          "test_declared_cpu_memory_capacity_and_release_on_exception": 1,
+          "test_disappearing_lock_leaf_does_not_authorize_missing_parent": 2,
+          "test_exclusive_configured_gpus_and_device_ids": 1,
+          "test_failed_publication_releases_native_lock": 1,
+          "test_lock_leaf_disappears_during_local_asset_check": 2,
+          "test_multiple_output_directories_are_admitted_as_one_atomic_request": 1,
+          "test_native_release_can_remove_the_file_during_unheld_preflight": 2,
+          "test_one_runtime_coordinator_cannot_bind_two_policies": 1,
+          "test_optional_lock_preflight_still_rejects_hardlinks_without_touching_bytes": 2,
+          "test_owned_lock_still_refuses_a_disappeared_path": 1,
+          "test_paths_do_not_follow_links_and_invalid_requests_are_rejected": 1,
+          "test_policy_persistence_cannot_invalidate_live_work": 1,
+          "test_real_free_disk_and_same_volume_commitments": 1,
+          "test_recreated_unowned_leaf_does_not_hide_a_denied_validation": 1,
+          "test_recreated_unowned_lock_is_revalidated_before_native_open": 6,
+          "test_released_leaf_does_not_hide_a_missing_or_non_directory_parent": 2,
+          "test_released_lock_leaf_may_disappear_before_native_acquisition": 2,
+          "test_released_lock_leaf_recreated_before_missing_observation_recovers": 4,
+          "test_repeated_unowned_leaf_churn_fails_without_native_acquisition": 1,
+          "test_request_above_policy_never_waits_or_starts": 1,
+          "test_runtime_leases_outside_backup_state_and_truthful_capabilities": 1,
+          "test_unheld_lock_disappearance_during_preflight_can_be_acquired": 2,
+          "test_unheld_lock_does_not_hide_missing_parent_or_validation_error": 1,
+          "test_unheld_lock_inspection_errors_never_become_absence": 4,
+          "test_unheld_lock_rejects_caller_namespaces_before_parent_admission": 6,
+          "test_unheld_lock_resolver_prefix_after_leaf_deletion_preserves_native_ownership": 2,
+          "test_unowned_leaf_metadata_errors_are_not_absence": 8,
+          "test_unowned_lock_replacement_still_rejects_a_hardlink_alias": 1,
+          "test_waiting_cancellation_is_prompt_and_adds_no_reservation": 1
+        }
+      },
+      "required": true,
+      "schema": "carr.integration-collection/1",
+      "selector": "tests/operations/test_resources.py",
+      "status": "COLLECTED_NOT_EXECUTED",
+      "test_bodies_executed": false
+    },
+    "current_source_declared_cases": 68,
+    "current_source_declared_function_keys": 35,
+    "added_cases": 0,
+    "removed_cases": 0,
+    "renamed_cases": 0,
+    "preservation_basis": "The full before/after file differs only inside this existing unparameterized function, plus its monkeypatch fixture argument. All other bytes, parameter declarations and the 35 test function names remain exact."
+  },
+  "validation": {
+    "successor_execution": "NOT_RUN",
+    "python_compile": "NOT_RUN",
+    "source_review_checks": {
+      "wholeFunctionInverse": true,
+      "allOtherBytesExact": true,
+      "functionNamesExact": true,
+      "declarationCount": 35,
+      "oldAssertionsRetained": true,
+      "sameExecutionBudget": true,
+      "clockScope": "module.time replaced by SimpleNamespace; stdlib time object untouched",
+      "caseCount": 68,
+      "actualFunctionCount": 35
+    },
+    "required_followup": "Collect and execute the exact successor test_resources module (68 expected cases) on its frozen source. Preserve all actual outcomes and rebind this changed test blob only after its actual collection.",
+    "active_5a01_unchanged": true,
+    "reader_impact": "No individual 32-source pin changes. The selected test blob, full test inventory, four census documents and derived selected digest require source-specific reconciliation after actual collection; no active reader or census is changed here."
+  },
+  "limits": {
+    "no_product_change": true,
+    "no_scheduler_performance_claim": true,
+    "no_timeout_semantics_change": true,
+    "refs_changed": false,
+    "runs_launched": false,
+    "full_main_acceptance": "NOT_CLAIMED",
+    "full_platform": "NOT_QUALIFIED"
+  }
+}

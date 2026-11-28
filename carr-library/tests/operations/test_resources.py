@@ -240,16 +240,32 @@ def test_waiting_cancellation_is_prompt_and_adds_no_reservation(broker):
         assert len(broker.snapshot()['leases']) == 1
 
 
-def test_active_timeout_is_stop_signal_never_forced_reclaim(broker):
+def test_active_timeout_is_stop_signal_never_forced_reclaim(broker, monkeypatch):
+    import carr_library.operations.broker as module
+    clock = [0.0]
+    # Real admission and native lock cleanup may exceed 10 ms before yielding.
+    # Advance the broker's module-local clock only after the real lease is held.
+    monkeypatch.setattr(module, 'time', SimpleNamespace(
+        monotonic=lambda: clock[0], sleep=time.sleep, time=time.time))
     with broker.reserve(ResourceRequest(cpu_slots=2), operation_id='timed', timeout=0, run_timeout=.01) as lease:
-        time.sleep(.02)
+        clock[0] = .009
+        assert not lease.cancelled()
+        lease.checkpoint()
+        clock[0] = .01
         assert lease.cancelled()
         with pytest.raises(ResourceTimeout, match='execution time'):
             lease.checkpoint()
+        assert lease._lock.held and not lease._released
+        snapshot = broker.snapshot()
+        assert snapshot['leases'] == [lease.record]
+        assert snapshot['usage']['cpu_slots'] == 2
         with pytest.raises(ResourceTimeout):
             with broker.reserve(ResourceRequest(), operation_id='still-blocked', timeout=0):
                 pytest.fail('A live timed-out worker lost its reservation before cleanup.')
+        assert broker.snapshot()['leases'] == [lease.record]
+    assert lease._released and not lease._lock.held
     assert not broker.snapshot()['leases']
+    assert broker.snapshot()['usage']['cpu_slots'] == 0
 
 
 def test_policy_persistence_cannot_invalidate_live_work(broker):
