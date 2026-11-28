@@ -1,0 +1,491 @@
+{
+  "schema": "carr-canonical-studio-native-actual/1",
+  "status": "ACTUAL_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "workflow_path": ".github/workflows/carr-canonical-studio.yml",
+    "workflow_git_blob": "837ecf6d73c8f3402bb6f930a0f9ebf91b525085",
+    "source_manifest": "946d934675e034de774c6082c740370a080baa4b",
+    "root_proof": "10b3344aa1bb8118b45d40329ecc66e0dd4852d9",
+    "checkout_head_lines": [
+      102,
+      130
+    ],
+    "preflight_line": 237,
+    "pins": {
+      "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+      "packaging/windows-cp311.lock": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "scripts/windows_clip_editor_smoke.py": "1a114d2e9bbe0a8fbbc59cc1a6184cb2d0bfc76f",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/clip_audio.py": "9003388064ad32a42496760ceb41cb1fb22525a6",
+      "src/carr_library/audio/clips.py": "14b13b898f52e924e922d2f528893384c711ec75",
+      "src/carr_library/audio/ffmpeg.py": "e865a7e69e562d4375211773cfd0ae648f7f2e54",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/models.py": "62d819fd49d221299204015f416b493ba2b24ae9",
+      "src/carr_library/audio/paths.py": "232c3ab4368962433fa17c4cc2487776cbf76c8f",
+      "src/carr_library/audio/production.py": "ac555c5bd52609d76f9c7f3daa48444ffacf25b9",
+      "src/carr_library/audio/runtime.py": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/ui/audio_clips.py": "3e1bbae3c0550bf14035cc5a2b6b86a58b899f21",
+      "src/carr_library/ui/audio_studio.py": "2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9",
+      "tests/audio/test_clip_crossfade.py": "be0a785a8a29710b31f2d3c0fc316b4a489fc5f0",
+      "tests/audio/test_clip_crossfade_render.py": "3d91fd5d6f76cc3f3b0312fdba0eedc8c77b2880",
+      "tests/audio/test_clip_render.py": "9b59aee69df12d18aa80dd48547b982874a48a82",
+      "tests/audio/test_clips.py": "00da380019ccb9b6728ac4715ed1de2bb713131e",
+      "tests/ui/test_audio_clips.py": "713d0bc24e7b6dd1a074dca5e14ffcac4e162399"
+    },
+    "pin_count": 24,
+    "all_pins_match_T_tree": true,
+    "declared_python_files": 409,
+    "packaged_source_digest": {
+      "bytes": 44685,
+      "sha256": "4659efe35f84a1d55827d734eb6ecdf06392aaa7137301d18812e2e4f63c08ba"
+    },
+    "packaged_map_equals_previously_verified_exact_T_map": true,
+    "native_probe_git_blob": "1a114d2e9bbe0a8fbbc59cc1a6184cb2d0bfc76f"
+  },
+  "execution": {
+    "run_id": 46177376420,
+    "job_id": 141079027018,
+    "job_name": "Windows actual FFmpeg clip rendering source 7 and installed 7",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-11-28T21:07:07Z",
+    "completed_at": "2026-11-28T21:08:48Z",
+    "os": "windows-2022",
+    "python": "3.11.9",
+    "log_access": "Closed job only.",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Require exact reviewed source and all two case inventories",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Install this exact application with its test dependencies",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "Prepare the selected real Windows FFmpeg with the current owned process helper",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 7,
+        "name": "Require all two complete source suites and 7 cases",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Require all two isolated installed suites and 7 cases",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 9,
+        "name": "Exercise all 13 actual installed Windows clip dialogs and 29 checks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 10,
+        "name": "Require 7 cases per mode and unchanged reviewed source",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 11,
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 21,
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 22,
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 23,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "tests": {
+    "source": [
+      {
+        "line": 438,
+        "status": "PASS",
+        "suite": "tests/audio/test_clip_render.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 9.34
+      },
+      {
+        "line": 458,
+        "status": "PASS",
+        "suite": "tests/audio/test_clip_crossfade_render.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 6.72
+      }
+    ],
+    "installed": [
+      {
+        "line": 502,
+        "status": "PASS",
+        "suite": "tests/audio/test_clip_render.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 9.45
+      },
+      {
+        "line": 523,
+        "status": "PASS",
+        "suite": "tests/audio/test_clip_crossfade_render.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "seconds": 6.8
+      }
+    ],
+    "source_cases": 7,
+    "installed_cases": 7,
+    "total_pytest_passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "whole_children": 4,
+    "installed_whole_identity_lines": [
+      {
+        "number": 480,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "number": 504,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      }
+    ],
+    "strict_aggregate_lines": [
+      {
+        "number": 459,
+        "text": "Required suites complete: 2; passed=2; failed=0"
+      },
+      {
+        "number": 524,
+        "text": "Required suites complete: 2; passed=2; failed=0"
+      }
+    ]
+  },
+  "native_ui": {
+    "actions": [
+      "edit",
+      "move",
+      "duration",
+      "remove",
+      "preview",
+      "copy",
+      "cut",
+      "paste",
+      "split",
+      "join",
+      "consolidate",
+      "crossfade",
+      "cancel"
+    ],
+    "action_count": 13,
+    "check_count": 29,
+    "actual_report": {
+      "line": 601,
+      "value": {
+        "status": "PASS",
+        "checks": [
+          "edit: named controls in shown owned modal",
+          "invalid duration retains owned modal",
+          "numeric field retains native focus on the next event turn",
+          "native edit",
+          "move: named controls in shown owned modal",
+          "native move",
+          "duration: named controls in shown owned modal",
+          "native duration",
+          "remove: named controls in shown owned modal",
+          "native remove",
+          "preview: named controls in shown owned modal",
+          "native preview",
+          "copy: named controls in shown owned modal",
+          "native copy",
+          "cut: named controls in shown owned modal",
+          "native cut",
+          "paste: named controls in shown owned modal",
+          "native paste",
+          "split: named controls in shown owned modal",
+          "native split",
+          "join: named controls in shown owned modal",
+          "native join",
+          "consolidate: named controls in shown owned modal",
+          "native consolidate",
+          "crossfade: named controls in shown owned modal",
+          "invalid crossfade duration retains owned modal",
+          "native crossfade",
+          "cancel: named controls in shown owned modal",
+          "native cancel"
+        ],
+        "actual_pcm_processing": "SEPARATE_STRICT_SUITE",
+        "native_file_picker": "NOT_RUN",
+        "manual_nvda": "NOT_RUN",
+        "playback_device_acceptance": "NOT_RUN"
+      }
+    },
+    "installed_identity": [
+      {
+        "line": 571,
+        "value": {
+          "status": "PASS",
+          "kind": "installed_native_identity",
+          "phase": "before",
+          "declared_python_count": 409
+        }
+      },
+      {
+        "line": 602,
+        "value": {
+          "status": "PASS",
+          "kind": "installed_native_identity",
+          "phase": "after",
+          "declared_python_count": 409
+        }
+      }
+    ],
+    "contract": "Exact shown owned modal controls, native actions, both invalid-duration refusals and next-event-turn numeric focus. The complete installed409-file check passed before and after the actual wx probe."
+  },
+  "selected_runtime": {
+    "line": 395,
+    "name": "FFmpeg Windows full",
+    "version": "9.1",
+    "platform": "Windows x86-64",
+    "distribution": "private personal-use package",
+    "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+    "archive_url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip",
+    "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+    "source_url": "https://github.com/FFmpeg/FFmpeg/tree/74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+    "executable_files": {
+      "ffmpeg.exe": {
+        "bytes": 231078400,
+        "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+      },
+      "ffplay.exe": {
+        "bytes": 232610304,
+        "sha256": "35fa7c57b0c9e7fe64991f70dff52c5a273fce47d0fc329e7820362108590700"
+      },
+      "ffprobe.exe": {
+        "bytes": 230862848,
+        "sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"
+      }
+    },
+    "native_validation": {
+      "status": "PASS",
+      "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+      "filter_count": 586,
+      "required_filters": [
+        "aresample",
+        "atrim",
+        "asetpts",
+        "volume",
+        "highpass",
+        "lowpass",
+        "equalizer",
+        "acompressor",
+        "agate",
+        "afftdn",
+        "aecho",
+        "pan",
+        "aformat",
+        "afade",
+        "anullsrc",
+        "concat",
+        "apad",
+        "amix",
+        "asplit",
+        "anull",
+        "sidechaincompress",
+        "alimiter",
+        "sine",
+        "adelay",
+        "loudnorm",
+        "asetnsamples",
+        "flite"
+      ]
+    },
+    "selected_report": {
+      "line": 396,
+      "value": {
+        "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+        "directory": "D:\\a\\_temp\\carr-current-crossfade-28252f6f64e44d028408b3ebaece4533\\audio-runtime",
+        "manifest_sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661",
+        "native_validation_keys": [
+          "filter_count",
+          "helpers",
+          "license_report",
+          "platform",
+          "required_filters",
+          "status",
+          "version"
+        ],
+        "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+        "status": "PASS"
+      }
+    }
+  },
+  "final_verdict": {
+    "line": 693,
+    "value": {
+      "declared_python_count": 409,
+      "native_ffmpeg_and_wx": "REQUIRED_THIS_JOB",
+      "nvda": "NOT_RUN",
+      "physical_audio": "NOT_RUN",
+      "results": {
+        "installed": [
+          {
+            "elapsed_seconds": 9.45,
+            "passed": 5,
+            "suite": "tests/audio/test_clip_render.py"
+          },
+          {
+            "elapsed_seconds": 6.8,
+            "passed": 2,
+            "suite": "tests/audio/test_clip_crossfade_render.py"
+          }
+        ],
+        "native_wx": {
+          "actions": 13,
+          "checks": 29,
+          "installed_identity": [
+            {
+              "declared_python_count": 409,
+              "kind": "installed_native_identity",
+              "phase": "before",
+              "status": "PASS"
+            },
+            {
+              "declared_python_count": 409,
+              "kind": "installed_native_identity",
+              "phase": "after",
+              "status": "PASS"
+            }
+          ]
+        },
+        "selected_ffmpeg": {
+          "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+          "directory": "D:\\a\\_temp\\carr-current-crossfade-28252f6f64e44d028408b3ebaece4533\\audio-runtime",
+          "manifest_sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661",
+          "native_validation_keys": [
+            "filter_count",
+            "helpers",
+            "license_report",
+            "platform",
+            "required_filters",
+            "status",
+            "version"
+          ],
+          "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+          "status": "PASS"
+        },
+        "source": [
+          {
+            "elapsed_seconds": 9.34,
+            "passed": 5,
+            "suite": "tests/audio/test_clip_render.py"
+          },
+          {
+            "elapsed_seconds": 6.72,
+            "passed": 2,
+            "suite": "tests/audio/test_clip_crossfade_render.py"
+          }
+        ]
+      },
+      "source_unchanged": true,
+      "status": "PASS"
+    }
+  },
+  "raw_log": {
+    "git_blob": "92b29a8c36d6771516088006135435332c481583",
+    "bytes": 131659,
+    "sha256": "a27f636d30f4793d7b5857be24c6dc70334fe864e3bdf1181061c291f417bd86",
+    "lines": 760,
+    "source": "GitHub closed job log API",
+    "readback_exact": true
+  },
+  "artifact": {
+    "id": 15281500153,
+    "name": "carr-canonical-studio-native-windows-2022-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+    "size_in_bytes": 28175,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15281500153",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15281500153/zip",
+    "expired": false,
+    "created_at": "2026-11-28T21:08:44Z",
+    "expires_at": "2026-12-05T21:08:43Z",
+    "updated_at": "2026-11-28T21:08:44Z",
+    "digest": "sha256:7fd1fa445483843236b2d482a9ef23eaba0d864c05470cb3c2ebd843a5089b8c",
+    "workflow_run": {
+      "id": 46177376420,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-studio-20261128-5a9e",
+      "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+    },
+    "inspection": "Artifact API metadata only; archive not separately downloaded."
+  },
+  "limits": {
+    "actual_pcm_processing": "Actual source and isolated-installed strict FFmpeg suites in this job; not inferred from the UI report alone.",
+    "native_file_picker": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "playback_device_acceptance": "NOT_RUN",
+    "acoustic_quality": "NOT_QUALIFIED",
+    "other_heads": "No transfer to U/W/X/Y.",
+    "network": "Existing offline Python audit policy is retained; no broader native-egress or OS sandbox claim."
+  }
+}

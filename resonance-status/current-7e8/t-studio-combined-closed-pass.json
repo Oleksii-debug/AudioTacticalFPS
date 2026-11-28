@@ -1,0 +1,76 @@
+{
+  "schema": "carr-canonical-studio-combined-actual/1",
+  "status": "ACTUAL_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+  "source_tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+  "workflow_path": ".github/workflows/carr-canonical-studio.yml",
+  "workflow_git_blob": "837ecf6d73c8f3402bb6f930a0f9ebf91b525085",
+  "run_id": 46177376420,
+  "supersedes_pending_summary": "1597673d8f2bb67c22ad5b01bb855cc39b72be06",
+  "receipts": {
+    "portable_linux": "c8152206885deda7b469c37e1d039d9f9974bb77",
+    "portable_windows": "97530a4f8b948c6f9d9470bac7ebf11c9101dbc3",
+    "native_windows": "594ebf3d06f28420615a065fef84eac0d176a08c",
+    "native_raw_log": "92b29a8c36d6771516088006135435332c481583"
+  },
+  "jobs": [
+    {
+      "id": 141079026885,
+      "name": "ubuntu-24.04 current paired clips source 108 and installed 108",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T20:09:59Z",
+      "completed_at": "2026-11-28T20:10:35Z"
+    },
+    {
+      "id": 141079026999,
+      "name": "windows-2022 current paired clips source 108 and installed 108",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T20:23:43Z",
+      "completed_at": "2026-11-28T20:25:12Z"
+    },
+    {
+      "id": 141079027018,
+      "name": "Windows actual FFmpeg clip rendering source 7 and installed 7",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T21:07:07Z",
+      "completed_at": "2026-11-28T21:08:48Z"
+    }
+  ],
+  "actual": {
+    "portable_source_cases_per_os": 108,
+    "portable_installed_cases_per_os": 108,
+    "portable_pytest_executions": 432,
+    "native_ffmpeg_source_cases": 7,
+    "native_ffmpeg_installed_cases": 7,
+    "native_ffmpeg_pytest_executions": 14,
+    "total_pytest_passed": 446,
+    "failed": 0,
+    "skipped": 0,
+    "whole_children": 16,
+    "declared_python_files": 409,
+    "installed_whole_identity_proofs": 8,
+    "native_installed_identity_before_after": true,
+    "all_three_jobs_preflight_source_and_final_unchanged_checks": true,
+    "actual_shown_owned_modal_actions": 13,
+    "native_modal_checks": 29
+  },
+  "selected_ffmpeg": {
+    "version": "9.1",
+    "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+    "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+    "manifest_sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661"
+  },
+  "scope": "Actual named jobs on exact T only. Portable tests, real selected FFmpeg PCM processing, and the installed wx modal probe are separately evidenced in their receipts; their observations are not transferred to later source heads.",
+  "limits": {
+    "native_file_picker": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "playback_device_acceptance": "NOT_RUN",
+    "acoustic_quality": "NOT_QUALIFIED",
+    "artifact_archives": "API metadata bound; no separate archive download."
+  }
+}
