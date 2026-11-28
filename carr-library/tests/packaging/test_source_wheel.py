@@ -432,6 +432,28 @@ def test_development_sbom_relabels_only_root_identity_and_document_revision(
     path = ROOT / 'packaging' / (prefix + '-sbom.cdx.json')
     raw = path.read_bytes()
     document = json.loads(raw)
+    if prefix == 'windows-semantic':
+        # Bind the separately reviewed FULL extension, then reconstruct the
+        # unchanged 53-dependency baseline checked below. These additions are
+        # intentional; they are not a side effect of the development relabel.
+        assert _git_blob_identity(raw) == 'f5fe6bfc73b2d9d65bbe1155663ac3fb98fa6cfb'
+        assert document['version'] == 5
+        assert len(document['components']) == 56
+        additions = {'carr-word-comtypes@1.5.0', 'carr-trusted-tuf@7.0.1',
+                     'carr-trusted-securesystemslib@1.6.0'}
+        document['components'] = [row for row in document['components']
+                                  if row['bom-ref'] not in additions]
+        document['dependencies'] = [row for row in document['dependencies']
+                                    if row['ref'] not in additions]
+        original_root = next(row for row in document['dependencies']
+                             if row['ref'] == document['metadata']['component']['bom-ref'])
+        original_root['dependsOn'] = [
+            ref for ref in original_root['dependsOn'] if ref not in additions]
+        document['metadata']['properties'] = [
+            row for row in document['metadata']['properties']
+            if row['name'] not in {'carr:word-addition', 'carr:trusted-client-additions'}]
+        document['version'] = 4
+        raw = (json.dumps(document, indent=2) + '\n').encode('utf-8')
     root = document['metadata']['component']
     assert document['version'] == 4
     assert root['version'] == carr_library.__version__
@@ -453,7 +475,15 @@ def test_development_sbom_relabels_only_root_identity_and_document_revision(
     ('audio-runtime/source-lock.json', '53ab236497ca4644713a86714317198853ac9e17'),
 ], ids=['base-17-lock', 'semantic-53-lock', 'full-ffmpeg-9.1'])
 def test_development_version_preserves_exact_runtime_input_pins(relative, original_blob):
-    assert _git_blob_identity((ROOT / 'packaging' / relative).read_bytes()) == original_blob
+    raw = (ROOT / 'packaging' / relative).read_bytes()
+    if relative == 'windows-semantic-cp311.lock':
+        # The approved FULL append must be exact; all original 53 pins remain
+        # independently bound to their unchanged historical blob below.
+        assert _git_blob_identity(raw) == 'bc0f6d53bd03efe70de25e481839094d5e50eb28'
+        raw, marker, _ = raw.partition(
+            b'\n# FULL offline Word COM client; does not install Microsoft Word.\n')
+        assert marker
+    assert _git_blob_identity(raw) == original_blob
 
 
 _MAINTENANCE_HELPER_SOURCES = {
