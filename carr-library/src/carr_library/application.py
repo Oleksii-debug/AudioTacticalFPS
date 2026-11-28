@@ -169,6 +169,8 @@ class LibraryApp:
         self.semantic_ranker = semantic_ranker
         self.semantic_cache = None
         self._selections = {}
+        from .search.ranking import CursorOwner
+        self._ranking_owner = CursorOwner(self)
         with exclusive_writer(self.root):
             self._check_database_paths()
             with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
@@ -901,13 +903,15 @@ class LibraryApp:
             raise InterruptedError('Source verification cancelled.')
         return original.data
 
-    def _loaders(self, db, workspace, *, cancelled=lambda: False):
-        resolve_asset = lambda identity: self._asset_bytes(db, workspace, identity, cancelled=cancelled)
+    def _loaders(self, db, workspace, *, cancelled=lambda: False, originals=None):
+        resolve_asset = (lambda identity: self._asset_bytes(db, workspace, identity, cancelled=cancelled)
+                         if originals is None else originals.resolve_bytes(db, identity, cancelled=cancelled))
         text = strict_text_attestor(db, workspace, resolve_asset)
         from .citations.streamed_text_attestation import streamed_text_attestor
         streamed_paths = {}
-        streamed = streamed_text_attestor(db, workspace, lambda identity: self._retained_source(
-            db, workspace, identity, checked_assets=streamed_paths, cancelled=cancelled)[0], cancelled=cancelled)
+        streamed = streamed_text_attestor(db, workspace, lambda identity: (
+            self._retained_source(db, workspace, identity, checked_assets=streamed_paths, cancelled=cancelled)[0]
+            if originals is None else originals.resolve_path(db, identity, cancelled=cancelled)), cancelled=cancelled)
 
         def review(identity, physical):
             row = db.execute('SELECT raw_sha256,render_sha256,renderer,reviewer FROM source_page_review '
@@ -919,8 +923,9 @@ class LibraryApp:
         pdf = pdf_review_attestor(workspace, resolve_asset, review,
             renderer=lambda data, physical: isolated_render_fingerprint(data, physical, cancelled=cancelled))
         from .citations.file_pdf_attestation import file_pdf_attestor
-        file_pdf = file_pdf_attestor(db, workspace, lambda identity: self._retained_source(
-            db, workspace, identity, cancelled=cancelled)[0], review, cancelled=cancelled)
+        file_pdf = file_pdf_attestor(db, workspace, lambda identity: (
+            self._retained_source(db, workspace, identity, cancelled=cancelled)[0]
+            if originals is None else originals.resolve_path(db, identity, cancelled=cancelled)), review, cancelled=cancelled)
 
         def attest(identity, locator, raw_hash):
             if cancelled():
@@ -1033,55 +1038,176 @@ class LibraryApp:
             del self._selections[next(iter(self._selections))]
         return tuple(results)
 
+    def _ranked_model_identity(self):
+        ranker = self.semantic_ranker
+        return None if ranker is None else (
+            id(ranker), id(getattr(ranker, 'engine', None)), id(getattr(ranker, 'tokenizer', None)),
+            getattr(ranker, 'minimum_similarity', None), str(getattr(ranker, 'directory', '')))
+
+    def close_search(self):
+        """Withdraw ranked cursors; return True only after actual owner cleanup."""
+        return self._ranking_owner.close()
+
     def search_page(self, workspace, query, *, cursor=None, mode='phrase', collection=None,
                     title=None, author=None, language=None, edition=None, limit=100,
-                    page_budget=500, character_budget=5_000_000, timeout=60.0,
+                    page_budget=500, character_budget=5_000_000, timeout=None,
                     cancelled=lambda: False, authorized_topic=None, on_status=None,
-                    result_mode=None):
-        """A resumable, bounded page; a cursor never grants source permissions.
+                    result_mode=None, ranking_scope='window', resources=None):
+        """Current source pagination, or an explicit complete selected-scope rank.
 
-        Literal matches follow source order. Thematic/semantic scores are local
-        to each at-most-``limit``-segment candidate window. An empty page with a
-        continuation means more sources remain, not that the whole query had
-        no matches. Each request owns a fresh read transaction and deadline.
+        Window mode keeps the existing string continuation and source-order API.
+        Full thematic/semantic ranking exhausts the selected scope first, then
+        issues same-owner opaque page cursors over the completed private order.
+        Every call rechecks current originals before granting quotation handles.
         """
-        from .search.pagination import SearchPage, candidates, decode_cursor, encode_cursor, query_binding
-        if result_mode not in (None, 'short', 'thematic'):
-            raise ValueError('Choose Short quotations or Thematic excerpts.')
-        if on_status is not None and not callable(on_status):
-            raise ValueError('Search status callback must be callable.')
+        from dataclasses import replace
+        from .search.pagination import (SearchPage, candidates, decode_cursor,
+                                       encode_cursor, query_binding, _scope_snapshot)
+        from .search.ranking import CursorOwner, SearchResources, scope_identity, MAX_TIMEOUT_SECONDS
+        from .search.originals import PageOriginals
+        from .catalog.read_views import _selection
+        from .catalog.membership import _identity
+        _identity(workspace)
+        if collection is not None:
+            _identity(collection)
+        if authorized_topic is not None:
+            _identity(authorized_topic)
+        for value in (title, author, language, edition):
+            _metadata(value)
+        if (ranking_scope not in ('window', 'all')
+                or ranking_scope == 'all' and mode not in ('thematic', 'semantic')
+                or type(limit) is not int or not 1 <= limit <= 100
+                or not isinstance(query, str) or not query.strip() or len(query) > literal.MAX_QUERY
+                or result_mode not in (None, 'short', 'thematic')
+                or not callable(cancelled)
+                or on_status is not None and not callable(on_status)):
+            raise ValueError('Choose valid bounded search options.')
+        explicit_resources = resources is not None
+        if resources is None:
+            resources = SearchResources(timeout=60.0 if timeout is None else timeout)
+        elif type(resources) is not SearchResources:
+            raise ValueError('A validated search resource budget is required.')
+        elif timeout is not None:
+            resources = replace(resources, timeout=timeout)
+        complete = ranking_scope == 'all'
+        owner = self._ranking_owner if complete else CursorOwner(self)
+        if owner.closed:
+            if cursor is not None:
+                raise ValueError('This search cursor has no current owner. Restart search.')
+            if not owner.reopen():
+                raise RuntimeError('The previous search is still releasing its owner.')
+        model = self._ranked_model_identity()
         filters = dict(collection=collection, title=title, author=author, language=language, edition=edition)
         options = dict(mode=mode, filters=filters, result_mode=result_mode, topic=authorized_topic)
-        with self._search_read(workspace, timeout, cancelled, maximum=3600.0) as (db, budget):
-            if authorized_topic is not None:
-                TopicTree(db, workspace)._visible(authorized_topic)
-            from .catalog.read_views import _selection
-            _selection(Catalog(db, workspace), **filters)
-            binding = query_binding(self.root, self.database, workspace, query, options)
-            previous = decode_cursor(cursor) if cursor is not None else None
-            hits, continuation, scanned, count = candidates(db, workspace, query,
-                binding=binding, cursor=cursor, mode=mode, filters=filters, limit=limit,
-                page_budget=page_budget, character_budget=character_budget, budget=budget,
-                ranker=self.semantic_ranker, cache=self.semantic_cache, on_status=on_status)
-            results, selections = self._materialize_search(db, workspace, hits, budget,
-                query=query, mode=mode, collection=collection, result_mode=result_mode,
-                previous_display=previous['display'] if previous else None)
-            if continuation is not None and results:
-                last = selections[results[-1].ref]
-                continuation['display'] = [last.edition, last.revision, last.ordinal, last.start, last.end]
-            next_cursor = encode_cursor(continuation) if continuation is not None else None
-        self._selections.update(selections)
-        while len(self._selections) > 2000:
-            del self._selections[next(iter(self._selections))]
-        ordering = ('Source edition, segment and raw offset.' if mode in ('phrase', 'word', 'terms', 'advanced')
-                    else 'Source windows in edition/segment order; relevance is local to each window.')
-        return SearchPage(tuple(results), next_cursor, scanned, count, ordering)
+        scope = scope_identity(self.root, workspace, query, mode, result_mode,
+            dict(filters, topic=authorized_topic, resources=resources.identity,
+                 ranking_scope=ranking_scope, model=model if complete else None))
+        originals = PageOriginals(self, workspace, resources)
+        transient_closed = False
+        try:
+            with owner.operation(self, scope, cursor if complete else None, resources) as (saved, epoch):
+                ranked, created = None, False
+                try:
+                    with self._search_read(workspace, resources.timeout,
+                            lambda: owner.closed or cancelled(), maximum=MAX_TIMEOUT_SECONDS) as (db, budget):
+                        if authorized_topic is not None:
+                            TopicTree(db, workspace)._visible(authorized_topic)
+                        catalog = Catalog(db, workspace)
+                        _, selected, parameters = _selection(catalog, **filters)
+                        if complete:
+                            from .search.ranked_scope import RankedScope
+                            thematic._groups(query)
+                            if self._ranked_model_identity() != model:
+                                raise ValueError('The local ranking model changed. Restart search.')
+                            _, count = _scope_snapshot(db, selected, parameters, budget.check)
+                            if saved is None:
+                                offset = 0
+                                ranked = RankedScope(self, resources, available_bytes=owner.available_disk(resources))
+                                created = True
+                                ranked.build(self, db, catalog, workspace, query, mode, filters, scope, budget, on_status)
+                            else:
+                                if (type(saved) is not dict or set(saved) != {'schema', 'order', 'offset'}
+                                        or saved['schema'] != 'carr-full-scope-page/1'
+                                        or type(saved['offset']) is not int or saved['offset'] < 0):
+                                    raise ValueError('Invalid completed ranking continuation.')
+                                offset = saved['offset']
+                                ranked = owner.ranked(saved['order'])
+                            hits, more = ranked.read(db, catalog, workspace, query, mode, filters,
+                                                     offset=offset, limit=limit, budget=budget)
+                            previous = None
+                            scanned = ranked.source_pages
+                        else:
+                            binding_options = (dict(options, resources=resources.identity)
+                                               if explicit_resources else options)
+                            binding = query_binding(self.root, self.database, workspace, query, binding_options)
+                            previous = decode_cursor(cursor) if cursor is not None else None
+                            selected_characters = (min(character_budget, resources.source_characters)
+                                                   if explicit_resources else character_budget)
+                            hits, continuation, scanned, count = candidates(db, workspace, query,
+                                binding=binding, cursor=cursor, mode=mode, filters=filters, limit=limit,
+                                page_budget=page_budget, character_budget=selected_characters, budget=budget,
+                                ranker=self.semantic_ranker, cache=self.semantic_cache, on_status=on_status,
+                                resources=resources if explicit_resources else None)
+                        results, selections = self._materialize_search(db, workspace, hits, budget,
+                            query=query, mode=mode, collection=collection, result_mode=result_mode,
+                            previous_display=previous['display'] if previous else None, originals=originals)
+                        if not complete and continuation is not None and results:
+                            last = selections[results[-1].ref]
+                            continuation['display'] = [last.edition, last.revision, last.ordinal, last.start, last.end]
+                    try:
+                        originals.validate(owner, epoch, budget)
+                    except InterruptedError as exc:
+                        if budget.stopped():
+                            raise TimeoutError('Search cancelled or timed out.') from exc
+                        raise
+                    budget.check()
+                    owner.check(self, epoch)
+                    if complete:
+                        if self._ranked_model_identity() != model:
+                            raise ValueError('The local ranking model changed during retrieval. Restart search.')
+                        order = owner.retain_ranked(ranked) if created else saved['order']
+                        current_value = dict(schema='carr-full-scope-page/1', order=order, offset=offset)
+                        current = owner.issue(scope, epoch, current_value, resources)
+                        following = (owner.issue(scope, epoch, dict(current_value, offset=offset + limit), resources)
+                                     if more else None)
+                        ordering = ('Complete selected-scope hybrid relevance order; source verification is separate.'
+                                    if ranked.semantic else
+                                    'Complete selected-scope keyword relevance order; source verification is separate.')
+                        page = SearchPage(tuple(results), following, scanned, count, ordering,
+                            current_cursor=current, ranking_scope='all', total_results=ranked.total,
+                            index_bytes=ranked.index_bytes, updated_index_rows=ranked.changed_rows,
+                            source_characters=ranked.source_characters)
+                    else:
+                        following = encode_cursor(continuation) if continuation is not None else None
+                        ordering = ('Source edition, segment and raw offset.' if mode in ('phrase', 'word', 'terms', 'advanced')
+                                    else 'Source windows in edition/segment order; relevance is local to each window.')
+                        page = SearchPage(tuple(results), following, scanned, count, ordering, current_cursor=cursor)
+                except BaseException:
+                    if created and ranked is not None:
+                        try:
+                            if not ranked.close():
+                                owner.retain_ranked(ranked)
+                        except BaseException:
+                            owner.retain_ranked(ranked)
+                    raise
+            if not complete:
+                transient_closed = owner.close()
+                if not transient_closed:
+                    raise RuntimeError('The source-page observer is still releasing its owner.')
+            self._selections.update(selections)
+            while len(self._selections) > 2000:
+                del self._selections[next(iter(self._selections))]
+            return page
+        finally:
+            originals.close()
+            if not complete and not transient_closed:
+                owner.close()
 
     def _materialize_search(self, db, workspace, hits, budget, *, query, mode,
-                            collection, result_mode, previous_display=None):
+                            collection, result_mode, previous_display=None, originals=None):
         # Catalog selection, active source selection, and metadata materialization
         # all share this read transaction. No cached edition filters cross snapshots.
-        loader, metadata, attestor = self._loaders(db, workspace, cancelled=budget.stopped)
+        loader, metadata, attestor = self._loaders(db, workspace, cancelled=budget.stopped, originals=originals)
         results = []
         selections = {}
         shown = {tuple(previous_display)} if previous_display is not None else set()
@@ -1098,6 +1224,8 @@ class LibraryApp:
             selected, identity, locator, raw, meta = self._resolve_selection(
                 db, workspace, selections[ref], hit['revision_id'],
                 checked_assets=checked_assets, cancelled=budget.stopped)
+            if originals is not None:
+                originals.register(db, identity, checked_assets=checked_assets, cancelled=budget.stopped)
             if raw[selected.start:selected.end] != hit['raw_quote']:
                 raise ValueError('Search quotation differs from the original source.')
             if result_mode is not None:
@@ -1382,6 +1510,8 @@ def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60):
     app.assets = RetainedAssets(assets_dir)
     app.semantic_ranker = app.semantic_cache = None
     app._selections = {}
+    from .search.ranking import CursorOwner
+    app._ranking_owner = CursorOwner(app)
     app._check_database_paths()
     with app.read(budget=budget):
         budget.check()

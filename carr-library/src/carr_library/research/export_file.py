@@ -227,14 +227,16 @@ def _export_paths(path, private_root):
     return requested, Path(private_root).absolute()
 
 
-def capture_export_destination(path, *, private_root, cancelled=lambda: False):
+def capture_export_destination(path, *, private_root, cancelled=lambda: False,
+                               require_absent=False):
     """Inspect a chosen path before asking to replace its existing file.
 
     Pass this same immutable snapshot to the writer after confirmation. It
     binds approval to the selected path, parent directory and existing file
     metadata and bounded content fingerprint across queued work and rendering;
     it grants no permission itself. Existing files over 32 MiB or exceeding
-    the verification time budget require a new filename.
+    the verification time budget require a new filename. With require_absent,
+    an existing destination is rejected before its contents are read.
     """
     if not callable(cancelled):
         raise ValueError('An export cancellation callback is required.')
@@ -243,9 +245,13 @@ def capture_export_destination(path, *, private_root, cancelled=lambda: False):
         if cancelled():
             raise TimeoutError('Export cancelled; the destination was not changed.')
 
+    if type(require_absent) is not bool:
+        raise ValueError('The export replacement policy must be boolean.')
     check_cancelled()
     requested, private = _export_paths(path, private_root)
-    target, parent_identity, state = _destination(requested, private, check_cancelled)
+    reject_existing = (FileExistsError('The export destination already exists; replacement was not authorized.')
+                       if require_absent else None)
+    target, parent_identity, state = _destination(requested, private, check_cancelled, reject_existing)
     return ExportDestination(requested, private, target, parent_identity, state)
 
 

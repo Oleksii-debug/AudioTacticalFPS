@@ -57,7 +57,7 @@ def run_probe(wx, native_active):
             frame._open_workspace(workspace)
         assert frame.active == (workspace, None) and frame.book is not None
         panel = frame.book.GetPage(0)
-        frame.SetSize((1250, 1050))
+        frame.SetSize((1000, 720))
         frame.Show()
         frame.Raise()
         simulator = wx.UIActionSimulator()
@@ -75,6 +75,8 @@ def run_probe(wx, native_active):
             timers.append(wx.CallLater(milliseconds, lambda: guarded(callback)))
 
         def click(button):
+            panel.search_viewport.ScrollChildIntoView(button)
+            panel.search_viewport.Update()
             assert button.IsShownOnScreen() and button.IsEnabled(), button.GetName()
             event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
             event.SetEventObject(button)
@@ -106,6 +108,18 @@ def run_probe(wx, native_active):
             return tuple(hit.quote for hit in hits)
 
         def begin():
+            assert isinstance(panel.search_viewport, wx.ScrolledWindow)
+            assert panel.search_viewport.GetVirtualSize().height > panel.search_viewport.GetClientSize().height
+            for control, name, expected in (
+                    (panel.search_timeout, 'Search time allowance in seconds', '300'),
+                    (panel.search_memory, 'Search working memory allowance in MiB', '64'),
+                    (panel.search_disk, 'Search temporary disk allowance in MiB', '2048')):
+                assert control.GetName() == name and control.GetValue() == expected
+                assert control.AcceptsFocusFromKeyboard()
+                panel.search_viewport.ScrollChildIntoView(control)
+                control.SetFocus()
+                assert wx.Window.FindFocus() is control
+                assert panel.search_viewport.GetClientRect().Contains(control.GetRect())
             for control, name in ((panel.previous_search_page, 'Previous search page'),
                                   (panel.next_search_page, 'Next search page')):
                 assert control.GetName() == name and control.AcceptsFocusFromKeyboard()
@@ -185,7 +199,7 @@ def run_probe(wx, native_active):
             selected = panel.selected()
             assert selected.quote in texts
             seen['copied'] = selected.quote
-            buttons = [child for child in panel.GetChildren()
+            buttons = [child for child in panel.search_viewport.GetChildren()
                        if isinstance(child, wx.Button)
                        and child.GetLabel().replace('&', '') == 'Copy quote']
             assert len(buttons) == 1, 'Exactly one local source Copy quote control is required.'
@@ -212,9 +226,54 @@ def run_probe(wx, native_active):
             assert original_hashes == {path.name: sha256(path.read_bytes()).hexdigest()
                                        for path in library.assets_dir.glob('*.txt')}
             assert panel.status.GetName() == 'Search status' and panel.status.AcceptsFocusFromKeyboard()
+            panel.query.SetValue('Railway')
+            panel.retrieval.SetSelection(panel.MODES.index('thematic'))
+            panel.on_options_changed()
+            click(panel.go)
+            busy()
+            later(lambda: settled(ranked_first_done))
+
+        def ranked_first_done():
+            from carr_library.search.ranking import SearchCursor
+            assert len(rows()) == 100, (frame.status.GetValue(), panel.status.GetValue())
+            assert 'Complete selected-scope keyword relevance order' in panel.status.GetValue()
+            assert isinstance(panel._navigation().cursor, SearchCursor)
+            seen['ranked_first'], seen['ranked_first_cursor'] = rows(), panel._navigation().cursor
+            click(panel.next_search_page)
+            busy()
+            later(lambda: settled(ranked_second_done))
+
+        def ranked_second_done():
+            assert len(rows()) == 100 and not set(rows()).intersection(seen['ranked_first'])
+            assert panel._navigation().target('previous') is seen['ranked_first_cursor']
+            seen['ranked_second'] = rows()
+            click(panel.previous_search_page)
+            busy()
+            later(lambda: settled(ranked_back_done))
+
+        def ranked_back_done():
+            assert rows() == seen['ranked_first'] and panel._navigation().number == 1
+            click(panel.next_search_page)
+            busy()
+            later(lambda: settled(ranked_second_again))
+
+        def ranked_second_again():
+            assert rows() == seen['ranked_second']
+            click(panel.next_search_page)
+            busy()
+            later(lambda: settled(ranked_last_done))
+
+        def ranked_last_done():
+            assert len(rows()) == 5 and not panel.next_search_page.IsEnabled()
+            combined = seen['ranked_first'] + seen['ranked_second'] + rows()
+            assert len(set(combined)) == 205 and set(combined) == set(texts)
+            assert 'Complete selected-scope keyword relevance order' in panel.status.GetValue()
+            assert original_hashes == {path.name: sha256(path.read_bytes()).hexdigest()
+                                       for path in library.assets_dir.glob('*.txt')}
             report.update(status='PASS', platform=platform.system(), wx_version=wx.version(),
                 native_runtime_active=native_active, windows_nvda='NOT_RUN',
                 retained_source_segments=205, displayed_pages=[100, 100, 5],
+                full_scope_ranked_pages=[100, 100, 5], frame_size=list(frame.GetSize()),
                 checks=['actual retained TXT import', 'foreign workspace excluded',
                         'real asynchronous first/next/previous/final page jobs',
                         'previous returns the same exact source excerpts',
@@ -222,12 +281,15 @@ def run_probe(wx, native_active):
                         'named focusable page controls', 'native Tab and Shift+Tab',
                         'controls disabled during real jobs and restored afterwards',
                         'final exhaustion is explicit', 'actual verified quotation clipboard',
-                        'query edit withdraws obsolete continuation', 'original hashes unchanged'],
+                        'query edit withdraws obsolete continuation', 'original hashes unchanged',
+                        'complete selected-scope thematic ranking over all 205 segments',
+                        'opaque first-page cursor reused for actual Previous navigation',
+                        'named resource controls remain reachable in a scrollable viewport'],
                 modules_sha256={name: sha256(Path(module.__file__).read_bytes()).hexdigest()
                     for name, module in (('desktop_app', desktop_app), ('search_paging', search_paging))})
             frame.Close()
 
-        timeout = wx.CallLater(60000, lambda: fail('Native search-page probe exceeded 60 seconds.'))
+        timeout = wx.CallLater(120000, lambda: fail('Native search-page probe exceeded 120 seconds.'))
         later(begin, 100)
         try:
             gui.MainLoop()
@@ -237,6 +299,7 @@ def run_probe(wx, native_active):
                 timer.Stop()
             frame.cancel_event.set()
             frame.executor.shutdown(wait=True, cancel_futures=True)
+            assert library.close_search() is True, 'The completed search owner did not release its files.'
             if frame:
                 frame.Destroy()
                 gui.ProcessPendingEvents()
