@@ -1,0 +1,306 @@
+{
+  "schema": "carr-owned-windows-member-settlement-repair/1",
+  "status": "SOURCE_REVIEWABLE_NOT_EXECUTED",
+  "base": {
+    "commit": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
+    "tree": "986736c61fa52ae006bae6e9c53059e075bc2b3c"
+  },
+  "purpose": "Restore canonical identity-bound Windows Job member settlement in the current stdlib Popen owner before normal operation returns; retain existing launch, stream and retry ownership.",
+  "historical_observation": {
+    "source": "efcaeaa77535c9227f04185cf15d175661598fca",
+    "tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+    "run": 46156904693,
+    "job": 141015453954,
+    "attempt": 1,
+    "raw_log": {
+      "decoded_utf8_bytes": 1904454,
+      "sha256": "fdc628c8e12aba7030f85df3c7a6a33262a01049ed9586e9578facd4c50cb57b"
+    },
+    "audio_outcomes": {
+      "passed": 2892,
+      "failed": 52,
+      "skipped": 7,
+      "case_start": 2951,
+      "case_end": 2951
+    },
+    "owned_descendant_failed_variants": {
+      "normal-exit-ffmpeg": 3080,
+      "normal-exit-speech": 3100,
+      "cancel-ffmpeg": 2504,
+      "cancel-identity": 5728,
+      "cancel-speech": 6388
+    },
+    "exact_failed_assertion": "assert not _running(pid), 'A returned operation still owned a live descendant.'",
+    "limits": [
+      "The five historical failures used a new bare-PID lookup after return. Their actual causes remain unresolved; neither PID reuse nor an observed per-handle termination race is asserted.",
+      "The existing owner source waits on the leader and infers descendant completion from ActiveProcesses zero. It does not wait on descendant process handles.",
+      "The stricter fa2 same-original-handle observer is preserved unchanged and must execute on the successor.",
+      "The actual seven audio platform/runtime/device skips remain explicit and are unrelated to this repair."
+    ]
+  },
+  "canonical_reuse": {
+    "source_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "source_tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa",
+    "path": "carr-library/src/carr_library/audio/windows_job.py",
+    "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "bytes": 22256,
+    "sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f",
+    "fresh_canonical_file_readback_equal": true,
+    "also_observed_at": [
+      "5dd4e257bb67639da6fc178e66db3745bd609f97",
+      "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8"
+    ],
+    "reused_semantics": [
+      "_process_ids capacity16 through65536, class3 complete exact-Job inventory, invalid count/PID/duplicate refusal",
+      "_capture_members holds SYNCHRONIZE|QUERY_LIMITED_INFORMATION|TERMINATE handles before membership checks, accepts absent error87 only after fresh exact-Job disappearance",
+      "_drain_members verifies exact Job membership, never terminates foreign handles, waits retained identities, keeps failed owners for retry",
+      "normal close repeats exact private inventory after per-member termination; no initial bulk TerminateJobObject"
+    ],
+    "adaptations": [
+      "Keep the existing stdlib WindowsJobProcess proxy and _Job as the only authoritative launcher and owner.",
+      "Store retained handles, previously verified membership and serialization on existing _Job.",
+      "Check the same absolute attempt deadline before each inventory query and bounded growth.",
+      "Cap cumulative retained handles at65536 before opening any additional identity.",
+      "Drain previously retained handles before capturing new identities on retry.",
+      "Retain current configurable timeout in (0,5] seconds, Popen.wait and leader _handle.Close.",
+      "Retain current active_job_processes as a separate exact-Job observation; it is no longer the sole descendant-completion witness."
+    ]
+  },
+  "normal_settlement_contract": {
+    "deadline_seconds_maximum": 5,
+    "inventory_initial_capacity": 16,
+    "inventory_maximum": 65536,
+    "retained_handles_maximum": 65536,
+    "process_access_mask": "0x00101001",
+    "identity": "Retained process HANDLE plus successful membership in the same private Job; no reopened PID is used for termination.",
+    "completion": "Every captured verified member is signaled before its handle is released; late children are captured and drained until the exact private list and accounting are empty.",
+    "refusal": "Membership/open/query/wait/close failure or deadline retains the Job and all unconfirmed process handles; the nonblocking cleanup lock is released for the existing CleanupOwner retry.",
+    "foreign_process": "A reused foreign PID is never terminated or waited as an owned member; only the acquired observation handle is closed.",
+    "termination_access_denied": "Error5 is not completion evidence. The original retained handle must still become signaled within the shared bound.",
+    "no_bulk_during_normal_settlement": true,
+    "unchanged_source_blocks": {
+      "stdlib_launch_proxy_and_Popen": true,
+      "active_job_processes": true,
+      "job_assign_resume_launch_failure_close": true
+    }
+  },
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/audio/windows_process.py",
+      "before": {
+        "git_blob": "487d73bed9e2c691dc7cc6980a2fb9ef2b6a4959",
+        "sha256": "bdc3a9cf81890f8c1173cf658147d7a545b9985e6739b03c0dc0e6cff8733e58",
+        "bytes": 9955
+      },
+      "after": {
+        "git_blob": "60d51e7f8f77b83a51a2eaef0f0fb73984163b86",
+        "sha256": "0a8c5b3dfd4e25bdc214b4a53f96738ccfd59fcf322c4c496ee7f30e20893f8c",
+        "bytes": 15701
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_windows_process.py",
+      "before": {
+        "git_blob": "d296ce6df3dabd0791b12e0256708779ad7bbf76",
+        "sha256": "b0c6020f1ec72ad6d3b147b0a2dce5d11e5458aee5d21d532c46561080c2b546",
+        "bytes": 17769
+      },
+      "after": {
+        "git_blob": "d128689aa97e0325391d094b96c4474834e1f350",
+        "sha256": "512f77b66275d77673d080819c604eaf1e9622e072fb127db31745a34ccfb9d5",
+        "bytes": 32482
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_native_sapi.py",
+      "before": {
+        "git_blob": "cbdd558843d9802aaf7112cd08b6ee2c95fd8e21",
+        "sha256": "311875a290121fec0f644ec9423017a48f0d162ba017e60b990736dc8e906d9f",
+        "bytes": 22009
+      },
+      "after": {
+        "git_blob": "bf396d164e9fbb1b65f791e5fd20efb662dea572",
+        "sha256": "1882f9555d42387a3d37f2abcba2734ab241155b1621d7bf880925233345c228",
+        "bytes": 24168
+      }
+    }
+  ],
+  "tests": {
+    "status": "AUTHORED_NOT_RUN",
+    "historical_counter_source": "carr-library/docs/evidence/canonical-complete-module-functions-20261128.json",
+    "windows": {
+      "module": "tests.audio.test_windows_process",
+      "retained_functions": {
+        "test_concurrent_launcher_keeps_unrelated_process_outside_owned_proxy": 1,
+        "test_job_uses_kill_on_close_without_breakaway_and_closes_on_configuration_failure": 2,
+        "test_launch_failure_closes_only_exact_owned_handles": 4,
+        "test_native_concurrent_unrelated_process_survives_owned_cancellation": 1,
+        "test_owned_launch_assigns_before_resume_without_changing_native_globals": 1,
+        "test_stream_thread_start_failure_stops_actual_worker": 2,
+        "test_windows_cancellation_stops_descendant_after_its_helper_exits": 2,
+        "test_windows_stop_closes_owned_job_even_after_helper_exit": 2
+      },
+      "added_functions": {
+        "test_owned_member_settlement_waits_for_original_handles_after_accounting_zero": 1,
+        "test_owned_member_settlement_rechecks_children_admitted_during_parent_stop": 1,
+        "test_owned_member_settlement_never_terminates_a_foreign_reused_pid": 1,
+        "test_owned_member_inventory_enforces_complete_bounded_identity_reads": 6,
+        "test_owned_member_failure_retains_original_identity_for_same_owner_retry": 4,
+        "test_owned_member_open_refusal_requires_fresh_exact_job_disappearance": 3,
+        "test_owned_member_access_denied_termination_does_not_replace_handle_wait": 1,
+        "test_owned_member_retained_handle_cap_refuses_without_dropping_owners": 1,
+        "test_owned_member_concurrent_cleanup_refuses_without_touching_retained_state": 1
+      },
+      "retained_cases": 15,
+      "added_cases": 19,
+      "total_cases": 34,
+      "retained_function_keys": 8,
+      "added_function_keys": 9,
+      "total_function_keys": 17,
+      "current_functions": {
+        "test_concurrent_launcher_keeps_unrelated_process_outside_owned_proxy": 1,
+        "test_job_uses_kill_on_close_without_breakaway_and_closes_on_configuration_failure": 2,
+        "test_launch_failure_closes_only_exact_owned_handles": 4,
+        "test_native_concurrent_unrelated_process_survives_owned_cancellation": 1,
+        "test_owned_launch_assigns_before_resume_without_changing_native_globals": 1,
+        "test_stream_thread_start_failure_stops_actual_worker": 2,
+        "test_windows_cancellation_stops_descendant_after_its_helper_exits": 2,
+        "test_windows_stop_closes_owned_job_even_after_helper_exit": 2,
+        "test_owned_member_settlement_waits_for_original_handles_after_accounting_zero": 1,
+        "test_owned_member_settlement_rechecks_children_admitted_during_parent_stop": 1,
+        "test_owned_member_settlement_never_terminates_a_foreign_reused_pid": 1,
+        "test_owned_member_inventory_enforces_complete_bounded_identity_reads": 6,
+        "test_owned_member_failure_retains_original_identity_for_same_owner_retry": 4,
+        "test_owned_member_open_refusal_requires_fresh_exact_job_disappearance": 3,
+        "test_owned_member_access_denied_termination_does_not_replace_handle_wait": 1,
+        "test_owned_member_retained_handle_cap_refuses_without_dropping_owners": 1,
+        "test_owned_member_concurrent_cleanup_refuses_without_touching_retained_state": 1
+      },
+      "old_native_case_strengthening": "Both existing actual-child variants now require WaitForSingleObject(original_child_handle,0) at return; the prior2000ms grace is removed. Existing best-effort final cleanup remains bounded5000ms.",
+      "old_fake_case_adaptation": "The two helper-exited variants now model exact Job inventory, membership, asynchronous account removal, per-member waits and the existing delayed1→0 accounting/leader close sequence."
+    },
+    "native_sapi": {
+      "module": "tests.audio.test_native_sapi",
+      "functions": {
+        "test_absent_selected_32_bit_voice_never_chooses_a_different_installed_voice": 1,
+        "test_ambiguous_or_unbound_native_inventory_is_rejected": 4,
+        "test_changed_render_identity_does_not_publish_staged_pcm": 3,
+        "test_default_windows_discovery_never_constructs_powershell": 1,
+        "test_duplicate_com_token_leaves_are_refused_before_render": 1,
+        "test_espeak_punctuation_is_a_fixed_flag_and_default_options_stay_unchanged": 2,
+        "test_explicit_installed_espeak_fallback_keeps_distinct_engine_ids": 2,
+        "test_fixed_com_classes_and_literal_flags_preserve_selected_voice": 2,
+        "test_fixed_factory_rejects_foreign_class_before_com_admission": 1,
+        "test_fixed_factory_uses_supported_pywin32_progid_contract": 3,
+        "test_invalid_saved_32_bit_identity_never_constructs_a_compatibility_host": 2,
+        "test_native_cache_identity_distinguishes_host_without_relabeling_voice": 1,
+        "test_native_cancellation_or_deadline_keeps_target_absent": 2,
+        "test_native_engine_cancel_retains_streams_until_pending_cleanup_settles": 3,
+        "test_native_engine_stop_waits_for_existing_job_accounting": 1,
+        "test_native_engine_success_cannot_return_before_pending_cleanup_settles": 1,
+        "test_native_literal_text_and_punctuation_are_only_private_json": 1,
+        "test_native_voice_id_preserves_exact_system_speech_token_leaf": 1,
+        "test_saved_32_bit_voice_resolves_only_after_explicit_identity_selection": 1,
+        "test_untyped_punctuation_cannot_reach_an_engine": 3,
+        "test_worker_import_does_not_initialize_com": 1,
+        "test_worker_refuses_existing_or_external_output": 1,
+        "test_worker_rejects_invalid_request_before_com": 10,
+        "test_wrong_native_host_identity_never_publishes": 5
+      },
+      "cases": 53,
+      "delta": "Only the existing one settlement fixture is adapted to actual _Job member APIs and a full explicit event sequence. All other test bodies and identities remain."
+    },
+    "regression_intent": [
+      "Old count-only/bulk-termination owner fails the new original-handle and late-child tests.",
+      "Fresh foreign-PID membership prevents termination of unrelated processes.",
+      "Invalid/truncated/oversized identity inventories and deadline-limited growth refuse without opening or releasing an owner.",
+      "Membership, wait-error, wait-timeout and member-close refusals preserve original handles for same-owner retry.",
+      "Absent process and access-denied open paths remain distinct.",
+      "A repeated attempt cannot grow retained native handles beyond65536.",
+      "Concurrent settlement refuses without touching the retained owner."
+    ],
+    "dependent_fixture_companion": {
+      "owner": "capacity_measurements",
+      "required_paths": [
+        "carr-library/tests/audio/test_capture_ownership.py",
+        "carr-library/tests/audio/test_native_process_compatibility.py"
+      ],
+      "scope": "Adapt only the existing6 and3 fake-settlement cases; preserve all24/20 identities and the independent unchanged read-only accounting tests. Compose before execution."
+    },
+    "conditional_focused_population": {
+      "modules": 27,
+      "cases": 796,
+      "leaf_function_keys": 450,
+      "qualified_owners": 28,
+      "status": "DECLARATION_ONLY_PENDING_ACTUAL_COLLECTION"
+    },
+    "full_population_and_reader": "Root must apply actual collection to the complete module/qualified maps, current test blobs and V3 oracle, then rebind reader census/source pins. Main derives its complete populations from the oracle; no static main-count edit is asserted here."
+  },
+  "scope_limits": [
+    "No native Windows or portable tests, parser controls, full source gate, installed gate or artifact reader were executed by this component.",
+    "No source ref, PR, workflow, runner, oracle or artifact target is changed here.",
+    "All current callers, streams, cancellation signals and cleanup retry owners remain unchanged.",
+    "The constructor-failure _OwnedWinAPI.abort and _Job.close fallback remain byte-identical. This component does not newly prove a descendant-handle settlement barrier for partially initialized Popen launch failure.",
+    "The normal-accounting external-handle deadlock hypothesis is unproven and is not asserted. The strict fa2 observer remains unchanged.",
+    "No real-model/language/NVDA/device/acoustic/signing/distribution-rights qualification is inferred."
+  ],
+  "primary_api_sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-terminatejobobject",
+    "https://learn.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-terminateprocess",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_process_id_list",
+    "https://learn.microsoft.com/en-us/windows/win32/api/jobapi/nf-jobapi-isprocessinjob",
+    "https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-waitforsingleobject"
+  ],
+  "inverse_reconstruction": {
+    "method": "Apply each after→before replacement in reverse order for its path; the append-only addition must match the complete suffix. Every replacement is unique. This reproduces all three exact da87 source files.",
+    "verified_exact": true,
+    "hunks": [
+      {
+        "path": "carr-library/src/carr_library/audio/windows_process.py",
+        "before": "import subprocess\n",
+        "after": "import subprocess\nimport threading\nimport time\n"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_process.py",
+        "before": "        'TerminateJobObject': ((handle, dword), boolean),\n",
+        "after": "        'TerminateJobObject': ((handle, dword), boolean),\n        'QueryInformationJobObject': ((handle, ctypes.c_int, ctypes.c_void_p,\n                                       dword, ctypes.c_void_p), boolean),\n        'OpenProcess': ((dword, boolean, dword), handle),\n        'IsProcessInJob': ((handle, handle, ctypes.POINTER(boolean)), boolean),\n        'WaitForSingleObject': ((handle, dword), dword),\n        'TerminateProcess': ((handle, dword), boolean),\n"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_process.py",
+        "before": "        self.api = _kernel()\n",
+        "after": "        self.api = _kernel()\n        self._members = {}\n        self._verified_members = set()\n        self._cleanup_lock = threading.Lock()\n"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_process.py",
+        "before": "\n\nclass _OwnedWinAPI:",
+        "after": "\n\n    def _process_ids(self, deadline, args, timeout):\n        \"\"\"Read only this private job, including nested jobs, under one bound.\"\"\"\n        capacity = 16\n        while capacity <= 65536:\n            if time.monotonic() >= deadline:\n                raise subprocess.TimeoutExpired(args, timeout)\n            raw = ctypes.create_string_buffer(8 + capacity * ctypes.sizeof(ctypes.c_size_t))\n            ok = self.api.kernel.QueryInformationJobObject(\n                self.handle, 3, raw, ctypes.sizeof(raw), None)\n            error = 0 if ok else ctypes.get_last_error()\n            header = ctypes.cast(raw, ctypes.POINTER(ctypes.c_uint32))\n            assigned, count = int(header[0]), int(header[1])\n            if count > capacity or assigned < count:\n                raise RuntimeError('Windows returned an invalid owned process inventory.')\n            if not ok and error != 234:  # ERROR_MORE_DATA\n                raise ctypes.WinError(error)\n            if not ok or count < assigned:\n                capacity = max(capacity * 2, assigned)\n                continue\n            values = (ctypes.c_size_t * count).from_buffer(raw, 8)\n            result = tuple(int(value) for value in values)\n            if any(not 0 < value <= 0xffffffff for value in result) or len(set(result)) != count:\n                raise RuntimeError('Windows returned an invalid owned process identity.')\n            return result\n        raise RuntimeError('The owned process inventory exceeds its cleanup bound.')\n\n    def _capture_members(self, deadline, args, timeout):\n        \"\"\"Retain a listed identity before acting; never terminate a foreign PID.\"\"\"\n        for pid in self._process_ids(deadline, args, timeout):\n            if time.monotonic() >= deadline:\n                raise subprocess.TimeoutExpired(args, timeout)\n            if pid in self._members:\n                continue\n            if len(self._members) >= 65536:\n                raise RuntimeError('The retained process identities exceed their cleanup bound.')\n            # SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_TERMINATE.\n            handle = self.api.kernel.OpenProcess(0x00101001, False, pid)\n            if not handle:\n                error = ctypes.get_last_error()\n                if error == 87 and pid not in self._process_ids(deadline, args, timeout):\n                    # A fresh exact-job inventory confirms this process object\n                    # disappeared. Access denied or a still-listed PID refuses.\n                    continue\n                raise ctypes.WinError(error)\n            # Query/close failures must leave this handle on the existing owner.\n            self._members[pid] = handle\n\n    def _drain_members(self, deadline, args, timeout):\n        for pid, handle in tuple(self._members.items()):\n            if time.monotonic() >= deadline:\n                raise subprocess.TimeoutExpired(args, timeout)\n            if pid not in self._verified_members:\n                belongs = ctypes.c_int()\n                if not self.api.kernel.IsProcessInJob(\n                        handle, self.handle, ctypes.byref(belongs)):\n                    raise self.api.error()\n                if not belongs.value:\n                    if not self.api.kernel.CloseHandle(handle):\n                        raise self.api.error()\n                    del self._members[pid]\n                    continue\n                # A retained handle pins this process identity across retries,\n                # even after job accounting removes a still-terminating member.\n                self._verified_members.add(pid)\n            outcome = self.api.kernel.WaitForSingleObject(handle, 0)\n            if outcome == 0x102:\n                if not self.api.kernel.TerminateProcess(handle, 1):\n                    error = ctypes.get_last_error()\n                    # An exit already underway may report access denied. Only\n                    # the retained-handle wait below can establish completion.\n                    if error != 5:\n                        raise ctypes.WinError(error)\n            elif outcome != 0:\n                raise self.api.error()\n        # A timeout retains every still-unconfirmed handle for the same owner's\n        # retry; no new process is captured until those handles are drained.\n        for pid, handle in tuple(self._members.items()):\n            remaining = max(0, min(5000, int((deadline - time.monotonic()) * 1000)))\n            outcome = self.api.kernel.WaitForSingleObject(handle, remaining)\n            if outcome == 0x102:\n                raise subprocess.TimeoutExpired(args, timeout)\n            if outcome != 0:\n                raise self.api.error()\n            if not self.api.kernel.CloseHandle(handle):\n                raise self.api.error()\n            del self._members[pid]\n            self._verified_members.discard(pid)\n\n\nclass _OwnedWinAPI:"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_process.py",
+        "before": "def settle_job(process, *, timeout=5):\n    \"\"\"Confirm the entire existing native job is quiescent before releasing it.\n\n    A failed wait/query/close keeps the job handle on the process for its current\n    CleanupOwner to retry. The stdlib launcher remains the sole process owner.\n    \"\"\"\n    import time\n    if type(timeout) not in (int, float) or not 0 < timeout <= 5:\n        raise ValueError('Choose a bounded native-family cleanup deadline.')\n    job = getattr(process, '_carr_job', None)\n    if job is None:\n        raise RuntimeError('Cleanup requires the existing owned Windows process job.')\n    deadline = time.monotonic() + timeout\n    handle = job.handle\n    if handle is not None and not job.api.kernel.TerminateJobObject(handle, 1):\n        raise job.api.error()\n    process.wait(timeout=max(0, deadline - time.monotonic()))\n    retained = getattr(process, '_handle', None)\n    if retained is not None:\n        retained.Close()\n    if handle is not None:\n        query = job.api.kernel.QueryInformationJobObject\n        query.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,\n                          ctypes.c_uint32, ctypes.c_void_p]\n        query.restype = ctypes.c_int\n        while True:\n            accounting = _Accounting()\n            if not query(handle, 1, ctypes.byref(accounting), ctypes.sizeof(accounting), None):\n                raise job.api.error()\n            if accounting.active_processes == 0:\n                break\n            if time.monotonic() >= deadline:\n                raise subprocess.TimeoutExpired(process.args, timeout)\n            time.sleep(min(.02, max(0, deadline - time.monotonic())))\n        if not job.api.kernel.CloseHandle(handle):\n            raise job.api.error()\n        job.handle = None\n    return True\n",
+        "after": "def settle_job(process, *, timeout=5):\n    \"\"\"Wait for retained Job-member identities before releasing the native owner.\n\n    Normal settlement never bulk-terminates uncaptured descendants. Each bounded\n    attempt drains earlier retained handles, captures only this Job's members,\n    terminates and waits on those identities, then repeats for late children.\n    Failed membership/query/wait/close calls retain the Job and unconfirmed\n    handles for the current CleanupOwner. The stdlib launcher remains unchanged.\n    \"\"\"\n    if type(timeout) not in (int, float) or not 0 < timeout <= 5:\n        raise ValueError('Choose a bounded native-family cleanup deadline.')\n    job = getattr(process, '_carr_job', None)\n    if job is None:\n        raise RuntimeError('Cleanup requires the existing owned Windows process job.')\n    if not job._cleanup_lock.acquire(blocking=False):\n        raise RuntimeError('Windows process cleanup is already in progress.')\n    deadline = time.monotonic() + timeout\n    try:\n        handle = job.handle\n        if handle is not None:\n            job._drain_members(deadline, process.args, timeout)\n            job._capture_members(deadline, process.args, timeout)\n            job._drain_members(deadline, process.args, timeout)\n        process.wait(timeout=max(0, deadline - time.monotonic()))\n        retained = getattr(process, '_handle', None)\n        if retained is not None:\n            retained.Close()\n        if handle is not None:\n            while (job._process_ids(deadline, process.args, timeout)\n                   or active_job_processes(process)):\n                if time.monotonic() >= deadline:\n                    raise subprocess.TimeoutExpired(process.args, timeout)\n                job._capture_members(deadline, process.args, timeout)\n                job._drain_members(deadline, process.args, timeout)\n                time.sleep(min(.02, max(0, deadline - time.monotonic())))\n            if not job.api.kernel.CloseHandle(handle):\n                raise job.api.error()\n            job.handle = None\n        return True\n    finally:\n        job._cleanup_lock.release()\n"
+      },
+      {
+        "path": "carr-library/tests/audio/test_windows_process.py",
+        "before": "@pytest.mark.parametrize('exited', [False, True])\ndef test_windows_stop_closes_owned_job_even_after_helper_exit(monkeypatch, exited):\n    from carr_library.audio import recording_process\n\n    calls = []\n    monkeypatch.setattr(engines, 'os', SimpleNamespace(name='nt'))\n    monkeypatch.setattr(recording_process, 'os', SimpleNamespace(name='nt'))\n    monkeypatch.setattr(engines.subprocess, 'run',\n                        lambda *args, **kwargs: pytest.fail('Cleanup must not launch a PID-based tree killer.'))\n\n    # The current owner must retain the job while a descendant remains active,\n    # including when the leader had already exited before cancellation began.\n    active = iter((1, 0))\n\n    class Query:\n        def __call__(self, handle, kind, pointer, size, returned):\n            assert handle == 101 and kind == 1 and returned is None\n            assert process._carr_job.handle == handle\n            assert size == ctypes.sizeof(recording_process._Accounting)\n            accounting = ctypes.cast(\n                pointer, ctypes.POINTER(recording_process._Accounting)).contents\n            accounting.active_processes = next(active)\n            calls.append(('active-processes', accounting.active_processes))\n            return True\n\n    class Kernel:\n        QueryInformationJobObject = Query()\n\n        def TerminateJobObject(self, handle, status):\n            assert handle == 101 and status == 1\n            calls.append(('terminate-job', handle, status))\n            if process.returncode is None:\n                process.returncode = 1\n            return True\n\n        def CloseHandle(self, handle):\n            assert handle == 101 and process._carr_job.handle == handle\n            assert calls[-1] == ('active-processes', 0)\n            calls.append(('close-job', handle))\n            return True\n\n    class Process:\n        returncode = 0 if exited else None\n        _handle = SimpleNamespace(Close=lambda: calls.append('leader-handle'))\n\n        def poll(self):\n            return self.returncode\n\n        def kill(self):\n            pytest.fail('Cleanup must stop the retained job, not a leader PID.')\n\n        def wait(self, *, timeout):\n            assert timeout == 5 and self.returncode is not None\n            calls.append(('wait', timeout))\n            return self.returncode\n\n    process = Process()\n    process._carr_job = SimpleNamespace(handle=101, api=SimpleNamespace(\n        kernel=Kernel(), error=lambda: AssertionError('Synthetic native API failed.')),\n        close=lambda: pytest.fail('The retained job must not close before native accounting settles.'))\n    # Observe the clock used by windows_process.settle_job itself.\n    with monkeypatch.context() as clock:\n        clock.setattr(time, 'monotonic', lambda: 10.0)\n        clock.setattr(time, 'sleep', lambda seconds: calls.append(('sleep', seconds)))\n        engines._stop(process)\n    assert calls == [\n        ('terminate-job', 101, 1), ('wait', 5), 'leader-handle',\n        ('active-processes', 1), ('sleep', .02), ('active-processes', 0),\n        ('close-job', 101)]\n    assert process._carr_job.handle is None\n    assert process.returncode == (0 if exited else 1)\n\n\n",
+        "after": "\ndef _settlement_fixture(monkeypatch, *, exited=False):\n    \"\"\"Model retained native identities, with asynchronous exit after accounting.\"\"\"\n    events = []\n    state = SimpleNamespace(now=10.0, error=0, members={}, accounting=None,\n                            closed=[], inventory_calls=0)\n    def add(pid, handle, *, signaled=False, belongs=True):\n        state.members[pid] = SimpleNamespace(handle=handle, signaled=signaled,\n                                             belongs=belongs, listed=True, terminating=False)\n    add(41, 201, signaled=exited)\n    add(42, 202)\n\n    def query(handle, kind, pointer, size, returned):\n        assert handle == 101 and returned is None and job.handle == 101\n        if kind == 3:\n            state.inventory_calls += 1\n            assert state.inventory_calls <= 32, 'The fixture inventory did not settle.'\n            identities = tuple(pid for pid, member in state.members.items() if member.listed)\n            capacity = (size - 8) // ctypes.sizeof(ctypes.c_size_t)\n            count = min(capacity, len(identities))\n            header = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_uint32))\n            header[0], header[1] = len(identities), count\n            values = (ctypes.c_size_t * count).from_address(ctypes.addressof(pointer) + 8)\n            for index, pid in enumerate(identities[:count]):\n                values[index] = pid\n            events.append(('inventory', identities))\n            state.error = 234 if count < len(identities) else 0\n            return int(count == len(identities))\n        assert kind == 1 and size == ctypes.sizeof(module._Accounting)\n        accounting = ctypes.cast(pointer, ctypes.POINTER(module._Accounting)).contents\n        accounting.active_processes = (\n            next(state.accounting) if state.accounting is not None\n            else sum(member.listed for member in state.members.values()))\n        events.append(('active-processes', accounting.active_processes))\n        return 1\n\n    def by_handle(handle):\n        return next(member for member in state.members.values() if member.handle == handle)\n\n    def open_process(access, inherit, pid):\n        assert access == 0x00101001 and inherit is False\n        events.append(('open-member', pid))\n        member = state.members.get(pid)\n        if member is None:\n            state.error = 87\n            return 0\n        return member.handle\n\n    def membership(handle, selected_job, pointer):\n        assert selected_job == 101 and job.handle == selected_job\n        member = by_handle(handle)\n        ctypes.cast(pointer, ctypes.POINTER(ctypes.c_int)).contents.value = int(member.belongs)\n        events.append(('membership', handle, member.belongs))\n        return 1\n\n    def wait_member(handle, milliseconds):\n        assert type(milliseconds) is int and 0 <= milliseconds <= 5000\n        member = by_handle(handle)\n        events.append(('member-wait', handle, milliseconds))\n        if milliseconds and member.terminating:\n            member.signaled = True\n        return 0 if member.signaled else 0x102\n\n    def terminate_member(handle, code):\n        assert code == 1 and by_handle(handle).belongs\n        member = by_handle(handle)\n        events.append(('terminate-member', handle))\n        member.terminating = True\n        member.listed = False  # Accounting can fall before the handle is signaled.\n        if handle == 201:\n            process.returncode = 1\n        return 1\n\n    def close(handle):\n        assert handle not in state.closed, 'A retained native handle was closed twice.'\n        if handle == 101:\n            assert job.handle == handle and not job._members\n            assert not any(member.listed for member in state.members.values())\n            events.append(('close-job', handle))\n        else:\n            member = by_handle(handle)\n            assert member.signaled or not member.belongs\n            member.listed = False\n            events.append(('close-member', handle))\n        state.closed.append(handle)\n        return 1\n\n    kernel = SimpleNamespace(\n        QueryInformationJobObject=query, OpenProcess=open_process,\n        IsProcessInJob=membership, WaitForSingleObject=wait_member,\n        TerminateProcess=terminate_member, CloseHandle=close,\n        TerminateJobObject=lambda *args: pytest.fail('Normal settlement must not bulk-terminate uncaptured members.'))\n    job = object.__new__(module._Job)\n    job.handle, job._members, job._verified_members = 101, {}, set()\n    job._cleanup_lock = threading.Lock()\n    job.api = SimpleNamespace(kernel=kernel, error=lambda: OSError('Synthetic member API failure.'))\n\n    class LeaderHandle:\n        closed = False\n        def Close(self):\n            if not self.closed:\n                self.closed = True\n                events.append('leader-handle')\n\n    def wait(*, timeout):\n        assert 0 <= timeout <= 5 and state.members[41].signaled\n        events.append(('wait', timeout))\n        return process.returncode\n\n    process = SimpleNamespace(\n        _carr_job=job, _handle=LeaderHandle(), args=['synthetic-owned-worker'],\n        returncode=0 if exited else None, wait=wait)\n    process.poll = lambda: process.returncode\n    process.kill = lambda: pytest.fail('Cleanup must not kill a bare leader PID.')\n    state.add, state.kernel, state.job, state.process = add, kernel, job, process\n    state.events, state.by_handle = events, by_handle\n    monkeypatch.setattr(ctypes, 'get_last_error', lambda: state.error, raising=False)\n    monkeypatch.setattr(ctypes, 'WinError', lambda code: OSError(code, 'Synthetic Windows API failure.'), raising=False)\n    monkeypatch.setattr(time, 'monotonic', lambda: state.now)\n    def sleep(seconds):\n        assert 0 <= seconds <= .02\n        events.append(('sleep', seconds))\n        state.now += seconds\n    monkeypatch.setattr(time, 'sleep', sleep)\n    return state\n\n\n@pytest.mark.parametrize('exited', [False, True])\ndef test_windows_stop_closes_owned_job_even_after_helper_exit(monkeypatch, exited):\n    from carr_library.audio import recording_process\n\n    monkeypatch.setattr(engines, 'os', SimpleNamespace(name='nt'))\n    monkeypatch.setattr(recording_process, 'os', SimpleNamespace(name='nt'))\n    monkeypatch.setattr(engines.subprocess, 'run',\n                        lambda *args, **kwargs: pytest.fail('Cleanup must not launch a PID-based tree killer.'))\n    with monkeypatch.context() as clock:\n        state = _settlement_fixture(clock, exited=exited)\n        state.accounting = iter((1, 0))\n        engines._stop(state.process)\n    assert state.events == [\n        ('inventory', (41, 42)), ('open-member', 41), ('open-member', 42),\n        ('membership', 201, True), ('member-wait', 201, 0),\n        *([] if exited else [('terminate-member', 201)]),\n        ('membership', 202, True), ('member-wait', 202, 0), ('terminate-member', 202),\n        ('member-wait', 201, 5000), ('close-member', 201),\n        ('member-wait', 202, 5000), ('close-member', 202),\n        ('wait', 5), 'leader-handle', ('inventory', ()), ('active-processes', 1),\n        ('inventory', ()), ('sleep', .02), ('inventory', ()),\n        ('active-processes', 0), ('close-job', 101)]\n    assert state.job.handle is None and not state.job._members\n    assert state.process.returncode == (0 if exited else 1)\n\n\n"
+      },
+      {
+        "path": "carr-library/tests/audio/test_windows_process.py",
+        "before": "assert kernel.WaitForSingleObject(child_handle, 2000) == wait_object",
+        "after": "assert kernel.WaitForSingleObject(child_handle, 0) == wait_object"
+      },
+      {
+        "path": "carr-library/tests/audio/test_windows_process.py",
+        "before": "",
+        "after": "\n\ndef test_owned_member_settlement_waits_for_original_handles_after_accounting_zero(monkeypatch):\n    with monkeypatch.context() as clock:\n        state = _settlement_fixture(clock)\n        native_wait = state.kernel.WaitForSingleObject\n        witnesses = []\n        def wait(handle, milliseconds):\n            if milliseconds:\n                assert not any(member.listed for member in state.members.values())\n                assert not state.by_handle(handle).signaled\n                witnesses.append(handle)\n            return native_wait(handle, milliseconds)\n        state.kernel.WaitForSingleObject = wait\n        assert module.settle_job(state.process)\n    assert witnesses == [201, 202]\n    assert all(member.signaled for member in state.members.values())\n    assert state.closed == [201, 202, 101] and state.job.handle is None\n\n\ndef test_owned_member_settlement_rechecks_children_admitted_during_parent_stop(monkeypatch):\n    with monkeypatch.context() as clock:\n        state = _settlement_fixture(clock)\n        native_terminate = state.kernel.TerminateProcess\n        def terminate(handle, code):\n            if handle == 201:\n                state.add(43, 203)\n            return native_terminate(handle, code)\n        state.kernel.TerminateProcess = terminate\n        assert module.settle_job(state.process)\n    assert state.events.index(('terminate-member', 201)) < state.events.index(('open-member', 43))\n    assert ('membership', 203, True) in state.events\n    assert ('terminate-member', 203) in state.events\n    assert all(member.signaled for member in state.members.values())\n    assert state.closed == [201, 202, 203, 101]\n\n\ndef test_owned_member_settlement_never_terminates_a_foreign_reused_pid(monkeypatch):\n    with monkeypatch.context() as clock:\n        state = _settlement_fixture(clock)\n        state.add(43, 203)\n        native_open = state.kernel.OpenProcess\n        def open_process(access, inherit, pid):\n            handle = native_open(access, inherit, pid)\n            if pid == 43:\n                # The original listed identity vanished before OpenProcess;\n                # the returned handle belongs to a different, foreign process.\n                state.members[pid].belongs = False\n                state.members[pid].listed = False\n            return handle\n        state.kernel.OpenProcess = open_process\n        assert module.settle_job(state.process)\n    assert ('membership', 203, False) in state.events\n    assert ('close-member', 203) in state.events\n    assert not any(event in state.events for event in [\n        ('terminate-member', 203), ('member-wait', 203, 0), ('member-wait', 203, 5000)])\n    assert not state.members[43].signaled\n    assert state.members[41].signaled and state.members[42].signaled\n\n\n@pytest.mark.parametrize('boundary', [\n    'growth', 'count-over-capacity', 'duplicate-pid', 'zero-pid', 'too-many-members', 'growth-deadline'])\ndef test_owned_member_inventory_enforces_complete_bounded_identity_reads(monkeypatch, boundary):\n    with monkeypatch.context() as clock:\n        state = _settlement_fixture(clock)\n        if boundary == 'growth':\n            for pid in range(43, 58):\n                state.add(pid, 300 + pid)\n            assert state.job._process_ids(15.0, state.process.args, 5) == tuple(range(41, 58))\n            assert state.inventory_calls == 2\n        else:\n            queries = []\n            def query(handle, kind, pointer, size, returned):\n                assert handle == 101 and kind == 3 and returned is None\n                queries.append(size)\n                header = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_uint32))\n                if boundary == 'count-over-capacity':\n                    header[0], header[1] = 17, 17\n                    return 1\n                if boundary in ('too-many-members', 'growth-deadline'):\n                    header[0], header[1] = (65537 if boundary == 'too-many-members' else 17), 0\n                    state.error = 234\n                    if boundary == 'growth-deadline':\n                        state.now = 15.0\n                    return 0\n                values = (ctypes.c_size_t * 2).from_address(ctypes.addressof(pointer) + 8)\n                header[0], header[1] = 2, 2\n                values[0], values[1] = (41, 41) if boundary == 'duplicate-pid' else (0, 42)\n                return 1\n            state.kernel.QueryInformationJobObject = query\n            error = subprocess.TimeoutExpired if boundary == 'growth-deadline' else RuntimeError\n            with pytest.raises(error):\n                state.job._process_ids(15.0, state.process.args, 5)\n            assert len(queries) == 1\n        assert state.job.handle == 101 and state.closed == [] and not state.job._members\n        assert not any(event[0] == 'open-member' for event in state.events)\n\n\n@pytest.mark.parametrize('failure', ['membership', 'wait-error', 'wait-timeout', 'member-close'])\ndef test_owned_member_failure_retains_original_identity_for_same_owner_retry(monkeypatch, failure):\n    with monkeypatch.context() as clock:\n        state = _settlement_fixture(clock)\n        membership = state.kernel.IsProcessInJob\n        wait = state.kernel.WaitForSingleObject\n        close = state.kernel.CloseHandle\n        refusing = True\n        def selected_membership(handle, job, pointer):\n            if refusing and failure == 'membership':\n                return 0\n            return membership(handle, job, pointer)\n        def selected_wait(handle, milliseconds):\n            if refusing and failure == 'wait-error':\n                return 0xffffffff\n            if refusing and failure == 'wait-timeout' and milliseconds:\n                return 0x102\n            return wait(handle, milliseconds)\n        def selected_close(handle):\n            if refusing and failure == 'member-close' and handle != 101:\n                return 0\n            return close(handle)\n        state.kernel.IsProcessInJob = selected_membership\n        state.kernel.WaitForSingleObject = selected_wait\n        state.kernel.CloseHandle = selected_close\n        error = subprocess.TimeoutExpired if failure == 'wait-timeout' else OSError\n        with pytest.raises(error):\n            module.settle_job(state.process)\n        assert state.job.handle == 101 and state.job._members == {41: 201, 42: 202}\n        assert 101 not in state.closed and not state.process._handle.closed\n        assert state.job._cleanup_lock.acquire(blocking=False)\n        state.job._cleanup_lock.release()\n        refusing = False\n        assert module.settle_job(state.process)\n    assert state.events.count(('open-member', 41)) == state.events.count(('open-member', 42)) == 1\n    assert state.closed == [201, 202, 101]\n    assert all(member.signaled for member in state.members.values())\n    assert not state.job._members and not state.job._verified_members and state.job.handle is None\n\n\n@pytest.mark.parametrize('boundary', ['vanished', 'still-listed', 'access-denied'])\ndef test_owned_member_open_refusal_requires_fresh_exact_job_disappearance(monkeypatch, boundary):\n    with monkeypatch.context() as clock:\n        state = _settlement_fixture(clock)\n        state.members[41].listed = False\n        state.members[41].signaled = True\n        state.process.returncode = 0\n        def open_process(access, inherit, pid):\n            assert access == 0x00101001 and inherit is False and pid == 42\n            state.error = 5 if boundary == 'access-denied' else 87\n            if boundary == 'vanished':\n                state.members[42].listed = False\n                state.members[42].signaled = True\n            return 0\n        state.kernel.OpenProcess = open_process\n        if boundary == 'vanished':\n            assert module.settle_job(state.process)\n            assert state.inventory_calls == 3\n            assert state.closed == [101]\n        else:\n            with pytest.raises(OSError):\n                module.settle_job(state.process)\n            assert state.job.handle == 101 and state.closed == []\n            assert state.inventory_calls == (2 if boundary == 'still-listed' else 1)\n        assert not state.job._members\n        assert not any(event[0] == 'terminate-member' for event in state.events)\n\n\ndef test_owned_member_access_denied_termination_does_not_replace_handle_wait(monkeypatch):\n    with monkeypatch.context() as clock:\n        state = _settlement_fixture(clock)\n        original_wait = state.kernel.WaitForSingleObject\n        def terminate(handle, code):\n            assert code == 1\n            state.error = 5\n            state.by_handle(handle).listed = False\n            return 0\n        state.kernel.TerminateProcess = terminate\n        with pytest.raises(subprocess.TimeoutExpired):\n            module.settle_job(state.process)\n        assert state.job.handle == 101 and state.job._members == {41: 201, 42: 202}\n        assert state.closed == []\n        # The same observed identities later complete; no PID reopen is allowed.\n        for member in state.members.values():\n            member.signaled = True\n        state.process.returncode = 1\n        assert state.kernel.WaitForSingleObject is original_wait\n        assert module.settle_job(state.process)\n    assert state.events.count(('open-member', 41)) == state.events.count(('open-member', 42)) == 1\n    assert state.closed == [201, 202, 101] and state.job.handle is None\n\n\ndef test_owned_member_retained_handle_cap_refuses_without_dropping_owners(monkeypatch):\n    with monkeypatch.context() as clock:\n        state = _settlement_fixture(clock)\n        retained = {pid: 100000 + pid for pid in range(1000, 66536)}\n        state.job._members.update(retained)\n        with pytest.raises(RuntimeError, match='retained process identities'):\n            state.job._capture_members(15.0, state.process.args, 5)\n        assert state.job._members == retained and len(state.job._members) == 65536\n        assert state.job.handle == 101 and state.closed == []\n        assert not any(event[0] == 'open-member' for event in state.events)\n\n\ndef test_owned_member_concurrent_cleanup_refuses_without_touching_retained_state(monkeypatch):\n    with monkeypatch.context() as clock:\n        state = _settlement_fixture(clock)\n        assert state.job._cleanup_lock.acquire(blocking=False)\n        try:\n            with pytest.raises(RuntimeError, match='already in progress'):\n                module.settle_job(state.process)\n            assert state.events == [] and state.job.handle == 101\n        finally:\n            state.job._cleanup_lock.release()\n        assert module.settle_job(state.process)\n    assert state.closed == [201, 202, 101]\n",
+        "append_only": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_native_sapi.py",
+        "before": "def test_native_engine_stop_waits_for_existing_job_accounting(monkeypatch):\n    import ctypes\n    import time\n    from carr_library.audio import recording_process\n    events = []\n    active = iter((1, 0))\n    def query(handle, kind, address, size, returned):\n        assert handle == 17 and kind == 1\n        accounting = ctypes.cast(address, ctypes.POINTER(recording_process._Accounting)).contents\n        accounting.active_processes = next(active)\n        events.append(('active', accounting.active_processes))\n        return 1\n    def terminate(handle, code):\n        assert handle == 17 and code == 1\n        events.append('terminate-family')\n        return 1\n    def close(handle):\n        assert handle == 17\n        events.append('close-empty-job')\n        return 1\n    job = SimpleNamespace(handle=17, api=SimpleNamespace(kernel=SimpleNamespace(\n        TerminateJobObject=terminate, QueryInformationJobObject=query, CloseHandle=close)))\n    def wait(*, timeout):\n        assert timeout == 5\n        events.append('leader-exited')\n        return 0\n    process = SimpleNamespace(_carr_job=job, wait=wait,\n                              _handle=SimpleNamespace(Close=lambda: events.append('close-leader-handle')))\n    monkeypatch.setattr(api, 'os', SimpleNamespace(name='nt'))\n    monkeypatch.setattr(recording_process, 'os', SimpleNamespace(name='nt'))\n    # The shared settlement owner imports this stdlib module at the call site.\n    with monkeypatch.context() as clock:\n        clock.setattr(time, 'monotonic', lambda: 0)\n        clock.setattr(time, 'sleep', lambda delay: events.append(('wait', delay)))\n        api._stop(process)\n    assert events == ['terminate-family', 'leader-exited', 'close-leader-handle',\n                      ('active', 1), ('wait', .02), ('active', 0), 'close-empty-job']\n    assert job.handle is None\n\n",
+        "after": "def test_native_engine_stop_waits_for_existing_job_accounting(monkeypatch):\n    import ctypes\n    import threading\n    import time\n    from carr_library.audio import recording_process, windows_process\n    events = []\n    active = iter((1, 0))\n    member = SimpleNamespace(listed=True, terminating=False, signaled=False)\n    def query(handle, kind, address, size, returned):\n        assert handle == 17 and returned is None and job.handle == 17\n        if kind == 3:\n            header = ctypes.cast(address, ctypes.POINTER(ctypes.c_uint32))\n            header[0] = header[1] = int(member.listed)\n            if member.listed:\n                (ctypes.c_size_t * 1).from_address(ctypes.addressof(address) + 8)[0] = 41\n            events.append(('inventory', (41,) if member.listed else ()))\n            return 1\n        assert kind == 1 and size == ctypes.sizeof(recording_process._Accounting)\n        accounting = ctypes.cast(address, ctypes.POINTER(recording_process._Accounting)).contents\n        accounting.active_processes = next(active)\n        events.append(('active', accounting.active_processes))\n        return 1\n    def open_process(access, inherit, pid):\n        assert access == 0x00101001 and inherit is False and pid == 41\n        events.append('open-member')\n        return 29\n    def membership(handle, selected_job, pointer):\n        assert handle == 29 and selected_job == 17\n        ctypes.cast(pointer, ctypes.POINTER(ctypes.c_int)).contents.value = 1\n        events.append('verify-member')\n        return 1\n    def wait_member(handle, milliseconds):\n        assert handle == 29 and milliseconds in (0, 5000)\n        events.append(('member-wait', milliseconds))\n        if milliseconds:\n            assert member.terminating\n            member.signaled = True\n        return 0 if member.signaled else 0x102\n    def terminate(handle, code):\n        assert handle == 29 and code == 1\n        events.append('terminate-member')\n        member.listed, member.terminating = False, True\n        return 1\n    def close(handle):\n        if handle == 29:\n            assert member.signaled\n            events.append('close-member')\n        else:\n            assert handle == 17 and not job._members\n            events.append('close-empty-job')\n        return 1\n    job = object.__new__(windows_process._Job)\n    job.handle, job._members, job._verified_members = 17, {}, set()\n    job._cleanup_lock = threading.Lock()\n    job.api = SimpleNamespace(kernel=SimpleNamespace(\n        OpenProcess=open_process, IsProcessInJob=membership,\n        WaitForSingleObject=wait_member, TerminateProcess=terminate,\n        TerminateJobObject=lambda *args: pytest.fail('No bulk termination of uncaptured descendants.'),\n        QueryInformationJobObject=query, CloseHandle=close),\n        error=lambda: AssertionError('Synthetic native API failed.'))\n    def wait(*, timeout):\n        assert timeout == 5 and member.signaled\n        events.append('leader-exited')\n        return 0\n    process = SimpleNamespace(_carr_job=job, wait=wait, args=['synthetic-native-speech'],\n                              _handle=SimpleNamespace(Close=lambda: events.append('close-leader-handle')))\n    monkeypatch.setattr(api, 'os', SimpleNamespace(name='nt'))\n    monkeypatch.setattr(recording_process, 'os', SimpleNamespace(name='nt'))\n    # The shared settlement owner uses this same stdlib clock.\n    with monkeypatch.context() as clock:\n        clock.setattr(time, 'monotonic', lambda: 0)\n        clock.setattr(time, 'sleep', lambda delay: events.append(('wait', delay)))\n        api._stop(process)\n    assert events == [\n        ('inventory', (41,)), 'open-member', 'verify-member', ('member-wait', 0),\n        'terminate-member', ('member-wait', 5000), 'close-member',\n        'leader-exited', 'close-leader-handle', ('inventory', ()), ('active', 1),\n        ('inventory', ()), ('wait', .02), ('inventory', ()), ('active', 0), 'close-empty-job']\n    assert member.signaled and not job._members and job.handle is None\n\n"
+      }
+    ]
+  }
+}

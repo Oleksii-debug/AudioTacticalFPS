@@ -382,42 +382,83 @@ def test_fixed_factory_rejects_foreign_class_before_com_admission():
 
 def test_native_engine_stop_waits_for_existing_job_accounting(monkeypatch):
     import ctypes
+    import threading
     import time
-    from carr_library.audio import recording_process
+    from carr_library.audio import recording_process, windows_process
     events = []
     active = iter((1, 0))
+    member = SimpleNamespace(listed=True, terminating=False, signaled=False)
     def query(handle, kind, address, size, returned):
-        assert handle == 17 and kind == 1
+        assert handle == 17 and returned is None and job.handle == 17
+        if kind == 3:
+            header = ctypes.cast(address, ctypes.POINTER(ctypes.c_uint32))
+            header[0] = header[1] = int(member.listed)
+            if member.listed:
+                (ctypes.c_size_t * 1).from_address(ctypes.addressof(address) + 8)[0] = 41
+            events.append(('inventory', (41,) if member.listed else ()))
+            return 1
+        assert kind == 1 and size == ctypes.sizeof(recording_process._Accounting)
         accounting = ctypes.cast(address, ctypes.POINTER(recording_process._Accounting)).contents
         accounting.active_processes = next(active)
         events.append(('active', accounting.active_processes))
         return 1
+    def open_process(access, inherit, pid):
+        assert access == 0x00101001 and inherit is False and pid == 41
+        events.append('open-member')
+        return 29
+    def membership(handle, selected_job, pointer):
+        assert handle == 29 and selected_job == 17
+        ctypes.cast(pointer, ctypes.POINTER(ctypes.c_int)).contents.value = 1
+        events.append('verify-member')
+        return 1
+    def wait_member(handle, milliseconds):
+        assert handle == 29 and milliseconds in (0, 5000)
+        events.append(('member-wait', milliseconds))
+        if milliseconds:
+            assert member.terminating
+            member.signaled = True
+        return 0 if member.signaled else 0x102
     def terminate(handle, code):
-        assert handle == 17 and code == 1
-        events.append('terminate-family')
+        assert handle == 29 and code == 1
+        events.append('terminate-member')
+        member.listed, member.terminating = False, True
         return 1
     def close(handle):
-        assert handle == 17
-        events.append('close-empty-job')
+        if handle == 29:
+            assert member.signaled
+            events.append('close-member')
+        else:
+            assert handle == 17 and not job._members
+            events.append('close-empty-job')
         return 1
-    job = SimpleNamespace(handle=17, api=SimpleNamespace(kernel=SimpleNamespace(
-        TerminateJobObject=terminate, QueryInformationJobObject=query, CloseHandle=close)))
+    job = object.__new__(windows_process._Job)
+    job.handle, job._members, job._verified_members = 17, {}, set()
+    job._cleanup_lock = threading.Lock()
+    job.api = SimpleNamespace(kernel=SimpleNamespace(
+        OpenProcess=open_process, IsProcessInJob=membership,
+        WaitForSingleObject=wait_member, TerminateProcess=terminate,
+        TerminateJobObject=lambda *args: pytest.fail('No bulk termination of uncaptured descendants.'),
+        QueryInformationJobObject=query, CloseHandle=close),
+        error=lambda: AssertionError('Synthetic native API failed.'))
     def wait(*, timeout):
-        assert timeout == 5
+        assert timeout == 5 and member.signaled
         events.append('leader-exited')
         return 0
-    process = SimpleNamespace(_carr_job=job, wait=wait,
+    process = SimpleNamespace(_carr_job=job, wait=wait, args=['synthetic-native-speech'],
                               _handle=SimpleNamespace(Close=lambda: events.append('close-leader-handle')))
     monkeypatch.setattr(api, 'os', SimpleNamespace(name='nt'))
     monkeypatch.setattr(recording_process, 'os', SimpleNamespace(name='nt'))
-    # The shared settlement owner imports this stdlib module at the call site.
+    # The shared settlement owner uses this same stdlib clock.
     with monkeypatch.context() as clock:
         clock.setattr(time, 'monotonic', lambda: 0)
         clock.setattr(time, 'sleep', lambda delay: events.append(('wait', delay)))
         api._stop(process)
-    assert events == ['terminate-family', 'leader-exited', 'close-leader-handle',
-                      ('active', 1), ('wait', .02), ('active', 0), 'close-empty-job']
-    assert job.handle is None
+    assert events == [
+        ('inventory', (41,)), 'open-member', 'verify-member', ('member-wait', 0),
+        'terminate-member', ('member-wait', 5000), 'close-member',
+        'leader-exited', 'close-leader-handle', ('inventory', ()), ('active', 1),
+        ('inventory', ()), ('wait', .02), ('inventory', ()), ('active', 0), 'close-empty-job']
+    assert member.signaled and not job._members and job.handle is None
 
 
 def _pending_engine_stop(monkeypatch, *, stop_error, cancel):

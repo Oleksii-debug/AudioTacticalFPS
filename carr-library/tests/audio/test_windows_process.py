@@ -190,77 +190,157 @@ def test_job_uses_kill_on_close_without_breakaway_and_closes_on_configuration_fa
                      ('terminate-job', 101), ('close-job', 101)]
 
 
+
+def _settlement_fixture(monkeypatch, *, exited=False):
+    """Model retained native identities, with asynchronous exit after accounting."""
+    events = []
+    state = SimpleNamespace(now=10.0, error=0, members={}, accounting=None,
+                            closed=[], inventory_calls=0)
+    def add(pid, handle, *, signaled=False, belongs=True):
+        state.members[pid] = SimpleNamespace(handle=handle, signaled=signaled,
+                                             belongs=belongs, listed=True, terminating=False)
+    add(41, 201, signaled=exited)
+    add(42, 202)
+
+    def query(handle, kind, pointer, size, returned):
+        assert handle == 101 and returned is None and job.handle == 101
+        if kind == 3:
+            state.inventory_calls += 1
+            assert state.inventory_calls <= 32, 'The fixture inventory did not settle.'
+            identities = tuple(pid for pid, member in state.members.items() if member.listed)
+            capacity = (size - 8) // ctypes.sizeof(ctypes.c_size_t)
+            count = min(capacity, len(identities))
+            header = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_uint32))
+            header[0], header[1] = len(identities), count
+            values = (ctypes.c_size_t * count).from_address(ctypes.addressof(pointer) + 8)
+            for index, pid in enumerate(identities[:count]):
+                values[index] = pid
+            events.append(('inventory', identities))
+            state.error = 234 if count < len(identities) else 0
+            return int(count == len(identities))
+        assert kind == 1 and size == ctypes.sizeof(module._Accounting)
+        accounting = ctypes.cast(pointer, ctypes.POINTER(module._Accounting)).contents
+        accounting.active_processes = (
+            next(state.accounting) if state.accounting is not None
+            else sum(member.listed for member in state.members.values()))
+        events.append(('active-processes', accounting.active_processes))
+        return 1
+
+    def by_handle(handle):
+        return next(member for member in state.members.values() if member.handle == handle)
+
+    def open_process(access, inherit, pid):
+        assert access == 0x00101001 and inherit is False
+        events.append(('open-member', pid))
+        member = state.members.get(pid)
+        if member is None:
+            state.error = 87
+            return 0
+        return member.handle
+
+    def membership(handle, selected_job, pointer):
+        assert selected_job == 101 and job.handle == selected_job
+        member = by_handle(handle)
+        ctypes.cast(pointer, ctypes.POINTER(ctypes.c_int)).contents.value = int(member.belongs)
+        events.append(('membership', handle, member.belongs))
+        return 1
+
+    def wait_member(handle, milliseconds):
+        assert type(milliseconds) is int and 0 <= milliseconds <= 5000
+        member = by_handle(handle)
+        events.append(('member-wait', handle, milliseconds))
+        if milliseconds and member.terminating:
+            member.signaled = True
+        return 0 if member.signaled else 0x102
+
+    def terminate_member(handle, code):
+        assert code == 1 and by_handle(handle).belongs
+        member = by_handle(handle)
+        events.append(('terminate-member', handle))
+        member.terminating = True
+        member.listed = False  # Accounting can fall before the handle is signaled.
+        if handle == 201:
+            process.returncode = 1
+        return 1
+
+    def close(handle):
+        assert handle not in state.closed, 'A retained native handle was closed twice.'
+        if handle == 101:
+            assert job.handle == handle and not job._members
+            assert not any(member.listed for member in state.members.values())
+            events.append(('close-job', handle))
+        else:
+            member = by_handle(handle)
+            assert member.signaled or not member.belongs
+            member.listed = False
+            events.append(('close-member', handle))
+        state.closed.append(handle)
+        return 1
+
+    kernel = SimpleNamespace(
+        QueryInformationJobObject=query, OpenProcess=open_process,
+        IsProcessInJob=membership, WaitForSingleObject=wait_member,
+        TerminateProcess=terminate_member, CloseHandle=close,
+        TerminateJobObject=lambda *args: pytest.fail('Normal settlement must not bulk-terminate uncaptured members.'))
+    job = object.__new__(module._Job)
+    job.handle, job._members, job._verified_members = 101, {}, set()
+    job._cleanup_lock = threading.Lock()
+    job.api = SimpleNamespace(kernel=kernel, error=lambda: OSError('Synthetic member API failure.'))
+
+    class LeaderHandle:
+        closed = False
+        def Close(self):
+            if not self.closed:
+                self.closed = True
+                events.append('leader-handle')
+
+    def wait(*, timeout):
+        assert 0 <= timeout <= 5 and state.members[41].signaled
+        events.append(('wait', timeout))
+        return process.returncode
+
+    process = SimpleNamespace(
+        _carr_job=job, _handle=LeaderHandle(), args=['synthetic-owned-worker'],
+        returncode=0 if exited else None, wait=wait)
+    process.poll = lambda: process.returncode
+    process.kill = lambda: pytest.fail('Cleanup must not kill a bare leader PID.')
+    state.add, state.kernel, state.job, state.process = add, kernel, job, process
+    state.events, state.by_handle = events, by_handle
+    monkeypatch.setattr(ctypes, 'get_last_error', lambda: state.error, raising=False)
+    monkeypatch.setattr(ctypes, 'WinError', lambda code: OSError(code, 'Synthetic Windows API failure.'), raising=False)
+    monkeypatch.setattr(time, 'monotonic', lambda: state.now)
+    def sleep(seconds):
+        assert 0 <= seconds <= .02
+        events.append(('sleep', seconds))
+        state.now += seconds
+    monkeypatch.setattr(time, 'sleep', sleep)
+    return state
+
+
 @pytest.mark.parametrize('exited', [False, True])
 def test_windows_stop_closes_owned_job_even_after_helper_exit(monkeypatch, exited):
     from carr_library.audio import recording_process
 
-    calls = []
     monkeypatch.setattr(engines, 'os', SimpleNamespace(name='nt'))
     monkeypatch.setattr(recording_process, 'os', SimpleNamespace(name='nt'))
     monkeypatch.setattr(engines.subprocess, 'run',
                         lambda *args, **kwargs: pytest.fail('Cleanup must not launch a PID-based tree killer.'))
-
-    # The current owner must retain the job while a descendant remains active,
-    # including when the leader had already exited before cancellation began.
-    active = iter((1, 0))
-
-    class Query:
-        def __call__(self, handle, kind, pointer, size, returned):
-            assert handle == 101 and kind == 1 and returned is None
-            assert process._carr_job.handle == handle
-            assert size == ctypes.sizeof(recording_process._Accounting)
-            accounting = ctypes.cast(
-                pointer, ctypes.POINTER(recording_process._Accounting)).contents
-            accounting.active_processes = next(active)
-            calls.append(('active-processes', accounting.active_processes))
-            return True
-
-    class Kernel:
-        QueryInformationJobObject = Query()
-
-        def TerminateJobObject(self, handle, status):
-            assert handle == 101 and status == 1
-            calls.append(('terminate-job', handle, status))
-            if process.returncode is None:
-                process.returncode = 1
-            return True
-
-        def CloseHandle(self, handle):
-            assert handle == 101 and process._carr_job.handle == handle
-            assert calls[-1] == ('active-processes', 0)
-            calls.append(('close-job', handle))
-            return True
-
-    class Process:
-        returncode = 0 if exited else None
-        _handle = SimpleNamespace(Close=lambda: calls.append('leader-handle'))
-
-        def poll(self):
-            return self.returncode
-
-        def kill(self):
-            pytest.fail('Cleanup must stop the retained job, not a leader PID.')
-
-        def wait(self, *, timeout):
-            assert timeout == 5 and self.returncode is not None
-            calls.append(('wait', timeout))
-            return self.returncode
-
-    process = Process()
-    process._carr_job = SimpleNamespace(handle=101, api=SimpleNamespace(
-        kernel=Kernel(), error=lambda: AssertionError('Synthetic native API failed.')),
-        close=lambda: pytest.fail('The retained job must not close before native accounting settles.'))
-    # Observe the clock used by windows_process.settle_job itself.
     with monkeypatch.context() as clock:
-        clock.setattr(time, 'monotonic', lambda: 10.0)
-        clock.setattr(time, 'sleep', lambda seconds: calls.append(('sleep', seconds)))
-        engines._stop(process)
-    assert calls == [
-        ('terminate-job', 101, 1), ('wait', 5), 'leader-handle',
-        ('active-processes', 1), ('sleep', .02), ('active-processes', 0),
-        ('close-job', 101)]
-    assert process._carr_job.handle is None
-    assert process.returncode == (0 if exited else 1)
+        state = _settlement_fixture(clock, exited=exited)
+        state.accounting = iter((1, 0))
+        engines._stop(state.process)
+    assert state.events == [
+        ('inventory', (41, 42)), ('open-member', 41), ('open-member', 42),
+        ('membership', 201, True), ('member-wait', 201, 0),
+        *([] if exited else [('terminate-member', 201)]),
+        ('membership', 202, True), ('member-wait', 202, 0), ('terminate-member', 202),
+        ('member-wait', 201, 5000), ('close-member', 201),
+        ('member-wait', 202, 5000), ('close-member', 202),
+        ('wait', 5), 'leader-handle', ('inventory', ()), ('active-processes', 1),
+        ('inventory', ()), ('sleep', .02), ('inventory', ()),
+        ('active-processes', 0), ('close-job', 101)]
+    assert state.job.handle is None and not state.job._members
+    assert state.process.returncode == (0 if exited else 1)
 
 
 @pytest.mark.parametrize('failure', ['reader', 'writer'])
@@ -369,7 +449,7 @@ stage.replace(record)
                 engine._stream([str(item) for item in command], {'text': 'Synthetic cleanup test'},
                                tmp_path / 'discard.wav', cancelled)
         assert child_handle and started[0].poll() is not None
-        assert kernel.WaitForSingleObject(child_handle, 2000) == wait_object, \
+        assert kernel.WaitForSingleObject(child_handle, 0) == wait_object, \
             'Cancellation left the exited Windows helper\'s owned descendant alive.'
     finally:
         if child_handle:
@@ -432,3 +512,217 @@ def test_native_concurrent_unrelated_process_survives_owned_cancellation(tmp_pat
                 unrelated.kill()
             unrelated.wait(timeout=5)
             unrelated._handle.Close()
+
+
+def test_owned_member_settlement_waits_for_original_handles_after_accounting_zero(monkeypatch):
+    with monkeypatch.context() as clock:
+        state = _settlement_fixture(clock)
+        native_wait = state.kernel.WaitForSingleObject
+        witnesses = []
+        def wait(handle, milliseconds):
+            if milliseconds:
+                assert not any(member.listed for member in state.members.values())
+                assert not state.by_handle(handle).signaled
+                witnesses.append(handle)
+            return native_wait(handle, milliseconds)
+        state.kernel.WaitForSingleObject = wait
+        assert module.settle_job(state.process)
+    assert witnesses == [201, 202]
+    assert all(member.signaled for member in state.members.values())
+    assert state.closed == [201, 202, 101] and state.job.handle is None
+
+
+def test_owned_member_settlement_rechecks_children_admitted_during_parent_stop(monkeypatch):
+    with monkeypatch.context() as clock:
+        state = _settlement_fixture(clock)
+        native_terminate = state.kernel.TerminateProcess
+        def terminate(handle, code):
+            if handle == 201:
+                state.add(43, 203)
+            return native_terminate(handle, code)
+        state.kernel.TerminateProcess = terminate
+        assert module.settle_job(state.process)
+    assert state.events.index(('terminate-member', 201)) < state.events.index(('open-member', 43))
+    assert ('membership', 203, True) in state.events
+    assert ('terminate-member', 203) in state.events
+    assert all(member.signaled for member in state.members.values())
+    assert state.closed == [201, 202, 203, 101]
+
+
+def test_owned_member_settlement_never_terminates_a_foreign_reused_pid(monkeypatch):
+    with monkeypatch.context() as clock:
+        state = _settlement_fixture(clock)
+        state.add(43, 203)
+        native_open = state.kernel.OpenProcess
+        def open_process(access, inherit, pid):
+            handle = native_open(access, inherit, pid)
+            if pid == 43:
+                # The original listed identity vanished before OpenProcess;
+                # the returned handle belongs to a different, foreign process.
+                state.members[pid].belongs = False
+                state.members[pid].listed = False
+            return handle
+        state.kernel.OpenProcess = open_process
+        assert module.settle_job(state.process)
+    assert ('membership', 203, False) in state.events
+    assert ('close-member', 203) in state.events
+    assert not any(event in state.events for event in [
+        ('terminate-member', 203), ('member-wait', 203, 0), ('member-wait', 203, 5000)])
+    assert not state.members[43].signaled
+    assert state.members[41].signaled and state.members[42].signaled
+
+
+@pytest.mark.parametrize('boundary', [
+    'growth', 'count-over-capacity', 'duplicate-pid', 'zero-pid', 'too-many-members', 'growth-deadline'])
+def test_owned_member_inventory_enforces_complete_bounded_identity_reads(monkeypatch, boundary):
+    with monkeypatch.context() as clock:
+        state = _settlement_fixture(clock)
+        if boundary == 'growth':
+            for pid in range(43, 58):
+                state.add(pid, 300 + pid)
+            assert state.job._process_ids(15.0, state.process.args, 5) == tuple(range(41, 58))
+            assert state.inventory_calls == 2
+        else:
+            queries = []
+            def query(handle, kind, pointer, size, returned):
+                assert handle == 101 and kind == 3 and returned is None
+                queries.append(size)
+                header = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_uint32))
+                if boundary == 'count-over-capacity':
+                    header[0], header[1] = 17, 17
+                    return 1
+                if boundary in ('too-many-members', 'growth-deadline'):
+                    header[0], header[1] = (65537 if boundary == 'too-many-members' else 17), 0
+                    state.error = 234
+                    if boundary == 'growth-deadline':
+                        state.now = 15.0
+                    return 0
+                values = (ctypes.c_size_t * 2).from_address(ctypes.addressof(pointer) + 8)
+                header[0], header[1] = 2, 2
+                values[0], values[1] = (41, 41) if boundary == 'duplicate-pid' else (0, 42)
+                return 1
+            state.kernel.QueryInformationJobObject = query
+            error = subprocess.TimeoutExpired if boundary == 'growth-deadline' else RuntimeError
+            with pytest.raises(error):
+                state.job._process_ids(15.0, state.process.args, 5)
+            assert len(queries) == 1
+        assert state.job.handle == 101 and state.closed == [] and not state.job._members
+        assert not any(event[0] == 'open-member' for event in state.events)
+
+
+@pytest.mark.parametrize('failure', ['membership', 'wait-error', 'wait-timeout', 'member-close'])
+def test_owned_member_failure_retains_original_identity_for_same_owner_retry(monkeypatch, failure):
+    with monkeypatch.context() as clock:
+        state = _settlement_fixture(clock)
+        membership = state.kernel.IsProcessInJob
+        wait = state.kernel.WaitForSingleObject
+        close = state.kernel.CloseHandle
+        refusing = True
+        def selected_membership(handle, job, pointer):
+            if refusing and failure == 'membership':
+                return 0
+            return membership(handle, job, pointer)
+        def selected_wait(handle, milliseconds):
+            if refusing and failure == 'wait-error':
+                return 0xffffffff
+            if refusing and failure == 'wait-timeout' and milliseconds:
+                return 0x102
+            return wait(handle, milliseconds)
+        def selected_close(handle):
+            if refusing and failure == 'member-close' and handle != 101:
+                return 0
+            return close(handle)
+        state.kernel.IsProcessInJob = selected_membership
+        state.kernel.WaitForSingleObject = selected_wait
+        state.kernel.CloseHandle = selected_close
+        error = subprocess.TimeoutExpired if failure == 'wait-timeout' else OSError
+        with pytest.raises(error):
+            module.settle_job(state.process)
+        assert state.job.handle == 101 and state.job._members == {41: 201, 42: 202}
+        assert 101 not in state.closed and not state.process._handle.closed
+        assert state.job._cleanup_lock.acquire(blocking=False)
+        state.job._cleanup_lock.release()
+        refusing = False
+        assert module.settle_job(state.process)
+    assert state.events.count(('open-member', 41)) == state.events.count(('open-member', 42)) == 1
+    assert state.closed == [201, 202, 101]
+    assert all(member.signaled for member in state.members.values())
+    assert not state.job._members and not state.job._verified_members and state.job.handle is None
+
+
+@pytest.mark.parametrize('boundary', ['vanished', 'still-listed', 'access-denied'])
+def test_owned_member_open_refusal_requires_fresh_exact_job_disappearance(monkeypatch, boundary):
+    with monkeypatch.context() as clock:
+        state = _settlement_fixture(clock)
+        state.members[41].listed = False
+        state.members[41].signaled = True
+        state.process.returncode = 0
+        def open_process(access, inherit, pid):
+            assert access == 0x00101001 and inherit is False and pid == 42
+            state.error = 5 if boundary == 'access-denied' else 87
+            if boundary == 'vanished':
+                state.members[42].listed = False
+                state.members[42].signaled = True
+            return 0
+        state.kernel.OpenProcess = open_process
+        if boundary == 'vanished':
+            assert module.settle_job(state.process)
+            assert state.inventory_calls == 3
+            assert state.closed == [101]
+        else:
+            with pytest.raises(OSError):
+                module.settle_job(state.process)
+            assert state.job.handle == 101 and state.closed == []
+            assert state.inventory_calls == (2 if boundary == 'still-listed' else 1)
+        assert not state.job._members
+        assert not any(event[0] == 'terminate-member' for event in state.events)
+
+
+def test_owned_member_access_denied_termination_does_not_replace_handle_wait(monkeypatch):
+    with monkeypatch.context() as clock:
+        state = _settlement_fixture(clock)
+        original_wait = state.kernel.WaitForSingleObject
+        def terminate(handle, code):
+            assert code == 1
+            state.error = 5
+            state.by_handle(handle).listed = False
+            return 0
+        state.kernel.TerminateProcess = terminate
+        with pytest.raises(subprocess.TimeoutExpired):
+            module.settle_job(state.process)
+        assert state.job.handle == 101 and state.job._members == {41: 201, 42: 202}
+        assert state.closed == []
+        # The same observed identities later complete; no PID reopen is allowed.
+        for member in state.members.values():
+            member.signaled = True
+        state.process.returncode = 1
+        assert state.kernel.WaitForSingleObject is original_wait
+        assert module.settle_job(state.process)
+    assert state.events.count(('open-member', 41)) == state.events.count(('open-member', 42)) == 1
+    assert state.closed == [201, 202, 101] and state.job.handle is None
+
+
+def test_owned_member_retained_handle_cap_refuses_without_dropping_owners(monkeypatch):
+    with monkeypatch.context() as clock:
+        state = _settlement_fixture(clock)
+        retained = {pid: 100000 + pid for pid in range(1000, 66536)}
+        state.job._members.update(retained)
+        with pytest.raises(RuntimeError, match='retained process identities'):
+            state.job._capture_members(15.0, state.process.args, 5)
+        assert state.job._members == retained and len(state.job._members) == 65536
+        assert state.job.handle == 101 and state.closed == []
+        assert not any(event[0] == 'open-member' for event in state.events)
+
+
+def test_owned_member_concurrent_cleanup_refuses_without_touching_retained_state(monkeypatch):
+    with monkeypatch.context() as clock:
+        state = _settlement_fixture(clock)
+        assert state.job._cleanup_lock.acquire(blocking=False)
+        try:
+            with pytest.raises(RuntimeError, match='already in progress'):
+                module.settle_job(state.process)
+            assert state.events == [] and state.job.handle == 101
+        finally:
+            state.job._cleanup_lock.release()
+        assert module.settle_job(state.process)
+    assert state.closed == [201, 202, 101]

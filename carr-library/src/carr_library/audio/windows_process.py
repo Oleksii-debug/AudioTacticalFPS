@@ -9,6 +9,8 @@ from __future__ import annotations
 import ctypes
 from functools import lru_cache
 import subprocess
+import threading
+import time
 from types import FunctionType, SimpleNamespace
 
 
@@ -48,6 +50,12 @@ def _kernel():
         'AssignProcessToJobObject': ((handle, handle), boolean),
         'ResumeThread': ((handle,), dword),
         'TerminateJobObject': ((handle, dword), boolean),
+        'QueryInformationJobObject': ((handle, ctypes.c_int, ctypes.c_void_p,
+                                       dword, ctypes.c_void_p), boolean),
+        'OpenProcess': ((dword, boolean, dword), handle),
+        'IsProcessInJob': ((handle, handle, ctypes.POINTER(boolean)), boolean),
+        'WaitForSingleObject': ((handle, dword), dword),
+        'TerminateProcess': ((handle, dword), boolean),
         'CloseHandle': ((handle,), boolean),
     }
     for name, (arguments, result) in signatures.items():
@@ -59,6 +67,9 @@ def _kernel():
 class _Job:
     def __init__(self):
         self.api = _kernel()
+        self._members = {}
+        self._verified_members = set()
+        self._cleanup_lock = threading.Lock()
         self.handle = self.api.kernel.CreateJobObjectW(None, None)
         if not self.handle:
             raise self.api.error()
@@ -94,6 +105,95 @@ class _Job:
             # KILL_ON_JOB_CLOSE is also the crash/failure cleanup boundary.
             if not self.api.kernel.CloseHandle(handle):
                 raise self.api.error()
+
+
+    def _process_ids(self, deadline, args, timeout):
+        """Read only this private job, including nested jobs, under one bound."""
+        capacity = 16
+        while capacity <= 65536:
+            if time.monotonic() >= deadline:
+                raise subprocess.TimeoutExpired(args, timeout)
+            raw = ctypes.create_string_buffer(8 + capacity * ctypes.sizeof(ctypes.c_size_t))
+            ok = self.api.kernel.QueryInformationJobObject(
+                self.handle, 3, raw, ctypes.sizeof(raw), None)
+            error = 0 if ok else ctypes.get_last_error()
+            header = ctypes.cast(raw, ctypes.POINTER(ctypes.c_uint32))
+            assigned, count = int(header[0]), int(header[1])
+            if count > capacity or assigned < count:
+                raise RuntimeError('Windows returned an invalid owned process inventory.')
+            if not ok and error != 234:  # ERROR_MORE_DATA
+                raise ctypes.WinError(error)
+            if not ok or count < assigned:
+                capacity = max(capacity * 2, assigned)
+                continue
+            values = (ctypes.c_size_t * count).from_buffer(raw, 8)
+            result = tuple(int(value) for value in values)
+            if any(not 0 < value <= 0xffffffff for value in result) or len(set(result)) != count:
+                raise RuntimeError('Windows returned an invalid owned process identity.')
+            return result
+        raise RuntimeError('The owned process inventory exceeds its cleanup bound.')
+
+    def _capture_members(self, deadline, args, timeout):
+        """Retain a listed identity before acting; never terminate a foreign PID."""
+        for pid in self._process_ids(deadline, args, timeout):
+            if time.monotonic() >= deadline:
+                raise subprocess.TimeoutExpired(args, timeout)
+            if pid in self._members:
+                continue
+            if len(self._members) >= 65536:
+                raise RuntimeError('The retained process identities exceed their cleanup bound.')
+            # SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION | PROCESS_TERMINATE.
+            handle = self.api.kernel.OpenProcess(0x00101001, False, pid)
+            if not handle:
+                error = ctypes.get_last_error()
+                if error == 87 and pid not in self._process_ids(deadline, args, timeout):
+                    # A fresh exact-job inventory confirms this process object
+                    # disappeared. Access denied or a still-listed PID refuses.
+                    continue
+                raise ctypes.WinError(error)
+            # Query/close failures must leave this handle on the existing owner.
+            self._members[pid] = handle
+
+    def _drain_members(self, deadline, args, timeout):
+        for pid, handle in tuple(self._members.items()):
+            if time.monotonic() >= deadline:
+                raise subprocess.TimeoutExpired(args, timeout)
+            if pid not in self._verified_members:
+                belongs = ctypes.c_int()
+                if not self.api.kernel.IsProcessInJob(
+                        handle, self.handle, ctypes.byref(belongs)):
+                    raise self.api.error()
+                if not belongs.value:
+                    if not self.api.kernel.CloseHandle(handle):
+                        raise self.api.error()
+                    del self._members[pid]
+                    continue
+                # A retained handle pins this process identity across retries,
+                # even after job accounting removes a still-terminating member.
+                self._verified_members.add(pid)
+            outcome = self.api.kernel.WaitForSingleObject(handle, 0)
+            if outcome == 0x102:
+                if not self.api.kernel.TerminateProcess(handle, 1):
+                    error = ctypes.get_last_error()
+                    # An exit already underway may report access denied. Only
+                    # the retained-handle wait below can establish completion.
+                    if error != 5:
+                        raise ctypes.WinError(error)
+            elif outcome != 0:
+                raise self.api.error()
+        # A timeout retains every still-unconfirmed handle for the same owner's
+        # retry; no new process is captured until those handles are drained.
+        for pid, handle in tuple(self._members.items()):
+            remaining = max(0, min(5000, int((deadline - time.monotonic()) * 1000)))
+            outcome = self.api.kernel.WaitForSingleObject(handle, remaining)
+            if outcome == 0x102:
+                raise subprocess.TimeoutExpired(args, timeout)
+            if outcome != 0:
+                raise self.api.error()
+            if not self.api.kernel.CloseHandle(handle):
+                raise self.api.error()
+            del self._members[pid]
+            self._verified_members.discard(pid)
 
 
 class _OwnedWinAPI:
@@ -204,40 +304,43 @@ def active_job_processes(process):
 
 
 def settle_job(process, *, timeout=5):
-    """Confirm the entire existing native job is quiescent before releasing it.
+    """Wait for retained Job-member identities before releasing the native owner.
 
-    A failed wait/query/close keeps the job handle on the process for its current
-    CleanupOwner to retry. The stdlib launcher remains the sole process owner.
+    Normal settlement never bulk-terminates uncaptured descendants. Each bounded
+    attempt drains earlier retained handles, captures only this Job's members,
+    terminates and waits on those identities, then repeats for late children.
+    Failed membership/query/wait/close calls retain the Job and unconfirmed
+    handles for the current CleanupOwner. The stdlib launcher remains unchanged.
     """
-    import time
     if type(timeout) not in (int, float) or not 0 < timeout <= 5:
         raise ValueError('Choose a bounded native-family cleanup deadline.')
     job = getattr(process, '_carr_job', None)
     if job is None:
         raise RuntimeError('Cleanup requires the existing owned Windows process job.')
+    if not job._cleanup_lock.acquire(blocking=False):
+        raise RuntimeError('Windows process cleanup is already in progress.')
     deadline = time.monotonic() + timeout
-    handle = job.handle
-    if handle is not None and not job.api.kernel.TerminateJobObject(handle, 1):
-        raise job.api.error()
-    process.wait(timeout=max(0, deadline - time.monotonic()))
-    retained = getattr(process, '_handle', None)
-    if retained is not None:
-        retained.Close()
-    if handle is not None:
-        query = job.api.kernel.QueryInformationJobObject
-        query.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
-                          ctypes.c_uint32, ctypes.c_void_p]
-        query.restype = ctypes.c_int
-        while True:
-            accounting = _Accounting()
-            if not query(handle, 1, ctypes.byref(accounting), ctypes.sizeof(accounting), None):
+    try:
+        handle = job.handle
+        if handle is not None:
+            job._drain_members(deadline, process.args, timeout)
+            job._capture_members(deadline, process.args, timeout)
+            job._drain_members(deadline, process.args, timeout)
+        process.wait(timeout=max(0, deadline - time.monotonic()))
+        retained = getattr(process, '_handle', None)
+        if retained is not None:
+            retained.Close()
+        if handle is not None:
+            while (job._process_ids(deadline, process.args, timeout)
+                   or active_job_processes(process)):
+                if time.monotonic() >= deadline:
+                    raise subprocess.TimeoutExpired(process.args, timeout)
+                job._capture_members(deadline, process.args, timeout)
+                job._drain_members(deadline, process.args, timeout)
+                time.sleep(min(.02, max(0, deadline - time.monotonic())))
+            if not job.api.kernel.CloseHandle(handle):
                 raise job.api.error()
-            if accounting.active_processes == 0:
-                break
-            if time.monotonic() >= deadline:
-                raise subprocess.TimeoutExpired(process.args, timeout)
-            time.sleep(min(.02, max(0, deadline - time.monotonic())))
-        if not job.api.kernel.CloseHandle(handle):
-            raise job.api.error()
-        job.handle = None
-    return True
+            job.handle = None
+        return True
+    finally:
+        job._cleanup_lock.release()
