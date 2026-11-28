@@ -257,8 +257,8 @@ def _private_input(tmp_path):
     return source, raw, options
 
 
-def _denied_native_access(path, access):
-    """Observe exact Windows sharing denial, without changing the selected file."""
+def _native_access(path, access, *, denied):
+    """Observe actual Windows access without changing the selected file."""
     from ctypes import wintypes
     kernel = ctypes.WinDLL('kernel32', use_last_error=True)
     create = kernel.CreateFileW
@@ -268,15 +268,17 @@ def _denied_native_access(path, access):
     close = kernel.CloseHandle
     close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL
     handle = create(str(path), access, 7, None, 3, 0x00200000, None)
-    if handle != ctypes.c_void_p(-1).value:
+    if handle == ctypes.c_void_p(-1).value:
+        error = ctypes.get_last_error()
+        assert denied is True and error == 32, error
+    else:
         try:
-            pytest.fail('The private native input admitted write/delete access.')
+            assert denied is False, 'A retained data-reader lease admitted write/delete access.'
         finally:
             assert close(handle)
-    assert ctypes.get_last_error() == 32  # ERROR_SHARING_VIOLATION, not a path/ACL guess.
 
 
-def test_private_input_admits_actual_exclusive_native_read_without_granting_write_or_delete(tmp_path):
+def test_private_input_admits_actual_exclusive_native_read_and_rechecks_unchanged_bytes(tmp_path):
     from carr_library.audio.jobs import verified_reader
     from carr_library.conversion.calibre import private_input_lease
     source, raw, options = _private_input(tmp_path)
@@ -291,16 +293,18 @@ def test_private_input_admits_actual_exclusive_native_read_without_granting_writ
         assert evidence['native_exclusive_read'] is (os.name == 'nt')
         assert not _alive(evidence['pid'])
         if os.name == 'nt':
-            _denied_native_access(source, 0x40000000)  # GENERIC_WRITE
-            _denied_native_access(source, 0x00010000)  # DELETE, also required for rename.
+            # Metadata-only access is outside Windows read/write/delete sharing checks.
+            _native_access(source, 0x40000000, denied=False)  # GENERIC_WRITE
+            _native_access(source, 0x00010000, denied=False)  # DELETE
     assert source.read_bytes() == raw
     with source.open('r+b') as stream:
-        assert stream.read() == raw  # Actual writer succeeds only after the native guard settles.
+        assert stream.read() == raw  # No handle is retained after the guard closes.
 
 
 @pytest.mark.parametrize('mutation', ['write-and-restore', 'same-bytes-replacement'])
-def test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_held(
+def test_private_input_refuses_real_same_bytes_mutation_while_held(
         tmp_path, mutation):
+    from carr_library.audio.jobs import file_identity, regular_file
     from carr_library.conversion.calibre import private_input_lease
     from carr_library.conversion.models import ConversionError
     source, raw, options = _private_input(tmp_path)
@@ -308,37 +312,45 @@ def test_private_input_refuses_real_same_bytes_mutation_or_os_denies_it_while_he
     replacement = source.with_name('replacement.chm')
     replacement.write_bytes(raw)
     attempts = []
+    native_denial = []
 
     def change():
-        try:
-            if mutation == 'write-and-restore':
-                with source.open('r+b') as stream:
-                    stream.write(b'X' * len(raw))
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                    stream.seek(0)
-                    stream.write(raw)
-                    stream.flush()
-                    os.fsync(stream.fileno())
-                os.utime(source, ns=(original.st_atime_ns, original.st_mtime_ns))
-            else:
-                os.replace(replacement, source)
-        except PermissionError as denied:
-            assert os.name == 'nt' and denied.errno == errno.EACCES
-            assert getattr(denied, 'winerror', None) in (None, 5, 32)
-            attempts.append('native-denial')
+        if mutation == 'write-and-restore':
+            with source.open('r+b') as stream:
+                stream.write(b'X' * len(raw))
+                stream.flush()
+                os.fsync(stream.fileno())
+                stream.seek(0)
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.utime(source, ns=(original.st_atime_ns, original.st_mtime_ns))
         else:
-            attempts.append('changed')
+            try:
+                os.replace(replacement, source)
+            except PermissionError as error:
+                # Classic Windows replacement may reject an open target independently
+                # of the read/write/delete sharing-access algorithm.
+                assert os.name == 'nt' and error.errno == errno.EACCES
+                assert getattr(error, 'winerror', None) == 5
+                native_denial.append(error)
+                raise
+        attempts.append('changed')
 
-    if os.name == 'nt':
+    with pytest.raises((ConversionError, PermissionError)) as error:
         with private_input_lease(source, **options):
             change()
-        assert attempts == ['native-denial']
+    if native_denial:
+        assert mutation == 'same-bytes-replacement' and attempts == []
+        assert error.value is native_denial[0]
+        assert file_identity(regular_file(source)) == options['expected_identity']
+        assert replacement.read_bytes() == raw
+        with private_input_lease(source, **options):
+            assert source.read_bytes() == raw
     else:
-        with pytest.raises((ConversionError, RuntimeError)):
-            with private_input_lease(source, **options):
-                change()
         assert attempts == ['changed']
+        assert isinstance(error.value, ConversionError)
+        assert 'private Calibre input changed' in str(error.value)
     assert source.read_bytes() == raw
     replacement.unlink(missing_ok=True)
     with source.open('r+b') as stream:
@@ -405,6 +417,7 @@ def test_private_input_preserves_final_cancellation_and_releases_real_handles(tm
 
 def test_actual_service_holds_private_native_guard_until_existing_owner_returns(tmp_path, monkeypatch):
     from hashlib import sha256
+    from carr_library.audio.jobs import file_identity, regular_file
     from carr_library.conversion import ConversionError, ConversionService, service
     from tests.conversion.test_calibre_selection import installed, header
     executable = installed(tmp_path)
@@ -414,27 +427,48 @@ def test_actual_service_holds_private_native_guard_until_existing_owner_returns(
     output = tmp_path / 'reading'
     output.mkdir()
     observations = []
+    mode = ['worker-failure']
 
     def actual_native_probe(message, **kwargs):
         private = Path(message['source'])
         assert private != original and message['sha256'] == sha256(raw).hexdigest()
         result, evidence = _exclusive_reader(private)
         assert result.returncode == 0 and evidence['sha256'] == message['sha256']
+        assert not _alive(evidence['pid'])
         if os.name == 'nt':
-            _denied_native_access(private, 0x40000000)
-            _denied_native_access(executable, 0x40000000)
-        observations.append((private, evidence['pid']))
+            _native_access(private, 0x40000000, denied=False)
+            _native_access(executable, 0x40000000, denied=True)
+            _native_access(executable, 0x00010000, denied=True)
+        observations.append((private, evidence['pid'], mode[0]))
         # This controlled worker tests sharing/ownership only, never document fidelity.
-        return {'state': 'failed', 'message': 'Synthetic native sharing control finished.'}
+        if mode[0] == 'worker-failure':
+            return {'state': 'failed', 'message': 'Synthetic native sharing control finished.'}
+        before = regular_file(private)
+        with private.open('r+b') as stream:
+            stream.write(b'X' * len(raw))
+            stream.flush()
+            os.fsync(stream.fileno())
+            stream.seek(0)
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.utime(private, ns=(before.st_atime_ns, before.st_mtime_ns))
+        assert private.read_bytes() == raw and private.stat().st_mtime_ns == before.st_mtime_ns
+        return {'state': 'complete'}  # The private guard must refuse before result/provenance handling.
 
     monkeypatch.setattr(service, '_invoke', actual_native_probe)
-    with pytest.raises(ConversionError, match='Synthetic native sharing control finished'):
-        ConversionService(output, input_roots=(original,), calibre=executable).extract(original, 'copy.txt')
-    assert len(observations) == 1 and not observations[0][0].exists()
-    assert not _alive(observations[0][1])
-    assert original.read_bytes() == raw and list(output.iterdir()) == []
-    with executable.open('r+b') as stream:
-        assert stream.read()
+    for selected, message in (
+            ('worker-failure', 'Synthetic native sharing control finished'),
+            ('private-write-restore', 'private Calibre input changed')):
+        mode[0] = selected
+        with pytest.raises(ConversionError, match=message):
+            ConversionService(output, input_roots=(original,), calibre=executable).extract(original, 'copy.txt')
+        assert original.read_bytes() == raw and list(output.iterdir()) == []
+        with executable.open('r+b') as stream:
+            assert stream.read()
+    assert len(observations) == 2
+    assert [row[2] for row in observations] == ['worker-failure', 'private-write-restore']
+    assert all(not private.exists() and not _alive(pid) for private, pid, _ in observations)
 
 
 @pytest.mark.parametrize('boundary', [

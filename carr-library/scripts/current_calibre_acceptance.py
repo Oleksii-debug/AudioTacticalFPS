@@ -140,7 +140,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.calibre": {
         "relative": "carr_library/conversion/calibre.py",
-        "git_blob": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed"
+        "git_blob": "d3fca0e1f10c77ed00a8c147291e3a89de327c9a"
     },
     "carr_library.audio.model_manifest": {
         "relative": "carr_library/audio/model_manifest.py",

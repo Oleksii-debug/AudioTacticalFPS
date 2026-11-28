@@ -42,8 +42,9 @@ def private_input_lease(path, *, expected_identity, expected_sha256, maximum_byt
     """Guard only the fixed private source through the settled native family.
 
     CHMLib opens its Windows input for exclusive reading. A metadata-only
-    descriptor permits that open while denying writes and deletion. Actual
-    payload readers hash before and after the family, without overlapping it.
+    descriptor permits that open and retains identity/ChangeTime observation;
+    it does not exclude other writers or deletion. Actual payload readers hash
+    before and after the settled family, with fresh held/named validation.
     The original user-source copy and selected runtime readers are unchanged.
     """
     from ..audio.jobs import _windows_descriptor

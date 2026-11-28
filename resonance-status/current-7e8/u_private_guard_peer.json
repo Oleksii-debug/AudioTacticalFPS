@@ -1,0 +1,252 @@
+{
+  "schema": "carr-private-calibre-metadata-guard-independent-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "reviewed_component": "055eed913e26e5ba46cd41493ec67b28b285b2d6",
+  "unpublished_superseded_component": "9f3b6829ffb7d98c9d91ba76ca675516be964b8e",
+  "base": {
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "manifest": "946d934675e034de774c6082c740370a080baa4b"
+  },
+  "concrete_blockers": [],
+  "scope": "Current private-input metadata-handle claims, actual mutation/refusal controls, original exception and cleanup semantics, and exact dependent pin/name closure. No source or ref edits.",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "preimage": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed",
+      "successor": "d3fca0e1f10c77ed00a8c147291e3a89de327c9a",
+      "operations": 1,
+      "published_T_preimage_exact": true,
+      "forward_exact": true,
+      "inverse_exact": true,
+      "independent_context_hunks": 1,
+      "sha256": "9881692251b8f3b393b0d0745b622073f5ed2476af79da3b9c64698a9e4c4ea1",
+      "bytes": 21138
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_process_ownership.py",
+      "preimage": "689b3d7cabbdc8cff270f21d9f02129adc7b8bf6",
+      "successor": "76c0364e1746edce551ae307276ee8cc5a33e403",
+      "operations": 13,
+      "published_T_preimage_exact": true,
+      "forward_exact": true,
+      "inverse_exact": true,
+      "independent_context_hunks": 6,
+      "sha256": "c451d872d46fbc3dc8f900737045b9eb2af95c806b61ad60ae39ebd4b225f614",
+      "bytes": 26624
+    },
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "preimage": "29929f2ce3176355318455bd015d540f823287c1",
+      "successor": "4bd15f8b2fc1e9e28585e8e915d19c23fef4123f",
+      "operations": 1,
+      "published_T_preimage_exact": true,
+      "forward_exact": true,
+      "inverse_exact": true,
+      "independent_context_hunks": 1,
+      "sha256": "c8af07423fa5ad39928a4ce851a2958dbaf7b745b0a309a18152b9ccac75d5d1",
+      "bytes": 42750
+    },
+    {
+      "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+      "preimage": "7e968570ee5463b1d31add4bbe846af5e517bc1a",
+      "successor": "7448ebac590af9f642df07cb3cf19ee159763020",
+      "operations": 5,
+      "published_T_preimage_exact": true,
+      "forward_exact": true,
+      "inverse_exact": true,
+      "independent_context_hunks": 1,
+      "sha256": "288e0d05ecfb3163e9de5bb0d8603ea6fb75162066d82a8dd94fbc08dce438b7",
+      "bytes": 54269
+    }
+  ],
+  "primary_sources": [
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/8c0e3f4f-0729-49f4-a14d-7f7add593819",
+      "section": "2.1.5.1.2.2",
+      "finding": "The sharing-conflict access mask excludes FILE_READ_ATTRIBUTES. The metadata-only handle cannot be described as blocking data writes or delete-access opens."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/82b364ce-6d7b-422f-8d88-4db32eea809a",
+      "section": "2.1.5.1.2.1",
+      "finding": "The additional primary-stream delete-sharing condition likewise requires data, execute or delete rights on the existing open."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew",
+      "section": "dwShareMode",
+      "finding": "Attribute access is outside the ordinary sharing-flag restriction."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fsa/87f86c9b-6c2a-4803-84b7-131a74a434fa",
+      "section": "2.1.5.15.12",
+      "finding": "Classic replacement separately examines the target open list and can refuse an open target. Sharing compatibility alone does not prove replacement will succeed."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-fscc/1d2673a8-8fb9-4868-920a-775ccaa30cf8",
+      "section": "2.4.42",
+      "finding": "The documented access-denied result includes replacement of an open target."
+    }
+  ],
+  "current_owner_sources": [
+    {
+      "path": "src/carr_library/audio/jobs.py",
+      "sha": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+    },
+    {
+      "path": "src/carr_library/native_file_metadata.py",
+      "sha": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a"
+    },
+    {
+      "path": "src/carr_library/conversion/service.py",
+      "sha": "a8d4e91f98020cc1972e8ade631977ea5a0c65b5"
+    },
+    {
+      "path": "src/carr_library/ingest/worker.py",
+      "sha": "96318bf135f8df81028323c0dbcd4685827c8cef"
+    }
+  ],
+  "findings": [
+    "Only the Calibre guard docstring changes in production. Complete forward/inverse reconstruction shows its 0x80 descriptor, actual held/named identity and link/size checks, native ChangeTime query, bounded before/after hashes, cancellation and cleanup remain unchanged.",
+    "The actual exclusive-read child retains the failure control under a GENERIC_READ payload lease and the success control under the metadata-only guard. Actual GENERIC_WRITE and DELETE opens are observed without mutation. No false operating-system write/delete exclusion is asserted.",
+    "Real write/restore is mandatory on both OS. Two actual writes and fsyncs restore the original bytes and mtime; successful context exit must still be refused by the precise private-input ConversionError. The test does not require the five stat fields to change on Windows CPython 3.11, where native ChangeTime supplies the additional check.",
+    "Only the real replacement call may capture PermissionError, and only on Windows with errno EACCES and winerror 5. That exact exception object must propagate, target file identity and bytes and replacement bytes remain unchanged, and a fresh guard must reopen successfully. If replacement succeeds, actual mutation and the specific guard ConversionError are required. Other permission or I/O failures cannot satisfy this test.",
+    "The service control preserves the original returned worker failure, then performs a separate real child read and mandatory private write/restore before a normal complete return. The guard must reject that return before result/provenance/publication processing; original bytes and empty output are asserted. No full converter or document fidelity result is implied by this controlled worker.",
+    "The selected executable retains its actual GENERIC_READ lease; exact Windows sharing-violation refusal for both write and delete opens remains independently asserted. Private-path and child cleanup, native handle closure, original cancellation-object and alias/admission controls remain.",
+    "A body exception passing through the unchanged contextmanager yield is not replaced by a secondary verification error. Its ExitStack still closes the actual metadata descriptor. On normal return, final verification precedes the service's result/provenance handling. The unchanged outer _invoke remains responsible for complete native-family settlement."
+  ],
+  "preservation": {
+    "prefix_before_native_access_exact": true,
+    "original_cancellation_cases_exact": true,
+    "original_alias_admission_cases_exact": true,
+    "four_live_stage_cases_exact": true
+  },
+  "inventory": {
+    "ownership_cases": 26,
+    "ownership_functions": 9,
+    "actual_functions": [
+      {
+        "name": "test_inner_converter_keeps_descendant_in_existing_outer_owner",
+        "count": 3,
+        "parametrizations": [
+          {
+            "value": "['completed-leader', 'diagnostic-cap', 'adapter-timeout']",
+            "count": 3
+          }
+        ]
+      },
+      {
+        "name": "test_process_observation_race_does_not_hide_other_read_errors",
+        "count": 4,
+        "parametrizations": [
+          {
+            "value": "[\n    (FileNotFoundError, errno.ENOENT, True),\n    (ProcessLookupError, errno.ESRCH, True),\n    (PermissionError, errno.EACCES, False),\n    (OSError, errno.EIO, False),\n]",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "name": "test_missing_proc_stat_rechecks_the_same_pid_without_assuming_exit",
+        "count": 4,
+        "parametrizations": [
+          {
+            "value": "[\n    (True, ProcessLookupError, errno.ESRCH, False),\n    (True, None, None, True),\n    (False, None, None, True),\n    (True, PermissionError, errno.EACCES, None),\n]",
+            "count": 4
+          }
+        ]
+      },
+      {
+        "name": "test_private_input_admits_actual_exclusive_native_read_and_rechecks_unchanged_bytes",
+        "count": 1,
+        "parametrizations": []
+      },
+      {
+        "name": "test_private_input_refuses_real_same_bytes_mutation_while_held",
+        "count": 2,
+        "parametrizations": [
+          {
+            "value": "['write-and-restore', 'same-bytes-replacement']",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "name": "test_private_input_rejects_unbound_or_aliased_actual_files_before_yield",
+        "count": 5,
+        "parametrizations": [
+          {
+            "value": "['hash', 'size', 'identity', 'hardlink', 'directory']",
+            "count": 5
+          }
+        ]
+      },
+      {
+        "name": "test_private_input_preserves_final_cancellation_and_releases_real_handles",
+        "count": 2,
+        "parametrizations": [
+          {
+            "value": "['true', 'original-exception']",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "name": "test_actual_service_holds_private_native_guard_until_existing_owner_returns",
+        "count": 1,
+        "parametrizations": []
+      },
+      {
+        "name": "test_calibre_live_observation_and_strict_leader_exit_use_actual_files_and_child",
+        "count": 4,
+        "parametrizations": [
+          {
+            "value": "[\n    'live-directory', 'live-output', 'live-permission', 'strict-after-exit',\n]",
+            "count": 4
+          }
+        ]
+      }
+    ],
+    "ordinary_wholes": 3,
+    "ordinary_cases_per_mode": 119,
+    "ordinary_function_names": 40,
+    "whole_case_map": {
+      "tests/conversion/test_calibre_selection.py": 71,
+      "tests/conversion/test_calibre_process_ownership.py": 26,
+      "tests/conversion/test_selected_adapters.py": 22
+    },
+    "workflow_pins": 39,
+    "changed_workflow_pins": [
+      {
+        "path": "src/carr_library/conversion/calibre.py",
+        "before": "9c38f72017f962b4ac52d38c2a5cfb99a7c104ed",
+        "after": "d3fca0e1f10c77ed00a8c147291e3a89de327c9a"
+      },
+      {
+        "path": "tests/conversion/test_calibre_process_ownership.py",
+        "before": "689b3d7cabbdc8cff270f21d9f02129adc7b8bf6",
+        "after": "76c0364e1746edce551ae307276ee8cc5a33e403"
+      },
+      {
+        "path": "scripts/current_calibre_acceptance.py",
+        "before": "29929f2ce3176355318455bd015d540f823287c1",
+        "after": "4bd15f8b2fc1e9e28585e8e915d19c23fef4123f"
+      }
+    ],
+    "helper_origins": 30,
+    "all_helper_pins_match_workflow": true,
+    "native_contract": "Separate Pandoc three-node controls per mode and eight Calibre formats/24 checks/14 owners/30 origins remain unchanged."
+  },
+  "verification": {
+    "declared_operations": 20,
+    "complete_forward_and_inverse": true,
+    "independent_context_inverses": true,
+    "exact_utf8_bytes_and_sha256": true,
+    "exact_blob_readback": true,
+    "case_multiplicity_and_ordered_names": true,
+    "whole_and_operation_deadlines": "UNCHANGED",
+    "firewall_and_receipt_requirements": "UNCHANGED",
+    "python_parser_pytest_native_execution": "NOT_RUN",
+    "qualification": "Primary-document and static source/fixture compatibility only. No actual T failure cause or candidate runtime PASS is inferred.",
+    "refs_changed": false
+  }
+}
