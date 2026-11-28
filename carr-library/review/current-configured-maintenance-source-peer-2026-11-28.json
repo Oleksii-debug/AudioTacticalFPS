@@ -1,0 +1,38 @@
+{
+  "schema": "carr-source-peer-review/1",
+  "date": "2026-11-28",
+  "reviewer": "locate_project",
+  "status": "CLEAR_SOURCE_ONLY_NOT_RUN",
+  "source_tree": "95c047da42fea280308a48b5e20957ffcac10ca1",
+  "scope": "Only security/maintenance.py source, current client/recovery API and unchanged21 entry fixture compatibility; external-host wrapper and new bridge tests are separate.",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/security/maintenance.py",
+      "before": "73f00c06979983bafe3d63c4e4c23d3485cd38b2",
+      "after": "50593dcc69e9831618621c87435ddfe5b8951cb0",
+      "full_inverse_exact": true
+    }
+  ],
+  "dependencies": {
+    "configuration": "5e56940ba0a5bb56629cf799c8b9106e18691584",
+    "updates": "7f6164a37d33a61291f4a35a368ea29ede7aaee3",
+    "controller": "dee296b8fd74373021bb6da331cab5023761f662",
+    "existing_entry_tests": "bbd4959fb611cffad8f03e56e34a7ae575a69fcb",
+    "managed_transaction": "b241b29066e76d1d05c0ca54776141b8dec5194e",
+    "progress": "5d4faf5ede53bec754ea6c7c535218c000f80f0c",
+    "capture_process": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a"
+  },
+  "findings": [
+    "The existing explicit-local run_maintenance contract and admission ordering remain; the existing transaction body is extracted with the same app, migration, native-lease and rollback owners.",
+    "Configured apply compares the reviewed configuration SHA, loads the protected anchor before constructing a client, and authenticates the signed target before binding the research library.",
+    "Configured recovery branches to the closed RecoveryConfiguration reader before any source access. It reads the same pinned publisher authority but never touches the optional source or transport CA, calls a controller factory, or transfers bytes.",
+    "parse_arguments performs only argument validation and returns a dictionary; mixed authority and incomplete configured or explicit-local authority are rejected before file or client access.",
+    "ProgressAdapter delegates the original setup operations and reports phases through the currently bound shared reporter. It never declares completion; the existing transaction remains the durable result authority.",
+    "execute_arguments catches only the current AudioCleanupPending, synchronously waits its same native owner with wait_for_cleanup, then rethrows without transfer or activation replay.",
+    "All original21 entry cases remain unchanged. The existing --configuration refusal case still passes because it also supplies the complete explicit --repository authority, now mutually exclusive."
+  ],
+  "limits": [
+    "Source review only; no new test execution, Windows setup, installed-host, real publisher, network deployment or NVDA qualification.",
+    "New configured-maintenance test module is separately authored and will require exact-head execution."
+  ]
+}

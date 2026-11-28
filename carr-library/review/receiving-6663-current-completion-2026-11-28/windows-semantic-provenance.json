@@ -1,0 +1,110 @@
+{
+  "schema": "carr-current-completion-terminal-receipt/1",
+  "date": "2026-11-28",
+  "receiver": "/root/voice_reading",
+  "scope": "Historical r88 Windows semantic focused job and final shared metadata.",
+  "source": {
+    "head": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+    "tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+    "workflow": ".github/workflows/carr-current-completion.yml",
+    "workflow_blob": "c078b10b07f2027c008c9efdab281a26f14daffd",
+    "selection_blob": "b919078a4b35d41e1f1cadd3527dc164ecd1eda4"
+  },
+  "run": {
+    "id": 46173395504,
+    "attempt": 1,
+    "status_at_receipt": "completed",
+    "conclusion_at_receipt": "cancelled"
+  },
+  "job": {
+    "id": 141066646027,
+    "name": "windows-2022 / windows-semantic / current source and isolated installed",
+    "status": "completed",
+    "conclusion": "cancelled",
+    "started_at": "2026-11-28T20:11:31Z",
+    "completed_at": "2026-11-28T21:26:31Z",
+    "observed_elapsed_seconds": 4500
+  },
+  "retrieval": {
+    "retrieved_at": "2026-11-28 21:27:32 UTC",
+    "raw_log_requests": 1,
+    "raw_log_received": false,
+    "error": "404 BlobNotFound",
+    "artifact_count_at_snapshot": 0,
+    "artifacts_downloaded": false
+  },
+  "evidence": [
+    {
+      "path": "carr-library/review/receiving-6663-current-completion-2026-11-28/windows-semantic-job.json",
+      "blob": "fa23e168ed286cb44655a37f3f007fd58816bc5a",
+      "sha256": "dd56f5fe0dfed25d6db39e09e02c67e6836c4f0d29654398584b8d5a1114ca46",
+      "bytes": 6251
+    },
+    {
+      "path": "carr-library/review/receiving-6663-current-completion-2026-11-28/windows-semantic-log-unavailable.json",
+      "blob": "330e771915f1fdc9df53c522e27e02f602083146",
+      "sha256": "1bb3b04e43796aaca6ce1a2520a1bc4d57cb67d22e41903fbf031badc84b0cc7",
+      "bytes": 897
+    },
+    {
+      "path": "carr-library/review/receiving-6663-current-completion-2026-11-28/run-final.json",
+      "blob": "d62b9b06f7eae2bb524434418c3f8e1c898b3f17",
+      "sha256": "d6557bad26dcf3bcf2f4618bdccb79a63c883c8cf12ceadb9bd47a651cfb1dc2",
+      "bytes": 14094
+    },
+    {
+      "path": "carr-library/review/receiving-6663-current-completion-2026-11-28/jobs-final.json",
+      "blob": "1af1ed94dbe7a3647080fc559ef30bfdb3641b68",
+      "sha256": "8ac55079356fead1c090e71a442a8d7104e6d0486f7aa6571a767ed108f19f43",
+      "bytes": 14622
+    },
+    {
+      "path": "carr-library/review/receiving-6663-current-completion-2026-11-28/artifacts-final.json",
+      "blob": "ccd036f15290ec2e42695f742d9edf63354be932",
+      "sha256": "244563f989470892c537c9a4622920af0d228ee4528f7d00c64a06d6cd95856c",
+      "bytes": 32
+    }
+  ],
+  "phases": {
+    "pretest_installed_identity": {
+      "metadata_conclusion": "success",
+      "emitted_receipt_received": false
+    },
+    "source": {
+      "metadata_status": "in_progress",
+      "metadata_started_at": "2026-11-28T20:14:20Z",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "strict_exit": null
+    },
+    "installed": {
+      "metadata_status": "pending",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "strict_exit": null
+    },
+    "native": {
+      "metadata_status": "pending",
+      "checks": null
+    },
+    "posttest_identity": {
+      "metadata_status": "pending",
+      "emitted_receipt_received": false
+    }
+  },
+  "configured_limits": {
+    "job_minutes": 70,
+    "source_step_minutes": 20,
+    "installed_step_minutes": 20
+  },
+  "conclusions": [
+    "The exact semantic job is terminal cancelled. Its one post-terminal log request returned BlobNotFound; no raw bytes or emitted case/origin receipts were received.",
+    "The source-step metadata remains in_progress and later steps pending although the job is terminal; no last suite, stalled child or case count is established.",
+    "Observed elapsed time was 75 minutes; the configured job limit was 70 minutes with 20-minute source and installed steps. Cancellation initiator and cause remain unestablished.",
+    "All three exact-head jobs and the whole run are now terminal cancelled. The final artifact inventory is empty.",
+    "No execution result is transferred to fd84 or R90."
+  ],
+  "refs_mutated": false
+}

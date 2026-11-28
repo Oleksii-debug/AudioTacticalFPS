@@ -1,0 +1,176 @@
+{
+  "schema": "carr-corpus-contract-terminal-receiving/1",
+  "recorded_at_utc": "2026-11-28 21:07:42 UTC",
+  "source_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "source_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "run_id": 46173395577,
+  "job": {
+    "id": 141066645867,
+    "run_id": 46173395577,
+    "workflow_name": "CARR retained library capacity",
+    "head_branch": "carr/v3-acceptance-current-20261128",
+    "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/46173395577",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOT_nmzs8AAAAg2Doxaw",
+    "head_sha": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/141066645867",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46173395577/job/141066645867",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-28T17:59:38Z",
+    "started_at": "2026-11-28T21:02:56Z",
+    "completed_at": "2026-11-28T21:03:35Z",
+    "name": "Actual corpus and scoped validation contracts",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-11-28T21:02:57Z",
+        "completed_at": "2026-11-28T21:02:58Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-11-28T21:02:58Z",
+        "completed_at": "2026-11-28T21:03:03Z"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-28T21:03:03Z",
+        "completed_at": "2026-11-28T21:03:04Z"
+      },
+      {
+        "name": "Install current portable package and compile",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-28T21:03:04Z",
+        "completed_at": "2026-11-28T21:03:22Z"
+      },
+      {
+        "name": "Execute actual small corpus and indexed integrity contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-11-28T21:03:22Z",
+        "completed_at": "2026-11-28T21:03:30Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-28T21:03:30Z",
+        "completed_at": "2026-11-28T21:03:31Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11,
+        "started_at": "2026-11-28T21:03:31Z",
+        "completed_at": "2026-11-28T21:03:32Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12,
+        "started_at": "2026-11-28T21:03:32Z",
+        "completed_at": "2026-11-28T21:03:32Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-11-28T21:03:32Z",
+        "completed_at": "2026-11-28T21:03:32Z"
+      }
+    ],
+    "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/141066645867",
+    "labels": [
+      "ubuntu-24.04"
+    ],
+    "runner_id": 1000491837,
+    "runner_name": "GitHub Actions 1000491837",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions"
+  },
+  "mode": "source",
+  "suites": [
+    {
+      "selector": "tests/storage/test_scoped_locator_capacity.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.96,
+      "line": 424
+    },
+    {
+      "selector": "tests/packaging/test_library_corpus_benchmark.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.54,
+      "line": 446
+    }
+  ],
+  "totals": {
+    "modules": 2,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "source_bindings": [
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "git_blob": "7286fd13ae05129a4a41e8b1ec59044cfd32eee9"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "git_blob": "76dde418ecfcc4a019fce4a480371dec88703ed7"
+    },
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "git_blob": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a"
+    },
+    {
+      "path": "carr-library/tests/storage/test_scoped_locator_capacity.py",
+      "git_blob": "489dec6a00fb8e4ae16611fefb84616a5ec77592"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_library_corpus_benchmark.py",
+      "git_blob": "80b2261523153ee2add868c53eb8848953d7c65a"
+    }
+  ],
+  "log": {
+    "utf8_bytes": 51107,
+    "sha256": "a77ff05587db38699db88da600030fea4f3686e85b8701f3db4e5baa6d1d7e75",
+    "provenance": "Complete decoded GitHub job-log output, hashed as UTF-8. Not compressed wire or artifact bytes."
+  },
+  "wheel_build_log": [
+    "  Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2196251 sha256=de2599d252508e16dfc6eab42b4f0fd1f9763d1f6af2d28bf66dd07f83c87b72"
+  ],
+  "artifact": {
+    "id": 15280792468,
+    "name": "carr-capacity-contracts-6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7-1",
+    "size_in_bytes": 1181,
+    "reported_sha256": "sha256:f97fe2d37a6aa506203874340a07e02a5107e38de0dfe3a6bfd86e51ac04407d",
+    "api_matches_upload_log": true,
+    "raw_zip_bytes": "NOT_RECEIVED"
+  },
+  "limits": [
+    "Only this exact-head source prerequisite job completed. No matrix corpus size, whole installed namespace, native UI, NVDA, or later-head PASS is inferred.",
+    "The existing small actual corpus/isolated-worker cases execute within the five-case harness contract suite; this receipt does not replace the independently measured 1k/10k/50k jobs."
+  ]
+}

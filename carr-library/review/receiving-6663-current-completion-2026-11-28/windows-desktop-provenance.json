@@ -1,0 +1,83 @@
+{
+  "schema": "carr-terminal-focused-job-receipt/1",
+  "date": "2026-11-28",
+  "receiver": "audio_render",
+  "status": "CANCELLED_LOG_UNAVAILABLE_NO_TEST_VERDICT",
+  "run_id": 46173395504,
+  "job_id": 141066645948,
+  "job_name": "windows-2022 / windows / current source and isolated installed",
+  "head_sha": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "source_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "profile": "windows",
+  "mode_scope": "Focused source, isolated installed and desktop native workflow; actual reached test scope unknown without terminal log.",
+  "metadata": {
+    "status": "completed",
+    "conclusion": "cancelled",
+    "started_at": "2026-11-28T20:10:13Z",
+    "completed_at": "2026-11-28T21:25:13Z",
+    "observed_elapsed_seconds": 4500,
+    "stale_in_progress_steps": [
+      {
+        "number": 10,
+        "name": "Require every current source suite without skips or expected failures",
+        "started_at": "2026-11-28T20:13:31Z",
+        "completed_at": null
+      }
+    ],
+    "source_step_metadata_is_not_an_execution_verdict": true
+  },
+  "source": {
+    "workflow_path": ".github/workflows/carr-current-completion.yml",
+    "workflow_blob": "c078b10b07f2027c008c9efdab281a26f14daffd",
+    "workflow_sha256": "f0db393ebfaa147341e7241265bd3c9bcb7d4e4741419cf5915404052025510b",
+    "configured_job_minutes": 70,
+    "configured_source_step_minutes": 20,
+    "configured_installed_step_minutes": 20,
+    "selector_path": "carr-library/scripts/current_completion_suites.json",
+    "selector_blob": "b919078a4b35d41e1f1cadd3527dc164ecd1eda4",
+    "selected_strings": 69,
+    "selected_files": 63,
+    "serial_selectors": 8,
+    "parallel_selectors": 61,
+    "declared_python_files": 391,
+    "all_source_counts_are_expected_not_emitted": true
+  },
+  "log": {
+    "request_count": 1,
+    "requested_only_after_confirmed_terminal": true,
+    "http_status": 404,
+    "error_code": "NOT_FOUND",
+    "service_code": "BlobNotFound",
+    "service_time": "2026-11-28T21:26:24.5477267Z",
+    "raw_log_received": false,
+    "error_record": "windows-desktop-log-unavailable.json",
+    "error_record_sha256": "b911c98427b61e41f416a8ab03fd4ed18342d16ecf9b249a0e1437852767fb81"
+  },
+  "files": {
+    "job": {
+      "path": "windows-desktop-job.json",
+      "sha256": "e86c49e6e15bdcfaf3aa512c7a6ab70a1c7642274b10a9a45bb8a3088f91e195",
+      "bytes": 6242
+    },
+    "log_unavailable": {
+      "path": "windows-desktop-log-unavailable.json",
+      "sha256": "b911c98427b61e41f416a8ab03fd4ed18342d16ecf9b249a0e1437852767fb81",
+      "bytes": 576
+    }
+  },
+  "verdict": {
+    "tests_passed": null,
+    "tests_failed": null,
+    "tests_skipped": null,
+    "actual_native_checks": null,
+    "actual_source_identity": null,
+    "actual_installed_identity": null,
+    "cancellation_initiator": "UNKNOWN",
+    "cancellation_cause": "UNKNOWN",
+    "configured_vs_observed_duration_is_not_a_cause_proof": true,
+    "no_historical_pass_transfer": true,
+    "no_installed_native_physical_or_nvda_claim": true
+  },
+  "whole_run_scope": "The other semantic job remained active in this metadata snapshot. Voice receives shared final run/jobs/artifact metadata separately; this desktop receipt does not claim the whole run was terminal.",
+  "next_action": "No repeat log request without a new availability indicator. Continue current-head and exact isolated diagnostics."
+}

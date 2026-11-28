@@ -1,0 +1,198 @@
+{
+  "schema": "carr-bounded-requirement-feasibility/1",
+  "date": "2026-11-28",
+  "reviewer": "/root/voice_reading",
+  "status": "CONCRETE_INSTALLED_UI_GAP_SOURCE_ONLY",
+  "base": {
+    "head": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+    "tree": "e6b737f578353acc91bc78819ac9bf0198a508ee"
+  },
+  "current": {
+    "head": "1363d7c808c7078f7c773ec80318fde19a2d33a4",
+    "tree": "9517aea16751dd6f5ccb45841dd7c5f1206b6ee9"
+  },
+  "requirements": {
+    "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+    "blob": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "anchors": [
+      {
+        "id": "V3-16",
+        "line": 111,
+        "meaning": "The installed user experience must not require navigating Python files or scripts."
+      },
+      {
+        "id": "V3-18",
+        "lines": [
+          122,
+          123,
+          124
+        ],
+        "meaning": "Accessible Help update/check, signed offline import, explicit trusted source review, controlled transfer and approved ordinary-close activation through the existing updater."
+      }
+    ]
+  },
+  "unchanged_installed_route": [
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "before": "74ddaae7760dc84ee90d77ea51ea25910a4a0037",
+      "after": "74ddaae7760dc84ee90d77ea51ea25910a4a0037"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "before": "9de63a4d266246658f07d3ae3d52fce8d4728a58",
+      "after": "9de63a4d266246658f07d3ae3d52fce8d4728a58"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "before": "723e983a3ded2d7975521e945c385e3390149771",
+      "after": "723e983a3ded2d7975521e945c385e3390149771"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/controller.py",
+      "before": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d",
+      "after": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "before": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "after": "d39fc6c7979ee198c8e84041aa4d3594b00c577c"
+    }
+  ],
+  "actual_current_behavior": [
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "fact": "The normal desktop call constructs DesktopFrame without a configured TrustController."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "fact": "The optional constructor injection is supported and install_trust_actions is called; normal launch supplies no installation update source."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "fact": "Only License and signed updates is appended to Help. The default controller shows unconfigured status. Only an injected configured controller exposes the offline repository chooser."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/controller.py",
+      "fact": "Existing check_repository and download_review reuse the current trusted local client and explicit product/channel/target. No UI configuration reader or pause/resume inspection methods are present."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "fact": "The configured review path downloads an exactly reviewed package, then reports that owner-provided installation procedures must activate it. It neither prepares an independent host nor offers ordinary-close activation."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/maintenance.py",
+      "blob": "73f00c06979983bafe3d63c4e4c23d3485cd38b2",
+      "fact": "R90 now has the explicit local operator entry and the existing managed migration transaction, but no installed UI route calls it."
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/managed_update.py",
+      "blob": "b71c682369983c307b458ae43c0b04051b8b2181",
+      "fact": "The R90 host requires a fully installed independent package matching adjacent source/src/carr_library and exact seven helper identities, with interpreter, package and helpers outside program/data/recovery/cache."
+    }
+  ],
+  "gap": "R90's external operator path does not complete the installed Help update workflow or remove Python/script navigation for the ordinary update user. This is an implementation gap independent of missing production endpoints or signing credentials.",
+  "reusable_donor": {
+    "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+    "tree": "d66f94d25ee83cfb157217bfd3e6cfe0d17ba59a",
+    "candidates": [
+      {
+        "path": "carr-library/src/carr_library/security/update_configuration.py",
+        "blob": "f6aebcdcc2e41e4d96e0e4812049d44964ea938e",
+        "current_blob": null
+      },
+      {
+        "path": "carr-library/src/carr_library/security/controller.py",
+        "blob": "dee296b8fd74373021bb6da331cab5023761f662",
+        "current_blob": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/updates.py",
+        "blob": "7f6164a37d33a61291f4a35a368ea29ede7aaee3",
+        "current_blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c"
+      },
+      {
+        "path": "carr-library/src/carr_library/security/download_state.py",
+        "blob": "e9e00f81f62ccfbeaa76c88b80a7d035d58657a3",
+        "current_blob": null
+      },
+      {
+        "path": "carr-library/src/carr_library/security/https.py",
+        "blob": "e157c1cdc3435bd7728cfcfe7f50dda2feb9c13f",
+        "current_blob": null
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/trust_status.py",
+        "blob": "9e7998e2d4ef516381ae3a33137f1fa52dfaa487",
+        "current_blob": "723e983a3ded2d7975521e945c385e3390149771"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/update_download.py",
+        "blob": "9093d3c26b4a6cbf6f04b1aad8775062b0145277",
+        "current_blob": null
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/update_activation.py",
+        "blob": "7ce07c366581b7c402269aec74e9ee5bce5a1f55",
+        "current_blob": null
+      },
+      {
+        "path": "carr-library/src/carr_library/security/activation.py",
+        "blob": "729aaa089318add5238a1b618090fd5c6d3228e9",
+        "current_blob": null
+      },
+      {
+        "path": "carr-library/src/carr_library/security/_activation_windows.py",
+        "blob": "e95a9784262ad620d1a6fa22889a9fc4f864ed7f",
+        "current_blob": null
+      },
+      {
+        "path": "carr-library/scripts/windows_installed_activation_smoke.py",
+        "blob": "a4390afb657b5b5f665ff5bc5e39b053d35f11a0",
+        "current_blob": null
+      },
+      {
+        "path": "carr-library/scripts/windows_activation_keyboard.py",
+        "blob": "04a798b12334d0b18cc5b1de99d381531adb3d4e",
+        "current_blob": null
+      },
+      {
+        "path": "carr-library/scripts/prepare_installed_activation_fixture.py",
+        "blob": "e06f36a1cd3265146a59acc944a2cde1f12fd54b",
+        "current_blob": null
+      }
+    ],
+    "qualification": "Exact candidate identities, not a wholesale adoption or runtime approval."
+  },
+  "adaptation_boundaries": [
+    "Reuse the donor Help command, native source/permission/release review and download view through the current command registry and DesktopFrame executor. A local owner configuration chooser can make the existing signed offline client reachable without inventing an endpoint.",
+    "Donor update_configuration supports local and HTTPS sources; the local branch and independent bootstrap digest are sufficient for the first complete offline route. Real website hosting, credentials and publisher deployment remain separately owner supplied.",
+    "Donor controller/download UI require typed paused-download, resume/progress and fragment inspection APIs absent from R90. Adapt those methods onto the existing LocalRepositoryClient/cache; do not introduce a second update authority or change the current no-option transfer contract.",
+    "Donor UI activation provides explicit package/host consent, READY acknowledgement, normal frame Close with veto and later process-exit observation. Current R90 has the maintenance transaction but deliberately lacks --configuration and --application-handoff; the handoff must translate reviewed local fields to the current explicit entry rather than importing the donor entry wholesale.",
+    "A refused close, cancelled preparation, changed library/controller/package or destroyed dialog must retain the running application and withdraw only the exact prepared host. The installed application's real shared installation lease stays until the process and launcher exit; the host then acquires the existing transaction owners.",
+    "Complete runtime/package/helper identity must hold before host preparation, before READY, through accepted transfer and after operation, outside program/data/recovery/transfer cache. Missing protected anchors stay refusals; the UI must not provision trust or credentials."
+  ],
+  "important_host_preparation_limit": {
+    "donor_behavior": "The donor assumes an already prepared owner-supplied independent Python/wrapper/host-SHA configuration. Its native CI creates that environment before launching the installed app.",
+    "fixture_preparer": "prepare_installed_activation_fixture.py e06f36a1 derives only a local private A checkout with two version literal changes. It is not a production independent-host preparer.",
+    "new_seam_required": "The actual installed app needs a bounded preparation route from an approved sealed offline host payload, before asking to close. Merely exposing the donor configuration chooser would leave this boundary incomplete.",
+    "existing_reuse": {
+      "installer_path": "carr-library/packaging/install_windows.py",
+      "installer_blob": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+      "capability": "Existing full bundle verification plus bundled-interpreter offline venv/wheelhouse installation; source-of-trust and complete host packaging remain to be designed and reviewed."
+    },
+    "ownership": "/root/audio_render independently owns the preparation/native handoff feasibility and proposed implementation boundary; no duplicate host design or source edits by this review."
+  },
+  "acceptance_needed": [
+    "Real installed native Help/keyboard review, signed local repository, current package identity, successful prepare/READY/ordinary-close/host commit and source/data preservation.",
+    "Refusal for wrong trust/package/configuration/host bytes, missing anchors, busy work, close veto, cancelled or destroyed views, changed owner and incomplete process exit.",
+    "Exact full source/wheel/installed/runtime/helper identity; no private endpoint, production publisher, Authenticode or human NVDA claim from modeled or synthetic tests.",
+    "The donor installed GUI scenario uses a separately declared private current-source A fixture; it must not be mislabeled as the immutable legacy665acf data migration scenario already implemented in R90."
+  ],
+  "validation": {
+    "read_only": true,
+    "source_edits": false,
+    "refs_mutated": false,
+    "execution": "NOT_RUN",
+    "no_public_api_requests": true
+  }
+}

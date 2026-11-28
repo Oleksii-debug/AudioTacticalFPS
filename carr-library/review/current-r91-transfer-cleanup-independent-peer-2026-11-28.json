@@ -1,0 +1,34 @@
+{
+  "schema": "carr-source-review/1",
+  "status": "CLEAR_SOURCE_ONLY_NOT_RUN",
+  "reviewer": "audio_render",
+  "date_utc": "2026-11-28",
+  "component_tree": "d038fa082f40593cbaee68a59f3e6f2d00a2a39e",
+  "scope": "Only the two current native-cleanup adaptations and their actual-owner fixture boundaries. Broader TUF/HTTPS authority and transfer core remain the root review scope.",
+  "pins": {
+    "cli": "b8b4619b028c5c833b1144ee27cf326f4427500e",
+    "https": "8dd6c234514b8188a388c6eb6ee04fab2425fc68",
+    "https_tests": "e260e0c2ef0378b2255069b1990f9da834b17dce",
+    "resume_https_tests": "f926fd2cd6aef9f33ea506b28a74e88c71f23391",
+    "current_cleanup": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+    "current_capture_process": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+    "current_capture_types": "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "current_installation_lease": "0114cc74398d3846d64babf8eb8cf3996b46e99d"
+  },
+  "findings": [
+    "The private context retains the same TemporaryDirectory through a bound cleanup callback on the current AudioCleanupPending.cleanup_owner; only that owner's native quiescence permits cleanup. It adds no owner, thread, or alternate process implementation.",
+    "The CLI catches the actual AudioCleanupPending before its generic failure boundary and waits on the existing synchronous wait_for_cleanup while installed_entrypoint still holds application_lease. The failed transfer is never replayed. Existing interrupt delivery occurs only after native quiescence.",
+    "The new real-TLS test exercises the actual CLI, owned HTTPS child and installed shared lease. Its cleanup observer selects exact eight-argument worker command and cache parent; foreign native owners delegate unchanged. It proves retained stage and exclusive-lock refusal while pending, then same owner quiescence, generic failure2, stage removal and exclusive admission.",
+    "The resumed-transfer test scopes cleanup/read observers to the selected worker/cache; all original assertions and 15-second plus 5-second waits remain. Actual response consumption remains prohibited while this owner is pending; the retained cache lock then permits exact resume.",
+    "Independent exact donor diffs: CLI one import plus one seven-line handler; HTTPS one private retained directory helper/import and two call-site substitutions; resume fixture only exact selected-owner/cache scoping. Existing HTTPS test prefix is byte-exact after its single os import."
+  ],
+  "limitations": [
+    "Static source/API/fixture review only; no local execution, TLS request, installed runtime or native success is claimed.",
+    "Cleanup callback exceptions remain handled by the existing CleanupOwner contract; this review does not promote its local quiescent flag to a filesystem deletion acknowledgment.",
+    "No source edits, gates, deadlines or ref changes were made by this review."
+  ],
+  "planned_cases": {
+    "https": 14,
+    "resume_https": 11
+  }
+}

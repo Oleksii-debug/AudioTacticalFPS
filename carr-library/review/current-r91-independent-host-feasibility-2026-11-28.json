@@ -1,0 +1,251 @@
+{
+  "schema": "carr-bounded-reuse-feasibility/1",
+  "date": "2026-11-28",
+  "reviewer": "audio_render",
+  "status": "SOURCE_REVIEW_ONLY_IMPLEMENTATION_NOT_AUTHORIZED_IN_THIS_COMPONENT",
+  "scope": "R91 normal installed application to independently prepared external maintenance host. No source, policy, ref or workflow changes.",
+  "current": {
+    "commit": "1363d7c808c7078f7c773ec80318fde19a2d33a4",
+    "tree": "9517aea16751dd6f5ccb45841dd7c5f1206b6ee9"
+  },
+  "donor": {
+    "commit": "910bff9d5f8b5804056c3211605fa499cc510748",
+    "scope": "Only exact installed activation owners, handoff wrapper branches and associated portable/native fixtures; no wholesale donor adoption."
+  },
+  "donor_inputs": [
+    {
+      "path": "carr-library/src/carr_library/security/activation.py",
+      "blob": "729aaa089318add5238a1b618090fd5c6d3228e9",
+      "bytes": 21833
+    },
+    {
+      "path": "carr-library/src/carr_library/security/_activation_windows.py",
+      "blob": "e95a9784262ad620d1a6fa22889a9fc4f864ed7f",
+      "bytes": 10784
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/update_activation.py",
+      "blob": "7ce07c366581b7c402269aec74e9ee5bce5a1f55",
+      "bytes": 9920
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/managed_update.py",
+      "blob": "aa31f35327e0ca624bb018f0e874d45152b273db",
+      "bytes": 15562
+    },
+    {
+      "path": "carr-library/tests/security/test_installed_activation.py",
+      "blob": "5f345671fe8d32994750f0a9c721fec557243066",
+      "bytes": 11798
+    },
+    {
+      "path": "carr-library/tests/security/test_installed_activation_windows.py",
+      "blob": "97b134593963f91d3605684e5ad2f08038b473df",
+      "bytes": 4948
+    },
+    {
+      "path": "carr-library/tests/security/test_activation_outcome_observers.py",
+      "blob": "d0f497de834fb77730a04b9e33c6d5098a76c229",
+      "bytes": 6110
+    },
+    {
+      "path": "carr-library/tests/ui/test_update_activation_lifetime.py",
+      "blob": "982a1ad1b28481c334b404be7c3c2a1583f260c6",
+      "bytes": 18073
+    },
+    {
+      "path": "carr-library/scripts/windows_installed_activation_smoke.py",
+      "blob": "a4390afb657b5b5f665ff5bc5e39b053d35f11a0",
+      "bytes": 30677
+    },
+    {
+      "path": "carr-library/scripts/prepare_installed_activation_fixture.py",
+      "blob": "e06f36a1cd3265146a59acc944a2cde1f12fd54b",
+      "bytes": 8871
+    }
+  ],
+  "current_inputs": [
+    {
+      "path": "carr-library/src/carr_library/installation_lease.py",
+      "blob": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "bytes": 12562
+    },
+    {
+      "path": "carr-library/src/carr_library/security/installation.py",
+      "blob": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1",
+      "bytes": 26039
+    },
+    {
+      "path": "carr-library/src/carr_library/security/maintenance.py",
+      "blob": "73f00c06979983bafe3d63c4e4c23d3485cd38b2",
+      "bytes": 7872
+    },
+    {
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "blob": "b241b29066e76d1d05c0ca54776141b8dec5194e",
+      "bytes": 32655
+    },
+    {
+      "path": "carr-library/src/carr_library/security/controller.py",
+      "blob": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d",
+      "bytes": 8287
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/managed_update.py",
+      "blob": "b71c682369983c307b458ae43c0b04051b8b2181",
+      "bytes": 12286
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/maintenance.py",
+      "blob": "61ce446587afc47802c7a375f5623aad69def497",
+      "bytes": 37349
+    },
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "blob": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+      "bytes": 13681
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "blob": "360c933081ddefa7ce42a4ee5d77ce4eb2f0ae7f",
+      "bytes": 31724
+    }
+  ],
+  "conclusion": {
+    "feasible": true,
+    "missing_current_behavior": "Normal installed UI has no producer of a fully verified external runtime/helper. The donor also requires an externally prepared owner-supplied Python/wrapper configuration.",
+    "minimal_new_adapter": "A current-owner preparation adapter derives a fresh independent host from the presently verified installed offline bundle and current fixed helper closure. It does not resolve dependencies, provision trust, modify installation state, or implement another update transaction.",
+    "not_donor_host_preparation": "prepare_installed_activation_fixture.py changes only two version literals in a private Git fixture. The donor installed native probe receives an already prepared independent Python/source host.",
+    "required_packaging_seam": "Current build_windows_bundle.py seals application wheel/runtime/wheelhouse/notices/installer/guides, but does not ship the R90 managed_update.py wrapper. Seal that fixed wrapper or equivalent exact helper payload with the ordinary bundle; do not ask the user to browse for Python/scripts."
+  },
+  "reusable_contracts": [
+    {
+      "path": "security/_activation_windows.py",
+      "reuse": "Exact app/optional venv redirector/native launcher chain: native process handles, creation times, image paths and rechecked parent links; both app and launcher must exit successfully. installation_lease.py is byte-identical in donor/current."
+    },
+    {
+      "path": "security/activation.py",
+      "reuse": "Issued immutable review, create-only request/READY/consent records, exact package/config identity, finite 30-second READY and 180-second exit waits, current-process-only withdrawal before actual app exit. Adapt its prepared-host/config contract explicitly."
+    },
+    {
+      "path": "packaging/windows_installer/managed_update.py",
+      "reuse": "Port only optional application-handoff/READY/wait/outcome branches onto R90's existing exact package/helper inventory and local CLI. Preserve current cache exclusion, all source/installed identity checks and ordinary direct apply/recover."
+    },
+    {
+      "path": "ui/update_activation.py",
+      "reuse": "Prepare in current worker; explicit consent; native modal death followed by separately posted ordinary Frame.Close; Save/close veto withdraws exact host and leaves app available. Voice owns this UI adaptation."
+    },
+    {
+      "path": "packaging/windows_installer/maintenance.py",
+      "reuse": "Current marker(), owned(), bundle(..., allow_installed=True), inventory(), complete offline bundle verifier and original fixed helper map provide the installed source proof. No exclusive mutation method is called during live preparation."
+    },
+    {
+      "path": "packaging/install_windows.py",
+      "reuse": "Complete sealed runtime/wheelhouse verification and offline stdlib venv + hash-required pip install, existing native/self-test and final .installation-complete. Run it with copied base runtime; do not copy the old venv."
+    }
+  ],
+  "proposed_preparation_sequence": [
+    {
+      "step": 1,
+      "action": "Capture the actual current standard-installed program under its process-shared application installation lease. Revalidate complete marker, marker-bound owned-files.json, setup/helper identities, exact bundle-manifest SHA and current named directory identities. Refuse portable/foreign/unready roots rather than infer installation ownership."
+    },
+    {
+      "step": 2,
+      "action": "Use current bundle(program/app, marker.bundle_sha256, allow_installed=True) and full installed ownership inventory to reject changed/extra/missing source files and redirected ancestors. Capture manifest/helper/current-wheel bytes and actual content digests before copying. This is local installed-source verification, not new publisher authority."
+    },
+    {
+      "step": 3,
+      "action": "Choose a fresh private external host parent disjoint in both directions from program, library data, recovery, transfer cache and reviewed local repository. Reserve a new unique owner directory without overwrite. Copy only manifest-listed pristine bundle files, all notices and the verified fixed helpers; explicitly omit old .venv. Recheck each held/copied input and the complete resulting inventory."
+    },
+    {
+      "step": 4,
+      "action": "Place the pristine copy at its final fresh absolute path before bootstrapping. The existing installer embeds absolute venv/runtime paths, so neither the old venv nor a completed new venv may be relocated. Copy/publication must use current no-replace/create-only primitives; only an atomically create-only final READY/proof record makes the whole host eligible for handoff."
+    },
+    {
+      "step": 5,
+      "action": "Run copied runtime/python.exe -I -B -X utf8 with unchanged install_windows.py under the existing native owned-process/cleanup mechanism and explicit existing installation budget. Supply sanitized offline environment. Build a new environment at the final path; require actual completion/health. Retain stage and operation owner on unresolved native cleanup; no TemporaryDirectory finalizer, ignored cleanup, sleep or detached bootstrap."
+    },
+    {
+      "step": 6,
+      "action": "Construct the R90 source/src/carr_library mirror from exact verified current package/wheel payload and place the seven helper closure at R90's expected project paths. Its independently installed package must equal the mirror byte-for-byte under unchanged _host; additionally bind the complete copied runtime/dependency installation and sealed wheel/RECORD inputs. Never treat a self-reported freshly discovered digest as authority for arbitrary user-selected code."
+    },
+    {
+      "step": 7,
+      "action": "Recheck original installed bundle/owner and all external host inputs, run existing --describe-host proof, and emit a bounded immutable PreparedHost capability/receipt. User review shows signed target/build/package, program/data/recovery and host location; users do not select an interpreter or script."
+    },
+    {
+      "step": 8,
+      "action": "After explicit consent, use donor native READY handshake and retain current app installation lease through normal close. The independent host opens exact original native app/launcher handles and waits for actual successful exits. It then rechecks its whole source/helper/runtime proof and invokes unchanged R90 apply with exact reviewed local trust arguments. Ordinary close veto/cancel/death before accepted transfer must withdraw only this host."
+    },
+    {
+      "step": 9,
+      "action": "Retain the independent host and its exact bounded request/result/proof for crash recovery. Recovery invokes existing R90 recover on the same selected owners; it never constructs a download client and never derives rollback authority from UI state. A normal user recovery launch must remain available outside a pending/failed program, rather than requiring a script interpreter chooser."
+    }
+  ],
+  "current_api_mismatches": [
+    {
+      "donor": "Activation uses read_configuration plus controller._update_release().",
+      "current": "R90 has no update_configuration module and current TrustController baf8e492 has no _update_release method.",
+      "resolution": "Coordinate Locate's validated source/download capability and Voice's UI plan. Preserve existing private VerifiedPackage authority; paused/incomplete downloads cannot activate."
+    },
+    {
+      "donor": "Host argv uses --configuration and --configuration-sha256.",
+      "current": "R90 uses explicit repository/bootstrap/bootstrap-sha256/product/channel/current-build/cache/target, with the existing protected anchor and exact package SHA.",
+      "resolution": "Translate only the already validated selected fields; update request/options equality exactly, including type-preserved current-build. No ambient or fallback configuration."
+    },
+    {
+      "donor": "Donor wrapper only excludes program/data/recovery from its host.",
+      "current": "R90 also excludes mutable transfer cache before loading helpers.",
+      "resolution": "Keep R90 owner exclusion and add prepared-host/handoff-root disjointness; do not replace the current wrapper wholesale."
+    },
+    {
+      "donor": "Existing host digest covers the current package and helpers; python executable gets its own digest.",
+      "current": "The requirement adds automatic preparation of a complete verified runtime/dependency closure.",
+      "resolution": "Keep all R90 identity checks and bind the copied complete bundle/runtime plus fresh installed distribution RECORD/inventory. A copied python.exe alone or copying the running venv is insufficient."
+    },
+    {
+      "donor": "GUI handoff is apply-only; fixed data migration remains an explicit external selector with argparse.SUPPRESS when omitted.",
+      "current": "R90 version-two migration is already implemented and independently reviewed.",
+      "resolution": "Keep this default and operator boundary unless separately authorized. Recovery reuses the existing journal transaction, never a second updater."
+    }
+  ],
+  "ownership_risks_and_controls": [
+    "Do not call maintenance.install/check/upgrade while the application holds its shared lease. Preparation reads/copies under that owner; existing transaction obtains exclusive installation and library owners only after actual app/launcher exits.",
+    "Bootstrap child must remain fully owned until native cleanup acknowledges quiet. The later intentional independent host must survive normal app exit; its pre-transfer cancellation ownership is separate and exact.",
+    "Source root or helper replacement, cache aliasing, unannounced files, stale receipt, missing native process identity, failed READY or failed ordinary close are refusals, not automatic fallback to another executable.",
+    "R90 absolute venv paths prohibit publishing a completed venv by renaming its parent; readiness is a final record after bootstrap at a reserved final location.",
+    "Donor outcome observers cannot turn a committed transaction into failure/retry. Retain existing post-anchor B/current-data rule; no rollback after protected commit.",
+    "Donor tests disclose modeled Windows observations in portable cases. Actual native app/launcher chain, process exit, filesystem sharing and installed activation require their separate Windows evidence."
+  ],
+  "test_reuse_and_additions": {
+    "reusable_portable": [
+      "tests/security/test_installed_activation.py",
+      "tests/security/test_activation_outcome_observers.py",
+      "tests/ui/test_update_activation_lifetime.py"
+    ],
+    "windows_only": [
+      "tests/security/test_installed_activation_windows.py",
+      "scripts/windows_installed_activation_smoke.py"
+    ],
+    "new_preparation_controls": [
+      "exact complete bundle/helper copy and all notices",
+      "fresh environment generated at its final path",
+      "old venv never copied or executed",
+      "source mutation and named replacement refusal before handoff",
+      "program/data/recovery/cache/handoff overlap refusal",
+      "cancelled actual bootstrap retains ownership until native quiet",
+      "existing destination/READY no-clobber",
+      "whole source/installed/runtime proof before and after",
+      "ordinary Close veto preserves installation and withdraws only exact host",
+      "retained external recover path after a hard exit"
+    ],
+    "existing_required_controls": "R90 six portable modules plus original writer/resources/heavy-admission, original current-schema managed native and separate actual-A V5-to-V6 twelve-criterion probe remain intact.",
+    "execution": "NOT_RUN; no historical donor PASS transfers."
+  },
+  "path_split_proposal": {
+    "audio_render": "security/activation.py, security/_activation_windows.py, one new host preparation adapter, activation/preparation boundary tests; only narrowly coordinated handoff branches in packaging/windows_installer/managed_update.py if assigned.",
+    "voice_reading": "existing UI activation/download integration, native modal/ordinary-close ownership and installed GUI acceptance.",
+    "locate_project": "validated source configuration, exact signed check/download capability and transport compatibility.",
+    "root": "sealed wrapper/helper packaging and CI/source composition; final explicit path allocation before edits."
+  }
+}

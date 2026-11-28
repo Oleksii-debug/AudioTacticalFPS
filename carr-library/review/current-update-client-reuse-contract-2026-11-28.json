@@ -1,0 +1,208 @@
+{
+  "schema": "carr-current-update-client-reuse-contract/1",
+  "recorded_at_utc": "2026-11-28 21:21:53 UTC",
+  "status": "SOURCE_REVIEWED_FOR_BOUNDED_ADAPTATION_NOT_RUN",
+  "base": {
+    "commit": "1363d7c808c7078f7c773ec80318fde19a2d33a4",
+    "tree": "9517aea16751dd6f5ccb45841dd7c5f1206b6ee9"
+  },
+  "donor": {
+    "pull_request": 143,
+    "commit": "910bff9d5f8b5804056c3211605fa499cc510748",
+    "tree": "d66f94d25ee83cfb157217bfd3e6cfe0d17ba59a"
+  },
+  "owned_product_paths": [
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "current_blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "donor_blob": "7f6164a37d33a61291f4a35a368ea29ede7aaee3"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/controller.py",
+      "current_blob": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d",
+      "donor_blob": "dee296b8fd74373021bb6da331cab5023761f662"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/__main__.py",
+      "current_blob": "75ef29f011139b1e2ced64182dd6825a285384b6",
+      "donor_blob": "baeadaa49efe4282a5b9cadb52dbb97bf47f5269"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/download_state.py",
+      "current_blob": null,
+      "donor_blob": "e9e00f81f62ccfbeaa76c88b80a7d035d58657a3"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/update_configuration.py",
+      "current_blob": null,
+      "donor_blob": "f6aebcdcc2e41e4d96e0e4812049d44964ea938e"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/https.py",
+      "current_blob": null,
+      "donor_blob": "e157c1cdc3435bd7728cfcfe7f50dda2feb9c13f"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/_https_worker.py",
+      "current_blob": null,
+      "donor_blob": "91027611ffe4955cd422add786e75baa428f89d5"
+    }
+  ],
+  "public_contract": {
+    "configuration_function": "read_configuration(path)",
+    "configuration_result": {
+      "type": "frozen UpdateConfiguration",
+      "fields": [
+        "policy: UpdatePolicy",
+        "repository: Path | HTTPSRepository",
+        "cache: Path",
+        "target: str",
+        "source_sha256: str",
+        "description: str"
+      ],
+      "client_factory": "configuration.controller() -> TrustController(updates=LocalRepositoryClient(cache, policy) or HTTPSRepositoryClient(cache, policy, repository), target, context=IntegrationContext(policy.product, str(policy.current_build), policy.channel))"
+    },
+    "configuration_read_authority": "Bounded local JSON/root/optional CA reads only; no cache/client/network construction. No default endpoint, publisher key, credential, automatic refresh, installation or entitlement mutation.",
+    "configuration_schema": {
+      "schema": "carr-update-source/1",
+      "fields": [
+        "schema",
+        "product",
+        "channel",
+        "current_build",
+        "target",
+        "bootstrap",
+        "cache",
+        "source"
+      ],
+      "bootstrap": {
+        "path": "explicit local path",
+        "sha256": "independently reviewed root digest"
+      },
+      "sources": [
+        {
+          "kind": "local",
+          "path": "explicit repository directory"
+        },
+        {
+          "kind": "https",
+          "url": "explicit HTTPS origin and directory ending in /",
+          "timeout_seconds": "explicit finite 0.05..1800",
+          "ca": "null (OS trust) or explicit {path, sha256}"
+        }
+      ]
+    },
+    "controller_methods": [
+      "_update_release(release)",
+      "inspect_download(repository, release)",
+      "discard_download(repository, release)",
+      "download_review(repository, release, *, cancelled=lambda:False, paused=None, resume=False, progress=None)"
+    ],
+    "client_methods": [
+      "check(repository, target, *, cancelled=lambda:False)",
+      "download(repository, target, *, reviewed_sha256, cancelled=lambda:False, paused=None, resume=False, progress=None)",
+      "paused_download(repository, release, *, cancelled=lambda:False)",
+      "cancel_download(repository, release)"
+    ],
+    "paused_result": "PausedDownload(release, received, state='paused'|'interrupted') is inert data and never a VerifiedPackage.",
+    "authority": "The existing private TUF-bound VerifiedPackage capability remains the only accepted installation input. Resume repeats fresh signed metadata and verifies complete signed target length and all hashes. Offline import requires the selected local signed repository and target, not an arbitrary ZIP.",
+    "maintenance_boundary": "Root-owned apply adaptation must bind the exact configuration SHA256 and reject mixed explicit authorities; recovery must not construct/download a client. Existing explicit-local arguments and the explicit V5 migration selector remain unchanged."
+  },
+  "compatible_dependencies": [
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "blob": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+      "comparison": "current and donor identical"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "comparison": "current and donor identical"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/_files.py",
+      "blob": "eecd5c75f606741d3457ed8aef57f86556230538",
+      "comparison": "current and donor identical"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/boundary.py",
+      "blob": "fcc03e8fd9eb754a1991925ce9711016ec14ea39",
+      "comparison": "current and donor identical"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "comparison": "current mutable held-reader API _open_json_file is compatible; no donor module replacement"
+    },
+    {
+      "path": "carr-library/packaging/trusted-client.lock",
+      "blob": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+      "pins": [
+        "tuf==7.0.1",
+        "securesystemslib==1.6.0",
+        "cryptography==50.0.2",
+        "urllib3==2.8.0",
+        "cffi==2.1.1",
+        "pycparser==3.12"
+      ],
+      "additional_dependencies": "none; the isolated HTTPS child uses stdlib http.client/ssl under the existing process owner"
+    }
+  ],
+  "concrete_adaptations": [
+    "Current audio.cleanup f73a023a1078cce32138bfe0d8ba88076f40da4c lacks donor retained_temporary_directory. Adapt a private transfer-stage context in https.py retaining the same TemporaryDirectory on the exact existing AudioCleanupPending owner; do not copy donor CleanupOwner notification semantics.",
+    "Preserve current capture-process and source-file ownership. Test fixture observer interception must identify only its selected HTTPS child, leaving unrelated cleanup owners unchanged.",
+    "Do not transplant donor maintenance --configuration behavior or activation host. Root owns the existing R90 maintenance adapter; Audio owns installed handoff; Voice owns actual desktop UI and normal-close behavior.",
+    "No current or donor execution result qualifies the proposed R91 code; actual new source/installed, local TLS and native workflow evidence remains required."
+  ],
+  "tests": [
+    {
+      "path": "carr-library/tests/security/test_update_resume.py",
+      "donor_blob": "e59ca868a1acd7779a69109fdbc76b1b78aee1d6",
+      "planned_cases_before_current_api_adaptation": 29,
+      "network": "no public network"
+    },
+    {
+      "path": "carr-library/tests/security/test_https_source_policy.py",
+      "donor_blob": "e43f985dca57f8233a0f1c60f7d3e7d815a8ff1a",
+      "planned_cases_before_current_api_adaptation": 32,
+      "network": "no public network"
+    },
+    {
+      "path": "carr-library/tests/security/test_https_updates.py",
+      "donor_blob": "6b943aa7079e56ebfa0bdae899b63c5ba2c9533b",
+      "planned_cases_before_current_api_adaptation": 13,
+      "network": "real loopback TLS using authored temporary certificate and synthetic TUF keys; no public endpoint"
+    },
+    {
+      "path": "carr-library/tests/security/test_update_resume_https.py",
+      "donor_blob": "bf01620b35a5fdf3d8f82f2af49ce75a815d133e",
+      "planned_cases_before_current_api_adaptation": 11,
+      "network": "real loopback TLS using authored temporary certificate and synthetic TUF keys; no public endpoint"
+    }
+  ],
+  "shared_test_module": {
+    "path": "carr-library/tests/security/test_update_download_view.py",
+    "donor_blob": "c89a56ab3c6dfdfed7aab2c5638f699de68fb8d8",
+    "owner": "voice_reading",
+    "scope": "configuration/controller/CLI plus DownloadSession lifecycle; donor planned 27 cases, current host adaptation requires separate review"
+  },
+  "unchanged_adjacent_tests": [
+    {
+      "path": "carr-library/tests/security/test_updates.py",
+      "blob": "82c11347dcafbd650d862a3eaeb4648947b38f96"
+    },
+    {
+      "path": "carr-library/tests/security/conftest.py",
+      "blob": "b8e01dcd3d4145e9e9c433fc177fadc0f3304e18"
+    }
+  ],
+  "excludes": [
+    "publisher provisioning",
+    "production endpoint contact",
+    "issuer keys",
+    "credential storage",
+    "unrelated donor Reader/search/schema/GUI modules",
+    "automatic update activation",
+    "cross-head PASS transfer"
+  ]
+}

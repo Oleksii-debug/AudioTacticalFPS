@@ -1,0 +1,69 @@
+{
+  "schema": "carr-r91-host-callable-contract/1",
+  "status": "IMPLEMENTATION_CONTRACT_NOT_RUNTIME_RESULT",
+  "base_commit": "1363d7c808c7078f7c773ec80318fde19a2d33a4",
+  "package_inputs": [
+    "tools/maintenance-host/managed_update.py",
+    "tools/maintenance-host/maintenance.py"
+  ],
+  "module": "carr_library.security.activation_host",
+  "callables": {
+    "prepare_installed_host": "prepare_installed_host(program, *, data, recovery, cache, parent, cancelled=lambda:False, progress=None, timeout=900) -> PreparedHost",
+    "verify_prepared_host": "verify_prepared_host(receipt_path, expected_sha256, *, owners, cancelled=lambda:False, deadline=None) -> validated receipt dict",
+    "review_activation": "review_activation(source_path, *, expected_source_sha256, controller, repository, package, data, recovery, host_parent, anchor_profile, anchor_reference, cancelled=lambda:False, progress=None) -> ActivationPlan",
+    "prepare_handoff": "prepare_handoff(plan, *, cancelled=lambda:False) -> Handoff",
+    "await_application_exit": "await_application_exit(request_path, expected_sha256, *, options, host_sha256) -> handoff_root",
+    "handoff_methods": "check(), arm(), abort(); ready/transferred/closed/root fields; arm and abort belong on existing worker"
+  },
+  "layout": {
+    "root": "Fresh private final absolute directory, never replaced or renamed after bootstrap.",
+    "payload": "ROOT/payload: complete manifest-listed pristine bundle, then a newly bootstrapped .venv.",
+    "project": "ROOT/project/src/carr_library mirrors verified current source package; packaging/windows_installer carries the exact two sealed helpers and packaging/install_windows.py the exact sealed verifier.",
+    "handoffs": "ROOT/handoffs: mutable per-request request/ready/consent/status/result/log only; outside immutable payload/project.",
+    "receipt": "ROOT/prepared-host.json: final create-only immutable proof."
+  },
+  "receipt": {
+    "schema": "carr-prepared-maintenance-host/1",
+    "keys": [
+      "schema",
+      "source",
+      "root",
+      "root_identity",
+      "payload_identity",
+      "project_identity",
+      "handoffs_identity",
+      "payload_files",
+      "project_files",
+      "host_sha256"
+    ],
+    "source_keys": [
+      "program",
+      "program_identity",
+      "marker_sha256",
+      "owned_sha256",
+      "bundle_sha256",
+      "setup_sha256",
+      "source_commit"
+    ],
+    "inventory_format": "Object keyed by strict relative POSIX filename, each value exactly {bytes: nonnegative int, sha256: lowercase 64 hex}; full ordinary files, no undeclared file/alias/link tolerated.",
+    "derived_paths": "payload/project/handoffs are fixed child names of receipt.parent; python=payload/.venv/Scripts/python.exe; wrapper=project/packaging/windows_installer/managed_update.py.",
+    "proof_limits": "Existing 32 MiB manifest, 100000 entry ceiling and finite existing installation timeout; source file checks and native cleanup retain the original owner.",
+    "host_sha256": "Exact unchanged R90 canonical JSON host identity over complete carr_library source/package and seven helpers plus wrapper."
+  },
+  "wrapper_flags": [
+    "--application-handoff",
+    "--handoff-sha256",
+    "--prepared-host-receipt",
+    "--prepared-host-sha256"
+  ],
+  "wrapper_checks": [
+    "verify_prepared_host before READY",
+    "verify_prepared_host after native app/launcher exits before transaction",
+    "verify_prepared_host after transaction",
+    "unchanged R90 _host and loaded-origin checks"
+  ],
+  "ordinary_update": "Reviewed configuration bridge, exact private VerifiedPackage SHA, current-schema apply; omit data-migration flag. Existing R90 explicit local/operator route and version-two transaction remain intact.",
+  "settings": "Closed owner-supplied settings record carries recovery/host_parent/anchor_profile/anchor_reference; no Python/script choice or anchor provisioning. UI retains original source Path+digest.",
+  "progress": "Preparation calls progress(dict) with fixed phase and bounded completed/total counts; callbacks are observational and cancellation/identity checks follow them. Root supplies independent native transaction status after close.",
+  "ownership": "Preparation/native bootstrap stays under current shared installation owner and existing native child cleanup. Independent host only becomes eligible after complete proof. App holds its lease through ordinary close; current exclusive transaction starts only after exact native exits."
+}
