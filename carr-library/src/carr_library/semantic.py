@@ -127,28 +127,38 @@ class OfflineSemanticRanker:
     def __call__(self, query, candidates):
         return self.rank(query, candidates)
 
-    def rank(self, query, candidates, *, cancelled=lambda: False, timeout=60.0, cache=None):
-        if not callable(cancelled) or type(timeout) not in (int, float) or not 0 < timeout <= 60:
+    def embed_many(self, candidates, *, cancelled=lambda: False, timeout=60.0, cache=None):
+        """Encode one bounded batch through the existing approved runtime.
+
+        A None locator denotes a query. Source locators retain the current
+        workspace/edition/revision/window contract. Token coverage is checked
+        before every cache lookup, including a durable corpus-vector hit.
+        """
+        from itertools import islice
+        from .semantic_cache import MAX_BATCH, content_identity, model_identity
+        if (not callable(cancelled) or type(timeout) not in (int, float)
+                or not math.isfinite(timeout) or not 0 < timeout <= 60):
             raise ValueError('Invalid semantic runtime budget.')
-        deadline = monotonic() + timeout
-        latched = False
+        deadline, latched = monotonic() + timeout, False
 
         def check():
             nonlocal latched
-            latched = latched or cancelled() or monotonic() >= deadline
+            latched = latched or bool(cancelled()) or monotonic() >= deadline
             if latched:
                 raise TimeoutError('Semantic search cancelled or timed out.')
 
         check()
-        candidates = tuple(candidates)
-        if len(candidates) > 500:
-            raise ValueError('Semantic candidate budget exceeded.')
-        keys = [key for key, _ in candidates]
+        rows = tuple(islice(candidates, MAX_BATCH + 1))
+        if len(rows) > MAX_BATCH:
+            raise ValueError('Semantic embedding batch budget exceeded.')
+        if any(type(row) not in (tuple, list) or len(row) != 2 for row in rows):
+            raise ValueError('An exact semantic locator/text pair is required.')
+        keys = [row[0] for row in rows]
         if len(set(keys)) != len(keys):
             raise ValueError('Duplicate semantic locator.')
-        if not candidates:
-            return []
-        texts = [query, *(text for _, text in candidates)]
+        if not rows:
+            return ()
+        texts = [row[1] for row in rows]
         runtime_tokenizer = self.engine.model.tokenizer
         for text in texts:
             check()
@@ -163,25 +173,16 @@ class OfflineSemanticRanker:
             ids = [token for token, active in zip(actual.ids, actual.attention_mask) if active]
             if actual.overflowing or ids != complete.ids:
                 raise ValueError('Runtime tokenizer changed or truncated source text.')
-        # Cache keys include the exact model/preprocessor, current source text
-        # and workspace/revision/window. Authorization and complete token checks
-        # above are never replaced by cache membership.
         cache = cache if cache is not None else getattr(self, 'cache', None)
-        identities = []
-        cached = {}
-        if cache is not None:
-            from .semantic_cache import content_identity
-            identities = [content_identity(cache.model, query)]
-            identities.extend(content_identity(cache.model, text, key) for key, text in candidates)
-            check()
-            cached = cache.get_many(identities)
-            check()
-        embeddings = [cached.get(identity) for identity in identities] if identities else [None] * len(texts)
+        model = cache.model if cache is not None else model_identity(APPROVED_MANIFEST)
+        identities = [content_identity(model, text, key) for key, text in rows]
+        check()
+        cached = cache.get_many(identities) if cache is not None else {}
+        check()
+        embeddings = [cached.get(identity) for identity in identities]
         missing = [i for i, vector in enumerate(embeddings) if vector is None]
         self.cache_statistics = {'hits': len(texts) - len(missing), 'misses': len(missing),
                                  'embedded_texts': 0, 'available': bool(cache and cache.available)}
-        # Native embedding batches remain bounded. Cancellation is checked on
-        # both sides of each native batch; an in-flight CPU call is cooperative.
         for start in range(0, len(missing), 16):
             indices = missing[start:start + 16]
             check()
@@ -197,12 +198,34 @@ class OfflineSemanticRanker:
                 cache.put_many({identities[i]: vector for i, vector in zip(indices, normalized)})
                 check()
                 self.cache_statistics['available'] = cache.available
-        query_vector, *document_vectors = embeddings
+        check()
+        return tuple(embeddings)
+
+    def rank(self, query, candidates, *, cancelled=lambda: False, timeout=60.0, cache=None):
+        if (not callable(cancelled) or type(timeout) not in (int, float)
+                or not math.isfinite(timeout) or not 0 < timeout <= 60):
+            raise ValueError('Invalid semantic runtime budget.')
+        deadline = monotonic() + timeout
+        if cancelled():
+            raise TimeoutError('Semantic search cancelled or timed out.')
+        candidates = tuple(candidates)
+        if len(candidates) > 500:
+            raise ValueError('Semantic candidate budget exceeded.')
+        keys = [key for key, _ in candidates]
+        if len(set(keys)) != len(keys):
+            raise ValueError('Duplicate semantic locator.')
+        if not candidates:
+            return []
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise TimeoutError('Semantic search cancelled or timed out.')
+        query_vector, *document_vectors = self.embed_many(
+            ((None, query), *candidates), cancelled=cancelled,
+            timeout=min(timeout, remaining), cache=cache)
         scored = [(key, math.fsum(a * b for a, b in zip(query_vector, vector)))
                   for key, vector in zip(keys, document_vectors)]
-        check()
-        # Similarity is a retrieval heuristic, never a probability or source
-        # verification. Existing BM25/RRF supplies the lexical fallback.
+        if cancelled() or monotonic() >= deadline:
+            raise TimeoutError('Semantic search cancelled or timed out.')
         return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))
                 if score >= self.minimum_similarity]
 

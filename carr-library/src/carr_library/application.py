@@ -1091,6 +1091,44 @@ class LibraryApp:
                     else 'Source windows in edition/segment order; relevance is local to each window.')
         return SearchPage(tuple(results), next_cursor, scanned, count, ordering)
 
+    def semantic_index_status(self, workspace, *, collection=None, title=None, author=None,
+                              language=None, edition=None, timeout=60.0,
+                              cancelled=lambda: False, budget=None):
+        """Inspect the one current indexed filter scope for this workspace."""
+        from .search.corpus import status
+        return status(self, workspace,
+            filters=dict(collection=collection, title=title, author=author, language=language, edition=edition),
+            timeout=timeout, cancelled=cancelled, budget=budget)
+
+    def index_semantic(self, workspace, *, collection=None, title=None, author=None,
+                       language=None, edition=None, batch_windows=128, max_batches=10000,
+                       timeout=3600.0, cancelled=lambda: False, progress=None, budget=None):
+        """Explicitly build/resume durable exact coverage through the local model.
+
+        Progress is an immutable CorpusStatus after each committed batch. A
+        cancelled operation preserves its last commit; it never claims EOF.
+        """
+        from .search.corpus import build
+        return build(self, workspace,
+            filters=dict(collection=collection, title=title, author=author, language=language, edition=edition),
+            batch_windows=batch_windows, max_batches=max_batches, timeout=timeout,
+            cancelled=cancelled, progress=progress, budget=budget)
+
+    def search_indexed(self, workspace, query, *, collection=None, title=None, author=None,
+                       language=None, edition=None, limit=100, timeout=60.0,
+                       cancelled=lambda: False, authorized_topic=None, result_mode=None,
+                       on_status=None, budget=None):
+        """Top-k retrieval over the completed exact scope, with fresh source authority.
+
+        This explicit operation is independent from the six existing paged
+        source-order modes. No cursor or derivative file grants source access.
+        """
+        from .search.corpus import search
+        return search(self, workspace, query,
+            filters=dict(collection=collection, title=title, author=author, language=language, edition=edition),
+            limit=limit, timeout=timeout, cancelled=cancelled, authorized_topic=authorized_topic,
+            result_mode=result_mode, on_status=on_status, budget=budget)
+
     def _materialize_search(self, db, workspace, hits, budget, *, query, mode,
                             collection, result_mode, previous_display=None):
         # Catalog selection, active source selection, and metadata materialization
