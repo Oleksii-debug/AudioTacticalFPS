@@ -1,5 +1,5 @@
 {
-  "schema": "carr.canonical-root-integration-draft.v1",
+  "schema": "carr.canonical-root-integration-draft.v2",
   "status": "SOURCE_DRAFT_NOT_INTEGRATABLE_DEPENDENCIES_PENDING",
   "base": {
     "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
@@ -14,8 +14,8 @@
       "path": "carr-library/src/carr_library/application.py",
       "current_blob": "f38c7b02abc0bd0a9fbbfe5c494a5a5f60633a34",
       "incoming_blob": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
-      "merged_sha256": "d2723d04112bef468aa169405b92c0280e7f6cf0068cc58f5372bc8891217b7e",
-      "utf8_bytes": 82547,
+      "merged_sha256": "0287e9a0c5b3ef572e2d332960dfe1377bf8d746a04b5d6ad4ccc0fb11942e06",
+      "utf8_bytes": 82548,
       "hunks": [
         {
           "before": "            from .ingest.streamed_text import profile_from_value\n            source_profile = profile_from_value(source_profile)\n            if path.suffix.casefold() != '.txt' or pdf_max_bytes is not None:\n                raise ValueError('The streamed source profile requires UTF-8 .txt and its own byte allowance.')",
@@ -111,6 +111,11 @@
           "before": "            page_budget=page_budget)\n\n    def _anchor",
           "after": "            page_budget=page_budget, character_budget=character_budget)\n\n    def _anchor",
           "reason": "One pagination implementation enforces policy and cursor binding."
+        },
+        {
+          "before": "        \"\"\"Continue the retained scan without changing unspecified saved budgets.\"\"\"",
+          "after": "        \"\"\"Keep the existing continuation and override only explicit page budgets.\"\"\"",
+          "reason": "The retained batch-v2 schema reuses saved successors but does not persist scan budgets."
         }
       ]
     },
@@ -167,8 +172,8 @@
       "path": "carr-library/src/carr_library/ui/desktop_app.py",
       "current_blob": "94fde0a14c7243983e3b1fa0ee1362bc014e2100",
       "incoming_blob": "3514c85ce92736ee26446d8b2bd6aabbf6f61b9c",
-      "merged_sha256": "56b7e119a4008b98461cb6a965d2dc88e4400c2e775fc1787f8087b6fe2fd3a2",
-      "utf8_bytes": 75492,
+      "merged_sha256": "8ec2e41d232de8b84fa85882f5e70bd24e244f7cace1c9eae99d0bbce4d59c65",
+      "utf8_bytes": 76561,
       "hunks": [
         {
           "incoming_diff_index": 0,
@@ -216,6 +221,56 @@
           "before": "    def backup(self, event):\n        dialog = wx.DirDialog",
           "after": "    def backup(self, event):\n        from .backup_capacity import choose_backup_capacity\n        library = self.library\n        accepted, capacity_profile = choose_backup_capacity(self)\n        if not accepted:\n            return\n        if self.library is not library:\n            raise ValueError('The library folder changed. Choose the backup again.')\n        dialog = wx.DirDialog",
           "reason": "Add explicit large-source backup admission while retaining incremental snapshots action."
+        },
+        {
+          "before": "        library = getattr(self, 'library', None)\n        progress = getattr(self, 'operation_progress', None)\n        self.working = self.busy = True",
+          "after": "        library = getattr(self, 'library', None)\n        progress = getattr(self, 'operation_progress', None)\n        progress_error = None\n\n        def observe(callback):\n            nonlocal progress_error\n            try:\n                return callback()\n            except Exception as exc:\n                # An observer cannot prevent or retry the actual operation.\n                progress_error = exc\n                return None\n\n        self.working = self.busy = True",
+          "reason": "Isolate progress presentation failures without changing worker admission."
+        },
+        {
+          "before": "        if view is not None:\n            view.set_busy(True)\n        else:",
+          "after": "        if view is not None:\n            observe(lambda: view.set_busy(True))\n        else:",
+          "reason": "A stale progress view must not prevent a valid actual operation."
+        },
+        {
+          "before": "            if progress is not None:\n                progress.start(title, total=progress_total, unit=progress_unit)\n                task = progress.reporter\n            else:\n                task = shared_hub(self).start(title, total=progress_total, unit=progress_unit)",
+          "after": "            if progress is not None:\n                event = observe(lambda: progress.start(\n                    title, total=progress_total, unit=progress_unit))\n                if event is not None:\n                    task = observe(lambda: progress.reporter)\n            if task is None:\n                task = observe(lambda: shared_hub(self).start(\n                    title, total=progress_total, unit=progress_unit))",
+          "reason": "Never bind or finalize an old reporter after a failed start; retain shared-hub fallback."
+        },
+        {
+          "before": "                    message = title + ': operation returned; progress status is unavailable.'\n                if progress is not None:",
+          "after": "                    message = title + ': operation returned; progress status is unavailable.'\n                if progress_error is not None and 'progress status is unavailable' not in message:\n                    message += ' Progress reporting is unavailable.'\n                if progress is not None:",
+          "reason": "Keep returned domain result authoritative and disclose failed observer status."
+        },
+        {
+          "before": "        if view is not None:\n            view.set_busy(False)\n        else:\n            for i in range(self.menu_bar.GetMenuCount()):\n                self.menu_bar.EnableTop(i, True)",
+          "after": "        if view is not None:\n            try:\n                view.set_busy(False)\n                return\n            except Exception:\n                pass  # Restore usable controls even if the observer was disposed.\n        for i in range(self.menu_bar.GetMenuCount()):\n            self.menu_bar.EnableTop(i, True)",
+          "reason": "Restore controls after observer disposal while retaining normal exact menu-state restoration."
+        },
+        {
+          "before": "        if view is not None:\n            observe(lambda: view.set_busy(True))\n        else:\n            for i in range(self.menu_bar.GetMenuCount()):\n                self.menu_bar.EnableTop(i, False)",
+          "after": "        busy_view_applied = (observe(lambda: (view.set_busy(True), True)[1])\n                             if view is not None else False)\n        if not busy_view_applied:\n            for i in range(self.menu_bar.GetMenuCount()):\n                self.menu_bar.EnableTop(i, False)",
+          "reason": "If an observer cannot apply busy controls, disable top-level commands until real worker completion."
+        },
+        {
+          "before": "from .audio_studio import install_audio_studio_actions",
+          "after": "from .audio_studio import install_audio_studio_actions\nfrom .book_batch_dialog import install_book_batch_actions",
+          "reason": "Add independent incoming book plan/batch entrypoint through the adapted owner."
+        },
+        {
+          "before": "from .document_conversion import install_conversion_actions",
+          "after": "from .document_conversion import install_conversion_actions\nfrom .media_conversion import install_media_actions",
+          "reason": "Add explicit media stream/precision/metadata conversion entrypoint."
+        },
+        {
+          "before": "        install_audio_studio_actions(self)\n",
+          "after": "        install_audio_studio_actions(self)\n        install_book_batch_actions(self)\n",
+          "reason": "Install book action exactly once; Studio does not install it transitively."
+        },
+        {
+          "before": "        install_conversion_actions(self)\n",
+          "after": "        install_conversion_actions(self)\n        install_media_actions(self)\n",
+          "reason": "Install media action exactly once without replacing document conversion."
         }
       ]
     },
@@ -268,17 +323,35 @@
     "Explicit large backup profile",
     "CLI aliases and strictly validated, non-ignored search capacity controls",
     "Source opener whole-byte work on worker and only final native action on UI",
-    "Version dev3, optional spelling/trusted-client extras and spellcheck backend package data"
+    "Version dev3, optional spelling/trusted-client extras and spellcheck backend package data",
+    "Observer-safe actual worker startup with shared-hub fallback, conservative busy menus and unchanged post-close result finalization",
+    "Independent book-plan and media-conversion actions installed exactly once"
   ],
   "pending_dependencies": [
-    "Payload source_profiles supports legacy TextProfile and .suffix property or equivalent normalization",
-    "Payload profile-aware retained_assets/worker/FilePdfIngest/scan_pages and book/translation/large-import CLI authority support",
-    "Native pagination supports typed/numeric1..20000 policy, explicit library1..20 and character ceiling under60seconds, with exact effective cursor binding",
-    "Native source_launch.call_on_ui and launch_source_file(native_dispatch=...)",
-    "Capacity complete backup capacity_profile and UI chooser",
-    "Progress observer integration, new menu installers and combined startup command inventory remain pending",
-    "Full merged syntax, source, installed and native execution are NOT_RUN"
+    "Full payload/native/capacity components must be composed before any import/execution claim.",
+    "Progress run_observed observer-safe binding is provided by capacity097ec9; requested actual-host regression additions still pending.",
+    "Payload confirmed legacy TextProfile.suffix, v3 explicit profiles and current batch-v2 continuation metadata; root docstring no longer implies persisted scan budgets.",
+    "Native source-launch requires native_file_metadata.stream_change_time; search explicit20k policy remains within existing character/time windows.",
+    "Capacity complete backup profile and chooser plus incremental UI architecture remain pending.",
+    "New book/media helpers are independent of Studio; existing queue/translation/single-transcription installers remain.",
+    "Combined menu/shortcut inventory and exact tests/oracles must be reviewed and executed.",
+    "Full merged syntax/source/installed/native/main/artifact qualification remains NOT_RUN."
   ],
   "runtime": "NOT_RUN",
-  "full_platform_status": "NOT_QUALIFIED"
+  "full_platform_status": "NOT_QUALIFIED",
+  "previous_checkpoint": "1f26f00e79674309fbad63bdf5dc91b8d86d85dc",
+  "tests": {
+    "path": "carr-library/tests/e2e/test_canonical_core_integration.py",
+    "sha256": "cda833d33ff1cca2b85e597814f0310b59b428d6cac2f76774f4578811ae3813",
+    "logical_test_functions": 5,
+    "declared_parameterized_case_count": 23,
+    "execution": "NOT_RUN",
+    "scope": [
+      "Actual CLI invalid policy admission before data creation",
+      "Actual two-library continuation through old/new aliases with source20k and library1 policies",
+      "Changed-budget cursor rejection without partial stdout",
+      "Exact authority forwarding through seven old/new dispatch routes",
+      "Non-creating existing-library binding retaining caller authority and unchanged database/file names"
+    ]
+  }
 }

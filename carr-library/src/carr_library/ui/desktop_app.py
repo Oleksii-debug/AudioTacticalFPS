@@ -42,6 +42,7 @@ from .ebook_actions import install_ebook_actions
 from .federated_search import install_federated_search_actions
 from .query_manager import install_query_manager_actions
 from .audio_studio import install_audio_studio_actions
+from .book_batch_dialog import install_book_batch_actions
 from .recording_dialog import install_recording_actions
 from .api_connections import install_api_connection_actions
 from .acquisition_dialog import show_acquisition_dialog
@@ -51,6 +52,7 @@ from .language_matrix import install_language_actions
 from .translation_dialog import install_translation_actions
 from .translation_scope_dialog import install_translation_scope_actions
 from .document_conversion import install_conversion_actions
+from .media_conversion import install_media_actions
 from .engine_settings import install_engine_settings_actions
 from .operations_dialog import install_operations_actions
 from .reading_import import install_reading_import_actions
@@ -664,6 +666,7 @@ class DesktopFrame(WorkspaceFrame):
         install_federated_search_actions(self)
         install_query_manager_actions(self)
         install_audio_studio_actions(self)
+        install_book_batch_actions(self)
         install_recording_actions(self)
         install_language_actions(self)
         install_api_connection_actions(self)
@@ -671,6 +674,7 @@ class DesktopFrame(WorkspaceFrame):
         install_translation_actions(self)
         install_translation_scope_actions(self)
         install_conversion_actions(self)
+        install_media_actions(self)
         install_engine_settings_actions(self)
         install_operations_actions(self)
         install_reading_import_actions(self)
@@ -801,6 +805,17 @@ class DesktopFrame(WorkspaceFrame):
             return
         library = getattr(self, 'library', None)
         progress = getattr(self, 'operation_progress', None)
+        progress_error = None
+
+        def observe(callback):
+            nonlocal progress_error
+            try:
+                return callback()
+            except Exception as exc:
+                # An observer cannot prevent or retry the actual operation.
+                progress_error = exc
+                return None
+
         self.working = self.busy = True
         self.cancel_event.clear()
         self.cancel_button.Enable()
@@ -808,9 +823,9 @@ class DesktopFrame(WorkspaceFrame):
         if self.book is not None:
             self.book.Disable()
         view = progress or getattr(self, 'progress_view', None)
-        if view is not None:
-            view.set_busy(True)
-        else:
+        busy_view_applied = (observe(lambda: (view.set_busy(True), True)[1])
+                             if view is not None else False)
+        if not busy_view_applied:
             for i in range(self.menu_bar.GetMenuCount()):
                 self.menu_bar.EnableTop(i, False)
         self.report(title + '…')
@@ -818,10 +833,13 @@ class DesktopFrame(WorkspaceFrame):
         task = None
         try:
             if progress is not None:
-                progress.start(title, total=progress_total, unit=progress_unit)
-                task = progress.reporter
-            else:
-                task = shared_hub(self).start(title, total=progress_total, unit=progress_unit)
+                event = observe(lambda: progress.start(
+                    title, total=progress_total, unit=progress_unit))
+                if event is not None:
+                    task = observe(lambda: progress.reporter)
+            if task is None:
+                task = observe(lambda: shared_hub(self).start(
+                    title, total=progress_total, unit=progress_unit))
             from ..installation_lease import application_lease
             def execute():
                 # The actual worker retains the shared generation lease even
@@ -870,6 +888,8 @@ class DesktopFrame(WorkspaceFrame):
                     # A detached/evicted observer cannot suppress the real
                     # result callback or retry an already committed operation.
                     message = title + ': operation returned; progress status is unavailable.'
+                if progress_error is not None and 'progress status is unavailable' not in message:
+                    message += ' Progress reporting is unavailable.'
                 if progress is not None:
                     try:
                         progress.tick()
@@ -897,10 +917,13 @@ class DesktopFrame(WorkspaceFrame):
             self.book.Enable()
         view = getattr(self, 'operation_progress', None) or getattr(self, 'progress_view', None)
         if view is not None:
-            view.set_busy(False)
-        else:
-            for i in range(self.menu_bar.GetMenuCount()):
-                self.menu_bar.EnableTop(i, True)
+            try:
+                view.set_busy(False)
+                return
+            except Exception:
+                pass  # Restore usable controls even if the observer was disposed.
+        for i in range(self.menu_bar.GetMenuCount()):
+            self.menu_bar.EnableTop(i, True)
 
     def _open_workspace(self, workspace, topic=None):
         self.refresh_scopes()

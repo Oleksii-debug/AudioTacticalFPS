@@ -613,7 +613,7 @@ class LibraryApp:
 
     def continue_import_scan(self, workspace, batch_id, *, file_budget=None, entry_budget=None,
                              timeout=None, cancelled=lambda: False):
-        """Continue the retained scan without changing unspecified saved budgets."""
+        """Keep the existing continuation and override only explicit page budgets."""
         from .ingest.batches import ImportBatchStore
         options = {name: value for name, value in (
             ('file_budget', file_budget), ('entry_budget', entry_budget), ('timeout', timeout))
