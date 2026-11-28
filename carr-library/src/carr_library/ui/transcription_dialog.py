@@ -2,6 +2,9 @@
 from pathlib import Path
 import threading
 
+# Preparation and spelling forms reuse the current foreground operation owner.
+from .transcription_v43_dialog import TranscriptionSession
+
 
 PROFILE_CHOICES = (
     ('receipts-v1', 'Workspace jobs — receipt worker'),
