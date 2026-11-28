@@ -362,3 +362,80 @@ def test_busy_application_cannot_open_another_voice_profile_worker(monkeypatch):
     assert ui.show_voice_profiles(frame) is None
     constructor.assert_not_called()
     frame.report.assert_called_once()
+
+
+def test_retained_preview_cleanup_keeps_worker_and_close_pending_until_exact_owner_confirms(tmp_path):
+    from threading import Event, Thread
+    from carr_library.audio.cleanup import AudioCleanupPending, CleanupOwner
+    view, _, pump = fixture(tmp_path)
+    attempted, release = Event(), Event()
+    def close_owned():
+        attempted.set()
+        return release.is_set()
+    owner = CleanupOwner(close_owned)
+    pending = AudioCleanupPending('Exact selected preview owner remains live.', cleanup_owner=owner)
+    view.references.preview.side_effect = pending
+    view.preview()
+    view.close()
+    worker = Thread(target=view.frame.finish)
+    worker.start()
+    try:
+        assert attempted.wait(5)
+        assert not owner.quiescent and view.session.busy and not view.session.closed
+        assert worker.is_alive()
+        release.set()
+        worker.join(5)
+        assert not worker.is_alive() and owner.quiescent
+        pump()
+        assert view.session.closed and not view.session.busy
+        view.references.preview.assert_called_once()
+    finally:
+        release.set()
+        worker.join(5)
+
+
+@pytest.mark.parametrize('interrupted', [False, True])
+def test_committed_reference_result_updates_current_revision_with_review_warning(tmp_path, interrupted):
+    from carr_library.audio.voice_references import VoiceReferenceCommittedError
+    view, finish, _ = fixture(tmp_path)
+    saved = reference(digest='6' * 64)
+    if interrupted:
+        error = KeyboardInterrupt()
+        error.committed_result = saved
+    else:
+        error = VoiceReferenceCommittedError('The renewal was saved before cleanup failed.', saved)
+    view.attest.SetValue(True)
+    view.references.renew_consent.side_effect = error
+    view.renew()
+    finish()
+    assert view.rows[0]['document_sha256'] == '6' * 64
+    assert 'needs review' in view.status.GetValue()
+    assert 'No operation was retried' in view.status.GetValue()
+    assert ('Cancellation was observed' in view.status.GetValue()) is interrupted
+    assert view.attest.GetValue() is False
+    view.references.renew_consent.assert_called_once()
+
+
+def test_typed_committed_package_receipt_is_preserved_without_automatic_readmission(tmp_path):
+    view, finish, _ = fixture(tmp_path)
+    error = RuntimeError('A later retained-stage close failed.')
+    error.result = SimpleNamespace(to_dict=lambda: {'status': 'WAITING_RUNTIME_REVIEW',
+                                                   'action': 'activate'})
+    view.packages.activate.side_effect = error
+    view.refresh = Mock()
+    view.activate()
+    finish()
+    assert 'WAITING_RUNTIME_REVIEW' in view.status.GetValue()
+    assert 'needs review' in view.status.GetValue()
+    view.refresh.assert_called_once()
+    view.packages.readmit.assert_not_called()
+    view.packages.activate.assert_called_once()
+
+
+def test_factual_clipping_boolean_is_not_presented_as_a_sample_count():
+    value = reference()
+    value['inspection'] = {'peak': {'peak': 1.0, 'clipped': True},
+        'silence': {'interval_count': 1, 'retained_interval_count': 1}, 'warnings': []}
+    description = ui.reference_description(value)
+    assert 'clipping threshold reached: yes' in description
+    assert 'clipped samples' not in description

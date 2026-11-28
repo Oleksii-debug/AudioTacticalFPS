@@ -10,7 +10,7 @@ Choose a local PCM WAV, or choose **Record or choose microphone recording** to u
 
 Enter a reference name, speaker label, your authority and a rights/permission statement. Select allowed uses: reference preparation is required; synthesis and protected export are separate choices. Set an explicit UTC expiry or explicitly choose no expiry. Affirm the current permission. A prior saved checkbox does not carry into another reference.
 
-Review the silence threshold and minimum duration, then choose **Prepare new reference**. The service validates bounded 16-bit PCM and retains a verified copy. Peak, clipped-sample and silence measurements are factual measurements; they do not verify speaker identity, rights, suitability or cloning quality.
+Review the silence threshold and minimum duration, then choose **Prepare new reference**. The service validates bounded 16-bit PCM and retains a verified copy. Peak-level and silence measurements are factual measurements; they do not verify speaker identity, rights, suitability or cloning quality.
 
 **Recheck measurements** produces a current review without overwriting the stored preparation receipt. **Listen to selected reference** is explicit and keeps the exact authorized PCM and current consent owned through playback and cleanup. Missing playback hardware remains `UNAVAILABLE`; it is not a successful listening test.
 

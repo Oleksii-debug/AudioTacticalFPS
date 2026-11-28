@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 from .installation_lease import installed_entrypoint
+from .audio.voice_operation import committed_voice_result, settled_voice_call
 
 
 def _package_review(path, *, for_install=False):
@@ -139,88 +140,112 @@ def main(argv=None, *, trust_controller=None):
         from .audio.jobs import read_json
         from .native_runtime import activate_bundled_runtime
         native = activate_bundled_runtime()
+        result = None
         try:
-            from .audio.voice_references import VoiceReferenceService
-            from .audio.voice_package_maintenance import VoicePackageService
-            references = VoiceReferenceService(args.data_dir)
-            packages = VoicePackageService(args.data_dir)
-            operation = args.command
-            if operation == 'list':
-                result = references.list()
-            elif operation == 'get':
-                result = references.get(args.reference_id, verify_audio=True)
-            elif operation == 'review':
-                result = references.review(args.reference_id,
-                    expected_sha256=args.reference_sha256,
-                    threshold_dbfs=args.threshold_dbfs, minimum_seconds=args.minimum_seconds)
-            elif operation == 'preview':
-                result = references.preview(args.reference_id,
-                    expected_sha256=args.reference_sha256, cancelled=lambda: False)
-            elif operation in {'prepare-import', 'prepare-recording'}:
-                consent = _consent(args.consent, args.attest)
-                method = (references.prepare_import if operation == 'prepare-import'
-                          else references.prepare_recording)
-                result = method(args.source, name=args.name, consent=consent,
-                    threshold_dbfs=args.threshold_dbfs, minimum_seconds=args.minimum_seconds)
-            elif operation == 'renew-consent':
-                result = references.renew_consent(args.reference_id,
-                    expected_sha256=args.reference_sha256,
-                    consent=_consent(args.consent, args.attest))
-            elif operation == 'request-revocation':
-                result = references.request_revocation(args.reference_id,
-                    expected_sha256=args.reference_sha256, reason=args.reason)
-            elif operation == 'delete-reference':
-                result = references.delete_reference(args.reference_id,
-                    expected_sha256=args.reference_sha256, cancelled=lambda: False)
-            elif operation == 'inspect-package':
-                result = packages.inspect(args.profile, args.source,
-                    passphrase=_secret() if args.protected else None,
-                    expected_source_sha256=args.source_sha256)
-            elif operation == 'list-packages':
-                result = packages.list(args.profile)
-            elif operation == 'review-runtime':
-                result = packages.review(args.profile)
-            elif operation == 'readmit-runtime':
-                review = read_json(args.review, limit=4194304)
-                if not isinstance(review, dict):
-                    raise ValueError('A complete reviewed runtime proposal is required.')
-                result = packages.readmit(args.profile,
-                    expected_inventory_sha256=review['inventory_sha256'],
-                    expected_manifest_sha256=review['proposed_manifest_sha256'],
-                    name=args.name)
-            else:
-                review = _package_review(args.package_review, for_install=operation == 'install-package')
-                package = review['package']
-                common = dict(expected_reference_sha256=args.reference_sha256,
-                              package=package)
-                if operation == 'install-package':
-                    result = packages.install(args.profile, args.reference,
-                        source=args.source, expected_source_sha256=review['source_sha256'],
-                        passphrase=_secret() if review.get('protected') is True else None,
-                        **common)
-                elif operation == 'activate-package':
-                    result = packages.activate(args.profile, args.reference, **common)
-                elif operation == 'deactivate-package':
-                    result = packages.deactivate(args.profile, args.reference, **common)
-                elif operation == 'delete-package':
-                    result = packages.delete(args.profile, args.reference, **common)
-                elif operation == 'export-package':
-                    result = packages.export(args.profile, args.reference,
-                        destination=args.destination, passphrase=_secret(confirm=True), **common)
+            def operation():
+                from .audio.voice_references import VoiceReferenceService
+                from .audio.voice_package_maintenance import VoicePackageService
+                references = VoiceReferenceService(args.data_dir)
+                packages = VoicePackageService(args.data_dir)
+                operation = args.command
+                if operation == 'list':
+                    result = references.list()
+                elif operation == 'get':
+                    result = references.get(args.reference_id, verify_audio=True)
+                elif operation == 'review':
+                    result = references.review(args.reference_id,
+                        expected_sha256=args.reference_sha256,
+                        threshold_dbfs=args.threshold_dbfs, minimum_seconds=args.minimum_seconds)
+                elif operation == 'preview':
+                    result = references.preview(args.reference_id,
+                        expected_sha256=args.reference_sha256, cancelled=lambda: False)
+                elif operation in {'prepare-import', 'prepare-recording'}:
+                    consent = _consent(args.consent, args.attest)
+                    method = (references.prepare_import if operation == 'prepare-import'
+                              else references.prepare_recording)
+                    result = method(args.source, name=args.name, consent=consent,
+                        threshold_dbfs=args.threshold_dbfs, minimum_seconds=args.minimum_seconds)
+                elif operation == 'renew-consent':
+                    result = references.renew_consent(args.reference_id,
+                        expected_sha256=args.reference_sha256,
+                        consent=_consent(args.consent, args.attest))
+                elif operation == 'request-revocation':
+                    result = references.request_revocation(args.reference_id,
+                        expected_sha256=args.reference_sha256, reason=args.reason)
+                elif operation == 'delete-reference':
+                    result = references.delete_reference(args.reference_id,
+                        expected_sha256=args.reference_sha256, cancelled=lambda: False)
+                elif operation == 'inspect-package':
+                    result = packages.inspect(args.profile, args.source,
+                        passphrase=_secret() if args.protected else None,
+                        expected_source_sha256=args.source_sha256)
+                elif operation == 'list-packages':
+                    result = packages.list(args.profile)
+                elif operation == 'review-runtime':
+                    result = packages.review(args.profile)
+                elif operation == 'readmit-runtime':
+                    from .audio.model_manifest import MAX_MODEL_MANIFEST_BYTES
+                    review = read_json(args.review, limit=MAX_MODEL_MANIFEST_BYTES + 65536)
+                    if not isinstance(review, dict):
+                        raise ValueError('A complete reviewed runtime proposal is required.')
+                    result = packages.readmit(args.profile,
+                        expected_inventory_sha256=review['inventory_sha256'],
+                        expected_manifest_sha256=review['proposed_manifest_sha256'],
+                        name=args.name)
                 else:
-                    raise ValueError('Unsupported voice-profile operation.')
-            print(json.dumps(_result(result), ensure_ascii=False, indent=2, allow_nan=False))
-            return 0
+                    review = _package_review(args.package_review, for_install=operation == 'install-package')
+                    package = review['package']
+                    common = dict(expected_reference_sha256=args.reference_sha256,
+                                  package=package)
+                    if operation == 'install-package':
+                        result = packages.install(args.profile, args.reference,
+                            source=args.source, expected_source_sha256=review['source_sha256'],
+                            passphrase=_secret() if review.get('protected') is True else None,
+                            **common)
+                    elif operation == 'activate-package':
+                        result = packages.activate(args.profile, args.reference, **common)
+                    elif operation == 'deactivate-package':
+                        result = packages.deactivate(args.profile, args.reference, **common)
+                    elif operation == 'delete-package':
+                        result = packages.delete(args.profile, args.reference, **common)
+                    elif operation == 'export-package':
+                        result = packages.export(args.profile, args.reference,
+                            destination=args.destination, passphrase=_secret(confirm=True), **common)
+                    else:
+                        raise ValueError('Unsupported voice-profile operation.')
+                return result
+            result = settled_voice_call(operation)
         finally:
             if native is not None:
-                native.close()
-    except (KeyboardInterrupt, InterruptedError, EOFError):
+                try:
+                    settled_voice_call(native.close)
+                except BaseException as cleanup_error:
+                    # A normal mutation may already be durable when a later
+                    # runtime-scope close fails. Preserve that proved receipt.
+                    if args.command in {'prepare-import', 'prepare-recording', 'renew-consent',
+                            'request-revocation', 'delete-reference', 'install-package',
+                            'activate-package', 'deactivate-package', 'delete-package',
+                            'export-package', 'readmit-runtime'}:
+                        observed = _result(result)
+                        if isinstance(observed, dict):
+                            cleanup_error.committed_result = observed
+                    raise
+        print(json.dumps(_result(result), ensure_ascii=False,
+                         indent=None if args.command == 'review-runtime' else 2,
+                         separators=(',', ':') if args.command == 'review-runtime' else None,
+                         allow_nan=False))
+        return 0
+    except (KeyboardInterrupt, InterruptedError, EOFError, SystemExit) as exc:
+        committed = committed_voice_result(exc)
+        if committed is not None:
+            print(json.dumps({'status': 'REVIEW_REQUIRED', 'committed_result': committed},
+                             ensure_ascii=False, indent=2, allow_nan=False))
         print('Resonance voice profiles: operation cancelled; review retained state before retry.',
               file=sys.stderr)
         return 130
     except (ValueError, TypeError, OSError, RuntimeError, KeyError, LookupError) as exc:
-        committed = getattr(exc, 'result', None)
-        if isinstance(committed, dict):
+        committed = committed_voice_result(exc)
+        if committed is not None:
             print(json.dumps({'status': 'REVIEW_REQUIRED', 'committed_result': committed},
                              ensure_ascii=False, indent=2, allow_nan=False))
         print('Resonance voice profiles: request could not complete; review the selected library, '

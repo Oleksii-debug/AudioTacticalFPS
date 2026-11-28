@@ -4,6 +4,7 @@ from pathlib import Path
 
 from ..audio.voice_references import VoiceReferenceService, validate_consent
 from ..audio.voice_package_maintenance import VoicePackageService
+from ..audio.voice_operation import CommittedVoiceOutcome, committed_voice_result, settled_voice_call
 from ..runtime_settings import EngineProfileStore
 from .transcription_v43_dialog import TranscriptionSession, _error_text
 
@@ -25,7 +26,8 @@ def reference_description(value):
     inspection = value.get('inspection')
     if inspection:
         peak, silence = inspection['peak'], inspection['silence']
-        lines.append('Measured peak: {}; clipped samples: {}.'.format(peak['peak'], peak['clipped']))
+        lines.append('Measured peak: {}; clipping threshold reached: {}.'.format(
+            peak['peak'], 'yes' if peak['clipped'] else 'no'))
         lines.append('Qualifying silence intervals: {}; retained intervals: {}.'.format(
             silence['interval_count'], silence['retained_interval_count']))
         lines.extend(str(item) for item in inspection['warnings'])
@@ -141,7 +143,7 @@ class VoiceProfilesDialog:
         self.authority.SetSelection(wx.NOT_FOUND)
         reference_layout.Add(self.authority, 0, wx.EXPAND | wx.ALL, 4)
         self.rights = self._text(reference_page, reference_layout, 'Rights and permission &statement',
-                                 'User asserted rights and permission', multiline=True, maximum=2000)
+                                 'User asserted rights and permission', maximum=2000)
         permissions = wx.BoxSizer(wx.HORIZONTAL)
         self.uses = {}
         for key, label in (('prepare', 'Prepare this reference'), ('synthesize', 'Synthesize speech'),
@@ -284,6 +286,38 @@ class VoiceProfilesDialog:
             self.buttons[key].Enable(idle and has_profile and reference is not None and has_package)
         self.buttons['readmit'].Enable(idle and has_profile and self.runtime_review is not None)
 
+    def _submit(self, title, operation, complete, *, kind, total=None):
+        def perform():
+            try:
+                return settled_voice_call(operation, on_status=self._progress)
+            except BaseException as error:
+                result = committed_voice_result(error)
+                if result is not None:
+                    return CommittedVoiceOutcome(result,
+                        cancelled=isinstance(error, (KeyboardInterrupt, InterruptedError, SystemExit)))
+                if isinstance(error, (KeyboardInterrupt, SystemExit)):
+                    raise InterruptedError('Voice operation cancelled after owned cleanup.') from error
+                raise
+        def arrived(value):
+            if isinstance(value, CommittedVoiceOutcome):
+                self._committed_result(value)
+            else:
+                complete(value)
+        return self.session.submit(title, perform, arrived, kind=kind, total=total)
+
+    def _committed_result(self, outcome):
+        value = outcome.result
+        message = ('A change was saved, but later completion needs review. ' +
+                   ('Cancellation was observed after the commit. ' if outcome.cancelled else '') +
+                   'Recorded outcome: ' + str(value.get('status', 'COMMITTED_REVIEW_REQUIRED')) +
+                   '. No operation was retried.')
+        self._clear_package_reviews()
+        if all(key in value for key in ('id', 'name', 'document_sha256', 'status', 'audio')):
+            self._reference_changed(value, message=message)
+        else:
+            self.report(message)
+            self.wx.CallAfter(lambda: self.refresh(message=message) if self.session.current() else None)
+
     def _reference(self):
         index = self.reference_list.GetSelection()
         if not 0 <= index < len(self.rows):
@@ -356,7 +390,7 @@ class VoiceProfilesDialog:
             self.controls()
             self.report(message or (str(len(self.rows)) + ' saved references. '
                 'Choose a reference or explicitly prepare a new one. No microphone or voice engine has started.'))
-        self.session.submit('Reading local voice references', operation, complete, kind='list')
+        self._submit('Reading local voice references', operation, complete, kind='list')
 
     def reference_selected(self, event=None):
         self._clear_package_reviews()
@@ -490,7 +524,7 @@ class VoiceProfilesDialog:
             kind, source = self.source
             consent, name, measurement = self._consent(), self.name.GetValue(), self._measurement()
             method = self.references.prepare_import if kind == 'import' else self.references.prepare_recording
-            self.session.submit('Preparing verified voice reference',
+            self._submit('Preparing verified voice reference',
                 lambda: method(source, name=name, consent=consent, **measurement,
                     cancelled=self.session.stopped, on_status=self._progress),
                 self._reference_changed, kind='prepare')
@@ -500,7 +534,7 @@ class VoiceProfilesDialog:
     def review(self, event=None):
         try:
             row, measurement = self._reference(), self._measurement()
-            self.session.submit('Measuring selected voice reference',
+            self._submit('Measuring selected voice reference',
                 lambda: self.references.review(row['id'], expected_sha256=row['document_sha256'],
                     **measurement, cancelled=self.session.stopped, on_status=self._progress),
                 lambda value: self._reference_changed(value,
@@ -512,7 +546,7 @@ class VoiceProfilesDialog:
     def preview(self, event=None):
         try:
             row = self._reference()
-            self.session.submit('Playing explicitly selected reference',
+            self._submit('Playing explicitly selected reference',
                 lambda: self.references.preview(row['id'], expected_sha256=row['document_sha256'],
                     cancelled=self.session.stopped, on_status=self._progress,
                     progress_hub=getattr(self.frame, 'progress_hub', None)),
@@ -524,7 +558,7 @@ class VoiceProfilesDialog:
     def renew(self, event=None):
         try:
             row, consent = self._reference(), self._consent()
-            self.session.submit('Saving explicitly renewed voice consent',
+            self._submit('Saving explicitly renewed voice consent',
                 lambda: self.references.renew_consent(row['id'],
                     expected_sha256=row['document_sha256'], consent=consent,
                     cancelled=self.session.stopped), self._reference_changed, kind='consent')
@@ -543,7 +577,7 @@ class VoiceProfilesDialog:
                 dialog.Destroy()
             if reason is None:
                 return
-            self.session.submit('Requesting voice consent revocation',
+            self._submit('Requesting voice consent revocation',
                 lambda: self.references.request_revocation(row['id'],
                     expected_sha256=row['document_sha256'], reason=reason,
                     cancelled=self.session.stopped), self._reference_changed, kind='revoke')
@@ -557,7 +591,7 @@ class VoiceProfilesDialog:
                 'Delete the retained PCM and personal consent statement for "' + row['name'] +
                 '" after completed revocation? The original input and earlier backups are separate copies.'):
                 return
-            self.session.submit('Deleting revoked local voice reference',
+            self._submit('Deleting revoked local voice reference',
                 lambda: self.references.delete_reference(row['id'],
                     expected_sha256=row['document_sha256'], cancelled=self.session.stopped),
                 self._reference_changed, kind='delete')
@@ -582,7 +616,7 @@ class VoiceProfilesDialog:
                     row['package']['version'] + ' — ' + str(row['state']) for row in self.installed])
                 self.controls()
                 self.report('Package inventory: ' + value['status'] + '. Choose one exact version.')
-            self.session.submit('Reading installed voice-package versions',
+            self._submit('Reading installed voice-package versions',
                 lambda: self.packages.list(profile.id, cancelled=self.session.stopped),
                 complete, kind='packages')
         except Exception as exc:
@@ -603,7 +637,7 @@ class VoiceProfilesDialog:
                 self.controls()
                 self.report('Prepared package inspected. Review its exact identity and selected reference '
                             'before choosing Install.')
-            self.session.submit('Inspecting prepared voice package',
+            self._submit('Inspecting prepared voice package',
                 lambda: self.packages.inspect(profile.id, path, passphrase=secret,
                                                cancelled=self.session.stopped),
                 complete, kind='inspect')
@@ -625,7 +659,7 @@ class VoiceProfilesDialog:
                 raise ValueError('Inspect the package for this exact runtime first.')
             _, path, reviewed = self.inspected
             secret = self._secret() if reviewed['protected'] else None
-            self.session.submit('Installing explicitly reviewed prepared package',
+            self._submit('Installing explicitly reviewed prepared package',
                 lambda: self.packages.install(profile.id, row['id'],
                     expected_reference_sha256=row['document_sha256'], source=path,
                     expected_source_sha256=reviewed['source_sha256'], package=dict(reviewed['package']),
@@ -642,7 +676,7 @@ class VoiceProfilesDialog:
                 'This operation uses the selected runtime owner store. Exported copies remain separate.'):
                 return
             method = getattr(self.packages, action)
-            self.session.submit('Changing prepared voice package: ' + action,
+            self._submit('Changing prepared voice package: ' + action,
                 lambda: method(profile.id, row['id'],
                     expected_reference_sha256=row['document_sha256'], package=package,
                     cancelled=self.session.stopped), self._package_changed, kind=action)
@@ -665,7 +699,7 @@ class VoiceProfilesDialog:
             if destination is None:
                 return
             secret = self._secret(confirm=True)
-            self.session.submit('Exporting protected prepared voice package',
+            self._submit('Exporting protected prepared voice package',
                 lambda: self.packages.export(profile.id, row['id'],
                     expected_reference_sha256=row['document_sha256'], package=package,
                     destination=destination, passphrase=secret, cancelled=self.session.stopped),
@@ -687,7 +721,7 @@ class VoiceProfilesDialog:
                     'No admission has been granted by this inspection.')
                 self.controls()
                 self.report('Complete changed runtime reviewed. Explicit readmission is still required.')
-            self.session.submit('Reviewing complete changed runtime inventory',
+            self._submit('Reviewing complete changed runtime inventory',
                 lambda: self.packages.review(profile.id, cancelled=self.session.stopped),
                 complete, kind='review-runtime')
         except Exception as exc:
@@ -710,7 +744,7 @@ class VoiceProfilesDialog:
                 self.wx.CallAfter(lambda: self.refresh(message=
                     'The exact reviewed runtime was readmitted. Current reference consent is checked again on use.')
                     if self.session.current() else None)
-            self.session.submit('Readmitting exact reviewed runtime',
+            self._submit('Readmitting exact reviewed runtime',
                 lambda: self.packages.readmit(profile.id,
                     expected_inventory_sha256=review['inventory_sha256'],
                     expected_manifest_sha256=review['proposed_manifest_sha256'],

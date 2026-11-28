@@ -260,3 +260,73 @@ def test_real_cli_reference_roundtrip_preserves_original_and_requires_completed_
     assert deleted['status'] == 'DELETED' and deleted['consent'] is None and deleted['path'] is None
     assert not Path(created['path']).exists()
     assert original.read_bytes() == original_bytes
+
+
+def test_retained_cleanup_settles_before_cli_native_scope_closes(state, capsys):
+    from threading import Event, Thread
+    from carr_library.audio.cleanup import AudioCleanupPending, CleanupOwner
+    entered, release = Event(), Event()
+    def attempt():
+        entered.set()
+        return release.is_set()
+    owner = CleanupOwner(attempt)
+    pending = AudioCleanupPending('Retained exact owner.', cleanup_owner=owner)
+    failure = RuntimeError('PRIVATE wrapped pending owner')
+    failure.__cause__ = pending
+    state.references.list.side_effect = failure
+    results = []
+    worker = Thread(target=lambda: results.append(cli.main([*state.argv, 'list'])))
+    worker.start()
+    try:
+        assert entered.wait(5)
+        state.native.close.assert_not_called()
+        assert worker.is_alive() and not owner.quiescent
+        release.set()
+        worker.join(5)
+        assert not worker.is_alive() and owner.quiescent and results == [1]
+        state.native.close.assert_called_once()
+        captured = capsys.readouterr()
+        assert captured.out == '' and 'PRIVATE' not in captured.err
+    finally:
+        release.set()
+        worker.join(5)
+
+
+@pytest.mark.parametrize('typed', [False, True])
+def test_interruption_preserves_observed_committed_dict_or_typed_receipt(state, capsys, typed):
+    observed = {'status': 'REVOCATION_PENDING', 'reference_sha256': 'b' * 64}
+    error = KeyboardInterrupt()
+    error.committed_result = SimpleNamespace(to_dict=lambda: observed) if typed else observed
+    state.references.list.side_effect = error
+    assert cli.main([*state.argv, 'list']) == 130
+    captured = capsys.readouterr()
+    assert json.loads(captured.out) == {'status': 'REVIEW_REQUIRED', 'committed_result': observed}
+    state.native.close.assert_called_once()
+
+
+def test_native_scope_close_failure_keeps_the_observed_mutation_receipt(state, capsys):
+    observed = {'status': 'REVOCATION_PENDING', 'id': 'a' * 32}
+    state.references.request_revocation.return_value = observed
+    state.native.close.side_effect = RuntimeError('PRIVATE native scope diagnostic')
+    assert cli.main([*state.argv, 'request-revocation', 'a' * 32,
+        '--reference-sha256', 'b' * 64, '--reason', 'Explicit withdrawal']) == 1
+    captured = capsys.readouterr()
+    assert json.loads(captured.out) == {'status': 'REVIEW_REQUIRED', 'committed_result': observed}
+    assert 'PRIVATE' not in captured.err
+    state.references.request_revocation.assert_called_once()
+
+
+def test_complete_runtime_review_above_old_four_mib_limit_round_trips_through_cli(state, tmp_path, capsys):
+    proposal = {'inventory_sha256': '8' * 64, 'proposed_manifest_sha256': '9' * 64,
+                'proposed_manifest': {'retained_review_text': 'x' * (4 * 1024 * 1024 + 1024)}}
+    state.packages.review.return_value = proposal
+    assert cli.main([*state.argv, 'review-runtime', '--profile', 'e' * 32]) == 0
+    printed = capsys.readouterr().out
+    assert len(printed.encode('utf-8')) > 4 * 1024 * 1024
+    saved = tmp_path / 'complete-review.json'
+    saved.write_text(printed, encoding='utf-8')
+    assert cli.main([*state.argv, 'readmit-runtime', '--profile', 'e' * 32,
+        '--review', str(saved), '--name', 'Reviewed runtime', '--approve']) == 0
+    state.packages.readmit.assert_called_once_with('e' * 32,
+        expected_inventory_sha256='8' * 64, expected_manifest_sha256='9' * 64,
+        name='Reviewed runtime')
