@@ -829,7 +829,12 @@ jobs:
             'tests/ui/test_speech_preparation.py',
             'tests/ui/test_speech_preparation_hooks.py',
             'tests/ui/test_translation_structure.py',
-            'tests/assistant/test_transcription_boundaries.py'
+            'tests/assistant/test_transcription_boundaries.py',
+            'tests/audio/test_voice_references.py',
+            'tests/storage/test_voice_reference_backup.py',
+            'tests/audio/test_voice_package_maintenance.py',
+            'tests/ui/test_voice_profiles.py',
+            'tests/e2e/test_voice_profiles_cli.py'
           )
           & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 @suites 2>&1 | Tee-Object 'ci-results/integrated-tests.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -894,6 +899,44 @@ jobs:
           report={'status':'PASS','source_commit':pathlib.Path('ci-results/tested-commit.txt').read_text(encoding='utf-8-sig').strip(),'required_modules':len(observed),'required_cases':sum(observed.values()),'cases':observed,'actual_word':'NOT_RUN','nvda':'NOT_RUN'}
           pathlib.Path('ci-results/v3-additive-source-proof.json').write_text(json.dumps(report,sort_keys=True)+'\n',encoding='utf-8')
           print(json.dumps(report,sort_keys=True))
+          '@ | & $env:CARR_PYTHON -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Exercise installed native voice-reference consent and package controls
+        timeout-minutes: 4
+        run: |
+          & $env:CARR_PYTHON -I -B scripts/voice_profiles_native.py --native 2>&1 | Tee-Object 'ci-results/voice-profiles-native.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, json, os, pathlib, subprocess
+          root = pathlib.Path('ci-results')
+          raw = (root / 'voice-profiles-native.txt').read_bytes()
+          assert 0 < len(raw) <= 512 * 1024
+          text = raw.decode('utf-8-sig')
+          lines = text.splitlines()
+          assert not any(line.startswith(('Traceback (most recent call last)', 'FAIL:', 'ERROR:')) for line in lines)
+          starts = [index for index,line in enumerate(lines) if line == '{']
+          assert len(starts) == 1
+          report = json.loads('\n'.join(lines[starts[0]:]))
+          expected = ["installed exact source: carr_library.ui.voice_profiles","installed exact source: carr_library.audio.voice_references","canonical desktop opens","voice-profile menu uses the canonical desktop","native voice dialog finishes its background reference list","native notebook exposes both complete workflows","opening has no reference or package side effects","consent and protected-input choices start unasserted","native editable controls and actions have accessible names","unreviewed actions remain disabled","reference name receives native focus","OS injects native Tab","Tab reaches the speaker field","package workflow action receives native focus","readmission remains a separate disabled native action","idle close settles the owned dialog session"]
+          assert set(report) == {'schema','status','checks','check_count','named_editable_controls','named_actions','installed_package','actual_native_focus','actual_tab_key','nvda','recording','playback','inference','cloning_quality'}
+          assert report['schema'] == 'carr.voice-profiles-native/1' and report['status'] == 'PASS'
+          assert report['checks'] == expected and report['check_count'] == 16
+          assert [line for line in lines[:starts[0]] if line.startswith('PASS: ')] == ['PASS: ' + label for label in expected]
+          assert report['named_editable_controls'] == 17 and report['named_actions'] == 21
+          assert all(report[key] is True for key in ('installed_package','actual_native_focus','actual_tab_key'))
+          assert all(report[key] == 'NOT_RUN' for key in ('nvda','recording','playback','inference'))
+          assert report['cloning_quality'] == 'NOT_QUALIFIED'
+          source = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()
+          tree = subprocess.check_output(['git','rev-parse','HEAD^{tree}'], text=True).strip()
+          assert source == os.environ['CARR_EXPECTED_SOURCE_COMMIT']
+          proof = {'schema':'carr.voice-profiles-native-proof/1','status':'PASS',
+              'source_commit':source,'source_tree':tree,'run_id':int(os.environ['GITHUB_RUN_ID']),
+              'run_attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),
+              'producer':{'path':'voice-profiles-native.txt','bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()},
+              'report':report}
+          (root / 'voice-profiles-native-proof.json').write_text(json.dumps(proof,sort_keys=True)+'\n', encoding='utf-8')
+          print(json.dumps(proof,sort_keys=True))
           '@ | & $env:CARR_PYTHON -I -B -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -2022,6 +2065,11 @@ jobs:
               'tests/ui/test_speech_preparation.py',
               'tests/ui/test_translation_structure.py',
               'tests/assistant/test_transcription_boundaries.py',
+              'tests/audio/test_voice_references.py',
+              'tests/storage/test_voice_reference_backup.py',
+              'tests/audio/test_voice_package_maintenance.py',
+              'tests/ui/test_voice_profiles.py',
+              'tests/e2e/test_voice_profiles_cli.py',
           ]
           status = pytest.main([*sys.argv[2:], *contents_suites])
           if status:

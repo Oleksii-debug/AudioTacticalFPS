@@ -1,0 +1,110 @@
+{
+  "schema": "carr.voice-host-full-acceptance-workflow-extension/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "base_source": "0b99f4e72b7e352757cdeaffecc49e431f0f336e",
+  "base_tree": "1c36b54a23f07baf1db17f738a8fb70a1b97e228",
+  "added_modules": [
+    "tests/audio/test_voice_references.py",
+    "tests/storage/test_voice_reference_backup.py",
+    "tests/audio/test_voice_package_maintenance.py",
+    "tests/ui/test_voice_profiles.py",
+    "tests/e2e/test_voice_profiles_cli.py"
+  ],
+  "source_selectors": {
+    "old": 550,
+    "new": 555,
+    "old_prefix_exact": true
+  },
+  "installed_selectors": {
+    "old_contents": 411,
+    "new_contents": 416,
+    "unchanged_command_prefix": 14,
+    "old_total": 425,
+    "new_total": 430,
+    "old_prefix_exact": true
+  },
+  "v3_contracts": {
+    "platforms": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "source_old_selectors": 29,
+    "source_new_selectors": 34,
+    "installed_old_selectors": 28,
+    "installed_new_selectors": 33,
+    "loopback_unchanged": true
+  },
+  "native": {
+    "step": "Exercise installed native voice-reference consent and package controls",
+    "producer_path": "carr-library/scripts/voice_profiles_native.py",
+    "producer_blob": "02bb6cec713221f2dc372a98310c1c0294d81954",
+    "producer_sha256": "7eaca388582c82298e4b3e3e581a779cff4b19e12750e2cf9ae8bef41f63124b",
+    "report_schema": "carr.voice-profiles-native/1",
+    "proof_schema": "carr.voice-profiles-native-proof/1",
+    "actual_checks": 16,
+    "named_editable_controls": 17,
+    "named_actions": 21,
+    "real_window_and_os_tab_required": true,
+    "raw_failure_markers_refused": true,
+    "nvda": "NOT_RUN",
+    "recording": "NOT_RUN",
+    "playback": "NOT_RUN",
+    "inference": "NOT_RUN",
+    "cloning_quality": "NOT_QUALIFIED"
+  },
+  "files": {
+    "main": {
+      "path": ".github/workflows/carr-windows.yml",
+      "before_blob": "2122f7a0d126e22bd420966968e01c3279476406",
+      "after_blob": "854d3a8516fec95849b98713cb1ab57331be0b30",
+      "sha256": "2e64fd9c4dcf12b7e81488208cbc8e1b6518281be20c9fc748a26f67b99e74e8",
+      "bytes": 214890
+    },
+    "v3": {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "before_blob": "a04d211791b2fb18e5e99cea092daf0df1eb9e2b",
+      "after_blob": "8f743a0138152db54ecda40ba5097b99ef2613e1",
+      "sha256": "e3235a529c1e9da4b93a8e07d4adbb3d7a9f33b798d0d3c724765edb348e058f",
+      "bytes": 15723
+    },
+    "binding": {
+      "path": "carr-library/scripts/current_source_binding.json",
+      "old_main_blob": "2122f7a0d126e22bd420966968e01c3279476406",
+      "new_main_blob": "854d3a8516fec95849b98713cb1ab57331be0b30",
+      "package_recipe_unchanged": "bba3d0cda29b475d51347434d832af9187840547"
+    }
+  },
+  "inverse_hunks": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before": "            'tests/assistant/test_transcription_boundaries.py'\n          )",
+      "after": "            'tests/assistant/test_transcription_boundaries.py',\n            'tests/audio/test_voice_references.py',\n            'tests/storage/test_voice_reference_backup.py',\n            'tests/audio/test_voice_package_maintenance.py',\n            'tests/ui/test_voice_profiles.py',\n            'tests/e2e/test_voice_profiles_cli.py'\n          )"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before": "              'tests/assistant/test_transcription_boundaries.py',\n          ]",
+      "after": "              'tests/assistant/test_transcription_boundaries.py',\n              'tests/audio/test_voice_references.py',\n              'tests/storage/test_voice_reference_backup.py',\n              'tests/audio/test_voice_package_maintenance.py',\n              'tests/ui/test_voice_profiles.py',\n              'tests/e2e/test_voice_profiles_cli.py',\n          ]"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before": "      - name: Exercise actual native citations and destination confirmation\n",
+      "after": "      - name: Exercise installed native voice-reference consent and package controls\n        timeout-minutes: 4\n        run: |\n          & $env:CARR_PYTHON -I -B scripts/voice_profiles_native.py --native 2>&1 | Tee-Object 'ci-results/voice-profiles-native.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          @'\n          import hashlib, json, os, pathlib, subprocess\n          root = pathlib.Path('ci-results')\n          raw = (root / 'voice-profiles-native.txt').read_bytes()\n          assert 0 < len(raw) <= 512 * 1024\n          text = raw.decode('utf-8-sig')\n          lines = text.splitlines()\n          assert not any(line.startswith(('Traceback (most recent call last)', 'FAIL:', 'ERROR:')) for line in lines)\n          starts = [index for index,line in enumerate(lines) if line == '{']\n          assert len(starts) == 1\n          report = json.loads('\\n'.join(lines[starts[0]:]))\n          expected = [\"installed exact source: carr_library.ui.voice_profiles\",\"installed exact source: carr_library.audio.voice_references\",\"canonical desktop opens\",\"voice-profile menu uses the canonical desktop\",\"native voice dialog finishes its background reference list\",\"native notebook exposes both complete workflows\",\"opening has no reference or package side effects\",\"consent and protected-input choices start unasserted\",\"native editable controls and actions have accessible names\",\"unreviewed actions remain disabled\",\"reference name receives native focus\",\"OS injects native Tab\",\"Tab reaches the speaker field\",\"package workflow action receives native focus\",\"readmission remains a separate disabled native action\",\"idle close settles the owned dialog session\"]\n          assert set(report) == {'schema','status','checks','check_count','named_editable_controls','named_actions','installed_package','actual_native_focus','actual_tab_key','nvda','recording','playback','inference','cloning_quality'}\n          assert report['schema'] == 'carr.voice-profiles-native/1' and report['status'] == 'PASS'\n          assert report['checks'] == expected and report['check_count'] == 16\n          assert [line for line in lines[:starts[0]] if line.startswith('PASS: ')] == ['PASS: ' + label for label in expected]\n          assert report['named_editable_controls'] == 17 and report['named_actions'] == 21\n          assert all(report[key] is True for key in ('installed_package','actual_native_focus','actual_tab_key'))\n          assert all(report[key] == 'NOT_RUN' for key in ('nvda','recording','playback','inference'))\n          assert report['cloning_quality'] == 'NOT_QUALIFIED'\n          source = subprocess.check_output(['git','rev-parse','HEAD'], text=True).strip()\n          tree = subprocess.check_output(['git','rev-parse','HEAD^{tree}'], text=True).strip()\n          assert source == os.environ['CARR_EXPECTED_SOURCE_COMMIT']\n          proof = {'schema':'carr.voice-profiles-native-proof/1','status':'PASS',\n              'source_commit':source,'source_tree':tree,'run_id':int(os.environ['GITHUB_RUN_ID']),\n              'run_attempt':int(os.environ['GITHUB_RUN_ATTEMPT']),\n              'producer':{'path':'voice-profiles-native.txt','bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()},\n              'report':report}\n          (root / 'voice-profiles-native-proof.json').write_text(json.dumps(proof,sort_keys=True)+'\\n', encoding='utf-8')\n          print(json.dumps(proof,sort_keys=True))\n          '@ | & $env:CARR_PYTHON -I -B -\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n\n      - name: Exercise actual native citations and destination confirmation\n"
+    },
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "before": "          python scripts/ci_check.py --jobs 3 tests/assistant/test_backup_receipt.py tests/operations/test_resources.py tests/packaging/test_offline_runtime_policy.py tests/e2e/test_source_file.py tests/reader/test_reading_desk.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tools.py tests/assistant/test_transcription_recovery.py tests/assistant/test_transcription_preallocation.py tests/assistant/test_transcription_boundaries.py tests/assistant/test_transcription_cli.py tests/test_transcription_job_binding.py tests/test_transcription_service.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py tests/packaging/test_ci_check.py 2>&1 | tee v3-contract-results/source.txt",
+      "after": "          python scripts/ci_check.py --jobs 3 tests/assistant/test_backup_receipt.py tests/operations/test_resources.py tests/packaging/test_offline_runtime_policy.py tests/e2e/test_source_file.py tests/reader/test_reading_desk.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tools.py tests/assistant/test_transcription_recovery.py tests/assistant/test_transcription_preallocation.py tests/assistant/test_transcription_boundaries.py tests/assistant/test_transcription_cli.py tests/test_transcription_job_binding.py tests/test_transcription_service.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py tests/packaging/test_ci_check.py tests/audio/test_voice_references.py tests/storage/test_voice_reference_backup.py tests/audio/test_voice_package_maintenance.py tests/ui/test_voice_profiles.py tests/e2e/test_voice_profiles_cli.py 2>&1 | tee v3-contract-results/source.txt"
+    },
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "before": "          python -I -B scripts/ci_check.py --installed --jobs 3 tests/assistant/test_backup_receipt.py tests/operations/test_resources.py tests/packaging/test_offline_runtime_policy.py tests/e2e/test_source_file.py tests/reader/test_reading_desk.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tools.py tests/assistant/test_transcription_recovery.py tests/assistant/test_transcription_preallocation.py tests/assistant/test_transcription_boundaries.py tests/assistant/test_transcription_cli.py tests/test_transcription_job_binding.py tests/test_transcription_service.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py 2>&1 | tee v3-contract-results/installed.txt",
+      "after": "          python -I -B scripts/ci_check.py --installed --jobs 3 tests/assistant/test_backup_receipt.py tests/operations/test_resources.py tests/packaging/test_offline_runtime_policy.py tests/e2e/test_source_file.py tests/reader/test_reading_desk.py tests/assistant/test_workflow_templates.py tests/assistant/test_workflow_template_handlers.py tests/assistant/test_transcription_tools.py tests/assistant/test_transcription_recovery.py tests/assistant/test_transcription_preallocation.py tests/assistant/test_transcription_boundaries.py tests/assistant/test_transcription_cli.py tests/test_transcription_job_binding.py tests/test_transcription_service.py tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py tests/ui/test_measured_book_dialog.py tests/ingest/test_large_source_profiles.py tests/storage/test_large_source_backup.py tests/e2e/test_large_import_cli.py tests/e2e/test_large_source_fixture.py tests/ui/test_large_source_import.py tests/ui/test_backup_capacity.py tests/audio/test_voice_references.py tests/storage/test_voice_reference_backup.py tests/audio/test_voice_package_maintenance.py tests/ui/test_voice_profiles.py tests/e2e/test_voice_profiles_cli.py 2>&1 | tee v3-contract-results/installed.txt"
+    }
+  ],
+  "inverse_exact": true,
+  "all_other_steps_conditions_timeouts_bounds_and_old_selectors_unchanged": true,
+  "census_activation": "WAITING_ACTUAL_HOST_COLLECTION_AND_REVIEWED_FINITE_TRANSFORM",
+  "reader_activation": "WAITING_REVIEWED_NEW_MAIN_BINDING_AND_ACTUAL_ARCHIVE",
+  "qualification": "NOT_RUN"
+}
