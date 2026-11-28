@@ -519,3 +519,80 @@ def test_update_target_last_publication_boundary_preserves_other_bytes(managed, 
     else:
         assert not output.exists()
     assert not list(tmp_path.glob('.carr-managed-target-*'))
+
+
+@pytest.mark.parametrize('rewrite_journal', [False, True], ids=['wrapper-only', 'coherent-journal-and-wrapper'])
+def test_fresh_recovery_refuses_replaced_retained_uninstaller(managed, monkeypatch, rewrite_journal):
+    """Writable recovery hashes must not authorize different original program bytes."""
+    d = managed
+    before_anchor = d.anchor.load()
+    d.adapter.failure = 'health'
+    rollback = d.tx._rollback
+
+    def interrupted_rollback(*args):
+        raise RuntimeError('synthetic stopped recovery before restoration')
+
+    monkeypatch.setattr(d.tx, '_rollback', interrupted_rollback)
+    with pytest.raises(RuntimeError, match='stopped recovery before restoration'):
+        d.tx.apply(d.package)
+    monkeypatch.setattr(d.tx, '_rollback', rollback)
+
+    record = json.loads(d.tx.journal.read_bytes())
+    assert record['phase'] == 'activating'
+    assert d.anchor.load() == before_anchor
+    assert maintenance.marker(d.root)['state'] == 'updating'
+    assert (d.root / 'app/version.txt').read_text() == '3.2.0'
+    _, previous, _ = d.tx._paths(record)
+    original_proof = (previous / PROOF_FILE).read_bytes()
+    assert maintenance.inventory(previous / 'app') == d.old_files
+    assert (previous / maintenance.OWNER).read_bytes() == d.old_owner
+    assert (previous / maintenance.MARKER).read_bytes() == d.old_marker
+
+    live_files = maintenance.inventory(d.root / 'app')
+    live_owner = (d.root / maintenance.OWNER).read_bytes()
+    live_marker = (d.root / maintenance.MARKER).read_bytes()
+    live_wrapper = d.registration.snapshot(d.root)
+    live_uninstall = {name: (d.root / name).read_bytes() for name in UNINSTALL_FILES}
+    wrapper_file = previous / 'wrapper/wrapper.json'
+    wrapper = json.loads(wrapper_file.read_bytes())
+    foreign = b'Untrusted local recovery replacement; this fixture is not executable.'
+    retained = previous / 'wrapper/unins000.exe'
+    retained.write_bytes(foreign)
+    wrapper['files']['unins000.exe'] = {'bytes': len(foreign), 'sha256': sha256(foreign).hexdigest()}
+    replacement_wrapper = json_bytes(wrapper)
+    atomic_write(wrapper_file, replacement_wrapper)
+    if rewrite_journal:
+        record['wrapper_sha256'] = sha256(replacement_wrapper).hexdigest()
+        atomic_write(d.tx.journal, json_bytes(record))
+
+    assert (previous / PROOF_FILE).read_bytes() == original_proof
+    assert d.anchor.load() == before_anchor
+    fresh_adapter = FixtureSetupAdapter(d.root, d.registration, d.prepared / 'payload')
+    fresh = ManagedUpdateTransaction(d.app, d.root, d.tx.work, d.tx.policy, d.anchor, fresh_adapter,
+                                    idle_lease=idle, clock=d.tx.clock)
+    refusal = None
+    outcome = None
+    try:
+        outcome = fresh.recover()
+    except TrustError as error:
+        refusal = str(error)
+    observed = {name: (d.root / name).read_bytes() for name in UNINSTALL_FILES}
+    print(json.dumps({
+        'coherent_local_replacement': rewrite_journal,
+        'outcome': outcome,
+        'refusal': refusal,
+        'protected_anchor_unchanged': d.anchor.load() == before_anchor,
+        'foreign_uninstaller_published': observed['unins000.exe'] == foreign,
+        'live_uninstaller_sha256': sha256(observed['unins000.exe']).hexdigest(),
+        'expected_live_uninstaller_sha256': sha256(live_uninstall['unins000.exe']).hexdigest(),
+    }, sort_keys=True))
+    assert observed == live_uninstall, 'Recovery wrote untrusted retained wrapper bytes before refusing them.'
+    assert refusal is not None, 'A fresh recovery accepted coherently replaced local authority records.'
+    assert maintenance.inventory(d.root / 'app') == live_files
+    assert (d.root / maintenance.OWNER).read_bytes() == live_owner
+    assert (d.root / maintenance.MARKER).read_bytes() == live_marker
+    assert d.registration.snapshot(d.root) == live_wrapper
+    assert d.anchor.load() == before_anchor
+    assert (previous / PROOF_FILE).read_bytes() == original_proof
+    assert retained.read_bytes() == foreign
+    assert d.app.search(d.workspace, 'Ukrainian')[0].quote == 'Ukrainian'
