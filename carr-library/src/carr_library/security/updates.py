@@ -187,7 +187,7 @@ def _metadata_cache(root):
 
 
 def _download_stamp(info):
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_nlink
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_nlink
 
 
 def _partial_unchanged(resume, stream=None):

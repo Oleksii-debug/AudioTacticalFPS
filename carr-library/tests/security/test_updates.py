@@ -220,25 +220,47 @@ def test_fresh_python_process_resumes_real_prefix_with_same_independent_root(rep
     bootstrap = tmp_path / 'independent-root.json'
     bootstrap.write_bytes(repository.bootstrap)
     origin = Path(carr_library.__file__).resolve()
-    environment = os.environ.copy()
-    environment['PYTHONPATH'] = str(origin.parent.parent)
-    environment['PYTHONDONTWRITEBYTECODE'] = '1'
+    client_origin = Path(sys.modules[LocalRepositoryClient.__module__].__file__).resolve()
     code = """
 from hashlib import sha256
-import json, os, pathlib, sys
+import importlib.util
+import json, os, pathlib, socket, sys
+repository, cache, bootstrap, digest, origin, client_origin = sys.argv[1:]
+assert sys.flags.isolated and sys.dont_write_bytecode
+def offline_network(*args, **kwargs):
+    raise AssertionError('The offline resume child must not access a network.')
+def checked_network(event, args):
+    if event in ('socket.getaddrinfo', 'socket.connect', 'socket.bind', 'socket.sendto',
+                 'socket.sendmsg', 'socket.gethostbyname', 'socket.gethostbyaddr',
+                 'socket.getnameinfo'):
+        offline_network()
+sys.addaudithook(checked_network)
+socket.socket.connect = offline_network
+socket.socket.connect_ex = offline_network
+socket.create_connection = offline_network
+socket.getaddrinfo = offline_network
+# Bind only the exact package already imported by the parent, including when
+# the selected test process is using a genuinely installed package.
+package_file = pathlib.Path(origin).resolve(strict=True)
+package_spec = importlib.util.spec_from_file_location('carr_library', package_file,
+    submodule_search_locations=[str(package_file.parent)])
+package = importlib.util.module_from_spec(package_spec)
+sys.modules['carr_library'] = package
+package_spec.loader.exec_module(package)
 import carr_library
 from carr_library.security.updates import LocalRepositoryClient, UpdatePolicy
-repository, cache, bootstrap, digest, origin = sys.argv[1:]
 assert pathlib.Path(carr_library.__file__).resolve() == pathlib.Path(origin)
+assert pathlib.Path(sys.modules[LocalRepositoryClient.__module__].__file__).resolve() == pathlib.Path(client_origin)
 raw = pathlib.Path(bootstrap).read_bytes()
 policy = UpdatePolicy('carr-test', 'stable', raw, sha256(raw).hexdigest(), 1,
                       max_package_bytes=1024**2, max_unpacked_bytes=2*1024**2, max_files=100)
 package = LocalRepositoryClient(cache, policy).download(repository, 'release.zip', reviewed_sha256=digest)
 print(json.dumps({'pid': os.getpid(), 'path': str(package.path), 'sha256': sha256(package.path.read_bytes()).hexdigest()}))
 """
-    completed = subprocess.run([sys.executable, '-B', '-c', code, str(repository.root), str(client.cache),
-                                str(bootstrap), review.sha256, str(origin)],
-                               env=environment, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+    completed = subprocess.run([sys.executable, '-I', '-B', '-X', 'utf8', '-c', code,
+                                str(repository.root), str(client.cache), str(bootstrap),
+                                review.sha256, str(origin), str(client_origin)],
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                timeout=20, check=True, text=True, encoding='utf-8')
     receipt = json.loads(completed.stdout)
     assert receipt['pid'] != os.getpid()
