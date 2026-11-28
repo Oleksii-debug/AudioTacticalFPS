@@ -1,7 +1,7 @@
 {
   "schema": "carr.complete-observed-qualified-functions/1",
   "status": "COLLECTED_NOT_EXECUTED",
-  "subject_source": "83bb6142588a7d4afcf0a8000800566c1d0b7d9b",
+  "subject_source": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
   "qualified_functions": {
     "bootstrap.semantic_compat.test_probe.ProbeTests": {
       "test_bad_vector": 1,
@@ -1725,11 +1725,28 @@
       "test_snapshot_flush_is_compatible_with_windows": 1
     },
     "tests.audio.test_windows_process": {
+      "test_ci_private_launcher_uses_selected_cleanup_after_constructor_refusal": 1,
       "test_concurrent_launcher_keeps_unrelated_process_outside_owned_proxy": 1,
+      "test_constructor_abort_before_process_creation_retains_only_the_uncertain_job_close": 1,
+      "test_constructor_abort_defers_original_interrupt_until_same_family_settles": 2,
+      "test_constructor_abort_refuses_unwitnessed_preclosed_handle_before_native_use": 1,
+      "test_constructor_abort_retains_creation_owned_suspended_leader_after_assignment_refusal": 1,
+      "test_constructor_abort_retains_job_handles_and_scopes_until_same_owner_retry": 4,
+      "test_constructor_cleanup_import_refuses_before_any_native_owner": 1,
       "test_job_uses_kill_on_close_without_breakaway_and_closes_on_configuration_failure": 2,
       "test_launch_failure_closes_only_exact_owned_handles": 4,
       "test_native_concurrent_unrelated_process_survives_owned_cancellation": 1,
+      "test_native_constructor_failure_retains_descendant_and_scopes_until_confirmed_abort": 1,
       "test_owned_launch_assigns_before_resume_without_changing_native_globals": 1,
+      "test_owned_member_access_denied_termination_does_not_replace_handle_wait": 1,
+      "test_owned_member_concurrent_cleanup_refuses_without_touching_retained_state": 1,
+      "test_owned_member_failure_retains_original_identity_for_same_owner_retry": 4,
+      "test_owned_member_inventory_enforces_complete_bounded_identity_reads": 6,
+      "test_owned_member_open_refusal_requires_fresh_exact_job_disappearance": 3,
+      "test_owned_member_retained_handle_cap_refuses_without_dropping_owners": 1,
+      "test_owned_member_settlement_never_terminates_a_foreign_reused_pid": 1,
+      "test_owned_member_settlement_rechecks_children_admitted_during_parent_stop": 1,
+      "test_owned_member_settlement_waits_for_original_handles_after_accounting_zero": 1,
       "test_stream_thread_start_failure_stops_actual_worker": 2,
       "test_windows_cancellation_stops_descendant_after_its_helper_exits": 2,
       "test_windows_stop_closes_owned_job_even_after_helper_exit": 2
