@@ -212,7 +212,7 @@ jobs:
           tree = git('rev-parse', 'HEAD^{tree}').decode('ascii').strip()
           assert re.fullmatch(r'[0-9a-f]{40}', tree)
           assert not git('diff', '--name-only', 'HEAD', '--', ':/').strip()
-          assert git('rev-parse', 'HEAD:.github/workflows/carr-windows.yml').decode('ascii').strip() == '2122f7a0d126e22bd420966968e01c3279476406'
+          assert git('rev-parse', 'HEAD:.github/workflows/carr-windows.yml').decode('ascii').strip() == '854d3a8516fec95849b98713cb1ab57331be0b30'
           assert git('rev-parse', 'HEAD:carr-library/packaging/source_wheel.py').decode('ascii').strip() == 'bba3d0cda29b475d51347434d832af9187840547'
           
           def file_hash(path, git_blob=None):
@@ -282,7 +282,7 @@ jobs:
               'binding_script_sha256': file_hash(Path(__file__)),
               'module_origins': origins, 'tracked_source': checkout, 'installed_package_files': installed,
               'required_runtime_files': len(required),
-              'main_workflow_git_blob': '2122f7a0d126e22bd420966968e01c3279476406',
+              'main_workflow_git_blob': '854d3a8516fec95849b98713cb1ab57331be0b30',
               'package_recipe_git_blob': 'bba3d0cda29b475d51347434d832af9187840547',
           }
           results = project / 'ci-results'

@@ -1,0 +1,67 @@
+{
+  "schema": "carr-canonical-native-main-pin-repair/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_ONLY_NOT_EXECUTED",
+  "base": {
+    "commit": "2f11edbd5501980647fcb934d792938da621a98c",
+    "tree": "a6f7b35bec3a5f72c531fc674e53fe7aa196b2f8"
+  },
+  "finding": {
+    "kind": "STATIC_SOURCE_BINDING_MISMATCH",
+    "workflow": ".github/workflows/carr-canonical-native.yml",
+    "old_main_blob": "2122f7a0d126e22bd420966968e01c3279476406",
+    "current_main_blob": "854d3a8516fec95849b98713cb1ab57331be0b30",
+    "affected_jobs": "The four unchanged canonical-native matrix lanes use the same generated before/after binder.",
+    "failure_condition": "The binder's exact Git assertion compares current main854d3a to old2122 and therefore refuses this source before feature execution.",
+    "actual_runtime_failure_claimed": false,
+    "observed_run": null
+  },
+  "change": {
+    "path": ".github/workflows/carr-canonical-native.yml",
+    "before_blob": "72510f8b15c2ee2b216684587e55982cb5b4bac2",
+    "before_sha256": "c77a2ef70df9f4567f2834dbd31aec9a57e6bdc33f212201b079caa3629ed5e1",
+    "after_sha256": "cf3d5ba565d64617b5f29bf3bf97d767ad88e8ef87a7a3a73c991d90dd55bb4b",
+    "utf8_bytes": 25181,
+    "substitutions": 2,
+    "full_inverse_exact": true,
+    "locations": [
+      "Exact HEAD:.github/workflows/carr-windows.yml Git assertion",
+      "main_workflow_git_blob in the retained before/after identity"
+    ],
+    "before_value": "2122f7a0d126e22bd420966968e01c3279476406",
+    "after_value": "854d3a8516fec95849b98713cb1ab57331be0b30"
+  },
+  "preservation": {
+    "all_other_workflow_bytes": "EXACT",
+    "matrix_lanes": 4,
+    "timeout_minutes": 60,
+    "fail_fast": false,
+    "cancel_in_progress": false,
+    "full_git_and_installed_package_binding": true,
+    "retained_script_hash_and_before_after_identity_equality": true,
+    "main_workflow_unchanged": "854d3a8516fec95849b98713cb1ab57331be0b30",
+    "source_binding_config_unchanged": "6c7ea56dd5b8728d7bd0edffe78501531d4cee62",
+    "source_wheel_recipe_unchanged": "bba3d0cda29b475d51347434d832af9187840547",
+    "application_tests_oracles_changed": false
+  },
+  "inverse": {
+    "operation": "Replace the two occurrences of after_value with before_value; all bytes must equal before_sha256.",
+    "before_value": "2122f7a0d126e22bd420966968e01c3279476406",
+    "after_value": "854d3a8516fec95849b98713cb1ab57331be0b30",
+    "occurrences": 2
+  },
+  "scope": {
+    "workflow_modifications": 1,
+    "evidence_additions": 1,
+    "deletions": 0,
+    "ref_changes": 0,
+    "run_changes": 0
+  },
+  "limits": {
+    "syntax_execution": "NOT_RUN",
+    "workflow_runtime": "NOT_RUN",
+    "actual_host_collection": "PENDING",
+    "full_cohort_runtime": "NOT_QUALIFIED",
+    "no_historical_pass_transfer": true
+  }
+}
