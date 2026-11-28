@@ -178,14 +178,10 @@ def test_denied_shared_memory_admission_does_not_launch_or_copy_dictionary(tmp_p
 def test_actual_pathological_affix_is_bounded_and_owned_child_reaped(tmp_path, monkeypatch, cancel):
     from carr_library.audio import capture_process as runner
     selected = dictionary(tmp_path, aff='SET UTF-8\nSFX X Y 1\nSFX X 0 s (a+)+\n', words=['a/X'])
-    # run_process owns the real platform launcher directly. Observing the
-    # separate start_owned_process API would never see this worker or arm stop.
-    if os.name == 'nt':
-        from carr_library.audio import windows_job as owner
-        launch_name = 'JobProcess'
-    else:
-        owner, launch_name = runner.subprocess, 'Popen'
-    actual, children, stopped = getattr(owner, launch_name), [], Event()
+    # The compatibility entrypoint delegates to this current owner on both
+    # platforms. Observe its actual launcher before arming cancellation.
+    from carr_library.audio import recording_process as owner
+    actual, children, stopped = owner._start_process, [], Event()
     timer = Timer(.25, stopped.set)
 
     def started(*arguments, **options):
@@ -198,7 +194,7 @@ def test_actual_pathological_affix_is_bounded_and_owned_child_reaped(tmp_path, m
             timer.start()
         return process
 
-    monkeypatch.setattr(owner, launch_name, started)
+    monkeypatch.setattr(owner, '_start_process', started)
     try:
         # Cancellation gets a finite cold-start allowance; the independent
         # actual timeout case retains its original 0.6-second worker budget.

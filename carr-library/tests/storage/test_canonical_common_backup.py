@@ -115,7 +115,9 @@ def test_exact_canonical_formats_restore_reading_and_pending_without_activating_
     if family == 'common':
         preferences = load_preferences(restored)
         assert preferences.volume == .27 and preferences.background
-        assert preferences.muted and preferences.voice_id == ''
+        # Preserve the explicit archived choice without admitting a voice.
+        assert preferences.muted is False
+        assert preferences.voice_id == preferences.voice_language == preferences.voice_fingerprint == ''
         assert (restored / 'progress-preferences.json').read_bytes() == payloads['progress-preferences.json']
     source.unlink()
     if pending:

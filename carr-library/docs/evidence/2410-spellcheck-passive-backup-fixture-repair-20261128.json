@@ -1,0 +1,268 @@
+{
+  "schema": "carr.2410-spelling-passive-backup-fixture-repair/1",
+  "status": "SOURCE_REVIEWED_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "3ad54b63b69312e6ec584b0d4fe95fa72bb1dbbd",
+    "tree": "11518b7321ec8e2b49a2533806b7257f95545502",
+    "tracked_leaf_files": 2195
+  },
+  "observed_failure": {
+    "source_commit": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
+    "source_tree": "da77d93a5ba99bb0e46eb942896082c6f13d9174",
+    "run_id": 46160204571,
+    "job_id": 141025625053,
+    "run_attempt": 1,
+    "conclusion": "failure",
+    "job_completed_at": "2026-11-28T18:17:38Z",
+    "decoded_log": {
+      "characters": 6065957,
+      "utf8_bytes": 6065969,
+      "sha256": "88a7f14493aabaa7c514c6804cb70706caf161d4f02fa5f199a85f989a31a550"
+    },
+    "artifacts": [
+      {
+        "id": 15275321638,
+        "node_id": "MDg6QXJ0aWZhY3QxNTI3NTMyMTYzOA==",
+        "name": "carr-canonical-source-runtime-2410279de7b1fe8f6c06acc4a6d6343a3d044591-1",
+        "size_in_bytes": 585965,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15275321638",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15275321638/zip",
+        "expired": false,
+        "digest": "sha256:8cb84f5d060dced1dcc6a280e7201cbca1bbac5ab8351a1ab3612462a2f67f0a",
+        "created_at": "2026-11-28T18:17:31Z",
+        "updated_at": "2026-11-28T18:17:31Z",
+        "expires_at": "2026-12-05T18:17:29Z",
+        "workflow_run": {
+          "id": 46160204571,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/canonical-source-runtime-2410-20261128-d3a",
+          "head_sha": "2410279de7b1fe8f6c06acc4a6d6343a3d044591"
+        }
+      }
+    ],
+    "archive_inspection": "NOT_PERFORMED; artifact identity is API metadata only.",
+    "scope": "These five observed failures and their three complete module Counters were independently reconciled. This document does not claim a complete partition or repair of the broader run's failures.",
+    "exact_failure_lines": [
+      "2026-11-28T18:13:20.6748238Z FAILED tests/spelling/test_spellcheck.py::test_actual_pathological_affix_is_bounded_and_owned_child_reaped[False] - assert (0 == 1)",
+      "2026-11-28T18:13:20.6749545Z FAILED tests/spelling/test_spellcheck.py::test_actual_pathological_affix_is_bounded_and_owned_child_reaped[True] - ValueError: Spelling review could not finish within its worker limits. Check the dictionary or review a smaller passage. Audio worker exceeded its time allowance; completed chunks remain reusable.",
+      "2026-11-28T18:14:39.4973579Z FAILED tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[no-pending-common] - AssertionError: assert (False)",
+      "2026-11-28T18:14:39.4976076Z FAILED tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[resumable-pending-common] - AssertionError: assert (False)",
+      "2026-11-28T18:15:27.9950453Z FAILED tests/storage/test_scan_pages_backup.py::test_declared_scan_summary_is_revalidated_against_hashed_batch_records - AssertionError: Regex pattern did not match."
+    ],
+    "exact_module_receipt_lines": [
+      "2026-11-28T18:13:20.6845380Z FAIL: tests/spelling/test_spellcheck.py: junit_passed=36, failed=2, skipped=0, pytest_exit=1",
+      "2026-11-28T18:14:39.5515702Z FAIL: tests/storage/test_canonical_common_backup.py: junit_passed=35, failed=2, skipped=0, pytest_exit=1",
+      "2026-11-28T18:15:28.0063690Z FAIL: tests/storage/test_scan_pages_backup.py: junit_passed=5, failed=1, skipped=0, pytest_exit=1"
+    ],
+    "selected_module_totals": {
+      "cases": 81,
+      "passed": 76,
+      "failed": 5,
+      "skipped": 0,
+      "function_identities": 36
+    }
+  },
+  "source_bindings": [
+    {
+      "path": "carr-library/src/carr_library/reader/spellcheck.py",
+      "actual2410": "acbf7fd69c4ca2ba0e63b48bf774607d92338f6a",
+      "current3ad": "acbf7fd69c4ca2ba0e63b48bf774607d92338f6a",
+      "same": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "actual2410": "6b010742dec50f801b1f37b86c5425d8e88d01b0",
+      "current3ad": "6b010742dec50f801b1f37b86c5425d8e88d01b0",
+      "same": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording_process.py",
+      "actual2410": "356ec9ba8362173e11a04647329c0386ced49ad9",
+      "current3ad": "356ec9ba8362173e11a04647329c0386ced49ad9",
+      "same": true
+    },
+    {
+      "path": "carr-library/src/carr_library/progress.py",
+      "actual2410": "06f12017a7f7c75f5e85483e3d2bb39c2b3868f5",
+      "current3ad": "06f12017a7f7c75f5e85483e3d2bb39c2b3868f5",
+      "same": true
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "actual2410": "03c87bf27d517f95569451b59e75290dcedffcb1",
+      "current3ad": "03c87bf27d517f95569451b59e75290dcedffcb1",
+      "same": true
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_legacy_state.py",
+      "actual2410": "628d69707b1feeeacded9d673f06b8cc84586bf1",
+      "current3ad": "628d69707b1feeeacded9d673f06b8cc84586bf1",
+      "same": true
+    }
+  ],
+  "diagnosis_and_repair": [
+    {
+      "path": "carr-library/tests/spelling/test_spellcheck.py",
+      "observed_cases": 2,
+      "observed": "The non-cancellation case observed zero children. In the cancellation case the same uncalled spy never armed the timer, and the actual spelling worker reached its time allowance.",
+      "source_reason": "reader.spellcheck imports capture_process.run_process; that compatibility name directly re-exports recording_process.run_process. The current implementation invokes recording_process._start_process. The old Windows spy watched the separate windows_job.JobProcess API.",
+      "repair": "Observe recording_process._start_process on both platforms; retain the real launcher, child list, cancellation callback and all existing exit/lease assertions.",
+      "preserved": "Both parameter variants; actual worker; 0.6/5-second limits; 0.25-second cancellation timer; exact one child; child exited before return; cancellation event; empty broker leases; finally timer and process cleanup."
+    },
+    {
+      "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+      "observed_cases": 2,
+      "observed": "The archived canonical preferences explicitly contain muted=false, and the restored passive ProgressPreferences has muted=False and no voice identity. The test expected True.",
+      "source_reason": "progress.decode_preferences preserves the stored boolean and deliberately does not admit a voice from this passive canonical envelope. The same module's existing explicit-choice mapping tests already exercise this contract.",
+      "repair": "Require the exact stored False value, and require all three voice identity fields to remain empty.",
+      "preserved": "Exact archive/restored bytes; reader and pending state; foreign namespace passivity; volume/background settings; resumed import and second backup/restore; all original parameter identities."
+    },
+    {
+      "path": "carr-library/tests/storage/test_scan_pages_backup.py",
+      "observed_cases": 1,
+      "observed": "Setting has_continuation=false while retaining a non-null next_batch_id is rejected by the closed scan-summary schema with 'Invalid saved scan-page backup summary.'",
+      "source_reason": "The intended later predicate compares the internally valid manifest summary against the independently hashed saved batch records. The old tampering did not reach that predicate.",
+      "repair": "Set both has_continuation=False and next_batch_id=None in the forged manifest summary, leaving the saved batch records and their hashes untouched.",
+      "preserved": "The exact ValueError and 'summary differs' assertion; resealed manifest checksum; the independent hashed-record comparison; every other test body."
+    }
+  ],
+  "changes": [
+    {
+      "path": "carr-library/tests/spelling/test_spellcheck.py",
+      "module": "tests.spelling.test_spellcheck",
+      "before_blob": "d89668f669cd23a6f807283d5ade87ce009662d3",
+      "after_blob": "8ed09f73c4a915d830fb553694e891f27b62696a",
+      "before": {
+        "bytes": 17265,
+        "sha256": "9b5b3fc7af9234c01e890a2f41b60f93cf9942d55deb2d9157f4a25b04b8fad4"
+      },
+      "after": {
+        "bytes": 17134,
+        "sha256": "1b5e67712f4201df88c72ec639704af2633fb7e44de47db664d734a7718383f7"
+      },
+      "retained_observed_case_count": 38,
+      "retained_function_identities": 19,
+      "prior_actual_function_counter": {
+        "test_actual_lookup_affixes_unicode_offsets_and_source_preserving_apply_undo": 1,
+        "test_selected_scope_maps_only_the_reviewed_word_and_retains_dictionary_encoding": 1,
+        "test_issue_limit_reports_partial_coverage_instead_of_claiming_clean_text": 1,
+        "test_dictionary_wordchars_include_prefix_digits_without_reviewing_bare_numbers": 1,
+        "test_stale_review_cannot_change_the_reading_copy": 4,
+        "test_actual_dictionary_change_after_worker_invalidates_its_result": 2,
+        "test_saved_review_rejects_changed_pair_before_apply": 1,
+        "test_invalid_dictionary_or_scope_is_rejected_without_altering_input": 7,
+        "test_oversized_pair_fails_before_child_launch": 1,
+        "test_denied_shared_memory_admission_does_not_launch_or_copy_dictionary": 1,
+        "test_actual_pathological_affix_is_bounded_and_owned_child_reaped": 2,
+        "test_actual_abrupt_child_exit_returns_no_review_and_releases_admission": 1,
+        "test_actual_reply_is_bound_to_text_dictionary_and_reviewed_code": 4,
+        "test_uncertain_native_cleanup_retains_the_actual_reservation_and_staged_pair": 1,
+        "test_linked_dictionary_is_refused_before_worker_start": 1,
+        "test_optional_backend_must_be_present_and_exact_code_only_version": 2,
+        "test_checked_source_loader_ignores_timestamp_valid_unreviewed_bytecode": 1,
+        "test_worker_compiles_exact_captured_source_even_if_path_changes": 1,
+        "test_invalid_timeout_never_creates_a_worker": 5
+      },
+      "declarations_and_parameter_lists_preserved": true,
+      "exact_inverse_hunks": [
+        {
+          "before": "    # run_process owns the real platform launcher directly. Observing the\n    # separate start_owned_process API would never see this worker or arm stop.\n    if os.name == 'nt':\n        from carr_library.audio import windows_job as owner\n        launch_name = 'JobProcess'\n    else:\n        owner, launch_name = runner.subprocess, 'Popen'\n    actual, children, stopped = getattr(owner, launch_name), [], Event()\n",
+          "after": "    # The compatibility entrypoint delegates to this current owner on both\n    # platforms. Observe its actual launcher before arming cancellation.\n    from carr_library.audio import recording_process as owner\n    actual, children, stopped = owner._start_process, [], Event()\n"
+        },
+        {
+          "before": "    monkeypatch.setattr(owner, launch_name, started)\n",
+          "after": "    monkeypatch.setattr(owner, '_start_process', started)\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+      "module": "tests.storage.test_canonical_common_backup",
+      "before_blob": "0c9fe584b8a534f32bf4ffd46e623d8e65f25278",
+      "after_blob": "e2420920571f711c14808ee365ff99e0e52679b0",
+      "before": {
+        "bytes": 16269,
+        "sha256": "19cb5c3de1be3d9a0b75d35a43f2e9d630605836fa5fd1ca57be100f81ca16e0"
+      },
+      "after": {
+        "bytes": 16427,
+        "sha256": "cc16eb3b6a8df994b55840d9739af33269091f60ce904970560dca384a43fbf4"
+      },
+      "retained_observed_case_count": 37,
+      "retained_function_identities": 11,
+      "prior_actual_function_counter": {
+        "test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state": 4,
+        "test_empty_common_v4_inventory_is_a_valid_checked_snapshot": 1,
+        "test_common_v4_keeps_nested_session_and_current_reading_history_bound_to_database": 2,
+        "test_current_reader_bindings_remain_mandatory_inside_canonical_envelopes": 2,
+        "test_common_manifest_cannot_mix_authorities_or_hide_foreign_names": 7,
+        "test_declared_foreign_bytes_are_still_hash_checked": 2,
+        "test_restore_budget_counts_both_live_readers_and_exact_original_archive": 2,
+        "test_same_size_source_mutation_after_archive_copy_is_not_hidden_by_timestamps": 1,
+        "test_cancellation_after_historical_payload_copy_keeps_source_and_destination_absent": 1,
+        "test_distinct_canonical_progress_schema_is_exact_and_bounded": 11,
+        "test_canonical_progress_mapping_preserves_choices_without_admitting_voice": 4
+      },
+      "declarations_and_parameter_lists_preserved": true,
+      "exact_inverse_hunks": [
+        {
+          "before": "        assert preferences.muted and preferences.voice_id == ''\n",
+          "after": "        # Preserve the explicit archived choice without admitting a voice.\n        assert preferences.muted is False\n        assert preferences.voice_id == preferences.voice_language == preferences.voice_fingerprint == ''\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_scan_pages_backup.py",
+      "module": "tests.storage.test_scan_pages_backup",
+      "before_blob": "82b39f0fbfa2702f475715f2b3e95f847ad4635c",
+      "after_blob": "e00deb82f8b74801278e2d724ee2f00ff71401c6",
+      "before": {
+        "bytes": 6907,
+        "sha256": "70eaf48b3916be851db39b984ac78a60cecd282fc6381a21dd3deaa7ecc3ac55"
+      },
+      "after": {
+        "bytes": 7121,
+        "sha256": "2de3e67b8f6b87e33afa6a52876dcf1de12ff279253b516c7c15130deb0baf1e"
+      },
+      "retained_observed_case_count": 6,
+      "retained_function_identities": 6,
+      "prior_actual_function_counter": {
+        "test_restore_rebackup_preserves_saved_inputs_but_never_reactivates_external_cursor": 1,
+        "test_orphan_successor_from_interrupted_parent_link_is_backed_up_and_recovered": 1,
+        "test_backup_refuses_a_live_real_scan_page_lock": 1,
+        "test_complete_backup_refuses_missing_linked_successor": 1,
+        "test_declared_scan_summary_is_revalidated_against_hashed_batch_records": 1,
+        "test_cancelled_scan_backup_publishes_no_archive_and_preserves_plan": 1
+      },
+      "declarations_and_parameter_lists_preserved": true,
+      "exact_inverse_hunks": [
+        {
+          "before": "    metadata['pending']['scan_pages'][0]['has_continuation'] = False\n",
+          "after": "    # Keep the forged summary internally valid so the independent hashed\n    # batch comparison, rather than the enclosing schema check, rejects it.\n    metadata['pending']['scan_pages'][0]['has_continuation'] = False\n    metadata['pending']['scan_pages'][0]['next_batch_id'] = None\n"
+        }
+      ]
+    }
+  ],
+  "preservation": {
+    "application_source_changes": 0,
+    "workflow_changes": 0,
+    "oracle_changes": 0,
+    "collection_plan_changes": 0,
+    "new_or_removed_test_functions": 0,
+    "new_or_removed_parameter_cases": 0,
+    "all_other_base_paths_retained_byte_for_byte": true,
+    "changed_test_files": 3,
+    "new_provenance_files": 1,
+    "expected_resulting_leaf_files": 2196,
+    "verification": "Each exact inverse hunk reconstructs the complete original test file; function signatures/decorators are unchanged. Prior actual CASE_START Counters match the retained historical complete module maps.",
+    "runtime_acceptance": "NOT_RUN",
+    "qualification": "The component requires fresh execution at the composed successor. No prior runtime PASS or failure cause is transferred to a new head."
+  },
+  "review": {
+    "author_source_review": "COMPLETE",
+    "independent_peer_review": "PENDING",
+    "refs_or_ci_runs_modified": false
+  }
+}
