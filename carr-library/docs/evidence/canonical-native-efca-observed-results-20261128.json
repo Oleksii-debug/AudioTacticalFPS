@@ -1,0 +1,2262 @@
+{
+  "schema": "carr.canonical-native-observed-results/1",
+  "status": "FAIL_BEFORE_NATIVE_FEATURE_GATES",
+  "date": "2026-11-28",
+  "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+  "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+  "scope": "Actual four-lane canonical-native run only. Full integrated main, other auxiliary workflows and any repaired successor require their own observations.",
+  "run": {
+    "id": 46156904691,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904691",
+    "attempt": 1,
+    "event": "pull_request",
+    "workflow_path": ".github/workflows/carr-canonical-native.yml",
+    "workflow_id": 433793508,
+    "head_branch": "carr/v3-final-fixture-424cc-20261128-d3a",
+    "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-11-28T14:52:40Z",
+    "run_started_at": "2026-11-28T14:52:40Z",
+    "updated_at": "2026-11-28T15:23:38Z"
+  },
+  "summary": {
+    "completed_lanes": 4,
+    "failed_lanes": 4,
+    "passed_lanes": 0,
+    "failed_step": 12,
+    "failed_step_name": "Check the installed application through its self-test entrypoint",
+    "application_native_feature_checks_observed": 0,
+    "selected_feature_steps_skipped": 13,
+    "before_binding_receipts": 4,
+    "after_binding_receipts": 0,
+    "uploaded_artifacts": 4,
+    "artifact_archives_independently_read": 0
+  },
+  "observation": {
+    "actual_exception": "UnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value",
+    "actual_location": {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "function": "_entry",
+      "line": 186,
+      "git_blob": "44e81372a8d0805a6221f2cb546a721ffe0472ba"
+    },
+    "actual_input": "imports.sqlite during the installed self-test backup",
+    "source_inference": "The branch-local import makes file_identity a local name throughout _entry; its ordinary-file path reaches the unchanged verified_reader call before that local import executes. The module already imports the same helper globally.",
+    "inference_limit": "These four native logs directly observe _entry only. The adjacent _copy failure is independently observed in the large-source workflow and is documented by the repair component; it is not inferred as an executed native step here."
+  },
+  "source_bindings": [
+    {
+      "path": ".github/workflows/carr-canonical-native.yml",
+      "blob": "72510f8b15c2ee2b216684587e55982cb5b4bac2",
+      "sha256": "c77a2ef70df9f4567f2834dbd31aec9a57e6bdc33f212201b079caa3629ed5e1",
+      "bytes": 25181
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "blob": "44e81372a8d0805a6221f2cb546a721ffe0472ba",
+      "sha256": "69d9c7f7efb9686e3f3ae34398614d4463379daa0876c48071c0237854196c80",
+      "bytes": 73274
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "blob": "91ab4da9130032745e5f51a7134b2e0986247a7c",
+      "sha256": "fc70031f603c82146940235e646ff8834848c5276daddf881b080111ceba37a8",
+      "bytes": 22259
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "950f5a9ed9082eee456d539ea4f5904ca4d3ff54",
+      "sha256": "0287e9a0c5b3ef572e2d332960dfe1377bf8d746a04b5d6ad4ccc0fb11942e06",
+      "bytes": 82548
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "blob": "1e39cc1e482227ef72c89b499c34d4d9addcea5d",
+      "sha256": "e9f04a92be8aa71b0398aef18683def1fc7c8910075b9a6fd964c5a9b8c43530",
+      "bytes": 89871
+    },
+    {
+      "path": "carr-library/packaging/windows-integrated-cp311.lock",
+      "blob": "d2ced1652d80b33680a7247ca1afa47fd271d8f4",
+      "sha256": "12d587307f4ca4ebfadc881726ee9f0710b2f58af797fdebd5d4a732cc803edd",
+      "bytes": 97564
+    },
+    {
+      "path": "carr-library/packaging/source_wheel.py",
+      "blob": "bba3d0cda29b475d51347434d832af9187840547",
+      "sha256": "fbac5259cba4dc89269d114482f2f0af8ae464ecac84e2505860263f64375d85",
+      "bytes": 15068
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "blob": "fbd760b50129533fc3a42e9a0ad88d34c662c68c",
+      "sha256": "c0c05f0eddb51964c9346b1eaa8457f684c1350ac5a1f5c18f314d6a5058fbc4",
+      "bytes": 3998
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spellcheck_backend.json",
+      "blob": "f02de9d16fd8210a644ff383543081f63fb2a2c4",
+      "sha256": "6f5020e040603f8f29fc83c99c8d121b9ef80b1f855bc72904317c820809462b",
+      "bytes": 3021
+    },
+    {
+      "path": "carr-library/scripts/repack_spellcheck.py",
+      "blob": "bef41d77b934540e37ad64624f69279d15a3c802",
+      "sha256": "e4ec44a833022e669a5e00500db61fe5b87f2d9b83d04e6b3ce7c1a129fbc59d",
+      "bytes": 4525
+    },
+    {
+      "path": "carr-library/packaging/spellcheck.lock",
+      "blob": "bfb377fc44e6b10a0645e0ed5c414431fa687d93",
+      "sha256": "48298b3334d9c85f80a7ac1432825d8f493cb6f696d658ee9697dd472106e6da",
+      "bytes": 202
+    },
+    {
+      "path": "carr-library/packaging/audio-runtime/source-lock.json",
+      "blob": "53ab236497ca4644713a86714317198853ac9e17",
+      "sha256": "34992db6bd04f54e83a1ee3faa03c906b419f2c2289f8a86826106a71e163a86",
+      "bytes": 7780
+    },
+    {
+      "path": "carr-library/packaging/prepare_ffmpeg_runtime.py",
+      "blob": "ad149afc4338259cb2df6e8f1e5b30799a10432c",
+      "sha256": "db312291b5169f1c89ef7177d7816947646aea41ec68075a39ce357fb07c7154",
+      "bytes": 16577
+    },
+    {
+      "path": "carr-library/packaging/setup_local_audio.py",
+      "blob": "831ac3a8d0b957162c6cb6bb71f9d02a66357b16",
+      "sha256": "c001ea1a0f6ed6e88beed4db34605c0008b09a3731e5cc67ed2c8e765f2309c2",
+      "bytes": 18982
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "blob": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+      "sha256": "21fed0c421384166fdc47eac47ee393f1cb53e8f037bf15df856b6e0853481a9",
+      "bytes": 13703
+    }
+  ],
+  "source_binding_method": "Fresh immutable source reads and previously fetched identical immutable pinned bodies, each recomputed by SHA256 and matched to the exact efca Git tree. The 15 selected producer/contract bindings are distinct from the complete maps validated by the workflow binder.",
+  "lanes": [
+    {
+      "lane": "workspaces",
+      "run_id": 46156904691,
+      "job_id": 141015453755,
+      "attempt": 1,
+      "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+      "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+      "status": "FAIL",
+      "started_at": "2026-11-28T14:54:24Z",
+      "completed_at": "2026-11-28T14:55:51Z",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904691/job/141015453755",
+      "log": {
+        "decoded_characters": 257836,
+        "utf8_bytes": 257838,
+        "sha256": "2def844450ebc706a11237d6b1336bf5ca52c5a33795cccbda523c2899ad19ce"
+      },
+      "actual_receipts": {
+        "compile": {
+          "status": "PASS",
+          "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+          "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+          "syntax_files": 1288,
+          "failures": {},
+          "entrypoints": {
+            "scripts:research-library": "carr_library.__main__:main",
+            "scripts:research-library-bibliography": "carr_library.bibliography_cli:main",
+            "scripts:research-library-translate": "carr_library.translation_cli:main",
+            "scripts:research-library-ocr-models": "carr_library.extract.ocr_model_catalog:main",
+            "scripts:research-library-trust": "carr_library.security.__main__:main",
+            "gui-scripts:research-library-desktop": "carr_library.__main__:main"
+          }
+        },
+        "runtime": {
+          "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+          "windows": "Windows-10-10.0.20348-SP0",
+          "sqlite": "3.45.1",
+          "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+        },
+        "production_dependencies": {
+          "annotated-doc": "0.0.7",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "bibtexparser": "2.1.0",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "charset-normalizer": "3.5.3",
+          "colorama": "0.4.6",
+          "cryptography": "50.0.2",
+          "defusedxml": "0.7.1",
+          "fastembed": "0.9.1",
+          "filelock": "3.29.0",
+          "flatbuffers": "25.12.19",
+          "fsspec": "2026.9.0",
+          "h11": "0.16.0",
+          "hf-xet": "1.8.0",
+          "httpcore": "1.0.9",
+          "httpx": "0.28.1",
+          "huggingface-hub": "1.16.1",
+          "idna": "3.20",
+          "loguru": "0.7.3",
+          "lxml": "6.1.3",
+          "markdown-it-py": "4.3.0",
+          "mdurl": "0.1.2",
+          "mmh3": "5.3.1",
+          "numpy": "2.3.5",
+          "onnxruntime": "1.32.0",
+          "packaging": "26.4",
+          "pillow": "13.0.0",
+          "platformdirs": "4.10.0",
+          "protobuf": "7.36.2",
+          "py-rust-stemmers": "0.1.8",
+          "pycparser": "3.12",
+          "pydantic": "2.14.4",
+          "pydantic-core": "2.50.5",
+          "pygments": "2.21.0",
+          "pylatexenc": "2.11",
+          "pypdf": "7.1.1",
+          "pypdfium2": "5.13.0",
+          "python-docx": "1.2.0",
+          "pywin32": "312",
+          "pyyaml": "6.0.4",
+          "quickjs-ng": "0.18.0.2",
+          "requests": "2.34.2",
+          "rich": "15.0.0",
+          "securesystemslib": "1.6.0",
+          "shellingham": "1.5.4",
+          "tokenizers": "0.23.3",
+          "tqdm": "4.70.1",
+          "tuf": "7.0.1",
+          "typer": "0.29.3",
+          "typing-extensions": "4.16.0",
+          "typing-inspection": "0.4.5",
+          "urllib3": "2.8.0",
+          "win32-setctime": "1.2.1",
+          "wxpython": "4.2.4"
+        },
+        "native_abi": {
+          "status": "PASS",
+          "pinned_pywin32_native_abi": "PASS",
+          "actual_office": "NOT_RUN"
+        },
+        "binding_before": {
+          "installed_package_files": 498,
+          "phase": "before",
+          "receipt_sha256": "a3da053fc6b596f3bad60da1a539780a12b71b3b20dc41f745abe5f0fc674635",
+          "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+          "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+          "status": "PASS",
+          "tracked_files": 2176
+        },
+        "spelling": null
+      },
+      "failure": {
+        "step": 12,
+        "name": "Check the installed application through its self-test entrypoint",
+        "started_at": "2026-11-28T14:55:44Z",
+        "completed_at": "2026-11-28T14:55:46Z",
+        "exception": "UnboundLocalError",
+        "function": "pending_backup._entry",
+        "source_line": 186,
+        "source_blob": "44e81372a8d0805a6221f2cb546a721ffe0472ba",
+        "ordinary_input": "imports.sqlite",
+        "trace": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 342, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\installation_lease.py\", line 329, in guarded\n    return callback(arguments, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 245, in main\n    print(json.dumps(self_test(), ensure_ascii=False))\n                     ^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 49, in self_test\n    checksum = app.backup(backup)\n               ^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\application.py\", line 1365, in backup\n    return create_backup(self, destination, capacity_profile=capacity_profile, cancelled=cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\library_backup.py\", line 1105, in create_backup\n    pending = snapshot_pending(app, stage / PENDING, capacity_profile=capacity_profile, cancelled=cancelled)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 810, in snapshot_pending\n    return _snapshot_pending(app, target, capacity_profile=capacity_profile, cancelled=cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 846, in _snapshot_pending\n    files.append(_entry(target / 'imports.sqlite', 'imports.sqlite', cancelled))\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 186, in _entry\n    with verified_reader(path, expected_identity=file_identity(before)) as stream:\n                                                 ^^^^^^^^^^^^^\nUnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value"
+      },
+      "selected_native_steps": [
+        {
+          "number": 20,
+          "name": "Exercise installed retained Tasks and resources owner after integration",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 21,
+          "name": "Exercise installed historical reading import and exact revision selection",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 22,
+          "name": "Exercise installed explicit chunked repository through the existing snapshots menu",
+          "conclusion": "skipped"
+        }
+      ],
+      "native_feature_checks_observed": 0,
+      "binding_after": "SKIPPED",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T14:54:25Z",
+          "completed_at": "2026-11-28T14:54:26Z"
+        },
+        {
+          "number": 2,
+          "name": "Preserve the exact committed source bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T14:54:26Z",
+          "completed_at": "2026-11-28T14:54:27Z"
+        },
+        {
+          "number": 3,
+          "name": "Enable complete reviewed Git history on the Windows runner",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T14:54:27Z",
+          "completed_at": "2026-11-28T14:54:27Z"
+        },
+        {
+          "number": 4,
+          "name": "Check out the exact event commit",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T14:54:27Z",
+          "completed_at": "2026-11-28T14:54:38Z"
+        },
+        {
+          "number": 5,
+          "name": "Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T14:54:38Z",
+          "completed_at": "2026-11-28T14:54:38Z"
+        },
+        {
+          "number": 6,
+          "name": "Compile the exact source and regression entrypoints",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T14:54:38Z",
+          "completed_at": "2026-11-28T14:54:47Z"
+        },
+        {
+          "number": 7,
+          "name": "Install the actual desktop package in a fresh environment",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T14:54:47Z",
+          "completed_at": "2026-11-28T14:55:24Z"
+        },
+        {
+          "number": 8,
+          "name": "Match production dependencies before required source suites",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T14:55:24Z",
+          "completed_at": "2026-11-28T14:55:41Z"
+        },
+        {
+          "number": 9,
+          "name": "Prepare the separate exact code-only spelling component",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:41Z",
+          "completed_at": "2026-11-28T14:55:41Z"
+        },
+        {
+          "number": 10,
+          "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:41Z",
+          "completed_at": "2026-11-28T14:55:41Z"
+        },
+        {
+          "number": 11,
+          "name": "Bind the complete installed package and checkout before canonical native gates",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T14:55:41Z",
+          "completed_at": "2026-11-28T14:55:44Z"
+        },
+        {
+          "number": 12,
+          "name": "Check the installed application through its self-test entrypoint",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-11-28T14:55:44Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 13,
+          "name": "Exercise installed spelling review and reversible narration edits",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 14,
+          "name": "Exercise installed paced-reading preparation and original-bound Undo",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 15,
+          "name": "Exercise installed explicit large-source import controls and owned child",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 16,
+          "name": "Exercise installed bounded search pages with native navigation and exact copy",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 17,
+          "name": "Exercise installed media conversion controls and actual FFmpeg precision",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 18,
+          "name": "Exercise installed book preparation, replay and measured PCM publication",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 19,
+          "name": "Exercise installed independent playback controls and owned preparation cleanup",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 20,
+          "name": "Exercise installed retained Tasks and resources owner after integration",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 21,
+          "name": "Exercise installed historical reading import and exact revision selection",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 22,
+          "name": "Exercise installed explicit chunked repository through the existing snapshots menu",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 23,
+          "name": "Exercise installed explicit saved schedules and separately armed foreground execution",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 24,
+          "name": "Exercise installed structured document translation with synthetic selected provider",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 25,
+          "name": "Exercise installed structured document translation with explicit local adapter",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 26,
+          "name": "Require unchanged source and installed payload after every canonical native gate",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:46Z"
+        },
+        {
+          "number": 27,
+          "name": "Preserve exact source native receipts and raw logs",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T14:55:46Z",
+          "completed_at": "2026-11-28T14:55:47Z"
+        },
+        {
+          "number": 53,
+          "name": "Post Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T14:55:47Z",
+          "completed_at": "2026-11-28T14:55:47Z"
+        },
+        {
+          "number": 54,
+          "name": "Post Check out the exact event commit",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T14:55:47Z",
+          "completed_at": "2026-11-28T14:55:49Z"
+        },
+        {
+          "number": 55,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T14:55:49Z",
+          "completed_at": "2026-11-28T14:55:49Z"
+        }
+      ],
+      "artifact": {
+        "id": 15268256548,
+        "name": "carr-canonical-native-workspaces-efcaeaa77535c9227f04185cf15d175661598fca-1",
+        "size_bytes": 249138,
+        "sha256": "a7c34b6ef8bceaef920b3a5e31a0e4098e4571f13a08ee2de29d758844e1e9a1",
+        "api_and_uploader_match": true,
+        "zip_read": "NOT_RUN"
+      },
+      "independent_checks": {
+        "exact_job_head": true,
+        "only_selftest_failed": true,
+        "compile_exact": true,
+        "exact56": true,
+        "abi_exact": true,
+        "before_exact": true,
+        "actual_exception": true,
+        "native_steps_skipped": true,
+        "after_skipped": true,
+        "upload_success": true,
+        "uploader_matches": true
+      },
+      "limits": {
+        "full_binding_maps": "PRODUCER_VALIDATED; raw full maps retained in artifact, NOT independently read",
+        "direct_installed_file_rehash": "NOT_RUN",
+        "native_feature_execution": "NOT_RUN",
+        "application_acceptance": "FAIL",
+        "successor_execution": "NOT_RUN"
+      }
+    },
+    {
+      "lane": "reading",
+      "run_id": 46156904691,
+      "job_id": 141015453992,
+      "attempt": 1,
+      "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+      "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+      "status": "FAIL",
+      "started_at": "2026-11-28T15:01:53Z",
+      "completed_at": "2026-11-28T15:03:08Z",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904691/job/141015453992",
+      "log": {
+        "decoded_characters": 265562,
+        "utf8_bytes": 265564,
+        "sha256": "5db71ef99c448f9a9b587d5ea24af22d77c4199b8f150616e24bd7ce7f2dc70d"
+      },
+      "actual_receipts": {
+        "compile": {
+          "status": "PASS",
+          "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+          "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+          "syntax_files": 1288,
+          "failures": {},
+          "entrypoints": {
+            "scripts:research-library": "carr_library.__main__:main",
+            "scripts:research-library-bibliography": "carr_library.bibliography_cli:main",
+            "scripts:research-library-translate": "carr_library.translation_cli:main",
+            "scripts:research-library-ocr-models": "carr_library.extract.ocr_model_catalog:main",
+            "scripts:research-library-trust": "carr_library.security.__main__:main",
+            "gui-scripts:research-library-desktop": "carr_library.__main__:main"
+          }
+        },
+        "runtime": {
+          "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+          "windows": "Windows-10-10.0.20348-SP0",
+          "sqlite": "3.45.1",
+          "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+        },
+        "production_dependencies": {
+          "annotated-doc": "0.0.7",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "bibtexparser": "2.1.0",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "charset-normalizer": "3.5.3",
+          "colorama": "0.4.6",
+          "cryptography": "50.0.2",
+          "defusedxml": "0.7.1",
+          "fastembed": "0.9.1",
+          "filelock": "3.29.0",
+          "flatbuffers": "25.12.19",
+          "fsspec": "2026.9.0",
+          "h11": "0.16.0",
+          "hf-xet": "1.8.0",
+          "httpcore": "1.0.9",
+          "httpx": "0.28.1",
+          "huggingface-hub": "1.16.1",
+          "idna": "3.20",
+          "loguru": "0.7.3",
+          "lxml": "6.1.3",
+          "markdown-it-py": "4.3.0",
+          "mdurl": "0.1.2",
+          "mmh3": "5.3.1",
+          "numpy": "2.3.5",
+          "onnxruntime": "1.32.0",
+          "packaging": "26.4",
+          "pillow": "13.0.0",
+          "platformdirs": "4.10.0",
+          "protobuf": "7.36.2",
+          "py-rust-stemmers": "0.1.8",
+          "pycparser": "3.12",
+          "pydantic": "2.14.4",
+          "pydantic-core": "2.50.5",
+          "pygments": "2.21.0",
+          "pylatexenc": "2.11",
+          "pypdf": "7.1.1",
+          "pypdfium2": "5.13.0",
+          "python-docx": "1.2.0",
+          "pywin32": "312",
+          "pyyaml": "6.0.4",
+          "quickjs-ng": "0.18.0.2",
+          "requests": "2.34.2",
+          "rich": "15.0.0",
+          "securesystemslib": "1.6.0",
+          "shellingham": "1.5.4",
+          "tokenizers": "0.23.3",
+          "tqdm": "4.70.1",
+          "tuf": "7.0.1",
+          "typer": "0.29.3",
+          "typing-extensions": "4.16.0",
+          "typing-inspection": "0.4.5",
+          "urllib3": "2.8.0",
+          "win32-setctime": "1.2.1",
+          "wxpython": "4.2.4"
+        },
+        "native_abi": {
+          "status": "PASS",
+          "pinned_pywin32_native_abi": "PASS",
+          "actual_office": "NOT_RUN"
+        },
+        "binding_before": {
+          "installed_package_files": 498,
+          "phase": "before",
+          "receipt_sha256": "0a5f96615aade42d950e95b1849e681772e3aa7c62e77a324236c9d3a700d25c",
+          "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+          "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+          "status": "PASS",
+          "tracked_files": 2176
+        },
+        "spelling": {
+          "repack": {
+            "provenance": {
+              "license": "MPL-2.0",
+              "removed": [
+                "spylls/hunspell/data/en/en_US.aff",
+                "spylls/hunspell/data/en/en_US.dic",
+                "spylls/hunspell/data/ru/ru.aff",
+                "spylls/hunspell/data/ru/ru.dic",
+                "spylls/hunspell/data/sv/sv_SE.aff",
+                "spylls/hunspell/data/sv/sv_SE.dic"
+              ],
+              "schema": 1,
+              "unchanged_python_sha256": {
+                "spylls/__init__.py": "20c8e430ededc2143396e553a3c67aac4ec483ef54efdfcb18a31cb162ca0646",
+                "spylls/hunspell/__init__.py": "1520fb1f5297709e2f5347dac048a87978b07e39838cbbefd74c0528f6909322",
+                "spylls/hunspell/algo/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "spylls/hunspell/algo/capitalization.py": "6082fb9bc6cad3438fb7d41b1c8056b30b0d223cf16628561812f593a0cb0cac",
+                "spylls/hunspell/algo/lookup.py": "75e5bdf7290a409be1060b88f974fc7756184ae193363e06dec31218d30c4e8d",
+                "spylls/hunspell/algo/ngram_suggest.py": "b3bbd435475f7691c9efa338a5303ee4f2adf2eaae38970e5572e07133b0bd38",
+                "spylls/hunspell/algo/permutations.py": "acc56a0b94f5dbd9141f45913b656e91de2b5954aea5d5d1a09e84b5c428e7b5",
+                "spylls/hunspell/algo/phonet_suggest.py": "696214842a75a5c830b43b77cfc7ae220819cb54bdd6c3c2b5e5df66ed204a49",
+                "spylls/hunspell/algo/string_metrics.py": "7bd3e237798786e195914bcd869943d0565ca495325c873cd0c67a4acdbdf302",
+                "spylls/hunspell/algo/suggest.py": "9f3764e093d5d099556320fec138f8f991d4c9316251614a029c044d46a6be9f",
+                "spylls/hunspell/algo/trie.py": "0804af6c62179e84e5dc1ea92575397274456f07315282205cbc7ee1d5810e0c",
+                "spylls/hunspell/data/__init__.py": "c75b53d450286bdb1f45803b43ff211ed426a93f905e1ffc4d73e57384166555",
+                "spylls/hunspell/data/aff.py": "8f8e2ca0cee0ab4fb5be9188790b9e823ebcde9c967a7ad08fbadf60d7fb66e2",
+                "spylls/hunspell/data/dic.py": "31dc9aea0189080fa8fb5cd13eb634175be28620ad823634d8ea88bbdb118cde",
+                "spylls/hunspell/dictionary.py": "69746a91a30d5611cb374ddabae6a4d8ffc2eefa2916f6024fff09feb30cd855",
+                "spylls/hunspell/readers/__init__.py": "5d1a9039b702f5a647821e1ef88d8280d3f9a64f3a794174ee52a5d4c73dcc8c",
+                "spylls/hunspell/readers/aff.py": "45ef90f76c8dd77a5cd7ca4489c5ab9a0c578686de3ef94513a6d207494a9883",
+                "spylls/hunspell/readers/dic.py": "4867c696de90372d506892f1788d797dd495d19b158ba688023cacf44081cdd5",
+                "spylls/hunspell/readers/file_reader.py": "8d92e0c9fa960e634b08770841504934899eb26e9c69d46f955a57c7ea04fc99",
+                "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "tests/test_spyll.py": "d37a84bcc4f497393192b06f34b2ea0c820e25cd827be4d42a5689bb082a9e40"
+              },
+              "upstream_sha256": "0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776",
+              "upstream_size": 1509482,
+              "upstream_wheel": "spylls-0.1.7-py2.py3-none-any.whl",
+              "version": "0.1.7+carr.1"
+            },
+            "sha256": "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66",
+            "size": 224323,
+            "wheel": "spylls-0.1.7+carr.1-py2.py3-none-any.whl"
+          },
+          "installed": {
+            "component": "0.1.7+carr.1",
+            "verified_source_files": 21
+          },
+          "qualification": "CODE_ONLY_COMPONENT_VERIFICATION_NO_LANGUAGE_OR_DICTIONARY_QUALITY"
+        }
+      },
+      "failure": {
+        "step": 12,
+        "name": "Check the installed application through its self-test entrypoint",
+        "started_at": "2026-11-28T15:03:02Z",
+        "completed_at": "2026-11-28T15:03:05Z",
+        "exception": "UnboundLocalError",
+        "function": "pending_backup._entry",
+        "source_line": 186,
+        "source_blob": "44e81372a8d0805a6221f2cb546a721ffe0472ba",
+        "ordinary_input": "imports.sqlite",
+        "trace": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 342, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\installation_lease.py\", line 329, in guarded\n    return callback(arguments, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 245, in main\n    print(json.dumps(self_test(), ensure_ascii=False))\n                     ^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 49, in self_test\n    checksum = app.backup(backup)\n               ^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\application.py\", line 1365, in backup\n    return create_backup(self, destination, capacity_profile=capacity_profile, cancelled=cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\library_backup.py\", line 1105, in create_backup\n    pending = snapshot_pending(app, stage / PENDING, capacity_profile=capacity_profile, cancelled=cancelled)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 810, in snapshot_pending\n    return _snapshot_pending(app, target, capacity_profile=capacity_profile, cancelled=cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 846, in _snapshot_pending\n    files.append(_entry(target / 'imports.sqlite', 'imports.sqlite', cancelled))\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 186, in _entry\n    with verified_reader(path, expected_identity=file_identity(before)) as stream:\n                                                 ^^^^^^^^^^^^^\nUnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value"
+      },
+      "selected_native_steps": [
+        {
+          "number": 13,
+          "name": "Exercise installed spelling review and reversible narration edits",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 14,
+          "name": "Exercise installed paced-reading preparation and original-bound Undo",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 15,
+          "name": "Exercise installed explicit large-source import controls and owned child",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 16,
+          "name": "Exercise installed bounded search pages with native navigation and exact copy",
+          "conclusion": "skipped"
+        }
+      ],
+      "native_feature_checks_observed": 0,
+      "binding_after": "SKIPPED",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:01:53Z",
+          "completed_at": "2026-11-28T15:01:54Z"
+        },
+        {
+          "number": 2,
+          "name": "Preserve the exact committed source bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:01:54Z",
+          "completed_at": "2026-11-28T15:01:55Z"
+        },
+        {
+          "number": 3,
+          "name": "Enable complete reviewed Git history on the Windows runner",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:01:55Z",
+          "completed_at": "2026-11-28T15:01:55Z"
+        },
+        {
+          "number": 4,
+          "name": "Check out the exact event commit",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:01:55Z",
+          "completed_at": "2026-11-28T15:02:05Z"
+        },
+        {
+          "number": 5,
+          "name": "Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:02:05Z",
+          "completed_at": "2026-11-28T15:02:06Z"
+        },
+        {
+          "number": 6,
+          "name": "Compile the exact source and regression entrypoints",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:02:06Z",
+          "completed_at": "2026-11-28T15:02:13Z"
+        },
+        {
+          "number": 7,
+          "name": "Install the actual desktop package in a fresh environment",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:02:13Z",
+          "completed_at": "2026-11-28T15:02:44Z"
+        },
+        {
+          "number": 8,
+          "name": "Match production dependencies before required source suites",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:02:44Z",
+          "completed_at": "2026-11-28T15:02:58Z"
+        },
+        {
+          "number": 9,
+          "name": "Prepare the separate exact code-only spelling component",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:02:58Z",
+          "completed_at": "2026-11-28T15:03:00Z"
+        },
+        {
+          "number": 10,
+          "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:00Z",
+          "completed_at": "2026-11-28T15:03:00Z"
+        },
+        {
+          "number": 11,
+          "name": "Bind the complete installed package and checkout before canonical native gates",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:03:00Z",
+          "completed_at": "2026-11-28T15:03:02Z"
+        },
+        {
+          "number": 12,
+          "name": "Check the installed application through its self-test entrypoint",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-11-28T15:03:02Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 13,
+          "name": "Exercise installed spelling review and reversible narration edits",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 14,
+          "name": "Exercise installed paced-reading preparation and original-bound Undo",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 15,
+          "name": "Exercise installed explicit large-source import controls and owned child",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 16,
+          "name": "Exercise installed bounded search pages with native navigation and exact copy",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 17,
+          "name": "Exercise installed media conversion controls and actual FFmpeg precision",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 18,
+          "name": "Exercise installed book preparation, replay and measured PCM publication",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 19,
+          "name": "Exercise installed independent playback controls and owned preparation cleanup",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 20,
+          "name": "Exercise installed retained Tasks and resources owner after integration",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 21,
+          "name": "Exercise installed historical reading import and exact revision selection",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 22,
+          "name": "Exercise installed explicit chunked repository through the existing snapshots menu",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 23,
+          "name": "Exercise installed explicit saved schedules and separately armed foreground execution",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 24,
+          "name": "Exercise installed structured document translation with synthetic selected provider",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 25,
+          "name": "Exercise installed structured document translation with explicit local adapter",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 26,
+          "name": "Require unchanged source and installed payload after every canonical native gate",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 27,
+          "name": "Preserve exact source native receipts and raw logs",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 53,
+          "name": "Post Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:05Z"
+        },
+        {
+          "number": 54,
+          "name": "Post Check out the exact event commit",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:03:05Z",
+          "completed_at": "2026-11-28T15:03:07Z"
+        },
+        {
+          "number": 55,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:03:07Z",
+          "completed_at": "2026-11-28T15:03:07Z"
+        }
+      ],
+      "artifact": {
+        "id": 15268705443,
+        "name": "carr-canonical-native-reading-efcaeaa77535c9227f04185cf15d175661598fca-1",
+        "size_bytes": 250772,
+        "sha256": "536b2ef8ced4ba166793597d8a96f1b478bfb1ad1e0625fd060301fa338ab211",
+        "api_and_uploader_match": true,
+        "zip_read": "NOT_RUN"
+      },
+      "independent_checks": {
+        "exact_job_head": true,
+        "only_selftest_failed": true,
+        "compile_exact": true,
+        "exact56": true,
+        "abi_exact": true,
+        "before_exact": true,
+        "actual_exception": true,
+        "native_steps_skipped": true,
+        "after_skipped": true,
+        "upload_success": true,
+        "uploader_matches": true,
+        "exact_spelling_receipt": true
+      },
+      "limits": {
+        "full_binding_maps": "PRODUCER_VALIDATED; raw full maps retained in artifact, NOT independently read",
+        "direct_installed_file_rehash": "NOT_RUN",
+        "native_feature_execution": "NOT_RUN",
+        "application_acceptance": "FAIL",
+        "successor_execution": "NOT_RUN"
+      }
+    },
+    {
+      "lane": "assistant",
+      "run_id": 46156904691,
+      "job_id": 141015453960,
+      "attempt": 1,
+      "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+      "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+      "status": "FAIL",
+      "started_at": "2026-11-28T15:16:34Z",
+      "completed_at": "2026-11-28T15:17:57Z",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904691/job/141015453960",
+      "log": {
+        "decoded_characters": 258427,
+        "utf8_bytes": 258429,
+        "sha256": "5b865a5f3b28c7d7e62e7de5ce0739d4cf307efec6d61126bc81b641c949eb23"
+      },
+      "actual_receipts": {
+        "compile": {
+          "status": "PASS",
+          "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+          "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+          "syntax_files": 1288,
+          "failures": {},
+          "entrypoints": {
+            "scripts:research-library": "carr_library.__main__:main",
+            "scripts:research-library-bibliography": "carr_library.bibliography_cli:main",
+            "scripts:research-library-translate": "carr_library.translation_cli:main",
+            "scripts:research-library-ocr-models": "carr_library.extract.ocr_model_catalog:main",
+            "scripts:research-library-trust": "carr_library.security.__main__:main",
+            "gui-scripts:research-library-desktop": "carr_library.__main__:main"
+          }
+        },
+        "runtime": {
+          "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+          "windows": "Windows-10-10.0.20348-SP0",
+          "sqlite": "3.45.1",
+          "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+        },
+        "production_dependencies": {
+          "annotated-doc": "0.0.7",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "bibtexparser": "2.1.0",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "charset-normalizer": "3.5.3",
+          "colorama": "0.4.6",
+          "cryptography": "50.0.2",
+          "defusedxml": "0.7.1",
+          "fastembed": "0.9.1",
+          "filelock": "3.29.0",
+          "flatbuffers": "25.12.19",
+          "fsspec": "2026.9.0",
+          "h11": "0.16.0",
+          "hf-xet": "1.8.0",
+          "httpcore": "1.0.9",
+          "httpx": "0.28.1",
+          "huggingface-hub": "1.16.1",
+          "idna": "3.20",
+          "loguru": "0.7.3",
+          "lxml": "6.1.3",
+          "markdown-it-py": "4.3.0",
+          "mdurl": "0.1.2",
+          "mmh3": "5.3.1",
+          "numpy": "2.3.5",
+          "onnxruntime": "1.32.0",
+          "packaging": "26.4",
+          "pillow": "13.0.0",
+          "platformdirs": "4.10.0",
+          "protobuf": "7.36.2",
+          "py-rust-stemmers": "0.1.8",
+          "pycparser": "3.12",
+          "pydantic": "2.14.4",
+          "pydantic-core": "2.50.5",
+          "pygments": "2.21.0",
+          "pylatexenc": "2.11",
+          "pypdf": "7.1.1",
+          "pypdfium2": "5.13.0",
+          "python-docx": "1.2.0",
+          "pywin32": "312",
+          "pyyaml": "6.0.4",
+          "quickjs-ng": "0.18.0.2",
+          "requests": "2.34.2",
+          "rich": "15.0.0",
+          "securesystemslib": "1.6.0",
+          "shellingham": "1.5.4",
+          "tokenizers": "0.23.3",
+          "tqdm": "4.70.1",
+          "tuf": "7.0.1",
+          "typer": "0.29.3",
+          "typing-extensions": "4.16.0",
+          "typing-inspection": "0.4.5",
+          "urllib3": "2.8.0",
+          "win32-setctime": "1.2.1",
+          "wxpython": "4.2.4"
+        },
+        "native_abi": {
+          "status": "PASS",
+          "pinned_pywin32_native_abi": "PASS",
+          "actual_office": "NOT_RUN"
+        },
+        "binding_before": {
+          "installed_package_files": 498,
+          "phase": "before",
+          "receipt_sha256": "28641231b8d93179f7533a6d2e23b84108a746f6bfe4a9fe790b99911ad2d55c",
+          "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+          "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+          "status": "PASS",
+          "tracked_files": 2176
+        },
+        "spelling": null
+      },
+      "failure": {
+        "step": 12,
+        "name": "Check the installed application through its self-test entrypoint",
+        "started_at": "2026-11-28T15:17:49Z",
+        "completed_at": "2026-11-28T15:17:51Z",
+        "exception": "UnboundLocalError",
+        "function": "pending_backup._entry",
+        "source_line": 186,
+        "source_blob": "44e81372a8d0805a6221f2cb546a721ffe0472ba",
+        "ordinary_input": "imports.sqlite",
+        "trace": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 342, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\installation_lease.py\", line 329, in guarded\n    return callback(arguments, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 245, in main\n    print(json.dumps(self_test(), ensure_ascii=False))\n                     ^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 49, in self_test\n    checksum = app.backup(backup)\n               ^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\application.py\", line 1365, in backup\n    return create_backup(self, destination, capacity_profile=capacity_profile, cancelled=cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\library_backup.py\", line 1105, in create_backup\n    pending = snapshot_pending(app, stage / PENDING, capacity_profile=capacity_profile, cancelled=cancelled)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 810, in snapshot_pending\n    return _snapshot_pending(app, target, capacity_profile=capacity_profile, cancelled=cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 846, in _snapshot_pending\n    files.append(_entry(target / 'imports.sqlite', 'imports.sqlite', cancelled))\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 186, in _entry\n    with verified_reader(path, expected_identity=file_identity(before)) as stream:\n                                                 ^^^^^^^^^^^^^\nUnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value"
+      },
+      "selected_native_steps": [
+        {
+          "number": 23,
+          "name": "Exercise installed explicit saved schedules and separately armed foreground execution",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 24,
+          "name": "Exercise installed structured document translation with synthetic selected provider",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 25,
+          "name": "Exercise installed structured document translation with explicit local adapter",
+          "conclusion": "skipped"
+        }
+      ],
+      "native_feature_checks_observed": 0,
+      "binding_after": "SKIPPED",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:16:35Z",
+          "completed_at": "2026-11-28T15:16:36Z"
+        },
+        {
+          "number": 2,
+          "name": "Preserve the exact committed source bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:16:36Z",
+          "completed_at": "2026-11-28T15:16:37Z"
+        },
+        {
+          "number": 3,
+          "name": "Enable complete reviewed Git history on the Windows runner",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:16:37Z",
+          "completed_at": "2026-11-28T15:16:37Z"
+        },
+        {
+          "number": 4,
+          "name": "Check out the exact event commit",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:16:37Z",
+          "completed_at": "2026-11-28T15:16:48Z"
+        },
+        {
+          "number": 5,
+          "name": "Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:16:48Z",
+          "completed_at": "2026-11-28T15:16:48Z"
+        },
+        {
+          "number": 6,
+          "name": "Compile the exact source and regression entrypoints",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:16:48Z",
+          "completed_at": "2026-11-28T15:16:56Z"
+        },
+        {
+          "number": 7,
+          "name": "Install the actual desktop package in a fresh environment",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:16:56Z",
+          "completed_at": "2026-11-28T15:17:31Z"
+        },
+        {
+          "number": 8,
+          "name": "Match production dependencies before required source suites",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:17:31Z",
+          "completed_at": "2026-11-28T15:17:47Z"
+        },
+        {
+          "number": 9,
+          "name": "Prepare the separate exact code-only spelling component",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:47Z",
+          "completed_at": "2026-11-28T15:17:47Z"
+        },
+        {
+          "number": 10,
+          "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:47Z",
+          "completed_at": "2026-11-28T15:17:47Z"
+        },
+        {
+          "number": 11,
+          "name": "Bind the complete installed package and checkout before canonical native gates",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:17:47Z",
+          "completed_at": "2026-11-28T15:17:49Z"
+        },
+        {
+          "number": 12,
+          "name": "Check the installed application through its self-test entrypoint",
+          "status": "completed",
+          "conclusion": "failure",
+          "started_at": "2026-11-28T15:17:49Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 13,
+          "name": "Exercise installed spelling review and reversible narration edits",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 14,
+          "name": "Exercise installed paced-reading preparation and original-bound Undo",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 15,
+          "name": "Exercise installed explicit large-source import controls and owned child",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 16,
+          "name": "Exercise installed bounded search pages with native navigation and exact copy",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 17,
+          "name": "Exercise installed media conversion controls and actual FFmpeg precision",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 18,
+          "name": "Exercise installed book preparation, replay and measured PCM publication",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 19,
+          "name": "Exercise installed independent playback controls and owned preparation cleanup",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 20,
+          "name": "Exercise installed retained Tasks and resources owner after integration",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 21,
+          "name": "Exercise installed historical reading import and exact revision selection",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 22,
+          "name": "Exercise installed explicit chunked repository through the existing snapshots menu",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 23,
+          "name": "Exercise installed explicit saved schedules and separately armed foreground execution",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 24,
+          "name": "Exercise installed structured document translation with synthetic selected provider",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 25,
+          "name": "Exercise installed structured document translation with explicit local adapter",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 26,
+          "name": "Require unchanged source and installed payload after every canonical native gate",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:51Z"
+        },
+        {
+          "number": 27,
+          "name": "Preserve exact source native receipts and raw logs",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:17:51Z",
+          "completed_at": "2026-11-28T15:17:53Z"
+        },
+        {
+          "number": 53,
+          "name": "Post Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-28T15:17:53Z",
+          "completed_at": "2026-11-28T15:17:53Z"
+        },
+        {
+          "number": 54,
+          "name": "Post Check out the exact event commit",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:17:53Z",
+          "completed_at": "2026-11-28T15:17:54Z"
+        },
+        {
+          "number": 55,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-28T15:17:54Z",
+          "completed_at": "2026-11-28T15:17:54Z"
+        }
+      ],
+      "artifact": {
+        "id": 15269390015,
+        "name": "carr-canonical-native-assistant-efcaeaa77535c9227f04185cf15d175661598fca-1",
+        "size_bytes": 249140,
+        "sha256": "50e09d8fd236aa9ffd8b1e84c653457e0a277bf34d0243aa3be8a77271a5efc4",
+        "api_and_uploader_match": true,
+        "zip_read": "NOT_RUN"
+      },
+      "independent_checks": {
+        "exact_job_head": true,
+        "only_selftest_failed": true,
+        "compile_exact": true,
+        "exact56": true,
+        "abi_exact": true,
+        "before_exact": true,
+        "actual_exception": true,
+        "native_steps_skipped": true,
+        "after_skipped": true,
+        "upload_success": true,
+        "uploader_matches": true
+      },
+      "limits": {
+        "full_binding_maps": "PRODUCER_VALIDATED; raw full maps retained in artifact, NOT independently read",
+        "direct_installed_file_rehash": "NOT_RUN",
+        "native_feature_execution": "NOT_RUN",
+        "application_acceptance": "FAIL",
+        "successor_execution": "NOT_RUN"
+      }
+    },
+    {
+      "lane": "media",
+      "run_id": 46156904691,
+      "job_id": 141015454124,
+      "attempt": 1,
+      "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+      "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+      "status": "FAIL",
+      "started_at": "2026-11-28T15:22:09Z",
+      "completed_at": "2026-11-28T15:23:38Z",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46156904691/job/141015454124",
+      "log": {
+        "decoded_characters": 275756,
+        "utf8_bytes": 275758,
+        "sha256": "830193e823d0e31dddf3d884929fd6eeffea2e6a0050a2a234a52d98bb2f1fce"
+      },
+      "actual_receipts": {
+        "compile": {
+          "status": "PASS",
+          "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+          "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+          "syntax_files": 1288,
+          "failures": {},
+          "entrypoints": {
+            "scripts:research-library": "carr_library.__main__:main",
+            "scripts:research-library-bibliography": "carr_library.bibliography_cli:main",
+            "scripts:research-library-translate": "carr_library.translation_cli:main",
+            "scripts:research-library-ocr-models": "carr_library.extract.ocr_model_catalog:main",
+            "scripts:research-library-trust": "carr_library.security.__main__:main",
+            "gui-scripts:research-library-desktop": "carr_library.__main__:main"
+          }
+        },
+        "runtime": {
+          "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+          "windows": "Windows-10-10.0.20348-SP0",
+          "sqlite": "3.45.1",
+          "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+        },
+        "production_dependencies": {
+          "annotated-doc": "0.0.7",
+          "annotated-types": "0.8.0",
+          "anyio": "4.16.0",
+          "bibtexparser": "2.1.0",
+          "certifi": "2026.11.20",
+          "cffi": "2.1.1",
+          "charset-normalizer": "3.5.3",
+          "colorama": "0.4.6",
+          "cryptography": "50.0.2",
+          "defusedxml": "0.7.1",
+          "fastembed": "0.9.1",
+          "filelock": "3.29.0",
+          "flatbuffers": "25.12.19",
+          "fsspec": "2026.9.0",
+          "h11": "0.16.0",
+          "hf-xet": "1.8.0",
+          "httpcore": "1.0.9",
+          "httpx": "0.28.1",
+          "huggingface-hub": "1.16.1",
+          "idna": "3.20",
+          "loguru": "0.7.3",
+          "lxml": "6.1.3",
+          "markdown-it-py": "4.3.0",
+          "mdurl": "0.1.2",
+          "mmh3": "5.3.1",
+          "numpy": "2.3.5",
+          "onnxruntime": "1.32.0",
+          "packaging": "26.4",
+          "pillow": "13.0.0",
+          "platformdirs": "4.10.0",
+          "protobuf": "7.36.2",
+          "py-rust-stemmers": "0.1.8",
+          "pycparser": "3.12",
+          "pydantic": "2.14.4",
+          "pydantic-core": "2.50.5",
+          "pygments": "2.21.0",
+          "pylatexenc": "2.11",
+          "pypdf": "7.1.1",
+          "pypdfium2": "5.13.0",
+          "python-docx": "1.2.0",
+          "pywin32": "312",
+          "pyyaml": "6.0.4",
+          "quickjs-ng": "0.18.0.2",
+          "requests": "2.34.2",
+          "rich": "15.0.0",
+          "securesystemslib": "1.6.0",
+          "shellingham": "1.5.4",
+          "tokenizers": "0.23.3",
+          "tqdm": "4.70.1",
+          "tuf": "7.0.1",
+          "typer": "0.29.3",
+          "typing-extensions": "4.16.0",
+          "typing-inspection": "0.4.5",
+          "urllib3": "2.8.0",
+          "win32-setctime": "1.2.1",
+          "wxpython": "4.2.4"
+        },
+        "native_abi": {
+          "status": "PASS",
+          "pinned_pywin32_native_abi": "PASS",
+          "actual_office": "NOT_RUN"
+        },
+        "binding_before": {
+          "installed_package_files": 498,
+          "phase": "before",
+          "receipt_sha256": "09c70f4fadac9d6f8ada71af1b35743d4a35e592f3cbc75ed01ee488c8abd75e",
+          "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+          "source_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+          "status": "PASS",
+          "tracked_files": 2176
+        },
+        "spelling": null,
+        "ffmpeg": {
+          "setup": [
+            {
+              "archive": null,
+              "archive_bytes": 264268459,
+              "archive_identity": null,
+              "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+              "archive_url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip",
+              "destination": "D:\\a\\_temp\\carr-pinned-audio\\explicit-local-audio",
+              "downloads": true,
+              "engine_settings_changed": false,
+              "library_root": null,
+              "native_verification": "required when preparing; NOT_RUN for this plan",
+              "required_free_bytes": 2009017140,
+              "rights": "Private local preparation; this does not authorize redistributing the runtime.",
+              "runtime_bytes": 706685679,
+              "runtime_directory": "D:\\a\\_temp\\carr-pinned-audio\\explicit-local-audio\\runtime",
+              "runtime_files": [
+                "FFmpeg-LICENSE.txt",
+                "FFmpeg-README.txt",
+                "doc/bootstrap.min.css",
+                "doc/community.html",
+                "doc/default.css",
+                "doc/developer.html",
+                "doc/drawvg-reference.html",
+                "doc/faq.html",
+                "doc/fate.html",
+                "doc/ffmpeg-all.html",
+                "doc/ffmpeg-bitstream-filters.html",
+                "doc/ffmpeg-codecs.html",
+                "doc/ffmpeg-devices.html",
+                "doc/ffmpeg-filters.html",
+                "doc/ffmpeg-formats.html",
+                "doc/ffmpeg-protocols.html",
+                "doc/ffmpeg-resampler.html",
+                "doc/ffmpeg-scaler.html",
+                "doc/ffmpeg-utils.html",
+                "doc/ffmpeg.html",
+                "doc/ffplay-all.html",
+                "doc/ffplay.html",
+                "doc/ffprobe-all.html",
+                "doc/ffprobe.html",
+                "doc/general.html",
+                "doc/git-howto.html",
+                "doc/libavcodec.html",
+                "doc/libavdevice.html",
+                "doc/libavfilter.html",
+                "doc/libavformat.html",
+                "doc/libavutil.html",
+                "doc/libswresample.html",
+                "doc/libswscale.html",
+                "doc/mailing-list-faq.html",
+                "doc/nut.html",
+                "doc/platform.html",
+                "doc/style.min.css",
+                "ffmpeg.exe",
+                "ffplay.exe",
+                "ffprobe.exe",
+                "presets/libvpx-1080p.ffpreset",
+                "presets/libvpx-1080p50_60.ffpreset",
+                "presets/libvpx-360p.ffpreset",
+                "presets/libvpx-720p.ffpreset",
+                "presets/libvpx-720p50_60.ffpreset"
+              ],
+              "runtime_version": "9.1",
+              "schema": 1,
+              "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+              "status": "plan"
+            },
+            {
+              "acquisition": {
+                "archive": "D:\\a\\_temp\\carr-pinned-audio\\.carr-audio-acquire-q8f9biea\\ffmpeg-pinned.zip",
+                "archive_bytes": 264268459,
+                "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+                "archive_url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip",
+                "final_host": "release-assets.githubusercontent.com",
+                "native_verification": "NOT_RUN",
+                "schema": 1,
+                "status": "downloaded"
+              },
+              "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+              "downloads": true,
+              "engine_settings_changed": false,
+              "ffmpeg": "D:\\a\\_temp\\carr-pinned-audio\\explicit-local-audio\\runtime\\ffmpeg.exe",
+              "ffprobe": "D:\\a\\_temp\\carr-pinned-audio\\explicit-local-audio\\runtime\\ffprobe.exe",
+              "native_verification": "PASS",
+              "next_action": "Choose these verified executables in the current library engine settings.",
+              "rights": "Private local preparation; this does not authorize redistributing the runtime.",
+              "runtime_directory": "D:\\a\\_temp\\carr-pinned-audio\\explicit-local-audio\\runtime",
+              "runtime_version": "9.1",
+              "schema": 1,
+              "status": "prepared"
+            }
+          ],
+          "verified_runtime": {
+            "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+            "archive_url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip",
+            "build_license": "GPL v3 (upstream static build)",
+            "build_provider": "https://www.gyan.dev/ffmpeg/builds/",
+            "distribution": "private personal-use package",
+            "files": {
+              "FFmpeg-LICENSE.txt": {
+                "bytes": 35147,
+                "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+              },
+              "FFmpeg-README.txt": {
+                "bytes": 48006,
+                "sha256": "25b75c3ab76c07ddabc1d2312543b1d1795b1f745b349db4c18e58a77e448ec8"
+              },
+              "doc/bootstrap.min.css": {
+                "bytes": 109483,
+                "sha256": "3cedecf2b8064b4a56ba47bda04544e1b21d71c83a12e7b5709e7c7976ead70e"
+              },
+              "doc/community.html": {
+                "bytes": 13505,
+                "sha256": "ed1a149ca1f5129e31b71f7bf6547a690bbefed1f94b24d3b6cf15b9b5e7cac6"
+              },
+              "doc/default.css": {
+                "bytes": 2494,
+                "sha256": "504c4a0980e6ec809da02ce16b73151622a2fdfb4409098c7ce96c1cac9b3735"
+              },
+              "doc/developer.html": {
+                "bytes": 65770,
+                "sha256": "66a1bb540a7ed37077c8b58a6a0c2c8f23fe7fc27de5e051cf34d0bd115c5015"
+              },
+              "doc/drawvg-reference.html": {
+                "bytes": 147341,
+                "sha256": "e63e3aa79935d162c5e29e8feac866ae899ae0073f45595b3a029b42a897db90"
+              },
+              "doc/faq.html": {
+                "bytes": 63714,
+                "sha256": "30c660c6163137c633ee1d949cc33c625699c50cd83eaa95bfe98a7e92f8af15"
+              },
+              "doc/fate.html": {
+                "bytes": 18768,
+                "sha256": "603ae75dc972d486d4901c222ec881d6bb903058311dfcc9cda9f6471c50e3aa"
+              },
+              "doc/ffmpeg-all.html": {
+                "bytes": 3224525,
+                "sha256": "431caccf07e6423a9a4e5b9b8fa45e61f93f8ca325a417485056e6f81873fc84"
+              },
+              "doc/ffmpeg-bitstream-filters.html": {
+                "bytes": 76435,
+                "sha256": "8fe083ccf77a34fe08a6b90959e32a0d44d67b5a61aae4071bfe31097c1b6fe2"
+              },
+              "doc/ffmpeg-codecs.html": {
+                "bytes": 403895,
+                "sha256": "098d10db727b96cf3443b3aa5db766518c15bfcbf0190cbd38ff929ba85b3471"
+              },
+              "doc/ffmpeg-devices.html": {
+                "bytes": 114015,
+                "sha256": "f76ff7375ce43aa8c6ed078b1f69b8245257e4f9ece6b336fadd0cc8e72f947f"
+              },
+              "doc/ffmpeg-filters.html": {
+                "bytes": 1730368,
+                "sha256": "4ba35c618de8aa40d8b793c3e53bd966cb7a7b9ba1902ede2110c5eede885613"
+              },
+              "doc/ffmpeg-formats.html": {
+                "bytes": 348374,
+                "sha256": "712edb8efb5d870b3f39d353c9aa210a558d7534448953bab0cfe61a891ac997"
+              },
+              "doc/ffmpeg-protocols.html": {
+                "bytes": 135480,
+                "sha256": "62feafab48d3094bb1541d07ceca415463b4225667b738d693d02571ba312f81"
+              },
+              "doc/ffmpeg-resampler.html": {
+                "bytes": 13818,
+                "sha256": "ef33b5c00313e980fd8bef875e48ad49534f8d4da3acd62c2cb121cf2f767986"
+              },
+              "doc/ffmpeg-scaler.html": {
+                "bytes": 12981,
+                "sha256": "77a322683a61362bf302e67fe62560f6c5a4ccb7ef944f5fb7e2e797685436ff"
+              },
+              "doc/ffmpeg-utils.html": {
+                "bytes": 55775,
+                "sha256": "f0acb1ad146da71c65450b975f6e7e102eed03ee40eb9163e5d7b70df2e82146"
+              },
+              "doc/ffmpeg.html": {
+                "bytes": 222726,
+                "sha256": "7173ca2dc2054a899dc5d5537747bd533c274a0478d07c398b7de07461fe804c"
+              },
+              "doc/ffplay-all.html": {
+                "bytes": 2459520,
+                "sha256": "f19df677301e04ffd84d489af67af73b83777faecaf19cba9092d1540f99fd05"
+              },
+              "doc/ffplay.html": {
+                "bytes": 43483,
+                "sha256": "89f943be9d67ac48cb0426fa2c2eba73cc4a1b338af554351989352077750377"
+              },
+              "doc/ffprobe-all.html": {
+                "bytes": 2475191,
+                "sha256": "3ae7589850cc8a00c25f256c5daf163ed071b77e757740de144ff7d0fabf323a"
+              },
+              "doc/ffprobe.html": {
+                "bytes": 59074,
+                "sha256": "42c13f1a1a3a968c83ca41c889d4fa1c2d0de2e0a6bd6cc4a0f03200237bf887"
+              },
+              "doc/general.html": {
+                "bytes": 133869,
+                "sha256": "2ced7095e846aa054e98ae80abb313c5045341001f799c9c335d74c7b3d0def7"
+              },
+              "doc/git-howto.html": {
+                "bytes": 27737,
+                "sha256": "e44ed6484fa73f819c59494c68be232728319250bd86c6e32a760ddca620e108"
+              },
+              "doc/libavcodec.html": {
+                "bytes": 3147,
+                "sha256": "faf8dd1ae157374e92a685970fa28f21e0df8a2dfb8c3ea99e58d6d956bee879"
+              },
+              "doc/libavdevice.html": {
+                "bytes": 3026,
+                "sha256": "cea441629a753d099d8b1032f0814a87cfa113d830f8fcdebd047738cb5481ac"
+              },
+              "doc/libavfilter.html": {
+                "bytes": 3092,
+                "sha256": "d02ec4ed1dddb7cb09f9c4e9f2bf38810b3050f6db5f839f398bd6561cab4322"
+              },
+              "doc/libavformat.html": {
+                "bytes": 3122,
+                "sha256": "49f9fdced269207bfd3a6bcb63738b3f1dcf2b3c7641eba509fd46f37c5cebcc"
+              },
+              "doc/libavutil.html": {
+                "bytes": 3621,
+                "sha256": "ba59342959874520f152b8df5eedde47295929a43e29646392e03c6fcdc2d8e9"
+              },
+              "doc/libswresample.html": {
+                "bytes": 4005,
+                "sha256": "f66d2d2e5f29ba56f47d2855d5cd8f276bf207241d024a5a06d0564b96d52bf5"
+              },
+              "doc/libswscale.html": {
+                "bytes": 3621,
+                "sha256": "41859c7b95dd3d1089e2189c2dc81b1da920557e66ec181a1f8fe04dcc829118"
+              },
+              "doc/mailing-list-faq.html": {
+                "bytes": 31209,
+                "sha256": "e6a26273f248a5ca7f4354fc8b19e4d0bceeefc3c7aa492db58072fdc9e6a944"
+              },
+              "doc/nut.html": {
+                "bytes": 11279,
+                "sha256": "3c42c776be67cf21b69dd5a2fe3dd6b08cc196eb9bbb2a9886366b2efa139ce6"
+              },
+              "doc/platform.html": {
+                "bytes": 18861,
+                "sha256": "fd77fdd1ada6252bebb335c6523116b97b4226ddd2ff147b923d0b07ec148a44"
+              },
+              "doc/style.min.css": {
+                "bytes": 6523,
+                "sha256": "02496d7bdbd48d0f332dc94b62668906cbeabc3a8592253d5dfe2e5196522660"
+              },
+              "ffmpeg.exe": {
+                "bytes": 231078400,
+                "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+              },
+              "ffplay.exe": {
+                "bytes": 232610304,
+                "sha256": "35fa7c57b0c9e7fe64991f70dff52c5a273fce47d0fc329e7820362108590700"
+              },
+              "ffprobe.exe": {
+                "bytes": 230862848,
+                "sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"
+              },
+              "presets/libvpx-1080p.ffpreset": {
+                "bytes": 227,
+                "sha256": "cf0dca9d029e0aa29c242e5a7ecfb202a55ae41c1acdf5e2e59bf281a0136251"
+              },
+              "presets/libvpx-1080p50_60.ffpreset": {
+                "bytes": 227,
+                "sha256": "4d32bed9032caf8bf4ef8e4bcac427f482c6191396ef6b11f075a264da3a8def"
+              },
+              "presets/libvpx-360p.ffpreset": {
+                "bytes": 219,
+                "sha256": "c2ccd70a941c9b7003e364d7cc0296e8f3dea78cc3a87ccdcaae7c39a1a05b79"
+              },
+              "presets/libvpx-720p.ffpreset": {
+                "bytes": 227,
+                "sha256": "5bcac409c81ec0e11091801d5d1322b5ec6a9bb8617d7dda022acfea0d498d52"
+              },
+              "presets/libvpx-720p50_60.ffpreset": {
+                "bytes": 227,
+                "sha256": "b08a5ae448cb3cccd23faa6f42c8dbf61ead1a8381fce65636aa01a4a142cb8e"
+              }
+            },
+            "name": "FFmpeg Windows full",
+            "native_validation": {
+              "filter_count": 586,
+              "helpers": {
+                "ffplay": "ffplay version 9.1-full_build-www.gyan.dev Copyright (c) 2003-2026 the FFmpeg developers",
+                "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"
+              },
+              "license_report": "ffmpeg is free software; you can redistribute it and/or modify\r\nit under the terms of the GNU General Public License as published by\r\nthe Free Software Foundation; either version 3 of the License, or\r\n(at your option) any later version.\r\n\r\nffmpeg is distributed in the hope that it will be useful,\r\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\r\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\nGNU General Public License for more details.\r\n\r\nYou should have received a copy of the GNU General Public License\r\nalong with ffmpeg.  If not, see <http://www.gnu.org/licenses/>.\r\n",
+              "platform": "Windows",
+              "required_filters": [
+                "aresample",
+                "atrim",
+                "asetpts",
+                "volume",
+                "highpass",
+                "lowpass",
+                "equalizer",
+                "acompressor",
+                "agate",
+                "afftdn",
+                "aecho",
+                "pan",
+                "aformat",
+                "afade",
+                "anullsrc",
+                "concat",
+                "apad",
+                "amix",
+                "asplit",
+                "anull",
+                "sidechaincompress",
+                "alimiter",
+                "sine",
+                "adelay",
+                "loudnorm",
+                "asetnsamples",
+                "flite"
+              ],
+              "status": "PASS",
+              "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"
+            },
+            "network_at_runtime": "Application supplies file-only input protocol allowlist.",
+            "platform": "Windows x86-64",
+            "schema": 1,
+            "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+            "source_url": "https://github.com/FFmpeg/FFmpeg/tree/74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+            "version": "9.1"
+          },
+          "exact_source_lock_files": 45,
+          "qualification": "PREREQUISITE_RUNTIME_VERIFICATION_ONLY; APPLICATION_NATIVE_MEDIA_STEPS_SKIPPED",
+          "upstream_source_commit_scope": "FFmpeg upstream source; not the application commit",
+          "direct_runtime_file_rehash": "NOT_RUN"
+        }
+      },
+      "failure": {
+        "step": 12,
+        "name": "Check the installed application through its self-test entrypoint",
+        "started_at": "2026-11-28T15:23:32Z",
+        "completed_at": "2026-11-28T15:23:34Z",
+        "exception": "UnboundLocalError",
+        "function": "pending_backup._entry",
+        "source_line": 186,
+        "source_blob": "44e81372a8d0805a6221f2cb546a721ffe0472ba",
+        "ordinary_input": "imports.sqlite",
+        "trace": "Traceback (most recent call last):\n  File \"<frozen runpy>\", line 198, in _run_module_as_main\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 342, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\installation_lease.py\", line 329, in guarded\n    return callback(arguments, *args, **kwargs)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 245, in main\n    print(json.dumps(self_test(), ensure_ascii=False))\n                     ^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\__main__.py\", line 49, in self_test\n    checksum = app.backup(backup)\n               ^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\application.py\", line 1365, in backup\n    return create_backup(self, destination, capacity_profile=capacity_profile, cancelled=cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\library_backup.py\", line 1105, in create_backup\n    pending = snapshot_pending(app, stage / PENDING, capacity_profile=capacity_profile, cancelled=cancelled)\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 810, in snapshot_pending\n    return _snapshot_pending(app, target, capacity_profile=capacity_profile, cancelled=cancelled)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 846, in _snapshot_pending\n    files.append(_entry(target / 'imports.sqlite', 'imports.sqlite', cancelled))\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library\\pending_backup.py\", line 186, in _entry\n    with verified_reader(path, expected_identity=file_identity(before)) as stream:\n                                                 ^^^^^^^^^^^^^\nUnboundLocalError: cannot access local variable 'file_identity' where it is not associated with a value"
+      },
+      "selected_native_steps": [
+        {
+          "number": 17,
+          "name": "Exercise installed media conversion controls and actual FFmpeg precision",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 18,
+          "name": "Exercise installed book preparation, replay and measured PCM publication",
+          "conclusion": "skipped"
+        },
+        {
+          "number": 19,
+          "name": "Exercise installed independent playback controls and owned preparation cleanup",
+          "conclusion": "skipped"
+        }
+      ],
+      "native_feature_checks_observed": 0,
+      "binding_after": "SKIPPED",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-11-28T15:22:10Z",
+          "completed_at": "2026-11-28T15:22:11Z"
+        },
+        {
+          "name": "Preserve the exact committed source bytes",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-11-28T15:22:11Z",
+          "completed_at": "2026-11-28T15:22:11Z"
+        },
+        {
+          "name": "Enable complete reviewed Git history on the Windows runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-11-28T15:22:11Z",
+          "completed_at": "2026-11-28T15:22:12Z"
+        },
+        {
+          "name": "Check out the exact event commit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-11-28T15:22:12Z",
+          "completed_at": "2026-11-28T15:22:21Z"
+        },
+        {
+          "name": "Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-11-28T15:22:21Z",
+          "completed_at": "2026-11-28T15:22:22Z"
+        },
+        {
+          "name": "Compile the exact source and regression entrypoints",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-11-28T15:22:22Z",
+          "completed_at": "2026-11-28T15:22:29Z"
+        },
+        {
+          "name": "Install the actual desktop package in a fresh environment",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-11-28T15:22:29Z",
+          "completed_at": "2026-11-28T15:23:00Z"
+        },
+        {
+          "name": "Match production dependencies before required source suites",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-11-28T15:23:00Z",
+          "completed_at": "2026-11-28T15:23:14Z"
+        },
+        {
+          "name": "Prepare the separate exact code-only spelling component",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 9,
+          "started_at": "2026-11-28T15:23:14Z",
+          "completed_at": "2026-11-28T15:23:14Z"
+        },
+        {
+          "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-11-28T15:23:14Z",
+          "completed_at": "2026-11-28T15:23:30Z"
+        },
+        {
+          "name": "Bind the complete installed package and checkout before canonical native gates",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-11-28T15:23:30Z",
+          "completed_at": "2026-11-28T15:23:32Z"
+        },
+        {
+          "name": "Check the installed application through its self-test entrypoint",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 12,
+          "started_at": "2026-11-28T15:23:32Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed spelling review and reversible narration edits",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 13,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed paced-reading preparation and original-bound Undo",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 14,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed explicit large-source import controls and owned child",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 15,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed bounded search pages with native navigation and exact copy",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 16,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed media conversion controls and actual FFmpeg precision",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 17,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed book preparation, replay and measured PCM publication",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 18,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed independent playback controls and owned preparation cleanup",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 19,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed retained Tasks and resources owner after integration",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 20,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed historical reading import and exact revision selection",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 21,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed explicit chunked repository through the existing snapshots menu",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 22,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed explicit saved schedules and separately armed foreground execution",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 23,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed structured document translation with synthetic selected provider",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 24,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Exercise installed structured document translation with explicit local adapter",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 25,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Require unchanged source and installed payload after every canonical native gate",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 26,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:34Z"
+        },
+        {
+          "name": "Preserve exact source native receipts and raw logs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-11-28T15:23:34Z",
+          "completed_at": "2026-11-28T15:23:35Z"
+        },
+        {
+          "name": "Post Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 53,
+          "started_at": "2026-11-28T15:23:35Z",
+          "completed_at": "2026-11-28T15:23:35Z"
+        },
+        {
+          "name": "Post Check out the exact event commit",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 54,
+          "started_at": "2026-11-28T15:23:35Z",
+          "completed_at": "2026-11-28T15:23:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 55,
+          "started_at": "2026-11-28T15:23:37Z",
+          "completed_at": "2026-11-28T15:23:37Z"
+        }
+      ],
+      "artifact": {
+        "id": 15268313994,
+        "name": "carr-canonical-native-media-efcaeaa77535c9227f04185cf15d175661598fca-1",
+        "size_bytes": 253813,
+        "sha256": "ac0cf498507697d30d0a4564d3c199e1b1fca83d6c4878204238b237b95df486",
+        "api_and_uploader_match": true,
+        "zip_read": "NOT_RUN"
+      },
+      "independent_checks": {
+        "exact_job_head": true,
+        "only_selftest_failed": true,
+        "compile_exact": true,
+        "exact56": true,
+        "abi_exact": true,
+        "before_exact": true,
+        "actual_exception": true,
+        "native_steps_skipped": true,
+        "after_skipped": true,
+        "upload_success": true,
+        "uploader_matches": true,
+        "ffmpeg_prepare_success": true,
+        "ffmpeg_exact_file_inventory": true,
+        "ffmpeg_archive_source": true,
+        "ffmpeg_actual_validation": true
+      },
+      "limits": {
+        "full_binding_maps": "PRODUCER_VALIDATED; raw full maps retained in artifact, NOT independently read",
+        "direct_installed_file_rehash": "NOT_RUN",
+        "native_feature_execution": "NOT_RUN",
+        "application_acceptance": "FAIL",
+        "successor_execution": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "ffmpeg_distribution_rights": "NOT_QUALIFIED"
+      }
+    }
+  ],
+  "review": {
+    "sources": 15,
+    "all_sources_tree": true,
+    "all_lanes_final": true,
+    "run_final": true,
+    "four_artifacts": true,
+    "per_lane": [
+      {
+        "lane": "workspaces",
+        "hash": true,
+        "bytes": true,
+        "all_checks": true,
+        "steps": 30,
+        "selected": 3,
+        "artifact": 15268256548
+      },
+      {
+        "lane": "reading",
+        "hash": true,
+        "bytes": true,
+        "all_checks": true,
+        "steps": 30,
+        "selected": 4,
+        "artifact": 15268705443
+      },
+      {
+        "lane": "assistant",
+        "hash": true,
+        "bytes": true,
+        "all_checks": true,
+        "steps": 30,
+        "selected": 3,
+        "artifact": 15269390015
+      },
+      {
+        "lane": "media",
+        "hash": true,
+        "bytes": true,
+        "all_checks": true,
+        "steps": 30,
+        "selected": 3,
+        "artifact": 15268313994
+      }
+    ]
+  },
+  "successor_repair": {
+    "commit": "ff79e4af52967163b9e36d343539fbf3c164b0ed",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ff79e4af52967163b9e36d343539fbf3c164b0ed",
+    "evidence_path": "carr-library/docs/evidence/pending-backup-import-shadowing-repair-20261128.json",
+    "source_status": "SOURCE_GO_NOT_EXECUTED",
+    "execution_status": "NOT_RUN_IN_THIS_RECORD",
+    "scope": "Remove two redundant branch-local imports in _copy and _entry; retain the module-level helper and every current identity, held-reader and publication predicate.",
+    "result_transfer": false
+  },
+  "limits": {
+    "artifact_archives": "NOT_RUN: artifact metadata and upload receipts were reconciled; no ZIP content was downloaded, extracted, imported or executed.",
+    "full_source_and_installed_maps": "PRODUCER_VALIDATED_ONLY: the compact before receipts report exact 2176 tracked and 498 installed payload files. Their complete retained JSON maps were not independently read from the artifacts.",
+    "direct_installed_or_runtime_rehash": "NOT_RUN: this review independently matched emitted receipts and current source contracts, not the runner filesystem.",
+    "after_identity": "SKIPPED: no before/after identity equality can be claimed from this run.",
+    "native_application_features": "NOT_RUN: all selected reading, media, workspaces and assistant feature steps were skipped after the self-test failed.",
+    "spelling": "Only the separate code component was prepared and its exact 21-file verification receipt observed. Native spelling, dictionaries and language quality were not qualified.",
+    "ffmpeg": "Only media prerequisite acquisition and native runtime verification completed; application media/book/playback gates did not run. FFmpeg upstream source identity is distinct from the application identity.",
+    "manual_windows_nvda_physical_audio_real_models_corpus_and_distribution_rights": "NOT_QUALIFIED",
+    "full_platform_v3": "NOT_QUALIFIED",
+    "other_runs": "No result from historical or concurrent heads is transferred to this source or to a successor."
+  }
+}
