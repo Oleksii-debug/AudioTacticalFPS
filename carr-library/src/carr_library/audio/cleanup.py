@@ -6,6 +6,8 @@ Retries use a daemon, so an uncertain child never blocks interpreter shutdown.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
+import os
 import threading
 
 class AudioCleanupPending(RuntimeError):
@@ -126,3 +128,30 @@ def wait_for_cleanup(error):
                 interrupted = exc
     if interrupted is not None:
         raise interrupted
+
+
+@contextmanager
+def retained_state_lock(root, name='state'):
+    """Transfer this exact lock to a pending owner until native cleanup finishes."""
+    from filelock import FileLock, Timeout
+    from ..operations._state import local_path, regular
+    root = local_path(root)
+    root.mkdir(parents=True, exist_ok=True, mode=0o700)
+    path = root / ('.' + name + '.lock')
+    if os.path.lexists(path):
+        regular(path)
+    lock = FileLock(path, timeout=0, mode=0o600, thread_local=False)
+    try:
+        lock.acquire()
+    except Timeout:
+        raise RuntimeError('This project is already being changed by another operation.') from None
+    transferred = False
+    try:
+        yield
+    except AudioCleanupPending as exc:
+        transferred = True
+        exc.cleanup_owner.add_quiescent_callback(lock.release)
+        raise
+    finally:
+        if not transferred:
+            lock.release()

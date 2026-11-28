@@ -175,3 +175,51 @@ def _execute_owned(owner, source, arguments, keywords):
 class WindowsJobProcess(_BASE_POPEN):
     def _execute_child(self, *arguments, **keywords):
         return _execute_owned(self, _BASE_POPEN._execute_child, arguments, keywords)
+
+
+class _Accounting(ctypes.Structure):
+    """JOBOBJECT_BASIC_ACCOUNTING_INFORMATION used by the existing capture owner."""
+    _fields_ = [(name, ctypes.c_int64) for name in
+                ('user_time', 'kernel_time', 'period_user_time', 'period_kernel_time')] + [
+                (name, ctypes.c_uint32) for name in
+                ('page_faults', 'total_processes', 'active_processes', 'terminated_processes')]
+
+
+def settle_job(process, *, timeout=5):
+    """Confirm the entire existing native job is quiescent before releasing it.
+
+    A failed wait/query/close keeps the job handle on the process for its current
+    CleanupOwner to retry. The stdlib launcher remains the sole process owner.
+    """
+    import time
+    if type(timeout) not in (int, float) or not 0 < timeout <= 5:
+        raise ValueError('Choose a bounded native-family cleanup deadline.')
+    job = getattr(process, '_carr_job', None)
+    if job is None:
+        raise RuntimeError('Cleanup requires the existing owned Windows process job.')
+    deadline = time.monotonic() + timeout
+    handle = job.handle
+    if handle is not None and not job.api.kernel.TerminateJobObject(handle, 1):
+        raise job.api.error()
+    process.wait(timeout=max(0, deadline - time.monotonic()))
+    retained = getattr(process, '_handle', None)
+    if retained is not None:
+        retained.Close()
+    if handle is not None:
+        query = job.api.kernel.QueryInformationJobObject
+        query.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_void_p,
+                          ctypes.c_uint32, ctypes.c_void_p]
+        query.restype = ctypes.c_int
+        while True:
+            accounting = _Accounting()
+            if not query(handle, 1, ctypes.byref(accounting), ctypes.sizeof(accounting), None):
+                raise job.api.error()
+            if accounting.active_processes == 0:
+                break
+            if time.monotonic() >= deadline:
+                raise subprocess.TimeoutExpired(process.args, timeout)
+            time.sleep(min(.02, max(0, deadline - time.monotonic())))
+        if not job.api.kernel.CloseHandle(handle):
+            raise job.api.error()
+        job.handle = None
+    return True
