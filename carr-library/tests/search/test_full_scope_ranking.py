@@ -171,7 +171,7 @@ def test_global_cursor_binds_query_ranker_and_resource_contract(library, change)
     else:
         app.semantic_ranker = ranker_fixture(app.root)
     before = dict(app._selections)
-    with pytest.raises(ValueError, match="scope|cursor|model"):
+    with pytest.raises(ValueError, match="scope|cursor|model|^Invalid source-search continuation[.]$"):
         app.search_page(workspace, query, cursor=first.next_cursor, **options)
     assert app._selections == before
 

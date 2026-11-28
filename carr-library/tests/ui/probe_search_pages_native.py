@@ -74,8 +74,19 @@ def run_probe(wx, native_active):
         def later(callback, milliseconds=35):
             timers.append(wx.CallLater(milliseconds, lambda: guarded(callback)))
 
+        def reveal(control):
+            viewport = panel.search_viewport
+            assert isinstance(viewport, wx.ScrolledWindow)
+            assert control.GetParent() is viewport
+            step = viewport.GetScrollPixelsPerUnit()[1]
+            assert step > 0
+            logical = viewport.CalcUnscrolledPosition(control.GetPosition())
+            viewport.Scroll(-1, max(0, (logical.y - 8) // step))
+            viewport.Update()
+            assert viewport.GetClientRect().Contains(control.GetRect()), control.GetName()
+
         def click(button):
-            panel.search_viewport.ScrollChildIntoView(button)
+            reveal(button)
             panel.search_viewport.Update()
             assert button.IsShownOnScreen() and button.IsEnabled(), button.GetName()
             event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
@@ -116,7 +127,7 @@ def run_probe(wx, native_active):
                     (panel.search_disk, 'Search temporary disk allowance in MiB', '2048')):
                 assert control.GetName() == name and control.GetValue() == expected
                 assert control.AcceptsFocusFromKeyboard()
-                panel.search_viewport.ScrollChildIntoView(control)
+                reveal(control)
                 control.SetFocus()
                 assert wx.Window.FindFocus() is control
                 assert panel.search_viewport.GetClientRect().Contains(control.GetRect())

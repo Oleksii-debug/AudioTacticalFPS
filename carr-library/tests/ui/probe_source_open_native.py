@@ -72,8 +72,19 @@ def main():
         def later(callback, milliseconds=20):
             wx.CallLater(milliseconds, lambda: guarded(callback))
 
+        def reveal(control):
+            viewport = panel.search_viewport
+            assert isinstance(viewport, wx.ScrolledWindow)
+            assert control.GetParent() is viewport
+            step = viewport.GetScrollPixelsPerUnit()[1]
+            assert step > 0
+            logical = viewport.CalcUnscrolledPosition(control.GetPosition())
+            viewport.Scroll(-1, max(0, (logical.y - 8) // step))
+            viewport.Update()
+            assert viewport.GetClientRect().Contains(control.GetRect()), control.GetName()
+
         def click(button):
-            panel.search_viewport.ScrollChildIntoView(button)
+            reveal(button)
             panel.search_viewport.Update()
             assert button.IsShownOnScreen() and button.IsEnabled()
             event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
