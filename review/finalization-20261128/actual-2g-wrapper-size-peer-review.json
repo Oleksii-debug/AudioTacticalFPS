@@ -1,0 +1,28 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "verdict": "SOURCE_APPROVED",
+  "reviewer": "release_audit",
+  "path": ".github/workflows/carr-large-reader-v6-review.yml",
+  "base": "4ec1276f41fcd3157d65e808cc9f252ea7c60be2",
+  "selected": "60dfa6db27645058319f60b00e9b3adbb946f967",
+  "exact_source_head": "f7e03f8a44c5651d176621f62599c102ce34d8df",
+  "generator": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+  "diagnostic": "71f438dfbf86cb5f9171ff7b5c2176fe5c148c7b",
+  "source_supported_bytes": {
+    "body": 2147483648,
+    "header": 34,
+    "fields": 20002,
+    "tail": 46,
+    "whole": 2147503730
+  },
+  "mechanical_reversal_recovers_entire_preimage": true,
+  "finding": "The diagnostic declares the2GiB body and forwards actual text_case(...,2048,7200). The unchanged create-only generator also writes proof fields outside that body. The corrected assertion requires the exact full original size, without any tolerance or lower bound.",
+  "preserved": [
+    "Genuine original full EOF hash and source reader",
+    "Actual60-second ReadingDesk deadline and all four descriptor queries",
+    "Actual fragment/end-ordinal and nine original source/copy criteria",
+    "Installed/source/head/helper identity and cleanup",
+    "Original failed wrapper verdict remains failed"
+  ],
+  "actual_report_corroboration": "Pending read-only1191 capture; no corpus replay or runtime verdict from source arithmetic."
+}

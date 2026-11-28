@@ -1,0 +1,11 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "reviewer": "/root/import_recovery_review",
+  "verdict": "SOURCE_APPROVE",
+  "path": "carr-library/tests/research/test_research_merge.py",
+  "preimage": "ad9dda9f57babf1ec7479aeec51d9e889cc4dadf",
+  "successor": "bc4cc667371bff62e85593b843519e4659249c71",
+  "mechanical_reversal": "Exact two changes reversed recover every previous byte.",
+  "finding": "The global revision-collision fixture first creates a real current LibraryApp, then opens that same current database to publish the two deliberate equal revision IDs. Explicit CURRENT_SCHEMA_VERSION matches that actual current owner; this is not a released-V5 archival fixture. All real source/retention, collision preview, refusal, omit/success, immutable input and cleanup assertions remain exact.",
+  "runtime": "NOT_RUN for the successor; no product or runtime PASS transfer."
+}

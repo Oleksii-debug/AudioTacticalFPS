@@ -1,0 +1,28 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "reviewer": "/root/import_recovery_review",
+  "verdict": "SOURCE_APPROVE",
+  "path": "carr-library/tests/storage/test_legacy_transcription_recovery.py",
+  "preimage": "b64b87e4383869ee8046765f606c1a6b9401fd99",
+  "successor": "1955078040b7bcd66a254915485fe33e4c2cfda6",
+  "mechanical_reversal": "All prior bytes recovered by reversing only the exact three disclosed hunks; every test definition/parameter/negative assertion is retained.",
+  "dependencies": {
+    "released_v5_snapshot": "dab049996779e01fb8b4056e434222a06f220081",
+    "historical_envelope": "2163ab422bce1697e966ea47e949386da38b48f0",
+    "pending_decoder": "44775b2f7635818705c132ecc506a2841ecbeaa1"
+  },
+  "findings": [
+    "The copied completed backup is fully validated and converted to exact released V5 by dropping only the derived index and recomputing the database/fingerprint before the fixture reseals its authored historical envelope. Live source is not downgraded.",
+    "Pure state-v4 now supplies exact released version1/data_dir/files/assets/sources shape. The existing decoder accepts the inert absolute POSIX location on both platforms via PurePosixPath, without opening it; all collections are empty. No component or historical execution authority is invented.",
+    "State-v5 None remains exactly permitted only for that envelope. All cache inclusion/exclusion, forged-source/checksum, limits and real restore/rebackup assertions remain."
+  ],
+  "observed_failure": {
+    "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+    "linux_raw": "0819461ec48f3767dcd8bd162ef4a0f5b2f5cd85",
+    "windows_raw": "e24614f7caf8f91989c7da11243bc01d1699d80b",
+    "suite_total": 156,
+    "passed": 114,
+    "failed": 42
+  },
+  "runtime": "NOT_RUN for successor; source approval only. Root next final successor, no new isolated common matrix."
+}

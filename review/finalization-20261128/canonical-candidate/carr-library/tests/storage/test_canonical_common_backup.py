@@ -11,6 +11,7 @@ from tests.storage.backup_compat_fixture import released_v5_snapshot
 
 from carr_library.application import LibraryApp
 from carr_library.backup_historical import DIRECTORY
+from carr_library.backup_capacity import LARGE_SOURCE_PROFILE
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
 from carr_library.progress import decode_preferences, load_preferences
 from carr_library.reader.reading_desk import ReadingDesk
@@ -144,7 +145,8 @@ def test_exact_canonical_formats_restore_reading_and_pending_without_activating_
         assert contents(archive) == archived_before
         assert current.search(workspace, 'Queued canonical')[0].quote == 'Queued canonical'
     second = tmp_path / 'second'
-    new_digest = create_backup(current, second)
+    new_digest = create_backup(current, second,
+                               capacity_profile=LARGE_SOURCE_PROFILE if pending else None)
     verify_backup(second, new_digest)
     again = restore_backup(second, tmp_path / 'again', new_digest)
     assert contents(again / DIRECTORY / digest) == contents(archive)

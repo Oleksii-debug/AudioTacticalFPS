@@ -1,0 +1,186 @@
+{
+  "kind": "exact-4c-media-metadata-native-failure",
+  "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+  "run": 46172162899,
+  "job": {
+    "id": 141062780787,
+    "run_id": 46172162899,
+    "workflow_name": "CARR V3 completion contracts",
+    "head_branch": "carr/canonical-integrity-finish-20261127",
+    "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/46172162899",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOT_nmzs8AAAAg1_83cw",
+    "head_sha": "4c8689770894a07201e049fc72286fbd7d597f15",
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/141062780787",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46172162899/job/141062780787",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-11-28T17:45:21Z",
+    "started_at": "2026-11-28T19:25:49Z",
+    "completed_at": "2026-11-28T19:27:25Z",
+    "name": "Current media metadata native composition / Windows actual current metadata controls",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-11-28T19:25:50Z",
+        "completed_at": "2026-11-28T19:25:51Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-11-28T19:25:51Z",
+        "completed_at": "2026-11-28T19:25:59Z"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-28T19:25:59Z",
+        "completed_at": "2026-11-28T19:25:59Z"
+      },
+      {
+        "name": "Install the exact current 19-pin desktop and application",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-28T19:25:59Z",
+        "completed_at": "2026-11-28T19:26:30Z"
+      },
+      {
+        "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-11-28T19:26:30Z",
+        "completed_at": "2026-11-28T19:26:41Z"
+      },
+      {
+        "name": "Prepare the bounded current-owner identity and report helper",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-28T19:26:41Z",
+        "completed_at": "2026-11-28T19:26:41Z"
+      },
+      {
+        "name": "Require actual metadata export controls and exact owner settlement",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 7,
+        "started_at": "2026-11-28T19:26:41Z",
+        "completed_at": "2026-11-28T19:27:19Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8,
+        "started_at": "2026-11-28T19:27:19Z",
+        "completed_at": "2026-11-28T19:27:21Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 15,
+        "started_at": "2026-11-28T19:27:21Z",
+        "completed_at": "2026-11-28T19:27:21Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 16,
+        "started_at": "2026-11-28T19:27:21Z",
+        "completed_at": "2026-11-28T19:27:23Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17,
+        "started_at": "2026-11-28T19:27:23Z",
+        "completed_at": "2026-11-28T19:27:23Z"
+      }
+    ],
+    "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/141062780787",
+    "labels": [
+      "windows-2022"
+    ],
+    "runner_id": 1000491613,
+    "runner_name": "GitHub Actions 1000491613",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions"
+  },
+  "status": "FAILURE",
+  "raw": "ed74131bf76aca6ce0978f7c3df3984db9b6eeb7",
+  "actual_failure": "PASS: native key released\n\nPASS: native key down\n\nFAIL: current metadata controls\n\nTraceback (most recent call last):\n\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_media_metadata_smoke.py\", line 637, in drive\n\n    raise TimeoutError(state.description)\n\nTimeoutError: The genuine current metadata review did not return.\n\n\n\nWaiting: The genuine current metadata review did not return.\n\nStatus: unsupported operand type(s) for /: 'WindowsPath' and 'NoneType'\n\nRETAINED_FAILED_NATIVE_FIXTURE C:\\Users\\runneradmin\\AppData\\Local\\Temp\\carr-current-metadata-native-wkew3qx8\n\nTraceback (most recent call last):\n\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_media_metadata_smoke.py\", line 709, in <module>\n\n    raise SystemExit(main())\n\n                     ^^^^^^\n\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_media_metadata_smoke.py\", line 56, in main\n\n    return _native()\n\n           ^^^^^^^^^\n\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_media_metadata_smoke.py\", line 664, in _native\n\n    raise RuntimeError('Native metadata acceptance failed; see retained records.')\n\nRuntimeError: Native metadata acceptance failed; see retained records.\n\nPASS: native key released\n\nPASS: native key down\n\nPASS: native key released\n\nPASS: native key down\n\nPASS: native key released\n",
+  "proofs": [
+    {
+      "status": "PASS",
+      "proof": "native-media-metadata",
+      "phase": "before",
+      "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+      "package_python_files": 422,
+      "package_entries": 494,
+      "selected_files": 23,
+      "source_files": 1213,
+      "dist_info_files": 20,
+      "inventory_sha256": "ec3c93de6f789ff3061b0e2b44c0fad9dae91e71adedcfe7e1149e5a4d781819"
+    },
+    {
+      "status": "PASS",
+      "proof": "native-media-metadata",
+      "phase": "after",
+      "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+      "package_python_files": 422,
+      "package_entries": 494,
+      "selected_files": 23,
+      "source_files": 1213,
+      "dist_info_files": 20,
+      "inventory_sha256": "ec3c93de6f789ff3061b0e2b44c0fad9dae91e71adedcfe7e1149e5a4d781819"
+    }
+  ],
+  "artifact": {
+    "id": 15277902446,
+    "node_id": "MDg6QXJ0aWZhY3QxNTI3NzkwMjQ0Ng==",
+    "name": "canonical-media-metadata-native-native-4c8689770894a07201e049fc72286fbd7d597f15",
+    "size_in_bytes": 181028,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15277902446",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15277902446/zip",
+    "expired": false,
+    "digest": "sha256:660474ee4cb88aa9502828320de4b091d65bf9ef5957969d240eade4526b648c",
+    "created_at": "2026-11-28T19:27:21Z",
+    "updated_at": "2026-11-28T19:27:21Z",
+    "expires_at": "2026-12-12T19:27:20Z",
+    "workflow_run": {
+      "id": 46172162899,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/canonical-integrity-finish-20261127",
+      "head_sha": "4c8689770894a07201e049fc72286fbd7d597f15"
+    }
+  },
+  "cause": {
+    "source": "ui/media_metadata.py",
+    "observed": "The real dialog status reports unsupported operand type(s) for /: 'WindowsPath' and 'NoneType'; genuine metadata review does not return and its fixed scenario wait expires.",
+    "known_source": "The exact old UI assigned the return of _filename, which is a validator returning None, instead of keeping the entered string.",
+    "already_prepared_source_fix": "86bc6aa46434aba4a582ac8ecd24f3d04a2bba15",
+    "direct_controls": "da768c927fad3863efa0b61c3e9c99f1dfaf0b94",
+    "source_approval": "d69215cd1cfbcbb054ecdce60865d8b20894fd2d",
+    "corrected_component_head": "31d2a998e537cb5603bf6ea6c5037f5d5ef1138b",
+    "corrected_component_native_run": 46177352661,
+    "selected_successor": "518af3fbfbafaa6d501249361846f4baf8d289ac"
+  },
+  "limits": [
+    "This exact4c native remains FAILED.",
+    "Corrected component and successor native execution remain queued; no runtime success inferred.",
+    "No additional product mutation or native criterion relaxation."
+  ]
+}

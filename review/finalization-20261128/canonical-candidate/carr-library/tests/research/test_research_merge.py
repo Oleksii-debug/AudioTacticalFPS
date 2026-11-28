@@ -17,7 +17,7 @@ from carr_library.backup_capacity import LARGE_SOURCE_PROFILE, RESEARCH_LIBRARY_
 from carr_library.library_backup import create_backup, restore_backup, INCOMPLETE
 from carr_library.operations.broker import ResourceBroker
 from carr_library.research.academic_library import AcademicLibrary
-from carr_library.storage.revisions import Storage, Page
+from carr_library.storage.revisions import Storage, Page, CURRENT_SCHEMA_VERSION
 from carr_library import research_merge as merging
 
 
@@ -203,7 +203,7 @@ def test_cross_workspace_global_revision_collision_is_previewed_and_refused(tmp_
         app.assets.retain(raw, 'text/plain', digest)
         registration = Registration('work', 'edition',
             dict(sha256=digest, mime='text/plain', size=len(raw)), title=label)
-        with closing(Storage(app.database, schema_version=5)) as storage:
+        with closing(Storage(app.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
             _CatalogPublisher(storage, registration).publish_revision(
                 workspace, 'edition', 'fixed-shared-revision', digest, '{}', (Page(raw.decode()),))
         folder = tmp_path / (label + '-backup')

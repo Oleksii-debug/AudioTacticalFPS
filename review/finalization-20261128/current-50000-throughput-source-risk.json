@@ -1,0 +1,109 @@
+{
+  "schema": "carr-current-corpus-import-causal-source-assessment/1",
+  "reviewer": "/root/import_recovery_review",
+  "scope": "Read-only current910 call-chain assessment requested by release auditor; no code edit, throughput estimate or performance PASS.",
+  "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "tree": "d66f94d25ee83cfb157217bfd3e6cfe0d17ba59a",
+  "current_sources": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "6fc3059bbb874727c452c98c8fa2bf688bd01d44"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "blob": "bf89105bb14393b599583e84399cb7bac0260666"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "blob": "ace043864e24613e050fe294a08e936ab9068713"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "blob": "86ca8fe2fd34b9e1a77394f86674a8515e47ca7d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/streamed_ingest.py",
+      "blob": "d56d538d21a63aee7efa5ff6235b11d30d95bd91"
+    },
+    {
+      "path": "carr-library/scripts/benchmark_library_catalog.py",
+      "blob": "8e7a62521979b02e0f99caa14550e205f6090895"
+    },
+    {
+      "path": ".github/workflows/carr-library-scale.yml",
+      "blob": "207fadaaff90c81d32d3f162119bccd27edfa348"
+    }
+  ],
+  "old57_sources": {
+    "head": "57bd81ebabc0df2ffc4106c44b94805ee2da7588",
+    "batches": "8e4e2f2bc20c9d426d9ed9c0fa8b119ba2297495",
+    "worker": "63f5d2ef09c584d94f0be761b6c264b31f568802",
+    "revisions": "8dae69914d5c10f9ac747284a95645657dbf859b"
+  },
+  "call_chain": [
+    {
+      "source": "application.py:632-636",
+      "finding": "run_import_batch delegates to one current ImportBatchStore.run."
+    },
+    {
+      "source": "batches.py:519-593",
+      "finding": "Under the batch lock, loop each saved row; prepare exact request, then call app.resume_import once for that row. No slice worker or worker pool is retained. Complete/duplicate/rejected/excluded rows skip, complete saved requests reconcile without a new launch, and failed/quarantined rows require retry_failed."
+    },
+    {
+      "source": "application.py:565-574; worker.py:597-676",
+      "finding": "resume_import forwards the same stable request ID. run_request holds its actual request lock, saves pending state and reserves the current typed document lease; complete request results return before native admission."
+    },
+    {
+      "source": "worker.py:684-799",
+      "finding": "Each admitted _execute_request creates the current app, freezes a fresh attempt, invokes _invoke once, and releases native resources only after actual owned-family settlement. _invoke has one start_owned_process call and a 50ms polling loop; prelaunch cancellation can return without spawning."
+    },
+    {
+      "source": "benchmark_library_catalog.py:389-537",
+      "finding": "The benchmark forwards the actual native process object and _invoke; one source invocation may launch at most one primary. slice_items=1000 is only a post-durable-row callback pause. It does not amortize processes. First authored crash is after a genuine saved completion/worker cleanup; same-ID resume skips the completed row."
+    }
+  ],
+  "launch_conclusion": "For a fresh successful 50,000-unique-TXT corpus with no failed/retried attempts, source structure requires one current primary document process per book across crash and resume (the authored first completed book is not rerun). This is a source-derived conditional count, not a measured current worker-exit count. Do not reuse old57's observed per-slice exit count.",
+  "limits": {
+    "profile": "Actual OriginalTextProfile derived from generated source/segment bounds, preserving original form-feed fields.",
+    "page_files": 1000,
+    "slice_items": 1000,
+    "worker_seconds": 600,
+    "resource_admission_wait_seconds": 60,
+    "coordinator_resume_seconds": 14400,
+    "workflow_resume_step_minutes": 245,
+    "tier_job_minutes": 360,
+    "memory_reservation_bytes": 3221225472,
+    "primary_disk": "max(1GiB, profile.maximum_bytes*10+128MiB)",
+    "additional_temporary_disk_bytes": 536870912,
+    "scope": "600s is the current child wait allowance after launch, not an end-to-end bound on the preceding parent LibraryApp constructor/full check. The cooperative overall deadline is observed at existing callbacks; outer job/step bounds remain."
+  },
+  "retained_validation_cost": [
+    {
+      "source": "worker.py:688; application.py:174-177",
+      "finding": "A current LibraryApp is opened by the parent for every executing request, and its constructor performs storage.check."
+    },
+    {
+      "source": "worker.py:955-966; application.py:174-177",
+      "finding": "The fresh native child opens another current LibraryApp, again performing storage.check."
+    },
+    {
+      "source": "application.py:123-149",
+      "finding": "Every new publication still invokes full storage._check inside its real transaction before receipt/COMMIT."
+    },
+    {
+      "source": "revisions.py:377-432;513-515",
+      "finding": "Each full check includes SQLite integrity/FK checks, all page raw/digest SHA validation, active index equality, FTS integrity and research/academic validation. Successful new per-source publication therefore retains at least these three full-catalog validations in parent, child and commit."
+    },
+    {
+      "source": "batches.py:210-239;580-591; streamed_ingest.py:151-186",
+      "finding": "Current batch metadata is validated/atomically saved and fsynced before and after each actual attempt; each new fragment retains its real checkpoint transaction. No checkpoint pruning or deferred durability is introduced."
+    }
+  ],
+  "change_assessment": [
+    "Current V6 page_descriptor fixes the measured reader metadata query access. It does not eliminate the import-time full raw/digest traversal, per-source native process or full publication checks.",
+    "Current ID-only/scalar indexed insertion and symmetric ID/raw equality checks already occur in old57 revisions8dae; they are not a new explanation for fixing the old57 resume timeout.",
+    "Research backup capacity and the constant-descriptor admission barrier address retained backup graph limits/owner counts, not per-input import throughput.",
+    "Old57 batches.run used .slices.run_slice for up to1000 prepared IDs and Storage exposed PublicationSession/check_publication_snapshot; those old owners are absent from the current canonical import path. Their worker metrics cannot be carried forward."
+  ],
+  "assessment": "The exact current source provides no basis to claim the old57 Windows50k resume deadline is resolved. Sequential fresh process launch plus repeated full-catalog validation is a concrete unresolved scaling risk. Current actual run and per-worker event evidence are required; no elapsed-time prediction or failure attribution follows from this static review."
+}

@@ -1,0 +1,24 @@
+{
+  "schema": "carr-finite-source-review/1",
+  "verdict": "SOURCE_APPROVED",
+  "scope": "Two current-owner fixture corrections only; no product or runtime qualification.",
+  "reviewer": "release_audit",
+  "files": [
+    {
+      "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+      "base": "0eca8d5b95b9acc2f6bc4231b59b872446c36494",
+      "selected": "ae79f7931bd05204c94b36cc6dd212f4129d2177",
+      "finding": "The actual pending=True branch adopts and completes a current OriginalTextProfile. Only its final current rebackup now selects the existing named large-source policy; the historical released V5 archive setup, no-pending/default route, complete archive and reading-state assertions remain unchanged."
+    },
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "base": "7cd5f2dc0c77bf3ae5eaea04f428d236a96c7e68",
+      "selected": "011cfee96c9c3ff149fd2dfbff5926a0329a1afa",
+      "finding": "The fixture authors a current LibraryApp with the exact released seven-field extraction config, not an old database. Its current snapshot schema must equal CURRENT_SCHEMA_VERSION. All exact request, receipt, original, resume and fresh restore assertions are unchanged."
+    }
+  ],
+  "mechanical_reversal_recovers_all_preimage_bytes": true,
+  "current_backup_api_verified": "df4999eae321ffd226f7f9a9ded01cc736042157",
+  "runtime": "NOT_RUN",
+  "publication": "Parent-owned next final source; no isolated common rerun."
+}

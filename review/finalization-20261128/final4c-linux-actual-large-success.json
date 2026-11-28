@@ -1,0 +1,134 @@
+{
+  "schema": "carr-final-large-source-evidence/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run": 46172162687,
+  "head": "4c8689770894a07201e049fc72286fbd7d597f15",
+  "workflow_blob": "8e327268a9ed86ac36630f9f0ab44077cfec4f9c",
+  "jobs": [
+    {
+      "job": 141062778585,
+      "name": "ubuntu-24.04 actual 2048 MiB TXT and 2048 MiB PDF",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T18:54:38Z",
+      "completed_at": "2026-11-28T19:09:28Z",
+      "raw_log_blob": "400207efcb3adf584fd800bc3c624e7254f63c56",
+      "executed_checkout": "4c8689770894a07201e049fc72286fbd7d597f15",
+      "suites": [
+        {
+          "path": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.98
+        },
+        {
+          "path": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.59
+        },
+        {
+          "path": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.81
+        },
+        {
+          "path": "tests/storage/test_pending_backup.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.19
+        }
+      ],
+      "installed_python_files": 422,
+      "actual_scenario_step": {
+        "name": "Execute actual retained bytes and current owned import recovery",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-28T18:55:11Z",
+        "completed_at": "2026-11-28T19:09:23Z"
+      },
+      "actual_script_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "artifact": {
+        "id": 15277440573,
+        "name": "carr-large-ubuntu-24.04-2048-2048-4c8689770894a07201e049fc72286fbd7d597f15-1",
+        "size": 5572,
+        "sha256": "sha256:34af21484027d5b5c045912c28274375a528e2267b3f9aa264e7b05e897e1c3a",
+        "expired": false
+      },
+      "report_metrics": "Actual-size JSON is retained in the bound artifact; exact report byte totals and phase times have not been independently decoded here."
+    },
+    {
+      "job": 141062778627,
+      "name": "ubuntu-24.04 actual 257 MiB TXT and 129 MiB PDF",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T19:11:36Z",
+      "completed_at": "2026-11-28T19:13:44Z",
+      "raw_log_blob": "54b946d381688043c79022bf22d922f23979652c",
+      "executed_checkout": "4c8689770894a07201e049fc72286fbd7d597f15",
+      "suites": [
+        {
+          "path": "tests/storage/test_large_source_backup.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.89
+        },
+        {
+          "path": "tests/e2e/test_large_source_fixture.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.55
+        },
+        {
+          "path": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.66
+        },
+        {
+          "path": "tests/storage/test_pending_backup.py",
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.5
+        }
+      ],
+      "installed_python_files": 422,
+      "actual_scenario_step": {
+        "name": "Execute actual retained bytes and current owned import recovery",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-28T19:12:12Z",
+        "completed_at": "2026-11-28T19:13:41Z"
+      },
+      "actual_script_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "artifact": {
+        "id": 15277196035,
+        "name": "carr-large-ubuntu-24.04-257-129-4c8689770894a07201e049fc72286fbd7d597f15-1",
+        "size": 5575,
+        "sha256": "sha256:c0fcae51dc01089f297c62b61de523a7e351ec483c32cc247c62b9943308a0c9",
+        "expired": false
+      },
+      "report_metrics": "Actual-size JSON is retained in the bound artifact; exact report byte totals and phase times have not been independently decoded here."
+    }
+  ],
+  "scope": "Both maintained Linux retained-TXT/PDF scenarios completed with the current script's real original proof, pending restore/resume, full backup and restored reading/copy assertions; success is scoped to these exact jobs/head. Windows and 513 MiB legacy outcomes are separate. No transfer to later518 head."
+}

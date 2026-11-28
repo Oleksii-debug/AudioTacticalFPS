@@ -1,0 +1,470 @@
+{
+  "schema": "carr-current-source-audits/1",
+  "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "scope": "Source audits for diagnosed schema/caller regressions; not execution qualification.",
+  "native_cli": {
+    "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+    "undeclaredDirectFlags": [
+      {
+        "workflow": ".github/workflows/carr-audio.yml",
+        "line": 107,
+        "script": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "flag": "--native",
+        "declared": [
+          "--native-child"
+        ],
+        "invocation": "python -I -B scripts/windows_speech_preparation_smoke.py --native --output audio-ci-results/native-speech-preparation.json 2>&1 | Tee-Object audio-ci-results/native-speech-preparation.txt"
+      },
+      {
+        "workflow": ".github/workflows/carr-audio.yml",
+        "line": 107,
+        "script": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "flag": "--output",
+        "declared": [
+          "--native-child"
+        ],
+        "invocation": "python -I -B scripts/windows_speech_preparation_smoke.py --native --output audio-ci-results/native-speech-preparation.json 2>&1 | Tee-Object audio-ci-results/native-speech-preparation.txt"
+      },
+      {
+        "workflow": ".github/workflows/carr-windows.yml",
+        "line": 264,
+        "script": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "flag": "--native",
+        "declared": [
+          "--native-child"
+        ],
+        "invocation": "& $env:CARR_PYTHON -I -B scripts/windows_speech_preparation_smoke.py --native --output ci-results/native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/native-speech-preparation.txt'"
+      },
+      {
+        "workflow": ".github/workflows/carr-windows.yml",
+        "line": 264,
+        "script": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "flag": "--output",
+        "declared": [
+          "--native-child"
+        ],
+        "invocation": "& $env:CARR_PYTHON -I -B scripts/windows_speech_preparation_smoke.py --native --output ci-results/native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/native-speech-preparation.txt'"
+      },
+      {
+        "workflow": ".github/workflows/carr-windows.yml",
+        "line": 992,
+        "script": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "flag": "--native",
+        "declared": [
+          "--native-child"
+        ],
+        "invocation": "& $installedPython -I -B scripts/windows_speech_preparation_smoke.py --native --output ci-results/full-bundle-native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-speech-preparation.txt'"
+      },
+      {
+        "workflow": ".github/workflows/carr-windows.yml",
+        "line": 992,
+        "script": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "flag": "--output",
+        "declared": [
+          "--native-child"
+        ],
+        "invocation": "& $installedPython -I -B scripts/windows_speech_preparation_smoke.py --native --output ci-results/full-bundle-native-speech-preparation.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-speech-preparation.txt'"
+      },
+      {
+        "workflow": ".github/workflows/carr-component-installed-activation-native.yml",
+        "line": 233,
+        "script": "carr-library/scripts/windows_installed_activation_smoke.py",
+        "flag": "--setup-a",
+        "declared": [
+          "--source-a",
+          "--source-b"
+        ],
+        "invocation": "& $env:CARR_MANAGED_PYTHON -I -B -X utf8 scripts/windows_installed_activation_smoke.py --setup-a (Join-Path $setupA 'compiled/ResonanceSetup.exe') --build-a (Join-Path $setupA 'setup-build.json') --prepared-b $setupB --fixture-receipt $fixturePath --source-a $env:CARR_MANAGED_SOURCE_A --source-b $env:CARR_MANAGED_SOURCE_B --work (Join-Path $private 'actual-installed-gui-work') --report $report 2>&1 | Tee-Object 'installed-activation-results/nativ"
+      },
+      {
+        "workflow": ".github/workflows/carr-component-installed-activation-native.yml",
+        "line": 233,
+        "script": "carr-library/scripts/windows_installed_activation_smoke.py",
+        "flag": "--build-a",
+        "declared": [
+          "--source-a",
+          "--source-b"
+        ],
+        "invocation": "& $env:CARR_MANAGED_PYTHON -I -B -X utf8 scripts/windows_installed_activation_smoke.py --setup-a (Join-Path $setupA 'compiled/ResonanceSetup.exe') --build-a (Join-Path $setupA 'setup-build.json') --prepared-b $setupB --fixture-receipt $fixturePath --source-a $env:CARR_MANAGED_SOURCE_A --source-b $env:CARR_MANAGED_SOURCE_B --work (Join-Path $private 'actual-installed-gui-work') --report $report 2>&1 | Tee-Object 'installed-activation-results/nativ"
+      },
+      {
+        "workflow": ".github/workflows/carr-component-installed-activation-native.yml",
+        "line": 233,
+        "script": "carr-library/scripts/windows_installed_activation_smoke.py",
+        "flag": "--prepared-b",
+        "declared": [
+          "--source-a",
+          "--source-b"
+        ],
+        "invocation": "& $env:CARR_MANAGED_PYTHON -I -B -X utf8 scripts/windows_installed_activation_smoke.py --setup-a (Join-Path $setupA 'compiled/ResonanceSetup.exe') --build-a (Join-Path $setupA 'setup-build.json') --prepared-b $setupB --fixture-receipt $fixturePath --source-a $env:CARR_MANAGED_SOURCE_A --source-b $env:CARR_MANAGED_SOURCE_B --work (Join-Path $private 'actual-installed-gui-work') --report $report 2>&1 | Tee-Object 'installed-activation-results/nativ"
+      },
+      {
+        "workflow": ".github/workflows/carr-component-installed-activation-native.yml",
+        "line": 233,
+        "script": "carr-library/scripts/windows_installed_activation_smoke.py",
+        "flag": "--fixture-receipt",
+        "declared": [
+          "--source-a",
+          "--source-b"
+        ],
+        "invocation": "& $env:CARR_MANAGED_PYTHON -I -B -X utf8 scripts/windows_installed_activation_smoke.py --setup-a (Join-Path $setupA 'compiled/ResonanceSetup.exe') --build-a (Join-Path $setupA 'setup-build.json') --prepared-b $setupB --fixture-receipt $fixturePath --source-a $env:CARR_MANAGED_SOURCE_A --source-b $env:CARR_MANAGED_SOURCE_B --work (Join-Path $private 'actual-installed-gui-work') --report $report 2>&1 | Tee-Object 'installed-activation-results/nativ"
+      },
+      {
+        "workflow": ".github/workflows/carr-component-installed-activation-native.yml",
+        "line": 233,
+        "script": "carr-library/scripts/windows_installed_activation_smoke.py",
+        "flag": "--work",
+        "declared": [
+          "--source-a",
+          "--source-b"
+        ],
+        "invocation": "& $env:CARR_MANAGED_PYTHON -I -B -X utf8 scripts/windows_installed_activation_smoke.py --setup-a (Join-Path $setupA 'compiled/ResonanceSetup.exe') --build-a (Join-Path $setupA 'setup-build.json') --prepared-b $setupB --fixture-receipt $fixturePath --source-a $env:CARR_MANAGED_SOURCE_A --source-b $env:CARR_MANAGED_SOURCE_B --work (Join-Path $private 'actual-installed-gui-work') --report $report 2>&1 | Tee-Object 'installed-activation-results/nativ"
+      },
+      {
+        "workflow": ".github/workflows/carr-component-installed-activation-native.yml",
+        "line": 233,
+        "script": "carr-library/scripts/windows_installed_activation_smoke.py",
+        "flag": "--report",
+        "declared": [
+          "--source-a",
+          "--source-b"
+        ],
+        "invocation": "& $env:CARR_MANAGED_PYTHON -I -B -X utf8 scripts/windows_installed_activation_smoke.py --setup-a (Join-Path $setupA 'compiled/ResonanceSetup.exe') --build-a (Join-Path $setupA 'setup-build.json') --prepared-b $setupB --fixture-receipt $fixturePath --source-a $env:CARR_MANAGED_SOURCE_A --source-b $env:CARR_MANAGED_SOURCE_B --work (Join-Path $private 'actual-installed-gui-work') --report $report 2>&1 | Tee-Object 'installed-activation-results/nativ"
+      }
+    ],
+    "uncached": [
+      "carr-library/scripts/windows_audio_effects_smoke.py",
+      "carr-library/scripts/windows_recording_smoke.py",
+      "carr-library/scripts/windows_clip_editor_smoke.py",
+      "carr-library/scripts/windows_live_reading_smoke.py",
+      "carr-library/scripts/windows_media_overlay_smoke.py",
+      "carr-library/scripts/windows_playback_controls_smoke.py",
+      "carr-library/scripts/windows_media_conversion_smoke.py",
+      "carr-library/scripts/windows_reader_appearance_smoke.py",
+      "carr-library/scripts/windows_book_batch_smoke.py",
+      "carr-library/scripts/windows_assistant_schedule_smoke.py",
+      "carr-library/scripts/windows_managed_queue_smoke.py",
+      "carr-library/scripts/windows_legacy_playlist_smoke.py",
+      "carr-library/scripts/windows_assistant_templates_smoke.py",
+      "carr-library/scripts/windows_translation_smoke.py",
+      "carr-library/scripts/windows_citation_styles_smoke.py",
+      "carr-library/scripts/benchmark_library_corpus.py",
+      "carr-library/scripts/epubcheck_acceptance.py",
+      "carr-library/scripts/daisy_schema_acceptance.py",
+      "carr-library/scripts/installed_sync_probe.py",
+      "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "carr-library/scripts/ocr_catalog_smoke.py",
+      "carr-library/scripts/windows_spellcheck_smoke.py",
+      "carr-library/scripts/windows_academic_smoke.py",
+      "carr-library/scripts/prepare_test_ocr_font.py",
+      "carr-library/scripts/windows_language_matrix_smoke.py",
+      "carr-library/scripts/windows_ocr_languages_smoke.py",
+      "carr-library/scripts/windows_ocr_models_smoke.py",
+      "carr-library/scripts/windows_installer_launchers_smoke.py",
+      "carr-library/scripts/windows_progress_smoke.py",
+      "carr-library/scripts/windows_transcription_smoke.py",
+      "carr-library/scripts/windows_legacy_transcription_smoke.py",
+      "carr-library/scripts/windows_standard_installer_smoke.py",
+      "carr-library/scripts/windows_legacy_reading_smoke.py",
+      "carr-library/scripts/windows_translation_v3_smoke.py"
+    ],
+    "scope": "Direct standard python workflow invocations for scripts containing argparse; source-only scan, not runtime qualification.",
+    "all_source_loaded": true,
+    "direct_invocations_examined": 133,
+    "final_conflicts": [
+      {
+        "workflow": ".github/workflows/carr-audio.yml",
+        "line": 107,
+        "script": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "flag": "--native",
+        "declared": [
+          "--native-child"
+        ]
+      },
+      {
+        "workflow": ".github/workflows/carr-audio.yml",
+        "line": 107,
+        "script": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "flag": "--output",
+        "declared": [
+          "--native-child"
+        ]
+      },
+      {
+        "workflow": ".github/workflows/carr-windows.yml",
+        "line": 264,
+        "script": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "flag": "--native",
+        "declared": [
+          "--native-child"
+        ]
+      },
+      {
+        "workflow": ".github/workflows/carr-windows.yml",
+        "line": 264,
+        "script": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "flag": "--output",
+        "declared": [
+          "--native-child"
+        ]
+      },
+      {
+        "workflow": ".github/workflows/carr-windows.yml",
+        "line": 992,
+        "script": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "flag": "--native",
+        "declared": [
+          "--native-child"
+        ]
+      },
+      {
+        "workflow": ".github/workflows/carr-windows.yml",
+        "line": 992,
+        "script": "carr-library/scripts/windows_speech_preparation_smoke.py",
+        "flag": "--output",
+        "declared": [
+          "--native-child"
+        ]
+      }
+    ],
+    "dynamic_argparse_gui_review": "Exact tuple builds six required --name flags; manually resolved."
+  },
+  "schema_fixtures": {
+    "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+    "cached": 120,
+    "uncached": 519,
+    "rows": [
+      {
+        "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+        "sha": "7cd5f2dc0c77bf3ae5eaea04f428d236a96c7e68",
+        "lines": [
+          {
+            "line": 83,
+            "text": "    assert verify_backup(folder, digest)['schema_version'] == 5"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/storage/backup_compat_fixture.py",
+        "sha": "dab049996779e01fb8b4056e434222a06f220081",
+        "lines": [
+          {
+            "line": 35,
+            "text": "            storage.db.execute('PRAGMA user_version=5')"
+          },
+          {
+            "line": 36,
+            "text": "            storage.schema_version = 5"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/storage/test_academic_migration.py",
+        "sha": "1be22b0b3f1299f6560a4dc9e62ad1d5bbac7a09",
+        "lines": [
+          {
+            "line": 328,
+            "text": "        Storage(path, schema_version=5)"
+          },
+          {
+            "line": 367,
+            "text": "    with closing(Storage(path, schema_version=5)) as current:"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+        "sha": "78ee07c4954f74cd824506fcf663bcb87c787642",
+        "lines": [
+          {
+            "line": 265,
+            "text": "    assert manifest['version'] == version and manifest['schema_version'] == 5"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/storage/test_backup_schema_identity.py",
+        "sha": "db0ad5761d3023380908b36b64f3181d84a6fd45",
+        "lines": [
+          {
+            "line": 54,
+            "text": "    assert manifest['schema_version'] == 5"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/storage/test_legacy_transcription_recovery.py",
+        "sha": "b64b87e4383869ee8046765f606c1a6b9401fd99",
+        "lines": [
+          {
+            "line": 428,
+            "text": "    manifest = dict(version=version, kind='carr-library', schema_version=5,"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/storage/test_publication_migration.py",
+        "sha": "787028fd491e4b423da5c78bf71291f0933710a0",
+        "lines": [
+          {
+            "line": 82,
+            "text": "                                + '\\nPRAGMA user_version=5;\\n')"
+          },
+          {
+            "line": 94,
+            "text": "        db.executescript(_OLD_DRAFT_PUBLICATION_SCHEMA + '\\nPRAGMA user_version=5;\\n')"
+          },
+          {
+            "line": 104,
+            "text": "            with closing(Storage(path, schema_version=5)):"
+          },
+          {
+            "line": 111,
+            "text": "        assert db.execute('PRAGMA user_version').fetchone()[0] == 5"
+          },
+          {
+            "line": 149,
+            "text": "        Storage(path, schema_version=5)"
+          },
+          {
+            "line": 169,
+            "text": "            if storage.schema_version == 5:"
+          },
+          {
+            "line": 174,
+            "text": "        Storage(path, schema_version=5)"
+          },
+          {
+            "line": 196,
+            "text": "        \"        if self.in_transaction and self.execute('PRAGMA user_version').fetchone()[0] == 5:\","
+          },
+          {
+            "line": 205,
+            "text": "        'revisions.Storage(sys.argv[1],schema_version=5)',"
+          },
+          {
+            "line": 216,
+            "text": "    with closing(Storage(path, schema_version=5)) as upgraded:"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/research/test_research_merge.py",
+        "sha": "ad9dda9f57babf1ec7479aeec51d9e889cc4dadf",
+        "lines": [
+          {
+            "line": 206,
+            "text": "        with closing(Storage(app.database, schema_version=5)) as storage:"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/storage/test_descriptor_index_migration.py",
+        "sha": "c1d969fbae1041c99182953963a1a45f1f5bc07e",
+        "lines": [
+          {
+            "line": 101,
+            "text": "        assert old.schema_version == 5"
+          },
+          {
+            "line": 117,
+            "text": "    with closing(Storage(path, schema_version=5)) as old:"
+          },
+          {
+            "line": 120,
+            "text": "        assert old.db.execute('PRAGMA user_version').fetchone()[0] == 5"
+          },
+          {
+            "line": 139,
+            "text": "    with closing(Storage(path, schema_version=5)) as old:"
+          },
+          {
+            "line": 142,
+            "text": "        assert old.db.execute('PRAGMA user_version').fetchone()[0] == 5"
+          },
+          {
+            "line": 153,
+            "text": "    with closing(Storage(path, schema_version=5)) as old:"
+          },
+          {
+            "line": 176,
+            "text": "        assert db.execute('PRAGMA user_version').fetchone()[0] == 5"
+          },
+          {
+            "line": 183,
+            "text": "    with closing(Storage(path, schema_version=5)) as old:"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/security/test_managed_descriptor_migration.py",
+        "sha": "edeffac5da965d1e49ffc835d767ef85b8f2d0cd",
+        "lines": [
+          {
+            "line": 89,
+            "text": "    assert verify_backup(private, checksum)['schema_version'] == 5"
+          },
+          {
+            "line": 145,
+            "text": "    assert verify_backup(backup, report['backup_sha256'])['schema_version'] == 5"
+          },
+          {
+            "line": 356,
+            "text": "        create_backup(app, target, source_schema_version=5)"
+          },
+          {
+            "line": 370,
+            "text": "    with closing(Storage(root / 'library.sqlite', schema_version=5)) as storage:"
+          },
+          {
+            "line": 407,
+            "text": "        create_backup(app, target, source_schema_version=5, cancelled=cancelled)"
+          },
+          {
+            "line": 449,
+            "text": "                    assert super().execute('PRAGMA user_version').fetchone()[0] == 5"
+          },
+          {
+            "line": 639,
+            "text": "            db.execute('PRAGMA user_version=5')"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/storage/test_preserved_source_graph.py",
+        "sha": "534b262b5b4fc2173259e0c3b2a0f83a3d61e50b",
+        "lines": [
+          {
+            "line": 70,
+            "text": "                                    source_schema_version=5)"
+          },
+          {
+            "line": 72,
+            "text": "    assert manifest['schema_version'] == 5 and manifest['version'] == 6"
+          }
+        ]
+      }
+    ],
+    "all_target_test_sources_read": true,
+    "total_test_sources": 639,
+    "failures": [],
+    "new_literal_files": [
+      {
+        "path": "carr-library/tests/storage/test_academic_migration.py",
+        "sha": "1be22b0b3f1299f6560a4dc9e62ad1d5bbac7a09",
+        "lines": [
+          {
+            "line": 328,
+            "text": "        Storage(path, schema_version=5)"
+          },
+          {
+            "line": 367,
+            "text": "    with closing(Storage(path, schema_version=5)) as current:"
+          }
+        ]
+      }
+    ],
+    "scope": "Source-only exact candidate test-file scan for hardcoded V5 schema selectors/expectations; each context reviewed independently before any edit."
+  },
+  "selected_corrections": "188f79d3d471da9e4116a0e858007afa8967ea5e"
+}

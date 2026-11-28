@@ -1,0 +1,23 @@
+{
+  "schema": "carr-root-finite-fixture-review/1",
+  "verdict": "SOURCE_APPROVED",
+  "root_checks": "Exact full-source diffs plus actual failing fixture control flow inspected; all old assertions except the incorrect current schema literal remain.",
+  "head_observed": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+  "files": [
+    {
+      "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+      "before": "0eca8d5b95b9acc2f6bc4231b59b872446c36494",
+      "after": "ae79f7931bd05204c94b36cc6dd212f4129d2177",
+      "finding": "Only the pending branch actually adopts and completes current OriginalTextProfile; its final rebackup now selects existing LARGE_SOURCE_PROFILE. Historical V5 construction, archive/reading exact bytes, inactive historical state, fresh restore and ordinary no-pending path remain exact."
+    },
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "before": "7cd5f2dc0c77bf3ae5eaea04f428d236a96c7e68",
+      "after": "011cfee96c9c3ff149fd2dfbff5926a0329a1afa",
+      "finding": "Current LibraryApp authors current schema with the released seven-field configuration. Only backup's schema expectation follows CURRENT_SCHEMA_VERSION. Exact config, receipt, owned source, resume, fresh restore and old-attempt non-authority remain unchanged."
+    }
+  ],
+  "independent_review": "1b983158a06d2f92127e9767211391d7b2c39b86",
+  "source_map": "246a514e0ef3c775aa6ba2bd6b113e38e2b6e32b",
+  "runtime": "PENDING next final exact-head rerun. No product edit; no new isolated matrix."
+}
