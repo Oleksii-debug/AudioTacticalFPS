@@ -708,3 +708,39 @@ def test_late_recording_state_callback_cannot_change_another_ui_context(view, ch
     view.pump()
     assert view.values['status'].value == before
     assert not view.values['buttons']['resume'].enabled
+
+
+@pytest.mark.parametrize('change', ['current', 'library', 'closed', 'cancelled'])
+def test_recording_project_action_uses_existing_host_and_rechecks_completion_scope(view, monkeypatch, change):
+    import sys
+    from carr_library.ui import audio_studio, recording_dialog
+    frame, wx = view.frame, view.values['wx']
+    authority = object()
+    frame.library.trust_controller = authority
+    prompt = SimpleNamespace(ShowModal=lambda: wx.ID_OK, GetValue=lambda: 'Separate recording',
+                             Destroy=Mock())
+    wx.TextEntryDialog = lambda *a, **k: prompt
+    monkeypatch.setitem(sys.modules, 'wx', wx)
+    selected = {'id': 'a' * 32, 'title': 'Verified original'}
+    monkeypatch.setattr(recording_dialog, 'show_recording', lambda host: selected)
+    controller, requests, shown = object(), [], []
+    def create(root, identity, **options):
+        requests.append((root, identity, options['title'], options['trust_controller']))
+        assert not options['cancelled']()
+        return controller
+    monkeypatch.setattr(recording_dialog, 'create_recording_project', create)
+    monkeypatch.setattr(audio_studio, 'AudioStudioDialog',
+        lambda parent, result: SimpleNamespace(show=lambda: shown.append((parent, result))))
+    recording_dialog.RecordingActions(frame).open()
+    assert len(frame.executor.pending) == 1 and requests == []
+    prompt.Destroy.assert_called_once()
+    frame.executor.finish()
+    assert requests == [(view.path.parent, selected['id'], 'Separate recording', authority)]
+    if change == 'library':
+        frame.library = SimpleNamespace(root=view.path.parent / 'other')
+    elif change == 'closed':
+        frame._closing = True
+    elif change == 'cancelled':
+        frame.cancel_event.set()
+    view.pump()
+    assert shown == ([(frame, controller)] if change == 'current' else [])

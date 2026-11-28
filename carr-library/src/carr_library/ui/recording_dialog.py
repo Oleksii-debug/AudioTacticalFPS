@@ -589,9 +589,9 @@ def show_recording(frame, *, on_selected=None, project_id=None, window_parent=No
             values, unverified = result
             show_records(values)
             if unverified:
-                status.SetValue(f'{len(unverified)} retained WAV original(s) lack a verified receipt. '
-                    f'They remain unselected and unplayed in {service.root}. Preserve them for explicit recovery.')
-        run(lambda: (service.list(cancelled=cancellation), unverified_recording_files(library.root)),
+                status.SetValue(f'{len(unverified)} retained original(s) lack a verified receipt or finalized capture. '
+                    f'They remain unselected and unplayed in {service.root}. Complete backups preserve them for explicit recovery.')
+        run(lambda: (service.list(cancelled=cancellation), unverified_recording_files(library.root, cancelled=cancellation)),
             loaded_records, 'Loading saved recording receipts')
         buttons['refresh'].SetFocus()
         dialog.ShowModal()
@@ -619,6 +619,117 @@ def show_recording(frame, *, on_selected=None, project_id=None, window_parent=No
     return selected_result
 
 
+def create_recording_project(library_root, identity, *, title, cancelled=lambda: False,
+                             trust_controller=None):
+    """Copy one verified recording into the existing managed Studio atomically.
+
+    The capture and receipt remain immutable in their own typed namespace. This
+    independent asset is an editable-production input, never a device authority.
+    """
+    import os
+    from pathlib import Path
+    import shutil
+    from tempfile import mkdtemp
+
+    from ..audio.jobs import (checked_directory, file_identity, regular_file,
+                              sha256_file, publish_new, publish_noreplace)
+    from ..audio.managed import ManagedProjects
+    from ..audio.recording import recording_reference
+    from ..ingest.writer_guard import exclusive_writer
+    from ..operations._state import atomic_json
+    from .audio_studio import StudioController
+
+    root = checked_directory(library_root)
+    service = RecordingService(root)
+    selected = service.get(identity, cancelled=cancelled)
+    reference = recording_reference(selected)
+    asset = reference['asset']
+    script = '[sound ' + asset + ']\n'
+    controller = StudioController(private_root=root, trust_controller=trust_controller)
+    controller.new(script, title=title, input_kind='script', source_reference=reference,
+                   source_id='recording:' + identity + ':' + selected['audio']['sha256'])
+    managed = ManagedProjects(root)
+    destination, document, output = managed.paths(controller.project_id)
+    controller.output_dir = output
+    source = Path(selected['path'])
+    expected = file_identity(regular_file(source))
+    if sha256_file(source, cancelled=cancelled, expected_identity=expected) != selected['audio']['sha256']:
+        raise ValueError('The selected recording changed before creating its Studio input.')
+    stage = None
+    with exclusive_writer(root, timeout=0):
+        base = checked_directory(root / 'audio-projects', create=True)
+        if os.path.lexists(destination):
+            raise FileExistsError('The new managed project identity already exists.')
+        try:
+            stage = Path(mkdtemp(prefix='.recording-project-', dir=base))
+            stage_info = stage.stat()
+            assets = checked_directory(stage / 'audio' / 'assets', create=True)
+            checked_directory(stage / 'studio', create=True)
+            publish_new(source, assets / asset, cancelled=cancelled, expected_identity=expected,
+                        expected_sha256=selected['audio']['sha256'])
+            if sha256_file(assets / asset, cancelled=cancelled) != selected['audio']['sha256']:
+                raise ValueError('The copied Studio input differs from the selected recording.')
+            atomic_json(stage / 'studio' / 'project.json', controller.to_dict())
+            if cancelled():
+                raise InterruptedError('Creating the recording project was cancelled before publication.')
+            publish_noreplace(stage, destination)
+            stage = None
+        finally:
+            if stage is not None and os.path.lexists(stage):
+                current = checked_directory(stage).stat()
+                if (current.st_dev, current.st_ino) != (stage_info.st_dev, stage_info.st_ino):
+                    raise ValueError('The private recording project stage changed identity.')
+                shutil.rmtree(stage)
+    return controller.open(document)
+
+
+class RecordingActions:
+    def __init__(self, frame):
+        self.frame = frame
+
+    def open(self, event=None):
+        try:
+            return self._open(event)
+        except Exception as exc:
+            self.frame.report('Recording could not open: ' + str(exc))
+
+    def _open(self, event=None):
+        import wx
+        frame, library = self.frame, self.frame.library
+        selected = show_recording(frame)
+        if (selected is None or getattr(frame, '_closing', False)
+                or frame.library is not library):
+            return
+        # A legacy receipt may have a longer title than the current Studio.
+        # Confirm the new project title without altering the original receipt.
+        prompt = wx.TextEntryDialog(frame, 'Title of the new editable Audio Studio project',
+                                    'Use the verified microphone recording',
+                                    value=selected['title'][:256])
+        try:
+            if prompt.ShowModal() != wx.ID_OK or frame.library is not library:
+                return
+            title = prompt.GetValue()
+        finally:
+            prompt.Destroy()
+
+        def current():
+            return frame.library is library and not getattr(frame, '_closing', False)
+
+        def cancelled():
+            return frame.cancel_event.is_set() or not current()
+
+        def created(controller):
+            if current() and not frame.cancel_event.is_set():
+                from .audio_studio import AudioStudioDialog
+                AudioStudioDialog(frame, controller).show()
+
+        frame.run_job('Preparing a separate Studio input from the verified recording',
+            lambda: create_recording_project(library.root, selected['id'], title=title,
+                cancelled=cancelled, trust_controller=getattr(library, 'trust_controller', None)),
+            done=created)
+
+
+
 def install_recording_actions(frame):
     import wx
     from .command_registry import CommandSpec
@@ -632,12 +743,9 @@ def install_recording_actions(frame):
         raise RuntimeError('Install the shared Audio menu before recording actions.')
     label = 'Record microphone and manage saved inputs...'
     item = menu.Append(wx.ID_ANY, label)
-    def open_recording(event=None):
-        try:
-            show_recording(frame)
-        except Exception as exc:
-            frame.report(str(exc))
-    frame.Bind(wx.EVT_MENU, open_recording, item)
+    actions = RecordingActions(frame)
+    frame.Bind(wx.EVT_MENU, actions.open, item)
     register_menu_command(frame, CommandSpec('audio.recording', label.rstrip('.'), 'main'), item)
+    frame.recording_actions = actions
     frame.recording_menu_item = item
     return item
