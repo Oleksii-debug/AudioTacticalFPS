@@ -182,6 +182,8 @@ def configured_update_controller(path, expected_sha256, library):
     configuration = OwnerUpdateConfiguration(path, expected_sha256)
     if configuration.library != library.root:
         raise TrustError('This owner update configuration belongs to another selected library.')
+    from .updates import require_update_runtime
+    require_update_runtime()
     controller = TrustController(updates=configuration.client(), target=configuration.target,
         context=IntegrationContext(configuration.policy.product,
             str(configuration.policy.current_build), configuration.policy.channel),
