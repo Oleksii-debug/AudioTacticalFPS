@@ -480,3 +480,33 @@ def test_current_engine_voice_inventory_preserves_passive_selected_evidence(tmp_
     assert current.store.load() == (before, token)
     current.choose_configuration(None)
     assert current.filter(status='verified') == ()
+
+
+def test_queued_initial_evidence_load_after_close_touches_no_controls_or_worker(tmp_path, monkeypatch):
+    current, value, before, token = controller(tmp_path)
+    native, frame, jobs, failures, refreshed = _outcome_dialog(
+        monkeypatch, current, value, tmp_path)
+    raw = current.store.path.read_bytes()
+    posted, closed = [], []
+    wx = sys.modules['wx']
+    # Model only wx's deferred delivery; execute the actual bound load, close,
+    # shutdown and dispatch methods against the real retained evidence store.
+    monkeypatch.setattr(wx, 'CallAfter', lambda callback: posted.append(callback), raising=False)
+    wx.CallAfter(native.load_evidence)
+    native.IsModal = lambda: True
+    native.EndModal = lambda code: closed.append(code)
+    native.close()
+    native.Destroy()
+    assert closed == [wx.ID_CANCEL] and native.destroyed and not native._alive
+    assert not native.pending and not frame.cancel_event.is_set()
+    def forbidden(*args, **kwargs):
+        pytest.fail('A closed evidence view accessed a control or scheduled work.')
+    native._set_pending = forbidden
+    native.GetParent = forbidden
+    current.load_evidence = forbidden
+    assert len(posted) == 1
+    posted.pop()()
+    assert not posted and not jobs and not failures and not refreshed
+    assert current.evidence == before and current.evidence_token == token
+    assert current.store.path.read_bytes() == raw
+    assert current.store.load() == (before, token)

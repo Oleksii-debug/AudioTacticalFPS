@@ -507,7 +507,7 @@ def _native_dialog_type():
                 button.Enable(usable and self.controller.evidence_loaded)
 
         def _run_evidence(self, operation, completed):
-            if self.pending:
+            if not self._alive or self.pending:
                 return
             self._set_pending(True)
 
