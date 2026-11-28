@@ -1,0 +1,77 @@
+{
+  "job_id": 140996943158,
+  "run_id": 46150847025,
+  "head_sha": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "name": "windows-2022 actual 257 MiB TXT and 129 MiB PDF",
+  "status": "completed",
+  "conclusion": "success",
+  "started_at": "2026-11-28T13:42:40Z",
+  "completed_at": "2026-11-28T13:47:54Z",
+  "log": {
+    "file": "job-140996943158-decoded.log.txt",
+    "utf8_bytes": 69653,
+    "sha256": "6f615791d971700985923db7ae23be606efa6a0e509dc3ddeaa484bd5666435e",
+    "provenance": "Complete decoded text returned by GitHub job-log tool; checksum is UTF-8 encoding of that returned text, not original compressed/wire bytes.",
+    "checkout_head_line_verified": true
+  },
+  "strict_suites": [
+    {
+      "verdict": "PASS",
+      "selector": "tests/ingest/test_large_source_profiles.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 10.25
+    },
+    {
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_large_source_fixture.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.69
+    },
+    {
+      "verdict": "PASS",
+      "selector": "tests/storage/test_large_source_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 19.95
+    },
+    {
+      "verdict": "PASS",
+      "selector": "tests/storage/test_pending_backup.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 43.94
+    }
+  ],
+  "suite_summary_line": "Required suites complete: 4; passed=4; failed=0",
+  "totals": {
+    "modules": 4,
+    "passed": 96,
+    "failed": 0,
+    "skipped": 0
+  },
+  "report_extractions": [],
+  "wheel_build_log": [
+    "  Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2157923 sha256=7bb7e6186fd28b07f98d880b37796f484672479870f4ffb37c1b56b4ec9f16b3"
+  ],
+  "artifact_metadata": [
+    {
+      "id": 15264969233,
+      "name": "carr-large-windows-2022-257-129-d735bdbe012c4844b4511751e8cf87625eafb11c-1",
+      "size_in_bytes": 5556,
+      "reported_sha256": "2cbd39d8597cfa08f59fedc4b3360199426dc2f9525f7d8d4ee06d853a56789c",
+      "provenance": "Exact API metadata and upload log agree; raw archive bytes and members NOT_RECEIVED."
+    }
+  ],
+  "raw_artifact_bytes": "NOT_RECEIVED",
+  "qualification_scope": "Installed contracts and exact selected scenario step completed; actual-size.json inner measurements NOT_RECEIVED. Requested matrix sizes are not independently extracted actual byte/fragment metrics."
+}

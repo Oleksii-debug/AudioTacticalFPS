@@ -1,0 +1,66 @@
+{
+  "schema": "carr-independent-peer/1",
+  "date": "2026-11-28",
+  "reviewer": "/root/locate_project",
+  "component_tree": "8bb6e0fce837ab7bb5c49bd924faaeac6c82055c",
+  "verdict": "CLEAR",
+  "qualification": "SOURCE_REVIEWED_NOT_RUN",
+  "scope": "Complete actual-PCM/MIDI tests and their current public/private fixture API seams; no duplicate broad production review.",
+  "files": [
+    {
+      "path": "carr-library/tests/audio/test_production_extensions.py",
+      "git_blob": "a47a37bff54efe8834a734c336222abf4db94b02"
+    },
+    {
+      "path": "carr-library/tests/audio/test_music_directions.py",
+      "git_blob": "33c43ed0e1ad20c00773d71f6cebdd67f9bc6ac7"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "git_blob": "4d42be4a842e9249c4acf121d734ad20cd793eec"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "git_blob": "5a22defd482cb70bfd16b677ba32bd315349d38f"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "git_blob": "21eb002f1531aefac3223034949024d8e77316ee"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "git_blob": "eedea9d6f15c6547a5e9e6477f8d63f67dea930e"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/effect_editing.py",
+      "git_blob": "ad800c8d88fa90b35728eaa1dd630337f8d7f582"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_plan.py",
+      "git_blob": "2fd9fc22dbd8b70d1d93a8efda52798604e8f020"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/admission.py",
+      "git_blob": "699759702c4af4840672dc933e072befc69caa28"
+    }
+  ],
+  "tests": {
+    "production_extensions_planned": 31,
+    "music_directions_planned": 12,
+    "total_planned": 43,
+    "execution": "NOT_RUN"
+  },
+  "findings": [
+    "Five route matrices preserve source frames/rate and have exact silent unselected channels; cancellation observes a real owned FFmpeg child and checks closure before staging disappearance.",
+    "Scene effect changes preserve raw speech and unaffected scene/stem bytes; mono stem extraction follows the selected channel and avoids another averaging pass.",
+    "Typed BookPlan keeps literal narration and opts into schema4 only for selected extended routing.",
+    "Declared extra working copies match production_request: three scene, two route and one mono copy; old limits remain active.",
+    "Actual MIDI type0 geometry, 3/4 4/4 6/8 signatures, D-minor signature and selected programs match the current bounded writer; intensity tests cover actual note velocity changes.",
+    "Actual PCM fades retain frame counts, zero-intensity silence and unchanged midspan; cancellation occurs only after the real committed chunk status callback and resumes that chunk."
+  ],
+  "limitations": [
+    "No source execution or native Windows result is claimed by this peer.",
+    "Modeled speech produces actual PCM but does not establish linguistic voice or music quality.",
+    "Required FFmpeg provision remains the receiving workflow's responsibility."
+  ]
+}

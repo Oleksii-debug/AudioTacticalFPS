@@ -1,0 +1,34 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "voice_reading",
+  "tree": "88754e72e0fd8c3bf0a44e27ce3799ea9f3f49ab",
+  "path": "carr-library/scripts/windows_live_reading_smoke.py",
+  "before": "dd98284e5e20e46577e1975dcc879ee78b86c96d",
+  "after": "b08a110f2b68fa8d271b3a44922650eb6359ced8",
+  "source_ui": "7a873a6861859edeac64d77a81846351ba4d1643",
+  "actual_control_keys": [
+    "voices",
+    "read",
+    "prepare",
+    "play",
+    "pause",
+    "stop",
+    "seek",
+    "resume",
+    "where",
+    "favorite",
+    "voice_default",
+    "use_voice_default",
+    "clear_voice_default",
+    "close"
+  ],
+  "exact_single_hunk_inverse": true,
+  "preserved": [
+    "All original ten control names and four current preference controls are required by exact set equality.",
+    "The existing wx.Button and nonempty native-name predicates remain exact.",
+    "All other source bytes, 47 dynamic checks and the 90-second watchdog remain unchanged."
+  ],
+  "native_execution": "NOT_RUN_FOR_SUCCESSOR",
+  "scope": "Corrects the probe's stale count to the current UI contract. Does not modify product behavior or qualify SAPI/physical playback."
+}

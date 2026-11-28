@@ -1,0 +1,22 @@
+PASS: cancel: named controls in shown owned modal
+PASS: native cancel
+{"status": "PASS", "checks": ["edit: named controls in shown owned modal", "invalid duration retains owned modal", "numeric field retains native focus on the next event turn", "native edit", "move: named controls in shown owned modal", "native move", "duration: named controls in shown owned modal", "native duration", "remove: named controls in shown owned modal", "native remove", "preview: named controls in shown owned modal", "native preview", "copy: named controls in shown owned modal", "native copy", "cut: named controls in shown owned modal", "native cut", "paste: named controls in shown owned modal", "native paste", "split: named controls in shown owned modal", "native split", "join: named controls in shown owned modal", "native join", "consolidate: named controls in shown owned modal", "native consolidate", "cancel: named controls in shown owned modal", "native cancel"], "actual_pcm_processing": "SEPARATE_STRICT_SUITE", "native_file_picker": "NOT_RUN", "manual_nvda": "NOT_RUN", "playback_device_acceptance": "NOT_RUN"}
+PASS: pause and live-reader modules are actually installed
+PASS: named read-only native source control
+PASS: native modal exits only after reader owners settle
+PASS: immutable source remains byte-identical after the native workflow
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_live_reading_smoke.py", line 99, in poll
+    check('all ten live reading actions are native and named', len(window.controls) == 10
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\windows_live_reading_smoke.py", line 46, in check
+    raise AssertionError(name)
+AssertionError: all ten live reading actions are native and named
+
+{"status": "FAIL", "checks": ["pause and live-reader modules are actually installed", "named read-only native source control", "native modal exits only after reader owners settle", "immutable source remains byte-identical after the native workflow"], "actual_sapi_pcm": {}, "native_controls": "EXECUTED", "physical_playback": "NOT_RUN", "nvda": "NOT_RUN", "word_alignment": "NOT_CLAIMED", "language_quality": "NOT_CLAIMED"}
+##[error]Process completed with exit code 1.
+##[group]Run $probeFailures = 0
+[36;1m$probeFailures = 0[0m
+[36;1mpython -I -B scripts/windows_book_batch_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-book-batch.txt[0m
+[36;1mif ($LASTEXITCODE -ne 0) { $probeFailures += 1 }[0m
+[36;1mpython -I -B scripts/windows_assistant_schedule_smoke.py --output audio-ci-results/native-schedule.json 2>&1 | Tee-Object audio-ci-results/native-schedule.txt[0m
+[36;1mif ($LASTEXITCODE -ne 0) { $probeFailures += 1 }[0m

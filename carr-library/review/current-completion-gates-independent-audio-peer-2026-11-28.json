@@ -1,0 +1,72 @@
+{
+  "schema": "carr-source-peer-review/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "verdict": "CLEAR",
+  "reviewer": "audio_render",
+  "gate_tree": "d5970211882061dab0eff254f8e8ce6c680b7036",
+  "runner_tree": "4b4513c9ed696642d2f593ae1be173d591686d4c",
+  "superseded_gate_tree": "0c7cdbc8be30b28f854273fd50bf0b7759567412",
+  "corrected_findings": [
+    "Managed current generation count18 would reject newly pinned19 packages; final keeps historicalA17 and requiresB19.",
+    "Seven explicit portable function selectors were treated as nonexistent literal paths; final validates a single bounded function suffix and retains resolved file containment and strict policy."
+  ],
+  "identity": {
+    "all_six_gate_preimage_inverses": "EXACT",
+    "runner_and_test_inverses": "EXACT",
+    "main_timeout_literals": 60,
+    "main_timeout_sequence": "UNCHANGED"
+  },
+  "selectors": {
+    "focused": {
+      "old": 35,
+      "current": 58,
+      "old_order": "EXACT_PREFIX",
+      "unique": true,
+      "portable_function_nodes": 7
+    },
+    "main": {
+      "old": 248,
+      "current": 258,
+      "bootstrap_retained": true,
+      "unique": true
+    },
+    "portable": {
+      "old": 190,
+      "current": 210,
+      "unique": true
+    },
+    "audio": {
+      "old": 83,
+      "current": 91,
+      "old_order": "EXACT_PREFIX",
+      "unique": true
+    }
+  },
+  "runner": {
+    "source_blob": "76dde418ecfcc4a019fce4a480371dec88703ed7",
+    "test_blob": "9dff9911a265264ecb0b73d8213761f86eccc5d7",
+    "new_cases": 5,
+    "old_test_prefix": "EXACT",
+    "py_test_child": "UNCHANGED",
+    "node_loopback_authority": "REFUSED",
+    "malformed_outside_missing_skipped_failed": "REFUSED"
+  },
+  "native": {
+    "transcription": {
+      "blob": "8dc18d2bc72ba9b14449825f8db9947acbb97329",
+      "checks": 29,
+      "origins": 9,
+      "mode": [
+        "source",
+        "installed"
+      ],
+      "watchdog_seconds": 180
+    },
+    "operations": {
+      "blob": "4323a83bad828c82f4eabe11d73835285147c90d",
+      "installed_main_and_summary_fields": "MATCH"
+    }
+  },
+  "qualification": "Static source/API/strict-gate review only. No run result or physical, paid-provider, voice-quality or NVDA qualification is transferred."
+}

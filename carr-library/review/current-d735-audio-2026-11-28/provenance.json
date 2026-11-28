@@ -1,0 +1,82 @@
+{
+  "schema": "carr-ci-receiving/1",
+  "head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "run": 46150847141,
+  "job": 140996943360,
+  "workflow": ".github/workflows/carr-audio.yml",
+  "workflow_blob": "173695f023184e9d60f51806a57a184e20c4b9e0",
+  "conclusion": "FAILURE",
+  "raw": {
+    "bytes": 130170,
+    "sha256": "3ac9f43e7874f413881cb057cf77bb6735abbd2ada95fa7b51893a4948c8dcc7"
+  },
+  "actual": {
+    "native_sapi": {
+      "status": "PASS",
+      "checks": 23,
+      "extension_checks": 6
+    },
+    "native_effects": {
+      "status": "PASS",
+      "checks": 196,
+      "extension_checks": 14
+    },
+    "native_qc": {
+      "status": "PASS",
+      "checks": 26
+    },
+    "native_reader": {
+      "status": "FAIL",
+      "checks_before_failure_and_cleanup": 4,
+      "sapi_phase": "NOT_REACHED",
+      "reason": "Exact UI now has ten old reading controls plus four explicit preferences; unchanged probe expected ten."
+    },
+    "installed_numeric_loopback": [
+      {
+        "verdict": "PASS",
+        "selector": "tests/loopback/test_translation_local_adapter.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 11.59
+      },
+      {
+        "verdict": "PASS",
+        "selector": "tests/loopback/test_provider_transcription_http.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.97
+      }
+    ],
+    "installed_declared_python_files": 385,
+    "strict_91_source": "NOT_RUN_SKIPPED_AFTER_NATIVE_FAILURE",
+    "broader_audio_regression": "NOT_RUN_SKIPPED_AFTER_NATIVE_FAILURE",
+    "native_transcription": "NOT_RUN_SKIPPED_AFTER_NATIVE_FAILURE",
+    "physical_output": "UNAVAILABLE_NO_AUDIO_OUTPUT_DEVICE",
+    "listening": "NOT_RUN",
+    "manual_nvda": "NOT_RUN"
+  },
+  "artifact": {
+    "id": 15266156427,
+    "name": "carr-audio-d735bdbe012c4844b4511751e8cf87625eafb11c-1",
+    "size_in_bytes": 21765,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15266156427",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15266156427/zip",
+    "expired": false,
+    "created_at": "2026-11-28T13:48:55Z",
+    "expires_at": "2026-12-05T13:48:54Z",
+    "updated_at": "2026-11-28T13:48:55Z",
+    "digest": "sha256:8c40bbbe11affd70441ad61a214f8b38a1032f631f790860fd842adeef725f14",
+    "workflow_run": {
+      "id": 46150847141,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/v3-acceptance-current-20261128",
+      "head_sha": "d735bdbe012c4844b4511751e8cf87625eafb11c"
+    }
+  },
+  "scope": "Exact completed audio job only; original FAIL retained. No full MAIN, focused, physical playback, provider/recognition quality or future-head qualification transfer."
+}

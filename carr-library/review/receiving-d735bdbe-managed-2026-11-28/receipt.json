@@ -1,0 +1,49 @@
+{
+  "schema": "carr-terminal-log-receipt/1",
+  "head_sha": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "tree_sha": "46015d53034281cec029ee38aab8080fd3b87c0e",
+  "run_id": 46150847018,
+  "run_attempt": 1,
+  "status": "ACTUAL_FAILURE_RETAINED",
+  "scope": "Actual failed source regression stage; managed A-to-B installer lifecycle NOT_RUN after missing-word expected-extras failure.",
+  "jobs": [
+    {
+      "job_id": 140996942762,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46150847018/job/140996942762",
+      "conclusion": "failure",
+      "raw": {
+        "file": "job-140996942762.log",
+        "sha256": "b9b50fcc3a790582da3b16821717a48799b511a26e4208cd1b236d0e92099f71",
+        "bytes": 121775
+      },
+      "strict_verdict_lines": [
+        "Required suites complete: 8; passed=7; failed=1"
+      ],
+      "strict_modules": 8,
+      "strict_junit_sum": {
+        "passed": 255,
+        "failed": 1,
+        "skipped": 0
+      },
+      "failed_suites": [
+        {
+          "status": "FAIL",
+          "selector": "tests/packaging/test_windows_bundle.py",
+          "passed": 20,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 1,
+          "elapsed_seconds": 2.59
+        }
+      ],
+      "emitted_record_count": 0
+    }
+  ],
+  "artifact_members": "NOT_RECEIVED; IDs, sizes and archive digests are server metadata only.",
+  "external": {
+    "manual_nvda": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "production_signing": "NOT_CLAIMED"
+  },
+  "transfer_to_later_heads": "PROHIBITED"
+}

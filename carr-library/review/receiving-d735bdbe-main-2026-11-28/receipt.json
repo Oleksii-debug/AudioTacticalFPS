@@ -1,0 +1,99 @@
+{
+  "schema": "carr-terminal-log-receipt/1",
+  "head_sha": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "tree_sha": "46015d53034281cec029ee38aab8080fd3b87c0e",
+  "run_id": 46150847004,
+  "run_attempt": 1,
+  "status": "ACTUAL_FAILURE_RETAINED",
+  "scope": "Current native keyboard/operation checks succeeded; integrated early contracts failed on effect-editor parse count and old spelling-profile counts; portable suite inventory failed before tests. Later integrated/native/full-bundle stages NOT_RUN.",
+  "jobs": [
+    {
+      "job_id": 140996943305,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46150847004/job/140996943305",
+      "conclusion": "success",
+      "raw": {
+        "file": "job-140996943305.log",
+        "sha256": "205868cfd4a9d2013be343398fc3cd5ff2dc3052cdbab85698c3545f9a68b461",
+        "bytes": 174039
+      },
+      "strict_verdict_lines": [
+        "Required suites complete: 10; passed=10; failed=0"
+      ],
+      "strict_modules": 10,
+      "strict_junit_sum": {
+        "passed": 300,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failed_suites": [],
+      "emitted_record_count": 15
+    },
+    {
+      "job_id": 140996943427,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46150847004/job/140996943427",
+      "conclusion": "failure",
+      "raw": {
+        "file": "job-140996943427.log",
+        "sha256": "f6a6fb6d8509c99f6d4e08fb2707694b130b427e0ec38054e107b385e010089a",
+        "bytes": 1006790
+      },
+      "strict_verdict_lines": [
+        "Required suites complete: 8; passed=8; failed=0",
+        "Required suites complete: 113; passed=111; failed=2"
+      ],
+      "strict_modules": 121,
+      "strict_junit_sum": {
+        "passed": 2930,
+        "failed": 3,
+        "skipped": 0
+      },
+      "failed_suites": [
+        {
+          "status": "FAIL",
+          "selector": "tests/audio/test_effect_editing.py",
+          "passed": 42,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 1,
+          "elapsed_seconds": 0.86
+        },
+        {
+          "status": "FAIL",
+          "selector": "tests/spelling/test_component.py",
+          "passed": 9,
+          "failed": 2,
+          "skipped": 0,
+          "exit": 1,
+          "elapsed_seconds": 1.41
+        }
+      ],
+      "emitted_record_count": 4
+    },
+    {
+      "job_id": 140996943446,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46150847004/job/140996943446",
+      "conclusion": "failure",
+      "raw": {
+        "file": "job-140996943446.log",
+        "sha256": "721b6c12364ae212e063da9d68c211773590302ede63f3706e885d4adeedf063",
+        "bytes": 135816
+      },
+      "strict_verdict_lines": [],
+      "strict_modules": 0,
+      "strict_junit_sum": {
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      },
+      "failed_suites": [],
+      "emitted_record_count": 1
+    }
+  ],
+  "artifact_members": "NOT_RECEIVED; IDs, sizes and archive digests are server metadata only.",
+  "external": {
+    "manual_nvda": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "production_signing": "NOT_CLAIMED"
+  },
+  "transfer_to_later_heads": "PROHIBITED"
+}

@@ -1,0 +1,77 @@
+{
+  "job_id": 140996943052,
+  "run_id": 46150847025,
+  "head_sha": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "name": "ubuntu-24.04 actual 2048 MiB TXT and 2048 MiB PDF",
+  "status": "completed",
+  "conclusion": "success",
+  "started_at": "2026-11-28T13:41:57Z",
+  "completed_at": "2026-11-28T14:03:39Z",
+  "log": {
+    "file": "job-140996943052-decoded.log.txt",
+    "utf8_bytes": 71738,
+    "sha256": "c3c2b38fac1602ed2a199ce8b14189176ce2427fc71f3088e8defd593e09749c",
+    "provenance": "Complete decoded text returned by GitHub job-log tool; checksum is UTF-8 encoding of that returned text, not original compressed/wire bytes.",
+    "checkout_head_line_verified": true
+  },
+  "strict_suites": [
+    {
+      "verdict": "PASS",
+      "selector": "tests/ingest/test_large_source_profiles.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.54
+    },
+    {
+      "verdict": "PASS",
+      "selector": "tests/storage/test_large_source_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.88
+    },
+    {
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_large_source_fixture.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.76
+    },
+    {
+      "verdict": "PASS",
+      "selector": "tests/storage/test_pending_backup.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 9.73
+    }
+  ],
+  "suite_summary_line": "Required suites complete: 4; passed=4; failed=0",
+  "totals": {
+    "modules": 4,
+    "passed": 96,
+    "failed": 0,
+    "skipped": 0
+  },
+  "report_extractions": [],
+  "wheel_build_log": [
+    "  Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2157757 sha256=83aeda5e47491162c82aba4106c13ff6d19a0c333cee434aba3bbb97e9d5eab7"
+  ],
+  "artifact_metadata": [
+    {
+      "id": 15265524357,
+      "name": "carr-large-ubuntu-24.04-2048-2048-d735bdbe012c4844b4511751e8cf87625eafb11c-1",
+      "size_in_bytes": 5536,
+      "reported_sha256": "a91174bf7bb95bbbb2229752d49bc17fe801acb2137efc9a7907c08bb73f4f9c",
+      "provenance": "Exact API metadata and upload log agree; raw archive bytes and members NOT_RECEIVED."
+    }
+  ],
+  "raw_artifact_bytes": "NOT_RECEIVED",
+  "qualification_scope": "Installed contracts and exact selected scenario step completed; actual-size.json inner measurements NOT_RECEIVED. Requested matrix sizes are not independently extracted actual byte/fragment metrics."
+}

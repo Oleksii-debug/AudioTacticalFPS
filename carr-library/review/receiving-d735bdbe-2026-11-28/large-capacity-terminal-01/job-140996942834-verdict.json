@@ -1,0 +1,59 @@
+{
+  "job_id": 140996942834,
+  "run_id": 46150847019,
+  "head_sha": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "name": "Actual corpus and scoped validation contracts",
+  "status": "completed",
+  "conclusion": "success",
+  "started_at": "2026-11-28T13:41:19Z",
+  "completed_at": "2026-11-28T13:41:55Z",
+  "log": {
+    "file": "job-140996942834-decoded.log.txt",
+    "utf8_bytes": 51130,
+    "sha256": "09bae0bbb7285e8dd1f8190dddb5143a2d79900c6748767f15e6d7ba99a896b9",
+    "provenance": "Complete decoded text returned by GitHub job-log tool; checksum is UTF-8 encoding of that returned text, not original compressed/wire bytes.",
+    "checkout_head_line_verified": true
+  },
+  "strict_suites": [
+    {
+      "verdict": "PASS",
+      "selector": "tests/storage/test_scoped_locator_capacity.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.91
+    },
+    {
+      "verdict": "PASS",
+      "selector": "tests/packaging/test_library_corpus_benchmark.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.52
+    }
+  ],
+  "suite_summary_line": "Required suites complete: 2; passed=2; failed=0",
+  "totals": {
+    "modules": 2,
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "report_extractions": [],
+  "wheel_build_log": [
+    "  Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2157757 sha256=470395da5158a54b6542ed66db310e91d97d0943f5aeb76bcbfcd341a1022cdc"
+  ],
+  "artifact_metadata": [
+    {
+      "id": 15264968572,
+      "name": "carr-capacity-contracts-d735bdbe012c4844b4511751e8cf87625eafb11c-1",
+      "size_in_bytes": 1184,
+      "reported_sha256": "305d2e3e1b6043234001c0d57df21892c089adf9cb710a191a9c4661da7e035a",
+      "provenance": "Exact API metadata and upload log agree; raw archive bytes and members NOT_RECEIVED."
+    }
+  ],
+  "raw_artifact_bytes": "NOT_RECEIVED",
+  "qualification_scope": "Scoped actual-corpus and locator contract tests only."
+}

@@ -1,0 +1,99 @@
+{
+  "schema": "carr-large-sources-final-receiving/1",
+  "recorded_at_utc": "2026-11-28 14:11:09 UTC",
+  "source_commit": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "source_tree": "46015d53034281cec029ee38aab8080fd3b87c0e",
+  "run_id": 46150847025,
+  "run_conclusion": "success",
+  "all_six_required_jobs_terminal_success": true,
+  "previous_terminal_evidence_tree": "fe749f0c83a964799062562eaaf4852f9feb1afd",
+  "previous_manifest_git_blob": "3139e29766637bd5e5be3542d97c625cf2ebd2b9",
+  "required_jobs": [
+    {
+      "id": 140996942817,
+      "name": "windows-2022 actual 513 MiB legacy playback queue",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-11-28T13:43:50Z"
+    },
+    {
+      "id": 140996943051,
+      "name": "ubuntu-24.04 actual 257 MiB TXT and 129 MiB PDF",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-11-28T13:43:59Z"
+    },
+    {
+      "id": 140996943052,
+      "name": "ubuntu-24.04 actual 2048 MiB TXT and 2048 MiB PDF",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-11-28T14:03:39Z"
+    },
+    {
+      "id": 140996943056,
+      "name": "windows-2022 actual 2048 MiB TXT and 2048 MiB PDF",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-11-28T14:07:37Z"
+    },
+    {
+      "id": 140996943087,
+      "name": "ubuntu-24.04 actual 513 MiB legacy playback queue",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-11-28T13:48:33Z"
+    },
+    {
+      "id": 140996943158,
+      "name": "windows-2022 actual 257 MiB TXT and 129 MiB PDF",
+      "status": "completed",
+      "conclusion": "success",
+      "completed_at": "2026-11-28T13:47:54Z"
+    }
+  ],
+  "strict_installed_contracts": {
+    "txt_pdf_profiles": 4,
+    "each_txt_pdf_modules": 4,
+    "each_txt_pdf_passed": 96,
+    "legacy_queue_platforms": 2,
+    "each_legacy_modules": 4,
+    "each_legacy_passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "note": "Per-job repeated contract instances; not a count of unique cases."
+  },
+  "actual_measurement_scope": "The exact TXT/PDF commands completed on both 257/129 MiB and 2048/2048 MiB matrix profiles. Exact inner byte/fragment/timing metrics remain unreceived because JSON was archived without printing. The two separate 513 MiB physically written PCM queue reports were extracted in the previous evidence tree.",
+  "limits": [
+    "All results belong to d735 only.",
+    "Raw ZIP bytes and artifact-only JSON are not claimed received or hash-verified.",
+    "No OCR quality, real audio output, NVDA, network trace or full-machine backup qualification."
+  ],
+  "files": [
+    {
+      "path": "carr-library/review/receiving-d735bdbe-2026-11-28/large-final/large-run.json",
+      "utf8_bytes": 13787,
+      "sha256": "504f145c143fee56e752299be45317525ada856e640fc906d74e982a6cdab9e5"
+    },
+    {
+      "path": "carr-library/review/receiving-d735bdbe-2026-11-28/large-final/large-jobs.json",
+      "utf8_bytes": 17894,
+      "sha256": "824e3acc41b5f623ece76da1cc54fffe09f1970ac89ee249adcf59c699fb1c87"
+    },
+    {
+      "path": "carr-library/review/receiving-d735bdbe-2026-11-28/large-final/large-artifacts.json",
+      "utf8_bytes": 4785,
+      "sha256": "1ca5c3347fd65208d1c1b6dfc475888be36d19fd92cc11121cca62e2b06c5b7a"
+    },
+    {
+      "path": "carr-library/review/receiving-d735bdbe-2026-11-28/large-final/job-140996943056-decoded.log.txt",
+      "utf8_bytes": 69663,
+      "sha256": "0847645a4686350a42874df03264d07791557af122a5f42cc4761d7a6abc315a"
+    },
+    {
+      "path": "carr-library/review/receiving-d735bdbe-2026-11-28/large-final/job-140996943056-verdict.json",
+      "utf8_bytes": 5924,
+      "sha256": "5885d8ab7ed4af814c985ce9f3cb18664fb849e710e5363f011f4601eed4f3ed"
+    }
+  ]
+}

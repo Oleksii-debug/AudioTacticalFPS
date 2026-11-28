@@ -1,0 +1,278 @@
+{
+  "schema": "carr-reviewed-component/1",
+  "date": "2026-11-28",
+  "component": "Optional active Word citation bridge through the current CSL and library owners",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "base_commit": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "base_policy": "Only the existing desktop constructor/import/menu/close hooks and Word guide change; all current root run_job behavior is retained byte-for-byte.",
+  "production_modules": {
+    "added": 4,
+    "modified": 1,
+    "removed": 0
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/citations/word_fields.py",
+      "before_git_blob": null,
+      "after_git_blob": "c7bef13cd77e6b5135c8af9b4c8fc103c543de10",
+      "after_sha256": "b33397965580532ca8a7caa439d925c969e4e96d602724dcc13da6aedaa29b3a",
+      "utf8_bytes": 30851,
+      "change": "add"
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_com.py",
+      "before_git_blob": null,
+      "after_git_blob": "576642b2557bc18113c0c44fda370c9cef22121b",
+      "after_sha256": "bf1c5e6f5a5d42b4beb5d226208450e802900fd9c6fee4cb34e64b4de4f26bc4",
+      "utf8_bytes": 40920,
+      "change": "add"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/worker_lifetime.py",
+      "before_git_blob": null,
+      "after_git_blob": "79dd7644b1b666480888f8565417cab620900466",
+      "after_sha256": "80188e33f0c96992834ef7f3fd2c81060703095087b299df8411595825711298",
+      "utf8_bytes": 6152,
+      "change": "add"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/word_citations.py",
+      "before_git_blob": null,
+      "after_git_blob": "fa38ef3b30e77fad2349d7ded52d2257faa39ecd",
+      "after_sha256": "9df48942d2a0c3e9c637a59815f0ef6041d15d2be20eb9275ef83611b87bbeb4",
+      "utf8_bytes": 28736,
+      "change": "add"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "before_git_blob": "e5a07847826b94f7bd67929bbed02dd3dcbc3e68",
+      "after_git_blob": "b82148f75d5a2f2336d200c98364e349696a0a8e",
+      "after_sha256": "1bd637df43d6267300d1ecf855eb19a61cfda6508fc94da0d39991f75a34884d",
+      "utf8_bytes": 77230,
+      "change": "modify"
+    },
+    {
+      "path": "carr-library/tests/fixtures/word_model.py",
+      "before_git_blob": null,
+      "after_git_blob": "3c5632ddf10f20f876649e31b6ffa2229da84a7f",
+      "after_sha256": "823f18fafcb720aca9db1f5fa68850d2cc31af3cb72bff58667df4bfcab90ada",
+      "utf8_bytes": 13541,
+      "change": "add"
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_fields.py",
+      "before_git_blob": null,
+      "after_git_blob": "240c1cb61654d52cfec999d4b71466b07a44254a",
+      "after_sha256": "2776c8516d693a2be7c33c44caed05af821322c5dbd92f2898290811c39ba6dd",
+      "utf8_bytes": 14595,
+      "change": "add"
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com.py",
+      "before_git_blob": null,
+      "after_git_blob": "1db7f82e2c660956668a9b48d2f709ac25affbfd",
+      "after_sha256": "7c09328502137e6bb8d167b7b3ff8267ea7d1bd69c0c0bc20e655e108001016f",
+      "utf8_bytes": 26239,
+      "change": "add"
+    },
+    {
+      "path": "carr-library/tests/ui/test_word_citations.py",
+      "before_git_blob": null,
+      "after_git_blob": "b0898ba78f8688b832fff4bb78361b1a20d8205c",
+      "after_sha256": "9c6a07d54b684c6b79dc5e1e2956542c0b0384bbce1ef23ecd934386f8899046",
+      "utf8_bytes": 16208,
+      "change": "add"
+    },
+    {
+      "path": "carr-library/tests/ui/test_worker_lifetime.py",
+      "before_git_blob": null,
+      "after_git_blob": "50ec27f9ba2b1b8e861e8d57d68c57ca84ca7a2c",
+      "after_sha256": "f2a2cb357dbdbf3dc0dfc087edd8b585558d48de4935d5d65b5ba459d259b160",
+      "utf8_bytes": 7900,
+      "change": "add"
+    },
+    {
+      "path": "carr-library/scripts/windows_word_citations_smoke.py",
+      "before_git_blob": null,
+      "after_git_blob": "0dea9e4adfc302ebd5e67a610c48c15990c231a1",
+      "after_sha256": "4ad492eda4e6dbb2c8ee7dbd46a31c1d073d7f88a5bc2e93e2f6327292082f31",
+      "utf8_bytes": 31158,
+      "change": "add"
+    },
+    {
+      "path": "carr-library/docs/WORD_CITATION_REGENERATION.md",
+      "before_git_blob": "01e6d827c2db4adbfff41cb7976915101f1a8346",
+      "after_git_blob": "ea4e58591853f5418dba743df3ffdeaed606670a",
+      "after_sha256": "87bb04ea153d7dcca2c858bb124f72688ac25b46a3668b9eb17e33bc6115087e",
+      "utf8_bytes": 6373,
+      "change": "modify"
+    }
+  ],
+  "implementation": [
+    "Explicit local working DOCX selection outside private storage; exact active Word document/window/cursor and current library/source snapshot checked before writes.",
+    "Reuse current AcademicController, catalog links and canonical QuickJS/citeproc renderer; no formatter, store, background scheduler or source-authority replacement.",
+    "Only owned ADDIN fields/native endnotes are edited. Foreign prose/fields/endnotes and bounded bookmark/comment identity/content are checked. Overlapping annotation/control targets and incompatible document policies refuse.",
+    "Source_text_verified and quotation_verified remain false in field metadata; a locator checkbox is an explicit user's review, not a source-verification result.",
+    "Mutation plans are consumed before native work; late cancellation/uncertain completion never replay a write or invoke Save/Open/Close/Quit/Undo.",
+    "Optional comtypes code is prepared only on the desktop main thread after explicit intent. Each Word worker enters/leaves its own STA once, and never performs the binding's first import.",
+    "The existing one-worker executor cancels ordinary queued work, then releases exact registered owners on that worker. Three completed release attempts precede an explicit retry wait; no automatic retry loop or detached release thread.",
+    "Normal review/host close remains asynchronously retryable. Forced native destruction revokes UI delivery but does not claim native cleanup.",
+    "Word operation and close errors become bounded plain classified exceptions on the worker after original error-only native references/tracebacks are cleared; no native exception is delivered to GUI."
+  ],
+  "tests": {
+    "planned_total": 117,
+    "suites": [
+      {
+        "path": "tests/citations/test_word_fields.py",
+        "git_blob": "240c1cb61654d52cfec999d4b71466b07a44254a",
+        "planned_cases": 33,
+        "mode": "portable source and isolated installed"
+      },
+      {
+        "path": "tests/citations/test_word_com.py",
+        "git_blob": "1db7f82e2c660956668a9b48d2f709ac25affbfd",
+        "planned_cases": 50,
+        "mode": "portable source and isolated installed"
+      },
+      {
+        "path": "tests/ui/test_word_citations.py",
+        "git_blob": "b0898ba78f8688b832fff4bb78361b1a20d8205c",
+        "planned_cases": 24,
+        "mode": "portable source and isolated installed"
+      },
+      {
+        "path": "tests/ui/test_worker_lifetime.py",
+        "git_blob": "50ec27f9ba2b1b8e861e8d57d68c57ca84ca7a2c",
+        "planned_cases": 10,
+        "mode": "portable source and isolated installed"
+      }
+    ],
+    "fixture": {
+      "path": "tests/fixtures/word_model.py",
+      "git_blob": "3c5632ddf10f20f876649e31b6ffa2229da84a7f",
+      "scope": "Actual current SQLite/CSL/backup and real external DOCX bytes; modeled Word COM/ranges are not Office evidence."
+    },
+    "existing_canonical_test_files_modified": 0,
+    "execution": "NOT_RUN"
+  },
+  "native": {
+    "path": "scripts/windows_word_citations_smoke.py",
+    "git_blob": "0dea9e4adfc302ebd5e67a610c48c15990c231a1",
+    "planned_checks_per_invocation": 36,
+    "unique_check_names_required": true,
+    "origins": [
+      "source",
+      "installed"
+    ],
+    "styles": [
+      "apa",
+      "chicago-note"
+    ],
+    "source_command": "python -I -B scripts/windows_word_citations_smoke.py --source . --mode modeled --style STYLE --report REPORT",
+    "installed_command": "INSTALLED_PYTHON -I -B scripts/windows_word_citations_smoke.py --expect-installed --mode modeled --style STYLE --report REPORT",
+    "schema": "carr-word-native-probe/1",
+    "required_fields": {
+      "status": "PASS",
+      "origin": "source or installed",
+      "mode": "modeled",
+      "style": "exact requested style",
+      "word_binding": "PASS",
+      "native_widgets": "PASS",
+      "office": "MODELED_NOT_QUALIFIED",
+      "checks": "36 unique strings",
+      "modules": "8 exact sha256/byte rows",
+      "modules_after": "exactly equal to modules"
+    },
+    "modules": [
+      "citations/word_fields.py",
+      "citations/word_com.py",
+      "citations/csl.py",
+      "citations/bibliography_workbench.py",
+      "ui/word_citations.py",
+      "ui/academic_library_dialog.py",
+      "ui/worker_lifetime.py",
+      "ui/desktop_app.py"
+    ],
+    "scope": "Actual wxMSW keyboard dispatch/current desktop worker/CSL and actual optional binding STA init-release without Office attachment. Office object model remains synthetic.",
+    "limits": {
+      "scenario_seconds": 180,
+      "diagnostic_only_stack_watchdog_seconds": 90,
+      "existing_worker_ready_seconds": 20,
+      "normal_cleanup_wait_seconds": 30,
+      "queued_destroy_seconds": 12,
+      "queued_barrier_seconds": 15
+    },
+    "actual_office": "NOT_RUN; excluded from automated modeled commands. Separate marked-document mode requires all explicit authorization flags.",
+    "manual_keyboard": "NOT_RUN",
+    "native_file_picker": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "execution": "NOT_RUN"
+  },
+  "reuse": {
+    "donor_commit": "f8311d17fa960448b350cb739b5a90584c30c74b",
+    "bindings": [
+      [
+        "academic_integration/word_fields.py",
+        "f89df65016f12aff454a71fe93f7ff333044626e"
+      ],
+      [
+        "academic_integration/word_com.py",
+        "2cd382b6105053d8ae0ccdd9ce83d2f833148365"
+      ],
+      [
+        "ui/word_citations.py",
+        "5934777dd0319a2a3acc724db7040ea19f4a64bd"
+      ],
+      [
+        "ui/worker_lifetime.py",
+        "6357a490ff89a1cb58ea3733a177ddbdedccc2fd"
+      ],
+      [
+        "tests/fixtures/word_model.py",
+        "1b2d0fbc1917b20f2229f1416f47424e0e8cd388"
+      ],
+      [
+        "tests/academic_integration/test_word_fields.py",
+        "3313f510d4557a9d07b55d01318bcae4f8209db3"
+      ],
+      [
+        "tests/academic_integration/test_word_com.py",
+        "3b65d45253240b21c72099459071f352275d05da"
+      ],
+      [
+        "tests/ui/test_word_citations.py",
+        "fc46e14535806decdb977e98fcd91948d8c3da52"
+      ],
+      [
+        "scripts/windows_word_citations_smoke.py",
+        "327c878fa9014edaabb513fd7a41576bdad6e5d1"
+      ]
+    ],
+    "adaptations": "Current CSL/AcademicController/schema2 and explicit working-file guards replace old architecture. The old pending-Future fixture mistake and off-STA fallback are not retained. Historical donor execution is not transferred."
+  },
+  "primary_sources": [
+    "https://learn.microsoft.com/en-us/office/vba/api/word.field.data",
+    "https://learn.microsoft.com/en-us/office/vba/api/word.field.result",
+    "https://learn.microsoft.com/en-us/windows/win32/api/combaseapi/nf-combaseapi-cocancelcall",
+    "https://learn.microsoft.com/en-us/office/vba/api/word.bookmarks.showhidden",
+    "https://learn.microsoft.com/en-us/office/vba/api/word.comment.scope",
+    "https://learn.microsoft.com/en-us/office/vba/api/word.range.parentcontentcontrol",
+    "https://github.com/enthought/comtypes/blob/1.5.0/comtypes/__init__.py",
+    "https://github.com/enthought/comtypes/blob/1.5.0/comtypes/client/_activeobj.py"
+  ],
+  "peers": [
+    {
+      "tree": "f159ae957255a04bd3476636cc7e98d6db6dce9f",
+      "blob": "a3abb5f2c1495366c7c1eaaeaf9526c34d1c572d",
+      "scope": "Fields/COM/current model and API tests/native36; before receipt-only identity fields."
+    },
+    {
+      "tree": "33315fcab9cada95ddd535ace9a71b7e0b306efe",
+      "blob": "3977c00e59aa1d2957d3f42abafa557831cc8e14",
+      "scope": "Root UI/executor/thread-affine exception and lifetime source/test review."
+    }
+  ],
+  "final_native_delta": "Only origin/style receipt fields and repeat eight-module identity comparison after the peer-reviewed native sequence; unchanged checks, CLI and budgets.",
+  "no_execution_or_historical_pass_transfer": true
+}

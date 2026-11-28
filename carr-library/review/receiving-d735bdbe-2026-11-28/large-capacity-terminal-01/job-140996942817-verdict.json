@@ -1,0 +1,90 @@
+{
+  "job_id": 140996942817,
+  "run_id": 46150847025,
+  "head_sha": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "name": "windows-2022 actual 513 MiB legacy playback queue",
+  "status": "completed",
+  "conclusion": "success",
+  "started_at": "2026-11-28T13:41:18Z",
+  "completed_at": "2026-11-28T13:43:50Z",
+  "log": {
+    "file": "job-140996942817-decoded.log.txt",
+    "utf8_bytes": 66582,
+    "sha256": "7b16413474211ad81fb33f8deae622f5c36131af89594bdda0ccb531e34a2294",
+    "provenance": "Complete decoded text returned by GitHub job-log tool; checksum is UTF-8 encoding of that returned text, not original compressed/wire bytes.",
+    "checkout_head_line_verified": true
+  },
+  "strict_suites": [
+    {
+      "verdict": "PASS",
+      "selector": "tests/ui/test_legacy_playlist_controls.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.09
+    },
+    {
+      "verdict": "PASS",
+      "selector": "tests/storage/test_legacy_playlist_acceptance.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.69
+    },
+    {
+      "verdict": "PASS",
+      "selector": "tests/storage/test_legacy_playlist_backup.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 17.08
+    },
+    {
+      "verdict": "PASS",
+      "selector": "tests/audio/test_legacy_playlist.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 32.5
+    }
+  ],
+  "suite_summary_line": "Required suites complete: 4; passed=4; failed=0",
+  "totals": {
+    "modules": 4,
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0
+  },
+  "report_extractions": [
+    {
+      "file": "job-140996942817-report-1.json",
+      "source_log_lines": [
+        570,
+        570
+      ],
+      "extraction": "Exact JSON after removal of one GitHub timestamp prefix per line and CR line endings; no metric recomputation.",
+      "utf8_bytes": 1490,
+      "sha256": "402bf75f5fd9901ddd66effd4d4e79e2ea475b022044cea1c6b59647926889a4",
+      "schema": null,
+      "status": "PASS"
+    }
+  ],
+  "wheel_build_log": [
+    "  Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2157923 sha256=d7dea4b3501923ec974eca34f0fa8222b8f847c72abecca4c9cb39248b88cdba"
+  ],
+  "artifact_metadata": [
+    {
+      "id": 15265496977,
+      "name": "carr-legacy-queue-windows-2022-d735bdbe012c4844b4511751e8cf87625eafb11c-1",
+      "size_in_bytes": 5268,
+      "reported_sha256": "a3a14a0e097f453792cea684131189383cea85be5e1c1561288ee1bbe026a2d1",
+      "provenance": "Exact API metadata and upload log agree; raw archive bytes and members NOT_RECEIVED."
+    }
+  ],
+  "raw_artifact_bytes": "NOT_RECEIVED",
+  "qualification_scope": "Actual physically written PCM queue migration and full backup/restore; audio output/NVDA/4 GiB qualification NOT_RUN."
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "voice_reading",
+  "tree": "1e643b3aa0594bf9526d84e4643fe2863d85a12f",
+  "source_rows": [
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "blob": "8112763f0961a75b776c658fb8a200d2a096951e",
+      "sha256": "4749f70e8d615af363f6bc3605269b5c0fee0309d82c94127f57aea259433c47",
+      "bytes": 40555
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "blob": "273dda103df8858c40c0b68b027a12c06f742ce0",
+      "sha256": "91603927d3f62d43e770275e36c1ca4164f0ddccd4e2420f8d9670463fd3879b",
+      "bytes": 27292
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "blob": "34e29ab4a158428f9bdba6a0fc39b60de4a5e040",
+      "sha256": "aaf17f531cdcd065485aaa25adaf55878a54cb5a7d04c354d2802a6f7e9b030f",
+      "bytes": 16888
+    }
+  ],
+  "scope": [
+    "Both newly added routing/music modals bind captured parent and child native IDs and reject deleted peers before reading values.",
+    "Only RuntimeError/ReferenceError accompanied by an actually stale owner become cancellation; unrelated live modal errors still propagate.",
+    "Canceled new helper results return before the existing editor refresh/status path; the outer current editor guards its own postmodal result and final Destroy.",
+    "Ten added portable cases retain the complete previous test prefix. Four added native visits traverse the actual editor/button/nested-modal route and require exact Destroy acknowledgment plus unchanged script."
+  ],
+  "preservation": {
+    "old_test_prefix_exact": true,
+    "old_native_checks": 196,
+    "new_native_checks": 200,
+    "old_native_checks_and_waits_retained": true,
+    "native_watchdog_seconds": 60,
+    "production_scope": "Only current native modal ownership and cancellation paths; no DSP, engine, output or resource-policy change."
+  },
+  "limits": [
+    "No tests executed in this review.",
+    "Modeled deleted-peer cases do not qualify native wx behavior.",
+    "Actual native Destroy visits remain NOT_RUN until exact successor execution."
+  ]
+}
