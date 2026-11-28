@@ -97,6 +97,10 @@ def build_snapshot_dialog(frame):
             self.choose_repository.Bind(wx.EVT_BUTTON, lambda event: self.folder('existing'))
             self.new_repository.Bind(wx.EVT_BUTTON, lambda event: self.folder('new'))
             self.choose_destination.Bind(wx.EVT_BUTTON, lambda event: self.folder('restore'))
+            self.chunked = wx.Button(self, label='Chunked backup repository actions…')
+            self.chunked.SetName('Chunked backup repository actions')
+            self.chunked.Bind(wx.EVT_BUTTON, self.chunked_actions)
+            layout.Add(self.chunked, 0, wx.ALL, 4)
             self.actions = {}
             buttons = wx.BoxSizer(wx.HORIZONTAL)
             for action, label in (('create', 'Save new snapshot'), ('list', 'List snapshots'),
@@ -147,10 +151,19 @@ def build_snapshot_dialog(frame):
                     self.destination.SetValue(str(selected / ('Resonance-restored-' + stamp)))
                     self.destination.SetFocus()
 
+        def chunked_actions(self, event=None):
+            if self.pending or not self.alive:
+                return
+            # Keep one menu and explicitly select the other repository format.
+            # Its existing frame worker owns cancellation and result reporting.
+            from .incremental_backup_dialog import show_incremental_backup
+            self.on_close()
+            wx.CallAfter(show_incremental_backup, frame)
+
         def controls(self, busy):
             self.pending = busy
             for control in (*self.fields, self.choose_repository, self.new_repository,
-                            self.choose_destination, *self.actions.values()):
+                            self.choose_destination, self.chunked, *self.actions.values()):
                 control.Enable(not busy)
             self.close.Enable(True)
 
