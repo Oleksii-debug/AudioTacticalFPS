@@ -1,0 +1,43 @@
+{
+  "schema": "carr-canonical-batch-source-profile-source-review/1",
+  "reviewer": "root",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "manifest": "fc770980cb564dfc713d13cd54306919abb73d29",
+  "status": "SOURCE_APPROVED_RUNTIME_PENDING",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/ingest/scan_pages.py",
+      "base": "de16dde2fdeb4805c0a91b6ca9718ff3e9d81c05",
+      "sha": "68b4422f1cdd678ef71dd2c3005a72df9094f302"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "base": "47b8489975bab09cc3c102739cd82862dfec67d7",
+      "sha": "3206a95b6e40dfb4e2d147292408284c4370bbf9"
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "base": "4f2424c4e4a5eb4062a7bcafe885a6d20a57eb39",
+      "sha": "4c66c61fd8bc565f7f761490e2b3489899b50d2f"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "base": "097d9ff39e4470b39c8de6251d22011f2c922b55",
+      "sha": "0bb4383866a7320a370aad314a999c3cb57f3de9"
+    }
+  ],
+  "findings": [
+    "All four complete source blobs reviewed against exact preimages; application change only adds and forwards optional source_profile.",
+    "Unprofiled versions 1/2 retain exact schemas and cursor hash; v3 admits only current validated profile and binds its canonical dictionary to every scan cursor/successor.",
+    "Continuation obtains its profile only from the saved validated parent, and rejects a changed version/profile chain.",
+    "Profiled inspection uses current inspect_source with cancellation and timeout propagated; InterruptedError/TimeoutError cannot be converted into an ordinary rejected row.",
+    "Batch manifests enforce exact profile MIME and size; run timeout is bounded by saved maximum_timeout. Prepare and reconciliation bind exact source_profile to the existing durable request.",
+    "Complete pending backup carries profile through queued/completed sources and request equality; restored v2/v3 scan cursors remain inactive.",
+    "Existing scan_paths_page forwards current typed options to scan_page without introducing another executor."
+  ],
+  "required_runtime": [
+    "Default v1/v2 compatibility and current v3 save/reopen/continuation/tampered cursor/profile negatives.",
+    "Real public run_import_batch progress/crash/resume and complete backup/restore with profile retained.",
+    "Actual 12-tier public benchmark and four largest complete backup rounds; source review alone is not acceptance."
+  ]
+}

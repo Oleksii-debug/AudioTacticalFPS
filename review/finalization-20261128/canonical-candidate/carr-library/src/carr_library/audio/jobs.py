@@ -1,0 +1,643 @@
+"""Crash-safe local checkpoints and content-addressed audio cache."""
+from __future__ import annotations
+
+from contextlib import contextmanager
+import ctypes
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import stat
+import sys
+import tempfile
+import uuid
+
+from .paths import filename_component
+
+
+class RenderCancelled(RuntimeError):
+    """The current step stopped; previously sealed chunks remain reusable."""
+
+
+def check_cancelled(cancelled):
+    if cancelled():
+        raise RenderCancelled('Audio production cancelled. Completed chunks are retained for resume.')
+
+
+def _windows_drive_type(anchor):
+    drive_type = ctypes.WinDLL('kernel32', use_last_error=True).GetDriveTypeW
+    drive_type.argtypes, drive_type.restype = [ctypes.c_wchar_p], ctypes.c_uint
+    return drive_type(str(anchor))
+
+
+def checked_directory(path, *, create=False):
+    if str(path).startswith(('\\\\', '//')):
+        raise ValueError('Audio projects must use local paths, without network shares.')
+    path = Path(path).absolute()
+    if str(path).startswith(('\\\\', '//')) or any(':' in part for part in path.parts[1:]):
+        raise ValueError('Audio projects must use local paths, without network shares or alternate streams.')
+    for name in path.parts[1:]:
+        filename_component(name)
+    if sys.platform == 'win32' and _windows_drive_type(path.anchor) == 4:
+        raise ValueError('Audio projects must use local paths, without mapped network drives.')
+    for parent in (*reversed(path.parents), path):
+        if parent.is_symlink():
+            raise ValueError('Audio project paths cannot contain symbolic links.')
+        if parent.exists() and getattr(parent.lstat(), 'st_file_attributes', 0) & 0x400:
+            raise ValueError('Audio project paths cannot contain reparse points.')
+        if parent.exists() and not parent.is_dir():
+            raise ValueError('Expected a project directory.')
+    if create:
+        path.mkdir(parents=True, exist_ok=True)
+    if not path.is_dir():
+        raise ValueError('The project directory does not exist.')
+    return path.resolve()
+
+
+def regular_file(path):
+    path = Path(path)
+    filename_component(path.name)
+    checked_directory(path.parent)
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or path.is_symlink() or getattr(info, 'st_file_attributes', 0) & 0x400:
+        raise ValueError('Expected a regular local audio file.')
+    return info
+
+
+def file_identity(info):
+    """Bind validation to the bytes inspected, including same-size replacements."""
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+
+
+@contextmanager
+def verified_reader(path, *, expected_identity=None):
+    from ..native_file_metadata import stream_change_time
+    before = file_identity(regular_file(path))
+    if expected_identity is not None and before != expected_identity:
+        raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+    with _open_payload_file(Path(path)) as stream:
+        if file_identity(os.fstat(stream.fileno())) != before:
+            raise RuntimeError('An audio input changed while it was being opened.')
+        native_before = stream_change_time(stream)
+        yield stream
+        if (stream_change_time(stream) != native_before
+                or file_identity(os.fstat(stream.fileno())) != before
+                or file_identity(regular_file(path)) != before):
+            raise RuntimeError('An audio input changed while it was being read. Restart the production.')
+
+
+def sha256_file(path, *, cancelled=lambda: False, expected_identity=None):
+    result = hashlib.sha256()
+    with verified_reader(path, expected_identity=expected_identity) as stream:
+        remaining = os.fstat(stream.fileno()).st_size
+        while remaining:
+            check_cancelled(cancelled)
+            block = stream.read(min(1024 * 1024, remaining))
+            if not block:
+                raise RuntimeError('An audio input was truncated during verification.')
+            result.update(block)
+            remaining -= len(block)
+        check_cancelled(cancelled)
+    return result.hexdigest()
+
+
+def _windows_descriptor(path, access, *, directory=False, share=0x7):
+    """Own one noninheritable native descriptor without following a reparse point."""
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                       ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
+    create.restype = wintypes.HANDLE
+    close = kernel.CloseHandle
+    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL
+    flags = 0x00200000 | (0x02000000 if directory else 0)
+    handle = create(str(path), access, share, None, 3, flags, None)
+    if handle == ctypes.c_void_p(-1).value:
+        raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)
+    except BaseException:
+        close(handle)
+        raise
+    try:
+        os.set_inheritable(descriptor, False)
+        return descriptor
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
+def _open_json_file(path):
+    """Share deletion with the atomic publisher while retaining one snapshot."""
+    if os.name != 'nt':
+        flags = (os.O_RDONLY | getattr(os, 'O_NONBLOCK', 0)
+                 | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_CLOEXEC', 0))
+        descriptor = os.open(path, flags)
+    else:
+        # GENERIC_READ; FILE_SHARE_READ | WRITE | DELETE. No write/delete access.
+        descriptor = _windows_descriptor(path, 0x80000000)
+    try:
+        return os.fdopen(descriptor, 'rb')
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
+def _open_payload_file(path):
+    """Hold immutable audio bytes against Windows writers and renames.
+
+    Native metadata alone cannot prove that a same-size write did not occur:
+    filesystem timestamps may be deferred or have insufficient resolution.
+    Keep ordinary shared readers, but refuse existing and subsequent writers
+    for the complete validation/read interval. JSON snapshots intentionally use
+    their separate atomic-publication sharing contract above.
+    """
+    if os.name != 'nt':
+        return path.open('rb')
+    descriptor = _windows_descriptor(path, 0x80000000, share=0x1)
+    try:
+        return os.fdopen(descriptor, 'rb')
+    except BaseException:
+        os.close(descriptor)
+        raise
+
+
+def read_json_bytes(path, *, limit=65536):
+    """Retain one bounded mutable JSON snapshot while atomic writers may publish.
+
+    Callers choose their own strict decoder. Immutable payloads and exact-path
+    approvals must keep verified_reader or their current identity checks.
+    """
+    if type(limit) is not int or limit < 1:
+        raise ValueError('Invalid checkpoint size limit.')
+    path = Path(path)
+    # Atomic state writers may replace the name while this reader retains a
+    # complete prior snapshot. Audio payload readers keep their stricter
+    # verified_reader path/identity contract.
+    for _ in range(8):
+        before = regular_file(path)
+        if before.st_nlink != 1:
+            raise ValueError('JSON state cannot have hard-link aliases.')
+        if before.st_size > limit:
+            raise ValueError('Audio project manifest is too large.')
+        with _open_json_file(path) as stream:
+            opened = os.fstat(stream.fileno())
+            if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink > 1
+                    or getattr(opened, 'st_file_attributes', 0) & 0x400):
+                raise ValueError('JSON state must be a regular local file without links.')
+            if (opened.st_dev, opened.st_ino) != (before.st_dev, before.st_ino):
+                continue
+            # Recheck all path components before consuming the bound handle;
+            # a normal atomic replacement may now have a different inode.
+            if regular_file(path).st_nlink != 1:
+                raise ValueError('JSON state cannot have hard-link aliases.')
+            if opened.st_size > limit:
+                raise ValueError('Audio project manifest is too large.')
+            data = stream.read(limit + 1)
+            if len(data) > limit:
+                raise ValueError('Audio project manifest is too large.')
+            after = os.fstat(stream.fileno())
+            if (not stat.S_ISREG(after.st_mode) or after.st_nlink > 1
+                    or getattr(after, 'st_file_attributes', 0) & 0x400):
+                raise ValueError('JSON state must be a regular local file without links.')
+            if (len(data) != opened.st_size
+                    or (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns)
+                    != (opened.st_dev, opened.st_ino, opened.st_size, opened.st_mtime_ns)
+                    or (after.st_nlink == opened.st_nlink and after.st_ctime_ns != opened.st_ctime_ns)):
+                raise ValueError('JSON state changed in place while reading; retry the operation.')
+        break
+    else:
+        raise ValueError('JSON state changed repeatedly while opening; retry the operation.')
+
+    return data
+
+
+def read_json(path, *, limit=65536):
+    """Read at most the declared budget, rejecting ambiguous JSON objects."""
+    data = read_json_bytes(path, limit=limit)
+
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('Duplicate audio project field.')
+            result[key] = value
+        return result
+
+    def constant(value):
+        raise ValueError('Nonfinite audio project value.')
+
+    try:
+        return json.loads(data.decode('utf-8'), object_pairs_hook=unique, parse_constant=constant)
+    except RecursionError as exc:
+        raise ValueError('Audio project JSON is nested too deeply.') from exc
+
+
+def _sync_directory(path):
+    if os.name == 'posix':
+        descriptor = os.open(path, os.O_RDONLY | getattr(os, 'O_DIRECTORY', 0))
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+
+
+def _json_bytes(value):
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False).encode('utf-8')
+
+
+def _replacement_identity(info):
+    return (*file_identity(info), info.st_mode, info.st_nlink)
+
+
+def _replace_json_windows(source, destination, source_identity, directory_identity, unchanged):
+    """Use one native rename, retaining the source and destination-directory handles."""
+    import msvcrt
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    rename = kernel.SetFileInformationByHandle
+    rename.argtypes = (wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD)
+    rename.restype = wintypes.BOOL
+    # Traverse/read attributes; do not share directory deletion. Keep this pin
+    # and its identity checks even though the Win32 request uses an absolute path.
+    directory_fd = _windows_descriptor(destination.parent, 0xA0, directory=True, share=0x3)
+    try:
+        directory_info = os.fstat(directory_fd)
+        if (not stat.S_ISDIR(directory_info.st_mode)
+                or getattr(directory_info, 'st_file_attributes', 0) & 0x400
+                or (directory_info.st_dev, directory_info.st_ino) != directory_identity):
+            raise ValueError('JSON publication directory changed while opening.')
+        # GENERIC_READ | DELETE; rename needs DELETE on the owned staging file.
+        source_fd = _windows_descriptor(source, 0x80010000)
+        try:
+            info = os.fstat(source_fd)
+            if (not stat.S_ISREG(info.st_mode)
+                    or getattr(info, 'st_file_attributes', 0) & 0x400
+                    or _replacement_identity(info) != source_identity):
+                raise ValueError('JSON staging file changed while opening.')
+            unchanged()
+            encoded = str(destination).encode('utf-16-le')
+
+            class RenameInfo(ctypes.Structure):
+                _fields_ = [('Flags', ctypes.c_uint32), ('RootDirectory', ctypes.c_void_p),
+                            ('FileNameLength', ctypes.c_uint32),
+                            ('FileName', ctypes.c_uint16 * (len(encoded) // 2 + 1))]
+
+            request = RenameInfo()
+            request.Flags = 0x3  # REPLACE_IF_EXISTS | POSIX_SEMANTICS
+            # SetFileInformationByHandle's Win32 wrapper needs the absolute-name
+            # form. A non-null relative RootDirectory is accepted by the native
+            # NT API, but can be rejected here with ERROR_INVALID_PARAMETER.
+            request.RootDirectory = None
+            request.FileNameLength = len(encoded)
+            ctypes.memmove(ctypes.addressof(request) + RenameInfo.FileName.offset,
+                           encoded, len(encoded))
+            # FileRenameInfoEx=22 is required: MoveFileExW (os.replace) rejects
+            # open destinations even when their readers share deletion.
+            # Microsoft contract: https://learn.microsoft.com/windows-hardware/
+            # drivers/ddi/ntifs/ns-ntifs-_file_rename_information
+            if not rename(msvcrt.get_osfhandle(source_fd), 22,
+                          ctypes.byref(request), ctypes.sizeof(request)):
+                error = ctypes.get_last_error()
+                if error not in (1, 50, 87, 120):
+                    raise ctypes.WinError(error)
+                # Older filesystems may not support this information class.
+                # Retry only the ordinary atomic primitive after proving that
+                # neither file nor its directory changed; never unlink first.
+                unchanged()
+                try:
+                    os.replace(source, destination)
+                except OSError as exc:
+                    exc.add_note(f'Native JSON rename was unavailable (WinError {error}); '
+                                 'the unchanged atomic fallback also failed.')
+                    raise
+        finally:
+            os.close(source_fd)
+    finally:
+        os.close(directory_fd)
+
+
+def replace_json_file(source, destination):
+    """Atomically publish a flushed JSON staging file in the same local directory.
+
+    Callers retain their existing state writer lock and fsync the staged bytes.
+    This function does not grant overwrite authority or remove a destination
+    before publication. Read-only, linked and replaced inputs remain errors.
+    """
+    source, destination = Path(source).absolute(), Path(destination).absolute()
+    parent = checked_directory(destination.parent)
+    if source == destination or source.parent != parent or destination.parent != parent:
+        raise ValueError('JSON staging and destination must share one local directory.')
+    source_info = regular_file(source)
+    if source_info.st_nlink != 1:
+        raise ValueError('JSON staging file cannot have hard-link aliases.')
+    source_identity = _replacement_identity(source_info)
+    parent_info = parent.lstat()
+    directory_identity = (parent_info.st_dev, parent_info.st_ino)
+
+    def target_identity():
+        try:
+            info = regular_file(destination)
+        except FileNotFoundError:
+            return None
+        if info.st_nlink != 1:
+            raise ValueError('JSON destination cannot have hard-link aliases.')
+        return _replacement_identity(info)
+
+    before_target = target_identity()
+
+    def unchanged():
+        checked_directory(parent)
+        info = parent.lstat()
+        if ((info.st_dev, info.st_ino) != directory_identity
+                or _replacement_identity(regular_file(source)) != source_identity
+                or target_identity() != before_target):
+            raise ValueError('JSON publication paths changed before replacement.')
+
+    unchanged()
+    if os.name == 'nt':
+        _replace_json_windows(source, destination, source_identity, directory_identity, unchanged)
+    else:
+        os.replace(source, destination)
+    published = regular_file(destination)
+    # Rename may update ctime; content size/mtime and the retained inode cannot
+    # change. An unconfirmed publication is never returned as a successful save.
+    if ((published.st_dev, published.st_ino, published.st_size, published.st_mtime_ns)
+            != source_identity[:4] or published.st_nlink != 1):
+        raise ValueError('JSON publication identity changed during replacement.')
+
+
+def atomic_json(path, value):
+    path = Path(path)
+    parent = checked_directory(path.parent)
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError('Unsafe checkpoint path.')
+    encoded = _json_bytes(value)
+    descriptor, name = tempfile.mkstemp(prefix='.checkpoint-', dir=parent)
+    try:
+        with os.fdopen(descriptor, 'wb') as stream:
+            stream.write(encoded)
+            stream.flush()
+            os.fsync(stream.fileno())
+        replace_json_file(name, path)
+        _sync_directory(parent)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
+
+
+def publish_noreplace(source, destination, *, cancelled=lambda: False):
+    """Move a complete local stage atomically without replacing any destination.
+
+    Windows rename has no-replace semantics. Linux needs RENAME_NOREPLACE,
+    including for empty destination directories. No hardlink aliases remain
+    after a crash. A directory-sync error can occur after the move succeeds.
+    """
+    if not callable(cancelled):
+        raise ValueError('An audio publication cancellation callback is required.')
+    check_cancelled(cancelled)
+    source, destination = Path(source), Path(destination)
+    checked_directory(source.parent)
+    checked_directory(destination.parent)
+    if source.is_dir():
+        checked_directory(source)
+        _sync_directory(source)
+    else:
+        regular_file(source)
+        # Windows CRT rejects fsync on read-only file descriptors. Stages are
+        # writable; immutable/read-only inputs use publish_new's private copy.
+        with source.open('r+b') as stream:
+            os.fsync(stream.fileno())
+    # A flush can block while the user requests Stop. This is the final
+    # pre-commit check; after the move succeeds, the output is published.
+    check_cancelled(cancelled)
+    if os.name == 'nt':
+        os.rename(source, destination)
+    elif sys.platform.startswith('linux'):
+        library = ctypes.CDLL(None, use_errno=True)
+        rename = getattr(library, 'renameat2', None)
+        if rename is None:
+            raise RuntimeError('This runtime does not support atomic no-replace publication.')
+        rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+        rename.restype = ctypes.c_int
+        if rename(-100, os.fsencode(source), -100, os.fsencode(destination), 1):
+            error = ctypes.get_errno()
+            raise OSError(error, os.strerror(error), str(destination))
+    else:
+        raise RuntimeError('Atomic audio publication currently supports Windows and Linux.')
+    _sync_directory(destination.parent)
+    if source.parent != destination.parent:
+        _sync_directory(source.parent)
+
+
+def publish_new(source, destination, *, cancelled=lambda: False, expected_identity=None):
+    """Publish an independent, durable copy without altering a source or output.
+
+    Copy in bounded blocks to a private writable stage. Exporting a cache chunk
+    must not leave a shared inode that an editor can modify through the export.
+    """
+    source, destination = Path(source), Path(destination)
+    parent = checked_directory(destination.parent)
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(f'Audio output already exists: {destination.name}')
+    descriptor, name = tempfile.mkstemp(prefix='.publish-', dir=parent)
+    stage = Path(name)
+    try:
+        with os.fdopen(descriptor, 'wb') as target:
+            with verified_reader(source, expected_identity=expected_identity) as stream:
+                remaining = os.fstat(stream.fileno()).st_size
+                while remaining:
+                    check_cancelled(cancelled)
+                    block = stream.read(min(1024 * 1024, remaining))
+                    if not block:
+                        raise RuntimeError('An audio input was truncated during publication.')
+                    target.write(block)
+                    remaining -= len(block)
+            target.flush()
+            os.fsync(target.fileno())
+        check_cancelled(cancelled)
+        publish_noreplace(stage, destination, cancelled=cancelled)
+    finally:
+        stage.unlink(missing_ok=True)
+
+
+def storage_bytes(root, *, cancelled=lambda: False):
+    """Count actual project storage, including quarantine and unfinished stages.
+
+    Links are counted themselves, never followed outside the selected root.
+    Counting each hardlink is conservative for projects from older versions.
+    """
+    pending, total = [Path(root)], 0
+    while pending:
+        check_cancelled(cancelled)
+        try:
+            entries = os.scandir(pending.pop())
+        except FileNotFoundError:
+            continue  # A subprocess may have just removed its private stage.
+        with entries:
+            for entry in entries:
+                check_cancelled(cancelled)
+                try:
+                    info = entry.stat(follow_symlinks=False)
+                except FileNotFoundError:
+                    continue
+                if stat.S_ISDIR(info.st_mode) and not getattr(info, 'st_file_attributes', 0) & 0x400:
+                    pending.append(Path(entry.path))
+                else:
+                    total += info.st_size
+    return total
+
+
+@contextmanager
+def project_lock(root, *, lock_name='.render.lock'):
+    """One native process lock; callers select only a checked local basename."""
+    filename_component(lock_name)
+    if not lock_name.startswith('.') or not lock_name.endswith('.lock') or len(lock_name) > 128:
+        raise ValueError('A native project lock needs a bounded local .lock basename.')
+    root = checked_directory(root, create=True)
+    path = root / lock_name
+    if path.is_symlink():
+        raise ValueError('Unsafe render lock.')
+    descriptor = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+    try:
+        info = os.fstat(descriptor)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or getattr(info, 'st_file_attributes', 0) & 0x400:
+            raise ValueError('Render lock must be a regular, unlinked local file.')
+        if info.st_size == 0:
+            os.write(descriptor, b'0')
+        os.lseek(descriptor, 0, os.SEEK_SET)
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                msvcrt.locking(descriptor, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise RuntimeError('Another render is already using this project. Try again when it finishes.') from exc
+        yield root
+    finally:
+        os.close(descriptor)
+
+
+class ChunkCache:
+    def __init__(self, root, *, cancelled=lambda: False, disk_budget_bytes=32 * 1024 ** 3, budget_root=None):
+        if type(disk_budget_bytes) is not int or disk_budget_bytes < 0:
+            raise ValueError('Invalid audio disk budget.')
+        self.root = checked_directory(root, create=True)
+        self.cancelled = cancelled
+        self.disk_budget_bytes = disk_budget_bytes
+        self.budget_root = checked_directory(budget_root) if budget_root is not None else self.root
+        self.used = self._retained_bytes()
+
+    def _retained_bytes(self):
+        """Count the full selected project, including retained corrupt payloads."""
+        return storage_bytes(self.budget_root, cancelled=self.cancelled)
+
+    @staticmethod
+    def _key(key):
+        if not isinstance(key, str) or len(key) != 64 or any(c not in '0123456789abcdef' for c in key):
+            raise ValueError('Invalid chunk identity.')
+        return key
+
+    def reserve(self, expected_bytes):
+        check_cancelled(self.cancelled)
+        if type(expected_bytes) is not int or expected_bytes < 0:
+            raise ValueError('Invalid audio disk estimate.')
+        self.used = self._retained_bytes()
+        if self.used + expected_bytes > self.disk_budget_bytes:
+            raise RuntimeError('The project disk budget would be exceeded. Increase the budget or use smaller outputs.')
+        if shutil.disk_usage(self.root).free < expected_bytes + 16 * 1024 ** 2:
+            raise OSError('There is not enough free space to finish this audio step.')
+
+    def get(self, key):
+        key = self._key(key)
+        audio, meta = self.root / (key + '.wav'), self.root / (key + '.json')
+        if not audio.exists() and not meta.exists():
+            return None
+        try:
+            info = read_json(meta, limit=65536)
+            if not isinstance(info, dict) or info.get('schema_version') != 1 or info.get('key') != key:
+                raise ValueError('Invalid chunk checkpoint.')
+            if regular_file(audio).st_size != info['size'] or sha256_file(audio, cancelled=self.cancelled) != info['sha256']:
+                raise ValueError('Audio chunk checksum mismatch.')
+            from .ffmpeg import wav_info
+            current = wav_info(audio)
+            if (current.frames, current.rate, current.channels) != (info['frames'], info['sample_rate'], info['channels']):
+                raise ValueError('Audio chunk format mismatch.')
+            for companion in info.get('companions', []):
+                name = companion['name']
+                if name not in (key + '.mid', key + '.music.json'):
+                    raise ValueError('Invalid audio companion path.')
+                path = self.root / name
+                if regular_file(path).st_size != companion['size'] or sha256_file(path, cancelled=self.cancelled) != companion['sha256']:
+                    raise ValueError('Audio companion checksum mismatch.')
+            return audio, info
+        except (ValueError, OSError, KeyError, TypeError, json.JSONDecodeError):
+            quarantine = checked_directory(self.root / 'quarantine', create=True)
+            for path in (audio, meta, self.root / (key + '.mid'), self.root / (key + '.music.json')):
+                if path.exists() or path.is_symlink():
+                    # Move a bad link itself; never read or erase its target.
+                    path.rename(quarantine / (path.name + '.' + uuid.uuid4().hex))
+            # Corruption may change a file's size. Retaining it never releases
+            # its storage allowance, either now or after the next restart.
+            self.used = self._retained_bytes()
+            return None
+
+    def seal(self, key, source, *, provenance=None, companions=()):
+        key = self._key(key)
+        source = Path(source)
+        from .ffmpeg import wav_info
+        source_identity = file_identity(regular_file(source))
+        info = wav_info(source)
+        size = source_identity[2]
+        prepared, seen, payload_size = [], set(), size
+        for suffix in companions:
+            if suffix not in ('.mid', '.music.json') or suffix in seen:
+                raise ValueError('Unsupported or duplicate music companion.')
+            seen.add(suffix)
+            path = source.with_suffix(suffix)
+            identity = file_identity(regular_file(path))
+            prepared.append((path, key + suffix, identity))
+            payload_size += identity[2]
+        self.reserve(payload_size)
+        checksum = sha256_file(source, cancelled=self.cancelled, expected_identity=source_identity)
+        target = self.root / (key + '.wav')
+        metadata = {'schema_version': 1, 'key': key, 'sha256': checksum, 'size': size,
+                    'sample_rate': info.rate, 'channels': info.channels, 'frames': info.frames,
+                    'provenance': provenance or {}, 'companions': []}
+        for path, name, identity in prepared:
+            metadata['companions'].append({'name': name, 'size': identity[2],
+                'sha256': sha256_file(path, cancelled=self.cancelled, expected_identity=identity)})
+        metadata_size = len(_json_bytes(metadata))
+        if metadata_size > 65536:
+            raise ValueError('Oversized chunk checkpoint.')
+        # Reserve every copied companion and exactly the checkpoint bytes before
+        # exposing any new payload; quarantine never releases storage allowance.
+        self.reserve(payload_size + metadata_size)
+        published = []
+        try:
+            for path, name, identity in prepared:
+                check_cancelled(self.cancelled)
+                publish_new(path, self.root / name, cancelled=self.cancelled, expected_identity=identity)
+                published.append(self.root / name)
+            check_cancelled(self.cancelled)
+            publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)
+            published.append(target)
+            check_cancelled(self.cancelled)
+            atomic_json(self.root / (key + '.json'), metadata)
+        except Exception:
+            for path in published:
+                path.unlink()
+            # A checkpoint may exist after a durability failure. Accounting must
+            # finish even if the original failure was a cancellation request.
+            self.used = storage_bytes(self.budget_root)
+            raise
+        self.used = storage_bytes(self.budget_root)
+        return target, metadata

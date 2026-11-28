@@ -1,0 +1,21 @@
+{
+  "schema": "carr-current-search-native-scroll-correction/1",
+  "failed_head": "697f6cfb0dceea3c696c0cbbe3843f6a7ecd01fd",
+  "failed_run": 46150735400,
+  "raw_log": "175b089f9238f9e7e83d7204bac23a326d6e19c6",
+  "changes": [
+    {
+      "path": "carr-library/tests/ui/probe_search_pages_native.py",
+      "base": "abd8e24b1d2e5b52980c532d756caba96d54f1dd",
+      "sha": "20dd791bcfe642864673ca8e543f6839737f44f3"
+    },
+    {
+      "path": "carr-library/tests/ui/probe_source_open_native.py",
+      "base": "d6a6ccafe7fd5ea5debb0f7f5a8beb67ebe43573",
+      "sha": "8b3200e1f7f456819435588a263db317cd5a61b5"
+    }
+  ],
+  "diagnosis": "wx.ScrolledWindow does not expose wx.lib.scrolledpanel.ScrollChildIntoView; the two new probes called that unavailable method before any operation.",
+  "correction": "Use the actual ScrolledWindow CalcUnscrolledPosition/GetScrollPixelsPerUnit/Scroll/Update APIs, assert the selected direct parent and entire control rectangle in the viewport. Preserve all events, waits, 45s/120s internal bounds, operation outcomes, full-rank/previous/copy/source proof and old checks.",
+  "runtime": "PENDING"
+}

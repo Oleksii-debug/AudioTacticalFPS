@@ -1,0 +1,36 @@
+{
+  "schema": "carr-dictionary-content-reconfirmation-correction/1",
+  "failed_head": "c1218396c0b6dbe68da167e58a6cf18cfaf214fa",
+  "failed_run": 46151062152,
+  "job_id": 140997594542,
+  "raw_log_blob": "2ed480c8244fd14073af0584a58830765c3db85a",
+  "common_windows": {
+    "source": {
+      "passed": 216,
+      "failed": 1,
+      "skipped": 0
+    },
+    "installed": {
+      "passed": 216,
+      "failed": 1,
+      "skipped": 0
+    }
+  },
+  "failed_test": "test_last_conversion_callback_cannot_replace_file_after_validation",
+  "diagnosis": "The actual same-size write from the final false cancellation callback did not change the observable Windows stat identity, so an identity-only final sweep admitted an obsolete capture.",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/reader/pronunciation_formats.py",
+      "base": "2cdaf7360635e333db3292266ea61626778c67ec",
+      "sha": "459ca9c0fbfe2e193a3069b28b0be126a3bb0f79"
+    },
+    {
+      "path": "carr-library/docs/PRONUNCIATION_DICTIONARIES.md",
+      "base": "dfa72a1fa862165e8cea2b04fd1ab286190a385b",
+      "sha": "e04319d8532ff4993e14f83c20a899c51fa23b67"
+    }
+  ],
+  "correction": "A second bounded capture with no caller callbacks confirms exact byte equality and full identity after the final conversion callback. Preserve the existing failing test and all89 grammar cases unchanged.",
+  "source_review": "PENDING",
+  "runtime": "PENDING_CORRECTED_HEAD; earlier Linux/native jobs remain queued and are not cancelled."
+}

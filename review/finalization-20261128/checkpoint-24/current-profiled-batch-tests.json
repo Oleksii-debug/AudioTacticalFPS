@@ -1,0 +1,24 @@
+{
+  "schema": "canonical-profiled-batch-tests/1",
+  "source_checkpoint": "fc770980cb564dfc713d13cd54306919abb73d29",
+  "source_approval": "bf2ddb41c924db520d6946c200eb24dfe2b5a120",
+  "changes": [
+    {
+      "path": "carr-library/tests/ingest/test_profiled_batch_pages.py",
+      "sha": "8bfd95aaebaa0b489917b88a7f6f6727a1db06ee",
+      "base": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/import_center.py",
+      "sha": "89d9bb3a2b6d4e25704a9a46a0c262c09cee406c",
+      "base": "3ebd0dd6ce06d3f2b0391acf7a8ca2d093485c99"
+    },
+    {
+      "path": "carr-library/tests/ui/test_import_scan_pages.py",
+      "sha": "15ff9c1c06bd82023bbca4238f54d6b1c03084bd",
+      "base": "446046deae47f01a7f8c50afa2abab3631b4bc6f"
+    }
+  ],
+  "description": "Thirteen actual cases in the new API suite, plus two current UI event controls; real workers/receipts/source bytes, callback interruption after durable completion, passive v6 backup/fresh restore and explicit resume. No process-crash or large-corpus performance claim from these small tests.",
+  "runtime": "NOT_RUN"
+}

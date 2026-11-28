@@ -1,0 +1,71 @@
+{
+  "schema": "carr-canonical-dictionary-source-approval/1",
+  "manifest": "6d6fb71d8b0205152fc9d22bfa0830c3584d4e0c",
+  "status": "SOURCE_APPROVED_RUNTIME_PENDING",
+  "reviews": {
+    "reader_review": "Pure parser, current controller, corrected modal lifetime, actual native probe and workflow approved.",
+    "import_recovery_review": "Capture/grammar/actual boundary tests/native9criteria/full identity workflow approved."
+  },
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/reader/pronunciation_formats.py",
+      "sha": "2cdaf7360635e333db3292266ea61626778c67ec",
+      "base": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/narration_editor.py",
+      "sha": "a05c2b584d3e5d217c4a28e8270db788ba1803dc",
+      "base": "4ad47ea67c2b2546bd4465115ba52fb82f7557aa"
+    },
+    {
+      "path": "carr-library/tests/reader/test_pronunciation_formats.py",
+      "sha": "9311bf3b9ecee5c3e4062ef443e6a581fd877f9e",
+      "base": null
+    },
+    {
+      "path": "carr-library/tests/reader/test_dictionary_capture.py",
+      "sha": "1e9c06ba61fb5bd78288c9d1df562626053bf29e",
+      "base": null
+    },
+    {
+      "path": "carr-library/tests/reader/test_dictionary_capture_posix.py",
+      "sha": "30bd1d1ce3e8dada7800598039126eb312628d4d",
+      "base": null
+    },
+    {
+      "path": "carr-library/scripts/windows_dictionary_import_smoke.py",
+      "sha": "a594df0fbaf7a063d8fff01ae3c649d723803073",
+      "base": null
+    },
+    {
+      "path": "carr-library/docs/PRONUNCIATION_DICTIONARIES.md",
+      "sha": "dfa72a1fa862165e8cea2b04fd1ab286190a385b",
+      "base": null
+    },
+    {
+      "path": ".github/workflows/carr-canonical-dictionary-review.yml",
+      "sha": "57e946f1f66475395da598f09c7cfdaeeae1105d",
+      "base": null
+    },
+    {
+      "path": "carr-library/tests/reader/fixtures/pronunciation_author_observations.json",
+      "sha": "e139561fdc9febada40a6f429c9925f4cb628b60",
+      "base": null
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "sha": "dcaecc7e116fa07d287be9923fde486e06c976c7",
+      "base": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+    },
+    {
+      "path": "carr-library/tests/storage/test_state_json_reader_posix.py",
+      "sha": "926df6927e6cde78df814925d7b5e5060a577873",
+      "base": null
+    }
+  ],
+  "limits": [
+    "Source approval is not a runtime pass.",
+    "Current single-pass semantics remain explicit; two author execution differences and eight syntax refusals retained.",
+    "No physical-keyboard, external native picker, NVDA or private voice quality claim."
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "schema": "carr-canonical-live-range-publication/1",
+  "base_commit": "3bf06b9b824d2416fec3edd9375188ada10ed2dd",
+  "base_tree": "3c9dc3f81bb1a30aa55bb57f5c9d6360608b219d",
+  "canonical_base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "status": "SOURCE_ONLY_RUNTIME_NOT_RUN",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "base": "d46def0c23c50b2e3b1db9163b8d070b5cb0fe7d",
+      "sha": "45a1ecd9b074774616572b8f2a31b5c8baa8c512"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "base": "8e48c857eff3a02c5064199dcfc2a94e7d05308a",
+      "sha": "24735d62fea06fdd40902b9492f30b78951f99ee"
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_range_navigation.py",
+      "base": null,
+      "sha": "74d5cd46df480c2b28e0dd0a7cbad11ceb46d810"
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "base": "05fa1e7990d018d13e074526973d117bbb0454af",
+      "sha": "c9dd26cda48911bffb04a7cc03ec2ac328e60ba6"
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_range_controls.py",
+      "base": null,
+      "sha": "e25bd5f1c83fb6c90deba556d6b5ef8b788c0047"
+    },
+    {
+      "path": "carr-library/scripts/windows_live_range_smoke.py",
+      "base": null,
+      "sha": "45712d340c73f3251e3e73fe0f87676ccb12bdc8"
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "base": "516f4c8d794dee2e7eaa5c429ff7ee1685ca2a7e",
+      "sha": "fb029483dc895a97ccad993075dddf32994eaae7"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-live-range-review.yml",
+      "base": null,
+      "sha": "cd8e305d1d0f56feb7e4ef0437882809449be4cd"
+    },
+    {
+      "path": "carr-library/docs/LIVE_SOURCE_READING.md",
+      "base": "6d74cd6313d1ad40af27ee4e757be56e3cc3a576",
+      "sha": "14e029da3732e28bac74bc15005c2b5cdbd47ad5"
+    }
+  ],
+  "source_scope": "Current SpeechSession/LiveReadingDialog/WavePlayer; no replacement service or shared Desktop edit",
+  "suites": [
+    "tests/reader/test_live_speech.py",
+    "tests/reader/test_live_range_navigation.py",
+    "tests/reader/test_live_playback_controls.py",
+    "tests/reader/test_reading_desk.py",
+    "tests/ui/test_live_reading.py",
+    "tests/ui/test_live_range_controls.py",
+    "tests/ui/test_reader_playback_controls.py",
+    "tests/storage/test_live_reading_backup.py",
+    "tests/audio/test_playback.py",
+    "tests/audio/test_playback_processing.py",
+    "tests/audio/test_playback_configuration.py",
+    "tests/audio/test_playback_devices.py",
+    "tests/reader/test_recorded_playback_controls.py",
+    "tests/ui/test_playback_controls.py"
+  ],
+  "named_paths": [
+    "application.py",
+    "backup_files.py",
+    "ingest/retained_assets.py",
+    "reader/live_speech.py",
+    "reader/reading_desk.py",
+    "reader/reading_state.py",
+    "ui/desktop_app.py",
+    "ui/live_reading.py",
+    "ui/operation_progress.py",
+    "ui/reader_appearance.py",
+    "audio/engines.py",
+    "audio/player.py",
+    "audio/playback.py",
+    "audio/playback_processing.py",
+    "audio/capture_process.py",
+    "audio/capture_types.py",
+    "audio/jobs.py",
+    "audio/ffmpeg.py",
+    "audio/cleanup.py",
+    "operations/__init__.py",
+    "operations/admission.py"
+  ],
+  "native_probe": {
+    "criteria": 11,
+    "module_origins": 19,
+    "scripts": 2,
+    "parent_seconds": 360,
+    "child_seconds": 330,
+    "scenario_seconds": 270
+  },
+  "excluded_claims": [
+    "physical audio",
+    "audible timing",
+    "NVDA",
+    "voice quality",
+    "native file picker"
+  ],
+  "prior_qualified_preparation_evidence": "b470ce499c9981e87000aa1c5e12527721c7ccb7",
+  "head": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+  "tree": "9c1f563695f8ab7a57d9493df9a524b23287bfba",
+  "files": 1364,
+  "branch": "carr/canonical-live-range-review-20261128",
+  "all_tree_blobs_verified": true,
+  "source_approvals": {
+    "auditor": "Core45a1/UI24735/real tests74d5+e25b+fixturec9dd/native45712/oldnativefb029",
+    "importer": "Native45712 current API and workflowcd8e; full14/21/11 scope"
+  },
+  "runtime": "NOT_RUN at publication",
+  "published_utc": "2026-11-28 13:32:04 UTC"
+}

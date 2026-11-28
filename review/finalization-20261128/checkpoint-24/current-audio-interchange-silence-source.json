@@ -1,0 +1,60 @@
+{
+  "schema": "carr-current-audio-interchange-silence-source/1",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "status": "SOURCE_REVIEW_PENDING_RUNTIME_NOT_RUN",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/audio/interchange.py",
+      "base": null,
+      "sha": "ec3bd75949e3e952c085020b38d90241401ddcd8"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "base": "5a4257866523115d0eca765fabead80c97eeb29d",
+      "sha": "401b1abd15e0cdcdd9e858cb9c74a3e83125a146"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/silence.py",
+      "base": null,
+      "sha": "0baf75543198ae7459818ed41b764c176e85d423"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "base": "69cef4a5401e8d6701ef3dcc773105895dd0c828",
+      "sha": "1c85f06a336243ce3e6f2fb1f49b4c2c04a67c21"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "base": "4737a8abe42f52c46de876912e4c141db811e66c",
+      "sha": "ff780ff5394066162dcd4d777284975ee45a20ea"
+    }
+  ],
+  "tests": [
+    {
+      "path": "carr-library/tests/audio/interchange_fixture.py",
+      "sha": "85cf10b32b33df0c9aa0975a9926385602c82ebe"
+    },
+    {
+      "path": "carr-library/tests/audio/test_interchange.py",
+      "sha": "fe84eebf703cb8814f6740a9726f8b951028da12"
+    },
+    {
+      "path": "carr-library/tests/audio/test_silence.py",
+      "sha": "ad5a531ba8c48b66bbda0a4eee9202fa6a612719"
+    },
+    {
+      "path": "carr-library/tests/ui/test_silence_inspection.py",
+      "sha": "7f5b1f1e6bbaa63590455b93e0c0698f2c08d6cc"
+    }
+  ],
+  "dependencies": [
+    "Root jobs.dcaecc same verified_reader API, no replacement cleanup/process owner"
+  ],
+  "notes": [
+    "CUE/LRC inside current staged output and complete.json; completed run key revision only, speech caches unchanged.",
+    "Current PublicationService source graph and broker plus full PCM scan/final receipts; current Studio worker/read-only status, no modal/player changes.",
+    "Backup exact CUE/LRC whitelist from importer; existing codecs unchanged.",
+    "Cover/author/album export remains next additive work; not claimed by this checkpoint.",
+    "All four final input descriptors remain held together through full receipt/hash revalidation and the final supplied callback; the following sweep/context exits and broker release have no caller callbacks. Cancellation remains responsive. LRC refuses original timing tokens explicitly."
+  ]
+}

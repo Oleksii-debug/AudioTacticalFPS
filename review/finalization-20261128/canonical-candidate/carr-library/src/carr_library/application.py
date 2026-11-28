@@ -599,12 +599,13 @@ class LibraryApp:
 
     def plan_import_batch_page(self, workspace, paths, *, collections=(), recursive=True,
                                config=None, file_budget=5000, entry_budget=20000,
-                               timeout=60.0, cancelled=lambda: False):
+                               timeout=60.0, cancelled=lambda: False, source_profile=None):
         """Review one bounded source scan page without starting an import."""
         from .ingest.batches import ImportBatchStore
         return ImportBatchStore(self).plan_page(workspace, paths, collections=collections,
             recursive=recursive, config=config, file_budget=file_budget,
-            entry_budget=entry_budget, timeout=timeout, cancelled=cancelled)
+            entry_budget=entry_budget, timeout=timeout, cancelled=cancelled,
+            source_profile=source_profile)
 
     def continue_import_scan(self, workspace, batch_id, *, file_budget=None, entry_budget=None,
                              timeout=None, cancelled=lambda: False):
@@ -1510,6 +1511,8 @@ def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60):
     app.assets = RetainedAssets(assets_dir)
     app.semantic_ranker = app.semantic_cache = None
     app._selections = {}
+    from .search.ranking import CursorOwner
+    app._ranking_owner = CursorOwner(app)
     app._check_database_paths()
     with app.read(budget=budget):
         budget.check()

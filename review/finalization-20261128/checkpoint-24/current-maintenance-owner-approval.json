@@ -1,0 +1,40 @@
+{
+  "schema": "carr-canonical-maintenance-source-review/1",
+  "reviewer": "root",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "sha": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "base": "2445a40f97cdb45bd590e64da415a18fae31ce54"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "sha": "93a5efb8037fcadc3cf644a1b1a2ddf289652166",
+      "base": "b52529e8706e362f66b29f6247758200f7023b97"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/maintenance.py",
+      "sha": "6bd96dcf0fa189c529cfba357ba91f46ddffcb81",
+      "base": null
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/managed_update.py",
+      "sha": "708c169b8bc06846a9f713a435c9cdfccd8c6795",
+      "base": null
+    }
+  ],
+  "status": "SOURCE_APPROVED_RUNTIME_PENDING",
+  "scope": [
+    "Current ManagedUpdateTransaction/WindowsManagedSetupAdapter, existing vault anchor only; signed client reacquires actual VerifiedPackage under exact explicitly reviewed config and target digest.",
+    "External isolated Windows host verifies complete adjacent-vs-installed package and fixed helper closure before and after; rejects source-shadowed/changed hosts, links, parent aliases and containment in either direction.",
+    "Ordinary writer non-reentrancy unchanged; borrowing is restricted to explicit private maintenance scope entered only after acquiring the genuine live native owner.",
+    "Borrowed writer/gate validate current process/thread, root, leaf and descriptor identity; broker cancellation runs before the final fresh identity sweep.",
+    "Public recovery uses existing journal, not a new unsigned package or new network authority. Native install owner still serializes against the running app."
+  ],
+  "limits": [
+    "Operator maintenance entry only; not one-launcher GUI activation.",
+    "Requires actual nested full backup/fresh restore, competitor thread/process, root/leaf/callback substitution, exception settlement and public signed A-to-B/rollback/recovery tests.",
+    "No runtime approval or final composition pass is implied."
+  ]
+}

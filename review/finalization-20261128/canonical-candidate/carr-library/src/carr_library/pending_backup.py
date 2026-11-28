@@ -25,7 +25,7 @@ from .catalog.intake import MAX_BYTES, classify
 from .backup_files import local_path, regular, sync_directory
 from .extract.page_ocr import Config
 from .ingest.batch_scan import planned_snapshot
-from .ingest.batches import MAX_BATCH, MAX_BATCHES, MAX_ROWS, STATES, _BATCH_KEYS, _BATCH_V2_KEYS, _ROW_KEYS
+from .ingest.batches import MAX_BATCH, MAX_BATCHES, MAX_ROWS, STATES, _BATCH_KEYS, _BATCH_V2_KEYS, _BATCH_V3_KEYS, _ROW_KEYS
 from .ingest.pipeline import canonical, digest
 from .ingest.retained_assets import SUFFIXES
 from .ingest.source_profiles import (profile_from_value, profile_from_config,
@@ -320,8 +320,9 @@ def _request(record, request_id, data_dir, db):
 
 def _batch(record, batch_id, data_dir, db):
     if (not isinstance(record, dict)
-            or set(record) != (_BATCH_KEYS if record.get('version') == 1 else _BATCH_V2_KEYS)
-            or type(record['version']) is not int or record['version'] not in (1, 2)
+            or set(record) != (_BATCH_KEYS if record.get('version') == 1 else
+                               _BATCH_V2_KEYS if record.get('version') == 2 else _BATCH_V3_KEYS)
+            or type(record['version']) is not int or record['version'] not in (1, 2, 3)
             or record['batch_id'] != batch_id or not _id(batch_id) or record['data_dir'] != data_dir
             or record['state'] not in ('queued', 'running', 'paused', 'attention', 'complete')
             or type(record['recursive']) is not bool
@@ -333,9 +334,11 @@ def _batch(record, batch_id, data_dir, db):
         raise ValueError('Invalid pending batch schema or data-directory binding.')
     _workspace(db, record['workspace'])
     _config(record['config'])
-    if record['version'] == 2:
+    profile = profile_from_value(record['source_profile']) if record['version'] == 3 else None
+    if record['version'] in (2, 3):
         from .ingest.scan_pages import validate_batch_scan
-        validate_batch_scan(record['scan'], batch_id=batch_id, recursive=record['recursive'])
+        validate_batch_scan(record['scan'], batch_id=batch_id, recursive=record['recursive'],
+                            source_profile=profile)
     seen = {key: set() for key in ('row_id', 'work_id', 'edition_id', 'request_id')}
     sources = {}
     for row in record['rows']:
@@ -354,7 +357,7 @@ def _batch(record, batch_id, data_dir, db):
                 raise ValueError('A pending source is missing its planned identity.')
         else:
             _source(row['source'])
-            _manifest(row['manifest'])
+            _manifest(row['manifest'], profile=profile)
             if row['source'] in sources and sources[row['source']] != row['manifest']:
                 raise ValueError('Conflicting pending source location in one batch.')
             sources[row['source']] = row['manifest']
@@ -638,7 +641,8 @@ def _relations(requests, batches, reviews, jobs, journal):
                     raise ValueError('Pending batch is missing its prepared import request.')
                 continue
             expected = dict(workspace=batch['workspace'], source=row['source'], config=batch['config'],
-                            expected_manifest=row['manifest'], metadata=dict(title=row['title'], authors=[], language=None,
+                            expected_manifest=row['manifest'], source_profile=batch.get('source_profile'),
+                            metadata=dict(title=row['title'], authors=[], language=None,
                             edition=None, volume=None, collections=batch['collections'], work_id=row['work_id'], edition_id=row['edition_id']))
             if any(request.get(key) != value for key, value in expected.items()):
                 raise ValueError('Pending request differs from its batch identity.')
@@ -678,7 +682,9 @@ def _references(requests, batches):
     for identity, batch in sorted(batches.items()):
         for row in batch['rows']:
             if row['manifest'] is not None:
-                yield 'import-batches/' + identity + '.json', row['row_id'], row['source'], row['manifest'], None, None
+                profile = profile_from_value(batch['source_profile']) if batch['version'] == 3 else None
+                yield ('import-batches/' + identity + '.json', row['row_id'], row['source'],
+                       row['manifest'], None, profile)
 
 
 def _source_checkpoints(asset, original, jobs, journal, cancelled):
@@ -902,7 +908,7 @@ def _scan_manifest(batches):
                  has_continuation=batch['scan']['next_cursor'] is not None,
                  next_batch=batch['scan']['next_batch'],
                  unscanned_sources='external_not_included', restore_traversal='inactive')
-            for identity, batch in sorted(batches.items()) if batch['version'] == 2]
+            for identity, batch in sorted(batches.items()) if batch['version'] in (2, 3)]
 
 
 def _remember_profile(profiles, asset, profile):
@@ -1181,7 +1187,7 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
     for batch_id, batch in batches.items():
         _check(cancelled)
         batch['data_dir'] = str(new_root)
-        if batch['version'] == 2:
+        if batch['version'] in (2, 3):
             # Saved source locations/cursors are history, never permission to
             # traverse external roots on a different machine or library root.
             batch['scan']['resumable'] = False

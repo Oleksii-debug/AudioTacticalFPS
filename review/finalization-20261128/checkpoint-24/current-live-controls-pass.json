@@ -1,0 +1,745 @@
+{
+  "schema": "carr-canonical-live-range-runtime/1",
+  "status": "PASS_COMPONENT",
+  "head": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+  "tree": "9c1f563695f8ab7a57d9493df9a524b23287bfba",
+  "run": 46150076158,
+  "run_status": "completed",
+  "run_conclusion": "success",
+  "manifest": "67d78526600bc6c572554445f5056b6e8f9c1805",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "base": "d46def0c23c50b2e3b1db9163b8d070b5cb0fe7d",
+      "sha": "45a1ecd9b074774616572b8f2a31b5c8baa8c512"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "base": "8e48c857eff3a02c5064199dcfc2a94e7d05308a",
+      "sha": "24735d62fea06fdd40902b9492f30b78951f99ee"
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_range_navigation.py",
+      "base": null,
+      "sha": "74d5cd46df480c2b28e0dd0a7cbad11ceb46d810"
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "base": "05fa1e7990d018d13e074526973d117bbb0454af",
+      "sha": "c9dd26cda48911bffb04a7cc03ec2ac328e60ba6"
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_range_controls.py",
+      "base": null,
+      "sha": "e25bd5f1c83fb6c90deba556d6b5ef8b788c0047"
+    },
+    {
+      "path": "carr-library/scripts/windows_live_range_smoke.py",
+      "base": null,
+      "sha": "45712d340c73f3251e3e73fe0f87676ccb12bdc8"
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "base": "516f4c8d794dee2e7eaa5c429ff7ee1685ca2a7e",
+      "sha": "fb029483dc895a97ccad993075dddf32994eaae7"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-live-range-review.yml",
+      "base": null,
+      "sha": "cd8e305d1d0f56feb7e4ef0437882809449be4cd"
+    },
+    {
+      "path": "carr-library/docs/LIVE_SOURCE_READING.md",
+      "base": "6d74cd6313d1ad40af27ee4e757be56e3cc3a576",
+      "sha": "14e029da3732e28bac74bc15005c2b5cdbd47ad5"
+    }
+  ],
+  "recorded_utc": "2026-11-28 13:39:11 UTC",
+  "jobs": [
+    {
+      "job": 140994577959,
+      "proofs": [
+        {
+          "status": "PASS",
+          "proof": "native-live-range",
+          "phase": "before",
+          "head": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+          "package_python_files": 385,
+          "package_entries": 456,
+          "selected_files": 21,
+          "source_files": 1088,
+          "dist_info_files": 20,
+          "inventory_sha256": "f7b9a1ceba85d8fea7b58e97ce500870ac7e4fb2088b9978af1c80ec0c92f49f"
+        },
+        {
+          "status": "PASS",
+          "proof": "native-live-range",
+          "phase": "after",
+          "head": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+          "package_python_files": 385,
+          "package_entries": 456,
+          "selected_files": 21,
+          "source_files": 1088,
+          "dist_info_files": 20,
+          "inventory_sha256": "f7b9a1ceba85d8fea7b58e97ce500870ac7e4fb2088b9978af1c80ec0c92f49f"
+        }
+      ],
+      "contexts": {},
+      "totals": {},
+      "native": [
+        {
+          "status": "PASS",
+          "native": "live-range",
+          "checks": [
+            "current_named_native_source_controls",
+            "native_unicode_source_endpoints",
+            "actual_selected_sapi_and_independent_playback",
+            "two_source_chunks_repeat_on_same_owner",
+            "paused_sleep_drains_same_owner",
+            "ordinary_read_does_not_inherit_repeat",
+            "sleep_during_genuine_preparation_retains_cleanup",
+            "native_stop_acknowledges_and_drains_real_work",
+            "direct_native_death_retains_current_owner",
+            "genuine_late_callback_has_no_dead_peer_grant",
+            "original_source_and_all_current_owners_remain_exact"
+          ],
+          "native_key_checks": 252,
+          "firewall": "NOT_ASSERTED_BY_THIS_COMPONENT_GATE"
+        }
+      ],
+      "raw_characters": 99846,
+      "artifact_lines": [
+        "2026-11-28T13:33:25.3078054Z SHA256 digest of uploaded artifact is f5b83300ab0d7be075d4016cb8bd203c50e3ed48bb663125bffefee96b15992e",
+        "2026-11-28T13:33:25.7512311Z Artifact canonical-live-range-native-ae4c85755e791683f15bf35da2c786a4f606d2f3 has been successfully uploaded! Final size is 169479 bytes. Artifact ID is 15265306293"
+      ],
+      "raw_blob": "e5df97b96026e1c0abc333e38b50ce8c55f6f64e",
+      "raw_readback": "exact"
+    },
+    {
+      "job": 140994578136,
+      "proofs": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+          "package_python_files": 385,
+          "package_entries": 456,
+          "selected_files": 21,
+          "source_files": 1088,
+          "dist_info_files": 20,
+          "inventory_sha256": "f7b9a1ceba85d8fea7b58e97ce500870ac7e4fb2088b9978af1c80ec0c92f49f"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+          "package_python_files": 385,
+          "package_entries": 456,
+          "selected_files": 21,
+          "source_files": 1088,
+          "dist_info_files": 20,
+          "inventory_sha256": "f7b9a1ceba85d8fea7b58e97ce500870ac7e4fb2088b9978af1c80ec0c92f49f"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+          "package_python_files": 385,
+          "package_entries": 456,
+          "selected_files": 21,
+          "source_files": 1088,
+          "dist_info_files": 20,
+          "inventory_sha256": "f7b9a1ceba85d8fea7b58e97ce500870ac7e4fb2088b9978af1c80ec0c92f49f"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+          "package_python_files": 385,
+          "package_entries": 456,
+          "selected_files": 21,
+          "source_files": 1088,
+          "dist_info_files": 20,
+          "inventory_sha256": "f7b9a1ceba85d8fea7b58e97ce500870ac7e4fb2088b9978af1c80ec0c92f49f"
+        }
+      ],
+      "contexts": {
+        "source": [
+          {
+            "suite": "tests/reader/test_live_speech.py",
+            "passed": 47,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.2
+          },
+          {
+            "suite": "tests/reader/test_live_range_navigation.py",
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.75
+          },
+          {
+            "suite": "tests/reader/test_live_playback_controls.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.19
+          },
+          {
+            "suite": "tests/ui/test_live_reading.py",
+            "passed": 26,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.53
+          },
+          {
+            "suite": "tests/ui/test_live_range_controls.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.19
+          },
+          {
+            "suite": "tests/ui/test_reader_playback_controls.py",
+            "passed": 5,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.05
+          },
+          {
+            "suite": "tests/storage/test_live_reading_backup.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.95
+          },
+          {
+            "suite": "tests/reader/test_reading_desk.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 4.4
+          },
+          {
+            "suite": "tests/audio/test_playback.py",
+            "passed": 27,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.7
+          },
+          {
+            "suite": "tests/audio/test_playback_configuration.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.33
+          },
+          {
+            "suite": "tests/audio/test_playback_devices.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.27
+          },
+          {
+            "suite": "tests/reader/test_recorded_playback_controls.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.2
+          },
+          {
+            "suite": "tests/audio/test_playback_processing.py",
+            "passed": 29,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 3.26
+          },
+          {
+            "suite": "tests/ui/test_playback_controls.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.95
+          }
+        ],
+        "installed": [
+          {
+            "suite": "tests/reader/test_live_speech.py",
+            "passed": 47,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.72
+          },
+          {
+            "suite": "tests/reader/test_live_range_navigation.py",
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.29
+          },
+          {
+            "suite": "tests/reader/test_live_playback_controls.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.15
+          },
+          {
+            "suite": "tests/ui/test_live_reading.py",
+            "passed": 26,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.49
+          },
+          {
+            "suite": "tests/reader/test_reading_desk.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 2.06
+          },
+          {
+            "suite": "tests/ui/test_live_range_controls.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.11
+          },
+          {
+            "suite": "tests/storage/test_live_reading_backup.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.76
+          },
+          {
+            "suite": "tests/ui/test_reader_playback_controls.py",
+            "passed": 5,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1
+          },
+          {
+            "suite": "tests/audio/test_playback.py",
+            "passed": 27,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.69
+          },
+          {
+            "suite": "tests/audio/test_playback_configuration.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.33
+          },
+          {
+            "suite": "tests/audio/test_playback_devices.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.28
+          },
+          {
+            "suite": "tests/reader/test_recorded_playback_controls.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.19
+          },
+          {
+            "suite": "tests/audio/test_playback_processing.py",
+            "passed": 29,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 3.23
+          },
+          {
+            "suite": "tests/ui/test_playback_controls.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.9
+          }
+        ]
+      },
+      "totals": {
+        "source": {
+          "suites": 14,
+          "passed": 265,
+          "failed": 0,
+          "skipped": 0,
+          "nonzero_exits": 0
+        },
+        "installed": {
+          "suites": 14,
+          "passed": 265,
+          "failed": 0,
+          "skipped": 0,
+          "nonzero_exits": 0
+        }
+      },
+      "native": [],
+      "raw_characters": 293213,
+      "artifact_lines": [
+        "2026-11-28T13:33:30.4674350Z SHA256 digest of uploaded artifact is 450b3b87395108611560008b13aa80ee2818bab1585eb542539a4cd029fd2469",
+        "2026-11-28T13:33:31.0326549Z Artifact canonical-live-range-ubuntu-24.04-ae4c85755e791683f15bf35da2c786a4f606d2f3 has been successfully uploaded! Final size is 321932 bytes. Artifact ID is 15265601441"
+      ],
+      "raw_blob": "eae71b6387bed3c90643a285ae81fcdc3059dc48",
+      "raw_readback": "exact"
+    },
+    {
+      "job": 140994578827,
+      "proofs": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+          "package_python_files": 385,
+          "package_entries": 456,
+          "selected_files": 21,
+          "source_files": 1088,
+          "dist_info_files": 20,
+          "inventory_sha256": "f7b9a1ceba85d8fea7b58e97ce500870ac7e4fb2088b9978af1c80ec0c92f49f"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+          "package_python_files": 385,
+          "package_entries": 456,
+          "selected_files": 21,
+          "source_files": 1088,
+          "dist_info_files": 20,
+          "inventory_sha256": "f7b9a1ceba85d8fea7b58e97ce500870ac7e4fb2088b9978af1c80ec0c92f49f"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+          "package_python_files": 385,
+          "package_entries": 456,
+          "selected_files": 21,
+          "source_files": 1088,
+          "dist_info_files": 20,
+          "inventory_sha256": "f7b9a1ceba85d8fea7b58e97ce500870ac7e4fb2088b9978af1c80ec0c92f49f"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+          "package_python_files": 385,
+          "package_entries": 456,
+          "selected_files": 21,
+          "source_files": 1088,
+          "dist_info_files": 20,
+          "inventory_sha256": "f7b9a1ceba85d8fea7b58e97ce500870ac7e4fb2088b9978af1c80ec0c92f49f"
+        }
+      ],
+      "contexts": {
+        "source": [
+          {
+            "suite": "tests/reader/test_live_speech.py",
+            "passed": 47,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 5.36
+          },
+          {
+            "suite": "tests/reader/test_live_range_navigation.py",
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 9.86
+          },
+          {
+            "suite": "tests/reader/test_live_playback_controls.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 7.23
+          },
+          {
+            "suite": "tests/ui/test_live_reading.py",
+            "passed": 26,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 2.83
+          },
+          {
+            "suite": "tests/ui/test_live_range_controls.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 6.47
+          },
+          {
+            "suite": "tests/ui/test_reader_playback_controls.py",
+            "passed": 5,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 5.69
+          },
+          {
+            "suite": "tests/reader/test_reading_desk.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 20.47
+          },
+          {
+            "suite": "tests/audio/test_playback.py",
+            "passed": 27,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.3
+          },
+          {
+            "suite": "tests/storage/test_live_reading_backup.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 6.39
+          },
+          {
+            "suite": "tests/audio/test_playback_configuration.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.34
+          },
+          {
+            "suite": "tests/audio/test_playback_devices.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.47
+          },
+          {
+            "suite": "tests/reader/test_recorded_playback_controls.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 7.59
+          },
+          {
+            "suite": "tests/ui/test_playback_controls.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 2.11
+          },
+          {
+            "suite": "tests/audio/test_playback_processing.py",
+            "passed": 29,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 21.17
+          }
+        ],
+        "installed": [
+          {
+            "suite": "tests/reader/test_live_speech.py",
+            "passed": 47,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 5.14
+          },
+          {
+            "suite": "tests/reader/test_live_range_navigation.py",
+            "passed": 17,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 9.28
+          },
+          {
+            "suite": "tests/reader/test_live_playback_controls.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 6.98
+          },
+          {
+            "suite": "tests/ui/test_live_reading.py",
+            "passed": 26,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 2.8
+          },
+          {
+            "suite": "tests/ui/test_live_range_controls.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 6.45
+          },
+          {
+            "suite": "tests/ui/test_reader_playback_controls.py",
+            "passed": 5,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 5.59
+          },
+          {
+            "suite": "tests/reader/test_reading_desk.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 20.61
+          },
+          {
+            "suite": "tests/audio/test_playback.py",
+            "passed": 27,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.38
+          },
+          {
+            "suite": "tests/storage/test_live_reading_backup.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 6.02
+          },
+          {
+            "suite": "tests/audio/test_playback_configuration.py",
+            "passed": 7,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 1.38
+          },
+          {
+            "suite": "tests/audio/test_playback_devices.py",
+            "passed": 32,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 0.48
+          },
+          {
+            "suite": "tests/reader/test_recorded_playback_controls.py",
+            "passed": 6,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 7.33
+          },
+          {
+            "suite": "tests/ui/test_playback_controls.py",
+            "passed": 12,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 2.09
+          },
+          {
+            "suite": "tests/audio/test_playback_processing.py",
+            "passed": 29,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0,
+            "seconds": 20.91
+          }
+        ]
+      },
+      "totals": {
+        "source": {
+          "suites": 14,
+          "passed": 265,
+          "failed": 0,
+          "skipped": 0,
+          "nonzero_exits": 0
+        },
+        "installed": {
+          "suites": 14,
+          "passed": 265,
+          "failed": 0,
+          "skipped": 0,
+          "nonzero_exits": 0
+        }
+      },
+      "native": [],
+      "raw_characters": 250572,
+      "artifact_lines": [
+        "2026-11-28T13:35:37.3238505Z SHA256 digest of uploaded artifact is 5d5b738503dbb938dc968e4757ace240fe074bd379c5db59f8c65008a4b31ac1",
+        "2026-11-28T13:35:37.6865222Z Artifact canonical-live-range-windows-2022-ae4c85755e791683f15bf35da2c786a4f606d2f3 has been successfully uploaded! Final size is 325794 bytes. Artifact ID is 15265266523"
+      ],
+      "raw_blob": "80c0eb1f1902c50b581fce572c529f90802db144",
+      "raw_readback": "exact"
+    }
+  ],
+  "qualification": {
+    "common": "265 source and 265 isolated-installed tests on each Linux and Windows; 14 unchanged required selectors per context; zero failures/skips/nonzero exits.",
+    "native": "11 fixed current-owner criteria;252 actual native key/focus checks; real selected SAPI and current FFmpeg processing; ControlledPCM device progress disclosed.",
+    "identity": "385 Python files/456 package entries;21 selected files;1088 committed source files;20 distribution-metadata files before/after equal. Native script enforces19 installed module files and2 script identities.",
+    "excluded": [
+      "physical/audio listening quality",
+      "NVDA",
+      "native file picker",
+      "firewall claim",
+      "new final composition acceptance"
+    ]
+  }
+}

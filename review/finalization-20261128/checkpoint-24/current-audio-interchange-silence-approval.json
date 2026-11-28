@@ -1,0 +1,56 @@
+{
+  "schema": "carr-root-current-audio-source-review/1",
+  "source_manifest": "6c66c0d2a5ca27c3ec555480159e176e7165ebfe",
+  "status": "SOURCE_APPROVED_RUNTIME_NOT_RUN",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/audio/interchange.py",
+      "base": null,
+      "sha": "ec3bd75949e3e952c085020b38d90241401ddcd8"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "base": "5a4257866523115d0eca765fabead80c97eeb29d",
+      "sha": "401b1abd15e0cdcdd9e858cb9c74a3e83125a146"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/silence.py",
+      "base": null,
+      "sha": "0baf75543198ae7459818ed41b764c176e85d423"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "base": "69cef4a5401e8d6701ef3dcc773105895dd0c828",
+      "sha": "1c85f06a336243ce3e6f2fb1f49b4c2c04a67c21"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "base": "4737a8abe42f52c46de876912e4c141db811e66c",
+      "sha": "ff780ff5394066162dcd4d777284975ee45a20ea"
+    },
+    {
+      "path": "carr-library/tests/audio/interchange_fixture.py",
+      "sha": "85cf10b32b33df0c9aa0975a9926385602c82ebe"
+    },
+    {
+      "path": "carr-library/tests/audio/test_interchange.py",
+      "sha": "fe84eebf703cb8814f6740a9726f8b951028da12"
+    },
+    {
+      "path": "carr-library/tests/audio/test_silence.py",
+      "sha": "ad5a531ba8c48b66bbda0a4eee9202fa6a612719"
+    },
+    {
+      "path": "carr-library/tests/ui/test_silence_inspection.py",
+      "sha": "7f5b1f1e6bbaa63590455b93e0c0698f2c08d6cc"
+    }
+  ],
+  "reviewed": [
+    "Existing measured render graph and complete receipt; finite CUE75Hz/LRC100Hz serializers refuse unsupported timing/control ambiguities.",
+    "Full silence PCM16 scan reuses current PublicationService, ResourceBroker, AudioBudget and verified_reader; no new player or supervisor.",
+    "Four final input descriptors retained simultaneously through complete receipt hashes and last cancellation callback, then callback-free native/fd/path identity sweep. Confirmed current Windows share=READ only in jobs.dcaecc, distinct from mutable JSON reader.",
+    "Actual pre-open same-size/restored-mtime mutation negatives for all four inputs plus actual held-descriptor mutation attempts; observed Win32 sharing refusal is explicit and POSIX mutation must fail.",
+    "Studio preserves original current render lock and project ownership; no cancellation callback after service final proof.",
+    "All source/byte/timeline oracles and backup whitelist retained; source review is not runtime qualification."
+  ]
+}

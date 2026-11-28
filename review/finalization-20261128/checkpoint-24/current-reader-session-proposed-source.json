@@ -1,0 +1,61 @@
+{
+  "schema": "carr-current-reader-session-source/1",
+  "base": "ae4c85755e791683f15bf35da2c786a4f606d2f3",
+  "base_tree": "9c1f563695f8ab7a57d9493df9a524b23287bfba",
+  "status": "SOURCE_REVIEW_PENDING_RUNTIME_NOT_RUN",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/ui/clipboard_reading.py",
+      "base_sha": null,
+      "sha": "13d69c0778ee5070ba2812b2bbdfd07a73c84937"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/productivity.py",
+      "base_sha": "a1a72bb82c6008a540086dd486344bc641d0c80b",
+      "sha": "43b46aa26ed5a0009ea12feab58befa4e51e09ff"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reader_background.py",
+      "base_sha": null,
+      "sha": "e62787e3c90d7bd4b3c6e9c6d4fb0e80d971650b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "base_sha": "24735d62fea06fdd40902b9492f30b78951f99ee",
+      "sha": "15f536cbddad533972d933f7e3b0779687474e33"
+    },
+    {
+      "path": "carr-library/tests/ui/test_clipboard_reading.py",
+      "base_sha": null,
+      "sha": "ddd774abce6899d7427597af8f97cc12a4616d5a"
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_background.py",
+      "base_sha": null,
+      "sha": "a3ff0199f6566602b6521fcabd7f5c301faf43eb"
+    },
+    {
+      "path": "scripts/windows_reader_session_smoke.py",
+      "base_sha": null,
+      "sha": "96eede3ab94a0b688b348a8e12399d417bfc7e11"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-reader-session-review.yml",
+      "base_sha": null,
+      "sha": "565cddc8f9a360894df643dd1d54f9744a90878a"
+    },
+    {
+      "path": "docs/CURRENT_READER_SESSION_CONTROLS.md",
+      "base_sha": null,
+      "sha": "b95afea52c652c77bbd0258dcdcec06a5beee7b2"
+    }
+  ],
+  "contracts": [
+    "Explicit clipboard capture into the existing unsaved NarrationStore reading-copy editor; no monitoring, source authority or auto-persistence.",
+    "Session tray and explicit global hotkeys bind the current LiveReadingDialog, WavePlayer, executor and active keymap; no additional speech/runtime owner.",
+    "Revoke dispatch before native cleanup; uncertain cleanup retains exact owner and blocks replacement.",
+    "Actual native smoke uses real clipboard, wx, User32 registrations, SAPI and WavePlayer; PCM-progress adapter is disclosed. Physical keys/audio/NVDA are NOT_RUN.",
+    "19 complete portable suites in both source and isolated-installed contexts per OS, plus ten fixed native criteria and full before/after source/package/helper proofs.",
+    "Optional close_search cleanup on qualified base, mandatory True if current owner exists."
+  ]
+}

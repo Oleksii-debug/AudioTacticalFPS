@@ -1,0 +1,1111 @@
+﻿2026-11-28T12:57:11.3856929Z Current runner version: '2.338.2'
+2026-11-28T12:57:11.3876218Z ##[group]Runner Image Provisioner
+2026-11-28T12:57:11.3876849Z Hosted Compute Agent
+2026-11-28T12:57:11.3877277Z Version: 20261111.635
+2026-11-28T12:57:11.3877714Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T12:57:11.3878250Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T12:57:11.3878778Z Worker ID: {b09ac37e-727f-4d63-ad1b-c086adc2d0e6}
+2026-11-28T12:57:11.3879304Z Region: eastus2
+2026-11-28T12:57:11.3879673Z Cloud: Azure
+2026-11-28T12:57:11.3880046Z ##[endgroup]
+2026-11-28T12:57:11.3881062Z ##[group]Operating System
+2026-11-28T12:57:11.3881578Z Microsoft Windows Server 2022
+2026-11-28T12:57:11.3882016Z 10.0.20348
+2026-11-28T12:57:11.3882398Z Datacenter
+2026-11-28T12:57:11.3882771Z ##[endgroup]
+2026-11-28T12:57:11.3883185Z ##[group]Runner Image
+2026-11-28T12:57:11.3883676Z Image: windows-2022
+2026-11-28T12:57:11.3884089Z Version: 20261123.376.1
+2026-11-28T12:57:11.3885533Z Included Software: https://github.com/actions/runner-images/blob/win22/20261123.376/images/windows/Windows2022-Readme.md
+2026-11-28T12:57:11.3886727Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261123.376
+2026-11-28T12:57:11.3887411Z ##[endgroup]
+2026-11-28T12:57:11.3888214Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T12:57:11.3889613Z Contents: read
+2026-11-28T12:57:11.3890024Z Metadata: read
+2026-11-28T12:57:11.3890403Z ##[endgroup]
+2026-11-28T12:57:11.3891919Z Secret source: Actions
+2026-11-28T12:57:11.3892610Z Cache mode: write
+2026-11-28T12:57:11.3893091Z Prepare workflow directory
+2026-11-28T12:57:11.4324370Z Prepare all required actions
+2026-11-28T12:57:11.4365303Z Getting action download info
+2026-11-28T12:57:11.5850892Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-28T12:57:11.6705381Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-28T12:57:11.7698629Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-28T12:57:11.9511797Z Complete job name: Windows actual current desktop signed update controls
+2026-11-28T12:57:14.1571802Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-28T12:57:14.1573291Z with:
+2026-11-28T12:57:14.1573940Z   ref: 64578dae7fa94e27b18a40602a29ff9322bdb42a
+2026-11-28T12:57:14.1574829Z   persist-credentials: false
+2026-11-28T12:57:14.1575659Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T12:57:14.1582140Z   token: ***
+2026-11-28T12:57:14.1582731Z   ssh-strict: true
+2026-11-28T12:57:14.1583351Z   ssh-user: git
+2026-11-28T12:57:14.1583946Z   clean: true
+2026-11-28T12:57:14.1584626Z   sparse-checkout-cone-mode: true
+2026-11-28T12:57:14.1585395Z   fetch-depth: 1
+2026-11-28T12:57:14.1585993Z   fetch-tags: false
+2026-11-28T12:57:14.1586625Z   show-progress: true
+2026-11-28T12:57:14.1587297Z   lfs: false
+2026-11-28T12:57:14.1587877Z   submodules: false
+2026-11-28T12:57:14.1588525Z   set-safe-directory: true
+2026-11-28T12:57:14.1589248Z   allow-unsafe-pr-checkout: false
+2026-11-28T12:57:14.1590162Z env:
+2026-11-28T12:57:14.1590962Z   CARR_COMPONENT_HEAD: 64578dae7fa94e27b18a40602a29ff9322bdb42a
+2026-11-28T12:57:14.1591964Z   PYTHONUTF8: 1
+2026-11-28T12:57:14.1592597Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T12:57:14.1593360Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T12:57:14.1594130Z   HF_HUB_OFFLINE: 1
+2026-11-28T12:57:14.1594778Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T12:57:14.1595521Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T12:57:14.1596208Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T12:57:14.1596890Z   DO_NOT_TRACK: 1
+2026-11-28T12:57:14.1597487Z ##[endgroup]
+2026-11-28T12:57:14.2824250Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T12:57:14.2826415Z ##[group]Getting Git version info
+2026-11-28T12:57:14.2827448Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T12:57:14.5358557Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T12:57:15.0115463Z git version 2.56.1.windows.1
+2026-11-28T12:57:15.0147991Z ##[endgroup]
+2026-11-28T12:57:15.0159781Z Temporarily overriding HOME='D:\a\_temp\723108c9-addc-4a51-82e2-6ee1ccb82cd5' before making global git config changes
+2026-11-28T12:57:15.0160393Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T12:57:15.0167967Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T12:57:15.0661727Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-11-28T12:57:15.0665027Z ##[group]Determining repository object format
+2026-11-28T12:57:15.0666505Z ##[endgroup]
+2026-11-28T12:57:15.0667161Z ##[group]Initializing the repository
+2026-11-28T12:57:15.0674227Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T12:57:15.1193925Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-28T12:57:15.1222416Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T12:57:15.1894734Z ##[endgroup]
+2026-11-28T12:57:15.1895174Z ##[group]Disabling automatic garbage collection
+2026-11-28T12:57:15.1902166Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-11-28T12:57:15.2126757Z ##[endgroup]
+2026-11-28T12:57:15.2127278Z ##[group]Setting up auth
+2026-11-28T12:57:15.2127942Z Removing SSH command configuration
+2026-11-28T12:57:15.2135217Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T12:57:15.2362945Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T12:57:17.1007933Z Removing HTTP extra header
+2026-11-28T12:57:17.1019721Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T12:57:17.1252372Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T12:57:17.5066908Z Removing includeIf entries pointing to credentials config files
+2026-11-28T12:57:17.5077888Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T12:57:17.5312221Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T12:57:17.9141929Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-8c3e41a5-94ac-4874-b106-3b63b49f45b9.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-11-28T12:57:17.9381993Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-8c3e41a5-94ac-4874-b106-3b63b49f45b9.config
+2026-11-28T12:57:17.9624254Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-8c3e41a5-94ac-4874-b106-3b63b49f45b9.config
+2026-11-28T12:57:17.9897944Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8c3e41a5-94ac-4874-b106-3b63b49f45b9.config
+2026-11-28T12:57:18.0145121Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8c3e41a5-94ac-4874-b106-3b63b49f45b9.config
+2026-11-28T12:57:18.0393971Z ##[endgroup]
+2026-11-28T12:57:18.0394338Z ##[group]Fetching the repository
+2026-11-28T12:57:18.0404571Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 64578dae7fa94e27b18a40602a29ff9322bdb42a
+2026-11-28T12:57:19.8294425Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T12:57:19.8295039Z  * branch            64578dae7fa94e27b18a40602a29ff9322bdb42a -> FETCH_HEAD
+2026-11-28T12:57:19.8324735Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 64578dae7fa94e27b18a40602a29ff9322bdb42a^{object}
+2026-11-28T12:57:19.8579115Z 64578dae7fa94e27b18a40602a29ff9322bdb42a
+2026-11-28T12:57:19.8598775Z ##[endgroup]
+2026-11-28T12:57:19.8599315Z ##[group]Determining the checkout info
+2026-11-28T12:57:19.8600163Z ##[endgroup]
+2026-11-28T12:57:19.8607885Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-11-28T12:57:19.8877944Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-11-28T12:57:19.9108168Z ##[group]Checking out the ref
+2026-11-28T12:57:19.9114890Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 64578dae7fa94e27b18a40602a29ff9322bdb42a
+2026-11-28T12:57:20.1911507Z Note: switching to '64578dae7fa94e27b18a40602a29ff9322bdb42a'.
+2026-11-28T12:57:20.1911870Z 
+2026-11-28T12:57:20.1912036Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T12:57:20.1912406Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T12:57:20.1912757Z state without impacting any branches by switching back to a branch.
+2026-11-28T12:57:20.1912961Z 
+2026-11-28T12:57:20.1913093Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T12:57:20.1913417Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T12:57:20.1913605Z 
+2026-11-28T12:57:20.1913751Z   git switch -c <new-branch-name>
+2026-11-28T12:57:20.1913900Z 
+2026-11-28T12:57:20.1913979Z Or undo this operation with:
+2026-11-28T12:57:20.1914091Z 
+2026-11-28T12:57:20.1914176Z   git switch -
+2026-11-28T12:57:20.1914262Z 
+2026-11-28T12:57:20.1915158Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T12:57:20.1915398Z 
+2026-11-28T12:57:20.1915654Z HEAD is now at 64578da Correct native update progress observer to preserve the real optional report argument
+2026-11-28T12:57:20.2000507Z ##[endgroup]
+2026-11-28T12:57:20.2333190Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-11-28T12:57:20.2688340Z 64578dae7fa94e27b18a40602a29ff9322bdb42a
+2026-11-28T12:57:20.2715013Z ##[group]Removing auth
+2026-11-28T12:57:20.2715274Z Removing SSH command configuration
+2026-11-28T12:57:20.2722521Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T12:57:20.2957055Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T12:57:20.6866188Z Removing HTTP extra header
+2026-11-28T12:57:20.6873773Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T12:57:20.7108454Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T12:57:21.0965542Z Removing includeIf entries pointing to credentials config files
+2026-11-28T12:57:21.0972127Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T12:57:21.1179914Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T12:57:21.1180495Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T12:57:21.1181297Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T12:57:21.1181557Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T12:57:21.1207515Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T12:57:21.1413569Z D:\a\_temp\git-credentials-8c3e41a5-94ac-4874-b106-3b63b49f45b9.config
+2026-11-28T12:57:21.1439488Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-8c3e41a5\-94ac\-4874\-b106\-3b63b49f45b9\.config
+2026-11-28T12:57:21.1677015Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T12:57:21.1882940Z D:\a\_temp\git-credentials-8c3e41a5-94ac-4874-b106-3b63b49f45b9.config
+2026-11-28T12:57:21.1911600Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-8c3e41a5\-94ac\-4874\-b106\-3b63b49f45b9\.config
+2026-11-28T12:57:21.2145781Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T12:57:21.2347813Z /github/runner_temp/git-credentials-8c3e41a5-94ac-4874-b106-3b63b49f45b9.config
+2026-11-28T12:57:21.2371510Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8c3e41a5\-94ac\-4874\-b106\-3b63b49f45b9\.config
+2026-11-28T12:57:21.2600483Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T12:57:21.2803494Z /github/runner_temp/git-credentials-8c3e41a5-94ac-4874-b106-3b63b49f45b9.config
+2026-11-28T12:57:21.2826579Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8c3e41a5\-94ac\-4874\-b106\-3b63b49f45b9\.config
+2026-11-28T12:57:21.3058295Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T12:57:21.7056650Z Removing credentials config 'D:\a\_temp\git-credentials-8c3e41a5-94ac-4874-b106-3b63b49f45b9.config'
+2026-11-28T12:57:21.7067905Z ##[endgroup]
+2026-11-28T12:57:21.7443999Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-28T12:57:21.7444356Z with:
+2026-11-28T12:57:21.7444509Z   python-version: 3.11
+2026-11-28T12:57:21.7444678Z   check-latest: false
+2026-11-28T12:57:21.7446620Z   token: ***
+2026-11-28T12:57:21.7446883Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-28T12:57:21.7447184Z   update-environment: true
+2026-11-28T12:57:21.7447379Z   allow-prereleases: false
+2026-11-28T12:57:21.7447541Z   freethreaded: false
+2026-11-28T12:57:21.7447695Z env:
+2026-11-28T12:57:21.7447887Z   CARR_COMPONENT_HEAD: 64578dae7fa94e27b18a40602a29ff9322bdb42a
+2026-11-28T12:57:21.7448128Z   PYTHONUTF8: 1
+2026-11-28T12:57:21.7448280Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T12:57:21.7448464Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T12:57:21.7448648Z   HF_HUB_OFFLINE: 1
+2026-11-28T12:57:21.7448811Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T12:57:21.7448989Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T12:57:21.7449179Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T12:57:21.7449338Z   DO_NOT_TRACK: 1
+2026-11-28T12:57:21.7449477Z ##[endgroup]
+2026-11-28T12:57:21.8568582Z ##[group]Installed versions
+2026-11-28T12:57:21.8669314Z Successfully set up CPython (3.11.9)
+2026-11-28T12:57:21.8669751Z ##[endgroup]
+2026-11-28T12:57:21.8868934Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-11-28T12:57:21.8869321Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-11-28T12:57:21.8869918Z [36;1m& python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-11-28T12:57:21.8870323Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T12:57:21.8870697Z [36;1m& python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock[0m
+2026-11-28T12:57:21.8871049Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T12:57:21.8871295Z [36;1m& python -m pip install 'pytest==9.0.2'[0m
+2026-11-28T12:57:21.8871548Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T12:57:21.8871800Z [36;1m& python -m pip install --no-deps .[0m
+2026-11-28T12:57:21.8872046Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T12:57:21.8872284Z [36;1m& python -m pip check[0m
+2026-11-28T12:57:21.8872528Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T12:57:21.9409535Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T12:57:21.9409841Z env:
+2026-11-28T12:57:21.9410061Z   CARR_COMPONENT_HEAD: 64578dae7fa94e27b18a40602a29ff9322bdb42a
+2026-11-28T12:57:21.9410309Z   PYTHONUTF8: 1
+2026-11-28T12:57:21.9410473Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T12:57:21.9410669Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T12:57:21.9410856Z   HF_HUB_OFFLINE: 1
+2026-11-28T12:57:21.9411012Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T12:57:21.9411189Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T12:57:21.9411350Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T12:57:21.9411508Z   DO_NOT_TRACK: 1
+2026-11-28T12:57:21.9411714Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:57:21.9412083Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T12:57:21.9412416Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:57:21.9412724Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:57:21.9413023Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:57:21.9413284Z ##[endgroup]
+2026-11-28T12:57:27.5552849Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 1))
+2026-11-28T12:57:27.6979677Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-11-28T12:57:27.8048822Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 3))
+2026-11-28T12:57:27.8128501Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-11-28T12:57:28.1144740Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 6))
+2026-11-28T12:57:28.1234370Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-11-28T12:57:28.3911099Z      ---------------------------------------- 4.0/4.0 MB 16.1 MB/s  0:00:00
+2026-11-28T12:57:28.5684719Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 183))
+2026-11-28T12:57:28.5800194Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-11-28T12:57:28.7774246Z      ---------------------------------------- 12.6/12.6 MB 66.0 MB/s  0:00:00
+2026-11-28T12:57:28.9467758Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 256))
+2026-11-28T12:57:28.9581880Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-11-28T12:57:29.0291219Z      ---------------------------------------- 7.3/7.3 MB 90.0 MB/s  0:00:00
+2026-11-28T12:57:29.0678103Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 340))
+2026-11-28T12:57:29.0757740Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-11-28T12:57:29.1637809Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 343))
+2026-11-28T12:57:29.1722312Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-11-28T12:57:29.2874292Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 346))
+2026-11-28T12:57:29.2962383Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-11-28T12:57:29.3385825Z      ---------------------------------------- 3.9/3.9 MB 116.9 MB/s  0:00:00
+2026-11-28T12:57:29.3707185Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 369))
+2026-11-28T12:57:29.3788907Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-11-28T12:57:29.4340457Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 372))
+2026-11-28T12:57:29.4419805Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-28T12:57:29.4988196Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 375))
+2026-11-28T12:57:29.5077337Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-11-28T12:57:29.7039224Z      ---------------------------------------- 16.5/16.5 MB 80.2 MB/s  0:00:00
+2026-11-28T12:57:29.7488347Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 405))
+2026-11-28T12:57:29.7593580Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-11-28T12:57:29.8048007Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 407))
+2026-11-28T12:57:29.8127514Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-11-28T12:57:30.0101050Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 409))
+2026-11-28T12:57:30.0205213Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-11-28T12:57:30.2159117Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-11-28T12:57:30.2267208Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-11-28T12:57:30.3852698Z      ---------------------------------------- 3.8/3.8 MB 22.8 MB/s  0:00:00
+2026-11-28T12:57:30.4830740Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 415))
+2026-11-28T12:57:30.4927607Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-11-28T12:57:30.5391070Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 417))
+2026-11-28T12:57:30.5470174Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-28T12:57:30.7663038Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-11-28T12:57:40.4591059Z 
+2026-11-28T12:57:40.4606288Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-11-28T12:57:41.5957989Z Requirement already satisfied: cffi==2.1.1 in C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages (from -r packaging/trusted-client.lock (line 4)) (2.1.1)
+2026-11-28T12:57:41.5961605Z Requirement already satisfied: cryptography==50.0.2 in C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages (from -r packaging/trusted-client.lock (line 104)) (50.0.2)
+2026-11-28T12:57:41.5964337Z Requirement already satisfied: pycparser==3.12 in C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages (from -r packaging/trusted-client.lock (line 163)) (3.12)
+2026-11-28T12:57:41.8267528Z Collecting securesystemslib==1.6.0 (from -r packaging/trusted-client.lock (line 165))
+2026-11-28T12:57:41.9636065Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-11-28T12:57:42.0861626Z      ---------------------------------------- 874.8/874.8 kB 9.7 MB/s  0:00:00
+2026-11-28T12:57:42.1236652Z Collecting tuf==7.0.1 (from -r packaging/trusted-client.lock (line 167))
+2026-11-28T12:57:42.1316228Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-11-28T12:57:42.2078262Z Collecting urllib3==2.8.0 (from -r packaging/trusted-client.lock (line 169))
+2026-11-28T12:57:42.2197083Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-11-28T12:57:43.3562610Z Installing collected packages: urllib3, securesystemslib, tuf
+2026-11-28T12:57:43.7822987Z 
+2026-11-28T12:57:43.7835915Z Successfully installed securesystemslib-1.6.0 tuf-7.0.1 urllib3-2.8.0
+2026-11-28T12:57:44.9341906Z Collecting pytest==9.0.2
+2026-11-28T12:57:45.0822391Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-11-28T12:57:45.1333809Z Collecting colorama>=0.4 (from pytest==9.0.2)
+2026-11-28T12:57:45.1411673Z   Downloading colorama-0.4.6-py2.py3-none-any.whl.metadata (17 kB)
+2026-11-28T12:57:45.2247707Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-11-28T12:57:45.2330476Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-28T12:57:45.2807282Z Collecting packaging>=22 (from pytest==9.0.2)
+2026-11-28T12:57:45.2902358Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-11-28T12:57:45.3353199Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-11-28T12:57:45.3429146Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-28T12:57:45.3931338Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-11-28T12:57:45.4013633Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T12:57:45.4278172Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-11-28T12:57:45.5005290Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-28T12:57:45.5286259Z Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-11-28T12:57:45.5593138Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-28T12:57:45.6733855Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-11-28T12:57:45.7042431Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-28T12:57:45.7845129Z    ---------------------------------------- 1.3/1.3 MB 15.9 MB/s  0:00:00
+2026-11-28T12:57:45.8672611Z Installing collected packages: pygments, pluggy, packaging, iniconfig, colorama, pytest
+2026-11-28T12:57:47.6145917Z 
+2026-11-28T12:57:47.6160818Z Successfully installed colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.0.2
+2026-11-28T12:57:48.5435219Z Processing .\.
+2026-11-28T12:57:48.5461959Z   Installing build dependencies: started
+2026-11-28T12:57:50.6858646Z   Installing build dependencies: finished with status 'done'
+2026-11-28T12:57:50.6871292Z   Getting requirements to build wheel: started
+2026-11-28T12:57:51.2819216Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-28T12:57:51.2839882Z   Preparing metadata (pyproject.toml): started
+2026-11-28T12:57:52.7894948Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-28T12:57:52.7946576Z Building wheels for collected packages: universal-research-library
+2026-11-28T12:57:52.7965493Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-11-28T12:57:54.1336901Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-11-28T12:57:54.1391949Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2122299 sha256=1ca2f6732e3604f88562cb3d19c2066b68f12886dc5a8f32edc8778b79733ecf
+2026-11-28T12:57:54.1393354Z   Stored in directory: C:\Users\runneradmin\AppData\Local\Temp\pip-ephem-wheel-cache-1w_gdql8\wheels\56\87\a2\50569f72c5b9f7230430620c2128f1fdaa627321daeeb76ee4
+2026-11-28T12:57:54.1458949Z Successfully built universal-research-library
+2026-11-28T12:57:54.1681820Z Installing collected packages: universal-research-library
+2026-11-28T12:57:56.4066287Z Successfully installed universal-research-library-0.2.0.dev3
+2026-11-28T12:57:56.7120144Z No broken requirements found.
+2026-11-28T12:57:56.8159796Z ##[group]Run set -euo pipefail
+2026-11-28T12:57:56.8160542Z [36;1mset -euo pipefail[0m
+2026-11-28T12:57:56.8160764Z [36;1mmkdir -p ci-update-ui-components[0m
+2026-11-28T12:57:56.8161039Z [36;1mcat > ci-update-ui-components/check.py <<'PY'[0m
+2026-11-28T12:57:56.8161292Z [36;1mfrom __future__ import annotations[0m
+2026-11-28T12:57:56.8161504Z [36;1mimport hashlib[0m
+2026-11-28T12:57:56.8161682Z [36;1mimport importlib[0m
+2026-11-28T12:57:56.8162065Z [36;1mimport importlib.metadata as metadata[0m
+2026-11-28T12:57:56.8162291Z [36;1mimport importlib.util[0m
+2026-11-28T12:57:56.8162467Z [36;1mimport json[0m
+2026-11-28T12:57:56.8162616Z [36;1mimport os[0m
+2026-11-28T12:57:56.8162778Z [36;1mfrom pathlib import Path[0m
+2026-11-28T12:57:56.8162969Z [36;1mimport stat[0m
+2026-11-28T12:57:56.8163123Z [36;1mimport subprocess[0m
+2026-11-28T12:57:56.8163288Z [36;1mimport sys[0m
+2026-11-28T12:57:56.8163441Z [36;1mimport sysconfig[0m
+2026-11-28T12:57:56.8163636Z [36;1mimport tomllib[0m
+2026-11-28T12:57:56.8163795Z [36;1m[0m
+2026-11-28T12:57:56.8163978Z [36;1mPROJECT = Path(__file__).resolve().parents[1][0m
+2026-11-28T12:57:56.8164234Z [36;1mOUT = PROJECT / "ci-update-ui-components"[0m
+2026-11-28T12:57:56.8164452Z [36;1mMAX_FILE = 16 * 1024 * 1024[0m
+2026-11-28T12:57:56.8164638Z [36;1mMAX_TOTAL = 128 * 1024 * 1024[0m
+2026-11-28T12:57:56.8164913Z [36;1mNATIVE = {"update": ("scripts/windows_update_download_smoke.py", [], 450)}[0m
+2026-11-28T12:57:56.8165204Z [36;1mSELECTED = ([0m
+2026-11-28T12:57:56.8165369Z [36;1m    "security/updates.py",[0m
+2026-11-28T12:57:56.8165556Z [36;1m    "security/https.py",[0m
+2026-11-28T12:57:56.8165744Z [36;1m    "security/_https_worker.py",[0m
+2026-11-28T12:57:56.8165953Z [36;1m    "security/download_state.py",[0m
+2026-11-28T12:57:56.8166151Z [36;1m    "security/_files.py",[0m
+2026-11-28T12:57:56.8166343Z [36;1m    "audio/jobs.py",[0m
+2026-11-28T12:57:56.8166521Z [36;1m    "audio/capture_types.py",[0m
+2026-11-28T12:57:56.8166721Z [36;1m    "audio/capture_process.py",[0m
+2026-11-28T12:57:56.8166914Z [36;1m    "audio/cleanup.py",[0m
+2026-11-28T12:57:56.8167152Z [36;1m    "audio/windows_job.py",[0m
+2026-11-28T12:57:56.8167363Z [36;1m    "audio/engines.py",[0m
+2026-11-28T12:57:56.8167536Z [36;1m    "audio/ffmpeg.py",[0m
+2026-11-28T12:57:56.8167716Z [36;1m    "operations/_state.py",[0m
+2026-11-28T12:57:56.8167906Z [36;1m    "operations/_locks.py",[0m
+2026-11-28T12:57:56.8168093Z [36;1m    "operations/broker.py",[0m
+2026-11-28T12:57:56.8168279Z [36;1m    "application.py",[0m
+2026-11-28T12:57:56.8168463Z [36;1m    "security/controller.py",[0m
+2026-11-28T12:57:56.8168675Z [36;1m    "security/update_configuration.py",[0m
+2026-11-28T12:57:56.8168890Z [36;1m    "security/__main__.py",[0m
+2026-11-28T12:57:56.8169078Z [36;1m    "ui/update_download.py",[0m
+2026-11-28T12:57:56.8169265Z [36;1m    "ui/trust_status.py",[0m
+2026-11-28T12:57:56.8169448Z [36;1m    "ui/desktop_app.py",[0m
+2026-11-28T12:57:56.8169634Z [36;1m    "ui/command_registry.py",[0m
+2026-11-28T12:57:56.8169830Z [36;1m    "ui/keyboard_settings.py",[0m
+2026-11-28T12:57:56.8170036Z [36;1m    "delivery_contract.py",[0m
+2026-11-28T12:57:56.8170216Z [36;1m    "progress.py",[0m
+2026-11-28T12:57:56.8170377Z [36;1m)[0m
+2026-11-28T12:57:56.8170505Z [36;1m[0m
+2026-11-28T12:57:56.8170636Z [36;1mdef stamp(info):[0m
+2026-11-28T12:57:56.8170902Z [36;1m    return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,[0m
+2026-11-28T12:57:56.8171301Z [36;1m            info.st_mtime_ns, info.st_ctime_ns, getattr(info, "st_file_attributes", 0))[0m
+2026-11-28T12:57:56.8171587Z [36;1m[0m
+2026-11-28T12:57:56.8171732Z [36;1mdef read(path, maximum=MAX_FILE):[0m
+2026-11-28T12:57:56.8171943Z [36;1m    before = path.lstat()[0m
+2026-11-28T12:57:56.8172185Z [36;1m    if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1[0m
+2026-11-28T12:57:56.8173519Z [36;1m            or getattr(before, "st_file_attributes", 0) & 0x400[0m
+2026-11-28T12:57:56.8173837Z [36;1m            or not 0 <= before.st_size <= maximum):[0m
+2026-11-28T12:57:56.8174169Z [36;1m        raise AssertionError("Not an admitted regular proof file: " + str(path))[0m
+2026-11-28T12:57:56.8174489Z [36;1m    with path.open("rb") as stream:[0m
+2026-11-28T12:57:56.8174746Z [36;1m        if stamp(os.fstat(stream.fileno())) != stamp(before):[0m
+2026-11-28T12:57:56.8175059Z [36;1m            raise AssertionError("Proof file changed before read.")[0m
+2026-11-28T12:57:56.8175419Z [36;1m        raw = stream.read(maximum + 1)[0m
+2026-11-28T12:57:56.8175644Z [36;1m        after = os.fstat(stream.fileno())[0m
+2026-11-28T12:57:56.8176009Z [36;1m    if stamp(after) != stamp(before) or stamp(path.lstat()) != stamp(before) or len(raw) != before.st_size:[0m
+2026-11-28T12:57:56.8176410Z [36;1m        raise AssertionError("Proof file changed during read.")[0m
+2026-11-28T12:57:56.8176665Z [36;1m    return raw[0m
+2026-11-28T12:57:56.8176815Z [36;1m[0m
+2026-11-28T12:57:56.8176954Z [36;1mdef git(*arguments):[0m
+2026-11-28T12:57:56.8177232Z [36;1m    result = subprocess.run(["git", *arguments], cwd=PROJECT.parent, check=True,[0m
+2026-11-28T12:57:56.8177623Z [36;1m                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)[0m
+2026-11-28T12:57:56.8177929Z [36;1m    if len(result.stdout) > 2 * 1024 * 1024:[0m
+2026-11-28T12:57:56.8178190Z [36;1m        raise AssertionError("Git proof exceeded its bound.")[0m
+2026-11-28T12:57:56.8178443Z [36;1m    return result.stdout[0m
+2026-11-28T12:57:56.8178612Z [36;1m[0m
+2026-11-28T12:57:56.8178740Z [36;1mdef sha(raw):[0m
+2026-11-28T12:57:56.8178918Z [36;1m    return hashlib.sha256(raw).hexdigest()[0m
+2026-11-28T12:57:56.8179119Z [36;1m[0m
+2026-11-28T12:57:56.8179258Z [36;1mdef committed_sources():[0m
+2026-11-28T12:57:56.8179507Z [36;1m    head = git("rev-parse", "HEAD").decode("ascii").strip()[0m
+2026-11-28T12:57:56.8179784Z [36;1m    expected = os.environ["CARR_COMPONENT_HEAD"][0m
+2026-11-28T12:57:56.8180027Z [36;1m    if head != expected or len(head) != 40:[0m
+2026-11-28T12:57:56.8180352Z [36;1m        raise AssertionError("Checkout is not the exact selected event head.")[0m
+2026-11-28T12:57:56.8180638Z [36;1m    tracked = {}[0m
+2026-11-28T12:57:56.8180790Z [36;1m    total = 0[0m
+2026-11-28T12:57:56.8181076Z [36;1m    for record in git("ls-tree", "-rz", "--full-tree", "HEAD", "--", "carr-library").split(b"\0"):[0m
+2026-11-28T12:57:56.8181399Z [36;1m        if not record:[0m
+2026-11-28T12:57:56.8181568Z [36;1m            continue[0m
+2026-11-28T12:57:56.8181762Z [36;1m        header, raw_name = record.split(b"\t", 1)[0m
+2026-11-28T12:57:56.8182038Z [36;1m        mode, kind, identity = header.decode("ascii").split(" ")[0m
+2026-11-28T12:57:56.8182301Z [36;1m        name = raw_name.decode("utf-8")[0m
+2026-11-28T12:57:56.8182506Z [36;1m        if kind != "blob":[0m
+2026-11-28T12:57:56.8182683Z [36;1m            continue[0m
+2026-11-28T12:57:56.8182919Z [36;1m        relative = Path(name).relative_to("carr-library").as_posix()[0m
+2026-11-28T12:57:56.8183281Z [36;1m        if not (relative.endswith(".py") or relative == "pyproject.toml"[0m
+2026-11-28T12:57:56.8183712Z [36;1m                or relative.startswith("packaging/") and relative.endswith((".lock", ".json", ".txt"))[0m
+2026-11-28T12:57:56.8184122Z [36;1m                or relative.startswith(("src/carr_library/", "bootstrap/"))[0m
+2026-11-28T12:57:56.8184530Z [36;1m                   and relative.endswith((".sql", ".json", ".md", "LICENSE", "COPYING", "CPAL", "AGPLv3"))):[0m
+2026-11-28T12:57:56.8184854Z [36;1m            continue[0m
+2026-11-28T12:57:56.8185047Z [36;1m        if mode not in ("100644", "100755"):[0m
+2026-11-28T12:57:56.8185315Z [36;1m            raise AssertionError("Unexpected proof source mode.")[0m
+2026-11-28T12:57:56.8185586Z [36;1m        raw = read(PROJECT / relative)[0m
+2026-11-28T12:57:56.8186186Z [36;1m        total += len(raw)[0m
+2026-11-28T12:57:56.8186412Z [36;1m        if total > MAX_TOTAL or len(tracked) >= 5000:[0m
+2026-11-28T12:57:56.8186709Z [36;1m            raise AssertionError("Source proof exceeded its bound.")[0m
+2026-11-28T12:57:56.8187065Z [36;1m        actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw,[0m
+2026-11-28T12:57:56.8187389Z [36;1m                              usedforsecurity=False).hexdigest()[0m
+2026-11-28T12:57:56.8187973Z [36;1m        if actual != identity:[0m
+2026-11-28T12:57:56.8188277Z [36;1m            raise AssertionError("Source bytes differ from exact Git head: " + relative)[0m
+2026-11-28T12:57:56.8188603Z [36;1m        tracked[relative] = sha(raw)[0m
+2026-11-28T12:57:56.8188892Z [36;1m    if not tracked or git("rev-parse", "HEAD").decode("ascii").strip() != head:[0m
+2026-11-28T12:57:56.8189255Z [36;1m        raise AssertionError("Source proof lost its checkout identity.")[0m
+2026-11-28T12:57:56.8189540Z [36;1m    return head, tracked[0m
+2026-11-28T12:57:56.8189709Z [36;1m[0m
+2026-11-28T12:57:56.8189854Z [36;1mdef expected_package():[0m
+2026-11-28T12:57:56.8190163Z [36;1m    configuration = tomllib.loads(read(PROJECT / "pyproject.toml").decode("utf-8"))[0m
+2026-11-28T12:57:56.8190500Z [36;1m    setup = configuration["tool"]["setuptools"][0m
+2026-11-28T12:57:56.8190728Z [36;1m    packages = setup["packages"][0m
+2026-11-28T12:57:56.8190951Z [36;1m    patterns = setup.get("package-data", {})[0m
+2026-11-28T12:57:56.8191284Z [36;1m    if setup.get("include-package-data") is not False or type(packages) is not list:[0m
+2026-11-28T12:57:56.8191731Z [36;1m        raise AssertionError("This gate requires the current explicit package declarations.")[0m
+2026-11-28T12:57:56.8192099Z [36;1m    expected = {"carr_library": {}, "bootstrap": {}}[0m
+2026-11-28T12:57:56.8192338Z [36;1m    for package in packages:[0m
+2026-11-28T12:57:56.8192554Z [36;1m        root, *parts = package.split(".")[0m
+2026-11-28T12:57:56.8192885Z [36;1m        if root not in expected or not all(part.isidentifier() for part in (root, *parts)):[0m
+2026-11-28T12:57:56.8193260Z [36;1m            raise AssertionError("Unexpected package declaration.")[0m
+2026-11-28T12:57:56.8193645Z [36;1m        source_root = PROJECT / ("src/carr_library" if root == "carr_library" else "bootstrap")[0m
+2026-11-28T12:57:56.8193992Z [36;1m        directory = source_root.joinpath(*parts)[0m
+2026-11-28T12:57:56.8194242Z [36;1m        candidates = set(directory.glob("*.py"))[0m
+2026-11-28T12:57:56.8194562Z [36;1m        for pattern in [*patterns.get("*", []), *patterns.get(package, [])]:[0m
+2026-11-28T12:57:56.8194995Z [36;1m            candidates.update(path for path in directory.glob(pattern) if path.is_file())[0m
+2026-11-28T12:57:56.8195328Z [36;1m        for path in candidates:[0m
+2026-11-28T12:57:56.8195577Z [36;1m            relative = path.relative_to(source_root).as_posix()[0m
+2026-11-28T12:57:56.8195864Z [36;1m            expected[root][relative] = sha(read(path))[0m
+2026-11-28T12:57:56.8196110Z [36;1m    if not all(expected.values()):[0m
+2026-11-28T12:57:56.8196382Z [36;1m        raise AssertionError("Missing declared package inventory.")[0m
+2026-11-28T12:57:56.8196659Z [36;1m    return expected[0m
+2026-11-28T12:57:56.8196828Z [36;1m[0m
+2026-11-28T12:57:56.8196964Z [36;1mdef capture(mode):[0m
+2026-11-28T12:57:56.8197190Z [36;1m    if mode not in ("source", "installed"):[0m
+2026-11-28T12:57:56.8197445Z [36;1m        raise AssertionError("Unknown origin mode.")[0m
+2026-11-28T12:57:56.8197689Z [36;1m    head, source = committed_sources()[0m
+2026-11-28T12:57:56.8197904Z [36;1m    expected = expected_package()[0m
+2026-11-28T12:57:56.8198102Z [36;1m    if mode == "source":[0m
+2026-11-28T12:57:56.8198327Z [36;1m        sys.path[:0] = [str(PROJECT / "src"), str(PROJECT)][0m
+2026-11-28T12:57:56.8198571Z [36;1m    roots, inventories = {}, {}[0m
+2026-11-28T12:57:56.8198871Z [36;1m    for name in ("carr_library", "bootstrap"):[0m
+2026-11-28T12:57:56.8199214Z [36;1m        root = Path(importlib.import_module(name).__file__).resolve(strict=True).parent[0m
+2026-11-28T12:57:56.8199683Z [36;1m        source_root = (PROJECT / ("src/carr_library" if name == "carr_library" else "bootstrap")).resolve()[0m
+2026-11-28T12:57:56.8200076Z [36;1m        if mode == "source" and root != source_root:[0m
+2026-11-28T12:57:56.8200380Z [36;1m            raise AssertionError("Source mode imported another package.")[0m
+2026-11-28T12:57:56.8200881Z [36;1m        if mode == "installed" and (root == source_root or not root.is_relative_to(Path(sys.prefix).resolve())):[0m
+2026-11-28T12:57:56.8201315Z [36;1m            raise AssertionError("Installed mode was source-shadowed.")[0m
+2026-11-28T12:57:56.8201579Z [36;1m        actual = {}[0m
+2026-11-28T12:57:56.8201748Z [36;1m        if mode == "source":[0m
+2026-11-28T12:57:56.8201992Z [36;1m            paths = [root / relative for relative in expected[name]][0m
+2026-11-28T12:57:56.8202237Z [36;1m        else:[0m
+2026-11-28T12:57:56.8202454Z [36;1m            paths = [path for path in root.rglob("*") if path.is_file()[0m
+2026-11-28T12:57:56.8202822Z [36;1m                     and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo")][0m
+2026-11-28T12:57:56.8203130Z [36;1m        for path in paths:[0m
+2026-11-28T12:57:56.8203386Z [36;1m            actual[path.relative_to(root).as_posix()] = sha(read(path))[0m
+2026-11-28T12:57:56.8203663Z [36;1m        if actual != expected[name]:[0m
+2026-11-28T12:57:56.8204004Z [36;1m            raise AssertionError("Declared installed/source package inventory differs: " + name)[0m
+2026-11-28T12:57:56.8204339Z [36;1m        roots[name] = str(root)[0m
+2026-11-28T12:57:56.8204537Z [36;1m        inventories[name] = actual[0m
+2026-11-28T12:57:56.8204859Z [36;1m    selected = {relative: inventories["carr_library"][relative] for relative in SELECTED}[0m
+2026-11-28T12:57:56.8205268Z [36;1m    purelib = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)[0m
+2026-11-28T12:57:56.8205653Z [36;1m    distributions = [d for d in metadata.distributions(path=[str(purelib)])[0m
+2026-11-28T12:57:56.8206014Z [36;1m                     if d.metadata.get("Name") == "universal-research-library"][0m
+2026-11-28T12:57:56.8206297Z [36;1m    if len(distributions) != 1:[0m
+2026-11-28T12:57:56.8206611Z [36;1m        raise AssertionError("Exactly one installed project distribution is required.")[0m
+2026-11-28T12:57:56.8206947Z [36;1m    distribution = distributions[0][0m
+2026-11-28T12:57:56.8207143Z [36;1m    info = {}[0m
+2026-11-28T12:57:56.8207325Z [36;1m    for member in distribution.files or ():[0m
+2026-11-28T12:57:56.8207557Z [36;1m        if ".dist-info/" not in str(member):[0m
+2026-11-28T12:57:56.8207769Z [36;1m            continue[0m
+2026-11-28T12:57:56.8208020Z [36;1m        path = Path(distribution.locate_file(member)).resolve(strict=True)[0m
+2026-11-28T12:57:56.8208319Z [36;1m        if not path.is_relative_to(purelib):[0m
+2026-11-28T12:57:56.8223833Z [36;1m            raise AssertionError("Distribution metadata escaped purelib.")[0m
+2026-11-28T12:57:56.8224208Z [36;1m        info[str(member)] = sha(read(path))[0m
+2026-11-28T12:57:56.8224518Z [36;1m    if not info or not any(name.endswith("/METADATA") for name in info):[0m
+2026-11-28T12:57:56.8224891Z [36;1m        raise AssertionError("Installed distribution metadata is absent.")[0m
+2026-11-28T12:57:56.8225314Z [36;1m    return dict(schema="carr-canonical-update-ui-proof/1", head=head, mode=mode,[0m
+2026-11-28T12:57:56.8225756Z [36;1m                source=source, roots=roots, packages=inventories, selected_files=selected,[0m
+2026-11-28T12:57:56.8226156Z [36;1m                installed_dist_info=info, helper_sha256=sha(read(Path(__file__))))[0m
+2026-11-28T12:57:56.8226439Z [36;1m[0m
+2026-11-28T12:57:56.8226587Z [36;1mdef save(path, value):[0m
+2026-11-28T12:57:56.8226970Z [36;1m    raw = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")[0m
+2026-11-28T12:57:56.8227273Z [36;1m    if len(raw) > 8 * 1024 * 1024:[0m
+2026-11-28T12:57:56.8227543Z [36;1m        raise AssertionError("Proof receipt exceeded its bound.")[0m
+2026-11-28T12:57:56.8227832Z [36;1m    with path.open("xb") as stream:[0m
+2026-11-28T12:57:56.8228045Z [36;1m        stream.write(raw)[0m
+2026-11-28T12:57:56.8228220Z [36;1m[0m
+2026-11-28T12:57:56.8228443Z [36;1mdef identity(mode, stage, label):[0m
+2026-11-28T12:57:56.8228643Z [36;1m    actual = capture(mode)[0m
+2026-11-28T12:57:56.8228853Z [36;1m    before = OUT / (label + "-before.json")[0m
+2026-11-28T12:57:56.8229081Z [36;1m    if stage == "before":[0m
+2026-11-28T12:57:56.8229261Z [36;1m        save(before, actual)[0m
+2026-11-28T12:57:56.8229451Z [36;1m    elif stage == "after":[0m
+2026-11-28T12:57:56.8229679Z [36;1m        expected = json.loads(read(before, 8 * 1024 * 1024))[0m
+2026-11-28T12:57:56.8229938Z [36;1m        if actual != expected:[0m
+2026-11-28T12:57:56.8230304Z [36;1m            raise AssertionError("Package, sources, helper or installed metadata changed during acceptance.")[0m
+2026-11-28T12:57:56.8230705Z [36;1m        save(OUT / (label + "-after.json"), actual)[0m
+2026-11-28T12:57:56.8230931Z [36;1m    else:[0m
+2026-11-28T12:57:56.8231124Z [36;1m        raise AssertionError("Unknown proof phase.")[0m
+2026-11-28T12:57:56.8231506Z [36;1m    python_files = sum(name.endswith(".py") for rows in actual["packages"].values() for name in rows)[0m
+2026-11-28T12:57:56.8231987Z [36;1m    print(json.dumps(dict(status="PASS", proof=label, phase=stage, head=actual["head"],[0m
+2026-11-28T12:57:56.8232352Z [36;1m                          package_python_files=python_files,[0m
+2026-11-28T12:57:56.8232674Z [36;1m                          package_entries=sum(map(len, actual["packages"].values())),[0m
+2026-11-28T12:57:56.8233009Z [36;1m                          selected_files=len(actual["selected_files"]),[0m
+2026-11-28T12:57:56.8233288Z [36;1m                          source_files=len(actual["source"]),[0m
+2026-11-28T12:57:56.8233574Z [36;1m                          dist_info_files=len(actual["installed_dist_info"]),[0m
+2026-11-28T12:57:56.8233966Z [36;1m                          inventory_sha256=sha(json.dumps(actual["packages"], sort_keys=True).encode()))),[0m
+2026-11-28T12:57:56.8234306Z [36;1m          flush=True)[0m
+2026-11-28T12:57:56.8234475Z [36;1m[0m
+2026-11-28T12:57:56.8234615Z [36;1mdef native_run(name):[0m
+2026-11-28T12:57:56.8234820Z [36;1m    relative, arguments, seconds = NATIVE[name][0m
+2026-11-28T12:57:56.8235275Z [36;1m    specification = importlib.util.spec_from_file_location("_canonical_required_runner", PROJECT / "scripts/ci_check.py")[0m
+2026-11-28T12:57:56.8235747Z [36;1m    runner = importlib.util.module_from_spec(specification)[0m
+2026-11-28T12:57:56.8236032Z [36;1m    specification.loader.exec_module(runner)[0m
+2026-11-28T12:57:56.8236274Z [36;1m    return runner._run_test_process([0m
+2026-11-28T12:57:56.8236597Z [36;1m        [sys.executable, "-I", "-B", "-X", "utf8", str(PROJECT / relative), *arguments],[0m
+2026-11-28T12:57:56.8236953Z [36;1m        env=dict(os.environ), cwd=PROJECT, timeout=seconds)[0m
+2026-11-28T12:57:56.8237185Z [36;1m[0m
+2026-11-28T12:57:56.8237337Z [36;1mdef native_result(name, path):[0m
+2026-11-28T12:57:56.8237543Z [36;1m    if name != "update":[0m
+2026-11-28T12:57:56.8237773Z [36;1m        raise AssertionError("Unknown native report.")[0m
+2026-11-28T12:57:56.8238056Z [36;1m    raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")[0m
+2026-11-28T12:57:56.8238290Z [36;1m    rows = [][0m
+2026-11-28T12:57:56.8238464Z [36;1m    for line in raw.splitlines():[0m
+2026-11-28T12:57:56.8238713Z [36;1m        if line.startswith("{") and len(line) <= 2 * 1024 * 1024:[0m
+2026-11-28T12:57:56.8238957Z [36;1m            try:[0m
+2026-11-28T12:57:56.8239551Z [36;1m                row = json.loads(line)[0m
+2026-11-28T12:57:56.8239777Z [36;1m            except ValueError:[0m
+2026-11-28T12:57:56.8239978Z [36;1m                continue[0m
+2026-11-28T12:57:56.8240314Z [36;1m            if isinstance(row, dict) and row.get("result") == "PASS" and "actual_owner_config_review" in row:[0m
+2026-11-28T12:57:56.8240664Z [36;1m                rows.append(row)[0m
+2026-11-28T12:57:56.8240860Z [36;1m    if len(rows) != 1:[0m
+2026-11-28T12:57:56.8241134Z [36;1m        raise AssertionError("Missing unique actual signed-update report.")[0m
+2026-11-28T12:57:56.8241496Z [36;1m    row = rows[0][0m
+2026-11-28T12:57:56.8241728Z [36;1m    if (type(row.get("checks")) is not int or row["checks"] <= 0[0m
+2026-11-28T12:57:56.8242017Z [36;1m            or any(row.get(flag) != "PASS" for flag in ([0m
+2026-11-28T12:57:56.8242396Z [36;1m                "native_keyboard", "actual_owner_config_review", "actual_signed_pause_reopen_resume",[0m
+2026-11-28T12:57:56.8242836Z [36;1m                "actual_cancel_preserves_complete_package", "same_desktop_executor",[0m
+2026-11-28T12:57:56.8243166Z [36;1m                "actual_three_owner_withdrawals"))[0m
+2026-11-28T12:57:56.8243426Z [36;1m            or any(row.get(flag) != "NOT_RUN" for flag in ([0m
+2026-11-28T12:57:56.8243755Z [36;1m                "native_file_picker", "NVDA", "physical_keyboard", "external_endpoint"))[0m
+2026-11-28T12:57:56.8244120Z [36;1m            or row.get("activation") != "NOT_TESTED_BY_DOWNLOAD_PROBE"):[0m
+2026-11-28T12:57:56.8244484Z [36;1m        raise AssertionError("Actual signed-update criteria did not pass.")[0m
+2026-11-28T12:57:56.8244813Z [36;1m    save(OUT / "native-update-result.json", row)[0m
+2026-11-28T12:57:56.8245142Z [36;1m    print(json.dumps(dict(status="PASS", native="update", checks=row["checks"],[0m
+2026-11-28T12:57:56.8245526Z [36;1m                          firewall="NOT_ASSERTED_BY_THIS_COMPONENT_GATE")), flush=True)[0m
+2026-11-28T12:57:56.8245802Z [36;1m[0m
+2026-11-28T12:57:56.8245944Z [36;1mif __name__ == "__main__":[0m
+2026-11-28T12:57:56.8246132Z [36;1m    command = sys.argv[1][0m
+2026-11-28T12:57:56.8246323Z [36;1m    if command == "identity":[0m
+2026-11-28T12:57:56.8246532Z [36;1m        identity(*sys.argv[2:])[0m
+2026-11-28T12:57:56.8246725Z [36;1m    elif command == "native":[0m
+2026-11-28T12:57:56.8246946Z [36;1m        raise SystemExit(native_run(sys.argv[2]))[0m
+2026-11-28T12:57:56.8247176Z [36;1m    elif command == "result":[0m
+2026-11-28T12:57:56.8247398Z [36;1m        native_result(sys.argv[2], Path(sys.argv[3]))[0m
+2026-11-28T12:57:56.8247622Z [36;1m    else:[0m
+2026-11-28T12:57:56.8247816Z [36;1m        raise AssertionError("Unknown proof command.")[0m
+2026-11-28T12:57:56.8248043Z [36;1mPY[0m
+2026-11-28T12:57:56.8248418Z [36;1mpython -I -B -m py_compile ci-update-ui-components/check.py scripts/ci_check.py scripts/windows_update_download_smoke.py[0m
+2026-11-28T12:57:56.8259118Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-11-28T12:57:56.8259431Z env:
+2026-11-28T12:57:56.8259637Z   CARR_COMPONENT_HEAD: 64578dae7fa94e27b18a40602a29ff9322bdb42a
+2026-11-28T12:57:56.8259888Z   PYTHONUTF8: 1
+2026-11-28T12:57:56.8260059Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T12:57:56.8260256Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T12:57:56.8260447Z   HF_HUB_OFFLINE: 1
+2026-11-28T12:57:56.8260603Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T12:57:56.8260782Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T12:57:56.8260948Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T12:57:56.8261108Z   DO_NOT_TRACK: 1
+2026-11-28T12:57:56.8261319Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:57:56.8261659Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T12:57:56.8262009Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:57:56.8262307Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:57:56.8262949Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:57:56.8263203Z ##[endgroup]
+2026-11-28T12:57:57.2203816Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-11-28T12:57:57.2204179Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-11-28T12:57:57.2204480Z [36;1m$PSNativeCommandUseErrorActionPreference = $false[0m
+2026-11-28T12:57:57.2204888Z [36;1m& python -I -B ci-update-ui-components/check.py identity installed before native-update[0m
+2026-11-28T12:57:57.2205491Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Native before-proof failed.' }[0m
+2026-11-28T12:57:57.2205950Z [36;1m$helperHash = (Get-FileHash -LiteralPath 'ci-update-ui-components/check.py' -Algorithm SHA256).Hash[0m
+2026-11-28T12:57:57.2206550Z [36;1m$receiptHash = (Get-FileHash -LiteralPath 'ci-update-ui-components/native-update-before.json' -Algorithm SHA256).Hash[0m
+2026-11-28T12:57:57.2206966Z [36;1m$nativeExit = 1[0m
+2026-11-28T12:57:57.2207132Z [36;1mtry {[0m
+2026-11-28T12:57:57.2207553Z [36;1m  & python -I -B ci-update-ui-components/check.py native update 2>&1 | Tee-Object 'ci-update-ui-components/native-update.txt'[0m
+2026-11-28T12:57:57.2207995Z [36;1m  $nativeExit = $LASTEXITCODE[0m
+2026-11-28T12:57:57.2208190Z [36;1m} finally {[0m
+2026-11-28T12:57:57.2209015Z [36;1m  if ((Get-FileHash -LiteralPath 'ci-update-ui-components/check.py' -Algorithm SHA256).Hash -ne $helperHash -or (Get-FileHash -LiteralPath 'ci-update-ui-components/native-update-before.json' -Algorithm SHA256).Hash -ne $receiptHash) { throw 'Native proof helper or before-receipt changed.' }[0m
+2026-11-28T12:57:57.2210025Z [36;1m  & python -I -B ci-update-ui-components/check.py identity installed after native-update[0m
+2026-11-28T12:57:57.2210442Z [36;1m  if ($LASTEXITCODE -ne 0) { throw 'Native after-proof failed.' }[0m
+2026-11-28T12:57:57.2210967Z [36;1m}[0m
+2026-11-28T12:57:57.2211210Z [36;1mif ($nativeExit -ne 0) { exit $nativeExit }[0m
+2026-11-28T12:57:57.2211608Z [36;1m& python -I -B ci-update-ui-components/check.py result update ci-update-ui-components/native-update.txt[0m
+2026-11-28T12:57:57.2212019Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-11-28T12:57:57.2241108Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-11-28T12:57:57.2241368Z env:
+2026-11-28T12:57:57.2241577Z   CARR_COMPONENT_HEAD: 64578dae7fa94e27b18a40602a29ff9322bdb42a
+2026-11-28T12:57:57.2241832Z   PYTHONUTF8: 1
+2026-11-28T12:57:57.2241996Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T12:57:57.2242191Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T12:57:57.2242378Z   HF_HUB_OFFLINE: 1
+2026-11-28T12:57:57.2242532Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T12:57:57.2242707Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T12:57:57.2242876Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T12:57:57.2243040Z   DO_NOT_TRACK: 1
+2026-11-28T12:57:57.2243245Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:57:57.2243582Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T12:57:57.2243917Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:57:57.2244216Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:57:57.2244511Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:57:57.2244749Z ##[endgroup]
+2026-11-28T12:58:02.7576332Z {"status": "PASS", "proof": "native-update", "phase": "before", "head": "64578dae7fa94e27b18a40602a29ff9322bdb42a", "package_python_files": 383, "package_entries": 452, "selected_files": 26, "source_files": 1124, "dist_info_files": 19, "inventory_sha256": "1a089e45bfeba633c839526afc993e9c4eaa2e5305fdd3a9cc5a22a3b9acb3e5"}
+2026-11-28T12:58:07.3554094Z PASS: actual nested-modal failure returns child before parent
+2026-11-28T12:58:07.3556985Z 
+2026-11-28T12:58:07.3559042Z PASS: actual failed modal owners receive one native destruction each
+2026-11-28T12:58:07.3560427Z 
+2026-11-28T12:58:07.3562542Z PASS: actual installed Windows controls and source identities
+2026-11-28T12:58:07.3564410Z 
+2026-11-28T12:58:07.3568180Z PASS: no transfer cache exists before explicit owner-source review
+2026-11-28T12:58:07.3568612Z 
+2026-11-28T12:58:07.3570031Z PASS: Help update starts from the same idle desktop
+2026-11-28T12:58:07.3571858Z 
+2026-11-28T12:58:07.3573608Z PASS: one actual Help menu
+2026-11-28T12:58:07.3575259Z 
+2026-11-28T12:58:07.3577024Z PASS: one separate native update command
+2026-11-28T12:58:07.3580259Z 
+2026-11-28T12:58:07.3582145Z PASS: update is registered in the current keymap and palette
+2026-11-28T12:58:07.3584276Z 
+2026-11-28T12:58:07.3586199Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3588034Z 
+2026-11-28T12:58:07.3590406Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3591997Z 
+2026-11-28T12:58:07.3593905Z PASS: native modifier down
+2026-11-28T12:58:07.3595597Z 
+2026-11-28T12:58:07.3597522Z PASS: native key down
+2026-11-28T12:58:07.3599299Z 
+2026-11-28T12:58:07.3601278Z PASS: native key released
+2026-11-28T12:58:07.3602688Z 
+2026-11-28T12:58:07.3604400Z PASS: native key released
+2026-11-28T12:58:07.3605807Z 
+2026-11-28T12:58:07.3609199Z PASS: native key down
+2026-11-28T12:58:07.3610666Z 
+2026-11-28T12:58:07.3612187Z PASS: native key released
+2026-11-28T12:58:07.3613497Z 
+2026-11-28T12:58:07.3615243Z PASS: native key down
+2026-11-28T12:58:07.3616508Z 
+2026-11-28T12:58:07.3617969Z PASS: native key released
+2026-11-28T12:58:07.3619101Z 
+2026-11-28T12:58:07.3620600Z PASS: native key down
+2026-11-28T12:58:07.3621872Z 
+2026-11-28T12:58:07.3623273Z PASS: native key released
+2026-11-28T12:58:07.3624428Z 
+2026-11-28T12:58:07.3625876Z PASS: native key down
+2026-11-28T12:58:07.3627199Z 
+2026-11-28T12:58:07.3628609Z PASS: native key released
+2026-11-28T12:58:07.3629854Z 
+2026-11-28T12:58:07.3631236Z PASS: native key down
+2026-11-28T12:58:07.3632624Z 
+2026-11-28T12:58:07.3634081Z PASS: native key released
+2026-11-28T12:58:07.3635393Z 
+2026-11-28T12:58:07.3636902Z PASS: native key down
+2026-11-28T12:58:07.3638009Z 
+2026-11-28T12:58:07.3639405Z PASS: native key released
+2026-11-28T12:58:07.3640623Z 
+2026-11-28T12:58:07.3642054Z PASS: configuration choice comes from the same native desktop
+2026-11-28T12:58:07.3643133Z 
+2026-11-28T12:58:07.3644631Z PASS: configuration picker requires an existing file
+2026-11-28T12:58:07.3645678Z 
+2026-11-28T12:58:07.3647183Z PASS: independent publisher root is displayed before client creation
+2026-11-28T12:58:07.3648439Z 
+2026-11-28T12:58:07.3649818Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3650963Z 
+2026-11-28T12:58:07.3652445Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3653529Z 
+2026-11-28T12:58:07.3654910Z PASS: native key down
+2026-11-28T12:58:07.3656136Z 
+2026-11-28T12:58:07.3657459Z PASS: native key released
+2026-11-28T12:58:07.3658651Z 
+2026-11-28T12:58:07.3660127Z PASS: reviewed release details are read-only and exactly identify the signed bytes
+2026-11-28T12:58:07.3661221Z 
+2026-11-28T12:58:07.3662736Z PASS: controls have accessible names and correct initial state
+2026-11-28T12:58:07.3663820Z 
+2026-11-28T12:58:07.3665256Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3666513Z 
+2026-11-28T12:58:07.3667826Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3669069Z 
+2026-11-28T12:58:07.3670419Z PASS: native key down
+2026-11-28T12:58:07.3671571Z 
+2026-11-28T12:58:07.3672884Z PASS: native key released
+2026-11-28T12:58:07.3674042Z 
+2026-11-28T12:58:07.3675476Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3676737Z 
+2026-11-28T12:58:07.3678234Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3679096Z 
+2026-11-28T12:58:07.3680458Z PASS: native key down
+2026-11-28T12:58:07.3681643Z 
+2026-11-28T12:58:07.3683024Z PASS: native key released
+2026-11-28T12:58:07.3684296Z 
+2026-11-28T12:58:07.3685568Z PASS: Pause waits for the owned byte writer
+2026-11-28T12:58:07.3686704Z 
+2026-11-28T12:58:07.3688887Z PASS: only inert retained bytes are exposed on pause
+2026-11-28T12:58:07.3689610Z 
+2026-11-28T12:58:07.3691050Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3692103Z 
+2026-11-28T12:58:07.3693574Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3694688Z 
+2026-11-28T12:58:07.3696058Z PASS: native key down
+2026-11-28T12:58:07.3697210Z 
+2026-11-28T12:58:07.3698803Z PASS: native key released
+2026-11-28T12:58:07.3699961Z 
+2026-11-28T12:58:07.3701366Z PASS: Help update starts from the same idle desktop
+2026-11-28T12:58:07.3702551Z 
+2026-11-28T12:58:07.3703885Z PASS: one actual Help menu
+2026-11-28T12:58:07.3705011Z 
+2026-11-28T12:58:07.3706496Z PASS: one separate native update command
+2026-11-28T12:58:07.3707670Z 
+2026-11-28T12:58:07.3709096Z PASS: update is registered in the current keymap and palette
+2026-11-28T12:58:07.3710200Z 
+2026-11-28T12:58:07.3711750Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3713757Z 
+2026-11-28T12:58:07.3715175Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3716209Z 
+2026-11-28T12:58:07.3717773Z PASS: native modifier down
+2026-11-28T12:58:07.3718788Z 
+2026-11-28T12:58:07.3719948Z PASS: native key down
+2026-11-28T12:58:07.3720986Z 
+2026-11-28T12:58:07.3722165Z PASS: native key released
+2026-11-28T12:58:07.3723154Z 
+2026-11-28T12:58:07.3724355Z PASS: native key released
+2026-11-28T12:58:07.3725343Z 
+2026-11-28T12:58:07.3726548Z PASS: native key down
+2026-11-28T12:58:07.3727508Z 
+2026-11-28T12:58:07.3728723Z PASS: native key released
+2026-11-28T12:58:07.3729692Z 
+2026-11-28T12:58:07.3730886Z PASS: native key down
+2026-11-28T12:58:07.3731818Z 
+2026-11-28T12:58:07.3733015Z PASS: native key released
+2026-11-28T12:58:07.3734024Z 
+2026-11-28T12:58:07.3735212Z PASS: native key down
+2026-11-28T12:58:07.3736172Z 
+2026-11-28T12:58:07.3737333Z PASS: native key released
+2026-11-28T12:58:07.3738346Z 
+2026-11-28T12:58:07.3739559Z PASS: native key down
+2026-11-28T12:58:07.3740559Z 
+2026-11-28T12:58:07.3741736Z PASS: native key released
+2026-11-28T12:58:07.3742670Z 
+2026-11-28T12:58:07.3743867Z PASS: native key down
+2026-11-28T12:58:07.3744864Z 
+2026-11-28T12:58:07.3746069Z PASS: native key released
+2026-11-28T12:58:07.3747040Z 
+2026-11-28T12:58:07.3748227Z PASS: native key down
+2026-11-28T12:58:07.3749239Z 
+2026-11-28T12:58:07.3750460Z PASS: native key released
+2026-11-28T12:58:07.3751420Z 
+2026-11-28T12:58:07.3752664Z PASS: configuration choice comes from the same native desktop
+2026-11-28T12:58:07.3753792Z 
+2026-11-28T12:58:07.3755388Z PASS: configuration picker requires an existing file
+2026-11-28T12:58:07.3756538Z 
+2026-11-28T12:58:07.3758011Z PASS: independent publisher root is displayed before client creation
+2026-11-28T12:58:07.3759057Z 
+2026-11-28T12:58:07.3760462Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3761433Z 
+2026-11-28T12:58:07.3762717Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3763811Z 
+2026-11-28T12:58:07.3765223Z PASS: native key down
+2026-11-28T12:58:07.3766197Z 
+2026-11-28T12:58:07.3767420Z PASS: native key released
+2026-11-28T12:58:07.3768387Z 
+2026-11-28T12:58:07.3769598Z PASS: reopened view uses the same exact retained fragment
+2026-11-28T12:58:07.3770546Z 
+2026-11-28T12:58:07.3771789Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3772768Z 
+2026-11-28T12:58:07.3774033Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3775095Z 
+2026-11-28T12:58:07.3776536Z PASS: native key down
+2026-11-28T12:58:07.3777516Z 
+2026-11-28T12:58:07.3778733Z PASS: native key released
+2026-11-28T12:58:07.3779667Z 
+2026-11-28T12:58:07.3780952Z PASS: real signed final bytes match the original complete target
+2026-11-28T12:58:07.3782105Z 
+2026-11-28T12:58:07.3783473Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3784496Z 
+2026-11-28T12:58:07.3785873Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3786886Z 
+2026-11-28T12:58:07.3788317Z PASS: native key down
+2026-11-28T12:58:07.3789324Z 
+2026-11-28T12:58:07.3790467Z PASS: native key released
+2026-11-28T12:58:07.3791409Z 
+2026-11-28T12:58:07.3792671Z PASS: Help update starts from the same idle desktop
+2026-11-28T12:58:07.3793611Z 
+2026-11-28T12:58:07.3794849Z PASS: one actual Help menu
+2026-11-28T12:58:07.3796084Z 
+2026-11-28T12:58:07.3797568Z PASS: one separate native update command
+2026-11-28T12:58:07.3798569Z 
+2026-11-28T12:58:07.3799876Z PASS: update is registered in the current keymap and palette
+2026-11-28T12:58:07.3800949Z 
+2026-11-28T12:58:07.3802339Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3803274Z 
+2026-11-28T12:58:07.3804521Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3805651Z 
+2026-11-28T12:58:07.3807007Z PASS: native modifier down
+2026-11-28T12:58:07.3808011Z 
+2026-11-28T12:58:07.3809606Z PASS: native key down
+2026-11-28T12:58:07.3810658Z 
+2026-11-28T12:58:07.3811866Z PASS: native key released
+2026-11-28T12:58:07.3812811Z 
+2026-11-28T12:58:07.3814051Z PASS: native key released
+2026-11-28T12:58:07.3815028Z 
+2026-11-28T12:58:07.3816249Z PASS: native key down
+2026-11-28T12:58:07.3817252Z 
+2026-11-28T12:58:07.3818431Z PASS: native key released
+2026-11-28T12:58:07.3819395Z 
+2026-11-28T12:58:07.3820646Z PASS: native key down
+2026-11-28T12:58:07.3821644Z 
+2026-11-28T12:58:07.3822784Z PASS: native key released
+2026-11-28T12:58:07.3823808Z 
+2026-11-28T12:58:07.3824980Z PASS: native key down
+2026-11-28T12:58:07.3825981Z 
+2026-11-28T12:58:07.3827158Z PASS: native key released
+2026-11-28T12:58:07.3828103Z 
+2026-11-28T12:58:07.3829290Z PASS: native key down
+2026-11-28T12:58:07.3830257Z 
+2026-11-28T12:58:07.3831471Z PASS: native key released
+2026-11-28T12:58:07.3832474Z 
+2026-11-28T12:58:07.3833657Z PASS: native key down
+2026-11-28T12:58:07.3834659Z 
+2026-11-28T12:58:07.3835824Z PASS: native key released
+2026-11-28T12:58:07.3836813Z 
+2026-11-28T12:58:07.3837969Z PASS: native key down
+2026-11-28T12:58:07.3838987Z 
+2026-11-28T12:58:07.3840187Z PASS: native key released
+2026-11-28T12:58:07.3841155Z 
+2026-11-28T12:58:07.3842461Z PASS: configuration choice comes from the same native desktop
+2026-11-28T12:58:07.3843497Z 
+2026-11-28T12:58:07.3845030Z PASS: configuration picker requires an existing file
+2026-11-28T12:58:07.3846136Z 
+2026-11-28T12:58:07.3847695Z PASS: independent publisher root is displayed before client creation
+2026-11-28T12:58:07.3848749Z 
+2026-11-28T12:58:07.3850094Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3851046Z 
+2026-11-28T12:58:07.3852302Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3853407Z 
+2026-11-28T12:58:07.3854768Z PASS: native key down
+2026-11-28T12:58:07.3855835Z 
+2026-11-28T12:58:07.3856987Z PASS: native key released
+2026-11-28T12:58:07.3857973Z 
+2026-11-28T12:58:07.3859213Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3860257Z 
+2026-11-28T12:58:07.3861759Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3862921Z 
+2026-11-28T12:58:07.3864270Z PASS: native key down
+2026-11-28T12:58:07.3865252Z 
+2026-11-28T12:58:07.3866429Z PASS: native key released
+2026-11-28T12:58:07.3867437Z 
+2026-11-28T12:58:07.3869559Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3870578Z 
+2026-11-28T12:58:07.3871820Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3872895Z 
+2026-11-28T12:58:07.3874387Z PASS: native key down
+2026-11-28T12:58:07.3875361Z 
+2026-11-28T12:58:07.3876547Z PASS: native key released
+2026-11-28T12:58:07.3877470Z 
+2026-11-28T12:58:07.3878652Z PASS: native Cancel removes only the unfinished target
+2026-11-28T12:58:07.3879619Z 
+2026-11-28T12:58:07.3880797Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3881747Z 
+2026-11-28T12:58:07.3883061Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3884073Z 
+2026-11-28T12:58:07.3885461Z PASS: native key down
+2026-11-28T12:58:07.3886384Z 
+2026-11-28T12:58:07.3887549Z PASS: native key released
+2026-11-28T12:58:07.3888545Z 
+2026-11-28T12:58:07.3889789Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3890764Z 
+2026-11-28T12:58:07.3892015Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3893017Z 
+2026-11-28T12:58:07.3894403Z PASS: native key down
+2026-11-28T12:58:07.3895392Z 
+2026-11-28T12:58:07.3896643Z PASS: native key released
+2026-11-28T12:58:07.3897675Z 
+2026-11-28T12:58:07.3898872Z PASS: owner withdrawal requests transfer cancellation: close
+2026-11-28T12:58:07.3900021Z 
+2026-11-28T12:58:07.3901702Z PASS: a genuine late completion cannot revive the update view: close
+2026-11-28T12:58:07.3902809Z 
+2026-11-28T12:58:07.3904209Z PASS: Help update starts from the same idle desktop
+2026-11-28T12:58:07.3905203Z 
+2026-11-28T12:58:07.3906457Z PASS: one actual Help menu
+2026-11-28T12:58:07.3907432Z 
+2026-11-28T12:58:07.3908679Z PASS: one separate native update command
+2026-11-28T12:58:07.3909570Z 
+2026-11-28T12:58:07.3910839Z PASS: update is registered in the current keymap and palette
+2026-11-28T12:58:07.3911786Z 
+2026-11-28T12:58:07.3913000Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3913981Z 
+2026-11-28T12:58:07.3915222Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3916298Z 
+2026-11-28T12:58:07.3917796Z PASS: native modifier down
+2026-11-28T12:58:07.3918744Z 
+2026-11-28T12:58:07.3919914Z PASS: native key down
+2026-11-28T12:58:07.3920916Z 
+2026-11-28T12:58:07.3922107Z PASS: native key released
+2026-11-28T12:58:07.3923128Z 
+2026-11-28T12:58:07.3924304Z PASS: native key released
+2026-11-28T12:58:07.3925210Z 
+2026-11-28T12:58:07.3926402Z PASS: native key down
+2026-11-28T12:58:07.3927390Z 
+2026-11-28T12:58:07.3928547Z PASS: native key released
+2026-11-28T12:58:07.3929561Z 
+2026-11-28T12:58:07.3930629Z PASS: native key down
+2026-11-28T12:58:07.3931583Z 
+2026-11-28T12:58:07.3932709Z PASS: native key released
+2026-11-28T12:58:07.3933657Z 
+2026-11-28T12:58:07.3934825Z PASS: native key down
+2026-11-28T12:58:07.3935775Z 
+2026-11-28T12:58:07.3936957Z PASS: native key released
+2026-11-28T12:58:07.3937951Z 
+2026-11-28T12:58:07.3939221Z PASS: native key down
+2026-11-28T12:58:07.3940157Z 
+2026-11-28T12:58:07.3941302Z PASS: native key released
+2026-11-28T12:58:07.3942283Z 
+2026-11-28T12:58:07.3943460Z PASS: native key down
+2026-11-28T12:58:07.3944390Z 
+2026-11-28T12:58:07.3945510Z PASS: native key released
+2026-11-28T12:58:07.3946444Z 
+2026-11-28T12:58:07.3947639Z PASS: native key down
+2026-11-28T12:58:07.3948671Z 
+2026-11-28T12:58:07.3949769Z PASS: native key released
+2026-11-28T12:58:07.3950727Z 
+2026-11-28T12:58:07.3951966Z PASS: configuration choice comes from the same native desktop
+2026-11-28T12:58:07.3953088Z 
+2026-11-28T12:58:07.3954579Z PASS: configuration picker requires an existing file
+2026-11-28T12:58:07.3955581Z 
+2026-11-28T12:58:07.3957101Z PASS: independent publisher root is displayed before client creation
+2026-11-28T12:58:07.3958164Z 
+2026-11-28T12:58:07.3959646Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3960661Z 
+2026-11-28T12:58:07.3961900Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3962989Z 
+2026-11-28T12:58:07.3964430Z PASS: native key down
+2026-11-28T12:58:07.3965394Z 
+2026-11-28T12:58:07.3966562Z PASS: native key released
+2026-11-28T12:58:07.3967517Z 
+2026-11-28T12:58:07.3968717Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3969621Z 
+2026-11-28T12:58:07.3970896Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3972034Z 
+2026-11-28T12:58:07.3973465Z PASS: native key down
+2026-11-28T12:58:07.3974511Z 
+2026-11-28T12:58:07.3975683Z PASS: native key released
+2026-11-28T12:58:07.3976673Z 
+2026-11-28T12:58:07.3978619Z PASS: owner withdrawal requests transfer cancellation: direct_destroy
+2026-11-28T12:58:07.3978959Z 
+2026-11-28T12:58:07.3980496Z PASS: a genuine late completion cannot revive the update view: direct_destroy
+2026-11-28T12:58:07.3981512Z 
+2026-11-28T12:58:07.3983047Z PASS: Help update starts from the same idle desktop
+2026-11-28T12:58:07.3984002Z 
+2026-11-28T12:58:07.3985241Z PASS: one actual Help menu
+2026-11-28T12:58:07.3986214Z 
+2026-11-28T12:58:07.3987404Z PASS: one separate native update command
+2026-11-28T12:58:07.3988289Z 
+2026-11-28T12:58:07.3989602Z PASS: update is registered in the current keymap and palette
+2026-11-28T12:58:07.3990825Z 
+2026-11-28T12:58:07.3992359Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.3993463Z 
+2026-11-28T12:58:07.3994861Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.3995808Z 
+2026-11-28T12:58:07.3997046Z PASS: native modifier down
+2026-11-28T12:58:07.3997989Z 
+2026-11-28T12:58:07.3999180Z PASS: native key down
+2026-11-28T12:58:07.4000152Z 
+2026-11-28T12:58:07.4001313Z PASS: native key released
+2026-11-28T12:58:07.4002223Z 
+2026-11-28T12:58:07.4003399Z PASS: native key released
+2026-11-28T12:58:07.4004329Z 
+2026-11-28T12:58:07.4005453Z PASS: native key down
+2026-11-28T12:58:07.4006425Z 
+2026-11-28T12:58:07.4007602Z PASS: native key released
+2026-11-28T12:58:07.4008567Z 
+2026-11-28T12:58:07.4009694Z PASS: native key down
+2026-11-28T12:58:07.4010684Z 
+2026-11-28T12:58:07.4011806Z PASS: native key released
+2026-11-28T12:58:07.4012753Z 
+2026-11-28T12:58:07.4013886Z PASS: native key down
+2026-11-28T12:58:07.4014851Z 
+2026-11-28T12:58:07.4016102Z PASS: native key released
+2026-11-28T12:58:07.4017049Z 
+2026-11-28T12:58:07.4018211Z PASS: native key down
+2026-11-28T12:58:07.4019185Z 
+2026-11-28T12:58:07.4020382Z PASS: native key released
+2026-11-28T12:58:07.4021333Z 
+2026-11-28T12:58:07.4022468Z PASS: native key down
+2026-11-28T12:58:07.4023475Z 
+2026-11-28T12:58:07.4024872Z PASS: native key released
+2026-11-28T12:58:07.4026164Z 
+2026-11-28T12:58:07.4027343Z PASS: native key down
+2026-11-28T12:58:07.4028301Z 
+2026-11-28T12:58:07.4029483Z PASS: native key released
+2026-11-28T12:58:07.4030479Z 
+2026-11-28T12:58:07.4031687Z PASS: configuration choice comes from the same native desktop
+2026-11-28T12:58:07.4032623Z 
+2026-11-28T12:58:07.4033834Z PASS: configuration picker requires an existing file
+2026-11-28T12:58:07.4035089Z 
+2026-11-28T12:58:07.4036670Z PASS: independent publisher root is displayed before client creation
+2026-11-28T12:58:07.4037733Z 
+2026-11-28T12:58:07.4039282Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.4040224Z 
+2026-11-28T12:58:07.4041830Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.4042823Z 
+2026-11-28T12:58:07.4043965Z PASS: native key down
+2026-11-28T12:58:07.4045041Z 
+2026-11-28T12:58:07.4046156Z PASS: native key released
+2026-11-28T12:58:07.4047177Z 
+2026-11-28T12:58:07.4048459Z PASS: native control remains shown and enabled
+2026-11-28T12:58:07.4049552Z 
+2026-11-28T12:58:07.4050861Z PASS: the complete focused control is inside its parent viewport
+2026-11-28T12:58:07.4052036Z 
+2026-11-28T12:58:07.4053467Z PASS: native key down
+2026-11-28T12:58:07.4054473Z 
+2026-11-28T12:58:07.4055703Z PASS: native key released
+2026-11-28T12:58:07.4056742Z 
+2026-11-28T12:58:07.4058026Z PASS: owner withdrawal requests transfer cancellation: parent_close
+2026-11-28T12:58:07.4059067Z 
+2026-11-28T12:58:07.4060611Z PASS: a genuine late completion cannot revive the update view: parent_close
+2026-11-28T12:58:07.4061589Z 
+2026-11-28T12:58:07.4062946Z PASS: native download peers each receive exactly one destruction
+2026-11-28T12:58:07.4063983Z 
+2026-11-28T12:58:07.4065483Z PASS: all real update work used the same background desktop executor
+2026-11-28T12:58:07.4066586Z 
+2026-11-28T12:58:07.4068012Z PASS: all original owner inputs and user data remain byte exact
+2026-11-28T12:58:07.4069476Z 
+2026-11-28T12:58:07.4070558Z PASS: the previous complete package survives every cancellation
+2026-11-28T12:58:07.4071700Z 
+2026-11-28T12:58:07.4073018Z PASS: selected installed bytes remain exact after native update teardown
+2026-11-28T12:58:07.4074051Z 
+2026-11-28T12:58:07.4075478Z PASS: probe and committed identity/fixture helpers remain byte exact
+2026-11-28T12:58:07.4076798Z 
+2026-11-28T12:58:07.4234666Z {"result": "PASS", "checks": 212, "native_keyboard": "PASS", "actual_owner_config_review": "PASS", "actual_signed_pause_reopen_resume": "PASS", "actual_cancel_preserves_complete_package": "PASS", "same_desktop_executor": "PASS", "actual_three_owner_withdrawals": "PASS", "source_identity": {"packaged_python_count": 383, "selected_modules": {"carr_library.application": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\application.py", "sha256": "1a308976cbb1ec33c0ff53333cac3bd89e547b52845badb10af39f868504b3e5"}, "carr_library.security.controller": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\security\\controller.py", "sha256": "5c033ff12c3b9a741697845c8c843bfadb9a27b0824ec65eef63e69bde2182e9"}, "carr_library.security.updates": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\security\\updates.py", "sha256": "0138462c36ccd0abfc5e6aa4fbd1e2cb8fdd4f4bd166c990bd8021edff195b76"}, "carr_library.security.download_state": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\security\\download_state.py", "sha256": "dac3abe4f9c182fea0d8a5d6103d997dc726d4c0b5926949f01e08e2f6ca19d0"}, "carr_library.security.update_configuration": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\security\\update_configuration.py", "sha256": "0fe2af5cf2b5184345f3e666bcde71b3a6c25cfe4e30381f4e02b203c99214b0"}, "carr_library.ui.desktop_app": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py", "sha256": "6574056df07111f18fb9b41799607fc5cd19c6f5176d21e71f81747903e38014"}, "carr_library.ui.update_download": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\update_download.py", "sha256": "9362bdb61383f3857dfc0d070af8e0753c8bbc92b6ca8c8fac8308e079c5973b"}, "carr_library.ui.trust_status": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\trust_status.py", "sha256": "838f807b2397250c9c53548dbd2a50c257f708f0dfb342f73ca874b1cae97e1b"}, "carr_library.ui.command_registry": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\command_registry.py", "sha256": "a8c7f708c975a24a2fd853e68fc0c9024de2e6798845f125e30de50505be2015"}, "carr_library.ui.keyboard_settings": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\keyboard_settings.py", "sha256": "f47e2061c932e5532db7d81ed5c5035c3fdce2d3505f92a287dfff5427da8a9c"}, "carr_library.audio.cleanup": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\cleanup.py", "sha256": "1fba0984db8ab783040d52804dbb8bd71db835349560d518039346223e395245"}, "carr_library.audio.capture_process": {"path": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\audio\\capture_process.py", "sha256": "6cf641160ee4341334a8f0951e96dab5fa623b12eae70262b11b60955fa22ca1"}}}, "probe_and_binding": {"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_update_download_smoke.py": "5145594102634303b43e87c36d00d1ed2f78fcfaca7ad1f0418a854c2b3eb96e", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\ci_check.py": "e6a13f3ed824106997cc46d5d8f9d0156514c361826039a857b4577b014bc0d0", "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\security\\conftest.py": "f014d4590b366282d376eec57f91414ff851d4190b03b15fdb944ff8f61539d3"}, "native_file_picker": "NOT_RUN", "NVDA": "NOT_RUN", "physical_keyboard": "NOT_RUN", "external_endpoint": "NOT_RUN", "activation": "NOT_TESTED_BY_DOWNLOAD_PROBE", "controlled_seams": ["authored local configuration picker", "hold after actual signed-target byte progress"]}
+2026-11-28T12:58:07.4247884Z 
+2026-11-28T12:58:12.7805058Z {"status": "PASS", "proof": "native-update", "phase": "after", "head": "64578dae7fa94e27b18a40602a29ff9322bdb42a", "package_python_files": 383, "package_entries": 452, "selected_files": 26, "source_files": 1124, "dist_info_files": 19, "inventory_sha256": "1a089e45bfeba633c839526afc993e9c4eaa2e5305fdd3a9cc5a22a3b9acb3e5"}
+2026-11-28T12:58:12.8627962Z {"status": "PASS", "native": "update", "checks": 212, "firewall": "NOT_ASSERTED_BY_THIS_COMPONENT_GATE"}
+2026-11-28T12:58:12.9129999Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-28T12:58:12.9130363Z with:
+2026-11-28T12:58:12.9130620Z   name: canonical-update-ui-native-64578dae7fa94e27b18a40602a29ff9322bdb42a
+2026-11-28T12:58:12.9130955Z   path: carr-library/ci-update-ui-components/
+2026-11-28T12:58:12.9131180Z   if-no-files-found: error
+2026-11-28T12:58:12.9131351Z   retention-days: 14
+2026-11-28T12:58:12.9131513Z   compression-level: 6
+2026-11-28T12:58:12.9131709Z   overwrite: false
+2026-11-28T12:58:12.9131859Z   include-hidden-files: false
+2026-11-28T12:58:12.9132029Z   archive: true
+2026-11-28T12:58:12.9132182Z env:
+2026-11-28T12:58:12.9132370Z   CARR_COMPONENT_HEAD: 64578dae7fa94e27b18a40602a29ff9322bdb42a
+2026-11-28T12:58:12.9132616Z   PYTHONUTF8: 1
+2026-11-28T12:58:12.9132761Z   PYTHONDONTWRITEBYTECODE: 1
+2026-11-28T12:58:12.9133062Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-11-28T12:58:12.9133311Z   HF_HUB_OFFLINE: 1
+2026-11-28T12:58:12.9133627Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-11-28T12:58:12.9133850Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T12:58:12.9134065Z   ORT_DISABLE_TELEMETRY: 1
+2026-11-28T12:58:12.9134308Z   DO_NOT_TRACK: 1
+2026-11-28T12:58:12.9134564Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:58:12.9134945Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-11-28T12:58:12.9135338Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:58:12.9135688Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:58:12.9136041Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-11-28T12:58:12.9136331Z ##[endgroup]
+2026-11-28T12:58:13.0501719Z With the provided path, there will be 6 files uploaded
+2026-11-28T12:58:13.0505622Z Artifact name is valid!
+2026-11-28T12:58:13.0506946Z Root directory input is valid!
+2026-11-28T12:58:13.2283614Z Uploading artifact: canonical-update-ui-native-64578dae7fa94e27b18a40602a29ff9322bdb42a.zip
+2026-11-28T12:58:13.2314007Z Beginning upload of artifact content to blob storage
+2026-11-28T12:58:13.3122036Z Uploaded bytes 167685
+2026-11-28T12:58:13.3224171Z Finished uploading artifact content to blob storage!
+2026-11-28T12:58:13.3225142Z SHA256 digest of uploaded artifact is ad1d00119e0896dac0a34fc638ce1554f599756f3d56f9e67585e8fa02d8fa0e
+2026-11-28T12:58:13.3225811Z Finalizing artifact upload
+2026-11-28T12:58:13.6585751Z Artifact canonical-update-ui-native-64578dae7fa94e27b18a40602a29ff9322bdb42a successfully finalized. Artifact ID 15264017318
+2026-11-28T12:58:13.6586609Z Artifact canonical-update-ui-native-64578dae7fa94e27b18a40602a29ff9322bdb42a has been successfully uploaded! Final size is 167685 bytes. Artifact ID is 15264017318
+2026-11-28T12:58:13.6591939Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46147165493/artifacts/15264017318
+2026-11-28T12:58:13.6868030Z Post job cleanup.
+2026-11-28T12:58:13.8145340Z Post job cleanup.
+2026-11-28T12:58:13.9720201Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-11-28T12:58:13.9949153Z git version 2.56.1.windows.1
+2026-11-28T12:58:13.9995345Z Temporarily overriding HOME='D:\a\_temp\ec3c1d51-f2b8-4a87-a433-3802bc529260' before making global git config changes
+2026-11-28T12:58:13.9996301Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T12:58:14.0004844Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-11-28T12:58:14.0241689Z Removing SSH command configuration
+2026-11-28T12:58:14.0250103Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T12:58:14.0482274Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-11-28T12:58:14.4650805Z Removing HTTP extra header
+2026-11-28T12:58:14.4659258Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T12:58:14.4890023Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-11-28T12:58:14.9035470Z Removing includeIf entries pointing to credentials config files
+2026-11-28T12:58:14.9044655Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T12:58:14.9277762Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-11-28T12:58:15.3247807Z Cleaning up orphan processes

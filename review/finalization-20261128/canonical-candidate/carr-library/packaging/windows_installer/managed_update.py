@@ -1,0 +1,192 @@
+"""Operator entry for apply/recover from a reviewed external host checkout.
+
+Use an isolated Python environment with this exact checkout installed, outside
+the program, research and recovery directories. This is an operator maintenance
+entry, not a new app launcher or an in-application activation command.
+"""
+import argparse
+from hashlib import sha256
+import importlib.util
+import json
+import os
+from pathlib import Path
+import stat
+import sys
+
+
+HERE = Path(__file__).absolute().parent
+PROJECT = HERE.parent.parent
+MAX_FILES = 10000
+MAX_BYTES = 128 * 1024**2
+MAX_FILE = 16 * 1024**2
+
+
+def _plain(path, *, folder=False):
+    path = Path(path).absolute()
+    for parent in reversed(path.parents):
+        info = parent.lstat()
+        if not stat.S_ISDIR(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
+            raise RuntimeError('The external maintenance host has a linked or redirected parent.')
+    info = path.lstat()
+    if (getattr(info, 'st_file_attributes', 0) & 0x400
+            or (not stat.S_ISDIR(info.st_mode) if folder else
+                not stat.S_ISREG(info.st_mode) or info.st_nlink != 1)):
+        raise RuntimeError('The external maintenance host requires ordinary files and directories.')
+    return info
+
+
+def _file(path):
+    before = _plain(path)
+    if before.st_size > MAX_FILE:
+        raise RuntimeError('A maintenance host file exceeds its finite identity bound.')
+    fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
+    stamp = lambda item: (item.st_dev, item.st_ino, item.st_size, item.st_mtime_ns,
+                          item.st_ctime_ns, item.st_nlink)
+    try:
+        stream = os.fdopen(fd, 'rb')
+    except BaseException:
+        os.close(fd)
+        raise
+    with stream:
+        if stamp(os.fstat(stream.fileno())) != stamp(before):
+            raise RuntimeError('A maintenance host file changed while opening.')
+        raw = stream.read(MAX_FILE + 1)
+        if len(raw) != before.st_size or stamp(os.fstat(stream.fileno())) != stamp(before):
+            raise RuntimeError('A maintenance host file changed while reading.')
+    if stamp(_plain(path)) != stamp(before):
+        raise RuntimeError('A maintenance host pathname changed during verification.')
+    return len(raw), sha256(raw).hexdigest()
+
+
+def _inventory(root):
+    _plain(root, folder=True)
+    result, total = {}, 0
+    for current, folders, files in os.walk(root, followlinks=False):
+        folders[:] = sorted(name for name in folders if name != '__pycache__')
+        for name in folders:
+            _plain(Path(current) / name, folder=True)
+        for name in sorted(files):
+            if name.endswith(('.pyc', '.pyo')):
+                continue
+            path = Path(current) / name
+            size, checksum = _file(path)
+            total += size
+            if len(result) >= MAX_FILES or total > MAX_BYTES:
+                raise RuntimeError('The maintenance host inventory exceeds its finite bound.')
+            result[path.relative_to(root).as_posix()] = checksum
+    if '__init__.py' not in result or not result:
+        raise RuntimeError('The complete current package is required by the maintenance host.')
+    return result
+
+
+def _owner(value, *, allow_absent=False):
+    raw = os.fspath(value)
+    path = Path(raw).absolute()
+    if raw.startswith(('//', '\\\\')) or any(part == '..' for part in path.parts):
+        raise RuntimeError('Choose a direct local maintenance directory without parent aliases.')
+    _plain(path.parent, folder=True)
+    if os.path.lexists(path):
+        before = _plain(path, folder=True)
+        result = path.resolve(strict=True)
+        current = _plain(result, folder=True)
+        if (current.st_dev, current.st_ino) != (before.st_dev, before.st_ino):
+            raise RuntimeError('A maintenance directory identity changed while resolving.')
+        return result
+    if not allow_absent:
+        raise RuntimeError('The existing program and research directories are required.')
+    return path.parent.resolve(strict=True) / path.name
+
+
+def _outside(path, owners):
+    path = Path(path).absolute()
+    if any(part == '..' for part in path.parts):
+        raise RuntimeError('The external host cannot use parent aliases.')
+    _plain(path, folder=stat.S_ISDIR(path.lstat().st_mode))
+    path = path.resolve(strict=True)
+    if any(path == root or path.is_relative_to(root) or root.is_relative_to(path)
+           for root in owners):
+        raise RuntimeError('Maintenance host trees and changed directories must be disjoint.')
+    return path
+
+
+def _host(owners):
+    _outside(Path(__file__), owners)
+    project = _outside(PROJECT, owners)
+    _outside(sys.executable, owners)
+    _outside(sys.prefix, owners)
+    _plain(sys.executable)
+    _plain(sys.prefix, folder=True)
+    source = _outside(project / 'src/carr_library', owners)
+    spec = importlib.util.find_spec('carr_library')
+    if spec is None or spec.origin is None or not spec.submodule_search_locations:
+        raise RuntimeError('Install this reviewed checkout in the independent maintenance environment.')
+    package = _outside(Path(spec.origin).parent, owners)
+    if (Path(spec.origin).name != '__init__.py'
+            or tuple(Path(value).absolute() for value in spec.submodule_search_locations) != (package,)
+            or package == source):
+        raise RuntimeError('The isolated maintenance host must use its exact independently installed package.')
+    expected, installed = _inventory(source), _inventory(package)
+    if installed != expected:
+        raise RuntimeError('The installed maintenance package differs from the adjacent reviewed source.')
+    helpers = {
+        'maintenance.py': HERE / 'maintenance.py',
+        'installation_lease.py': source / 'installation_lease.py',
+        'bundle_verifier.py': project / 'packaging/install_windows.py',
+        'managed_installation.py': source / 'managed_installation.py',
+        'windows_job.py': source / 'audio/windows_job.py',
+        'cleanup.py': source / 'audio/cleanup.py',
+        'capture_types.py': source / 'audio/capture_types.py',
+    }
+    for name in helpers:
+        if name != 'maintenance.py' and os.path.lexists(HERE / name):
+            raise RuntimeError('An adjacent override cannot replace the reviewed current maintenance helper.')
+    identity = {name: _file(_outside(path, owners))[1] for name, path in helpers.items()}
+    identity['managed_update.py'] = _file(Path(__file__))[1]
+    return package, helpers, {'package': expected, 'helpers': identity}
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv == ['--help'] or argv == ['-h']:
+        print(__doc__)
+        print('apply|recover --program PATH --data PATH --recovery PATH --configuration FILE '
+              '--configuration-sha256 SHA256 --anchor-profile PROFILE --anchor-reference REFERENCE '
+              '[--package-sha256 SHA256]')
+        return 0
+    if os.name != 'nt' or not sys.flags.isolated:
+        raise RuntimeError('Use a separate isolated Windows Python host for standard managed maintenance.')
+    roots = argparse.ArgumentParser(add_help=False)
+    for name in ('program', 'data', 'recovery'):
+        roots.add_argument('--' + name, required=True)
+    selected, _ = roots.parse_known_args(argv)
+    owners = (_owner(selected.program), _owner(selected.data),
+              _owner(selected.recovery, allow_absent=True))
+    package, paths, before = _host(owners)
+    spec = importlib.util.spec_from_file_location('_resonance_reviewed_external_maintenance',
+                                                  paths['maintenance.py'])
+    maintenance = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(maintenance)
+    if {name: Path(path).absolute() for name, path in maintenance.HELPERS.items()} != paths:
+        raise RuntimeError('The current maintenance owner loaded another helper closure.')
+    try:
+        from carr_library.security.maintenance import main as execute
+        result = execute(argv, maintenance=maintenance)
+    finally:
+        after_package, _, after = _host(owners)
+        if after_package != package or after != before:
+            raise RuntimeError('The independent maintenance host changed during the operation.')
+        for name, module in tuple(sys.modules.items()):
+            if name == 'carr_library' or name.startswith('carr_library.'):
+                origin = getattr(module, '__file__', None)
+                if origin is None or not Path(origin).resolve(strict=True).is_relative_to(package):
+                    raise RuntimeError('A loaded maintenance module belongs to another package root.')
+    print(json.dumps({'schema': 'carr-maintenance-host-proof/1',
+                      'package_files': len(before['package']),
+                      'host_sha256': sha256(json.dumps(before, sort_keys=True,
+                            separators=(',', ':')).encode('utf-8')).hexdigest(),
+                      'source_and_installed_unchanged': True}, sort_keys=True), flush=True)
+    return result
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
