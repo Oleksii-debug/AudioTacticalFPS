@@ -1,0 +1,213 @@
+name: CARR managed voice reference lifecycle diagnostic
+
+on:
+  push:
+    branches: ['carr/ci-canonical-voice-profiles-20261128']
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-canonical-voice-profiles.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: carr-canonical-voice-profiles-${{ github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  portable:
+    name: ${{ matrix.os }} managed voices source 103 and installed 103
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 175
+    # Six complete modules per mode keep the unchanged 600-second child limit.
+    # 3 checkout + 5 Python + 2 verifier + 2 specification + 2 source binding
+    # + 20 installation + 65 source + 65 installed + 2 verdict + 3 artifacts
+    # = 169 minutes, with six minutes job reserve.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONIOENCODING: 'utf-8'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        timeout-minutes: 3
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        timeout-minutes: 5
+        with:
+          python-version: '3.11'
+      - name: Prepare the bounded exact-source and verdict verifier
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          mkdir -p canonical-voice-profile-results
+          cat > canonical-voice-profile-results/verify.py <<'PY'
+          """Exact-source, whole-suite and isolated-installed acceptance for managed voices."""
+          import ast
+          import hashlib
+          import json
+          from pathlib import Path
+          import re
+          import sys
+          import tomllib
+          
+          ROOT = Path('canonical-voice-profile-results')
+          SPEC = ROOT / 'specification.json'
+          DECLARED_COUNT = 401
+          TOTAL_CASES = 103
+          
+          
+          def declared_source():
+              configuration = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))
+              declared = configuration['tool']['setuptools']['packages']
+              assert type(declared) is list and declared and len(declared) == len(set(declared))
+              assert all(type(name) is str and all(part.isidentifier() for part in name.split('.'))
+                         for name in declared)
+              result = {}
+              for name, relative in (('carr_library', 'src/carr_library'), ('bootstrap', 'bootstrap')):
+                  source = Path(relative)
+                  for package in declared:
+                      if package != name and not package.startswith(name + '.'):
+                          continue
+                      directory = source.joinpath(*package.split('.')[1:])
+                      assert directory.is_dir(), package
+                      for path in directory.glob('*.py'):
+                          assert path.is_file() and not path.is_symlink(), path
+                          result[path.as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+              assert len(result) == DECLARED_COUNT, len(result)
+              return result
+          
+          
+          def checked_source(specification):
+              pins, names = specification['pins'], specification['required_functions']
+              assert len(pins) == 45 and len(names) == 6
+              for name, expected in pins.items():
+                  path = Path(name)
+                  assert path.is_file() and not path.is_symlink(), name
+                  raw = path.read_bytes()
+                  assert hashlib.sha1(b'blob ' + str(len(raw)).encode('ascii') + b'\0' + raw).hexdigest() == expected, name
+                  if path.suffix == '.py':
+                      compile(raw, name, 'exec')
+              for name, expected in names.items():
+                  actual = [node.name for node in ast.parse(Path(name).read_text(encoding='utf-8')).body
+                            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith('test_')]
+                  assert actual == expected, (name, actual)
+              return declared_source()
+          
+          
+          spec_raw = SPEC.read_bytes()
+          assert len(spec_raw) < 19000
+          specification = json.loads(spec_raw)
+          expected = specification['expected_cases']
+          assert len(expected) == 6 and sum(expected.values()) == TOTAL_CASES
+          assert set(expected) == set(specification['required_functions'])
+          packaged = checked_source(specification)
+          mode = sys.argv[1]
+          if mode == 'before':
+              print(json.dumps({'status': 'PASS', **specification,
+                  'specification_sha256': hashlib.sha256(spec_raw).hexdigest(),
+                  'verifier_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+                  'declared_python_count': len(packaged), 'packaged_source': packaged}, sort_keys=True))
+          elif mode == 'after':
+              before = json.loads((ROOT / 'before-source.json').read_text(encoding='utf-8'))
+              assert before['specification_sha256'] == hashlib.sha256(spec_raw).hexdigest()
+              assert before['verifier_sha256'] == hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+              assert before['pins'] == specification['pins']
+              assert before['required_functions'] == specification['required_functions']
+              assert before['expected_cases'] == expected
+              assert before['packaged_source'] == packaged, 'Declared packaged Python changed during acceptance'
+              results = {}
+              for execution in ('source', 'installed'):
+                  raw = (ROOT / (execution + '.txt')).read_bytes()
+                  assert len(raw) <= 16 * 1024**2
+                  text = raw.decode('utf-8', 'strict')
+                  rows = re.findall(r'^PASS: (tests/[^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=([\d.]+)\r?$', text, re.M)
+                  assert len(rows) == 6 and {name: int(count) for name, count, _ in rows} == expected, (execution, rows)
+                  assert text.count('Required suites complete: 6; passed=6; failed=0') == 1
+                  if execution == 'installed':
+                      origins = re.findall(r'^PASS: isolated installed package bytes match this exact source checkout; (\d+) declared Python files\r?$', text, re.M)
+                      assert len(origins) == 6 and all(int(value) == len(packaged) for value in origins), origins
+                  results[execution] = [{'suite': name, 'passed': int(count), 'elapsed_seconds': float(seconds)}
+                                        for name, count, seconds in rows]
+              print(json.dumps({'status': 'PASS', 'results': results, 'source_unchanged': True,
+                  'declared_python_count': len(packaged), 'source_component': specification['source_component'],
+                  'real_filesystem_crypto_backup': 'EXERCISED_BY_REQUIRED_TESTS',
+                  'installed_engine_boundary': 'CONTROLLED_GENERATED_PCM',
+                  'native_ui': 'NOT_RUN', 'microphone_capture': 'NOT_RUN',
+                  'physical_audio': 'NOT_RUN', 'nvda': 'NOT_RUN',
+                  'owner_engine_voice_creation': 'NOT_CONFIGURED', 'voice_quality': 'NOT_RUN'}, sort_keys=True))
+          else:
+              raise SystemExit('Select before or after verification.')
+          PY
+      - name: Prepare reviewed pins and all six complete case inventories
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          cat > canonical-voice-profile-results/specification.json <<'JSON'
+          {"source_component":"6ee456da6890afb5216a3f24c76e1b0c28620b8f","pins":{"src/carr_library/audio/voice_profiles.py":"5e759bbf71729061d5ff7e6406580ce4a668c8df","src/carr_library/audio/voice_profile_backup.py":"7dd2313e209cb1e476a21dda7e4a6583c242bc0e","src/carr_library/audio/voice_profile_exchange.py":"e6fa0df371373e6bbe592dc057a50a08856e5df9","src/carr_library/runtime_settings.py":"70ede0ab6e18f5e1b2cd5ee954c1d0fda044518e","src/carr_library/library_backup.py":"d47f2110b67f5ace1167defba28da2a669ceca8d","src/carr_library/ui/voice_profiles.py":"9f3da8973c7a695d868a19174d737854d14e40ef","src/carr_library/ui/engine_settings.py":"ab5dda237d2b6fe9b1df0792a1acbc58e5c3b411","tests/audio/voice_profile_fixtures.py":"3b631a30c72280d9ad5c876d64ea54332c089817","tests/audio/test_voice_profiles.py":"69526b3a4d513265ef8f3f29b9fae5eda4ad9d7a","tests/audio/test_voice_profile_exchange.py":"33ff32e5d9eae835dedddf6295efa34ed7245997","tests/storage/test_voice_profile_backup.py":"ee89861cc24ea33fe82bafcc9b59790f4ca2c587","tests/ui/test_voice_profiles.py":"7dfabceffa97861724bcc806ca2d39ea3007834e","tests/ui/test_engine_settings.py":"faa151512efd0c84d65a358174416d648bc54a01","docs/MANAGED_VOICE_PROFILES.md":"6a5b099ddea122b34d484ca90970b1e091202e45","docs/LOCAL_ENGINE_PROFILES.md":"6b19e72c7ccebeb1d40e103e699ca1897c6b245a","tests/audio/test_engine_profiles.py":"778b3d443e441b94d1cb6d035690609facc24e3c","tests/ui/test_transcription_dialog.py":"091506a9197de57bcd82a0f81426c4674e68801f","tests/storage/test_recording_backup.py":"25cf9745eeee2448f435fc3efa30567861882d8e","src/carr_library/audio/jobs.py":"5aa752490ed875aaba4eda1d875d52cb26e3d7b8","src/carr_library/audio/ffmpeg.py":"e865a7e69e562d4375211773cfd0ae648f7f2e54","src/carr_library/audio/engines.py":"b2d86c5235f3169a859d93780f3e43e589a4816c","src/carr_library/audio/model_manifest.py":"9e2cb3346ff5439e35427bb1ba46236d093fe53d","src/carr_library/audio/cleanup.py":"f73a023a1078cce32138bfe0d8ba88076f40da4c","src/carr_library/audio/capture_types.py":"a94b63e644f800b80b0cb507d52377c8416052bb","src/carr_library/audio/capture_process.py":"28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf","src/carr_library/audio/windows_job.py":"64953a31f6949c9f85ff5a2c6426f6126715e473","src/carr_library/audio/recording.py":"5245aafe775cbcffb26efdfe73d1d7b8d9fd7061","src/carr_library/audio/recording_backup.py":"f84184cc6fefae927ecfc343ad5c593e5eae8156","src/carr_library/audio/player.py":"ac0118863edc2b33102731695ec4312660f7ae36","src/carr_library/audio/playback.py":"b9e125ca6a7bad1c52e9f65fd4cf28633fcbe0ff","src/carr_library/sync/crypto.py":"e2b13dcf2cfaedf7f402b8b00ef948d17fc1f3cf","src/carr_library/sync/archive.py":"5b57e8e412d4cd48b8e6a7a438c126099e5bb394","src/carr_library/backup_files.py":"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972","src/carr_library/backup_capacity.py":"e281ab50c9c34d104367c9765d0585f5b004e68f","src/carr_library/data_paths.py":"4eaa42c376d501f9d0f8f71e27d6a82724a00600","src/carr_library/ui/transcription_dialog.py":"dff5a92602f6baff1debb3b41f47a8ba42a5b9f8","src/carr_library/ui/recording_dialog.py":"8f7ed66e89a5fa180ac10d89135541c2d71f6d6d","src/carr_library/ui/audio_studio.py":"463ccfb3981db0c7bc1f23c371adf2d5259a4c8d","src/carr_library/ui/operation_progress.py":"c9f0f590d88ea49fb25bd12ace9dccb0693eac14","src/carr_library/operations/_state.py":"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b","src/carr_library/operations/broker.py":"bb33e919c14fee2fd0fd9d9bd9a0fe0e5768042b","src/carr_library/ingest/writer_guard.py":"2445a40f97cdb45bd590e64da415a18fae31ce54","src/carr_library/application.py":"ac6654fe8df0cef6b5d6d88c11a22c42ab8d5442","scripts/ci_check.py":"a384145f94331dc4571c3c7c59c625618f91e62c","pyproject.toml":"a18022c687a50f781007a05394a3d92927623448"},"required_functions":{"tests/audio/test_voice_profiles.py":["test_reference_versions_are_independent_immutable_and_preserve_user_originals","test_explicit_reference_consent_and_listening_cannot_be_inferred","test_real_pcm_quality_warnings_need_acknowledgment_and_silence_is_refused","test_reference_source_is_rechecked_before_owned_copy_without_following_aliases","test_existing_registry_delegation_preserves_language_prosody_and_cache_identity","test_binding_requires_fresh_explicit_local_review_and_exact_language_availability","test_revocation_blocks_cached_aliases_and_reopened_stores_but_preserves_prior_renders","test_changed_reference_engine_or_superseded_version_cannot_reuse_a_prior_binding","test_delete_commits_revocation_before_failed_cleanup_and_never_deletes_originals","test_stale_catalog_revision_and_unknown_schema_are_refused_without_rewrite","test_late_external_catalog_change_cannot_overwrite_another_decision","test_cancellation_and_owned_storage_budget_do_not_publish_a_profile","test_recording_import_reuses_the_real_receipt_and_keeps_its_original","test_active_installed_render_keeps_reference_authority_until_it_returns","test_pending_installed_cleanup_retains_the_exact_reference_guard_until_quiet","test_composed_registry_binding_borrows_base_without_recursive_alias_discovery"],"tests/audio/test_voice_profile_exchange.py":["test_real_protected_roundtrip_preserves_version_bytes_but_requires_fresh_local_binding","test_protected_export_requires_each_explicit_permission_and_never_overwrites","test_authenticated_import_failure_never_publishes_plaintext_or_activation","test_authenticated_package_metadata_never_authorizes_foreign_files_or_runtime","test_old_protected_package_cannot_resurrect_revoked_or_deleted_identity","test_revoked_profile_and_stopped_operation_cannot_export_reference_bytes"],"tests/storage/test_voice_profile_backup.py":["test_complete_backup_restores_reference_versions_and_inert_crash_copy_without_activation","test_active_reference_guard_blocks_backup_until_the_existing_owner_finishes","test_complete_backup_refuses_incomplete_or_changed_reference_authority","test_backup_retains_delete_tombstone_and_excludes_a_pending_deleted_copy"],"tests/ui/test_voice_profiles.py":["test_save_uses_real_storage_only_inside_the_existing_frame_worker","test_handler_cannot_replace_explicit_consent_or_listening_review","test_profile_selection_rechecks_real_bytes_and_clears_prior_review_authority","test_installed_voice_review_uses_composed_registry_base_and_explicit_language_check","test_sensitive_handlers_use_native_default_no_and_publish_nothing_on_decline","test_accepted_revoke_is_durable_and_keeps_original_bytes","test_protected_handlers_clear_passphrase_and_use_actual_authenticated_exchange","test_global_cancel_and_changed_library_prevent_save_publication","test_reference_preview_waits_for_reverification_and_uses_existing_media_handoff","test_modal_close_keeps_same_native_cleanup_owner_until_confirmed_quiet","test_native_destroy_identity_cancels_late_worker_delivery_without_touching_child_events","test_native_stop_failure_is_reported_without_starting_another_preview"],"tests/ui/test_engine_settings.py":["test_selecting_another_profile_clears_previous_registration_authority","test_saving_uses_the_exact_reviewed_manifest_pin_in_the_shared_worker","test_changed_manifest_error_preserves_registration_review_and_never_reports_success","test_close_waits_for_cancelled_verification_before_releasing_modal","test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install","test_studio_default_pipeline_resolves_music_only_through_local_profiles","test_reference_manager_uses_the_same_frame_and_current_native_parent"],"tests/audio/test_engine_profiles.py":["test_registration_is_persistent_and_does_not_execute_or_import_assets","test_registering_the_same_reviewed_installation_preserves_profile_identity","test_content_change_is_rejected_even_when_size_and_mtime_are_restored","test_captured_manifest_hash_cannot_be_silently_replaced_at_registration","test_explicit_new_manifest_revision_gets_a_new_id_and_disables_the_old_one","test_unreviewed_or_incomplete_installations_never_create_registration","test_portable_project_cannot_register_its_own_executable_installation","test_legacy_paths_remain_inert_and_exact_bytes_are_preserved_on_explicit_registration","test_disconnected_installation_remains_listed_and_can_be_disabled_or_removed","test_disabling_and_removing_never_delete_installed_assets","test_cancellation_during_inventory_verification_preserves_previous_registry","test_concurrent_settings_writer_is_not_overridden","test_new_registration_cannot_overwrite_a_duplicate_display_name","test_registry_schema_rejects_malformed_or_unscoped_records","test_copied_registry_at_another_library_root_is_not_active","test_captured_store_rejects_replaced_library_directory","test_music_reference_is_a_registered_id_and_cannot_be_a_project_path","test_registered_speech_ids_coexist_and_revalidate_before_every_call","test_invalid_local_registry_does_not_disable_installed_system_voices","test_machine_engine_registrations_are_excluded_from_complete_backup","test_write_budget_rejection_retains_the_last_readable_registry","test_profile_labels_use_normalized_unicode_before_duplicate_check","test_production_resolves_optional_music_before_any_engine_execution","test_existing_hardlinked_settings_lock_cannot_touch_another_file","test_existing_directory_settings_lock_is_rejected_before_publication","test_legacy_archive_failure_preserves_source_and_retries_without_partial_final"]},"expected_cases":{"tests/audio/test_voice_profiles.py":24,"tests/audio/test_voice_profile_exchange.py":13,"tests/storage/test_voice_profile_backup.py":6,"tests/ui/test_voice_profiles.py":15,"tests/ui/test_engine_settings.py":7,"tests/audio/test_engine_profiles.py":38}}
+          JSON
+      - name: Require the current checkout and reviewed source bytes
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "${{ github.sha }}"
+          git rev-parse HEAD > canonical-voice-profile-results/tested-commit.txt
+          git rev-parse 'HEAD^{tree}' > canonical-voice-profile-results/tested-tree.txt
+          python -I -B canonical-voice-profile-results/verify.py before | tee canonical-voice-profile-results/before-source.json
+      - name: Install this exact application with existing test and sync extras
+        id: runtime
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python -m pip install '.[test,sync]'
+          python -m pip check
+          python -m pip list --format=json > canonical-voice-profile-results/installed-packages.json
+      - name: Require all six complete source modules and 103 cases
+        id: source
+        timeout-minutes: 65
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 1 tests/audio/test_voice_profiles.py tests/audio/test_voice_profile_exchange.py tests/storage/test_voice_profile_backup.py tests/ui/test_voice_profiles.py tests/ui/test_engine_settings.py tests/audio/test_engine_profiles.py 2>&1 | tee canonical-voice-profile-results/source.txt
+      - name: Require all six isolated installed modules and 103 cases
+        id: installed
+        timeout-minutes: 65
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B scripts/ci_check.py --installed --jobs 1 tests/audio/test_voice_profiles.py tests/audio/test_voice_profile_exchange.py tests/storage/test_voice_profile_backup.py tests/ui/test_voice_profiles.py tests/ui/test_engine_settings.py tests/audio/test_engine_profiles.py 2>&1 | tee canonical-voice-profile-results/installed.txt
+      - name: Require both complete modes and unchanged declared Python
+        timeout-minutes: 2
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          python -I -B canonical-voice-profile-results/verify.py after | tee canonical-voice-profile-results/verdict.json
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        timeout-minutes: 3
+        with:
+          name: carr-canonical-voice-profiles-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            carr-library/canonical-voice-profile-results/tested-commit.txt
+            carr-library/canonical-voice-profile-results/tested-tree.txt
+            carr-library/canonical-voice-profile-results/specification.json
+            carr-library/canonical-voice-profile-results/verify.py
+            carr-library/canonical-voice-profile-results/before-source.json
+            carr-library/canonical-voice-profile-results/installed-packages.json
+            carr-library/canonical-voice-profile-results/source.txt
+            carr-library/canonical-voice-profile-results/installed.txt
+            carr-library/canonical-voice-profile-results/verdict.json
+          if-no-files-found: error
+          retention-days: 7
