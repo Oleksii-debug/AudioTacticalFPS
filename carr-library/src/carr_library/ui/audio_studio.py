@@ -252,6 +252,10 @@ class StudioController:
     def plan(self):
         if not self.script.strip():
             raise ValueError('Enter or import a script before previewing or rendering.')
+        if isinstance(self.source_reference, dict) and self.source_reference.get('kind') == 'book-audio-part':
+            from ..audio.book_store import part_plan
+            plan, index = part_plan(self.private_root, self.to_dict(), current=True)
+            return plan.project(index)
         parser = self.parser
         if parser is None:
             from ..audio.production import parse_script, plan_narration
@@ -406,6 +410,13 @@ class StudioController:
             from ..audio.legacy_project import KIND as CANONICAL_STUDIO, validate_reference
             if reference.get('kind') == CANONICAL_STUDIO:
                 validate_reference(reference, values['draft'])
+            if reference.get('kind') == 'book-audio-part':
+                from ..audio.book_plan import validate_reference as validate_book_reference
+                validate_book_reference(reference, values['draft'])
+            if reference.get('kind') == 'microphone-recording':
+                from ..audio.recording import validate_recording_reference
+                validate_recording_reference(reference, original_text=values['draft'].source_text,
+                                             source_id=values['draft'].source_id)
             if reference.get('kind') == READING_REFERENCE_KIND:
                 validate_reading_project_reference(reference, original_text=values['draft'].source_text,
                                                    source_id=values['draft'].source_id)
@@ -586,6 +597,15 @@ class StudioController:
                 options['operation_id'] = 'studio:' + self.project_id
                 if self.trust_controller is not None:
                     options['trust_controller'] = self.trust_controller
+            if isinstance(self.source_reference, dict) and self.source_reference.get('kind') == 'book-audio-part':
+                from ..audio.book_store import part_plan
+                from ..audio.models import digest
+                expected = digest(plan.to_dict())
+                def book_source_guard():
+                    current, index = part_plan(self.private_root, self.to_dict(), current=True, cancelled=cancelled)
+                    if digest(current.project(index).to_dict()) != expected:
+                        raise ValueError('The immutable book part changed during production.')
+                options['source_guard'] = book_source_guard
             if self.renderer is not None:
                 from ..security.admission import admitted_operation
                 with admitted_operation(self.trust_controller, 'audio.render'):
@@ -962,6 +982,8 @@ class AudioStudioDialog:
         self._button(production_page, production_buttons, 'Verify saved audiobook', self.verify_book)
         self._button(production_page, production_buttons, 'Inspect completed audio', self.inspect_completed_audio)
         self._button(production_page, production_buttons, 'Play rendered master', self.play)
+        self._button(production_page, production_buttons, 'Playback controls for rendered master',
+            lambda event: self.independent_playback(event, rendered=True))
         self.windows_playback_controls.append(self._button(production_page, production_buttons,
             'Pause / resume playback', self.pause_resume))
         self._button(production_page, production_buttons, 'Stop playback', self.stop_playback, busy_safe=True)
@@ -1013,6 +1035,10 @@ class AudioStudioDialog:
                                ('Next recording', self.next_recording)):
             self._button(playback_page, queue_buttons, label, handler)
         playback_layout.Add(queue_buttons, 0, wx.ALL, 5)
+        self._button(playback_page, playback_layout, 'Independent playback controls for selected recording...',
+                     self.independent_playback)
+        from .project_playback_queue import install_queue_controls
+        self.queue_state = install_queue_controls(self, playback_page, playback_layout)
         self.loop_start = self._text(playback_page, playback_layout, 'A–B repeat start, seconds', '0')
         self.loop_end = self._text(playback_page, playback_layout, 'A–B repeat end, seconds', '1')
         loop_buttons = wx.WrapSizer(wx.HORIZONTAL)
@@ -1075,6 +1101,7 @@ class AudioStudioDialog:
         self._loading = False
         self._refresh_text()
         self._register_save_participant()
+        self.queue_state.register(self._save_coordinator)
 
     def _text(self, parent, layout, label, value):
         wx = self.wx
@@ -1163,24 +1190,34 @@ class AudioStudioDialog:
         self._script_dirty = False
         self.dialog.SetTitle('Audio Studio — Local only' + (' — unsaved changes' if self.editing_dirty else ''))
         self._loading = False
+        if getattr(self, 'queue_state', None) is not None:
+            self.queue_state.bind()
 
-    def _run(self, label, action, done):
+    def _run(self, label, action, done, *, failed=None, stop_playback=True, quiet=False):
         if self.busy or self.closed:
-            return
-        self._cancel_content_request()
+            if failed is not None:
+                failed(RuntimeError('Audio Studio is busy or closed.'))
+            return False
         try:
-            self.playback.stop()
+            if stop_playback:
+                if getattr(self, 'queue_state', None) is not None:
+                    self.queue_state.observe()
+                self._cancel_content_request()
+                self.playback.stop()
         except Exception as exc:
             self._error(exc)
-            return
+            if failed is not None:
+                failed(exc)
+            return False
         self.busy = True
         job_token = self._job_token = object()
         self.cancelled.clear()
         for control in self.controls:
             control.Disable()
         self.cancel_button.Enable()
-        self._message(label)
-        progress = getattr(self, 'operation_progress', None)
+        if not quiet:
+            self._message(label)
+        progress = None if quiet else getattr(self, 'operation_progress', None)
         token, reporter = None, None
         try:
             if progress is not None:
@@ -1203,28 +1240,42 @@ class AudioStudioDialog:
                 except Exception:
                     pass  # Keep the original admission, service or callback error.
 
+        admission, accepted = threading.Event(), [False]
         def observed_action():
+            # The executor can enqueue before native thread creation fails.
+            # A rejected submission never gains authority on a later worker.
+            admission.wait()
+            if not accepted[0]:
+                raise InterruptedError('Audio Studio worker admission failed; no operation was dispatched.')
+            if self.cancelled.is_set():
+                raise InterruptedError('Audio Studio operation cancelled before worker dispatch.')
             if progress is None:
                 return action()
             with progress.bind(token):
                 return action()
-        try:
-            future = self.executor.submit(observed_action)
-        except Exception as exc:
-            self.busy = False
-            for control in self.controls:
-                control.Enable(self.playback.native is not None or control not in self.windows_playback_controls)
-            self.cancel_button.Disable()
-            report_failure(exc)
-            self._error(exc)
-            return
 
+        settled = [False]
         def complete(completed):
-            # This future still belongs to its captured task, even if the
-            # dialog or presenter disappears before wx delivers the callback.
             stopped = self.cancelled.is_set()
             def apply():
-                if self.closed or getattr(self, '_job_token', None) is not job_token:
+                if settled[0]:
+                    return
+                settled[0] = True
+                current = getattr(self, '_job_token', None) is job_token
+                alive = not self.closed and current
+                if alive:
+                    window = getattr(self, 'dialog', None)
+                    try:
+                        deleted = getattr(window, 'IsBeingDeleted', None)
+                        alive = window is None or (bool(window) and
+                            (not callable(deleted) or not deleted()))
+                    except (RuntimeError, ReferenceError):
+                        alive = False
+                if not alive:
+                    # Settle only the captured progress task and Save All
+                    # callback; never touch dead controls or a newer task.
+                    if current:
+                        self.busy = False
                     if reporter is not None:
                         try:
                             if not reporter.event.terminal:
@@ -1240,12 +1291,16 @@ class AudioStudioDialog:
                                     finish_result(reporter, result, cancelled=stopped)
                         except Exception:
                             pass  # A detached observer cannot replace a real result.
+                    if failed is not None:
+                        failed(InterruptedError('The Audio Studio window changed before the worker result '
+                                                'could be accepted. The worker has finished; reopen the '
+                                                'saved project to review any committed changes.'))
                     return
                 self.busy = False
-                for control in self.controls:
-                    control.Enable(self.playback.native is not None or control not in self.windows_playback_controls)
-                self.cancel_button.Disable()
                 try:
+                    for control in self.controls:
+                        control.Enable(self.playback.native is not None or control not in self.windows_playback_controls)
+                    self.cancel_button.Disable()
                     result = completed.result()
                     if progress is not None:
                         try:
@@ -1256,12 +1311,35 @@ class AudioStudioDialog:
                     done(result)
                 except Exception as exc:
                     report_failure(exc)
-                    self._error(exc)
+                    try:
+                        self._error(exc)
+                    finally:
+                        if failed is not None:
+                            failed(exc)
                 if self.close_pending:
                     self.close_pending = False
                     self.close()
             self.wx.CallAfter(apply)
-        future.add_done_callback(complete)
+        future = None
+        try:
+            future = self.executor.submit(observed_action)
+            future.add_done_callback(complete)
+            accepted[0] = True
+        except Exception as exc:
+            if future is not None:
+                future.cancel()
+            self.busy = False
+            for control in self.controls:
+                control.Enable(self.playback.native is not None or control not in self.windows_playback_controls)
+            self.cancel_button.Disable()
+            report_failure(exc)
+            self._error(exc)
+            if failed is not None:
+                failed(exc)
+            return False
+        finally:
+            admission.set()
+        return True
 
     def _show_voice_choices(self, rows):
         from ..audio.studio_controls import saved_voice_options, voice_options
@@ -1507,6 +1585,9 @@ class AudioStudioDialog:
             approval = approve_export_destination(self.dialog, path, private_root=self.controller.private_root)
             if approval is None:
                 return False
+            queue = getattr(self, 'queue_state', None)
+            if queue is not None and not queue.save_now():
+                return False
             self.controller.save(path, overwrite=True, approval=approval)
             self._refresh_text()
             self._message('Project saved to ' + str(path), focus=True)
@@ -1599,6 +1680,8 @@ class AudioStudioDialog:
                 on_status=lambda message: self.wx.CallAfter(self._message, message)), restored)
 
     def autosave(self, event=None):
+        if not self.closed and getattr(self, 'queue_state', None) is not None:
+            self.queue_state.autosave()
         if self.busy or self.closed or not self.editing_dirty:
             return
         try:
@@ -2271,7 +2354,101 @@ class AudioStudioDialog:
         except Exception as exc:
             self._error(exc)
 
+    def independent_playback(self, event=None, *, rendered=False):
+        """Borrow this exact player; preserve the existing Studio queue on return."""
+        if self.busy or self.closed:
+            return
+        from .playback_controls import PlaybackWorkspace, show_playback_controls
+        from ..audio.capture_types import AudioCleanupPending
+        controller, frame = self.controller, self.parent
+        library = getattr(frame, 'library', None)
+        result = controller.result
+        trust = getattr(controller, 'trust_controller', None)
+        original_choices = tuple(self.playback.playlist)
+        original_selection = self.playlist_choice.GetSelection()
+        timers, settled = [], [False]
+        pending_owner = None
+
+        def settle():
+            if settled[0] or pending_owner is not None and not pending_owner.quiescent_event.is_set():
+                return
+            settled[0] = True
+            self._playback_cleanup_owner = None
+            self.busy = False
+            if not self.closed:
+                for timer, interval in timers:
+                    timer.Start(interval)
+                self._refresh_playback_choices()
+                if (tuple(self.playback.playlist) == original_choices
+                        and 0 <= original_selection < len(original_choices)):
+                    self.playlist_choice.SetSelection(original_selection)
+                self.refresh_playback()
+                if self.close_pending:
+                    self.close_pending = False
+                    self.close()
+
+        try:
+            if rendered:
+                if result is None or self.editing_dirty:
+                    raise ValueError('Render the current saved script before preparing its playback controls.')
+                output = Path(result['output'])
+                source = output if output.suffix.lower() == '.wav' else output.parent / 'master.wav'
+            else:
+                if not 0 <= original_selection < len(original_choices):
+                    raise ValueError('Choose an explicit local playlist recording first.')
+                source = original_choices[original_selection]
+            selected = self.playback_device.GetSelection()
+            device = self.playback_device_ids[selected] if 0 <= selected < len(self.playback_device_ids) else None
+            self.cancelled.clear()
+            def current():
+                return (not self.closed and self.controller is controller
+                        and not getattr(frame, '_closing', False)
+                        and (library is None or getattr(frame, 'library', None) is library)
+                        and not self.cancelled.is_set()
+                        and getattr(controller, 'trust_controller', None) is trust
+                        and (not rendered or controller.result is result and not self.editing_dirty))
+            if getattr(self, 'queue_state', None) is not None:
+                self.queue_state.observe()
+            workspace = PlaybackWorkspace(self.playback, source, library_root=controller.private_root,
+                                          current=current, ffmpeg=controller.ffmpeg, device_id=device,
+                                          trust_controller=trust)
+            if getattr(self, 'queue_state', None) is not None:
+                workspace.preferred_controls = self.queue_state.controls
+            self._cancel_content_request()
+            for timer in (self.timer, self.playback_timer):
+                if timer.IsRunning():
+                    timers.append((timer, timer.GetInterval()))
+                    timer.Stop()
+            self.busy = True
+            show_playback_controls(self.dialog, workspace, executor=self.executor,
+                progress=getattr(self, 'operation_progress', None), alive=current)
+            if getattr(self, 'queue_state', None) is not None:
+                self.queue_state.controls = workspace.preferred_controls
+        except AudioCleanupPending as exc:
+            pending_owner = self._playback_cleanup_owner = exc.cleanup_owner
+            def ready():
+                try:
+                    self.wx.CallAfter(settle)
+                except RuntimeError:
+                    # A destroyed Studio cannot reuse the player. The actual
+                    # native owner has already completed before this callback.
+                    if self.closed:
+                        self._playback_cleanup_owner = None
+                        self.busy = False
+            pending_owner.add_quiescent_callback(ready)
+            try:
+                self._error(exc)
+            except RuntimeError:
+                pass  # A destroyed observer cannot undo the retained handoff.
+        except Exception as exc:
+            self._error(exc)
+        finally:
+            if pending_owner is None or pending_owner.quiescent_event.is_set():
+                settle()
+
     def stop_playback(self, event=None):
+        if getattr(self, 'queue_state', None) is not None:
+            self.queue_state.observe()
         self._cancel_content_request()
         try:
             self.playback.stop()
@@ -2295,6 +2472,8 @@ class AudioStudioDialog:
     def _stop_for_project_change(self):
         self._cancel_content_request()
         try:
+            if getattr(self, 'queue_state', None) is not None:
+                self.queue_state.save_now()
             self.playback.stop()
             self.refresh_playback()
             return True
@@ -2344,6 +2523,8 @@ class AudioStudioDialog:
         if self.closed:
             return
         try:
+            if getattr(self, 'queue_state', None) is not None:
+                self.queue_state.observe()
             action = self.playback.poll()
             if action == 'next':
                 self._refresh_playback_choices()
@@ -2463,6 +2644,18 @@ class AudioStudioDialog:
         except Exception as exc:
             self._error(exc)
 
+    def add_retained_recordings(self, event=None):
+        wx = self.wx
+        dialog = wx.FileDialog(self.dialog, 'Add local WAV recordings to the playlist',
+                               wildcard='PCM WAV (*.wav)|*.wav', style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE)
+        try:
+            if dialog.ShowModal() == wx.ID_OK:
+                self.queue_state.append([Path(path) for path in dialog.GetPaths()])
+        except Exception as exc:
+            self._error(exc)
+        finally:
+            dialog.Destroy()
+
     def add_recordings(self, event=None):
         wx = self.wx
         dialog = wx.FileDialog(self.dialog, 'Add local WAV recordings to the playlist',
@@ -2547,6 +2740,8 @@ class AudioStudioDialog:
             return
         self._cancel_content_request()
         try:
+            if getattr(self, 'queue_state', None) is not None:
+                self.queue_state.save_now(closing=True)
             self.playback.close()
         except Exception as exc:
             self._error(exc)
@@ -2556,6 +2751,8 @@ class AudioStudioDialog:
         self.closed = True
         getattr(self, '_progress_unregister_player', lambda: None)()
         getattr(self, '_save_unregister', lambda: None)()
+        if getattr(self, 'queue_state', None) is not None:
+            self.queue_state.unregister()
         self.cancelled.set()
         self.timer.Stop()
         self.playback_timer.Stop()
@@ -2575,6 +2772,8 @@ class AudioStudioDialog:
             self._cancel_content_request()
             getattr(self, '_progress_unregister_player', lambda: None)()
             getattr(self, '_save_unregister', lambda: None)()
+            if getattr(self, 'queue_state', None) is not None:
+                self.queue_state.unregister()
             self.cancelled.set()
             self.timer.Stop()
             self.playback_timer.Stop()

@@ -1,0 +1,184 @@
+{
+  "schema": "carr-canonical-playback-ui-composition/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "date_utc": "2026-11-28",
+  "base": {
+    "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+    "tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2"
+  },
+  "incoming": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "dependencies": [
+    {
+      "commit": "5b10c6683cb0c5f952af39b5f669caef61630907",
+      "purpose": "One current player with distinct global and explicit project playlist schemas; project queue and legacy review services."
+    },
+    {
+      "commit": "d78160b2cd7f4f12c83a97ce614dc5554f3a20eb",
+      "path": "src/carr_library/ui/audio_studio.py",
+      "blob": "ab83c3d829acc514d0bee00122fa0c75def6c1a8",
+      "purpose": "Studio base retaining current structured roles, completed-silence QC, semantic keyboard/progress, book and receipt-bound recording additions."
+    },
+    {
+      "commit": "33f181c9ab3ac2e61547242eff485c97c41aa0ff",
+      "purpose": "Exact AudioBudget compatibility normalization into the current playback preparation owner."
+    }
+  ],
+  "retained": {
+    "global_playlist": "audio.playlist and ui.playback_queue are unchanged; their existing managed global queue is not decoded as a project queue.",
+    "studio_transient_queue": "Existing add_recordings and clear_playlist bodies are byte-identical. New retained Add/Clear actions have explicit separate labels.",
+    "studio_existing_tests": "tests/ui/test_audio_studio.py remains byte-identical with its existing 105 cases; all existing audio playback controls and global queue tests remain.",
+    "owners": "Current native player, background executor, process family settlement, expected-SHA publisher, trust controller, source receipt and bounded pending cleanup remain authoritative.",
+    "progress": "Captures the current progress reporter and token; a closed/stale native window settles only the accepted task and Save All callback without mutating another task or dead controls."
+  },
+  "changes": [
+    "Studio registers a typed project queue with the existing Save All coordinator, checkpoints observed position without automatic playback, flushes the old project before Save As/switch, and retains actual commit identity through later cleanup/observer errors.",
+    "Independent playback borrows the existing player/executor and exact timer intervals. Retained pending cleanup prevents player reuse or timer restart until the accepted future and file owners are quiescent.",
+    "Project queue and previous-queue import forward the selected current trust controller. Read-only source review and explicit import remain separate actions.",
+    "Both Studio and playback-control submissions fence queued work behind successful executor admission; a thread-creation refusal cannot run that queued operation on a later worker."
+  ],
+  "portable": {
+    "required_cases": 41,
+    "functions": 36,
+    "tests": {
+      "tests/ui/test_playback_controls.py": {
+        "test_close_without_preparation_does_not_change_existing_queue_or_playback": 1,
+        "test_prepared_file_and_source_readers_survive_until_same_player_confirms_stop": 1,
+        "test_revoked_source_scope_refuses_play_then_closes_without_restoring_or_resuming": 1,
+        "test_delayed_source_reader_protects_or_detects_the_selected_original": 1,
+        "test_cancel_between_preparation_and_adoption_releases_both_readers_and_private_copy": 1,
+        "test_source_final_validation_error_does_not_leak_private_pcm": 1,
+        "test_pending_close_owner_waits_for_actual_future_before_touching_player": 1,
+        "test_observer_failure_does_not_replace_real_operation_exception": 1,
+        "test_delayed_media_action_rechecks_original_scope_and_keeps_selected_position": 1,
+        "test_actual_studio_hook_reuses_player_executor_and_preserves_timer_intervals": 1,
+        "test_forced_child_destroy_keeps_parent_player_and_timers_owned_until_real_future_quiescence": 2,
+        "test_failed_native_thread_admission_never_dispatches_queued_playback_operation": 1
+      },
+      "tests/ui/test_managed_playback_queue.py": {
+        "test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement": 1,
+        "test_save_all_keeps_dirty_cursor_after_failed_durable_publication": 1,
+        "test_later_observed_position_is_not_erased_by_older_save_completion": 1,
+        "test_failed_thread_admission_cannot_replay_queue_write_after_later_submission": 1,
+        "test_restore_is_inert_and_explicit_resume_uses_fresh_output_choice": 1,
+        "test_external_player_unknown_cursor_refuses_resume_without_fabricated_position": 1,
+        "test_autosave_uses_same_worker_without_stopping_current_playback": 1,
+        "test_project_switch_discards_in_memory_activation_only_after_bounded_save": 1,
+        "test_library_switch_revokes_queued_write_and_still_settles_save_all": 1,
+        "test_lost_window_still_settles_save_all_once_after_the_accepted_future": 4,
+        "test_native_completion_observer_failure_cannot_leave_save_all_waiting": 1,
+        "test_save_all_adopts_committed_receipt_and_requires_review_without_repeating_write": 1,
+        "test_save_as_flushes_original_queue_before_controller_path_changes": 2,
+        "test_append_postcommit_failure_keeps_receipt_without_auto_install_or_retry": 1,
+        "test_historical_cursor_is_explicit_and_remains_inert_until_resume": 1,
+        "test_destroyed_native_window_cannot_receive_save_all_failure_focus": 1
+      },
+      "tests/ui/test_legacy_playlist_controls.py": {
+        "test_review_confirmation_only_admits_worker_after_exact_native_choice": 1,
+        "test_cancel_or_changed_library_during_modal_never_imports": 1,
+        "test_changed_project_cancels_queued_work_before_service_admission": 1,
+        "test_committed_project_identity_survives_stale_callbacks_and_is_not_replayed": 1,
+        "test_declined_current_unsaved_replacement_still_reports_new_durable_project": 1,
+        "test_busy_or_closed_owner_does_not_start_another_import": 1,
+        "test_real_worker_result_retains_identity_when_stale_native_callback_is_suppressed": 1,
+        "test_committed_cleanup_failure_keeps_warning_even_after_confirmed_durable_publication": 1
+      }
+    },
+    "incoming_cases_retained": 40,
+    "added_cases": 1,
+    "interpretation": "Declared source population, not an execution result."
+  },
+  "native": {
+    "path": "scripts/windows_playback_controls_smoke.py",
+    "command": "python -B -X utf8 scripts/windows_playback_controls_smoke.py --native",
+    "required_labels": [
+      "the prepared reviewed local FFmpeg runtime is available",
+      "the actual installed playback core is used",
+      "owned native modal and Unicode source label",
+      "six typed numeric controls have accessible names",
+      "all eight actions are real named native buttons",
+      "actual FFmpeg PCM has the exact independent speed frame mapping",
+      "typed requested pitch volume and balance survived native controls",
+      "prepared PCM is pinned without automatic playback",
+      "original-time endpoints remain inclusive with an honest qualification",
+      "prepared fields freeze until explicit New settings",
+      "seeking before explicit Play is rejected through native status",
+      "discard waits for owned Stop then releases private PCM",
+      "New settings re-enables all six typed fields",
+      "second preparation starts as an owned background operation",
+      "Close waits for the actual background operation",
+      "native Close settles file and worker owners before returning",
+      "the exact original queue is restored without an automatic start",
+      "the source recording is byte-identical",
+      "preparation released the shared resource reservation"
+    ],
+    "required_label_count": 19,
+    "internal_deadline_seconds": 90,
+    "receipt_fields": [
+      "status",
+      "checks",
+      "actual_ffmpeg_pcm",
+      "actual_wx_controls",
+      "physical_playback",
+      "nvda",
+      "word_alignment"
+    ],
+    "runtime": "Installed wx and reviewed local FFmpeg preparation; exact speed frame map and explicit pitch/volume/pan, same player and actual background close.",
+    "limits": [
+      "No output device is started; physical playback and NVDA remain NOT_RUN.",
+      "Word alignment remains NOT_CLAIMED.",
+      "Existing current recording/player/retake gates remain unchanged.",
+      "Sole aggregate receipt follows worker/player/temp/native-window/optional bundled-runtime handle cleanup."
+    ]
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "sha256": "c712fd49f594e4b5236ad6e2a8f64ced6989512299cdb25dd305a275784004ff",
+      "utf8_bytes": 152864
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/project_playback_queue.py",
+      "sha256": "33d0435ffb27bda3dc93f8f9de7268a239fd8eac9a7ca6e7ebbc80f07b52a9d5",
+      "utf8_bytes": 13155
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/playback_controls.py",
+      "sha256": "494a88d67d643a98c397ba41559d964aec2f24aab94d152183cb98f05d061a6f",
+      "utf8_bytes": 28819
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/legacy_playlist.py",
+      "sha256": "46d352b687e5837f0b230021d740a42d6a520572fe12445c1a1f55ce615830ab",
+      "utf8_bytes": 7772
+    },
+    {
+      "path": "carr-library/tests/ui/test_playback_controls.py",
+      "sha256": "95ae56e57119022044f053fba487f991101d594f13d35379990b7a2cb7e62405",
+      "utf8_bytes": 18826
+    },
+    {
+      "path": "carr-library/tests/ui/test_managed_playback_queue.py",
+      "sha256": "21661e687f80a5d89a1d57635e54c6caac2e071d032f13c11d3862da8bcf6025",
+      "utf8_bytes": 16194
+    },
+    {
+      "path": "carr-library/tests/ui/test_legacy_playlist_controls.py",
+      "sha256": "ec94322b1ce5e1ccc73584d71b4a758f843b84f1fc8c6436cec983a8cc7823dc",
+      "utf8_bytes": 6500
+    },
+    {
+      "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+      "sha256": "cc8dd2b01f69ec8cdf89dffcdd6c2d4187d455b445fc433829680ca4139dc29a",
+      "utf8_bytes": 11273
+    }
+  ],
+  "execution": {
+    "syntax": "NOT_RUN",
+    "portable": "NOT_RUN",
+    "native": "NOT_RUN",
+    "reason": "Off-ref source component only; root composes and runs the exact merged candidate."
+  }
+}
