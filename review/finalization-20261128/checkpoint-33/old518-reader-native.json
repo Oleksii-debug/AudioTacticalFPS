@@ -1,0 +1,170 @@
+{
+  "schema": "carr-reader-completed-job-evidence/1",
+  "captured_at": "2026-11-28 21:22:39 UTC",
+  "status": "PASS",
+  "scope": "actual clipboard/tray/registered-hotkey/current SAPI session controls",
+  "commit": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+  "run_id": 46180185932,
+  "job": {
+    "id": 141087765513,
+    "name": "Current reader-session composition / Windows actual current clipboard tray and hotkeys",
+    "conclusion": "success",
+    "started_at": "2026-11-28T21:08:27Z",
+    "completed_at": "2026-11-28T21:10:27Z",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Install the exact hash-locked current desktop and application",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "Prepare the bounded current-owner identity and report helper",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 7,
+        "name": "Require actual native clipboard tray and session keys and exact owner settlement",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 15,
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 16,
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 17,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "raw_log": {
+    "git_blob": "19142819cc291f7129407a604927025efb725a50",
+    "characters": 80105,
+    "readback_verified": true,
+    "fetch_count": 1
+  },
+  "artifact": {
+    "id": 15281034332,
+    "name": "canonical-reader-session-native-518af3fbfbafaa6d501249361846f4baf8d289ac",
+    "size_in_bytes": 182945,
+    "digest": "sha256:b6d25767b9f8641a507d2df152e91ff4ef0e2ebf9f3884aa9886278036699c21",
+    "expired": false,
+    "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+    "run_id": 46180185932
+  },
+  "modes": {},
+  "proofs": [
+    {
+      "status": "PASS",
+      "proof": "native-reader-session",
+      "phase": "before",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 26,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "native-reader-session",
+      "phase": "after",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 26,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    }
+  ],
+  "actual_reports": [
+    {
+      "NVDA": "NOT_RUN",
+      "actual_clipboard_menu": "PASS",
+      "actual_collision_rollback": "PASS",
+      "actual_native_settings": "PASS",
+      "actual_registered_hotkeys": "PASS",
+      "actual_sapi_pause_resume_stop": "PASS",
+      "actual_tray": "PASS",
+      "checks": 82,
+      "controlled_seams": [
+        "authored clipboard",
+        "existing editor on_ready observer",
+        "PCM device progress with real file handle",
+        "posted WM_HOTKEY notifications"
+      ],
+      "exact_player_executor": "PASS",
+      "origins": {
+        "carr_library.reader.live_speech": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\reader\\live_speech.py",
+        "carr_library.reader.narration": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\reader\\narration.py",
+        "carr_library.ui.clipboard_reading": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\clipboard_reading.py",
+        "carr_library.ui.live_reading": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\live_reading.py",
+        "carr_library.ui.narration_editor": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\narration_editor.py",
+        "carr_library.ui.productivity": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\productivity.py",
+        "carr_library.ui.reader_background": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\reader_background.py"
+      },
+      "physical_audio": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "preferences_unmodified": "PASS",
+      "result": "PASS",
+      "source_preserved": "PASS",
+      "stale_and_destroyed_owner": "PASS"
+    },
+    {
+      "status": "PASS",
+      "native": "reader-session",
+      "checks": 82,
+      "firewall": "NOT_ASSERTED_BY_THIS_COMPONENT_GATE"
+    }
+  ],
+  "actual_failure_lines": [],
+  "qualification": [
+    "Exact tested commit only; no later-head or overall-workflow PASS transfer.",
+    "Native controlled seams and unavailable physical/NVDA/real Office or editor scopes remain as disclosed in actual reports."
+  ]
+}

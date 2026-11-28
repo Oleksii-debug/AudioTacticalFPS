@@ -1,0 +1,53 @@
+{
+  "schema": "carr-pending-native-modal-source-review/1",
+  "reviewer": "release_audit",
+  "manifest": "f123fc2d96e6859e3e8bdc405ced37b01540fd95",
+  "base": "6fc5a8eeb3b03b6d27057ad690b5d0a8759ac937",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/ui/backup_capacity.py",
+      "preimage": "fee1502c9cd4f2b61a5399db3eef4f4e0d679a13",
+      "sha": "bd76c18347badaa826d83f79e62f460279d37320"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_merge_dialog.py",
+      "preimage": "3b47c6ed59f0dee2ba8d8fbd4d45ee2084f5ec4e",
+      "sha": "715d2197b8e9477938b84abc41e246dd4587d52b"
+    },
+    {
+      "path": "carr-library/tests/ui/test_backup_capacity.py",
+      "preimage": "113c327524235c02ad6d0d15454e2aaa4393115e",
+      "sha": "f467c4ae4b53659622ce7ef70dba3dc0852314bb"
+    },
+    {
+      "path": "carr-library/tests/ui/test_research_merge_dialog.py",
+      "preimage": "600733b265d7f3d77e5bf0201b58e80081505f61",
+      "sha": "55c88bc4654d4d874b020d8cbeefa294f278770a"
+    }
+  ],
+  "verdict": "SOURCE_APPROVED_RUNTIME_PENDING",
+  "observations": [
+    "All four complete changed files/preimages fetched; mechanical deltas checked against the actual untruncated6fc5 tree.",
+    "The shared predicate preserves short-circuit false native-peer and IsBeingDeleted refusal, then queries the current wx application pending-delete registry. App absence refuses use; it does not invent a destruction flag or pump events.",
+    "Both existing capacity and research modal owners call the same predicate before any post-modal value read and final Destroy, while their exact cached native-ID events and current logical owner guards remain.",
+    "All three capacity choices, explicit Cancel behavior, limits, executor/worker/publication owners and genuine native13 criteria remain unchanged.",
+    "Every old test body/assertion remains, with only explicit live-app facade support. Two added portable cases retain bool true/IsBeingDeleted false/no destruction event but an actual facade pending registry; value reads and duplicate Destroy are forbidden.",
+    "Official Python-facing AppConsole.IsScheduledForDestruction method verified independently; no extra direct Destroy wrapper or event-loop timing seam is introduced."
+  ],
+  "primary_sources": [
+    "https://docs.wxpython.org/wx.AppConsole.html#wx.AppConsole.IsScheduledForDestruction",
+    "https://docs.wxpython.org/4.0.4/wx.AppConsole.html#wx.AppConsole.IsScheduledForDestruction"
+  ],
+  "prior_actual_failure": {
+    "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+    "run": 46180185932,
+    "job": 141087765390,
+    "raw": "b0c40df34a853302b7a8cfcd425e7eb11f03ed32",
+    "observed": "Parent death control passed; deferred-peer-death control failed before any merge publication. Actual native source proofs remained equal."
+  },
+  "limitations": [
+    "Portable pending-registry tests model the observed native interval; they are not claimed as actual native execution.",
+    "Unchanged genuine native acceptance must run on the corrected shared head.",
+    "This finite correction does not qualify merge publication, human accessibility or unrelated lifecycle scenarios."
+  ]
+}

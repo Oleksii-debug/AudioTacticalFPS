@@ -1,0 +1,56 @@
+{
+  "schema": "carr-reader-component-closure/1",
+  "captured_at": "2026-11-28 21:23:11 UTC",
+  "status": "PASS",
+  "commit": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+  "run_id": 46180185932,
+  "full_before_after": {
+    "package_python_files": 423,
+    "package_entries": 495,
+    "source_files": 1219,
+    "dist_info_files": 20,
+    "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+  },
+  "qualification": "All listed actual jobs completed successfully on this exact commit. No overall V3, maintained audio or later-commit PASS transfer.",
+  "scope": "Current reader-session clipboard/tray/hotkeys",
+  "common": {
+    "operating_systems": 2,
+    "contexts_per_os": 2,
+    "suites_per_context": 19,
+    "passed_per_context": 528
+  },
+  "native": {
+    "checks": 82,
+    "fixed_criteria": 10,
+    "selected_proof_paths": 26,
+    "reported_origins": 7
+  },
+  "jobs": [
+    {
+      "id": 141087765443,
+      "evidence": "4003ae28c3a766cafa314b716c4bda9465ed33cc",
+      "raw": "b2d9d055b9b2a9df2ecc7005ee18dad8a8da49de"
+    },
+    {
+      "id": 141087765493,
+      "evidence": "f60f8924fa2d3efb9a124f756392b8daf712004d",
+      "raw": "86957dec570e97967da6c33b4a4a1dc8fe9c4d4a"
+    },
+    {
+      "id": 141087765513,
+      "evidence": "3082dfba01cdf8fe5af7d2359bcbf4019a4c680c",
+      "raw": "19142819cc291f7129407a604927025efb725a50"
+    }
+  ],
+  "unqualified": [
+    "Physical audio",
+    "Physical keyboard",
+    "NVDA"
+  ],
+  "controlled_native_seams": [
+    "Authored clipboard",
+    "Existing editor on_ready observer",
+    "PCM progress with real handle",
+    "Posted WM_HOTKEY notifications"
+  ]
+}

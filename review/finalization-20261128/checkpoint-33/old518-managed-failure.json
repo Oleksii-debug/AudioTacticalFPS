@@ -1,0 +1,95 @@
+{
+  "schema": "carr-maintained-managed-prebuild-failure/1",
+  "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+  "run_id": 46180185815,
+  "job_id": 141087762258,
+  "conclusion": "failure",
+  "completed_at": "2026-11-28T20:53:54Z",
+  "raw_blob": "0176cc7c02a4e4ab554a26bfc06265b1b51f8410",
+  "raw_characters": 129586,
+  "actual_prebuild": {
+    "passed": 262,
+    "failed": 1,
+    "skipped": 0,
+    "suites": 8,
+    "additional_subtests": 21
+  },
+  "failure": "The intentional stopped-recovery lambda in test_managed_installation rejects the new check_graph keyword. No production failure inferred.",
+  "fixed_source": "4c571bfd40898ba5790bbcc15fa0fa380d4863c9",
+  "fixed_on_head": "6fc5a8eeb3b03b6d27057ad690b5d0a8759ac937",
+  "original_native16": "NOT_RUN",
+  "actual_immutable_A_created_V5_native12": "NOT_RUN",
+  "setup_build": "NOT_RUN",
+  "installed_tests": "NOT_RUN",
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check out exact B source",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check out immutable reviewed A source",
+      "conclusion": "success"
+    },
+    {
+      "name": "Set up native x64 build host",
+      "conclusion": "success"
+    },
+    {
+      "name": "Pin the host profile and record both actual source identities",
+      "conclusion": "success"
+    },
+    {
+      "name": "Require source recovery, authority and publication regressions without skips",
+      "conclusion": "failure"
+    },
+    {
+      "name": "Acquire the existing pinned compilers and original Python/native runtime",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Build two exact source wheels, core bundles and actual standard setups",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Require the installed public maintenance entry and native owner contracts",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Require real A-to-B through the external entry, full rollback, Repair and Uninstall",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Require immutable installed A V5 data through the explicit V6 migration host",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Preserve text evidence only",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Set up native x64 build host",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Post Check out immutable reviewed A source",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Check out exact B source",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "artifact": {
+    "id": 15280528420,
+    "size": 10824,
+    "sha256": "86c0838e6728e26e3b3eb4d93da25d075ac04d63a6c7b63583b9571d90a9b076"
+  }
+}

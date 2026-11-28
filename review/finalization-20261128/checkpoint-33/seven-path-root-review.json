@@ -1,0 +1,20 @@
+{
+  "schema": "carr-seven-followup-source-review/1",
+  "status": "SOURCE_APPROVED_RUNTIME_PENDING",
+  "base": "6fc5a8eeb3b03b6d27057ad690b5d0a8759ac937",
+  "six_path_review": "bd0535dafdf5bc82451302d40d074af4160e01b3",
+  "additional_path": {
+    "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+    "preimage": "78ee07c4954f74cd824506fcf663bcb87c787642",
+    "sha": "2c4ea7f43208eb41760551b787e7c59e46c50c8d"
+  },
+  "additional_peer": "b845ca6f4ee4a6a7305d55034b84b7bb40cf33a2",
+  "actual_predecessor_failure": "df3eb71f31356ebb0f21866f7bd2e17a45f93694",
+  "root_findings": [
+    "Full original pending-backup integration test and exact three-hunk successor diff read. Current6fc preimage is unchanged78ee.",
+    "The existing version4 historical queue branch actually creates a fresh reviewed OriginalTextProfile request, resumes it in the genuine worker and retains immutable archive evidence. Its final rebackup now selects LARGE_SOURCE_PROFILE explicitly and asserts exactly archive version6 and that profile.",
+    "Version3 with no adopted profiled request retains None and exact archive version5. All16 cases, existing archive/source bytes, new-request/no-old-authority and actual resume assertions are retained.",
+    "Actual current library_backup df499 selects archive version6 only for an explicit capacity profile; the changed assertions follow that existing authority. No backend, workflow, timeout or original corruption/cancellation criterion changes."
+  ],
+  "runtime": "All same-head gates still required; source review is not runtime qualification."
+}

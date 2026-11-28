@@ -1,0 +1,16 @@
+{
+  "schema": "carr-reader-peer-source-review/1",
+  "status": "SOURCE_APPROVED",
+  "reviewed_at": "2026-11-28 21:19:45 UTC",
+  "reviewer": "reader_review",
+  "path": "carr-library/tests/ui/test_update_activation_lifetime.py",
+  "preimage": "982a1ad1b28481c334b404be7c3c2a1583f260c6",
+  "blob": "83c09408dc8ef9256791d594fd4c1e55834e2aed",
+  "scope": "Finite genuine competing-child readiness fixture only",
+  "findings": [
+    "Full mechanical diff is one subprocess source literal: text print becomes stdout.buffer.write of the same exact LF-terminated readiness bytes plus flush.",
+    "The real isolated Python child, exact readline assertion, stdin lifetime hold, Handoff owner, abort and communicate(timeout=5) remain unchanged.",
+    "Every test body and ownership/no-foreign-abort assertion remains byte-identical; the prior core real_handoff CRLF correction is separate."
+  ],
+  "runtime": "NOT_RUN by this review; actual Windows predecessor failure is retained separately in a704f962."
+}

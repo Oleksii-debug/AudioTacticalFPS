@@ -1,0 +1,251 @@
+{
+  "schema": "carr-large-reader-actual-evidence/1",
+  "captured_utc": "2026-11-28 21:33:49 UTC",
+  "status": "SCENARIO_PASS_WITH_ORIGINAL_WRAPPER_FAILURE_PRESERVED",
+  "target": "f7e03f8a44c5651d176621f62599c102ce34d8df",
+  "original_run": 46172063168,
+  "original_job": 141062470023,
+  "original_conclusion": "failure",
+  "artifact": {
+    "artifact_id": 15276724357,
+    "sha256": "63187fb9d47b92316e5c38d43a622c16541bf8596c7e57e41a7688b083a50809",
+    "size_in_bytes": 168264
+  },
+  "read_only_capture": {
+    "head": "1191e671eca4f7c15965ca3ff0cc5ca3da09b439",
+    "run": 46181093603,
+    "job": 141090570884,
+    "conclusion": "success",
+    "raw": "7ab1adabc996a80d100776e21e17f7a4d8e7da74"
+  },
+  "report_blob": "135da79c1abd95b1f2a717a83cc479dee206c121",
+  "report_sha256": "f02a83e2b79b3f7c8dfa06a603e7b647d713f662c6960fca73e2e08706bf0442",
+  "actual": {
+    "body_bytes": 2147483648,
+    "original_bytes": 2147503730,
+    "extra_fixture_bytes": 20082,
+    "status": "PASS",
+    "checks": [
+      "real source above 128 MiB",
+      "real journal and catalog above 512 MiB",
+      "owned running-child cancellation",
+      "retained input after external source deletion",
+      "pending v4 / complete v6 restore",
+      "fresh isolated resume",
+      "late reader and source anchor",
+      "independent exact TXT quotation",
+      "reopened restored reader"
+    ],
+    "actual_fragments": 42771,
+    "database_bytes": 4345384960,
+    "journal_bytes": 4322529280,
+    "readers": [
+      {
+        "number": 1,
+        "library": "resumed library",
+        "status": "PASS",
+        "seconds": 2.2659999999999627,
+        "timeout": 60,
+        "query_seconds": 0.07899999999995089,
+        "rows": 42771,
+        "first": 1,
+        "last": 42771,
+        "parameters": [
+          "67d492f70ebda5115bf1bb3decfdd230c70a7801c99dab5569b204e20ceb7ee0",
+          65537
+        ],
+        "query_plan": [
+          [
+            6,
+            0,
+            0,
+            "SEARCH page USING COVERING INDEX page_descriptor (revision=?)"
+          ]
+        ],
+        "opcodes": [
+          "Init",
+          "Noop",
+          "Variable",
+          "MustBeInt",
+          "IfNot",
+          "OpenRead",
+          "Variable",
+          "IsNull",
+          "Affinity",
+          "SeekGE",
+          "IdxGT",
+          "Column",
+          "Column",
+          "Column",
+          "Column",
+          "Column",
+          "ResultRow",
+          "DecrJumpZero",
+          "Next",
+          "Halt",
+          "Transaction",
+          "Goto"
+        ]
+      },
+      {
+        "number": 2,
+        "library": "resumed library",
+        "status": "PASS",
+        "seconds": 2.2970000000000255,
+        "timeout": 60,
+        "query_seconds": 0.07800000000008822,
+        "rows": 42771,
+        "first": 1,
+        "last": 42771,
+        "parameters": [
+          "67d492f70ebda5115bf1bb3decfdd230c70a7801c99dab5569b204e20ceb7ee0",
+          65537
+        ],
+        "query_plan": [
+          [
+            6,
+            0,
+            0,
+            "SEARCH page USING COVERING INDEX page_descriptor (revision=?)"
+          ]
+        ],
+        "opcodes": [
+          "Init",
+          "Noop",
+          "Variable",
+          "MustBeInt",
+          "IfNot",
+          "OpenRead",
+          "Variable",
+          "IsNull",
+          "Affinity",
+          "SeekGE",
+          "IdxGT",
+          "Column",
+          "Column",
+          "Column",
+          "Column",
+          "Column",
+          "ResultRow",
+          "DecrJumpZero",
+          "Next",
+          "Halt",
+          "Transaction",
+          "Goto"
+        ]
+      },
+      {
+        "number": 3,
+        "library": "resumed library",
+        "status": "PASS",
+        "seconds": 2.2340000000000373,
+        "timeout": 60,
+        "query_seconds": 0.047000000000025466,
+        "rows": 42771,
+        "first": 1,
+        "last": 42771,
+        "parameters": [
+          "67d492f70ebda5115bf1bb3decfdd230c70a7801c99dab5569b204e20ceb7ee0",
+          65537
+        ],
+        "query_plan": [
+          [
+            6,
+            0,
+            0,
+            "SEARCH page USING COVERING INDEX page_descriptor (revision=?)"
+          ]
+        ],
+        "opcodes": [
+          "Init",
+          "Noop",
+          "Variable",
+          "MustBeInt",
+          "IfNot",
+          "OpenRead",
+          "Variable",
+          "IsNull",
+          "Affinity",
+          "SeekGE",
+          "IdxGT",
+          "Column",
+          "Column",
+          "Column",
+          "Column",
+          "Column",
+          "ResultRow",
+          "DecrJumpZero",
+          "Next",
+          "Halt",
+          "Transaction",
+          "Goto"
+        ]
+      },
+      {
+        "number": 4,
+        "library": "final library",
+        "status": "PASS",
+        "seconds": 2.4529999999999745,
+        "timeout": 60,
+        "query_seconds": 0.3289999999999509,
+        "rows": 42771,
+        "first": 1,
+        "last": 42771,
+        "parameters": [
+          "67d492f70ebda5115bf1bb3decfdd230c70a7801c99dab5569b204e20ceb7ee0",
+          65537
+        ],
+        "query_plan": [
+          [
+            6,
+            0,
+            0,
+            "SEARCH page USING COVERING INDEX page_descriptor (revision=?)"
+          ]
+        ],
+        "opcodes": [
+          "Init",
+          "Noop",
+          "Variable",
+          "MustBeInt",
+          "IfNot",
+          "OpenRead",
+          "Variable",
+          "IsNull",
+          "Affinity",
+          "SeekGE",
+          "IdxGT",
+          "Column",
+          "Column",
+          "Column",
+          "Column",
+          "Column",
+          "ResultRow",
+          "DecrJumpZero",
+          "Next",
+          "Halt",
+          "Transaction",
+          "Goto"
+        ]
+      }
+    ],
+    "cleanup": [
+      {
+        "close_search": true,
+        "library_name": "resumed library"
+      },
+      {
+        "close_search": true,
+        "library_name": "final library"
+      }
+    ],
+    "diagnostic_failures": [],
+    "pdf": "NOT_RUN"
+  },
+  "corrected_wrapper": {
+    "sha": "60dfa6db27645058319f60b00e9b3adbb946f967",
+    "source_review": "a7c42ea4e73d7f26613868de5ed732d7a0c4a9c9",
+    "corroboration": "Actual report independently confirms the strict expected whole original size 2147503730 = 2147483648 body + 34 header + 20002 short fields + 46 tail bytes. No tolerance, timeout or source oracle is changed."
+  },
+  "scope": "Only this exact Windows TXT scenario and its observed four full-original-hash readers. Original wrapper job remains FAILURE; the source-only wrapper correction is not an actual rerun. No PASS transfer to newer shared heads, PDF, cold-cache performance or 4GiB."
+}

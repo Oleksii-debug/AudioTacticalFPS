@@ -1,0 +1,1368 @@
+{
+  "actual_reading_desk_timeout_seconds": 60,
+  "actual_txt_result": {
+    "actual_fragments": 42771,
+    "backup_sha256": "3a940cdcfb29d1c4737a7ddf5170987b8597bb599e1061ceaef4de2319f8b26f",
+    "checks": [
+      "real source above 128 MiB",
+      "real journal and catalog above 512 MiB",
+      "owned running-child cancellation",
+      "retained input after external source deletion",
+      "pending v4 / complete v6 restore",
+      "fresh isolated resume",
+      "late reader and source anchor",
+      "independent exact TXT quotation",
+      "reopened restored reader"
+    ],
+    "complete_backup_seconds": 396.8900000000001,
+    "complete_restore_seconds": 297.297,
+    "complete_verify_seconds": 314.5150000000001,
+    "database_bytes": 4345384960,
+    "final_ordinal": 42771,
+    "fixture_seconds": 6.7029999999999745,
+    "journal_bytes": 4322529280,
+    "original_bytes": 2147503730,
+    "original_sha256": "8436120da78135f5fcca354a3d2eb6279b17ebd047dea76a1fb8f3b0c8d2360c",
+    "owned_cancel_seconds": 48.85999999999996,
+    "owned_resume_seconds": 209.04600000000005,
+    "pending_backup_seconds": 35.75,
+    "pending_restore_seconds": 40.21900000000005,
+    "pending_verify_seconds": 28.734000000000037,
+    "resource_policy": {
+      "cpu_slots": 3,
+      "disk_bytes": 27917528408,
+      "gpu_devices": [],
+      "max_leases": 64,
+      "memory_bytes": 4294967296,
+      "min_free_disk_bytes": 268435456
+    },
+    "scale_claim": "Only these measured bytes/fragments and this runtime; the 4 GiB code cap is not a measured claim.",
+    "status": "PASS"
+  },
+  "diagnostic_failures": [],
+  "installed_package": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\__init__.py",
+  "observer_sha256": "9bf6e1f950cf8ff87a7669ebe86b540abc0fb66de646cb0e8fea1e2cc2e108c8",
+  "pdf": "NOT_RUN",
+  "process_io_scope": "this diagnostic Python process only",
+  "progress_scope": "existing native progress callback counts; not exact VM-step totals",
+  "readers": [
+    {
+      "elapsed_seconds": 2.2659999999999627,
+      "library_name": "resumed library",
+      "native_plan": {
+        "auto_vacuum": 0,
+        "cache_size": -2000,
+        "opcodes": [
+          [
+            0,
+            "Init",
+            0,
+            20,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            1,
+            "Noop",
+            1,
+            7,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            2,
+            "Variable",
+            2,
+            1,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            3,
+            "MustBeInt",
+            1,
+            0,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            4,
+            "IfNot",
+            1,
+            19,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            5,
+            "OpenRead",
+            2,
+            65,
+            0,
+            "k(7,,,,,,,)",
+            2,
+            null
+          ],
+          [
+            6,
+            "Variable",
+            1,
+            2,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            7,
+            "IsNull",
+            2,
+            19,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            8,
+            "Affinity",
+            2,
+            1,
+            0,
+            "B",
+            0,
+            null
+          ],
+          [
+            9,
+            "SeekGE",
+            2,
+            19,
+            2,
+            "1",
+            0,
+            null
+          ],
+          [
+            10,
+            "IdxGT",
+            2,
+            19,
+            2,
+            "1",
+            0,
+            null
+          ],
+          [
+            11,
+            "Column",
+            2,
+            1,
+            3,
+            null,
+            0,
+            null
+          ],
+          [
+            12,
+            "Column",
+            2,
+            2,
+            4,
+            null,
+            0,
+            null
+          ],
+          [
+            13,
+            "Column",
+            2,
+            3,
+            5,
+            null,
+            0,
+            null
+          ],
+          [
+            14,
+            "Column",
+            2,
+            4,
+            6,
+            null,
+            0,
+            null
+          ],
+          [
+            15,
+            "Column",
+            2,
+            5,
+            7,
+            null,
+            0,
+            null
+          ],
+          [
+            16,
+            "ResultRow",
+            3,
+            5,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            17,
+            "DecrJumpZero",
+            1,
+            19,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            18,
+            "Next",
+            2,
+            10,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            19,
+            "Halt",
+            0,
+            0,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            20,
+            "Transaction",
+            0,
+            0,
+            1,
+            "0",
+            1,
+            null
+          ],
+          [
+            21,
+            "Goto",
+            0,
+            1,
+            0,
+            null,
+            0,
+            null
+          ]
+        ],
+        "page_count": 1060885,
+        "page_size": 4096,
+        "query_plan": [
+          [
+            6,
+            0,
+            0,
+            "SEARCH page USING COVERING INDEX page_descriptor (revision=?)"
+          ]
+        ],
+        "sqlite_version": "3.45.1",
+        "without_digest_plan": [
+          [
+            6,
+            0,
+            0,
+            "SEARCH page USING COVERING INDEX page_descriptor (revision=?)"
+          ]
+        ]
+      },
+      "number": 1,
+      "process_io": {
+        "counters": {
+          "other_bytes": 13344,
+          "other_operations": 454,
+          "read_bytes": 2154720982,
+          "read_operations": 3813,
+          "write_bytes": 498,
+          "write_operations": 1
+        },
+        "status": "PASS"
+      },
+      "progress_callbacks": 385,
+      "progress_quantum": 1000,
+      "query": {
+        "elapsed_seconds": 0.07899999999995089,
+        "first_ordinal": 1,
+        "last_ordinal": 42771,
+        "parameters": [
+          "67d492f70ebda5115bf1bb3decfdd230c70a7801c99dab5569b204e20ceb7ee0",
+          65537
+        ],
+        "process_io": {
+          "counters": {
+            "other_bytes": 0,
+            "other_operations": 0,
+            "read_bytes": 7094272,
+            "read_operations": 1732,
+            "write_bytes": 0,
+            "write_operations": 0
+          },
+          "status": "PASS"
+        },
+        "progress_callbacks": 384,
+        "progress_quantum": 1000,
+        "rows": 42771,
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "timeout": 60
+    },
+    {
+      "elapsed_seconds": 2.2970000000000255,
+      "library_name": "resumed library",
+      "native_plan": {
+        "auto_vacuum": 0,
+        "cache_size": -2000,
+        "opcodes": [
+          [
+            0,
+            "Init",
+            0,
+            20,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            1,
+            "Noop",
+            1,
+            7,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            2,
+            "Variable",
+            2,
+            1,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            3,
+            "MustBeInt",
+            1,
+            0,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            4,
+            "IfNot",
+            1,
+            19,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            5,
+            "OpenRead",
+            2,
+            65,
+            0,
+            "k(7,,,,,,,)",
+            2,
+            null
+          ],
+          [
+            6,
+            "Variable",
+            1,
+            2,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            7,
+            "IsNull",
+            2,
+            19,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            8,
+            "Affinity",
+            2,
+            1,
+            0,
+            "B",
+            0,
+            null
+          ],
+          [
+            9,
+            "SeekGE",
+            2,
+            19,
+            2,
+            "1",
+            0,
+            null
+          ],
+          [
+            10,
+            "IdxGT",
+            2,
+            19,
+            2,
+            "1",
+            0,
+            null
+          ],
+          [
+            11,
+            "Column",
+            2,
+            1,
+            3,
+            null,
+            0,
+            null
+          ],
+          [
+            12,
+            "Column",
+            2,
+            2,
+            4,
+            null,
+            0,
+            null
+          ],
+          [
+            13,
+            "Column",
+            2,
+            3,
+            5,
+            null,
+            0,
+            null
+          ],
+          [
+            14,
+            "Column",
+            2,
+            4,
+            6,
+            null,
+            0,
+            null
+          ],
+          [
+            15,
+            "Column",
+            2,
+            5,
+            7,
+            null,
+            0,
+            null
+          ],
+          [
+            16,
+            "ResultRow",
+            3,
+            5,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            17,
+            "DecrJumpZero",
+            1,
+            19,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            18,
+            "Next",
+            2,
+            10,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            19,
+            "Halt",
+            0,
+            0,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            20,
+            "Transaction",
+            0,
+            0,
+            1,
+            "0",
+            1,
+            null
+          ],
+          [
+            21,
+            "Goto",
+            0,
+            1,
+            0,
+            null,
+            0,
+            null
+          ]
+        ],
+        "page_count": 1060885,
+        "page_size": 4096,
+        "query_plan": [
+          [
+            6,
+            0,
+            0,
+            "SEARCH page USING COVERING INDEX page_descriptor (revision=?)"
+          ]
+        ],
+        "sqlite_version": "3.45.1",
+        "without_digest_plan": [
+          [
+            6,
+            0,
+            0,
+            "SEARCH page USING COVERING INDEX page_descriptor (revision=?)"
+          ]
+        ]
+      },
+      "number": 2,
+      "process_io": {
+        "counters": {
+          "other_bytes": 13344,
+          "other_operations": 454,
+          "read_bytes": 2154720982,
+          "read_operations": 3813,
+          "write_bytes": 498,
+          "write_operations": 1
+        },
+        "status": "PASS"
+      },
+      "progress_callbacks": 385,
+      "progress_quantum": 1000,
+      "query": {
+        "elapsed_seconds": 0.07800000000008822,
+        "first_ordinal": 1,
+        "last_ordinal": 42771,
+        "parameters": [
+          "67d492f70ebda5115bf1bb3decfdd230c70a7801c99dab5569b204e20ceb7ee0",
+          65537
+        ],
+        "process_io": {
+          "counters": {
+            "other_bytes": 0,
+            "other_operations": 0,
+            "read_bytes": 7094272,
+            "read_operations": 1732,
+            "write_bytes": 0,
+            "write_operations": 0
+          },
+          "status": "PASS"
+        },
+        "progress_callbacks": 384,
+        "progress_quantum": 1000,
+        "rows": 42771,
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "timeout": 60.0
+    },
+    {
+      "elapsed_seconds": 2.2340000000000373,
+      "library_name": "resumed library",
+      "native_plan": {
+        "auto_vacuum": 0,
+        "cache_size": -2000,
+        "opcodes": [
+          [
+            0,
+            "Init",
+            0,
+            20,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            1,
+            "Noop",
+            1,
+            7,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            2,
+            "Variable",
+            2,
+            1,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            3,
+            "MustBeInt",
+            1,
+            0,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            4,
+            "IfNot",
+            1,
+            19,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            5,
+            "OpenRead",
+            2,
+            65,
+            0,
+            "k(7,,,,,,,)",
+            2,
+            null
+          ],
+          [
+            6,
+            "Variable",
+            1,
+            2,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            7,
+            "IsNull",
+            2,
+            19,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            8,
+            "Affinity",
+            2,
+            1,
+            0,
+            "B",
+            0,
+            null
+          ],
+          [
+            9,
+            "SeekGE",
+            2,
+            19,
+            2,
+            "1",
+            0,
+            null
+          ],
+          [
+            10,
+            "IdxGT",
+            2,
+            19,
+            2,
+            "1",
+            0,
+            null
+          ],
+          [
+            11,
+            "Column",
+            2,
+            1,
+            3,
+            null,
+            0,
+            null
+          ],
+          [
+            12,
+            "Column",
+            2,
+            2,
+            4,
+            null,
+            0,
+            null
+          ],
+          [
+            13,
+            "Column",
+            2,
+            3,
+            5,
+            null,
+            0,
+            null
+          ],
+          [
+            14,
+            "Column",
+            2,
+            4,
+            6,
+            null,
+            0,
+            null
+          ],
+          [
+            15,
+            "Column",
+            2,
+            5,
+            7,
+            null,
+            0,
+            null
+          ],
+          [
+            16,
+            "ResultRow",
+            3,
+            5,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            17,
+            "DecrJumpZero",
+            1,
+            19,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            18,
+            "Next",
+            2,
+            10,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            19,
+            "Halt",
+            0,
+            0,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            20,
+            "Transaction",
+            0,
+            0,
+            1,
+            "0",
+            1,
+            null
+          ],
+          [
+            21,
+            "Goto",
+            0,
+            1,
+            0,
+            null,
+            0,
+            null
+          ]
+        ],
+        "page_count": 1060885,
+        "page_size": 4096,
+        "query_plan": [
+          [
+            6,
+            0,
+            0,
+            "SEARCH page USING COVERING INDEX page_descriptor (revision=?)"
+          ]
+        ],
+        "sqlite_version": "3.45.1",
+        "without_digest_plan": [
+          [
+            6,
+            0,
+            0,
+            "SEARCH page USING COVERING INDEX page_descriptor (revision=?)"
+          ]
+        ]
+      },
+      "number": 3,
+      "process_io": {
+        "counters": {
+          "other_bytes": 13344,
+          "other_operations": 454,
+          "read_bytes": 2154720982,
+          "read_operations": 3813,
+          "write_bytes": 499,
+          "write_operations": 1
+        },
+        "status": "PASS"
+      },
+      "progress_callbacks": 385,
+      "progress_quantum": 1000,
+      "query": {
+        "elapsed_seconds": 0.047000000000025466,
+        "first_ordinal": 1,
+        "last_ordinal": 42771,
+        "parameters": [
+          "67d492f70ebda5115bf1bb3decfdd230c70a7801c99dab5569b204e20ceb7ee0",
+          65537
+        ],
+        "process_io": {
+          "counters": {
+            "other_bytes": 0,
+            "other_operations": 0,
+            "read_bytes": 7094272,
+            "read_operations": 1732,
+            "write_bytes": 0,
+            "write_operations": 0
+          },
+          "status": "PASS"
+        },
+        "progress_callbacks": 384,
+        "progress_quantum": 1000,
+        "rows": 42771,
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "timeout": 60.0
+    },
+    {
+      "elapsed_seconds": 2.4529999999999745,
+      "library_name": "final library",
+      "native_plan": {
+        "auto_vacuum": 0,
+        "cache_size": -2000,
+        "opcodes": [
+          [
+            0,
+            "Init",
+            0,
+            20,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            1,
+            "Noop",
+            1,
+            7,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            2,
+            "Variable",
+            2,
+            1,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            3,
+            "MustBeInt",
+            1,
+            0,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            4,
+            "IfNot",
+            1,
+            19,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            5,
+            "OpenRead",
+            2,
+            65,
+            0,
+            "k(7,,,,,,,)",
+            2,
+            null
+          ],
+          [
+            6,
+            "Variable",
+            1,
+            2,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            7,
+            "IsNull",
+            2,
+            19,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            8,
+            "Affinity",
+            2,
+            1,
+            0,
+            "B",
+            0,
+            null
+          ],
+          [
+            9,
+            "SeekGE",
+            2,
+            19,
+            2,
+            "1",
+            0,
+            null
+          ],
+          [
+            10,
+            "IdxGT",
+            2,
+            19,
+            2,
+            "1",
+            0,
+            null
+          ],
+          [
+            11,
+            "Column",
+            2,
+            1,
+            3,
+            null,
+            0,
+            null
+          ],
+          [
+            12,
+            "Column",
+            2,
+            2,
+            4,
+            null,
+            0,
+            null
+          ],
+          [
+            13,
+            "Column",
+            2,
+            3,
+            5,
+            null,
+            0,
+            null
+          ],
+          [
+            14,
+            "Column",
+            2,
+            4,
+            6,
+            null,
+            0,
+            null
+          ],
+          [
+            15,
+            "Column",
+            2,
+            5,
+            7,
+            null,
+            0,
+            null
+          ],
+          [
+            16,
+            "ResultRow",
+            3,
+            5,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            17,
+            "DecrJumpZero",
+            1,
+            19,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            18,
+            "Next",
+            2,
+            10,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            19,
+            "Halt",
+            0,
+            0,
+            0,
+            null,
+            0,
+            null
+          ],
+          [
+            20,
+            "Transaction",
+            0,
+            0,
+            1,
+            "0",
+            1,
+            null
+          ],
+          [
+            21,
+            "Goto",
+            0,
+            1,
+            0,
+            null,
+            0,
+            null
+          ]
+        ],
+        "page_count": 1060885,
+        "page_size": 4096,
+        "query_plan": [
+          [
+            6,
+            0,
+            0,
+            "SEARCH page USING COVERING INDEX page_descriptor (revision=?)"
+          ]
+        ],
+        "sqlite_version": "3.45.1",
+        "without_digest_plan": [
+          [
+            6,
+            0,
+            0,
+            "SEARCH page USING COVERING INDEX page_descriptor (revision=?)"
+          ]
+        ]
+      },
+      "number": 4,
+      "process_io": {
+        "counters": {
+          "other_bytes": 13296,
+          "other_operations": 454,
+          "read_bytes": 2154720982,
+          "read_operations": 3813,
+          "write_bytes": 497,
+          "write_operations": 1
+        },
+        "status": "PASS"
+      },
+      "progress_callbacks": 385,
+      "progress_quantum": 1000,
+      "query": {
+        "elapsed_seconds": 0.3289999999999509,
+        "first_ordinal": 1,
+        "last_ordinal": 42771,
+        "parameters": [
+          "67d492f70ebda5115bf1bb3decfdd230c70a7801c99dab5569b204e20ceb7ee0",
+          65537
+        ],
+        "process_io": {
+          "counters": {
+            "other_bytes": 0,
+            "other_operations": 0,
+            "read_bytes": 7094272,
+            "read_operations": 1732,
+            "write_bytes": 0,
+            "write_operations": 0
+          },
+          "status": "PASS"
+        },
+        "progress_callbacks": 384,
+        "progress_quantum": 1000,
+        "rows": 42771,
+        "status": "PASS"
+      },
+      "status": "PASS",
+      "timeout": 60
+    }
+  ],
+  "retained_search_cleanup": [
+    {
+      "close_search": true,
+      "library_name": "resumed library"
+    },
+    {
+      "close_search": true,
+      "library_name": "final library"
+    }
+  ],
+  "scenario_sha256": "b8d19875beb1033c34f8b0657f4674064e7d2bf7620418f8ff0134feaaf38978",
+  "schema": "carr-reading-desk-sql-diagnostic/1",
+  "source_bytes": 2147483648,
+  "stages": [
+    {
+      "elapsed_seconds": 6.7029999999999745,
+      "name": "fixture",
+      "process_io": {
+        "counters": {
+          "other_bytes": 156,
+          "other_operations": 6,
+          "read_bytes": 0,
+          "read_operations": 0,
+          "write_bytes": 2147503818,
+          "write_operations": 2051
+        },
+        "status": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "elapsed_seconds": 48.85999999999996,
+      "name": "owned_cancel",
+      "process_io": {
+        "counters": {
+          "other_bytes": 1100988,
+          "other_operations": 36299,
+          "read_bytes": 4985654,
+          "read_operations": 2272,
+          "write_bytes": 5714,
+          "write_operations": 9
+        },
+        "status": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "elapsed_seconds": 35.75,
+      "name": "pending_backup",
+      "process_io": {
+        "counters": {
+          "other_bytes": 1991394,
+          "other_operations": 65544,
+          "read_bytes": 8591380140,
+          "read_operations": 69913,
+          "write_bytes": 2147807105,
+          "write_operations": 2130
+        },
+        "status": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "elapsed_seconds": 28.734000000000037,
+      "name": "pending_verify",
+      "process_io": {
+        "counters": {
+          "other_bytes": 342588,
+          "other_operations": 11198,
+          "read_bytes": 6443184018,
+          "read_operations": 67714,
+          "write_bytes": 299103,
+          "write_operations": 3
+        },
+        "status": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "elapsed_seconds": 40.21900000000005,
+      "name": "pending_restore",
+      "process_io": {
+        "counters": {
+          "other_bytes": 429986,
+          "other_operations": 13586,
+          "read_bytes": 8590720644,
+          "read_operations": 69776,
+          "write_bytes": 4295342027,
+          "write_operations": 4106
+        },
+        "status": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "elapsed_seconds": 209.04600000000005,
+      "name": "owned_resume",
+      "process_io": {
+        "counters": {
+          "other_bytes": 1904158,
+          "other_operations": 44173,
+          "read_bytes": 361724,
+          "read_operations": 123,
+          "write_bytes": 6855,
+          "write_operations": 7
+        },
+        "status": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "elapsed_seconds": 396.8900000000001,
+      "name": "complete_backup",
+      "process_io": {
+        "counters": {
+          "other_bytes": 2059360,
+          "other_operations": 76262,
+          "read_bytes": 89642563156,
+          "read_operations": 15691628,
+          "write_bytes": 12965041573,
+          "write_operations": 2120816
+        },
+        "status": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "elapsed_seconds": 314.5150000000001,
+      "name": "complete_verify",
+      "process_io": {
+        "counters": {
+          "other_bytes": 357002,
+          "other_operations": 11660,
+          "read_bytes": 56889548913,
+          "read_operations": 9776306,
+          "write_bytes": 8670036064,
+          "write_operations": 8787
+        },
+        "status": "PASS"
+      },
+      "status": "PASS"
+    },
+    {
+      "elapsed_seconds": 297.297,
+      "name": "complete_restore",
+      "process_io": {
+        "counters": {
+          "other_bytes": 514762,
+          "other_operations": 16424,
+          "read_bytes": 72057002315,
+          "read_operations": 9816916,
+          "write_bytes": 17287576342,
+          "write_operations": 17012
+        },
+        "status": "PASS"
+      },
+      "status": "PASS"
+    }
+  ],
+  "status": "PASS",
+  "txt_mib": 2048,
+  "worker_timeout_seconds": 7200
+}

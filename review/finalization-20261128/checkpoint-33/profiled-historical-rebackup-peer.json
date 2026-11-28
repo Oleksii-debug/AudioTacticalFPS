@@ -1,0 +1,21 @@
+{
+  "schema": "carr-reader-peer-source-review/1",
+  "status": "SOURCE_APPROVED",
+  "reviewer": "reader_review",
+  "reviewed_at": "2026-11-28 21:29:41 UTC",
+  "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+  "preimage": "78ee07c4954f74cd824506fcf663bcb87c787642",
+  "blob": "2c4ea7f43208eb41760551b787e7c59e46c50c8d",
+  "bindings": {
+    "library_backup": "df4999eae321ffd226f7f9a9ded01cc736042157",
+    "backup_capacity": "07c1eb9ee435ef0489f997711251d02eb476c79f"
+  },
+  "scope": "Finite explicit caller-profile correction in final rebackup fixture",
+  "findings": [
+    "Full mechanical diff adds only the exact LARGE_SOURCE_PROFILE import, selects it solely for the v4 historical case that genuinely reviewed/adopted/resumed an OriginalTextProfile request, and asserts the exact resulting manifest version/profile.",
+    "The v3 case passes capacity_profile=None and retains its original ordinary v5 assertion. Current create_backup emits v6 precisely for a selected named capacity; manifest_capacity validates this exact profile.",
+    "All preceding archive/hash/inert-restore/no-old-authority/genuine Prepare and Run assertions, the exact final re-restored historical byte equality and all other test functions remain unchanged.",
+    "No production, timeout, selector or owner change. The sixteen authored cases retain their original boundaries."
+  ],
+  "runtime": "NOT_RUN by this source review; actual predecessor failure remains separate evidence."
+}

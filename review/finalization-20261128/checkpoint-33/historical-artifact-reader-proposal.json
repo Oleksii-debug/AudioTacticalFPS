@@ -1,0 +1,65 @@
+{
+  "schema": "carr-bounded-evidence-reader-proposal/1",
+  "status": "SOURCE_REVIEW_PENDING",
+  "parent": "44aeb930cfd912a1834e6b2b1f266cd90e392675",
+  "branch": "carr/historical-contract-artifacts-review-20261128",
+  "paths": [
+    {
+      "path": ".github/diagnostics/harvest_historical_contract_artifacts.py",
+      "sha": "f9f0a82943b287020769498d20b66c5f17feab4a",
+      "preimage": null,
+      "donor": "0ffb3389491675ba46413551ee3b86d50abf1ee1"
+    },
+    {
+      "path": ".github/workflows/carr-historical-contract-artifacts-review.yml",
+      "sha": "de56b060e06d8ce8d879ee62d4bf7e6a18a2b73e",
+      "preimage": null,
+      "donor": "1dd549186c22117b083ac047df43d87291954e8a"
+    },
+    {
+      "path": ".github/diagnostics/historical_contract_artifacts.json",
+      "sha": "81042cb7cc9cda27dd3fc700f757fdf77340cbf2",
+      "preimage": null,
+      "donor": null
+    }
+  ],
+  "frozen_jobs": [
+    {
+      "profile": "bytes",
+      "job": 141083468719,
+      "artifact": 15279559790
+    },
+    {
+      "profile": "bytes",
+      "job": 141083468927,
+      "artifact": 15281140452
+    },
+    {
+      "profile": "v6",
+      "job": 141060750742,
+      "artifact": 15278214524
+    },
+    {
+      "profile": "v6",
+      "job": 141060750489,
+      "artifact": 15278397326
+    }
+  ],
+  "bounds": {
+    "per_archive_compressed": 4194304,
+    "per_archive_expanded": 16777216,
+    "per_member": 4194304,
+    "per_archive_entries": 256,
+    "json": 2097152,
+    "selected_bytes_per_archive": 8388608,
+    "stdout_total": 262144,
+    "stdout_per_artifact": 61440,
+    "owned_seconds": 360,
+    "step_minutes": 8,
+    "job_minutes": 10
+  },
+  "preserved": "Every function from require through output, including NoRedirect, API request/download/token stripping, ZIP validation and local/Git proof primitives is byte-identical to 0ffb. Fixed selection and report/proof interpretation are new.",
+  "interpretation": "Read-only diagnostics. All four original jobs remain FAILURE; no tests, product imports, archive extraction or corpus replay. Only diagnostic excerpts may be explicitly truncated; observed suite counts and proof comparisons remain exact.",
+  "proofs": "Each original run/head/job/name/conclusion, artifact name/size/SHA, original workflow blob and embedded check.py Git blob are bound. Actual per-mode before/after proof JSON is compared and failures/missing proof remain explicit. Reader, selection, expected head and direct parent checked before/after.",
+  "permission": "contents:read and actions:read only; unchanged approved workflow pins. Source review before fresh isolated branch publication."
+}

@@ -1,0 +1,187 @@
+{
+  "schema": "carr-completed-predecessor-evidence/1",
+  "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+  "runs": {
+    "integrated": 46180185790,
+    "sync": 46180185789
+  },
+  "jobs": [
+    {
+      "job": 141087761875,
+      "raw_blob": "587b745f9585eb57464bcf48b0c093c31e0144d0",
+      "raw_chars": 1374846,
+      "source_head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "conclusion": "failure",
+      "observed_pytest_totals": {
+        "passed": 4034,
+        "failed": 45,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 181,
+        "subtests": 26
+      },
+      "artifact": {
+        "id": 15280065614,
+        "bytes": 111594,
+        "sha256": "229122f7865b2015093bbfaeafc010fae8669cd017c47539d474a4edf539df3f"
+      },
+      "failure_tests": [
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_authenticated_archive_cannot_forge_the_source_receipt_binding - AssertionError: Regex pattern did not match.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[ordinary-large] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[too-large-source] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[too-large-total] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[empty-json] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[unknown-asr] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[too-deep] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--cache.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--receipt.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--txt-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-cache.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-receipt.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-txt-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-cache.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-receipt.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-txt-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-cache.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-receipt.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-txt-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_recomputed_outer_manifest_cannot_override_optional_historical_cache_exclusion[worker] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_recomputed_outer_manifest_cannot_override_optional_historical_cache_exclusion[worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[resumable-pending-common] - ValueError: Large-source journals need the explicit backup capacity profile.",
+        "FAILED tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[resumable-pending-legacy-v5] - ValueError: Large-source journals need the explicit backup capacity profile.",
+        "FAILED tests/ingest/test_publication_config_compatibility.py::test_legacy_pending_and_published_receipts_survive_restore_without_old_attempt_authority - assert 6 == 5"
+      ]
+    },
+    {
+      "job": 141087762082,
+      "raw_blob": "90420b66b3ca60d232dca0ca5ac0c95c67b2eb4f",
+      "raw_chars": 366522,
+      "source_head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "conclusion": "failure",
+      "observed_pytest_totals": {
+        "passed": 368,
+        "failed": 42,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 8,
+        "subtests": 0
+      },
+      "artifact": {
+        "id": 15280425686,
+        "bytes": 17320,
+        "sha256": "b41e868f79a60664aa35a287a33f33304ea33d1adbe52c86f9d778f0c9c132b9"
+      },
+      "failure_tests": [
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_authenticated_archive_cannot_forge_the_source_receipt_binding - AssertionError: Regex pattern did not match.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[ordinary-large] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[too-large-source] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[too-large-total] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[empty-json] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[unknown-asr] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_transcription_extension_does_not_raise_other_historical_limits[too-deep] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--cache.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--receipt.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--txt-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4--txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-cache.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-receipt.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-txt-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-33/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-cache.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-receipt.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-txt-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-cache.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-cache.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-receipt.json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-receipt.json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-json-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-json-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-txt-worker] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope[state-v4-verified-v1/33/-txt-worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Invalid pending import backup manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_recomputed_outer_manifest_cannot_override_optional_historical_cache_exclusion[worker] - ValueError: Unsupported historical state manifest.",
+        "FAILED tests/storage/test_legacy_transcription_recovery.py::test_recomputed_outer_manifest_cannot_override_optional_historical_cache_exclusion[worker-history/11111111111111111111111111111111-22222222222222222222222222222222] - ValueError: Unsupported historical state manifest."
+      ]
+    },
+    {
+      "job": 141087761913,
+      "raw_blob": "7872da5762fd85f4f1898545668027b7e56e049a",
+      "raw_chars": 149187,
+      "source_head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "conclusion": "failure",
+      "observed_pytest_totals": {
+        "passed": 637,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "suites": 15,
+        "subtests": 0
+      },
+      "artifact": {
+        "id": 15280481996,
+        "bytes": 23594,
+        "sha256": "52272fdfa9f2eadac92c8f5b59cda332606e3be494c023f9bb6a8731067e0de3"
+      },
+      "failure_tests": [],
+      "native_failure": "Actual installed incremental native first snapshot command timed out at its unchanged60-second deadline, after all earlier common and encrypted native checks passed. Cause requires current harness/owner review."
+    }
+  ],
+  "diagnosis": {
+    "integrated_linux": "4034 passed and45 failed across181 portable suites. All failures belong to42 historical transcription fixture cases,2 canonical common pending-backup profile cases and1 expected schema version case.",
+    "integrated_windows": "368 passed and42 failed across8 executed suites; the supervised source gate stopped at the historical transcription fixture. Remaining dependent integrated stages were not executed.",
+    "existing_corrections": [
+      {
+        "path": "carr-library/tests/storage/test_legacy_transcription_recovery.py",
+        "current_sha": "1955078040b7bcd66a254915485fe33e4c2cfda6",
+        "selected_before_shared_head": true
+      },
+      {
+        "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+        "current_sha": "ae79f7931bd05204c94b36cc6dd212f4129d2177",
+        "selected_before_shared_head": true
+      },
+      {
+        "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+        "current_sha": "011cfee96c9c3ff149fd2dfbff5926a0329a1afa",
+        "selected_before_shared_head": true
+      }
+    ],
+    "sync": "233 source plus233 installed cases in seven suites each passed. The separate strict installed proof passed171cases. The genuine encrypted snapshot native scenario passed44checks. The following independent incremental native first snapshot command timed out; the whole job remains failed.",
+    "incremental_current_review": "reader_review owns finite source/harness investigation of script608ee and current UI22b/service0f28; no runtime cause inferred yet."
+  },
+  "qualification": "These are exact completed predecessor failures with verbatim raw-log readback. They do not qualify or fail a later shared head by inference. Existing fixture fixes and any newly justified native correction need actual final execution."
+}

@@ -1,0 +1,25 @@
+{
+  "schema": "carr-reader-peer-source-review/1",
+  "status": "SOURCE_APPROVED",
+  "reviewer": "reader_review",
+  "reviewed_at": "2026-11-28 21:26:03 UTC",
+  "scope": "Only saved ci_check report interpretation, saved proof comparison and bounded diagnostic output; root owns full download/orchestration review",
+  "reader": "f9f0a82943b287020769498d20b66c5f17feab4a",
+  "selection": "81042cb7cc9cda27dd3fc700f757fdf77340cbf2",
+  "proposal": "1d5161d99440be96a83b0d1789648e14e90a6321",
+  "original_heads": [
+    "44aeb930cfd912a1834e6b2b1f266cd90e392675",
+    "3179108b58b6080e2dbaa700af143efae81f71ce"
+  ],
+  "findings": [
+    "Actual ci_check PASS/FAIL suite records, integer counts and final completion lines are preserved separately from diagnostic excerpts; missing/extra/duplicate suite coverage and uncounted records remain explicit.",
+    "The fixed bytes profile contains 34 suites plus one Linux POSIX suite; V6 contains 32. Source and installed reports are interpreted separately.",
+    "The saved original helper is Git-blob bound. Exact per-mode envelope/head/helper/selected-file inventory and before/after equality produce only an identity verdict; missing/invalid/different proof is explicit.",
+    "Full selected report hashes/sizes and complete capture remain in the new artifact. Only failure-case/excerpt/tail rows shrink with explicit omitted counts; exact suite counts, proof summaries and coverage cannot be discarded to meet the 60-KiB per-artifact/256-KiB aggregate stdout bound.",
+    "All four original jobs stay FAILURE, including when capture and identity succeed. No product imports, extraction, tests or replay are inferred."
+  ],
+  "limitations": [
+    "Original artifact contents have not been downloaded or decoded by this source review.",
+    "No current product/runtime qualification or correction of the original failed jobs is asserted."
+  ]
+}

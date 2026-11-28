@@ -1,0 +1,95 @@
+{
+  "schema": "carr-installed-gui-prebuild-failure/1",
+  "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+  "run_id": 46180185932,
+  "job_id": 141087764832,
+  "conclusion": "failure",
+  "completed_at": "2026-11-28T21:02:13Z",
+  "raw_blob": "7246f8bd322ad034ceff31bbf2a041c55a0851c1",
+  "raw_characters": 135433,
+  "actual_prebuild": {
+    "passed": 262,
+    "failed": 1,
+    "skipped": 0,
+    "suites": 8,
+    "additional_subtests": 21
+  },
+  "failure": "test_recovery_reopens_missing_app_gap_and_restores_original_wrapper: TypeError for unexpected check_graph on the test's intentional stopped-recovery lambda.",
+  "fixed_source": "4c571bfd40898ba5790bbcc15fa0fa380d4863c9",
+  "fixed_on_head": "6fc5a8eeb3b03b6d27057ad690b5d0a8759ac937",
+  "actual_gui": "NOT_RUN",
+  "installed_tests": "NOT_RUN",
+  "setup_build": "NOT_RUN",
+  "steps": [
+    {
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check out exact B source",
+      "conclusion": "success"
+    },
+    {
+      "name": "Check out the same caller source for private fixture A",
+      "conclusion": "success"
+    },
+    {
+      "name": "Set up native x64 build host",
+      "conclusion": "success"
+    },
+    {
+      "name": "Pin the host profile and record both actual source identities",
+      "conclusion": "success"
+    },
+    {
+      "name": "Derive and verify the private A source fixture",
+      "conclusion": "success"
+    },
+    {
+      "name": "Require source recovery, authority and publication regressions without skips",
+      "conclusion": "failure"
+    },
+    {
+      "name": "Acquire the existing pinned compilers and original Python/native runtime",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Build two exact source wheels, core bundles and actual standard setups",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Require the installed public maintenance entry and native owner contracts",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Require real installed Help download, native consent, ordinary exit and activation",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Preserve text evidence only",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Set up native x64 build host",
+      "conclusion": "skipped"
+    },
+    {
+      "name": "Post Check out the same caller source for private fixture A",
+      "conclusion": "success"
+    },
+    {
+      "name": "Post Check out exact B source",
+      "conclusion": "success"
+    },
+    {
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "artifact": {
+    "id": 15280772270,
+    "size": 12191,
+    "sha256": "e4074a9a418626ce62b028b9ceccc19bc0586143c78bb3408335d35e6a2b80d5"
+  },
+  "limits": "Failure remains exact old518; no native/keyboard failure or success is inferred."
+}

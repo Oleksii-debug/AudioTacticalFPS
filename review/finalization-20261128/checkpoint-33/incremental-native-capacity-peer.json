@@ -1,0 +1,93 @@
+{
+  "schema": "carr-source-review/1",
+  "status": "SOURCE_APPROVE",
+  "reviewer": "import_recovery_review",
+  "scope": "Finite native incremental-backup capacity-choice fixture adaptation.",
+  "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+  "before": "608ee143c243eb3d129b3980678df1cead6ae041",
+  "after": "1ad7896a50dcb3691bc91684df4875bc8eb4f0b4",
+  "exact_sources": {
+    "incremental_ui": "22b68b915db22f32ef821f646cf0c8f0777406af",
+    "capacity_ui": "fee1502c9cd4f2b61a5399db3eef4f4e0d679a13",
+    "capacity_policy": "07c1eb9ee435ef0489f997711251d02eb476c79f",
+    "main_consumer": "ce649967e6a4d35367774fca54a599de36107122",
+    "sync_consumer": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462"
+  },
+  "findings": [
+    "The actual current UI calls choose_backup_capacity after repository selection for every non-init action, including list, verify, materialize and restore. Its real SingleChoiceDialog title is Complete-backup capacity and its default selection is explicitly zero.",
+    "The probe now distinguishes that real modal from Incremental backup action, checks its unchanged ordinary default, sends the existing actual wx OK button event once, and requires exactly one acknowledgement for each non-init/non-action-cancel scenario.",
+    "Both newly named capacity modules resolve to actual current .py files and use the original installed-source digest binding. Existing main and sync consumers check process exit and do not impose the former five-origin count.",
+    "The full mechanical delta preserves all seven fixed business criteria, nine actual command scenarios, existing source/receipt/restored-quote/cancellation/current-library assertions, shared worker, CLI and every 60-second bound. No backend, product or workflow changes are included.",
+    "This review is distinct from the shared chooser deferred-native-deletion lifetime issue owned by root."
+  ],
+  "runtime": "NOT_RUN for this fixture successor; no native success or new failure operand inferred.",
+  "diff": [
+    {
+      "old_line": 31,
+      "new_line": 31,
+      "removed": [],
+      "added": [
+        "        'carr_library.ui.backup_capacity', 'carr_library.backup_capacity',"
+      ]
+    },
+    {
+      "old_line": 90,
+      "new_line": 91,
+      "removed": [
+        "                seen_action, seen_texts = [], []"
+      ],
+      "added": [
+        "                seen_action, seen_texts, seen_capacity = [], [], []"
+      ]
+    },
+    {
+      "old_line": 102,
+      "new_line": 103,
+      "removed": [
+        "                                if not seen_action:",
+        "                                    seen_action.append(True)",
+        "                                    assert dialog.GetName() == 'Incremental backup action'",
+        "                                    if cancel_action:",
+        "                                        click(dialog.FindWindowById(wx.ID_CANCEL))",
+        "                                        completed.append(True)",
+        "                                    else:",
+        "                                        dialog.SetSelection(action)"
+      ],
+      "added": [
+        "                                if dialog.GetName() == 'Incremental backup action':",
+        "                                    if not seen_action:",
+        "                                        seen_action.append(True)",
+        "                                        if cancel_action:",
+        "                                            click(dialog.FindWindowById(wx.ID_CANCEL))",
+        "                                            completed.append(True)",
+        "                                        else:",
+        "                                            dialog.SetSelection(action)",
+        "                                            click(dialog.FindWindowById(wx.ID_OK))",
+        "                                elif dialog.GetTitle() == 'Complete-backup capacity':",
+        "                                    if not seen_capacity:",
+        "                                        assert seen_action and action != 0 and not cancel_action",
+        "                                        assert dialog.GetSelection() == 0",
+        "                                        dialog.SetSelection(0)",
+        "                                        assert dialog.GetSelection() == 0",
+        "                                        seen_capacity.append(dialog.GetId())"
+      ]
+    },
+    {
+      "old_line": 111,
+      "new_line": 120,
+      "removed": [],
+      "added": [
+        "                                else:",
+        "                                    raise AssertionError('Unexpected native choice dialog: ' + dialog.GetTitle())"
+      ]
+    },
+    {
+      "old_line": 157,
+      "new_line": 168,
+      "removed": [],
+      "added": [
+        "                assert len(seen_capacity) == (0 if action == 0 or cancel_action else 1)"
+      ]
+    }
+  ]
+}

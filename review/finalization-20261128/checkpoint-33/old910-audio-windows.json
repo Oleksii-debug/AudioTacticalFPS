@@ -1,0 +1,421 @@
+{
+  "schema": "carr-reader-completed-job-evidence/1",
+  "captured_at": "2026-11-28 21:31:23 UTC",
+  "status": "PASS",
+  "scope": "Windows current audio interchange source and isolated installed contracts",
+  "commit": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "run_id": 46181890382,
+  "job": {
+    "id": 141093090635,
+    "name": "Current audio-interchange composition / windows-2022 source and isolated installed audio interchange and silence",
+    "conclusion": "success",
+    "started_at": "2026-11-28T21:21:49Z",
+    "completed_at": "2026-11-28T21:27:28Z",
+    "steps": [
+      {
+        "name": "Set up job",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "conclusion": "success"
+      },
+      {
+        "name": "Install the actual current portable package",
+        "conclusion": "success"
+      },
+      {
+        "name": "Prepare the pinned current Linux FFmpeg test prerequisite",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+        "conclusion": "success"
+      },
+      {
+        "name": "Prepare the bounded current-owner identity and report helper",
+        "conclusion": "success"
+      },
+      {
+        "name": "Require all current source audio interchange and silence contracts",
+        "conclusion": "success"
+      },
+      {
+        "name": "Require all current installed audio interchange and silence contracts",
+        "conclusion": "success"
+      },
+      {
+        "name": "Read the exact independent upstream CUE parser source",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Build and require the actual upstream reader",
+        "conclusion": "skipped"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "conclusion": "success"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "conclusion": "success"
+      },
+      {
+        "name": "Complete job",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "raw_log": {
+    "git_blob": "d35d4c1d71418018ab13b929d29db2970c918ddd",
+    "characters": 224460,
+    "readback_verified": true,
+    "fetch_count": 1
+  },
+  "artifact": {
+    "id": 15282251385,
+    "name": "canonical-audio-interchange-windows-2022-910bff9d5f8b5804056c3211605fa499cc510748",
+    "size_in_bytes": 357485,
+    "digest": "sha256:f22320314758d5cddcca428502aa80adcc29008b204b82834c4d2cb31e4c54b3",
+    "head": "910bff9d5f8b5804056c3211605fa499cc510748"
+  },
+  "modes": {
+    "source": {
+      "suites": 13,
+      "passed": 256,
+      "failed": 0,
+      "skipped": 0,
+      "suite_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_interchange.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 12.83
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_silence.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 44.14
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_production.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 31.5
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_audio_backup.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 8.78
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_audio_publication.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.36
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_production_integrity.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 9.81
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_publication.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 50.19
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_job_integrity.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.97
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_studio.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.33
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_publication.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.77
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_silence_inspection.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.84
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_publication_cleanup.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 64.02
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.2
+        }
+      ]
+    },
+    "installed": {
+      "suites": 13,
+      "passed": 256,
+      "failed": 0,
+      "skipped": 0,
+      "suite_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_interchange.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 18.86
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_silence.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 48.05
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_production.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 29.52
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_audio_backup.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.45
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_production_integrity.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.91
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_audio_publication.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.44
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_publication.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 46.66
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_job_integrity.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.84
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_studio.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.27
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_publication.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.64
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_silence_inspection.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.67
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_publication_cleanup.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 60.94
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 7.62
+        }
+      ]
+    }
+  },
+  "proofs": [
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "before",
+      "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "after",
+      "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "before",
+      "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "after",
+      "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    }
+  ],
+  "pytest_summaries": [
+    "============================= 22 passed in 12.35s =============================",
+    "============================= 36 passed in 43.61s =============================",
+    "=================== 19 passed, 7 subtests passed in 31.23s ====================",
+    "============================== 2 passed in 8.35s ==============================",
+    "============================== 2 passed in 0.09s ==============================",
+    "============================== 9 passed in 9.49s ==============================",
+    "============================= 22 passed in 49.71s =============================",
+    "============================= 25 passed in 0.51s ==============================",
+    "============================= 43 passed in 1.97s ==============================",
+    "============================== 6 passed in 0.44s ==============================",
+    "============================== 8 passed in 7.50s ==============================",
+    "======================== 14 passed in 63.57s (0:01:03) ========================",
+    "============================= 48 passed in 6.87s ==============================",
+    "============================= 22 passed in 18.38s =============================",
+    "============================= 36 passed in 47.48s =============================",
+    "=================== 19 passed, 7 subtests passed in 29.17s ====================",
+    "============================== 2 passed in 7.02s ==============================",
+    "============================== 9 passed in 7.52s ==============================",
+    "============================== 2 passed in 0.07s ==============================",
+    "============================= 22 passed in 46.11s =============================",
+    "============================= 25 passed in 0.50s ==============================",
+    "============================= 43 passed in 1.85s ==============================",
+    "============================== 6 passed in 0.26s ==============================",
+    "============================== 8 passed in 7.28s ==============================",
+    "======================== 14 passed in 60.41s (0:01:00) ========================",
+    "============================= 48 passed in 7.22s =============================="
+  ],
+  "qualification": "Exact 910 commit/common scope only; no native/libcue/overall workflow or later-head PASS transfer."
+}

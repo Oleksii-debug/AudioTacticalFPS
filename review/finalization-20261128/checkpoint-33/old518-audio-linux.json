@@ -1,0 +1,611 @@
+{
+  "schema": "carr-reader-completed-job-evidence/1",
+  "captured_at": "2026-11-28 21:22:39 UTC",
+  "status": "PASS",
+  "scope": "audio source and isolated installed contracts; actual pinned libcue reader",
+  "commit": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+  "run_id": 46180185932,
+  "job": {
+    "id": 141087765161,
+    "name": "Current audio-interchange composition / ubuntu-24.04 source and isolated installed audio interchange and silence",
+    "conclusion": "success",
+    "started_at": "2026-11-28T21:04:00Z",
+    "completed_at": "2026-11-28T21:06:02Z",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Install the actual current portable package",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Prepare the pinned current Linux FFmpeg test prerequisite",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "Prepare the sealed local FFmpeg runtime before audio regressions",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "number": 7,
+        "name": "Prepare the bounded current-owner identity and report helper",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Require all current source audio interchange and silence contracts",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 9,
+        "name": "Require all current installed audio interchange and silence contracts",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 10,
+        "name": "Read the exact independent upstream CUE parser source",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 11,
+        "name": "Build and require the actual upstream reader",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 12,
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 22,
+        "name": "Post Read the exact independent upstream CUE parser source",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 23,
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 24,
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 25,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "raw_log": {
+    "git_blob": "c4d06811d30f9dfa55ac15fa0089a43f3ebd78c2",
+    "characters": 248364,
+    "readback_verified": true,
+    "fetch_count": 1
+  },
+  "artifact": {
+    "id": 15280543451,
+    "name": "canonical-audio-interchange-ubuntu-24.04-518af3fbfbafaa6d501249361846f4baf8d289ac",
+    "size_in_bytes": 519026,
+    "digest": "sha256:98f263ddffe52e53f01c03deb81fdc69f42843f0d09c64a523888a0351a96220",
+    "expired": false,
+    "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+    "run_id": 46180185932
+  },
+  "modes": {
+    "source": {
+      "suites": 13,
+      "passed": 256,
+      "failed": 0,
+      "skipped": 0,
+      "suite_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_interchange.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.24
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_silence.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 12.08
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_production.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 10.24
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_production_integrity.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.12
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_audio_publication.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.35
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_audio_backup.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.88
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_publication.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 15.59
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_job_integrity.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.64
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_studio.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.15
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_publication.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.79
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_publication_cleanup.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 17.48
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_silence_inspection.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.89
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.02
+        }
+      ]
+    },
+    "installed": {
+      "suites": 13,
+      "passed": 256,
+      "failed": 0,
+      "skipped": 0,
+      "suite_results": [
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_interchange.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.66
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_silence.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 11.38
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_production.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 10.18
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_production_integrity.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 3.07
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_audio_publication.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.36
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_audio_backup.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.53
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_publication.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 14.77
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_job_integrity.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.57
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_studio.py",
+          "passed": 43,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.87
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_audio_publication.py",
+          "passed": 6,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.6
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/audio/test_publication_cleanup.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 16.61
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/ui/test_silence_inspection.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.72
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/operations/test_resources.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 2.87
+        }
+      ]
+    }
+  },
+  "proofs": [
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "before",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "source",
+      "phase": "after",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "before",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "installed",
+      "phase": "after",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "libcue",
+      "phase": "before",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    },
+    {
+      "status": "PASS",
+      "proof": "libcue",
+      "phase": "after",
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "package_python_files": 423,
+      "package_entries": 495,
+      "selected_files": 23,
+      "source_files": 1219,
+      "dist_info_files": 20,
+      "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+    }
+  ],
+  "actual_reports": [
+    {
+      "NVDA": "NOT_RUN",
+      "acoustic_quality": "NOT_RUN",
+      "actual_external_gui_editor_import": "NOT_RUN",
+      "commit": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "fixture_sha256": "6413a7f02175ac37bf91058be771d14e50751df1fe7b1651966decd82067e510",
+      "library_sha256": "9ac64402a82a5574bd3a9a4bc06504b7fd4c4cdb744db13f2978c68680187d44",
+      "package_inventory_sha256": "ae69e35d516aecf26522e47e450a3968df20176432e585aa105bac049c4ffe2f",
+      "package_python_files": 408,
+      "parsed_sheets": [
+        {
+          "file": "chapters-0001.cue",
+          "indices_75hz": [
+            0,
+            45
+          ],
+          "sha256": "fd2d537b80db1c105ef3ad53b66b6e7b0dd7d9a3bfe12ffb9d91729c04471add",
+          "tracks": 2
+        },
+        {
+          "file": "synthetic-boundary/chapters-0001.cue",
+          "indices_75hz": [
+            0,
+            270112,
+            540225,
+            810337,
+            1080450,
+            1350562,
+            1620675,
+            1890787,
+            2160900,
+            2431012,
+            2701125,
+            2971237,
+            3241350,
+            3511462,
+            3781575,
+            4051687,
+            4321800,
+            4591912,
+            4862025,
+            5132137,
+            5402250,
+            5672362,
+            5942475,
+            6212587,
+            6482700,
+            6752812,
+            7022925,
+            7293037,
+            7563150,
+            7833262,
+            8103375,
+            8373487,
+            8643600,
+            8913712,
+            9183825,
+            9453937,
+            9724050,
+            9994162,
+            10264275,
+            10534387,
+            10804500,
+            11074612,
+            11344725,
+            11614837,
+            11884950,
+            12155062,
+            12425175,
+            12695287,
+            12965400,
+            13235512,
+            13505625,
+            13775737,
+            14045850,
+            14315962,
+            14586075,
+            14856187,
+            15126300,
+            15396412,
+            15666525,
+            15936637,
+            16206750,
+            16476862,
+            16746975,
+            17017087,
+            17287200,
+            17557312,
+            17827425,
+            18097537,
+            18367650,
+            18637762,
+            18907875,
+            19177987,
+            19448100,
+            19718212,
+            19988325,
+            20258437,
+            20528550,
+            20798662,
+            21068775,
+            21338887,
+            21609000,
+            21879112,
+            22149225,
+            22419337,
+            22689450,
+            22959562,
+            23229675,
+            23499787,
+            23769900,
+            24040012,
+            24310125,
+            24580237,
+            24850350,
+            25120462,
+            25390575,
+            25660687,
+            25930800,
+            26200912,
+            26471025
+          ],
+          "sha256": "c1aa8422da5e560b0e7565d79fd8ad5e8a05afc86d7e15178a525b2cd0726512",
+          "tracks": 99
+        },
+        {
+          "file": "synthetic-boundary/chapters-0002.cue",
+          "indices_75hz": [
+            26741137
+          ],
+          "sha256": "c177d9f2ce97033f65f181e7869a7ead07ef7dfa24e34d9be872ebe04ed32533",
+          "tracks": 1
+        }
+      ],
+      "physical_output": "NOT_RUN",
+      "probe_sha256": "3005ff612bc596f84409a53ed148ee61becd9ea01ceb17be38a789ccada74abb",
+      "production": {
+        "artifact_bytes_unchanged": true,
+        "artifact_count": 10,
+        "current_saved_project_sha256": "0d4f824d7846f98de2fb38af2fb320d43393596e11dfde1969fbd8e0af8ef055",
+        "job": "0310a8729f7c83f4125699e135748e203dfb5d3fa88d319dbb0e8ce30b649355",
+        "master_sha256": "b3c714333528ad808c3a051681e0214011fec8f43d98342c651e0d2b652874f8",
+        "original_script_sha256": "ccae182958f298e80ea9b21594e95b0cd9bdc3605736dbde1cf0d14b976684a0"
+      },
+      "schema": 1,
+      "status": "PASS",
+      "upstream": "lipnitsk/libcue",
+      "upstream_commit": "cfb98a060fd79dbc3463d85f0f29c3c335dfa0ea"
+    }
+  ],
+  "actual_failure_lines": [],
+  "actual_libcue_selftests": 6,
+  "qualification": [
+    "Exact tested commit only; no later-head or overall-workflow PASS transfer.",
+    "Native controlled seams and unavailable physical/NVDA/real Office or editor scopes remain as disclosed in actual reports."
+  ]
+}

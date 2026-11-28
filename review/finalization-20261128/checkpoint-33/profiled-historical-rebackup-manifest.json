@@ -1,0 +1,49 @@
+{
+  "schema": "carr-fixture-correction/1",
+  "status": "SOURCE_APPROVED_RUNTIME_PENDING",
+  "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+  "preimage": "78ee07c4954f74cd824506fcf663bcb87c787642",
+  "sha": "2c4ea7f43208eb41760551b787e7c59e46c50c8d",
+  "unchanged_on_current_head": "6fc5a8eeb3b03b6d27057ad690b5d0a8759ac937",
+  "failure": {
+    "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+    "job": 141087766026,
+    "raw": "df3eb71f31356ebb0f21866f7bd2e17a45f93694"
+  },
+  "peer_review": "b845ca6f4ee4a6a7305d55034b84b7bb40cf33a2",
+  "rationale": "The actual historical-v4 review/adoption/resume has already produced a current OriginalTextProfile journal. Its final complete rebackup must explicitly select the matching existing LARGE_SOURCE_PROFILE and therefore produces manifest v6. Historical-v3 performs no adoption, retains capacity None and exact ordinary manifest v5. No production policy or original byte/source/worker oracle changes.",
+  "diff": [
+    {
+      "old_line": 19,
+      "new_line": 19,
+      "removed": [],
+      "added": [
+        "from carr_library.backup_capacity import LARGE_SOURCE_PROFILE"
+      ]
+    },
+    {
+      "old_line": 301,
+      "new_line": 302,
+      "removed": [
+        "    second_digest = create_backup(reopened, second)"
+      ],
+      "added": [
+        "    capacity_profile = LARGE_SOURCE_PROFILE if version == 4 else None",
+        "    second_digest = create_backup(reopened, second, capacity_profile=capacity_profile)"
+      ]
+    },
+    {
+      "old_line": 303,
+      "new_line": 305,
+      "removed": [
+        "    assert result['version'] == 5"
+      ],
+      "added": [
+        "    assert result['version'] == (6 if version == 4 else 5)",
+        "    assert result.get('capacity_profile') == capacity_profile"
+      ]
+    }
+  ],
+  "case_count": 16,
+  "validation": "Exact immutable readback and complete mechanical source diff; next shared head retains the existing backend/adoption selectors. No new isolated matrix requested."
+}

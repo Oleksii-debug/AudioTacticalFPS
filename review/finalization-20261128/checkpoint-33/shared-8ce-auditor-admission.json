@@ -1,0 +1,209 @@
+{
+  "schema": "carr-release-audit-owned-admission/1",
+  "head": "8ce99f8ea8110e591468afdde6dcb9aed92ecd48",
+  "tree": "b28a1b3d1a1af61767cb0eb9cd53c7e20842f69b",
+  "parent": "6fc5a8eeb3b03b6d27057ad690b5d0a8759ac937",
+  "full_tree": {
+    "truncated": false,
+    "leaves": 1541,
+    "exact_delta_from_parent": [
+      {
+        "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+        "before": {
+          "sha": "608ee143c243eb3d129b3980678df1cead6ae041",
+          "mode": "100644"
+        },
+        "after": {
+          "sha": "1ad7896a50dcb3691bc91684df4875bc8eb4f0b4",
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/backup_capacity.py",
+        "before": {
+          "sha": "fee1502c9cd4f2b61a5399db3eef4f4e0d679a13",
+          "mode": "100644"
+        },
+        "after": {
+          "sha": "bd76c18347badaa826d83f79e62f460279d37320",
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/research_merge_dialog.py",
+        "before": {
+          "sha": "3b47c6ed59f0dee2ba8d8fbd4d45ee2084f5ec4e",
+          "mode": "100644"
+        },
+        "after": {
+          "sha": "715d2197b8e9477938b84abc41e246dd4587d52b",
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+        "before": {
+          "sha": "78ee07c4954f74cd824506fcf663bcb87c787642",
+          "mode": "100644"
+        },
+        "after": {
+          "sha": "2c4ea7f43208eb41760551b787e7c59e46c50c8d",
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "carr-library/tests/ui/test_backup_capacity.py",
+        "before": {
+          "sha": "113c327524235c02ad6d0d15454e2aaa4393115e",
+          "mode": "100644"
+        },
+        "after": {
+          "sha": "f467c4ae4b53659622ce7ef70dba3dc0852314bb",
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "carr-library/tests/ui/test_research_merge_dialog.py",
+        "before": {
+          "sha": "600733b265d7f3d77e5bf0201b58e80081505f61",
+          "mode": "100644"
+        },
+        "after": {
+          "sha": "55c88bc4654d4d874b020d8cbeefa294f278770a",
+          "mode": "100644"
+        }
+      },
+      {
+        "path": "carr-library/tests/ui/test_update_activation_lifetime.py",
+        "before": {
+          "sha": "982a1ad1b28481c334b404be7c3c2a1583f260c6",
+          "mode": "100644"
+        },
+        "after": {
+          "sha": "83c09408dc8ef9256791d594fd4c1e55834e2aed",
+          "mode": "100644"
+        }
+      }
+    ]
+  },
+  "all_workflow_count": 11,
+  "initial_total_checks": 77,
+  "scale": {
+    "run_id": 46191993431,
+    "status": "pending",
+    "tier_jobs": "NOT_ISSUED while pending",
+    "workflow_blob": "be709a1de30789ebbe4669fc98ff371b9e04bde4",
+    "required_os": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "required_tiers": [
+      {
+        "name": "books-1000",
+        "generated_books": 1000,
+        "segments_each": 40,
+        "search_disk_mib": 4096,
+        "mode": "explicit_atomic_group"
+      },
+      {
+        "name": "books-10000",
+        "generated_books": 10000,
+        "segments_each": 40,
+        "search_disk_mib": 4096,
+        "mode": "explicit_atomic_group"
+      },
+      {
+        "name": "books-50000",
+        "generated_books": 50000,
+        "segments_each": 40,
+        "search_disk_mib": 8192,
+        "mode": "explicit_atomic_group",
+        "complete_backup_roundtrip_required": true
+      },
+      {
+        "name": "text-65m",
+        "whole_source_bytes": 68157613,
+        "original_segments": 17,
+        "search_disk_mib": 4096,
+        "mode": "ordinary_singleton"
+      },
+      {
+        "name": "text-129m",
+        "whole_source_bytes": 135266477,
+        "original_segments": 33,
+        "search_disk_mib": 4096,
+        "mode": "ordinary_singleton"
+      },
+      {
+        "name": "text-2g",
+        "whole_source_bytes": 2147483648,
+        "original_segments": 1000,
+        "search_disk_mib": 16384,
+        "mode": "ordinary_singleton",
+        "complete_backup_roundtrip_required": true
+      }
+    ],
+    "expected_tier_count": 12,
+    "expected_complete_backup_roundtrip_count": 4
+  },
+  "managed": {
+    "run_id": 46191993487,
+    "job_id": 141124660595,
+    "status": "queued",
+    "scope": "Original standard setup16 criteria plus actual immutable-A-created V5/current-B migration12 criteria; separate normal installed GUI12 criteria in V3."
+  },
+  "v3": {
+    "run_id": 46191993529,
+    "jobs": [
+      {
+        "id": 141124662579,
+        "name": "Current installed activation contracts / windows-2022 source and isolated installed activation",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141124662554,
+        "name": "Current maintenance composition / windows-2022 source and isolated installed maintenance",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141124662518,
+        "name": "Current installed activation contracts / ubuntu-24.04 source and isolated installed activation",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141124662470,
+        "name": "Current maintenance composition / ubuntu-24.04 source and isolated installed maintenance",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 141124662408,
+        "name": "Current installed GUI activation and recovery / Windows x64 / actual installed Help activation A-to-B",
+        "status": "queued",
+        "conclusion": null
+      }
+    ]
+  },
+  "held_harvester": {
+    "script": "ff80d8e3e80abadfa5943b0a72e213c79fb48361",
+    "workflow": "dc2c4456e49c1e46b15c86f2ab01735a9d78fcf2",
+    "source_approval": "c8619b04803b4662ddfcc73c3452ff8de69f0b5d",
+    "binding": "Await actual completed current-head job/artifact IDs, sizes and digests before rebinding and publication."
+  },
+  "existing_diagnostic": {
+    "head": "10e4ad424ccb917c4711a8db35c956ae492ad3f2",
+    "run_id": 46184212685,
+    "job_id": 141100350497,
+    "scope": "Unchanged ordinary-route 500x40 parent profile only; not current atomic-route qualification."
+  },
+  "limits": [
+    "All actual outcomes pending. No predecessor or component PASS transfers.",
+    "Generated corpus scope is distinct from deliberate foreign-scope controls; complete backup/journal equality retains those controls too.",
+    "Caller resource allowances are not OS process or process-family RSS caps.",
+    "No healthy job or final ref was manually cancelled/changed by this lane."
+  ],
+  "recorded_at": "2026-11-28 21:32:44 UTC"
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "carr-exact-source-overlay/1",
+  "base": "6fc5a8eeb3b03b6d27057ad690b5d0a8759ac937",
+  "status": "SOURCE_REVIEW_PENDING_RUNTIME_NOT_RUN",
+  "scope": "Refuse queued native modal destruction before selection or duplicate cleanup",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/ui/backup_capacity.py",
+      "preimage": "fee1502c9cd4f2b61a5399db3eef4f4e0d679a13",
+      "sha": "bd76c18347badaa826d83f79e62f460279d37320"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_merge_dialog.py",
+      "preimage": "3b47c6ed59f0dee2ba8d8fbd4d45ee2084f5ec4e",
+      "sha": "715d2197b8e9477938b84abc41e246dd4587d52b"
+    },
+    {
+      "path": "carr-library/tests/ui/test_backup_capacity.py",
+      "preimage": "113c327524235c02ad6d0d15454e2aaa4393115e",
+      "sha": "f467c4ae4b53659622ce7ef70dba3dc0852314bb"
+    },
+    {
+      "path": "carr-library/tests/ui/test_research_merge_dialog.py",
+      "preimage": "600733b265d7f3d77e5bf0201b58e80081505f61",
+      "sha": "55c88bc4654d4d874b020d8cbeefa294f278770a"
+    }
+  ],
+  "evidence": {
+    "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+    "run": 46180185932,
+    "job": 141087765390,
+    "raw": "b0c40df34a853302b7a8cfcd425e7eb11f03ed32",
+    "observed": "Parent death control passed; deferred-peer-death control failed before any merge publication. Actual native source proofs remained equal."
+  },
+  "mechanism": [
+    "Keep existing exact destruction-event, Python peer and IsBeingDeleted checks; additionally query the current actual wx application pending-delete registry.",
+    "Both current capacity choice and guarded research modal use the same small guard before post-modal reads and final cleanup. No Destroy wrapper, event-loop pumping, sleep, timeout change or synthetic production authority.",
+    "All three profile choices and explicit cancellation remain unchanged. App absence refuses use; a queued native peer is neither read nor destroyed twice.",
+    "Existing fake wx boundaries explicitly expose their live app contract. Two added regression cases model the observed interval: bool(peer) remains true, IsBeingDeleted is false and no death event was delivered, but native destruction is queued. The unchanged genuine native controls remain required."
+  ],
+  "primary_sources": [
+    "https://raw.githubusercontent.com/wxWidgets/wxWidgets/v3.2.8/src/common/toplvcmn.cpp",
+    "https://raw.githubusercontent.com/wxWidgets/wxWidgets/v3.2.8/src/common/appbase.cpp",
+    "https://raw.githubusercontent.com/wxWidgets/wxWidgets/v3.2.8/src/common/wincmn.cpp",
+    "https://docs.wxpython.org/wx.AppConsole.html#wx.AppConsole.IsScheduledForDestruction"
+  ],
+  "source_findings": "Exact wxWidgets3.2.8 code was read: top-level Destroy appends to wxPendingDelete; IsBeingDeleted observes a different destruction flag; AppConsole.IsScheduledForDestruction queries that pending list.",
+  "runtime": "All actual same-head source/installed/native gates are still required."
+}

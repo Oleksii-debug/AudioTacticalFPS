@@ -1,0 +1,167 @@
+{
+  "schema": "carr-managed-prebuild-failure-evidence/1",
+  "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+  "run_id": 46181890381,
+  "job_id": 141093088366,
+  "conclusion": "failure",
+  "raw_log": {
+    "git_blob": "6d1798007104ec08d9dad376ea773ff5e81f5432",
+    "characters": 129500,
+    "readback": "EXACT",
+    "fetch_count": 1
+  },
+  "prebuild": {
+    "suite_count": 8,
+    "passed": 262,
+    "failed": 1,
+    "skipped": 0,
+    "subtests_passed": 21
+  },
+  "actual_failure": "The existing stopped-recovery fault lambda rejects the additive check_graph keyword before reaching its deliberately injected RuntimeError.",
+  "correction": {
+    "blob": "4c571bfd40898ba5790bbcc15fa0fa380d4863c9",
+    "selected_on": "6fc5a8eeb3b03b6d27057ad690b5d0a8759ac937",
+    "retained_on": "8ce99f8ea8110e591468afdde6dcb9aed92ecd48"
+  },
+  "unreached": {
+    "standard_native_16": "NOT_RUN",
+    "immutable_A_V5_migration_12": "NOT_RUN",
+    "installed_suite": "NOT_RUN",
+    "compiled_setup_builds": "NOT_RUN"
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1,
+      "started_at": "2026-11-28T21:28:50Z",
+      "completed_at": "2026-11-28T21:28:51Z"
+    },
+    {
+      "name": "Check out exact B source",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2,
+      "started_at": "2026-11-28T21:28:51Z",
+      "completed_at": "2026-11-28T21:28:59Z"
+    },
+    {
+      "name": "Check out immutable reviewed A source",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3,
+      "started_at": "2026-11-28T21:28:59Z",
+      "completed_at": "2026-11-28T21:29:03Z"
+    },
+    {
+      "name": "Set up native x64 build host",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4,
+      "started_at": "2026-11-28T21:29:03Z",
+      "completed_at": "2026-11-28T21:29:04Z"
+    },
+    {
+      "name": "Pin the host profile and record both actual source identities",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5,
+      "started_at": "2026-11-28T21:29:04Z",
+      "completed_at": "2026-11-28T21:29:28Z"
+    },
+    {
+      "name": "Require source recovery, authority and publication regressions without skips",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 6,
+      "started_at": "2026-11-28T21:29:28Z",
+      "completed_at": "2026-11-28T21:30:32Z"
+    },
+    {
+      "name": "Acquire the existing pinned compilers and original Python/native runtime",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 7,
+      "started_at": "2026-11-28T21:30:32Z",
+      "completed_at": "2026-11-28T21:30:32Z"
+    },
+    {
+      "name": "Build two exact source wheels, core bundles and actual standard setups",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 8,
+      "started_at": "2026-11-28T21:30:32Z",
+      "completed_at": "2026-11-28T21:30:32Z"
+    },
+    {
+      "name": "Require the installed public maintenance entry and native owner contracts",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 9,
+      "started_at": "2026-11-28T21:30:32Z",
+      "completed_at": "2026-11-28T21:30:32Z"
+    },
+    {
+      "name": "Require real A-to-B through the external entry, full rollback, Repair and Uninstall",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 10,
+      "started_at": "2026-11-28T21:30:32Z",
+      "completed_at": "2026-11-28T21:30:32Z"
+    },
+    {
+      "name": "Require immutable installed A V5 data through the explicit V6 migration host",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 11,
+      "started_at": "2026-11-28T21:30:32Z",
+      "completed_at": "2026-11-28T21:30:32Z"
+    },
+    {
+      "name": "Preserve text evidence only",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 12,
+      "started_at": "2026-11-28T21:30:32Z",
+      "completed_at": "2026-11-28T21:30:34Z"
+    },
+    {
+      "name": "Post Set up native x64 build host",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 22,
+      "started_at": "2026-11-28T21:30:34Z",
+      "completed_at": "2026-11-28T21:30:34Z"
+    },
+    {
+      "name": "Post Check out immutable reviewed A source",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23,
+      "started_at": "2026-11-28T21:30:34Z",
+      "completed_at": "2026-11-28T21:30:35Z"
+    },
+    {
+      "name": "Post Check out exact B source",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 24,
+      "started_at": "2026-11-28T21:30:35Z",
+      "completed_at": "2026-11-28T21:30:37Z"
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 25,
+      "started_at": "2026-11-28T21:30:37Z",
+      "completed_at": "2026-11-28T21:30:37Z"
+    }
+  ],
+  "limits": [
+    "The completed old910 job remains failed.",
+    "The source-only fixture correction is not runtime acceptance for the pending current8ce head."
+  ],
+  "recorded_at": "2026-11-28 21:38:59 UTC"
+}

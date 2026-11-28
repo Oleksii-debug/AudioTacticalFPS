@@ -1,0 +1,476 @@
+{
+  "schema": "carr-completed-contract-evidence/1",
+  "observed_at": "2026-11-28 21:27:06 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "owner": "release_audit",
+  "overall": "FAILURE_RETAINED",
+  "jobs": [
+    {
+      "job_id": 141087764853,
+      "run_id": 46180185932,
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "os": "windows-2022",
+      "lane": "installed activation contracts",
+      "prior_keys": [
+        "check_graph fault fixture",
+        "three Windows competing-child LF fixtures",
+        "three stderr observation fixtures"
+      ],
+      "raw_git_blob": "151f6fc26e08fd46d21e13e470368efe2c0025e1",
+      "raw_characters": 356593,
+      "raw_readback": "EXACT",
+      "conclusion": "failure",
+      "contexts": [
+        {
+          "mode": "source",
+          "suites": 20,
+          "counts": {
+            "passed": 336,
+            "failed": 7,
+            "error": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "failures": [
+            "FAILED tests/security/test_managed_installation.py::test_recovery_reopens_missing_app_gap_and_restores_original_wrapper",
+            "FAILED tests/ui/test_update_activation_lifetime.py::test_another_real_pending_owner_is_preserved_when_old_owner_is_withdrawn[admission]",
+            "FAILED tests/ui/test_update_activation_lifetime.py::test_another_real_pending_owner_is_preserved_when_old_owner_is_withdrawn[observed]",
+            "FAILED tests/ui/test_update_activation_lifetime.py::test_another_real_pending_owner_is_preserved_when_old_owner_is_withdrawn[posted-close]",
+            "FAILED tests/security/test_activation_outcome_observers.py::test_outcome_dialog_failure_preserves_actual_committed_result_and_success_return[OSError]",
+            "FAILED tests/security/test_activation_outcome_observers.py::test_outcome_dialog_failure_preserves_actual_committed_result_and_success_return[KeyboardInterrupt]",
+            "FAILED tests/security/test_activation_outcome_observers.py::test_outcome_dialog_failure_preserves_actual_committed_result_and_success_return[SystemExit]"
+          ],
+          "proof_equal": true,
+          "summaries": [
+            "============================= 14 passed in 18.23s =============================",
+            "============================= 14 passed in 24.09s =============================",
+            "============================= 21 passed in 18.67s =============================",
+            "============================= 10 passed in 0.45s ==============================",
+            "============================= 21 passed in 15.42s =============================",
+            "============================= 23 passed in 1.43s ==============================",
+            "============================= 27 passed in 0.86s ==============================",
+            "============================== 5 passed in 0.55s ==============================",
+            "============================= 12 passed in 0.90s ==============================",
+            "============================= 48 passed in 10.79s =============================",
+            "======================== 1 failed, 32 passed in 46.48s ========================",
+            "============================= 19 passed in 3.22s ==============================",
+            "============================= 15 passed in 5.61s ==============================",
+            "============================== 6 passed in 0.44s ==============================",
+            "============================== 5 passed in 4.98s ==============================",
+            "============================= 13 passed in 4.72s ==============================",
+            "============================= 23 passed in 18.40s =============================",
+            "======================== 3 failed, 17 passed in 22.66s ========================",
+            "============================== 8 passed in 0.16s ==============================",
+            "======================== 3 failed, 3 passed in 47.82s ========================="
+          ]
+        },
+        {
+          "mode": "installed",
+          "suites": 20,
+          "counts": {
+            "passed": 336,
+            "failed": 7,
+            "error": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "failures": [
+            "FAILED tests/security/test_managed_installation.py::test_recovery_reopens_missing_app_gap_and_restores_original_wrapper",
+            "FAILED tests/ui/test_update_activation_lifetime.py::test_another_real_pending_owner_is_preserved_when_old_owner_is_withdrawn[admission]",
+            "FAILED tests/ui/test_update_activation_lifetime.py::test_another_real_pending_owner_is_preserved_when_old_owner_is_withdrawn[observed]",
+            "FAILED tests/ui/test_update_activation_lifetime.py::test_another_real_pending_owner_is_preserved_when_old_owner_is_withdrawn[posted-close]",
+            "FAILED tests/security/test_activation_outcome_observers.py::test_outcome_dialog_failure_preserves_actual_committed_result_and_success_return[OSError]",
+            "FAILED tests/security/test_activation_outcome_observers.py::test_outcome_dialog_failure_preserves_actual_committed_result_and_success_return[KeyboardInterrupt]",
+            "FAILED tests/security/test_activation_outcome_observers.py::test_outcome_dialog_failure_preserves_actual_committed_result_and_success_return[SystemExit]"
+          ],
+          "proof_equal": true,
+          "summaries": [
+            "============================= 14 passed in 15.94s =============================",
+            "============================= 14 passed in 20.67s =============================",
+            "============================= 21 passed in 19.29s =============================",
+            "============================= 10 passed in 0.50s ==============================",
+            "============================= 21 passed in 13.93s =============================",
+            "============================= 23 passed in 1.35s ==============================",
+            "============================= 27 passed in 0.83s ==============================",
+            "============================== 5 passed in 0.60s ==============================",
+            "============================= 12 passed in 0.79s ==============================",
+            "======================== 1 failed, 32 passed in 44.89s ========================",
+            "============================= 48 passed in 10.82s =============================",
+            "============================= 19 passed in 2.82s ==============================",
+            "============================= 15 passed in 4.18s ==============================",
+            "============================== 6 passed in 0.39s ==============================",
+            "============================= 13 passed in 4.51s ==============================",
+            "============================== 5 passed in 4.86s ==============================",
+            "============================= 23 passed in 18.03s =============================",
+            "======================== 3 failed, 17 passed in 22.00s ========================",
+            "============================== 8 passed in 0.52s ==============================",
+            "======================== 3 failed, 3 passed in 50.34s ========================="
+          ]
+        }
+      ],
+      "proofs": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+          "package_python_files": 423,
+          "package_entries": 495,
+          "selected_files": 31,
+          "source_files": 1256,
+          "dist_info_files": 20,
+          "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+          "package_python_files": 423,
+          "package_entries": 495,
+          "selected_files": 31,
+          "source_files": 1256,
+          "dist_info_files": 20,
+          "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+          "package_python_files": 423,
+          "package_entries": 495,
+          "selected_files": 31,
+          "source_files": 1256,
+          "dist_info_files": 20,
+          "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+          "package_python_files": 423,
+          "package_entries": 495,
+          "selected_files": 31,
+          "source_files": 1256,
+          "dist_info_files": 20,
+          "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+        }
+      ]
+    },
+    {
+      "job_id": 141087765316,
+      "run_id": 46180185932,
+      "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+      "os": "ubuntu-24.04",
+      "lane": "maintenance contracts",
+      "prior_keys": [
+        "check_graph fault fixture"
+      ],
+      "raw_git_blob": "31626447070fd6e2c6645bff8438780cd32650e2",
+      "raw_characters": 283726,
+      "raw_readback": "EXACT",
+      "conclusion": "failure",
+      "contexts": [
+        {
+          "mode": "source",
+          "suites": 18,
+          "counts": {
+            "passed": 339,
+            "failed": 1,
+            "error": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "failures": [
+            "FAILED tests/security/test_managed_installation.py::test_recovery_reopens_missing_app_gap_and_restores_original_wrapper"
+          ],
+          "proof_equal": true,
+          "summaries": [
+            "============================== 14 passed in 3.57s ==============================",
+            "============================== 14 passed in 7.39s ==============================",
+            "============================== 20 passed in 8.59s ==============================",
+            "============================== 21 passed in 1.41s ==============================",
+            "========================= 1 failed, 32 passed in 6.86s =========================",
+            "============================== 10 passed in 0.11s ==============================",
+            "============================== 21 passed in 2.39s ==============================",
+            "============================== 23 passed in 0.27s ==============================",
+            "============================== 27 passed in 0.23s ==============================",
+            "============================== 5 passed in 0.20s ===============================",
+            "============================== 12 passed in 0.60s ==============================",
+            "============================== 48 passed in 2.85s ==============================",
+            "============================== 15 passed in 0.86s ==============================",
+            "============================== 19 passed in 0.89s ==============================",
+            "============================== 6 passed in 0.12s ===============================",
+            "============================== 5 passed in 0.65s ===============================",
+            "============================== 13 passed in 1.06s ==============================",
+            "============================= 34 passed in 45.54s =============================="
+          ]
+        },
+        {
+          "mode": "installed",
+          "suites": 18,
+          "counts": {
+            "passed": 339,
+            "failed": 1,
+            "error": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "failures": [
+            "FAILED tests/security/test_managed_installation.py::test_recovery_reopens_missing_app_gap_and_restores_original_wrapper"
+          ],
+          "proof_equal": true,
+          "summaries": [
+            "============================== 14 passed in 2.96s ==============================",
+            "============================== 14 passed in 6.89s ==============================",
+            "============================== 20 passed in 8.08s ==============================",
+            "============================== 21 passed in 1.43s ==============================",
+            "========================= 1 failed, 32 passed in 6.28s =========================",
+            "============================== 10 passed in 0.11s ==============================",
+            "============================== 21 passed in 1.97s ==============================",
+            "============================== 23 passed in 0.31s ==============================",
+            "============================== 27 passed in 0.21s ==============================",
+            "============================== 5 passed in 0.20s ===============================",
+            "============================== 12 passed in 0.52s ==============================",
+            "============================== 48 passed in 2.59s ==============================",
+            "============================== 15 passed in 0.70s ==============================",
+            "============================== 19 passed in 0.59s ==============================",
+            "============================== 6 passed in 0.10s ===============================",
+            "============================== 5 passed in 0.60s ===============================",
+            "============================== 13 passed in 0.78s ==============================",
+            "============================= 34 passed in 41.81s =============================="
+          ]
+        }
+      ],
+      "proofs": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+          "package_python_files": 423,
+          "package_entries": 495,
+          "selected_files": 30,
+          "source_files": 1256,
+          "dist_info_files": 20,
+          "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+          "package_python_files": 423,
+          "package_entries": 495,
+          "selected_files": 30,
+          "source_files": 1256,
+          "dist_info_files": 20,
+          "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+          "package_python_files": 423,
+          "package_entries": 495,
+          "selected_files": 30,
+          "source_files": 1256,
+          "dist_info_files": 20,
+          "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "518af3fbfbafaa6d501249361846f4baf8d289ac",
+          "package_python_files": 423,
+          "package_entries": 495,
+          "selected_files": 30,
+          "source_files": 1256,
+          "dist_info_files": 20,
+          "inventory_sha256": "481dde1eb1d0972f96eca631a5f37724dd968b7d9dc8fb32042f0b411cb6887c"
+        }
+      ]
+    },
+    {
+      "job_id": 141084918548,
+      "run_id": 46179270695,
+      "head": "106d38911ce8adb6f45e5a30ff05cd96608fc77b",
+      "os": "ubuntu-24.04",
+      "lane": "isolated installed activation component",
+      "prior_keys": [
+        "three stderr observation fixtures"
+      ],
+      "raw_git_blob": "53812374ef4403b93291a26530cebbc3dd98978d",
+      "raw_characters": 291168,
+      "raw_readback": "EXACT",
+      "conclusion": "failure",
+      "contexts": [
+        {
+          "mode": "source",
+          "suites": 19,
+          "counts": {
+            "passed": 332,
+            "failed": 3,
+            "error": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "failures": [
+            "FAILED tests/security/test_activation_outcome_observers.py::test_outcome_dialog_failure_preserves_actual_committed_result_and_success_return[OSError]",
+            "FAILED tests/security/test_activation_outcome_observers.py::test_outcome_dialog_failure_preserves_actual_committed_result_and_success_return[KeyboardInterrupt]",
+            "FAILED tests/security/test_activation_outcome_observers.py::test_outcome_dialog_failure_preserves_actual_committed_result_and_success_return[SystemExit]"
+          ],
+          "proof_equal": true,
+          "summaries": [
+            "============================== 14 passed in 4.50s ==============================",
+            "============================== 21 passed in 0.96s ==============================",
+            "============================== 14 passed in 8.00s ==============================",
+            "============================== 10 passed in 0.48s ==============================",
+            "============================== 21 passed in 4.89s ==============================",
+            "============================== 23 passed in 0.26s ==============================",
+            "============================== 27 passed in 0.24s ==============================",
+            "============================== 5 passed in 0.33s ===============================",
+            "============================== 12 passed in 1.10s ==============================",
+            "============================= 33 passed in 12.10s ==============================",
+            "============================== 15 passed in 1.60s ==============================",
+            "============================== 48 passed in 2.79s ==============================",
+            "============================== 6 passed in 0.28s ===============================",
+            "============================== 19 passed in 2.39s ==============================",
+            "============================== 5 passed in 2.10s ===============================",
+            "============================== 13 passed in 1.59s ==============================",
+            "============================== 23 passed in 6.44s ==============================",
+            "========================= 3 failed, 3 passed in 7.39s ==========================",
+            "============================== 20 passed in 8.32s =============================="
+          ]
+        },
+        {
+          "mode": "installed",
+          "suites": 19,
+          "counts": {
+            "passed": 332,
+            "failed": 3,
+            "error": 0,
+            "skipped": 0,
+            "xfailed": 0,
+            "xpassed": 0
+          },
+          "failures": [
+            "FAILED tests/security/test_activation_outcome_observers.py::test_outcome_dialog_failure_preserves_actual_committed_result_and_success_return[OSError]",
+            "FAILED tests/security/test_activation_outcome_observers.py::test_outcome_dialog_failure_preserves_actual_committed_result_and_success_return[KeyboardInterrupt]",
+            "FAILED tests/security/test_activation_outcome_observers.py::test_outcome_dialog_failure_preserves_actual_committed_result_and_success_return[SystemExit]"
+          ],
+          "proof_equal": true,
+          "summaries": [
+            "============================== 14 passed in 3.89s ==============================",
+            "============================== 21 passed in 0.94s ==============================",
+            "============================== 14 passed in 7.83s ==============================",
+            "============================== 10 passed in 0.09s ==============================",
+            "============================== 21 passed in 6.27s ==============================",
+            "============================== 23 passed in 0.79s ==============================",
+            "============================== 27 passed in 0.25s ==============================",
+            "============================== 5 passed in 0.29s ===============================",
+            "============================== 12 passed in 0.41s ==============================",
+            "============================= 33 passed in 13.60s ==============================",
+            "============================== 15 passed in 0.88s ==============================",
+            "============================== 48 passed in 3.17s ==============================",
+            "============================== 6 passed in 0.32s ===============================",
+            "============================== 19 passed in 1.60s ==============================",
+            "============================== 5 passed in 0.76s ===============================",
+            "============================== 13 passed in 1.07s ==============================",
+            "============================== 23 passed in 6.47s ==============================",
+            "========================= 3 failed, 3 passed in 6.59s ==========================",
+            "============================== 20 passed in 4.44s =============================="
+          ]
+        }
+      ],
+      "proofs": [
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "before",
+          "head": "106d38911ce8adb6f45e5a30ff05cd96608fc77b",
+          "package_python_files": 408,
+          "package_entries": 480,
+          "selected_files": 31,
+          "source_files": 1200,
+          "dist_info_files": 20,
+          "inventory_sha256": "1ead533cfda22b4ccacc8c40fb9b02324dfa34fa712268e65e13884b7056595d"
+        },
+        {
+          "status": "PASS",
+          "proof": "source",
+          "phase": "after",
+          "head": "106d38911ce8adb6f45e5a30ff05cd96608fc77b",
+          "package_python_files": 408,
+          "package_entries": 480,
+          "selected_files": 31,
+          "source_files": 1200,
+          "dist_info_files": 20,
+          "inventory_sha256": "1ead533cfda22b4ccacc8c40fb9b02324dfa34fa712268e65e13884b7056595d"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "before",
+          "head": "106d38911ce8adb6f45e5a30ff05cd96608fc77b",
+          "package_python_files": 408,
+          "package_entries": 480,
+          "selected_files": 31,
+          "source_files": 1200,
+          "dist_info_files": 20,
+          "inventory_sha256": "1ead533cfda22b4ccacc8c40fb9b02324dfa34fa712268e65e13884b7056595d"
+        },
+        {
+          "status": "PASS",
+          "proof": "installed",
+          "phase": "after",
+          "head": "106d38911ce8adb6f45e5a30ff05cd96608fc77b",
+          "package_python_files": 408,
+          "package_entries": 480,
+          "selected_files": 31,
+          "source_files": 1200,
+          "dist_info_files": 20,
+          "inventory_sha256": "1ead533cfda22b4ccacc8c40fb9b02324dfa34fa712268e65e13884b7056595d"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "kind": "fault_fixture_keyword",
+      "observed": "The existing intentionally stopped recovery lambda accepts only *args and rejects the real check_graph keyword before its intended RuntimeError.",
+      "correction": "4c571bfd40898ba5790bbcc15fa0fa380d4863c9",
+      "already_in_current_6fc5": true
+    },
+    {
+      "kind": "stderr_observation_fixture",
+      "observed": "The three outcome-observer cases reach a committed actual maintenance result and host proof, but assert against an empty captured stderr because the fixture retained a stale sys.stderr binding.",
+      "correction": "30403225ac38ad4b1be21f682fe58ad7545e5836",
+      "already_in_current_6fc5": true
+    },
+    {
+      "kind": "competing_child_windows_lf_fixture",
+      "observed": "The three actual competing-child cases stop at exact readiness bytes b'other-child-ready\\r\\n' versus b'other-child-ready\\n', before their pending-owner boundary.",
+      "correction": "83c09408dc8ef9256791d594fd4c1e55834e2aed",
+      "peer_review": "e1eb8e6646ddd27273b031e3e9dc9e447dc6d51f",
+      "already_in_current_6fc5": false,
+      "disposition": "APPROVED_FOR_NEXT_SHARED_HEAD"
+    }
+  ],
+  "qualification_limits": [
+    "These old jobs remain failed; none is a final-head acceptance result.",
+    "Counts are sums of actual per-suite pytest summaries within each exact source/installed proof interval.",
+    "The 34 descriptor migration and 20 preserved-source-graph cases passed in each old518 maintenance Linux context; this does not change the failed aggregate verdict.",
+    "No GUI activation or large-corpus outcome is inferred from these common suites.",
+    "All raw logs were fetched once and their saved Git blobs were read back exactly; no affected test was rerun in this capture."
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "schema": "carr-reader-completed-word-component/1",
+  "captured_at": "2026-11-28 21:27:56 UTC",
+  "status": "FAIL",
+  "commit": "4c8689770894a07201e049fc72286fbd7d597f15",
+  "run_id": 46172162899,
+  "scope": "All eight common scopes and the current CARR native/optional Office job",
+  "common_jobs": [
+    {
+      "id": 141062781207,
+      "os": "windows-2022",
+      "scope": "formatting",
+      "evidence": "a7189c9873a9206a442e55fb9b6c2dce6db7f585",
+      "source_passed": 522,
+      "installed_passed": 522,
+      "suites": 11,
+      "collection_errors": 0
+    },
+    {
+      "id": 141062781311,
+      "os": "windows-2022",
+      "scope": "interface",
+      "evidence": "d43db1b35c0d83cd1097c7a99ef0e0db421dc9bc",
+      "source_passed": 181,
+      "installed_passed": 181,
+      "suites": 7,
+      "collection_errors": 0
+    },
+    {
+      "id": 141062781281,
+      "os": "windows-2022",
+      "scope": "word-sources",
+      "evidence": "8a14b8ad625db85a6cfe3659e7341f0ced89a0e9",
+      "source_passed": 0,
+      "installed_passed": 21,
+      "suites": 4,
+      "collection_errors": 4
+    },
+    {
+      "id": 141062781258,
+      "os": "windows-2022",
+      "scope": "word-state",
+      "evidence": "0a466eb0f3f27f212a2ed9341cc5b75f7915c568",
+      "source_passed": 0,
+      "installed_passed": 37,
+      "suites": 4,
+      "collection_errors": 4
+    },
+    {
+      "id": 141062781233,
+      "os": "ubuntu-24.04",
+      "scope": "formatting",
+      "evidence": "93d118fc13228460b5f7c17ba7d48babdfd4cf2c",
+      "source_passed": 524,
+      "installed_passed": 524,
+      "suites": 12,
+      "collection_errors": 0
+    },
+    {
+      "id": 141062781359,
+      "os": "ubuntu-24.04",
+      "scope": "interface",
+      "evidence": "9c2b1ceea186337013f14f7192ff73dbdc9a4d77",
+      "source_passed": 181,
+      "installed_passed": 181,
+      "suites": 7,
+      "collection_errors": 0
+    },
+    {
+      "id": 141062781336,
+      "os": "ubuntu-24.04",
+      "scope": "word-sources",
+      "evidence": "b18781a089178b27be04f8548a99f2c6debcc054",
+      "source_passed": 0,
+      "installed_passed": 21,
+      "suites": 4,
+      "collection_errors": 4
+    },
+    {
+      "id": 141062781368,
+      "os": "ubuntu-24.04",
+      "scope": "word-state",
+      "evidence": "8c259003546f2419ae2207135b7b3997e50617f7",
+      "source_passed": 0,
+      "installed_passed": 37,
+      "suites": 4,
+      "collection_errors": 4
+    }
+  ],
+  "counts": {
+    "windows-2022": {
+      "source_passed": 703,
+      "source_collection_errors": 8,
+      "installed_passed": 761,
+      "suites_per_context": 26,
+      "all_installed_word_com_cases": 58
+    },
+    "ubuntu-24.04": {
+      "source_passed": 705,
+      "source_collection_errors": 8,
+      "installed_passed": 763,
+      "suites_per_context": 27,
+      "all_installed_word_com_cases": 58
+    }
+  },
+  "native": {
+    "job": 141062780990,
+    "evidence": "faa373c153cdc9a1f9dd69425e2ea970b5e7bc97",
+    "raw": "07b5af25e39fda410c3e92f7bf1c2fdd4eb90abd",
+    "actual_carr_controls": "PASS",
+    "checks": 118,
+    "fixed_criteria": 10,
+    "actual_office": "NOT_RUN",
+    "office_checks": 0,
+    "office_reason": "Desktop Microsoft Word is not installed or registered."
+  },
+  "identity": {
+    "all_jobs_before_after": "PASS",
+    "package_python_files": 422,
+    "package_entries": 494,
+    "selected_files": 19,
+    "source_files": 1213,
+    "dist_info_files": 20,
+    "inventory_sha256": "ec3c93de6f789ff3061b0e2b44c0fad9dae91e71adedcfe7e1149e5a4d781819"
+  },
+  "failure": "Every source-mode Word COM partition fails collection with 'attempted relative import with no known parent package'. The installed partition executes all 58 cases successfully on each OS. No product assertion failure or suite deadline occurred in these installed partitions.",
+  "correction": "The later genuine tests/citations/__init__.py is separately selected on 518/910/6fc; its success is not inferred from this failed head.",
+  "limits": [
+    "No final-head PASS transfer.",
+    "No actual Microsoft Word, physical keyboard, COM attachment or NVDA qualification.",
+    "Only owned Word scopes are closed; other V3 scopes have separate owners."
+  ]
+}
