@@ -1,0 +1,99 @@
+{
+  "schema": "carr-current-ci-fixture-utf8-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "base": {
+    "commit": "2856de32a2e463dd3a78864191512787af6242b9",
+    "tree": "347ee4e363d4e9438b73869072129e0f8c21f0da",
+    "test_preimage": "05af91504ff88781e01e7a004b54ec0f4d121991",
+    "workflow_preimage": "2f7414639fc23a7023eca518f3e47ead6dc685da"
+  },
+  "paths": [
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "before": "05af91504ff88781e01e7a004b54ec0f4d121991",
+      "after": "51135e16096a851bcca7cdfe020064f845310396",
+      "operations": 2,
+      "complete_forward_and_inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-update-https.yml",
+      "before": "2f7414639fc23a7023eca518f3e47ead6dc685da",
+      "after": "6f43c80c47cfc5faa3b261fb6ab24d3c065c5143",
+      "operations": 1,
+      "complete_forward_and_inverse_exact": true
+    }
+  ],
+  "closed_evidence": {
+    "receipt": "92f39c3fd5a1893603a2c24546d73f1f648c0e0f",
+    "raw_log": "efc723ccf14e46c6c1c8c32e2e5cb1c888cbb970",
+    "raw_digest": {
+      "bytes": 419807,
+      "sha256": "c9f274b63a1ea6600e37d1a7804f5edd6702c4e779b17b3fe657bfc523f0cb8e"
+    },
+    "job": 141078866194,
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "fixture_rows": [
+      {
+        "line": 1653,
+        "status": "FAIL",
+        "suite": "tests/packaging/test_ci_check.py",
+        "passed": 23,
+        "failed": 17,
+        "skipped": 0,
+        "exit": 1
+      },
+      {
+        "line": 2883,
+        "status": "FAIL",
+        "suite": "tests/packaging/test_ci_check.py",
+        "passed": 23,
+        "failed": 17,
+        "skipped": 0,
+        "exit": 1
+      }
+    ],
+    "first_reader_trace_lines": [
+      1248,
+      1258
+    ],
+    "finding": "The actual Windows subprocess text reader used cp1252, rejected byte 0x81, and left missing captured text. This is retained as the predecessor failure; no successor success is inferred."
+  },
+  "checks": [
+    "The private fixture child receives explicit -X utf8 and a copied child-only PYTHONIOENCODING=utf-8 environment. The parent decodes both pipes explicitly as strict UTF-8. No replacement/error-ignoring codec is introduced.",
+    "The runner's raw pytest descendant output inherits the same private I/O contract. The original outer test host, native locale, process ownership, other PIPE probes and isolated installed probes are untouched.",
+    "The existing test_pass adds an assertion for the actual Ukrainian temporary-directory text; previous return-code and JUnit/output assertions remain exact.",
+    "All 40 class-qualified method names are unchanged in source and in the workflow's exact inventory. All 93 previous assert/raises source lines remain exact; only the one new Unicode-path assertion is added.",
+    "The complete two-hunk test inverse reconstructs 05af915 exactly. The complete one-pin workflow inverse reconstructs 2f741 exactly.",
+    "All 62 workflow pins match the independently fetched X tree plus the one test overlay. Eight ordinary wholes remain 300 cases and the separate real numeric-loopback TLS whole remains 16; total316/144 named methods is unchanged.",
+    "Private child timeout60, required whole600, mode95 and job230 remain unchanged. No product/runner/global locale, TLS, audit/loopback, source/installed or deadline policy changes."
+  ],
+  "inventory": {
+    "ci_fixture_cases": 40,
+    "ci_fixture_methods": 40,
+    "prior_assertion_lines": 93,
+    "new_assertion_lines": 1,
+    "workflow_pins": 62,
+    "ordinary_wholes": 8,
+    "ordinary_cases": 300,
+    "tls_wholes": 1,
+    "tls_cases": 16,
+    "per_mode_total_cases": 316,
+    "all_named_methods": 144
+  },
+  "primary_references": [
+    {
+      "url": "https://docs.python.org/3.11/using/cmdline.html#cmdoption-X",
+      "finding": "-X utf8 enables UTF-8 mode. PYTHONIOENCODING selects redirected standard-stream encoding; its Windows console exception does not apply to these pipes. The existing outer -I behavior remains outside this private fixture."
+    },
+    {
+      "url": "https://docs.python.org/3.11/library/subprocess.html#frequently-used-arguments",
+      "finding": "The supplied encoding/errors define text-pipe decoding, while env is a separate mapping for the newly created child."
+    }
+  ],
+  "limits": [
+    "Static source/API/fixture/pin review only; runtime remains NOT_RUN for candidate51135/6f43.",
+    "The previous 40-case fixture failure remains actual evidence. No TLS product fault, production endpoint, global encoding or real update qualification is inferred.",
+    "No source edits or refs were made by this reviewer."
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "schema": "carr.current-fixture-correction-manifest.v1",
+  "status": "REVIEWED_SOURCE_ACTUAL_PENDING",
+  "parent": {
+    "commit": "2856de32a2e463dd3a78864191512787af6242b9",
+    "tree": "347ee4e363d4e9438b73869072129e0f8c21f0da"
+  },
+  "paths": [
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "before": "05af91504ff88781e01e7a004b54ec0f4d121991",
+      "after": "51135e16096a851bcca7cdfe020064f845310396",
+      "operations": 2
+    },
+    {
+      "path": ".github/workflows/carr-canonical-update-https.yml",
+      "before": "2f7414639fc23a7023eca518f3e47ead6dc685da",
+      "after": "6f43c80c47cfc5faa3b261fb6ab24d3c065c5143",
+      "operations": 1
+    }
+  ],
+  "root_proof": {
+    "sha": "9d7781185187f51c8e9f871918a13eeba4098fa4",
+    "path": "resonance-status/current-7e8/y_root_encoding_proof.json"
+  },
+  "records": [
+    {
+      "path": "resonance-status/current-7e8/y-encoding-component.json",
+      "sha": "b2c306443de92d8a3eda3b8aa4cf7ad8368db8ca",
+      "bytes": 13037,
+      "sha256": "ef190867f6995f9caea2ce86b48bb36c68e47b59d39a9501b2be2226804d920c",
+      "kind": "reviewed_correction_or_closed_failure"
+    },
+    {
+      "path": "resonance-status/current-7e8/y-encoding-component-final.json",
+      "sha": "7d9b1ed3056682cdbb7da85e979e772fc94df2fb",
+      "bytes": 13336,
+      "sha256": "ad4b2591970c4afe0b76a019a53f03a43a4ec756c96a2b5bee4b16d460d1a951",
+      "kind": "reviewed_correction_or_closed_failure"
+    },
+    {
+      "path": "resonance-status/current-7e8/y-encoding-peer.json",
+      "sha": "96ef2ca469b531134212ffbb6a41832224158a9f",
+      "bytes": 4678,
+      "sha256": "9f07cb68dde12e2948c03a772d1452caa4d5cbc24d2e33554140e7c13a0edc45",
+      "kind": "reviewed_correction_or_closed_failure"
+    },
+    {
+      "path": "resonance-status/current-7e8/t-https-windows-closed-failure.json",
+      "sha": "92f39c3fd5a1893603a2c24546d73f1f648c0e0f",
+      "bytes": 34013,
+      "sha256": "c1eaa5911e6e3e04cc111fc02de43d0328b1d025ea0699111f1886ad7e201f0c",
+      "kind": "reviewed_correction_or_closed_failure"
+    },
+    {
+      "path": "resonance-status/current-7e8/logs/t-https-windows-failure-141078866194.txt",
+      "sha": "efc723ccf14e46c6c1c8c32e2e5cb1c888cbb970",
+      "bytes": 419807,
+      "sha256": "c9f274b63a1ea6600e37d1a7804f5edd6702c4e779b17b3fe657bfc523f0cb8e",
+      "kind": "reviewed_correction_or_closed_failure"
+    },
+    {
+      "path": "resonance-status/current-7e8/y_root_encoding_proof.json",
+      "sha": "9d7781185187f51c8e9f871918a13eeba4098fa4",
+      "kind": "root_correction_review",
+      "bytes": 10588,
+      "sha256": "3da4bebda2292c0b7cc7cef55df48f75ebd69180ac4a7f84a640021059fb805e",
+      "schema": "carr.root.ci-fixture-encoding-correction.v1",
+      "status": "REVIEWED_SOURCE_ACTUAL_PENDING",
+      "source_commit": "2856de32a2e463dd3a78864191512787af6242b9"
+    }
+  ],
+  "product_equivalence": {
+    "declared_python_files": 409,
+    "all_packaged_python_and_every_other_live_file_identical_to_X_except_the_two_listed_paths": true,
+    "source_commit_with_identical_packaged_code": "2856de32a2e463dd3a78864191512787af6242b9"
+  },
+  "execution_plan": {
+    "advance_refs": [
+      {
+        "branch": "carr/canonical-fixes-20261128-5a9e",
+        "expected": "2856de32a2e463dd3a78864191512787af6242b9"
+      },
+      {
+        "branch": "carr/ci-canonical-update-https-20261128-5a9e",
+        "expected": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+      },
+      {
+        "branch": "carr/v3-acceptance-current-20261128-5a9e",
+        "expected": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+      }
+    ],
+    "focused": "HTTPS316 per source/installed mode on both OS; V3 complete source/installed/explicit-loopback contracts on both OS.",
+    "automatic_PR": "The unchanged seven PR workflows trigger. They retain their exact successor checkout and must finish their required actual acceptance.",
+    "retain_other_current_runs": "X voice/OAuth/STT/portableApply/nativeApply, W selected/interface, V OCR and unaffected T scopes continue. Their actual checkout remains explicit; identical packaged source does not relabel an execution.",
+    "current_409_source_map_identical_to_X": true
+  },
+  "merge": false,
+  "release": false
+}

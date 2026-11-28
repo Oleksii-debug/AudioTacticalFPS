@@ -1,0 +1,311 @@
+{
+  "schema": "carr-ci-entrypoint-fixture-encoding-component/1",
+  "status": "STATIC_NOT_RUN_PENDING_INDEPENDENT_PEER",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "2856de32a2e463dd3a78864191512787af6242b9",
+    "tree": "347ee4e363d4e9438b73869072129e0f8c21f0da",
+    "full_tree_preimages_verified": true
+  },
+  "reason": {
+    "actual_receipt": "92f39c3fd5a1893603a2c24546d73f1f648c0e0f",
+    "actual_source": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "run_id": 46177325392,
+    "job_id": 141078866194,
+    "closed_status": "FAIL",
+    "raw_log": {
+      "blob": "efc723ccf14e46c6c1c8c32e2e5cb1c888cbb970",
+      "sha256": "c9f274b63a1ea6600e37d1a7804f5edd6702c4e779b17b3fe657bfc523f0cb8e",
+      "bytes": 419807
+    },
+    "observed": "run_fixture left text decoding implicit. The actual Windows subprocess reader used cp1252, failed on byte0x81, then returned stdout=None; original strict assertions failed. The real child byte producer must be paired explicitly with its decoder.",
+    "actual_counts": {
+      "each_mode": {
+        "other_seven_ordinary_passed": 260,
+        "ci_fixture_passed": 23,
+        "ci_fixture_failed": 17,
+        "TLS_passed": 16
+      },
+      "total_passed": 598,
+      "total_failed": 34,
+      "total_skipped": 0,
+      "final_verdict": "FAIL; final source-unchanged assertion not reached"
+    },
+    "decoder_trace": [
+      {
+        "line": 1247,
+        "text": "  Traceback (most recent call last):"
+      },
+      {
+        "line": 1248,
+        "text": "    File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\threading.py\", line 1045, in _bootstrap_inner"
+      },
+      {
+        "line": 1249,
+        "text": "      self.run()"
+      },
+      {
+        "line": 1250,
+        "text": "    File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\threading.py\", line 982, in run"
+      },
+      {
+        "line": 1251,
+        "text": "      self._target(*self._args, **self._kwargs)"
+      },
+      {
+        "line": 1252,
+        "text": "    File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\subprocess.py\", line 1599, in _readerthread"
+      },
+      {
+        "line": 1253,
+        "text": "      buffer.append(fh.read())"
+      },
+      {
+        "line": 1254,
+        "text": "                    ^^^^^^^^^"
+      },
+      {
+        "line": 1255,
+        "text": "    File \"C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\encodings\\cp1252.py\", line 23, in decode"
+      },
+      {
+        "line": 1256,
+        "text": "      return codecs.charmap_decode(input,self.errors,decoding_table)[0]"
+      },
+      {
+        "line": 1257,
+        "text": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^"
+      },
+      {
+        "line": 1258,
+        "text": "  UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 338: character maps to <undefined>"
+      },
+      {
+        "line": 1259,
+        "text": "  "
+      }
+    ],
+    "parent_trace": [
+      {
+        "line": 936,
+        "text": ""
+      },
+      {
+        "line": 937,
+        "text": "    def test_empty_not_green(self):"
+      },
+      {
+        "line": 938,
+        "text": "        result = self.run_fixture('# no tests\\n', 'test_sample.py')"
+      },
+      {
+        "line": 939,
+        "text": "        self.assertEqual(result.returncode, 1)"
+      },
+      {
+        "line": 940,
+        "text": ">       self.assertIn('pytest_exit=5', result.stdout)"
+      },
+      {
+        "line": 941,
+        "text": "E       TypeError: argument of type 'NoneType' is not iterable"
+      },
+      {
+        "line": 942,
+        "text": ""
+      }
+    ]
+  },
+  "paths": [
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "before": "05af91504ff88781e01e7a004b54ec0f4d121991",
+      "after": "51135e16096a851bcca7cdfe020064f845310396",
+      "before_utf8": {
+        "sha256": "c7f219004783991ade31a69c7a78df9935d0b77165d6a3fd26428b3096642599",
+        "bytes": 37870
+      },
+      "after_utf8": {
+        "sha256": "9195594d6039cc825a69df8738ba0ffb5a9d1e9478f6e936937dee2f1adfbc6e",
+        "bytes": 38201
+      },
+      "operations": [
+        {
+          "old": "            env = dict(os.environ)\n            env.update(extra_env or {})\n            return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],\n                                  cwd=root, env=env, capture_output=True, text=True, timeout=60)\n",
+          "new": "            env = dict(os.environ)\n            env.update(extra_env or {})\n            # The runner relays raw pytest bytes. Bind only this private child\n            # tree's diagnostics; the outer test host keeps its native locale.\n            env['PYTHONIOENCODING'] = 'utf-8'\n            return subprocess.run(\n                [sys.executable, '-X', 'utf8', str(root / 'scripts' / SCRIPT.name), *suites],\n                cwd=root, env=env, capture_output=True, text=True,\n                encoding='utf-8', errors='strict', timeout=60)\n"
+        },
+        {
+          "old": "        self.assertIn('passed=1, failed=0, skipped=0', result.stdout)\n",
+          "new": "        self.assertIn('passed=1, failed=0, skipped=0', result.stdout)\n        self.assertIn('Дослідження', result.stdout)\n"
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true,
+      "readback_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-update-https.yml",
+      "before": "2f7414639fc23a7023eca518f3e47ead6dc685da",
+      "after": "6f43c80c47cfc5faa3b261fb6ab24d3c065c5143",
+      "before_utf8": {
+        "sha256": "144b4f5484c6b19a26f65b342f2764e243a52956265a5ea87d06b0fa79801248",
+        "bytes": 28545
+      },
+      "after_utf8": {
+        "sha256": "3786920c0837c9d0a674799cd72827ec94f09c24d6e02d903b970a60454e411f",
+        "bytes": 28545
+      },
+      "operations": [
+        {
+          "old": "05af91504ff88781e01e7a004b54ec0f4d121991",
+          "new": "51135e16096a851bcca7cdfe020064f845310396"
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true,
+      "readback_exact": true
+    }
+  ],
+  "current_output_contract": {
+    "runner_blob": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+    "raw_relay": "_relay_process_log reads only after family quiescence and forwards bytes using os.write; it does not decode/re-encode.",
+    "descendant": "run_suite source children are separate Python invocations without inherited -X flags. Fixture-local PYTHONIOENCODING therefore binds both the runner and its raw-relayed pytest diagnostics.",
+    "fix": "Only run_fixture's copied child env gets PYTHONIOENCODING=utf-8. Its immediate Python runner explicitly requests -X utf8, and subprocess.run decodes both captured pipes as UTF-8 with errors=strict.",
+    "scope": "No os.environ mutation, global PYTHONUTF8, product/helper edit, or outer host locale change. Existing separate -I pipe-parent and installed-origin controls remain byte-identical.",
+    "unicode_control": "The existing positive whole-fixture case additionally requires its actual Ukrainian temporary-root text in the captured stdout."
+  },
+  "inventory": {
+    "cases": 40,
+    "test_methods": 40,
+    "classes": {
+      "CIEntrypointTests": 32,
+      "InstalledIdentityTests": 8
+    },
+    "ordered_methods": {
+      "CIEntrypointTests": [
+        "test_pass",
+        "test_offline_gate_blocks_connections_and_name_resolution",
+        "test_failure_not_green",
+        "test_empty_not_green",
+        "test_skipped_not_green",
+        "test_missing_suite_not_hidden_by_passing_suite",
+        "test_inherited_pytest_addopts_cannot_turn_failure_green",
+        "test_outside_tree_rejected",
+        "test_explicit_nonstrict_xpass_not_green",
+        "test_xfail_not_green",
+        "test_mixed_pass_xpass_not_green",
+        "test_inactive_xfail_marker_allows_pass",
+        "test_parallel_workers_are_real_independent_processes",
+        "test_parallel_missing_suite_cannot_hide_passing_suite",
+        "test_parallel_skips_remain_failed_required_suites",
+        "test_parallel_failures_remain_failed_required_suites",
+        "test_worker_limit_is_explicit_and_bounded",
+        "test_transient_report_cleanup_permission_error_is_retried_before_pass",
+        "test_persistent_report_cleanup_permission_error_is_named_and_never_passes",
+        "test_report_cleanup_permission_error_preserves_original_timeout",
+        "test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed",
+        "test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup",
+        "test_numeric_loopback_requires_the_explicit_fixture_path",
+        "test_inherited_loopback_environment_does_not_change_default_offline_policy",
+        "test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings",
+        "test_owned_runner_accepts_probe_directory_and_explicit_timeout",
+        "test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence",
+        "test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close",
+        "test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup",
+        "test_control_signals_propagate_only_after_real_spooled_child_quiescence",
+        "test_actual_spool_close_errors_preserve_timeout_and_control_signals",
+        "test_actual_spool_close_error_cannot_turn_success_into_a_pass"
+      ],
+      "InstalledIdentityTests": [
+        "test_declared_wheel_python_excludes_unshipped_developer_probe",
+        "test_changed_shipped_python_is_rejected",
+        "test_missing_shipped_python_is_rejected",
+        "test_unexpected_installed_python_is_rejected",
+        "test_source_shadowing_is_rejected",
+        "test_missing_application_root_cannot_shrink_installed_verification",
+        "test_installed_sync_caller_runs_real_origin_and_offline_child_contract",
+        "test_installed_sync_caller_cannot_bypass_changed_installed_bytes"
+      ]
+    },
+    "all_original_test_names_unchanged": true,
+    "all_original_assertion_lines_retained": true,
+    "original_assertion_line_count": 93,
+    "new_assertion_lines": 1,
+    "focused": {
+      "ordinary_wholes": 8,
+      "ordinary_cases": 300,
+      "separate_TLS_wholes": 1,
+      "TLS_cases": 16,
+      "cases_per_mode": 316,
+      "total_names": 144,
+      "pins": 62,
+      "pin_mismatches": [],
+      "all_non_pin_json_maps_unchanged": true
+    }
+  },
+  "consumer_closure": {
+    "source_commit": "2856de32a2e463dd3a78864191512787af6242b9",
+    "texts": 109,
+    "missing": [],
+    "raw_hash_consumers": [
+      {
+        "path": ".github/workflows/carr-canonical-update-https.yml",
+        "sha": "2f7414639fc23a7023eca518f3e47ead6dc685da",
+        "raw_hash_occurrences": 1,
+        "whole_selector_occurrences": 5
+      }
+    ],
+    "whole_selector_consumers": [
+      {
+        "path": ".github/workflows/carr-canonical-update-https.yml",
+        "sha": "2f7414639fc23a7023eca518f3e47ead6dc685da",
+        "raw_hash_occurrences": 1,
+        "whole_selector_occurrences": 5
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "sha": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb",
+        "raw_hash_occurrences": 0,
+        "whole_selector_occurrences": 1
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "sha": "520813fd93876684285345eb1d01f85f15a76d71",
+        "raw_hash_occurrences": 0,
+        "whole_selector_occurrences": 2
+      }
+    ]
+  },
+  "original_bounds": {
+    "fixture_subprocess_seconds": 60,
+    "required_whole_seconds": 600,
+    "CI_process_log_bytes": 16777216,
+    "all_workflow_timeouts_unchanged": true,
+    "all_existing_failure_skip_xfail_missing_suite_policy_unchanged": true
+  },
+  "primary_sources": [
+    {
+      "url": "https://docs.python.org/3.11/library/subprocess.html",
+      "basis": "Explicit encoding selects subprocess text-pipe decoding; env is the private child environment mapping."
+    },
+    {
+      "url": "https://docs.python.org/3.11/using/cmdline.html#envvar-PYTHONIOENCODING",
+      "basis": "PYTHONIOENCODING declares redirected standard-stream encoding. Isolated mode ignores PYTHON environment options; the current outer installed host remains unchanged."
+    },
+    {
+      "url": "https://docs.python.org/3.11/using/cmdline.html#cmdoption-X",
+      "basis": "-X utf8 explicitly selects UTF-8 mode for that invoked Python interpreter."
+    }
+  ],
+  "qualification": {
+    "runtime": "NOT_RUN",
+    "product_python_changes": 0,
+    "helper_changes": 0,
+    "skips_added": 0,
+    "counts_changed": 0,
+    "native_apply_payload_unchanged": true,
+    "prior_failure_preserved": true
+  },
+  "independent_peer": "Reserved Canonical; append its immutable verdict in a metadata-only successor.",
+  "execution_scope": "Root alone may publish and run the affected focused HTTPS, existing V3 whole selector and automatic PR main consumers. No refs/runs changed by this component."
+}

@@ -34,13 +34,19 @@ class CIEntrypointTests(unittest.TestCase):
             fixture.write_text(source, encoding='utf-8')
             env = dict(os.environ)
             env.update(extra_env or {})
-            return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],
-                                  cwd=root, env=env, capture_output=True, text=True, timeout=60)
+            # The runner relays raw pytest bytes. Bind only this private child
+            # tree's diagnostics; the outer test host keeps its native locale.
+            env['PYTHONIOENCODING'] = 'utf-8'
+            return subprocess.run(
+                [sys.executable, '-X', 'utf8', str(root / 'scripts' / SCRIPT.name), *suites],
+                cwd=root, env=env, capture_output=True, text=True,
+                encoding='utf-8', errors='strict', timeout=60)
 
     def test_pass(self):
         result = self.run_fixture('def test_ok(): assert True\n', 'test_sample.py')
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn('passed=1, failed=0, skipped=0', result.stdout)
+        self.assertIn('Дослідження', result.stdout)
 
     def test_offline_gate_blocks_connections_and_name_resolution(self):
         source = '''import socket
