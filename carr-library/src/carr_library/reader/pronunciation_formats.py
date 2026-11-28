@@ -414,6 +414,11 @@ def read_dictionary(path, *, format=None, encoding='unicode', cancelled=lambda: 
     check_cancelled(cancelled)
     if _stamp(regular(path)) != identity[0] or _parent(path) != identity[1]:
         raise ValueError('The dictionary changed while its rules were converted for review.')
+    # Same-size Windows writes can retain the observable stat timestamps.
+    # No caller callback runs during this final bounded content confirmation.
+    confirmed_path, confirmed_raw, confirmed_identity = capture_dictionary(path)
+    if (confirmed_path != path or confirmed_raw != raw or confirmed_identity != identity):
+        raise ValueError('The dictionary changed while its rules were converted for review.')
     return CapturedDictionary(path, sha256(raw).hexdigest(), len(raw), identity, encoding, converted)
 
 

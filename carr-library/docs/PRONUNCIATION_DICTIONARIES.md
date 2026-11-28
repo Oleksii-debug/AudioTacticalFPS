@@ -50,8 +50,10 @@ written/spoken rule text. Regex matching stays in the existing bounded worker.
 
 ## Capture and confirmation
 
-Only a local regular file without links is admitted. One held descriptor reads
-at most the captured size plus one byte. File, descriptor, ancestor and parent
+Only a local regular file without links is admitted. Each capture holds one
+descriptor and reads at most the captured size plus one byte. After conversion
+and the last caller callback, a second bounded capture confirms exact bytes;
+this also detects same-size Windows writes with unchanged observable timestamps. File, descriptor, ancestor and parent
 identity are rechecked, including after the final conversion callback. The
 shared opener never blocks on a substituted POSIX FIFO. Before accepting the
 review, the controller recaptures the same bytes and conversion and rechecks
