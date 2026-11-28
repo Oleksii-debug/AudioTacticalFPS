@@ -1,0 +1,1012 @@
+﻿2026-11-28T20:09:58.6152492Z Current runner version: '2.338.2'
+2026-11-28T20:09:58.6178165Z ##[group]Runner Image Provisioner
+2026-11-28T20:09:58.6178774Z Hosted Compute Agent
+2026-11-28T20:09:58.6179191Z Version: 20261111.635
+2026-11-28T20:09:58.6179663Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T20:09:58.6180138Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T20:09:58.6180607Z Worker ID: {8c7c9590-7a15-4f84-a2bd-10077cb75cc7}
+2026-11-28T20:09:58.6181085Z Region: northcentralus
+2026-11-28T20:09:58.6181611Z Cloud: Azure
+2026-11-28T20:09:58.6182178Z ##[endgroup]
+2026-11-28T20:09:58.6184179Z ##[group]Operating System
+2026-11-28T20:09:58.6184901Z Ubuntu
+2026-11-28T20:09:58.6185409Z 24.04.5
+2026-11-28T20:09:58.6185945Z LTS
+2026-11-28T20:09:58.6186853Z ##[endgroup]
+2026-11-28T20:09:58.6187379Z ##[group]Runner Image
+2026-11-28T20:09:58.6187910Z Image: ubuntu-24.04
+2026-11-28T20:09:58.6188644Z Version: 20261122.23.1
+2026-11-28T20:09:58.6189932Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-28T20:09:58.6191495Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-28T20:09:58.6192429Z ##[endgroup]
+2026-11-28T20:09:58.6193635Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T20:09:58.6196173Z Contents: read
+2026-11-28T20:09:58.6196902Z Metadata: read
+2026-11-28T20:09:58.6197444Z ##[endgroup]
+2026-11-28T20:09:58.6199470Z Secret source: Actions
+2026-11-28T20:09:58.6200363Z Cache mode: write
+2026-11-28T20:09:58.6201419Z Prepare workflow directory
+2026-11-28T20:09:58.6567324Z Prepare all required actions
+2026-11-28T20:09:58.6607608Z Getting action download info
+2026-11-28T20:09:58.8873545Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-28T20:09:59.0067684Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-28T20:09:59.1098417Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-11-28T20:09:59.2792773Z Complete job name: ubuntu-24.04 / 50000 retained books and 20 actual source segments per book
+2026-11-28T20:09:59.3379697Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-28T20:09:59.3380294Z with:
+2026-11-28T20:09:59.3380575Z   ref: b4bad5dcbf26e186306ee1fc483afd27d58fa9df
+2026-11-28T20:09:59.3380932Z   persist-credentials: false
+2026-11-28T20:09:59.3381246Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T20:09:59.3383594Z   token: ***
+2026-11-28T20:09:59.3383979Z   ssh-strict: true
+2026-11-28T20:09:59.3384234Z   ssh-user: git
+2026-11-28T20:09:59.3384482Z   clean: true
+2026-11-28T20:09:59.3384745Z   sparse-checkout-cone-mode: true
+2026-11-28T20:09:59.3385044Z   fetch-depth: 1
+2026-11-28T20:09:59.3385293Z   fetch-tags: false
+2026-11-28T20:09:59.3385555Z   show-progress: true
+2026-11-28T20:09:59.3385848Z   lfs: false
+2026-11-28T20:09:59.3386110Z   submodules: false
+2026-11-28T20:09:59.3386370Z   set-safe-directory: true
+2026-11-28T20:09:59.3386660Z   allow-unsafe-pr-checkout: false
+2026-11-28T20:09:59.3387040Z env:
+2026-11-28T20:09:59.3387266Z   PYTHONUTF8: 1
+2026-11-28T20:09:59.3387554Z   PYTHONUNBUFFERED: 1
+2026-11-28T20:09:59.3387810Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:09:59.3388064Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:09:59.3388330Z   DO_NOT_TRACK: 1
+2026-11-28T20:09:59.3388577Z ##[endgroup]
+2026-11-28T20:09:59.5417004Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T20:09:59.5418656Z ##[group]Getting Git version info
+2026-11-28T20:09:59.5419152Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-11-28T20:09:59.5419935Z [command]/usr/bin/git version
+2026-11-28T20:09:59.5480408Z git version 2.56.1
+2026-11-28T20:09:59.5494058Z ##[endgroup]
+2026-11-28T20:09:59.5501874Z Temporarily overriding HOME='/home/runner/work/_temp/d9d256a5-b1a4-4014-9590-31ede970671c' before making global git config changes
+2026-11-28T20:09:59.5503758Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T20:09:59.5507307Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-28T20:09:59.5554935Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-11-28T20:09:59.5557478Z ##[group]Determining repository object format
+2026-11-28T20:09:59.5558722Z ##[endgroup]
+2026-11-28T20:09:59.5559434Z ##[group]Initializing the repository
+2026-11-28T20:09:59.5561986Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-28T20:09:59.5731304Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-28T20:09:59.5732610Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-28T20:09:59.5733555Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-28T20:09:59.5734496Z hint: call:
+2026-11-28T20:09:59.5734890Z hint:
+2026-11-28T20:09:59.5735457Z hint: 	git config --global init.defaultBranch <name>
+2026-11-28T20:09:59.5736081Z hint:
+2026-11-28T20:09:59.5736657Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-28T20:09:59.5737582Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-28T20:09:59.5738334Z hint:
+2026-11-28T20:09:59.5738687Z hint: 	git branch -m <name>
+2026-11-28T20:09:59.5738988Z hint:
+2026-11-28T20:09:59.5739394Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-28T20:09:59.5740101Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-28T20:09:59.5752855Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T20:09:59.5805102Z ##[endgroup]
+2026-11-28T20:09:59.5806001Z ##[group]Disabling automatic garbage collection
+2026-11-28T20:09:59.5809203Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-28T20:09:59.5849450Z ##[endgroup]
+2026-11-28T20:09:59.5850771Z ##[group]Setting up auth
+2026-11-28T20:09:59.5851363Z Removing SSH command configuration
+2026-11-28T20:09:59.5855007Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T20:09:59.5900227Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T20:09:59.6273489Z Removing HTTP extra header
+2026-11-28T20:09:59.6279803Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T20:09:59.6332042Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T20:09:59.6569735Z Removing includeIf entries pointing to credentials config files
+2026-11-28T20:09:59.6575297Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T20:09:59.6627620Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-28T20:09:59.6862514Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-5ab05edd-51a4-4660-beb0-f96d42695bc1.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-28T20:09:59.6910790Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-5ab05edd-51a4-4660-beb0-f96d42695bc1.config
+2026-11-28T20:09:59.6954227Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-5ab05edd-51a4-4660-beb0-f96d42695bc1.config
+2026-11-28T20:09:59.7000405Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-5ab05edd-51a4-4660-beb0-f96d42695bc1.config
+2026-11-28T20:09:59.7045262Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-5ab05edd-51a4-4660-beb0-f96d42695bc1.config
+2026-11-28T20:09:59.7088476Z ##[endgroup]
+2026-11-28T20:09:59.7088986Z ##[group]Fetching the repository
+2026-11-28T20:09:59.7093964Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin b4bad5dcbf26e186306ee1fc483afd27d58fa9df
+2026-11-28T20:10:00.7760672Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T20:10:00.7763055Z  * branch            b4bad5dcbf26e186306ee1fc483afd27d58fa9df -> FETCH_HEAD
+2026-11-28T20:10:00.7768801Z [command]/usr/bin/git rev-parse --verify --quiet b4bad5dcbf26e186306ee1fc483afd27d58fa9df^{object}
+2026-11-28T20:10:00.7810403Z b4bad5dcbf26e186306ee1fc483afd27d58fa9df
+2026-11-28T20:10:00.7815630Z ##[endgroup]
+2026-11-28T20:10:00.7816860Z ##[group]Determining the checkout info
+2026-11-28T20:10:00.7818095Z ##[endgroup]
+2026-11-28T20:10:00.7819226Z [command]/usr/bin/git sparse-checkout disable
+2026-11-28T20:10:00.7892800Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-28T20:10:00.7939890Z ##[group]Checking out the ref
+2026-11-28T20:10:00.7944574Z [command]/usr/bin/git checkout --progress --force b4bad5dcbf26e186306ee1fc483afd27d58fa9df
+2026-11-28T20:10:00.9211408Z Note: switching to 'b4bad5dcbf26e186306ee1fc483afd27d58fa9df'.
+2026-11-28T20:10:00.9212463Z 
+2026-11-28T20:10:00.9213205Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T20:10:00.9214898Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T20:10:00.9216606Z state without impacting any branches by switching back to a branch.
+2026-11-28T20:10:00.9217461Z 
+2026-11-28T20:10:00.9218109Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T20:10:00.9219695Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T20:10:00.9220576Z 
+2026-11-28T20:10:00.9220998Z   git switch -c <new-branch-name>
+2026-11-28T20:10:00.9221680Z 
+2026-11-28T20:10:00.9222781Z Or undo this operation with:
+2026-11-28T20:10:00.9223601Z 
+2026-11-28T20:10:00.9224224Z   git switch -
+2026-11-28T20:10:00.9224838Z 
+2026-11-28T20:10:00.9225782Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T20:10:00.9227074Z 
+2026-11-28T20:10:00.9228326Z HEAD is now at b4bad5d test(carr): align native reader appearance with reviewed voice controls
+2026-11-28T20:10:00.9233209Z ##[endgroup]
+2026-11-28T20:10:00.9286752Z [command]/usr/bin/git log -1 --format=%H
+2026-11-28T20:10:00.9327464Z b4bad5dcbf26e186306ee1fc483afd27d58fa9df
+2026-11-28T20:10:00.9337031Z ##[group]Removing auth
+2026-11-28T20:10:00.9338364Z Removing SSH command configuration
+2026-11-28T20:10:00.9340380Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T20:10:00.9387312Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T20:10:00.9614450Z Removing HTTP extra header
+2026-11-28T20:10:00.9616541Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T20:10:00.9665665Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T20:10:00.9892819Z Removing includeIf entries pointing to credentials config files
+2026-11-28T20:10:00.9895088Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T20:10:00.9937152Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T20:10:00.9939957Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T20:10:00.9942136Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T20:10:00.9944079Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T20:10:00.9948622Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T20:10:00.9988392Z /home/runner/work/_temp/git-credentials-5ab05edd-51a4-4660-beb0-f96d42695bc1.config
+2026-11-28T20:10:00.9999713Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-5ab05edd\-51a4\-4660\-beb0\-f96d42695bc1\.config
+2026-11-28T20:10:01.0050571Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T20:10:01.0094740Z /home/runner/work/_temp/git-credentials-5ab05edd-51a4-4660-beb0-f96d42695bc1.config
+2026-11-28T20:10:01.0104947Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-5ab05edd\-51a4\-4660\-beb0\-f96d42695bc1\.config
+2026-11-28T20:10:01.0154986Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T20:10:01.0192985Z /github/runner_temp/git-credentials-5ab05edd-51a4-4660-beb0-f96d42695bc1.config
+2026-11-28T20:10:01.0199860Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-5ab05edd\-51a4\-4660\-beb0\-f96d42695bc1\.config
+2026-11-28T20:10:01.0248571Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T20:10:01.0285808Z /github/runner_temp/git-credentials-5ab05edd-51a4-4660-beb0-f96d42695bc1.config
+2026-11-28T20:10:01.0293521Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-5ab05edd\-51a4\-4660\-beb0\-f96d42695bc1\.config
+2026-11-28T20:10:01.0341341Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-28T20:10:01.0567088Z Removing credentials config '/home/runner/work/_temp/git-credentials-5ab05edd-51a4-4660-beb0-f96d42695bc1.config'
+2026-11-28T20:10:01.0575273Z ##[endgroup]
+2026-11-28T20:10:01.1377794Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-28T20:10:01.1378897Z with:
+2026-11-28T20:10:01.1379485Z   python-version: 3.11
+2026-11-28T20:10:01.1380149Z   check-latest: false
+2026-11-28T20:10:01.1386637Z   token: ***
+2026-11-28T20:10:01.1387522Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-28T20:10:01.1388616Z   update-environment: true
+2026-11-28T20:10:01.1389329Z   allow-prereleases: false
+2026-11-28T20:10:01.1390032Z   freethreaded: false
+2026-11-28T20:10:01.1390661Z env:
+2026-11-28T20:10:01.1391214Z   PYTHONUTF8: 1
+2026-11-28T20:10:01.1391815Z   PYTHONUNBUFFERED: 1
+2026-11-28T20:10:01.1392440Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:10:01.1393058Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:10:01.1393732Z   DO_NOT_TRACK: 1
+2026-11-28T20:10:01.1394409Z ##[endgroup]
+2026-11-28T20:10:01.2275517Z ##[group]Installed versions
+2026-11-28T20:10:01.2330721Z Successfully set up CPython (3.11.18)
+2026-11-28T20:10:01.2332117Z ##[endgroup]
+2026-11-28T20:10:01.2470030Z ##[group]Run set -euo pipefail
+2026-11-28T20:10:01.2470887Z [36;1mset -euo pipefail[0m
+2026-11-28T20:10:01.2471615Z [36;1mmkdir -p capacity-results[0m
+2026-11-28T20:10:01.2472607Z [36;1mgit rev-parse HEAD > capacity-results/tested-commit.txt[0m
+2026-11-28T20:10:01.2473628Z [36;1mpython -m pip install '.[test,sync]'[0m
+2026-11-28T20:10:01.2474655Z [36;1mpython -m pip check[0m
+2026-11-28T20:10:01.2475685Z [36;1mpython -m pip list --format=json > capacity-results/installed-packages.json[0m
+2026-11-28T20:10:01.2533725Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-28T20:10:01.2535284Z env:
+2026-11-28T20:10:01.2536145Z   PYTHONUTF8: 1
+2026-11-28T20:10:01.2536967Z   PYTHONUNBUFFERED: 1
+2026-11-28T20:10:01.2537832Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:10:01.2538662Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:10:01.2539320Z   DO_NOT_TRACK: 1
+2026-11-28T20:10:01.2540162Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:10:01.2541497Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T20:10:01.2542687Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:10:01.2544743Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:10:01.2546394Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:10:01.2547942Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T20:10:01.2549296Z ##[endgroup]
+2026-11-28T20:10:01.8357805Z Processing ./.
+2026-11-28T20:10:01.8372226Z   Installing build dependencies: started
+2026-11-28T20:10:02.4221282Z   Installing build dependencies: finished with status 'done'
+2026-11-28T20:10:02.4225919Z   Getting requirements to build wheel: started
+2026-11-28T20:10:02.9076300Z   Getting requirements to build wheel: finished with status 'done'
+2026-11-28T20:10:02.9084063Z   Preparing metadata (pyproject.toml): started
+2026-11-28T20:10:03.0935327Z   Preparing metadata (pyproject.toml): finished with status 'done'
+2026-11-28T20:10:03.1592738Z Collecting pypdf==7.1.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.2027794Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-11-28T20:10:03.2819394Z Collecting pypdfium2==5.13.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.2858433Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-11-28T20:10:03.3052347Z Collecting python-docx==1.2.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.3084829Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-11-28T20:10:03.3213448Z Collecting platformdirs==4.10.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.3245035Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-11-28T20:10:03.3384815Z Collecting filelock==3.29.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.3416784Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-11-28T20:10:03.4579544Z Collecting Pillow==13.0.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.4622081Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-11-28T20:10:03.4723698Z Collecting defusedxml==0.7.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.4768091Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-11-28T20:10:03.4885610Z Collecting bibtexparser==2.1.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.4915853Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-11-28T20:10:03.5021744Z Collecting pylatexenc==2.11 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.5054092Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-11-28T20:10:03.5197077Z Collecting quickjs-ng==0.18.0.2 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.5237003Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-11-28T20:10:03.6464056Z Collecting cryptography==50.0.2 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.6506095Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+2026-11-28T20:10:03.6672031Z Collecting pytest==9.0.2 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.6703631Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-11-28T20:10:03.6819815Z Collecting beautifulsoup4<5,>=4.12 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.6851450Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-11-28T20:10:03.6959027Z Collecting openpyxl<4,>=3.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.6989579Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T20:10:03.7061899Z Collecting packaging<27,>=25 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.7071863Z   Using cached packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-11-28T20:10:03.7295401Z Collecting huggingface-hub==1.16.1 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.7329658Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-11-28T20:10:03.8143964Z Collecting reportlab==4.4.9 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.8184614Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-11-28T20:10:03.8280701Z Collecting pytesseract==0.3.13 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:03.8311713Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-11-28T20:10:04.1302895Z Collecting rapidfuzz==3.14.6 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.1441139Z   Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+2026-11-28T20:10:04.1639525Z Collecting nltk==3.9.2 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.1680292Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-11-28T20:10:04.2072545Z Collecting zstandard==0.25.0 (from universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.2109416Z   Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.3 kB)
+2026-11-28T20:10:04.3087099Z Collecting cffi>=2.0.0 (from cryptography==50.0.2->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.3127576Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-11-28T20:10:04.3276468Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.3306874Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-11-28T20:10:04.3647387Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.3684940Z   Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+2026-11-28T20:10:04.3835177Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.3874316Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-11-28T20:10:04.4141097Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.4175388Z   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-11-28T20:10:04.4355566Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.4388939Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-11-28T20:10:04.4557118Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.4613768Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-11-28T20:10:04.4737815Z Collecting typing-extensions>=4.1.0 (from huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.4771094Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-11-28T20:10:04.4900045Z Collecting click (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.4930879Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-11-28T20:10:04.5062598Z Collecting joblib (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.5094405Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-11-28T20:10:04.8375539Z Collecting regex>=2021.8.3 (from nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.8413024Z   Downloading regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+2026-11-28T20:10:04.8548901Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.8580064Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-11-28T20:10:04.8685297Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.8715701Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-11-28T20:10:04.8837543Z Collecting pygments>=2.7.2 (from pytest==9.0.2->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:04.8868375Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T20:10:05.0707147Z Collecting lxml>=3.1.0 (from python-docx==1.2.0->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.0742892Z   Downloading lxml-6.2.0-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (5.6 kB)
+2026-11-28T20:10:05.1512853Z Collecting charset-normalizer (from reportlab==4.4.9->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.1550923Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-11-28T20:10:05.1695285Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.1727989Z   Downloading soupsieve-4.1.3-py3-none-any.whl.metadata (4.4 kB)
+2026-11-28T20:10:05.1879815Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.1913205Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-11-28T20:10:05.2035625Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.2065600Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-11-28T20:10:05.2164146Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.2193769Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-11-28T20:10:05.2298663Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.2330049Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-11-28T20:10:05.2417426Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.2446538Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-11-28T20:10:05.2538717Z Collecting et-xmlfile (from openpyxl<4,>=3.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.2568742Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-11-28T20:10:05.2659486Z Collecting pycparser (from cffi>=2.0.0->cryptography==50.0.2->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.2688709Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-11-28T20:10:05.3314195Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.3350935Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-11-28T20:10:05.3480447Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.3513647Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-11-28T20:10:05.3700379Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.3733279Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-11-28T20:10:05.3818978Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.3852569Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-11-28T20:10:05.3941628Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.3970469Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-11-28T20:10:05.8946187Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.8982210Z   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-11-28T20:10:05.9239945Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.9271448Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-11-28T20:10:05.9383258Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.9414366Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-11-28T20:10:05.9514703Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.9543034Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-11-28T20:10:05.9674463Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2->universal-research-library==0.2.0.dev3)
+2026-11-28T20:10:05.9704022Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-11-28T20:10:05.9775603Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-11-28T20:10:06.0277470Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 148.2 MB/s  0:00:00
+2026-11-28T20:10:06.0311869Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-11-28T20:10:06.0361834Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-11-28T20:10:06.0412287Z Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-11-28T20:10:06.0760400Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 136.5 MB/s  0:00:00
+2026-11-28T20:10:06.0793113Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-11-28T20:10:06.0840348Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-11-28T20:10:06.0886156Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-11-28T20:10:06.0925487Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 668.2/668.2 kB 182.5 MB/s  0:00:00
+2026-11-28T20:10:06.0987879Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-11-28T20:10:06.1176127Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 74.9 MB/s  0:00:00
+2026-11-28T20:10:06.1207877Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-11-28T20:10:06.1381098Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-11-28T20:10:06.1445038Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-11-28T20:10:06.1645777Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 190.6 MB/s  0:00:00
+2026-11-28T20:10:06.1679557Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-11-28T20:10:06.1727652Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-11-28T20:10:06.1779701Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-11-28T20:10:06.1847340Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-11-28T20:10:06.3854001Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 11.4 MB/s  0:00:00
+2026-11-28T20:10:06.3887499Z Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+2026-11-28T20:10:06.6548264Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 11.1 MB/s  0:00:00
+2026-11-28T20:10:06.6591340Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-11-28T20:10:06.8645696Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 8.3 MB/s  0:00:00
+2026-11-28T20:10:06.8683350Z Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.6 MB)
+2026-11-28T20:10:07.1052860Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 22.6 MB/s  0:00:00
+2026-11-28T20:10:07.1089787Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-11-28T20:10:07.1137877Z Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+2026-11-28T20:10:07.1445869Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 139.3 MB/s  0:00:00
+2026-11-28T20:10:07.1480829Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-11-28T20:10:07.1531978Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-11-28T20:10:07.1581073Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-11-28T20:10:07.1609378Z Using cached packaging-26.4-py3-none-any.whl (140 kB)
+2026-11-28T20:10:07.1646712Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-11-28T20:10:07.1693372Z Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-11-28T20:10:07.1742160Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-11-28T20:10:07.1789774Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-11-28T20:10:07.1834212Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-11-28T20:10:07.1877584Z Downloading lxml-6.2.0-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-11-28T20:10:07.2218339Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 156.1 MB/s  0:00:00
+2026-11-28T20:10:07.2252216Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-11-28T20:10:07.2306667Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 264.7 MB/s  0:00:00
+2026-11-28T20:10:07.2340312Z Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+2026-11-28T20:10:07.2382239Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 219.0 MB/s  0:00:00
+2026-11-28T20:10:07.2418786Z Downloading regex-2026.11.25-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (812 kB)
+2026-11-28T20:10:07.2461431Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 813.0/813.0 kB 203.2 MB/s  0:00:00
+2026-11-28T20:10:07.2493069Z Downloading soupsieve-4.1.3-py3-none-any.whl (59 kB)
+2026-11-28T20:10:07.2541178Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-11-28T20:10:07.2590873Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-11-28T20:10:07.2639164Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-11-28T20:10:07.2685488Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-11-28T20:10:07.2740704Z Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-11-28T20:10:07.3108923Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 57.0 MB/s  0:00:00
+2026-11-28T20:10:07.3181512Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-11-28T20:10:07.3230438Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-11-28T20:10:07.3283360Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-11-28T20:10:07.3332515Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-11-28T20:10:07.3381397Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-11-28T20:10:07.3424452Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-11-28T20:10:07.3469889Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-11-28T20:10:07.3515998Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-11-28T20:10:07.3562334Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-11-28T20:10:07.3611842Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-11-28T20:10:07.3661669Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-11-28T20:10:07.3711229Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-11-28T20:10:07.3757927Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-11-28T20:10:07.3802358Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-11-28T20:10:07.3853749Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-11-28T20:10:07.3896549Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-11-28T20:10:07.5030655Z Building wheels for collected packages: universal-research-library
+2026-11-28T20:10:07.5038369Z   Building wheel for universal-research-library (pyproject.toml): started
+2026-11-28T20:10:07.9543575Z   Building wheel for universal-research-library (pyproject.toml): finished with status 'done'
+2026-11-28T20:10:07.9560727Z   Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2195623 sha256=a87ee1a4ee98c3d1473bf7f043431926ea91f2d54cf1306fa2ca5aa8f56de65b
+2026-11-28T20:10:07.9561786Z   Stored in directory: /tmp/pip-ephem-wheel-cache-z1xk3prm/wheels/8c/4a/13/69c77a7a70caad6cbb87efa216817814a8429d6f623984ab19
+2026-11-28T20:10:07.9598467Z Successfully built universal-research-library
+2026-11-28T20:10:08.0214419Z Installing collected packages: pylatexenc, zstandard, typing-extensions, tqdm, soupsieve, shellingham, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pycparser, pluggy, platformdirs, Pillow, packaging, mdurl, lxml, iniconfig, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, typing-inspection, reportlab, python-docx, pytest, pytesseract, pydantic-core, openpyxl, markdown-it-py, joblib, httpcore, cffi, beautifulsoup4, anyio, universal-research-library, rich, pydantic, nltk, httpx, cryptography, typer, huggingface-hub
+2026-11-28T20:10:13.0050772Z 
+2026-11-28T20:10:13.0069924Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 cryptography-50.0.2 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.20 iniconfig-2.3.1 joblib-1.6.0 lxml-6.2.0 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.11.25 reportlab-4.4.9 rich-15.0.0 shellingham-1.5.4 soupsieve-4.1.3 tqdm-4.70.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 universal-research-library-0.2.0.dev3 zstandard-0.25.0
+2026-11-28T20:10:13.5538442Z No broken requirements found.
+2026-11-28T20:10:13.7468428Z ##[group]Run set -euo pipefail
+2026-11-28T20:10:13.7468663Z [36;1mset -euo pipefail[0m
+2026-11-28T20:10:13.7468825Z [36;1mcapacity_temp="$RUNNER_TEMP"[0m
+2026-11-28T20:10:13.7469296Z [36;1mif [ "$RUNNER_OS" = "Windows" ]; then capacity_temp="$(cygpath -u "$RUNNER_TEMP")"; fi[0m
+2026-11-28T20:10:13.7469605Z [36;1mmeasured_root="$capacity_temp/carr-capacity-50000"[0m
+2026-11-28T20:10:13.7470285Z [36;1mpython -I -B scripts/benchmark_library_corpus.py --installed --complete-backup --output-dir "$measured_root" --books 50000 --segments-per-book 20 --timeout 7200 --source-commit "b4bad5dcbf26e186306ee1fc483afd27d58fa9df" 2>&1 | tee capacity-results/corpus.txt[0m
+2026-11-28T20:10:13.7512014Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-28T20:10:13.7512232Z env:
+2026-11-28T20:10:13.7512368Z   PYTHONUTF8: 1
+2026-11-28T20:10:13.7512505Z   PYTHONUNBUFFERED: 1
+2026-11-28T20:10:13.7512642Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:10:13.7512820Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:10:13.7512960Z   DO_NOT_TRACK: 1
+2026-11-28T20:10:13.7513127Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:10:13.7513395Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T20:10:13.7513669Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:10:13.7514203Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:10:13.7514586Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:10:13.7514966Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T20:10:13.7515293Z ##[endgroup]
+2026-11-28T20:10:14.5316890Z {"phase": "fixture-construction", "books": 250, "requested_books": 50000, "seconds": 0.5247624779999995}
+2026-11-28T20:10:15.0494922Z {"phase": "fixture-construction", "books": 500, "requested_books": 50000, "seconds": 1.0428289900000003}
+2026-11-28T20:10:15.5270745Z {"phase": "fixture-construction", "books": 750, "requested_books": 50000, "seconds": 1.5204392579999997}
+2026-11-28T20:10:15.9949564Z {"phase": "fixture-construction", "books": 1000, "requested_books": 50000, "seconds": 1.9883776359999992}
+2026-11-28T20:10:16.4956078Z {"phase": "fixture-construction", "books": 1250, "requested_books": 50000, "seconds": 2.4889916810000017}
+2026-11-28T20:10:16.9809958Z {"phase": "fixture-construction", "books": 1500, "requested_books": 50000, "seconds": 2.9745078219999996}
+2026-11-28T20:10:17.4750742Z {"phase": "fixture-construction", "books": 1750, "requested_books": 50000, "seconds": 3.4684567410000007}
+2026-11-28T20:10:17.9767839Z {"phase": "fixture-construction", "books": 2000, "requested_books": 50000, "seconds": 3.9701771810000004}
+2026-11-28T20:10:18.5430498Z {"phase": "fixture-construction", "books": 2250, "requested_books": 50000, "seconds": 4.536326482000003}
+2026-11-28T20:10:19.0658521Z {"phase": "fixture-construction", "books": 2500, "requested_books": 50000, "seconds": 5.059252574999999}
+2026-11-28T20:10:19.6202798Z {"phase": "fixture-construction", "books": 2750, "requested_books": 50000, "seconds": 5.613789205}
+2026-11-28T20:10:20.1778065Z {"phase": "fixture-construction", "books": 3000, "requested_books": 50000, "seconds": 6.171331689000002}
+2026-11-28T20:10:20.7761323Z {"phase": "fixture-construction", "books": 3250, "requested_books": 50000, "seconds": 6.769540657000004}
+2026-11-28T20:10:21.3528393Z {"phase": "fixture-construction", "books": 3500, "requested_books": 50000, "seconds": 7.3462992599999986}
+2026-11-28T20:10:21.9809573Z {"phase": "fixture-construction", "books": 3750, "requested_books": 50000, "seconds": 7.974353140000002}
+2026-11-28T20:10:22.5884075Z {"phase": "fixture-construction", "books": 4000, "requested_books": 50000, "seconds": 8.581820961999998}
+2026-11-28T20:10:23.2358426Z {"phase": "fixture-construction", "books": 4250, "requested_books": 50000, "seconds": 9.229286392999999}
+2026-11-28T20:10:23.9569701Z {"phase": "fixture-construction", "books": 4500, "requested_books": 50000, "seconds": 9.950310656000003}
+2026-11-28T20:10:24.5987097Z {"phase": "fixture-construction", "books": 4750, "requested_books": 50000, "seconds": 10.592089564000002}
+2026-11-28T20:10:25.2360058Z {"phase": "fixture-construction", "books": 5000, "requested_books": 50000, "seconds": 11.229340349999998}
+2026-11-28T20:10:25.9264217Z {"phase": "fixture-construction", "books": 5250, "requested_books": 50000, "seconds": 11.919835373000002}
+2026-11-28T20:10:26.5767499Z {"phase": "fixture-construction", "books": 5500, "requested_books": 50000, "seconds": 12.570181215999998}
+2026-11-28T20:10:27.3089302Z {"phase": "fixture-construction", "books": 5750, "requested_books": 50000, "seconds": 13.302397706000004}
+2026-11-28T20:10:28.2557724Z {"phase": "fixture-construction", "books": 6000, "requested_books": 50000, "seconds": 14.249251730999998}
+2026-11-28T20:10:29.0065498Z {"phase": "fixture-construction", "books": 6250, "requested_books": 50000, "seconds": 14.999678912000004}
+2026-11-28T20:10:29.7283104Z {"phase": "fixture-construction", "books": 6500, "requested_books": 50000, "seconds": 15.721715020999998}
+2026-11-28T20:10:30.4458005Z {"phase": "fixture-construction", "books": 6750, "requested_books": 50000, "seconds": 16.439278623000003}
+2026-11-28T20:10:31.1263100Z {"phase": "fixture-construction", "books": 7000, "requested_books": 50000, "seconds": 17.119637226}
+2026-11-28T20:10:31.9041704Z {"phase": "fixture-construction", "books": 7250, "requested_books": 50000, "seconds": 17.896610716999998}
+2026-11-28T20:10:32.6462715Z {"phase": "fixture-construction", "books": 7500, "requested_books": 50000, "seconds": 18.639610954000002}
+2026-11-28T20:10:33.5464586Z {"phase": "fixture-construction", "books": 7750, "requested_books": 50000, "seconds": 19.539816201000004}
+2026-11-28T20:10:34.3495114Z {"phase": "fixture-construction", "books": 8000, "requested_books": 50000, "seconds": 20.34283416}
+2026-11-28T20:10:35.1570171Z {"phase": "fixture-construction", "books": 8250, "requested_books": 50000, "seconds": 21.150350794}
+2026-11-28T20:10:36.0664141Z {"phase": "fixture-construction", "books": 8500, "requested_books": 50000, "seconds": 22.037872557000004}
+2026-11-28T20:10:36.9473749Z {"phase": "fixture-construction", "books": 8750, "requested_books": 50000, "seconds": 22.940798528}
+2026-11-28T20:10:37.7460616Z {"phase": "fixture-construction", "books": 9000, "requested_books": 50000, "seconds": 23.739460517}
+2026-11-28T20:10:38.5922105Z {"phase": "fixture-construction", "books": 9250, "requested_books": 50000, "seconds": 24.585604096}
+2026-11-28T20:10:40.1366838Z {"phase": "fixture-construction", "books": 9500, "requested_books": 50000, "seconds": 26.130005084}
+2026-11-28T20:10:40.9862290Z {"phase": "fixture-construction", "books": 9750, "requested_books": 50000, "seconds": 26.979554974}
+2026-11-28T20:10:41.8187584Z {"phase": "fixture-construction", "books": 10000, "requested_books": 50000, "seconds": 27.812182288}
+2026-11-28T20:10:42.6466894Z {"phase": "fixture-construction", "books": 10250, "requested_books": 50000, "seconds": 28.640010283}
+2026-11-28T20:10:43.5554778Z {"phase": "fixture-construction", "books": 10500, "requested_books": 50000, "seconds": 29.548630550000002}
+2026-11-28T20:10:44.3852143Z {"phase": "fixture-construction", "books": 10750, "requested_books": 50000, "seconds": 30.378654059000002}
+2026-11-28T20:10:45.5535775Z {"phase": "fixture-construction", "books": 11000, "requested_books": 50000, "seconds": 31.538341284999998}
+2026-11-28T20:10:46.5980887Z {"phase": "fixture-construction", "books": 11250, "requested_books": 50000, "seconds": 32.59151000200001}
+2026-11-28T20:10:47.5175664Z {"phase": "fixture-construction", "books": 11500, "requested_books": 50000, "seconds": 33.510813420000005}
+2026-11-28T20:10:48.4215474Z {"phase": "fixture-construction", "books": 11750, "requested_books": 50000, "seconds": 34.41486311600001}
+2026-11-28T20:10:49.3756801Z {"phase": "fixture-construction", "books": 12000, "requested_books": 50000, "seconds": 35.36894298}
+2026-11-28T20:10:50.2868195Z {"phase": "fixture-construction", "books": 12250, "requested_books": 50000, "seconds": 36.280099719000006}
+2026-11-28T20:10:51.3197459Z {"phase": "fixture-construction", "books": 12500, "requested_books": 50000, "seconds": 37.312907358000004}
+2026-11-28T20:10:52.3449560Z {"phase": "fixture-construction", "books": 12750, "requested_books": 50000, "seconds": 38.33821958300001}
+2026-11-28T20:10:53.3469386Z {"phase": "fixture-construction", "books": 13000, "requested_books": 50000, "seconds": 39.34022479000001}
+2026-11-28T20:10:54.3175457Z {"phase": "fixture-construction", "books": 13250, "requested_books": 50000, "seconds": 40.310828891}
+2026-11-28T20:10:55.2878163Z {"phase": "fixture-construction", "books": 13500, "requested_books": 50000, "seconds": 41.281108758}
+2026-11-28T20:10:56.2381729Z {"phase": "fixture-construction", "books": 13750, "requested_books": 50000, "seconds": 42.231585424}
+2026-11-28T20:10:57.1868229Z {"phase": "fixture-construction", "books": 14000, "requested_books": 50000, "seconds": 43.180321762000005}
+2026-11-28T20:10:58.1829203Z {"phase": "fixture-construction", "books": 14250, "requested_books": 50000, "seconds": 44.173623686}
+2026-11-28T20:10:59.2002164Z {"phase": "fixture-construction", "books": 14500, "requested_books": 50000, "seconds": 45.193595175}
+2026-11-28T20:11:00.2229902Z {"phase": "fixture-construction", "books": 14750, "requested_books": 50000, "seconds": 46.216400576}
+2026-11-28T20:11:01.2393167Z {"phase": "fixture-construction", "books": 15000, "requested_books": 50000, "seconds": 47.23267856700001}
+2026-11-28T20:11:02.2588242Z {"phase": "fixture-construction", "books": 15250, "requested_books": 50000, "seconds": 48.252281814}
+2026-11-28T20:11:03.3301933Z {"phase": "fixture-construction", "books": 15500, "requested_books": 50000, "seconds": 49.323543402}
+2026-11-28T20:11:04.3492425Z {"phase": "fixture-construction", "books": 15750, "requested_books": 50000, "seconds": 50.34248066000001}
+2026-11-28T20:11:05.4316388Z {"phase": "fixture-construction", "books": 16000, "requested_books": 50000, "seconds": 51.424954283000005}
+2026-11-28T20:11:06.6093053Z {"phase": "fixture-construction", "books": 16250, "requested_books": 50000, "seconds": 52.602627502000004}
+2026-11-28T20:11:07.7919692Z {"phase": "fixture-construction", "books": 16500, "requested_books": 50000, "seconds": 53.785282478}
+2026-11-28T20:11:09.0410223Z {"phase": "fixture-construction", "books": 16750, "requested_books": 50000, "seconds": 55.03413733000001}
+2026-11-28T20:11:10.3526067Z {"phase": "fixture-construction", "books": 17000, "requested_books": 50000, "seconds": 56.345885705}
+2026-11-28T20:11:11.6164446Z {"phase": "fixture-construction", "books": 17250, "requested_books": 50000, "seconds": 57.60978717100001}
+2026-11-28T20:11:12.8817239Z {"phase": "fixture-construction", "books": 17500, "requested_books": 50000, "seconds": 58.874932731}
+2026-11-28T20:11:14.2114496Z {"phase": "fixture-construction", "books": 17750, "requested_books": 50000, "seconds": 60.20452132700001}
+2026-11-28T20:11:15.4508408Z {"phase": "fixture-construction", "books": 18000, "requested_books": 50000, "seconds": 61.444113286000004}
+2026-11-28T20:11:16.6543152Z {"phase": "fixture-construction", "books": 18250, "requested_books": 50000, "seconds": 62.647631457}
+2026-11-28T20:11:17.9007731Z {"phase": "fixture-construction", "books": 18500, "requested_books": 50000, "seconds": 63.89398441}
+2026-11-28T20:11:19.1446173Z {"phase": "fixture-construction", "books": 18750, "requested_books": 50000, "seconds": 65.138004448}
+2026-11-28T20:11:20.3700470Z {"phase": "fixture-construction", "books": 19000, "requested_books": 50000, "seconds": 66.363309114}
+2026-11-28T20:11:21.6594606Z {"phase": "fixture-construction", "books": 19250, "requested_books": 50000, "seconds": 67.63323116400001}
+2026-11-28T20:11:22.9873746Z {"phase": "fixture-construction", "books": 19500, "requested_books": 50000, "seconds": 68.974279931}
+2026-11-28T20:11:24.2899687Z {"phase": "fixture-construction", "books": 19750, "requested_books": 50000, "seconds": 70.2832344}
+2026-11-28T20:11:25.5710398Z {"phase": "fixture-construction", "books": 20000, "requested_books": 50000, "seconds": 71.56118751000001}
+2026-11-28T20:11:26.8029607Z {"phase": "fixture-construction", "books": 20250, "requested_books": 50000, "seconds": 72.796349645}
+2026-11-28T20:11:28.0699622Z {"phase": "fixture-construction", "books": 20500, "requested_books": 50000, "seconds": 74.063200441}
+2026-11-28T20:11:29.3928547Z {"phase": "fixture-construction", "books": 20750, "requested_books": 50000, "seconds": 75.386229029}
+2026-11-28T20:11:30.6199364Z {"phase": "fixture-construction", "books": 21000, "requested_books": 50000, "seconds": 76.613412639}
+2026-11-28T20:11:31.8414585Z {"phase": "fixture-construction", "books": 21250, "requested_books": 50000, "seconds": 77.83493513100001}
+2026-11-28T20:11:33.0802874Z {"phase": "fixture-construction", "books": 21500, "requested_books": 50000, "seconds": 79.073698187}
+2026-11-28T20:11:34.3703590Z {"phase": "fixture-construction", "books": 21750, "requested_books": 50000, "seconds": 80.36375119200001}
+2026-11-28T20:11:35.6799445Z {"phase": "fixture-construction", "books": 22000, "requested_books": 50000, "seconds": 81.67337082}
+2026-11-28T20:11:36.9607492Z {"phase": "fixture-construction", "books": 22250, "requested_books": 50000, "seconds": 82.95417248700001}
+2026-11-28T20:11:38.2800091Z {"phase": "fixture-construction", "books": 22500, "requested_books": 50000, "seconds": 84.273293185}
+2026-11-28T20:11:39.6377626Z {"phase": "fixture-construction", "books": 22750, "requested_books": 50000, "seconds": 85.62446719100001}
+2026-11-28T20:11:40.9806364Z {"phase": "fixture-construction", "books": 23000, "requested_books": 50000, "seconds": 86.973963084}
+2026-11-28T20:11:42.2900259Z {"phase": "fixture-construction", "books": 23250, "requested_books": 50000, "seconds": 88.283411136}
+2026-11-28T20:11:43.6335465Z {"phase": "fixture-construction", "books": 23500, "requested_books": 50000, "seconds": 89.62682967100001}
+2026-11-28T20:11:45.1000701Z {"phase": "fixture-construction", "books": 23750, "requested_books": 50000, "seconds": 91.093345442}
+2026-11-28T20:11:46.5617169Z {"phase": "fixture-construction", "books": 24000, "requested_books": 50000, "seconds": 92.555226894}
+2026-11-28T20:11:47.9630810Z {"phase": "fixture-construction", "books": 24250, "requested_books": 50000, "seconds": 93.95332226500001}
+2026-11-28T20:11:49.3999754Z {"phase": "fixture-construction", "books": 24500, "requested_books": 50000, "seconds": 95.393434717}
+2026-11-28T20:11:50.9309636Z {"phase": "fixture-construction", "books": 24750, "requested_books": 50000, "seconds": 96.92360513}
+2026-11-28T20:11:52.3981919Z {"phase": "fixture-construction", "books": 25000, "requested_books": 50000, "seconds": 98.391660868}
+2026-11-28T20:11:53.7279052Z {"phase": "fixture-construction", "books": 25250, "requested_books": 50000, "seconds": 99.71481441200001}
+2026-11-28T20:11:55.0597647Z {"phase": "fixture-construction", "books": 25500, "requested_books": 50000, "seconds": 101.053286308}
+2026-11-28T20:11:56.4204783Z {"phase": "fixture-construction", "books": 25750, "requested_books": 50000, "seconds": 102.413962414}
+2026-11-28T20:11:57.7603555Z {"phase": "fixture-construction", "books": 26000, "requested_books": 50000, "seconds": 103.75349136400001}
+2026-11-28T20:11:59.1602885Z {"phase": "fixture-construction", "books": 26250, "requested_books": 50000, "seconds": 105.153677174}
+2026-11-28T20:12:00.5334476Z {"phase": "fixture-construction", "books": 26500, "requested_books": 50000, "seconds": 106.526944751}
+2026-11-28T20:12:01.9080613Z {"phase": "fixture-construction", "books": 26750, "requested_books": 50000, "seconds": 107.90146356600002}
+2026-11-28T20:12:03.2786388Z {"phase": "fixture-construction", "books": 27000, "requested_books": 50000, "seconds": 109.26632235}
+2026-11-28T20:12:04.6699447Z {"phase": "fixture-construction", "books": 27250, "requested_books": 50000, "seconds": 110.663394996}
+2026-11-28T20:12:06.0512592Z {"phase": "fixture-construction", "books": 27500, "requested_books": 50000, "seconds": 112.04465480800002}
+2026-11-28T20:12:07.4453589Z {"phase": "fixture-construction", "books": 27750, "requested_books": 50000, "seconds": 113.43868967899999}
+2026-11-28T20:12:08.8998110Z {"phase": "fixture-construction", "books": 28000, "requested_books": 50000, "seconds": 114.89314295400001}
+2026-11-28T20:12:10.3297696Z {"phase": "fixture-construction", "books": 28250, "requested_books": 50000, "seconds": 116.323321873}
+2026-11-28T20:12:11.7765988Z {"phase": "fixture-construction", "books": 28500, "requested_books": 50000, "seconds": 117.77006053400001}
+2026-11-28T20:12:13.3319667Z {"phase": "fixture-construction", "books": 28750, "requested_books": 50000, "seconds": 119.32519012899999}
+2026-11-28T20:12:14.9656382Z {"phase": "fixture-construction", "books": 29000, "requested_books": 50000, "seconds": 120.958951286}
+2026-11-28T20:12:16.4869118Z {"phase": "fixture-construction", "books": 29250, "requested_books": 50000, "seconds": 122.480454874}
+2026-11-28T20:12:18.0079260Z {"phase": "fixture-construction", "books": 29500, "requested_books": 50000, "seconds": 123.99522677600001}
+2026-11-28T20:12:19.4908013Z {"phase": "fixture-construction", "books": 29750, "requested_books": 50000, "seconds": 125.48412582200001}
+2026-11-28T20:12:21.0092840Z {"phase": "fixture-construction", "books": 30000, "requested_books": 50000, "seconds": 127.00255321700001}
+2026-11-28T20:12:22.5624482Z {"phase": "fixture-construction", "books": 30250, "requested_books": 50000, "seconds": 128.55581130000002}
+2026-11-28T20:12:24.1355553Z {"phase": "fixture-construction", "books": 30500, "requested_books": 50000, "seconds": 130.128855719}
+2026-11-28T20:12:25.6606119Z {"phase": "fixture-construction", "books": 30750, "requested_books": 50000, "seconds": 131.653851972}
+2026-11-28T20:12:27.2033199Z {"phase": "fixture-construction", "books": 31000, "requested_books": 50000, "seconds": 133.196842505}
+2026-11-28T20:12:28.7369391Z {"phase": "fixture-construction", "books": 31250, "requested_books": 50000, "seconds": 134.730383642}
+2026-11-28T20:12:30.3026301Z {"phase": "fixture-construction", "books": 31500, "requested_books": 50000, "seconds": 136.294943599}
+2026-11-28T20:12:31.8248478Z {"phase": "fixture-construction", "books": 31750, "requested_books": 50000, "seconds": 137.818312163}
+2026-11-28T20:12:33.3845412Z {"phase": "fixture-construction", "books": 32000, "requested_books": 50000, "seconds": 139.365266784}
+2026-11-28T20:12:34.9194280Z {"phase": "fixture-construction", "books": 32250, "requested_books": 50000, "seconds": 140.905356705}
+2026-11-28T20:12:36.5126285Z {"phase": "fixture-construction", "books": 32500, "requested_books": 50000, "seconds": 142.505851552}
+2026-11-28T20:12:38.1839517Z {"phase": "fixture-construction", "books": 32750, "requested_books": 50000, "seconds": 144.176910784}
+2026-11-28T20:12:39.9233596Z {"phase": "fixture-construction", "books": 33000, "requested_books": 50000, "seconds": 145.916399679}
+2026-11-28T20:12:41.6967287Z {"phase": "fixture-construction", "books": 33250, "requested_books": 50000, "seconds": 147.689497725}
+2026-11-28T20:12:43.4135696Z {"phase": "fixture-construction", "books": 33500, "requested_books": 50000, "seconds": 149.406753809}
+2026-11-28T20:12:45.1302275Z {"phase": "fixture-construction", "books": 33750, "requested_books": 50000, "seconds": 151.123431798}
+2026-11-28T20:12:46.8871605Z {"phase": "fixture-construction", "books": 34000, "requested_books": 50000, "seconds": 152.880371569}
+2026-11-28T20:12:48.6096416Z {"phase": "fixture-construction", "books": 34250, "requested_books": 50000, "seconds": 154.60309151}
+2026-11-28T20:12:50.2414600Z {"phase": "fixture-construction", "books": 34500, "requested_books": 50000, "seconds": 156.234697222}
+2026-11-28T20:12:51.9216363Z {"phase": "fixture-construction", "books": 34750, "requested_books": 50000, "seconds": 157.915197489}
+2026-11-28T20:12:53.5745060Z {"phase": "fixture-construction", "books": 35000, "requested_books": 50000, "seconds": 159.567896032}
+2026-11-28T20:12:55.2274827Z {"phase": "fixture-construction", "books": 35250, "requested_books": 50000, "seconds": 161.220799152}
+2026-11-28T20:12:56.8418566Z {"phase": "fixture-construction", "books": 35500, "requested_books": 50000, "seconds": 162.835344397}
+2026-11-28T20:12:58.4935502Z {"phase": "fixture-construction", "books": 35750, "requested_books": 50000, "seconds": 164.487047763}
+2026-11-28T20:13:00.2021482Z {"phase": "fixture-construction", "books": 36000, "requested_books": 50000, "seconds": 166.19552641800001}
+2026-11-28T20:13:01.8592462Z {"phase": "fixture-construction", "books": 36250, "requested_books": 50000, "seconds": 167.852784582}
+2026-11-28T20:13:03.5328165Z {"phase": "fixture-construction", "books": 36500, "requested_books": 50000, "seconds": 169.52631588}
+2026-11-28T20:13:05.2522206Z {"phase": "fixture-construction", "books": 36750, "requested_books": 50000, "seconds": 171.245595804}
+2026-11-28T20:13:07.0831716Z {"phase": "fixture-construction", "books": 37000, "requested_books": 50000, "seconds": 173.076711867}
+2026-11-28T20:13:08.9027847Z {"phase": "fixture-construction", "books": 37250, "requested_books": 50000, "seconds": 174.896271481}
+2026-11-28T20:13:10.6226970Z {"phase": "fixture-construction", "books": 37500, "requested_books": 50000, "seconds": 176.616002117}
+2026-11-28T20:13:12.3548357Z {"phase": "fixture-construction", "books": 37750, "requested_books": 50000, "seconds": 178.348380919}
+2026-11-28T20:13:14.2326685Z {"phase": "fixture-construction", "books": 38000, "requested_books": 50000, "seconds": 180.226073648}
+2026-11-28T20:13:15.9720908Z {"phase": "fixture-construction", "books": 38250, "requested_books": 50000, "seconds": 181.965480457}
+2026-11-28T20:13:17.7618533Z {"phase": "fixture-construction", "books": 38500, "requested_books": 50000, "seconds": 183.75536123700002}
+2026-11-28T20:13:19.5340635Z {"phase": "fixture-construction", "books": 38750, "requested_books": 50000, "seconds": 185.527422517}
+2026-11-28T20:13:21.3329751Z {"phase": "fixture-construction", "books": 39000, "requested_books": 50000, "seconds": 187.32631049}
+2026-11-28T20:13:23.1112729Z {"phase": "fixture-construction", "books": 39250, "requested_books": 50000, "seconds": 189.1032476}
+2026-11-28T20:13:24.9330851Z {"phase": "fixture-construction", "books": 39500, "requested_books": 50000, "seconds": 190.926642705}
+2026-11-28T20:13:26.7433611Z {"phase": "fixture-construction", "books": 39750, "requested_books": 50000, "seconds": 192.736696789}
+2026-11-28T20:13:28.6131390Z {"phase": "fixture-construction", "books": 40000, "requested_books": 50000, "seconds": 194.606665598}
+2026-11-28T20:13:30.4009515Z {"phase": "fixture-construction", "books": 40250, "requested_books": 50000, "seconds": 196.392789031}
+2026-11-28T20:13:32.1733411Z {"phase": "fixture-construction", "books": 40500, "requested_books": 50000, "seconds": 198.166845674}
+2026-11-28T20:13:33.9444768Z {"phase": "fixture-construction", "books": 40750, "requested_books": 50000, "seconds": 199.938055776}
+2026-11-28T20:13:35.8179718Z {"phase": "fixture-construction", "books": 41000, "requested_books": 50000, "seconds": 201.811154166}
+2026-11-28T20:13:37.7649591Z {"phase": "fixture-construction", "books": 41250, "requested_books": 50000, "seconds": 203.758181836}
+2026-11-28T20:13:39.6537576Z {"phase": "fixture-construction", "books": 41500, "requested_books": 50000, "seconds": 205.647066637}
+2026-11-28T20:13:41.5538159Z {"phase": "fixture-construction", "books": 41750, "requested_books": 50000, "seconds": 207.547021393}
+2026-11-28T20:13:43.5149963Z {"phase": "fixture-construction", "books": 42000, "requested_books": 50000, "seconds": 209.508265587}
+2026-11-28T20:13:45.4539758Z {"phase": "fixture-construction", "books": 42250, "requested_books": 50000, "seconds": 211.44723132800002}
+2026-11-28T20:13:47.3560659Z {"phase": "fixture-construction", "books": 42500, "requested_books": 50000, "seconds": 213.348005699}
+2026-11-28T20:13:49.2631421Z {"phase": "fixture-construction", "books": 42750, "requested_books": 50000, "seconds": 215.256640397}
+2026-11-28T20:13:51.2047506Z {"phase": "fixture-construction", "books": 43000, "requested_books": 50000, "seconds": 217.198243587}
+2026-11-28T20:13:53.1561102Z {"phase": "fixture-construction", "books": 43250, "requested_books": 50000, "seconds": 219.149649439}
+2026-11-28T20:13:55.1148021Z {"phase": "fixture-construction", "books": 43500, "requested_books": 50000, "seconds": 221.106944194}
+2026-11-28T20:13:57.0703303Z {"phase": "fixture-construction", "books": 43750, "requested_books": 50000, "seconds": 223.063586913}
+2026-11-28T20:13:59.0618452Z {"phase": "fixture-construction", "books": 44000, "requested_books": 50000, "seconds": 225.055059594}
+2026-11-28T20:14:01.1145449Z {"phase": "fixture-construction", "books": 44250, "requested_books": 50000, "seconds": 227.107881423}
+2026-11-28T20:14:03.1246135Z {"phase": "fixture-construction", "books": 44500, "requested_books": 50000, "seconds": 229.11801127299998}
+2026-11-28T20:14:05.1463292Z {"phase": "fixture-construction", "books": 44750, "requested_books": 50000, "seconds": 231.13972356099998}
+2026-11-28T20:14:07.1843530Z {"phase": "fixture-construction", "books": 45000, "requested_books": 50000, "seconds": 233.17774442299998}
+2026-11-28T20:14:09.3047067Z {"phase": "fixture-construction", "books": 45250, "requested_books": 50000, "seconds": 235.29808836299998}
+2026-11-28T20:14:11.3901306Z {"phase": "fixture-construction", "books": 45500, "requested_books": 50000, "seconds": 237.38351022900002}
+2026-11-28T20:14:13.4706880Z {"phase": "fixture-construction", "books": 45750, "requested_books": 50000, "seconds": 239.43763523}
+2026-11-28T20:14:15.5049630Z {"phase": "fixture-construction", "books": 46000, "requested_books": 50000, "seconds": 241.498192571}
+2026-11-28T20:14:17.6245147Z {"phase": "fixture-construction", "books": 46250, "requested_books": 50000, "seconds": 243.617946812}
+2026-11-28T20:14:19.7349363Z {"phase": "fixture-construction", "books": 46500, "requested_books": 50000, "seconds": 245.72835156600001}
+2026-11-28T20:14:21.8606817Z {"phase": "fixture-construction", "books": 46750, "requested_books": 50000, "seconds": 247.83998945899998}
+2026-11-28T20:14:23.9577913Z {"phase": "fixture-construction", "books": 47000, "requested_books": 50000, "seconds": 249.95122061}
+2026-11-28T20:14:26.0890022Z {"phase": "fixture-construction", "books": 47250, "requested_books": 50000, "seconds": 252.082232686}
+2026-11-28T20:14:28.2553761Z {"phase": "fixture-construction", "books": 47500, "requested_books": 50000, "seconds": 254.24870345300002}
+2026-11-28T20:14:30.4252919Z {"phase": "fixture-construction", "books": 47750, "requested_books": 50000, "seconds": 256.418507814}
+2026-11-28T20:14:32.5818737Z {"phase": "fixture-construction", "books": 48000, "requested_books": 50000, "seconds": 258.575333277}
+2026-11-28T20:14:34.6861401Z {"phase": "fixture-construction", "books": 48250, "requested_books": 50000, "seconds": 260.679473308}
+2026-11-28T20:14:36.9037818Z {"phase": "fixture-construction", "books": 48500, "requested_books": 50000, "seconds": 262.897046311}
+2026-11-28T20:14:38.9964337Z {"phase": "fixture-construction", "books": 48750, "requested_books": 50000, "seconds": 264.989710462}
+2026-11-28T20:14:41.1467026Z {"phase": "fixture-construction", "books": 49000, "requested_books": 50000, "seconds": 267.140026772}
+2026-11-28T20:14:43.3084932Z {"phase": "fixture-construction", "books": 49250, "requested_books": 50000, "seconds": 269.301921154}
+2026-11-28T20:14:45.5894424Z {"phase": "fixture-construction", "books": 49500, "requested_books": 50000, "seconds": 271.582810418}
+2026-11-28T20:14:47.8978572Z {"phase": "fixture-construction", "books": 49750, "requested_books": 50000, "seconds": 273.89124223700003}
+2026-11-28T20:14:50.2008009Z {"phase": "fixture-construction", "books": 50000, "requested_books": 50000, "seconds": 276.194093394}
+2026-11-28T20:16:41.8261818Z {"phase": "exact-result-pages", "pages": 100, "exact_hits": 2500, "requested_books": 50000}
+2026-11-28T20:18:00.2790945Z {"phase": "exact-result-pages", "pages": 200, "exact_hits": 5000, "requested_books": 50000}
+2026-11-28T20:19:17.8812831Z {"phase": "exact-result-pages", "pages": 300, "exact_hits": 7500, "requested_books": 50000}
+2026-11-28T20:20:35.0279954Z {"phase": "exact-result-pages", "pages": 400, "exact_hits": 10000, "requested_books": 50000}
+2026-11-28T20:21:50.4483066Z {"phase": "exact-result-pages", "pages": 500, "exact_hits": 12500, "requested_books": 50000}
+2026-11-28T20:23:04.8786501Z {"phase": "exact-result-pages", "pages": 600, "exact_hits": 15000, "requested_books": 50000}
+2026-11-28T20:24:18.3977083Z {"phase": "exact-result-pages", "pages": 700, "exact_hits": 17500, "requested_books": 50000}
+2026-11-28T20:25:33.0079806Z {"phase": "exact-result-pages", "pages": 800, "exact_hits": 20000, "requested_books": 50000}
+2026-11-28T20:26:48.2931507Z {"phase": "exact-result-pages", "pages": 900, "exact_hits": 22500, "requested_books": 50000}
+2026-11-28T20:28:12.9635237Z {"phase": "exact-result-pages", "pages": 1000, "exact_hits": 25000, "requested_books": 50000}
+2026-11-28T20:29:24.9295540Z {"phase": "exact-result-pages", "pages": 1100, "exact_hits": 27500, "requested_books": 50000}
+2026-11-28T20:30:35.8753631Z {"phase": "exact-result-pages", "pages": 1200, "exact_hits": 30000, "requested_books": 50000}
+2026-11-28T20:31:45.6827577Z {"phase": "exact-result-pages", "pages": 1300, "exact_hits": 32500, "requested_books": 50000}
+2026-11-28T20:32:54.2185151Z {"phase": "exact-result-pages", "pages": 1400, "exact_hits": 35000, "requested_books": 50000}
+2026-11-28T20:34:03.4467813Z {"phase": "exact-result-pages", "pages": 1500, "exact_hits": 37500, "requested_books": 50000}
+2026-11-28T20:35:09.6933405Z {"phase": "exact-result-pages", "pages": 1600, "exact_hits": 40000, "requested_books": 50000}
+2026-11-28T20:36:13.9855148Z {"phase": "exact-result-pages", "pages": 1700, "exact_hits": 42500, "requested_books": 50000}
+2026-11-28T20:37:19.3455136Z {"phase": "exact-result-pages", "pages": 1800, "exact_hits": 45000, "requested_books": 50000}
+2026-11-28T20:38:24.5340071Z {"phase": "exact-result-pages", "pages": 1900, "exact_hits": 47500, "requested_books": 50000}
+2026-11-28T20:39:28.9294730Z {"phase": "exact-result-pages", "pages": 2000, "exact_hits": 50000, "requested_books": 50000}
+2026-11-28T20:39:29.4615036Z {"phase": "exact-result-pages", "pages": 2001, "exact_hits": 50000, "requested_books": 50000}
+2026-11-28T20:39:31.2921668Z {"phase": "public-import-sampling", "observations": 12}
+2026-11-28T20:43:45.1825157Z {"phase": "actual-worker-cancellation-and-recovery"}
+2026-11-28T20:45:25.5738403Z {"phase": "complete-library-backup"}
+2026-11-28T20:46:35.7763258Z {"phase": "complete-library-verify"}
+2026-11-28T20:47:09.0166329Z {"phase": "complete-library-restore"}
+2026-11-28T20:48:53.1164702Z {"status": "PASS", "evidence": "/home/runner/work/_temp/carr-capacity-50000/library-corpus.json", "books": 50000, "segments": 1000000, "result_pages": 2001}
+2026-11-28T20:48:53.1594733Z ##[group]Run set -euo pipefail
+2026-11-28T20:48:53.1594976Z [36;1mset -euo pipefail[0m
+2026-11-28T20:48:53.1595135Z [36;1mcapacity_temp="$RUNNER_TEMP"[0m
+2026-11-28T20:48:53.1595393Z [36;1mif [ "$RUNNER_OS" = "Windows" ]; then capacity_temp="$(cygpath -u "$RUNNER_TEMP")"; fi[0m
+2026-11-28T20:48:53.1595734Z [36;1mmeasured_report="$capacity_temp/carr-capacity-50000/library-corpus.json"[0m
+2026-11-28T20:48:53.1595994Z [36;1mif [ -f "$measured_report" ]; then[0m
+2026-11-28T20:48:53.1596220Z [36;1m  cp -- "$measured_report" capacity-results/library-corpus.json[0m
+2026-11-28T20:48:53.1596447Z [36;1m  cat -- "$measured_report"[0m
+2026-11-28T20:48:53.1596620Z [36;1mfi[0m
+2026-11-28T20:48:53.1638031Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-11-28T20:48:53.1638236Z env:
+2026-11-28T20:48:53.1638385Z   PYTHONUTF8: 1
+2026-11-28T20:48:53.1638517Z   PYTHONUNBUFFERED: 1
+2026-11-28T20:48:53.1638651Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:48:53.1638830Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:48:53.1638968Z   DO_NOT_TRACK: 1
+2026-11-28T20:48:53.1639134Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:48:53.1639387Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T20:48:53.1639641Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:48:53.1639870Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:48:53.1640099Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:48:53.1640331Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T20:48:53.1640524Z ##[endgroup]
+2026-11-28T20:48:53.1721893Z {
+2026-11-28T20:48:53.1722233Z   "schema": "carr-library-corpus-measurement/1",
+2026-11-28T20:48:53.1722522Z   "status": "PASS",
+2026-11-28T20:48:53.1722766Z   "recorded_at_utc": "2026-11-28T20:10:13.979895+00:00",
+2026-11-28T20:48:53.1723116Z   "source_commit": "b4bad5dcbf26e186306ee1fc483afd27d58fa9df",
+2026-11-28T20:48:53.1723383Z   "source_modules": {
+2026-11-28T20:48:53.1723536Z     "carr_library.application": {
+2026-11-28T20:48:53.1723987Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/application.py",
+2026-11-28T20:48:53.1724363Z       "sha256": "dfbb89ecac6b8696470ce9073c095db92357b7cced1c8aacaacf782749aad8dc"
+2026-11-28T20:48:53.1724594Z     },
+2026-11-28T20:48:53.1724784Z     "carr_library.storage.revisions": {
+2026-11-28T20:48:53.1725281Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/storage/revisions.py",
+2026-11-28T20:48:53.1725859Z       "sha256": "9dbb5a0f14909c2e21158c892b6506d3a1ce76d3f5846108f22e90ce9687a6d9"
+2026-11-28T20:48:53.1726197Z     },
+2026-11-28T20:48:53.1726384Z     "carr_library.ingest.pipeline": {
+2026-11-28T20:48:53.1726838Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/ingest/pipeline.py",
+2026-11-28T20:48:53.1727211Z       "sha256": "d75bd47ec198b086dbfedccf3dc363b49fa89c1890f3356bc8e4f12e0ba24507"
+2026-11-28T20:48:53.1727437Z     },
+2026-11-28T20:48:53.1727572Z     "carr_library.ingest.retained_assets": {
+2026-11-28T20:48:53.1727889Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/ingest/retained_assets.py",
+2026-11-28T20:48:53.1728264Z       "sha256": "b1376b19a3e1f6c59161aa68122c04b49ce75fc48e4a5e904e54c100f0c4baf6"
+2026-11-28T20:48:53.1728483Z     },
+2026-11-28T20:48:53.1728606Z     "carr_library.search.pagination": {
+2026-11-28T20:48:53.1728901Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/search/pagination.py",
+2026-11-28T20:48:53.1729277Z       "sha256": "36b7f54279bec55bb7dddce0ec6cfbff1d49c28116d93a4efad9e46fa4eb8fa8"
+2026-11-28T20:48:53.1729502Z     },
+2026-11-28T20:48:53.1729626Z     "carr_library.catalog.read_views": {
+2026-11-28T20:48:53.1730147Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/catalog/read_views.py",
+2026-11-28T20:48:53.1730506Z       "sha256": "5a4a44c65b4536211cd74348da6e2b2a8bff4aff44987d1ff050380fcfc90746"
+2026-11-28T20:48:53.1730730Z     },
+2026-11-28T20:48:53.1730851Z     "carr_library.reader.reading_desk": {
+2026-11-28T20:48:53.1731151Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/reader/reading_desk.py",
+2026-11-28T20:48:53.1731523Z       "sha256": "06ef71abf4888e6fb86a20e7a4cf83db398f98bc552c0fad206d0e0d229843f8"
+2026-11-28T20:48:53.1731748Z     },
+2026-11-28T20:48:53.1731870Z     "carr_library.reader.source_file": {
+2026-11-28T20:48:53.1732164Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/reader/source_file.py",
+2026-11-28T20:48:53.1732527Z       "sha256": "ad5a27a72093db2b8c6b3706c36358d35a7d0b7fe0bd2b778759d32bdcaa5b79"
+2026-11-28T20:48:53.1732748Z     },
+2026-11-28T20:48:53.1732866Z     "carr_library.library_backup": {
+2026-11-28T20:48:53.1733155Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/library_backup.py",
+2026-11-28T20:48:53.1733507Z       "sha256": "3e8b895467f3c8c6370f4c77bc91d804e7cb3afd32709b9e516cd152636fd9a1"
+2026-11-28T20:48:53.1733749Z     },
+2026-11-28T20:48:53.1734117Z     "carr_library.backup_capacity": {
+2026-11-28T20:48:53.1734399Z       "path": "/opt/hostedtoolcache/Python/3.11.18/x64/lib/python3.11/site-packages/carr_library/backup_capacity.py",
+2026-11-28T20:48:53.1734756Z       "sha256": "2faf75abf8b2c09935f632f6d82faed320c1c4e465ebf635fb1a65b757728ce5"
+2026-11-28T20:48:53.1734980Z     }
+2026-11-28T20:48:53.1735083Z   },
+2026-11-28T20:48:53.1735287Z   "harness_sha256": "85110d26578eb74a57ebe9776137c3081bc308359a095a60a26b3eda6f4be5e4",
+2026-11-28T20:48:53.1735664Z   "environment": {
+2026-11-28T20:48:53.1735840Z     "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+2026-11-28T20:48:53.1736078Z     "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+2026-11-28T20:48:53.1736275Z     "sqlite": "3.45.1",
+2026-11-28T20:48:53.1736410Z     "logical_cpus": 4,
+2026-11-28T20:48:53.1736598Z     "process_peak_rss_method": "OS process high-water working set/RSS",
+2026-11-28T20:48:53.1736909Z     "network": "Parent and startup Python sockets denied; worker/native egress not established",
+2026-11-28T20:48:53.1737168Z     "model_inference": "NOT_RUN",
+2026-11-28T20:48:53.1737349Z     "vram": "NOT_MEASURED; no model loaded"
+2026-11-28T20:48:53.1737501Z   },
+2026-11-28T20:48:53.1737608Z   "profile": {
+2026-11-28T20:48:53.1737726Z     "books": 50000,
+2026-11-28T20:48:53.1737859Z     "segments_per_book": 20,
+2026-11-28T20:48:53.1738006Z     "sampled_imports": 12,
+2026-11-28T20:48:53.1738152Z     "source_samples": 12,
+2026-11-28T20:48:53.1738290Z     "result_page_size": 25,
+2026-11-28T20:48:53.1738439Z     "total_timeout_seconds": 7200.0
+2026-11-28T20:48:53.1738584Z   },
+2026-11-28T20:48:53.1738693Z   "disk_samples": [
+2026-11-28T20:48:53.1738811Z     {
+2026-11-28T20:48:53.1738937Z       "phase": "constructed-corpus",
+2026-11-28T20:48:53.1739091Z       "files": 50002,
+2026-11-28T20:48:53.1739224Z       "logical_bytes": 1095519792
+2026-11-28T20:48:53.1739364Z     },
+2026-11-28T20:48:53.1739469Z     {
+2026-11-28T20:48:53.1739597Z       "phase": "search-and-source-opening",
+2026-11-28T20:48:53.1739757Z       "files": 50016,
+2026-11-28T20:48:53.1739890Z       "logical_bytes": 1095598553
+2026-11-28T20:48:53.1740033Z     },
+2026-11-28T20:48:53.1740135Z     {
+2026-11-28T20:48:53.1740254Z       "phase": "after-public-imports",
+2026-11-28T20:48:53.1740410Z       "files": 50040,
+2026-11-28T20:48:53.1740540Z       "logical_bytes": 1095614813
+2026-11-28T20:48:53.1740677Z     },
+2026-11-28T20:48:53.1740786Z     {
+2026-11-28T20:48:53.1740906Z       "phase": "after-worker-recovery",
+2026-11-28T20:48:53.1741061Z       "files": 50044,
+2026-11-28T20:48:53.1741187Z       "logical_bytes": 1161559140
+2026-11-28T20:48:53.1741322Z     },
+2026-11-28T20:48:53.1741421Z     {
+2026-11-28T20:48:53.1741709Z       "phase": "complete-library-backup-and-restore",
+2026-11-28T20:48:53.1741891Z       "files": 100076,
+2026-11-28T20:48:53.1742026Z       "logical_bytes": 2349740658
+2026-11-28T20:48:53.1742161Z     }
+2026-11-28T20:48:53.1742260Z   ],
+2026-11-28T20:48:53.1742363Z   "claims": {
+2026-11-28T20:48:53.1742491Z     "real_book_quality": "NOT_MEASURED",
+2026-11-28T20:48:53.1742653Z     "semantic_inference": "NOT_RUN",
+2026-11-28T20:48:53.1742809Z     "native_ui": "NOT_RUN",
+2026-11-28T20:48:53.1742951Z     "manual_nvda": "NOT_RUN",
+2026-11-28T20:48:53.1743098Z     "distribution": "NOT_ESTABLISHED"
+2026-11-28T20:48:53.1743241Z   },
+2026-11-28T20:48:53.1743354Z   "elapsed_seconds": 2319.131605812,
+2026-11-28T20:48:53.1743506Z   "fixture": {
+2026-11-28T20:48:53.1743623Z     "books": 50000,
+2026-11-28T20:48:53.1743753Z     "source_segments": 1000000,
+2026-11-28T20:48:53.1744168Z     "distinct_originals": 50000,
+2026-11-28T20:48:53.1744318Z     "source_bytes": 238600000,
+2026-11-28T20:48:53.1744471Z     "construction_seconds": 287.137389165,
+2026-11-28T20:48:53.1744650Z     "full_integrity_seconds": 10.804420801999981,
+2026-11-28T20:48:53.1745002Z     "method": "Existing Catalog/register_batch, RetainedAssets and Storage.stage_revision; 250 books/transaction; full Storage.check.",
+2026-11-28T20:48:53.1745395Z     "supervised_import_throughput": "NOT_MEASURED_BY_FIXTURE_CONSTRUCTION"
+2026-11-28T20:48:53.1745606Z   },
+2026-11-28T20:48:53.1745715Z   "catalog": {
+2026-11-28T20:48:53.1745833Z     "books": 50000,
+2026-11-28T20:48:53.1745955Z     "pages": 101,
+2026-11-28T20:48:53.1746077Z     "latency": {
+2026-11-28T20:48:53.1746201Z       "observations": 101,
+2026-11-28T20:48:53.1746352Z       "minimum_seconds": 0.0023603939999929935,
+2026-11-28T20:48:53.1746667Z       "p50_seconds": 0.004366482999955679,
+2026-11-28T20:48:53.1746828Z       "p95_seconds": 0.006524501999990662,
+2026-11-28T20:48:53.1746991Z       "maximum_seconds": 0.010436528000013823,
+2026-11-28T20:48:53.1747157Z       "total_seconds": 0.44912021099992216,
+2026-11-28T20:48:53.1747405Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-28T20:48:53.1747637Z     }
+2026-11-28T20:48:53.1747744Z   },
+2026-11-28T20:48:53.1747863Z   "scope_isolation": "PASS",
+2026-11-28T20:48:53.1748001Z   "search": {
+2026-11-28T20:48:53.1748123Z     "exact_hits": 50000,
+2026-11-28T20:48:53.1748259Z     "result_pages": 2001,
+2026-11-28T20:48:53.1748391Z     "latency": {
+2026-11-28T20:48:53.1748514Z       "observations": 2001,
+2026-11-28T20:48:53.1748681Z       "minimum_seconds": 0.5310596809999879,
+2026-11-28T20:48:53.1748843Z       "p50_seconds": 0.7250221530000545,
+2026-11-28T20:48:53.1749000Z       "p95_seconds": 0.787532390000024,
+2026-11-28T20:48:53.1749164Z       "maximum_seconds": 0.9126452309999422,
+2026-11-28T20:48:53.1749322Z       "total_seconds": 1434.6746530030048,
+2026-11-28T20:48:53.1749550Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-28T20:48:53.1749772Z     },
+2026-11-28T20:48:53.1749895Z     "reopen_with_saved_cursor": {
+2026-11-28T20:48:53.1750048Z       "observations": 1,
+2026-11-28T20:48:53.1750188Z       "minimum_seconds": 10.758721637999997,
+2026-11-28T20:48:53.1750346Z       "p50_seconds": 10.758721637999997,
+2026-11-28T20:48:53.1750498Z       "p95_seconds": 10.758721637999997,
+2026-11-28T20:48:53.1750652Z       "maximum_seconds": 10.758721637999997,
+2026-11-28T20:48:53.1750811Z       "total_seconds": 10.758721637999997,
+2026-11-28T20:48:53.1751038Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-28T20:48:53.1751261Z     },
+2026-11-28T20:48:53.1751462Z     "ordering": "Exact source order; all hits visited, no sampling or duplicate counting",
+2026-11-28T20:48:53.1751719Z     "semantic_inference": "NOT_RUN"
+2026-11-28T20:48:53.1751864Z   },
+2026-11-28T20:48:53.1751975Z   "source_open": {
+2026-11-28T20:48:53.1752106Z     "sampled_books": 12,
+2026-11-28T20:48:53.1752241Z     "source_page": {
+2026-11-28T20:48:53.1752374Z       "observations": 12,
+2026-11-28T20:48:53.1752632Z       "minimum_seconds": 0.0030169520000526973,
+2026-11-28T20:48:53.1752801Z       "p50_seconds": 0.0069197719999465335,
+2026-11-28T20:48:53.1752961Z       "p95_seconds": 0.011821177000001626,
+2026-11-28T20:48:53.1753122Z       "maximum_seconds": 0.011821177000001626,
+2026-11-28T20:48:53.1753287Z       "total_seconds": 0.0862046460001693,
+2026-11-28T20:48:53.1753518Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-28T20:48:53.1753741Z     },
+2026-11-28T20:48:53.1754048Z     "original_view_preparation": {
+2026-11-28T20:48:53.1754222Z       "observations": 12,
+2026-11-28T20:48:53.1754368Z       "minimum_seconds": 0.017453084999942803,
+2026-11-28T20:48:53.1754537Z       "p50_seconds": 0.019312951000074463,
+2026-11-28T20:48:53.1754692Z       "p95_seconds": 0.022322111999983463,
+2026-11-28T20:48:53.1754849Z       "maximum_seconds": 0.022322111999983463,
+2026-11-28T20:48:53.1755012Z       "total_seconds": 0.2359830099996998,
+2026-11-28T20:48:53.1755244Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-28T20:48:53.1755472Z     },
+2026-11-28T20:48:53.1755597Z     "external_viewer": "NOT_LAUNCHED"
+2026-11-28T20:48:53.1755744Z   },
+2026-11-28T20:48:53.1755857Z   "search_cancellation": {
+2026-11-28T20:48:53.1755999Z     "status": "PASS",
+2026-11-28T20:48:53.1756161Z     "request_to_return_seconds": 8.597999999437889e-05,
+2026-11-28T20:48:53.1756345Z     "cooperative_checks": 15,
+2026-11-28T20:48:53.1756500Z     "earlier_selection_preserved": true,
+2026-11-28T20:48:53.1756662Z     "exact_cursor_retry": true
+2026-11-28T20:48:53.1756797Z   },
+2026-11-28T20:48:53.1756905Z   "public_import": {
+2026-11-28T20:48:53.1757137Z     "latency": {
+2026-11-28T20:48:53.1757259Z       "observations": 12,
+2026-11-28T20:48:53.1757401Z       "minimum_seconds": 20.91044347900015,
+2026-11-28T20:48:53.1757560Z       "p50_seconds": 21.124964702999932,
+2026-11-28T20:48:53.1757717Z       "p95_seconds": 21.361041781999802,
+2026-11-28T20:48:53.1757898Z       "maximum_seconds": 21.361041781999802,
+2026-11-28T20:48:53.1758059Z       "total_seconds": 253.67230863999998,
+2026-11-28T20:48:53.1758285Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-28T20:48:53.1758507Z     },
+2026-11-28T20:48:53.1758621Z     "sampled_imports": 12,
+2026-11-28T20:48:53.1758913Z     "route": "Actual LibraryApp.import_file, strict UTF-8 intake, journal, full publication validation",
+2026-11-28T20:48:53.1759276Z     "input": "Distinct two-segment UTF-8 documents at the declared existing corpus size",
+2026-11-28T20:48:53.1759525Z     "books_per_second": 0.04730512393857638
+2026-11-28T20:48:53.1759683Z   },
+2026-11-28T20:48:53.1759793Z   "worker_recovery": {
+2026-11-28T20:48:53.1759924Z     "status": "PASS",
+2026-11-28T20:48:53.1760064Z     "operation_seconds": 21.84870275200001,
+2026-11-28T20:48:53.1760239Z     "cancellation_seconds": 0.010673709000002418,
+2026-11-28T20:48:53.1760414Z     "observed_checkpoints": 124,
+2026-11-28T20:48:53.1760571Z     "reopen_seconds": 10.867969172999892,
+2026-11-28T20:48:53.1760732Z     "resume_seconds": 33.896745704000296,
+2026-11-28T20:48:53.1760896Z     "external_original_removed": true,
+2026-11-28T20:48:53.1761049Z     "same_job": true,
+2026-11-28T20:48:53.1761181Z     "actual_owned_worker": true,
+2026-11-28T20:48:53.1761330Z     "exact_source_quote": true
+2026-11-28T20:48:53.1761465Z   },
+2026-11-28T20:48:53.1761569Z   "startup": {
+2026-11-28T20:48:53.1761683Z     "latency": {
+2026-11-28T20:48:53.1761804Z       "observations": 3,
+2026-11-28T20:48:53.1761944Z       "minimum_seconds": 10.909879581000041,
+2026-11-28T20:48:53.1762104Z       "p50_seconds": 10.96878909599991,
+2026-11-28T20:48:53.1762268Z       "p95_seconds": 10.981561125999633,
+2026-11-28T20:48:53.1762425Z       "maximum_seconds": 10.981561125999633,
+2026-11-28T20:48:53.1762587Z       "total_seconds": 32.860229802999584,
+2026-11-28T20:48:53.1762814Z       "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-28T20:48:53.1763144Z     },
+2026-11-28T20:48:53.1763258Z     "fresh_process": true,
+2026-11-28T20:48:53.1763491Z     "os_page_cache": "Not evicted; these are process restarts, not cold-storage measurements",
+2026-11-28T20:48:53.1763740Z     "native_window": "NOT_RUN"
+2026-11-28T20:48:53.1764139Z   },
+2026-11-28T20:48:53.1764254Z   "complete_library_backup": {
+2026-11-28T20:48:53.1764404Z     "status": "PASS",
+2026-11-28T20:48:53.1764545Z     "capacity_profile": "large-source-v1",
+2026-11-28T20:48:53.1764805Z     "manifest_sha256": "392052bd2bfacf5a3406e5c23d09eabc4823b3fe4b73df4e756c4e69fbf16e7f",
+2026-11-28T20:48:53.1765054Z     "catalog": {
+2026-11-28T20:48:53.1765175Z       "libraries": [
+2026-11-28T20:48:53.1765315Z         "51a5bb17ae0d4adbbe5bc654a736dd57",
+2026-11-28T20:48:53.1765486Z         "a3bbdac8524d4f0398c7204500258aad"
+2026-11-28T20:48:53.1765637Z       ],
+2026-11-28T20:48:53.1765748Z       "editions": 50014,
+2026-11-28T20:48:53.1765999Z       "ordered_identity_sha256": "bd2e74fcae01d9dd4979e7e9bfd27098c323a95c830c28de81a6743a23766f67"
+2026-11-28T20:48:53.1766259Z     },
+2026-11-28T20:48:53.1766389Z     "original_fixture_library_removed": true,
+2026-11-28T20:48:53.1766566Z     "restored_root_differs": true,
+2026-11-28T20:48:53.1766724Z     "all_manifest_files_verified": true,
+2026-11-28T20:48:53.1766876Z     "source_open": {
+2026-11-28T20:48:53.1767005Z       "sampled_books": 12,
+2026-11-28T20:48:53.1767144Z       "source_page": {
+2026-11-28T20:48:53.1767277Z         "observations": 12,
+2026-11-28T20:48:53.1767427Z         "minimum_seconds": 0.002882644000237633,
+2026-11-28T20:48:53.1767595Z         "p50_seconds": 0.006488850000096136,
+2026-11-28T20:48:53.1767874Z         "p95_seconds": 0.01247453999985737,
+2026-11-28T20:48:53.1768039Z         "maximum_seconds": 0.01247453999985737,
+2026-11-28T20:48:53.1768210Z         "total_seconds": 0.08364676099836288,
+2026-11-28T20:48:53.1768445Z         "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-28T20:48:53.1768683Z       },
+2026-11-28T20:48:53.1768801Z       "original_view_preparation": {
+2026-11-28T20:48:53.1768956Z         "observations": 12,
+2026-11-28T20:48:53.1769104Z         "minimum_seconds": 0.017141569000159507,
+2026-11-28T20:48:53.1769270Z         "p50_seconds": 0.019381031000193616,
+2026-11-28T20:48:53.1769428Z         "p95_seconds": 0.02496559500013973,
+2026-11-28T20:48:53.1769596Z         "maximum_seconds": 0.02496559500013973,
+2026-11-28T20:48:53.1769761Z         "total_seconds": 0.2404504710002584,
+2026-11-28T20:48:53.1769990Z         "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-28T20:48:53.1770215Z       },
+2026-11-28T20:48:53.1770339Z       "external_viewer": "NOT_LAUNCHED"
+2026-11-28T20:48:53.1770486Z     },
+2026-11-28T20:48:53.1770602Z     "fresh_restored_startup": {
+2026-11-28T20:48:53.1770742Z       "latency": {
+2026-11-28T20:48:53.1770868Z         "observations": 3,
+2026-11-28T20:48:53.1771011Z         "minimum_seconds": 10.81695171399997,
+2026-11-28T20:48:53.1771180Z         "p50_seconds": 10.818447825000021,
+2026-11-28T20:48:53.1771338Z         "p95_seconds": 10.843150252000214,
+2026-11-28T20:48:53.1771497Z         "maximum_seconds": 10.843150252000214,
+2026-11-28T20:48:53.1771661Z         "total_seconds": 32.478549791000205,
+2026-11-28T20:48:53.1771892Z         "quantiles": "nearest rank; inspect observation count before interpreting tails"
+2026-11-28T20:48:53.1772119Z       },
+2026-11-28T20:48:53.1772237Z       "fresh_process": true,
+2026-11-28T20:48:53.1772472Z       "os_page_cache": "Not evicted; these are process restarts, not cold-storage measurements",
+2026-11-28T20:48:53.1772725Z       "native_window": "NOT_RUN"
+2026-11-28T20:48:53.1772870Z     },
+2026-11-28T20:48:53.1772982Z     "snapshot_inventory": {
+2026-11-28T20:48:53.1773119Z       "files": 50033,
+2026-11-28T20:48:53.1773251Z       "logical_bytes": 1188180955
+2026-11-28T20:48:53.1773388Z     },
+2026-11-28T20:48:53.1773503Z     "backup_seconds": 70.16398187100003,
+2026-11-28T20:48:53.1773765Z     "verify_seconds": 24.252541722999922,
+2026-11-28T20:48:53.1774041Z     "restore_seconds": 70.49417917900018,
+2026-11-28T20:48:53.1774336Z     "scope": "Complete current library state; external models/credentials and whole-machine backup are not included."
+2026-11-28T20:48:53.1774625Z   },
+2026-11-28T20:48:53.1774752Z   "parent_process_peak_rss_bytes": 202760192,
+2026-11-28T20:48:53.1774948Z   "phase_sampled_peak_private_file_bytes": 2349740658,
+2026-11-28T20:48:53.1775263Z   "disk_peak_method": "Logical file bytes at declared phase boundaries; transient high-water disk is not claimed",
+2026-11-28T20:48:53.1775596Z   "complete_machine_backup": "NOT_MEASURED_BY_THIS_CORPUS_PROBE"
+2026-11-28T20:48:53.1775800Z }
+2026-11-28T20:48:53.1836004Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-11-28T20:48:53.1836266Z with:
+2026-11-28T20:48:53.1836511Z   name: carr-capacity-ubuntu-24.04-50000-b4bad5dcbf26e186306ee1fc483afd27d58fa9df-1
+2026-11-28T20:48:53.1836788Z   path: carr-library/capacity-results/
+2026-11-28T20:48:53.1836951Z   retention-days: 7
+2026-11-28T20:48:53.1837085Z   if-no-files-found: warn
+2026-11-28T20:48:53.1837226Z   compression-level: 6
+2026-11-28T20:48:53.1837357Z   overwrite: false
+2026-11-28T20:48:53.1837488Z   include-hidden-files: false
+2026-11-28T20:48:53.1837632Z   archive: true
+2026-11-28T20:48:53.1837750Z env:
+2026-11-28T20:48:53.1837864Z   PYTHONUTF8: 1
+2026-11-28T20:48:53.1837993Z   PYTHONUNBUFFERED: 1
+2026-11-28T20:48:53.1838122Z   HF_HUB_OFFLINE: 1
+2026-11-28T20:48:53.1838250Z   TRANSFORMERS_OFFLINE: 1
+2026-11-28T20:48:53.1838381Z   DO_NOT_TRACK: 1
+2026-11-28T20:48:53.1838542Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:48:53.1838937Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T20:48:53.1839190Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:48:53.1839425Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:48:53.1839652Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T20:48:53.1839888Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T20:48:53.1840084Z ##[endgroup]
+2026-11-28T20:48:53.3018283Z With the provided path, there will be 4 files uploaded
+2026-11-28T20:48:53.3022553Z Artifact name is valid!
+2026-11-28T20:48:53.3022802Z Root directory input is valid!
+2026-11-28T20:48:53.5442565Z Uploading artifact: carr-capacity-ubuntu-24.04-50000-b4bad5dcbf26e186306ee1fc483afd27d58fa9df-1.zip
+2026-11-28T20:48:53.5471866Z Beginning upload of artifact content to blob storage
+2026-11-28T20:48:53.7128851Z Uploaded bytes 7486
+2026-11-28T20:48:53.7430069Z Finished uploading artifact content to blob storage!
+2026-11-28T20:48:53.7430771Z SHA256 digest of uploaded artifact is 48539148ee976ab11a380098e3353e1d2a24fb6ed40bab625f4d4175804a92ce
+2026-11-28T20:48:53.7431247Z Finalizing artifact upload
+2026-11-28T20:48:54.1544760Z Artifact carr-capacity-ubuntu-24.04-50000-b4bad5dcbf26e186306ee1fc483afd27d58fa9df-1 successfully finalized. Artifact ID 15281045783
+2026-11-28T20:48:54.1545878Z Artifact carr-capacity-ubuntu-24.04-50000-b4bad5dcbf26e186306ee1fc483afd27d58fa9df-1 has been successfully uploaded! Final size is 7486 bytes. Artifact ID is 15281045783
+2026-11-28T20:48:54.1546873Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46161488920/artifacts/15281045783
+2026-11-28T20:48:54.1743683Z Post job cleanup.
+2026-11-28T20:48:54.2755056Z Post job cleanup.
+2026-11-28T20:48:54.3430150Z [command]/usr/bin/git version
+2026-11-28T20:48:54.3499217Z git version 2.56.1
+2026-11-28T20:48:54.3528122Z Temporarily overriding HOME='/home/runner/work/_temp/62ee28ce-22b7-4de5-b84a-2e4092dd59cc' before making global git config changes
+2026-11-28T20:48:54.3528917Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T20:48:54.3531402Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-28T20:48:54.3569938Z Removing SSH command configuration
+2026-11-28T20:48:54.3576169Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T20:48:54.3614469Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T20:48:54.3947951Z Removing HTTP extra header
+2026-11-28T20:48:54.3954921Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T20:48:54.4017287Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T20:48:54.4328631Z Removing includeIf entries pointing to credentials config files
+2026-11-28T20:48:54.4336400Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T20:48:54.4387018Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-28T20:48:54.4811086Z Cleaning up orphan processes

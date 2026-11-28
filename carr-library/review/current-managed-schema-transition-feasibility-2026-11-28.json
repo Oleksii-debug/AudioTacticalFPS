@@ -1,0 +1,307 @@
+{
+  "schema": "carr-managed-schema-transition-feasibility/1",
+  "recorded_at_utc": "2026-11-28 20:35:44 UTC",
+  "status": "READ_ONLY_FEASIBILITY_SOURCE_REVIEWED_NOT_IMPLEMENTED_NOT_RUN",
+  "reviewer": "/root/locate_project",
+  "conclusion": "A coherent fixed V5-to-current-V6 managed transition is feasible through the current storage, complete-backup, installation and protected-anchor owners. It is not a drop-in donor import. The proposed adaptation is eight production/entry paths with their own tests and exact-head Windows acceptance, and preserves all current V6 schema and Reader code.",
+  "scope": {
+    "current": {
+      "commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+      "tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38"
+    },
+    "newer_frozen_candidate": {
+      "commit": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+      "tree": "e6b737f578353acc91bc78819ac9bf0198a508ee",
+      "relationship": "The existing-schema-only recovery changes in application and Storage are separately reviewed r89 work and must be preserved in any adaptation."
+    },
+    "donor": {
+      "pull_request": 143,
+      "commit": "910bff9d5f8b5804056c3211605fa499cc510748",
+      "tree": "d66f94d25ee83cfb157217bfd3e6cfe0d17ba59a"
+    },
+    "old_a": {
+      "commit": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+      "supported_catalog_maximum": 5,
+      "source_only_owner_review": "a6e12dd079c1139807dec9d6c64767ee9621443a"
+    },
+    "no_ref_or_source_mutation": true
+  },
+  "requirement": {
+    "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+    "blob": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "section": "V3-16, defense-in-depth; related V3-18 update acceptance",
+    "exact_v3_16_phrase": "verified updates and rollback-safe data migration",
+    "related_acceptance": "V3-18 requires actual A-to-B upgrade, populated state preservation, interrupted install, verified backup, transactional migration and recovery. A single text-library native scenario remains narrower than all listed product state and manual accessibility scenarios."
+  },
+  "current_contract": {
+    "implemented": "Current protected update and full-wrapper recovery are already guarded. Current ordinary data open advances an accepted V5 catalog to exact V6 only through the explicit writer. Old A refuses V6. No public general downgrade exists.",
+    "missing": "The current managed acceptance seeds data through the B/current host; it does not establish that genuine A-created V5 data can cross the update boundary, fail before B commit, and be reopened by the restored A. Current create_backup opens Storage at CURRENT and cannot independently preserve a V5 pre-update snapshot.",
+    "safe_refusal": "The old A client's target-schema policy remains 5 and must continue to reject a schema-6 package. A reviewed external V6 host can explicitly own this one transition; do not make A silently accept it.",
+    "no_reinterpretation": "Existing managed PASS remains package/wrapper recovery and B-host data retention, not cross-schema A readability or a later downgrade after B user work."
+  },
+  "schema_compatibility": {
+    "current_revisions": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac",
+    "latest_revisions": "84da58c0aaf0271e834d7a9eb365be33c5ae3fcd",
+    "donor_revisions": "86ca8fe2fd34b9e1a77394f86674a8515e47ca7d",
+    "released_v1_through_v5_ddl_prefix": {
+      "byte_text_comparison": "EXACT",
+      "characters": 6500
+    },
+    "current_v6_index": "CREATE INDEX page_descriptor_inventory ON page(revision,ordinal,physical,printed,verified,digest);",
+    "donor_v6_index": "CREATE INDEX page_descriptor ON page(revision,ordinal,physical,printed,verified,digest);",
+    "adaptation": "Keep the current exact V6 definition and fingerprints. A fixed inverse may remove only page_descriptor_inventory after proving the exact V6 fingerprint and unchanged complete data graph. Do not port donor Storage, FTS, free-space heuristics or Reader changes.",
+    "latest_recovery_guard": "The newer frozen candidate adds require_existing_schema / require_current_schema for stopped-worker recovery. Preserve those semantics; a preserved V5 snapshot must request exact existing V5 without creation or implicit migration."
+  },
+  "proposed_paths": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "current_blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917",
+      "donor_blob": "6fc3059bbb874727c452c98c8fa2bf688bd01d44",
+      "latest_blob": "6173ee79adc25ff39a088944ab6f840acb39fb99",
+      "change": "Add only a private explicit existing-V5 maintenance binding in open_existing_library. Validate canonical root/database/original identities without opening or upgrading SQLite before the existing owners are held. Preserve ordinary reads and the r89 constructor recovery guard."
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "current_blob": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "donor_blob": "93a5efb8037fcadc3cf644a1b1a2ddf289652166",
+      "latest_blob": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "change": "Add the maintenance-only native gate borrowing seam. Borrow only the same process/thread's live held descriptor under explicit maintenance permission, revalidate root/lock identities, and continue to reject other active leases. Exclude donor disposable lease-cleanup changes."
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "current_blob": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "donor_blob": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "latest_blob": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "change": "Allow only the maintenance owner's same-thread, same-process, still-held native writer to be borrowed by nested current backup calls. Ordinary writer acquisition stays nonreentrant; foreign threads/processes and changed root/lock identities refuse."
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "current_blob": "d858f0a9d65dd333f26e8c5d2f5bea0d8cc6f482",
+      "donor_blob": "df4999eae321ffd226f7f9a9ded01cc736042157",
+      "latest_blob": "d858f0a9d65dd333f26e8c5d2f5bea0d8cc6f482",
+      "change": "Add explicit exact source_schema_version=5 preservation using the existing complete snapshot/manifest/copy/verification pipeline. Add a scoped complete-live-graph checker under current sidecar and request/batch guards; reuse current original, legacy-transcription and pending-record authorities."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "current_blob": "65131da37888860f9027c48dac752da32c8c21e4",
+      "donor_blob": "b241b29066e76d1d05c0ca54776141b8dec5194e",
+      "latest_blob": "65131da37888860f9027c48dac752da32c8c21e4",
+      "change": "Add only typed fixed migration selection and journal version 2 phases to the existing transaction. Preserve all version-1 same-schema behavior, installation lease, verified package capability, protected anchor CAS and full-wrapper owner."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/descriptor_migration.py",
+      "current_blob": null,
+      "donor_blob": "3ea0cac2a616c5c50983cc874b4b57fd4ecd7236",
+      "latest_blob": null,
+      "change": "New fixed V5-to-current-V6 adapter. No supplied SQL or executable configuration. Bind exact current schema fingerprints, native data identities and a streaming typed catalog proof; migrate through current Storage; inverse only this derived index before B commit."
+    },
+    {
+      "path": "carr-library/src/carr_library/security/maintenance.py",
+      "current_blob": null,
+      "donor_blob": "829f39f2a82574fdc67cf218a34b5a3048a55448",
+      "latest_blob": null,
+      "change": "New explicit operator entry using the existing LocalRepositoryClient, UpdatePolicy and protected WindowsVaultAnchor plus current setup owner. Reuse independently supplied root/package digests and finite local repository contract. Do not provision new private policy or a protected anchor."
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/managed_update.py",
+      "current_blob": null,
+      "donor_blob": "aa31f35327e0ca624bb018f0e874d45152b273db",
+      "latest_blob": null,
+      "change": "New independent isolated Windows host bootstrap outside program/data/recovery/cache roots. Bind complete installed source/helper inventory before and after the operation. Use current adjacent maintenance owner. The donor's GUI handoff, HTTPS and resumable-download dependencies are not required for this fixed local transition."
+    }
+  ],
+  "unchanged_reuse": [
+    {
+      "path": "carr-library/packaging/windows_installer/maintenance.py",
+      "current_blob": "61ce446587afc47802c7a375f5623aad69def497",
+      "donor_blob": "61ce446587afc47802c7a375f5623aad69def497",
+      "latest_blob": "61ce446587afc47802c7a375f5623aad69def497"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/schema_identity.py",
+      "current_blob": "2c72c6132969cb1076035a47ee87c4573ebd93be",
+      "donor_blob": "2c72c6132969cb1076035a47ee87c4573ebd93be",
+      "latest_blob": "2c72c6132969cb1076035a47ee87c4573ebd93be"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/catalog_asset_copy.py",
+      "current_blob": "0f6e0fba6af9b06570cdcc0ac62139e116087148",
+      "donor_blob": "0f6e0fba6af9b06570cdcc0ac62139e116087148",
+      "latest_blob": "0f6e0fba6af9b06570cdcc0ac62139e116087148"
+    },
+    {
+      "path": "carr-library/src/carr_library/legacy_transcription.py",
+      "current_blob": "d25f60182dbfe3749c0694708ba9842d3723bc28",
+      "donor_blob": "d25f60182dbfe3749c0694708ba9842d3723bc28",
+      "latest_blob": "d25f60182dbfe3749c0694708ba9842d3723bc28"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "current_blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "donor_blob": "7f6164a37d33a61291f4a35a368ea29ede7aaee3",
+      "latest_blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/anchors.py",
+      "current_blob": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5",
+      "donor_blob": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5",
+      "latest_blob": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5"
+    }
+  ],
+  "concrete_adapter_mismatches": [
+    "Donor inverse uses DROP INDEX page_descriptor. The current allowed index is page_descriptor_inventory; donor fingerprints therefore cannot be carried over.",
+    "Donor complete-graph code passes limits/cancelled keywords to pending._inventory, _pending_guards and _component_inventory. Current signatures are _inventory(root), _pending_guards(app, cancelled), and _component_inventory(source). Adapt the calls to the current owners without enlarging their limits or porting the donor pending/capacity architecture.",
+    "Donor update_configuration imports its HTTPS client and altered TrustController. Current local signed verification already supplies the needed explicit root, repository, cache, target and reviewed package identity; the narrow maintenance entry should use that existing authority instead of pulling the alternate transport/controller chain.",
+    "Donor actual-A probe's separate fresh-restore branch unconditionally calls close_search(), absent in the current call-scoped LibraryApp. Its embedded installed-A child already uses a compatible optional check. Adapt only the absent current-host cleanup call; do not add an artificial service method.",
+    "Donor resource admission also changes unrelated production sizing, and donor application adds ranking/historical behavior while removing current acquisition behavior. None belongs in this migration adaptation."
+  ],
+  "required_owner_boundaries": [
+    "The independently reviewed external host and all its helpers must remain outside the program, library, recovery and transfer-cache trees. Current installed A and B payloads remain bound to their exact source/wheel manifests.",
+    "Take the real installation owner, current resource admission gate and library writer before any live writable SQLite recovery. Active library/request/audio operations refuse maintenance without being cancelled or revoked.",
+    "Capture and verify a complete V5 snapshot before activation. Retain exact native root/database/original identity and exact schema fingerprints; rehashed metadata or equal-byte foreign files do not confer authority.",
+    "Hold current sidecar/project and request/batch owners during every migration/inverse boundary. Compare all typed catalog rows, original hashes, sidecar bytes, pending requests/journal rows and source references with the independently verified snapshot, including final callback-free checks.",
+    "Before B's protected anchor commits, failure or interruption may remove only the derived index, inside a current Storage transaction, after the entire graph is proven unchanged. Restore A's wrapper only after exact V5 is re-established.",
+    "If inversion, owner proof or complete graph comparison fails, retain the recoverable pending transaction and refuse to present A as ready. Do not restore old bytes over modified data.",
+    "After the anchor commits to B, recovery may finish/retain B but must not invert the schema or replace the live library with the pre-update snapshot. Completed receipt checks must allow legitimate later user edits and later same-schema updates.",
+    "Version-1 journals and unknown migration/schema selections cannot be reinterpreted as migration authority. Restore into a new root remains passive V5 until normal explicit B open.",
+    "Retain current finite backup, pending, native process and installation limits. The initial fixed entry can support the existing ordinary backup envelope; larger libraries require an explicitly selected existing capacity profile and separate qualified receiving, not a silent cap increase."
+  ],
+  "resource_limits": {
+    "ordinary_backup_current": {
+      "database_bytes": 536870912,
+      "journal_bytes": 536870912,
+      "asset_bytes": 8589934592,
+      "asset_count": 10000
+    },
+    "large_source_profile": "Existing large-source-v1 remains separately explicit; no donor numeric limits are proposed.",
+    "total_work": "The donor repeats full typed catalog and complete-graph verification. This is external-host work, not a GUI task. Exact current resource/deadline admission and actual larger-data timing must be reviewed before implementation is called complete; the small native A-created fixture cannot qualify all library sizes."
+  },
+  "tests_to_adapt": [
+    {
+      "path": "carr-library/tests/security/test_managed_descriptor_migration.py",
+      "current_blob": null,
+      "donor_blob": "edeffac5da965d1e49ffc835d767ef85b8f2d0cd",
+      "latest_blob": null,
+      "scope": "Fixed version/fingerprint refusal, exact pre-anchor inverse, successful anchor write followed by error, unrelated anchor drift, final false-callback graph mutation, equal-byte foreign DB, actual crash/hot journal, inverse failure, version-1 refusal and real post-commit user edits followed by a same-schema update."
+    },
+    {
+      "path": "carr-library/tests/storage/test_preserved_source_graph.py",
+      "current_blob": null,
+      "donor_blob": "534b262b5b4fc2173259e0c3b2a0f83a3d61e50b",
+      "latest_blob": null,
+      "scope": "Real V5/V6 complete graph, owners before SQL, changed/removed/added source bytes and pending records, typed journal rows, legacy normalization, namespace sweep and expired/foreign-thread closure."
+    },
+    {
+      "path": "carr-library/tests/security/test_maintenance_ownership.py",
+      "current_blob": null,
+      "donor_blob": "faad52bf6d268e981a801983a31f2adb96b0ee15",
+      "latest_blob": null,
+      "scope": "Same real native owners across nested full backup, normal nonreentrancy, cancellation and signals, active lease refusal, actual foreign child, changed root/lock and callback mutation."
+    },
+    {
+      "path": "carr-library/tests/packaging/test_managed_maintenance_host.py",
+      "current_blob": null,
+      "donor_blob": "d5a0678b01c18aa6c6a65a724ed39f94cfa7876a",
+      "latest_blob": null,
+      "scope": "Independent host containment, exact complete installed namespace/helper closure, alias/hardlink/foreign import refusal and descriptor cleanup."
+    },
+    {
+      "path": "carr-library/tests/security/test_managed_maintenance_entry.py",
+      "current_blob": null,
+      "donor_blob": "6d673fd96d43bc6cf253f3f99691db2a81c8bb55",
+      "latest_blob": null,
+      "scope": "Explicit fixed local trust/package/config/anchor admission; no endpoint or implicit activation."
+    }
+  ],
+  "actual_a_test": {
+    "donor_probe": {
+      "path": "carr-library/scripts/windows_managed_descriptor_migration_smoke.py",
+      "current_blob": null,
+      "donor_blob": "6c13218cd650c95724d1fe7a0ecf764be96b42f6",
+      "latest_blob": null
+    },
+    "authored_criteria": 12,
+    "existing_managed_probe": {
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "current_blob": "76f89c293248411365cfa468011db10d9822502f",
+      "donor_blob": "10b422730393a9c1fb16f4ecf08c6ee9539073bd",
+      "latest_blob": "76f89c293248411365cfa468011db10d9822502f"
+    },
+    "meaning": "Run the genuine immutable installed A665acf interpreter with -I -B, verify its whole carr_library/bootstrap payload against the source-bound sealed A wheel, then create and import a real Unicode TXT library there. After a real B health check is deliberately refused before protected commit, require exact original A package/wrapper/anchor and let that same A interpreter reopen the saved source/workspace/edition/revision/asset/quote identity. A separate successful transition must let source-bound installed B open V6, preserve V5 backup and A recovery payload, and complete native uninstall.",
+    "fresh_restore": "Restoring the verified V5 backup into a new root must leave V5 bytes passive; only normal B open may upgrade that new root to current V6.",
+    "limits": [
+      "The actual-A fixture does not replace crash-cut tests or the separate completed-user-edit regression.",
+      "Its one populated text library does not alone qualify all audio projects, queues, notes, reading states or large-library update profiles.",
+      "Its host inventory equality is not by itself a source-B attestation. The existing CI source/wheel proof must bind the independent maintenance environment too.",
+      "No donor native result, signing, real publisher policy, distribution or NVDA outcome is transferred."
+    ],
+    "independent_probe_peer": {
+      "tree": "c7b088dfc65d9b0beb1ac98f5f1a60edb4e76c03",
+      "blob": "8b375ecd2609f7fac41380f5ffa11aa57056c491",
+      "scope": "Actual-A fixture identity and current API compatibility only; source reviewed, not executed."
+    }
+  },
+  "r89_binding_comparison": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "before": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917",
+      "latest": "6173ee79adc25ff39a088944ab6f840acb39fb99"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "before": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "latest": "7a472bcc07a8f0de289e0f278fd9f7747728a3da"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "before": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "latest": "2445a40f97cdb45bd590e64da415a18fae31ce54"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "before": "d858f0a9d65dd333f26e8c5d2f5bea0d8cc6f482",
+      "latest": "d858f0a9d65dd333f26e8c5d2f5bea0d8cc6f482"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "before": "65131da37888860f9027c48dac752da32c8c21e4",
+      "latest": "65131da37888860f9027c48dac752da32c8c21e4"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "before": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac",
+      "latest": "84da58c0aaf0271e834d7a9eb365be33c5ae3fcd"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/schema_identity.py",
+      "before": "2c72c6132969cb1076035a47ee87c4573ebd93be",
+      "latest": "2c72c6132969cb1076035a47ee87c4573ebd93be"
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "before": "25840ceab01be1e1140ba232e95cf96647772fab",
+      "latest": "25840ceab01be1e1140ba232e95cf96647772fab"
+    },
+    {
+      "path": "carr-library/src/carr_library/legacy_transcription.py",
+      "before": "d25f60182dbfe3749c0694708ba9842d3723bc28",
+      "latest": "d25f60182dbfe3749c0694708ba9842d3723bc28"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/catalog_asset_copy.py",
+      "before": "0f6e0fba6af9b06570cdcc0ac62139e116087148",
+      "latest": "0f6e0fba6af9b06570cdcc0ac62139e116087148"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "before": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "latest": "d39fc6c7979ee198c8e84041aa4d3594b00c577c"
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/maintenance.py",
+      "before": "61ce446587afc47802c7a375f5623aad69def497",
+      "latest": "61ce446587afc47802c7a375f5623aad69def497"
+    }
+  ],
+  "disposition": "The read-only feasibility assessment is complete. Root subsequently authorized a separate coordinated implementation on frozen fd84: locate_project owns the narrow application binding, preserved-V5 full-backup graph and fixed descriptor adapter; Audio owns native broker/writer and managed transaction; Voice owns the independent entry and actual-A probe. This record itself changes no product source and transfers no qualification."
+}

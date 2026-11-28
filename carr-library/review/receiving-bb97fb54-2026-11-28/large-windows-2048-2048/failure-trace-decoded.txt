@@ -1,0 +1,28 @@
+Traceback (most recent call last):
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\application.py", line 239, in _search_read
+    yield db, budget
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\reader\reading_desk.py", line 131, in __init__
+    (identity.revision, maximum_pages + 1)).fetchall()
+                                            ^^^^^^^^^^
+sqlite3.OperationalError: interrupted
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\large_source_acceptance.py", line 308, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\large_source_acceptance.py", line 293, in main
+    report['txt'] = text_case(Path(temporary), args.txt_mib, args.timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\large_source_acceptance.py", line 200, in text_case
+    final_desk = ReadingDesk(final, workspace, completed['edition'], timeout=60)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\reader\reading_desk.py", line 119, in __init__
+    with library._search_read(workspace, timeout, cancelled) as (db, budget):
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py", line 158, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\application.py", line 250, in _search_read
+    raise TimeoutError('Search cancelled or timed out.') from exc
+TimeoutError: Search cancelled or timed out.
+##[error]Process completed with exit code 1.

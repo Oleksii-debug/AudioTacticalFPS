@@ -1,0 +1,241 @@
+{
+  "schema": "carr-large-source-terminal-receiving/1",
+  "recorded_at_utc": "2026-11-28 20:42:45 UTC",
+  "source_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "source_tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "run_id": 46166150794,
+  "job": {
+    "id": 141044004560,
+    "run_id": 46166150794,
+    "workflow_name": "CARR actual large retained sources",
+    "head_branch": "carr/v3-acceptance-current-20261128",
+    "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/46166150794",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOT_nmzs8AAAAg1uC20A",
+    "head_sha": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/141044004560",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46166150794/job/141044004560",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-28T16:37:31Z",
+    "started_at": "2026-11-28T20:37:32Z",
+    "completed_at": "2026-11-28T20:39:55Z",
+    "name": "windows-2022 actual 513 MiB legacy playback queue",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-11-28T20:37:33Z",
+        "completed_at": "2026-11-28T20:37:34Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-11-28T20:37:34Z",
+        "completed_at": "2026-11-28T20:37:42Z"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-28T20:37:42Z",
+        "completed_at": "2026-11-28T20:37:42Z"
+      },
+      {
+        "name": "Install the current portable wheel and exact declared test dependencies",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-28T20:37:42Z",
+        "completed_at": "2026-11-28T20:38:28Z"
+      },
+      {
+        "name": "Require installed historical archive, current migration and admission contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-11-28T20:38:28Z",
+        "completed_at": "2026-11-28T20:38:58Z"
+      },
+      {
+        "name": "Execute actual large PCM restore, explicit migration and complete rebackup",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-28T20:38:58Z",
+        "completed_at": "2026-11-28T20:39:50Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-11-28T20:39:50Z",
+        "completed_at": "2026-11-28T20:39:51Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-11-28T20:39:51Z",
+        "completed_at": "2026-11-28T20:39:51Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-11-28T20:39:51Z",
+        "completed_at": "2026-11-28T20:39:53Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-11-28T20:39:53Z",
+        "completed_at": "2026-11-28T20:39:53Z"
+      }
+    ],
+    "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/141044004560",
+    "labels": [
+      "windows-2022"
+    ],
+    "runner_id": 1000491775,
+    "runner_name": "GitHub Actions 1000491775",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions"
+  },
+  "log": {
+    "utf8_bytes": 66526,
+    "sha256": "a8cd8d7727d2e67b52ffd95fd701271160aebe8819bb81e78f3ef73d4285d1a5",
+    "provenance": "Complete decoded GitHub job-log tool output. Digest is its UTF-8 encoding, not original wire or compressed artifact bytes."
+  },
+  "report": {
+    "log_lines": [
+      570,
+      570
+    ],
+    "utf8_bytes": 1491,
+    "sha256": "8e81f65284db476ab190f6d4a50e97ae28e9b95254f637d7d2dc9d7791c31a6f",
+    "extraction": "Complete printed JSON after removal of one timestamp prefix, CR line endings and ANSI framing."
+  },
+  "suite_mode": "isolated-installed",
+  "strict_suites": [
+    {
+      "selector": "tests/ui/test_legacy_playlist_controls.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.78
+    },
+    {
+      "selector": "tests/storage/test_legacy_playlist_acceptance.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.67
+    },
+    {
+      "selector": "tests/storage/test_legacy_playlist_backup.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 14.69
+    },
+    {
+      "selector": "tests/audio/test_legacy_playlist.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 29.86
+    }
+  ],
+  "totals": {
+    "modules": 4,
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0
+  },
+  "scenario": {
+    "status": "PASS",
+    "fixture": "physically_written_pcm16",
+    "bytes": 537919532,
+    "frames": 268959744,
+    "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79",
+    "selected_mib": 513,
+    "required_free_bytes": 6450839904,
+    "observed_initial_free_bytes": 236030574592,
+    "phases_seconds": {
+      "create_empty_base": 0.078,
+      "write_physical_pcm": 2.031,
+      "hash_original": 0.454,
+      "verify_actual_historical_backup": 1.828,
+      "restore_inert_history": 5.578,
+      "review_retained_history": 1.875,
+      "import_current_managed_queue": 8.485,
+      "verify_current_queue": 0.906,
+      "complete_backup": 15.047,
+      "verify_complete_backup": 4.578,
+      "restore_complete_under_new_root": 8.406,
+      "review_relocated_queue": 0.906,
+      "hash_final_retained_pcm": 0.453
+    },
+    "checks": [
+      "restore leaves historical queue inactive",
+      "restore preserves exact old queue bytes",
+      "actual retained historical input exceeds 512 MiB",
+      "saved order and historical coordinate survive explicit import",
+      "old controls and device do not become current settings",
+      "current project retains exact raw provenance",
+      "current PCM is a separate unaliased retained file",
+      "relocated managed queue preserves exact typed state",
+      "relocated project preserves original provenance bytes",
+      "relocated history preserves raw queue independently",
+      "relocated PCM matches every original byte"
+    ],
+    "historical_backup": "PASS",
+    "explicit_current_import": "PASS",
+    "complete_rebackup": "PASS",
+    "actual_audio_output": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "four_gib_capacity": "NOT_RUN"
+  },
+  "source_bindings": {
+    "workflow_path": ".github/workflows/carr-large-sources.yml",
+    "workflow_git_blob": "087eab1196c1fc25748bc52d54a87c216d41ee82",
+    "script_path": "carr-library/scripts/legacy_playlist_acceptance.py",
+    "script_git_blob": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+    "ci_check_git_blob": "76dde418ecfcc4a019fce4a480371dec88703ed7",
+    "checkout_head_verified": true,
+    "installed_namespace_verifier_pass_rows": 4,
+    "whole_namespace_rows": "NOT_EMITTED_BY_THIS_JOB"
+  },
+  "wheel_build_log": [
+    "  Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2196419 sha256=d3b32f065e643316b9ac2e1cf51bd9267c6f546a9d12725bcd7825b22c2986f1"
+  ],
+  "artifact": {
+    "id": 15280565389,
+    "name": "carr-legacy-queue-windows-2022-1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8-1",
+    "size_in_bytes": 5263,
+    "reported_sha256": "sha256:5ca0708d41d73b9019611134d5b920241dd5b5d097f7d85b07b90666475d1db6",
+    "api_matches_upload_log": true,
+    "raw_archive_bytes": "NOT_RECEIVED"
+  },
+  "limits": [
+    "This receipt qualifies only its exact source commit and completed job; other profiles and later commits require separate receipts.",
+    "Complete printed scenario JSON is received from the job log; artifact ZIP bytes are not received.",
+    "No physical audio-output, NVDA, arbitrary multilingual/OCR quality or unmeasured size qualification.",
+    "Whole-package verifier PASS is observed, but this job does not emit every namespace row for independent reconstruction."
+  ]
+}

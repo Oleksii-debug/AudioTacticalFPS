@@ -1,0 +1,215 @@
+{
+  "schema": "carr-audio-terminal-receipt/1",
+  "head": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "run_id": 46173400711,
+  "job_id": 141066664863,
+  "attempt": 1,
+  "event": "pull_request",
+  "conclusion": "cancelled",
+  "started_at": "2026-11-28T19:51:40Z",
+  "completed_at": "2026-11-28T20:36:40Z",
+  "observed_seconds": 2700,
+  "workflow": {
+    "path": ".github/workflows/carr-audio.yml",
+    "blob": "02cac299a80abd395dbb2fded0dfd8ff1b2821d6",
+    "job_timeout_minutes": 40,
+    "strict_source_step_timeout_minutes": 10,
+    "declared_source_selectors": 94,
+    "source_workers": 3
+  },
+  "log_available": false,
+  "raw_log_sha256": null,
+  "log_request_count": 1,
+  "log_requested_at": "2026-11-28 20:39:03 UTC",
+  "artifacts": [],
+  "actual_test_counts": null,
+  "actual_native_check_counts": null,
+  "origin_receipts_received": false,
+  "cancellation_reason": "UNKNOWN: terminal API conclusion alone does not establish initiator, timeout, or cause.",
+  "step_metadata": [
+    {
+      "number": 1,
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T19:51:41Z",
+      "completed_at": "2026-11-28T19:51:42Z"
+    },
+    {
+      "number": 2,
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T19:51:42Z",
+      "completed_at": "2026-11-28T19:51:50Z"
+    },
+    {
+      "number": 3,
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T19:51:50Z",
+      "completed_at": "2026-11-28T19:51:50Z"
+    },
+    {
+      "number": 4,
+      "name": "Install pinned desktop and separately verified test audio runtime",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T19:51:50Z",
+      "completed_at": "2026-11-28T19:52:36Z"
+    },
+    {
+      "number": 5,
+      "name": "Verify real offline SAPI output, native controls and OS credential vault",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T19:52:36Z",
+      "completed_at": "2026-11-28T19:52:59Z"
+    },
+    {
+      "number": 6,
+      "name": "Check native player controls or record the unavailable audio device",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T19:52:59Z",
+      "completed_at": "2026-11-28T19:53:00Z"
+    },
+    {
+      "number": 7,
+      "name": "Inspect completed audio through the installed native Studio",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T19:53:00Z",
+      "completed_at": "2026-11-28T19:53:04Z"
+    },
+    {
+      "number": 8,
+      "name": "Exercise the installed native effect parameter dialogs",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T19:53:04Z",
+      "completed_at": "2026-11-28T19:53:06Z"
+    },
+    {
+      "number": 9,
+      "name": "Exercise installed native capture, clip and audiobook controls",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T19:53:06Z",
+      "completed_at": "2026-11-28T19:53:34Z"
+    },
+    {
+      "number": 10,
+      "name": "Exercise installed temporary reading and owned desktop controls",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-11-28T19:53:34Z",
+      "completed_at": "2026-11-28T19:53:38Z"
+    },
+    {
+      "number": 11,
+      "name": "Require recording state and native-control contracts without skips",
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-11-28T19:53:38Z",
+      "completed_at": null
+    },
+    {
+      "number": 12,
+      "name": "Require exact installed backup receipt integrity without skips",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "number": 13,
+      "name": "Exercise installed book, structured translation and schedule windows",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "number": 14,
+      "name": "Require actual numeric-loopback translation transport",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "number": 15,
+      "name": "Exercise installed native reviewed transcription without a paid API",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "number": 16,
+      "name": "Run provider safety, source integrity and audio recovery regressions",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "number": 17,
+      "name": "Verify the installed library still works",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "number": 18,
+      "name": "Preserve audio evidence without recordings or runtime payloads",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "number": 35,
+      "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "number": 36,
+      "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    }
+  ],
+  "scope": "Terminal metadata and one post-terminal 404 only. Native prefix step-success metadata is not a received assertion/origin receipt. No overall, source, installed, acoustic, physical-device or NVDA qualification. No result transfer to fd84.",
+  "files": [
+    {
+      "path": "carr-library/review/receiving-6663-audio-2026-11-28/job.json",
+      "bytes": 5898,
+      "sha256": "e5edba34439c657ebaa6648701865a794766f385329074b4f262355feb8334a1"
+    },
+    {
+      "path": "carr-library/review/receiving-6663-audio-2026-11-28/run-at-receive.json",
+      "bytes": 15620,
+      "sha256": "1204e04b126ba503a44eb1eef5c3b7daae783028f89df96314b6ec884ce4c43a"
+    },
+    {
+      "path": "carr-library/review/receiving-6663-audio-2026-11-28/artifacts.json",
+      "bytes": 22,
+      "sha256": "fb09a9699b26ad536855bb4263ff01baa31a107d9af48b348e96cb4a9eb2b8d9"
+    },
+    {
+      "path": "carr-library/review/receiving-6663-audio-2026-11-28/log-unavailable.json",
+      "bytes": 913,
+      "sha256": "55b0300d7fd84adcb55388c9d5b19bec42c36ebfd65f99e311a94877d6d41743"
+    }
+  ]
+}

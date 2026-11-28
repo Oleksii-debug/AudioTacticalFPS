@@ -1,0 +1,63 @@
+{
+  "schema": "carr-independent-source-peer/1",
+  "date": "2026-11-28",
+  "reviewer": "audio_render",
+  "candidate_tree": "ce60fdf7aa3813002eac4b44e1859197f2980b8a",
+  "component": "current fixed descriptor migration leaf fixtures",
+  "verdict": "CLEAR",
+  "execution": "NOT_RUN",
+  "scope": "Distinct 29-case actual-SQLite fixture/API review only. Production and transaction integration retain their separately assigned peers.",
+  "test": {
+    "path": "carr-library/tests/security/test_descriptor_migration.py",
+    "blob": "fc213c2a405bbb78c1a4af73b9e7bd6987a173e3",
+    "bytes": 19412,
+    "sha256": "e4fd87027ebea5f5f944c94e6ffa89521768e09b99813c101357ac3e611ce234",
+    "functions": 15,
+    "planned_cases": 29,
+    "skip_or_xfail_paths": 0
+  },
+  "matched_sources": [
+    {
+      "path": "carr-library/src/carr_library/security/descriptor_migration.py",
+      "blob": "ac5c06ee3c9e34863b972810c3b89ec7051079ec"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "b700de3627343fb2ce7e16c95a4edb9e4dc96308"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "blob": "84da58c0aaf0271e834d7a9eb365be33c5ae3fcd"
+    },
+    {
+      "path": "carr-library/tests/storage/backup_compat_fixture.py",
+      "blob": "c32cff4153ac898def5c232adc110fcab8ad29de"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/pipeline.py",
+      "blob": "8b9d03992dfc66fee010723ae1a55eab012d40c3"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/restore.py",
+      "blob": "7c752b0203eb3d85bf3dfdeb2dea9a8c76013f37"
+    }
+  ],
+  "findings": [
+    "V5 fixtures are authored only in the completed private backup, fully resealed and passively restored. Current application/default opening and explicit V5-only admission remain separate assertions.",
+    "Current add_text delegates to import_file and the strict UTF-8 Ingest._plan splits form-feed fields. The many=True seed therefore supplies 1,000 actual indexed pages without selecting a different import profile.",
+    "Actual index roundtrip asserts the current page_descriptor_inventory name, exact V5/V6 schema signatures, every typed logical catalog row, originals and archived bytes.",
+    "The real child executes CREATE INDEX with cache_size=1/cache_spill=ON, records the actual nonempty journal and current transaction, fsyncs its proof and exits73. The unchanged 30-second parent bound is finite.",
+    "Before recovery, a real mode=ro query must produce SQLITE_READONLY_ROLLBACK. Recovery must then enter exact-existing schema5 Storage under the real writer and preserve catalog/original evidence.",
+    "The observed mode=rw connection must close before Storage admission. Same-byte pathname replacement is detected through current mutable held-reader identities; Windows sharing permits the deliberate rename/write controls.",
+    "Observed0/7 and a later0 transition are refused before initialization or migration. The tests assert unchanged bytes and empty sqlite_master rather than accepting only an exception.",
+    "Cancellation, post-migration user edits, invalid typed plans and old V3/V4 layouts retain their explicit refusal and original-byte controls."
+  ],
+  "limits": [
+    "These are inspected source assertions, not executed SQLite or platform results.",
+    "No installation, actual immutable-A creation, full required gate, physical device or NVDA qualification is inferred."
+  ]
+}

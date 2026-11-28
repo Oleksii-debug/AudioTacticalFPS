@@ -1,0 +1,224 @@
+{
+  "schema": "carr-large-source-terminal-receiving/1",
+  "recorded_at_utc": "2026-11-28 20:29:09 UTC",
+  "status": "ACTUAL_TERMINAL_FAILURE",
+  "source_commit": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "source_tree": "e2def8b03364fac7df6c94bc0a79f866bc6dc138",
+  "run_id": 46162500318,
+  "job": {
+    "id": 141032722780,
+    "run_id": 46162500318,
+    "workflow_name": "CARR actual large retained sources",
+    "head_branch": "carr/v3-acceptance-current-20261128",
+    "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/46162500318",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOT_nmzs8AAAAg1jSRXA",
+    "head_sha": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/141032722780",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46162500318/job/141032722780",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-11-28T15:56:41Z",
+    "started_at": "2026-11-28T19:57:15Z",
+    "completed_at": "2026-11-28T20:26:48Z",
+    "name": "windows-2022 actual 2048 MiB TXT and 2048 MiB PDF",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-11-28T19:57:16Z",
+        "completed_at": "2026-11-28T19:57:17Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-11-28T19:57:17Z",
+        "completed_at": "2026-11-28T19:57:25Z"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-28T19:57:25Z",
+        "completed_at": "2026-11-28T19:57:25Z"
+      },
+      {
+        "name": "Install exact portable package without model payloads",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-28T19:57:25Z",
+        "completed_at": "2026-11-28T19:58:05Z"
+      },
+      {
+        "name": "Require profile, backup, parser and real fixture contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-11-28T19:58:05Z",
+        "completed_at": "2026-11-28T19:58:47Z"
+      },
+      {
+        "name": "Execute actual retained bytes and current owned import recovery",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 6,
+        "started_at": "2026-11-28T19:58:47Z",
+        "completed_at": "2026-11-28T20:26:42Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-11-28T20:26:42Z",
+        "completed_at": "2026-11-28T20:26:44Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 13,
+        "started_at": "2026-11-28T20:26:44Z",
+        "completed_at": "2026-11-28T20:26:44Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-11-28T20:26:44Z",
+        "completed_at": "2026-11-28T20:26:46Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-11-28T20:26:46Z",
+        "completed_at": "2026-11-28T20:26:46Z"
+      }
+    ],
+    "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/141032722780",
+    "labels": [
+      "windows-2022"
+    ],
+    "runner_id": 1000491675,
+    "runner_name": "GitHub Actions 1000491675",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions"
+  },
+  "log": {
+    "utf8_bytes": 72472,
+    "sha256": "ac1063503b821d2d7a07e71d2ba07652a7023f8a50b0663934af961ddb3686f8",
+    "provenance": "Complete decoded GitHub job-log tool output. Hash covers its UTF-8 encoding, not original wire or artifact ZIP bytes."
+  },
+  "strict_suites": [
+    {
+      "selector": "tests/ingest/test_large_source_profiles.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 10.12
+    },
+    {
+      "selector": "tests/e2e/test_large_source_fixture.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.64
+    },
+    {
+      "selector": "tests/storage/test_large_source_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 20.78
+    },
+    {
+      "selector": "tests/storage/test_pending_backup.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 41.94
+    }
+  ],
+  "totals": {
+    "modules": 4,
+    "passed": 96,
+    "failed": 0,
+    "skipped": 0
+  },
+  "scenario": {
+    "selected_txt_mib": 2048,
+    "selected_pdf_mib": 2048,
+    "status": "FAILURE",
+    "failure": "The actual TXT scenario reached the restored ReadingDesk, whose descriptor SELECT/fetchall was interrupted and became TimeoutError under the unchanged timeout=60 call.",
+    "observed_frames": [
+      "large_source_acceptance.py: text_case, final_desk = ReadingDesk(final, workspace, completed['edition'], timeout=60)",
+      "reader/reading_desk.py:131, descriptor SELECT fetchall",
+      "application.py:250, TimeoutError('Search cancelled or timed out.')"
+    ],
+    "actual_size_json": "NOT_EMITTED",
+    "actual_txt_bytes": "NOT_RECEIVED",
+    "actual_pdf_bytes": "NOT_RECEIVED",
+    "final_txt_checks": "NOT_RECEIVED",
+    "pdf_scenario": "NOT_REACHED_AFTER_TXT_EXCEPTION"
+  },
+  "source_bindings": [
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "blob": "087eab1196c1fc25748bc52d54a87c216d41ee82"
+    },
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "blob": "76dde418ecfcc4a019fce4a480371dec88703ed7"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "blob": "7b4c490e28567cc15a135aafb434d655345f2292"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "blob": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea"
+    }
+  ],
+  "checkout_head_verified": true,
+  "installed_namespace_verifier_pass_rows": 4,
+  "whole_namespace_rows": "NOT_EMITTED_BY_THIS_JOB",
+  "wheel_build_log": [
+    "  Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2195793 sha256=f8de51a4ab975522c037d93a7dba50c962cc55c9e5affee9073696e3c0d5bedd"
+  ],
+  "artifact": {
+    "id": 15278939396,
+    "name": "carr-large-windows-2022-2048-2048-bb97fb542e22569a18c19c637a9a62b39fe6993a-1",
+    "size_in_bytes": 5257,
+    "reported_sha256": "sha256:af2892631c85fd3df2e8ec3d04082604cdb9bd1cdd1be2fdfd2a847f900e2e30",
+    "api_matches_upload_log": true,
+    "raw_archive_bytes": "NOT_RECEIVED"
+  },
+  "limits": [
+    "This is the pre-V6 bb97 head only; it supplies no result for the current V6 candidate or later commits.",
+    "The observed failure location is descriptor retrieval, distinct from the earlier 707 full-original-hash timeout. Neither establishes an exclusive machine or scheduling cause.",
+    "No actual input size or final scenario check count is invented from the configured scenario or another run.",
+    "Artifact metadata and decoded log are received; original archive members/bytes are not received.",
+    "No physical audio-output, NVDA, arbitrary source/language-quality or actual size qualification is implied by the passing 96 contract cases."
+  ]
+}

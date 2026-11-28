@@ -1,0 +1,279 @@
+{
+  "schema": "carr-large-source-terminal-receiving/1",
+  "recorded_at_utc": "2026-11-28T20:53:00Z",
+  "source_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "source_tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "run_id": 46166150794,
+  "job": {
+    "id": 141044004783,
+    "run_id": 46166150794,
+    "workflow_name": "CARR actual large retained sources",
+    "head_branch": "carr/v3-acceptance-current-20261128",
+    "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/46166150794",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOT_nmzs8AAAAg1uC3rw",
+    "head_sha": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/141044004783",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46166150794/job/141044004783",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-28T16:37:31Z",
+    "started_at": "2026-11-28T20:39:57Z",
+    "completed_at": "2026-11-28T20:45:02Z",
+    "name": "windows-2022 actual 257 MiB TXT and 129 MiB PDF",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-11-28T20:39:58Z",
+        "completed_at": "2026-11-28T20:39:59Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-11-28T20:39:59Z",
+        "completed_at": "2026-11-28T20:40:08Z"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-28T20:40:08Z",
+        "completed_at": "2026-11-28T20:40:08Z"
+      },
+      {
+        "name": "Install exact portable package without model payloads",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-28T20:40:08Z",
+        "completed_at": "2026-11-28T20:40:50Z"
+      },
+      {
+        "name": "Require profile, backup, parser and real fixture contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-11-28T20:40:50Z",
+        "completed_at": "2026-11-28T20:41:29Z"
+      },
+      {
+        "name": "Execute actual retained bytes and current owned import recovery",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-28T20:41:29Z",
+        "completed_at": "2026-11-28T20:44:58Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-11-28T20:44:58Z",
+        "completed_at": "2026-11-28T20:44:58Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-11-28T20:44:58Z",
+        "completed_at": "2026-11-28T20:44:59Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-11-28T20:44:59Z",
+        "completed_at": "2026-11-28T20:45:00Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-11-28T20:45:00Z",
+        "completed_at": "2026-11-28T20:45:01Z"
+      }
+    ],
+    "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/141044004783",
+    "labels": [
+      "windows-2022"
+    ],
+    "runner_id": 1000491784,
+    "runner_name": "GitHub Actions 1000491784",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions"
+  },
+  "log": {
+    "utf8_bytes": 75212,
+    "sha256": "c9f87ea9ba79683ff8fcdd81bf12ddc6ec7d7af7bd69a4382bb9251137556705",
+    "provenance": "Complete decoded GitHub job-log tool output. Digest is its UTF-8 encoding, not original wire or compressed artifact bytes."
+  },
+  "report": {
+    "log_lines": [
+      601,
+      682
+    ],
+    "utf8_bytes": 3044,
+    "sha256": "a69a5801f514f3a27b64aec91be1ae29aea88cde2e7edb0bd702f500a9ff935d",
+    "extraction": "Complete printed JSON after removal of one timestamp prefix, CR line endings and ANSI framing."
+  },
+  "suite_mode": "isolated-installed",
+  "strict_suites": [
+    {
+      "selector": "tests/ingest/test_large_source_profiles.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 9.92
+    },
+    {
+      "selector": "tests/e2e/test_large_source_fixture.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.58
+    },
+    {
+      "selector": "tests/storage/test_large_source_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 17.67
+    },
+    {
+      "selector": "tests/storage/test_pending_backup.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 38.69
+    }
+  ],
+  "totals": {
+    "modules": 4,
+    "passed": 96,
+    "failed": 0,
+    "skipped": 0
+  },
+  "scenario": {
+    "status": "PASS",
+    "installed_package_verified": true,
+    "peak_ram": "NOT_MEASURED",
+    "peak_vram": "NOT_MEASURED",
+    "physical_audio": "NOT_APPLICABLE",
+    "selected_txt_mib": 257,
+    "selected_pdf_mib": 129,
+    "required_free_bytes": 5381292032,
+    "observed_initial_free_bytes": 157799284736,
+    "resource_profile": "Explicit per-fixture disk allowance; production defaults unchanged",
+    "txt": {
+      "fixture_seconds": 1.3429999999999893,
+      "resource_policy": {
+        "cpu_slots": 3,
+        "memory_bytes": 4294967296,
+        "disk_bytes": 17179869184,
+        "min_free_disk_bytes": 268435456,
+        "gpu_devices": [],
+        "max_leases": 64
+      },
+      "owned_cancel_seconds": 7.561999999999983,
+      "pending_backup_seconds": 5.75,
+      "pending_verify_seconds": 3.9839999999999804,
+      "pending_restore_seconds": 6.562000000000012,
+      "owned_resume_seconds": 41.656000000000006,
+      "complete_backup_seconds": 40.42199999999997,
+      "complete_verify_seconds": 33.375,
+      "complete_restore_seconds": 35.531000000000006,
+      "status": "PASS",
+      "original_bytes": 269504114,
+      "original_sha256": "85cb32a50241fd4270bba48af95d3360141b9d6ebeb91e85d11b755b539ca18d",
+      "database_bytes": 549961728,
+      "journal_bytes": 547192832,
+      "actual_fragments": 14115,
+      "final_ordinal": 14115,
+      "backup_sha256": "3f8f257c5ad20b096aa05ef022c9ebf71f507b6237bf6836e5e7b17b9718c73c",
+      "checks": [
+        "real source above 128 MiB",
+        "real journal and catalog above 512 MiB",
+        "owned running-child cancellation",
+        "retained input after external source deletion",
+        "pending v4 / complete v6 restore",
+        "fresh isolated resume",
+        "late reader and source anchor",
+        "independent exact TXT quotation",
+        "reopened restored reader"
+      ],
+      "scale_claim": "Only these measured bytes/fragments and this runtime; the 4 GiB code cap is not a measured claim."
+    },
+    "pdf": {
+      "fixture_seconds": 0.8600000000000136,
+      "resource_policy": {
+        "cpu_slots": 3,
+        "memory_bytes": 4294967296,
+        "disk_bytes": 17179869184,
+        "min_free_disk_bytes": 268435456,
+        "gpu_devices": [],
+        "max_leases": 64
+      },
+      "owned_import_seconds": 2.0469999999999686,
+      "explicit_page_review_seconds": 1.156000000000006,
+      "backup_seconds": 2.531000000000006,
+      "verify_seconds": 0.5629999999999882,
+      "restore_seconds": 2.531000000000006,
+      "status": "PASS",
+      "original_bytes": 135267157,
+      "original_sha256": "f484a29da8c48c08da7b660acd14dc2a5634dbf6f7cf553e780308475288079b",
+      "actual_physical_pages": 1,
+      "backup_sha256": "6c31318439744893211de7113dfb7827dd3cebda12ed273fb632952c004fd8d9",
+      "checks": [
+        "real PDF original above 128 MiB",
+        "current isolated pypdf/PDFium page extraction",
+        "explicit independent approval boundary",
+        "complete original checksum",
+        "external original removed",
+        "typed complete restore and reviewed quotation"
+      ],
+      "ocr_quality": "NOT_MEASURED",
+      "multi_page_complex_pdf_performance": "NOT_MEASURED"
+    }
+  },
+  "source_bindings": {
+    "workflow_path": ".github/workflows/carr-large-sources.yml",
+    "workflow_git_blob": "087eab1196c1fc25748bc52d54a87c216d41ee82",
+    "script_path": "carr-library/scripts/large_source_acceptance.py",
+    "script_git_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+    "ci_check_git_blob": "76dde418ecfcc4a019fce4a480371dec88703ed7",
+    "checkout_head_verified": true,
+    "installed_namespace_verifier_pass_rows": 4,
+    "whole_namespace_rows": "NOT_EMITTED_BY_THIS_JOB"
+  },
+  "wheel_build_log": [
+    "  Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2196419 sha256=e444d37f54dc0ec5a9a75b2af23c96d7974be043e679e22f760c8d91fbe67e30"
+  ],
+  "artifact": {
+    "id": 15280955407,
+    "name": "carr-large-windows-2022-257-129-1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8-1",
+    "size_in_bytes": 5555,
+    "reported_sha256": "sha256:3ebdbed77967e0e57ac53a69e2c5c9c6772ae3c35184cfae9aaeb7538d797ef8",
+    "api_matches_upload_log": true,
+    "raw_archive_bytes": "NOT_RECEIVED"
+  },
+  "limits": [
+    "This receipt qualifies only its exact source commit and completed job; other profiles and later commits require separate receipts.",
+    "Complete printed scenario JSON is received from the job log; artifact ZIP bytes are not received.",
+    "No physical audio-output, NVDA, arbitrary multilingual/OCR quality or unmeasured size qualification.",
+    "Whole-package verifier PASS is observed, but this job does not emit every namespace row for independent reconstruction."
+  ]
+}

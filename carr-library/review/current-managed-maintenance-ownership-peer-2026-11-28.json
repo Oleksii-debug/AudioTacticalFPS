@@ -1,0 +1,45 @@
+{
+  "schema": "carr-bounded-independent-peer/1",
+  "date": "2026-11-28",
+  "reviewer": "/root/voice_reading",
+  "status": "CLEAR_SOURCE_ONLY_NOT_RUN",
+  "scope": "Existing native admission/writer ownership borrowing and its actual current-API fixtures; excludes the separate version-two managed transaction review.",
+  "base": {
+    "head": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+    "tree": "e6b737f578353acc91bc78819ac9bf0198a508ee"
+  },
+  "component_tree": "c68b29322e75ebf9cb7d9212c2d64f28671cf26a",
+  "reviewed": [
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "blob": "8096b5fec42742a0fcbf374bc0c649229633b712"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "blob": "8c8d6526b53d8a7461c3f868c733de49944206b6"
+    },
+    {
+      "path": "carr-library/tests/security/test_maintenance_ownership.py",
+      "blob": "8211bfbe62f32669323674aceb53a83cd073f113"
+    }
+  ],
+  "findings": [
+    "The new permission remains thread-local and is published only under a newly acquired native maintenance owner. Ordinary nested guards do not gain borrowing permission.",
+    "Borrowed writer admission checks the exact pinned native FileLock type, live lock state, process ID, root/lock inode and actual retained descriptor. Nested FileLock acquisition retains its existing reentrant count and cannot release the outer owner.",
+    "Borrowed resource admission checks cancellation first, then current root/leaf identity against the retained native descriptor and process ID before yielding. The false-cancellation callback namespace replacement cases exercise that ordering.",
+    "Both maintenance contexts remove borrowing permission in finally. The original native owner remains responsible for release; no new lifetime supervisor or public transfer token is introduced.",
+    "The supplied14 cases use actual owned-child execution, real thread contention, a real full backup/restore, cancellation and interruption, plus restored native namespace controls. Windows denied rename is distinguished from an actual POSIX replacement.",
+    "The external entry's five-second admission acquisition budget and ordinary reader/writer APIs remain compatible. The unrelated donor ResourceLease release-error suppression was not ported."
+  ],
+  "validation": {
+    "complete_source_and_test_reads": true,
+    "exact_current_source_diff_review": true,
+    "planned_cases": 14,
+    "runtime": "NOT_RUN",
+    "refs_mutated": false
+  },
+  "limits": [
+    "This pass does not independently approve every managed transaction phase or migration inverse.",
+    "No donor or current-head execution result is transferred."
+  ]
+}
