@@ -1,0 +1,810 @@
+{
+  "schema": "carr-voice-host-full-cohort-readiness/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_WORKFLOW_INVENTORY_VERIFIED_RUNTIME_AND_CENSUS_PENDING",
+  "reviewed_source": {
+    "commit": "008f6b7ed45016f4a695f60e5e2325d491f791ff",
+    "tree": "8641a54a7271db48c39c5cbf05a80ceac06be2f3",
+    "tracked_leaves": 2237
+  },
+  "scope": {
+    "workflow_inventory": 12,
+    "expected_job_executions": 27,
+    "application_edits": 0,
+    "test_edits": 0,
+    "workflow_edits_in_this_document": 0,
+    "evidence_additions": 1,
+    "refs_changed": false,
+    "runs_changed": false,
+    "syntax_or_runtime_execution": "NOT_RUN"
+  },
+  "historical_readiness": {
+    "commit": "15b8d60e660ed23bdc96092f90f43cf2d4879183",
+    "path": "carr-library/docs/evidence/full-cohort-readiness-and-2410-coverage-20261128.json",
+    "git_blob": "ab79e98fa42a969ee1917154d99d01800cb24d81",
+    "sha256": "ab682c046636fbee0e2b6bbaa2dd37b79cfcf9c82994facb5fadbce397695918",
+    "utf8_bytes": 82143,
+    "retained_byte_exact_in_reviewed_tree": true,
+    "scope": "The historical 5a01 source review and exact completed2410 failures remain an immutable separate record."
+  },
+  "workflow_inventory": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "git_blob": "854d3a8516fec95849b98713cb1ab57331be0b30",
+      "sha256": "2e64fd9c4dcf12b7e81488208cbc8e1b6518281be20c9fc748a26f67b99e74e8",
+      "utf8_bytes": 214890,
+      "prior_blob": "2122f7a0d126e22bd420966968e01c3279476406",
+      "unchanged_since_prior_readiness": false,
+      "expected_jobs": 2,
+      "jobs": [
+        {
+          "id": "integrated-desktop",
+          "os": "windows-2022",
+          "timeout_minutes": 360
+        },
+        {
+          "id": "keyboard-native",
+          "os": "windows-2022",
+          "timeout_minutes": 12
+        }
+      ],
+      "checkout_exact_event_head": true,
+      "current_checkout_declarations": 2,
+      "historical_checkout_declarations": [
+        {
+          "ref": "3cefda9cc3be02a96d4e40b291645f1bfc1fcc6f",
+          "path": "carr-standard-source-a",
+          "persist_credentials_false": true
+        },
+        {
+          "ref": "91332206578b4d8dc779fec08c8d51a67962b0ff",
+          "path": "carr-standard-source-original",
+          "persist_credentials_false": true
+        }
+      ],
+      "pull_request_carr_library": true,
+      "v3_acceptance_push_declared": true,
+      "workflow_dispatch_declared": true,
+      "cancel_in_progress": false,
+      "concurrency_group": "carr-windows-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}",
+      "event_header_sha256": "0ae308501319e32dce2ecbd805e4f40f958746b5737f029fa8b616d81a4fa108",
+      "standalone_integer_43_occurrences": 0,
+      "old_main_pin_occurrences": 0
+    },
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "git_blob": "87f5f3aeba9c2d8a6445bf5c002ec828193693a3",
+      "sha256": "1cb9bf29b1c02a08fbe0796426aab7c5f9aec74fe60d1aaf26cc0485ff675ca7",
+      "utf8_bytes": 6295,
+      "prior_blob": "87f5f3aeba9c2d8a6445bf5c002ec828193693a3",
+      "unchanged_since_prior_readiness": true,
+      "expected_jobs": 1,
+      "jobs": [
+        {
+          "id": "windows-audio",
+          "os": "windows-2022",
+          "timeout_minutes": 40
+        }
+      ],
+      "checkout_exact_event_head": true,
+      "current_checkout_declarations": 1,
+      "historical_checkout_declarations": [],
+      "pull_request_carr_library": true,
+      "v3_acceptance_push_declared": true,
+      "workflow_dispatch_declared": true,
+      "cancel_in_progress": true,
+      "concurrency_group": "carr-audio-${{ github.head_ref || github.ref_name }}",
+      "event_header_sha256": "9ff2d3d56afaa007c0f4c140716a888502db57e6dc0ae57fdef3f14e522b18e5",
+      "standalone_integer_43_occurrences": 0,
+      "old_main_pin_occurrences": 0
+    },
+    {
+      "path": ".github/workflows/carr-bibliography.yml",
+      "git_blob": "071b297771d16a762d62d80af3f780da2343a207",
+      "sha256": "3f7f49b7e924aa3ea8a25c87e2b96536af7e7c2c1883e7098ee57dfd034f4d75",
+      "utf8_bytes": 7352,
+      "prior_blob": "071b297771d16a762d62d80af3f780da2343a207",
+      "unchanged_since_prior_readiness": true,
+      "expected_jobs": 1,
+      "jobs": [
+        {
+          "id": "windows-bibliography",
+          "os": "windows-2022",
+          "timeout_minutes": 30
+        }
+      ],
+      "checkout_exact_event_head": true,
+      "current_checkout_declarations": 1,
+      "historical_checkout_declarations": [],
+      "pull_request_carr_library": true,
+      "v3_acceptance_push_declared": true,
+      "workflow_dispatch_declared": true,
+      "cancel_in_progress": true,
+      "concurrency_group": "carr-bibliography-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}",
+      "event_header_sha256": "c80865b94eda4b85556f2110d85335edadbcf39a54b4b789903f6c8598a1e6fa",
+      "standalone_integer_43_occurrences": 0,
+      "old_main_pin_occurrences": 0
+    },
+    {
+      "path": ".github/workflows/carr-native-launcher.yml",
+      "git_blob": "794048714f5f5c08e0f44ef7fe3f8776d8858895",
+      "sha256": "4d27a3aa3cb43b967b803372da52821b6896f09261464cbd7a860367028cde7b",
+      "utf8_bytes": 3927,
+      "prior_blob": "794048714f5f5c08e0f44ef7fe3f8776d8858895",
+      "unchanged_since_prior_readiness": true,
+      "expected_jobs": 1,
+      "jobs": [
+        {
+          "id": "native-launcher",
+          "os": "windows-2022",
+          "timeout_minutes": 15
+        }
+      ],
+      "checkout_exact_event_head": true,
+      "current_checkout_declarations": 1,
+      "historical_checkout_declarations": [],
+      "pull_request_carr_library": true,
+      "v3_acceptance_push_declared": false,
+      "workflow_dispatch_declared": true,
+      "cancel_in_progress": true,
+      "concurrency_group": "carr-native-launcher-${{ github.head_ref || github.ref_name }}",
+      "event_header_sha256": "e8d95a1003f68597c1c70e6b52340fed8b19462b02017276cfccd115047f085b",
+      "standalone_integer_43_occurrences": 0,
+      "old_main_pin_occurrences": 0
+    },
+    {
+      "path": ".github/workflows/carr-sync.yml",
+      "git_blob": "2948f76744098977518b5540a278445a5acab905",
+      "sha256": "a09c53bfbb8dab7e67683de9418040cb0361400fe49837c908634e3cf26164d2",
+      "utf8_bytes": 2927,
+      "prior_blob": "2948f76744098977518b5540a278445a5acab905",
+      "unchanged_since_prior_readiness": true,
+      "expected_jobs": 1,
+      "jobs": [
+        {
+          "id": "windows-sync",
+          "os": "windows-2022",
+          "timeout_minutes": 20
+        }
+      ],
+      "checkout_exact_event_head": true,
+      "current_checkout_declarations": 1,
+      "historical_checkout_declarations": [],
+      "pull_request_carr_library": true,
+      "v3_acceptance_push_declared": true,
+      "workflow_dispatch_declared": true,
+      "cancel_in_progress": true,
+      "concurrency_group": "carr-sync-${{ github.head_ref || github.ref_name }}",
+      "event_header_sha256": "0ef6901b26cc1f2297bf813675e4ff2dae2917804a957249ae4b95b51ce5de4b",
+      "standalone_integer_43_occurrences": 0,
+      "old_main_pin_occurrences": 0
+    },
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "git_blob": "0f8a2e278022accf96a196cd35b08781de0a8243",
+      "sha256": "2e3cb10fb9179a95952cfff81372ba03144f036f5153b478a56487167d9e358a",
+      "utf8_bytes": 54800,
+      "prior_blob": "0f8a2e278022accf96a196cd35b08781de0a8243",
+      "unchanged_since_prior_readiness": true,
+      "expected_jobs": 5,
+      "jobs": [
+        {
+          "id": "probe-contracts",
+          "os": "ubuntu-24.04",
+          "timeout_minutes": 15
+        },
+        {
+          "id": "retained-corpus",
+          "os": "ubuntu-24.04",
+          "timeout_minutes": 125,
+          "needs": "probe-contracts",
+          "matrix": [
+            {
+              "books": 1000,
+              "segments": 20
+            },
+            {
+              "books": 10000,
+              "segments": 20
+            },
+            {
+              "books": 50000,
+              "segments": 20
+            }
+          ]
+        },
+        {
+          "id": "capacity",
+          "os": "windows-2022",
+          "timeout_minutes": 90
+        }
+      ],
+      "checkout_exact_event_head": true,
+      "current_checkout_declarations": 3,
+      "historical_checkout_declarations": [],
+      "pull_request_carr_library": true,
+      "v3_acceptance_push_declared": true,
+      "workflow_dispatch_declared": true,
+      "cancel_in_progress": false,
+      "concurrency_group": "carr-capacity-${{ github.event.pull_request.head.sha || github.sha }}",
+      "event_header_sha256": "29525592fc07ceb6676a0d7b00fc20c484ccaba5ba58f3501d3d73c549818cf1",
+      "standalone_integer_43_occurrences": 0,
+      "old_main_pin_occurrences": 0
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "git_blob": "48b849be38af6dc2332cb8c60f604786cf7c05c0",
+      "sha256": "2befeeac31415a8ac6b31bdc04a5a76388ea52b4ad8d1ca6230de4b62ede1240",
+      "utf8_bytes": 26665,
+      "prior_blob": "48b849be38af6dc2332cb8c60f604786cf7c05c0",
+      "unchanged_since_prior_readiness": true,
+      "expected_jobs": 6,
+      "jobs": [
+        {
+          "id": "actual-size",
+          "timeout_minutes": 180,
+          "matrix": [
+            {
+              "os": "ubuntu-24.04",
+              "txt_mib": 257,
+              "pdf_mib": 129
+            },
+            {
+              "os": "windows-2022",
+              "txt_mib": 257,
+              "pdf_mib": 129
+            },
+            {
+              "os": "ubuntu-24.04",
+              "txt_mib": 2048,
+              "pdf_mib": 2048
+            },
+            {
+              "os": "windows-2022",
+              "txt_mib": 2048,
+              "pdf_mib": 2048
+            }
+          ]
+        },
+        {
+          "id": "legacy-queue",
+          "timeout_minutes": 90,
+          "matrix": [
+            {
+              "os": "ubuntu-24.04",
+              "pcm_mib": 513
+            },
+            {
+              "os": "windows-2022",
+              "pcm_mib": 513
+            }
+          ]
+        }
+      ],
+      "checkout_exact_event_head": true,
+      "current_checkout_declarations": 2,
+      "historical_checkout_declarations": [],
+      "pull_request_carr_library": true,
+      "v3_acceptance_push_declared": true,
+      "workflow_dispatch_declared": true,
+      "cancel_in_progress": false,
+      "concurrency_group": "carr-large-sources-${{ github.event.pull_request.head.sha || github.sha }}",
+      "event_header_sha256": "45409095060c04a41f32f5f20c5bee8be7b8f8cba87d48132b58ad4bcb6b9843",
+      "standalone_integer_43_occurrences": 0,
+      "old_main_pin_occurrences": 0
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "git_blob": "41d280580a71ee9b76981c3016eca6c4be7a0d5c",
+      "sha256": "71cc8a7c7a7b00cd177b888af417c02e293d46674be1f1188fc73da81f2992b8",
+      "utf8_bytes": 27737,
+      "prior_blob": "41d280580a71ee9b76981c3016eca6c4be7a0d5c",
+      "unchanged_since_prior_readiness": true,
+      "expected_jobs": 1,
+      "jobs": [
+        {
+          "id": "managed-update",
+          "os": "windows-2022",
+          "timeout_minutes": 60
+        }
+      ],
+      "checkout_exact_event_head": true,
+      "current_checkout_declarations": 1,
+      "historical_checkout_declarations": [
+        {
+          "ref": "${{ env.CARR_MANAGED_SOURCE_A }}",
+          "path": "source-a",
+          "persist_credentials_false": true
+        }
+      ],
+      "pull_request_carr_library": true,
+      "v3_acceptance_push_declared": true,
+      "workflow_dispatch_declared": true,
+      "cancel_in_progress": false,
+      "concurrency_group": "carr-managed-update-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.sha || github.sha }}",
+      "event_header_sha256": "007d86b736ae2ea13cd51763907de2245cc2c175979c4804f9385f76b3c20b1c",
+      "standalone_integer_43_occurrences": 0,
+      "old_main_pin_occurrences": 0
+    },
+    {
+      "path": ".github/workflows/carr-portable-shared.yml",
+      "git_blob": "0182b46011c7a75d02fe5ff020a9f665506949cd",
+      "sha256": "9043f90e982b0e135c37e9ef3c71da17d58d1d3a13b65322bace18da2a0c56f5",
+      "utf8_bytes": 24794,
+      "prior_blob": "0182b46011c7a75d02fe5ff020a9f665506949cd",
+      "unchanged_since_prior_readiness": true,
+      "expected_jobs": 1,
+      "jobs": [
+        {
+          "id": "portable-shared-contracts",
+          "os": "ubuntu-24.04",
+          "timeout_minutes": 25
+        }
+      ],
+      "checkout_exact_event_head": true,
+      "current_checkout_declarations": 1,
+      "historical_checkout_declarations": [],
+      "pull_request_carr_library": true,
+      "v3_acceptance_push_declared": true,
+      "workflow_dispatch_declared": true,
+      "cancel_in_progress": false,
+      "concurrency_group": "carr-portable-shared-${{ github.event.pull_request.head.sha || github.sha }}",
+      "event_header_sha256": "6a098db527eb9a99ec041c35b6486b2c403fbd265972e4fd2305c8d5b1a50aab",
+      "standalone_integer_43_occurrences": 0,
+      "old_main_pin_occurrences": 0
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "git_blob": "29feda836fac3b1ea17d50bf696c11562c4e8793",
+      "sha256": "768cb87b5797793116deb0554f507979e256b5f722a7d2137fe9cbf4c897d114",
+      "utf8_bytes": 16579,
+      "prior_blob": "29feda836fac3b1ea17d50bf696c11562c4e8793",
+      "unchanged_since_prior_readiness": true,
+      "expected_jobs": 2,
+      "jobs": [
+        {
+          "id": "signed-client",
+          "timeout_minutes": 20,
+          "matrix": [
+            {
+              "os": "ubuntu-24.04",
+              "required_cases": 229,
+              "selectors": 21
+            },
+            {
+              "os": "windows-2022",
+              "required_cases": 230,
+              "selectors": 11
+            }
+          ]
+        }
+      ],
+      "checkout_exact_event_head": true,
+      "current_checkout_declarations": 1,
+      "historical_checkout_declarations": [],
+      "pull_request_carr_library": true,
+      "v3_acceptance_push_declared": true,
+      "workflow_dispatch_declared": true,
+      "cancel_in_progress": false,
+      "concurrency_group": "carr-trusted-client-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.sha || github.sha }}",
+      "event_header_sha256": "10542c7932f2425fa24f2adeab0d0db50cb48badcb6e4ebcc4efa1e27bb393da",
+      "standalone_integer_43_occurrences": 0,
+      "old_main_pin_occurrences": 0
+    },
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "git_blob": "8f743a0138152db54ecda40ba5097b99ef2613e1",
+      "sha256": "e3235a529c1e9da4b93a8e07d4adbb3d7a9f33b798d0d3c724765edb348e058f",
+      "utf8_bytes": 15723,
+      "prior_blob": "a04d211791b2fb18e5e99cea092daf0df1eb9e2b",
+      "unchanged_since_prior_readiness": false,
+      "expected_jobs": 2,
+      "jobs": [
+        {
+          "id": "source-and-installed",
+          "timeout_minutes": 30,
+          "matrix": [
+            {
+              "os": "ubuntu-24.04"
+            },
+            {
+              "os": "windows-2022"
+            }
+          ]
+        }
+      ],
+      "checkout_exact_event_head": true,
+      "current_checkout_declarations": 1,
+      "historical_checkout_declarations": [],
+      "pull_request_carr_library": true,
+      "v3_acceptance_push_declared": true,
+      "workflow_dispatch_declared": true,
+      "cancel_in_progress": false,
+      "concurrency_group": "carr-v3-contracts-${{ github.event.pull_request.head.sha || github.sha }}",
+      "event_header_sha256": "5523aaf3d448291f3dda5bd22a11b1c6d8bf4f1706ed1f1fe7cac7f7c584cd88",
+      "standalone_integer_43_occurrences": 0,
+      "old_main_pin_occurrences": 0
+    },
+    {
+      "path": ".github/workflows/carr-canonical-native.yml",
+      "git_blob": "4a4ad71f150d873f02539c8eb188c12f101dbcb0",
+      "sha256": "cf3d5ba565d64617b5f29bf3bf97d767ad88e8ef87a7a3a73c991d90dd55bb4b",
+      "utf8_bytes": 25181,
+      "prior_blob": "72510f8b15c2ee2b216684587e55982cb5b4bac2",
+      "unchanged_since_prior_readiness": false,
+      "expected_jobs": 4,
+      "jobs": [
+        {
+          "id": "canonical-native",
+          "os": "windows-2022",
+          "timeout_minutes": 60,
+          "matrix": [
+            {
+              "lane": "reading",
+              "spelling": true,
+              "ffmpeg": false
+            },
+            {
+              "lane": "media",
+              "spelling": false,
+              "ffmpeg": true
+            },
+            {
+              "lane": "workspaces",
+              "spelling": false,
+              "ffmpeg": false
+            },
+            {
+              "lane": "assistant",
+              "spelling": false,
+              "ffmpeg": false
+            }
+          ]
+        }
+      ],
+      "checkout_exact_event_head": true,
+      "current_checkout_declarations": 1,
+      "historical_checkout_declarations": [],
+      "pull_request_carr_library": true,
+      "v3_acceptance_push_declared": true,
+      "workflow_dispatch_declared": false,
+      "cancel_in_progress": false,
+      "concurrency_group": "carr-canonical-native-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.head_ref || github.ref_name }}",
+      "event_header_sha256": "93b3dc1172ccd7a34b497bd6389a5630e5c8c8c87b10a3c476f2ebf14e73f4f1",
+      "standalone_integer_43_occurrences": 0,
+      "old_main_pin_occurrences": 0
+    }
+  ],
+  "cohort": {
+    "expected_workflows": 12,
+    "expected_jobs": 27,
+    "unchanged_workflow_blobs_since_historical_readiness": 9,
+    "changed_workflows": [
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "reason": "Append five approved module selectors to both complete populations and add the separately bounded native voice step; exact old gate/selector prefix inverse is retained in the full-acceptance proof."
+      },
+      {
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "reason": "Append the same five modules to existing source and installed commands on Linux and Windows; every other workflow byte unchanged."
+      },
+      {
+        "path": ".github/workflows/carr-canonical-native.yml",
+        "reason": "Only the two exact current-main identities change after the main extension; every other workflow byte unchanged."
+      }
+    ],
+    "expected_not_actual": "These are expanded required workflow/job definitions, not observed registrations, completions or PASS results. Matrix children remain required; prerequisite failure or trigger omission does not satisfy a gate.",
+    "scope_excludes": "Standalone collection, repair, voice-host focus and inert parser-control workflows are outside these12/27. Their separate observed records do not replace the full cohort."
+  },
+  "trigger_and_freeze_policy": {
+    "pull_request_target": "carr-library",
+    "all_twelve_declare_target": true,
+    "v3_acceptance_push_declared_by_workflows": 11,
+    "launcher_trigger": {
+      "path": ".github/workflows/carr-native-launcher.yml",
+      "v3_acceptance_push": false,
+      "pull_request_paths": [
+        "carr-library/packaging/native-launcher/**",
+        "carr-library/packaging/native_launcher.py",
+        "carr-library/packaging/build_windows_bundle.py",
+        "carr-library/packaging/install_windows.py",
+        "carr-library/src/carr_library/native_checks.py",
+        "carr-library/tests/packaging/test_native_checks.py",
+        "carr-library/tests/packaging/test_native_launcher.py",
+        "carr-library/tests/packaging/test_windows_bundle.py",
+        ".github/workflows/carr-native-launcher.yml"
+      ],
+      "workflow_dispatch": true,
+      "consequence": "A voice-only change or generic v3-acceptance push does not itself guarantee this workflow registration. Root must reconcile the actual exact-source cohort with the configured path/event filters; no automatic trigger is invented."
+    },
+    "all_current_candidate_checkouts_exact_event_head": true,
+    "historical_installation_checkouts": "Main's explicit original O and reviewed A and the managed-update immutable A remain distinct pinned inputs. They are not relabeled as current-candidate checkouts.",
+    "legacy_cancel_in_progress_true": [
+      ".github/workflows/carr-audio.yml",
+      ".github/workflows/carr-bibliography.yml",
+      ".github/workflows/carr-native-launcher.yml",
+      ".github/workflows/carr-sync.yml"
+    ],
+    "all_other_cancel_in_progress_false": true,
+    "all_matrix_fail_fast_false": true,
+    "freeze_rule": "Keep final candidate refs unchanged until every queued/active required exact-source job completes. A head move can cancel the four legacy workflows above. Preserve every completed failure and never transfer PASS across source heads. Root alone controls refs and runs.",
+    "actual_registration_audit": "NOT_PERFORMED_BY_THIS_SOURCE_ONLY_DOCUMENT"
+  },
+  "current_binding_closure": {
+    "main": {
+      "path": ".github/workflows/carr-windows.yml",
+      "git_blob": "854d3a8516fec95849b98713cb1ab57331be0b30",
+      "sha256": "2e64fd9c4dcf12b7e81488208cbc8e1b6518281be20c9fc748a26f67b99e74e8"
+    },
+    "configuration": {
+      "path": "carr-library/scripts/current_source_binding.json",
+      "git_blob": "6c7ea56dd5b8728d7bd0edffe78501531d4cee62",
+      "sha256": "d1d61616fc14b66169aa064ed9850a5346b6f3a85fb2b125657eb7c8adfdfaba"
+    },
+    "helper": {
+      "path": "carr-library/scripts/current_source_binding.py",
+      "git_blob": "88f7f89a900c4f317e85e64fcc3e8ada8255d1cb"
+    },
+    "package_recipe": {
+      "path": "carr-library/packaging/source_wheel.py",
+      "git_blob": "bba3d0cda29b475d51347434d832af9187840547"
+    },
+    "canonical_native": {
+      "path": ".github/workflows/carr-canonical-native.yml",
+      "git_blob": "4a4ad71f150d873f02539c8eb188c12f101dbcb0",
+      "sha256": "cf3d5ba565d64617b5f29bf3bf97d767ad88e8ef87a7a3a73c991d90dd55bb4b",
+      "both_main_pins_equal_current_main": true,
+      "full_before_after_git_installed_identity_unchanged": true
+    },
+    "stale_main_pin_finding": {
+      "source": "2f11edbd5501980647fcb934d792938da621a98c",
+      "kind": "STATIC_SOURCE_BINDING_MISMATCH",
+      "old_pin": "2122f7a0d126e22bd420966968e01c3279476406",
+      "occurrences": 2,
+      "actual_runtime_failure_claimed": false,
+      "repair_commit": "008f6b7ed45016f4a695f60e5e2325d491f791ff",
+      "proof_path": "carr-library/docs/evidence/canonical-native-current-main-pin-repair-20261128.json",
+      "proof_blob": "7f21524ebb09dac6800111ac69ec68d739893f1c",
+      "full_inverse_exact": true,
+      "independent_review": "capacity SOURCE_GO_NOT_EXECUTED"
+    },
+    "remaining_old_main_pin_occurrences_across_twelve_workflows": 0,
+    "standalone_integer_43_occurrences_across_twelve_workflows": 0,
+    "scan_limit": "The integer43 check concerns workflow source literals only. Historical43-qualified-owner and correctly scoped43-function declarations are preserved; no test population is inferred from text search."
+  },
+  "host_extension": {
+    "new_modules": 5,
+    "source_declared_cases": 192,
+    "source_declared_function_keys": 123,
+    "actual_host_collection": "PENDING",
+    "actual_host_runtime": "PENDING",
+    "new_runtime_pass_claimed": false,
+    "declaration": {
+      "path": "carr-library/scripts/voice_host_validation.json",
+      "git_blob": "a5401121987a0d11596458338e53970d794ec737",
+      "sha256": "f8181bab071458ff0e9a5bc6aec8c8ea568e83a25c9a6b9de7a9705c27d2478d",
+      "counter_source": "Reviewed source declarations; fresh module Git/UTF8 identities and all123 function names matched. Multiplicity remains a source declaration until actual collection."
+    },
+    "modules": [
+      {
+        "path": "tests/audio/test_voice_references.py",
+        "module": "tests.audio.test_voice_references",
+        "git_blob": "a84cdc3b82c23b0fdebf6c93a80f95c9471bd2fb",
+        "sha256": "f54c485ec5d54a955c1914b6ad03e2250f28470eeed2c8415f4fe65c0293b62e",
+        "utf8_bytes": 42993,
+        "declared_functions": 34,
+        "declared_cases": 68,
+        "counter_sha256": "d63f7bc33faa740804708d5c43328c1837ec5a7808befb3485a7dfb1bfea995e",
+        "status": "SOURCE_DECLARED_NOT_ACTUALLY_COLLECTED_OR_EXECUTED_FOR_HOST_EXTENSION"
+      },
+      {
+        "path": "tests/storage/test_voice_reference_backup.py",
+        "module": "tests.storage.test_voice_reference_backup",
+        "git_blob": "60380135287cf4ef3417886db7caff443b63511a",
+        "sha256": "dbb9e78f03802a03fde974a34c3726004827878972ce0d2f39efb65e4b841ab9",
+        "utf8_bytes": 11658,
+        "declared_functions": 9,
+        "declared_cases": 21,
+        "counter_sha256": "c0965279ef685a413d398eda6f2a4c29eb1b024f82aaa9bcc07c9f0cbe4f1386",
+        "status": "SOURCE_DECLARED_NOT_ACTUALLY_COLLECTED_OR_EXECUTED_FOR_HOST_EXTENSION"
+      },
+      {
+        "path": "tests/audio/test_voice_package_maintenance.py",
+        "module": "tests.audio.test_voice_package_maintenance",
+        "git_blob": "6fbeda92db1fd64a7dee999cbbb5622ab73faf91",
+        "sha256": "5741b8e67f47149e4e2d5227b3513447436771c0f49a27fa861313bafadd2dcd",
+        "utf8_bytes": 46477,
+        "declared_functions": 37,
+        "declared_cases": 46,
+        "counter_sha256": "acde0ccd29f07b0e6a0f91c9618f53af48e3063bd0c0e125e840d3355d9544b7",
+        "status": "SOURCE_DECLARED_NOT_ACTUALLY_COLLECTED_OR_EXECUTED_FOR_HOST_EXTENSION"
+      },
+      {
+        "path": "tests/ui/test_voice_profiles.py",
+        "module": "tests.ui.test_voice_profiles",
+        "git_blob": "45765f142c2a70329ae7fb4394a070b7653025f5",
+        "sha256": "d29db45d66d2d33762ad2362e7dec8f22fea238d44cec4cb0d2cd1ffbcdb31f7",
+        "utf8_bytes": 20393,
+        "declared_functions": 24,
+        "declared_cases": 30,
+        "counter_sha256": "f0a226827c62c677e4494cdaa73eacbd6f2ef638fead3ba26608dbe47e81125a",
+        "status": "SOURCE_DECLARED_NOT_ACTUALLY_COLLECTED_OR_EXECUTED_FOR_HOST_EXTENSION"
+      },
+      {
+        "path": "tests/e2e/test_voice_profiles_cli.py",
+        "module": "tests.e2e.test_voice_profiles_cli",
+        "git_blob": "7fa8ec5de665385caef6cc8c9270b5c316c024ff",
+        "sha256": "10d8a913b29c9b58d206b0b9c53031466b63472aca87d2ad497e2fb4052d1743",
+        "utf8_bytes": 17638,
+        "declared_functions": 19,
+        "declared_cases": 27,
+        "counter_sha256": "0ad8c8b981351440e2f0a3152aac8ba5b4ef62375ef295b7a259954d27d630d6",
+        "status": "SOURCE_DECLARED_NOT_ACTUALLY_COLLECTED_OR_EXECUTED_FOR_HOST_EXTENSION"
+      }
+    ],
+    "current_tracked_pytest_source_files": 667,
+    "main": {
+      "source_old": 550,
+      "source_new": 555,
+      "installed_contents_old": 411,
+      "installed_contents_new": 416,
+      "unchanged_installed_prefix": 14,
+      "installed_total_old": 425,
+      "installed_total_new": 430,
+      "old_selector_order_exact": true,
+      "old_six_partial_nodes_exact": true,
+      "new_modules_each_appended_once_per_population": true
+    },
+    "v3": {
+      "platforms": [
+        "ubuntu-24.04",
+        "windows-2022"
+      ],
+      "source_old": 29,
+      "source_new": 34,
+      "installed_old": 28,
+      "installed_new": 33,
+      "old_selector_order_exact": true,
+      "new_modules_each_appended_once_per_population": true,
+      "loopback_unchanged": true
+    },
+    "full_population_case_totals": null,
+    "case_total_rule": "Do not add192 to historical observed totals and call the result actual. Final V3/qualified census, test blob maps and reader declarations require successful complete actual collection and independent reconciliation.",
+    "native": {
+      "step": "Exercise installed native voice-reference consent and package controls",
+      "producer_path": "carr-library/scripts/voice_profiles_native.py",
+      "producer_blob": "02bb6cec713221f2dc372a98310c1c0294d81954",
+      "producer_sha256": "7eaca388582c82298e4b3e3e581a779cff4b19e12750e2cf9ae8bef41f63124b",
+      "report_schema": "carr.voice-profiles-native/1",
+      "proof_schema": "carr.voice-profiles-native-proof/1",
+      "named_editable_controls": 17,
+      "named_actions": 21,
+      "real_window_and_os_tab_required": true,
+      "raw_failure_markers_refused": true,
+      "nvda": "NOT_RUN",
+      "recording": "NOT_RUN",
+      "playback": "NOT_RUN",
+      "inference": "NOT_RUN",
+      "cloning_quality": "NOT_QUALIFIED",
+      "source_commit": "6dc5d7ade094a70bb175754b17dcf42539991005",
+      "raw_member": "voice-profiles-native.txt",
+      "proof_member": "voice-profiles-native-proof.json",
+      "separate_from_retained_twenty_one_families": true,
+      "main_gate_is_exact_focused_0b99_step": true,
+      "producer_readback_exact": true,
+      "required_successful_empty_reference_status": true,
+      "actual_execution": "PENDING",
+      "expected_checks": 16
+    },
+    "limitations": "Prepared host lifecycle only; current Holos reference-to-profile generation WAITING_INPUT, inference/acoustic/cloning quality NOT_QUALIFIED, recording/playback/NVDA not claimed by the native dialog probe."
+  },
+  "preserved_gate_distinctions": {
+    "main_source_and_installed": "All previous strict full-Counter, failure/skip and current source/installed before-after gates remain. Their expected populations are derived from the selected current oracle, not a new hardcoded43 count.",
+    "retained_native": "All previous main native, sealed bundle/public wheel, O-to-A-to-B, repair/uninstall and keyboard gates remain.",
+    "audio": "The existing explicit optional/platform skips remain visible only under the current audio owner; required Windows native cases remain mandatory. No new skip allowance was added.",
+    "local_translation": "Existing328source +328installed +8native, including42local +286existing per population, remain distinct from the separate explicit planning loopback gate.",
+    "capacity_and_large_sources": "All retained-corpus and actual-size matrix jobs, real retained bytes/measurement bounds and dependent jobs remain. No throughput/quality/size PASS is inferred.",
+    "canonical_native": "Four existing lanes and thirteen invocations remain unchanged; the new voice dialog gate is in main and does not replace any of them."
+  },
+  "historical_failure_retention": {
+    "scope": "Exact historical completed2410 result, preserved unchanged. This is neither a claim of32 current failures nor a claim that later repairs pass at the new head.",
+    "observed_source": {
+      "run_id": 46160204571,
+      "job_id": 141025625053,
+      "attempt": 1,
+      "head": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
+      "conclusion": "failure",
+      "raw": {
+        "chars": 6065957,
+        "utf8_bytes": 6065969,
+        "sha256": "88a7f14493aabaa7c514c6804cb70706caf161d4f02fa5f199a85f989a31a550",
+        "lines": 63329
+      },
+      "source_execution": {
+        "selectors": 550,
+        "modules": 548,
+        "passed": 14050,
+        "failed": 32,
+        "skipped": 0,
+        "case_starts": 14082,
+        "required_inventory_step": "SKIPPED",
+        "after_binding_step": "SKIPPED"
+      },
+      "collection_descriptor": {
+        "rows": 19,
+        "summary_lines": 1,
+        "utf8_bytes": 50864,
+        "sha256": "c43c93cb797f65820ed297f7922859338c40d8eadbddd77b5d92c4dd3384839d",
+        "framing": "Original 19 printed row JSON strings plus original summary JSON string, each followed by LF; no JSON reserialization."
+      },
+      "durable_observed_proof": {
+        "path": "carr-library/docs/evidence/canonical-source-2410-observed-20261128.json",
+        "git_blob": "e0483b32240b5afc9ce1f989bc86860c6aa0679c"
+      }
+    },
+    "failed_occurrences": 32,
+    "unique_nodeids": 31,
+    "nodeid_occurrence_counter": {
+      "tests/audio/test_playback.py::test_live_monitor_retains_actual_backend_owner_until_confirmed_close[opening]": 1,
+      "tests/audio/test_playback.py::test_live_monitor_retains_actual_backend_owner_until_confirmed_close[closing]": 1,
+      "tests/audio/test_audio_signal_measurements.py::test_actual_running_ffmpeg_process_is_terminated_by_cancellation": 1,
+      "tests/assistant/test_topic_tools.py::test_current_thirteen_tools_remain_allowed_alongside_exact_three_topic_tools": 2,
+      "tests/audio/test_windows_process.py::test_windows_stop_closes_owned_job_even_after_helper_exit[False]": 1,
+      "tests/audio/test_windows_process.py::test_windows_stop_closes_owned_job_even_after_helper_exit[True]": 1,
+      "tests/transcription/test_supplied_worker_bridge.py::test_actual_child_timeout_is_failed_and_original_remains": 1,
+      "tests/search/test_search_pagination.py::test_explicit_character_budget_stops_before_second_source": 1,
+      "tests/e2e/test_large_pdf_original.py::test_large_pending_aggregate_budget_fails_before_copying_original": 1,
+      "tests/e2e/test_large_pdf_original.py::test_original_view_verification_failure_preserves_a_foreign_copy_replacement": 1,
+      "tests/ui/test_live_playback_controls.py::test_unavailable_runtime_refuses_changed_playback_until_explicit_reset": 1,
+      "tests/audio/test_native_sapi.py::test_native_engine_stop_waits_for_existing_job_accounting": 1,
+      "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-ffmpeg]": 1,
+      "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-identity]": 1,
+      "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-speech]": 1,
+      "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-ffmpeg]": 1,
+      "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-identity]": 1,
+      "tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-speech]": 1,
+      "tests/conversion/test_calibre_process_ownership.py::test_inner_converter_keeps_descendant_in_existing_outer_owner[completed-leader]": 1,
+      "tests/conversion/test_calibre_process_ownership.py::test_inner_converter_keeps_descendant_in_existing_outer_owner[diagnostic-cap]": 1,
+      "tests/conversion/test_calibre_process_ownership.py::test_inner_converter_keeps_descendant_in_existing_outer_owner[adapter-timeout]": 1,
+      "tests/ingest/test_source_profile_compatibility.py::test_publication_identity_rejects_crossed_profile_version[large-as-legacy]": 1,
+      "tests/ingest/test_source_profile_compatibility.py::test_small_page_budget_preserves_current_cursor_schema_and_saved_child": 1,
+      "tests/ingest/test_source_profile_compatibility.py::test_continuation_reconfirms_directory_durability_before_saved_child_acknowledgement": 1,
+      "tests/packaging/test_library_corpus_benchmark.py::test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views": 1,
+      "tests/packaging/test_library_corpus_benchmark.py::test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits": 1,
+      "tests/spelling/test_spellcheck.py::test_actual_pathological_affix_is_bounded_and_owned_child_reaped[False]": 1,
+      "tests/spelling/test_spellcheck.py::test_actual_pathological_affix_is_bounded_and_owned_child_reaped[True]": 1,
+      "tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[no-pending-common]": 1,
+      "tests/storage/test_canonical_common_backup.py::test_exact_canonical_formats_restore_reading_and_pending_without_activating_foreign_state[resumable-pending-common]": 1,
+      "tests/storage/test_scan_pages_backup.py::test_declared_scan_summary_is_revalidated_against_hashed_batch_records": 1
+    },
+    "categories": {
+      "retained_observation_fixture": 6,
+      "topic_catalogue_fixture": 2,
+      "process_source_coverage_only": 10,
+      "capacity_search_profile_contract": 8,
+      "native_ui_fixture": 1,
+      "payload_fixture_contract": 5
+    },
+    "original_failure_coverage_canonical_sha256": "c3f4b672c65de4582ca6e2f49fa35efd8bfe435b7577907b2e693b2c138d7507",
+    "original_failure_rows_canonical_sha256": "0c8992b9edfc596345964ebeb2bd3400039a2d4a512d9899a198bc93691d9f4f",
+    "historical_process_root_cause": "UNKNOWN",
+    "historical_stdin_holder": "UNKNOWN",
+    "later_focused_results": "Remain in their own exact-source records; no later result is transferred to this readiness source."
+  },
+  "pending_before_full_qualification": [
+    "Actual complete host collection and source/installed runtime evidence on the frozen selected host source.",
+    "Reviewed finite census extension including all five new module Counters and the changed existing discovery test blob; preserve all prior receipts, partial nodes and multiplicities.",
+    "Final current main/census/source binding and reader configuration, including the reviewed native producer and the two new exact artifact members.",
+    "Root-owned exact-source registration and completion of the entire12workflow/27job cohort; path filters and matrix dependencies must be reconciled.",
+    "Actual completed successful main and immutable artifact identity before final inert artifact reading; inherited archive/member bounds remain unchanged."
+  ],
+  "runtime_limits": {
+    "status": "NO_NEW_RUNTIME_ACCEPTANCE_CLAIM",
+    "test_bodies_executed_by_this_document": false,
+    "archives_downloaded_or_decoded": false,
+    "current_full_cohort_pass_established": false,
+    "new_gate_created_by_document": false,
+    "old_evidence_unchanged": true,
+    "no_historical_pass_transfer": true
+  }
+}
