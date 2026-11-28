@@ -1,0 +1,78 @@
+{
+  "schema": "carr.metadata-evidence-commit.v1",
+  "status": "RECORDED_CLOSED_RESULTS_CURRENT_CI_PENDING",
+  "parent": "a1c9bb15b435bcd5ebf90ba88f1c0b65c28a8b3a",
+  "implementation_head": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+  "branch": "carr/evidence-current-20261128-5a9e",
+  "records": [
+    {
+      "path": "resonance-status/current-7e8/large_reader_diagnostic_publication.json",
+      "sha": "1a53492ae0c35744c1b3f1e9f52feeb286f65751",
+      "kind": "isolated_diagnostic_publication",
+      "bytes": 1092,
+      "sha256": "c86a6dd73e977520ed2a765362b94a9c3ec13159bc2895d14e1050be04cd4901",
+      "schema": "carr.isolated-diagnostic-publication.v1",
+      "status": "PUBLISHED_ACTUAL_PENDING",
+      "source_commit": "b90d9f164380e8b1db9ea2b6eb02c9f8336b4f00"
+    },
+    {
+      "path": "resonance-status/current-7e8/voice_lease_fixture_publication.json",
+      "sha": "5951c8ffb721633e9823735c3a735a3af643ac37",
+      "kind": "focused_staged_publication",
+      "bytes": 1307,
+      "sha256": "c9106f14ec589fb1c89e8641b682cb02efdbac7c76baf370f5ebe77bacdb6fec",
+      "schema": "carr.focused-staged-publication.v1",
+      "status": "PUBLISHED_FOCUSED_ACTUAL_PENDING_INTEGRATION_REQUIRED",
+      "source_commit": "20a922fddbd86871d7c2674130aae2017c0385f3"
+    },
+    {
+      "path": "resonance-status/current-7e8/t-voice-windows-failure.json",
+      "sha": "108281826554b161702bb39e5c3252de3c781b8a",
+      "kind": "closed_actual_failure_receipt",
+      "bytes": 28485,
+      "sha256": "ee0acbe3c353cbc974e071719092429e97016c224c4b731adbf481e788c568cd"
+    },
+    {
+      "path": "resonance-status/current-7e8/logs/t-voice-windows-failure.txt",
+      "sha": "1261a17e0f0f2d6a902c1520edd7bfcd079860bd",
+      "kind": "closed_actual_failure_log",
+      "bytes": 379841,
+      "sha256": "8cc4f32f232ca111a112e4c7876230a5ffd2131f7b62e98da4c0454293288bdd"
+    },
+    {
+      "path": "resonance-status/current-7e8/t-large-linux2048-closed-pass.json",
+      "sha": "79f858577e2aa1192b221214f995e4b65b17b013",
+      "kind": "closed_actual_pass_receipt",
+      "bytes": 12805,
+      "sha256": "44783fa506288cd57d0eadbec4cbd791cc00b452647a7d8eb96d2ecfee37da50"
+    },
+    {
+      "path": "resonance-status/current-7e8/logs/t-large-linux2048-closed.txt",
+      "sha": "cad5f6e4ff367ccb244f4efd481a3c906167e17c",
+      "kind": "closed_actual_pass_log",
+      "bytes": 81384,
+      "sha256": "6f6c3e30e261d6973e4480081e3b8d94a94d2098f3894375bffc23652c915a95"
+    },
+    {
+      "path": "resonance-status/current-7e8/large-schema-dependency-review.json",
+      "sha": "637c28570666c23a27e75f5bf5d2e68f17640121",
+      "kind": "read_only_dependency_review",
+      "bytes": 18144,
+      "sha256": "365ca7e6c1a351c410c151c41ab1c7a2c0a4e7fc252cf779bab9adea2e4074c7"
+    },
+    {
+      "path": "resonance-status/current-7e8/e5_current_required_gate_snapshot.json",
+      "sha": "5ad9fe4e2818531801ce45cb9f33cd18a00b6f86",
+      "kind": "required_gate_snapshot",
+      "bytes": 17921,
+      "sha256": "975230b660c59f50019d2c86d50ec2a609835c3c1f7653448a2718e0575e15a8",
+      "schema": "carr.current-required-executions.v1",
+      "status": "ACTUAL_PENDING",
+      "source_commit": "4f4730b5610fc3c06ba2584f4296a9cd19398417"
+    }
+  ],
+  "source_test_workflow_changes": 0,
+  "summary": "All six T large-source jobs are closed: five actual profiles passed and Windows2GiB failed at the preserved final-reader60s boundary. The isolated diagnosticD is queued. The closed T Windows voice failure adds a proven active-lease snapshot fixture error; its reviewed correction has a new focused20a922f execution and must be included in final PR composition. PRY and its current general workflows remain unchanged.",
+  "merge": false,
+  "release": false
+}
