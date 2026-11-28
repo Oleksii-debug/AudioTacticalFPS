@@ -1,0 +1,41 @@
+name: CARR fixed incoming merge artifact reader
+
+on:
+  push:
+    branches: ['carr/merge-reader-7e8-87d1-20261128-d3a']
+    paths:
+      - .github/workflows/carr-incoming-merge-reader.yml
+      - carr-library/scripts/incoming_merge_reader.py
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: carr-incoming-merge-reader-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  read-fixed-merge:
+    name: Read fixed merge index and automatic blobs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Read exact tooling without persisted credentials
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Verify fixed archive and emit complete selected records
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHONUNBUFFERED: '1'
+        run: python3 carr-library/scripts/incoming_merge_reader.py
+      - name: Preserve verified merge index
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: verified-merge-index-${{ github.sha }}-${{ github.run_attempt }}
+          path: merge-audit-reader-output/verified-merge-index.jsonl
+          if-no-files-found: error
+          retention-days: 7
