@@ -217,9 +217,9 @@ def main(argv=None):
     parser.add_argument('--index-batch-windows', type=int, default=128,
                         help='Source windows per durable semantic-index batch')
     parser.add_argument('--index-max-batches', type=int, default=10000,
-                        help='Maximum batches in this build/resume invocation; incomplete checkpoints return exit 3')
+                        help='Maximum batches in this invocation, up to 1000000; incomplete checkpoints return exit 3')
     parser.add_argument('--index-timeout', type=float, default=3600.0,
-                        help='Cooperative build/resume deadline in seconds, at most 3600')
+                        help='Cooperative build/resume deadline in seconds, at most 86400')
     parser.add_argument('--search-mode', choices=('phrase', 'word', 'terms', 'thematic', 'semantic', 'indexed'),
                         default='phrase', help='Retrieval method for --search')
     parser.add_argument('--result-mode', choices=('short', 'thematic'), default='short',
@@ -239,7 +239,7 @@ def main(argv=None):
     parser.add_argument('--search-library-budget', type=int, default=20,
                         help='Maximum selected libraries inspected per request, 1 to 20')
     parser.add_argument('--search-timeout', type=float,
-                        help='Cooperative seconds per request; paged search permits up to 3600')
+                        help='Cooperative seconds per request; paged and indexed search permit up to 3600')
     from .audio_cli import add_audio_arguments, audio_requested, validate_audio_arguments, run_audio
     add_audio_arguments(parser)
     args = parser.parse_args(arguments)
@@ -285,10 +285,10 @@ def main(argv=None):
             args.index_max_batches != 10000 or args.index_timeout != 3600.0):
         parser.error('Index build budgets require --index-semantic.')
     if args.index_semantic and (not 1 <= args.index_batch_windows <= 512 or
-            not 1 <= args.index_max_batches <= 10000 or not 0 < args.index_timeout <= 3600.0):
-        parser.error('Use 1–512 windows, 1–10000 batches, and a finite index deadline of at most 3600 seconds.')
-    if args.search_mode == 'indexed' and args.search_timeout is not None and not 0 < args.search_timeout <= 60.0:
-        parser.error('Indexed search requires a finite deadline of at most 60 seconds.')
+            not 1 <= args.index_max_batches <= 1000000 or not 0 < args.index_timeout <= 86400.0):
+        parser.error('Use 1–512 windows, 1–1000000 batches, and a finite index deadline of at most 86400 seconds.')
+    if args.search_mode == 'indexed' and args.search_timeout is not None and not 0 < args.search_timeout <= 3600.0:
+        parser.error('Indexed search requires a finite deadline of at most 3600 seconds.')
     if args.search_mode == 'indexed' and args.search is None:
         parser.error('--search-mode indexed requires --search.')
     if args.search_mode == 'indexed' and (args.search_pages or args.search_cursor is not None or

@@ -316,3 +316,42 @@ def test_actual_cli_reopens_durable_checkpoint_and_queries_the_complete_filtered
     refused = _invoke_corpus_cli(app, '--search', 'rare railway', '--search-mode', 'indexed',
         '--title', 'changed current filter', *scope, expected=1)
     assert not refused.stdout.strip() and 'exact selected scope' in refused.stderr
+
+
+@pytest.mark.parametrize('kind', ('build', 'search'))
+def test_semantic_cli_explicit_budgets_match_the_core_without_waiting_for_the_deadline(
+        tmp_path, monkeypatch, capsys, kind):
+    from carr_library import __main__ as command
+    from carr_library.search.corpus import CorpusSearch, CorpusStatus
+    from carr_library.semantic import OfflineSemanticRanker
+    from tests.search.corpus_fixtures import make_app
+    app, ranker = make_app(tmp_path)
+    workspace = app.create_workspace('Explicit budget forwarding')
+    calls = []
+    def model_boundary(self, directory, manifest=None):
+        self.__dict__.update(ranker.__dict__)
+    monkeypatch.setattr(OfflineSemanticRanker, '__init__', model_boundary)
+    def build(self, selected, **options):
+        calls.append((selected, options))
+        assert options['max_batches'] == 10001 and options['timeout'] == 3601.0
+        assert not options['cancelled']()
+        return CorpusStatus('complete', (), (), 'controlled-result', 0, 0, 0, None, '')
+    def search(self, selected, query, **options):
+        calls.append((selected, options))
+        assert query == 'bounded query' and options['timeout'] == 61.0
+        assert not options['cancelled']()
+        return CorpusSearch((), None, 0, 0, 'Controlled service result.',
+                            'controlled-result', 0, options['limit'])
+    monkeypatch.setattr(LibraryApp, 'index_semantic', build)
+    monkeypatch.setattr(LibraryApp, 'search_indexed', search)
+    arguments = ['--data-dir', str(app.root), '--workspace', workspace,
+        '--model-dir', str(tmp_path / 'model-boundary'),
+        '--model-manifest', str(tmp_path / 'model-manifest')]
+    arguments += (['--index-semantic', '--index-max-batches', '10001', '--index-timeout', '3601']
+                  if kind == 'build' else
+                  ['--search', 'bounded query', '--search-mode', 'indexed', '--search-timeout', '61'])
+    assert command.main(arguments) == 0
+    output = capsys.readouterr()
+    assert not output.err
+    assert len(calls) == 1 and calls[0][0] == workspace
+    assert json.loads(output.out)['generation'] == 'controlled-result'
