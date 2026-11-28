@@ -96,7 +96,7 @@ class OwnerUpdateConfiguration:
         fields = {'schema', 'kind', 'runtime', 'installation', 'library', 'publisher',
                   'repository', 'anchors', 'close_timeout', 'operation_timeout'}
         if (type(value) is not dict or set(value) != fields or type(value['schema']) is not int
-                or value['schema'] != 1 or value['kind'] != 'carr-managed-update-host'):
+                or value['schema'] not in (1, 2) or value['kind'] != 'carr-managed-update-host'):
             raise TrustError('Unsupported owner update configuration.')
         self.value = value
         runtime, installation = value['runtime'], value['installation']
@@ -153,10 +153,21 @@ class OwnerUpdateConfiguration:
         relative_path(repository['target'])
         self.endpoint = repository['endpoint']
         self.target = repository['target']
-        if (self.endpoint is not None or repository['tls_ca_pem'] is not None
-                or type(repository['timeout']) is not int
-                or not 1 <= repository['timeout'] <= 3600):
-            raise TrustError('This explicit Apply integration accepts only a selected offline repository.')
+        self.https = None
+        if value['schema'] == 1:
+            if (self.endpoint is not None or repository['tls_ca_pem'] is not None
+                    or type(repository['timeout']) is not int
+                    or not 1 <= repository['timeout'] <= 3600):
+                raise TrustError('This explicit Apply integration accepts only a selected offline repository.')
+        else:
+            from .update_https import HTTPSRepository
+            if type(repository['timeout']) is not int or not 1 <= repository['timeout'] <= 3600:
+                raise TrustError('Invalid configured HTTPS operation deadline.')
+            self.https = HTTPSRepository(self.endpoint, repository['tls_ca_pem'],
+                                         repository['timeout'])
+            # Reject noncanonical remote target names at admission, before any
+            # cache creation. Offline schema 1 keeps its existing path contract.
+            self.https.resource('file:///targets/' + self.target, self.policy.max_package_bytes)
         anchors = value['anchors']
         if type(anchors) is not dict or set(anchors) != {'active', 'pending'}:
             raise TrustError('Supply separate active and pending protected update anchors.')
@@ -331,7 +342,7 @@ class OwnerUpdateConfiguration:
         return executable, _supervisor_environment(venv_python), current
 
     def client(self):
-        return LocalRepositoryClient(self.work / 'download-cache' / 'offline', self.policy)
+        return LocalRepositoryClient(self.work / 'download-cache' / 'offline', self.policy, https=self.https)
 
     def anchor(self, role='active'):
         self.check()
@@ -654,7 +665,7 @@ class ManagedUpdateHandoffService:
             raise TrustError('Use an independently verified owner update configuration.')
         self.configuration = configuration
 
-    def prepare(self, repository, package, *, restart=False, cancelled=lambda: False):
+    def prepare(self, repository, package, *, restart=False, cancelled=lambda: False, allow_network=False):
         require_verified_package(package)
         config = self.configuration
         if type(restart) is not bool:
@@ -670,8 +681,11 @@ class ManagedUpdateHandoffService:
         if stopped():
             raise InterruptedError('Update handoff cancelled before launch.')
         client = config.client()
+        network = {'allow_network': True} if allow_network is True else {}
+        if type(allow_network) is not bool:
+            raise TrustError('Network consent must be an explicit boolean choice.')
         fresh = client.download(repository, config.target, reviewed_sha256=package.release.sha256,
-                                cancelled=stopped)
+                                cancelled=stopped, **network)
         if fresh.release != package.release:
             raise TrustError('The complete signed release changed; review it again before Apply.')
         parent = directory(config.work / 'handoffs', create=True)

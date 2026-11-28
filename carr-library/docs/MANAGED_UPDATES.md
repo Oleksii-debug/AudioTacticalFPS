@@ -6,7 +6,7 @@ uninstaller, a fixed per-user registration and three Start-menu shortcuts.
 Replacing only `app` cannot update or recover that complete installation.
 
 `security.managed_installation.ManagedUpdateTransaction` uses the existing
-offline TUF client, complete-library backup, protected Windows vault anchor and
+canonical TUF client, complete-library backup, protected Windows vault anchor and
 shared owned-process runner. It does not configure a publisher, trust root,
 endpoint, renewal policy or signing key. The normal client review dialog prepares or resumes a verified package. An explicitly
 configured installation can then review Apply and an optional restart through
@@ -146,7 +146,7 @@ available. The configuration must name the already selected library. There is
 no default site, publisher, credential provisioning, host-building command or
 arbitrary helper-module path in this flow.
 
-The exact schema-1 object has these fields:
+The existing offline schema-1 object has these fields:
 
 | Field | Required contents |
 | --- | --- |
@@ -361,3 +361,75 @@ The probe must actually finish on Windows before `managed-update.json` can say
 PASS. Native setup/update, Authenticode, production publisher configuration and
 NVDA are separate evidence. The source implementation and Linux regression
 results do not turn those pending acceptance requirements into success.
+
+
+## Optional owner-configured HTTPS acquisition
+
+The default installation still has no publisher key, update endpoint or account
+configured. The transport implementation does not invent or activate any of
+those inputs. An owner may explicitly provision a **schema-2** configuration
+with the same runtime, installation, research-library, publisher, protected
+anchor and deadline fields described above. Schema 1 remains offline-only.
+
+For schema 2, the existing `repository` object contains:
+
+| Field | Required meaning |
+| --- | --- |
+| `endpoint` | One canonical HTTPS origin and trailing-slash base path, for example an owner-controlled equivalent of `https://updates.example.invalid/stable/`. This documentation address is not a service. |
+| `target` | The selected signed target, using canonical ASCII path components. The client appends only the fixed `metadata/` or `targets/` namespace beneath the configured base. |
+| `tls_ca_pem` | `null` for the platform's verified CA roots, or at most eight public CA certificate PEM blocks within 32 KiB. Private keys, credentials and TLS-disable settings are refused. |
+| `timeout` | An integer from 1 to 3600 seconds for each complete metadata check or package download, not a new allowance for every response. |
+
+The independent owner-configuration SHA256 binds these fields together with the
+existing publisher/bootstrap policy. The TLS certificate authenticates the
+configured server connection; it does **not** replace TUF's independent root,
+role signatures, rollback protection, expiry, product/channel/schema admission,
+signed target length or target digest. The six reviewed trusted-client
+dependency pins are unchanged. The public Python client remains
+`LocalRepositoryClient`, with an optional `HTTPSRepository` configuration and
+explicit `allow_network=True` only for a user-approved online operation.
+
+In Help → License and signed updates, the existing offline-folder action remains
+available. An explicitly configured HTTPS source adds **Check configured HTTPS
+repository**. Its confirmation shows the exact configured address and defaults
+to No. Checking only retrieves signed metadata. The later download review
+states that it will contact that same source again. Apply separately discloses
+and approves its final online recheck before preparing the verified **offline**
+handoff. None of these operations changes the default reading, saving, export,
+backup or recovery permissions.
+
+The endpoint cannot be edited by repository metadata or a document. The client
+refuses redirects, alternate origins, credentials in URLs, query/fragment
+aliases, percent-encoded traversal, proxy configuration, cookies, content
+encoding and ambiguous HTTP framing. The fixed HTTPS worker uses certificate
+and hostname verification with TLS 1.2 or later. Only GET requests beneath the
+configured base are admitted; no library documents are sent. An operation has
+at most 40 requests and one parent-owned monotonic deadline. The existing native
+process-family owner bounds DNS, connect, TLS handshake, headers and slow body
+delivery and confirms cleanup before closing its private files. Native file
+hashing and TUF validation keep their existing integrity checks.
+
+A cancelled or interrupted target retains its inactive local prefix under the
+existing signed-digest checkpoint name. A fresh check still verifies current
+metadata. Retrying reads the source again, compares the saved prefix, appends
+only the missing suffix and passes the complete stream to TUF before any
+package is published. This is verified local resume; it does not claim HTTP
+Range transfer or avoided network bandwidth. A changed or foreign checkpoint is
+preserved for explicit review, never silently accepted as publisher approval.
+
+The configured external maintenance host remains **network-free**. Its request
+still names only the exact private offline metadata/target snapshot. It
+reverifies that snapshot and uses the same seven packaged helpers, protected
+active/pending anchors, same-connection current-schema admission, installation
+lease, resource broker, backup, health and recovery transaction. Schema 2 grants
+no network authority to the host and does not introduce a second updater.
+
+Portable policy/consent controls and the explicit
+`tests/loopback/test_update_repository_https.py` suite exercise synthetic keys,
+real loopback TLS, certificate/hostname refusal, signed metadata and target
+failures, deadline/cancellation, retained resume and owned-child cleanup. The
+required runner admits numeric loopback only for this exact suite and its two
+previous local-service fixtures; unlisted suites and external names remain
+offline. These controls do not qualify a real publisher endpoint, account,
+production deployment, signing service or private authority. Those remain
+**NOT_CONFIGURED** until the owner supplies and separately qualifies them.

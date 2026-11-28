@@ -1,8 +1,8 @@
-"""Offline TUF repository client: publisher trust is an independent input.
+"""Signed repository client: publisher trust is an independent input.
 
 python-tuf performs all role/signature/version/expiry/length/hash verification.
-This adapter has no network fetcher or production endpoint. A chosen local
-repository can only supply metadata and signed targets beneath its own folders.
+Offline folders remain supported. An explicitly configured HTTPS origin needs
+fresh operation consent and supplies only bytes to the same TUF authority.
 """
 from __future__ import annotations
 
@@ -239,7 +239,7 @@ def _discard_partial(resume):
     return True
 
 
-def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resume=None):
+def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resume=None, transport=None):
     # Lazy optional import preserves the existing private installation.
     from tuf.api.exceptions import DownloadHTTPError
     from tuf.ngclient.fetcher import FetcherInterface
@@ -248,8 +248,12 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resum
         @contextmanager
         def download_file(self, url, max_length):
             if not resume or not url.startswith('file:///targets/'):
-                with super().download_file(url, max_length) as stream:
-                    yield stream
+                if transport is not None:
+                    with transport.download_file(self, url, max_length) as stream:
+                        yield stream
+                else:
+                    with super().download_file(url, max_length) as stream:
+                        yield stream
                 return
             if max_length != resume['length']:
                 raise TrustError('The resumed target does not match the current signed length.')
@@ -343,6 +347,11 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resum
                     _discard_partial(resume)
 
         def _fetch(self, url):
+            if transport is not None:
+                signed_length = (resume['length'] if resume and url.startswith('file:///targets/')
+                                 else None)
+                yield from transport.fetch(url, max_length=signed_length)
+                return
             parsed = urlsplit(url)
             if parsed.scheme != 'file' or parsed.netloc or parsed.query or parsed.fragment:
                 raise TrustError('Only the explicitly selected offline repository is allowed.')
@@ -381,42 +390,71 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3, resum
 
 
 class LocalRepositoryClient:
-    def __init__(self, cache, policy: UpdatePolicy):
+    def __init__(self, cache, policy: UpdatePolicy, *, https=None):
+        from .update_https import HTTPSRepository
+        if https is not None and type(https) is not HTTPSRepository:
+            raise TrustError('Use an explicit canonical HTTPS repository configuration.')
+        self.https = https
+        self.endpoint = https.endpoint if https is not None else None
         self.cache, self.policy = directory(cache, create=True), policy
         self.metadata = directory(self.cache / 'metadata', create=True)
         self.downloads = directory(self.cache / 'downloads', create=True)
 
-    def _updater(self, repository, cancelled, *, resume=None):
+    def _operation(self, repository, cancelled, allow_network):
+        if type(allow_network) is not bool:
+            raise TrustError('Network consent must be an explicit boolean choice.')
+        if type(repository) is str and '://' in repository:
+            if self.https is None or repository != self.https.endpoint:
+                raise TrustError('Only the independently configured HTTPS repository is allowed.')
+            if allow_network is not True:
+                raise TrustError('Explicit consent is required before contacting the configured HTTPS repository.')
+            from .update_https import HTTPSOperation
+            operation = HTTPSOperation(self.https, self.downloads,
+                                       self.policy.max_package_bytes, lambda: _cancel(cancelled))
+            operation.check()
+            return operation
+        return None
+
+    def _updater(self, repository, cancelled, *, resume=None, transport=None):
         from tuf.ngclient import Updater
         from tuf.ngclient.config import UpdaterConfig
-        repository = directory(repository)
-        directory(repository / 'metadata')
-        directory(repository / 'targets')
-        if self.cache.is_relative_to(repository) or repository.is_relative_to(self.cache):
-            raise TrustError('Update cache and offline repository must be separate.')
+        if transport is None:
+            repository = directory(repository)
+            directory(repository / 'metadata')
+            directory(repository / 'targets')
+            if self.cache.is_relative_to(repository) or repository.is_relative_to(self.cache):
+                raise TrustError('Update cache and offline repository must be separate.')
         _metadata_cache(self.metadata)
         return Updater(str(self.metadata), 'file:///metadata/', str(self.downloads), 'file:///targets/',
                        fetcher=_local_fetcher(repository, cancelled, max_target_bytes=self.policy.max_package_bytes,
-                                              resume=resume),
+                                              resume=resume, transport=transport),
                        config=UpdaterConfig(max_root_rotations=32, max_delegations=0,
                                             snapshot_max_length=2_000_000, targets_max_length=5_000_000),
                        bootstrap=self.policy.bootstrap)
 
-    def check(self, repository, target, *, cancelled=lambda: False):
+    def check(self, repository, target, *, cancelled=lambda: False, allow_network=False):
         relative_path(target)
+        transport = self._operation(repository, cancelled, allow_network)
+        if transport is not None:
+            self.https.resource('file:///targets/' + target, self.policy.max_package_bytes)
+            cancelled = lambda: (transport.check(), False)[1]
         with locked(self.cache):
-            updater = self._updater(repository, cancelled)
+            updater = self._updater(repository, cancelled, transport=transport)
             updater.refresh()
             info = updater.get_targetinfo(target)
             if info is None:
                 raise TrustError('No trusted release exists at the requested target.')
+            _cancel(cancelled)
             return _release(info, self.policy)
 
-    def download(self, repository, target, *, reviewed_sha256, cancelled=lambda: False):
+    def download(self, repository, target, *, reviewed_sha256, cancelled=lambda: False, allow_network=False):
         relative_path(target)
+        transport = self._operation(repository, cancelled, allow_network)
+        if transport is not None:
+            cancelled = lambda: (transport.check(), False)[1]
         with locked(self.cache):
             resume = {}
-            updater = self._updater(repository, cancelled, resume=resume)
+            updater = self._updater(repository, cancelled, resume=resume, transport=transport)
             updater.refresh()
             info = updater.get_targetinfo(target)
             if info is None:
