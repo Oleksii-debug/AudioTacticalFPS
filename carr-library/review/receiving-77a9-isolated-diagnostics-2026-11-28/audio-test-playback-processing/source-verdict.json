@@ -1,0 +1,188 @@
+{
+  "schema": "carr-isolated-source-verdict/1",
+  "orchestration_commit": "77a9222c90c3e23d41f3919225eca098e1514798",
+  "tested_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "tested_tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "selector": "tests/audio/test_playback_processing.py",
+  "test_git_blob": "014162fc0036dfa3efdf5755ffce279dfc6cc93a",
+  "mode": "source",
+  "strict_rows": [
+    {
+      "line": 1318,
+      "verdict": "PASS",
+      "selector": "tests/audio/test_playback_processing.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.79,
+      "text": "PASS: tests/audio/test_playback_processing.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.79"
+    }
+  ],
+  "actual_cases": [
+    {
+      "line": 1280,
+      "node_id": "tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[original]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1281,
+      "node_id": "tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[double-speed]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1282,
+      "node_id": "tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[half-speed]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1283,
+      "node_id": "tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[octave-up]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1284,
+      "node_id": "tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[octave-down]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1285,
+      "node_id": "tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[independent-combined]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1286,
+      "node_id": "tests/audio/test_playback_processing.py::test_real_volume_mute_and_balance_keep_stereo_source_timing[1-0]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1287,
+      "node_id": "tests/audio/test_playback_processing.py::test_real_volume_mute_and_balance_keep_stereo_source_timing[0.25-0]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1288,
+      "node_id": "tests/audio/test_playback_processing.py::test_real_volume_mute_and_balance_keep_stereo_source_timing[0-0]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1289,
+      "node_id": "tests/audio/test_playback_processing.py::test_real_volume_mute_and_balance_keep_stereo_source_timing[1--1]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1290,
+      "node_id": "tests/audio/test_playback_processing.py::test_real_volume_mute_and_balance_keep_stereo_source_timing[1-1]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1291,
+      "node_id": "tests/audio/test_playback_processing.py::test_short_recordings_stay_valid_bounded_pcm_with_independent_controls[1]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1292,
+      "node_id": "tests/audio/test_playback_processing.py::test_short_recordings_stay_valid_bounded_pcm_with_independent_controls[17]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1293,
+      "node_id": "tests/audio/test_playback_processing.py::test_short_recordings_stay_valid_bounded_pcm_with_independent_controls[79]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1294,
+      "node_id": "tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[bool-speed]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1295,
+      "node_id": "tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[zero-speed]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1296,
+      "node_id": "tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[fast-speed]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1297,
+      "node_id": "tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[nan-speed]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1298,
+      "node_id": "tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[pitch]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1299,
+      "node_id": "tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[loud]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1300,
+      "node_id": "tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[negative-volume]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1301,
+      "node_id": "tests/audio/test_playback_processing.py::test_control_bounds_do_not_become_arbitrary_filters[pan]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1302,
+      "node_id": "tests/audio/test_playback_processing.py::test_source_position_mapping_is_inclusive_monotonic_and_rejects_outside_ranges",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1303,
+      "node_id": "tests/audio/test_playback_processing.py::test_pinned_derivative_cannot_be_discarded_before_player_release",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1304,
+      "node_id": "tests/audio/test_playback_processing.py::test_delayed_play_checks_pinned_pcm_before_a_native_action",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1305,
+      "node_id": "tests/audio/test_playback_processing.py::test_final_original_refusal_finishes_before_a_prepared_result_can_escape",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1306,
+      "node_id": "tests/audio/test_playback_processing.py::test_cancel_after_actual_native_processing_retains_no_private_derivative",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1307,
+      "node_id": "tests/audio/test_playback_processing.py::test_pending_owned_cleanup_keeps_inputs_stage_and_admission_until_quiescent",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1308,
+      "node_id": "tests/audio/test_playback_processing.py::test_byte_allowance_refuses_before_native_processing",
+      "outcome": "PASSED"
+    }
+  ],
+  "runner_summary": "Required suites complete: 1; passed=1; failed=0",
+  "pytest_summary": "============================== 29 passed in 3.13s ==============================",
+  "slowest_durations": [
+    "0.18s call     tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[original]",
+    "0.15s call     tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[independent-combined]",
+    "0.15s call     tests/audio/test_playback_processing.py::test_real_pitch_and_speed_are_independent_and_keep_declared_pcm_duration[half-speed]",
+    "0.15s call     tests/audio/test_playback_processing.py::test_real_volume_mute_and_balance_keep_stereo_source_timing[0.25-0]",
+    "0.15s call     tests/audio/test_playback_processing.py::test_real_volume_mute_and_balance_keep_stereo_source_timing[0-0]"
+  ],
+  "installed_test_execution": "NOT_RUN_SOURCE_ONLY_MATRIX_ENTRY",
+  "installed_step_metadata": {
+    "name": "Execute the changed-source selector in the isolated installed package",
+    "status": "completed",
+    "conclusion": "skipped",
+    "number": 9,
+    "started_at": "2026-11-28T18:31:22Z",
+    "completed_at": "2026-11-28T18:31:22Z"
+  },
+  "qualification": "DIAGNOSTIC_ONLY_REQUIRED_GATES_REMAIN_SEPARATE"
+}

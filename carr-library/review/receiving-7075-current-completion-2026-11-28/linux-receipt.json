@@ -1,0 +1,71 @@
+{
+  "schema": "carr-terminal-job-receipt/1",
+  "status": "TERMINAL_CANCELLED_LOG_UNAVAILABLE",
+  "recorded_at_utc": "2026-11-28 18:24:49 UTC",
+  "run_id": 46160081790,
+  "run_attempt": 1,
+  "job_id": 141025251085,
+  "head": "70755413df569550ceb751543714e82b26ae4a5d",
+  "tree": "9f62453cf6007201f38f51f39f4bee4d2ad10e04",
+  "profile": "portable",
+  "os": "ubuntu-24.04",
+  "actual_job_metadata": {
+    "status": "completed",
+    "conclusion": "cancelled",
+    "started_at": "2026-11-28T17:08:29Z",
+    "completed_at": "2026-11-28T18:23:30Z",
+    "observed_elapsed_seconds": 4501
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-current-completion.yml",
+    "git_blob": "5b06534e26884290fd5281113a91dea9dc2f39f7",
+    "configured_job_timeout_minutes": 70,
+    "configured_source_step_timeout_minutes": 20
+  },
+  "terminal_metadata_boundary": {
+    "source_step": {
+      "number": 10,
+      "status": "in_progress",
+      "started_at": "2026-11-28T17:09:46Z",
+      "completed_at": null
+    },
+    "later_steps": "Pending in terminal job metadata; no completed execution proof."
+  },
+  "raw_log": {
+    "status": "NOT_RECEIVED",
+    "request_after_terminal": true,
+    "attempts_this_terminal_receiving": 1,
+    "error_code": "NOT_FOUND",
+    "http_status": 404,
+    "storage_error": "BlobNotFound",
+    "error_file": "linux-log-request-error.json"
+  },
+  "execution": {
+    "source": "UNKNOWN",
+    "isolated_installed": "NOT_QUALIFIED",
+    "loopback": "NOT_QUALIFIED",
+    "native": "NOT_QUALIFIED",
+    "passed": null,
+    "failed": null,
+    "skipped": null,
+    "last_suite": null,
+    "emitted_module_origins": "NOT_RECEIVED",
+    "post_execution_identity": "NOT_RECEIVED"
+  },
+  "run_snapshot": {
+    "status": "in_progress",
+    "conclusion": null,
+    "all_jobs_terminal_in_separate_jobs_response": true
+  },
+  "artifacts_api": {
+    "total_count": 0,
+    "artifacts": []
+  },
+  "limits": [
+    "Observed elapsed time is 75 minutes 1 second; the configured job allowance is 70 minutes. The cancellation initiator, stalled child and last running suite are unestablished.",
+    "Source step 10 is still in_progress in terminal job metadata. This stale state is retained without inferring any passed or failed source suite.",
+    "Setup/before-identity metadata success supplies no raw emitted inventory, case count or post-execution proof.",
+    "The run response briefly remained in_progress while the separately fetched jobs response showed all three jobs completed. A final run-level receipt will be preserved separately.",
+    "No result is transferred across heads or profiles, and no source/test/deadline change is inferred from unavailable logs."
+  ]
+}

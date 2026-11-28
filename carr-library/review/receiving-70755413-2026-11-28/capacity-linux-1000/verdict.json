@@ -1,0 +1,347 @@
+{
+  "schema": "carr-corpus-terminal-receiving/1",
+  "recorded_at_utc": "2026-11-28 18:27:33 UTC",
+  "source_commit": "70755413df569550ceb751543714e82b26ae4a5d",
+  "source_tree": "9f62453cf6007201f38f51f39f4bee4d2ad10e04",
+  "run_id": 46160081593,
+  "job": {
+    "id": 141048533352,
+    "run_id": 46160081593,
+    "workflow_name": "CARR retained library capacity",
+    "head_branch": "carr/v3-acceptance-current-20261128",
+    "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/46160081593",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOT_nmzs8AAAAg1yXRaA",
+    "head_sha": "70755413df569550ceb751543714e82b26ae4a5d",
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/141048533352",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46160081593/job/141048533352",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-28T16:54:16Z",
+    "started_at": "2026-11-28T18:25:19Z",
+    "completed_at": "2026-11-28T18:26:14Z",
+    "name": "ubuntu-24.04 / 1000 retained books and 20 actual source segments per book",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-11-28T18:25:20Z",
+        "completed_at": "2026-11-28T18:25:22Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-11-28T18:25:22Z",
+        "completed_at": "2026-11-28T18:25:27Z"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-28T18:25:27Z",
+        "completed_at": "2026-11-28T18:25:28Z"
+      },
+      {
+        "name": "Install the current package used by fresh isolated workers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-28T18:25:28Z",
+        "completed_at": "2026-11-28T18:25:45Z"
+      },
+      {
+        "name": "Measure all retained source results and recovery",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-11-28T18:25:45Z",
+        "completed_at": "2026-11-28T18:26:08Z"
+      },
+      {
+        "name": "Preserve bounded measurement metadata",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-28T18:26:08Z",
+        "completed_at": "2026-11-28T18:26:08Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-11-28T18:26:08Z",
+        "completed_at": "2026-11-28T18:26:10Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-11-28T18:26:10Z",
+        "completed_at": "2026-11-28T18:26:10Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-11-28T18:26:10Z",
+        "completed_at": "2026-11-28T18:26:10Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-11-28T18:26:10Z",
+        "completed_at": "2026-11-28T18:26:10Z"
+      }
+    ],
+    "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/141048533352",
+    "labels": [
+      "ubuntu-24.04"
+    ],
+    "runner_id": 1000491459,
+    "runner_name": "GitHub Actions 1000491459",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions"
+  },
+  "log": {
+    "utf8_bytes": 69629,
+    "sha256": "d0148e77210717085c5db2561190656c51f732ca5da7c164994ec04e6fedf2ba",
+    "provenance": "Complete decoded job-log tool output; hash is its UTF-8 encoding, not original wire/ZIP bytes."
+  },
+  "report": {
+    "log_lines": [
+      461,
+      744
+    ],
+    "utf8_bytes": 11287,
+    "sha256": "2d2d8a708174a53ca2993bf2e327aa0cd485e37418f6964caf79e1bd88b86f46",
+    "extraction": "One GitHub timestamp prefix and CR line endings removed per line; complete printed JSON and numeric values retained."
+  },
+  "actual": {
+    "fixture": {
+      "books": 1000,
+      "source_segments": 20000,
+      "distinct_originals": 1000,
+      "source_bytes": 4772000,
+      "construction_seconds": 1.6825980909999885,
+      "full_integrity_seconds": 0.21696945799999412,
+      "method": "Existing Catalog/register_batch, RetainedAssets and Storage.stage_revision; 250 books/transaction; full Storage.check.",
+      "supervised_import_throughput": "NOT_MEASURED_BY_FIXTURE_CONSTRUCTION"
+    },
+    "catalog": {
+      "books": 1000,
+      "pages": 3,
+      "latency": {
+        "observations": 3,
+        "minimum_seconds": 0.0008948679999889464,
+        "p50_seconds": 0.002541696000008642,
+        "p95_seconds": 0.002593051999980389,
+        "maximum_seconds": 0.002593051999980389,
+        "total_seconds": 0.0060296159999779775,
+        "quantiles": "nearest rank; inspect observation count before interpreting tails"
+      }
+    },
+    "search": {
+      "exact_hits": 1000,
+      "result_pages": 41,
+      "latency": {
+        "observations": 41,
+        "minimum_seconds": 0.016546422000004668,
+        "p50_seconds": 0.11912400200000661,
+        "p95_seconds": 0.12121628299999543,
+        "maximum_seconds": 0.12123494100001153,
+        "total_seconds": 4.7919171029999745,
+        "quantiles": "nearest rank; inspect observation count before interpreting tails"
+      },
+      "reopen_with_saved_cursor": {
+        "observations": 1,
+        "minimum_seconds": 0.21774588700000663,
+        "p50_seconds": 0.21774588700000663,
+        "p95_seconds": 0.21774588700000663,
+        "maximum_seconds": 0.21774588700000663,
+        "total_seconds": 0.21774588700000663,
+        "quantiles": "nearest rank; inspect observation count before interpreting tails"
+      },
+      "ordering": "Exact source order; all hits visited, no sampling or duplicate counting",
+      "semantic_inference": "NOT_RUN"
+    },
+    "scope_isolation": "PASS",
+    "search_cancellation": {
+      "status": "PASS",
+      "request_to_return_seconds": 0.00007880200001864068,
+      "cooperative_checks": 15,
+      "earlier_selection_preserved": true,
+      "exact_cursor_retry": true
+    },
+    "source_open": {
+      "sampled_books": 12,
+      "source_page": {
+        "observations": 12,
+        "minimum_seconds": 0.002554406999990988,
+        "p50_seconds": 0.0026293250000151147,
+        "p95_seconds": 0.002781784999996262,
+        "maximum_seconds": 0.002781784999996262,
+        "total_seconds": 0.031744139000039695,
+        "quantiles": "nearest rank; inspect observation count before interpreting tails"
+      },
+      "original_view_preparation": {
+        "observations": 12,
+        "minimum_seconds": 0.004353049000002329,
+        "p50_seconds": 0.0044665389999920535,
+        "p95_seconds": 0.0048257609999780016,
+        "maximum_seconds": 0.0048257609999780016,
+        "total_seconds": 0.05419616399998972,
+        "quantiles": "nearest rank; inspect observation count before interpreting tails"
+      },
+      "external_viewer": "NOT_LAUNCHED"
+    },
+    "public_import": {
+      "latency": {
+        "observations": 12,
+        "minimum_seconds": 0.43298434100000804,
+        "p50_seconds": 0.43606459200000813,
+        "p95_seconds": 0.4397014420000005,
+        "maximum_seconds": 0.4397014420000005,
+        "total_seconds": 5.232579352000073,
+        "quantiles": "nearest rank; inspect observation count before interpreting tails"
+      },
+      "sampled_imports": 12,
+      "route": "Actual LibraryApp.import_file, strict UTF-8 intake, journal, full publication validation",
+      "input": "Distinct two-segment UTF-8 documents at the declared existing corpus size",
+      "books_per_second": 2.2933240363403535
+    },
+    "worker_recovery": {
+      "status": "PASS",
+      "operation_seconds": 0.9020082110000089,
+      "cancellation_seconds": 0.0074113379999971585,
+      "observed_checkpoints": 106,
+      "reopen_seconds": 0.21475390899999525,
+      "resume_seconds": 1.541441275000011,
+      "external_original_removed": true,
+      "same_job": true,
+      "actual_owned_worker": true,
+      "exact_source_quote": true
+    },
+    "startup": {
+      "latency": {
+        "observations": 3,
+        "minimum_seconds": 0.41888622099997974,
+        "p50_seconds": 0.42044038200000955,
+        "p95_seconds": 0.4231330649999734,
+        "maximum_seconds": 0.4231330649999734,
+        "total_seconds": 1.2624596679999627,
+        "quantiles": "nearest rank; inspect observation count before interpreting tails"
+      },
+      "fresh_process": true,
+      "os_page_cache": "Not evicted; these are process restarts, not cold-storage measurements",
+      "native_window": "NOT_RUN"
+    },
+    "complete_library_backup": {
+      "status": "PASS",
+      "capacity_profile": "large-source-v1",
+      "manifest_sha256": "de14a2783ea20360b4df8dd2378439d3e6b593ee1b848cdfb54eadc28329d7ef",
+      "catalog": {
+        "libraries": [
+          "c1b85e5cbc0b411787ce1d260b38a9b1",
+          "c9fa8f229b8f4ba9893c9b29f1ce16f0"
+        ],
+        "editions": 1014,
+        "ordered_identity_sha256": "e278878ede3c33125f9294aab2178c77545a2bf34eef192aced2182d0c2d465d"
+      },
+      "original_fixture_library_removed": true,
+      "restored_root_differs": true,
+      "all_manifest_files_verified": true,
+      "source_open": {
+        "sampled_books": 12,
+        "source_page": {
+          "observations": 12,
+          "minimum_seconds": 0.0026148050000074363,
+          "p50_seconds": 0.0026621160000104283,
+          "p95_seconds": 0.002904783999980509,
+          "maximum_seconds": 0.002904783999980509,
+          "total_seconds": 0.0323693460000527,
+          "quantiles": "nearest rank; inspect observation count before interpreting tails"
+        },
+        "original_view_preparation": {
+          "observations": 12,
+          "minimum_seconds": 0.004332748000024367,
+          "p50_seconds": 0.004428246000003355,
+          "p95_seconds": 0.006484017999980551,
+          "maximum_seconds": 0.006484017999980551,
+          "total_seconds": 0.055440397999973356,
+          "quantiles": "nearest rank; inspect observation count before interpreting tails"
+        },
+        "external_viewer": "NOT_LAUNCHED"
+      },
+      "fresh_restored_startup": {
+        "latency": {
+          "observations": 3,
+          "minimum_seconds": 0.4160415180000143,
+          "p50_seconds": 0.41691610599997375,
+          "p95_seconds": 0.4175126460000058,
+          "maximum_seconds": 0.4175126460000058,
+          "total_seconds": 1.2504702699999939,
+          "quantiles": "nearest rank; inspect observation count before interpreting tails"
+        },
+        "fresh_process": true,
+        "os_page_cache": "Not evicted; these are process restarts, not cold-storage measurements",
+        "native_window": "NOT_RUN"
+      },
+      "snapshot_inventory": {
+        "files": 1033,
+        "logical_bytes": 106777286
+      },
+      "backup_seconds": 1.730322263000005,
+      "verify_seconds": 0.9141505749999794,
+      "restore_seconds": 1.6396882999999889,
+      "scope": "Complete current library state; external models/credentials and whole-machine backup are not included."
+    },
+    "elapsed_seconds": 23.181242019000024,
+    "parent_process_peak_rss_bytes": 64208896,
+    "phase_sampled_peak_private_file_bytes": 196635325,
+    "disk_peak_method": "Logical file bytes at declared phase boundaries; transient high-water disk is not claimed"
+  },
+  "identities": {
+    "all_ten_emitted_module_sha256_match_this_commit": true,
+    "all_ten_origins_are_installed_site_packages": true,
+    "harness_sha256_matches_this_commit": true,
+    "reference_path": "carr-library/review/receiving-70755413-2026-11-28/capacity-linux-1000/source-identity.json",
+    "whole_package_namespace": "NOT_CLAIMED"
+  },
+  "wheel_build_log": [
+    "  Created wheel for universal-research-library: filename=universal_research_library-0.2.0.dev3-py3-none-any.whl size=2195623 sha256=9b9752fe43e5739c569d2c771061cf4f80ab1976a600946d275f9a7ea301a9e0"
+  ],
+  "artifact": {
+    "id": 15275920311,
+    "name": "carr-capacity-ubuntu-24.04-1000-70755413df569550ceb751543714e82b26ae4a5d-1",
+    "size_in_bytes": 5069,
+    "reported_sha256": "sha256:ddf3780ba0ceb246514e90bcb5a0ae6d2d8c775085770289db3483a479ed8e46",
+    "api_matches_upload_log": true,
+    "raw_zip_bytes": "NOT_RECEIVED"
+  },
+  "measurement_limits": {
+    "claims": {
+      "real_book_quality": "NOT_MEASURED",
+      "semantic_inference": "NOT_RUN",
+      "native_ui": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "distribution": "NOT_ESTABLISHED"
+    },
+    "fixture_construction": "NOT_MEASURED_BY_FIXTURE_CONSTRUCTION",
+    "network": "Parent and startup Python sockets denied; worker/native egress not established",
+    "rss": "OS process high-water working set/RSS",
+    "disk": "Logical file bytes at declared phase boundaries; transient high-water disk is not claimed",
+    "startup": "Not evicted; these are process restarts, not cold-storage measurements",
+    "complete_machine_backup": "NOT_MEASURED_BY_THIS_CORPUS_PROBE"
+  },
+  "overall_run_scope": "Only this completed matrix job is qualified here. Other profiles and later commits require separate terminal receipts."
+}

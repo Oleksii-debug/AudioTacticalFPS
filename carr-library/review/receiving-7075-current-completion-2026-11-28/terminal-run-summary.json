@@ -1,0 +1,107 @@
+{
+  "schema": "carr-terminal-run-qualification/1",
+  "status": "TERMINAL_CANCELLED_ALL_LOGS_UNAVAILABLE",
+  "head": "70755413df569550ceb751543714e82b26ae4a5d",
+  "tree": "9f62453cf6007201f38f51f39f4bee4d2ad10e04",
+  "run_id": 46160081790,
+  "run_attempt": 1,
+  "workflow": {
+    "path": ".github/workflows/carr-current-completion.yml",
+    "git_blob": "5b06534e26884290fd5281113a91dea9dc2f39f7",
+    "configured_job_timeout_minutes": 70,
+    "configured_source_step_timeout_minutes": 20,
+    "expected_selectors": 65
+  },
+  "jobs": [
+    {
+      "id": 141025250906,
+      "name": "windows-2022 / windows-semantic / current source and isolated installed",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-28T16:40:49Z",
+      "completed_at": "2026-11-28T17:55:50Z",
+      "observed_elapsed_seconds": 4501,
+      "source_step_metadata": {
+        "name": "Require every current source suite without skips or expected failures",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 10,
+        "started_at": "2026-11-28T16:43:33Z",
+        "completed_at": null
+      },
+      "receipt": "windows-semantic-receipt.json",
+      "log_error": "windows-semantic-log-request-error.json"
+    },
+    {
+      "id": 141025251085,
+      "name": "ubuntu-24.04 / portable / current source and isolated installed",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-28T17:08:29Z",
+      "completed_at": "2026-11-28T18:23:30Z",
+      "observed_elapsed_seconds": 4501,
+      "source_step_metadata": {
+        "name": "Require every current source suite without skips or expected failures",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 10,
+        "started_at": "2026-11-28T17:09:46Z",
+        "completed_at": null
+      },
+      "receipt": "linux-receipt.json",
+      "log_error": "linux-log-request-error.json"
+    },
+    {
+      "id": 141025251095,
+      "name": "windows-2022 / windows / current source and isolated installed",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-28T17:09:11Z",
+      "completed_at": "2026-11-28T18:24:11Z",
+      "observed_elapsed_seconds": 4500,
+      "source_step_metadata": {
+        "name": "Require every current source suite without skips or expected failures",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 10,
+        "started_at": "2026-11-28T17:11:48Z",
+        "completed_at": null
+      },
+      "receipt": "windows-desktop-provenance.json",
+      "log_error": "windows-desktop-log-unavailable.json"
+    }
+  ],
+  "actual_result": {
+    "source_counts": "UNKNOWN",
+    "installed_counts": "NOT_QUALIFIED",
+    "native_counts": "NOT_QUALIFIED",
+    "emitted_module_inventory": "NOT_RECEIVED",
+    "post_execution_identity": "NOT_RECEIVED",
+    "last_running_suite": "UNKNOWN",
+    "cancellation_initiator": "UNKNOWN"
+  },
+  "artifacts": {
+    "total_count": 0,
+    "artifacts": [],
+    "archive_bytes_received": false
+  },
+  "source_reference": {
+    "declared_python_files": 391,
+    "committed_inventory": "committed-python-inventory.json",
+    "selected_inventory": "selected-test-inventory.json",
+    "qualification": "Committed source reference only; it is not an emitted runtime inventory."
+  },
+  "preserved_prior_receipts": {
+    "semantic_tree": "bd92084042c65ac11f97f97923b7233c278059ee",
+    "linux_tree": "b114826b2d129d2e836b6deb5fb2be2e033c61a5",
+    "desktop_tree": "1d2a23e4d0d5f2a86b7e194ac594442781c74b11"
+  },
+  "limits": [
+    "All three individual terminal job log requests returned 404 BlobNotFound; exact responses are preserved. No raw execution log was received.",
+    "Source step 10 remains in_progress in each terminal job's metadata. No last suite, source count or underlying cancellation cause is inferred.",
+    "Observed job durations of 75 minutes or 75 minutes 1 second are distinct from the configured 70-minute job allowance and 20-minute source step allowance.",
+    "The earlier nonterminal run snapshots are retained unchanged; final run/jobs/artifact metadata is recorded separately.",
+    "Results from other workflows or commits, including successful native probes, are not transferred into this focused run.",
+    "No test, runner, source guard or deadline was modified based on this unavailable-log evidence."
+  ]
+}

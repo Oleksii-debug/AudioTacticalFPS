@@ -1,0 +1,438 @@
+{
+  "schema": "carr-update-policy-current-schema-fixture-audit/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "source_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "source_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "scope": {
+    "security_python_files": 15,
+    "e2e_python_files": 50,
+    "adjacent_native_and_packaging_files": 3,
+    "total_fixture_files": 68,
+    "full_utf8_bytes": 621521,
+    "purpose": "Detect only literal historical data_schema=5 paired with implicit current UpdatePolicy schema 6 after the schema-owned V6 index. No general security audit."
+  },
+  "method": [
+    "Every fixture blob was fetched by exact source-tree SHA and its complete UTF-8 byte count matched the tree metadata.",
+    "Searched complete contents for data_schema, UpdatePolicy, schema/version constants, current-policy constructors and shared repository imports; read the exact shared producer and all policy-bearing call sites.",
+    "Read the adjacent native trust and managed packaging boundaries; followed native._repository into its existing signed target/policy producer."
+  ],
+  "conclusion": {
+    "stale_current_default_schema_mismatches": [],
+    "fixture_edits": 0,
+    "source_edits": 0,
+    "required_correction": "NONE_ESTABLISHED",
+    "execution": "NOT_RUN"
+  },
+  "bindings": [
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "git_blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "utf8_bytes": 14139
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "git_blob": "76f89c293248411365cfa468011db10d9822502f",
+      "utf8_bytes": 17382
+    }
+  ],
+  "findings": [
+    {
+      "path": "carr-library/tests/security/conftest.py",
+      "git_blob": "b8e01dcd3d4145e9e9c433fc177fadc0f3304e18",
+      "locations": [
+        "Repository.publish, line 149",
+        "Repository.policy, lines 174-179"
+      ],
+      "finding": "The signed synthetic target uses max(SCHEMAS); the same fixture's UpdatePolicy uses its current default. Both resolve to 6 on this source, so there is no target5/current-policy6 mismatch."
+    },
+    {
+      "path": "carr-library/tests/security/test_updates.py",
+      "git_blob": "82c11347dcafbd650d862a3eaeb4648947b38f96",
+      "locations": [
+        "line 23",
+        "line 34"
+      ],
+      "finding": "The success assertion follows max(SCHEMAS); the negative schema mismatch is max(SCHEMAS)+1. Neither hardcodes the former current catalog version."
+    },
+    {
+      "paths": [
+        "tests/security/test_controller.py",
+        "tests/security/test_canonical_boundary.py",
+        "tests/security/test_installation.py",
+        "tests/security/test_managed_installation.py",
+        "tests/security/test_independent_review_boundaries.py",
+        "tests/security/test_publication_integrity.py"
+      ],
+      "finding": "The inspected update/installation clients and signed-package helpers reuse Repository.publish/policy; only unrelated product, version, resource and channel fields are overridden. No explicit data_schema5 pair was found."
+    },
+    {
+      "path": "carr-library/tests/packaging/test_managed_update_native_policy.py",
+      "git_blob": "02f7bca4682a64a2eaa4c9095982a65c6d5ea908",
+      "finding": "The real TUF target test calls the existing native._repository, whose signed data_schema and UpdatePolicy both derive the same max(SCHEMAS). It does not exercise reopening a migrated catalog with historical A."
+    },
+    {
+      "paths": [
+        "tests/ui/native_trust_status_smoke.py",
+        "tests/packaging/test_managed_launch_boundary.py"
+      ],
+      "finding": "Native trust exercises synthetic entitlement schema1 and UI; launch-boundary exercises installation marker schema1. These independent formats contain no catalog data_schema expectation and remain unchanged."
+    },
+    {
+      "scope": "All 50 tests/e2e Python files",
+      "finding": "No data_schema, UpdatePolicy or LocalRepositoryClient constructor occurs. Academic update_metadata and semantic runtime imports are unrelated and were excluded from mismatch findings."
+    }
+  ],
+  "qualification_limits": [
+    "This is a source/fixture compatibility audit, not test execution or publisher authority.",
+    "Existing managed PASS does not qualify historical A reading B-migrated schema6. The prior source audit and independent old-A refusal proof retain that separate boundary.",
+    "No blanket replacement of historical schema values, backup envelope versions or unrelated security schemas was made."
+  ],
+  "related_reviews": {
+    "managed_scope_tree": "1af444c35097c2ab82e59b99c10f0f8ab5277ce9",
+    "old_a_owner_tree": "df96fb104f7baeca4bf8488d9de07e7eba4b7fe6",
+    "storage_ingest_packaging_fixture_audit_tree": "d4d70bc1f789aae525602ded3b4113a079125bba"
+  },
+  "inventory_sha256_json_no_lf": "10d97212c4aea678ae6c3f14c9ff444d9effe8e9958621938bde66fe2c3d4d13",
+  "inventory": [
+    {
+      "path": "carr-library/tests/e2e/test_academic_document_export.py",
+      "sha": "0d28cab884df5751c45764953c8222e9017b298f",
+      "size": 4620
+    },
+    {
+      "path": "carr-library/tests/e2e/test_academic_workflow.py",
+      "sha": "b0a44360ea4f3804bb51dee4957b30c65c2994f7",
+      "size": 10716
+    },
+    {
+      "path": "carr-library/tests/e2e/test_academic_workflows.py",
+      "sha": "35f92816f4320c7526468fed124d40f049abaae6",
+      "size": 7903
+    },
+    {
+      "path": "carr-library/tests/e2e/test_advanced_research_search.py",
+      "sha": "cb074a2b95e4aa65152c2f313d6f31bacb42e04b",
+      "size": 6349
+    },
+    {
+      "path": "carr-library/tests/e2e/test_application.py",
+      "sha": "e390fd526c31e8ddd5fa088f1fc43fdc8d661ac5",
+      "size": 10082
+    },
+    {
+      "path": "carr-library/tests/e2e/test_audio_cli.py",
+      "sha": "a40d0374a27d412a40c83bea936695832c871fd5",
+      "size": 5301
+    },
+    {
+      "path": "carr-library/tests/e2e/test_catalog_insights_workflow.py",
+      "sha": "33de64fdfd1de8c805a2f1dec88489b2f23523d3",
+      "size": 20146
+    },
+    {
+      "path": "carr-library/tests/e2e/test_catalog_tools.py",
+      "sha": "7e8401918ee12671549f46dbe2cf0c3faa172cff",
+      "size": 5623
+    },
+    {
+      "path": "carr-library/tests/e2e/test_current_topic_scope.py",
+      "sha": "71b71223f17c51c2b08f11c92b8841cde9445ec0",
+      "size": 1516
+    },
+    {
+      "path": "carr-library/tests/e2e/test_data_directory_containment.py",
+      "sha": "6baa15e9e13f95fa610a3e581be7c2707e6f6870",
+      "size": 7466
+    },
+    {
+      "path": "carr-library/tests/e2e/test_desktop_preferences.py",
+      "sha": "989957e878f6d90c4d0ba3798d9606a3c8d8282f",
+      "size": 2486
+    },
+    {
+      "path": "carr-library/tests/e2e/test_epub_import.py",
+      "sha": "e788c2dabcb94488c9c5f52190dfee447cf9e486",
+      "size": 20119
+    },
+    {
+      "path": "carr-library/tests/e2e/test_epub_library.py",
+      "sha": "334e28f83e3428a40e532bab70c999a978683062",
+      "size": 15792
+    },
+    {
+      "path": "carr-library/tests/e2e/test_epub_reading_desk.py",
+      "sha": "d4e6a37a6415d52eea85d4a49b3d2ad74c2660b5",
+      "size": 5083
+    },
+    {
+      "path": "carr-library/tests/e2e/test_export_destination.py",
+      "sha": "8e4b1cb7d914d491d440dee5f3340439f13dc1c6",
+      "size": 6608
+    },
+    {
+      "path": "carr-library/tests/e2e/test_extended_document_workflows.py",
+      "sha": "1e74957ac863b86d97b69243a102607aee45ab7e",
+      "size": 26180
+    },
+    {
+      "path": "carr-library/tests/e2e/test_google_translation_gateway.py",
+      "sha": "47d95105fbe65a9a7631639a941461fbe7997393",
+      "size": 14684
+    },
+    {
+      "path": "carr-library/tests/e2e/test_google_translation_v3.py",
+      "sha": "a62d5cddec8f6d1ad1a845982f7ecfdd927498db",
+      "size": 20838
+    },
+    {
+      "path": "carr-library/tests/e2e/test_import_batches_ocr.py",
+      "sha": "22b421b7ff5158f2352fa9ea8b6ac6d7e15eeccb",
+      "size": 2421
+    },
+    {
+      "path": "carr-library/tests/e2e/test_import_batches.py",
+      "sha": "24cf16cf627fb345c21c3d3100b6a5cbede2efce",
+      "size": 22033
+    },
+    {
+      "path": "carr-library/tests/e2e/test_import_progress.py",
+      "sha": "bf0205c766e9172dfbd660bd372feb8a53b3e2f0",
+      "size": 6407
+    },
+    {
+      "path": "carr-library/tests/e2e/test_import_scan_pages.py",
+      "sha": "9e0ad4685bc91b1f27dc0c8cf1f498e0f76f7fbc",
+      "size": 11083
+    },
+    {
+      "path": "carr-library/tests/e2e/test_import_worker_publication.py",
+      "sha": "caac4a09930a8f57b07d644abfaa1837d44f2588",
+      "size": 20190
+    },
+    {
+      "path": "carr-library/tests/e2e/test_import_worker.py",
+      "sha": "d36e31add67d749785b055d2a63141e2362a2c7b",
+      "size": 12938
+    },
+    {
+      "path": "carr-library/tests/e2e/test_large_import_cli.py",
+      "sha": "0e4d85641f3aa0e85cf0b2a53d5d381be4455eb3",
+      "size": 4142
+    },
+    {
+      "path": "carr-library/tests/e2e/test_large_source_fixture.py",
+      "sha": "dbd6b7ef0d28353c68b36aba59cba4665111ac4f",
+      "size": 5480
+    },
+    {
+      "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+      "sha": "8c2074cd72eefd57696f0d0daeb4f93d80afe237",
+      "size": 9671
+    },
+    {
+      "path": "carr-library/tests/e2e/test_nested_search_clock_budget.py",
+      "sha": "e6091c36220fdf4e03c581e4baafe8a0739a583a",
+      "size": 3180
+    },
+    {
+      "path": "carr-library/tests/e2e/test_notebook_research_workflow.py",
+      "sha": "99cc51378f084d99578a113084c03a9e2d486ff5",
+      "size": 19160
+    },
+    {
+      "path": "carr-library/tests/e2e/test_offline_startup.py",
+      "sha": "b5c2151bda9c2904b93c47582b6a481ed00d53a8",
+      "size": 7667
+    },
+    {
+      "path": "carr-library/tests/e2e/test_operations_cli.py",
+      "sha": "b1d7985eb56590d1ebf03fce404b6cea8b939b1d",
+      "size": 4475
+    },
+    {
+      "path": "carr-library/tests/e2e/test_pdf_review_cancellation.py",
+      "sha": "cf7e00081cfb8b9d1c674c17e186551821d74fed",
+      "size": 6216
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_gateway.py",
+      "sha": "fa97e9d11f051c20ebea0b0c8fab3145f77ec31d",
+      "size": 11696
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_ledger_lifetime.py",
+      "sha": "5f57b6ddbb1f93255c60944e50beb455735bf5d9",
+      "size": 1899
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_transcription.py",
+      "sha": "01d6aec272b03d0208a6ec1f5e9687d59d685ac6",
+      "size": 28235
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_transport_boundaries.py",
+      "sha": "1bb6498f33ef028a11b8063f596b7ef04343ee88",
+      "size": 8846
+    },
+    {
+      "path": "carr-library/tests/e2e/test_provider_transport_contract.py",
+      "sha": "54a84a01318988a1cd4ae5acbe08079473daaa97",
+      "size": 4092
+    },
+    {
+      "path": "carr-library/tests/e2e/test_research_search_cli.py",
+      "sha": "b0f9105613aa76fdf3c6f80a7111fc58255a1421",
+      "size": 5032
+    },
+    {
+      "path": "carr-library/tests/e2e/test_research_workflow_roundtrip.py",
+      "sha": "af3378f4d63babdb66a924b9a083ac6fa1f7c980",
+      "size": 4524
+    },
+    {
+      "path": "carr-library/tests/e2e/test_research_workflows.py",
+      "sha": "43b84ee1940fe197c68120d56133d06ea17bffac",
+      "size": 8877
+    },
+    {
+      "path": "carr-library/tests/e2e/test_result_presentation.py",
+      "sha": "37e23ff169a18ab179d926c049436f54574582ac",
+      "size": 12994
+    },
+    {
+      "path": "carr-library/tests/e2e/test_retained_source_search_integrity.py",
+      "sha": "42f31c2ae40dd0818d7f3d1bd512fd680e7db5b8",
+      "size": 5789
+    },
+    {
+      "path": "carr-library/tests/e2e/test_search_deadline.py",
+      "sha": "6fda997aa70b5aedf4f9eb6e96ab0ef4c6482cb6",
+      "size": 5905
+    },
+    {
+      "path": "carr-library/tests/e2e/test_search_operation_budget.py",
+      "sha": "118911d3e5d8232407a5f5eadc6f1e76133b254f",
+      "size": 14252
+    },
+    {
+      "path": "carr-library/tests/e2e/test_search_pages_cli.py",
+      "sha": "3090077d2124f638d8fae26e7cfb15f055aff064",
+      "size": 6976
+    },
+    {
+      "path": "carr-library/tests/e2e/test_semantic_fallback_status.py",
+      "sha": "751b4f59d53fb6fbcd03ccd4f58674f6ebc4f720",
+      "size": 1399
+    },
+    {
+      "path": "carr-library/tests/e2e/test_semantic_runtime.py",
+      "sha": "a70152aa69a6240033e22843078ffe542de93eb9",
+      "size": 10002
+    },
+    {
+      "path": "carr-library/tests/e2e/test_source_file.py",
+      "sha": "102fabc29155d05800f95d305570dcb766aed601",
+      "size": 11624
+    },
+    {
+      "path": "carr-library/tests/e2e/test_streamed_import_cli.py",
+      "sha": "e64c4610595fb347c490325d59037e6d83897dd4",
+      "size": 3958
+    },
+    {
+      "path": "carr-library/tests/e2e/test_streamed_source_import.py",
+      "sha": "fb07e06930e15068faa199f564b73887409d00af",
+      "size": 7066
+    },
+    {
+      "path": "carr-library/tests/packaging/test_managed_launch_boundary.py",
+      "sha": "964388e7360848dc20e339e34ad46c19da13a7e4",
+      "size": 4597
+    },
+    {
+      "path": "carr-library/tests/packaging/test_managed_update_native_policy.py",
+      "sha": "02f7bca4682a64a2eaa4c9095982a65c6d5ea908",
+      "size": 3166
+    },
+    {
+      "path": "carr-library/tests/security/__init__.py",
+      "sha": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+      "size": 1
+    },
+    {
+      "path": "carr-library/tests/security/conftest.py",
+      "sha": "b8e01dcd3d4145e9e9c433fc177fadc0f3304e18",
+      "size": 9315
+    },
+    {
+      "path": "carr-library/tests/security/test_anchor_locking.py",
+      "sha": "61e5f14e76c3dc3c1db7b947feb52f84243a3cbf",
+      "size": 2712
+    },
+    {
+      "path": "carr-library/tests/security/test_canonical_boundary.py",
+      "sha": "48e406c2aab270f81b953a0a543c0cc68af6f921",
+      "size": 8714
+    },
+    {
+      "path": "carr-library/tests/security/test_controller.py",
+      "sha": "0f639d22177d8ee79eb20fcbefc1f025ed395960",
+      "size": 10255
+    },
+    {
+      "path": "carr-library/tests/security/test_entitlements.py",
+      "sha": "0868f809da41ebad0f0cbe5f5a853271e1941568",
+      "size": 9063
+    },
+    {
+      "path": "carr-library/tests/security/test_idle_renewal.py",
+      "sha": "848beca6763df86358e88c844bc1b66a4dca92ca",
+      "size": 6366
+    },
+    {
+      "path": "carr-library/tests/security/test_independent_review_boundaries.py",
+      "sha": "0b2a6b987947d7c9b43de8af03082cc69c1084e3",
+      "size": 4567
+    },
+    {
+      "path": "carr-library/tests/security/test_installation.py",
+      "sha": "2e715838fcc1ea5afe24064ba4e986886be567a7",
+      "size": 13804
+    },
+    {
+      "path": "carr-library/tests/security/test_managed_installation.py",
+      "sha": "d2286bdcfe80f82731ff1d1831adb4b876ea8443",
+      "size": 26314
+    },
+    {
+      "path": "carr-library/tests/security/test_managed_registration.py",
+      "sha": "1ef87a2afe3f8e20e4d8fb0b8fa34d64b295d622",
+      "size": 7273
+    },
+    {
+      "path": "carr-library/tests/security/test_publication_integrity.py",
+      "sha": "fd9f8885877c39a60ebc27246c26dab145835e12",
+      "size": 16028
+    },
+    {
+      "path": "carr-library/tests/security/test_refresh.py",
+      "sha": "46b21fa8e6955c08fe7646ae1f4f0bc9cdf4771b",
+      "size": 4564
+    },
+    {
+      "path": "carr-library/tests/security/test_updates.py",
+      "sha": "82c11347dcafbd650d862a3eaeb4648947b38f96",
+      "size": 7066
+    },
+    {
+      "path": "carr-library/tests/security/test_windows_vault.py",
+      "sha": "c148d2083befe73821ee2b41f71c1b29ed36ae23",
+      "size": 969
+    },
+    {
+      "path": "carr-library/tests/ui/native_trust_status_smoke.py",
+      "sha": "466bf8cb7876ff72784b42ca919695eef43914df",
+      "size": 7006
+    }
+  ]
+}

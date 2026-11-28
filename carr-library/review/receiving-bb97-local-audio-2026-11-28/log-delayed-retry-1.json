@@ -1,0 +1,28 @@
+{
+  "schema": "carr-terminal-log-retry-addendum/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "tested_head": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "run_id": 46162504683,
+  "job_id": 141032739671,
+  "job_terminal_at": "2026-11-28T18:01:27Z",
+  "first_receipt": {
+    "tree": "598af7713b49fde26eb01f312faf97b39d7a1a12",
+    "provenance_blob": "130e27f8be133e69389769a489985ec20ced7467",
+    "first_error_blob": "3ad7f475c49c94ee133b3dd157451301c019c188",
+    "status": "Anchored first-attempt snapshot remains unchanged."
+  },
+  "attempt": 2,
+  "request_started_clock_utc": "2026-11-28T18:28:32Z",
+  "response_server_time_utc": "2026-11-28T18:28:33.6444216Z",
+  "seconds_after_job_terminal": 1625,
+  "purpose": "One bounded delayed read of this completed job to check whether the earlier missing terminal blob had become available.",
+  "response": {
+    "error": "GitHub API error 404: ﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:3c7407f4-901e-0050-4366-7fe252000000\nTime:2026-11-28T18:28:33.6444216Z</Message></Error>",
+    "error_code": "NOT_FOUND",
+    "error_data": {
+      "error_str": "GitHub API error 404: ﻿<?xml version=\"1.0\" encoding=\"utf-8\"?><Error><Code>BlobNotFound</Code><Message>The specified blob does not exist.\nRequestId:3c7407f4-901e-0050-4366-7fe252000000\nTime:2026-11-28T18:28:33.6444216Z</Message></Error>"
+    }
+  },
+  "result": "TERMINAL_LOG_STILL_UNAVAILABLE_AT_SECOND_CHECK",
+  "qualification": "The second404 adds no test counts, native receipts, origin proof or cancellation-cause evidence. It does not establish permanent unavailability. No running logs, reruns, CI cancellation, product changes or ref changes occurred."
+}

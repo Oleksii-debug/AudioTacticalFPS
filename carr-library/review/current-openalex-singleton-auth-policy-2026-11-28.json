@@ -1,0 +1,84 @@
+{
+  "schema": "carr-external-api-policy-source-review/1",
+  "status": "CURRENT_DOCUMENTED_SINGLETON_AUTH_COMPATIBLE_LIVE_REQUEST_NOT_RUN",
+  "checked_at_utc": "2026-11-28 18:31:51 UTC",
+  "source_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "source_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "scope": "Only the existing explicit OpenAlex singleton lookup by exact DOI and its documented current authentication policy.",
+  "primary_sources": [
+    {
+      "url": "https://help.openalex.org/api/authentication/",
+      "title": "Authentication | OpenAlex Help Center",
+      "page_last_updated": "2026-11-23",
+      "short_excerpt": "you can make basic queries with no key at all",
+      "relevant_policy": "Basic anonymous API queries are documented. A free key increases allowance and is required for cursor paging beyond the first page. Anonymous per-second limits apply per IP address; the current all-requests limit is 10 per second.",
+      "retrieved_reference": "turn709131011view0"
+    },
+    {
+      "url": "https://help.openalex.org/api/get-single-entities/",
+      "title": "Get Singleton | OpenAlex Help Center",
+      "short_excerpt": "Cost: Free",
+      "relevant_policy": "The current reference documents GET /{entity_type}/{id}, including the exact external-DOI route /works/https://doi.org/{doi}. Singleton retrieval is free.",
+      "retrieved_reference": "turn550351115view1"
+    },
+    {
+      "url": "https://blog.openalex.org/openalex-api-new-features-and-usage-based-pricing/",
+      "title": "New Features and Usage-Based Pricing",
+      "published": "2026-02-24",
+      "short_excerpt": "API keys are now required.",
+      "relevant_policy": "This older announcement describes a key requirement for production use while permitting a few demonstration calls without a key. Its language differs from the later current authentication reference and is retained as historical evidence, not silently ignored.",
+      "retrieved_reference": "turn709131011view1"
+    },
+    {
+      "requested_url": "https://developers.openalex.org/",
+      "resolved_url": "https://help.openalex.org/",
+      "finding": "The developer documentation link from the February announcement redirects to the current Help Center.",
+      "retrieved_reference": "turn709131011view2"
+    }
+  ],
+  "current_source": [
+    {
+      "path": "carr-library/src/carr_library/acquisition/providers.py",
+      "git_blob": "89e2ff6ae87c1bc04d13cdb0c1509e999b0b23d8",
+      "finding": "provider_request('openalex', doi) normalizes the DOI and constructs https://api.openalex.org/works/https://doi.org/ plus quote(doi, safe=''). It supplies no query or credential. lookup_doi requires explicit consent."
+    },
+    {
+      "path": "carr-library/src/carr_library/acquisition/models.py",
+      "git_blob": "151acd9335229db766b1a2df6211c5e3c860c2dd",
+      "finding": "ProviderRequest requires the OpenAlex host and singleton DOI prefix and permits no query keys for this provider. ProviderConfig has Crossref/Unpaywall contact fields, not an OpenAlex credential."
+    },
+    {
+      "path": "carr-library/src/carr_library/acquisition/transport.py",
+      "git_blob": "4758faa56727f27c357229280edbf0a341ccea6f",
+      "finding": "The fixed GET transport sends User-Agent, Accept, Accept-Encoding: identity and Connection: close. It sends no Authorization header/API key and reads no credential environment or vault. The existing 12-request operation bound, deadline, host/IP checks and bounded Retry-After handling for 429/503 remain unchanged."
+    },
+    {
+      "path": "carr-library/src/carr_library/acquisition/service.py",
+      "git_blob": "8b16d85d2875dd55e19d36f7162c48a313fd916c",
+      "finding": "The explicit online lookup uses selected provider hosts and the current 60-second transport. It does not enter OpenAlex content download, cursor pagination or account creation."
+    }
+  ],
+  "conclusion": {
+    "classification": "NO_CURRENT_MANDATORY_KEY_BLOCKER_ESTABLISHED_FOR_THIS_SINGLETON_ROUTE",
+    "reasoning": "The current November authentication reference explicitly admits basic anonymous queries, and its singleton reference documents this DOI route. The existing constrained keyless request is consistent with that present documented scope. The contrary February production wording is older, and its developer link now leads to the current reference.",
+    "qualification": "Source/documentation compatibility only. No live provider request was sent; availability, quota state and an actual successful remote response were not qualified.",
+    "rate_limits": "The client's operation-count limit is not claimed to be a global per-IP rate limiter. Shared-IP throttling can still occur and uses the existing bounded error/retry handling."
+  },
+  "independent_source_crosscheck": {
+    "reviewer": "/root/locate_project",
+    "scope": "Exact current provider/model/header/service authentication route only",
+    "result": "Source facts confirmed; no source edits or live request."
+  },
+  "preserved": [
+    "All current request shapes and explicit consent checks.",
+    "All source-host, byte, deadline and cancellation limits.",
+    "All current credential and output boundaries."
+  ],
+  "excluded": [
+    "Production bulk API qualification or pagination.",
+    "OpenAlex account/key creation and any credential collection.",
+    "OpenAlex hosted-content retrieval.",
+    "Live network success and future policy guarantees."
+  ],
+  "changes": "Review record only; no application, tests, workflow, refs or external account modified."
+}

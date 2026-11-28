@@ -1,0 +1,129 @@
+{
+  "schema": "carr-terminal-run-qualification/1",
+  "status": "TERMINAL_SUCCESS_ACTUAL_LOGS",
+  "head": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "run_id": 46166150815,
+  "run_attempt": 1,
+  "actual_conclusion": "success",
+  "workflow_blob": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb",
+  "jobs": [
+    {
+      "os": "linux",
+      "job_id": 141044005167,
+      "metadata": {
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T18:28:50Z",
+        "completed_at": "2026-11-28T18:30:29Z"
+      },
+      "log": {
+        "sha256": "4455863e1380fd5b8d3d3e55c7f8a02630ea79e8dd0d02f5e2c33167c9e65e77",
+        "bytes": 306244,
+        "first_line": "﻿2026-11-28T18:28:50.7959706Z Current runner version: '2.338.2'",
+        "last_nonempty_line": "2026-11-28T18:30:27.9564606Z Cleaning up orphan processes"
+      },
+      "receipt": "linux-receipt.json",
+      "actual_phases": [
+        {
+          "name": "source",
+          "suites": 23,
+          "passed": 514,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "installed",
+          "suites": 22,
+          "passed": 469,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "installed-loopback",
+          "suites": 2,
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "identity_verdicts": 24,
+      "artifact_id": 15275671382
+    },
+    {
+      "os": "windows",
+      "job_id": 141044004970,
+      "metadata": {
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-11-28T17:47:39Z",
+        "completed_at": "2026-11-28T17:54:05Z"
+      },
+      "log": {
+        "sha256": "95289c6f7e43a2dc2494d6d371854aaceafcba0dd668052311a8e0c6cf4cd57d",
+        "bytes": 305566,
+        "first_line": "﻿2026-11-28T17:47:40.7043202Z Current runner version: '2.338.2'",
+        "last_nonempty_line": "2026-11-28T17:54:02.9222682Z Cleaning up orphan processes"
+      },
+      "receipt": "windows-receipt.json",
+      "actual_phases": [
+        {
+          "name": "source",
+          "suites": 23,
+          "passed": 514,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "installed",
+          "suites": 22,
+          "passed": 469,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "installed-loopback",
+          "suites": 2,
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "identity_verdicts": 24,
+      "artifact_id": 15274710975
+    }
+  ],
+  "coverage": {
+    "per_os_source": {
+      "suites": 23,
+      "passed": 514,
+      "failed": 0,
+      "skipped": 0
+    },
+    "per_os_installed": {
+      "suites": 22,
+      "passed": 469,
+      "failed": 0,
+      "skipped": 0
+    },
+    "per_os_installed_loopback": {
+      "suites": 2,
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0
+    },
+    "declared_python_files": 391,
+    "successful_complete_identity_verdicts": 48,
+    "reader_cases_per_os_and_origin": 35,
+    "source_ci_check_subtests_per_os": 24
+  },
+  "limits": [
+    "Each job's counts and byte-identity verdicts are parsed from its own complete raw log; no test PASS transfers from another head or operating system.",
+    "The 24 source ci_check subtests on each OS are additional observations, not added to the strict 514 JUnit source cases.",
+    "The three new V6 Reader cases are executed in both origins on both OS profiles; this is not measured multi-GiB performance qualification.",
+    "Complete committed inventory is retained separately; executed per-file comparison verdicts do not imply emitted per-file SHA256 rows.",
+    "Artifact API metadata is preserved; archive members and wheel bytes were not separately received.",
+    "Focused matrix, migration-suite installed diagnostics, physical devices, active Office, human NVDA and complete application acceptance remain separate.",
+    "The earlier Windows-terminal snapshot is preserved unchanged, including its then-queued Linux state."
+  ]
+}
