@@ -1,0 +1,156 @@
+{
+  "schema": "carr.canonical-observed-runtime-repair-composition/1",
+  "status": "SOURCE_COMPOSED_RUNTIME_NOT_RUN",
+  "date": "2026-11-28",
+  "parent": "62fe62b9e39cd6ebec8e42295cd022f4a1a3351c",
+  "original_full_cohort_source": "efcaeaa77535c9227f04185cf15d175661598fca",
+  "components": {
+    "pending_backup": "ff79e4af52967163b9e36d343539fbf3c164b0ed",
+    "capacity": "88b93952b07c602abaedb5fe479427e1ab1b92d1",
+    "native": "62e6975343242f0e0ddbcd8fafc1c7473c84b2b5",
+    "payload": "f7a61d5a1ce78102be73e4dd8e3dc8d38f605aeb",
+    "translation": "8d1fe995c47ede85c199dbbf5a0f195d2c33a0ac",
+    "native_launcher": "41a4cfac622478d66500505a9e620d05de9fb215"
+  },
+  "scope": {
+    "source_tests_changed": 19,
+    "previous_observed_cases": 531,
+    "complete_test_inventory": 662,
+    "main_workflow_git_blob": "2122f7a0d126e22bd420966968e01c3279476406",
+    "source_unique_modules": 548,
+    "source_unique_cases": 13196,
+    "source_literal_selectors": 550,
+    "source_executed_cases": 14082,
+    "installed_modules": 421,
+    "installed_cases": 10296,
+    "installed_selectors": 425
+  },
+  "actual_original_main_failure": {
+    "run_id": 46156904677,
+    "job_id": 141015454431,
+    "run_attempt": 1,
+    "status": "completed",
+    "conclusion": "failure",
+    "failed_step": 11,
+    "failed_step_name": "Check the installed application through its self-test entrypoint",
+    "error": "UnboundLocalError: file_identity in pending_backup._entry line186",
+    "log": {
+      "utf8_bytes": 610682,
+      "sha256": "cc405dd9262d8e836572c72e12d27047726dc6393c10dc8ce00b2151fe256bdc"
+    },
+    "completed_before_failure": {
+      "compiled_source_files": 1288,
+      "complete_tracked_files": 2176,
+      "installed_package_files": 498
+    },
+    "artifact": {
+      "id": 15268259232,
+      "name": "carr-windows-efcaeaa77535c9227f04185cf15d175661598fca-1",
+      "bytes": 249544,
+      "sha256": "37799af4021da1f7f918659f13dd647f4cf6b8acc41fccc3e6179528478e7e37",
+      "zip_read": "NOT_RUN"
+    },
+    "no_application_acceptance": true
+  },
+  "repairs": {
+    "pending_backup": "Remove two conditional inner imports that shadow the existing module-level file_identity. Preserve both actual identity checks.",
+    "translation_cli": "Import hashlib.sha256 used by the existing structured-review binding.",
+    "capacity_probe": "Use the current per-search60-second maximum while retaining the total benchmark deadline.",
+    "native_launcher": "Write both already-captured launcher snapshots into the owned stage before sealed inventory; restore the exact retained three-line block.",
+    "fixtures": "Retain all functions and parametrizations while using the selected current APIs, exact refusal types/messages and real source-bound synthetic native bundle."
+  },
+  "collection": {
+    "plan": "carr-library/scripts/integration_collection_plan.json",
+    "plan_sha256": "87295a79b84e356399058a06e1540856b8d97fa0d1a5112c0e22f487d97f2033",
+    "selectors": [
+      {
+        "selector": "tests/assistant/test_translation_structure.py",
+        "required": true
+      },
+      {
+        "selector": "tests/assistant/test_typed_local_tools.py",
+        "required": true
+      },
+      {
+        "selector": "tests/assistant/test_workflow_templates.py",
+        "required": true
+      },
+      {
+        "selector": "tests/audio/test_managed_playback_queue.py",
+        "required": true
+      },
+      {
+        "selector": "tests/audio/test_media_conversion.py",
+        "required": true
+      },
+      {
+        "selector": "tests/audio/test_recording.py",
+        "required": true
+      },
+      {
+        "selector": "tests/audio/test_recording_controls.py",
+        "required": true
+      },
+      {
+        "selector": "tests/e2e/test_search_pages_cli.py",
+        "required": true
+      },
+      {
+        "selector": "tests/e2e/test_source_file.py",
+        "required": true
+      },
+      {
+        "selector": "tests/e2e/test_streamed_source_import.py",
+        "required": true
+      },
+      {
+        "selector": "tests/ingest/test_scan_pagination.py",
+        "required": true
+      },
+      {
+        "selector": "tests/operations/test_resources.py",
+        "required": true
+      },
+      {
+        "selector": "tests/packaging/test_native_launcher.py",
+        "required": true
+      },
+      {
+        "selector": "tests/search/test_source_pagination.py",
+        "required": true
+      },
+      {
+        "selector": "tests/spelling/test_component.py",
+        "required": true
+      },
+      {
+        "selector": "tests/storage/test_canonical_common_backup.py",
+        "required": true
+      },
+      {
+        "selector": "tests/storage/test_recording_backup.py",
+        "required": true
+      },
+      {
+        "selector": "tests/test_transcription_job_binding.py",
+        "required": true
+      },
+      {
+        "selector": "tests/ui/test_media_conversion.py",
+        "required": true
+      }
+    ],
+    "actual_collection": "NOT_RUN",
+    "runtime_bodies": "NOT_RUN"
+  },
+  "integrity": {
+    "unchanged_original_main": true,
+    "unchanged_source_and_installed_oracle_populations": true,
+    "all_original23_main_steps_byte_identical": true,
+    "added_before_source_execution": "Finite collection of the19 repaired test modules",
+    "all_original_and_other_active_refs_unchanged": true,
+    "canonical_integration": "NOT_PERFORMED",
+    "historical_pass_transfer": false
+  },
+  "full_platform_qualification": "NOT_QUALIFIED"
+}
