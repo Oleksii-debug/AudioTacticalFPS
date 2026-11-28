@@ -1,0 +1,165 @@
+{
+  "schema": "carr-current-word-measured-partition/2",
+  "status": "SOURCE_REVIEW_PENDING",
+  "original_test": "a6099836d92c0c32876175d728fedea3a84f2477",
+  "shared_exact_helper": "a845fd889e57d85cc946266ef6d132988fc11984",
+  "previous_partition": "675f06ab31072a608bda277213cbbeb9543a5e1d",
+  "previous_workflow": "f1179f5b77f230118ecc4aae1c6ba6830bb9bf7c",
+  "windows_evidence": {
+    "head": "afbb12d7dc580c819fb329a3a636c98d6660aa6a",
+    "run": 46160631011,
+    "job": 141026928148,
+    "raw_log": "4a4dccc4ccce08db10b5b1ebc25e821d5519d1e6",
+    "status": "FAILURE",
+    "word_collected": 58,
+    "word_passed_before_timeout_each_context": 9,
+    "suite_timeout_seconds": 600,
+    "context_timeout_minutes": 12,
+    "other_completed_each_context": {
+      "suites": 6,
+      "passes": 328
+    },
+    "after_proof": "NOT_REACHED"
+  },
+  "linux_evidence": "d5b2877dc90f43a489f17855642dfe971054ce26",
+  "conservation": {
+    "decorated_test_functions": 33,
+    "original_cases": 58,
+    "helpers": 5,
+    "common_suites": 26,
+    "linux_extra_suites": 1,
+    "exact_bodies": true,
+    "product_changes": 0,
+    "per_suite_timeout_seconds": 600,
+    "per_context_minutes": 12,
+    "workers_per_scope": 2
+  },
+  "scopes": {
+    "formatting": [
+      "tests/citations/test_bibliography_workbench.py",
+      "tests/citations/test_documents.py",
+      "tests/citations/test_regeneration.py",
+      "tests/citations/test_csl.py",
+      "tests/citations/test_csl_contexts.py",
+      "tests/citations/test_custom_csl.py",
+      "tests/citations/test_custom_workbench.py",
+      "tests/research/test_academic_library.py",
+      "tests/e2e/test_academic_document_export.py",
+      "tests/packaging/test_windows_bundle.py",
+      "tests/spelling/test_component.py"
+    ],
+    "interface": [
+      "tests/ui/test_word_citations_dialog.py",
+      "tests/ui/test_citation_styles_jobs.py",
+      "tests/ui/test_academic_library_dialog.py",
+      "tests/ui/test_academic_export_handler.py",
+      "tests/reader/test_narration_text.py",
+      "tests/reader/test_export_publication_boundary.py",
+      "tests/audio/test_job_integrity.py"
+    ],
+    "word-sources": [
+      "tests/citations/test_word_com_csl.py",
+      "tests/citations/test_word_com_sources.py",
+      "tests/citations/test_word_com_authority.py",
+      "tests/citations/test_word_com.py"
+    ],
+    "word-state": [
+      "tests/citations/test_word_com_recovery.py",
+      "tests/citations/test_word_com_documents.py",
+      "tests/citations/test_word_com_datastore.py",
+      "tests/citations/test_word_com_runtime.py"
+    ]
+  },
+  "changes": [
+    {
+      "path": "carr-library/tests/citations/test_word_com.py",
+      "sha": "96c26cf6b95698627a34f0048f8a7a5978b63640",
+      "functions": [
+        "test_actual_current_schema_copy_preserves_original_and_retained_source",
+        "test_copy_collision_unsaved_and_initial_cancel_have_no_open_or_overwrite"
+      ]
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com_csl.py",
+      "sha": "6bdc06a40f40e1c8f27fc957e6eb9e209abbc151",
+      "functions": [
+        "test_actual_csl_insert_edit_refresh_keep_current_interchange_and_stable_occurrences"
+      ]
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com_sources.py",
+      "sha": "5d14d3fa76d3db416bab44fb2ac2dd1573af8a35",
+      "functions": [
+        "test_actual_create_only_checkpoint_rechecks_original_bytes_identity_and_window",
+        "test_stale_source_selection_scope_or_host_prevents_mutation",
+        "test_changed_linked_source_revokes_saved_locator_review_and_does_not_rebind"
+      ]
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com_authority.py",
+      "sha": "b7e1a57657aecd0cf9f06930564918211492b3c4",
+      "functions": [
+        "test_foreign_or_recreated_capability_and_other_active_document_are_refused",
+        "test_new_window_with_same_path_and_metadata_is_not_the_connected_document",
+        "test_unknown_or_unreviewed_locator_requests_never_write",
+        "test_rehashed_foreign_metadata_even_with_same_ids_never_gains_authority",
+        "test_copied_or_foreign_preview_cannot_create_a_bridge",
+        "test_saved_docx_must_match_current_issued_formatting_result"
+      ]
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com_recovery.py",
+      "sha": "60b761cce82a32d2f692e34aebd9b417b858c1c3",
+      "functions": [
+        "test_uncertain_committed_host_action_blocks_replay_then_exact_inspection_recovers",
+        "test_partial_host_action_stays_blocked_without_automatic_undo_or_retry",
+        "test_late_cancellation_after_confirmed_host_write_is_completed_not_rollback",
+        "test_explicit_inspect_accepts_exact_prior_snapshot_after_user_native_undo",
+        "test_library_revocation_inside_apply_preserves_original_and_requires_inspection",
+        "test_advisory_progress_cannot_change_real_publication_outcome"
+      ]
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com_documents.py",
+      "sha": "82ef09c90fa09b64bdfd22d6a8bf83bd28a90626",
+      "functions": [
+        "test_word_renamed_utf16_part_retains_current_schema_and_canonical_checksum",
+        "test_active_or_external_docx_content_refused_before_word_open",
+        "test_declared_entities_never_enter_native_metadata_codec",
+        "test_snapshot_checksum_and_xml_byte_budget_are_strict",
+        "test_device_stream_and_network_paths_refused_before_any_probe",
+        "test_offsets_and_current_writer_bookmarks_use_the_exact_existing_contract"
+      ]
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com_datastore.py",
+      "sha": "a6cee3047d1b29d758c6e31e169676dd95188ed6",
+      "functions": [
+        "test_real_export_has_one_standard_datastore_identity_without_changing_payload",
+        "test_word_datastore_aliases_and_foreign_namespace_never_reach_open",
+        "test_current_held_reader_refuses_over_budget_hardlinks_and_initial_cancel"
+      ]
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com_runtime.py",
+      "sha": "18acb055d31f3d68626a32c76d76cb62a1dc0c97",
+      "functions": [
+        "test_platform_absence_never_claims_office_qualification",
+        "test_named_native_undo_group_never_undoes_unrelated_host_actions",
+        "test_sta_is_explicit_on_actual_worker_and_refused_before_attach_on_changed_mode",
+        "test_all_session_document_proxies_detach_before_balanced_sta_release",
+        "test_runtime_first_import_is_owned_by_main_and_worker_never_imports_it",
+        "test_worker_cannot_trigger_first_import_and_unowned_prior_import_is_refused"
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-canonical-word-controls-review.yml",
+      "sha": "39d360a7883415cf85e87570931d3dba4a300932"
+    },
+    {
+      "path": ".github/workflows/carr-component-word.yml",
+      "sha": "6996621709d2533a1e38728f3b21fc9bb296c020"
+    }
+  ],
+  "boundary": "Only exhaustive unchanged test workload partition. All33decorated bodies and5helpers exact; original18other suite paths preserved exactly once percontext/OS. OptionalOffice/native controls unchanged. No product/cache/oracle/time-limit changes. Existing6606 run preserved."
+}

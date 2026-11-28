@@ -89,16 +89,33 @@ Current implementation paths:
   packet-hash comparison, malformed/source-mutation/no-clobber outcomes and
   genuine worker/late-owner controls.
 
-The selected component is
-[e09f2d6fecd43c45accc657d029458c808cb890b](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/e09f2d6fecd43c45accc657d029458c808cb890b).
-At the 2026-11-28 checkpoint,
-[common run 46163352074](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163352074)
-and [native run 46163353021](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163353021)
-have been admitted; no completed runtime result is claimed here. The common
+The selected corrected component is
+[506117cdd8ad7d8b307ce7f30efc52db0066431e](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/506117cdd8ad7d8b307ce7f30efc52db0066431e).
+At the 2026-11-28 correction checkpoint,
+[common run 46169542500](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46169542500)
+and [native run 46169545573](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46169545573)
+have been admitted and are pending; no corrected runtime PASS is claimed. The common
 gate requires 11 suites in source and isolated installed contexts on both OSes.
 The native script windows_media_metadata_smoke.py requires 11 fixed criteria,
 23 installed module files, both script identities and both selected processors
 before and after the actual scenario.
+
+The predecessor e09f Linux job in
+[run 46163352074](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46163352074)
+finished with 286 passing cases and two collection errors per context. The two
+new metadata suites could not collect because their shared fixture imported the
+resolver from `audio.ffmpeg` instead of the actual `audio.runtime`. All four
+before/after identity proofs passed. The 286 passing cases include 23 pure
+stream-hash cases; they do not qualify the uncollected export/UI cases.
+Evidence 89cb32e9748ea8725f18363d2ec5330cf15a6253 preserves the failure and its
+actual pinned-FFmpeg prerequisite success. The corrected head changes only that
+one import and the same source-discovered resolver call in the native probe;
+product and workflow bytes are unchanged. The predecessor native job later
+failed at that exact resolver call, after only the real nested-modal negative
+controls and authored-root identity. Its before/after full identity proofs
+passed, and the metadata business scenarios were not reached. Evidence
+ac39715012dfc4e2dc8e7f3507831a80bdec5465 retains the actual trace. The old Windows
+common job remains queued; no corrected-run outcome is inferred.
 
 That native scenario uses a real current M4B with measured Unicode chapters,
 actual tag/cover remux and packet proofs. It exercises acknowledgement,

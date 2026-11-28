@@ -1,0 +1,40 @@
+{
+  "schema": "carr-root-positive-installed-activation-source-review/1",
+  "status": "SOURCE_APPROVED_RUNTIME_PENDING",
+  "manifest": "7b812a51fcb4e2c4b2bb277a822564531bb6e1f1",
+  "changes": [
+    {
+      "path": "carr-library/scripts/windows_activation_keyboard.py",
+      "sha": "04a798b12334d0b18cc5b1de99d381531adb3d4e",
+      "expectedBase": null
+    },
+    {
+      "path": "carr-library/scripts/windows_installed_activation_smoke.py",
+      "sha": "db959e91a9e97d7ebfa7bda8358013e9dba8fa95",
+      "expectedBase": null
+    },
+    {
+      "path": "carr-library/scripts/prepare_installed_activation_fixture.py",
+      "sha": "e06f36a1cd3265146a59acc944a2cde1f12fd54b",
+      "expectedBase": null
+    },
+    {
+      "path": ".github/workflows/carr-canonical-installed-activation-native-review.yml",
+      "sha": "b4acd31aef5a0c3cc731744f780e4a200f995f62",
+      "expectedBase": null
+    }
+  ],
+  "full_source_review": [
+    "Complete515-line actual native scenario,396-line User32 driver,168-line two-literal source fixture,270-line workflow read",
+    "Actual normal standard installer and current native Help/file-review/download/consent controls; no injected app/controller/worker code",
+    "Retained private Job and real2/3process handles, successful ordinary exits, exact request/READY/consent/result identities, protected synthetic TUF anchor, independent existing host source/installed proof",
+    "Exact callerB and local childA differ only in two version literals; current unchanged package closure, no postseal pip install",
+    "12actual native criteria include retained priorA, complete backup/verify/freshrestore, Repair/Uninstall and original-source copy"
+  ],
+  "reusable": {
+    "path": ".github/workflows/carr-component-installed-activation-native.yml",
+    "sha": "ab841986b9d8534d32dfd778e2bc24f0d27f6190",
+    "derivation": "Only replace standalone on trigger with workflow_call; entire permissions/concurrency/jobs body exact"
+  },
+  "boundary": "This is source approval; actual component and final same-commit execution still required. Synthetic protected publisher fixture, no shipping publisher/Authenticode/human NVDA qualification."
+}

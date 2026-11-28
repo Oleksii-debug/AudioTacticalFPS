@@ -66,8 +66,12 @@ def validate_configuration(value):
 
 def _request(value):
     if (not isinstance(value, dict) or type(value.get('version')) is not int
-            or value['version'] not in (1, 2, 3)
-            or set(value) != (REQUEST_FIELDS if value['version'] == 1 else REQUEST_FIELDS | {'source_profile'})):
+            or value['version'] not in (1, 2, 3)):
+        raise ValueError('Invalid publication request schema.')
+    fields = REQUEST_FIELDS if value['version'] == 1 else REQUEST_FIELDS | {'source_profile'}
+    if 'historical_origin' in value and value['version'] >= 2:
+        fields = fields | {'historical_origin'}
+    if set(value) != fields:
         raise ValueError('Invalid publication request schema.')
     result = dict(value)
     profile = None
@@ -90,6 +94,10 @@ def _request(value):
     for name in ('pinned_asset', 'resume_job'):
         if value[name] is not None:
             _hex(value[name], 64)
+    if 'historical_origin' in value:
+        from .historical_identity import request_origin
+        result['historical_origin'] = request_origin(value['historical_origin'],
+            result['expected_manifest'], result['pinned_asset'])
     return result
 
 
@@ -102,6 +110,8 @@ def request_identity(record):
                  pinned_asset=record.get('asset_sha256'), resume_job=record.get('job'))
     if record['version'] >= 2:
         value['source_profile'] = record.get('source_profile')
+    if 'historical_origin' in record:
+        value['historical_origin'] = record['historical_origin']
     result = _canonical(_request(value))
     if len(result.encode('utf-8')) > MAX_IDENTITY:
         raise ValueError('Publication request identity exceeds its limit.')

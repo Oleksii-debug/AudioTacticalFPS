@@ -493,8 +493,8 @@ package-dir = {"" = "src"}
 
 class OfflineInstallerInventoryTests(unittest.TestCase):
     def inventories(self):
-        for prefix, extras in (("windows", ("desktop", "sync")),
-                               ("windows-semantic", ("desktop", "sync", "semantic"))):
+        for prefix, extras in (("windows", ("desktop", "sync", "trusted-client")),
+                               ("windows-semantic", ("desktop", "sync", "semantic", "trusted-client"))):
             yield prefix, extras, builder.read_lock(ROOT / "packaging" / (prefix + "-cp311.lock"))
 
     def test_installer_roots_and_locks_include_declared_application_features(self):
@@ -547,6 +547,35 @@ class OfflineInstallerInventoryTests(unittest.TestCase):
                     self.assertEqual({row["content"] for row in components[name]["hashes"]
                                       if row["alg"] == "SHA-256"}, hashes)
                     self.assertTrue(components[name]["licenses"])
+
+    def test_installer_contains_the_reviewed_trusted_client_closure(self):
+        review = json.loads((ROOT / "packaging/trusted-client-dependencies.json").read_text(
+            encoding="utf-8"))
+        expected = {row["name"]: row for row in review["dependencies"]}
+        self.assertEqual(set(expected),
+                         {"tuf", "securesystemslib", "urllib3", "cryptography", "cffi", "pycparser"})
+        for prefix, _extras, pins in self.inventories():
+            with self.subTest(installer=prefix):
+                bom = json.loads((ROOT / "packaging" / (prefix + "-sbom.cdx.json")).read_text(
+                    encoding="utf-8"))
+                components = {row["name"]: row for row in bom["components"]}
+                graph = {row["ref"]: set(row.get("dependsOn", ()))
+                         for row in bom["dependencies"]}
+                root = bom["metadata"]["component"]["bom-ref"]
+                for name, reviewed in expected.items():
+                    self.assertEqual(pins[name][0], reviewed["version"])
+                    self.assertIn(reviewed["sha256"], pins[name][1])
+                    self.assertEqual(components[name]["version"], reviewed["version"])
+                    self.assertIn(components[name]["bom-ref"], graph[root])
+                for name in ("tuf", "securesystemslib", "urllib3"):
+                    self.assertEqual(components[name]["hashes"],
+                                     [{"alg": "SHA-256", "content": expected[name]["sha256"]}])
+                    self.assertTrue(components[name]["licenses"])
+                self.assertEqual(graph[components["tuf"]["bom-ref"]],
+                                 {components[name]["bom-ref"]
+                                  for name in ("securesystemslib", "urllib3")})
+                self.assertEqual(graph[components["securesystemslib"]["bom-ref"]],
+                                 {components["cryptography"]["bom-ref"]})
 
 
 if __name__ == "__main__":

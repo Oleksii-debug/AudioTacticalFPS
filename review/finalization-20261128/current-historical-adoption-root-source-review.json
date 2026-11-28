@@ -1,0 +1,77 @@
+{
+  "schema": "carr-historical-adoption-root-source-review/1",
+  "status": "SOURCE_APPROVED_RUNTIME_PENDING",
+  "observed_at": "2026-11-28 16:57:46 UTC",
+  "base_manifest": "6e55b25be7bac4aadc9f72dfac6232ff03973c31",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/ingest/historical_identity.py",
+      "sha": "fe31f6eb3e8d713e146bd38b3663f90418400547"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/historical_scan.py",
+      "sha": "9fc7811fda9f280a66001610d06e4dbcb31cda8a"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_historical_pending.py",
+      "sha": "6e0893e8ea028e60b943bcb90703cba61ea1f54b"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_historical.py",
+      "sha": "2163ab422bce1697e966ea47e949386da38b48f0"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "sha": "beeba1f56e0faa6474fa6b590b6d49fed09b4dc6"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/historical_adoption.py",
+      "sha": "34fda54f2f05edb8b61491c4da25ff6fbe4e2655"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "sha": "ace043864e24613e050fe294a08e936ab9068713"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "sha": "9aa3bab851a1464794f10e47fbf821efd9f8a419"
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "sha": "0be3fb6ea0c14424f1ae516dcde4662b0fb6e469"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "sha": "104ee1aec40ce52f92d72643e04a31be755138c6"
+    }
+  ],
+  "legacy_source_basis": {
+    "pending_backup": "f909841a3f506c709f37054ccdf61462b63a2967",
+    "import_budget": "249b857af877c8f37585c11a415d500c2ab595db"
+  },
+  "findings_resolved": [
+    "Optional historical_origin is compared symmetrically with frozen supervising publication identity",
+    "Origin original SHA must equal non-null current expected manifest and any pinned asset"
+  ],
+  "retained_invariants": [
+    "Exact passive import-budget schema; never current execution policy",
+    "Hash-bound originals/journal/request/batch/review bytes stored only under inert hashed archive names",
+    "Bounded read-only SQLite schema, job/checkpoint/reference and strict-original proof",
+    "No caller callback after final original identity proof or atomic current request preparation",
+    "New separately reviewed current source profile and deterministic separate request; Run separate",
+    "Current backup producer/restore authority retained; no old active queue restored"
+  ],
+  "bounds": {
+    "pending_files": 25000,
+    "pending_bytes": 8589934592,
+    "journal_bytes": 536870912,
+    "checkpoint_bytes": 16777216,
+    "current_source_bytes": 4294967296,
+    "metadata_bytes": 134217728
+  },
+  "tests": {
+    "full_review": "1de6f053bc44dc257e08b07540ccb4e59c68b5ac",
+    "empty_fixture_directory_correction": "a2ce05035b8f89bceab669abc5e0fd7d3ee696c7"
+  },
+  "remaining": "UI captured-root/native-death correction and runtime gate pending. Older two-child inert archives may lack pending bytes; original complete backup required. No runtime or arbitrary historical capacity claim."
+}

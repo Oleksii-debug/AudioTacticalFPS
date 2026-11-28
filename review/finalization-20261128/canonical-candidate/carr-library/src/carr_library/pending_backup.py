@@ -46,7 +46,7 @@ _HASH = re.compile(r'[0-9a-f]{64}\Z')
 _REQUEST_REQUIRED = {'version', 'request_id', 'data_dir', 'workspace', 'source',
                      'metadata', 'config', 'state'}
 _REQUEST_OPTIONAL = {'asset_sha256', 'job', 'expected_manifest', 'result',
-                     'attempt', 'publication_candidate', 'publication_watermark', 'source_profile'}
+                     'attempt', 'publication_candidate', 'publication_watermark', 'source_profile', 'historical_origin'}
 _JOB_STATES = {'pending', 'cancelled', 'failed', 'quarantined', 'complete', 'superseded', 'conflict'}
 _REQUEST_STATES = _JOB_STATES | {'running', 'timed_out'}
 _SCHEMA = '''
@@ -284,6 +284,11 @@ def _request(record, request_id, data_dir, db):
     _metadata(record['metadata'], db, record['workspace'])
     _config(record['config'])
     profile = profile_from_value(record['source_profile']) if record['version'] >= 2 else None
+    if 'historical_origin' in record:
+        from .ingest.historical_identity import request_origin
+        request_origin(record['historical_origin'], record.get('expected_manifest'), record.get('asset_sha256'))
+        if profile is None:
+            raise ValueError('Historical adoption requires a current source profile.')
     if profile is not None and is_large(profile) != (record['version'] == 3):
         raise ValueError('Pending source profile differs from its request version.')
     if 'expected_manifest' in record:

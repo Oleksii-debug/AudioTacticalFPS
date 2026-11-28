@@ -1,0 +1,104 @@
+{
+  "schema": "carr-current-word-test-partition/1",
+  "status": "SOURCE_REVIEW_PENDING",
+  "original": "a6099836d92c0c32876175d728fedea3a84f2477",
+  "actual_failed_head": "afbb12d7dc580c819fb329a3a636c98d6660aa6a",
+  "actual_run": 46160631011,
+  "actual_job": 141026927925,
+  "cause": "All19 other suites passed both contexts; 58-case Word suite reached28 completed cases before600s file timeout, in both contexts.",
+  "conservation": {
+    "test_functions": 33,
+    "shared_helpers": 5,
+    "exact_decorated_bodies_and_helpers": true,
+    "missing": [],
+    "duplicates": [],
+    "product_changes": 0,
+    "timeouts_changed": 0,
+    "parallelism_changed": 0
+  },
+  "changes": [
+    {
+      "path": "carr-library/tests/citations/_word_com_fixture.py",
+      "sha": "a845fd889e57d85cc946266ef6d132988fc11984",
+      "kind": "unchanged shared real fixture",
+      "functions": [
+        "ControlledDocument",
+        "ControlledApplication",
+        "research",
+        "prepare",
+        "replace_zip"
+      ]
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com.py",
+      "sha": "357386fcf2eb98db69efb443c92def80c1f7c6f5",
+      "kind": "unchanged decorated test bodies",
+      "functions": [
+        "test_actual_current_schema_copy_preserves_original_and_retained_source",
+        "test_actual_csl_insert_edit_refresh_keep_current_interchange_and_stable_occurrences",
+        "test_copy_collision_unsaved_and_initial_cancel_have_no_open_or_overwrite",
+        "test_actual_create_only_checkpoint_rechecks_original_bytes_identity_and_window",
+        "test_stale_source_selection_scope_or_host_prevents_mutation",
+        "test_changed_linked_source_revokes_saved_locator_review_and_does_not_rebind",
+        "test_foreign_or_recreated_capability_and_other_active_document_are_refused",
+        "test_new_window_with_same_path_and_metadata_is_not_the_connected_document",
+        "test_unknown_or_unreviewed_locator_requests_never_write",
+        "test_rehashed_foreign_metadata_even_with_same_ids_never_gains_authority",
+        "test_copied_or_foreign_preview_cannot_create_a_bridge",
+        "test_saved_docx_must_match_current_issued_formatting_result"
+      ]
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com_recovery.py",
+      "sha": "60b761cce82a32d2f692e34aebd9b417b858c1c3",
+      "kind": "unchanged decorated test bodies",
+      "functions": [
+        "test_uncertain_committed_host_action_blocks_replay_then_exact_inspection_recovers",
+        "test_partial_host_action_stays_blocked_without_automatic_undo_or_retry",
+        "test_late_cancellation_after_confirmed_host_write_is_completed_not_rollback",
+        "test_explicit_inspect_accepts_exact_prior_snapshot_after_user_native_undo",
+        "test_library_revocation_inside_apply_preserves_original_and_requires_inspection",
+        "test_advisory_progress_cannot_change_real_publication_outcome"
+      ]
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com_documents.py",
+      "sha": "1ca4e6d51cd0a9fa7b57997734d5c040cd95f336",
+      "kind": "unchanged decorated test bodies",
+      "functions": [
+        "test_word_renamed_utf16_part_retains_current_schema_and_canonical_checksum",
+        "test_active_or_external_docx_content_refused_before_word_open",
+        "test_declared_entities_never_enter_native_metadata_codec",
+        "test_snapshot_checksum_and_xml_byte_budget_are_strict",
+        "test_device_stream_and_network_paths_refused_before_any_probe",
+        "test_offsets_and_current_writer_bookmarks_use_the_exact_existing_contract",
+        "test_real_export_has_one_standard_datastore_identity_without_changing_payload",
+        "test_word_datastore_aliases_and_foreign_namespace_never_reach_open",
+        "test_current_held_reader_refuses_over_budget_hardlinks_and_initial_cancel"
+      ]
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com_runtime.py",
+      "sha": "18acb055d31f3d68626a32c76d76cb62a1dc0c97",
+      "kind": "unchanged decorated test bodies",
+      "functions": [
+        "test_platform_absence_never_claims_office_qualification",
+        "test_named_native_undo_group_never_undoes_unrelated_host_actions",
+        "test_sta_is_explicit_on_actual_worker_and_refused_before_attach_on_changed_mode",
+        "test_all_session_document_proxies_detach_before_balanced_sta_release",
+        "test_runtime_first_import_is_owned_by_main_and_worker_never_imports_it",
+        "test_worker_cannot_trigger_first_import_and_unowned_prior_import_is_refused"
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-canonical-word-controls-review.yml",
+      "sha": "f1179f5b77f230118ecc4aae1c6ba6830bb9bf7c",
+      "kind": "Four exact suites replace monolithic Word selector; same600s default/12m contexts and fullproof; longer existing workbench queued first"
+    },
+    {
+      "path": ".github/workflows/carr-component-word.yml",
+      "sha": "646359733e5cdaf7a880de7539195cb44f5b7d8b",
+      "kind": "Exact reusable trigger-only port"
+    }
+  ]
+}

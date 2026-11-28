@@ -1,0 +1,45 @@
+{
+  "schema": "carr-installed-activation-native-source/1",
+  "status": "SOURCE_REVIEW_PENDING",
+  "component_base": "401ab4dfc1af65ab37fd1644a5e668b155ca60ad",
+  "changes": [
+    {
+      "path": "carr-library/scripts/windows_activation_keyboard.py",
+      "sha": "04a798b12334d0b18cc5b1de99d381531adb3d4e",
+      "expectedBase": null
+    },
+    {
+      "path": "carr-library/scripts/windows_installed_activation_smoke.py",
+      "sha": "db959e91a9e97d7ebfa7bda8358013e9dba8fa95",
+      "expectedBase": null
+    },
+    {
+      "path": "carr-library/scripts/prepare_installed_activation_fixture.py",
+      "sha": "e06f36a1cd3265146a59acc944a2cde1f12fd54b",
+      "expectedBase": null
+    },
+    {
+      "path": ".github/workflows/carr-canonical-installed-activation-native-review.yml",
+      "sha": "b4acd31aef5a0c3cc731744f780e4a200f995f62",
+      "expectedBase": null
+    }
+  ],
+  "source_basis": {
+    "standard_native": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+    "managed_native": "10b422730393a9c1fb16f4ecf08c6ee9539073bd",
+    "owned_native_workflow": "4961fcf751b00aa14b04734329bf85cc3a0bed2d",
+    "activation_products": "a5cd2ca20163a7c7b09ced4ea467e0d6d1c384b0"
+  },
+  "requirements": {
+    "packaged_runtime": "Root's additive current22core/57semantic TUF+Word closure; no pip insertion into sealed A or B",
+    "private_fixture": "Actual local child Git commit changing only two version literals0.2.0.dev3→dev2; unchanged callerB",
+    "input": "Actual Job-bound external native keyboard; no wx/controller/worker substitution or installed code injection",
+    "outcome": "12actual criteria, complete caller source and installed host identity, current public backup/verify/fresh restore/priorA/Repair/Uninstall",
+    "limits": "Global native2400s, keyboard≤1800, native step45m inside90mjob; actual setup/probe deadlines preserved"
+  },
+  "closed_reviews": [
+    "Reader SOURCE APPROVED keyboard04a798b for finite ABI/native input/retained Job ownership"
+  ],
+  "runtime": "NOT_RUN",
+  "supersedes": "bf96c60b5f9b934719af0af4550470926649992e"
+}

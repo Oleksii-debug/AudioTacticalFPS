@@ -267,7 +267,7 @@ def _native():
           (actual_identity.st_dev, actual_identity.st_ino))
     library = application.LibraryApp(root / 'library')
     workspace = library.create_workspace('Actual metadata source scope')
-    selected_ffmpeg = Path(ffmpeg.resolve_ffmpeg()).resolve(strict=True)
+    selected_ffmpeg = Path(runtime.resolve_ffmpeg()).resolve(strict=True)
     selected_probe = selected_ffmpeg.with_name('ffprobe.exe')
     processor_identity = {str(path): sha256(path.read_bytes()).hexdigest()
                           for path in (selected_ffmpeg, selected_probe)}

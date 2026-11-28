@@ -1,0 +1,14 @@
+{
+  "schema": "carr-root-schema6-source-consumer-review/1",
+  "status": "SOURCE_APPROVED_PENDING_TEST_CLOSURE",
+  "source_manifest": "a9c9185d8cdbadbee2cd0eed7895165d9ba4fe00",
+  "findings": [
+    "Exact V1–V5 definitions remain unchanged; V6 only adds the descriptor covering index and its versioned fingerprint.",
+    "Current migrations retain BEGIN IMMEDIATE, previous exact schema/data checks, incremental version updates and BaseException rollback; a bounded metadata-only observed local-disk preflight precedes index creation.",
+    "Current complete backup/pending validators add schema6; released historical decoders remain schemas3–5.",
+    "Every historical fixture authors an actual V5 private snapshot by removing only the derived index, setting5, validating exactV5 and resealing the actual database hash; production data is never downgraded.",
+    "Two historical queue consumer fixtures now use actual issued review, explicit current profile/configuration and acknowledged Prepare plus separate Run; all prior archive/copy/rebackup assertions are retained.",
+    "CurrentApp/readers/merge use CURRENT_SCHEMA_VERSION dynamically; original Reader descriptor SELECT/60second/full-original hash are unchanged."
+  ],
+  "remaining": "Do not publish these11 paths alone. Require forthcoming new real migration/covering-plan/drift/whole-original/backup tests and complete source/installed gate; actual2GiB and final composition remain pending."
+}

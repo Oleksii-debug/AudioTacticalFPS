@@ -1,0 +1,62 @@
+{
+  "schema": "carr-current-media-metadata-resolver-publication/1",
+  "status": "PUBLISHED_RUNTIME_PENDING",
+  "head": "506117cdd8ad7d8b307ce7f30efc52db0066431e",
+  "tree": "5501f5a0626681e7b684d1be82ca8777defab908",
+  "files": 1460,
+  "parent": "e09f2d6fecd43c45accc657d029458c808cb890b",
+  "manifest": "a8804e932f6adabeeb3ec7b68c192d3f3ac3fdc2",
+  "normal_compare_and_swap": true,
+  "branches": [
+    "carr/canonical-media-metadata-review-20261128",
+    "carr/canonical-media-metadata-native-review-20261128"
+  ],
+  "admitted_runs": [
+    {
+      "id": 46169545573,
+      "name": "Canonical media metadata native review",
+      "branch": "carr/canonical-media-metadata-native-review-20261128",
+      "head": "506117cdd8ad7d8b307ce7f30efc52db0066431e",
+      "created": "2026-11-28T17:15:58Z",
+      "status_at_observation": "queued"
+    },
+    {
+      "id": 46169542500,
+      "name": "Canonical media metadata review",
+      "branch": "carr/canonical-media-metadata-review-20261128",
+      "head": "506117cdd8ad7d8b307ce7f30efc52db0066431e",
+      "created": "2026-11-28T17:15:56Z",
+      "status_at_observation": "queued"
+    }
+  ],
+  "predecessor_failure": {
+    "run": 46163352074,
+    "job": 141035361553,
+    "evidence": "89cb32e9748ea8725f18363d2ec5330cf15a6253",
+    "raw": "ab3a7f3f45ef941d590ac3c51c76832bd058117b",
+    "per_context": {
+      "passed": 286,
+      "collection_errors": 2,
+      "skipped": 0
+    },
+    "proofs": "All four source/installed before-after proofs PASS",
+    "native_cause_status": "The same resolver namespace mismatch is found in source; the predecessor native job remains queued, so this is not an observed native outcome."
+  },
+  "changes": [
+    {
+      "path": "carr-library/tests/audio/test_media_metadata.py",
+      "preimage": "d8c86896a8d843f24cb6c0f44fadee501dcd7a11",
+      "sha": "81ae9c633154a8d437340908914bdffb54ccff6e",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/scripts/windows_media_metadata_smoke.py",
+      "preimage": "b9967bc5586839438e3631f922917e65a97bc475",
+      "sha": "1a8cd1173a83401899f8fc1669a0ef5b87be10a1",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "preservation": "The old exact-head Windows/native jobs remain queued and were not cancelled. Workflows use source-SHA concurrency groups and cancel-in-progress:false. Product sources and all 11-suite/native assertions unchanged."
+}

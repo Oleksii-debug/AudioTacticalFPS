@@ -65,6 +65,11 @@ def load_request(root, request_id):
             raise ValueError('Source profile does not match the saved request version.')
     elif 'source_profile' in record:
         raise ValueError('Legacy import cannot acquire a streamed source profile.')
+    if 'historical_origin' in record:
+        from .historical_identity import request_origin
+        request_origin(record['historical_origin'], record.get('expected_manifest'), record.get('asset_sha256'))
+        if record['version'] < 2:
+            raise ValueError('Historical adoption requires an explicit current source profile.')
     return record
 
 
@@ -108,6 +113,8 @@ def _request_identity(record):
         'metadata', 'config', 'expected_manifest')}
     if record['version'] >= 2:
         value['source_profile'] = record['source_profile']
+    if 'historical_origin' in record:
+        value['historical_origin'] = record['historical_origin']
     return value
 
 
@@ -228,6 +235,7 @@ def record_publication_candidate(root, request_id, db, workspace, revision, *,
                    (('version', 'request_id', 'data_dir', 'source', 'workspace',
                     'metadata', 'config', 'expected_manifest') +
                     (('source_profile',) if expected['version'] >= 2 else ())))
+            or record.get('historical_origin') != expected.get('historical_origin')
             or config is None
             or asdict(config) != asdict(validate_configuration(expected['config']))
             or expected['pinned_asset'] not in (None, record.get('asset_sha256'))
@@ -524,7 +532,7 @@ def _stop(process):
     stop_owned_process(process)
 
 def _request_record(root, workspace, source, metadata, config, request_id, expected_manifest=None,
-                    source_profile=None):
+                    source_profile=None, historical_origin=None):
     metadata = dict(metadata)
     if metadata.get('title') in (None, ''):
         metadata['title'] = Path(source).stem
@@ -553,12 +561,17 @@ def _request_record(root, workspace, source, metadata, config, request_id, expec
                 or profile is not None and expected_manifest['mime'] != profile.mime):
             raise ValueError('Invalid planned source manifest.')
         record['expected_manifest'] = dict(expected_manifest)
+    if historical_origin is not None:
+        from .historical_identity import request_origin
+        if profile is None:
+            raise ValueError('Historical adoption requires an explicit current source profile.')
+        record['historical_origin'] = request_origin(historical_origin, record.get('expected_manifest'))
     # Compare the exact representation persisted by JSON, including sequences.
     return json.loads(canonical(record))
 
 
 def prepare_request(root, workspace, source, metadata, config, *, request_id=None,
-                    expected_manifest=None, source_profile=None):
+                    expected_manifest=None, source_profile=None, historical_origin=None):
     """Persist stable import identities without opening or processing the source.
 
     A batch can save its request ID first and safely repeat this preparation
@@ -567,7 +580,7 @@ def prepare_request(root, workspace, source, metadata, config, *, request_id=Non
     request_id = request_id or uuid4().hex
     with request_lock(root, request_id):
         planned = _request_record(root, workspace, source, metadata, config,
-                                  request_id, expected_manifest, source_profile)
+                                  request_id, expected_manifest, source_profile, historical_origin)
         try:
             existing = load_request(root, request_id)
         except FileNotFoundError:
@@ -575,7 +588,8 @@ def prepare_request(root, workspace, source, metadata, config, *, request_id=Non
             return planned
         identity = set(planned) - {'state'}
         if (any(existing.get(key) != planned[key] for key in identity)
-                or existing.get('expected_manifest') != planned.get('expected_manifest')):
+                or existing.get('expected_manifest') != planned.get('expected_manifest')
+                or existing.get('historical_origin') != planned.get('historical_origin')):
             raise ValueError('Persisted import request differs from its planned identity.')
         return existing
 

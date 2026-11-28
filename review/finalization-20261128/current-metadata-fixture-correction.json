@@ -1,0 +1,127 @@
+{
+  "schema": "carr-current-media-metadata-resolver-correction/1",
+  "time": "2026-11-28 17:15:42 UTC",
+  "status": "PREPARED_AND_FULL_TREE_VERIFIED",
+  "head": "506117cdd8ad7d8b307ce7f30efc52db0066431e",
+  "parent": "e09f2d6fecd43c45accc657d029458c808cb890b",
+  "tree": "5501f5a0626681e7b684d1be82ca8777defab908",
+  "files": 1460,
+  "changes": [
+    {
+      "path": "carr-library/tests/audio/test_media_metadata.py",
+      "preimage": "d8c86896a8d843f24cb6c0f44fadee501dcd7a11",
+      "sha": "81ae9c633154a8d437340908914bdffb54ccff6e",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/scripts/windows_media_metadata_smoke.py",
+      "preimage": "b9967bc5586839438e3631f922917e65a97bc475",
+      "sha": "1a8cd1173a83401899f8fc1669a0ef5b87be10a1",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "selected_source": [
+    {
+      "path": "carr-library/src/carr_library/audio/media_metadata.py",
+      "preimage": null,
+      "sha": "ab820b16645de8382b3bf675ee058340f6b95833"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "preimage": "52851986cd8eb7c90ed0d88eeaffd064b9c1d993",
+      "sha": "1681b571768cfb88d2120dda935e0704469ba3ed"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_metadata.py",
+      "preimage": null,
+      "sha": "039a8e66c14a5cfcad2f96564905f54a86843ba5"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "preimage": "87b4145662ba6567167a9cc56dc414d0e5255d82",
+      "sha": "3bb041172564648c5c87fe45d3216453e32bf0e7"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata.py",
+      "preimage": null,
+      "sha": "81ae9c633154a8d437340908914bdffb54ccff6e"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata_stream_hash.py",
+      "preimage": null,
+      "sha": "9acfcaf9c4815e5c4b30fe3f53cc5a0e6e53979e"
+    },
+    {
+      "path": "carr-library/tests/ui/test_media_metadata_actions.py",
+      "preimage": null,
+      "sha": "becd52cb8f4232beb45cf1617e1ae03e897a1c6b"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-media-metadata-review.yml",
+      "preimage": null,
+      "sha": "679d2905d9aebc4957b7e6ef2e8a30e1d6aa56ef"
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "preimage": "35250cf53ecf253708fd40ead2a24376d862f9b3",
+      "sha": "c6c9dce002fa867dc414f45eacd45c208c8bca5c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "preimage": "dcaecc7e116fa07d287be9923fde486e06c976c7",
+      "sha": "9ebf7441da0ef8686a9e1f13103c17fba67548ad",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "preimage": "a975835e8e4f28cbbe997a28be532973b0eae445",
+      "sha": "447e378147d7819a196f9f173114d33619302dee",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/scripts/windows_media_metadata_smoke.py",
+      "preimage": null,
+      "sha": "1a8cd1173a83401899f8fc1669a0ef5b87be10a1"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-media-metadata-native-review.yml",
+      "preimage": null,
+      "sha": "8b17e8fc1dce29fe9987522c53d31c64d52e6800"
+    },
+    {
+      "path": "carr-library/scripts/prepare_test_audio_linux.py",
+      "preimage": null,
+      "sha": "fb17fc44cfa819a0e4ddabe9f13ece3261e58447"
+    }
+  ],
+  "original_manifest": "c687fde457342a23e9434c0b4f0da402a248eff5",
+  "preserved_failure": {
+    "run": 46163352074,
+    "job": 141035361553,
+    "evidence": "89cb32e9748ea8725f18363d2ec5330cf15a6253",
+    "raw": "ab3a7f3f45ef941d590ac3c51c76832bd058117b",
+    "per_context": {
+      "passed": 286,
+      "collection_errors": 2,
+      "skipped": 0
+    },
+    "proofs": "All four source/installed before-after proofs PASS",
+    "native_cause_status": "The same resolver namespace mismatch is found in source; the predecessor native job remains queued, so this is not an observed native outcome."
+  },
+  "authorization": "Root authorized the exact two one-line fixture successor changes; product source and workflows are unchanged.",
+  "publication": {
+    "branches": [
+      "carr/canonical-media-metadata-review-20261128",
+      "carr/canonical-media-metadata-native-review-20261128"
+    ],
+    "expected_head": "e09f2d6fecd43c45accc657d029458c808cb890b",
+    "predecessors_retained": true,
+    "concurrency": "Existing groups include exact source SHA and cancel-in-progress is false."
+  },
+  "runtime": "PENDING_NEW_EXACT_HEAD",
+  "scope": "Only actual current runtime.resolve_ffmpeg spelling is corrected. All actual media, packet/tag/cover/chapters, cancellation, owner-death, identity, native and finite-bound assertions remain byte-identical."
+}

@@ -99,7 +99,18 @@ class ImportCenterActions:
         with self.library.read(self.workspace):
             pass
 
+    def _native_alive(self):
+        return not self.closed and bool(self) and not self.IsBeingDeleted()
+
+    def _withdraw(self):
+        self.closed = True
+        cancellation = getattr(self, '_historical_cancel', None)
+        if cancellation is not None:
+            cancellation.set()
+
     def report(self, text, *, focus=True):
+        if not self._native_alive():
+            return
         self.status.SetValue(text)
         if focus:
             self.status.SetFocus()
@@ -180,6 +191,7 @@ class ImportCenterActions:
         if self.busy or self.frame.working:
             self.report('An operation is already running. Wait or choose Cancel operation.')
             return
+        library, workspace, root = self.library, self.workspace, self.library.root
         self.busy = True
         token = token if token is not None else object()
         self._job_token = token
@@ -190,12 +202,17 @@ class ImportCenterActions:
         self.report(title + '…')
 
         def finish(value=None, error=None):
-            if self.closed or self._job_token is not token:
+            if self._job_token is not token or not self._native_alive():
                 return
             self.busy = False
             for control in self.mutable:
                 control.Enable()
             self.cancel.Disable()
+            if (getattr(self.frame, '_closing', False) or self.frame.library is not library
+                    or self.library is not library or self.workspace != workspace
+                    or library.root != root):
+                self.report('The library folder changed. Reopen Import Center.')
+                return
             if error is not None:
                 self.report(f'{title}: {error}')
             else:
@@ -204,7 +221,9 @@ class ImportCenterActions:
                     done(value)
                 except Exception as exc:
                     self.report(str(exc))
-            self._scan_controls()
+            if (self._native_alive() and not getattr(self.frame, '_closing', False)
+                    and self.frame.library is self.library):
+                self._scan_controls()
 
         try:
             self.frame.run_job(title, operation, lambda value: finish(value),
@@ -463,7 +482,7 @@ class ImportCenterActions:
                     batch_progress(reporter, batch)
                 import wx
                 def apply():
-                    if (not self.closed and self.busy and self.frame.library is self.library
+                    if (self._native_alive() and self.busy and self.frame.library is self.library
                             and getattr(self, '_job_token', None) is token
                             and batch.get('batch_id') == batch_id):
                         self._display(batch)
@@ -528,6 +547,9 @@ class ImportCenterActions:
 
     def cancel_operation(self, event=None):
         if self.busy:
+            cancellation = getattr(self, '_historical_cancel', None)
+            if cancellation is not None:
+                cancellation.set()
             self.frame.cancel_event.set()
             if getattr(self, 'planning', False) and getattr(self, '_paged_planning', False):
                 self.report('Stopping the folder check. Durably saved pages and queued files remain. '
@@ -544,7 +566,7 @@ class ImportCenterActions:
             self.report('Choose Cancel operation or wait before closing. '
                         'Existing saved plans and completed imports are kept.')
             return
-        self.closed = True
+        self._withdraw()
         import wx
         self.EndModal(wx.ID_CANCEL)
 
@@ -559,6 +581,8 @@ def show_import_center(frame, workspace):
         def __init__(self):
             super().__init__(frame, title='Import Center', size=(920, 760),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self._native_id = self.GetId()
+            self._destroy_requested = self._destroy_observed = False
             self.frame, self.library, self.workspace = frame, frame.library, workspace
             self.busy = self.closed = False
             self.batch, self.summaries = None, ()
@@ -662,6 +686,16 @@ def show_import_center(frame, workspace):
             self.mutable.append(import_large)
             layout.Add(large, 0, wx.EXPAND | wx.ALL, 8)
             layout.Add(import_large, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            from .historical_imports import review_archived_imports, run_prepared_request
+            historical = wx.BoxSizer(wx.HORIZONTAL)
+            for label, handler in (('Review archived &imports...', review_archived_imports),
+                                   ('Run prepared re&quest', run_prepared_request)):
+                control = wx.Button(self.body, label=label)
+                control.SetName(label.replace('&', ''))
+                control.Bind(wx.EVT_BUTTON, lambda event, action=handler: action(self, event))
+                self.mutable.append(control)
+                historical.Add(control, 0, wx.RIGHT, 8)
+            layout.Add(historical, 0, wx.ALL, 8)
             layout.Add(wx.StaticText(self.body, label='Saved import batches'), 0, wx.LEFT | wx.RIGHT, 8)
             self.batches = wx.ListBox(self.body, size=(-1, 65))
             self.batches.SetName('Saved import batches')
@@ -707,8 +741,24 @@ def show_import_center(frame, workspace):
             self.Layout()
             self.body.SetupScrolling(scroll_x=False, rate_y=12, scrollToTop=False)
             self.Bind(wx.EVT_CLOSE, self.close)
+            self.Bind(wx.EVT_WINDOW_DESTROY, self._native_destroyed)
             self.refresh()
             self.batches.SetFocus() if self.summaries else self.collection.SetFocus()
+
+        def _native_destroyed(self, event):
+            if event.GetId() == self._native_id:
+                self._destroy_observed = True
+                self._withdraw()
+            event.Skip()
+
+        def Destroy(self):
+            self._withdraw()
+            if self._destroy_requested or self._destroy_observed:
+                return False
+            self._destroy_requested = True
+            if self and not self.IsBeingDeleted():
+                return super().Destroy()
+            return False
 
     dialog = ImportCenter()
     try:

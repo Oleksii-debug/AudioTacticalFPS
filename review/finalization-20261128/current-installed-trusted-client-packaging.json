@@ -1,0 +1,96 @@
+{
+  "schema": "carr-installed-trusted-client-closure/1",
+  "status": "SOURCE_READY_FOR_INDEPENDENT_REVIEW",
+  "base_profiles": {
+    "core": 19,
+    "semantic": 55
+  },
+  "result_profiles": {
+    "core_pip": 22,
+    "semantic_pip": 57,
+    "core_sbom": 23,
+    "semantic_sbom": 58,
+    "semantic_optional_spelling_sbom": 59
+  },
+  "existing_review_blob": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
+  "existing_trusted_lock": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+  "preserved_pyproject": "cd5c1a3edba5da00ca5da8c0d353366be23cca1c",
+  "decisions": [
+    "Use already-declared trusted-client feature in installed profile roots. Preserve generic desktop dependency semantics.",
+    "Every previous lock byte is unchanged; core adds three reviewed universal wheels and semantic adds two.",
+    "Preserve prior components except enrich existing semantic urllib3 with the already-reviewed digest and licenses.",
+    "Immutable managed-update A remains17; currentB becomes22. Real installed GUI gate required; metadata is not runtime qualification."
+  ],
+  "primary_dependency_sources": [
+    "https://github.com/theupdateframework/python-tuf/blob/v7.0.1/pyproject.toml",
+    "https://github.com/secure-systems-lab/securesystemslib/blob/v1.6.0/pyproject.toml"
+  ],
+  "changes": [
+    {
+      "path": "carr-library/packaging/windows-roots.in",
+      "preimage": "4335fe016ddace57426a1dd363ace3b6c976abe0",
+      "reason": "Seal the existing trusted-client feature in both installed profiles",
+      "sha": "18d45e078ee2e844dde441094684b740459f7088"
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "preimage": "c37ac0b44cc312357103b515ae7ed794d0456e82",
+      "reason": "Reuse exact reviewed universal wheels; preserve all original lock bytes",
+      "sha": "fc22b1db663986716fa52973ec49c753e949e014"
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "preimage": "5f654a0a60a2f2d5dc681437f7d409ef8deacf4a",
+      "reason": "Exact wheel/license closure and dependencies, current vendor identity retained",
+      "sha": "c280297f95395f8734e6f4f83f3f3c5c2b34f517"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-roots.in",
+      "preimage": "2337475f04779ef026792ca43f3d605ec4987455",
+      "reason": "Seal the existing trusted-client feature in both installed profiles",
+      "sha": "3eb1e6a9ed3f188ac56ce2ac18aa4d1c753eb379"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "preimage": "8b613f3cfd6a26dc3fcdaede4e8299bcd4a67d9a",
+      "reason": "Reuse exact reviewed universal wheels; preserve all original lock bytes",
+      "sha": "de52b2b8705d2dc1d8188e5a30708636a93f7ed0"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "preimage": "3de6579d685ce6632b1a1a43d8f63c89e4d16f85",
+      "reason": "Exact wheel/license closure and dependencies, current vendor identity retained",
+      "sha": "3a2852bde2c5af55fff6845f3a68a2a2bb136956"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "preimage": "c9c43a40a02521d706c7434383282a8fb9f115ea",
+      "reason": "Require exact reviewed closure in real roots/locks/SBOM graph",
+      "sha": "e6cdfcf18b9a503846f799f9321e7b6e4fbbaa23"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_component.py",
+      "preimage": "e06326e6ab6419a17372a0e48e548ba3c1783298",
+      "reason": "Update exact inventory to core22/semantic57",
+      "sha": "343a4f13672b3b13c5926fbbc406d596f980ef61"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "preimage": "d6316be7417771c6a85811f703b87eebaa06a090",
+      "reason": "Runtime57 plus vendor1 plus optional spelling1, existing case assertions unchanged",
+      "sha": "dd5b65907e8fe05f726f83f2c7ac7763cb0346d7"
+    },
+    {
+      "path": ".github/workflows/carr-publication.yml",
+      "preimage": "9664fc3796fc9b03a7c9885e761ce6f9687895ae",
+      "reason": "Same publication proof with actual57 pins",
+      "sha": "7c8bc826773ed03372dfa6dca3ddad2c27036912"
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "preimage": "8b00efac4c9f1529fa95760f17856baaa6a3d48d",
+      "reason": "ImmutableA17 preserved, currentB22",
+      "sha": "9fc1e82240368976188c7802312b878881b131f4"
+    }
+  ]
+}

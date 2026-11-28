@@ -33,6 +33,7 @@ def center(tmp_path):
     for number in range(5):
         (selected / f'{number}.txt').write_text(f'Original source {number}.', encoding='utf-8')
     view = ImportCenterActions()
+    view.IsBeingDeleted = lambda: False
     view.library, view.workspace, view.selected_root = app, workspace, selected
     view.closed = view.busy = False
     view.batch, view.summaries = None, ()

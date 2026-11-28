@@ -1,0 +1,62 @@
+{
+  "schema": "carr-current-metadata-native-failure/1",
+  "status": "FAILURE",
+  "head": "e09f2d6fecd43c45accc657d029458c808cb890b",
+  "tree": "738d3de83dd9f4d53a5199e9d5370f969bbbf94f",
+  "run": 46163353021,
+  "job": 141035364115,
+  "raw_log": "5191ce1e92ad29ba6302f93d88b732708997b9c3",
+  "raw_characters": 72545,
+  "probe": "b9967bc5586839438e3631f922917e65a97bc475",
+  "workflow": "8b17e8fc1dce29fe9987522c53d31c64d52e6800",
+  "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_media_metadata_smoke.py\", line 709, in <module>\n    raise SystemExit(main())\n                     ^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_media_metadata_smoke.py\", line 56, in main\n    return _native()\n           ^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_media_metadata_smoke.py\", line 270, in _native\n    selected_ffmpeg = Path(ffmpeg.resolve_ffmpeg()).resolve(strict=True)\n                           ^^^^^^^^^^^^^^^^^^^^^\nAttributeError: module 'carr_library.audio.ffmpeg' has no attribute 'resolve_ffmpeg'",
+  "completed_helper_checks": [
+    "PASS: actual nested-modal failure returns child before parent",
+    "PASS: actual failed modal owners receive one native destruction each",
+    "PASS: the authored root retains its actual ordinary directory identity"
+  ],
+  "native_business_criteria": "NOT_REACHED",
+  "proofs": [
+    {
+      "status": "PASS",
+      "proof": "native-media-metadata",
+      "phase": "before",
+      "head": "e09f2d6fecd43c45accc657d029458c808cb890b",
+      "package_python_files": 407,
+      "package_entries": 479,
+      "selected_files": 23,
+      "source_files": 1163,
+      "dist_info_files": 20,
+      "inventory_sha256": "d966946a7a9e1f49d9e1b4d728dffd92180c85b94c7d2461a37929af04919ac8"
+    },
+    {
+      "status": "PASS",
+      "proof": "native-media-metadata",
+      "phase": "after",
+      "head": "e09f2d6fecd43c45accc657d029458c808cb890b",
+      "package_python_files": 407,
+      "package_entries": 479,
+      "selected_files": 23,
+      "source_files": 1163,
+      "dist_info_files": 20,
+      "inventory_sha256": "d966946a7a9e1f49d9e1b4d728dffd92180c85b94c7d2461a37929af04919ac8"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15273252433,
+      "name": "canonical-media-metadata-native-native-e09f2d6fecd43c45accc657d029458c808cb890b",
+      "size_in_bytes": 174571,
+      "digest": "sha256:47ff3aaa870ee127199a7782c89d94b486b1c52515ebc8fb3ccfc33e1d6ad779",
+      "expired": false
+    }
+  ],
+  "corrected_source": {
+    "head": "506117cdd8ad7d8b307ce7f30efc52db0066431e",
+    "probe": "1a8cd1173a83401899f8fc1669a0ef5b87be10a1",
+    "common_test": "81ae9c633154a8d437340908914bdffb54ccff6e",
+    "publication": "9d558fd62e583d157544ae716d3cc63946058de9",
+    "runtime": "PENDING"
+  },
+  "boundary": "The old native failure is now observed, not inferred. Product and installed identities remained unchanged; no metadata export, native scenario or corrected-head PASS is claimed."
+}

@@ -159,6 +159,36 @@ identity, selected extraction or native executable checks. Inventory-only
 evidence is 637fdd1abb89528eefe8668bcca52fd6c739ff66; the original failure record
 is aaabc1c73493a4e26efc0af2349fdb205d425266.
 
+### 2026-11-28 metadata fixture correction
+
+The Linux job of the e09f metadata common run completed with 286 passing cases
+and two collection errors in each of its source and installed contexts. Both
+metadata suites stopped at the same fixture import of resolve_ffmpeg from
+`audio.ffmpeg`; the actual current function belongs to `audio.runtime`.
+The 286 passing cases include 23 pure stream-hash cases. All four identity proofs
+passed (407 Python files, 479 package entries and 23 selected paths), but the
+uncollected metadata export/UI cases have no runtime verdict from this job.
+The complete failure is retained as evidence
+89cb32e9748ea8725f18363d2ec5330cf15a6253.
+
+The two one-line fixture corrections are published at
+506117cdd8ad7d8b307ce7f30efc52db0066431e, with unchanged product and workflow
+bytes. [Common run 46169542500](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46169542500)
+and [native run 46169545573](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46169545573)
+are admitted and pending at this checkpoint. The predecessor's Windows common
+job remains queued. Its native job subsequently failed at the same resolver
+namespace error on line 270, after the real nested-modal negative controls but
+before any metadata business scenario. Both native identity proofs passed.
+Evidence ac39715012dfc4e2dc8e7f3507831a80bdec5465 preserves that actual failure;
+it is the exact call already corrected in the successor. No corrected native or
+metadata export PASS is claimed.
+
+The same completed Linux job did execute the exact corrected pinned FFmpeg
+prerequisite successfully: 73 archive members, 559,089,710 declared bytes,
+400 actual PCM frames and the independent FFprobe check. That result qualifies
+the selected prerequisite only; it does not qualify the interrupted metadata
+suites or the separately queued audio component.
+
 ## Remaining evidence and implementation boundaries
 
 The maintained final workflows must test the exact composed commit, installed

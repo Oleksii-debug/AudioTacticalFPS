@@ -590,6 +590,13 @@ class LibraryApp:
                                      result=request.get('result')))
             return tuple(rows)
 
+    def historical_imports(self, workspace):
+        """Capture a review owner for inert historical requests; never start one."""
+        from .ingest.historical_adoption import HistoricalImports
+        with self.read(workspace):
+            pass
+        return HistoricalImports(self, workspace)
+
     def plan_import_batch(self, workspace, paths, *, collections=(), recursive=True,
                           config=None, cancelled=lambda: False):
         """Inspect selected files and persist a resumable private import queue."""

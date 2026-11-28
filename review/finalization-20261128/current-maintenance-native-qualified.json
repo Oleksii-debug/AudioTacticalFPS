@@ -1,0 +1,172 @@
+{
+  "schema": "carr-canonical-maintenance-native-evidence/1",
+  "status": "SUCCESS",
+  "head": "525ea8208c21084a19c909361824e42a67e3f632",
+  "run_id": 46161473409,
+  "job_id": 141029533318,
+  "raw_blob": "412dbd29e97448edaa8fa139a73ba929822bf8e5",
+  "raw_characters": 205461,
+  "actual_result": {
+    "activation_entry_scope": "EXTERNAL_OPERATOR_HOST",
+    "actual_backup_restore": "PASS",
+    "actual_inno": "PASS",
+    "actual_windows_registration": "PASS",
+    "actual_windows_vault": "PASS",
+    "authenticode": "NOT_CLAIMED",
+    "configuration_digest_refusal": "PASS",
+    "external_host_identity": "PASS",
+    "external_host_proofs": [
+      {
+        "host_sha256": "9e1633fa3a24efb5533f45b4a5484dbe19c236c6102cf93c0298fc9b64d212b4",
+        "package_files": 444,
+        "schema": "carr-maintenance-host-proof/1",
+        "source_and_installed_unchanged": true
+      },
+      {
+        "host_sha256": "9e1633fa3a24efb5533f45b4a5484dbe19c236c6102cf93c0298fc9b64d212b4",
+        "package_files": 444,
+        "schema": "carr-maintenance-host-proof/1",
+        "source_and_installed_unchanged": true
+      },
+      {
+        "host_sha256": "9e1633fa3a24efb5533f45b4a5484dbe19c236c6102cf93c0298fc9b64d212b4",
+        "package_files": 444,
+        "schema": "carr-maintenance-host-proof/1",
+        "source_and_installed_unchanged": true
+      }
+    ],
+    "external_maintenance_cli": "PASS",
+    "full_wrapper_rollback": "PASS",
+    "host_package": "D:\\a\\_temp\\carr-managed-upgrade-private\\host\\Lib\\site-packages\\carr_library\\__init__.py",
+    "live_app_exclusion": "PASS",
+    "normal_installed_activation_ui": "NOT_EXPOSED",
+    "nvda": "NOT_RUN",
+    "package_digest_refusal": "PASS",
+    "production_publisher": "NOT_CONFIGURED",
+    "public_recovery": "PASS",
+    "repair": "PASS",
+    "schema": 1,
+    "setup_a_sha256": "0efafcb9e8646aecfc3cc26ca26811985c703b6498d662f776d9dfb3656bca36",
+    "setup_b_sha256": "5f86cb2dc188a8af913e3ecb77655c704c70e1e9712a777d4c380b34cf786946",
+    "source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+    "source_b": "525ea8208c21084a19c909361824e42a67e3f632",
+    "status": "PASS",
+    "target_sha256": "187fca8d91455159868a84f433dab338f621312f6d0757b55b2f2e4ac78d3340",
+    "uninstall": "PASS",
+    "update": "PASS",
+    "user_source_preserved": "PASS"
+  },
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 1
+    },
+    {
+      "name": "Check out exact B source",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 2
+    },
+    {
+      "name": "Check out immutable reviewed A source",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 3
+    },
+    {
+      "name": "Set up native x64 build host",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 4
+    },
+    {
+      "name": "Pin the host profile and record both actual source identities",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 5
+    },
+    {
+      "name": "Require source recovery, authority and publication regressions without skips",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 6
+    },
+    {
+      "name": "Acquire the existing pinned compilers and original Python/native runtime",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 7
+    },
+    {
+      "name": "Build two exact source wheels, core bundles and actual standard setups",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 8
+    },
+    {
+      "name": "Require the installed public maintenance entry and native owner contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9
+    },
+    {
+      "name": "Require real A-to-B through the external entry, full rollback, Repair and Uninstall",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 10
+    },
+    {
+      "name": "Preserve text evidence only",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 11
+    },
+    {
+      "name": "Post Set up native x64 build host",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 20
+    },
+    {
+      "name": "Post Check out immutable reviewed A source",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 21
+    },
+    {
+      "name": "Post Check out exact B source",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 22
+    },
+    {
+      "name": "Complete job",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 23
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15273125074,
+      "name": "canonical-maintenance-native-525ea8208c21084a19c909361824e42a67e3f632-1",
+      "size_in_bytes": 94947,
+      "digest": "sha256:6a1e612d91085feac87c8c87c8bbd3f07e0764d4091a3478a80a8d18c8f6b345",
+      "workflow_run": {
+        "id": 46161473409,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "carr/canonical-maintenance-review-20261128",
+        "head_sha": "525ea8208c21084a19c909361824e42a67e3f632"
+      }
+    }
+  ],
+  "common_evidence": "75db6aa9ff4c6b9180cbd42e01c9a1cd9b132a3c",
+  "qualification": "Real immutable A17 to current B18 standard installation via current external public maintenance, actual rollback/recovery/backup/restore/Repair/Uninstall. All three full host identity proofs agree.",
+  "limits": [
+    "Normal installed GUI activation remains a separately authored and unexecuted gate.",
+    "No production publisher, Authenticode, NVDA or final-composition acceptance."
+  ]
+}

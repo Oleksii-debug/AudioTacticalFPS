@@ -200,8 +200,9 @@ def test_checkpoint_failure_preserves_actual_completed_source_without_pass(scale
 
 def test_actual_insufficient_disk_preflight_remains_not_run(scale, tmp_path):
     target = tmp_path / "unavailable"
-    # This exceeds the actual current volume's free space without allocating it.
-    reserve = shutil.disk_usage(tmp_path).free + 1
+    # Exceed this actual volume's total capacity, even if other files disappear
+    # between this observation and the generator's independent free-space check.
+    reserve = shutil.disk_usage(tmp_path).total + 1
     result = scale.generate_fixture(target, scale.CorpusSpec(1, 1, 256),
         search_spool_budget_bytes=0, free_reserve_bytes=reserve, memory_headroom_bytes=1)
     assert result["status"] == "NOT_RUN" and result["library_benchmark"] == "NOT_RUN"
