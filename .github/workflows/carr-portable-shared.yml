@@ -240,7 +240,6 @@ jobs:
           python scripts/ci_check.py --jobs 3 \
             tests/test_transcription_receipt.py \
             tests/test_transcription_service.py \
-            tests/test_transcription_cli.py \
             tests/test_supplied_transcription_cli.py \
             tests/test_transcription_job_binding.py \
             tests/test_transcription_exports.py \
@@ -378,7 +377,11 @@ jobs:
             tests/test_open_existing_library.py \
             tests/assistant/test_workflow_templates.py \
             tests/assistant/test_workflow_template_handlers.py \
-            tests/assistant/test_transcription_tool.py \
+            tests/assistant/test_transcription_tools.py \
+            tests/assistant/test_transcription_recovery.py \
+            tests/assistant/test_transcription_preallocation.py \
+            tests/assistant/test_transcription_boundaries.py \
+            tests/assistant/test_transcription_cli.py \
             tests/audio/test_book_cli.py tests/audio/test_managed_playback_queue.py tests/ui/test_managed_playback_queue.py tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py \
             tests/ui/test_measured_book_dialog.py \
             tests/ingest/test_large_source_profiles.py \
