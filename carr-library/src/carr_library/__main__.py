@@ -98,6 +98,9 @@ def main(argv=None, *, trust_controller=None):
     if arguments and arguments[0] == 'sync':
         from .sync.cli import main as sync_main
         return sync_main(arguments[1:])
+    if arguments and arguments[0] == 'voice-profiles':
+        from .voice_profiles_cli import main as voice_profiles_main
+        return voice_profiles_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))
     if arguments and arguments[0] == 'operations':
         from .operations_cli import main as operations_main
         return operations_main(arguments[1:])
