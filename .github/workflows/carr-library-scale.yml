@@ -97,6 +97,8 @@ jobs:
               "ingest/retained_assets.py",
               "ingest/scan_pages.py",
               "ingest/snapshot_guard.py",
+              "ingest/group_policy.py",
+              "ingest/group_publication.py",
               "ingest/source_profiles.py",
               "ingest/streamed_ingest.py",
               "ingest/streamed_text.py",
@@ -473,6 +475,8 @@ jobs:
               "ingest/retained_assets.py",
               "ingest/scan_pages.py",
               "ingest/snapshot_guard.py",
+              "ingest/group_policy.py",
+              "ingest/group_publication.py",
               "ingest/source_profiles.py",
               "ingest/streamed_ingest.py",
               "ingest/streamed_text.py",
@@ -681,7 +685,7 @@ jobs:
           FIXTURE = Path(os.environ["CARR_SCALE_DIR"]).resolve()
           EXPECTED_BOOKS = int(os.environ["CARR_SCALE_BOOKS"]) or 1
           EXPECTED_SEGMENTS = EXPECTED_BOOKS * int(os.environ["CARR_SCALE_SEGMENTS"])
-          MODULES = ["carr_library.application","carr_library.audio.capture_process","carr_library.audio.capture_types","carr_library.audio.cleanup","carr_library.audio.jobs","carr_library.backup_capacity","carr_library.backup_files","carr_library.backup_historical","carr_library.backup_legacy_state","carr_library.catalog.intake","carr_library.citations.streamed_text_attestation","carr_library.ingest.batch_scan","carr_library.ingest.batches","carr_library.ingest.catalog_asset_copy","carr_library.ingest.pipeline","carr_library.ingest.publication_identity","carr_library.ingest.restore","carr_library.ingest.retained_assets","carr_library.ingest.scan_pages","carr_library.ingest.snapshot_guard","carr_library.ingest.source_profiles","carr_library.ingest.streamed_ingest","carr_library.ingest.streamed_text","carr_library.ingest.worker","carr_library.ingest.writer_guard","carr_library.library_backup","carr_library.operations._state","carr_library.operations.admission","carr_library.operations.broker","carr_library.operations.models","carr_library.pending_backup","carr_library.search.federated","carr_library.search.federated_pages","carr_library.search.literal","carr_library.search.originals","carr_library.search.pagination","carr_library.search.ranked_scope","carr_library.search.ranking","carr_library.search.thematic","carr_library.storage.revisions"]
+          MODULES = ["carr_library.application","carr_library.audio.capture_process","carr_library.audio.capture_types","carr_library.audio.cleanup","carr_library.audio.jobs","carr_library.backup_capacity","carr_library.backup_files","carr_library.backup_historical","carr_library.backup_legacy_state","carr_library.catalog.intake","carr_library.citations.streamed_text_attestation","carr_library.ingest.batch_scan","carr_library.ingest.batches","carr_library.ingest.catalog_asset_copy","carr_library.ingest.pipeline","carr_library.ingest.publication_identity","carr_library.ingest.restore","carr_library.ingest.retained_assets","carr_library.ingest.scan_pages","carr_library.ingest.snapshot_guard","carr_library.ingest.group_policy","carr_library.ingest.group_publication","carr_library.ingest.source_profiles","carr_library.ingest.streamed_ingest","carr_library.ingest.streamed_text","carr_library.ingest.worker","carr_library.ingest.writer_guard","carr_library.library_backup","carr_library.operations._state","carr_library.operations.admission","carr_library.operations.broker","carr_library.operations.models","carr_library.pending_backup","carr_library.search.federated","carr_library.search.federated_pages","carr_library.search.literal","carr_library.search.originals","carr_library.search.pagination","carr_library.search.ranked_scope","carr_library.search.ranking","carr_library.search.thematic","carr_library.storage.revisions"]
           SCRIPTS = ("benchmark_library_scale.py", "benchmark_library_catalog.py",
                      "benchmark_library_backup.py")
           BACKUP_REQUIRED = os.environ["CARR_SCALE_TIER"] in {"books-50000", "text-2g"}
@@ -880,7 +884,7 @@ jobs:
               benchmark = FIXTURE / "benchmark"
               if benchmark.is_dir():
                   paths += sorted(benchmark.glob("*.json"))
-                  for name in ("events", "worker-peaks"):
+                  for name in ("events", "worker-peaks", "worker-invocations"):
                       folder = benchmark / name
                       if folder.is_dir():
                           paths += sorted(folder.glob("*.json"))
@@ -974,6 +978,13 @@ jobs:
                   assert item["source_books"] == EXPECTED_BOOKS and item["source_segments"] == EXPECTED_SEGMENTS
                   assert item["separate_process"] is True and item["implementation_unchanged"] is True
                   assert item["worker_peaks"]["measured_worker_exits"] > 0
+                  linked = item["worker_publications"]
+                  assert linked["status"] == "VERIFIED_ACTUAL_MEMBERSHIP"
+                  assert linked["all_completed_requests_bound"] is True
+                  assert linked["completed_requests_with_actual_worker_peak"] == EXPECTED_BOOKS
+                  assert linked["canonical_receipts_verified"] == EXPECTED_BOOKS
+                  assert linked["measured_native_peaks"] == item["worker_peaks"]["measured_worker_exits"]
+                  assert linked["actual_native_invocations"] >= linked["measured_native_peaks"] > 0
               backup_result = None
               if BACKUP_REQUIRED:
                   backup_result = read(FIXTURE / "benchmark" / "backup-restore.json")
@@ -1022,6 +1033,26 @@ jobs:
               assert measured["source_page_budget"] == 100
               assert measured["search_disk_allowance_bytes"] == int(os.environ["CARR_SCALE_SPOOL_MIB"]) * 1024**2
               assert saved_profile["source_profile"] == admitted_profile["source_profile"]
+              from carr_library.ingest.group_policy import AtomicImportGroup
+              grouped = int(os.environ["CARR_SCALE_BOOKS"]) > 0
+              expected_group = AtomicImportGroup().to_dict() if grouped else None
+              assert saved_profile["atomic_group"] == admitted_profile["atomic_group"] == expected_group
+              for name in ("catalog", "search"):
+                  linked = result[name]["worker_publications"]
+                  assert linked["selected_atomic_group"] == expected_group
+                  if grouped:
+                      assert linked["ordinary_invocations"] == 0
+                      assert linked["atomic_group_invocations"] == linked["actual_native_invocations"]
+                      assert 1 < linked["maximum_members_per_invocation"] <= 1000
+                  else:
+                      assert linked["atomic_group_invocations"] == 0
+                      assert linked["ordinary_invocations"] >= EXPECTED_BOOKS
+              if grouped:
+                  crash_workers = result["crash"]["workers"]
+                  assert len(crash_workers) == 1
+                  assert crash_workers[0]["action"] == "import_group"
+                  assert crash_workers[0]["atomic_group"]["maximum_requests"] == 1
+                  assert len(crash_workers[0]["requests"]) == crash_workers[0]["actual_completed_reply"] == 1
               assert saved_profile["worker_seconds"] == 600
               assert saved_profile["resource_limits"]["memory_bytes"] == 3 * 1024**3
               assert measured["semantic_model"] == "NOT_RUN"
@@ -1073,10 +1104,14 @@ jobs:
         timeout-minutes: 15
         run: |
           scale_search_memory_args=()
+          scale_import_group_args=()
+          if [ "$CARR_SCALE_BOOKS" != "0" ]; then
+            scale_import_group_args=(--atomic-groups)
+          fi
           if [ "$CARR_SCALE_BYTES" != "0" ]; then
             scale_search_memory_args=(--search-memory-mib 1024)
           fi
-          python -I -B -X utf8 scripts/benchmark_library_catalog.py init "$CARR_SCALE_DIR" --memory-mib 3072 --search-disk-mib "$CARR_SCALE_SPOOL_MIB" --reserve-mib 1024 --page-files 1000 --slice-items 1000 --slice-seconds 600 --foreign-libraries 21 "${scale_search_memory_args[@]}" > ci-library-corpus/initialize.jsonl
+          python -I -B -X utf8 scripts/benchmark_library_catalog.py init "$CARR_SCALE_DIR" --memory-mib 3072 --search-disk-mib "$CARR_SCALE_SPOOL_MIB" --reserve-mib 1024 --page-files 1000 --slice-items 1000 --slice-seconds 600 --foreign-libraries 21 "${scale_search_memory_args[@]}" "${scale_import_group_args[@]}" > ci-library-corpus/initialize.jsonl
       - name: Interrupt the actual coordinator after one committed and quiescent publication
         id: interruption
         timeout-minutes: 35

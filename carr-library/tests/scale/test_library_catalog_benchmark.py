@@ -466,3 +466,204 @@ def test_actual_complete_rank_pages_use_current_opaque_cursors_and_all_results(a
                               (state["workspace"],)).fetchone()[0] == 205
     finally:
         assert app.close_search()
+
+
+def test_explicit_group_pauses_after_real_atomic_ack_and_binds_every_native_member(adapter, tmp_path):
+    from carr_library.ingest.group_policy import AtomicImportGroup
+
+    directory, generation = generated(adapter, tmp_path, books=4, segments=2)
+    policy = AtomicImportGroup(maximum_requests=2)
+    state = adapter.initialize(directory, page_files=4, slice_items=2, slice_seconds=60,
+        memory_bytes=3*adapter.GIB, search_disk_bytes=32*adapter.MIB,
+        reserve_bytes=0, foreign_libraries=1, atomic_group=policy)
+    app = LibraryApp(directory / "library")
+    try:
+        planned = app.import_batch(state["workspace"], state["first_batch"])
+        identities = [(row["row_id"], row["request_id"], row["edition_id"]) for row in planned["rows"]]
+        original = adapter.fixture.verify_originals(directory, generation)
+        paused = adapter.run_import(directory, seconds=180, stop_after_slices=1)
+        assert paused["status"] == "PAUSED_BETWEEN_REAL_SLICES"
+        saved = app.import_batch(state["workspace"], state["first_batch"])
+        assert saved["counts"]["complete"] == saved["counts"]["queued"] == 2
+        assert [(row["row_id"], row["request_id"], row["edition_id"]) for row in saved["rows"]] == identities
+        with app.read(state["workspace"]) as db:
+            assert db.execute("SELECT count(*) FROM active_page WHERE workspace=?",
+                              (state["workspace"],)).fetchone()[0] == 4
+        assert adapter.run_import(directory, seconds=180)["status"] == "IMPORT_COMPLETE"
+        catalog = adapter.verify_catalog(directory, seconds=180)
+        evidence = catalog["worker_publications"]
+        assert evidence["status"] == "VERIFIED_ACTUAL_MEMBERSHIP"
+        assert evidence["actual_native_invocations"] == evidence["atomic_group_invocations"] == 2
+        assert evidence["ordinary_invocations"] == evidence["prior_attempts_not_terminal"] == 0
+        assert evidence["completed_requests_with_actual_worker_peak"] == evidence["observed_member_attempts"] == 4
+        assert evidence["minimum_members_per_invocation"] == evidence["maximum_members_per_invocation"] == 2
+        assert evidence["actual_complete_group_reply_members"] == evidence["canonical_receipts_verified"] == 4
+        assert evidence["measured_native_peaks"] == catalog["worker_peaks"]["measured_worker_exits"] == 2
+        reports = [read_json(path, maximum=adapter.MAX_EVENT_BYTES)
+                   for path in (directory / "benchmark" / "worker-invocations").glob("*.json")]
+        assert {member["request_id"] for report in reports for member in report["requests"]} == {
+            row["request_id"] for row in planned["rows"]}
+        assert all(member["launch_asset_sha256"] is None and member["launch_job"] is None
+                   for report in reports for member in report["requests"])
+        assert all(report["returncode"] == 0 and report["pid"] != os.getpid()
+                   and report["peak_bytes"] > 0 and len(report["requests"]) == 2 for report in reports)
+        admitted = state["admission"]["atomic_group"]
+        assert admitted["policy"] == policy.to_dict() == state["atomic_group"]
+        assert admitted["selected_catalog_allowance_bytes"] == max(
+            admitted["complete_catalog_estimate_bytes"], 64*adapter.MIB)
+        assert admitted["primary_disk_allowance_bytes"] == state["admission"]["worker_request"]["disk_bytes"]
+        assert state["resource_limits"]["memory_bytes"] == 3*adapter.GIB
+        assert state["admission"]["worker_request"]["additional_disks"][0][1] == 512*adapter.MIB
+        current_needed = (app.database.stat().st_size
+            + 10*sum(row["manifest"]["size"] for row in planned["rows"][:2])
+            + 2*policy.maximum_checkpoint_bytes + 128*adapter.MIB + 512*adapter.MIB)
+        assert state["resource_limits"]["disk_bytes"] >= current_needed
+        measured = adapter.search_catalog(directory, seconds=180, query_seconds=60, query_samples=2)
+        assert measured["worker_publications"] == evidence
+        assert measured["source_books"] == 4 and measured["source_segments"] == 8
+        assert measured["complete_scope_ranking"][1]["updated_index_rows"] == 0
+        assert all(row["traversed_results"] == row["total_results"] == 8
+                   for row in measured["complete_scope_ranking"])
+        assert measured["federated_cleanup_confirmed"]
+        assert adapter.fixture.verify_originals(directory, generation) == original
+    finally:
+        assert app.close_search()
+
+
+def test_explicit_group_actual_exit73_keeps_one_commit_then_resumes_same_members(adapter, tmp_path):
+    from carr_library.ingest.group_policy import AtomicImportGroup
+
+    directory, generation = generated(adapter, tmp_path, books=3, segments=2)
+    initialized = invoke(directory, "init", "--atomic-groups", "--page-files", "3",
+        "--slice-items", "3", "--slice-seconds", "60", "--foreign-libraries", "1",
+        "--memory-mib", "3072", "--search-disk-mib", "32", "--reserve-mib", "0")
+    assert initialized.returncode == 0, (initialized.stdout, initialized.stderr)
+    state = read_json(directory / "benchmark" / "state.json")
+    assert state["atomic_group"] == AtomicImportGroup().to_dict()
+    app = LibraryApp(directory / "library")
+    try:
+        planned = app.import_batch(state["workspace"], state["first_batch"])
+        ids = [(row["row_id"], row["request_id"], row["edition_id"]) for row in planned["rows"]]
+        crashed = invoke(directory, "import", "--seconds", "120", "--crash-after-first-commit")
+        assert crashed.returncode == 73, (crashed.returncode, crashed.stdout, crashed.stderr)
+        marker = read_json(directory / "benchmark" / "authored-crash.json")
+        assert marker["committed"] == 1 and marker["pid"] != os.getpid()
+        assert marker["boundary"] == "durable batch save after actual owned worker return"
+        assert len(marker["workers"]) == 1
+        first = marker["workers"][0]
+        assert first["action"] == "import_group" and first["atomic_group"]["maximum_requests"] == 1
+        assert len(first["requests"]) == first["actual_completed_reply"] == 1
+        assert first["peak_bytes"] > 0 and first["returncode"] == 0
+        persisted = read_json(directory / "benchmark" / "worker-invocations" / first["measurement_file"],
+                              maximum=adapter.MAX_EVENT_BYTES)
+        assert persisted == first
+        saved = app.import_batch(state["workspace"], state["first_batch"])
+        assert saved["counts"]["complete"] == 1 and saved["counts"]["queued"] == 2
+        assert [(row["row_id"], row["request_id"], row["edition_id"]) for row in saved["rows"]] == ids
+        resumed = invoke(directory, "import", "--seconds", "120")
+        assert resumed.returncode == 0, (resumed.stdout, resumed.stderr)
+        verified = invoke(directory, "verify", "--seconds", "120")
+        assert verified.returncode == 0, (verified.stdout, verified.stderr)
+        report = read_json(directory / "benchmark" / "catalog-verification.json")
+        linked = report["worker_publications"]
+        assert report["separate_process"] is True
+        assert linked["completed_requests_with_actual_worker_peak"] == 3
+        assert linked["actual_native_invocations"] == linked["atomic_group_invocations"] == 2
+        assert linked["minimum_members_per_invocation"] == 1
+        assert linked["maximum_members_per_invocation"] == 2
+        assert linked["observed_member_attempts"] == linked["actual_complete_group_reply_members"] == 3
+        assert linked["prior_attempts_not_terminal"] == 0
+        with app.read(state["workspace"]) as db:
+            assert db.execute("SELECT count(*) FROM revision WHERE workspace=?",
+                              (state["workspace"],)).fetchone()[0] == 3
+            assert db.execute("SELECT count(*) FROM active_page WHERE workspace=?",
+                              (state["workspace"],)).fetchone()[0] == 6
+        assert adapter.fixture.verify_originals(directory, generation)["verified_sources"] == 3
+    finally:
+        assert app.close_search()
+
+
+def test_actual_group_evidence_cannot_swap_omit_or_duplicate_an_admitted_member(adapter, tmp_path):
+    from carr_library.ingest.group_policy import AtomicImportGroup
+
+    directory, generation = generated(adapter, tmp_path, books=2, segments=1)
+    state = adapter.initialize(directory, page_files=2, slice_items=2, slice_seconds=60,
+        memory_bytes=3*adapter.GIB, search_disk_bytes=32*adapter.MIB,
+        reserve_bytes=0, foreign_libraries=1, atomic_group=AtomicImportGroup(maximum_requests=2))
+    assert adapter.run_import(directory, seconds=180)["status"] == "IMPORT_COMPLETE"
+    clean = adapter.verify_catalog(directory, seconds=180)["worker_publications"]
+    paths = list((directory / "benchmark" / "worker-invocations").glob("*.json"))
+    assert len(paths) == 1
+    path, original = paths[0], paths[0].read_bytes()
+    app = LibraryApp(directory / "library")
+    try:
+        for change in ("fingerprint", "omission", "peak_identity", "duplicate"):
+            altered = json.loads(original)
+            if change == "fingerprint":
+                altered["requests"][0]["request_sha256"] = "0"*64
+            elif change == "omission":
+                altered["requests"].pop()
+            elif change == "peak_identity":
+                altered["pid"] += 1
+            else:
+                altered["requests"][1] = dict(altered["requests"][0])
+            path.write_text(json.dumps(altered), encoding="utf-8")
+            try:
+                with pytest.raises((ValueError, AssertionError)):
+                    adapter.worker_publications(directory, app, state, adapter.Deadline(60))
+            finally:
+                path.write_bytes(original)
+            assert adapter.worker_publications(directory, app, state, adapter.Deadline(60)) == clean
+        from carr_library.ingest import worker
+        member = json.loads(original)["requests"][0]
+        request_path = worker._path(app.root, member["request_id"])
+        request_bytes = request_path.read_bytes()
+        changed = json.loads(request_bytes)
+        changed["publication_candidate"]["sha256"] = "0"*64
+        request_path.write_text(json.dumps(changed), encoding="utf-8")
+        try:
+            with pytest.raises(AssertionError, match="canonical publication receipt"):
+                adapter.worker_publications(directory, app, state, adapter.Deadline(60))
+        finally:
+            request_path.write_bytes(request_bytes)
+        assert adapter.worker_publications(directory, app, state, adapter.Deadline(60)) == clean
+        assert adapter.verify_catalog(directory, seconds=180)["source_segments"] == 2
+        assert adapter.fixture.verify_originals(directory, generation)["verified_sources"] == 2
+    finally:
+        assert app.close_search()
+
+
+def test_group_source_allowance_is_refused_before_a_benchmark_profile_exists(adapter, tmp_path):
+    from carr_library.ingest.group_policy import AtomicImportGroup
+
+    directory, generation = generated(adapter, tmp_path, books=2, segments=2)
+    with pytest.raises(ValueError, match="exceeds its selected allowance"):
+        adapter.initialize(directory, reserve_bytes=0, foreign_libraries=1,
+            atomic_group=AtomicImportGroup(maximum_source_bytes=256))
+    assert not (directory / "benchmark").exists() and not (directory / "library").exists()
+    assert adapter.fixture.verify_originals(directory, generation)["verified_sources"] == 2
+
+
+def test_explicit_large_text_remains_an_ordinary_actual_worker(adapter, tmp_path):
+    from carr_library.ingest.group_policy import AtomicImportGroup
+
+    directory = tmp_path / "single-large-profile"
+    generation = adapter.fixture.generate_fixture(directory, adapter.fixture.LargeTextSpec(4096, 3),
+        search_spool_budget_bytes=4*adapter.MIB, free_reserve_bytes=0,
+        memory_headroom_bytes=128*adapter.MIB)
+    assert generation["status"] == "FIXTURE_GENERATED_NOT_BENCHMARKED"
+    with pytest.raises(ValueError, match="explicit corpus"):
+        adapter.initialize(directory, reserve_bytes=0, foreign_libraries=1,
+                           atomic_group=AtomicImportGroup())
+    assert not (directory / "benchmark").exists() and not (directory / "library").exists()
+    state = adapter.initialize(directory, page_files=1, slice_items=1, slice_seconds=60,
+        memory_bytes=3*adapter.GIB, search_disk_bytes=32*adapter.MIB,
+        reserve_bytes=0, foreign_libraries=1)
+    assert state["atomic_group"] is None and state["admission"]["atomic_group"] is None
+    assert adapter.run_import(directory, seconds=180)["status"] == "IMPORT_COMPLETE"
+    proof = adapter.verify_catalog(directory, seconds=180)
+    assert proof["source_books"] == 1 and proof["source_segments"] == 3
+    assert proof["worker_publications"]["ordinary_invocations"] == 1
+    assert proof["worker_publications"]["atomic_group_invocations"] == 0
+    assert proof["worker_publications"]["completed_requests_with_actual_worker_peak"] == 1
+    assert adapter.fixture.verify_originals(directory, generation)["verified_sources"] == 1
