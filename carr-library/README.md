@@ -49,6 +49,13 @@ and distribution evidence. See [managed queue](docs/MANAGED_PLAYBACK_QUEUE.md),
 for the current workflow and limits. The current source remains an integration
 candidate until its own required checks pass.
 
+Completed Studio audio also has an explicit **Inspect long silence** action on
+the Production page. Its bounded frame findings, scripted-pause context and
+create-only JSON report reuse the existing verified audio and publication
+owners; they do not rewrite the render or declare listening quality. See
+[the Studio review workflow and limits](docs/AUDIO_STUDIO_V3.md#explicit-long-silence-review-of-completed-audio).
+The new portable/native checks require their own exact-head results.
+
 ## Implemented workflows
 
 - Maintain an academic reference catalog for books, articles, theses, reports

@@ -78,7 +78,13 @@ def test_actual_owned_conversion_preserves_source_and_bounded_language_evidence(
         assert observation['model_sha256'] == language_detection.MODEL_SHA256
         assert observation['document']['language'] == 'en', observation
         candidates = [part for part in observation['regions'] if part['status'] == 'ocr_candidate']
-        assert candidates and all(part['selected_model'] == 'eng' for part in candidates)
+        diagnostic = {key: observation.get(key) for key in
+                      ('status', 'detail', 'document_selection', 'region_inventory_truncated')}
+        diagnostic['regions'] = [
+            {key: part.get(key) for key in ('status', 'selection', 'selected_model',
+                                          'mean_first_pass_ocr_confidence')}
+            for part in observation['regions']]
+        assert candidates and all(part['selected_model'] == 'eng' for part in candidates), diagnostic
         assert all(part['raw_text'].strip() and part['raw_tsv'] and part['blocks']
                    and part['crop_rgb_sha256'] for part in candidates)
         assert all(part['coordinate_frame'] == 'source_render_pixels_top_left' for part in candidates)

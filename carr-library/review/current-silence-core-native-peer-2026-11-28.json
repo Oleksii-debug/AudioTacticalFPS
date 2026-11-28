@@ -1,0 +1,83 @@
+{
+  "schema": "carr-source-peer-review/1",
+  "classification": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "audio_render",
+  "verdict": "CLEAR",
+  "candidate_tree": "feedb7caf5c1b90208142a49c4d8407eec9850b6",
+  "base_head": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "prior_core_review": {
+    "tree": "3b61620a8ce9e79a05a6186e0dbf884f4adb20c0",
+    "blob": "76805e12f8fc632de974d7061dd59315386b9fea"
+  },
+  "reviewed": [
+    {
+      "path": "carr-library/scripts/windows_studio_silence_smoke.py",
+      "blob": "35d8e22a61914ad4e1bf4fdc8d0d3243f35a0c21",
+      "bytes": 16088,
+      "sha256": "189d04e2c7cc1ea4f0febac4a19ba6a6100761fef778b53d4147a348addd2dfe"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "blob": "4b8838d8d7a4f2b4d52672569d67c6a5f38e4ac7",
+      "bytes": 33646,
+      "sha256": "a3217c81f84e9d74bddb33e5949da04ef184a6d952e0fc234127eb8b405b82a2"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "blob": "08ea9ccc667bf92e74bc107f1dd14b746fcb0a57",
+      "bytes": 79318,
+      "sha256": "e83e452fcbf2a7e3d6bed0158ec290536d19cc6c2cada2a030c098c36e9ccd01"
+    },
+    {
+      "path": "carr-library/tests/audio/test_silence_review.py",
+      "blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+      "bytes": 21062,
+      "sha256": "54b43e8b9b03181ff05c9c435a173f2f86981212c7f0f77c061de1d3ecdc8a72"
+    }
+  ],
+  "edge_inverse_checks": [
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "successor_hunks": 2,
+      "inverse_to_reviewed_0ab379_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "successor_hunks": 4,
+      "inverse_to_reviewed_0ab379_exact": true
+    }
+  ],
+  "tamper_fixture_inverse_to_ac78_exact": true,
+  "planned_tests": {
+    "audio_case_count": 50,
+    "audio_test_functions": 23,
+    "native_dynamic_checks": 26,
+    "native_check_callsites": 20,
+    "native_criteria_visits": 4,
+    "origins": 8,
+    "watchdog_seconds": 180
+  },
+  "source_findings": [
+    "Bounds reject oversized integers before math.isfinite; default measure_peak metrics and MIX_REVISION remain unchanged.",
+    "Strictly negative near-zero thresholds cannot admit -32768: the amplitude limit is capped at32767, while exact0 dBFS permits32768. The actual PCM regression distinguishes those outcomes.",
+    "The optional report writer uses a fresh non-swallowing source_guard and all four held path/fstat/change-time identities at its existing staging and commit cancellation checkpoints, under the same operation deadline, project lock and broker lease.",
+    "No new runtime, native owner, output/cache mutation or automatic acoustic-quality verdict is introduced."
+  ],
+  "test_findings": [
+    "Actual mono/stereo RIFF/RF64 PCM covers inclusive threshold, half-open EOF frames, fractional-duration ceiling, one-MiB block continuity, total/retained/omitted interval counts, malformed data, cancellation and raw PCM hashes.",
+    "The actual current renderer, broker, controller lock and approved export writer exercise refusal before hashes, waiting cancellation, deadline expiry, post-scan source revocation, stale displayed-review digest and no-clobber JSON publication.",
+    "All three tamper phase cases arm a non-swallowing source_guard. They distinguish actual source modification from Windows refusing a writer, verify the corresponding original bytes, require no report, and confirm released leases.",
+    "The actual temporary-report staging wrapper revokes the original source after bytes are written; the fresh guard prevents commit and proves stage removal."
+  ],
+  "native_findings": [
+    "Native probe uses the actual current renderer with an explicitly synthetic constant-PCM voice, then existing Studio controls/executor and the same-library shared broker.",
+    "It requires1800 rendered frames at8000Hz stereo, the exact[400,1400) interval and scripted-pause overlap, a readable read-only result, matching current source/master/report hashes and no re-synthesis or playback.",
+    "Four native criteria visits exercise Cancel, successful review, resource-wait cancellation and direct window destruction. The actual create-only JSON writer is used with only the native destination response controlled.",
+    "Eight loaded module origins and byte hashes must match before/after. Source-mode paths and installed site-packages origins are explicit."
+  ],
+  "exclusions": [
+    "No local or CI execution of the candidate was performed by this reviewer.",
+    "UI helper/full asynchronous Future stale-result behavior is independently reviewed by root; this verdict covers only the listed source, audio-test and native-script scope.",
+    "Native destination picker interaction is controlled and not qualified. Physical playback, listening, NVDA, speech accuracy and audio quality are not claimed."
+  ]
+}

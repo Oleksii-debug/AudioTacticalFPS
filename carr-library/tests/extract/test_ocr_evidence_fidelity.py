@@ -2,7 +2,6 @@
 from hashlib import sha256
 from pathlib import Path
 import shutil
-import subprocess
 from types import SimpleNamespace
 
 from PIL import Image, ImageDraw, ImageFont
@@ -10,6 +9,8 @@ import pytest
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
+from carr_library.extract import page_ocr
+from carr_library.extract.ocr_runtime import OcrRuntime
 from carr_library.extract.page_ocr import extract_page
 
 
@@ -66,9 +67,11 @@ TSV_HEADER = "level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop
 def test_invalid_layout_preserves_raw_text_without_partial_blocks(tmp_path, monkeypatch, invalid_row):
     path = scanned_page(tmp_path, "Railway bridge")
     tsv = TSV_HEADER + "5\t1\t1\t1\t1\t1\t20\t20\t100\t30\t90\tRailway\n" + invalid_row
-    monkeypatch.setattr(shutil, "which", lambda _: "tesseract")
+    monkeypatch.setattr(page_ocr, "discover_ocr_runtime",
+                        lambda *args, **kwargs: OcrRuntime("tesseract"))
 
-    def output(args, **kwargs):
+    def output(runtime, args, *, remaining):
+        remaining()
         if "--version" in args:
             return SimpleNamespace(stdout=b"tesseract 5.5.0\n")
         base = Path(args[2])
@@ -76,7 +79,7 @@ def test_invalid_layout_preserves_raw_text_without_partial_blocks(tmp_path, monk
         base.with_suffix(".tsv").write_bytes(tsv.encode("utf-8"))
         return SimpleNamespace(stdout=b"")
 
-    monkeypatch.setattr(subprocess, "run", output)
+    monkeypatch.setattr(page_ocr, "run_ocr", output)
     result = extract_page(path, 1)
     assert result["status"] == "review_required"
     assert result["raw_text"] == result["provenance"]["ocr_text"] == "Railway bridge\n"
@@ -87,9 +90,11 @@ def test_invalid_layout_preserves_raw_text_without_partial_blocks(tmp_path, monk
 
 def test_excessive_ocr_output_is_quarantined(tmp_path, monkeypatch):
     path = scanned_page(tmp_path, "Railway bridge")
-    monkeypatch.setattr(shutil, "which", lambda _: "tesseract")
+    monkeypatch.setattr(page_ocr, "discover_ocr_runtime",
+                        lambda *args, **kwargs: OcrRuntime("tesseract"))
 
-    def output(args, **kwargs):
+    def output(runtime, args, *, remaining):
+        remaining()
         if "--version" in args:
             return SimpleNamespace(stdout=b"tesseract 5.5.0\n")
         base = Path(args[2])
@@ -98,7 +103,7 @@ def test_excessive_ocr_output_is_quarantined(tmp_path, monkeypatch):
             stream.truncate(16 * 1024 * 1024 + 1)
         return SimpleNamespace(stdout=b"")
 
-    monkeypatch.setattr(subprocess, "run", output)
+    monkeypatch.setattr(page_ocr, "run_ocr", output)
     result = extract_page(path, 1)
     assert result["status"] == "review_required"
     assert "ocr_output_limit" in result["warnings"]

@@ -1,0 +1,28 @@
+{
+  "schema": "carr-current-silence-root-ui-peer/1",
+  "status": "CLEAR_SOURCE_REVIEWED_NOT_RUN",
+  "component_checkpoint": "feedb7caf5c1b90208142a49c4d8407eec9850b6",
+  "reviewed_blobs": {
+    "src/carr_library/ui/audio_studio.py": "71710607c3ce7b8717bace7cdc5766e7a42d4501",
+    "src/carr_library/ui/audio_silence.py": "c2eafed2af881288008c7491daf2eacbaf5d54b8",
+    "tests/ui/test_silence_review.py": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61"
+  },
+  "findings": [
+    "Current StudioController and PublicationService are reused; no new engine or persistence owner.",
+    "Criteria and destination modals recheck native and captured source ownership after completion, then destroy only their own live peer.",
+    "Real worker calls receive captured controller/library/request/binding and existing cancellation; result/progress/error presentation is suppressed for a revoked source scope.",
+    "The accepted Future independently restores controls of its same live window/job and clears its busy state; deleted native windows and newer job tokens are untouched.",
+    "Actual ThreadPoolExecutor tests use nonempty controls, worker-thread guards, deferred success/failure, source revocation, native destruction and a newer job token.",
+    "Actual completed PCM and report save run through current controller/worker APIs; source reports include exact frame ranges and omitted counts."
+  ],
+  "corrections_closed": [
+    "Separate current native job cleanup from source owner result presentation.",
+    "Suppress stale generic Future failures as well as successful reports.",
+    "Use captured native peer ID for destruction; child events cannot revoke the Studio."
+  ],
+  "execution": "NOT_RUN at source review; required strict UI suite and native smoke remain separate gates",
+  "external_acceptance": {
+    "manual_nvda": "NOT_RUN",
+    "physical_audio": "NOT_RUN"
+  }
+}

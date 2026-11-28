@@ -605,6 +605,45 @@ class StudioController:
             broker=broker, operation_id='studio:' + self.project_id,
             expected_plan_sha256=digest(plan.to_dict()) if plan is not None else None)
 
+    def silence_binding(self):
+        """Cheap current Studio identity; no engine discovery or native widgets."""
+        return (_json_text(self.to_dict()), str(self.private_root), str(self.project_path),
+                str(self.output_dir),
+                self.result.get('run_key') if isinstance(self.result, dict) else None)
+
+    def inspect_silence(self, criteria, *, cancelled=lambda: False,
+                        on_status=lambda message: None, current=lambda: True,
+                        output=None, approval=None, expected_review_sha256=None):
+        """Use the same completed-plan publication owner without rendering."""
+        if not self._render_lock.acquire(blocking=False):
+            raise RuntimeError('Wait for the current Studio operation before inspecting audio.')
+        try:
+            from ..audio.jobs import read_json
+            from ..audio.models import digest
+            binding = self.silence_binding()
+            def source_guard():
+                if cancelled() or not current():
+                    raise InterruptedError('Silence review owner changed or was cancelled.')
+                if self.silence_binding() != binding:
+                    raise ValueError('The Studio project changed. Inspect its current completed audio again.')
+                if isinstance(self.source_reference, dict) and self.source_reference.get('kind') == 'book-audio-part':
+                    from ..audio.book_store import part_plan
+                    book, index = part_plan(self.private_root, self.to_dict(), current=True, cancelled=cancelled)
+                    if digest(book.project(index).to_dict()) != service.expected_plan_sha256:
+                        raise ValueError('The original Book source changed before silence review.')
+            if cancelled() or not current():
+                raise InterruptedError('Silence review cancelled before admission.')
+            service = self._publication_service(bind_plan=True, resources=True, cancelled=cancelled)
+            result = self.result
+            if result is None:
+                result = read_json(service.root / 'render-journal.json', limit=1024 * 1024)
+            run_key = result.get('run_key') if isinstance(result, dict) else None
+            return service.inspect_silence(run_key, criteria=criteria,
+                cancelled=cancelled, progress=on_status, source_guard=source_guard,
+                output=output, approval=approval, expected_review_sha256=expected_review_sha256)
+        finally:
+            self._render_lock.release()
+
     def publish_book(self, path, *, book_format, language, creator='', publisher='',
                      approval=None, cancelled=lambda: False, on_status=lambda message: None):
         """Export this exact reviewed plan through the existing render receipt."""
@@ -692,6 +731,7 @@ class AudioStudioDialog:
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='audio-studio')
         self.cancelled = threading.Event()
         self.busy = self.closed = self.close_pending = False
+        self._silence_request = self._silence_review = None
         self.editing_dirty = False
         self._script_dirty = False
         self.playback = LocalPlayback()
@@ -788,6 +828,8 @@ class AudioStudioDialog:
         self._button(production_page, production_buttons, 'Export DAISY 2.02',
                      lambda event: self.export_book('daisy-2.02'))
         self._button(production_page, production_buttons, 'Verify saved audiobook', self.verify_book)
+        self._button(production_page, production_buttons, 'Inspect long silence', self.inspect_silence)
+        self._button(production_page, production_buttons, 'Save silence review report', self.save_silence_report)
         self._button(production_page, production_buttons, 'Play rendered master', self.play)
         self._button(production_page, production_buttons, 'Playback controls for rendered master',
             lambda event: self.independent_playback(event, rendered=True))
@@ -888,6 +930,8 @@ class AudioStudioDialog:
         self.dialog.SetMinSize((740, 580))
         self.dialog.SetEscapeId(wx.ID_CANCEL)
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
+        self._silence_native_identity = self.dialog.GetId()
+        self.dialog.Bind(wx.EVT_WINDOW_DESTROY, self._native_destroyed)
         self._accelerators()
         for field in (self.title, self.language, self.script, self.output):
             field.Bind(wx.EVT_TEXT, self._changed)
@@ -1003,7 +1047,8 @@ class AudioStudioDialog:
         if getattr(self, 'queue_state', None) is not None:
             self.queue_state.bind()
 
-    def _run(self, label, action, done, *, failed=None, stop_playback=True, quiet=False):
+    def _run(self, label, action, done, *, failed=None, stop_playback=True, quiet=False,
+             owner_current=None):
         if self.busy or self.closed:
             if failed is not None:
                 failed(RuntimeError('Audio Studio is busy or closed.'))
@@ -1089,11 +1134,15 @@ class AudioStudioDialog:
                     for control in self.controls:
                         control.Enable(self.playback.native is not None or control not in self.windows_playback_controls)
                     self.cancel_button.Disable()
-                    result = completed.result()
-                    if progress is not None:
-                        progress.finish_result(result, cancelled=self.cancelled.is_set(), token=token)
-                        progress.tick()
-                    done(result)
+                    # The same live window/job still owns control cleanup even
+                    # after its source scope is revoked. Result, error and
+                    # progress presentation require the separately captured owner.
+                    if owner_current is None or owner_current():
+                        result = completed.result()
+                        if progress is not None:
+                            progress.finish_result(result, cancelled=self.cancelled.is_set(), token=token)
+                            progress.tick()
+                        done(result)
                 except Exception as exc:
                     try:
                         if progress is not None:
@@ -1436,6 +1485,128 @@ class AudioStudioDialog:
             self._message('Reading edit restored.' if changed else 'No reading edit to redo.', focus=True)
         except Exception as exc:
             self._error(exc)
+
+    def _native_destroyed(self, event):
+        if event.GetId() == self._silence_native_identity:
+            self.closed = True
+            self.cancelled.set()
+            self._silence_request = None
+        event.Skip()
+
+    def _silence_owner(self, controller, library, request):
+        return (not self.closed and not self.close_pending
+                and self.controller is controller
+                and getattr(self.parent, 'library', None) is library
+                and not getattr(self.parent, '_closing', False)
+                and self._silence_request is request)
+
+    def _silence_native_current(self):
+        try:
+            return not self.closed and not self.close_pending and bool(self.dialog) and not self.dialog.IsBeingDeleted()
+        except (RuntimeError, ReferenceError):
+            return False
+
+    def _silence_job(self, criteria, binding, controller, library, request, *,
+                     output=None, approval=None, review_sha256=None):
+        def current():
+            return self._silence_owner(controller, library, request) and not self.cancelled.is_set()
+        def source_current():
+            return current() and controller.silence_binding() == binding
+        def presentation_current():
+            try:
+                return (self._silence_owner(controller, library, request)
+                        and controller.silence_binding() == binding)
+            except (RuntimeError, ValueError, ReferenceError):
+                return False
+        def phase(message):
+            def show():
+                if current() and self._silence_native_current():
+                    self._message(message)
+            self.wx.CallAfter(show)
+        def accepted(report):
+            if not self._silence_owner(controller, library, request) or not self._silence_native_current():
+                return
+            saved = report.get('saved_report')
+            if saved is not None:
+                message = 'Silence review report saved: ' + saved['path']
+                if not source_current():
+                    message += ' The Studio changed afterward; this report remains bound to the reviewed source.'
+                if saved.get('cleanup_warning'):
+                    message += ' ' + saved['cleanup_warning']
+                self._message(message, focus=True)
+                return
+            if not source_current():
+                self._message('The Studio changed before the review could be displayed. Inspect the current audio again.')
+                return
+            from .audio_silence import format_report
+            self._silence_review = (controller, library, binding, criteria, report)
+            self.plan_text.ChangeValue(format_report(report))
+            self.plan_text.SetInsertionPoint(0)
+            self.plan_text.SetFocus()
+            self._message(f"Silence review complete: {report['interval_count']} matching intervals, "
+                          f"{report['omitted_count']} omitted. Findings require listening.")
+        return self._run('Preparing completed audio for silence review.',
+            lambda: controller.inspect_silence(criteria, cancelled=lambda: not current(),
+                on_status=phase, current=source_current, output=output, approval=approval,
+                expected_review_sha256=review_sha256), accepted, owner_current=presentation_current)
+
+    def inspect_silence(self, event=None):
+        if self.busy or not self._silence_native_current():
+            return
+        try:
+            self._capture()
+            controller, library = self.controller, getattr(self.parent, 'library', None)
+            binding, request = controller.silence_binding(), object()
+            self._silence_request = request
+            from .audio_silence import choose_criteria
+            def current():
+                return (self._silence_owner(controller, library, request)
+                        and self._silence_native_current()
+                        and controller.silence_binding() == binding)
+            criteria = choose_criteria(self.dialog, current=current, wx=self.wx)
+            if criteria is None or not current():
+                return
+            self._capture()
+            if not current():
+                return
+            self._silence_review = None
+            self._silence_job(criteria, binding, controller, library, request)
+        except Exception as exc:
+            if self._silence_native_current():
+                self._error(exc)
+
+    def save_silence_report(self, event=None):
+        if self.busy or not self._silence_native_current():
+            return
+        try:
+            self._capture()
+            saved = self._silence_review
+            if saved is None:
+                raise ValueError('Inspect the current completed audio before saving a silence report.')
+            controller, library, binding, criteria, report = saved
+            request = object()
+            self._silence_request = request
+            from .audio_silence import choose_report_path
+            def current():
+                return (self._silence_owner(controller, library, request)
+                        and self._silence_native_current()
+                        and controller.silence_binding() == binding)
+            if not current():
+                raise ValueError('The Studio changed. Inspect its current completed audio again.')
+            path = choose_report_path(self.dialog, current=current, wx=self.wx)
+            if path is None or not current():
+                return
+            self._capture()
+            if not current():
+                return
+            approval = capture_export_destination(path, private_root=controller.private_root)
+            if not approval.require_absent:
+                raise FileExistsError('Choose a new silence-report filename.')
+            self._silence_job(criteria, binding, controller, library, request,
+                output=path, approval=approval, review_sha256=report['review_sha256'])
+        except Exception as exc:
+            if self._silence_native_current():
+                self._error(exc)
 
     def _show_text(self, title, value):
         wx = self.wx

@@ -1,0 +1,144 @@
+{
+  "schema": "carr-current-silence-qc-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "base_tree": "8ea90a685268c00c89615b9fb8a8f07a4a3a055b",
+  "source_tree": "6821d37d64598ab5289db159d6b3f7a90b2626bc",
+  "scope": "Explicit long-silence review through the current metric, completed-production publication, broker and Studio worker owners.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "git_blob": "4b8838d8d7a4f2b4d52672569d67c6a5f38e4ac7",
+      "sha256": "a3217c81f84e9d74bddb33e5949da04ef184a6d952e0fc234127eb8b405b82a2",
+      "bytes": 33646,
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "git_blob": "08ea9ccc667bf92e74bc107f1dd14b746fcb0a57",
+      "sha256": "e83e452fcbf2a7e3d6bed0158ec290536d19cc6c2cada2a030c098c36e9ccd01",
+      "bytes": 79318,
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "git_blob": "71710607c3ce7b8717bace7cdc5766e7a42d4501",
+      "sha256": "1f42a2dd4344d276a4e88f3f5777c912d59c29ab09a004b0d79ffe02c7320de2",
+      "bytes": 124685,
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_silence.py",
+      "git_blob": "c2eafed2af881288008c7491daf2eacbaf5d54b8",
+      "sha256": "4dee2099a9348572cd80415013be6f51af24ea84577389df7d67f9d50f9647d6",
+      "bytes": 4822,
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/audio/test_silence_review.py",
+      "git_blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+      "sha256": "54b43e8b9b03181ff05c9c435a173f2f86981212c7f0f77c061de1d3ecdc8a72",
+      "bytes": 21062,
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/ui/test_silence_review.py",
+      "git_blob": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61",
+      "sha256": "c0605b0e88ae1470056ae774fb5c8dafcecb0c7779d6d4d5f938d59c4099515c",
+      "bytes": 18697,
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/windows_studio_silence_smoke.py",
+      "git_blob": "59aa5430a1c7f1146efe93ede952ad9488c3f1cd",
+      "sha256": "f88c919a215ebbca1e8421646f65017dd2ab474efbdfd4dbf57d228ab1ee7657",
+      "bytes": 16304,
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/AUDIO_STUDIO_V3.md",
+      "git_blob": "3afd25b2fcfcaf5a1bf4f91c27e5f1c6bb43b7cb",
+      "sha256": "e3826042aa941cb45f135a1f42646065fa855e9df41e65c2bc8a1920b724df14",
+      "bytes": 14188,
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/README.md",
+      "git_blob": "fe3568168097edd34ae879db79cd662bd713db8f",
+      "sha256": "3806e9fafc52b1ab678fa730812f5220cd8cb93f21e5897e2a8eb6c3222bbc5f",
+      "bytes": 9004,
+      "readback": "EXACT"
+    }
+  ],
+  "contracts": {
+    "pcm": "PCM16 RIFF/RF64; same verified_reader and one-MiB blocks; every-channel inclusive absolute sample comparison; exact half-open frames; decimal ceil duration; bounded4096 retained findings with total/omitted count; same-block PCM SHA256.",
+    "negative_threshold": "All strictly negative thresholds cap at32767; exact0 permits32768, including the negative full-scale PCM16 value.",
+    "existing_behavior": "Existing measure_peak without criteria retains its six keys/values; MIX_REVISION=2 and all current production/engine/render/cache modules remain unchanged. No old test or native probe file is edited.",
+    "source": "Current typed completed plan, receipt, full artifact graph and measured timeline are verified before and after scanning. Four critical source handles remain held. Report writer callbacks recheck source_guard, time/cancel/lease and the same native change-time/fstat/path identities.",
+    "ownership": "Current project lock plus optional current ResourceBroker; CPU1 and256MiB declared allowance, not OS resource measurement/enforcement. Read-only scan launches no engine or native child. Explicit JSON save uses existing approved no-clobber writer and committed-result handling.",
+    "ui": "Existing StudioController render lock and AudioStudioDialog worker. Same native/job cleanup restores controls independently of captured source owner; stale completion/error/progress/focus suppressed. Captured native-ID modal and direct-Destroy revocation; no widget access from worker.",
+    "results": "Separate warning-only findings, exact source/PCM identities and scripted Pause overlap context. No automatic defect judgement, trimming, ASR, audio rewrite or playback.",
+    "report": "Bare report schema resonance-silence-review/1; canonical UTF8 JSON at most2MiB, create-only path outside private library/source project. Saving re-verifies the displayed report digest; no new saved project or backup namespace."
+  },
+  "planned_tests": {
+    "tests/audio/test_silence_review.py": {
+      "cases": 50,
+      "status": "NOT_RUN",
+      "scope": "Actual PCM mono/stereo/RIFF/RF64/extremes/subnormal/ceil/block/EOF/cap/invalid/cancel/tamper; real current rendered artifact, ResourceBroker, source/timing/guard/cancel/actual staging/no-clobber/report identity."
+    },
+    "tests/ui/test_silence_review.py": {
+      "cases": 35,
+      "status": "NOT_RUN",
+      "scope": "Actual current handlers/executor/control cleanup and stale result/error suppression, nonempty controls, destroyed/newer job exclusion, native-modal IDs, current completed PCM through worker and JSON writer."
+    }
+  },
+  "native": {
+    "path": "scripts/windows_studio_silence_smoke.py",
+    "cli": "(--source CHECKOUT_ROOT | --expect-installed) [--report NEW_JSON_PATH]",
+    "schema": "carr-native-silence-review/1",
+    "expected_checks": 26,
+    "loaded_modules": 8,
+    "watchdog_seconds": 180,
+    "status": "NOT_RUN",
+    "actual_fixture": "Current renderer synthetic constant PCM,8000Hz stereo1800frames; explicit scripted pause[400,1400). Actual native criteria/cancel/worker/broker/report/directDestroy.",
+    "excluded": [
+      "manual NVDA",
+      "physical playback",
+      "speech quality",
+      "native destination picker qualification",
+      "perceptual quality"
+    ],
+    "expected_unique_checks": 26,
+    "bootstrap": "The current activate_bundled_runtime is called before wx import; its independent handle remains retained through main, existing worker cleanup and report."
+  },
+  "peers": [
+    {
+      "reviewer": "audio_render",
+      "verdict": "CLEAR",
+      "tree": "4a03dc3e34822c6149d7f7f88f97f7c2efc42885",
+      "receipt": "1793fe1af7e870851b2591dc2014a5f9bc6375a4",
+      "scope": "Final ffmpeg4b8838d8/publishing08ea9ccc/audio testb4856abd/native35d8e22a; exact PCM/source/native ownership APIs."
+    },
+    {
+      "reviewer": "root",
+      "verdict": "CLEAR",
+      "source": "71710607c3ce7b8717bace7cdc5766e7a42d4501",
+      "test": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61",
+      "scope": "Separate current native-job control cleanup versus scoped result/error/progress ownership; actual Future tests, defaults preserved."
+    },
+    {
+      "reviewer": "audio_render",
+      "verdict": "CLEAR",
+      "source": "59aa5430a1c7f1146efe93ede952ad9488c3f1cd",
+      "scope": "Unique labels for all four actual criteria visits (26 checks/26 unique); existing bundled-runtime activation before wx and handle retention. Exact successor inverses and full blob readback, source-only."
+    }
+  ],
+  "verification": {
+    "local_execution": "NOT_RUN; execution host unavailable",
+    "full_blob_readback": "9of9 EXACT",
+    "semantic_inverse": "All5 modified files mechanically inverse-recover exact d9ad preimages; four added files create no old-content deletion. Native label-only and two-line existing runtime activation successors also inverse-recover their exact reviewed predecessors.",
+    "ref_changes": "NONE",
+    "workflow_changes": "NONE"
+  },
+  "qualification": "No d9ad or previous runtime result qualifies this new source. Its own source/installed/native gates remain required."
+}

@@ -623,12 +623,13 @@ def test_pause_preparation_deadline_includes_real_voice_return_and_copy(tmp_path
 
 def test_long_blank_separator_remains_cancellable_before_synthesis(tmp_path):
     from carr_library.reader.live_speech import reading_pause
+    from carr_library.audio.jobs import RenderCancelled
     text = 'One.' + '\n' * 20000 + 'Next.'
     calls = []
     def cancelled():
         calls.append(True)
         return len(calls) == 4
-    with pytest.raises(InterruptedError):
+    with pytest.raises(RenderCancelled):
         reading_pause(text, SpeechSelection(0, 4), len(text),
                       SpeechSettings('fixture:voice', 'en', section_pause_ms=300),
                       cancelled=cancelled)

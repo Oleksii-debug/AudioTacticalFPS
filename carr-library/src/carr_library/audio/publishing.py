@@ -812,6 +812,178 @@ class PublicationService:
                           for name, (_, receipt) in sorted(paths.items())]}
         return plan, timeline, paths, proof, info
 
+    def inspect_silence(self, run_key, *, criteria, cancelled=lambda: False,
+                        progress=None, source_guard=lambda: None, output=None,
+                        approval=None, expected_review_sha256=None):
+        """Review exact completed PCM; optionally save the same reviewed JSON.
+
+        This is a read-only adapter over the current completed-production owner.
+        No speech engine, decoder, quality verdict or render mutation is involved.
+        """
+        from ..research.export_file import write_export
+        from ..native_file_metadata import stream_change_time
+        if not isinstance(criteria, audio.SilenceCriteria):
+            raise ValueError('Choose explicit typed silence-review criteria.')
+        if not isinstance(run_key, str) or not _HASH.fullmatch(run_key):
+            raise ValueError('Choose an exact completed production identity.')
+        if not callable(source_guard):
+            raise ValueError('Silence review requires a callable current-source guard.')
+        if expected_review_sha256 is not None and (
+                not isinstance(expected_review_sha256, str)
+                or not _HASH.fullmatch(expected_review_sha256)):
+            raise ValueError('The displayed silence-review identity is invalid.')
+        maximum_report = 2 * 1024**2
+        selected = None
+        if output is not None:
+            selected = capture_export_destination(output, private_root=self.private_root,
+                                                  cancelled=cancelled)
+            if approval is not None and (type(approval) is not ExportDestination or approval != selected):
+                raise ValueError('The selected report destination changed. Choose it again.')
+            if not selected.require_absent:
+                raise FileExistsError('Choose a new silence-report filename; existing reports are retained.')
+            if selected.target.suffix.casefold() != '.json' or selected.target.is_relative_to(self.root):
+                raise ValueError('Save the JSON review outside its source audio project.')
+        elif approval is not None:
+            raise ValueError('A report destination is required for its approval.')
+        started, lease = monotonic(), None
+        observer = progress
+
+        def progress(message):
+            if observer is not None:
+                try:
+                    observer(message)
+                except Exception:
+                    pass
+
+        def check():
+            if cancelled() or (lease is not None and lease.cancelled()):
+                raise PublicationCancelled('Silence review cancelled; completed audio is unchanged.')
+            if monotonic() - started > self.timeout:
+                raise TimeoutError('Silence review exceeded its selected time budget.')
+
+        def stopping():
+            check()
+            return False
+
+        def waiting_stop():
+            return cancelled() or monotonic() - started > self.timeout
+
+        report = None
+        with _PublicationCompletion() as completion, project_lock(self.root), ExitStack() as resources:
+            check()
+            if self.broker is not None:
+                from ..operations import ResourceBroker, ResourceRequest
+                if not isinstance(self.broker, ResourceBroker):
+                    raise ValueError('Use the existing shared resource broker for silence review.')
+                request = ResourceRequest(cpu_slots=1, memory_bytes=256 * 1024**2,
+                    disk_bytes=0 if selected is None else 2 * maximum_report,
+                    disk_path=None if selected is None else selected.target.parent)
+                progress('Waiting for available local audio review resources.')
+                lease = resources.enter_context(self.broker.reserve(request,
+                    operation_id=self.operation_id or 'silence-review:' + uuid4().hex,
+                    cancelled=waiting_stop, timeout=min(60, self.timeout), run_timeout=self.timeout))
+            check()
+            source_guard()
+            check()
+            # Keep these same four file identities open through final graph
+            # validation and an optional report publication. No all-artifact
+            # handle inventory or second snapshot authority is introduced.
+            directory = checked_directory(checked_directory(self.root / 'renders') / run_key)
+            with ExitStack() as held:
+                identities = []
+                for path in (self.root / ('plan-' + run_key + '.json'),
+                             directory / 'complete.json', directory / 'timeline.json',
+                             directory / 'master.wav'):
+                    check()
+                    identity = file_identity(regular_file(path))
+                    stream = held.enter_context(verified_reader(path, expected_identity=identity))
+                    identities.append((path, stream, identity, stream_change_time(stream)))
+                def unchanged_sources():
+                    check()
+                    source_guard()
+                    check()
+                    for path, stream, identity, native_time in identities:
+                        if (file_identity(regular_file(path)) != identity
+                                or file_identity(os.fstat(stream.fileno())) != identity
+                                or stream_change_time(stream) != native_time):
+                            raise ValueError('The completed source changed before silence-report publication.')
+                    return False
+                plan, timeline, paths, proof, info = self._source(run_key, check, progress)
+                progress('Reviewing exact PCM frames for long silence.')
+                measured = audio.measure_peak(paths['master.wav'][0], cancelled=stopping,
+                                              silence=criteria)
+                findings = measured.pop('silence_review')
+                # _source has already bound every measured event to the typed
+                # plan. Planned pause overlap is context, not acoustic intent.
+                pauses = []
+                for chapter, scene in zip(timeline['chapters'], timeline['scenes']):
+                    check()
+                    for event in scene['events']:
+                        if event['kind'] == 'pause':
+                            start = chapter['start_frame'] + event['start_frame']
+                            pauses.append((start, start + event['frames']))
+                cursor = 0
+                for interval in findings['intervals']:
+                    check()
+                    start, end = interval['start_frame'], interval['end_frame']
+                    while cursor < len(pauses) and pauses[cursor][1] <= start:
+                        cursor += 1
+                    overlap, index = 0, cursor
+                    while index < len(pauses) and pauses[index][0] < end:
+                        check()
+                        left, right = pauses[index]
+                        overlap += max(0, min(end, right) - max(start, left))
+                        index += 1
+                    interval['scripted_pause_overlap_frames'] = overlap
+                    interval['context'] = ('within-scripted-pause' if overlap == end - start else
+                                           'partly-scripted-pause' if overlap else 'no-scripted-pause-overlap')
+                master_proof = paths['master.wav'][1]
+                report = {'schema': 'resonance-silence-review/1', 'status': 'complete',
+                    'assessment': 'review-findings-only',
+                    'notice': ('Intervals are measurements at the selected sample threshold, not defects or '
+                               'a listening-quality verdict. Scripted pause overlap is context only; music, '
+                               'clips, natural pauses and unmeasured intent require human review.'),
+                    'source': {key: proof[key] for key in
+                               ('job_id', 'job_sha256', 'project_sha256', 'plan_file_sha256',
+                                'source_script_sha256')},
+                    'master': dict(master_proof), 'audio': measured,
+                    'scripted_pause_count': len(pauses), **findings}
+                report['source']['artifact_count'] = len(proof['artifacts'])
+                report['source']['artifact_graph_sha256'] = digest(proof['artifacts'])
+                content = encode(report)
+                if len(content) > maximum_report:
+                    raise ValueError('The bounded silence report exceeds its JSON byte allowance.')
+                review_hash = sha256(content).hexdigest()
+                if expected_review_sha256 is not None and review_hash != expected_review_sha256:
+                    raise ValueError('The source or silence review changed. Inspect it again before saving.')
+                progress('Rechecking the completed source and measured audio.')
+                source_guard()
+                check()
+                final = self._source(run_key, check, progress)
+                if final[3] != proof or final[4] != info:
+                    raise ValueError('The completed production changed during silence review.')
+                source_guard()
+                check()
+                if selected is not None:
+                    if shutil.disk_usage(selected.target.parent).free < 2 * maximum_report + self.reserve_bytes:
+                        raise OSError('Not enough free disk for the report and its selected reserve.')
+                    progress('Saving the explicitly reviewed silence report.')
+                    source_guard()
+                    unchanged_sources()
+                    saved = write_export(selected.requested, content.decode('utf-8'),
+                        private_root=self.private_root, cancelled=unchanged_sources,
+                        require_absent=True, approval=selected)
+                    completion.receipt = {'id': review_hash, 'status': 'complete',
+                        'path': str(saved.path), 'sha256': review_hash, 'size': len(content)}
+                    if saved.cleanup_warning:
+                        completion.receipt['cleanup_warning'] = saved.cleanup_warning
+        # Do not run a new cancellation check after an atomic report commit.
+        # Existing completion handling preserves that accepted result.
+        result = dict(report, review_sha256=review_hash)
+        if completion.receipt is not None:
+            result['saved_report'] = completion.receipt
+        return result
+
     def review_pcm_parts(self, run_key, output, *, book_plan, part_index, maximum_ms,
                          name_template='{index:04d} - {book} - {part}',
                          source_guard, cancelled=lambda: False, progress=None, approval=None):

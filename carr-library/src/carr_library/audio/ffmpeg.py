@@ -7,6 +7,9 @@ from __future__ import annotations
 
 from array import array
 from dataclasses import dataclass
+from decimal import Decimal, localcontext, ROUND_FLOOR
+from fractions import Fraction
+from hashlib import sha256
 import json
 import math
 import os
@@ -484,10 +487,106 @@ def mix_scene(voices, music, output, *, ffmpeg, music_gain=0.15, cancelled=lambd
     return output
 
 
-def measure_peak(path, *, cancelled=lambda: False):
-    """Integer peak measurement in 1 MiB blocks, independent of project length."""
+
+MAX_SILENCE_INTERVALS = 4096
+
+
+@dataclass(frozen=True)
+class SilenceCriteria:
+    """An explicit PCM sample threshold, not a speech or quality classifier."""
+    threshold_dbfs: float = -50.0
+    minimum_seconds: float = 2.0
+
+    def __post_init__(self):
+        for name, lower, upper, inclusive in (
+                ('threshold_dbfs', -192.0, 0.0, True),
+                ('minimum_seconds', 0.0, 365.0 * 86400, False)):
+            value = getattr(self, name)
+            if (type(value) not in (int, float) or value > upper
+                    or (value < lower if inclusive else value <= lower) or not math.isfinite(value)):
+                raise ValueError('Silence review requires a finite threshold from -192 to 0 dBFS '
+                                 'and a duration greater than zero and no longer than one year.')
+            object.__setattr__(self, name, float(value))
+
+    def minimum_frames(self, sample_rate):
+        if type(sample_rate) is not int or not 1 <= sample_rate <= 192000:
+            raise ValueError('Silence review requires a valid integer sample rate.')
+        # The submitted float's shortest decimal representation is the contract.
+        exact = Fraction(str(self.minimum_seconds)) * sample_rate
+        return (exact.numerator + exact.denominator - 1) // exact.denominator
+
+    def amplitude_limit(self):
+        with localcontext() as context:
+            context.prec = 64
+            value = Decimal(32768) * (Decimal(10) ** (Decimal(str(self.threshold_dbfs)) / 20))
+            limit = int(value.to_integral_value(rounding=ROUND_FLOOR))
+            # Decimal precision must not round a strictly negative near-zero
+            # threshold into permission for the -32768 full-scale sample.
+            return min(limit, 32767 if self.threshold_dbfs < 0 else 32768)
+
+    def to_dict(self, sample_rate):
+        return {'threshold_dbfs': self.threshold_dbfs, 'minimum_seconds': self.minimum_seconds,
+                'minimum_frames': self.minimum_frames(sample_rate),
+                'amplitude_limit_s16': self.amplitude_limit(),
+                'comparison': 'absolute-sample-at-or-below', 'channel_policy': 'every-channel',
+                'interval_convention': 'half-open-frames'}
+
+
+class _SilenceScan:
+    """A fixed-size finding list carried across the existing bounded PCM reads."""
+    def __init__(self, criteria, info):
+        self.criteria, self.info = criteria, info
+        self.limit = criteria.amplitude_limit()
+        self.minimum = criteria.minimum_frames(info.rate)
+        self.frames, self.start, self.total = 0, None, 0
+        self.intervals, self.pcm = [], sha256()
+
+    def _end(self, end):
+        if self.start is not None and end - self.start >= self.minimum:
+            self.total += 1
+            if len(self.intervals) < MAX_SILENCE_INTERVALS:
+                self.intervals.append({'start_frame': self.start, 'end_frame': end,
+                    'start_seconds': self.start / self.info.rate,
+                    'end_seconds': end / self.info.rate,
+                    'duration_seconds': (end - self.start) / self.info.rate})
+        self.start = None
+
+    def add(self, block, values, cancelled):
+        channels = self.info.channels
+        if len(block) % (2 * channels):
+            raise ValueError('Unaligned PCM while reviewing silence.')
+        self.pcm.update(block)
+        for index in range(0, len(values), channels):
+            if index % (4096 * channels) == 0:
+                check_cancelled(cancelled)
+            quiet = all(abs(values[index + channel]) <= self.limit for channel in range(channels))
+            if quiet:
+                if self.start is None:
+                    self.start = self.frames
+            elif self.start is not None:
+                self._end(self.frames)
+            self.frames += 1
+
+    def finish(self, cancelled):
+        check_cancelled(cancelled)
+        if self.frames != self.info.frames:
+            raise ValueError('Silence review did not cover the exact measured frame count.')
+        self._end(self.frames)
+        return {'criteria': self.criteria.to_dict(self.info.rate),
+                'intervals': self.intervals, 'interval_count': self.total,
+                'retained_count': len(self.intervals),
+                'omitted_count': self.total - len(self.intervals),
+                'maximum_retained_intervals': MAX_SILENCE_INTERVALS,
+                'pcm_sha256': self.pcm.hexdigest()}
+
+
+def measure_peak(path, *, cancelled=lambda: False, silence=None):
+    """Integer peak measurement, optionally with explicit bounded silence findings."""
+    if silence is not None and not isinstance(silence, SilenceCriteria):
+        raise ValueError('Silence review requires typed explicit criteria.')
     identity = file_identity(regular_file(path))
     info, peak = wav_info(path), 0
+    scan = None if silence is None else _SilenceScan(silence, info)
     with verified_reader(path, expected_identity=identity) as source:
         source.seek(info.data_offset)
         remaining = info.data_size
@@ -501,10 +600,16 @@ def measure_peak(path, *, cancelled=lambda: False):
             if sys.byteorder != 'little':
                 values.byteswap()
             peak = max(peak, abs(min(values)), abs(max(values)))
+            if scan is not None:
+                scan.add(block, values, cancelled)
             remaining -= len(block)
-    return {'peak': peak / 32768, 'clipped': peak >= 32767,
-            'frames': info.frames, 'sample_rate': info.rate, 'channels': info.channels,
-            'duration_seconds': info.seconds}
+        findings = None if scan is None else scan.finish(cancelled)
+    measured = {'peak': peak / 32768, 'clipped': peak >= 32767,
+                'frames': info.frames, 'sample_rate': info.rate, 'channels': info.channels,
+                'duration_seconds': info.seconds}
+    if findings is not None:
+        measured['silence_review'] = findings
+    return measured
 
 
 def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):

@@ -1,0 +1,123 @@
+{
+  "schema": "carr-source-peer-review/1",
+  "classification": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "audio_render",
+  "verdict": "CLEAR",
+  "candidate_workflow_tree": "490ff12efcfa7bc8917d67b58be911cb5652c82c",
+  "candidate_native_tree": "6821d37d64598ab5289db159d6b3f7a90b2626bc",
+  "base_head": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "prior_core_audio_test_native_review": {
+    "tree": "4a03dc3e34822c6149d7f7f88f97f7c2efc42885",
+    "blob": "1793fe1af7e870851b2591dc2014a5f9bc6375a4"
+  },
+  "workflows": [
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "blob": "6c37088d4d6053edba43fad9e24cd398fa722b88",
+      "bytes": 14083
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "blob": "2f6105d188f6d58c978787eac49e073d9f023fde",
+      "bytes": 17593
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "blob": "0458f86701421fa32347b9d7ce3c9f5824ed65ac",
+      "bytes": 142252
+    }
+  ],
+  "native": {
+    "path": "carr-library/scripts/windows_studio_silence_smoke.py",
+    "blob": "59aa5430a1c7f1146efe93ede952ad9488c3f1cd",
+    "bytes": 16304,
+    "sha256": "f88c919a215ebbca1e8421646f65017dd2ab474efbdfd4dbf57d228ab1ee7657",
+    "label_preimage": "35d8e22a61914ad4e1bf4fdc8d0d3243f35a0c21",
+    "label_successor": "4a42b5950600f5c4fdcd2d339b94c3aad81ec6a5",
+    "label_inverse_exact": true,
+    "bootstrap_inverse_exact": true
+  },
+  "checks": {
+    "audioOrderedPrefix": true,
+    "fullBundleQCNames": true,
+    "preexistingTimeoutsPreserved": {
+      ".github/workflows/carr-audio.yml": true,
+      ".github/workflows/carr-current-completion.yml": true,
+      ".github/workflows/carr-windows.yml": true
+    },
+    "review_scope": "Native QC invocation and strict summary; audio83 selector preservation; all existing timeout values. OCR partition separately reviewed by locate_project.",
+    "audio_source_selectors": {
+      "old": 81,
+      "new": 83,
+      "unique_old": 81,
+      "unique_new": 83,
+      "old_ordered_prefix": true,
+      "additions": [
+        "tests/audio/test_silence_review.py",
+        "tests/ui/test_silence_review.py"
+      ]
+    }
+  },
+  "native_gate_checks": {
+    "head": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+    "tree": "490ff12efcfa7bc8917d67b58be911cb5652c82c",
+    "native_parser": {
+      "source_project_root": true,
+      "source_argument": ".",
+      "installed_argument": "--expect-installed",
+      "report_argument": "--report"
+    },
+    "summary_unique_26": true,
+    "summary_origins_8": true,
+    "summary_schema": "carr-native-silence-review/1",
+    "old_live_effects_ocr_predicates_retained": true,
+    "source_cli_fixed": true,
+    "all_old_timeouts_unchanged": true,
+    "bundle_call_after_host_ffmpeg_removal": true,
+    "bundle_sameprocess_guard": "          & $installedPython -I -B -c \"import runpy,sys; from carr_library.native_runtime import activate_bundled_runtime; handle=activate_bundled_runtime(); assert handle is not None; from carr_library.audio.runtime import resolve_ffmpeg; from pathlib import Path; assert resolve_ffmpeg().samefile(Path(sys.prefix).parent/'audio-runtime/ffmpeg.exe'); sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')\" (Resolve-Path scripts/windows_studio_silence_smoke.py).Path --expect-installed --report ci-results/full-bundle-native-silence-review.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-silence-review.txt'",
+    "native_unique_check_labels": [
+      "current renderer produced actual bounded PCM",
+      "actual Studio exposes both named review actions",
+      "native criteria Cancel starts no inspection",
+      "the existing Studio executor performed the actual review",
+      "exact native finding uses half-open measured PCM frames",
+      "scripted pause is timing context rather than a defect verdict",
+      "native result exposes readable seconds, frames and exact source digest",
+      "actual same-library reservation covers the scan",
+      "completed review releases its existing reservation",
+      "current approved writer saved the exact displayed review",
+      "native saved-report status distinguishes committed output",
+      "inspection and export did not re-synthesize",
+      "native Cancel keeps no partial review and preserves the other reservation",
+      "native cancellation leaves all review leases released",
+      "source, completed receipts and PCM remain byte-identical",
+      "review never starts playback",
+      "direct native Destroy revokes the request without stale widget delivery",
+      "native Destroy leaves no review reservation",
+      "criteria-cancel: native criteria expose two named bounded text fields",
+      "criteria-cancel: actual native criteria retain selected sample values",
+      "completed-review: native criteria expose two named bounded text fields",
+      "completed-review: actual native criteria retain selected sample values",
+      "resource-cancel: native criteria expose two named bounded text fields",
+      "resource-cancel: actual native criteria retain selected sample values",
+      "native-destroy: native criteria expose two named bounded text fields",
+      "native-destroy: actual native criteria retain selected sample values"
+    ]
+  },
+  "findings": [
+    "The focused source invocation uses --source . because this probe resolves the project root and appends src; installed invocations use the existing --expect-installed mode.",
+    "The four criteria visits now prefix their two check labels with distinct visit names. The exact 26 original predicates remain and yield 26 unique names, satisfying the unchanged strict summary policy.",
+    "The probe acquires the existing activate_bundled_runtime handle before importing wx and holds it through all native workers and cleanup. Ordinary source/non-bundle execution retains the helper's existing optional-runtime behavior.",
+    "The full-bundle invocation follows the existing CARR_FFMPEG removal and successful bundled-audio check. Its own isolated process activates the sealed runtime and requires resolve_ffmpeg().samefile(Path(sys.prefix).parent/'audio-runtime/ffmpeg.exe') before the probe runs.",
+    "The -c wrapper strips only argv[0] before runpy, preserving the script path and exact --expect-installed/--report arguments.",
+    "Audio source inventory preserves all 81 selectors in order and appends the two QC modules, for 83 unique selectors. Focused inventory preserves all 33 selectors and appends the same two, for 35.",
+    "Every pre-existing timeout in the audio, MAIN and focused workflows is unchanged. New outer allowances are 4 minutes per ordinary QC probe and 8 minutes for the two focused origins; the native internal watchdog remains 180 seconds.",
+    "The full-bundle JUnit predicate adds exactly the actual current-render audio case and actual Studio-worker UI case. Every old required name and no-failure/no-skip condition is byte-preserved.",
+    "Both focused origins require the exact native schema, PASS, 26 unique checks, eight unchanged module origins and actual_current_pcm EXECUTED, while preserving all existing reading/effect/OCR summary assertions."
+  ],
+  "scope_exclusions": [
+    "OCR scheduling partition and its complete selector arithmetic are independently reviewed by locate_project.",
+    "No workflow or candidate native execution is claimed by this source review.",
+    "The native picker response is controlled; physical playback, NVDA and acoustic/recognition quality remain unqualified."
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schema": "carr-exact-text-inverse/1",
+  "base_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "files": [
+    {
+      "path": ".github/scripts/carr_prepare_test_font.py",
+      "before_blob": null,
+      "after_blob": "a134a391fde47153d69dfed52da8df61965818de",
+      "inverse": "delete this newly added path",
+      "roundtrip_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "before_blob": "0c33976ebb46f26e3fc5be742342ba127eda02e4",
+      "after_blob": "77a663c5d71f13deff8856fc17b875ebc40f3e33",
+      "inverse": [
+        {
+          "before": "          \"CARR_CI_AUDIO_DIR=$runtime\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append\n          \"CARR_FFMPEG=$(Join-Path $runtime 'ffmpeg.exe')\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append\n          $runtime | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append\n      - name: Prepare the exact public OCR fixture font\n        if: runner.os == 'Windows'\n        timeout-minutes: 2\n        run: |\n          & $env:CARR_CURRENT_PYTHON ../.github/scripts/carr_prepare_test_font.py --report current-completion-results/font-prerequisite.json\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n      - name: Verify all committed wheel payload and installed RECORD before tests\n        id: identity_before\n        run: |\n",
+          "after": "          \"CARR_CI_AUDIO_DIR=$runtime\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append\n          \"CARR_FFMPEG=$(Join-Path $runtime 'ffmpeg.exe')\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append\n          $runtime | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append\n      - name: Verify all committed wheel payload and installed RECORD before tests\n        id: identity_before\n        run: |\n"
+        }
+      ],
+      "roundtrip_exact": true
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_evidence_fidelity.py",
+      "before_blob": "376d482d8fe69c5cb1175703c493fe24eb4f6c71",
+      "after_blob": "18005ac8a79f55da7c3d6d8954aed400ab757504",
+      "inverse": [
+        {
+          "before": "from hashlib import sha256\nfrom pathlib import Path\nimport shutil\nfrom types import SimpleNamespace\n\nfrom PIL import Image, ImageDraw, ImageFont\n",
+          "after": "from hashlib import sha256\nfrom pathlib import Path\nimport shutil\nimport subprocess\nfrom types import SimpleNamespace\n\nfrom PIL import Image, ImageDraw, ImageFont\n"
+        },
+        {
+          "before": "from reportlab.lib.utils import ImageReader\nfrom reportlab.pdfgen.canvas import Canvas\n\nfrom carr_library.extract import page_ocr\nfrom carr_library.extract.ocr_runtime import OcrRuntime\nfrom carr_library.extract.page_ocr import extract_page\n\n\n",
+          "after": "from reportlab.lib.utils import ImageReader\nfrom reportlab.pdfgen.canvas import Canvas\n\nfrom carr_library.extract.page_ocr import extract_page\n\n\n"
+        },
+        {
+          "before": "def test_invalid_layout_preserves_raw_text_without_partial_blocks(tmp_path, monkeypatch, invalid_row):\n    path = scanned_page(tmp_path, \"Railway bridge\")\n    tsv = TSV_HEADER + \"5\\t1\\t1\\t1\\t1\\t1\\t20\\t20\\t100\\t30\\t90\\tRailway\\n\" + invalid_row\n    monkeypatch.setattr(page_ocr, \"discover_ocr_runtime\",\n                        lambda *args, **kwargs: OcrRuntime(\"tesseract\"))\n\n    def output(runtime, args, *, remaining):\n        remaining()\n        if \"--version\" in args:\n            return SimpleNamespace(stdout=b\"tesseract 5.5.0\\n\")\n        base = Path(args[2])\n",
+          "after": "def test_invalid_layout_preserves_raw_text_without_partial_blocks(tmp_path, monkeypatch, invalid_row):\n    path = scanned_page(tmp_path, \"Railway bridge\")\n    tsv = TSV_HEADER + \"5\\t1\\t1\\t1\\t1\\t1\\t20\\t20\\t100\\t30\\t90\\tRailway\\n\" + invalid_row\n    monkeypatch.setattr(shutil, \"which\", lambda _: \"tesseract\")\n\n    def output(args, **kwargs):\n        if \"--version\" in args:\n            return SimpleNamespace(stdout=b\"tesseract 5.5.0\\n\")\n        base = Path(args[2])\n"
+        },
+        {
+          "before": "        base.with_suffix(\".tsv\").write_bytes(tsv.encode(\"utf-8\"))\n        return SimpleNamespace(stdout=b\"\")\n\n    monkeypatch.setattr(page_ocr, \"run_ocr\", output)\n    result = extract_page(path, 1)\n    assert result[\"status\"] == \"review_required\"\n    assert result[\"raw_text\"] == result[\"provenance\"][\"ocr_text\"] == \"Railway bridge\\n\"\n",
+          "after": "        base.with_suffix(\".tsv\").write_bytes(tsv.encode(\"utf-8\"))\n        return SimpleNamespace(stdout=b\"\")\n\n    monkeypatch.setattr(subprocess, \"run\", output)\n    result = extract_page(path, 1)\n    assert result[\"status\"] == \"review_required\"\n    assert result[\"raw_text\"] == result[\"provenance\"][\"ocr_text\"] == \"Railway bridge\\n\"\n"
+        },
+        {
+          "before": "\ndef test_excessive_ocr_output_is_quarantined(tmp_path, monkeypatch):\n    path = scanned_page(tmp_path, \"Railway bridge\")\n    monkeypatch.setattr(page_ocr, \"discover_ocr_runtime\",\n                        lambda *args, **kwargs: OcrRuntime(\"tesseract\"))\n\n    def output(runtime, args, *, remaining):\n        remaining()\n        if \"--version\" in args:\n            return SimpleNamespace(stdout=b\"tesseract 5.5.0\\n\")\n        base = Path(args[2])\n",
+          "after": "\ndef test_excessive_ocr_output_is_quarantined(tmp_path, monkeypatch):\n    path = scanned_page(tmp_path, \"Railway bridge\")\n    monkeypatch.setattr(shutil, \"which\", lambda _: \"tesseract\")\n\n    def output(args, **kwargs):\n        if \"--version\" in args:\n            return SimpleNamespace(stdout=b\"tesseract 5.5.0\\n\")\n        base = Path(args[2])\n"
+        },
+        {
+          "before": "            stream.truncate(16 * 1024 * 1024 + 1)\n        return SimpleNamespace(stdout=b\"\")\n\n    monkeypatch.setattr(page_ocr, \"run_ocr\", output)\n    result = extract_page(path, 1)\n    assert result[\"status\"] == \"review_required\"\n    assert \"ocr_output_limit\" in result[\"warnings\"]\n",
+          "after": "            stream.truncate(16 * 1024 * 1024 + 1)\n        return SimpleNamespace(stdout=b\"\")\n\n    monkeypatch.setattr(subprocess, \"run\", output)\n    result = extract_page(path, 1)\n    assert result[\"status\"] == \"review_required\"\n    assert \"ocr_output_limit\" in result[\"warnings\"]\n"
+        }
+      ],
+      "roundtrip_exact": true
+    },
+    {
+      "path": "carr-library/tests/extract/test_page_ocr.py",
+      "before_blob": "65a3e2a7772b4fada5cc62d89c8703367dc0c0b4",
+      "after_blob": "bc621372bafb1fe6aaeb642c7e738f9bfcaa0cae",
+      "inverse": [
+        {
+          "before": "from PIL import Image, ImageDraw, ImageFont\nfrom reportlab.pdfgen.canvas import Canvas\nfrom reportlab.lib.utils import ImageReader\nfrom carr_library.extract import page_ocr\nfrom carr_library.extract.page_ocr import Config, extract_page\n\n\n",
+          "after": "from PIL import Image, ImageDraw, ImageFont\nfrom reportlab.pdfgen.canvas import Canvas\nfrom reportlab.lib.utils import ImageReader\nfrom carr_library.extract.page_ocr import Config, extract_page\n\n\n"
+        },
+        {
+          "before": "\n\ndef test_missing_engine_and_limits(mixed_pdf, monkeypatch):\n    monkeypatch.setattr(page_ocr, 'discover_ocr_runtime', lambda *args, **kwargs: None)\n    r = extract_page(mixed_pdf, 2)\n    assert r['status'] == 'review_required' and 'ocr_engine_missing' in r['warnings']\n    assert 'render_limit' in extract_page(mixed_pdf, 2, Config(max_pixels=1))['warnings']\n",
+          "after": "\n\ndef test_missing_engine_and_limits(mixed_pdf, monkeypatch):\n    monkeypatch.setattr(shutil, 'which', lambda _: None)\n    r = extract_page(mixed_pdf, 2)\n    assert r['status'] == 'review_required' and 'ocr_engine_missing' in r['warnings']\n    assert 'render_limit' in extract_page(mixed_pdf, 2, Config(max_pixels=1))['warnings']\n"
+        }
+      ],
+      "roundtrip_exact": true
+    }
+  ]
+}

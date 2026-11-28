@@ -113,7 +113,7 @@ def test_config_requires_explicit_boolean_automatic_policy(value):
 def test_manual_override_and_automatic_model_pool_bound():
     assert Config(languages='ukr').automatic_languages is False
     assert Config(languages='eng+ukr+slk', automatic_languages=True).automatic_languages
-    with pytest.raises(ValueError, match='at most 8'):
+    with pytest.raises(ValueError, match='at most eight'):
         Config(languages='+'.join('model' + str(index) for index in range(9)), automatic_languages=True)
 
 

@@ -1,0 +1,32 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "reviewer": "audio_render",
+  "head": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "candidate_tree": "cfc37b5886291e235ccf2ad703d4556a65be9455",
+  "paths": [
+    {
+      "path": "carr-library/tests/conversion/test_automatic_ocr.py",
+      "blob": "3508b6bd6027139858f2ce5590144bc1ec4c483d",
+      "hunks": 1,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_language_detection.py",
+      "blob": "290e261df9c3b4ca17e014d4521eba132274a77c",
+      "hunks": 1,
+      "inverse_exact": true
+    }
+  ],
+  "findings": [
+    "Detector test changes only expected message substring to the exact current Config error wording 'at most eight'; the original exception type/model count remain required.",
+    "Raster predicate is unchanged; the additional diagnostic contains only four observation fields and four fields for each already-bounded region (MAX_REGIONS12; detail is bounded500 by the producer).",
+    "The original actual candidate/model assertion, all source/PCM/provenance/evidence-cap checks and120-second declarations remain unchanged.",
+    "No OCR quality threshold, model selection, production path, payload or case count changes."
+  ],
+  "limitations": [
+    "TIFF cause remains unproven; this patch exposes the actual bounded review state and retains the failing acceptance assertion.",
+    "Missing Linux eng+ukr prerequisite correction is root-owned and outside this peer scope."
+  ]
+}

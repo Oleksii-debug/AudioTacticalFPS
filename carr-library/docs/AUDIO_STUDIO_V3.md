@@ -184,3 +184,58 @@ language-specific prosody quality, microphone/device controls, full effects and
 player parity, CSL/Word/synchronization, large-library scale benchmarks, general
 local LLM tool planning, real optional models and independent manual Windows/NVDA
 acceptance. This implemented audio slice is not a claim that all V3 gates are done.
+
+
+## Explicit long-silence review of completed audio
+
+In **Audio > Audio Studio > Production**, choose **Inspect long silence** after
+the current plan has a completed render. The native criteria dialog starts with
+**Sample threshold (dBFS, -192 to 0)** at **-50** and **Minimum interval duration
+(seconds; greater than 0, up to one year)** at **2**. The threshold is inclusive:
+a frame qualifies only when the absolute PCM16 sample in every channel is at or
+below that threshold. A strictly negative threshold excludes the full-scale
+negative sample; exactly 0 dBFS includes the entire representable sample range.
+This is a sample measurement, not a perceptual or speech-activity classifier.
+
+The minimum duration is rounded upward to whole frames using the submitted
+number's shortest decimal representation. Findings have exact half-open frame
+ranges, alongside start, end and duration in seconds. The readable result also
+shows the sample rate, total frames, original WAV hash, PCM hash and completed
+production identity. At most 4,096 intervals are retained in the report. The
+total count and omitted count remain explicit; a full list never implies that
+there were no further matches.
+
+An overlap with an explicit structured-script pause is shown as timing context.
+It does not classify the pause as correct, excuse a finding or prove an
+unplanned defect. Music or clips can overlap a scripted pause, and natural or
+deliberate quiet may occur elsewhere. Use listening and the original source to
+review the findings. No automatic failure, trimming, signal rewriting, ASR or
+quality PASS follows from this inspection. A result with no matching interval
+means only that no interval met the selected criteria.
+
+Inspection uses the current Studio worker and shared local resource policy.
+**Cancel studio operation** cancels the review. The completed render, original
+script, cache, journal and existing measurement values are retained unchanged.
+A project/library change or a destroyed window revokes the current request;
+an obsolete completion does not replace the new owner's result or error text.
+Opening the dialog or inspecting audio never starts playback or synthesis.
+
+After inspection, **Save silence review report** lets you choose a new JSON
+file outside the private library and source audio project. Saving rechecks the
+same completed artifact graph, current source, selected criteria and displayed
+review identity, then uses the existing create-only export writer. An existing
+file is not overwritten. The report retains exact source/plan/receipt and WAV
+identities without creating another project-state or backup namespace. A saved
+report describes the measured source at that time; it does not change later
+audio or become an independent source authority. Cancellation before publication
+leaves no completed report. If publication committed and later cleanup reports
+a problem, retain the saved file and its receipt instead of repeating the export.
+
+The focused portable suites are tests/audio/test_silence_review.py and
+tests/ui/test_silence_review.py. The native scripts/windows_studio_silence_smoke.py
+exercises the actual Studio controls and worker over a real completed synthetic
+PCM artifact, including exact frames, resource cancellation, direct native
+destruction and the same report writer. The destination answer is controlled
+for that automated probe. These additions are source-reviewed until their own
+exact-head execution is recorded; manual NVDA, physical playback and listening
+quality remain separate acceptance.

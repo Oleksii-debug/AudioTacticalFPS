@@ -1,0 +1,45 @@
+{
+  "schema": "carr-installed-ci-fixture-locale-repair/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "path": "carr-library/tests/packaging/test_ci_check.py",
+  "before_blob": "24261df8d07a8cdbf508642e1fbdaec70aaca086",
+  "after_blob": "89ee1ac625aeae12ec4052b2b263ae2e6db888d5",
+  "evidence": {
+    "run": 46140970760,
+    "job": 140966593575,
+    "profile": "windows-semantic",
+    "decoded_log_blob": "54fa48a41574873ccc77cb211967a28c8abf3e7e",
+    "module_junit": {
+      "passed": 23,
+      "failed_or_error": 17,
+      "skipped": 0
+    },
+    "raw_pytest_summary": "18 failed,24 passed,18 warnings,10 subtests passed",
+    "scope": "Raw pytest subtest summary and required-runner JUnit case accounting are preserved separately.",
+    "failure": "Actual subprocess._readerthread CP1252 decoding raises UnicodeDecodeError byte0x81, leaving stdout=None before fixture assertions."
+  },
+  "diagnosis": "The isolated installed pytest host ignores PYTHONUTF8 for its own decoder. The nested real runner is not launched with -I and inherits UTF-8 output. Its child encoding and the fixture's capture decoder must be explicitly matched.",
+  "change": "Set PYTHONUTF8=1 only in this nested fixture child environment and encoding='utf-8' on that same subprocess.run call. No errors=ignore/replacement, no None fallback and no application/global locale change.",
+  "preserved": {
+    "test_cases": 40,
+    "assertion_or_raises_lines": 118,
+    "unicode_directory": true,
+    "real_process": true,
+    "timeout_seconds": 60,
+    "all_other_source_bytes": true
+  },
+  "peers": {
+    "audio_review_tree": "3a67d9f3f4210a28b74df689056d999c97e37dfc",
+    "audio_review_blob": "81d8ce233738b0b2fa124ce9e8a3d2247687c598",
+    "verdict": "CLEAR_SOURCE_ONLY"
+  },
+  "inverse": [
+    {
+      "before": "            fixture.write_text(source, encoding='utf-8')\n            env = dict(os.environ)\n            env.update(extra_env or {})\n            env['PYTHONUTF8'] = '1'\n            return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],\n                                  cwd=root, env=env, capture_output=True, text=True, encoding='utf-8', timeout=60)\n\n    def test_pass(self):\n        result = self.run_fixture('def test_ok(): assert True\\n', 'test_sample.py')\n",
+      "after": "            fixture.write_text(source, encoding='utf-8')\n            env = dict(os.environ)\n            env.update(extra_env or {})\n            return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],\n                                  cwd=root, env=env, capture_output=True, text=True, timeout=60)\n\n    def test_pass(self):\n        result = self.run_fixture('def test_ok(): assert True\\n', 'test_sample.py')\n"
+    }
+  ],
+  "inverse_exact": true,
+  "runtime": "NOT_RUN"
+}
