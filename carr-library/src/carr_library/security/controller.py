@@ -145,4 +145,6 @@ def release_text(release):
         f'Version: {release.version}; build {release.build}',
         f'Source commit: {release.source_commit}', f'Bytes: {release.length}',
         f'Package SHA256: {release.sha256}', '', release.notes,
-        '', 'This action prepares the verified package. It does not interrupt open work or replace the running application.'))
+        '', 'Stopping the download retains an inactive local copy. Review the same release and choose Download again to resume and verify it.',
+        '', 'This action prepares the verified package. It does not interrupt open work or replace the running application.',
+        '', 'For a standard installation, finish work and close Resonance before running apply-managed-update from the configured trusted external host. Use recover-managed-update there if an earlier activation was interrupted.'))
