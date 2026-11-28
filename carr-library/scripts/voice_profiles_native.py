@@ -70,7 +70,9 @@ def run_native():
             view.dialog.Show()
             view.dialog.Raise()
             check('native voice dialog finishes its background reference list',
-                  pump(lambda: not view.session.busy and not frame.working) and not view.session.closed)
+                  pump(lambda: not view.session.busy and not frame.working) and not view.session.closed
+                  and view.status.GetValue().startswith('0 saved references.')
+                  and view.profiles == ())
             check('native notebook exposes both complete workflows',
                   view.notebook.GetPageCount() == 2 and
                   view.notebook.GetPageText(0) == 'References and consent' and
