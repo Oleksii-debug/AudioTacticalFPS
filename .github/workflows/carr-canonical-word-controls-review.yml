@@ -399,7 +399,7 @@ jobs:
               else:
                   raise AssertionError("Unknown proof command.")
           PY
-          python -I -B -m py_compile ci-word-controls-components/check.py scripts/ci_check.py scripts/windows_word_controls_smoke.py scripts/windows_word_citations_smoke.py tests/citations/test_word_com.py tests/ui/test_word_citations_dialog.py
+          python -I -B -m py_compile ci-word-controls-components/check.py scripts/ci_check.py scripts/windows_word_controls_smoke.py scripts/windows_word_citations_smoke.py tests/citations/_word_com_fixture.py tests/citations/test_word_com.py tests/citations/test_word_com_recovery.py tests/citations/test_word_com_documents.py tests/citations/test_word_com_runtime.py tests/ui/test_word_citations_dialog.py
       - name: Require all current source current Word citation and document contracts
         if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
         timeout-minutes: 12
@@ -410,7 +410,7 @@ jobs:
           result=0
           extra=()
           if [[ '${{ runner.os }}' == 'Linux' ]]; then extra+=(tests/citations/test_word_reader_posix.py); fi
-          python scripts/ci_check.py --jobs 2 tests/citations/test_word_com.py tests/citations/test_documents.py tests/citations/test_regeneration.py tests/citations/test_csl.py tests/citations/test_csl_contexts.py tests/citations/test_custom_csl.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/ui/test_word_citations_dialog.py tests/ui/test_citation_styles_jobs.py tests/ui/test_academic_library_dialog.py tests/ui/test_academic_export_handler.py tests/research/test_academic_library.py tests/reader/test_narration_text.py tests/reader/test_export_publication_boundary.py tests/e2e/test_academic_document_export.py tests/audio/test_job_integrity.py tests/packaging/test_windows_bundle.py tests/spelling/test_component.py "${extra[@]}" 2>&1 | tee ci-word-controls-components/source-tests.txt || result=$?
+          python scripts/ci_check.py --jobs 2 tests/citations/test_bibliography_workbench.py tests/citations/test_word_com.py tests/citations/test_word_com_recovery.py tests/citations/test_word_com_documents.py tests/citations/test_word_com_runtime.py tests/citations/test_documents.py tests/citations/test_regeneration.py tests/citations/test_csl.py tests/citations/test_csl_contexts.py tests/citations/test_custom_csl.py tests/citations/test_custom_workbench.py tests/ui/test_word_citations_dialog.py tests/ui/test_citation_styles_jobs.py tests/ui/test_academic_library_dialog.py tests/ui/test_academic_export_handler.py tests/research/test_academic_library.py tests/reader/test_narration_text.py tests/reader/test_export_publication_boundary.py tests/e2e/test_academic_document_export.py tests/audio/test_job_integrity.py tests/packaging/test_windows_bundle.py tests/spelling/test_component.py "${extra[@]}" 2>&1 | tee ci-word-controls-components/source-tests.txt || result=$?
           python ci-word-controls-components/check.py identity source after source
           exit "$result"
       - name: Require all current installed current Word citation and document contracts
@@ -423,7 +423,7 @@ jobs:
           result=0
           extra=()
           if [[ '${{ runner.os }}' == 'Linux' ]]; then extra+=(tests/citations/test_word_reader_posix.py); fi
-          python -I -B scripts/ci_check.py --installed --jobs 2 tests/citations/test_word_com.py tests/citations/test_documents.py tests/citations/test_regeneration.py tests/citations/test_csl.py tests/citations/test_csl_contexts.py tests/citations/test_custom_csl.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/ui/test_word_citations_dialog.py tests/ui/test_citation_styles_jobs.py tests/ui/test_academic_library_dialog.py tests/ui/test_academic_export_handler.py tests/research/test_academic_library.py tests/reader/test_narration_text.py tests/reader/test_export_publication_boundary.py tests/e2e/test_academic_document_export.py tests/audio/test_job_integrity.py tests/packaging/test_windows_bundle.py tests/spelling/test_component.py "${extra[@]}" 2>&1 | tee ci-word-controls-components/installed-tests.txt || result=$?
+          python -I -B scripts/ci_check.py --installed --jobs 2 tests/citations/test_bibliography_workbench.py tests/citations/test_word_com.py tests/citations/test_word_com_recovery.py tests/citations/test_word_com_documents.py tests/citations/test_word_com_runtime.py tests/citations/test_documents.py tests/citations/test_regeneration.py tests/citations/test_csl.py tests/citations/test_csl_contexts.py tests/citations/test_custom_csl.py tests/citations/test_custom_workbench.py tests/ui/test_word_citations_dialog.py tests/ui/test_citation_styles_jobs.py tests/ui/test_academic_library_dialog.py tests/ui/test_academic_export_handler.py tests/research/test_academic_library.py tests/reader/test_narration_text.py tests/reader/test_export_publication_boundary.py tests/e2e/test_academic_document_export.py tests/audio/test_job_integrity.py tests/packaging/test_windows_bundle.py tests/spelling/test_component.py "${extra[@]}" 2>&1 | tee ci-word-controls-components/installed-tests.txt || result=$?
           python -I -B ci-word-controls-components/check.py identity installed after installed
           exit "$result"
       - if: always()
@@ -781,7 +781,7 @@ jobs:
               else:
                   raise AssertionError("Unknown proof command.")
           PY
-          python -I -B -m py_compile ci-word-controls-components/check.py scripts/ci_check.py scripts/windows_word_controls_smoke.py scripts/windows_word_citations_smoke.py tests/citations/test_word_com.py tests/ui/test_word_citations_dialog.py
+          python -I -B -m py_compile ci-word-controls-components/check.py scripts/ci_check.py scripts/windows_word_controls_smoke.py scripts/windows_word_citations_smoke.py tests/citations/_word_com_fixture.py tests/citations/test_word_com.py tests/citations/test_word_com_recovery.py tests/citations/test_word_com_documents.py tests/citations/test_word_com_runtime.py tests/ui/test_word_citations_dialog.py
       - name: Require actual native Word controls and exact current owner settlement
         if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
         timeout-minutes: 8
