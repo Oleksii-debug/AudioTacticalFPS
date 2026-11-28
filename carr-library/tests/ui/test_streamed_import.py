@@ -24,6 +24,7 @@ class Control:
 def center(tmp_path):
     app = LibraryApp(tmp_path / 'library')
     view = ImportCenterActions()
+    view.IsBeingDeleted = lambda: False
     view.library, view.workspace = app, app.create_workspace('Selected library')
     view.source = tmp_path / 'Original.txt'
     view.source.write_bytes(b'Exact source\r\n\fSecond segment')

@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 
 from .backup_files import local_path, regular, sync_directory, optional_present
+from .audio.jobs import verified_reader, file_identity
 from .backup_legacy_state import (
     MAX_STATE_FILES, MAX_STATE_BYTES, MAX_TYPED_ARCHIVE_BYTES,
     validate_state, verify_state, _inventory, _stamp,
@@ -136,12 +137,19 @@ def validate_manifest(manifest, *, max_files=MAX_STATE_FILES, max_bytes=MAX_TYPE
     # None was a documented empty pending component only in legacy v5.
     if 'pending' in manifest and manifest['pending'] is None and layout != 'state-reading':
         raise ValueError('Missing historical pending-import component.')
+    if manifest.get('pending') is not None:
+        from .backup_historical_pending import validate_pending
+        validate_pending(manifest['pending'])
+        pending = manifest['pending']['files']
+        if (len(entries) + len(pending) > max_files
+                or sum(row['size_bytes'] for row in entries + pending) > max_bytes):
+            raise ValueError('Historical state and pending evidence exceed the selected archive budget.')
     return layout
 
 
 def is_state_path(value):
     return isinstance(value, str) and bool(re.fullmatch(
-        r'state/historical-backups/[0-9a-f]{64}/(?:manifest\.json|files/[0-9a-f]{64})', value))
+        r'state/historical-backups/[0-9a-f]{64}/(?:manifest\.json|(?:files|pending)/[0-9a-f]{64})', value))
 
 
 def _file_key(name):
@@ -158,7 +166,7 @@ def _manifest(path, digest):
     before = regular(path)
     if not 0 < before.st_size <= MAX_MANIFEST:
         raise ValueError('Historical state manifest exceeds its size budget.')
-    with path.open('rb') as stream:
+    with verified_reader(path, expected_identity=file_identity(before)) as stream:
         if _stamp(os.fstat(stream.fileno())) != _stamp(before):
             raise ValueError('Historical state manifest changed during read.')
         raw = stream.read(MAX_MANIFEST + 1)
@@ -201,9 +209,9 @@ def state_paths(root, *, cancelled=lambda: False):
         with os.scandir(archive) as children:
             for entry in children:
                 names.add(entry.name)
-                if len(names) > 2:
+                if len(names) > 3:
                     raise ValueError('Historical backup has unexpected files.')
-        if names != {'manifest.json', 'files'}:
+        if names not in ({'manifest.json', 'files'}, {'manifest.json', 'files', 'pending'}):
             raise ValueError('Historical backup has unexpected files.')
         regular(archive / 'files', directory=True)
         _, manifest = _manifest(archive / 'manifest.json', archive.name)
@@ -211,6 +219,14 @@ def state_paths(root, *, cancelled=lambda: False):
         _inventory(archive / 'files', entries, cancelled)
         result.append(archive / 'manifest.json')
         result.extend(archive / 'files' / entry['filename'] for entry in entries)
+        if 'pending' in names:
+            if manifest.get('pending') is None:
+                raise ValueError('Historical pending bytes have no authenticated manifest.')
+            from .backup_historical_pending import payload_entries
+            regular(archive / 'pending', directory=True)
+            pending = payload_entries(manifest['pending'])
+            _inventory(archive / 'pending', pending, cancelled)
+            result.extend(archive / 'pending' / entry['filename'] for entry in pending)
     return tuple(sorted(result))
 
 
@@ -223,9 +239,13 @@ def validate_state_tree(root, *, cancelled=lambda: False):
                          max_bytes=MAX_TYPED_ARCHIVE_BYTES)
             _validate_transcription(path.parent / 'files', manifest, stored=True, cancelled=cancelled)
             _validate_queue(path.parent / 'files', manifest, stored=True, cancelled=cancelled)
+            if optional_present(path.parent / 'pending'):
+                from .backup_historical_pending import verify_component
+                verify_component(path.parent / 'pending', manifest['pending'],
+                                 stored=True, cancelled=cancelled)
 
 
-def retain_state(source, stage, manifest, expected_manifest_sha256, *, cancelled=lambda: False):
+def retain_state(source, stage, manifest, expected_manifest_sha256, *, catalog=None, cancelled=lambda: False):
     """Retain original bytes as registered recovery data in a private stage."""
     source = local_path(source, exists=True)
     raw, stored = _manifest(source / 'manifest.json', expected_manifest_sha256)
@@ -243,12 +263,21 @@ def retain_state(source, stage, manifest, expected_manifest_sha256, *, cancelled
                  max_bytes=MAX_TYPED_ARCHIVE_BYTES)
     _validate_transcription(archive / 'files', manifest, stored=True, cancelled=cancelled)
     _validate_queue(archive / 'files', manifest, stored=True, cancelled=cancelled)
+    pending_entries = []
+    if manifest.get('pending') is not None:
+        from .backup_historical_pending import verify_component, payload_entries
+        verify_component(source / 'pending', manifest['pending'], target=archive / 'pending',
+                         catalog=catalog, cancelled=cancelled)
+        pending_entries = payload_entries(manifest['pending'])
     sync_directory(archive)
     prefix = (Path(DIRECTORY) / expected_manifest_sha256).as_posix()
     return [dict(path=prefix + '/manifest.json', size_bytes=len(raw), sha256=expected_manifest_sha256),
             *[dict(path=prefix + '/files/' + entry['filename'],
                    size_bytes=entry['size_bytes'], sha256=entry['sha256'])
-              for entry in _payload_entries(manifest)]]
+              for entry in _payload_entries(manifest)],
+            *[dict(path=prefix + '/pending/' + entry['filename'],
+                   size_bytes=entry['size_bytes'], sha256=entry['sha256'])
+              for entry in pending_entries]]
 
 
 def _validate_transcription(source, manifest, *, stored, cancelled):
@@ -262,14 +291,18 @@ def _validate_transcription(source, manifest, *, stored, cancelled):
     validate_historical(normalized, resolve, cancelled=cancelled)
 
 
-def verify_source(source, manifest, *, cancelled=lambda: False):
+def verify_source(source, manifest, *, catalog=None, cancelled=lambda: False):
     """Read-only exact historical content and typed ASR cross-reference checks."""
     subdirectory, entries, ignored = source_inventory(manifest)
-    source = Path(source) / subdirectory
+    root = Path(source)
+    source = root / subdirectory
     verify_state(source, None, entries, cancelled=cancelled, ignored=ignored,
                  max_bytes=MAX_TYPED_ARCHIVE_BYTES)
     _validate_transcription(source, manifest, stored=False, cancelled=cancelled)
     _validate_queue(source, manifest, stored=False, cancelled=cancelled)
+    if manifest.get('pending') is not None:
+        from .backup_historical_pending import verify_component
+        verify_component(root / 'pending', manifest['pending'], catalog=catalog, cancelled=cancelled)
 
 
 def _validate_queue(source, manifest, *, stored, cancelled):

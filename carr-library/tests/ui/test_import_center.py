@@ -77,6 +77,7 @@ def center(monkeypatch, tmp_path):
 
     frame.run_job = Mock(side_effect=run_job)
     view = ImportCenterActions()
+    view.IsBeingDeleted = lambda: False
     view.frame, view.library, view.workspace = frame, library, 'library'
     view.busy = view.closed = False
     view.batch, view.summaries = deepcopy(saved['first']), ()

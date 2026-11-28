@@ -1163,7 +1163,9 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                 or asset['filename'] != asset['sha256'] + SUFFIXES[asset['mime']]
                 or type(asset['size_bytes']) is not int or asset['size_bytes'] < 1
                 or asset['size_bytes'] > MAX_BYTES and not (
-                    (manifest['version'] == 5 and asset['mime'] == 'text/plain'
+                    (legacy_state and asset['mime'] == 'text/plain'
+                     and asset['size_bytes'] <= 4 * 1024**3)
+                    or (manifest['version'] == 5 and asset['mime'] == 'text/plain'
                      and asset['size_bytes'] <= 128 * 1024**2)
                     or (manifest['version'] == 6 and asset['mime'] in ('text/plain', 'application/pdf')
                         and asset['size_bytes'] <= 4 * 1024**3))):
@@ -1181,7 +1183,10 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                     or manifest['pending'].get('capacity_profile') != manifest['capacity_profile']):
                 raise RestoreError('Pending component capacity differs from the complete backup.')
         if manifest['pending'] is not None or (manifest['version'] != 6 and _historical_layout(manifest) != 'state-reading'):
-            from .pending_backup import validate_pending
+            if legacy_state:
+                from .backup_historical_pending import validate_pending
+            else:
+                from .pending_backup import validate_pending
             validate_pending(manifest['pending'])
     if legacy_state:
         _validate_historical_manifest(manifest)
@@ -1422,13 +1427,17 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
            for name, identity in identities.items()):
         raise RestoreError('sidecar changed during verification')
     if _legacy_state_layout(manifest):
-        if copy_files:
-            sidecars.extend(_retain_historical(source, stage / SIDECARS, manifest,
-                                              expected_manifest_sha256, cancelled=cancelled))
-            _validate_historical(stage / SIDECARS, cancelled=cancelled)
-        else:
-            _verify_historical_source(source, manifest, cancelled=cancelled)
-    if manifest.get('pending') is not None and not copy_files:
+        # Historical import evidence is checked against the verified catalog,
+        # then retained only inside its inert manifest-bound archive.
+        from .pending_backup import _catalog
+        with closing(_catalog(snapshot, limits=limits)) as historical_catalog:
+            if copy_files:
+                sidecars.extend(_retain_historical(source, stage / SIDECARS, manifest,
+                    expected_manifest_sha256, catalog=historical_catalog, cancelled=cancelled))
+                _validate_historical(stage / SIDECARS, cancelled=cancelled)
+            else:
+                _verify_historical_source(source, manifest, catalog=historical_catalog, cancelled=cancelled)
+    if manifest.get('pending') is not None and not copy_files and not _legacy_state_layout(manifest):
         from .pending_backup import verify_pending
         verify_pending(source / PENDING, stage, manifest['pending'], cancelled=cancelled)
     if cancelled():
@@ -1474,7 +1483,7 @@ def restore_backup(source, destination, expected_manifest_sha256, *,
         entries, sidecars, output_directories = _verify_contents(source, stage, manifest,
             copy_files=True, expected_manifest_sha256=expected_manifest_sha256, cancelled=cancelled)
         pending = {'assets': [], 'paths': []}
-        if manifest.get('pending') is not None:
+        if manifest.get('pending') is not None and not _legacy_state_layout(manifest):
             from .pending_backup import restore_pending
             pending = restore_pending(source / PENDING, stage, destination, manifest['pending'],
                                       cancelled=cancelled)
