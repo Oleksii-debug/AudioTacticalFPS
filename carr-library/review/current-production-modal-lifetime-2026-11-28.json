@@ -1,0 +1,71 @@
+{
+  "schema": "carr-source-review/1",
+  "status": "SOURCE_REVIEWED",
+  "base_head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "source_tree": "1e643b3aa0594bf9526d84e4643fe2863d85a12f",
+  "problem": "The two new routing/music modals could read native controls or call Destroy after direct child/parent destruction during ShowModal.",
+  "scope": "Only the newly added edit_role_routing and edit_scene_music modal lifetime, plus their portable/native regressions.",
+  "production": [
+    "Capture current dialog/parent native IDs; require both owners live before accepting any control values.",
+    "Convert RuntimeError/ReferenceError to cancellation only when an actual captured owner is no longer live; preserve unrelated live errors.",
+    "Destroy only a still-live captured dialog.",
+    "Return from the two new canceled actions before refresh/report, and retain the captured owner check through the outer editor's result and final destruction."
+  ],
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "preimage": "564b5ef66f737608b061e796f75ee660ae7fff02",
+      "bytes": 27292,
+      "sha256": "91603927d3f62d43e770275e36c1ca4164f0ddccd4e2420f8d9670463fd3879b",
+      "blob": "273dda103df8858c40c0b68b027a12c06f742ce0"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "preimage": "8c147a0b3ae62088de79094e61b7fbf0db768a31",
+      "bytes": 16888,
+      "sha256": "aaf17f531cdcd065485aaa25adaf55878a54cb5a7d04c354d2802a6f7e9b030f",
+      "blob": "34e29ab4a158428f9bdba6a0fc39b60de4a5e040"
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "preimage": "dd560644fa8a44a9e90531b3ca8e98f2952999a5",
+      "bytes": 40555,
+      "sha256": "4749f70e8d615af363f6bc3605269b5c0fee0309d82c94127f57aea259433c47",
+      "blob": "8112763f0961a75b776c658fb8a200d2a096951e"
+    }
+  ],
+  "verification": {
+    "full_readback": "EXACT_3_OF_3",
+    "all_inverse_hunks": "EXACT",
+    "old_ui_test_prefix": "EXACT",
+    "old_native_assertions_and_calls": "EXACT",
+    "runtime_execution": "NOT_RUN"
+  },
+  "planned_tests": {
+    "portable_added": 10,
+    "total_feature_added": 76,
+    "native_effects_previous": 196,
+    "native_effects_added": 4,
+    "native_effects_next": 200,
+    "native_effects_watchdog_seconds": 60,
+    "live_reader": 47,
+    "sapi": 23
+  },
+  "native_scope": "Four actual nested routing/music child Destroy and parent Destroy visits driven through current outer editor buttons, exact EVT_WINDOW_DESTROY acknowledgement, unchanged draft and source; existing GUIEventLoop idle seam. No playback or provider/model call.",
+  "references": [
+    "https://docs.wxpython.org/wx.EventLoopBase.html",
+    "Current tests/ui/native_operations_smoke.py blob4323a83bad828c82f4eabe11d73835285147c90d uses the same pending deletion/ProcessIdle boundary."
+  ],
+  "historical_scope": "The running d735 candidate contains prior196 native effect checks;200 applies only after this source successor is integrated.",
+  "execution": "NOT_RUN",
+  "supersedes": [
+    "e315a27b3c8625656d9add9e81aafe992ad58c95",
+    "98156cdbe875974e896980b262beef7176a8c5b6"
+  ],
+  "peer": {
+    "reviewer": "voice_reading",
+    "verdict": "CLEAR",
+    "tree": "2730810a66bde222806838a136f4187f2d0d001b",
+    "blob": "a0edfb905156f97b2c2e137ccd207eb434b3490a"
+  }
+}

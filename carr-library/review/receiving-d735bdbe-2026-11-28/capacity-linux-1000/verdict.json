@@ -1,0 +1,177 @@
+{
+  "schema": "carr-corpus-terminal-receiving/1",
+  "recorded_at_utc": "2026-11-28 14:13:22 UTC",
+  "head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "source_tree": "46015d53034281cec029ee38aab8080fd3b87c0e",
+  "run_id": 46150847019,
+  "job": {
+    "id": 140997104368,
+    "run_id": 46150847019,
+    "workflow_name": "CARR retained library capacity",
+    "head_branch": "carr/v3-acceptance-current-20261128",
+    "run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/runs/46150847019",
+    "run_attempt": 1,
+    "node_id": "CR_kwDOT_nmzs8AAAAg1BUS8A",
+    "head_sha": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/140997104368",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46150847019/job/140997104368",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-28T13:41:56Z",
+    "started_at": "2026-11-28T14:09:20Z",
+    "completed_at": "2026-11-28T14:10:13Z",
+    "name": "ubuntu-24.04 / 1000 retained books and 20 actual source segments per book",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-11-28T14:09:21Z",
+        "completed_at": "2026-11-28T14:09:23Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-11-28T14:09:23Z",
+        "completed_at": "2026-11-28T14:09:27Z"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-28T14:09:27Z",
+        "completed_at": "2026-11-28T14:09:27Z"
+      },
+      {
+        "name": "Install the current package used by fresh isolated workers",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-28T14:09:27Z",
+        "completed_at": "2026-11-28T14:09:44Z"
+      },
+      {
+        "name": "Measure all retained source results and recovery",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5,
+        "started_at": "2026-11-28T14:09:44Z",
+        "completed_at": "2026-11-28T14:10:08Z"
+      },
+      {
+        "name": "Preserve bounded measurement metadata",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-28T14:10:08Z",
+        "completed_at": "2026-11-28T14:10:08Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-11-28T14:10:08Z",
+        "completed_at": "2026-11-28T14:10:09Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13,
+        "started_at": "2026-11-28T14:10:09Z",
+        "completed_at": "2026-11-28T14:10:09Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-11-28T14:10:09Z",
+        "completed_at": "2026-11-28T14:10:10Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-11-28T14:10:10Z",
+        "completed_at": "2026-11-28T14:10:10Z"
+      }
+    ],
+    "check_run_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/check-runs/140997104368",
+    "labels": [
+      "ubuntu-24.04"
+    ],
+    "runner_id": 1000490935,
+    "runner_name": "GitHub Actions 1000490935",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions"
+  },
+  "log": {
+    "utf8_bytes": 69642,
+    "sha256": "ba8b78cd338c1759426cf2327d68b51faae9ce9d04113f2d92bdcb906fd686db",
+    "provenance": "Complete decoded GitHub tool output, re-encoded as UTF-8 for this digest; not wire/archive bytes."
+  },
+  "report": {
+    "log_lines": [
+      461,
+      744
+    ],
+    "sha256": "20c3a107f9cc90abec57b6de904f6a1f6371875d77860285e85c3e44bc6c86e2",
+    "utf8_bytes": 11261,
+    "extraction": "One timestamp prefix and CR line endings removed per line; JSON and numeric measurements otherwise unchanged."
+  },
+  "measurement_summary": {
+    "status": "PASS",
+    "books": 1000,
+    "source_segments": 20000,
+    "distinct_originals": 1000,
+    "exact_hits": 1000,
+    "result_pages": 41,
+    "source_samples": 12,
+    "public_import_samples": 12,
+    "worker_recovery": {
+      "status": "PASS",
+      "operation_seconds": 0.8505629699999986,
+      "cancellation_seconds": 0.007315317000006871,
+      "observed_checkpoints": 71,
+      "reopen_seconds": 0.2139011099999948,
+      "resume_seconds": 1.540521278,
+      "external_original_removed": true,
+      "same_job": true,
+      "actual_owned_worker": true,
+      "exact_source_quote": true
+    },
+    "complete_library_backup": "PASS",
+    "elapsed_seconds": 22.958954229,
+    "parent_process_peak_rss_bytes": 64139264
+  },
+  "source_identity": {
+    "ten_emitted_installed_modules_match_exact_head": true,
+    "harness_matches_exact_head": true,
+    "reference_tree": "fe749f0c83a964799062562eaaf4852f9feb1afd",
+    "reference_path": "carr-library/review/receiving-d735bdbe-2026-11-28/large-capacity-terminal-01/capacity-source-verification.json",
+    "whole_namespace_verification": "NOT_CLAIMED"
+  },
+  "artifact": {
+    "id": 15267130032,
+    "name": "carr-capacity-ubuntu-24.04-1000-d735bdbe012c4844b4511751e8cf87625eafb11c-1",
+    "reported_sha256": "sha256:68ccc8181976eb9ff75a9fcefcb51fd4ea5773eb0caff7830cb9c9c0f101305e",
+    "bytes": 5039,
+    "api_matches_upload_log": true,
+    "raw_zip_bytes": "NOT_RECEIVED"
+  },
+  "limits": {
+    "real_book_quality": "NOT_MEASURED",
+    "semantic_inference": "NOT_RUN",
+    "native_ui": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "distribution": "NOT_ESTABLISHED"
+  },
+  "complete_run_status": "NOT_YET_QUALIFIED: both 50k jobs are still active in this snapshot."
+}

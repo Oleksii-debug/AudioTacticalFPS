@@ -1,0 +1,150 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "voice_reading",
+  "tree": "e8212db2ed7e37baabf93a4849f2c3021f5fa4c5",
+  "base_head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "scope": "Existing-worker clipboard delivery, exact-owned native controls, direct reader destruction, portable fixture/API fidelity, native probe cleanup and additive user help.",
+  "rows": [
+    {
+      "path": "carr-library/docs/LIVE_SOURCE_READING.md",
+      "git_blob": "6ccc3156fe408825bae80eed983db2b7e8a5d197",
+      "sha256": "9ebd8416f4a4664ca6294bbaca2f1b548d4c70c761a8508ac57f51db3be9219d",
+      "bytes": 12649,
+      "full_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/windows_live_desktop_controls_smoke.py",
+      "git_blob": "19b6b2f075b4a4ff49b3d4320c97a9e5cb624b7d",
+      "sha256": "40f5614704c367cef5f01d5bb887273fce7341aaef5795525165afa6a9e2200c",
+      "bytes": 24374,
+      "full_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "git_blob": "01fe24523ffcd7befcbb59f06b975d4d064067fc",
+      "sha256": "5cf35c5e0fb1ee5213dee11c0059da3ee84427169d75d7648d253b1306870a2a",
+      "bytes": 39139,
+      "full_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_desktop_controls.py",
+      "git_blob": "81c5226b5126b50426941026ac1140848bcf2ef5",
+      "sha256": "4b82c7b843b0fa076fc8efd84472c040bb5daf2f6e264db6919668c3dc67435e",
+      "bytes": 10167,
+      "full_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "git_blob": "ecf1bc8dda06a189a5003b15b8281f4315e709e5",
+      "sha256": "ebbfda1dbc7a2d5c182dbe0e32d43c4f347fa39e7d886c5f1250c490863e49ac",
+      "bytes": 41392,
+      "full_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/productivity.py",
+      "git_blob": "ce3ad1ccd9c6e02f594786a579256b11c999a332",
+      "sha256": "c3a97b6800c4c3b8fa299044f113a534703aceb69ac0afba15ad5efc1884eb24",
+      "bytes": 15709,
+      "full_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_input.py",
+      "git_blob": "dc2291dfe41ede5409f27bc10da3c44973d8a19a",
+      "sha256": "eceb070ecc34e19d510d33702dda766dc3f3d30fd5376f91af5e763ac938c3b0",
+      "bytes": 14837,
+      "full_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_desktop_controls.py",
+      "git_blob": "8cbb6d592ced99331211fa711c1bfc2e034d9c37",
+      "sha256": "8d9763126fff20d1a6e6294cff077cba46dc94780c02a0f1ca7aac97fb21dc36",
+      "bytes": 10399,
+      "full_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "git_blob": "320c2a2b38cccf07836ebf8dc0e49cd70ef5deb1",
+      "sha256": "8cc3800a45ee200afc71723f583ecd3bbf38f70a4f573340513b2db14ad0d602",
+      "bytes": 22911,
+      "full_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/ui/test_productivity.py",
+      "git_blob": "f1cac2da53b77271cf662e4ce6737ebcfcda7c69",
+      "sha256": "88d0d9693e0bd8879044f74b562499618a0a8c138c642c90ff1b7ce6a5654207",
+      "bytes": 10330,
+      "full_readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_input.py",
+      "git_blob": "d1c00f483e3f17bca8d1d499edde86778f09e83b",
+      "sha256": "8bc547473df899aef8f6c85dc75a043d73be025a68354b0d2adccb419d6c2b06",
+      "bytes": 10270,
+      "full_readback": "EXACT"
+    }
+  ],
+  "resolved_findings": [
+    {
+      "finding": "F12 is reserved by the Win32 RegisterHotKey contract.",
+      "correction": "The final set is Ctrl+Alt+F8 Show, F9 Read, F10 Pause/resume, F11 Stop; code, portable tests, native assertions and guide agree.",
+      "source": "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey"
+    },
+    {
+      "finding": "Native finally previously closed readers asynchronously but joined only the different host executor before deleting their root.",
+      "correction": "Final 19b6 closes and drains captured readers and clipboard requests under the unchanged absolute 180-second deadline; explicit mkdtemp/rmtree avoids an automatic finalizer deleting a still-owned stage. Failed drain reports FAIL/PENDING_ROOT_RETAINED and leaves the watchdog armed."
+    }
+  ],
+  "findings": [
+    "ClipboardCapture retains exactly one current Future until settlement. Generation/closed checks revoke late delivery and prevent reuse of its cancellation Event while old work is pending. The injected current guard does not read wx controls on the worker.",
+    "Unicode clipboard data is admitted from the actual bounded CF_UNICODETEXT memory block; lock release and CloseClipboard run on all validated error/cancel paths, including an exception raised by GlobalUnlock. Windows delayed-rendering calls remain synchronous; no hard preemption promise is made.",
+    "Hotkeys record only successful registrations for the exact window. Conflict rollback cannot unregister a foreign ID, failed native release retains its own ID for retry, and callbacks are revoked before release.",
+    "Visibility, Stop, Close and disabling native controls remain available after source revocation. Existing Pause code rechecks authority on resume; new Read and minimization retain fresh guards.",
+    "Tray callbacks invoke only the current named Reader controls. Native receipt explicitly distinguishes actual set/remove calls from requested delayed wx object deletion.",
+    "Direct reader Destroy marks the peer dead before the existing cancellation/cleanup flow; presentation callbacks avoid deleted widgets while the same speech session/worker settles.",
+    "Ephemeral manual/clipboard sources cannot borrow a book location or source-loader. Their checkpoint does not create or change cursor history, while explicit voice preference behavior stays on the existing store.",
+    "The two existing test files retain their full old byte prefixes. New cases use actual buffers, current workers, broker/PCM/session cleanup and current library/source objects; OS calls/UI models are explicitly separated from the native proof.",
+    "The native scenario uses the current DesktopFrame menu/entry, actual Unicode clipboard, actual hotkey registration/conflict/release, actual wx tray APIs and current SAPI preparation. Dispatch is a synthetic native event, not physical keyboard qualification.",
+    "All 35 unique native check labels, eight before/after origins and 180-second watchdog remain unchanged across the cleanup fix.",
+    "The guide additions preserve the complete earlier text and clearly describe temporary input, no automatic speech, explicit candidate selection, session controls, passive preference restoration and separate physical/NVDA qualification."
+  ],
+  "tests": {
+    "new_reading_input_cases": 33,
+    "new_desktop_controls_cases": 19,
+    "added_live_reading_cases": 4,
+    "added_productivity_cases": 4,
+    "total_added_portable_cases": 60,
+    "complete_modules_planned": {
+      "test_reading_input": 33,
+      "test_live_desktop_controls": 19,
+      "test_live_reading": 39,
+      "test_productivity": 39
+    },
+    "old_prefixes_exact": true
+  },
+  "native": {
+    "blob": "19b6b2f075b4a4ff49b3d4320c97a9e5cb624b7d",
+    "schema": "carr-native-live-desktop-controls/1",
+    "checks": 35,
+    "unique_checks": 35,
+    "origins": 8,
+    "seconds": 180,
+    "cli": [
+      "--source . --report PATH",
+      "--expect-installed --report PATH"
+    ],
+    "required_cleanup": "QUIESCENT",
+    "physical_keyboard": "NOT_RUN",
+    "physical_playback": "NOT_RUN",
+    "manual_nvda": "NOT_RUN"
+  },
+  "primary_api_sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey",
+    "https://docs.wxpython.org/wx.adv.TaskBarIcon.html"
+  ],
+  "execution": "NOT_RUN",
+  "limits": [
+    "This is source/API review, not execution of the new portable or native scenarios.",
+    "Historical acceptance text is preserved, not transferred to the new behavior."
+  ]
+}
