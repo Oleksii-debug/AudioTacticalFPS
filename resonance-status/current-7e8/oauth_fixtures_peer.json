@@ -1,0 +1,55 @@
+{
+  "schema": "carr-independent-static-review/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "scope": "Current Google OAuth protocol/Gateway/transport/retained-translation fixture and API review only.",
+  "sources": {
+    "carr-library/tests/test_google_oauth_refresh.py": "6d0c54b22492b3fd8552f7d59aa3411d094cd2f6",
+    "carr-library/src/carr_library/google_oauth.py": "47b66031cccecdcbf31814afe071f2e31c6bf073",
+    "carr-library/src/carr_library/providers.py": "8510d1bed40c08df904ef55e8f5e8bd74800b0e0",
+    "carr-library/src/carr_library/assistant/translation.py": "14c9774cc8606a425846d20385bd80764a75da66"
+  },
+  "prior_source_peer": "b20768be809098339d8b522d1a1605b0a8022346",
+  "inventory": {
+    "cases": 71,
+    "functions": 21,
+    "function_cases": {
+      "test_explicit_record_has_exact_existing_vault_bound_and_no_network": 2,
+      "test_invalid_explicit_grants_cannot_enter_the_vault": 8,
+      "test_stored_refresh_record_is_closed_and_cannot_rebind_destination": 6,
+      "test_actual_profile_update_requires_explicit_same_account_to_retain_approvals": 2,
+      "test_real_profile_cas_and_prepublication_guard_keep_prior_profile_and_key": 3,
+      "test_ambiguous_same_account_vault_write_is_retained_without_rollback_or_retry": 1,
+      "test_job_authority_and_real_budget_reservation_precede_any_refresh_or_vault_read": 6,
+      "test_refresh_is_one_typed_exchange_after_actual_reservation_and_contains_no_task_data": 1,
+      "test_rejected_token_response_stops_before_paid_request_and_retains_unsent_ledger": 14,
+      "test_one_original_elapsed_deadline_covers_real_reservation_renewal_and_paid_call": 4,
+      "test_cached_access_still_reads_vault_and_never_borrows_an_old_grant": 3,
+      "test_fresh_vault_guard_refuses_grant_change_during_exchange_without_billing": 1,
+      "test_current_manual_same_account_tokens_remain_manual_and_exactly_resumable": 1,
+      "test_unknown_paid_result_never_retries_or_refreshes_again_even_after_gateway_restart": 1,
+      "test_session_wait_uses_same_deadline_and_preserves_original_cancellation_object": 1,
+      "test_real_transport_uses_only_fixed_refresh_authority_verified_tls_and_exact_form": 2,
+      "test_token_http_refusal_never_follows_redirect_or_leaves_a_connection": 9,
+      "test_native_exchange_rechecks_original_deadline_after_each_blocking_boundary": 3,
+      "test_real_shared_transport_uses_remaining_twenty_seconds_for_paid_google_request": 1,
+      "test_monotonic_cached_expiry_cannot_be_extended_by_a_backward_wall_clock": 1,
+      "test_real_translation_job_reuses_accepted_chunk_after_refresh_failure_and_explicit_reconnection": 1
+    },
+    "companions": [],
+    "declared_checkpoint_count_correction": "Author's 81 was an arithmetic error; actual 12 single-dimensional parametrizations plus nine singleton functions total 71. Notify author/root and use 71 in all prospective contracts; no test-body change needed."
+  },
+  "findings": [
+    "Read the complete test module and exact current ProfileStore, BudgetLedger, Gateway, GoogleTokenSession and TranslationService APIs. Profile/vault CAS assertions use real JSON and a real library writer boundary; the uncertain same-account write remains retained without deletion or hidden retry.",
+    "Approval, request/profile binding and real SQLite reservation precede any credential or refresh access. Invalid response cases distinguish unsent cancellation from uncertain paid submission and retain response/credential privacy assertions.",
+    "The injected numeric clock observes the original shared 120-second deadline across reservation, vault, token exchange and paid operation; it is a control-flow assertion, not a claim about physical elapsed time. Real Lock contention preserves the original cancellation object.",
+    "Wire retains current DirectTransport public-address policy, actual SSLContext hostname/certificate/key-log settings, exact fixed token form and HTTP framing while replacing only low-level DNS/connection data. It does not open a real network connection or qualify a live provider.",
+    "Read actual TranslationService.refresh_languages/submit/resume and current receipt/operation validation: the final test retains the first accepted chunk, records failed unsent refresh, reconnects the exact profile, and resumes remaining chunks without resending accepted text.",
+    "No concrete fixture/API blocker identified in this bounded seam. Inventory correction is explicit above."
+  ],
+  "limits": [
+    "Static review only; tests, live OAuth consent, actual Google renewal, paid translation, current device credentials and UI/native behavior are not executed or qualified.",
+    "Profile/UI lifecycle is independently owned by Locate; this review does not replace that peer.",
+    "The unchanged synchronous DNS primitive is not separately interruptible. No stronger hard-wall DNS guarantee is inferred."
+  ]
+}

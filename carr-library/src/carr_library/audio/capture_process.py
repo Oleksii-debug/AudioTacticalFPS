@@ -23,6 +23,28 @@ class ProcessResult:
     stopped: bool = False
 
 
+def _watch_directory_disappeared(path):
+    """Confirm absence below a freshly validated existing local ancestor."""
+    from .jobs import checked_directory
+
+    selected = path.absolute()
+    try:
+        selected.lstat()
+    except FileNotFoundError:
+        for ancestor in selected.parents:
+            try:
+                ancestor.lstat()
+            except FileNotFoundError:
+                continue
+            checked_directory(ancestor)
+            try:
+                selected.lstat()
+            except FileNotFoundError:
+                return True
+            break
+    return False
+
+
 def native_audio_environment(environment=None):
     """Keep required host settings without ambient FFmpeg report-file writes.
 
@@ -321,7 +343,13 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
             if stat.S_ISLNK(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
                 raise AudioError('Audio worker output is not a regular file.')
             if stat.S_ISDIR(info.st_mode):
-                with os.scandir(path) as entries:
+                try:
+                    entries = os.scandir(path)
+                except FileNotFoundError:
+                    if _watch_directory_disappeared(path):
+                        continue
+                    raise
+                with entries:
                     for entry in entries:
                         count += 1
                         if count > budget.max_staging_files:

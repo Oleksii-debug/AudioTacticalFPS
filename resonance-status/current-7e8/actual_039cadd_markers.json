@@ -1,0 +1,615 @@
+{
+  "schema": "carr-current-marker-focused-actual/1",
+  "status": "PASS_ALL_REQUIRED_CURRENT_MARKER_JOBS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run_id": 46151007734,
+  "head": "039cadd32de081841b7ad936358409ece1d55eb0",
+  "tree": "aeab21dbba36fd7b8137bb9ff79f0a30e2f7be67",
+  "branch": "carr/ci-canonical-markers-20261128-5a9e",
+  "source_bindings": [
+    {
+      "path": ".github/workflows/carr-canonical-markers.yml",
+      "git_blob": "7dba25df6f58ee42eee84bbc2fa079049f813ca7",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/scripts/windows_marker_editor_smoke.py",
+      "git_blob": "c16b4d2bb8a45e5ebae4d2213adce2ef81aba062",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "git_blob": "62d819fd49d221299204015f416b493ba2b24ae9",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "git_blob": "ee9fe90d633401b678c8beb5d7bc8db975702bb7",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/markers.py",
+      "git_blob": "09ff6c4be87d143e407babcf8d5620e8c240d013",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clips.py",
+      "git_blob": "14b13b898f52e924e922d2f528893384c711ec75",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "git_blob": "2eabfbbef090d3ec3aa2728c1e1771ce67ad90f9",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "git_blob": "7197106f54b1c9944821c48572f60d3192e98470",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "git_blob": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/tests/audio/test_markers.py",
+      "git_blob": "79af814f76b2806369176dafb1a16213b826a03a",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_markers.py",
+      "git_blob": "11e3c73f41ae92b0462c27a7352ed079b2a60b09",
+      "mode": "100644"
+    },
+    {
+      "path": "carr-library/tests/audio/test_marker_consumers.py",
+      "git_blob": "cf641d5009e3d59319875d996eb062007bb89a66",
+      "mode": "100644"
+    }
+  ],
+  "portable_receipt_git_blob": "272c8a039d7743a496935b0159bcc11f2307f0f5",
+  "portable_jobs": [
+    {
+      "os": "windows",
+      "job_id": 140997428698,
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "log_sha256": "9e7aea0ed75ec8a5ffc10c38fe8e801ab0ef8d6f7fdd049dc291d9d802ff24c3",
+      "log_bytes": 149348,
+      "checkout_head_verified": true,
+      "rows": [
+        {
+          "utc": "2026-11-28T13:47:10.0303527Z",
+          "suite": "tests/audio/test_markers.py",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.67
+        },
+        {
+          "utc": "2026-11-28T13:47:12.2480005Z",
+          "suite": "tests/ui/test_audio_markers.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2.22
+        },
+        {
+          "utc": "2026-11-28T13:47:13.4567653Z",
+          "suite": "tests/audio/test_markers.py",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.08
+        },
+        {
+          "utc": "2026-11-28T13:47:15.5190690Z",
+          "suite": "tests/ui/test_audio_markers.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 2.06
+        }
+      ],
+      "installed_identity_rows": [
+        388,
+        388
+      ],
+      "summary": {
+        "declared_python_count": 388,
+        "native_ffmpeg_and_wx": "SEPARATE_JOB",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 1.08,
+              "passed": 60,
+              "suite": "tests/audio/test_markers.py"
+            },
+            {
+              "elapsed_seconds": 2.06,
+              "passed": 38,
+              "suite": "tests/ui/test_audio_markers.py"
+            }
+          ],
+          "source": [
+            {
+              "elapsed_seconds": 0.67,
+              "passed": 60,
+              "suite": "tests/audio/test_markers.py"
+            },
+            {
+              "elapsed_seconds": 2.22,
+              "passed": 38,
+              "suite": "tests/ui/test_audio_markers.py"
+            }
+          ]
+        },
+        "source_unchanged": true,
+        "status": "PASS"
+      },
+      "artifact_api": {
+        "id": 15265831942,
+        "name": "carr-canonical-markers-portable-windows-2022-039cadd32de081841b7ad936358409ece1d55eb0-1",
+        "size_in_bytes": 26204,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15265831942",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15265831942/zip",
+        "expired": false,
+        "created_at": "2026-11-28T13:47:16Z",
+        "expires_at": "2026-12-05T13:47:15Z",
+        "updated_at": "2026-11-28T13:47:16Z",
+        "digest": "sha256:eaec5826e97f577b9ee83dd54ab7ef09edcb53da19711407d3816c5fc39ca8fc",
+        "workflow_run": {
+          "id": 46151007734,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/ci-canonical-markers-20261128-5a9e",
+          "head_sha": "039cadd32de081841b7ad936358409ece1d55eb0"
+        }
+      },
+      "artifact_content_retrieved": false
+    },
+    {
+      "os": "linux",
+      "job_id": 140997428899,
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "log_sha256": "b9584c2e5671a7207259c337ca089c652ec12b59b2f3d7439bc3fb728709a9fd",
+      "log_bytes": 151175,
+      "checkout_head_verified": true,
+      "rows": [
+        {
+          "utc": "2026-11-28T13:58:42.7365617Z",
+          "suite": "tests/audio/test_markers.py",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1
+        },
+        {
+          "utc": "2026-11-28T13:58:43.7381921Z",
+          "suite": "tests/ui/test_audio_markers.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 1.01
+        },
+        {
+          "utc": "2026-11-28T13:58:44.2960732Z",
+          "suite": "tests/audio/test_markers.py",
+          "passed": 60,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.5
+        },
+        {
+          "utc": "2026-11-28T13:58:44.8516009Z",
+          "suite": "tests/ui/test_audio_markers.py",
+          "passed": 38,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "elapsed_seconds": 0.56
+        }
+      ],
+      "installed_identity_rows": [
+        388,
+        388
+      ],
+      "summary": {
+        "declared_python_count": 388,
+        "native_ffmpeg_and_wx": "SEPARATE_JOB",
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN",
+        "results": {
+          "installed": [
+            {
+              "elapsed_seconds": 0.5,
+              "passed": 60,
+              "suite": "tests/audio/test_markers.py"
+            },
+            {
+              "elapsed_seconds": 0.56,
+              "passed": 38,
+              "suite": "tests/ui/test_audio_markers.py"
+            }
+          ],
+          "source": [
+            {
+              "elapsed_seconds": 1,
+              "passed": 60,
+              "suite": "tests/audio/test_markers.py"
+            },
+            {
+              "elapsed_seconds": 1.01,
+              "passed": 38,
+              "suite": "tests/ui/test_audio_markers.py"
+            }
+          ]
+        },
+        "source_unchanged": true,
+        "status": "PASS"
+      },
+      "artifact_api": {
+        "id": 15265199288,
+        "name": "carr-canonical-markers-portable-ubuntu-24.04-039cadd32de081841b7ad936358409ece1d55eb0-1",
+        "size_in_bytes": 26094,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15265199288",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15265199288/zip",
+        "expired": false,
+        "created_at": "2026-11-28T13:58:46Z",
+        "expires_at": "2026-12-05T13:58:45Z",
+        "updated_at": "2026-11-28T13:58:46Z",
+        "digest": "sha256:d3297f076ed06375853c2e33607c7ea4c2e4c07f24958f0c442da60fbabce1e8",
+        "workflow_run": {
+          "id": 46151007734,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/ci-canonical-markers-20261128-5a9e",
+          "head_sha": "039cadd32de081841b7ad936358409ece1d55eb0"
+        }
+      },
+      "artifact_content_retrieved": false
+    }
+  ],
+  "native_job": {
+    "job_id": 140997428957,
+    "status": "completed",
+    "conclusion": "success",
+    "closed_log_only": true,
+    "checkout_head_verified": true,
+    "log_bytes": 141006,
+    "log_sha256": "46c1ea028303fd8cd75fa64d810413aaddee69158f4f2570eb76565b77c3bd92",
+    "consumer_rows": [
+      {
+        "utc": "2026-11-28T14:08:27.2248287Z",
+        "suite": "tests/audio/test_marker_consumers.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed_seconds": 53.3
+      },
+      {
+        "utc": "2026-11-28T14:09:11.8023637Z",
+        "suite": "tests/audio/test_marker_consumers.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0,
+        "elapsed_seconds": 44.44
+      }
+    ],
+    "native_check_rows": [
+      "saved baseline has no marker metadata",
+      "add: owned named controls",
+      "invalid marker position retains modal",
+      "marker numeric field keeps native focus",
+      "add: exact native result",
+      "add: modal Destroy acknowledged",
+      "native add uses one saved draft revision",
+      "edit: owned named controls",
+      "edit: exact native result",
+      "edit: modal Destroy acknowledged",
+      "native edit retains marker identity and one revision",
+      "no-op: owned named controls",
+      "no-op: exact native result",
+      "no-op: modal Destroy acknowledged",
+      "native no-op keeps saved bytes and history",
+      "cancel: owned named controls",
+      "cancel: exact native result",
+      "cancel: modal Destroy acknowledged",
+      "native cancel keeps saved bytes and history",
+      "remove-no: owned named controls",
+      "remove-no: native question defaults to No",
+      "remove-no: explicit native answer",
+      "remove-no: exact native result",
+      "remove-no: modal Destroy acknowledged",
+      "native No keeps saved bytes and history",
+      "remove-yes: owned named controls",
+      "remove-yes: native question defaults to No",
+      "remove-yes: explicit native answer",
+      "remove-yes: exact native result",
+      "remove-yes: modal Destroy acknowledged",
+      "native Yes removes only marker metadata",
+      "normal undo restores the saved marker",
+      "read-only backup verification preserves source project",
+      "complete library restore preserves marker plan and history",
+      "restored: owned named controls",
+      "restored: exact native result",
+      "restored: modal Destroy acknowledged",
+      "restored native form preserves selected marker",
+      "restored current draft undo and redo remain valid",
+      "parent Destroy event and HWND closure acknowledged"
+    ],
+    "native_report": {
+      "actual_pcm_processing": "SEPARATE_REQUIRED_SUITE",
+      "backup_manifest_sha256": "557205fd873f8bdb24cecbfc1169a9d12c48a9ad4ca6590225ecb16453d1b861",
+      "checks": [
+        "saved baseline has no marker metadata",
+        "add: owned named controls",
+        "invalid marker position retains modal",
+        "marker numeric field keeps native focus",
+        "add: exact native result",
+        "add: modal Destroy acknowledged",
+        "native add uses one saved draft revision",
+        "edit: owned named controls",
+        "edit: exact native result",
+        "edit: modal Destroy acknowledged",
+        "native edit retains marker identity and one revision",
+        "no-op: owned named controls",
+        "no-op: exact native result",
+        "no-op: modal Destroy acknowledged",
+        "native no-op keeps saved bytes and history",
+        "cancel: owned named controls",
+        "cancel: exact native result",
+        "cancel: modal Destroy acknowledged",
+        "native cancel keeps saved bytes and history",
+        "remove-no: owned named controls",
+        "remove-no: native question defaults to No",
+        "remove-no: explicit native answer",
+        "remove-no: exact native result",
+        "remove-no: modal Destroy acknowledged",
+        "native No keeps saved bytes and history",
+        "remove-yes: owned named controls",
+        "remove-yes: native question defaults to No",
+        "remove-yes: explicit native answer",
+        "remove-yes: exact native result",
+        "remove-yes: modal Destroy acknowledged",
+        "native Yes removes only marker metadata",
+        "normal undo restores the saved marker",
+        "read-only backup verification preserves source project",
+        "complete library restore preserves marker plan and history",
+        "restored: owned named controls",
+        "restored: exact native result",
+        "restored: modal Destroy acknowledged",
+        "restored native form preserves selected marker",
+        "restored current draft undo and redo remain valid",
+        "parent Destroy event and HWND closure acknowledged"
+      ],
+      "desktop_worker_dispatch": "NOT_RUN",
+      "history_entries": 2,
+      "manual_nvda": "NOT_RUN",
+      "native_dialogs": 7,
+      "native_file_picker": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "playback_device_acceptance": "NOT_RUN",
+      "saved_project_sha256": "b0dd8a50a570b5492885d60bc4566309c5cf59427eaaadab61e962d226f1b331",
+      "status": "PASS",
+      "synthetic_content": true
+    },
+    "installed_identity": [
+      {
+        "status": "PASS",
+        "kind": "installed_native_identity",
+        "phase": "before",
+        "declared_python_count": 388
+      },
+      {
+        "status": "PASS",
+        "kind": "installed_native_identity",
+        "phase": "after",
+        "declared_python_count": 388
+      }
+    ],
+    "summary": {
+      "declared_python_count": 388,
+      "native_ffmpeg_and_wx": "REQUIRED_THIS_JOB",
+      "nvda": "NOT_RUN",
+      "physical_audio": "NOT_RUN",
+      "results": {
+        "installed": [
+          {
+            "elapsed_seconds": 44.44,
+            "passed": 31,
+            "suite": "tests/audio/test_marker_consumers.py"
+          }
+        ],
+        "native_wx": {
+          "actions": 7,
+          "checks": 40,
+          "installed_identity": [
+            {
+              "declared_python_count": 388,
+              "kind": "installed_native_identity",
+              "phase": "before",
+              "status": "PASS"
+            },
+            {
+              "declared_python_count": 388,
+              "kind": "installed_native_identity",
+              "phase": "after",
+              "status": "PASS"
+            }
+          ],
+          "report": {
+            "actual_pcm_processing": "SEPARATE_REQUIRED_SUITE",
+            "backup_manifest_sha256": "557205fd873f8bdb24cecbfc1169a9d12c48a9ad4ca6590225ecb16453d1b861",
+            "checks": [
+              "saved baseline has no marker metadata",
+              "add: owned named controls",
+              "invalid marker position retains modal",
+              "marker numeric field keeps native focus",
+              "add: exact native result",
+              "add: modal Destroy acknowledged",
+              "native add uses one saved draft revision",
+              "edit: owned named controls",
+              "edit: exact native result",
+              "edit: modal Destroy acknowledged",
+              "native edit retains marker identity and one revision",
+              "no-op: owned named controls",
+              "no-op: exact native result",
+              "no-op: modal Destroy acknowledged",
+              "native no-op keeps saved bytes and history",
+              "cancel: owned named controls",
+              "cancel: exact native result",
+              "cancel: modal Destroy acknowledged",
+              "native cancel keeps saved bytes and history",
+              "remove-no: owned named controls",
+              "remove-no: native question defaults to No",
+              "remove-no: explicit native answer",
+              "remove-no: exact native result",
+              "remove-no: modal Destroy acknowledged",
+              "native No keeps saved bytes and history",
+              "remove-yes: owned named controls",
+              "remove-yes: native question defaults to No",
+              "remove-yes: explicit native answer",
+              "remove-yes: exact native result",
+              "remove-yes: modal Destroy acknowledged",
+              "native Yes removes only marker metadata",
+              "normal undo restores the saved marker",
+              "read-only backup verification preserves source project",
+              "complete library restore preserves marker plan and history",
+              "restored: owned named controls",
+              "restored: exact native result",
+              "restored: modal Destroy acknowledged",
+              "restored native form preserves selected marker",
+              "restored current draft undo and redo remain valid",
+              "parent Destroy event and HWND closure acknowledged"
+            ],
+            "desktop_worker_dispatch": "NOT_RUN",
+            "history_entries": 2,
+            "manual_nvda": "NOT_RUN",
+            "native_dialogs": 7,
+            "native_file_picker": "NOT_RUN",
+            "physical_keyboard": "NOT_RUN",
+            "playback_device_acceptance": "NOT_RUN",
+            "saved_project_sha256": "b0dd8a50a570b5492885d60bc4566309c5cf59427eaaadab61e962d226f1b331",
+            "status": "PASS",
+            "synthetic_content": true
+          }
+        },
+        "selected_ffmpeg": {
+          "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+          "directory": "D:\\a\\_temp\\carr-current-crossfade-251efa4680d9410bbd3427254c9d996f\\audio-runtime",
+          "manifest_sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661",
+          "native_validation_keys": [
+            "filter_count",
+            "helpers",
+            "license_report",
+            "platform",
+            "required_filters",
+            "status",
+            "version"
+          ],
+          "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+          "status": "PASS"
+        },
+        "source": [
+          {
+            "elapsed_seconds": 53.3,
+            "passed": 31,
+            "suite": "tests/audio/test_marker_consumers.py"
+          }
+        ]
+      },
+      "source_unchanged": true,
+      "status": "PASS"
+    },
+    "artifact_api": {
+      "id": 15265429924,
+      "name": "carr-canonical-markers-native-windows-2022-039cadd32de081841b7ad936358409ece1d55eb0-1",
+      "size_in_bytes": 29216,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15265429924",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15265429924/zip",
+      "expired": false,
+      "created_at": "2026-11-28T14:09:15Z",
+      "expires_at": "2026-12-05T14:09:14Z",
+      "updated_at": "2026-11-28T14:09:15Z",
+      "digest": "sha256:9e9a3a36234f2e18818f1f013bac8cf5ff613e5c754ecc4e717a103f0bd3314b",
+      "workflow_run": {
+        "id": 46151007734,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "carr/ci-canonical-markers-20261128-5a9e",
+        "head_sha": "039cadd32de081841b7ad936358409ece1d55eb0"
+      }
+    },
+    "artifact_content_retrieved": false
+  },
+  "totals": {
+    "ordinary_executions": 454,
+    "portable": {
+      "platforms": 2,
+      "whole_suites": 2,
+      "cases_per_mode_per_platform": 98,
+      "cases_per_platform": 196,
+      "executions": 392,
+      "modes": [
+        "source",
+        "isolated-installed"
+      ]
+    },
+    "real_ffmpeg_consumers": {
+      "platform": "windows-2022",
+      "whole_suites": 1,
+      "cases_source": 31,
+      "cases_installed": 31,
+      "executions": 62
+    },
+    "native_wx": {
+      "forms": 7,
+      "required_checks": 40,
+      "unique_observed_checks": 40,
+      "mode": "isolated-installed",
+      "separate_from_ordinary_case_total": true
+    },
+    "failed": 0,
+    "skipped": 0,
+    "declared_installed_python_files": 388
+  },
+  "meaningful_results": [
+    "The corrected domain60 module now collects and passes in all four portable source/installed executions; its former reserved-parameter collection failure is closed only for exact P.",
+    "The current UI/controller38 module passes on both OS in source and installed modes.",
+    "The Windows31 consumer module passes twice with the selected actual FFmpeg runtime, including current marker-only PCM/cache preservation, normal history/backup consumers and both composed crossfade preview routes.",
+    "The real wx forms exercise add/edit/no-op/cancel/remove-No/remove-Yes/restored views and exact marker identity/history/restore assertions. Both confirmation questions prove default No, and each modal plus the parent has observed Destroy/HWND closure.",
+    "All native report fields and40 ordered checks match the independently extracted actual PASS rows and the parent’s strict summary. Exact before/after installed-native file identity is388 in both snapshots."
+  ],
+  "qualification": {
+    "physical_audio_device": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "native_file_picker": "NOT_RUN",
+    "desktop_worker_dispatch": "NOT_RUN",
+    "real_language_or_acoustic_quality": "NOT_QUALIFIED",
+    "content": "SYNTHETIC",
+    "ffmpeg_processing": "ACTUAL_REQUIRED_CONSUMER_SUITE_PASS",
+    "native_wx_forms": "ACTUAL_SEVEN_FORMS_AND_40_CHECKS_PASS",
+    "source_attribution": "Exact P only; no donor/O or future capture/Word/OAuth candidate result is inferred."
+  },
+  "evidence_method": {
+    "logs": "Only closed job logs were retrieved. Both strict ordinary rows and machine JSON summaries were independently parsed and compared.",
+    "artifacts": "API identities, exact archive sizes and digest bindings retained. Archive member content was not downloaded by this reviewer.",
+    "read_only": true,
+    "refs_or_ci_runs_mutated": false
+  }
+}

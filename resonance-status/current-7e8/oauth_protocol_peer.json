@@ -1,0 +1,44 @@
+{
+  "schema": "carr.bounded-peer/1",
+  "reviewer": "canonical_regression",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "scope": "Current Google refresh protocol, common transport and Gateway approval/deadline boundary. ProfileStore CAS/UI and pending tests are separate reviews.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/google_oauth.py",
+      "preimage": null,
+      "git_blob": "47b66031cccecdcbf31814afe071f2e31c6bf073"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "preimage": "3b3bf9119d36238370a2524abee75c16645c5ba5",
+      "git_blob": "8510d1bed40c08df904ef55e8f5e8bd74800b0e0"
+    }
+  ],
+  "checks": [
+    "Read both complete current sources and the exact published predecessor. All28 derived provider hunks reconstruct the complete predecessor exactly.",
+    "Refresh grant is a closed endpoint-bound 2400-byte typed record. Its fixed form-encoded POST contains only client/grant fields; task text is not sent to the token endpoint. No credential or account discovery is introduced.",
+    "Gateway verifies exact approval/profile/request/mode and durably reserves the original ledger operation before vault access or renewal. A refresh failure before the translation call cancels the paid reservation; after submitted is set, existing uncertain-charge/no-retry handling is retained.",
+    "The single original monotonic120-second deadline is checked through token-cache lock waiting, renewal and the paid request. Cached tokens are tied to fresh vault bytes and profile credential identity, with both wall and monotonic expiry plus the60-second reuse margin.",
+    "Current fixed-address TLS and bounded HTTP response body are shared by _exchange. Existing route/header/response policies remain; the refresh route is fixed oauth2.googleapis.com/token with a32KiB response cap and no redirect/proxy/retry branch.",
+    "Token-response parsing refuses ambiguous JSON, nonfinite/type-invalid or near-expired metadata, wrong scope when supplied, API-key-shaped or reflected credentials, and changed refresh grants. Memory cache remains max16 and is instance-local; tokens are not written to application state.",
+    "The prior manual access-token record path remains supported under the same endpoint/expiry checks. GoogleTokenSession does not authenticate a human identity and does not claim authority from an imported token declaration."
+  ],
+  "primary_sources": [
+    {
+      "url": "https://developers.google.com/identity/protocols/oauth2/native-app#offline",
+      "reviewed": "Fixed refresh POST endpoint/form fields, optional client_secret, response lifetime and Bearer metadata. Existing authorization grants only; authorization-code/PKCE browser acquisition and DPoP-bound grants are outside this adapter."
+    },
+    {
+      "url": "https://docs.cloud.google.com/translate/docs/reference/rest/v3/projects.locations/translateText",
+      "reviewed": "Exact translation parent/route and the two admitted OAuth scope alternatives."
+    }
+  ],
+  "limits": [
+    "This is a source/API review; no credential, paid API, current-account or runtime execution occurred.",
+    "Deadline checks preserve the current transport's synchronous OS DNS/TLS primitives; this verdict does not assert an independently interruptible OS DNS call.",
+    "Tests, ProfileStore same-account/new-account CAS and native UI require their own current-owner proofs."
+  ],
+  "source_edits": false,
+  "refs_mutated": false
+}

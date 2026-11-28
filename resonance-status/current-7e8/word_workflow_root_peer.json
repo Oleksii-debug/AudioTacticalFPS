@@ -1,0 +1,145 @@
+{
+  "schema": "carr-current-word-workflow-root-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "checkpoint": "d89cd59094f01ecd26d6b7fbb365841fd14de89e",
+  "base_commit": "039cadd32de081841b7ad936358409ece1d55eb0",
+  "proof": {
+    "workflow": "3744fca4ced6eb05db2f10c70afa119775a89681",
+    "seed": "a3c14392755e006e50cb6cec2307a6bc16e8b34c",
+    "operations": 21,
+    "full_inverse": true,
+    "pin_count": 37,
+    "unchanged_current_pins": [
+      "carr-library/scripts/ci_check.py",
+      "carr-library/src/carr_library/citations/csl.py",
+      "carr-library/src/carr_library/citations/_vendor_citeproc/UPSTREAM.json",
+      "carr-library/src/carr_library/citations/bibliography_workbench.py",
+      "carr-library/src/carr_library/citations/documents.py",
+      "carr-library/src/carr_library/citations/regeneration.py",
+      "carr-library/src/carr_library/ui/academic_library_dialog.py",
+      "carr-library/src/carr_library/ui/desktop_app.py",
+      "carr-library/src/carr_library/application.py",
+      "carr-library/src/carr_library/audio/jobs.py",
+      "carr-library/src/carr_library/audio/model_manifest.py",
+      "carr-library/src/carr_library/audio/capture_process.py",
+      "carr-library/src/carr_library/audio/capture_types.py",
+      "carr-library/src/carr_library/audio/cleanup.py",
+      "carr-library/src/carr_library/audio/windows_job.py",
+      "carr-library/src/carr_library/operations/__init__.py",
+      "carr-library/src/carr_library/operations/_state.py",
+      "carr-library/src/carr_library/operations/broker.py",
+      "carr-library/src/carr_library/ingest/writer_guard.py",
+      "carr-library/tests/citations/test_bibliography_workbench.py",
+      "carr-library/tests/citations/test_regeneration.py",
+      "carr-library/tests/ui/test_citation_styles_jobs.py"
+    ],
+    "candidate_pins": [
+      {
+        "path": "carr-library/src/carr_library/citations/word_records.py",
+        "from": null,
+        "to": "55d40c59289e87fa1af78678f6b3fbb823c6ee50"
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/word_native.py",
+        "from": null,
+        "to": "dd4f85eae9f0b4ac373f84d1260c49d5f174692a"
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/word_transport.py",
+        "from": null,
+        "to": "b9abff28333d9f04a3b83c689313cf2e44edbca2"
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/word_bridge.py",
+        "from": null,
+        "to": "6e3f71295f5f22e5b296df462b31f758a0b5eb47"
+      },
+      {
+        "path": "carr-library/src/carr_library/citations/word_worker.py",
+        "from": null,
+        "to": "e50a37dab5b657c70dacfcd717bcb60e3fc90ef5"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/word_citations_dialog.py",
+        "from": null,
+        "to": "580ab9d8864f01c5b215fe2140b4c4e966fe875b"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+        "from": "95c283bc1b63ec6e052cc4eb895e22fbfa6787b7",
+        "to": "5c96cd2bdb7e53319998a2ebb390bfc9c1c98f2e"
+      },
+      {
+        "path": "carr-library/pyproject.toml",
+        "from": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+        "to": "ab97d29ae81bb486d1f9f4f511bd624d51960934"
+      },
+      {
+        "path": "carr-library/packaging/windows-word-cp311.lock",
+        "from": null,
+        "to": "e25cc9d0939badec4ae311e4c3470756bec144af"
+      },
+      {
+        "path": "carr-library/tests/citations/test_word_records.py",
+        "from": null,
+        "to": "249bf01dd2fe1edbd40a216b40f954609969ab49"
+      },
+      {
+        "path": "carr-library/tests/citations/test_word_bridge.py",
+        "from": null,
+        "to": "ad9358e26f81f42ee12c53ab5989032ed976d716"
+      },
+      {
+        "path": "carr-library/tests/citations/test_word_worker.py",
+        "from": null,
+        "to": "77295c323cc1c5037537a39fca9ca2d23b87f851"
+      },
+      {
+        "path": "carr-library/tests/citations/test_word_transport.py",
+        "from": null,
+        "to": "e8f8a9625eed87a726b23d4bcf2cf6add3881e01"
+      },
+      {
+        "path": "carr-library/tests/ui/test_word_citations.py",
+        "from": null,
+        "to": "8fe57d36b4e9317c308f4ca970cf3bdff2ed1691"
+      },
+      {
+        "path": "carr-library/tests/citations/word_fixtures.py",
+        "from": null,
+        "to": "474d79c5ae3fec8fbc86ec96d00821706fe4685b"
+      }
+    ],
+    "wholes": 8,
+    "cases": 217,
+    "functions": 115,
+    "step_budget_minutes": 205,
+    "job_minutes": 210,
+    "pyproject_diff": [
+      {
+        "old_line": 39,
+        "new_line": 39,
+        "removed": [],
+        "added": [
+          "word = [\"comtypes==1.5.0; sys_platform == 'win32'\"]"
+        ]
+      }
+    ]
+  },
+  "checks": [
+    "All21 listed transformations reproduce the complete workflow and invert to the exact accepted current language seed.",
+    "All37 workflow pins, eight exact function-name sets and eight complete-suite case maps match the candidate checkpoint.22 pins remain exact current P blobs;15 candidate pins must be composed together.",
+    "All115 test function names were independently read from the actual pinned eight files; case totals217 and133 new are consistent with the component and independently reviewed Word115 plus UI18 inventory.",
+    "Both OS run source and isolated installed modes, current ci_check jobs1, per-whole600-second limits, strict no-failed/no-skipped gates. Installation performs no Word or optional COM acquisition.",
+    "205 minutes sum of declared stages fits the210-minute job; each85-minute source/installed phase covers eight600-second wholes plus300 seconds reserve.",
+    "Exact event commit checkout, per-blob pins, dynamic declared-package inventory before and after, eight installed byte-identity proofs and exactly seven named artifact reports remain.",
+    "Pyproject adds only the explicit Windows comtypes1.5.0 optional extra. The separate lock uses the retained reviewed wheel pin; core and trusted dependency locks are not expanded.",
+    "Actual Microsoft Word/COM, layout/fidelity, native UI, physical keyboard and NVDA remain NOT_RUN in the verdict."
+  ],
+  "qualifiers": {
+    "runtime": "NOT_RUN",
+    "candidate_composition": "REQUIRED",
+    "new_dependency_acquisition": "NOT_PERFORMED",
+    "root_ref_mutations": false
+  }
+}

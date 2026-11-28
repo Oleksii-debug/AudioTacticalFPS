@@ -24,7 +24,7 @@ import sys
 from time import monotonic, perf_counter
 
 MAX_BOOKS = 50_000
-MAX_SEGMENTS = 1_000_000
+MAX_SEGMENTS = 2_000_000
 MAX_SECONDS = 7200
 TOKEN = 'CorpusNeedle'
 AUTHOR = 'Synthetic capacity fixture'
@@ -156,7 +156,7 @@ def seed_corpus(app, workspace, collection, books, segments, deadline, progress=
     if type(books) is not int or not 1 <= books <= MAX_BOOKS:
         raise ValueError('Choose from 1 through 50000 actual fixture books.')
     if type(segments) is not int or not 1 <= segments <= 1000 or books * segments > MAX_SEGMENTS:
-        raise ValueError('Choose a corpus of at most one million actual source segments.')
+        raise ValueError('Choose a corpus of at most 2000000 actual source segments.')
     started, source_bytes = perf_counter(), 0
     with exclusive_writer(app.root), closing(Storage(app.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
         for first in range(0, books, 250):

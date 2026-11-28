@@ -1,0 +1,46 @@
+{
+  "schema": "carr-current-capture-disappearance-root-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "source": {
+    "before": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+    "after": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+    "hunks": 2
+  },
+  "tests": {
+    "before": "29ce8bc044523aff5f03ada0336031af207975fd",
+    "after": "da772baa8345117b1db94c14b83a2ef8d8385974",
+    "prior_cases": 31,
+    "prior_functions": 18,
+    "added_cases": 23,
+    "added_functions": 8,
+    "whole_cases": 54,
+    "whole_functions": 26,
+    "prior_bytes_exact_prefix": true
+  },
+  "actual_failure": {
+    "head": "039cadd32de081841b7ad936358409ece1d55eb0",
+    "run": 46151003803,
+    "job": 140997417081,
+    "stage": "fixture_doc",
+    "operation": "capture_process.check opens os.scandir after a successful lstat; LibreOffice removed the temporary descendant in between.",
+    "source_outcome": "FAIL_WITH_QUIET_NATIVE_OWNERS",
+    "installed_outcome": "ALL_FIVE_FORMATS_AND_20_CHECKS_PASS",
+    "receipt": "a9ccbae98bc0d68a6ec2440f23bac958a13c2ec4"
+  },
+  "checks": [
+    "Read both complete changed source hunks, all23 appended cases and the current Job/stream ownership seam.",
+    "The new handler catches only FileNotFoundError from opening scandir. It does not catch iterator construction context entry, iteration, quota, permission, type, cancellation or timeout errors.",
+    "Fresh selected absence is required, the first still-existing ancestor passes current checked_directory path/reparse/type policy, then a second selected absence is required. Reappearance refuses with the original scandir failure.",
+    "No existing disk/file quotas, time/log budgets, mandatory post-exit check, callback, read_pipe, current process-family cleanup, held stream lifetime or final result handling changes.",
+    "Four real-child removal cases cover live/post-exit and disappearing leaf/ancestor. Remaining controls exercise actual replaced files and Windows junction/POSIX symlink, stale/reappeared/permission/type/I/O names, second-check reappearance, iterator-time errors, both quotas, original callback cancellation/deadline identity and actual closed Job/process/stream resources.",
+    "Root caught the Windows text-newline mismatch in the first candidate before publication. Final fixture uses fixed binary stdout in both actual child branches; exact two-literal correction preserves all assertions and old test bytes.",
+    "Closed O Windows current capture suite actually passed31 cases at the predecessor. This is predecessor evidence only; all54 final cases must run on both OS with the new source.",
+    "The Office portable gate should add the complete54-case whole to155 existing cases, yielding209 across four modules, retaining600 per child and funding only the extra whole in outer stage/job budgets."
+  ],
+  "qualifications": {
+    "execution": "NOT_RUN",
+    "native_formats_after_fix": "NOT_RUN",
+    "actual_device_model_quality": "NOT_CLAIMED",
+    "runtime_or_permission_limits_widened": false
+  }
+}

@@ -1,0 +1,573 @@
+{
+  "schema": "carr-canonical-word-inverse/1",
+  "status": "STATIC_NOT_RUN",
+  "base": {
+    "commit": "039cadd32de081841b7ad936358409ece1d55eb0",
+    "tree": "aeab21dbba36fd7b8137bb9ff79f0a30e2f7be67"
+  },
+  "proofs": [
+    {
+      "path": "carr-library/src/carr_library/citations/word_records.py",
+      "preimage": null,
+      "successor": "55d40c59289e87fa1af78678f6b3fbb823c6ee50",
+      "reference": {
+        "kind": "donor",
+        "path": "carr-library/src/carr_library/academic_integration/word_records.py",
+        "sha": "55d40c59289e87fa1af78678f6b3fbb823c6ee50"
+      },
+      "operations": [],
+      "appended": null,
+      "byte_identical": true,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_native.py",
+      "preimage": null,
+      "successor": "dd4f85eae9f0b4ac373f84d1260c49d5f174692a",
+      "reference": {
+        "kind": "donor",
+        "path": "carr-library/src/carr_library/academic_integration/word_native.py",
+        "sha": "dd4f85eae9f0b4ac373f84d1260c49d5f174692a"
+      },
+      "operations": [],
+      "appended": null,
+      "byte_identical": true,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_transport.py",
+      "preimage": null,
+      "successor": "b9abff28333d9f04a3b83c689313cf2e44edbca2",
+      "reference": null,
+      "operations": [],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": false,
+      "notes": "New current-owner implementation/fixture or dedicated optional lock; no predecessor restored."
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_bridge.py",
+      "preimage": null,
+      "successor": "6e3f71295f5f22e5b296df462b31f758a0b5eb47",
+      "reference": {
+        "kind": "donor",
+        "path": "carr-library/src/carr_library/academic_integration/word_bridge.py",
+        "sha": "25dc2c34cc43ea42fd724235a68a33a092ffb9a8"
+      },
+      "operations": [
+        {
+          "before": "from ..audio.models import AudioBudget, AudioCancelled, AudioCleanupPending",
+          "after": "from ..audio.capture_types import AudioBudget, AudioCancelled, AudioCleanupPending",
+          "count": 1
+        },
+        {
+          "before": "from ..audio.process import run_process",
+          "after": "from ..audio.capture_process import run_process, wait_for_cleanup",
+          "count": 1
+        },
+        {
+          "before": "from ..durable_state import atomic_bytes, atomic_json, local_path, read_json_snapshot, regular",
+          "after": "from .word_transport import atomic_json, local_path, read_json_snapshot, regular, worker_environment",
+          "count": 1
+        },
+        {
+          "before": "from .formatting import CitationCluster, CitationRequest, render_citations",
+          "after": "from .word_transport import CitationCluster, CitationRequest, render_interchange",
+          "count": 1
+        },
+        {
+          "before": "    \"\"\"Reuse the existing canonical CSL facade; no second citation processor.\"\"\"",
+          "after": "    \"\"\"Reuse the current CSL owner; no second citation processor.\"\"\"",
+          "count": 1
+        },
+        {
+          "before": "    style_path = None\n    style = preview.style\n    if type(style) is CustomStyle:\n        require(sha256(style.source).hexdigest() == style.sha256, 'The captured custom style changed.')\n        style_path = directory / 'custom-style.csl'\n        atomic_bytes(style_path, style.source)\n        style = 'apa'  # The explicit captured style_path is authoritative.\n        note_style = preview.style.info.kind == 'note'\n    else:\n        from .formatting import available_styles\n        normalized = 'chicago-notes' if style == 'chicago-note' else style\n        info = next((item for item in available_styles() if item.id == normalized), None)\n        require(info is not None, 'Choose the existing installed citation style.')\n        note_style = info.kind == 'note'\n",
+          "after": "    style = preview.style\n    if type(style) is CustomStyle:\n        require(sha256(style.source).hexdigest() == style.sha256, 'The captured custom style changed.')\n        note_style = style.info.kind == 'note'\n    else:\n        from .csl import available_styles\n        info = next((item for item in available_styles() if item.id == style), None)\n        require(info is not None, 'Choose the existing installed citation style.')\n        note_style = info.kind == 'note'\n",
+          "count": 1
+        },
+        {
+          "before": "    rendered = render_citations(references, style=style, style_path=style_path,\n        locale=preview.locale, citations=clusters, cancelled=cancelled, timeout=30)\n    data = rendered.interchange",
+          "after": "    data = render_interchange(references, style=style, directory=directory,\n        locale=preview.locale, citations=clusters, cancelled=cancelled, timeout=30)",
+          "count": 1
+        },
+        {
+          "before": "records_for_style(snapshot, name_mode=self.preview.name_mode, preserve_literal_text=True)",
+          "after": "records_for_style(snapshot, name_mode=self.preview.name_mode)",
+          "count": 1
+        },
+        {
+          "before": "                    environment = os.environ.copy()\n                    for name in ('PYTHONPATH', 'PYTHONHOME', 'PYTHONSTARTUP', 'PYTHONEXECUTABLE', '__PYVENV_LAUNCHER__'):\n                        environment.pop(name, None)\n                    environment['PYTHONDONTWRITEBYTECODE'] = '1'",
+          "after": "                    environment = worker_environment()",
+          "count": 1
+        },
+        {
+          "before": "watch=(stage,), owned_windows_job=os.name == 'nt', allow_failure=True)",
+          "after": "watch=(stage,), owned_tree=True, allow_failure=True)",
+          "count": 1
+        },
+        {
+          "before": "process_error = RuntimeError('The owned Word process did not complete normally.')",
+          "after": "process_error = RuntimeError('The owned Word process did not complete normally. Check the optional Word runtime and the already-open document, then inspect again.')",
+          "count": 1
+        },
+        {
+          "before": "lease.settle_cleanup(error)",
+          "after": "wait_for_cleanup(error)",
+          "count": 1
+        },
+        {
+          "before": "                                # ResourceLease raises these only after native\n",
+          "after": "                                # The current capture owner delivers these after native\n",
+          "count": 1
+        },
+        {
+          "before": "lease.settle_cleanup(pending)",
+          "after": "wait_for_cleanup(pending)",
+          "count": 1
+        }
+      ],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_worker.py",
+      "preimage": null,
+      "successor": "e50a37dab5b657c70dacfcd717bcb60e3fc90ef5",
+      "reference": {
+        "kind": "donor",
+        "path": "carr-library/src/carr_library/academic_integration/word_worker.py",
+        "sha": "1bf5222e2eddf744cc65503202dad62fda528eb7"
+      },
+      "operations": [
+        {
+          "before": "from carr_library.durable_state import atomic_json, local_path, read_json_snapshot, regular",
+          "after": "from carr_library.citations.word_transport import atomic_json, local_path, read_json_snapshot, regular",
+          "count": 1
+        },
+        {
+          "before": "carr_library.academic_integration.word_records",
+          "after": "carr_library.citations.word_records",
+          "count": 1
+        },
+        {
+          "before": "carr_library.academic_integration.word_native",
+          "after": "carr_library.citations.word_native",
+          "count": 1
+        },
+        {
+          "before": "def main():\n    require(len(sys.argv) == 2, 'The fixed Word worker accepts one request digest.')\n    return run_protocol(Path.cwd(), sys.argv[1])",
+          "after": "def main():\n    if len(sys.argv) == 3 and sys.argv[1] == '--format':\n        from carr_library.citations.word_transport import format_protocol\n        try:\n            return format_protocol(Path.cwd(), sys.argv[2])\n        except BaseException:\n            # Private references/style XML never enter process diagnostics.\n            return 1\n    require(len(sys.argv) == 2, 'The fixed Word worker accepts one request digest.')\n    return run_protocol(Path.cwd(), sys.argv[1])",
+          "count": 1
+        }
+      ],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/word_citations_dialog.py",
+      "preimage": null,
+      "successor": "580ab9d8864f01c5b215fe2140b4c4e966fe875b",
+      "reference": {
+        "kind": "donor",
+        "path": "carr-library/src/carr_library/ui/word_citations_dialog.py",
+        "sha": "0f02c39331589a0e19ec7356d827af97703401fb"
+      },
+      "operations": [
+        {
+          "before": "from ..durable_state import local_path, regular",
+          "after": "from ..operations._state import local_path, regular",
+          "count": 1
+        },
+        {
+          "before": "from ..academic_integration.word_bridge import WordBridge, WordDecision",
+          "after": "from ..citations.word_bridge import WordBridge, WordDecision",
+          "count": 1
+        },
+        {
+          "before": "from ..academic_integration.word_records import canonical",
+          "after": "from ..citations.word_records import canonical",
+          "count": 1
+        },
+        {
+          "before": "records_for_style(snapshot, name_mode=preview.name_mode, preserve_literal_text=True)",
+          "after": "records_for_style(snapshot, name_mode=preview.name_mode)",
+          "count": 1
+        }
+      ],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+      "preimage": "95c283bc1b63ec6e052cc4eb895e22fbfa6787b7",
+      "successor": "5c96cd2bdb7e53319998a2ebb390bfc9c1c98f2e",
+      "reference": {
+        "kind": "current",
+        "path": "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+        "sha": "95c283bc1b63ec6e052cc4eb895e22fbfa6787b7"
+      },
+      "operations": [
+        {
+          "before": "            self.export_button = wx.Button(self, label='&Export bibliography')\n",
+          "after": "            self.export_button = wx.Button(self, label='&Export bibliography')\n            self.word_button = wx.Button(self, label='Already-open &Word...')\n            self.word_button.SetName('Review citations in already-open Word')\n            self.word_button.Bind(wx.EVT_BUTTON, self.on_word)\n",
+          "count": 1
+        },
+        {
+          "before": "(self.copy_bibliography, self.copy_citations, self.export_button):",
+          "after": "(self.copy_bibliography, self.copy_citations, self.export_button, self.word_button):",
+          "count": 2
+        },
+        {
+          "before": "        def on_regenerate(self, event=None):",
+          "after": "        def on_word(self, event=None):\n            if self.pending is not None:\n                return\n            dialog = None\n            try:\n                selected = self.preview\n                self.workbench.check(selected)\n                library, workspace = controller.library, controller.workspace\n                chain, node, host = [], self, None\n                while node is not None and all(node is not item for item in chain):\n                    chain.append(node)\n                    if getattr(node, 'library', None) is library:\n                        host = node\n                        break\n                    node = node.GetParent()\n                if host is None:\n                    raise ValueError('Open this workbench from the selected library desktop before using Word.')\n\n                host_scope = host.active\n                if not isinstance(host_scope, tuple) or not host_scope or host_scope[0] != workspace:\n                    raise ValueError('The active desktop workspace differs from this bibliography.')\n\n                def current():\n                    if (not self.alive or self.preview is not selected\n                            or controller.library is not library or controller.workspace != workspace\n                            or host.library is not library or host.active != host_scope or getattr(host, '_closing', False)\n                            or any(getattr(owner, 'alive', True) is False for owner in chain)):\n                        raise ValueError('The library or bibliography review changed; reopen Word review.')\n\n                current()\n                from .word_citations_dialog import create_word_citation_dialog\n                dialog = create_word_citation_dialog(self, self.workbench, selected,\n                    executor=self.executor, guard=current)\n                dialog.ShowModal()\n                current()\n                self.report('Word review closed. The bridge never saves or closes Word; inspect any uncertain change there.')\n            except Exception as exc:\n                if self.alive:\n                    self.report(f'Word review unavailable: {exc}')\n            finally:\n                if dialog is not None:\n                    dialog.Destroy()\n\n        def on_regenerate(self, event=None):",
+          "count": 1
+        }
+      ],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "preimage": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+      "successor": "ab97d29ae81bb486d1f9f4f511bd624d51960934",
+      "reference": {
+        "kind": "current",
+        "path": "carr-library/pyproject.toml",
+        "sha": "bcd0d90680c2bf42e7473541b3fd4915d0883378"
+      },
+      "operations": [
+        {
+          "before": "desktop = [\"wxPython==4.2.4\"]",
+          "after": "desktop = [\"wxPython==4.2.4\"]\nword = [\"comtypes==1.5.0; sys_platform == 'win32'\"]",
+          "count": 1
+        }
+      ],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/packaging/windows-word-cp311.lock",
+      "preimage": null,
+      "successor": "e25cc9d0939badec4ae311e4c3470756bec144af",
+      "reference": null,
+      "operations": [],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": false,
+      "notes": "New current-owner implementation/fixture or dedicated optional lock; no predecessor restored."
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_records.py",
+      "preimage": null,
+      "successor": "249bf01dd2fe1edbd40a216b40f954609969ab49",
+      "reference": {
+        "kind": "donor",
+        "path": "carr-library/tests/academic_integration/test_word_records.py",
+        "sha": "a6c30063c3d921c67786eaa911247fd696530b8a"
+      },
+      "operations": [
+        {
+          "before": "from carr_library.academic_integration import word_records as model",
+          "after": "from carr_library.citations import word_records as model",
+          "count": 1
+        },
+        {
+          "before": "from carr_library.academic_integration.word_bridge import (",
+          "after": "from carr_library.citations.word_bridge import (",
+          "count": 1
+        },
+        {
+          "before": "monkeypatch.setattr(subprocess, 'Popen', lambda *a, **k: pytest.fail('Passive metadata launched a child.'))",
+          "after": "monkeypatch.setattr(subprocess.Popen, '__init__', lambda *a, **k: pytest.fail('Passive metadata launched a child.'))",
+          "count": 1
+        },
+        {
+          "before": "('chicago-notes', True, 'Jane Smith')",
+          "after": "('chicago-note', True, 'Jane Smith')",
+          "count": 1
+        }
+      ],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_bridge.py",
+      "preimage": null,
+      "successor": "ad9358e26f81f42ee12c53ab5989032ed976d716",
+      "reference": {
+        "kind": "donor",
+        "path": "carr-library/tests/academic_integration/test_word_bridge.py",
+        "sha": "10abb0b8c14ed34f42a2d606ecdc97ea32ef66bb"
+      },
+      "operations": [
+        {
+          "before": "from carr_library.academic_integration import word_bridge as bridge",
+          "after": "from carr_library.citations import word_bridge as bridge",
+          "count": 1
+        },
+        {
+          "before": "from carr_library.academic_integration import word_worker",
+          "after": "from carr_library.citations import word_worker",
+          "count": 1
+        },
+        {
+          "before": "from carr_library.durable_state import atomic_json, read_json_snapshot",
+          "after": "from carr_library.citations.word_transport import atomic_json, read_json_snapshot",
+          "count": 1
+        },
+        {
+          "before": "from carr_library.audio.models import AudioCleanupPending",
+          "after": "from carr_library.audio.capture_types import AudioCleanupPending",
+          "count": 1
+        },
+        {
+          "before": "from carr_library.academic_integration.word_records import fingerprint",
+          "after": "from carr_library.citations.word_records import fingerprint",
+          "count": 1
+        },
+        {
+          "before": "        actual = subprocess.Popen\n        def tracked(*args, **kwargs):\n            result = actual(*args, **kwargs)\n            if args and isinstance(args[0], (tuple, list)) and str(Path(fixture.__file__)) in args[0]:\n                children.append(result)\n            return result\n        monkeypatch.setattr(subprocess, 'Popen', tracked)\n",
+          "after": "        actual = subprocess.Popen.__init__\n        def tracked(process, *args, **kwargs):\n            actual(process, *args, **kwargs)\n            if args and isinstance(args[0], (tuple, list)) and str(Path(fixture.__file__)) in args[0]:\n                children.append(process)\n        monkeypatch.setattr(subprocess.Popen, '__init__', tracked)\n",
+          "count": 1
+        },
+        {
+          "before": "assert len(argv) == 5 and options['owned_windows_job'] is (os.name == 'nt')",
+          "after": "assert len(argv) == 5 and options['owned_tree'] is True",
+          "count": 1
+        },
+        {
+          "before": "    original_settle = broker_module.ResourceLease.settle_cleanup\n    def deferred(lease, error):\n        original_settle(lease, error)\n",
+          "after": "    original_settle = bridge.wait_for_cleanup\n    def deferred(error):\n        original_settle(error)\n",
+          "count": 1
+        },
+        {
+          "before": "    monkeypatch.setattr(broker_module.ResourceLease, 'settle_cleanup', deferred)",
+          "after": "    monkeypatch.setattr(bridge, 'wait_for_cleanup', deferred)",
+          "count": 1
+        }
+      ],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_worker.py",
+      "preimage": null,
+      "successor": "77295c323cc1c5037537a39fca9ca2d23b87f851",
+      "reference": {
+        "kind": "donor",
+        "path": "carr-library/tests/academic_integration/test_word_worker.py",
+        "sha": "75dfd2037108e9fe1a85cadff26a418212b3b709"
+      },
+      "operations": [
+        {
+          "before": "from carr_library.durable_state import atomic_json, read_json_snapshot",
+          "after": "from carr_library.citations.word_transport import atomic_json, read_json_snapshot",
+          "count": 1
+        },
+        {
+          "before": "from carr_library.academic_integration.word_records import fingerprint",
+          "after": "from carr_library.citations.word_records import fingerprint",
+          "count": 1
+        },
+        {
+          "before": "from carr_library.academic_integration.word_native import WordNative",
+          "after": "from carr_library.citations.word_native import WordNative",
+          "count": 1
+        },
+        {
+          "before": "from carr_library.academic_integration import word_worker",
+          "after": "from carr_library.citations import word_worker",
+          "count": 1
+        }
+      ],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_transport.py",
+      "preimage": null,
+      "successor": "e8f8a9625eed87a726b23d4bcf2cf6add3881e01",
+      "reference": null,
+      "operations": [],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": false,
+      "notes": "New current-owner implementation/fixture or dedicated optional lock; no predecessor restored."
+    },
+    {
+      "path": "carr-library/tests/ui/test_word_citations.py",
+      "preimage": null,
+      "successor": "8fe57d36b4e9317c308f4ca970cf3bdff2ed1691",
+      "reference": {
+        "kind": "donor",
+        "path": "carr-library/tests/ui/test_word_citations.py",
+        "sha": "d2b884592ba361f5a43c05f8e2c4f550fe0d7262"
+      },
+      "operations": [
+        {
+          "before": "from carr_library.academic_integration.word_bridge import WordBridge, WordPreview, WordOutcome, _intent",
+          "after": "from carr_library.citations.word_bridge import WordBridge, WordPreview, WordOutcome, _intent",
+          "count": 1
+        },
+        {
+          "before": "from carr_library.academic_integration.word_records import canonical, fingerprint",
+          "after": "from carr_library.citations.word_records import canonical, fingerprint",
+          "count": 1
+        },
+        {
+          "before": "Path(__file__).parents[1] / 'academic_integration' / 'word_fixtures.py'",
+          "after": "Path(__file__).parents[1] / 'citations' / 'word_fixtures.py'",
+          "count": 1
+        },
+        {
+          "before": "import importlib.util\n",
+          "after": "import importlib.util\nimport os\n",
+          "count": 1
+        },
+        {
+          "before": "    if change == 'owner':\n",
+          "after": "    root_before = form.library.root.stat()\n    rename_errors = []\n    if change == 'owner':\n",
+          "count": 1
+        },
+        {
+          "before": "        def replace():\n            form.library.root.rename(tmp_path / 'old-root')\n            form.library.root.mkdir()\n",
+          "after": "        def replace():\n            try:\n                form.library.root.rename(tmp_path / 'old-root')\n            except PermissionError as error:\n                if os.name != 'nt' or getattr(error, 'winerror', None) != 5:\n                    raise\n                rename_errors.append(error)\n                raise\n            form.library.root.mkdir()\n",
+          "count": 1
+        },
+        {
+          "before": "    form.dialog.on_apply()\n    assert not form.approved\n    form.dialog.cancelled.set()\n",
+          "after": "    form.dialog.on_apply()\n    assert not form.approved\n    if change == 'root':\n        current = form.library.root.stat()\n        if rename_errors:\n            assert len(rename_errors) == 1 and not (tmp_path / 'old-root').exists()\n            assert (current.st_dev, current.st_ino) == (root_before.st_dev, root_before.st_ino)\n            assert 'approval was not granted' in form.dialog.status.value\n        else:\n            assert (tmp_path / 'old-root').is_dir()\n            assert (current.st_dev, current.st_ino) != (root_before.st_dev, root_before.st_ino)\n    form.dialog.cancelled.set()\n",
+          "count": 1
+        }
+      ],
+      "appended": "\n\ndef test_current_saved_document_regeneration_keeps_its_independent_default_no_boundary(form):\n    host = N(library=form.library, active=(form.controller.workspace, None),\n             _closing=False, GetParent=lambda: None)\n    style = create_citation_styles_dialog(Control(host), form.controller, executor=form.executor)\n    style.preview = form.preview\n    style.workbench = form.workbench\n    style.controls(pending=False)\n    assert style.word_button.enabled and style.regenerate_button.enabled\n    assert style.word_button.bindings[form.wx.EVT_BUTTON] == style.on_word\n    assert style.regenerate_button.bindings[form.wx.EVT_BUTTON] == style.on_regenerate\n    style.on_regenerate()\n    assert form.questions[-1][0][2] == 'Regenerate citation document'\n    assert form.questions[-1][1]['style'] & form.wx.NO_DEFAULT\n    assert style.pending is None and form.calls == [] and form.approved == []\n    form.executor.shutdown.assert_not_called()\n",
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/tests/citations/word_fixtures.py",
+      "preimage": null,
+      "successor": "474d79c5ae3fec8fbc86ec96d00821706fe4685b",
+      "reference": {
+        "kind": "donor",
+        "path": "carr-library/tests/academic_integration/word_fixtures.py",
+        "sha": "d1a4fda7e3b855fd789784672a7efc5f7d004727"
+      },
+      "operations": [
+        {
+          "before": "from carr_library.academic_integration.word_records import fingerprint",
+          "after": "from carr_library.citations.word_records import fingerprint",
+          "count": 3
+        },
+        {
+          "before": "from carr_library.durable_state import atomic_json",
+          "after": "from carr_library.citations.word_transport import atomic_json",
+          "count": 1
+        },
+        {
+          "before": "from carr_library.academic_integration import word_worker",
+          "after": "from carr_library.citations import word_worker",
+          "count": 1
+        }
+      ],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/docs/WORD_BRIDGE.md",
+      "preimage": null,
+      "successor": "593dfcc21e222b11563a88533ef235db71ebd66a",
+      "reference": {
+        "kind": "donor",
+        "path": "carr-library/docs/WORD_BRIDGE.md",
+        "sha": "6a539032dfb33d1a72043beff56da5426c91f5cc"
+      },
+      "operations": [
+        {
+          "before": "**Implementation and static review are available; runtime qualification is\npending.** Required synthetic protocol and native-window checks are separate\nfrom the optional actual Office probe. A passing synthetic test does not mean\nthat a Microsoft Word installation, every Word version, visual publication\nlayout, or NVDA has been qualified.",
+          "after": "**Implementation and static review are available; execution results must be\nread for the exact current commit.** Synthetic protocol and controller tests\nare separate from actual Office acceptance. A passing synthetic test does not\nmean that a Microsoft Word installation, every Word version, visual publication\nlayout, a native keyboard workflow or NVDA has been qualified.",
+          "count": 1
+        },
+        {
+          "before": "The canonical processor supplies citation text and the supported bold, italic,\nunderline, superscript, subscript and small-caps runs. The bridge does not claim\nto certify Word paragraph layout, page design or every custom CSL style. Visual\nlayout remains a separate publication review.",
+          "after": "The current QuickJS CSL processor supplies citation text and supported bold,\nitalic, underline, superscript, subscript and small-caps runs. Formatting uses\na fixed, bounded child through the current process owner; there is no second\ncitation engine or resource catalog. The current CSL API does not expose Word\nparagraph-layout parameters, so the bridge does not invent or retain such\nsettings. Visual layout and custom style suitability remain publication review.\n\nThe current CSL validator refuses a repeated reference within one cluster.\nPassive older metadata may still be inspected, but a new edit must satisfy that\ncurrent rule. Author names use the current workbench's selected convention,\nincluding its existing treatment of protected organisation names. The bridge\ndoes not apply a separate name-normalization policy.",
+          "count": 1
+        },
+        {
+          "before": "## Availability and qualification\n\nThe application uses its already-pinned `comtypes` dependency and the already\ninstalled Word registration. It does not acquire Office, download add-ins,\nalter account state, or add another citation engine. Only an existing running\nWord instance can be attached.\n\nThe required CI probe uses real native wx controls, the actual CSL processor,\nowned Windows processes and the real library/broker, with an explicitly\nsynthetic Word backend. Its report states `actual_word: NOT_RUN`. Actual Office\ncompatibility is checked only by the separately documented opt-in disposable\ndocument probe. Neither route establishes manual NVDA or publication-quality\nlayout acceptance.",
+          "after": "## Availability and qualification\n\nWord support is an optional Windows dependency, `comtypes==1.5.0`, declared by\nthe package's `word` extra. The separately pinned\n`packaging/windows-word-cp311.lock` admits the reviewed wheel with its SHA-256.\nThe core application and its normal bundle do not acquire that optional runtime\nimplicitly. Install it into the application's intended Windows environment\nthrough the normal reviewed package procedure before using this action.\nMicrosoft Word must already be installed, running and holding the intended\ndocument. The bridge does not acquire Office, download add-ins or alter account\nstate; it attaches only to an existing registered instance.\n\nThe current regression suites exercise the actual CSL processor, owned local\nchildren, library/broker, strict native-metadata contract and borrowed worker.\nTheir Word backend and UI controls are explicitly synthetic. They establish no\nactual Word, native wx keyboard, physical input, screen-reader or publication\nlayout qualification. Actual Office acceptance requires a separately recorded\nrun against the intended Word version with a disposable document and explicit\npermission for its changes. Historical donor execution is not current evidence.\n\nThe existing **Regenerate saved citation document** action remains available\nand retains its own default-No confirmation, selected-file checks and new-file\npublication. Its [saved snapshot workflow](WORD_CITATION_REGENERATION.md) does\nnot attach to a running Word session.",
+          "count": 1
+        },
+        {
+          "before": "Retrieved 2026-11-27. These references describe the supported APIs; they are not\nruntime evidence for this application.",
+          "after": "These primary API references describe supported interfaces. They do not\nprovide runtime evidence for this application.",
+          "count": 1
+        }
+      ],
+      "appended": null,
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/docs/WORD_CITATION_REGENERATION.md",
+      "preimage": "01e6d827c2db4adbfff41cb7976915101f1a8346",
+      "successor": "cd837ad6fd1a00c0dcb4e941726f609030988b93",
+      "reference": {
+        "kind": "current",
+        "path": "carr-library/docs/WORD_CITATION_REGENERATION.md",
+        "sha": "01e6d827c2db4adbfff41cb7976915101f1a8346"
+      },
+      "operations": [],
+      "appended": "\n## Already-open Word\n\nThe separate [Already-open Word review](WORD_BRIDGE.md) supports explicitly\nreviewed changes in an existing Windows Word session. It has its own fresh\nsource/document capture and default-No approval. Saved-file regeneration keeps\nits existing new-document behavior and never grants authority to that session.\n",
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    },
+    {
+      "path": "carr-library/docs/V3_BIBLIOGRAPHY.md",
+      "preimage": "edeac5a09294dbbbf0331c102de1dd9bf098230a",
+      "successor": "31349779b3e9afa127ba5efd975b031efc5a8ccc",
+      "reference": {
+        "kind": "current",
+        "path": "carr-library/docs/V3_BIBLIOGRAPHY.md",
+        "sha": "edeac5a09294dbbbf0331c102de1dd9bf098230a"
+      },
+      "operations": [],
+      "appended": "\n## Optional review in already-open Word\n\nAfter a current formatting preview, **Already-open Word…** opens a separate\nreview for inserting or editing managed citations and regenerating their\nbibliography. It uses this workbench's current reference scope, name convention,\nCSL processor and borrowed worker. The [Word bridge guide](WORD_BRIDGE.md)\ndescribes its optional Windows runtime, default-No confirmation, unchanged\nforeign fields, uncertain-result handling and pending actual Office acceptance.\nThe existing saved-DOCX regeneration action remains independent.\n",
+      "byte_identical": false,
+      "inverse_exact": true,
+      "notes": null
+    }
+  ],
+  "summary": {
+    "live_paths": 18,
+    "current_preimages": 4,
+    "absent_current_paths": 14,
+    "exact_inverse_or_same_bytes": 15,
+    "new_current_transport_or_fixture_or_lock": 3,
+    "all_source_readbacks_exact": true,
+    "refs_mutated": false
+  }
+}

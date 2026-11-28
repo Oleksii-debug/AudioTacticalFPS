@@ -1,0 +1,217 @@
+{
+  "schema": "carr-current-word-ui-current-owner-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "locate_project",
+  "inputs": {
+    "new_dialog": {
+      "path": "carr-library/src/carr_library/ui/word_citations_dialog.py",
+      "blob": "580ab9d8864f01c5b215fe2140b4c4e966fe875b"
+    },
+    "current_workbench_dialog": {
+      "path": "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+      "before": "95c283bc1b63ec6e052cc4eb895e22fbfa6787b7",
+      "after": "5c96cd2bdb7e53319998a2ebb390bfc9c1c98f2e"
+    },
+    "tests": {
+      "path": "carr-library/tests/ui/test_word_citations.py",
+      "blob": "8fe57d36b4e9317c308f4ca970cf3bdff2ed1691",
+      "cases": 18,
+      "functions": 12
+    },
+    "companion": {
+      "path": "carr-library/tests/citations/word_fixtures.py",
+      "blob": "474d79c5ae3fec8fbc86ec96d00821706fe4685b"
+    },
+    "current_bridge": "6e3f71295f5f22e5b296df462b31f758a0b5eb47",
+    "current_workbench": "912ae43318a5268cf9eb922ac511e235b5302ef3",
+    "current_academic_controller": "c64b4abdc9fcc758e2678af576b22823346cebce",
+    "separate_core_peer": "465a522e99355318c393e50640ef4ca541f6dcc9",
+    "guide": {
+      "path": "carr-library/docs/WORD_BRIDGE.md",
+      "blob": "593dfcc21e222b11563a88533ef235db71ebd66a"
+    },
+    "saved_guide": {
+      "path": "carr-library/docs/WORD_CITATION_REGENERATION.md",
+      "before": "01e6d827c2db4adbfff41cb7976915101f1a8346",
+      "after": "cd837ad6fd1a00c0dcb4e941726f609030988b93"
+    },
+    "bibliography_guide": {
+      "path": "carr-library/docs/V3_BIBLIOGRAPHY.md",
+      "before": "edeac5a09294dbbbf0331c102de1dd9bf098230a",
+      "after": "31349779b3e9afa127ba5efd975b031efc5a8ccc"
+    }
+  },
+  "checks": [
+    "Read the entire new dialog and UI fixture, exact four additive current citation-style dialog hunks, actual current bridge/decision/preview/outcome interfaces, current BibliographyWorkbench snapshot/name policy and current AcademicController export/create and borrowed-dialog route.",
+    "The four style-dialog hunks reverse byte-for-byte to95c283. Existing saved-DOCX on_regenerate and on_regenerate_ready bodies remain exact; the new action is separate and gets the same current self.executor.",
+    "Current host discovery is cycle-bounded and binds exact library object, workspace/active tuple, current preview and every existing ancestor alive flag. A missing or changed current desktop fails before Word launch.",
+    "The new dialog captures the current root dev/ino and bibliography snapshot, creates no executor, and does not attach on opening. Actual WordBridge and existing executor own every submitted future and the current process/lease cleanup.",
+    "Both pre-submit and in-worker checks use current scope. Default-No approval rechecks after native modal return and requires the identical pending decision/view/generation, unclosed token and no cancellation. Intent maps exact selected reference IDs and rejects invalid pinpoint or edit selection.",
+    "Preview and completion callbacks are guarded by generation/pending future/current owner. Stop closes the decision and requests cancellation; normal busy Close retains the modal until the actual future settles. Forced Destroy revokes future delivery while retaining the borrowed worker. The dialog never shuts down that executor.",
+    "A verified late COMPLETED/UNCERTAIN outcome is retained and displayed after Stop, while source/owner replacement suppresses stale control delivery. Copy rechecks current scope around clipboard admission and transfers inert JSON only.",
+    "The portable fixture uses an actual LibraryApp, AcademicController, BibliographyWorkbench and single ThreadPoolExecutor. SyntheticBridge inherits actual WordBridge construction/_source and uses real WordDecision, while native Word exchange and wx controls are explicitly inert.",
+    "Twelve actual test functions expand to18 cases: two four-way parameterizations plus ten ordinary functions. Controls cover no implicit attachment, actual background thread, default No/explicit Yes, four modal revocations, late completion, busy Close, forced Destroy, queued stale scope, four invalid intents, current host hook and original saved-DOCX default-No action.",
+    "The real root-rename control records only exact Windows winerror5 from that rename, leaves no destination and checks unchanged root identity; a successful actual replacement must change identity and prevent approval. No lock bypass or fabricated native execution is introduced.",
+    "Both existing guide changes are append-only links and reverse exactly. The new guide's current name/duplicate policy, borrowed worker, explicit approval, uncertain results, foreign-field preservation and separate saved-file route agree with reviewed sources. It explicitly retains current Word/native keyboard/layout/NVDA qualification as pending."
+  ],
+  "fixture_closure": "The new UI test loads the exact tests/citations/word_fixtures.py by its source/installed test-tree relative path; the current focused lane must preserve that companion and current packaged module origins.",
+  "inverse_hunks": {
+    "styles": [
+      {
+        "old_line": 72,
+        "new_line": 72,
+        "removed": [],
+        "added": [
+          "            self.word_button = wx.Button(self, label='Already-open &Word...')",
+          "            self.word_button.SetName('Review citations in already-open Word')",
+          "            self.word_button.Bind(wx.EVT_BUTTON, self.on_word)"
+        ]
+      },
+      {
+        "old_line": 75,
+        "new_line": 78,
+        "removed": [
+          "            for button in (self.copy_bibliography, self.copy_citations, self.export_button):"
+        ],
+        "added": [
+          "            for button in (self.copy_bibliography, self.copy_citations, self.export_button, self.word_button):"
+        ]
+      },
+      {
+        "old_line": 112,
+        "new_line": 115,
+        "removed": [
+          "            for control in (self.copy_bibliography, self.copy_citations, self.export_button):"
+        ],
+        "added": [
+          "            for control in (self.copy_bibliography, self.copy_citations, self.export_button, self.word_button):"
+        ]
+      },
+      {
+        "old_line": 217,
+        "new_line": 220,
+        "removed": [],
+        "added": [
+          "        def on_word(self, event=None):",
+          "            if self.pending is not None:",
+          "                return",
+          "            dialog = None",
+          "            try:",
+          "                selected = self.preview",
+          "                self.workbench.check(selected)",
+          "                library, workspace = controller.library, controller.workspace",
+          "                chain, node, host = [], self, None",
+          "                while node is not None and all(node is not item for item in chain):",
+          "                    chain.append(node)",
+          "                    if getattr(node, 'library', None) is library:",
+          "                        host = node",
+          "                        break",
+          "                    node = node.GetParent()",
+          "                if host is None:",
+          "                    raise ValueError('Open this workbench from the selected library desktop before using Word.')",
+          "",
+          "                host_scope = host.active",
+          "                if not isinstance(host_scope, tuple) or not host_scope or host_scope[0] != workspace:",
+          "                    raise ValueError('The active desktop workspace differs from this bibliography.')",
+          "",
+          "                def current():",
+          "                    if (not self.alive or self.preview is not selected",
+          "                            or controller.library is not library or controller.workspace != workspace",
+          "                            or host.library is not library or host.active != host_scope or getattr(host, '_closing', False)",
+          "                            or any(getattr(owner, 'alive', True) is False for owner in chain)):",
+          "                        raise ValueError('The library or bibliography review changed; reopen Word review.')",
+          "",
+          "                current()",
+          "                from .word_citations_dialog import create_word_citation_dialog",
+          "                dialog = create_word_citation_dialog(self, self.workbench, selected,",
+          "                    executor=self.executor, guard=current)",
+          "                dialog.ShowModal()",
+          "                current()",
+          "                self.report('Word review closed. The bridge never saves or closes Word; inspect any uncertain change there.')",
+          "            except Exception as exc:",
+          "                if self.alive:",
+          "                    self.report(f'Word review unavailable: {exc}')",
+          "            finally:",
+          "                if dialog is not None:",
+          "                    dialog.Destroy()",
+          ""
+        ]
+      }
+    ],
+    "saved_guide": [
+      {
+        "old_line": 47,
+        "new_line": 47,
+        "removed": [],
+        "added": [
+          "## Already-open Word",
+          "",
+          "The separate [Already-open Word review](WORD_BRIDGE.md) supports explicitly",
+          "reviewed changes in an existing Windows Word session. It has its own fresh",
+          "source/document capture and default-No approval. Saved-file regeneration keeps",
+          "its existing new-document behavior and never grants authority to that session.",
+          ""
+        ]
+      }
+    ],
+    "bibliography_guide": [
+      {
+        "old_line": 159,
+        "new_line": 159,
+        "removed": [],
+        "added": [
+          "## Optional review in already-open Word",
+          "",
+          "After a current formatting preview, **Already-open Word…** opens a separate",
+          "review for inserting or editing managed citations and regenerating their",
+          "bibliography. It uses this workbench's current reference scope, name convention,",
+          "CSL processor and borrowed worker. The [Word bridge guide](WORD_BRIDGE.md)",
+          "describes its optional Windows runtime, default-No confirmation, unchanged",
+          "foreign fields, uncertain-result handling and pending actual Office acceptance.",
+          "The existing saved-DOCX regeneration action remains independent.",
+          ""
+        ]
+      }
+    ]
+  },
+  "digests": {
+    "word_ui_current": {
+      "bytes": 19751,
+      "sha256": "53cd4a257e7878cbef234c08f43db4965a992a69522a34ccb639796dc9dc84e6"
+    },
+    "word_styles_after": {
+      "bytes": 21809,
+      "sha256": "2dd3dda36d10298d0c67d266dd0655527d6ae83e884e898bf7ac2e9b1cd17722"
+    },
+    "word_ui_tests": {
+      "bytes": 16834,
+      "sha256": "fa833263779a1a725caba30227877db5609054d72599c19d30c1c29e7dbb1546"
+    },
+    "word_ui_fixture": {
+      "bytes": 7932,
+      "sha256": "271d83d070bc18c444c08a0701c16b52b06b93e126f3a1702501182abfafd74c"
+    },
+    "word_ui_guide": {
+      "bytes": 11371,
+      "sha256": "2f28b768d960f29b80b7751311d7fbd034c883520fcbdbe82b7c1b262b730b5a"
+    }
+  },
+  "limits": {
+    "bridge_default_seconds": 180,
+    "bridge_max_seconds": 300,
+    "review_seconds": 60,
+    "final_grant_seconds": 5,
+    "new_executor": false
+  },
+  "qualifiers": {
+    "python_parser": "NOT_RUN",
+    "pytest": "NOT_RUN",
+    "native_wx": "NOT_RUN",
+    "actual_Word_COM": "NOT_RUN",
+    "native_keyboard": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "layout": "NOT_RUN",
+    "refs_changed": false,
+    "core_transport_and_optional_dependency": "Separately assigned reviewers; this is UI/current API/fixture/guide semantics only."
+  }
+}

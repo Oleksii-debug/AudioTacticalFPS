@@ -186,7 +186,7 @@ class ProviderProfile:
         if self.provider == 'google-translation-v3':
             google_v3_parent(self.endpoint)
             if self.capabilities != ('translation',) or self.model != 'general/nmt' or self.local:
-                raise ProviderError('Google Advanced v3 requires the NMT model, translation capability and an IAM/ADC OAuth token.')
+                raise ProviderError('Google Advanced v3 requires the NMT model, translation capability and an explicit OAuth credential.')
         if self.provider == LOCAL_TRANSLATION_PROVIDER and (
                 self.capabilities != ('translation',) or self.local is not True
                 or self.credential_ref is not None):
@@ -381,14 +381,53 @@ class ProfileStore:
                 raise ProviderError('The OAuth credential could not be renewed. Review it before resuming this profile.') from None
             return previous
 
-    def _save_locked(self, profile, *, secret=None):
+    def save_google_refresh(self, profile, client_id, client_secret, refresh_token, *,
+                            renew_same_account=False, current=lambda: None):
+        """Store an explicit Desktop grant under the exact selected profile CAS.
+
+        A replacement receives a fresh credential reference. Only a separate
+        same-account confirmation retains the existing approval identity.
+        Neither path exchanges a token or discovers a credential.
+        """
+        from .google_oauth import refresh_credential
+        from .ingest.writer_guard import exclusive_writer
+        if (type(profile) is not ProviderProfile or profile.provider != 'google-translation-v3'
+                or type(renew_same_account) is not bool):
+            raise ProviderError('Choose the exact Advanced v3 profile and an explicit account decision.')
+        record = refresh_credential(client_id, client_secret, refresh_token, profile.endpoint)
+        self.warning = ''
+
+        def unchanged():
+            current()
+            selected = next((item for item in self.profiles() if item.id == profile.id), None)
+            if selected != profile:
+                raise ProviderError('The selected Google profile changed. Reopen its connection settings.')
+            current()
+
+        with exclusive_writer(self.path.parent, timeout=10):
+            unchanged()
+            if not renew_same_account:
+                return self._save_locked(profile, secret=record, before_commit=unchanged)
+            if not profile.credential_ref:
+                raise ProviderError('Same-account renewal requires the exact unchanged connected profile.')
+            try:
+                (self.vault or WindowsCredentialVault()).put(
+                    profile.credential_ref, profile.credential_binding, record)
+            except Exception:
+                # A credential update may already have committed. Preserve the
+                # reference and require explicit review; never delete or retry it.
+                raise ProviderError('The Google grant could not be saved conclusively. Review it before resuming.') from None
+            return profile
+
+    def _save_locked(self, profile, *, secret=None, before_commit=lambda: None):
         if profile.provider == LOCAL_TRANSLATION_PROVIDER and secret is not None:
             raise ProviderError('This local translator adapter does not accept or retrieve credentials.')
         profiles = {p.id: p for p in self.profiles()}
         previous = profiles.get(profile.id)
         if secret is not None:
             if profile.provider == 'google-translation-v3':
-                google_oauth_token(secret, profile.endpoint)
+                from .google_oauth import parse_credential
+                parse_credential(secret, profile.endpoint)
             vault = self.vault or WindowsCredentialVault()
             reference = 'url-api-' + uuid.uuid4().hex
             profile = ProviderProfile(**{**asdict(profile), 'credential_ref': reference})
@@ -402,6 +441,7 @@ class ProfileStore:
             raise ProviderError('Reconnect the key when changing the provider, destination, model or account.')
         profiles[profile.id] = profile
         try:
+            before_commit()
             _atomic_json(self.path, {'version': 1, 'profiles': [asdict(p) for p in profiles.values()]})
         except BaseException:
             if secret is not None:
@@ -899,16 +939,41 @@ class BudgetLedger:
 class DirectTransport:
     """DNS-checked and address-pinned HTTP. No proxy, redirect or automatic retry."""
     def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None,
-             review_expires_at=None):
+             review_expires_at=None, deadline=None, credential_deadline=None, credential_guard=None):
         return self._send('POST', profile, route, payload, headers, cancelled=cancelled,
-                          credential_expires_at=credential_expires_at, review_expires_at=review_expires_at)
+                          credential_expires_at=credential_expires_at, review_expires_at=review_expires_at,
+                          deadline=deadline, credential_deadline=credential_deadline, credential_guard=credential_guard)
 
-    def get(self, profile, route, headers, *, cancelled=lambda: False, credential_expires_at=None):
+    def get(self, profile, route, headers, *, cancelled=lambda: False, credential_expires_at=None,
+            deadline=None, credential_deadline=None, credential_guard=None):
         return self._send('GET', profile, route, None, headers, cancelled=cancelled,
-                          credential_expires_at=credential_expires_at)
+                          credential_expires_at=credential_expires_at, deadline=deadline,
+                          credential_deadline=credential_deadline, credential_guard=credential_guard)
+
+    def refresh_google(self, request, *, deadline, cancelled=lambda: False):
+        from .google_oauth import GoogleRefreshRequest, TOKEN_ENDPOINT, TOKEN_ROUTE, MAX_RESPONSE_BYTES
+        if (type(request) is not GoogleRefreshRequest or type(deadline) not in (int, float)
+                or not math.isfinite(deadline) or not 0 < deadline - monotonic() <= 120):
+            raise ProviderError('A typed Google refresh request and the original operation deadline are required.')
+
+        def active(connection=None):
+            if cancelled():
+                raise ProviderError('Google token renewal was cancelled before translation.')
+            remaining = deadline - monotonic()
+            if remaining <= 0:
+                raise ProviderError('The approved Google operation exceeded its total elapsed-time budget.')
+            if connection is not None and connection.sock is not None:
+                connection.sock.settimeout(min(30, remaining))
+            return min(30, remaining)
+
+        active()
+        return self._exchange('POST', urlsplit(TOKEN_ENDPOINT), TOKEN_ROUTE, request.payload(),
+            {'Content-Type': 'application/x-www-form-urlencoded', 'Accept': 'application/json'},
+            local=False, maximum=MAX_RESPONSE_BYTES, json_response=True,
+            active=active, mark_sent=lambda: None)
 
     def _send(self, method, profile, route, payload, headers, *, cancelled, credential_expires_at=None,
-              review_expires_at=None):
+              review_expires_at=None, deadline=None, credential_deadline=None, credential_guard=None):
         parts = urlsplit(profile.endpoint)
         port = parts.port or (443 if parts.scheme == 'https' else 80)
         google = profile.provider in GOOGLE_TRANSLATION_PROVIDERS
@@ -946,15 +1011,27 @@ class DirectTransport:
             raise ProviderError('Invalid adapter route.')
         maximum = (MAX_RESPONSE_BYTES if transcription else
                    MAX_TRANSLATION_RESPONSE if google or local_translation else MAX_RESPONSE)
-        host = parts.hostname
-        deadline = monotonic() + 120
+        if deadline is None:
+            deadline = monotonic() + 120
+        elif (not advanced or type(deadline) not in (int, float) or not math.isfinite(deadline)
+                or not 0 < deadline - monotonic() <= 120):
+            raise ProviderError('Use the original remaining Google operation time budget.')
+        if credential_deadline is not None and (not advanced
+                or type(credential_deadline) not in (int, float) or not math.isfinite(credential_deadline)):
+            raise ProviderError('Invalid monotonic OAuth expiry.')
+        if credential_guard is not None and (not advanced or not callable(credential_guard)):
+            raise ProviderError('Invalid current OAuth credential guard.')
         sent = False
 
         def active(connection=None):
             if transcription and not sent:
                 review_current(review_expires_at)
-            if advanced and not sent and time() >= credential_expires_at:
-                raise ProviderError('The OAuth token expired during this request. Renew it explicitly before another request.')
+            if advanced and not sent:
+                if (time() >= credential_expires_at
+                        or (credential_deadline is not None and monotonic() >= credential_deadline)):
+                    raise ProviderError('The OAuth token expired during this request. Renew it explicitly before another request.')
+                if credential_guard is not None:
+                    credential_guard()
             if cancelled():
                 raise ProviderError('Provider operation cancelled; reconcile any possible charge before retrying.')
             remaining = deadline - monotonic()
@@ -964,13 +1041,27 @@ class DirectTransport:
                 connection.sock.settimeout(min(30, remaining))
             return min(30, remaining)
 
+        def mark_sent():
+            nonlocal sent
+            sent = True  # Expiry gates transmission, not an already accepted response body.
+
+        return self._exchange(method, parts, parts.path.rstrip('/') + route, payload,
+            {**headers, 'Content-Type': headers['Content-Type'] if transcription else 'application/json',
+             'Accept': 'application/json' if transcription or google or local_translation or route.endswith('/completions') else 'audio/mpeg'},
+            local=profile.local, maximum=maximum, json_response=transcription or advanced or local_translation,
+            active=active, mark_sent=mark_sent)
+
+    @staticmethod
+    def _exchange(method, parts, target, payload, headers, *, local, maximum, json_response, active, mark_sent):
+        """One existing address-pinned TLS/HTTP and bounded-response owner."""
+        host, port = parts.hostname, parts.port or (443 if parts.scheme == 'https' else 80)
         try:
+            active()
             addresses = sorted({item[4][0] for item in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)})
-            if not addresses or any(not (ipaddress.ip_address(ip).is_loopback if profile.local
+            if not addresses or any(not (ipaddress.ip_address(ip).is_loopback if local
                                         else ipaddress.ip_address(ip).is_global) for ip in addresses):
                 raise ProviderError('Endpoint resolved outside its approved network scope.')
-            if cancelled():
-                raise ProviderError('Provider operation cancelled before transmission.')
+            active()
             address = addresses[0]
             connection = http.client.HTTPConnection(address, port, timeout=active())
             connection.connect()
@@ -983,20 +1074,15 @@ class DirectTransport:
             host_header = f'[{host}]' if ':' in host else host
             if port != (443 if parts.scheme == 'https' else 80):
                 host_header += ':' + str(port)
-            if cancelled():
-                raise ProviderError('Provider operation cancelled before transmission.')
             active(connection)
-            sent = True  # Expiry gates transmission, not an already accepted response body.
-            connection.request(method, parts.path.rstrip('/') + route, body=payload,
-                headers={**headers, 'Host': host_header,
-                         'Content-Type': headers['Content-Type'] if transcription else 'application/json',
-                         'Accept': 'application/json' if transcription or google or local_translation or route.endswith('/completions') else 'audio/mpeg',
-                         'Connection': 'close'})
+            mark_sent()
+            connection.request(method, target, body=payload,
+                headers={**headers, 'Host': host_header, 'Connection': 'close'})
             active(connection)
             response = connection.getresponse()
             if response.status != 200:
                 raise ProviderError(f'Provider returned HTTP {response.status}; no automatic retry was made.')
-            if (transcription or advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
+            if json_response and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
                 raise ProviderError('The selected translation provider returned an unexpected content type.')
             declared = response.getheader('Content-Length')
             if declared and (not declared.isdecimal() or int(declared) > maximum):
@@ -1032,12 +1118,16 @@ class ProviderGateway:
     def __init__(self, ledger, *, vault=None, transport=None):
         self.ledger, self.vault = ledger, vault
         self.transport = transport or DirectTransport()
+        from .google_oauth import GoogleTokenSession
+        self._google_tokens = GoogleTokenSession()
 
     def perform(self, profile, request, *, approval, operation_id, estimated_micros,
                 cancelled=lambda: False, upload=None, review_expires_at=None):
         from .transcription_remote import (TranscriptionRequest, AudioUpload, multipart,
             profile_for_transcription, review_current, decode_response, MAX_RESPONSE_BYTES)
         transcription = type(request) is TranscriptionRequest
+        advanced = isinstance(profile, ProviderProfile) and profile.provider == 'google-translation-v3'
+        deadline = monotonic() + 120 if advanced else None
         if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest, TranscriptionRequest)) or not isinstance(approval, JobApproval):
             raise ProviderError('A typed profile, request and explicit job approval are required.')
         if approval.profile_fingerprint != profile.fingerprint or request.fingerprint(profile) not in approval.request_hashes:
@@ -1105,18 +1195,43 @@ class ProviderGateway:
         headers = {'Content-Type': content_type} if transcription else {}
         self.ledger.reserve(operation_id, approval, request.fingerprint(profile), estimated_micros)
         submitted, secret, expires_at = False, None, None
+        credential_deadline, refresh_record, credential_vault = None, None, None
+
+        def oauth_active():
+            if cancelled():
+                raise ProviderError('Google operation cancelled before transmission.')
+            if monotonic() >= deadline:
+                raise ProviderError('The approved Google operation exceeded its total elapsed-time budget.')
+
+        def credential_current():
+            oauth_active()
+            if credential_vault.get(profile.credential_ref, profile.credential_binding) != refresh_record:
+                raise ProviderError('The selected Google credential changed. Review it before resuming.')
+            oauth_active()
+
         try:
+            if advanced:
+                oauth_active()
             if transcription:
                 review_current(review_expires_at)
                 if cancelled():
                     raise ProviderError('Provider operation cancelled before credential access.')
             if profile.credential_ref:
                 try:
-                    secret = (self.vault or WindowsCredentialVault()).get(profile.credential_ref, profile.credential_binding)
+                    credential_vault = self.vault or WindowsCredentialVault()
+                    secret = credential_vault.get(profile.credential_ref, profile.credential_binding)
                 except Exception:
                     raise ProviderError('Reconnect this profile: its securely stored credential could not be read.') from None
-                if profile.provider == 'google-translation-v3':
-                    secret, expires_at = google_oauth_token(secret, profile.endpoint)
+                if advanced:
+                    from .google_oauth import parse_credential
+                    oauth_active()
+                    if parse_credential(secret, profile.endpoint) is not None:
+                        refresh_record = secret
+                    exchange = getattr(self.transport, 'refresh_google', None)
+                    secret, expires_at, credential_deadline = self._google_tokens.token(
+                        profile, secret, exchange=exchange, deadline=deadline,
+                        guard=credential_current if refresh_record is not None else oauth_active)
+                    oauth_active()
                     headers['X-goog-user-project'] = google_v3_parent(profile.endpoint).split('/')[1]
                 if not isinstance(secret, str) or not secret or any(not 33 <= ord(c) <= 126 for c in secret):
                     raise ProviderError('Reconnect this profile: the stored credential is invalid.')
@@ -1137,11 +1252,19 @@ class ProviderGateway:
                 transport_options['review_expires_at'] = review_expires_at
             if expires_at is not None:
                 transport_options['credential_expires_at'] = expires_at
+                oauth_active()
+                transport_options['deadline'] = deadline
+                if credential_deadline is not None:
+                    credential_current()
+                    transport_options['credential_deadline'] = credential_deadline
+                    transport_options['credential_guard'] = credential_current
             submitted = True
             if isinstance(request, GoogleTranslationRequest) and request.operation == 'languages':
                 output = self.transport.get(profile, route, headers, **transport_options)
             else:
                 output = self.transport.post(profile, route, raw, headers, **transport_options)
+            if advanced:
+                oauth_active()
             if not isinstance(output, bytes) or not 0 < len(output) <= (MAX_RESPONSE_BYTES if transcription else MAX_RESPONSE):
                 raise ProviderError('Invalid or oversized provider result.')
             if transcription:
@@ -1158,6 +1281,8 @@ class ProviderGateway:
                         raise ValueError
                 except (ValueError, TypeError, KeyError, IndexError):
                     raise ProviderError('Unsupported model response; no returned commands were executed.') from None
+            if advanced:
+                oauth_active()
             self.ledger.finish(operation_id, output_sha256=sha256(output).hexdigest())
             return output
         except BaseException as exc:
@@ -1174,4 +1299,4 @@ class ProviderGateway:
             raise ProviderError('Provider operation did not complete. Review its uncertain charge status before retrying.') from None
         finally:
             headers.clear()
-            secret = None
+            secret, refresh_record, credential_vault = None, None, None

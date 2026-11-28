@@ -4,6 +4,8 @@ on:
   push:
     branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
     paths:
+      - carr-library/pyproject.toml
+      - carr-library/src/carr_library/audio/capture_process.py
       - carr-library/src/carr_library/ingest/**
       - carr-library/src/carr_library/extract/page_ocr.py
       - carr-library/src/carr_library/backup_capacity.py
