@@ -110,6 +110,10 @@ def write_manifest(root, runtime, **settings):
 
 @pytest.fixture
 def installed(tmp_path, monkeypatch):
+    from carr_library.audio import voice_runtime_guard
+    from carr_library.audio.jobs import checked_directory
+    monkeypatch.setattr(voice_runtime_guard, '_state_home',
+                        lambda: checked_directory(tmp_path / 'machine-admission', create=True))
     root = tmp_path / 'Installed synthetic voices'
     runtime = root / 'runtime Україна'
     refs = runtime / 'models/voices'
