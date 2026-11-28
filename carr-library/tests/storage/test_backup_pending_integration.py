@@ -16,6 +16,7 @@ from tests.storage.backup_compat_fixture import released_v5_snapshot
 from carr_library.application import LibraryApp
 from carr_library.assistant import AssistantService, Scope
 from carr_library.backup_historical import DIRECTORY as HISTORICAL
+from carr_library.backup_capacity import LARGE_SOURCE_PROFILE
 from carr_library.library_backup import create_backup, restore_backup, verify_backup, INCOMPLETE
 from carr_library.reader.reading_desk import ReadingDesk
 from carr_library.reader.reading_state import ReadingState
@@ -298,9 +299,11 @@ def test_legacy_state_is_inert_hash_bound_and_survives_current_rebackup(tmp_path
         assert final['state'] == 'complete'
         assert _bytes(archive) == archived_before
     second = tmp_path / 'second'
-    second_digest = create_backup(reopened, second)
+    capacity_profile = LARGE_SOURCE_PROFILE if version == 4 else None
+    second_digest = create_backup(reopened, second, capacity_profile=capacity_profile)
     result = verify_backup(second, second_digest)
-    assert result['version'] == 5
+    assert result['version'] == (6 if version == 4 else 5)
+    assert result.get('capacity_profile') == capacity_profile
     again = restore_backup(second, tmp_path / 'again', second_digest)
     assert _bytes(again / HISTORICAL / digest) == _bytes(archive)
 

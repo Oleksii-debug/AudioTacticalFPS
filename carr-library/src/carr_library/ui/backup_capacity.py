@@ -8,6 +8,15 @@ CHOICES = (
 )
 
 
+def _live_modal_peer(dialog, wx_module):
+    """Observe native pending destruction before reading or destroying a modal."""
+    if not dialog or dialog.IsBeingDeleted():
+        return False
+    # Top-level Destroy can queue the peer before IsBeingDeleted changes.
+    application = wx_module.GetApp()
+    return bool(application) and not application.IsScheduledForDestruction(dialog)
+
+
 def choose_backup_capacity(parent):
     """Return (accepted, profile); cancelling never means ordinary approval."""
     import wx
@@ -24,12 +33,12 @@ def choose_backup_capacity(parent):
     try:
         dialog.SetSelection(0)
         answer = dialog.ShowModal()
-        if not alive[0] or not dialog or dialog.IsBeingDeleted() or answer != wx.ID_OK:
+        if not alive[0] or not _live_modal_peer(dialog, wx) or answer != wx.ID_OK:
             return False, None
         selected = dialog.GetSelection()
         if type(selected) is not int or selected not in (0, 1, 2):
             raise ValueError('Choose an explicit complete-backup capacity profile.')
         return True, (None, LARGE_SOURCE_PROFILE, RESEARCH_LIBRARY_PROFILE)[selected]
     finally:
-        if alive[0] and dialog and not dialog.IsBeingDeleted():
+        if alive[0] and _live_modal_peer(dialog, wx):
             dialog.Destroy()

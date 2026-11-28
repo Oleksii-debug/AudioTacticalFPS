@@ -424,7 +424,34 @@ def test_modal_value_never_reads_a_dead_or_withdrawn_native_peer(session, mode):
     peer = Dialog()
     owner = ui._Owner(session.host, session.actions.withdrawn)
     result = ui._modal_value(peer, owner, lambda dialog: dialog.read(),
-                            wx_module=N(ID_OK=1, EVT_WINDOW_DESTROY=object()))
+                            wx_module=N(ID_OK=1, EVT_WINDOW_DESTROY=object(),
+                                GetApp=lambda: N(IsScheduledForDestruction=lambda peer: False)))
     assert result == ('actual selected value' if mode == 'foreign-event' else None)
     assert peer.reads == (1 if mode == 'foreign-event' else 0)
     assert peer.destroyed == (0 if mode in ('native-death', 'deferred-destroy') else 1)
+
+
+def test_modal_value_rejects_the_app_pending_delete_state_before_native_death(session):
+    class Dialog:
+        scheduled = False
+        def GetId(self):
+            return 91
+        def Bind(self, event_type, handler):
+            self.handler = handler
+        def __bool__(self):
+            return True
+        def IsBeingDeleted(self):
+            return False
+        def ShowModal(self):
+            self.scheduled = True
+            return 1
+        def Destroy(self):
+            pytest.fail('Repeated a pending native modal destruction.')
+    peer = Dialog()
+    owner = ui._Owner(session.host, session.actions.withdrawn)
+    application = N(IsScheduledForDestruction=lambda value: value is peer and peer.scheduled)
+    def forbidden_read(value):
+        pytest.fail('Read a modal after its native destruction was already scheduled.')
+    assert ui._modal_value(peer, owner, forbidden_read,
+        wx_module=N(ID_OK=1, EVT_WINDOW_DESTROY=object(), GetApp=lambda: application)) is None
+    assert peer.scheduled and owner.current()

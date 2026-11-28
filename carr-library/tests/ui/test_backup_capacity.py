@@ -32,7 +32,8 @@ def test_selected_contract_or_cancel_is_explicit(monkeypatch, accepted, selectio
         def Destroy(self):
             self.destroyed = True
     dialog = Dialog()
-    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1, EVT_WINDOW_DESTROY=object(),
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(
+        GetApp=lambda: SimpleNamespace(IsScheduledForDestruction=lambda peer: False), ID_OK=1, EVT_WINDOW_DESTROY=object(),
         SingleChoiceDialog=lambda *args: dialog))
     assert choose_backup_capacity(object()) == expected
     assert dialog.destroyed
@@ -44,7 +45,8 @@ def test_invalid_selection_cannot_invent_backup_admission(monkeypatch, selection
         IsBeingDeleted=lambda: False, SetSelection=lambda value: None, ShowModal=lambda: 1,
         GetSelection=lambda: selection, destroyed=False)
     dialog.Destroy = lambda: setattr(dialog, 'destroyed', True)
-    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1, EVT_WINDOW_DESTROY=object(),
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(
+        GetApp=lambda: SimpleNamespace(IsScheduledForDestruction=lambda peer: False), ID_OK=1, EVT_WINDOW_DESTROY=object(),
         SingleChoiceDialog=lambda *args: dialog))
     with pytest.raises(ValueError):
         choose_backup_capacity(object())
@@ -82,7 +84,8 @@ def test_destroyed_modal_cannot_return_selection_or_destroy_the_peer_again(monke
             self.destroys += 1
             self.alive = False
     dialog = Dialog()
-    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1,
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(
+        GetApp=lambda: SimpleNamespace(IsScheduledForDestruction=lambda peer: False), ID_OK=1,
         EVT_WINDOW_DESTROY=object(), SingleChoiceDialog=lambda *args: dialog))
     assert choose_backup_capacity(object()) == (
         (False, None) if own_event else (True, 'research-library-v1'))
@@ -111,6 +114,36 @@ def test_deferred_native_destruction_refuses_before_selection_and_does_not_repea
             pytest.fail('Read a native chooser already pending destruction.')
         def Destroy(self):
             pytest.fail('Repeated destruction of a deferred native chooser.')
-    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1,
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(
+        GetApp=lambda: SimpleNamespace(IsScheduledForDestruction=lambda peer: False), ID_OK=1,
         EVT_WINDOW_DESTROY=object(), SingleChoiceDialog=lambda *args: Dialog()))
     assert choose_backup_capacity(object()) == (False, None)
+
+
+def test_native_pending_delete_refuses_before_destroy_event_or_deleting_flag(monkeypatch):
+    scheduled = set()
+    class Dialog:
+        def GetId(self):
+            return 81
+        def Bind(self, event_type, handler):
+            self.handler = handler
+        def SetSelection(self, value):
+            assert value == 0
+        def ShowModal(self):
+            scheduled.add(self)
+            return 1
+        def __bool__(self):
+            return True
+        def IsBeingDeleted(self):
+            return False
+        def GetSelection(self):
+            pytest.fail('Read the selection of a peer reported in the app pending-delete state.')
+        def Destroy(self):
+            pytest.fail('Repeated a native destruction that is already scheduled.')
+    dialog = Dialog()
+    application = SimpleNamespace(IsScheduledForDestruction=lambda peer: peer in scheduled)
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(
+        GetApp=lambda: application, ID_OK=1, EVT_WINDOW_DESTROY=object(),
+        SingleChoiceDialog=lambda *args: dialog))
+    assert choose_backup_capacity(object()) == (False, None)
+    assert scheduled == {dialog}

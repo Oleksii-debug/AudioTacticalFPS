@@ -6,7 +6,7 @@ from pathlib import Path
 import threading
 
 from ..research_merge import MergePolicy, ResearchContentMerge
-from .backup_capacity import choose_backup_capacity
+from .backup_capacity import choose_backup_capacity, _live_modal_peer
 from .command_registry import CommandSpec
 from .keyboard_settings import register_menu_command
 
@@ -55,13 +55,13 @@ def _modal_value(dialog, owner, read, *, wx_module=None):
     try:
         owner.guard()
         answer = dialog.ShowModal()
-        if (not alive[0] or not dialog or dialog.IsBeingDeleted() or not owner.current()
+        if (not alive[0] or not _live_modal_peer(dialog, wx_module) or not owner.current()
                 or answer != wx_module.ID_OK):
             return None
         owner.guard()
         return read(dialog)
     finally:
-        if alive[0] and dialog and not dialog.IsBeingDeleted():
+        if alive[0] and _live_modal_peer(dialog, wx_module):
             dialog.Destroy()
 
 

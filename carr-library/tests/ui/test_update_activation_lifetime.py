@@ -314,7 +314,7 @@ def another_child(owner):
     activation._fresh(root / 'request.json', request)
     checksum = sha256((root / 'request.json').read_bytes()).hexdigest()
     child = subprocess.Popen([sys.executable, '-I', '-B', '-c',
-        'import sys; print("other-child-ready", flush=True); sys.stdin.buffer.read()'],
+        'import sys; sys.stdout.buffer.write(b"other-child-ready\\n"); sys.stdout.buffer.flush(); sys.stdin.buffer.read()'],
         stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     other = activation.Handoff(child, root, request, checksum, owner.configuration)
     try:
