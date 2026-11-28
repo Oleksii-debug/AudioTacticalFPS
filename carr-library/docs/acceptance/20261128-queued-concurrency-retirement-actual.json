@@ -1,0 +1,590 @@
+{
+  "schema": "carr-queued-concurrency-retirement-actual/1",
+  "record_scope": "Administrative workflow retirement only. No product check execution, test PASS, source acceptance, package acceptance, or native qualification is claimed.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "repository_id": 1341777614,
+  "source_review": {
+    "proposal_commit": "f474933d8d9b445a943c0ea9e48bd91564abc81f",
+    "published_commit": "337ca66025a0e42e61f57c67360b7f681b62edd3",
+    "published_tree": "74692324990694d7430922f93aedb21fb64c3f84",
+    "maintenance_branch": "maintenance/retire-source-groups-20261128",
+    "manifest_path": ".github/maintenance/retire-source-groups-20261128.json",
+    "manifest_blob": "58dd067a9f82f4fc18b01440cefd4b261d47defa",
+    "manifest_utf8_bytes": 74440,
+    "manifest_sha256": "3ce3613a6125cc17756ece3ce5021d5be36f1493359a9e53130dc0eafc55eb4e",
+    "base_commit": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+    "all_base1428_source_files_preserved": true,
+    "final_selected_workflows": 34,
+    "existing_workflows_changed": 0,
+    "publication_owner": "root"
+  },
+  "exact_target_heads": {
+    "obsolete900": "900d7e6cb28450b764a15428000f499ad52d3712",
+    "obsolete663": "663fa78859b31b51012d222ae809e2954ca2e76f"
+  },
+  "original_branch": "carr/v3-acceptance-integrated-20261128",
+  "observation": {
+    "run_snapshots_at": "2026-11-28T17:30:51Z",
+    "job_metadata_audit_completed_by": "2026-11-28T17:31:44Z",
+    "run_count": 34,
+    "cancelled_original_runs": 34,
+    "split": {
+      "obsolete900": 11,
+      "obsolete663": 23
+    },
+    "complete_job_lists": 34,
+    "previously_selected_job_ids": 68,
+    "retained_original_job_ids": 68,
+    "additional_cancelled_placeholder_jobs": 1,
+    "terminal_cancelled_jobs": 69,
+    "assigned_runner_jobs": 0,
+    "jobs_with_step_entries": 0,
+    "zero_runner_id_jobs": 68,
+    "null_runner_id_jobs": 1,
+    "observed_execution_race": false,
+    "job_completed_at": "2026-11-28T17:29:41Z",
+    "run_updated_range": [
+      "2026-11-28T17:29:42Z",
+      "2026-11-28T17:30:09Z"
+    ],
+    "logs_requested_for_cancelled_jobs": false
+  },
+  "metadata_sources": {
+    "original900": {
+      "route": "GET /repos/Oleksii-debug/AudioTacticalFPS/actions/runs?head_sha=900d7e6cb28450b764a15428000f499ad52d3712&per_page=100",
+      "total_count": 46,
+      "returned": 46,
+      "bytes": 648823,
+      "sha256": "4fb0824f823163c230b3537b130c1dd4d648e9b5ec92afbe5a2ab1ebea5640df"
+    },
+    "original663": {
+      "route": "GET /repos/Oleksii-debug/AudioTacticalFPS/actions/runs?head_sha=663fa78859b31b51012d222ae809e2954ca2e76f&per_page=100",
+      "total_count": 46,
+      "returned": 46,
+      "bytes": 648548,
+      "sha256": "02461131b14a593872afe4b08e6c6c31c644e35d796e47e60b19b967b776cfa4"
+    },
+    "current_c7": {
+      "route": "GET /repos/Oleksii-debug/AudioTacticalFPS/actions/runs?head_sha=c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056&per_page=100",
+      "total_count": 46,
+      "returned": 46,
+      "bytes": 648363,
+      "sha256": "42dd79b0c8ea0bce76df8d57ed99ae1ad36ec81a5ed4d5d485236859db861075"
+    },
+    "notices": {
+      "route": "GET /repos/Oleksii-debug/AudioTacticalFPS/actions/runs?head_sha=337ca66025a0e42e61f57c67360b7f681b62edd3&per_page=100",
+      "total_count": 34,
+      "returned": 34,
+      "bytes": 459872,
+      "sha256": "29ad7baa9cfb1ce5eee8fb77f5415976638025f431467e392335da5e73c9cb16"
+    },
+    "job_route_pattern": "GET /repos/Oleksii-debug/AudioTacticalFPS/actions/runs/{run_id}/jobs?filter=all&per_page=100",
+    "digest_scope": "UTF-8 bytes of the complete JSON content returned by the supported GitHub fetch tool; no HTTP headers or credentials retained."
+  },
+  "current_candidate_preservation": {
+    "head": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+    "live_runs_queued": 23,
+    "live_runs_pending": 1,
+    "newly_cancelled_runs": 0,
+    "pre_existing_cancelled_push_run_ids": [
+      46168119390,
+      46168119403,
+      46168119408,
+      46168119414,
+      46168119440,
+      46168119441,
+      46168119462,
+      46168119465,
+      46168119484,
+      46168119506,
+      46168119510,
+      46168119512,
+      46168119514,
+      46168119553,
+      46168119559,
+      46168119563,
+      46168119595,
+      46168119608,
+      46168119633,
+      46168119639,
+      46168119693,
+      46168119722
+    ],
+    "live_runs": [
+      {
+        "id": 46168127184,
+        "path": ".github/workflows/carr-capacity.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127131,
+        "path": ".github/workflows/carr-large-sources.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127057,
+        "path": ".github/workflows/carr-v3-contracts.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127175,
+        "path": ".github/workflows/carr-canonical-google-oauth.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168126982,
+        "path": ".github/workflows/carr-canonical-word.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168126971,
+        "path": ".github/workflows/canonical-managed-recovery.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127139,
+        "path": ".github/workflows/carr-audio.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127049,
+        "path": ".github/workflows/carr-windows.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127109,
+        "path": ".github/workflows/carr-fluidsynth.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127072,
+        "path": ".github/workflows/carr-canonical-regressions.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127037,
+        "path": ".github/workflows/carr-canonical-language.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127121,
+        "path": ".github/workflows/carr-canonical-apply.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127076,
+        "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127025,
+        "path": ".github/workflows/carr-canonical-corpus.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168126969,
+        "path": ".github/workflows/carr-native-vector.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127107,
+        "path": ".github/workflows/carr-managed-update.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "id": 46168127136,
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127091,
+        "path": ".github/workflows/carr-canonical-studio.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127101,
+        "path": ".github/workflows/carr-bibliography.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127106,
+        "path": ".github/workflows/carr-configured-apply-native.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127024,
+        "path": ".github/workflows/carr-publication.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168126990,
+        "path": ".github/workflows/carr-canonical-markers.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127093,
+        "path": ".github/workflows/carr-canonical-remote-stt.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46168127124,
+        "path": ".github/workflows/carr-sync.yml",
+        "event": "pull_request",
+        "branch": "carr/v3-acceptance-integrated-20261128",
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    "scope": "State at the stated post-publication observation; no prediction of later gate results."
+  },
+  "excluded_groups": [
+    {"source":"obsolete900","workflow_id":"trusted","group":"carr-trusted-client-Oleksii-debug/AudioTacticalFPS-900d7e6cb28450b764a15428000f499ad52d3712","reason":"Observed completed SUCCESS Linux job141037493564 within workflow46164037787; queued Windows sibling does not make the whole group eligible.","observed_runs":[{"id":46164037787,"status":"queued","conclusion":null},{"id":46164033061,"status":"completed","conclusion":"cancelled"}]},
+    {"source":"obsolete900","workflow_id":"capacity","group":"carr-capacity-900d7e6cb28450b764a15428000f499ad52d3712","reason":"Observed in-progress workflow46164037920 at17:16:29UTC.","observed_runs":[{"id":46164037920,"status":"queued","conclusion":null}]},
+    {"source":"obsolete900","workflow_id":"managed","group":"carr-canonical-managed-recovery-900d7e6cb28450b764a15428000f499ad52d3712","reason":"Observed completed FAILURE workflow46164037907 at17:16:29UTC.","observed_runs":[{"id":46164037907,"status":"completed","conclusion":"failure"},{"id":46164033236,"status":"completed","conclusion":"cancelled"}]},
+    {"source":"obsolete900","workflow_id":"managed-native","group":"carr-managed-update-Oleksii-debug/AudioTacticalFPS-900d7e6cb28450b764a15428000f499ad52d3712","reason":"Observed in-progress workflow46164037925 at17:16:29UTC.","observed_runs":[{"id":46164037925,"status":"completed","conclusion":"success"},{"id":46164033254,"status":"completed","conclusion":"cancelled"}]},
+    {"source":"obsolete900","workflow_id":"apply-native","group":"carr-selected-configured-apply-native-900d7e6cb28450b764a15428000f499ad52d3712","reason":"Observed in-progress workflow46164037795 at17:16:29UTC.","observed_runs":[{"id":46164037795,"status":"in_progress","conclusion":null},{"id":46164033289,"status":"completed","conclusion":"cancelled"}]},
+    {"source":"obsolete900","workflow_id":"regressions","group":"carr-canonical-regressions-900d7e6cb28450b764a15428000f499ad52d3712","reason":"Observed running Windows job141037493782 in workflow46164037921, actual runner1000491347 and11step entries, started17:18:16UTC.","observed_runs":[{"id":46164037921,"status":"queued","conclusion":null},{"id":46164033235,"status":"completed","conclusion":"cancelled"}]},
+    {"source":"obsolete900","workflow_id":"fluidsynth","group":"carr-fluidsynth-900d7e6cb28450b764a15428000f499ad52d3712","reason":"Observed in-progress workflow46164037784 at17:16:29UTC.","observed_runs":[{"id":46164037784,"status":"completed","conclusion":"success"},{"id":46164033223,"status":"completed","conclusion":"cancelled"}]},
+    {"source":"obsolete900","workflow_id":"publication","group":"carr-publication-900d7e6cb28450b764a15428000f499ad52d3712","reason":"Fresh17:22:28UTC job inventory proves execution; the entire group is preserved.","observed_runs":[{"id":46164037898,"status":"completed","conclusion":"success"},{"id":46164033313,"status":"completed","conclusion":"cancelled"}]},
+    {"source":"obsolete900","workflow_id":"language","group":"carr-canonical-language-900d7e6cb28450b764a15428000f499ad52d3712","reason":"Fresh17:22:28UTC job inventory proves execution; the entire group is preserved.","observed_runs":[{"id":46164037948,"status":"completed","conclusion":"success"},{"id":46164033091,"status":"completed","conclusion":"cancelled"}]},
+    {"source":"obsolete663","workflow_id":"managed","group":"carr-canonical-managed-recovery-663fa78859b31b51012d222ae809e2954ca2e76f","reason":"started or completed run 46164684957 in_progress/null; run set or live candidate mismatch","observed_runs":[{"id":46164684957,"status":"completed","conclusion":"failure"},{"id":46164679135,"status":"completed","conclusion":"cancelled"}]},
+    {"source":"obsolete900","workflow_id":"apply","group":"carr-canonical-apply-900d7e6cb28450b764a15428000f499ad52d3712","reason":"job execution or binding 141037493995 completed/success","observed_runs":[{"id":46164037880,"status":"queued","conclusion":null},{"id":46164033080,"status":"completed","conclusion":"cancelled"}]},
+    {"source":"obsolete900","workflow_id":"studio","group":"carr-canonical-studio-900d7e6cb28450b764a15428000f499ad52d3712","reason":"job execution or binding 141037493899 completed/success","observed_runs":[{"id":46164037825,"status":"queued","conclusion":null},{"id":46164033165,"status":"completed","conclusion":"cancelled"}]},
+    {"source":"obsolete900","workflow_id":"google","group":"carr-canonical-google-oauth-900d7e6cb28450b764a15428000f499ad52d3712","reason":"job has execution or changed binding 141037493757 completed/failure","observed_runs":[{"id":46164037804,"status":"queued","conclusion":null},{"id":46164033083,"status":"completed","conclusion":"cancelled"}]},
+    {"source":"obsolete900","workflow_id":"markers","group":"carr-canonical-markers-900d7e6cb28450b764a15428000f499ad52d3712","reason":"job has execution or changed binding 141037495837 in_progress/null","observed_runs":[{"id":46164037922,"status":"queued","conclusion":null},{"id":46164033055,"status":"completed","conclusion":"cancelled"}]}
+  ],
+  "separate_api_maintenance": {
+    "head": "3c5b90743ca83020209ce54fb0a354bc83718c59",
+    "run_id": 46166986561,
+    "job_id": 141046605631,
+    "status": "queued",
+    "conclusion": null,
+    "source_and_scope_unchanged": true,
+    "no403_observed": true
+  },
+  "retirement_notice_runs": {
+    "status": "31queued and3pending at17:30:51UTC",
+    "product_qualification": false,
+    "completion_not_required_to_observe_original_cancellation": true,
+    "runs": [
+      {
+        "id": 46170756319,
+        "path": ".github/workflows/retire-source-group-663-apply-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756485,
+        "path": ".github/workflows/retire-source-group-663-contracts-20261128.yml",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "id": 46170756317,
+        "path": ".github/workflows/retire-source-group-663-corpus-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756299,
+        "path": ".github/workflows/retire-source-group-900-remote-stt-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756267,
+        "path": ".github/workflows/retire-source-group-663-markers-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756365,
+        "path": ".github/workflows/retire-source-group-900-main-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756323,
+        "path": ".github/workflows/retire-source-group-663-conversion-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756322,
+        "path": ".github/workflows/retire-source-group-900-sync-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756356,
+        "path": ".github/workflows/retire-source-group-900-conversion-20261128.yml",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "id": 46170756392,
+        "path": ".github/workflows/retire-source-group-663-remote-stt-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756380,
+        "path": ".github/workflows/retire-source-group-900-vector-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756359,
+        "path": ".github/workflows/retire-source-group-663-apply-native-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756379,
+        "path": ".github/workflows/retire-source-group-663-audio-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756409,
+        "path": ".github/workflows/retire-source-group-663-large-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756357,
+        "path": ".github/workflows/retire-source-group-663-publication-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756346,
+        "path": ".github/workflows/retire-source-group-663-word-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756352,
+        "path": ".github/workflows/retire-source-group-663-language-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756375,
+        "path": ".github/workflows/retire-source-group-663-trusted-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756320,
+        "path": ".github/workflows/retire-source-group-900-word-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756275,
+        "path": ".github/workflows/retire-source-group-663-capacity-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756324,
+        "path": ".github/workflows/retire-source-group-900-audio-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756435,
+        "path": ".github/workflows/retire-source-group-663-fluidsynth-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756018,
+        "path": ".github/workflows/retire-source-group-663-sync-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756007,
+        "path": ".github/workflows/retire-source-group-900-contracts-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756244,
+        "path": ".github/workflows/retire-source-group-900-corpus-20261128.yml",
+        "status": "pending",
+        "conclusion": null
+      },
+      {
+        "id": 46170756000,
+        "path": ".github/workflows/retire-source-group-663-regressions-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756046,
+        "path": ".github/workflows/retire-source-group-663-bibliography-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756037,
+        "path": ".github/workflows/retire-source-group-663-vector-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756096,
+        "path": ".github/workflows/retire-source-group-900-large-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756026,
+        "path": ".github/workflows/retire-source-group-663-main-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756213,
+        "path": ".github/workflows/retire-source-group-900-bibliography-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756047,
+        "path": ".github/workflows/retire-source-group-663-studio-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756010,
+        "path": ".github/workflows/retire-source-group-663-managed-native-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "id": 46170756136,
+        "path": ".github/workflows/retire-source-group-663-google-20261128.yml",
+        "status": "queued",
+        "conclusion": null
+      }
+    ]
+  },
+  "limitations": [
+    "The final fresh read-to-GitHub-dispatch interval was not atomic. No target job with runner allocation or executed steps was observed in the final terminal metadata.",
+    "Cancellation is a repository-wide concurrency-group action, not a per-run API comparison-and-swap. Only exact fixed obsolete source groups were published.",
+    "The new notices were still queued/pending when every selected original run was already terminal cancelled. This observation establishes actual service-side retirement for this event; it does not promise instant or runner-free completion for future maintenance.",
+    "All populated started_at fields on unassigned zero-step jobs are retained as API metadata, not treated as evidence that tests ran.",
+    "Capacity placeholder job141058429953 was materialized cancelled with null runner identity and zero steps. Its created_at/started_at17:29:42 are later than its completed_at17:29:41; that inconsistency is retained without inferring a negative duration.",
+    "Completed/cancelled push runs in excluded groups predate this operation; excluded runs containing actual work were not targeted.",
+    "No raw artifact ZIP was downloaded or decoded, and no cancelled-job logs were requested."
+  ],
+  "original_run_outcomes": [
+    {"source":"obsolete900","workflow_id":"main","run_id":46164037857,"group":"carr-windows-Oleksii-debug/AudioTacticalFPS-900d7e6cb28450b764a15428000f499ad52d3712","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":2960,"sha256":"adfca24e76b07ff0275cc5078d5dc93b83dd42544c2f627114d442032f1d606e"},"jobs":[{"id":141037493790,"name":"Windows x64 / CPython 3.11 / integrated desktop","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141037494008,"name":"Linux / portable shared state and process boundaries","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141037494151,"name":"Windows x64 / native commands and draft recovery","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete900","workflow_id":"contracts","run_id":46164037800,"group":"carr-v3-contracts-900d7e6cb28450b764a15428000f499ad52d3712","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1998,"sha256":"a8bca5355aedde24c13d8be7b17e9466661d7f49503f2b32095c4cabdd3104ec"},"jobs":[{"id":141037493732,"name":"windows-2022 exact source and installed completion contracts","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141037493955,"name":"ubuntu-24.04 exact source and installed completion contracts","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete900","workflow_id":"audio","run_id":46164037903,"group":"carr-audio-900d7e6cb28450b764a15428000f499ad52d3712","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":993,"sha256":"93d7a611cecc488188058d00ae5e727c7fd5bcfa542611cdc5a18cb9731819bc"},"jobs":[{"id":141037494239,"name":"Windows / actual SAPI / FFmpeg / native Studio","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete900","workflow_id":"large","run_id":46164037901,"group":"carr-large-sources-900d7e6cb28450b764a15428000f499ad52d3712","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":5908,"sha256":"d969fa2dec60ce785df62a3b95e9ca25dcaba5fc3f735f9b5d30f9554b37df7e"},"jobs":[{"id":141037491503,"name":"ubuntu-24.04 actual 513 MiB legacy playback queue","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:02Z","started_at":"2026-11-28T16:14:02Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141037491709,"name":"ubuntu-24.04 actual 257 MiB TXT and 129 MiB PDF","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:02Z","started_at":"2026-11-28T16:14:02Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141037491771,"name":"windows-2022 actual 2048 MiB TXT and 2048 MiB PDF","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:02Z","started_at":"2026-11-28T16:14:02Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141037491795,"name":"windows-2022 actual 513 MiB legacy playback queue","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:02Z","started_at":"2026-11-28T16:14:02Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141037491812,"name":"ubuntu-24.04 actual 2048 MiB TXT and 2048 MiB PDF","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:02Z","started_at":"2026-11-28T16:14:02Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141037491843,"name":"windows-2022 actual 257 MiB TXT and 129 MiB PDF","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:02Z","started_at":"2026-11-28T16:14:02Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete900","workflow_id":"vector","run_id":46164037802,"group":"carr-native-vector-900d7e6cb28450b764a15428000f499ad52d3712","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:50Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1984,"sha256":"fbef81aaf5b153c4c138c60e57db26174fbf0df56a474c76cc32afff44e53683"},"jobs":[{"id":141037493427,"name":"windows-2022 actual native vector 1k 10k 50k","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141037493727,"name":"ubuntu-24.04 actual native vector 1k 10k 50k","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete900","workflow_id":"bibliography","run_id":46164037978,"group":"carr-bibliography-Oleksii-debug/AudioTacticalFPS-900d7e6cb28450b764a15428000f499ad52d3712","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1014,"sha256":"a91bc8d24e210743dc871b8af13364d57ef788d22c1b59ebc3d1f08dd1922584"},"jobs":[{"id":141037493952,"name":"Windows x64 / CPython 3.11 / installed bibliography","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete900","workflow_id":"sync","run_id":46164037885,"group":"carr-sync-900d7e6cb28450b764a15428000f499ad52d3712","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1005,"sha256":"9eefaa0eb2daa77056d99f6661c966987601619555bbaafdfb6dd32d907f801a"},"jobs":[{"id":141037493712,"name":"Windows / encrypted snapshot and native transfer","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete900","workflow_id":"corpus","run_id":46164037840,"group":"carr-canonical-corpus-900d7e6cb28450b764a15428000f499ad52d3712","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":2056,"sha256":"eb264f0060322b3e00b755daec8eaf407965560b12055f3b2f67e6573aade294"},"jobs":[{"id":141037493626,"name":"ubuntu-24.04 durable semantic corpus source 273 and installed 273","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141037493816,"name":"windows-2022 durable semantic corpus source 273 and installed 273","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete900","workflow_id":"word","run_id":46164037964,"group":"carr-canonical-word-900d7e6cb28450b764a15428000f499ad52d3712","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:51Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":2026,"sha256":"1bb02535909c04209efeb6877e7f594875cffc8cbbdc3173c71ae59c35f9e9cf"},"jobs":[{"id":141037495631,"name":"ubuntu-24.04 current live Word source 255 and installed 255","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141037495927,"name":"windows-2022 current live Word source 255 and installed 255","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete900","workflow_id":"remote-stt","run_id":46164037938,"group":"carr-canonical-remote-stt-900d7e6cb28450b764a15428000f499ad52d3712","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":2036,"sha256":"189104d3fcc28b3248a5eb11528c5c80abac62a950e1f91f39086d87106d9b87"},"jobs":[{"id":141037493987,"name":"windows-2022 remote transcription source 284 and installed 284","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141037494265,"name":"ubuntu-24.04 remote transcription source 284 and installed 284","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete900","workflow_id":"conversion","run_id":46164037936,"group":"carr-canonical-selected-conversion-900d7e6cb28450b764a15428000f499ad52d3712","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1046,"sha256":"36ded17d0ef45570eb00ba8c86c62e21675dd5dcb0df53e7bfa11d0bf3346346"},"jobs":[{"id":141037493879,"name":"Windows selected Calibre eight formats and Pandoc three native controls","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:14:03Z","started_at":"2026-11-28T16:14:03Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"main","run_id":46164684890,"group":"carr-windows-Oleksii-debug/AudioTacticalFPS-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":2960,"sha256":"f6ae31092d3585d3b4f9d1cbda9315b5a7720a1dbf17d359e1f8f04d9e55c961"},"jobs":[{"id":141039492291,"name":"Linux / portable shared state and process boundaries","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492541,"name":"Windows x64 / native commands and draft recovery","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492564,"name":"Windows x64 / CPython 3.11 / integrated desktop","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"trusted","run_id":46164684942,"group":"carr-trusted-client-Oleksii-debug/AudioTacticalFPS-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1998,"sha256":"4e2b3f4b21eda041f2eedf5de204be52330312656975812cd3e0265b3d3824a0"},"jobs":[{"id":141039492158,"name":"Signed client / windows-2022 / CPython 3.11","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492490,"name":"Signed client / ubuntu-24.04 / CPython 3.11","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"publication","run_id":46164684891,"group":"carr-publication-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1023,"sha256":"288df62f80931964efe4d5423c6adf481149ec22890d4aa28c5420b51cc142d3"},"jobs":[{"id":141039492208,"name":"Windows / installed wheel / EPUBCheck 5.3 / offline DAISY DTD","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"contracts","run_id":46164685011,"group":"carr-v3-contracts-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1998,"sha256":"def4142449cd82919be699c9aac958bc612c18388ed6b53a27a56bb26b779337"},"jobs":[{"id":141039492320,"name":"windows-2022 exact source and installed completion contracts","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492583,"name":"ubuntu-24.04 exact source and installed completion contracts","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"audio","run_id":46164684956,"group":"carr-audio-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:50Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":993,"sha256":"3a63aa6b066496f2d798e933602d19220eb520db6f45e247f7c315bdb5650d25"},"jobs":[{"id":141039492650,"name":"Windows / actual SAPI / FFmpeg / native Studio","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"capacity","run_id":46164684804,"group":"carr-capacity-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":2030,"sha256":"3aa18ebf744479518a3a132352847171a65e42e6a3cf6154b78a040281b6476c"},"jobs":[{"id":141039488872,"name":"Actual corpus and scoped validation contracts","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:06Z","started_at":"2026-11-28T16:21:06Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141058429953,"name":"${{ matrix.books }} retained books and ${{ matrix.segments }} actual source segments per book","status":"completed","conclusion":"cancelled","runner_id":null,"runner_name":null,"steps":[],"created_at":"2026-11-28T17:29:42Z","started_at":"2026-11-28T17:29:42Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"large","run_id":46164684778,"group":"carr-large-sources-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":5908,"sha256":"343f514393b85062bd1980ff689ee4791ae48ab6ca08dfbfcf3361955e968038"},"jobs":[{"id":141039488811,"name":"windows-2022 actual 513 MiB legacy playback queue","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:06Z","started_at":"2026-11-28T16:21:06Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039489002,"name":"windows-2022 actual 2048 MiB TXT and 2048 MiB PDF","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:06Z","started_at":"2026-11-28T16:21:06Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039489036,"name":"ubuntu-24.04 actual 513 MiB legacy playback queue","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:06Z","started_at":"2026-11-28T16:21:06Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039489038,"name":"ubuntu-24.04 actual 257 MiB TXT and 129 MiB PDF","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:06Z","started_at":"2026-11-28T16:21:06Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039489048,"name":"windows-2022 actual 257 MiB TXT and 129 MiB PDF","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:06Z","started_at":"2026-11-28T16:21:06Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039489084,"name":"ubuntu-24.04 actual 2048 MiB TXT and 2048 MiB PDF","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:06Z","started_at":"2026-11-28T16:21:06Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"vector","run_id":46164684869,"group":"carr-native-vector-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1984,"sha256":"d10a1a663a1b03b5504d3a27df91566a5890b2c94628ce23851cb557b1eb30fe"},"jobs":[{"id":141039491286,"name":"windows-2022 actual native vector 1k 10k 50k","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039491574,"name":"ubuntu-24.04 actual native vector 1k 10k 50k","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"bibliography","run_id":46164684908,"group":"carr-bibliography-Oleksii-debug/AudioTacticalFPS-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1014,"sha256":"a42eb97267675c07ca88a16c0091ec4333e20de10312a7f0ad0161762a3f0591"},"jobs":[{"id":141039491610,"name":"Windows x64 / CPython 3.11 / installed bibliography","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"sync","run_id":46164684818,"group":"carr-sync-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:50Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1005,"sha256":"aabe7c17f75483ddde3fcb371424858b0491da8862669dd7bcba0511274677ed"},"jobs":[{"id":141039491847,"name":"Windows / encrypted snapshot and native transfer","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"managed-native","run_id":46164684766,"group":"carr-managed-update-Oleksii-debug/AudioTacticalFPS-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1010,"sha256":"2a118ab1d7ca4f3712187fcb80830327daa1a886f1fc291a6218f0657edecb1c"},"jobs":[{"id":141039491530,"name":"Windows x64 / real standard setup A-to-B and rollback","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"apply","run_id":46164684813,"group":"carr-canonical-apply-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":2036,"sha256":"6f384416abc285f73e083c4123e4bdc92d9839b29cfb13bff3e00f7045f26e11"},"jobs":[{"id":141039491724,"name":"windows-2022 current configured Apply source 169 and installed 169","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039491832,"name":"ubuntu-24.04 current configured Apply source 169 and installed 169","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"apply-native","run_id":46164684782,"group":"carr-selected-configured-apply-native-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1051,"sha256":"46fa14f05207c57ce45dee766e7e9f80f7fb220b1a7c941e44956b0442c532e1"},"jobs":[{"id":141039491166,"name":"Windows x64 / actual configured Apply and checked restart","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"corpus","run_id":46164684788,"group":"carr-canonical-corpus-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":2056,"sha256":"565163882fd47384542d891c9669f5cfc2b946ab7a5a1fee077afb72ca56f5fa"},"jobs":[{"id":141039491493,"name":"ubuntu-24.04 durable semantic corpus source 273 and installed 273","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039491831,"name":"windows-2022 durable semantic corpus source 273 and installed 273","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"word","run_id":46164684774,"group":"carr-canonical-word-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:48Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":2026,"sha256":"e4ca6daaed1d90a498f9a01ef25b277f7e4ef9491fb89f3ffce743b405e58db5"},"jobs":[{"id":141039491631,"name":"ubuntu-24.04 current live Word source 255 and installed 255","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039491863,"name":"windows-2022 current live Word source 255 and installed 255","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"language","run_id":46164684972,"group":"carr-canonical-language-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:51Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":2040,"sha256":"19123b5e6e94d20e10c4a4d42122982dd71e2c4f4cdc38e85693fb567392b34b"},"jobs":[{"id":141039492416,"name":"windows-2022 current language evidence source 161 and installed 161","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492731,"name":"ubuntu-24.04 current language evidence source 161 and installed 161","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"google","run_id":46164684833,"group":"carr-canonical-google-oauth-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:30:09Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":2036,"sha256":"34124263359c9d2b2932c479c7e2e6ffecdecb43110bd2160f06e336bf177073"},"jobs":[{"id":141039491896,"name":"ubuntu-24.04 Google token renewal source 317 and installed 317","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492147,"name":"windows-2022 Google token renewal source 317 and installed 317","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"remote-stt","run_id":46164684917,"group":"carr-canonical-remote-stt-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":2036,"sha256":"1d44b08a3120fa82bdb49d9a3785ddf85e5ee8b30e1fbb87f1ab8874057c4380"},"jobs":[{"id":141039492425,"name":"windows-2022 remote transcription source 284 and installed 284","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492807,"name":"ubuntu-24.04 remote transcription source 284 and installed 284","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"studio","run_id":46164684889,"group":"carr-canonical-studio-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":3013,"sha256":"48f844273c84a1b547602cf912ba3ba5730061ed34799a1b0dc6268f7fe322ef"},"jobs":[{"id":141039492080,"name":"windows-2022 current paired clips source 108 and installed 108","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492348,"name":"ubuntu-24.04 current paired clips source 108 and installed 108","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492365,"name":"Windows actual FFmpeg clip rendering source 7 and installed 7","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"markers","run_id":46164684987,"group":"carr-canonical-markers-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":3045,"sha256":"2b3f4c72aabe77ead2091411073b97f6f8dbe166400f3d5956fa7e8b9706d8dc"},"jobs":[{"id":141039492678,"name":"windows-2022 current scene markers source 106 and installed 106","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492804,"name":"ubuntu-24.04 current scene markers source 106 and installed 106","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492918,"name":"Windows actual FFmpeg marker rendering and cache preservation source 31 and installed 31","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"conversion","run_id":46164685070,"group":"carr-canonical-selected-conversion-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:42Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1046,"sha256":"3504092eeb33dfc6fbe5f2b542abeb36e7d266a84a6c4e05c46cd5d90d7bfcd9"},"jobs":[{"id":141039492277,"name":"Windows selected Calibre eight formats and Pandoc three native controls","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"regressions","run_id":46164684994,"group":"carr-canonical-regressions-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:50Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":3056,"sha256":"37c8290c721e4e546e53c22ff9dcaa11a2e9ec29b0554569810403c2bd662196"},"jobs":[{"id":141039492516,"name":"Windows actual selected LibreOffice through current owners","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492797,"name":"ubuntu-24.04 current Office and XML source 207 and installed 207","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"},{"id":141039492860,"name":"windows-2022 current Office and XML source 207 and installed 207","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]},
+    {"source":"obsolete663","workflow_id":"fluidsynth","run_id":46164684985,"group":"carr-fluidsynth-663fa78859b31b51012d222ae809e2954ca2e76f","terminal_status":"completed","terminal_conclusion":"cancelled","run_updated_at":"2026-11-28T17:29:50Z","classification":"CANCELLED_NOT_RUN","job_metadata":{"bytes":1018,"sha256":"273acc264861be597963c3aac3dba44485eb0696c4c2ae0c27bda10506c86c9d"},"jobs":[{"id":141039491663,"name":"Linux / FluidSynth 2.4.4 / exact TimGM6mb / source and installed","status":"completed","conclusion":"cancelled","runner_id":0,"runner_name":"","steps":[],"created_at":"2026-11-28T16:21:07Z","started_at":"2026-11-28T16:21:07Z","completed_at":"2026-11-28T17:29:41Z"}]}
+  ]
+}

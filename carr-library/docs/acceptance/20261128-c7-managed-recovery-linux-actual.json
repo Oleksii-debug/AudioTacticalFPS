@@ -1,0 +1,254 @@
+{
+  "schema": "carr-exact-source-managed-recovery-result/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "tested_source": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+  "tested_tree": "7523f1e0eca89ee951b3c8c9de6d6b730611df3c",
+  "qualification": "PASS for this exact Linux managed-recovery control job only. The Windows sibling and all other current acceptance gates remain separate; no later source or native update qualification is inferred.",
+  "recorded_at_utc": "2026-11-28 17:44:48 UTC",
+  "terminal": {
+    "run_id": 46168126971,
+    "job_id": 141050181961,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46168126971/job/141050181961",
+    "name": "Canonical managed recovery / ubuntu-26.04",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-11-28T17:38:27Z",
+    "completed_at": "2026-11-28T17:39:35Z"
+  },
+  "primary_log": {
+    "characters": 132140,
+    "sha256_of_decoded_utf8": "d8774aa014e197e0ea60ca5f5312c17f567c583b771bbd1dcbd58e83ab67e1c8",
+    "read_after_terminal": true
+  },
+  "source_identity": {
+    "status": "PASS",
+    "source_commit": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+    "installed_python_files": 382,
+    "installed_root": "/home/runner/work/_temp/carr-managed-recovery-python/lib/python3.11/site-packages/carr_library"
+  },
+  "strict_invocations": [
+    {
+      "line": 740,
+      "timestamp": "2026-11-28T17:39:15.8118373Z",
+      "phase": null,
+      "status": "PASS",
+      "suite": "tests/security/test_managed_installation.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 12.49
+    },
+    {
+      "line": 803,
+      "timestamp": "2026-11-28T17:39:17.0955729Z",
+      "phase": null,
+      "status": "PASS",
+      "suite": "tests/security/test_updates.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.28
+    },
+    {
+      "line": 878,
+      "timestamp": "2026-11-28T17:39:21.2034106Z",
+      "phase": null,
+      "status": "PASS",
+      "suite": "tests/operations/test_resources.py",
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.11
+    },
+    {
+      "line": 960,
+      "timestamp": "2026-11-28T17:39:29.0330069Z",
+      "phase": null,
+      "status": "PASS",
+      "suite": "tests/packaging/test_source_wheel.py",
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.83
+    },
+    {
+      "line": 1022,
+      "timestamp": "2026-11-28T17:39:31.5561138Z",
+      "phase": null,
+      "status": "PASS",
+      "suite": "tests/storage/test_publication_migration.py",
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.52
+    },
+    {
+      "line": 1087,
+      "timestamp": "2026-11-28T17:39:32.3533542Z",
+      "phase": null,
+      "status": "PASS",
+      "suite": "tests/security/test_managed_host.py",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.8
+    }
+  ],
+  "raw_stdout_receipt": {
+    "ascii_bytes": 3027,
+    "sha256": "307f3c1ac21fd1a0152a8de2506ab8e88dce3887bdf3da1599ba88cb6f28a752",
+    "representation": "Exact stdout JSON payload after timestamp and CR/LF removal; not an independently read artifact-file digest.",
+    "text": "{\"ci_check_sha256\": \"d9bf04b2e0edb4fcbd02af86c29292162d877537cbe384cb6f7e399acc9bf895\", \"errors\": [], \"expected_case_counts\": {\"tests/operations/test_resources.py\": 57, \"tests/packaging/test_source_wheel.py\": 58, \"tests/security/test_managed_host.py\": 47, \"tests/security/test_managed_installation.py\": 56, \"tests/security/test_updates.py\": 45, \"tests/storage/test_publication_migration.py\": 44}, \"integration_source_base\": \"67849263582448067074f3844e8e5adaa4662a55\", \"junit_reports\": {\"tests/operations/test_resources.py\": {\"bytes\": 8666, \"path\": \"idle-resource-admission.xml\", \"sha256\": \"e4caba28345ceed1f8c45dc012f0a4e863133520559138852ba015da65911456\"}, \"tests/packaging/test_source_wheel.py\": {\"bytes\": 11280, \"path\": \"trusted-host-wheel.xml\", \"sha256\": \"dfb15ca60f9d084217924a083c2f2a5c22af47ad2beef00b5aee4663419964aa\"}, \"tests/security/test_managed_host.py\": {\"bytes\": 7378, \"path\": \"installed-host-admission.xml\", \"sha256\": \"174f2f78d01031a180efcaf363b9d3b38a469272a938988e49d1ae60dc26c2cc\"}, \"tests/security/test_managed_installation.py\": {\"bytes\": 9319, \"path\": \"managed-installation.xml\", \"sha256\": \"e78fa635f812c52c54bdc2a54861032f1e2c7de2d978fda3c58ecf3fe7d2f6a4\"}, \"tests/security/test_updates.py\": {\"bytes\": 6830, \"path\": \"resumable-updates.xml\", \"sha256\": \"f004146ae36e3ea774473bc8a5d131c61b738ed7180a737d83f3277c8b3488ac\"}, \"tests/storage/test_publication_migration.py\": {\"bytes\": 7232, \"path\": \"existing-schema-admission.xml\", \"sha256\": \"f7fd8acc7f97f3e8f485f7f82da2b83969ddfb954c4d8e08e9a19d3324bc8e0e\"}}, \"per_suite\": {\"tests/operations/test_resources.py\": {\"failed\": 0, \"passed\": 57, \"skipped\": 0, \"total\": 57}, \"tests/packaging/test_source_wheel.py\": {\"failed\": 0, \"passed\": 58, \"skipped\": 0, \"total\": 58}, \"tests/security/test_managed_host.py\": {\"failed\": 0, \"passed\": 47, \"skipped\": 0, \"total\": 47}, \"tests/security/test_managed_installation.py\": {\"failed\": 0, \"passed\": 56, \"skipped\": 0, \"total\": 56}, \"tests/security/test_updates.py\": {\"failed\": 0, \"passed\": 45, \"skipped\": 0, \"total\": 45}, \"tests/storage/test_publication_migration.py\": {\"failed\": 0, \"passed\": 44, \"skipped\": 0, \"total\": 44}}, \"schema\": \"carr-managed-recovery-evidence/1\", \"scope\": \"Canonical delivery follow-through: foreground managed command controls, protected recovery, genuine local TUF resume, actual cross-process idle admission, current-schema-only pre-backup opening and exact single-source installed host admission. Existing native-setup fixtures remain explicit; this source control run does not qualify a real installed A-to-B update.\", \"source_component_commit\": \"2e33dc199e11e846698940710218a5bbb41a3f79\", \"strict_runner_exit\": 0, \"suites\": [\"tests/security/test_managed_installation.py\", \"tests/security/test_updates.py\", \"tests/operations/test_resources.py\", \"tests/packaging/test_source_wheel.py\", \"tests/storage/test_publication_migration.py\", \"tests/security/test_managed_host.py\"], \"tested_commit\": \"c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056\", \"verdict\": {\"failed\": 0, \"passed\": 307, \"skipped\": 0, \"total\": 307}}"
+  },
+  "actual_receipt": {
+    "ci_check_sha256": "d9bf04b2e0edb4fcbd02af86c29292162d877537cbe384cb6f7e399acc9bf895",
+    "errors": [],
+    "expected_case_counts": {
+      "tests/operations/test_resources.py": 57,
+      "tests/packaging/test_source_wheel.py": 58,
+      "tests/security/test_managed_host.py": 47,
+      "tests/security/test_managed_installation.py": 56,
+      "tests/security/test_updates.py": 45,
+      "tests/storage/test_publication_migration.py": 44
+    },
+    "integration_source_base": "67849263582448067074f3844e8e5adaa4662a55",
+    "junit_reports": {
+      "tests/operations/test_resources.py": {
+        "bytes": 8666,
+        "path": "idle-resource-admission.xml",
+        "sha256": "e4caba28345ceed1f8c45dc012f0a4e863133520559138852ba015da65911456"
+      },
+      "tests/packaging/test_source_wheel.py": {
+        "bytes": 11280,
+        "path": "trusted-host-wheel.xml",
+        "sha256": "dfb15ca60f9d084217924a083c2f2a5c22af47ad2beef00b5aee4663419964aa"
+      },
+      "tests/security/test_managed_host.py": {
+        "bytes": 7378,
+        "path": "installed-host-admission.xml",
+        "sha256": "174f2f78d01031a180efcaf363b9d3b38a469272a938988e49d1ae60dc26c2cc"
+      },
+      "tests/security/test_managed_installation.py": {
+        "bytes": 9319,
+        "path": "managed-installation.xml",
+        "sha256": "e78fa635f812c52c54bdc2a54861032f1e2c7de2d978fda3c58ecf3fe7d2f6a4"
+      },
+      "tests/security/test_updates.py": {
+        "bytes": 6830,
+        "path": "resumable-updates.xml",
+        "sha256": "f004146ae36e3ea774473bc8a5d131c61b738ed7180a737d83f3277c8b3488ac"
+      },
+      "tests/storage/test_publication_migration.py": {
+        "bytes": 7232,
+        "path": "existing-schema-admission.xml",
+        "sha256": "f7fd8acc7f97f3e8f485f7f82da2b83969ddfb954c4d8e08e9a19d3324bc8e0e"
+      }
+    },
+    "per_suite": {
+      "tests/operations/test_resources.py": {
+        "failed": 0,
+        "passed": 57,
+        "skipped": 0,
+        "total": 57
+      },
+      "tests/packaging/test_source_wheel.py": {
+        "failed": 0,
+        "passed": 58,
+        "skipped": 0,
+        "total": 58
+      },
+      "tests/security/test_managed_host.py": {
+        "failed": 0,
+        "passed": 47,
+        "skipped": 0,
+        "total": 47
+      },
+      "tests/security/test_managed_installation.py": {
+        "failed": 0,
+        "passed": 56,
+        "skipped": 0,
+        "total": 56
+      },
+      "tests/security/test_updates.py": {
+        "failed": 0,
+        "passed": 45,
+        "skipped": 0,
+        "total": 45
+      },
+      "tests/storage/test_publication_migration.py": {
+        "failed": 0,
+        "passed": 44,
+        "skipped": 0,
+        "total": 44
+      }
+    },
+    "schema": "carr-managed-recovery-evidence/1",
+    "scope": "Canonical delivery follow-through: foreground managed command controls, protected recovery, genuine local TUF resume, actual cross-process idle admission, current-schema-only pre-backup opening and exact single-source installed host admission. Existing native-setup fixtures remain explicit; this source control run does not qualify a real installed A-to-B update.",
+    "source_component_commit": "2e33dc199e11e846698940710218a5bbb41a3f79",
+    "strict_runner_exit": 0,
+    "suites": [
+      "tests/security/test_managed_installation.py",
+      "tests/security/test_updates.py",
+      "tests/operations/test_resources.py",
+      "tests/packaging/test_source_wheel.py",
+      "tests/storage/test_publication_migration.py",
+      "tests/security/test_managed_host.py"
+    ],
+    "tested_commit": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+    "verdict": {
+      "failed": 0,
+      "passed": 307,
+      "skipped": 0,
+      "total": 307
+    }
+  },
+  "corrected_packaging_contract": {
+    "test_blob": "a9ed154ee4e896f0046d58036fa4324007426c1a",
+    "actual_module_passes": 58,
+    "current_full_sbom": "f5fe6bfc73b2d9d65bbe1155663ac3fb98fa6cfb",
+    "current_full_lock": "bc0f6d53bd03efe70de25e481839094d5e50eb28",
+    "historical_53_sbom_oracle": "d899c6fffe7452412ef05e42f1f840c47e4cfa99",
+    "historical_53_lock_oracle": "3d2103dff105fd1acbfba5459aaa87225c2c53e1"
+  },
+  "mode_scope": "One 307-case managed-recovery control invocation plus exact equality of 382 fresh installed package Python files. This is not two complete source/installed invocations or a 397-file complete bootstrap proof.",
+  "artifact": {
+    "metadata": {
+      "id": 15273822649,
+      "node_id": "MDg6QXJ0aWZhY3QxNTI3MzgyMjY0OQ==",
+      "name": "carr-managed-recovery-ubuntu-26.04-c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056",
+      "size_in_bytes": 38053,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15273822649",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15273822649/zip",
+      "expired": false,
+      "digest": "sha256:c4653c6de9326ae558e0ea2f5407dc36c2169fd02b5e567ae8b14508e116803d",
+      "created_at": "2026-11-28T17:39:33Z",
+      "updated_at": "2026-11-28T17:39:33Z",
+      "expires_at": "2026-12-01T17:39:32Z",
+      "workflow_run": {
+        "id": 46168126971,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "carr/v3-acceptance-integrated-20261128",
+        "head_sha": "c7c09e8c85c6c9c93aac1ee4ad0fdba2215ef056"
+      }
+    },
+    "producer_digest_matched": true,
+    "archive_bytes_independently_verified": false,
+    "archive_members_independently_decoded": false
+  },
+  "not_qualified": [
+    "Windows sibling",
+    "Actual installed A-to-B native cycle",
+    "Sealed FULL56 bundle and Inno closure",
+    "Actual Word application",
+    "Manual NVDA and physical audio",
+    "Production publisher or real user installation",
+    "Any later source"
+  ]
+}
