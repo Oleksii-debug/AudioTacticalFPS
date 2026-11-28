@@ -1,0 +1,504 @@
+{
+  "schema": "carr.voice-host-source-composition/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_REVIEWED_ACTUAL_EXECUTION_REQUIRED",
+  "base": {
+    "commit": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+    "tree": "0fe86b533ad294d8541aa24cf6a544b657ab535f"
+  },
+  "observed_census_base": {
+    "commit": "4442517145c6752d275f3efc319ad56c351309e3",
+    "tree": "ff863aadda96ff2c7a13468c81aaa54a6700d3bc",
+    "historical_receipts": 6,
+    "new_host_population": "NOT_YET_OBSERVED"
+  },
+  "components": [
+    {
+      "name": "host",
+      "commit": "62a14840436bbaf6c7f7a6145b251fe6af3034e0",
+      "tree": "6cd46e5621940605c086f896955297af957ac4fc",
+      "paths": [
+        {
+          "path": "carr-library/docs/evidence/voice-reference-host-lifecycle-composition-20261128.json",
+          "blob": "3d8d99797005f1c04e9e7c425c0fc8b32663c96f",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/voice_references.py",
+          "blob": "21097b9918107c21a3b61d71ebda17f1aad4b814",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/src/carr_library/library_backup.py",
+          "blob": "c53fe9faef20f832eef3889d3f53da429e0a315d",
+          "change": "M"
+        },
+        {
+          "path": "carr-library/src/carr_library/voice_reference_backup.py",
+          "blob": "50fb4487ac2e5a53bdd1dd25e8c9800432ae1a3a",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/tests/audio/test_voice_references.py",
+          "blob": "a84cdc3b82c23b0fdebf6c93a80f95c9471bd2fb",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/tests/storage/test_voice_reference_backup.py",
+          "blob": "60380135287cf4ef3417886db7caff443b63511a",
+          "change": "A"
+        }
+      ]
+    },
+    {
+      "name": "native",
+      "commit": "0868080d838cb50d6990037a3797d3e36311ade5",
+      "tree": "16a0b6573df1e3016a1fc7551af2489b6bc1f721",
+      "paths": [
+        {
+          "path": "carr-library/docs/evidence/prepared-voice-package-maintenance-source-20261128.json",
+          "blob": "cea393499fbc90ec7eeeff9fb8c94d79d590caf3",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/engines.py",
+          "blob": "e1c6355dc46f27849c0867c355d61c7b33f10348",
+          "change": "M"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/voice_package_maintenance.py",
+          "blob": "e80c16d6d9bef1c4c32dc0c0805335a7368a178a",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/voice_package_worker.py",
+          "blob": "da8017ad324fa315aae428310f502928eb0ac7a7",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/voice_runtime_guard.py",
+          "blob": "41514a258407378e2bdae5290c4f7d16d8cf53a5",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/src/carr_library/runtime_settings.py",
+          "blob": "bcbec1dd1888aeb620d3b39c5baed1012dee69ec",
+          "change": "M"
+        },
+        {
+          "path": "carr-library/tests/audio/test_dordiai_discovery.py",
+          "blob": "2925f39b75d2d21f4339d9f9f7b8896eb9ed5855",
+          "change": "M"
+        },
+        {
+          "path": "carr-library/tests/audio/test_voice_package_maintenance.py",
+          "blob": "6fbeda92db1fd64a7dee999cbbb5622ab73faf91",
+          "change": "A"
+        }
+      ]
+    },
+    {
+      "name": "ui",
+      "commit": "6dc5d7ade094a70bb175754b17dcf42539991005",
+      "tree": "d77bde6bbc8f330790ce4c22bdc407e79997b038",
+      "paths": [
+        {
+          "path": "carr-library/docs/VOICE_PROFILES.md",
+          "blob": "1cbbe72e5f56413024f2d64b7a43d8725ea75d80",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/docs/evidence/voice-profiles-interface-source-20261128.json",
+          "blob": "f0db692e8d79daf11273fd718ae1d15512ac9035",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/scripts/voice_profiles_native.py",
+          "blob": "02bb6cec713221f2dc372a98310c1c0294d81954",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/src/carr_library/__main__.py",
+          "blob": "ea575de72683897e313d69cb3b8d89af7affac3d",
+          "change": "M"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/voice_operation.py",
+          "blob": "de899bdf779a8a3d5d3ddd8629eba8aebe92ec9f",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/desktop_app.py",
+          "blob": "01852e27aca73c3c45cc36f353252b6f421172f0",
+          "change": "M"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/voice_profiles.py",
+          "blob": "fe4df695385845ecfbbf85fb0babe30166510956",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/src/carr_library/voice_profiles_cli.py",
+          "blob": "dde06e9d7b206c921024045e390b69e8f8d91938",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/tests/e2e/test_voice_profiles_cli.py",
+          "blob": "7fa8ec5de665385caef6cc8c9270b5c316c024ff",
+          "change": "A"
+        },
+        {
+          "path": "carr-library/tests/ui/test_voice_profiles.py",
+          "blob": "45765f142c2a70329ae7fb4394a070b7653025f5",
+          "change": "A"
+        }
+      ]
+    }
+  ],
+  "integration": {
+    "overlapping_component_paths": 0,
+    "removed_paths": 0,
+    "native_library_inverse_hunks": 9,
+    "host_library_inverse_hunks": 11,
+    "ui_native_producer": {
+      "path": "carr-library/scripts/voice_profiles_native.py",
+      "blob": "02bb6cec713221f2dc372a98310c1c0294d81954",
+      "bytes": 6798,
+      "sha256": "7eaca388582c82298e4b3e3e581a779cff4b19e12750e2cf9ae8bef41f63124b"
+    },
+    "historical_dependency_note": "Component proofs retain the dependencies read at their own review time. This composition binds final62a references,086808 packages and6dc interface together; it does not rewrite those earlier review facts."
+  },
+  "validation": {
+    "workflow": {
+      "path": ".github/workflows/carr-voice-host-validation.yml",
+      "bytes": 17936,
+      "sha256": "fe97756017cb7b16d8b80028f89b3913679cd7935f7b451d2a3acd210a2c20f7"
+    },
+    "plan": {
+      "path": "carr-library/scripts/integration_collection_plan.json",
+      "bytes": 61813,
+      "sha256": "755170bc6347672ff20c79bf3d1350521e520cc4dc2aae089fcba500954347e0"
+    },
+    "contract": {
+      "path": "carr-library/scripts/voice_host_validation.json",
+      "bytes": 21679,
+      "sha256": "f8181bab071458ff0e9a5bc6aec8c8ea568e83a25c9a6b9de7a9705c27d2478d"
+    },
+    "selected_modules": 15,
+    "source_declared_cases": 436,
+    "source_declared_function_keys": 246,
+    "source_declared_qualified_owners": 15,
+    "tracked_test_files": 667,
+    "source_counter": {
+      "tests.audio.test_dordiai_discovery": {
+        "test_constructor_and_real_discovery_accept_actual_flat_catalog_shape": 1,
+        "test_constructor_discovery_and_existing_pcm_transport_work_together": 1,
+        "test_discovery_cancels_a_real_hung_helper_process": 1,
+        "test_discovery_does_not_allow_network_or_child_processes": 2,
+        "test_discovery_redacts_helper_errors": 1,
+        "test_discovery_timeout_is_bounded": 1,
+        "test_malformed_discovery_response_never_publishes_voices": 8,
+        "test_managed_package_overlays_and_required_roles_are_respected": 1,
+        "test_missing_required_installed_helper_fails_before_discovery": 1,
+        "test_missing_resources_do_not_advertise_catalog_targets": 1,
+        "test_oversized_real_process_output_is_stopped": 1,
+        "test_source_runtime_change_after_discovery_does_not_leave_usable_cached_voice": 1,
+        "test_unsupported_voice_language_fails_before_render": 1,
+        "test_wrong_model_catalog_path_is_rejected_before_any_process": 1
+      },
+      "tests.audio.test_engine_profiles": {
+        "test_cancellation_during_inventory_verification_preserves_previous_registry": 1,
+        "test_captured_manifest_hash_cannot_be_silently_replaced_at_registration": 1,
+        "test_captured_store_rejects_replaced_library_directory": 1,
+        "test_concurrent_settings_writer_is_not_overridden": 1,
+        "test_content_change_is_rejected_even_when_size_and_mtime_are_restored": 1,
+        "test_copied_registry_at_another_library_root_is_not_active": 1,
+        "test_disabling_and_removing_never_delete_installed_assets": 1,
+        "test_disconnected_installation_remains_listed_and_can_be_disabled_or_removed": 1,
+        "test_existing_directory_settings_lock_is_rejected_before_publication": 1,
+        "test_existing_hardlinked_settings_lock_cannot_touch_another_file": 1,
+        "test_explicit_new_manifest_revision_gets_a_new_id_and_disables_the_old_one": 1,
+        "test_invalid_local_registry_does_not_disable_installed_system_voices": 1,
+        "test_legacy_archive_failure_preserves_source_and_retries_without_partial_final": 2,
+        "test_legacy_paths_remain_inert_and_exact_bytes_are_preserved_on_explicit_registration": 1,
+        "test_machine_engine_registrations_are_excluded_from_complete_backup": 1,
+        "test_music_reference_is_a_registered_id_and_cannot_be_a_project_path": 1,
+        "test_new_registration_cannot_overwrite_a_duplicate_display_name": 1,
+        "test_portable_project_cannot_register_its_own_executable_installation": 1,
+        "test_production_resolves_optional_music_before_any_engine_execution": 1,
+        "test_profile_labels_use_normalized_unicode_before_duplicate_check": 1,
+        "test_registered_speech_ids_coexist_and_revalidate_before_every_call": 1,
+        "test_registering_the_same_reviewed_installation_preserves_profile_identity": 1,
+        "test_registration_is_persistent_and_does_not_execute_or_import_assets": 1,
+        "test_registry_schema_rejects_malformed_or_unscoped_records": 9,
+        "test_unreviewed_or_incomplete_installations_never_create_registration": 4,
+        "test_write_budget_rejection_retains_the_last_readable_registry": 1
+      },
+      "tests.audio.test_engines": {
+        "test_actual_flite_speech_has_nonzero_pcm_and_cannot_overwrite": 1,
+        "test_actual_flite_treats_filter_metacharacters_as_text": 1,
+        "test_actual_installed_windows_sapi_voice": 1,
+        "test_dordiai_cancels_worker_that_never_reads_large_unicode_request": 1,
+        "test_dordiai_protocol_rejects_invalid_or_empty_pcm": 6,
+        "test_dordiai_real_process_protocol_streams_pcm_and_requests_next": 1,
+        "test_dordiai_worker_denies_network_before_external_code": 1,
+        "test_engine_logs_do_not_expose_document_content": 1,
+        "test_espeak_does_not_substitute_another_language": 1,
+        "test_invalid_controls_fail_before_engine_execution": 5,
+        "test_local_process_cancellation_stops_owned_worker": 1,
+        "test_registry_never_silently_substitutes_missing_engine": 1,
+        "test_sapi_command_is_constant_and_text_remains_json_data": 1,
+        "test_sapi_unavailable_pitch_and_language_fail_closed": 1
+      },
+      "tests.audio.test_voice_package_maintenance": {
+        "test_another_library_registration_and_direct_manifest_share_current_consent_guard": 1,
+        "test_busy_runtime_refuses_mutation_without_disabling_or_binding": 1,
+        "test_cancellation_precedes_runtime_state_or_owner_execution": 1,
+        "test_cleanup_after_interrupted_readmission_retains_prior_proposal_and_can_be_reviewed": 1,
+        "test_committed_ready_state_survives_late_runtime_guard_release_failure": 1,
+        "test_confirmed_mutation_survives_outer_scope_cleanup_failure": 2,
+        "test_corrupt_consent_is_not_silently_filtered_as_a_denial": 1,
+        "test_deleted_owner_index_response_can_be_reconciled_without_deleting_foreign_files": 1,
+        "test_deleted_package_tombstone_prevents_legacy_fallback_even_without_machine_index": 1,
+        "test_exact_owner_api_install_activation_cleanup_and_export_dispatch": 1,
+        "test_exact_source_digest_is_required_before_installation": 1,
+        "test_export_cannot_modify_runtime_or_managed_reference_state": 2,
+        "test_fabricated_or_mutated_deactivation_receipts_cannot_revoke": 1,
+        "test_failed_owner_response_retains_disabled_state_and_actual_observed_files": 1,
+        "test_incomplete_delete_keeps_retry_identity_and_cannot_complete_revocation": 1,
+        "test_inspection_verifies_selected_archive_without_minting_admission": 1,
+        "test_install_disables_every_direct_route_until_explicit_complete_readmission": 1,
+        "test_managed_voice_is_filtered_without_legacy_fallback_but_other_voice_remains": 5,
+        "test_non_holos_package_identity_cannot_be_substituted_by_shape": 1,
+        "test_nonpackage_change_blocks_retry_and_manifest_proposal": 1,
+        "test_old_granted_document_replay_does_not_restore_invalidated_local_epoch": 1,
+        "test_one_runtime_package_id_cannot_be_taken_by_another_reference": 1,
+        "test_original_manifest_and_same_profile_survive_publication_then_registry_failure": 1,
+        "test_owner_code_pin_refuses_unreviewed_installed_implementation": 1,
+        "test_pending_journal_cannot_substitute_another_same_directory_baseline": 1,
+        "test_pending_native_cleanup_keeps_runtime_and_consent_scopes_owned": 1,
+        "test_pending_registry_cannot_select_an_unrecorded_manifest": 1,
+        "test_protected_transfer_uses_existing_authenticated_envelope_and_no_plaintext_fallback": 1,
+        "test_published_protected_export_retains_its_receipt_after_late_verification_failure": 1,
+        "test_readmission_requires_both_exact_reviewed_identities": 2,
+        "test_ready_publication_control_signal_retains_exact_committed_readmission": 2,
+        "test_registry_commit_before_final_admission_remains_pending_and_retryable": 1,
+        "test_reused_registry_rechecks_managed_consent_without_spawning_discovery": 2,
+        "test_revocation_completes_only_after_real_owner_deactivation_and_quiescence": 1,
+        "test_same_thread_nested_runtime_calls_do_not_release_the_outer_lock": 1,
+        "test_version_switch_reuses_exact_owner_id_and_explicit_current_consent": 1,
+        "test_worker_rejects_unknown_requests_before_importing_an_owner": 1
+      },
+      "tests.audio.test_voice_references": {
+        "test_a_held_consent_refuses_concurrent_revocation_until_its_existing_use_finishes": 1,
+        "test_authorization_teardown_preserves_the_original_signal_and_committed_binding": 2,
+        "test_binding_context_preserves_the_committed_document_if_later_owner_or_release_fails": 2,
+        "test_bound_mutation_denies_old_machine_admission_before_publishing_portable_json": 3,
+        "test_bound_revocation_is_pending_and_requires_the_exact_confirmed_owner_receipt": 2,
+        "test_existing_recording_receipt_is_verified_and_bound_by_its_actual_raw_hash": 1,
+        "test_expiry_is_inclusive_and_the_held_authorization_stops_at_the_exact_boundary": 1,
+        "test_explicit_preview_uses_the_current_player_and_closes_before_releasing_owned_pcm": 4,
+        "test_explicit_same_package_version_switch_updates_only_the_reviewed_host_binding": 1,
+        "test_failed_authorization_entry_cannot_be_reused_as_an_active_token": 1,
+        "test_failed_pcm_deletion_retains_pending_state_and_retries_without_reviving_consent": 1,
+        "test_failure_to_invalidate_machine_admission_prevents_portable_consent_rewrite": 1,
+        "test_foreign_root_identity_and_unissued_authorization_are_refused": 1,
+        "test_group_does_not_hide_corrupt_pcm_metadata_or_cancellation_as_a_denied_voice": 3,
+        "test_grouped_read_authorizations_share_one_lock_but_validate_each_exact_snapshot": 1,
+        "test_hardlinked_retained_reference_data_is_refused": 2,
+        "test_missing_selected_use_denies_package_use_without_falling_back": 2,
+        "test_namespace_enumeration_stops_at_the_finite_limit_before_sorting": 1,
+        "test_outer_lock_release_failure_preserves_the_last_durable_reference_result": 4,
+        "test_post_publication_verification_failure_preserves_the_saved_consent_receipt": 1,
+        "test_preparation_checks_existing_typed_inventory_before_another_copy": 2,
+        "test_preview_cancel_is_observed_and_closes_the_same_player": 1,
+        "test_preview_pending_cleanup_retains_the_exact_input_and_consent_lock_until_owner_settles": 1,
+        "test_preview_refuses_changed_private_copy_before_any_player_can_start": 1,
+        "test_recording_receipt_teardown_preserves_a_prepared_result_on_control_signal": 2,
+        "test_reference_child_enumeration_refuses_the_third_entry_without_full_materialization": 1,
+        "test_reference_preparation_copies_and_measures_actual_pcm_without_running_an_engine": 2,
+        "test_reference_preparation_refuses_cancelled_or_changed_source_before_publication": 2,
+        "test_reference_preparation_refuses_invalid_or_unbounded_pcm": 4,
+        "test_reference_preparation_requires_explicit_current_closed_consent": 11,
+        "test_reference_publication_receipt_requires_the_same_owned_stage_directory": 3,
+        "test_reference_remeasurement_is_read_only_and_reports_selected_criteria": 1,
+        "test_renewal_invalidates_the_old_snapshot_and_does_not_mint_runtime_admission": 1,
+        "test_unbound_reference_can_revoke_and_delete_only_its_owned_copy_and_statement": 1
+      },
+      "tests.e2e.test_voice_profiles_cli": {
+        "test_committed_reference_receipt_survives_later_cleanup_failure": 1,
+        "test_complete_runtime_review_above_old_four_mib_limit_round_trips_through_cli": 1,
+        "test_existing_version_commands_accept_one_exact_listed_identity": 3,
+        "test_export_is_always_protected_and_confirms_the_private_secret": 1,
+        "test_failed_or_cancelled_work_closes_native_and_does_not_expose_diagnostics": 3,
+        "test_install_requires_source_inspection_in_addition_to_package_identity": 1,
+        "test_interruption_preserves_observed_committed_dict_or_typed_receipt": 2,
+        "test_main_entrypoint_routes_voice_profiles_with_the_existing_trust_context": 1,
+        "test_mismatched_export_secret_never_reaches_package_store": 1,
+        "test_missing_attestation_fails_argument_parsing_before_native_or_service": 1,
+        "test_native_scope_close_failure_keeps_the_observed_mutation_receipt": 1,
+        "test_prepare_requires_current_attestation_and_explicit_measurements": 2,
+        "test_protected_install_uses_reviewed_source_hash_and_private_prompt": 1,
+        "test_readmission_routes_both_exact_hashes_and_requires_approval_flag": 1,
+        "test_real_cli_reference_roundtrip_preserves_original_and_requires_completed_revocation": 1,
+        "test_reference_commands_route_current_identity_and_close_native_lifetime": 3,
+        "test_renewal_carries_new_assertion_and_exact_prior_document_hash": 1,
+        "test_retained_cleanup_settles_before_cli_native_scope_closes": 1,
+        "test_revocation_records_explicit_reason_without_claiming_completion": 1
+      },
+      "tests.storage.test_backup_boundary": {
+        "test_backup_live_wal_is_standalone": 1,
+        "test_backup_rejects_existing_sidecar": 3,
+        "test_foreign_wal_rejected": 1,
+        "test_late_sidecar_rejected": 1
+      },
+      "tests.storage.test_backup_content_revalidation": {
+        "test_absent_and_empty_registered_roots_still_roundtrip": 1,
+        "test_dangling_optional_link_stays_present_for_existing_path_guard": 1,
+        "test_equal_metadata_content_change_cannot_publish_a_complete_backup": 1,
+        "test_final_byte_verification_obeys_cancellation_before_publication": 1,
+        "test_optional_missing_child_cannot_hide_a_regular_file_parent": 1,
+        "test_optional_root_disappearance_after_presence_stays_a_failure": 1,
+        "test_optional_root_fix_never_collects_private_engine_configuration": 1,
+        "test_unchanged_preferences_roundtrip_and_read_only_verify": 1,
+        "test_uninspectable_registered_root_cannot_publish_complete_backup": 28,
+        "test_unreadable_staged_pending_tree_never_publishes_completion": 2,
+        "test_windows_path_not_found_mapping_cannot_hide_a_file_parent": 1
+      },
+      "tests.storage.test_backup_recovery_and_verify": {
+        "test_busy_keymap_uses_its_own_nonblocking_writer_lock": 1,
+        "test_public_verification_rejects_corruption_and_unexpected_files_without_mutation": 7,
+        "test_recovery_notes_and_keymap_keep_exact_bindings": 3,
+        "test_resigned_or_corrupt_registered_state_cannot_be_verified": 3,
+        "test_resigned_saved_reading_reference_requires_exact_historical_source": 1,
+        "test_saved_reading_handoff_keeps_original_and_historical_revision_after_restore": 1,
+        "test_verify_hashes_sidecars_without_creating_duplicate_copies": 1,
+        "test_verify_preserves_supported_old_formats": 3
+      },
+      "tests.storage.test_library_backup": {
+        "test_backup_copies_only_registered_assets": 1,
+        "test_backup_refuses_active_project_writers_before_database_snapshot": 2,
+        "test_bad_sidecars_rejected_before_writable_storage": 5,
+        "test_copy_holds_draft_narration_and_renderer_locks": 1,
+        "test_corrupt_or_incomplete_backup_never_publishes_restore": 5,
+        "test_external_hardlinked_audio_never_enters_backup": 1,
+        "test_full_backup_restores_independent_libraries_and_immutable_research": 1,
+        "test_initial_invalid_audio_draft_keeps_validation_diagnostic": 1,
+        "test_interrupted_publication_is_explicitly_unopenable": 1,
+        "test_invalid_media_suppression_preference_is_rejected_by_typed_backup": 2,
+        "test_linked_project_parent_is_never_traversed": 2,
+        "test_no_overwrite_and_no_nested_destination": 1,
+        "test_noncooperating_changes_abort_before_publication": 3,
+        "test_progress_notification_preferences_roundtrip_with_exact_typed_bytes": 1,
+        "test_sidecar_budgets_fail_before_snapshot_and_restore": 2,
+        "test_sidecar_publication_interruption_keeps_completion_marker_absent": 2,
+        "test_streamed_audio_copy_can_cancel_without_publication": 2,
+        "test_unicode_audio_aliases_cannot_merge_on_restore": 1,
+        "test_untrusted_manifest_cannot_publish_external_or_private_paths": 6,
+        "test_v4_exact_reading_and_audio_drafts_roundtrip": 1,
+        "test_windows_path_aliases_rejected_before_publication": 1
+      },
+      "tests.storage.test_optional_backup_roots": {
+        "test_a_root_disappearing_after_presence_cannot_be_silently_omitted": 1,
+        "test_complete_backup_refuses_denied_optional_producer_lookup": 26,
+        "test_dangling_link_metadata_is_present_then_rejected_by_existing_regular_guard": 1,
+        "test_failed_pending_publication_enumeration_never_marks_complete": 2,
+        "test_genuine_absent_and_empty_optional_roots_remain_valid_roundtrip": 1,
+        "test_non_directory_ancestor_is_an_error_not_absence": 1,
+        "test_unregistered_local_engine_profile_is_still_never_collected": 1,
+        "test_windows_missing_descendant_mapping_does_not_hide_file_parent": 1
+      },
+      "tests.storage.test_recording_backup": {
+        "test_active_capture_guard_refuses_snapshot_without_misclassifying_worker": 1,
+        "test_forged_recording_metadata_is_rejected_by_actual_snapshot": 4,
+        "test_opaque_recovery_inputs_do_not_authorize_devices_or_runtime": 1,
+        "test_original_recording_reference_and_copied_pcm_remain_hash_bound": 1,
+        "test_project_creation_cancel_preserves_original_and_publishes_no_partial_project": 1,
+        "test_recording_hardlink_and_unregistered_neighbors_are_not_silently_collected": 1,
+        "test_recording_inventory_counts_transients_and_enforces_byte_budget": 1,
+        "test_same_size_pcm_change_does_not_pass_saved_receipt_or_backup": 1,
+        "test_saved_capture_and_inert_crash_originals_survive_deleted_root_and_rebackup": 1,
+        "test_verified_recording_enters_existing_studio_as_an_independent_owned_asset": 1
+      },
+      "tests.storage.test_voice_reference_backup": {
+        "test_actual_backup_restore_and_rebackup_preserve_only_passive_reference_state": 4,
+        "test_current_authorization_lock_refuses_snapshot_until_the_same_use_has_ended": 1,
+        "test_interrupted_reference_stage_requires_explicit_review_before_backup": 1,
+        "test_old_backup_cannot_overwrite_the_same_existing_revoked_library": 1,
+        "test_reference_changes_after_copy_abort_before_snapshot_publication": 1,
+        "test_rehashed_outer_archive_does_not_authorize_pcm_that_breaks_its_retained_reference_receipt": 1,
+        "test_typed_backup_path_admits_neither_runtime_authority_nor_foreign_paths": 5,
+        "test_unknown_or_damaged_reference_state_is_refused_by_complete_backup": 6,
+        "test_unreadable_reference_namespace_is_not_silently_omitted": 1
+      },
+      "tests.ui.test_engine_settings": {
+        "test_changed_manifest_error_preserves_registration_review_and_never_reports_success": 1,
+        "test_close_waits_for_cancelled_verification_before_releasing_modal": 1,
+        "test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install": 1,
+        "test_saving_uses_the_exact_reviewed_manifest_pin_in_the_shared_worker": 1,
+        "test_selecting_another_profile_clears_previous_registration_authority": 1,
+        "test_studio_default_pipeline_resolves_music_only_through_local_profiles": 1,
+        "test_studio_default_pipeline_resolves_music_only_through_local_profiles_exact_broker_binding": 1
+      },
+      "tests.ui.test_voice_profiles": {
+        "test_busy_application_cannot_open_another_voice_profile_worker": 1,
+        "test_close_waits_for_reference_playback_and_cancellation_to_settle": 1,
+        "test_committed_reference_result_updates_current_revision_with_review_warning": 2,
+        "test_committed_warning_pauses_actual_progress_instead_of_announcing_verified_completion": 2,
+        "test_delete_reference_needs_explicit_approval_and_does_not_delete_original_input": 1,
+        "test_factual_clipping_boolean_is_not_presented_as_a_sample_count": 1,
+        "test_failed_mutation_does_not_report_readmission_or_delete_reference": 1,
+        "test_inspection_for_a_different_runtime_cannot_install": 1,
+        "test_install_uses_exact_inspected_source_and_reference_without_automatic_readmission": 1,
+        "test_library_change_before_worker_refuses_old_reference_service": 1,
+        "test_missing_explicit_consent_choice_cannot_start_preparation": 4,
+        "test_missing_runtime_proposal_cannot_readmit": 1,
+        "test_package_deletion_confirmation_describes_all_owner_versions": 1,
+        "test_pending_revocation_routes_to_owner_deactivation_with_current_reference_revision": 1,
+        "test_profile_change_drops_old_package_inventory_and_readmission_authority": 1,
+        "test_protected_install_prompts_again_and_never_puts_secret_in_status": 1,
+        "test_readmission_is_separate_explicit_approval_of_both_exact_proposal_hashes": 2,
+        "test_recording_preparation_passes_verified_id_and_current_consent_to_owned_worker": 1,
+        "test_reference_change_clears_previous_consent_attestation_and_package_approvals": 1,
+        "test_reference_preview_uses_held_service_identity_and_reports_unavailable_truthfully": 1,
+        "test_reference_recheck_binds_the_saved_document_and_keeps_measurement_only_status": 1,
+        "test_retained_preview_cleanup_keeps_worker_and_close_pending_until_exact_owner_confirms": 1,
+        "test_typed_committed_package_receipt_is_preserved_without_automatic_readmission": 1,
+        "test_voice_profile_menu_is_semantic_idempotent_and_never_starts_runtime_on_install": 1
+      }
+    },
+    "new_cases": 192,
+    "new_function_keys": 123,
+    "actual_collection": "NOT_RUN",
+    "actual_runtime": "NOT_RUN",
+    "actual_native": "NOT_RUN",
+    "old_reused_workflow_steps": [
+      "Enable complete reviewed Git history on the Windows runner",
+      "Check out the exact event commit",
+      "Set up native x64 CPython",
+      "Compile the exact source and regression entrypoints",
+      "Install the actual desktop package in a fresh environment",
+      "Bind the complete selected source and installed desktop payload",
+      "Check the installed application through its self-test entrypoint",
+      "Check the installed offline OCR catalogue and console entrypoint",
+      "Retain explicit core-only fallback and offline startup coverage",
+      "Match production dependencies before required source suites"
+    ],
+    "source_binding_main_workflow_retained": "2122f7a0d126e22bd420966968e01c3279476406"
+  },
+  "limits": {
+    "raw_recording_to_holos_preparation": "WAITING_INPUT_ACTUAL_ADMITTED_OWNER_API",
+    "cloning_quality": "NOT_QUALIFIED",
+    "actual_private_runtime": "NOT_RUN",
+    "full_main": "NOT_RUN",
+    "full_platform": "NOT_QUALIFIED",
+    "external_nvda_and_prior_copies": "NOT_CLAIMED"
+  },
+  "source_review": {
+    "root": "GO_SOURCE_ONLY",
+    "host_peer": "durable_payload_composition:62a GO_SOURCE_ONLY",
+    "package_peer": "durable_payload_composition:086808 GO_SOURCE_ONLY",
+    "interface_peer": "capacity_measurements:ad52 GO_SOURCE_ONLY; native:6dc exact one-condition successor GO_SOURCE_ONLY",
+    "census_transformer": "c897 SOURCE_GO_NOT_EXECUTED, independently reviewed by native"
+  }
+}

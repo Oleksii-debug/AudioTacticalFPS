@@ -1,0 +1,45 @@
+{
+  "schema": "carr.voice-host-prerequisite-correction/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_CORRECTED_NOT_EXECUTED",
+  "predecessor": {
+    "commit": "0b99f4e72b7e352757cdeaffecc49e431f0f336e",
+    "tree": "1c36b54a23f07baf1db17f738a8fb70a1b97e228",
+    "run": 46192190649,
+    "job": 141125292623,
+    "actual_status": "QUEUED_AT_REVIEW",
+    "ref_untouched": true,
+    "not_cancelled": true
+  },
+  "finding": {
+    "reviewer": "capacity_measurements",
+    "selected_module": "tests/audio/test_engines.py",
+    "reason": "Two actual Flite cases require FFmpeg with libflite through shutil.which. Strict zero-skip selection requires the existing admitted FFmpeg prerequisite."
+  },
+  "correction": {
+    "path": ".github/workflows/carr-voice-host-validation.yml",
+    "before_sha256": "fe97756017cb7b16d8b80028f89b3913679cd7935f7b451d2a3acd210a2c20f7",
+    "after_sha256": "b9c60ba62410027110e3c6dda2dace7d18c62e84f11f5344090fdfd2838e139a",
+    "insert_before": "- name: Collect every composed voice-host and affected-owner test identity",
+    "exact_reused_step": "      - name: Prepare the sealed local FFmpeg runtime before audio regressions\n        timeout-minutes: 15\n        run: |\n          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'\n          New-Item -ItemType Directory -Force $audioRoot | Out-Null\n          $audioWork = Join-Path $audioRoot 'explicit-local-audio'\n          $audioBin = Join-Path $audioWork 'runtime'\n          & $env:CARR_PYTHON packaging/setup_local_audio.py --download --destination $audioWork | Tee-Object 'ci-results/local-audio-setup.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          & $env:CARR_PYTHON -I -B -c \"import json,sys; from carr_library.audio.runtime import verify_runtime; value=verify_runtime(sys.argv[1]); assert value['native_validation']['status']=='PASS'; print(json.dumps(value,sort_keys=True))\" $audioBin | Tee-Object 'ci-results/audio-runtime.json'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          \"CARR_CI_AUDIO_DIR=$audioBin\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append\n          \"CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')\" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append\n          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append\n\n",
+    "original_step_source": {
+      "commit": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+      "main_blob": "2122f7a0d126e22bd420966968e01c3279476406"
+    },
+    "all_other_workflow_bytes_exact": true
+  },
+  "unchanged": {
+    "application_and_test_blobs": true,
+    "collection_plan_blob": "fb89351723589f8932e8bce2e8f2fa6ffa8d047a",
+    "contract_blob": "a5401121987a0d11596458338e53970d794ec737",
+    "selectors": 15,
+    "source_declared_cases": 436,
+    "source_declared_function_keys": 246,
+    "tracked_test_files": 667,
+    "skip_policy": "ZERO",
+    "actual_runtime": "NOT_RUN",
+    "main_workflow_blob": "2122f7a0d126e22bd420966968e01c3279476406",
+    "full_platform": "NOT_QUALIFIED"
+  },
+  "execution": "A separately frozen successor may execute independently. The already queued predecessor must finish without cancellation or ref replacement; its real outcome remains evidence."
+}

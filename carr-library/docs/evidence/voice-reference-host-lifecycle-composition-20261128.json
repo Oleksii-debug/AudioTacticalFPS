@@ -1,0 +1,360 @@
+{
+  "schema": "carr-voice-reference-host-lifecycle-source-composition/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_IMPLEMENTED_REVIEW_PENDING_NOT_EXECUTED",
+  "base": {
+    "commit": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+    "tree": "0fe86b533ad294d8541aa24cf6a544b657ab535f",
+    "leaves": 2206
+  },
+  "authority": {
+    "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+    "blob": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "requirement": "V3-21",
+    "decision": "Finish the real consent/reference host lifecycle now; do not label missing host code as external acoustic qualification."
+  },
+  "prior_draft": {
+    "commit": "4f9a225feda8478e5e0ca3b0e50867cdc1a04a42",
+    "service_blob": "1923357cbe9ac0c9acde9a771788a55b8f878f15",
+    "status": "SOURCE_DRAFT_NOT_EXECUTED",
+    "retained_backup_blobs": [
+      "50fb4487ac2e5a53bdd1dd25e8c9800432ae1a3a",
+      "c53fe9faef20f832eef3889d3f53da429e0a315d"
+    ]
+  },
+  "scope": {
+    "modified_existing_paths": 1,
+    "added_paths_including_this_proof": 5,
+    "deleted_paths": 0,
+    "expected_final_leaves": 2211,
+    "existing_tests_unchanged": true,
+    "workflows_oracles_readers_unchanged": true,
+    "source_refs_runs_unchanged": true
+  },
+  "source_files": {
+    "carr-library/src/carr_library/audio/voice_references.py": {
+      "blob": "21097b9918107c21a3b61d71ebda17f1aad4b814",
+      "utf8_bytes": 60334,
+      "sha256": "42c327534f18653beb3281271a775128e12ec3a8802af13d79ab7771a82f23f6",
+      "prior_blob": null
+    },
+    "carr-library/src/carr_library/voice_reference_backup.py": {
+      "blob": "50fb4487ac2e5a53bdd1dd25e8c9800432ae1a3a",
+      "utf8_bytes": 2867,
+      "sha256": "ab54b46983e65d09443ce07bbeb5b9c651fefceb8ab490825c776988b0303367",
+      "prior_blob": null
+    },
+    "carr-library/src/carr_library/library_backup.py": {
+      "blob": "c53fe9faef20f832eef3889d3f53da429e0a315d",
+      "utf8_bytes": 91940,
+      "sha256": "1e223830990459097c3be818cde3b4f47b82c20d6f79cfe8daa7578b2cb647b4",
+      "prior_blob": "1e39cc1e482227ef72c89b499c34d4d9addcea5d"
+    },
+    "carr-library/tests/audio/test_voice_references.py": {
+      "blob": "a84cdc3b82c23b0fdebf6c93a80f95c9471bd2fb",
+      "utf8_bytes": 42993,
+      "sha256": "f54c485ec5d54a955c1914b6ad03e2250f28470eeed2c8415f4fe65c0293b62e",
+      "prior_blob": null
+    },
+    "carr-library/tests/storage/test_voice_reference_backup.py": {
+      "blob": "60380135287cf4ef3417886db7caff443b63511a",
+      "utf8_bytes": 11658,
+      "sha256": "dbb9e78f03802a03fde974a34c3726004827878972ce0d2f39efb65e4b841ab9",
+      "prior_blob": null
+    }
+  },
+  "retained_owner_bindings": {
+    "carr-library/src/carr_library/audio/jobs.py": "738bd7df0a060974fe8806160cfe488f6cdb72d9",
+    "carr-library/src/carr_library/audio/cleanup.py": "6a74d2d043121593bc34f7262cac7d0d21716ac7",
+    "carr-library/src/carr_library/audio/ffmpeg.py": "57beac582bc87e9a81595dc4c3fe9dc5b207016c",
+    "carr-library/src/carr_library/audio/recording.py": "b04864daa858c93f5b68862ecd06a07b82c4c409",
+    "carr-library/src/carr_library/audio/player.py": "f1a99b91db98c40492e45f273dbad7edeb05a9b0",
+    "carr-library/src/carr_library/audio/playback.py": "5ecb0aad211f523b7df35d5df6f0598a217bb2a6",
+    "carr-library/src/carr_library/durable_state.py": "5e5d5123c0b7f54a19fae6bef52b92ab15afb8cb",
+    "carr-library/src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+    "carr-library/src/carr_library/library_backup.py": "1e39cc1e482227ef72c89b499c34d4d9addcea5d",
+    "carr-library/src/carr_library/runtime_settings.py": "6c75d02505089dea46cd72c1d13bac54914e04e4"
+  },
+  "storage_contract": {
+    "namespace": "state/audio/voice-references/<32 lowercase hex id>/",
+    "files": [
+      "review.json",
+      "reference.wav"
+    ],
+    "lock": ".voice-references.lock",
+    "schema": "carr-voice-reference-review/1",
+    "maximum_references": 256,
+    "maximum_reference_bytes": 67108864,
+    "maximum_total_pcm_bytes": 1073741824,
+    "maximum_document_bytes": 131072,
+    "maximum_retained_silence_intervals": 1000,
+    "states": [
+      "active",
+      "revocation_pending",
+      "revoked",
+      "deletion_pending",
+      "deleted"
+    ],
+    "consent_exact_fields": [
+      "speaker",
+      "authority",
+      "rights_basis",
+      "uses",
+      "issued_utc",
+      "expires_utc",
+      "attested"
+    ],
+    "uses": [
+      "prepare",
+      "synthesize",
+      "export"
+    ],
+    "limitations": "A stored consent assertion is the user's explicit statement, not independent legal or speaker-identity verification. PCM measurement is factual and never qualifies cloning or intelligibility."
+  },
+  "public_api": {
+    "constructor": "VoiceReferenceService(library_root, *, expected_root_identity=None)",
+    "prepare_import": "prepare_import(path, *, name, consent, threshold_dbfs, minimum_seconds, cancelled=..., on_status=...)",
+    "prepare_recording": "prepare_recording(recording_id, *, name, consent, threshold_dbfs, minimum_seconds, cancelled=..., on_status=...)",
+    "reads": [
+      "list(*, cancelled=...)",
+      "get(id, *, verify_audio=True, cancelled=...)"
+    ],
+    "review": "review(id, *, expected_sha256, threshold_dbfs, minimum_seconds, cancelled=..., on_status=...): read-only inspection_is_saved=False",
+    "preview": "preview(id, *, expected_sha256, cancelled=..., on_status=None, progress_hub=None): explicit existing-WavePlayer playback, same-thread held authorization, verified private PCM, confirmed close before observed result",
+    "mutations": [
+      "renew_consent(id, *, expected_sha256, consent, cancelled=...)",
+      "request_revocation(id, *, expected_sha256, reason, cancelled=...)",
+      "delete_reference(id, *, expected_sha256, cancelled=...)"
+    ],
+    "authorization": "authorization(reference_id, action, *, expected_sha256, package, writing=False, cancelled=...)",
+    "token_binding": "bind_package(*, package, profile_id, runtime_manifest_sha256, runtime_root_sha256)",
+    "token_revocation": "complete_revocation(*, package, receipt): requires the actual package bridge's confirmed deactivation and exact runtime-root binding",
+    "group": "authorize_reference_group(library_root, requests, *, expected_root_identity=None, cancelled=...): one namespace lock, independently checked current tokens, only ReferenceAuthorizationError may be filtered",
+    "runtime_provenance": "runtime_manifest_sha256 and profile_id describe the binding event; the native owner independently checks each complete current runtime inventory after explicit maintenance/readmission.",
+    "result": "path points to a verified owned reference only when get(verify_audio=True); UI/CLI playback uses preview(id, expected_sha256), not a later bare path open. runtime_admission is always NOT_CHECKED and cloning_quality always NOT_QUALIFIED."
+  },
+  "enforcement": {
+    "schema_and_cas": "Closed typed records, exact raw metadata SHA, exact revision +1, current inclusive UTC expiry and purpose checks; no renewal of revoked/pending/deleted references.",
+    "source_binding": "Imported PCM is an independent bounded receipt-SHA copy. Existing RecordingService.get verifies the actual recording; its raw receipt bytes stay held and are rechecked before publication.",
+    "namespace": "Root identity and ordinary local unaliased files; bounded parent and child scans before materialization; exact two-file membership and finite aggregate bytes.",
+    "ownership": "Existing outer library writer precedes retained_state_lock. Read scopes hold metadata and reference PCM through existing CleanupOwner; writing scopes retain same-thread writer until actual native settlement.",
+    "preview": "Existing WavePlayer only. Private copied PCM remains held through confirmed player close, or the exact copy/player/consent lock transfer to the existing pending cleanup owner. No automatic playback, discovery, download or model inference.",
+    "errors": "Malformed/inaccessible state and cancellation are not silently classified as a filterable authorization denial. VoiceReferenceCommittedError.result preserves a proven durable mutation through readback, owner-body and outer lock-release failures.",
+    "revocation": "Bound records first become REVOCATION_PENDING. REVOKED requires the bridge's exact sealed deactivation/deletion receipt and confirmed cleanup; unbound references may revoke immediately.",
+    "deletion": "After revocation, DELETION_PENDING durably scrubs personal statement/name/origin/inspection before removing only the verified owned reference copy. DELETED retains a minimal denial tombstone. Original imports, original recordings, owner package versions, prior backups and exported copies are separate explicitly controlled data.",
+    "rollback": "Before any old-or-new package-bound document publication, the native machine-local admission owner must durably invalidate the reference epoch. Updating portable JSON cannot refresh that local authority. Explicit current binding/readmission may refresh the new exact SHA."
+  },
+  "backup": {
+    "module": "carr_library.voice_reference_backup",
+    "no_activation": true,
+    "no_machine_pointer_or_epoch": true,
+    "no_engine_assets_or_owner_package_store": true,
+    "exact_original_metadata_and_pcm_preserved": true,
+    "limits": {
+      "files": 512,
+      "bytes": 1107296256
+    },
+    "integration_hunks": [
+      {
+        "before": "from .storage.revisions import Storage, CURRENT_SCHEMA_VERSION",
+        "after": "from .voice_reference_backup import (\n    MAX_FILES as MAX_VOICE_REFERENCE_FILES, MAX_REFERENCES as MAX_VOICE_REFERENCES,\n    MAX_SNAPSHOT_BYTES as MAX_VOICE_REFERENCE_BYTES,\n    state_path as _voice_reference_path, state_limit as _voice_reference_limit,\n    state_paths as _voice_reference_files, snapshot_guard as _voice_reference_guard,\n    validate_state_tree as _validate_voice_references,\n)\nfrom .storage.revisions import Storage, CURRENT_SCHEMA_VERSION"
+      },
+      {
+        "before": "or _recording_path(value) or _audio_batch_path(value) or _playback_queue_path(value)",
+        "after": "or _recording_path(value) or _voice_reference_path(value)\n            or _audio_batch_path(value) or _playback_queue_path(value)"
+      },
+      {
+        "before": "             _recording_adapter().state_limit(relative) if _recording_path(relative) else",
+        "after": "             _recording_adapter().state_limit(relative) if _recording_path(relative) else\n             _voice_reference_limit(relative) if _voice_reference_path(relative) else"
+      },
+      {
+        "before": "        recordings = _recording_files(root, cancelled=cancelled)",
+        "after": "        recordings = _recording_files(root, cancelled=cancelled)\n        try:\n            stack.enter_context(_voice_reference_guard(root, cancelled=cancelled))\n        except RuntimeError as exc:\n            raise RestoreError('Voice references or consent are in use; retry backup after the operation stops.') from exc\n        voice_references = _voice_reference_files(root, cancelled=cancelled)"
+      },
+      {
+        "before": "                    or _recording_files(root, cancelled=cancelled) != recordings",
+        "after": "                    or _recording_files(root, cancelled=cancelled) != recordings\n                    or _voice_reference_files(root, cancelled=cancelled) != voice_references"
+      },
+      {
+        "before": "    for path in _recording_files(root, cancelled=cancelled):\n        add(path)",
+        "after": "    for path in _recording_files(root, cancelled=cancelled):\n        add(path)\n    for path in _voice_reference_files(root, cancelled=cancelled):\n        add(path)"
+      },
+      {
+        "before": "                _validate_recordings(app.root, cancelled=cancelled)",
+        "after": "                _validate_recordings(app.root, cancelled=cancelled)\n                _validate_voice_references(app.root, cancelled=cancelled)"
+      },
+      {
+        "before": "                _validate_recordings(stage / SIDECARS, cancelled=cancelled)",
+        "after": "                _validate_recordings(stage / SIDECARS, cancelled=cancelled)\n            if any(_voice_reference_path(entry['path']) for entry in sidecars):\n                _validate_voice_references(stage / SIDECARS, cancelled=cancelled)"
+      },
+      {
+        "before": "        recording_total, recording_files, recording_ids = 0, 0, set()",
+        "after": "        recording_total, recording_files, recording_ids = 0, 0, set()\n        voice_reference_total, voice_reference_files, voice_reference_ids = 0, 0, set()"
+      },
+      {
+        "before": "            if _media_path(entry[field]):",
+        "after": "            if _voice_reference_path(entry[field]):\n                voice_reference_total += entry['size_bytes']\n                voice_reference_files += 1\n                voice_reference_ids.add(PurePosixPath(entry[field]).parts[3])\n                if (entry['size_bytes'] > _voice_reference_limit(entry[field])\n                        or voice_reference_total > MAX_VOICE_REFERENCE_BYTES\n                        or voice_reference_files > MAX_VOICE_REFERENCE_FILES\n                        or len(voice_reference_ids) > MAX_VOICE_REFERENCES):\n                    raise RestoreError('Voice reference sidecar count or byte limit')\n            if _media_path(entry[field]):"
+      },
+      {
+        "before": "                _validate_recordings(checked_root, cancelled=cancelled)",
+        "after": "                _validate_recordings(checked_root, cancelled=cancelled)\n                _validate_voice_references(checked_root, cancelled=cancelled)"
+      }
+    ],
+    "inverse_result": "All 11 declared additive hunks removed in reverse order reproduce the entire 3e7a library_backup.py body exactly.",
+    "same_existing_root": "Canonical restore_backup rejects every existing destination in _destination and publishes only into an exclusive new directory. The new storage regression checks that an old backup cannot overwrite a currently revoked original library.",
+    "restored_authority": "A fresh restored root does not match the old trusted root identity, and portable bytes create no local pointer/epoch. Native epoch tests separately cover deliberate old-document rollback at an existing root; these host tests do not claim that unexecuted cross-route result."
+  },
+  "required_native_component": {
+    "status": "REQUIRED_SOURCE_DEPENDENCY_BEING_COMPOSED_BY_NATIVE_OWNER",
+    "modules": [
+      "carr_library.audio.voice_runtime_guard",
+      "carr_library.audio.voice_package_maintenance"
+    ],
+    "api": {
+      "invalidate_reference_admission": "(library_root, root_identity, reference_id), before bound mutation publication; no runtime-lock acquisition or model execution",
+      "is_confirmed_deactivation": "(receipt, package) true only for exact bridge-issued completed deactivation/delete with confirmed native family cleanup",
+      "_state_home": "Private test-isolation seam only; tests redirect it to a fresh tmp_path. No production environment bypass/public alternate authority root."
+    },
+    "native_obligations": [
+      "All managed-package discovery/synthesis/activation/export routes, including direct-manifest and cross-library registration, require current typed host authority.",
+      "One consent-reference owner per runtime/package id across versions, with exact reviewed same-id version transition.",
+      "Machine-local epoch/pointer records are outside runtime inventory and portable library data.",
+      "Existing owner package lifecycle and complete runtime manifest review; no automatic trust or model acceptance."
+    ]
+  },
+  "changes_from_draft": [
+    "Use durable_state.encode bytes for metadata receipt hashes, matching the actual atomic_json publisher; the earlier unexecuted draft used the incompatible indented audio serializer.",
+    "Bound directory entry enumeration before sorting or child-set creation; require retained active PCM explicitly.",
+    "Preserve the last proven committed outcome through all outer mutation/authorization cleanup boundaries.",
+    "Hold raw RecordingService receipt identity and SHA through publication instead of hashing a reserialized record.",
+    "Only pre-record missing authorization is filterable; missing validated PCM remains a corruption error.",
+    "Retain readonly pending cleanup scopes, prevent reusing a failed token, and preserve cancellation/expiry checks before work without retroactive failure after an already committed result.",
+    "Allow explicitly selected same-package version activation while retaining exact package equality for synthesize/export/deactivate/delete.",
+    "Validate the typed deactivation receipt's runtime root as well as its exact package.",
+    "Invalidate machine-local admission before every bound mutation, including explicit rebinding.",
+    "Add 87 declared host/backup cases; no existing case or assertion was removed.",
+    "The outer retained recording-receipt scope now also preserves the already committed reference result on KeyboardInterrupt/SystemExit, while re-raising the exact original signal type. A direct actual-reader teardown regression covers both signals.",
+    "A successful directory publication or a post-publication error is acknowledged only when the destination still has the exact captured private-stage device/inode. Equal foreign bytes do not count as this operation's commit and are never deleted by its cleanup."
+  ],
+  "tests": {
+    "collection_status": "NOT_RUN",
+    "bodies_status": "NOT_RUN",
+    "source_declared_modules": 2,
+    "source_declared_functions": 43,
+    "source_declared_cases": 89,
+    "counter": {
+      "tests.audio.test_voice_references": {
+        "test_reference_preparation_copies_and_measures_actual_pcm_without_running_an_engine": 2,
+        "test_reference_preparation_requires_explicit_current_closed_consent": 11,
+        "test_reference_preparation_refuses_invalid_or_unbounded_pcm": 4,
+        "test_reference_preparation_refuses_cancelled_or_changed_source_before_publication": 2,
+        "test_existing_recording_receipt_is_verified_and_bound_by_its_actual_raw_hash": 1,
+        "test_reference_remeasurement_is_read_only_and_reports_selected_criteria": 1,
+        "test_missing_selected_use_denies_package_use_without_falling_back": 2,
+        "test_expiry_is_inclusive_and_the_held_authorization_stops_at_the_exact_boundary": 1,
+        "test_renewal_invalidates_the_old_snapshot_and_does_not_mint_runtime_admission": 1,
+        "test_bound_mutation_denies_old_machine_admission_before_publishing_portable_json": 3,
+        "test_failure_to_invalidate_machine_admission_prevents_portable_consent_rewrite": 1,
+        "test_explicit_same_package_version_switch_updates_only_the_reviewed_host_binding": 1,
+        "test_bound_revocation_is_pending_and_requires_the_exact_confirmed_owner_receipt": 2,
+        "test_unbound_reference_can_revoke_and_delete_only_its_owned_copy_and_statement": 1,
+        "test_failed_pcm_deletion_retains_pending_state_and_retries_without_reviving_consent": 1,
+        "test_outer_lock_release_failure_preserves_the_last_durable_reference_result": 4,
+        "test_binding_context_preserves_the_committed_document_if_later_owner_or_release_fails": 2,
+        "test_post_publication_verification_failure_preserves_the_saved_consent_receipt": 1,
+        "test_a_held_consent_refuses_concurrent_revocation_until_its_existing_use_finishes": 1,
+        "test_grouped_read_authorizations_share_one_lock_but_validate_each_exact_snapshot": 1,
+        "test_group_does_not_hide_corrupt_pcm_metadata_or_cancellation_as_a_denied_voice": 3,
+        "test_hardlinked_retained_reference_data_is_refused": 2,
+        "test_preparation_checks_existing_typed_inventory_before_another_copy": 2,
+        "test_namespace_enumeration_stops_at_the_finite_limit_before_sorting": 1,
+        "test_reference_child_enumeration_refuses_the_third_entry_without_full_materialization": 1,
+        "test_foreign_root_identity_and_unissued_authorization_are_refused": 1,
+        "test_failed_authorization_entry_cannot_be_reused_as_an_active_token": 1,
+        "test_explicit_preview_uses_the_current_player_and_closes_before_releasing_owned_pcm": 4,
+        "test_preview_cancel_is_observed_and_closes_the_same_player": 1,
+        "test_preview_refuses_changed_private_copy_before_any_player_can_start": 1,
+        "test_preview_pending_cleanup_retains_the_exact_input_and_consent_lock_until_owner_settles": 1,
+        "test_recording_receipt_teardown_preserves_a_prepared_result_on_control_signal": 2,
+        "test_reference_publication_receipt_requires_the_same_owned_stage_directory": 3,
+        "test_authorization_teardown_preserves_the_original_signal_and_committed_binding": 2
+      },
+      "tests.storage.test_voice_reference_backup": {
+        "test_actual_backup_restore_and_rebackup_preserve_only_passive_reference_state": 4,
+        "test_old_backup_cannot_overwrite_the_same_existing_revoked_library": 1,
+        "test_current_authorization_lock_refuses_snapshot_until_the_same_use_has_ended": 1,
+        "test_unknown_or_damaged_reference_state_is_refused_by_complete_backup": 6,
+        "test_rehashed_outer_archive_does_not_authorize_pcm_that_breaks_its_retained_reference_receipt": 1,
+        "test_reference_changes_after_copy_abort_before_snapshot_publication": 1,
+        "test_unreadable_reference_namespace_is_not_silently_omitted": 1,
+        "test_interrupted_reference_stage_requires_explicit_review_before_backup": 1,
+        "test_typed_backup_path_admits_neither_runtime_authority_nor_foreign_paths": 5
+      }
+    },
+    "meaningful_boundaries": [
+      "Actual PCM copy/header/peak/silence and original recording raw receipt",
+      "Closed consent, exact current expiry, purpose, revision and package bindings",
+      "Machine denial ordered before metadata publication, with refusal preventing the write",
+      "Real namespace lock exclusion, bounded hostile inventory and hardlink refusal",
+      "Exact committed-result preservation after outer release and post-publication verification",
+      "Explicit current WavePlayer ownership/cancel/unavailable/private-copy tamper/pending cleanup",
+      "Actual whole-library backup/verify/restore/rebackup, revocation/deletion tombstones and same-root refusal",
+      "Outer archive rehash cannot bypass typed PCM receipt, unknown state stays visible, no runtime activation",
+      "Control signals raised by actual held authorization teardown preserve their exact type/object and already committed result; released scope admits a fresh authorization."
+    ]
+  },
+  "source_review": {
+    "status": "AWAITING_NARROW_AUTHORIZATION_TEARDOWN_PEER_REVIEW",
+    "known_prior_review": "Payload independently reviewed the old draft schema, exact 11 backup inverse hunks and existing PCM/player/recording owners; its concrete bounded-enumeration and committed-result findings are incorporated. Payload subsequently reviewed all 82 cases and the entire d861 successor; its sole remaining finding was the prepare_recording outer control-signal result loss, corrected in this successor with two explicit cases. Root additionally required the exact private-stage identity at the publication acknowledgment boundary; this final guard and three actual rename/copy controls are added without changing the backup integration. Payload independently gave SOURCE_GO_NOT_EXECUTED to 054aee, including both previous narrow fixes and all 87 cases. Root then identified the same control-signal result-loss seam in ReferenceAuthorization.__exit__; this successor closes that precise teardown handler and adds two direct cases.",
+    "static_scope": "Exact source body construction, reviewed owner signatures, all 11 library inverse hunks, unique new test identities and literal parametrization enumeration only.",
+    "syntax_or_test_execution": "NOT_RUN. A local executor request returned no usable execution environment; no compile, pytest collection or runtime result is inferred."
+  },
+  "unfinished_external_or_actual_boundaries": [
+    "Recording or importing reference PCM does not create a usable Holos profile. An actual admitted Holos preparation API remains WAITING_INPUT; OpenVoice/Omni artifacts are not substituted by shape or filename.",
+    "Owner package maintenance, full re-registration, cross-route admission and protected export require the separate native component and actual focused execution.",
+    "No private engine/model/code/assets were copied, downloaded or trained.",
+    "No all-model, acoustic-quality, public release, paid-provider, physical-device or manual NVDA acceptance is asserted.",
+    "Current source/test declarations do not change any active CI population until actual collection and exact gate refresh by root."
+  ],
+  "prior_review_checkpoint": {
+    "commit": "054aee655e2bd36afc8376d10cf9cdb39401d19c",
+    "tree": "32c5056c562feb2dde2712c07c3230152f55a206",
+    "status": "PAYLOAD_SOURCE_GO_NOT_EXECUTED_BEFORE_ROOT_AUTHORIZATION_TEARDOWN_FINDING"
+  },
+  "final_narrow_delta": {
+    "product": {
+      "before": "        except Exception as exc:\n            if result is not None:\n                raise VoiceReferenceCommittedError(\n                    'The reference was prepared; its original recording changed after publication.',\n                    result) from exc\n            raise",
+      "after": "        except BaseException as exc:\n            if result is not None:\n                if isinstance(exc, Exception):\n                    raise VoiceReferenceCommittedError(\n                        'The reference was prepared; its original recording changed after publication.',\n                        result) from exc\n                exc.committed_result = result\n            raise"
+    },
+    "tests": "Extract the existing real recording fixture into a helper without changing its values/assertions; add one two-variant actual-reader-teardown regression.",
+    "unchanged_components": [
+      "voice_reference_backup.py",
+      "library_backup.py",
+      "tests/storage/test_voice_reference_backup.py"
+    ],
+    "runtime_status": "NOT_RUN",
+    "recording_signal_checkpoint": "2353c42d1c7eecd5815237f698e87f9ef3d13968",
+    "publication_owner_hunk": {
+      "before": "                        if not _present(stage) and _present(destination):\n                            saved, digest, _ = self._load(identity)\n                            if saved == record:\n                                stage = None\n                                raise VoiceReferenceCommittedError(\n                                    'The reference was prepared; a later directory durability operation failed.',\n                                    _committed(self._result(saved, digest, verified=True))) from exc\n                        raise\n                    stage = None",
+      "after": "                        if not _present(stage) and _present(destination):\n                            current = checked_directory(destination).stat()\n                            if (current.st_dev, current.st_ino) == stage_identity:\n                                saved, digest, _ = self._load(identity)\n                                if saved == record:\n                                    stage = None\n                                    raise VoiceReferenceCommittedError(\n                                        'The reference was prepared; a later directory durability operation failed.',\n                                        _committed(self._result(saved, digest, verified=True))) from exc\n                        raise\n                    current = checked_directory(destination).stat()\n                    if (current.st_dev, current.st_ino) != stage_identity:\n                        raise RuntimeError('The published reference directory is not the owned private stage.')\n                    stage = None"
+    },
+    "publication_owner_tests": "Three cases use the actual no-clobber publisher and exact directory moves/copies: owned stage after a sync error, equal foreign stage after a sync error, and equal foreign stage returned as success. Foreign data remains intact and no committed result is attributed.",
+    "authorization_teardown_hunk": {
+      "before": "        except Exception as exc:\n            if self._last_committed is not None and not isinstance(exc, VoiceReferenceCommittedError):\n                raise VoiceReferenceCommittedError(\n                    'The reference binding changed before a later authorization cleanup failure.',\n                    self._last_committed) from exc\n            raise\n",
+      "after": "        except BaseException as exc:\n            if self._last_committed is not None and not isinstance(exc, VoiceReferenceCommittedError):\n                if isinstance(exc, Exception):\n                    raise VoiceReferenceCommittedError(\n                        'The reference binding changed before a later authorization cleanup failure.',\n                        self._last_committed) from exc\n                exc.committed_result = self._last_committed\n            raise\n"
+    },
+    "authorization_teardown_tests": {
+      "new_function": "test_authorization_teardown_preserves_the_original_signal_and_committed_binding",
+      "cases": 2,
+      "signals": [
+        "KeyboardInterrupt",
+        "SystemExit"
+      ],
+      "old_test_prefix_exact": true,
+      "original_signal_identity_preserved": true,
+      "committed_document_readback_required": true,
+      "fresh_authorization_after_release_required": true,
+      "runtime_status": "NOT_RUN"
+    }
+  }
+}

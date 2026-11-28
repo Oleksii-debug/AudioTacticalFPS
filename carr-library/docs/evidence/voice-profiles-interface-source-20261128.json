@@ -1,0 +1,147 @@
+{
+  "schema": "carr.voice-profile-interface-source/1",
+  "status": "SOURCE_PREPARED_RUNTIME_NOT_RUN",
+  "base": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/voice_profiles.py",
+      "bytes": 42648,
+      "sha256": "26cb8a9940d3438030efb070f7dff9cb0c3017b5432809b71f81e5aec4d15fef"
+    },
+    {
+      "path": "carr-library/src/carr_library/voice_profiles_cli.py",
+      "bytes": 13985,
+      "sha256": "bc89f20646b6fb615f065f12cb19bc22331f3fb5fa25d808423e6d06c9cedb26"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_operation.py",
+      "bytes": 2596,
+      "sha256": "79004ee39ce480f66df385e93c7a7b97e94c791a9385b4c2534ab52f99c8e342"
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "bytes": 22516,
+      "sha256": "bd390e87233932b3f3906eef32aca6837564f36b6397fcfb99e291696e43a5aa"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "bytes": 76663,
+      "sha256": "5e362092824ec698f8553db61ae2ea5e5ebe046d8406cb3a3a76e96e0cf6508d"
+    },
+    {
+      "path": "carr-library/tests/ui/test_voice_profiles.py",
+      "bytes": 20393,
+      "sha256": "d29db45d66d2d33762ad2362e7dec8f22fea238d44cec4cb0d2cd1ffbcdb31f7"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_voice_profiles_cli.py",
+      "bytes": 17638,
+      "sha256": "10d8a913b29c9b58d206b0b9c53031466b63472aca87d2ad497e2fb4052d1743"
+    },
+    {
+      "path": "carr-library/scripts/voice_profiles_native.py",
+      "bytes": 6798,
+      "sha256": "7eaca388582c82298e4b3e3e581a779cff4b19e12750e2cf9ae8bef41f63124b"
+    },
+    {
+      "path": "carr-library/docs/VOICE_PROFILES.md",
+      "bytes": 7033,
+      "sha256": "8b835ae404fdcc913f9b470ba2a20613696e65297aaebdb1d20075dfe3c2009b"
+    }
+  ],
+  "source_declared_tests": [
+    {
+      "module": "tests.ui.test_voice_profiles",
+      "functions": 24,
+      "cases": 30,
+      "declared_function_counts": {
+        "test_reference_change_clears_previous_consent_attestation_and_package_approvals": 1,
+        "test_profile_change_drops_old_package_inventory_and_readmission_authority": 1,
+        "test_missing_explicit_consent_choice_cannot_start_preparation": 4,
+        "test_recording_preparation_passes_verified_id_and_current_consent_to_owned_worker": 1,
+        "test_reference_preview_uses_held_service_identity_and_reports_unavailable_truthfully": 1,
+        "test_reference_recheck_binds_the_saved_document_and_keeps_measurement_only_status": 1,
+        "test_close_waits_for_reference_playback_and_cancellation_to_settle": 1,
+        "test_library_change_before_worker_refuses_old_reference_service": 1,
+        "test_install_uses_exact_inspected_source_and_reference_without_automatic_readmission": 1,
+        "test_inspection_for_a_different_runtime_cannot_install": 1,
+        "test_protected_install_prompts_again_and_never_puts_secret_in_status": 1,
+        "test_pending_revocation_routes_to_owner_deactivation_with_current_reference_revision": 1,
+        "test_readmission_is_separate_explicit_approval_of_both_exact_proposal_hashes": 2,
+        "test_missing_runtime_proposal_cannot_readmit": 1,
+        "test_delete_reference_needs_explicit_approval_and_does_not_delete_original_input": 1,
+        "test_package_deletion_confirmation_describes_all_owner_versions": 1,
+        "test_failed_mutation_does_not_report_readmission_or_delete_reference": 1,
+        "test_voice_profile_menu_is_semantic_idempotent_and_never_starts_runtime_on_install": 1,
+        "test_busy_application_cannot_open_another_voice_profile_worker": 1,
+        "test_retained_preview_cleanup_keeps_worker_and_close_pending_until_exact_owner_confirms": 1,
+        "test_committed_reference_result_updates_current_revision_with_review_warning": 2,
+        "test_typed_committed_package_receipt_is_preserved_without_automatic_readmission": 1,
+        "test_factual_clipping_boolean_is_not_presented_as_a_sample_count": 1,
+        "test_committed_warning_pauses_actual_progress_instead_of_announcing_verified_completion": 2
+      }
+    },
+    {
+      "module": "tests.e2e.test_voice_profiles_cli",
+      "functions": 19,
+      "cases": 27,
+      "declared_function_counts": {
+        "test_main_entrypoint_routes_voice_profiles_with_the_existing_trust_context": 1,
+        "test_reference_commands_route_current_identity_and_close_native_lifetime": 3,
+        "test_prepare_requires_current_attestation_and_explicit_measurements": 2,
+        "test_missing_attestation_fails_argument_parsing_before_native_or_service": 1,
+        "test_renewal_carries_new_assertion_and_exact_prior_document_hash": 1,
+        "test_revocation_records_explicit_reason_without_claiming_completion": 1,
+        "test_existing_version_commands_accept_one_exact_listed_identity": 3,
+        "test_install_requires_source_inspection_in_addition_to_package_identity": 1,
+        "test_protected_install_uses_reviewed_source_hash_and_private_prompt": 1,
+        "test_export_is_always_protected_and_confirms_the_private_secret": 1,
+        "test_mismatched_export_secret_never_reaches_package_store": 1,
+        "test_readmission_routes_both_exact_hashes_and_requires_approval_flag": 1,
+        "test_failed_or_cancelled_work_closes_native_and_does_not_expose_diagnostics": 3,
+        "test_committed_reference_receipt_survives_later_cleanup_failure": 1,
+        "test_real_cli_reference_roundtrip_preserves_original_and_requires_completed_revocation": 1,
+        "test_retained_cleanup_settles_before_cli_native_scope_closes": 1,
+        "test_interruption_preserves_observed_committed_dict_or_typed_receipt": 2,
+        "test_native_scope_close_failure_keeps_the_observed_mutation_receipt": 1,
+        "test_complete_runtime_review_above_old_four_mib_limit_round_trips_through_cli": 1
+      }
+    }
+  ],
+  "actual_collection": "NOT_RUN",
+  "runtime": "NOT_RUN",
+  "native_probe": "NOT_RUN",
+  "dependencies": {
+    "reference_contract": "054aee655e2bd36afc8376d10cf9cdb39401d19c",
+    "package_contract": "VoicePackageService facade agreed with native component; immutable final successor required"
+  },
+  "behavior": [
+    "Explicit consent fields with unchecked attestation and unset authority; exact reference revision on every dependent action.",
+    "Reference recording reused by verified selection ID; retained preview lives in the shared worker.",
+    "Native window and CLI separate prepared-package inspection, mutation, complete runtime review and explicit readmission.",
+    "Protected transfer passphrases are privately prompted; no argument or status exposes a secret.",
+    "Shared TranscriptionSession waits for owned work, refuses changed library and prevents overlapping jobs.",
+    "Stable semantic Audio menu action; no microphone, model or player starts on menu installation.",
+    "Real Windows native control construction, named controls, OS Tab and exact installed source are a separate required probe.",
+    "Wait exact AudioCleanupPending owners, including wrapped causes, inside the worker and CLI native/installation lifetime. Interrupts are delivered only after settling.",
+    "Preserve dictionary and typed committed receipts on ordinary failures and control signals; update current reference identity or reload package state with review-required warning, never automatically retry.",
+    "Model review CLI round-trips compact full proposals under the existing 16MiB model-document limit plus a fixed64KiB envelope."
+  ],
+  "boundaries": {
+    "raw_holos_preparation": "WAITING_INPUT",
+    "speaker_rights": "USER_ASSERTION_NOT_VERIFIED",
+    "cloning_quality": "NOT_QUALIFIED",
+    "private_assets": "NOT_VENDORED",
+    "nvda": "NOT_RUN"
+  },
+  "no_branch_moved": true,
+  "prior_component": "ad52c7f87d8139b3c397003b230466cbc1855226",
+  "review_corrections": [
+    "Actual clipped flag is shown as a threshold boolean, not an invented sample count.",
+    "Reference authority starts unselected; changing protected-input choice clears old package review.",
+    "Rights statement input matches the bounded single-line service contract.",
+    "Saved mutation receipts remain available if the enclosing native runtime close fails.",
+    "Immutable committed-warning outcome has explicit review_required status; the existing progress observer pauses, including after late cancellation, instead of announcing verified completion.",
+    "The native empty-library probe requires the actual successful background list message and empty current profiles; a returned list error cannot masquerade as successful initialization."
+  ]
+}
