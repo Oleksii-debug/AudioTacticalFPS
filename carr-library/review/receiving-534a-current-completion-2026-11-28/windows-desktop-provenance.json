@@ -1,0 +1,63 @@
+{
+  "schema": "carr-focused-receiving/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+  "run_id": 46158214649,
+  "job_id": 141019444441,
+  "attempt": 1,
+  "event": "push",
+  "branch": "carr/v3-acceptance-current-20261128",
+  "job_name": "windows-2022 / windows / current source and isolated installed",
+  "status": "completed",
+  "conclusion": "cancelled",
+  "started_at": "2026-11-28T15:43:09Z",
+  "completed_at": "2026-11-28T16:58:09Z",
+  "duration_seconds_from_job_timestamps": 4500,
+  "source_phase": {
+    "step": 10,
+    "name": "Require every current source suite without skips or expected failures",
+    "status": "in_progress",
+    "started_at": "2026-11-28T15:46:20Z",
+    "completed_at": null,
+    "note": "This step metadata is stale despite the terminal job conclusion; it is not a completed source verdict."
+  },
+  "log": {
+    "available": false,
+    "http_status": 404,
+    "service_code": "BlobNotFound",
+    "response_file": "windows-desktop-log-unavailable.json",
+    "request_after_terminal": true,
+    "raw_log": null
+  },
+  "artifacts": {
+    "observed": [],
+    "scope": "Snapshot at the terminal job log request. The overall run still reported in_progress; this does not predict later artifact publication."
+  },
+  "run_status_snapshot": {
+    "status": "in_progress",
+    "conclusion": null,
+    "head_sha": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+    "run_attempt": 1
+  },
+  "evidence_files": [
+    "windows-desktop-job.json",
+    "windows-desktop-log-unavailable.json"
+  ],
+  "outcome": {
+    "source_test_counts": null,
+    "installed_test_counts": null,
+    "native_check_counts": null,
+    "actual_origin_inventory": null,
+    "reason": "No complete terminal log or artifact was available. Successful setup-step metadata does not establish test counts or inventory rows."
+  },
+  "expected_only": {
+    "focused_selectors": 65,
+    "declared_python_files": 391,
+    "note": "These are the committed candidate's expected scopes, not an execution result."
+  },
+  "cause": "UNKNOWN. The metadata and 404 response do not identify cancellation initiator, timeout subtype, blocked call, or product failure.",
+  "physical_devices": "NOT_QUALIFIED_BY_THIS_RECEIPT",
+  "nvda": "NOT_RUN",
+  "no_transfer": "No success or failure verdict from another head or job is substituted.",
+  "mutations": "None. No application or evaluation ref moved and no job cancelled."
+}

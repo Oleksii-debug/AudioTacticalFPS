@@ -1,0 +1,246 @@
+{
+  "schema": "carr-bounded-audio-wait-audit/1",
+  "head": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "reviewed_at_utc": "2026-11-28T17:01:48Z",
+  "status": "SOURCE_REVIEWED_NO_EDITS",
+  "scope": "Only the seven assigned current audio test modules and the existing APIs directly governing their waits, native initialization, mutable paths, and cleanup. This is not a repeated full module or requirements audit.",
+  "tests": [
+    {
+      "path": "carr-library/tests/audio/test_extended_effects.py",
+      "blob": "a9ab70cd2e9b1b72ae7a6c641b6fcc4cd30a4a48",
+      "bytes": 17859,
+      "sha256": "87d5e9a28cb43d4eb6398034db9cd6058cc63dcd7706b44d6d522d2e4706df18"
+    },
+    {
+      "path": "carr-library/tests/audio/test_playback_processing.py",
+      "blob": "014162fc0036dfa3efdf5755ffce279dfc6cc93a",
+      "bytes": 12092,
+      "sha256": "975d87a5569313842bf0aa4bfab766f543c6e68377fd816370507b2af8176a95"
+    },
+    {
+      "path": "carr-library/tests/audio/test_playback_configuration.py",
+      "blob": "e766099dd5fcdeadc63f42aee412dde128b1d19d",
+      "bytes": 5494,
+      "sha256": "4bee627b4f720120f71bf8e7751c305c915492967de615138cf9e91d5261fc6d"
+    },
+    {
+      "path": "carr-library/tests/audio/test_silence_review.py",
+      "blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+      "bytes": 21062,
+      "sha256": "54b43e8b9b03181ff05c9c435a173f2f86981212c7f0f77c061de1d3ecdc8a72"
+    },
+    {
+      "path": "carr-library/tests/audio/test_production_extensions.py",
+      "blob": "a47a37bff54efe8834a734c336222abf4db94b02",
+      "bytes": 12078,
+      "sha256": "9837ac1db9ee1dc7d2e5672f676839026997e092973f96ab717c842027ddfbf4"
+    },
+    {
+      "path": "carr-library/tests/audio/test_music_directions.py",
+      "blob": "33c43ed0e1ad20c00773d71f6cebdd67f9bc6ac7",
+      "bytes": 7648,
+      "sha256": "2f3485e08435bd9ef7ff4afc9876da932a8842c91e8c65db4c835c3028c48820"
+    },
+    {
+      "path": "carr-library/tests/audio/test_audio_backup.py",
+      "blob": "084110b74be6742b51b00466ae33137566bb1818",
+      "bytes": 6037,
+      "sha256": "5504dd132f4db03d6371ff43408775ec431371de11b6749da3c7f16322f5f80a"
+    }
+  ],
+  "related_api_reads": [
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "blob": "8107e2fd7ad68d4a7d2f2a179631c5c9c621154a",
+      "bytes": 35992,
+      "sha256": "0cb30cfc8fc7f93a0eaf6624d2d86b332804519a436d684ae239e6fdfc4a98bc",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "blob": "4d42be4a842e9249c4acf121d734ad20cd793eec",
+      "bytes": 68981,
+      "sha256": "9a0e646a2dcd5ba2fcf6602322c6e7c694eb17d2f11f433c8890ff95a991425c",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "blob": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+      "bytes": 17502,
+      "sha256": "6cf641160ee4341334a8f0951e96dab5fa623b12eae70262b11b60955fa22ca1",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "blob": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "bytes": 3069,
+      "sha256": "fc1c824667d179cda59a582534973afebb63e610fafc6cc8c077fae82f03dedb",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback_processing.py",
+      "blob": "b139f6455be6a5661678498de52608eb7fe4e1e3",
+      "bytes": 15396,
+      "sha256": "3e88ec68db3e9d0a28b125e6af00b5cb07c4ab346ec92bec803807e9f2374bbf",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "blob": "5a22defd482cb70bfd16b677ba32bd315349d38f",
+      "bytes": 55135,
+      "sha256": "49aaf55b1301d451f2e661c53803da90176fb0ab16a45b93a0af7e4b88d79342",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "blob": "b2d86c5235f3169a859d93780f3e43e589a4816c",
+      "bytes": 46509,
+      "sha256": "4190406003e9b0be89d68f84a3916b58f0aca6d109e03398f25d5acb67d20c19",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/runtime.py",
+      "blob": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+      "bytes": 13703,
+      "sha256": "21fed0c421384166fdc47eac47ee393f1cb53e8f037bf15df856b6e0853481a9",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/player.py",
+      "blob": "ac0118863edc2b33102731695ec4312660f7ae36",
+      "bytes": 21177,
+      "sha256": "6ceeb8285644d17805590b8b703691f4e8b03e00d3c91ed9e808f874e73b40bf",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback.py",
+      "blob": "b9e125ca6a7bad1c52e9f65fd4cf28633fcbe0ff",
+      "bytes": 24188,
+      "sha256": "74da8ab33acaeea72c60b6f916da9ca8d0080cf80a0b519ca7fba80824e354ea",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "bytes": 29504,
+      "sha256": "93e331472616453fe510c7c25ebd54a1ca1239bc48c04c983cd6400107b939f9",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "blob": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "bytes": 21965,
+      "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "blob": "71710607c3ce7b8717bace7cdc5766e7a42d4501",
+      "bytes": 124685,
+      "sha256": "1f42a2dd4344d276a4e88f3f5777c912d59c29ab09a004b0d79ffe02c7320de2",
+      "read_scope": "Targeted wait, initialization, mutable-root, and cleanup call paths only."
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/admission.py",
+      "blob": "699759702c4af4840672dc933e072befc69caa28",
+      "bytes": 6444,
+      "sha256": "b6371465145f708b6054e89ed6dc6455d524ab302f8bbf78a77ac4f33c025b74",
+      "read_scope": "Declared resource and long-render budget contract only."
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "blob": "21eb002f1531aefac3223034949024d8e77316ee",
+      "bytes": 29192,
+      "sha256": "447ab89c716a4170d71281b02bf0c538b1ac44d53fc363901a806f9734c2d6e3",
+      "read_scope": "Declared resource and long-render budget contract only."
+    }
+  ],
+  "findings": [
+    {
+      "id": "ffmpeg-child-wait",
+      "classification": "CONCRETE_SOURCE_SEAM_NOT_OBSERVED_CAUSE",
+      "source": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "symbol": "run_ffmpeg",
+      "lines": [
+        147,
+        175
+      ],
+      "fact": "The owned child is polled until it exits. Cancellation and the one-MiB diagnostic cap are checked, but this helper supplies no elapsed deadline. The default cancellation callback returns false.",
+      "affected_assigned_paths": [
+        "test_extended_effects.py",
+        "test_silence_review.py",
+        "test_production_extensions.py",
+        "test_audio_backup.py"
+      ],
+      "actual_call_path": "Direct process_voice/transcode/measure_loudness/run_ffmpeg calls, or render_project preparation using the default cancellation callback, can reach this wait. render_project itself has no operation timeout; shared broker admission is limited to 60 seconds but does not add a run_timeout in this path.",
+      "implication": "A native child that remains alive without exceeding the diagnostic cap could outlast the workflow source gate. No retained terminal trace in this audit proves that this occurred.",
+      "changes": "None.",
+      "stdout": "subprocess.DEVNULL",
+      "stderr": "Regular tempfile.TemporaryFile, not PIPE; fstat bounds it while the child runs, then the helper reads it after exit.",
+      "pipe_deadlock": "No undrained stdout/stderr PIPE exists in this helper.",
+      "implementation": "def run_ffmpeg(ffmpeg, arguments, *, cancelled=lambda: False, loglevel='error'):\n    \"\"\"No shell/network inputs; existing callbacks own duration and disk limits.\"\"\"\n    binary = trusted_ffmpeg(ffmpeg)\n    check_cancelled(cancelled)\n    with tempfile.TemporaryFile() as log:\n        process = start_owned_process(\n            [binary, '-hide_banner', '-nostdin', '-loglevel', loglevel, *arguments],\n            stdout=subprocess.DEVNULL, stderr=log, env=_ffmpeg_environment())\n        try:\n            while True:\n                check_cancelled(cancelled)\n                if os.fstat(log.fileno()).st_size > 1024 * 1024:\n                    raise RuntimeError('FFmpeg returned excessive diagnostic output.')\n                if process.poll() is not None:\n                    break\n                time.sleep(0.03)\n            # Include a fast child that crossed its log budget between polls.\n            check_cancelled(cancelled)\n            if os.fstat(log.fileno()).st_size > 1024 * 1024:\n                raise RuntimeError('FFmpeg returned excessive diagnostic output.')\n            log.seek(0)\n            message = log.read(1024 * 1024).decode('utf-8', errors='replace')\n            if process.returncode:\n                raise RuntimeError('FFmpeg could not complete the audio operation: ' + message[-4000:])\n            return message\n        finally:\n            # Do this while the explicit diagnostic stream and outer render\n            # stage/resource lease still exist, including an exited leader.\n            stop_owned_process(process)\n"
+    },
+    {
+      "id": "playback-default-budget",
+      "classification": "CONCRETE_BOUNDED_SOURCE_DURATION",
+      "source": "carr-library/src/carr_library/audio/capture_types.py",
+      "symbol": "AudioBudget.timeout",
+      "fact": "The default is 3600 seconds. Assigned playback-processing tests select threads/disk/output limits but do not shorten that timeout.",
+      "owner": "prepare_playback computes one absolute deadline and forwards the same limit to shared admission and the owned process.",
+      "implication": "This is bounded, but its permitted child lifetime is longer than the focused/audio source-step allowances. No timeout increase or test weakening is proposed."
+    },
+    {
+      "id": "quiescence-wait",
+      "classification": "EXISTING_SAFETY_BOUNDARY",
+      "source": "carr-library/src/carr_library/audio/capture_process.py",
+      "symbols": [
+        "stop_owned_process",
+        "wait_for_cleanup"
+      ],
+      "fact": "After an unconfirmed native shutdown, synchronous cleanup waits for the retained family's positive quiescence. This wait intentionally has no abandonment deadline. wait_for_cleanup catches KeyboardInterrupt/SystemExit only; assertion failures are not silently converted into another retry.",
+      "fixture": "The selected playback test's modeled close acknowledges quiescence immediately after its assertions; no unconditionally unreleased fixture owner was found.",
+      "limitation": "The audit does not establish a native cleanup failure in a cancelled run and does not recommend releasing a live family's stage or lease."
+    }
+  ],
+  "exclusions_and_bounded_paths": [
+    {
+      "scope": "test_silence_review.py",
+      "fact": "The actual waiting-admission test sets its cancellation Event in finally before the ThreadPoolExecutor exits; its 5-second event/result waits and service's 10-second deadline remain. The render fixture passes the in-process Tone directly to render_project, so the otherwise-lazy Studio voice registry is never needed for that render."
+    },
+    {
+      "scope": "test_music_directions.py",
+      "fact": "Tests use procedural synthesis with short bounded PCM. Existing engines._run checks elapsed time and diagnostics; procedural rendering uses at least 120 seconds per chunk, with 300-second assembly/fade limits. No neural model, SoundFont, or remote provider is selected. FileLock admission uses timeout=0."
+    },
+    {
+      "scope": "test_playback_configuration.py",
+      "fact": "The Windows PCMPlayer constructor sets state only. Tests replace the native player with their Device before playback. No actual physical-device opening was found in this route."
+    },
+    {
+      "scope": "all seven",
+      "fact": "Mutable fixture paths are derived from tmp_path. Shared FFmpeg is read-only. ResourceBroker state is rooted under each selected test root; project locks are nonblocking. No global mutable project, broker, or model root was found."
+    },
+    {
+      "scope": "runtime selection",
+      "fact": "resolve_ffmpeg performs local explicit/environment/bundle/PATH resolution. The assigned audio-backup module's collection-time resolution is not itself a native process, model load, or download."
+    }
+  ],
+  "receiving_context": {
+    "target_head": "b4bad5dcbf26e186306ee1fc483afd27d58fa9df",
+    "run_id": 46161494200,
+    "job_id": 141029600946,
+    "observation": "The latest metadata read still reports the job running at source step 11, begun 2026-11-28T16:39:39Z. No running log was requested.",
+    "qualification": "No test outcome, native cause, cancellation initiator, physical-device qualification, or NVDA result is inferred."
+  },
+  "execution": "NOT_RUN_BY_THIS_AUDIT",
+  "causal_conclusion": "NO_HISTORICAL_CAUSE_ESTABLISHED",
+  "disposition": "No product, fixture, assertion, deadline, workflow, or ref changes. Await terminal actual logs before attributing the receiving stalls.",
+  "long_render_assessment": {
+    "plan": "ProductionPlan declares source length, scene count, format/rate/stems and disk budget, but no operation wall-clock allowance. Explicit Pause supports up to86400 seconds; scenes may be long. A constant short global child deadline cannot be inferred from this contract.",
+    "resource_request": "production_request estimates PCM/stem/mix working disk and selected CPU/memory/GPU. Its conservative speech-duration estimate is resource accounting, not a measured duration or a promised rendering speed.",
+    "callback_chain": "StudioController.render passes its worker cancellation callback; render_project admits with timeout=60 and run_timeout=None, then forwards lease.cancelled. _render_locked wraps that callback with recurring disk-budget validation. None supplies a general rendering deadline.",
+    "distinction": "Selected speech/music engine invocations and playback preparation have their own declared budgets; those do not automatically bound every subsequent production FFmpeg mix/transcode.",
+    "recommendation": "Await actual terminal call-level evidence. If a product execution allowance is required, it must be explicit at the existing operation/caller boundary and compatible with long renders, propagated through the same callback and owner. Do not impose an arbitrary short global timeout or abandon native cleanup.",
+    "changes": "None."
+  }
+}

@@ -1,0 +1,321 @@
+{
+  "schema": "carr-bounded-fixture-wait-audit/1",
+  "status": "SOURCE_AUDIT_NO_DETERMINISTIC_STALL_FOUND",
+  "execution": "NOT_RUN",
+  "reviewed_at_utc": "2026-11-28T17:05:00Z",
+  "source": {
+    "head": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+    "tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+    "focused_selector_blob": "324297de5a5fa6965ffcf10e7ffdfb89a8ecf1ad"
+  },
+  "purpose": "Bounded audit of the remaining provider-transcription, acquisition, and Word-binding fixtures for deterministic unbounded waits, native/external initialization, and shared paths. Historical cancelled-job cause is not established.",
+  "prior_inventory": {
+    "tree": "c1767c48a08a7d40e8858f7a7985d1b725131b67",
+    "blob": "088b8d8644f5e152bb3a32c9293c50ea291acf04"
+  },
+  "test_files": [
+    {
+      "path": "carr-library/tests/e2e/test_provider_transcription.py",
+      "git_blob": "01d6aec272b03d0208a6ec1f5e9687d59d685ac6",
+      "sha256": "5fdf392a25196f9bc37242653ca4bc05b9bb53b1cd32fb1708c7576b9fb839f1",
+      "bytes": 28235
+    },
+    {
+      "path": "carr-library/tests/ui/test_provider_transcription.py",
+      "git_blob": "4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9",
+      "sha256": "dfcb75dc94e6d160c36b0632b5436349b3e704cf43ecbebd92e6bcd0390ba8f7",
+      "bytes": 18550
+    },
+    {
+      "path": "carr-library/tests/acquisition/test_providers.py",
+      "git_blob": "b7d6d2d987898400e1d90b4bb91fb19b969a0509",
+      "sha256": "15019129e1e1169068c25bba6b78d49fe8847ec2e25bb829681306ef3da9a9df",
+      "bytes": 34287
+    },
+    {
+      "path": "carr-library/tests/acquisition/test_acquisition_security.py",
+      "git_blob": "80463f5cd35887a19fac426b2a1b22372fa64c96",
+      "sha256": "8db8efdecdff03cf703808ce7bb0514c7ebe5980c76ad7e3fedd3dd047d67b7e",
+      "bytes": 29559
+    },
+    {
+      "path": "carr-library/tests/acquisition/test_acquisition_workflow.py",
+      "git_blob": "07d5d6dd7d3059d7a6878ea90d4be0a84f30aa29",
+      "sha256": "b6f726f845e5e3e5cc23c42e2363fbe96dc67d1bb814d166d08751dbd218d452",
+      "bytes": 27201
+    },
+    {
+      "path": "carr-library/tests/acquisition/test_acquisition_cli.py",
+      "git_blob": "c950cf97e23479ab4afa110fd0622d442c90dc3d",
+      "sha256": "84b4a7c29478c90a84b5ba46625ff2b93482162bb22aedfbb94aded07a6486f9",
+      "bytes": 12435
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_acquisition.py",
+      "git_blob": "cba7e0f087226fc5d43f5326fc261bce785b9296",
+      "sha256": "82cb0601c7b951a6a6ab95467dc310b7239ec1b873c9f42d02eb4ad5c5891570",
+      "bytes": 51135
+    },
+    {
+      "path": "carr-library/tests/packaging/test_word_binding_inventory.py",
+      "git_blob": "da9e0de8e88d66f88ad962a0cc54bfd1eca4f22c",
+      "sha256": "b9c5e65658cea290f0d86164b636a6933744b3a175758f4dd0ba45fb3f61a905",
+      "bytes": 5033
+    }
+  ],
+  "implementation_bindings": [
+    {
+      "path": "carr-library/src/carr_library/acquisition/transport.py",
+      "git_blob": "4758faa56727f27c357229280edbf0a341ccea6f",
+      "sha256": "3ee0a358f7d58290a9dfbd06e754ceed36a3d2161cba6ee62b894e60889eef32",
+      "bytes": 20686
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_speech.py",
+      "git_blob": "fde2598d0ea264c1961ed21efbf9583384e93102",
+      "sha256": "be1e3623089734ab987cb3d9dd1abc545891b405e23fdf358b91c3e2d202eaa5",
+      "bytes": 15391
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_speech.py",
+      "git_blob": "bcf14b7f92b7d194d5533f19150ca49984a7a062",
+      "sha256": "78f50b30e41d0c3c5d06d5314e1d094fc3cc63789c767ab9713aeae05c8b19b9",
+      "bytes": 10668
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "git_blob": "a734c3ba230a2eff537b0c85b601fe5fbc4964ff",
+      "sha256": "ae138f6509be41d8fd7dfa5d08446dd7dda754d4e3edbc590520f5a15bdb9992",
+      "bytes": 31682
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "git_blob": "74ddaae7760dc84ee90d77ea51ea25910a4a0037",
+      "sha256": "6cf6965293eba166ba3e46f88e2a9f9380f9a98543796cb5dac6f3762f81ff0d",
+      "bytes": 19944
+    }
+  ],
+  "selected_native_acquisition_nodes": [
+    "tests/ui/test_native_acquisition.py::test_openalex_named_control_is_passive_and_keeps_existing_defaults",
+    "tests/ui/test_native_acquisition.py::test_openalex_current_dialog_requires_consent_and_forwards_only_the_selected_doi",
+    "tests/ui/test_native_acquisition.py::test_openalex_selection_change_revokes_queued_preview",
+    "tests/ui/test_native_acquisition.py::test_isbn_controls_are_named_passive_and_do_not_change_existing_doi_defaults",
+    "tests/ui/test_native_acquisition.py::test_isbn_dialog_requires_consent_and_explicit_matching_record_before_existing_save",
+    "tests/ui/test_native_acquisition.py::test_isbn_late_reply_cannot_restore_revoked_selection_or_consent",
+    "tests/ui/test_native_acquisition.py::test_isbn_invalid_checksum_and_changed_input_require_a_fresh_review"
+  ],
+  "scope_limits": [
+    "Only the seven named acquisition UI nodes and their fixture dependencies were inspected; the separate actual wx Windows event-loop cases in that file are not selected by this focused list.",
+    "The prior seven-file Word/reading fixture audit, the OCR-family audit, and the audio-family audit were not repeated.",
+    "This review does not execute tests or claim operating-system I/O, native initialization, or all third-party calls have a universal time bound."
+  ],
+  "findings": [
+    {
+      "path": "carr-library/tests/e2e/test_provider_transcription.py",
+      "classification": "NO_DETERMINISTIC_STALL_FOUND",
+      "evidence": [
+        {
+          "lines": [
+            76,
+            89
+          ],
+          "fact": "The fixture uses a private tmp_path root, an injected vault and transport. The actual PCM, ledger, broker, and export are local; no paid provider request or native keyring is selected."
+        },
+        {
+          "lines": [
+            337,
+            375
+          ],
+          "fact": "The admission test waits at most three seconds for readiness, releases the blocking reservation through its context manager, then joins for five seconds and checks termination."
+        },
+        {
+          "lines": [
+            532,
+            567
+          ],
+          "fact": "The blocked transport waits at most five seconds; finally releases the gate and performs a five-second join."
+        },
+        {
+          "lines": [
+            396,
+            437
+          ],
+          "fact": "The fsync observation replaces a module-local os proxy and delegates ordinary calls; it does not replace global os.fsync."
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_provider_transcription.py",
+      "classification": "UNBOUNDED_JOIN_API_PRESENT_BUT_NO_STRANDED_AUTHORED_WORK_IDENTIFIED",
+      "evidence": [
+        {
+          "lines": [
+            26,
+            241
+          ],
+          "fact": "The fixture uses the actual one-worker ThreadPoolExecutor and the actual DesktopFrame.run_job boundary, with fake wx and injected transport. Worker results and callback acknowledgement each have five-second waits."
+        },
+        {
+          "lines": [
+            219,
+            240
+          ],
+          "fact": "Teardown releases all stored events and sets cancellation before shutdown(wait=True, cancel_futures=True). shutdown has no separate timeout, but all authored blocking gates are finite and released; no deterministic missing release or dependency cycle was identified."
+        },
+        {
+          "lines": [
+            274,
+            311
+          ],
+          "fact": "The delayed-capture gate is registered for teardown before dispatch, waits five seconds, and has a three-second readiness observation. Only explicit review then transcription can append the next phase."
+        }
+      ],
+      "limitation": "A genuinely stuck native/OS call could still block synchronous executor shutdown; the source audit alone does not prove such a call occurred."
+    },
+    {
+      "path": "carr-library/tests/acquisition/test_providers.py",
+      "classification": "BOUNDED_PARSER_AND_INJECTED_CALLBACKS",
+      "evidence": [
+        {
+          "lines": [
+            1,
+            697
+          ],
+          "fact": "The module contains finite payload/parser controls and lookup callbacks supplied by the test. Provider URLs are test data; no default SafeTransport instance, thread wait, or subprocess launcher is used by these tests."
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/acquisition/test_acquisition_security.py",
+      "classification": "FINITE_REAL_CHILD_AND_CONTROLLED_NETWORK_BOUNDARIES",
+      "evidence": [
+        {
+          "lines": [
+            349,
+            377
+          ],
+          "fact": "The actual isolated worker bootstrap receives an invalid request through subprocess.run(timeout=10). A separate TLS context test initializes the host trust-store context and checks certificate/hostname policy without connecting."
+        },
+        {
+          "lines": [
+            380,
+            443
+          ],
+          "fact": "The isolated_child fixture launches only its private synthetic script. Hang modes sleep for 30 seconds. Fixture teardown kills a live child and communicates with a three-second timeout."
+        },
+        {
+          "lines": [
+            444,
+            507
+          ],
+          "fact": "Cancellation/deadline cases assert child exit and stage removal; the deadline case submits one second and retains the existing five-second wall assertion."
+        },
+        {
+          "lines": [
+            508,
+            571
+          ],
+          "fact": "The unlink observer is scoped to its exact marker and delegates all other paths."
+        }
+      ],
+      "implementation": "The inspected isolated-transfer owner checks cancellation/deadline on communicate(timeout=0.1), then has terminate/communicate(1)/kill/communicate(1) cleanup. HTTP/DNS responses in the boundary tests are injected; no external request was identified.",
+      "limitation": "The fixture patches the shared subprocess.Popen attribute for its selected launch. No concurrent foreign launcher or stranded child was established, so no speculative observer edit was made."
+    },
+    {
+      "path": "carr-library/tests/acquisition/test_acquisition_workflow.py",
+      "classification": "REAL_LOCAL_IMPORT_AND_STORAGE_WITH_INJECTED_PROVIDER",
+      "evidence": [
+        {
+          "lines": [
+            1,
+            115
+          ],
+          "fact": "The actual LibraryApp uses tmp_path. The injected transfer returns literal metadata or writes a generated one-page native-text PDF, through the existing real import path."
+        },
+        {
+          "lines": [
+            396,
+            536
+          ],
+          "fact": "OpenAlex/ISBN operations retain the injected transport and current SQLite/backup/restore owners. The explicit lookup mutex probe is nonblocking and releases in finally."
+        }
+      ],
+      "actual_initialization": "ReportLab/native-text PDF parsing, current supervised import, local SQLite and backup restoration can initialize actual dependencies. The fixture does not request paid providers, private models, or an explicit OCR engine.",
+      "shared_paths": "Fixture libraries, output streams, and restored roots are private tmp_path values."
+    },
+    {
+      "path": "carr-library/tests/acquisition/test_acquisition_cli.py",
+      "classification": "HEADLESS_MODELED_CLI_BOUNDARY",
+      "evidence": [
+        {
+          "lines": [
+            1,
+            238
+          ],
+          "fact": "Tests use an App stub or forbid LibraryApp/SafeTransport construction for invalid commands. Valid previews and replies are literal controlled data. The imported __main__ entry remains passive until invoked."
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_acquisition.py",
+      "classification": "SELECTED_NODES_USE_FAKE_WX_AND_FINITE_DELIVERY",
+      "evidence": [
+        {
+          "lines": [
+            61,
+            227
+          ],
+          "fact": "The shared fixture loads handlers with a fake wx module. ShowModal returns immediately; Host.run_job stores an operation for explicit synchronous execution and a single queued completion."
+        },
+        {
+          "lines": [
+            851,
+            1015
+          ],
+          "fact": "The selected seven nodes use that same fixture and finite metadata replies. Callback drains do not contain a selected self-rescheduling action."
+        }
+      ],
+      "exclusion": "Actual native event-loop/ThreadPoolExecutor cases elsewhere in the file were not included in this focused selection and are not evidence for these nodes."
+    },
+    {
+      "path": "carr-library/tests/packaging/test_word_binding_inventory.py",
+      "classification": "WINDOWS_BINDING_IMPORT_WITHOUT_OFFICE_ATTACHMENT",
+      "evidence": [
+        {
+          "lines": [
+            1,
+            106
+          ],
+          "fact": "Lock/SBOM/notice checks read current packaged files. Loading build_windows_bundle only defines its guarded builder; the test invokes read_lock, not the build or installer."
+        },
+        {
+          "lines": [
+            97,
+            106
+          ],
+          "fact": "Only on Windows, the test imports comtypes.client.GetActiveObject and inspects the dynamic parameter default. It never invokes GetActiveObject, opens a document, or starts Word."
+        }
+      ],
+      "actual_initialization": "The comtypes import is a real Windows native COM initialization point on the test thread, not an Office qualification. This Windows-only point does not itself explain a Linux cancellation."
+    }
+  ],
+  "ancestor_conftest_inventory": {
+    "checked": [
+      "conftest.py",
+      "carr-library/conftest.py",
+      "carr-library/tests/conftest.py",
+      "carr-library/tests/e2e/conftest.py",
+      "carr-library/tests/ui/conftest.py",
+      "carr-library/tests/acquisition/conftest.py",
+      "carr-library/tests/packaging/conftest.py"
+    ],
+    "present": []
+  },
+  "decision": {
+    "source_edits": 0,
+    "tests_executed": 0,
+    "deterministic_stall_identified": false,
+    "cancellation_cause": "NOT_ESTABLISHED",
+    "recommendation": "Continue exact-head terminal receiving. Do not change tests, waits, or owners without a concrete trace or reproducible source defect."
+  }
+}

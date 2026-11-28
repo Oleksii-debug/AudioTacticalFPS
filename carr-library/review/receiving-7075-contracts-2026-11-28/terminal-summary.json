@@ -1,0 +1,106 @@
+{
+  "schema": "carr-terminal-workflow-receipt/1",
+  "status": "TERMINAL_SUCCESS_BOTH_OS_ACTUAL_LOGS",
+  "head": "70755413df569550ceb751543714e82b26ae4a5d",
+  "tree": "9f62453cf6007201f38f51f39f4bee4d2ad10e04",
+  "run_id": 46160081631,
+  "run_attempt": 1,
+  "received_at_utc": "2026-11-28 17:06:49 UTC",
+  "jobs": [
+    {
+      "job_id": 141025250113,
+      "os": "linux",
+      "started_at": "2026-11-28T16:52:29Z",
+      "completed_at": "2026-11-28T16:53:40Z",
+      "log": {
+        "sha256": "11047e7d178d90b46316265eaede00e101451d040fbceb2a88e96d1dd35267f4",
+        "bytes": 305287,
+        "first_line": "﻿2026-11-28T16:52:30.5420156Z Current runner version: '2.338.2'",
+        "last_nonempty_line": "2026-11-28T16:53:39.3485003Z Cleaning up orphan processes"
+      },
+      "phases": [
+        {
+          "name": "source",
+          "n": 23,
+          "passed": 511,
+          "failed": 0,
+          "skipped": 0,
+          "selector_multiset_matches_committed_workflow": true
+        },
+        {
+          "name": "installed",
+          "n": 22,
+          "passed": 466,
+          "failed": 0,
+          "skipped": 0,
+          "selector_multiset_matches_committed_workflow": true
+        },
+        {
+          "name": "installed-loopback",
+          "n": 2,
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "selector_multiset_matches_committed_workflow": true
+        }
+      ],
+      "installed_identity": {
+        "declared_python_files": 391,
+        "complete_namespace_and_every_file_bytes_checked_by_executed_policy": true,
+        "successful_verdict_count": 24,
+        "per_file_runtime_rows_emitted": false,
+        "committed_inventory": "committed-python-inventory.json"
+      }
+    },
+    {
+      "job_id": 141025250430,
+      "os": "windows",
+      "started_at": "2026-11-28T16:54:47Z",
+      "completed_at": "2026-11-28T16:59:20Z",
+      "log": {
+        "sha256": "1791bb9a7482a01ba6a9beff89333a498c9ef6f35ae9a62c7fa43f38d0436f13",
+        "bytes": 304533,
+        "first_line": "﻿2026-11-28T16:54:47.8556746Z Current runner version: '2.338.2'",
+        "last_nonempty_line": "2026-11-28T16:59:19.0446157Z Cleaning up orphan processes"
+      },
+      "phases": [
+        {
+          "name": "source",
+          "n": 23,
+          "passed": 511,
+          "failed": 0,
+          "skipped": 0,
+          "selector_multiset_matches_committed_workflow": true
+        },
+        {
+          "name": "installed",
+          "n": 22,
+          "passed": 466,
+          "failed": 0,
+          "skipped": 0,
+          "selector_multiset_matches_committed_workflow": true
+        },
+        {
+          "name": "installed-loopback",
+          "n": 2,
+          "passed": 45,
+          "failed": 0,
+          "skipped": 0,
+          "selector_multiset_matches_committed_workflow": true
+        }
+      ],
+      "installed_identity": {
+        "declared_python_files": 391,
+        "complete_namespace_and_every_file_bytes_checked_by_executed_policy": true,
+        "successful_verdict_count": 24,
+        "per_file_runtime_rows_emitted": false,
+        "committed_inventory": "committed-python-inventory.json"
+      }
+    }
+  ],
+  "boundaries": [
+    "Independent actual source, installed, and numeric-loopback receipts exist for each OS.",
+    "Artifact metadata is received; archive-member bytes are not received.",
+    "No focused-matrix or latest-r87 acceptance transfer."
+  ]
+}

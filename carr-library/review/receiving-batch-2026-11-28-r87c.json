@@ -1,0 +1,81 @@
+{
+  "schema": "carr-append-only-receiving-batch/1",
+  "parent_commit": "84f2646d61cc5e2398c40f63a528eaa8a9cc9294",
+  "parent_tree": "2f21fec6e5e6c7c8bef3fec289bac6588d6a92d4",
+  "current_source_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "current_source_tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "components": [
+    {
+      "key": "r87_ocr_wait_audit",
+      "tree": "e690c341714de78672333b6e1fb63d037431c06b",
+      "new_paths": 1
+    },
+    {
+      "key": "r87_audio_wait_audit",
+      "tree": "30e2d9e62bd566e0623e079afb8b2f1c7f58bca4",
+      "new_paths": 1
+    },
+    {
+      "key": "r87_capacity_prereq_receipts",
+      "tree": "bf0a8b7e6bcfb8139ffbb3877ec956bf518714ea",
+      "new_paths": 14
+    },
+    {
+      "key": "r87_audio_graph_audit",
+      "tree": "908914e2ec9aaa220b12ba7e6db87840d1d13d09",
+      "new_paths": 1
+    },
+    {
+      "key": "r83_focus_desktop_cancel",
+      "tree": "7ad10d7cc4dcd2c9e9eb233f0478a2ede4f50b5f",
+      "new_paths": 3
+    },
+    {
+      "key": "r87_provider_wait_audit",
+      "tree": "51c84f422385b6dc9c6dce5589fcfbd0ec5280b1",
+      "new_paths": 1
+    },
+    {
+      "key": "r85_keyboard_complete",
+      "tree": "01935cb79fe88e9d680c0e32a9c567b194cdeaf9",
+      "new_paths": 7
+    },
+    {
+      "key": "r85_trust_linux_complete",
+      "tree": "25aa0b1593e505240439862017c0b22d6b3f2be4",
+      "new_paths": 7
+    },
+    {
+      "key": "r83_large_pair_complete",
+      "tree": "aa64303f4a1cd7cbe760c8edb482cbec1080fedf",
+      "new_paths": 14
+    },
+    {
+      "key": "r84_contracts_complete",
+      "tree": "7baa9e591cd2ff373e62cbcf54a1ee886d775b1a",
+      "new_paths": 7
+    },
+    {
+      "key": "r85_contracts_linux",
+      "tree": "5faa75461e6045061f2e6376472ea0d257e20b71",
+      "new_paths": 8
+    },
+    {
+      "key": "r85_r86_capacity_prereqs",
+      "tree": "6fe4615158e4dd0fe959c56c9deb9da9de448f8e",
+      "new_paths": 12
+    },
+    {
+      "key": "r86_new_root_receipt",
+      "tree": "313354c6d0a9c08251f9509b66c033a4afb163bb",
+      "new_paths": 12
+    }
+  ],
+  "source_state": "FROZEN_PENDING_CURRENT_EXECUTION",
+  "diagnosis": "Bounded OCR, audio graph, acquisition/provider and remaining fixture audits establish no deterministic cause for historical cancellations. No speculative source or timeout edit.",
+  "limits": [
+    "Historical receipts qualify their own source heads only.",
+    "Unavailable job logs remain unavailable; no cause or counts are invented.",
+    "Native/modelled and human/device/private-runtime acceptance remain distinct."
+  ]
+}

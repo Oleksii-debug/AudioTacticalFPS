@@ -1,0 +1,115 @@
+{
+  "schema": "carr-bounded-audio-graph-audit/1",
+  "head": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "reviewed_at_utc": "2026-11-28T17:03:27Z",
+  "status": "SOURCE_REVIEWED_NO_EDITS",
+  "parent_audit": {
+    "tree": "30e2d9e62bd566e0623e079afb8b2f1c7f58bca4",
+    "blob": "e0721071ae7e6e042784f9f6b2faf14e8a8a87b6",
+    "path": "carr-library/review/current-seven-audio-wait-audit-2026-11-28.json"
+  },
+  "scope": "Only end-of-stream and duration construction for helpers reached by the seven tests pinned in the parent audit, including the new scene and role/stem controls. No runtime execution or unrelated clip/model graph audit.",
+  "sources": [
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "blob": "8107e2fd7ad68d4a7d2f2a179631c5c9c621154a",
+      "bytes": 35992,
+      "sha256": "0cb30cfc8fc7f93a0eaf6624d2d86b332804519a436d684ae239e6fdfc4a98bc"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/mastering.py",
+      "blob": "b9fc49a299cb85616f255d7bd5fbbc30558a5fc5",
+      "bytes": 6121,
+      "sha256": "cfe4a4fd972969c7367c629ee65a96a9b5f57761ddef7a6397362da0d3b35e99"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback_processing.py",
+      "blob": "b139f6455be6a5661678498de52608eb7fe4e1e3",
+      "bytes": 15396,
+      "sha256": "3e88ec68db3e9d0a28b125e6af00b5cb07c4ab346ec92bec803807e9f2374bbf"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "blob": "5a22defd482cb70bfd16b677ba32bd315349d38f",
+      "bytes": 55135,
+      "sha256": "49aaf55b1301d451f2e661c53803da90176fb0ab16a45b93a0af7e4b88d79342"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "blob": "4d42be4a842e9249c4acf121d734ad20cd793eec",
+      "bytes": 68981,
+      "sha256": "9a0e646a2dcd5ba2fcf6602322c6e7c694eb17d2f11f433c8890ff95a991425c"
+    }
+  ],
+  "graph_findings": [
+    {
+      "route": "process_voice / actual extended effects",
+      "source": "audio/ffmpeg.py:345–381",
+      "input": "A regular, parsed, finite fixture WAV. FFmpeg receives file-only WAV input; no input loop or live source.",
+      "filters": "Typed serial filters, optional finite delay/reverb/chorus tails, final limiter. Tempo/pitch change finite input length; equalizers, dynamics, width, denoise and loudness do not introduce a source generator.",
+      "end": "Uses source EOF plus filter flushing. No unbounded apad/anullsrc/aloop/stream_loop is introduced. Missing -t is not itself an infinite-source defect here."
+    },
+    {
+      "route": "route_channels / isolated role channel / mono stem",
+      "source": "audio/ffmpeg.py:384–417",
+      "input": "Held, nonempty finite stereo WAV.",
+      "filters": "A fixed pan matrix only, with the source sample rate.",
+      "end": "Source EOF; result must preserve the exact frame count/rate and requested channel count."
+    },
+    {
+      "route": "mix_scene without or with procedural music",
+      "source": "audio/ffmpeg.py:494–534",
+      "input": "Finite narration WAV; any music WAV must have the identical measured frame count and rate.",
+      "filters": "Narration-only limiter+atrim, or finite inputs normalized into blocks, sidechain compression, amix duration=first, limiter and final atrim=end_sample.",
+      "end": "The final output is clipped to the accepted narration frame count. No infinite padding generator appears."
+    },
+    {
+      "route": "new scene effects / existing master helper",
+      "source": "audio/mastering.py:17–65",
+      "input": "Held finite stereo WAV.",
+      "filters": "Wet path is resampled, apad=whole_len=N and atrim=end_sample=N; partial dry/wet uses amix duration=first. Every output branch passes the same final finite alignment and limiter.",
+      "end": "Exact source N frames, checked after execution. The finite apad target and terminal atrim also cover the no-effect and zero-mix paths."
+    },
+    {
+      "route": "playback controls",
+      "source": "audio/playback_processing.py:160–187",
+      "input": "Finite validated source PCM and a positive derived output-frame count.",
+      "filters": "Optional finite apad=pad_len=rate//2 before tempo/pitch, then pan/volume/limiter, apad=whole_len=N, atrim=end_sample=N and timestamp reset.",
+      "end": "A fixed positive N; no unbounded padding or looping. Execution separately has the selected AudioBudget absolute deadline."
+    },
+    {
+      "route": "procedural music",
+      "source": "audio/music.py:215–248",
+      "input": "Each generated sine source is immediately bounded by atrim=end_sample=note_length, then finite fades and delay.",
+      "filters": "amix default longest receives only these bounded note streams; final apad=whole_len=chunk_frames is followed by atrim=end_sample=chunk_frames.",
+      "end": "Exactly the declared finite chunk. Native invocation also has its existing per-chunk elapsed allowance."
+    },
+    {
+      "route": "music assembly and transitions",
+      "source": "audio/music.py:815–844",
+      "input": "A finite concat list of fixed internal, verified chunk WAV filenames.",
+      "filters": "Assembly is codec copy; optional transitions are finite fades on that assembled WAV.",
+      "end": "Finite input list/source EOF and exact measured-frame validation. Existing native limits remain at least300 seconds."
+    },
+    {
+      "route": "production segments/stems/chapters",
+      "source": "audio/production.py and audio/ffmpeg.py:431–491",
+      "input": "Measured finite PCM segments or explicit finite silence frames.",
+      "filters": "Ordinary concatenation and silence writing are bounded Python PCM copies. Mono role stems then use the finite route_channels matrix.",
+      "end": "Explicit remaining byte/frame counts; final master splitting copies accepted half-open frame ranges. No native loop is created."
+    },
+    {
+      "route": "transcode / loudness / test decode",
+      "source": "audio/ffmpeg.py:664–724; test_extended_effects.py",
+      "input": "Finite regular fixture or accepted master WAV; decode roundtrip consumes the finite encoded file.",
+      "filters": "Loudnorm measurement writes to null; transcoding maps the finite audio stream. Metadata input does not create an audio source.",
+      "end": "Input EOF; no stream_loop/anullsrc/aloop or infinite apad in these commands."
+    }
+  ],
+  "result": "NO_DETERMINISTIC_NEVER_ENDING_GRAPH_FOUND",
+  "limitation": "Static graph finiteness does not prove a particular native binary exits, nor rule out native process-family cleanup or infrastructure stalls. No actual cancelled-run call stack or complete source log establishes a cause here.",
+  "remaining_seam": "The parent audit's missing caller-supplied elapsed bound for run_ffmpeg remains conditional. It is distinct from graph finiteness and from the mandatory positive-quiescence cleanup boundary.",
+  "changes": "None. All product, tests, deadlines, assertions, workflow gates and refs are unchanged.",
+  "execution": "NOT_RUN_BY_THIS_AUDIT"
+}

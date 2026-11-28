@@ -1,0 +1,74 @@
+{
+  "schema": "carr-exact-source-terminal-receipt/1",
+  "source_commit": "b4bad5dcbf26e186306ee1fc483afd27d58fa9df",
+  "source_tree": "5ccb54e5ac5dd6ca5111a4ad9f3d5f153e5691ad",
+  "run_id": 46161494167,
+  "job_id": 141029600644,
+  "job_name": "Windows x64 / native commands and draft recovery",
+  "status": "completed",
+  "conclusion": "failure",
+  "started_at": "2026-11-28T17:03:11Z",
+  "completed_at": "2026-11-28T17:04:14Z",
+  "raw": {
+    "sha256": "9b74570dc64509f59fcfd6fd58c316411b2954887b2b319d968e2c69063f3915",
+    "bytes": 55475
+  },
+  "exact_checkout_command_present": true,
+  "strict_summary": {
+    "suite_count": 0,
+    "passed_cases": 0,
+    "failed_cases": 0,
+    "skipped_cases": 0
+  },
+  "actual_summaries": [],
+  "actual_failure_lines": [
+    "##[error]Process completed with exit code 1."
+  ],
+  "native_failed_records": [
+    {
+      "startLine": 453,
+      "endLine": 453,
+      "record": {
+        "check_count": 4,
+        "checks": [
+          "actual TXT import completed: edition-first",
+          "actual TXT import completed: edition-revised",
+          "main window shortcuts have no conflicting actions",
+          "main menu access keys are distinct"
+        ],
+        "errors": [
+          "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_academic_comparison_smoke.py\", line 59, in guarded\n    callback()\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_academic_comparison_smoke.py\", line 173, in begin\n    check('Academic menu contains all four integrated actions',\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_academic_comparison_smoke.py\", line 44, in check\n    raise AssertionError(name)\nAssertionError: Academic menu contains all four integrated actions\n"
+        ],
+        "isolated_imports": true,
+        "module_sha256": {
+          "carr_library.ui.academic_tools": "e8de21a8ec80bcf74ab9aea9e8b54ce85a2dfdf715938b1af32f651ab56dc0ec",
+          "carr_library.ui.bibliography_import": "26f7c6a47310f61517869361245728918527aab7b023fc9e8b76a572ab7b059c",
+          "carr_library.ui.catalog_quality": "67d975dc06aa1234a8bed491b6772ed40eb61b643f5aa33ba5d4073adbd6548c",
+          "carr_library.ui.literature_matrix": "7846ed848b55a8e32e0e9bdccf4a332b5d7153c02028123a3ffddff5969fcdfd"
+        },
+        "nvda": "NOT_RUN",
+        "os_file_picker": "NOT_EXERCISED",
+        "platform": "Windows",
+        "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+        "status": "FAIL",
+        "user_corpus": "NOT_USED",
+        "windows_native": "NOT_RUN",
+        "wx_version": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+      }
+    }
+  ],
+  "evidence": {
+    "complete_raw": "raw.log",
+    "metadata": "job-metadata.json",
+    "steps": "steps.json",
+    "strict_records": "strict-records.json",
+    "emitted_json": "emitted-records.json",
+    "artifacts_api": "artifacts-metadata.json"
+  },
+  "limits": [
+    "Results remain tied to this source head; no PASS transfers to another candidate.",
+    "Emitted native records retain their actual modeled/physical/Office/NVDA scope; successful modeled behavior does not certify an external runtime.",
+    "Artifact ZIP members were NOT_RECEIVED; retained API metadata does not imply archive inspection.",
+    "Blocked downstream steps are not qualified."
+  ]
+}

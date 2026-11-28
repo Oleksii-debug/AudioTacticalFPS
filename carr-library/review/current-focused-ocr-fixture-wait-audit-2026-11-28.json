@@ -1,0 +1,354 @@
+{
+  "schema": "carr-focused-ocr-fixture-wait-audit/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "recorded_at_utc": "2026-11-28 17:01:35 UTC",
+  "target": {
+    "commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+    "tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+    "focused_selector_blob": "324297de5a5fa6965ffcf10e7ffdfb89a8ecf1ad",
+    "total_focused_selectors": 68
+  },
+  "scope": {
+    "selected_test_files": 21,
+    "parallel_phase": 13,
+    "serial_ocr_phase": 8,
+    "selection": "20 focused OCR/extract/conversion/ingest/backup/packaging/UI files plus the selected managed-OCR end-to-end suite, covering the existing eight serial OCR selectors.",
+    "implementation_files_traced": 10,
+    "excluded": "No repeat of ci_check's 45-case audit, the prior native cleanup/runner audit, or the seven Word/reading/productivity fixture wait audit."
+  },
+  "conclusion": {
+    "common_stall_cause": "NOT_ESTABLISHED",
+    "code_level_observation": "Three fixture-only direct Tesseract inventory calls have no call-local timeout. All three belong to the serial OCR subset and are absent from the compared 707 portable selection.",
+    "shared_runtime_mutation": "No mutation of the common prepared OCR executable/model inventory was found in these fixtures. Real tamper/install controls use tmp_path-owned copies and temporary environment bindings.",
+    "edits": "NONE; no source, test, deadline, selection, workflow, reference or ownership change is proposed as a diagnosed cancellation fix."
+  },
+  "direct_unbounded_fixture_calls": [
+    {
+      "path": "carr-library/tests/extract/test_page_ocr.py",
+      "git_blob": "bc621372bafb1fe6aaeb642c7e738f9bfcaa0cae",
+      "line": 76,
+      "test": "test_ukrainian_scan",
+      "call": "subprocess.check_output(['tesseract', '--list-langs'], text=True)",
+      "bound": "No timeout argument at this direct fixture call; the enclosing ci_check suite/native-family limits still apply."
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_runtime.py",
+      "git_blob": "436e5f32bdd15714f6c63f14def024dad46ef1e5",
+      "line": 208,
+      "test": "native_bundle fixture",
+      "call": "subprocess.check_output([executable, '--list-langs'], text=True)",
+      "bound": "No timeout argument at this direct fixture call; the resulting private runtime copies remain within tmp_path."
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_profile_union.py",
+      "git_blob": "e236f45f562d0ffae410f69964ad215ee01797d0",
+      "line": 44,
+      "test": "test_actual_managed_multilingual_inventory_uses_shared_discovery",
+      "call": "subprocess.check_output(runtime.command([runtime.executable, '--list-langs']), text=True)",
+      "bound": "No timeout argument at this direct fixture call; managed model activation and deliberate tamper use the private tmp_path root."
+    }
+  ],
+  "adjacent_bounded_inventory": {
+    "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+    "git_blob": "8c2074cd72eefd57696f0d0daeb4f93d80afe237",
+    "call": "subprocess.run(..., timeout=15)",
+    "finding": "The adjacent actual managed import fixture already supplies a 15-second inventory-call bound. This comparison is not a request to change the three other calls."
+  },
+  "traced_boundaries": [
+    {
+      "area": "Current timeout fixture",
+      "evidence": "test_page_ocr.py:63-70 patches subprocess.run. Current extract/ocr_process.py:_execute still delegates to subprocess.run(timeout=remaining()).",
+      "result": "The timeout mock is an actual current adapter seam, not a stale Popen-only assumption. No correction is indicated."
+    },
+    {
+      "area": "Actual inventory discovery",
+      "evidence": "extract/ocr_languages.py:_capture uses unique TemporaryFile output/error spools, checks report size and its shared deadline, and waits in at most 0.05-second increments.",
+      "result": "On failure it kills an active process and waits for termination without a second timeout. This is a native cleanup boundary, not evidence of an unreturned process in the historical jobs. No owner-release weakening is proposed."
+    },
+    {
+      "area": "OCR execution",
+      "evidence": "extract/ocr_process.py:run_ocr binds the selected verified runtime, uses subprocess.run(timeout=remaining()), and creates unique carr-ocr-paths staging only when needed for native argv.",
+      "result": "No shared temporary output base or global cwd mutation was found. Ordinary Popen communicate handling is delegated to subprocess.run; the earlier full-suite runner independently uses regular-file spools."
+    },
+    {
+      "area": "Detector initialization",
+      "evidence": "extract/language_detection.py:_loaded_identifier caches one exact captured implementation/model, uses a process-local Lock and unique carr-language-model temporary directory, and removes its temporary sys.modules entries in finally.",
+      "result": "Model load and NumPy classification are synchronous calls over pinned bounded input with checks before/after. The direct detector fixture relies on the enclosing suite bound. No network fetch, cross-suite shared mutex or deterministic lock cycle was found; no native-load latency was measured."
+    },
+    {
+      "area": "Model install and tamper",
+      "evidence": "test_ocr_runtime:native_bundle copies the actual executable/DLL/models into tmp_path before deliberate changes; test_ocr_profile_union and managed import set CARR_OCR_MODELS_DIR to private tmp_path directories. OcrModelStore.install uses FileLock(timeout=1), exact pinned sizes/hashes and cancellation checks.",
+      "result": "The prepared common runtime is read, not overwritten by these controls. Process environment monkeypatches are local to each pytest interpreter."
+    },
+    {
+      "area": "Actual import/conversion worker",
+      "evidence": "ConversionService delegates to ingest.worker._invoke with its finite typed timeout. _invoke starts the existing owned isolated Python process, writes request/stdout/stderr to private files, checks cancellation/time/output limits, and settles the native family before accepting output or releasing files.",
+      "result": "No new executor, detached background worker or unread pipe boundary was found in the reviewed fixtures. The existing owner cleanup limitation is retained and was already covered by the prior runner diagnosis."
+    },
+    {
+      "area": "Portable UI fixtures",
+      "evidence": "OCR language/options UI fixtures use manually completed Futures and tmp_path preset roots; mock pack installation/preparation is invoked synchronously and does not start an uncontrolled inventory worker. Actual selection timeout/cancel controls use real short-sleeping subprocesses and cancel their Timer in finally.",
+      "result": "No unbounded fixture join or unreleased fixture gate was identified in the reviewed UI paths."
+    }
+  ],
+  "historical_evidence": {
+    "selector_comparison_tree": "c1767c48a08a7d40e8858f7a7985d1b725131b67",
+    "selector_comparison_blob": "088b8d8644f5e152bb3a32c9293c50ea291acf04",
+    "prior_runner_diagnosis_tree": "b06c9f39da49c2816b58479b0174125203c46a34",
+    "prior_runner_diagnosis_blob": "c17c972b5a075789a3eee55ca1c2b26f669440e7",
+    "corrected_4201_cancellation_tree": "f74c2fa5074c966d763cdd025125102ae19370bb",
+    "limits": "The cancelled source-stage metadata and unavailable log/artifacts identify neither the last active selector nor a native PID/initializer/cancellation initiator. Observed elapsed 75 minutes differs from the actual configured job 70/source step 20. The three focus-only direct inventory calls cannot by themselves explain the compared portable cancellation. Previous standalone successes do not qualify a later combined execution."
+  },
+  "inspected_tests": [
+    {
+      "path": "carr-library/tests/extract/test_ocr_language_detection.py",
+      "git_blob": "290e261df9c3b4ca17e014d4521eba132274a77c",
+      "utf8_bytes": 11599,
+      "phase": "parallel",
+      "portable707_selected": true,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_language_regions.py",
+      "git_blob": "0ac16dfe19f1d72ba7d9e1a130d5feebc2e6fe5d",
+      "utf8_bytes": 10289,
+      "phase": "parallel",
+      "portable707_selected": true,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/extract/test_automatic_ocr_native.py",
+      "git_blob": "8ee187c417ab4cd4b8b0d88cb24a002c318a6cbf",
+      "utf8_bytes": 8123,
+      "phase": "serial-ocr",
+      "portable707_selected": true,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/conversion/test_automatic_ocr.py",
+      "git_blob": "3508b6bd6027139858f2ce5590144bc1ec4c483d",
+      "utf8_bytes": 9225,
+      "phase": "serial-ocr",
+      "portable707_selected": true,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/ingest/test_automatic_ocr_persistence.py",
+      "git_blob": "84afc35ecd79143fd87b2e5bc6f7d29a7a7d34eb",
+      "utf8_bytes": 15401,
+      "phase": "parallel",
+      "portable707_selected": true,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_automatic_ocr_backup.py",
+      "git_blob": "605690236572a7e8cd1c9e9f226d565f357a9725",
+      "utf8_bytes": 13180,
+      "phase": "parallel",
+      "portable707_selected": true,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+      "git_blob": "977b09fbc5cc34fbf34fdb46a0cafa201ae097e0",
+      "utf8_bytes": 3513,
+      "phase": "parallel",
+      "portable707_selected": true,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_evidence_fidelity.py",
+      "git_blob": "18005ac8a79f55da7c3d6d8954aed400ab757504",
+      "utf8_bytes": 6008,
+      "phase": "serial-ocr",
+      "portable707_selected": false,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_languages.py",
+      "git_blob": "8e4a767d986d1cc15527a89e9ff77df5859ee599",
+      "utf8_bytes": 26709,
+      "phase": "parallel",
+      "portable707_selected": false,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_runtime.py",
+      "git_blob": "436e5f32bdd15714f6c63f14def024dad46ef1e5",
+      "utf8_bytes": 20923,
+      "phase": "serial-ocr",
+      "portable707_selected": false,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_language_dialog.py",
+      "git_blob": "56717379972dd624a6c93fa0048e569957154305",
+      "utf8_bytes": 19974,
+      "phase": "parallel",
+      "portable707_selected": false,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_options.py",
+      "git_blob": "65d7f9b66acc14746a9ce595e7096572c3e3e6bb",
+      "utf8_bytes": 3278,
+      "phase": "parallel",
+      "portable707_selected": false,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "git_blob": "0dd67ae554b6ab054167d3a927a7ea951491b12f",
+      "utf8_bytes": 5113,
+      "phase": "parallel",
+      "portable707_selected": true,
+      "actual_comparator_completion": [
+        {
+          "status": "PASS",
+          "selector": "tests/ingest/test_publication_config_compatibility.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 4.97
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+      "git_blob": "96530a2881279a8ab8ec364cb7e35522e9b34941",
+      "utf8_bytes": 11844,
+      "phase": "parallel",
+      "portable707_selected": true,
+      "actual_comparator_completion": [
+        {
+          "status": "PASS",
+          "selector": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 6.62
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/conversion/test_conversion.py",
+      "git_blob": "3937fbf237e4b850bc1cacb21b415a009188b53b",
+      "utf8_bytes": 17800,
+      "phase": "parallel",
+      "portable707_selected": false,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/conversion/test_selected_adapters.py",
+      "git_blob": "82f5102e58283ce70729a60086cbb6125c67fac6",
+      "utf8_bytes": 7158,
+      "phase": "parallel",
+      "portable707_selected": true,
+      "actual_comparator_completion": [
+        {
+          "status": "PASS",
+          "selector": "tests/conversion/test_selected_adapters.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.7
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/extract/test_page_ocr.py",
+      "git_blob": "bc621372bafb1fe6aaeb642c7e738f9bfcaa0cae",
+      "utf8_bytes": 3592,
+      "phase": "serial-ocr",
+      "portable707_selected": false,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_profile_union.py",
+      "git_blob": "e236f45f562d0ffae410f69964ad215ee01797d0",
+      "utf8_bytes": 3015,
+      "phase": "serial-ocr",
+      "portable707_selected": false,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_selection.py",
+      "git_blob": "87de06d5885a2ed0be79cbe340b897475d216177",
+      "utf8_bytes": 6917,
+      "phase": "parallel",
+      "portable707_selected": false,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_pending_backup_ocr.py",
+      "git_blob": "364056f581845ce3a7eff4c66314a55e0c7927c0",
+      "utf8_bytes": 1936,
+      "phase": "serial-ocr",
+      "portable707_selected": false,
+      "actual_comparator_completion": []
+    },
+    {
+      "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+      "git_blob": "8c2074cd72eefd57696f0d0daeb4f93d80afe237",
+      "utf8_bytes": 9671,
+      "phase": "serial-ocr",
+      "portable707_selected": false,
+      "actual_comparator_completion": []
+    }
+  ],
+  "implementation_bindings": [
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "git_blob": "1e49627cfbe521de1bc57f22986c7efddcb82437",
+      "utf8_bytes": 20994
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_runtime.py",
+      "git_blob": "511e571ea2cecdba3882769be6364f2055f14f42",
+      "utf8_bytes": 19778
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "git_blob": "0bdcb7c738d7440008978403b950717000fe3ba4",
+      "utf8_bytes": 20666
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/language_detection.py",
+      "git_blob": "3efb1f5d10076c9fbbdc55d91e81c013d44a7a00",
+      "utf8_bytes": 11073
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/runtime_identity.py",
+      "git_blob": "085d3d1e559af2f7c7bf0738a373f04c885113fa",
+      "utf8_bytes": 6767
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_process.py",
+      "git_blob": "2a66ff43f7a307eee9b2854bc4490697df373270",
+      "utf8_bytes": 13653
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_model_store.py",
+      "git_blob": "a77d6d5e3042c0f2ddd2b7b5b8831dc6d5e8a79d",
+      "utf8_bytes": 18591
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/service.py",
+      "git_blob": "e388e722c87a619fb8a04a9ac935a54e025f8ea8",
+      "utf8_bytes": 19638
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/worker.py",
+      "git_blob": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad",
+      "utf8_bytes": 8876
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "git_blob": "2652eedbba305e66b046647051a5274f3eca682f",
+      "utf8_bytes": 52307
+    }
+  ]
+}
