@@ -140,7 +140,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.calibre": {
         "relative": "carr_library/conversion/calibre.py",
-        "git_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82"
+        "git_blob": "5d2d0ecc012d8f7773e1ffdad634e41b4d230d91"
     },
     "carr_library.audio.model_manifest": {
         "relative": "carr_library/audio/model_manifest.py",
@@ -537,8 +537,15 @@ def qualify(args, report):
                     result = native(executable, ['--version'], stage, broker,
                                     selection=selection, seconds=30)
                     observer.settle()
-                    value = (result.stdout + result.stderr).decode('utf-8', 'strict').strip()
-                    pattern = (r'ebook-convert(?:\.exe)? \(calibre 9\.19(?:\.0)?\)' if name == 'calibre'
+                    raw_version = result.stdout + result.stderr
+                    report.setdefault('version_bytes', {})[name] = dict(
+                        stdout_bytes=len(result.stdout), stderr_bytes=len(result.stderr),
+                        sha256=sha256(raw_version).hexdigest(), encoding='hex',
+                        retained_bytes=min(len(raw_version), 16384),
+                        complete=len(raw_version) <= 16384, raw_hex=raw_version[:16384].hex())
+                    value = raw_version.decode('utf-8', 'strict').strip()
+                    pattern = (r'ebook-convert(?:\.exe)? \(calibre 9\.19(?:\.0)?\)'
+                               r'(?:\r?\nCreated by: Kovid Goyal <kovid@kovidgoyal\.net>)?' if name == 'calibre'
                                else r'pandoc 3\.14(?:\r?\n[\s\S]*)?')
                     require(len(value) <= 16384 and re.fullmatch(pattern, value),
                             'Actual selected runtime version differs: ' + name)

@@ -370,3 +370,64 @@ def test_prc_palmdoc_family_is_admitted_without_enabling_arbitrary_pdb():
         calibre._input_header(b'\0' * 60 + b'foreign!' + b'\0' * 10, '.prc')
     with pytest.raises(ConversionError):
         calibre._input_header(b'\0' * 60 + b'TEXtREAd' + b'\0' * 10, '.azw3')
+
+
+@pytest.mark.parametrize('layout,version', [
+    ('linux', b'ebook-convert (calibre 9.19.0)\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\n'),
+    ('windows', b'ebook-convert.exe (calibre 9.19.0)\r\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\r\n'),
+], ids=['upstream-lf', 'upstream-crlf'])
+def test_exact_upstream_author_line_keeps_the_real_selected_record(tmp_path, monkeypatch, layout, version):
+    path = installed(tmp_path, layout)
+    selection = calibre.CalibreSelection.capture(path).snapshot()
+    source = tmp_path / 'source.tcr'
+    original = header('.tcr')
+    source.write_bytes(original)
+    reading = 'Selected public reading with exact source lineage Ω.\n'.encode('utf-8')
+    calls = []
+    def run(args, stage, deadline, **options):
+        calls.append(tuple(args))
+        if args[1] == '--version':
+            return version, False
+        Path(args[2]).write_bytes(reading)
+        return b'', False
+    monkeypatch.setattr(calibre, '_run', run)
+    engine, separator, records, notices = calibre.calibre_records(
+        source, original, '.tcr', ConversionBudget(), time.monotonic() + 10, selection)
+    assert len(calls) == 2 and calls[0] == (path, '--version')
+    assert calls[1] == (path, source, tmp_path / 'calibre-reading.txt',
+        '--txt-output-encoding=utf-8', '--txt-output-formatting=plain', '--newline=unix', '--max-line-length=0')
+    assert engine == 'selected-calibre-tcr' and separator == '\n\n' and len(records) == 1
+    assert records[0]['raw_text'].encode('utf-8') == reading and source.read_bytes() == original
+    assert records[0]['logical_locator']['converter'] == version.decode('utf-8').strip()
+    assert records[0]['logical_locator']['output_sha256'] == sha256(reading).hexdigest()
+    assert records[0]['status'] == 'review_required' and records[0]['physical_index'] is None
+    assert 'converted_text_requires_source_fidelity_review' in notices
+    assert calibre.CalibreSelection.capture(path).snapshot() == selection
+
+
+@pytest.mark.parametrize('version', [
+    b'foreign-convert (calibre 9.19.0)\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\n',
+    b'ebook-convert (calibre 9.19.0)\nCreated by: Other Author <kovid@kovidgoyal.net>\n',
+    b'ebook-convert (calibre 9.19.0)\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\nExtra output\n',
+    b'Extra output\nebook-convert (calibre 9.19.0)\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\n',
+    b'ebook-convert (calibre 9.19.0)\n\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\n',
+    b'ebook-convert (calibre 9999.19.0)\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\n',
+], ids=['foreign-entrypoint', 'foreign-byline', 'extra-line', 'leading-noise', 'extra-separator', 'unbounded-version'])
+def test_foreign_or_noisy_version_refuses_before_reading_conversion(tmp_path, monkeypatch, version):
+    path = installed(tmp_path)
+    selection = calibre.CalibreSelection.capture(path).snapshot()
+    source = tmp_path / 'source.tcr'
+    original = header('.tcr')
+    source.write_bytes(original)
+    calls = []
+    def run(args, stage, deadline, **options):
+        calls.append(tuple(args))
+        assert args == [path, '--version'], 'A refused version reached reading conversion.'
+        return version, False
+    monkeypatch.setattr(calibre, '_run', run)
+    with pytest.raises(ConversionUnavailable, match='compatible bounded Calibre CLI'):
+        calibre.calibre_records(source, original, '.tcr', ConversionBudget(),
+                                time.monotonic() + 10, selection)
+    assert calls == [(path, '--version')]
+    assert not (tmp_path / 'calibre-reading.txt').exists() and source.read_bytes() == original
+    assert calibre.CalibreSelection.capture(path).snapshot() == selection

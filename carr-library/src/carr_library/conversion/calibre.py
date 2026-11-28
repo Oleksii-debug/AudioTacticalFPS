@@ -303,7 +303,8 @@ def calibre_records(source, data, suffix, budget, deadline, selection):
     version, _ = _run([executable, '--version'], source.parent, deadline,
                      environment=environment, stage_limit=stage_limit)
     version = version.decode('utf-8', 'strict').strip()
-    if not re.fullmatch(r'ebook-convert(?:\.exe)? \(calibre [0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{1,3})?\)', version):
+    if not re.fullmatch(r'ebook-convert(?:\.exe)? \(calibre [0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{1,3})?\)'
+                        r'(?:\r?\nCreated by: Kovid Goyal <kovid@kovidgoyal\.net>)?', version):
         raise ConversionUnavailable('The selected executable did not identify a compatible bounded Calibre CLI.')
     _admit(selection, deadline)
     output = source.parent / 'calibre-reading.txt'
