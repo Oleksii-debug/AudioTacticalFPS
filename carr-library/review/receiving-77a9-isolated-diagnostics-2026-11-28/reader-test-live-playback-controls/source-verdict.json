@@ -1,0 +1,73 @@
+{
+  "schema": "carr-isolated-source-verdict/1",
+  "orchestration_commit": "77a9222c90c3e23d41f3919225eca098e1514798",
+  "tested_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "tested_tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "selector": "tests/reader/test_live_playback_controls.py",
+  "test_git_blob": "01c16bdb9cd9fa21fbe23e7a2caffd05661ac4b0",
+  "mode": "source",
+  "strict_rows": [
+    {
+      "line": 1295,
+      "verdict": "PASS",
+      "selector": "tests/reader/test_live_playback_controls.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.57,
+      "text": "PASS: tests/reader/test_live_playback_controls.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.57"
+    }
+  ],
+  "actual_cases": [
+    {
+      "line": 1280,
+      "node_id": "tests/reader/test_live_playback_controls.py::test_actual_controlled_utterance_keeps_original_bytes_exact_range_and_completion_cursor",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1281,
+      "node_id": "tests/reader/test_live_playback_controls.py::test_original_playback_does_not_require_or_resolve_an_optional_processor",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1282,
+      "node_id": "tests/reader/test_live_playback_controls.py::test_controlled_pcm_cleanup_failure_retains_exact_owner_and_never_advances_cursor",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1283,
+      "node_id": "tests/reader/test_live_playback_controls.py::test_validation_failure_is_sticky_and_a_retry_cannot_acknowledge_changed_speech",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1284,
+      "node_id": "tests/reader/test_live_playback_controls.py::test_cancellation_after_real_derivative_preparation_releases_both_pcm_owners",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1285,
+      "node_id": "tests/reader/test_live_playback_controls.py::test_independent_pcm_byte_allowance_refuses_before_publishing_an_utterance",
+      "outcome": "PASSED"
+    }
+  ],
+  "runner_summary": "Required suites complete: 1; passed=1; failed=0",
+  "pytest_summary": "============================== 6 passed in 0.96s ===============================",
+  "slowest_durations": [
+    "0.29s call     tests/reader/test_live_playback_controls.py::test_actual_controlled_utterance_keeps_original_bytes_exact_range_and_completion_cursor",
+    "0.14s call     tests/reader/test_live_playback_controls.py::test_cancellation_after_real_derivative_preparation_releases_both_pcm_owners",
+    "0.14s call     tests/reader/test_live_playback_controls.py::test_controlled_pcm_cleanup_failure_retains_exact_owner_and_never_advances_cursor",
+    "0.14s call     tests/reader/test_live_playback_controls.py::test_validation_failure_is_sticky_and_a_retry_cannot_acknowledge_changed_speech",
+    "0.02s call     tests/reader/test_live_playback_controls.py::test_original_playback_does_not_require_or_resolve_an_optional_processor"
+  ],
+  "installed_test_execution": "NOT_RUN_SOURCE_ONLY_MATRIX_ENTRY",
+  "installed_step_metadata": {
+    "name": "Execute the changed-source selector in the isolated installed package",
+    "status": "completed",
+    "conclusion": "skipped",
+    "number": 9,
+    "started_at": "2026-11-28T18:58:43Z",
+    "completed_at": "2026-11-28T18:58:43Z"
+  },
+  "qualification": "DIAGNOSTIC_ONLY_REQUIRED_GATES_REMAIN_SEPARATE"
+}

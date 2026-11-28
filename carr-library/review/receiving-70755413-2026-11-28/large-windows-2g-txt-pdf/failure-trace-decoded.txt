@@ -1,0 +1,42 @@
+Traceback (most recent call last):
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\application.py", line 239, in _search_read
+    yield db, budget
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\reader\reading_desk.py", line 146, in __init__
+    library._retained_source(db, workspace, identity, cancelled=budget.stopped)
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\application.py", line 890, in _retained_source
+    self.assets.resolve(identity.asset_sha256, profile=profile, cancelled=cancelled))
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\ingest\retained_assets.py", line 62, in resolve
+    actual = sha256_file(path, cancelled=stopping)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\audio\jobs.py", line 95, in sha256_file
+    check_cancelled(cancelled)
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\audio\jobs.py", line 24, in check_cancelled
+    if cancelled():
+       ^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\ingest\retained_assets.py", line 60, in stopping
+    check_cancelled(cancelled)
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\ingest\streamed_text.py", line 30, in check_cancelled
+##[error]    raise InterruptedError('Streamed text operation cancelled.')
+InterruptedError: Streamed text operation cancelled.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\large_source_acceptance.py", line 308, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\large_source_acceptance.py", line 293, in main
+    report['txt'] = text_case(Path(temporary), args.txt_mib, args.timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\scripts\large_source_acceptance.py", line 200, in text_case
+    final_desk = ReadingDesk(final, workspace, completed['edition'], timeout=60)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\reader\reading_desk.py", line 119, in __init__
+    with library._search_read(workspace, timeout, cancelled) as (db, budget):
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py", line 158, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\carr_library\application.py", line 243, in _search_read
+    raise TimeoutError('Search cancelled or timed out.') from exc
+TimeoutError: Search cancelled or timed out.
+##[error]Process completed with exit code 1.

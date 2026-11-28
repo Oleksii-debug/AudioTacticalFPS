@@ -1,0 +1,144 @@
+{
+  "schema": "carr-source-review-addendum/1",
+  "status": "SOURCE_REVIEWED_NOT_EXECUTED",
+  "reviewed_head": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "reviewed_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "source_pins": [
+    {
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "blob": "76f89c293248411365cfa468011db10d9822502f",
+      "bytes": 17382
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917",
+      "bytes": 82362
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "blob": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac",
+      "bytes": 30372
+    },
+    {
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "blob": "65131da37888860f9027c48dac752da32c8c21e4",
+      "bytes": 24747
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "blob": "d858f0a9d65dd333f26e8c5d2f5bea0d8cc6f482",
+      "bytes": 81670
+    }
+  ],
+  "source_equality": "All five examined blobs are byte-identical to the previously loaded1cb5 tree; current666380 membership was independently checked.",
+  "question": "Can a probe-only V5 fixture retain an A-readable checkpoint through precommit wrapper rollback and defer adoption until B activation, without changing updater admission?",
+  "findings": [
+    {
+      "id": "probe-host",
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "lines": [
+        149,
+        155
+      ],
+      "finding": "The current probe constructs LibraryApp through its external current host, then creates/imports/searches the transaction library before ManagedUpdateTransaction is created. It is not an installed-A catalog creation path."
+    },
+    {
+      "id": "explicit-storage",
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "lines": [
+        175,
+        221
+      ],
+      "finding": "An explicit schema_version=5 can create and validate V5. An explicit requested6 upgrades a validated existingV5 inside the existing transaction. This does not supply a passiveV5 LibraryApp view or a downgrade operation."
+    },
+    {
+      "id": "current-app-boundary",
+      "path": "carr-library/src/carr_library/application.py",
+      "lines": [
+        157,
+        175,
+        194,
+        226
+      ],
+      "finding": "Current LibraryApp construction and writes request CURRENT_SCHEMA_VERSION6; read() requires the exact current schema/signature. SeedingV5 and then constructing this current host app immediately crosses the migration boundary."
+    },
+    {
+      "id": "preactivation-backup",
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "lines": [
+        359,
+        418
+      ],
+      "finding": "apply() invokes current create_backup(self.app,...) at391 before adapter.activate at397. Its rollback path restores the program wrapper and records rolled-back; it does not call restore_backup on the research data."
+    },
+    {
+      "id": "backup-source-migration",
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "lines": [
+        880,
+        925,
+        980
+      ],
+      "finding": "The current backup function opens the live source with Storage(...,schema_version=CURRENT_SCHEMA_VERSION) at904, opens its snapshot with the same requested version at920 and declares that current schema in the manifest. Therefore a V5 seed cannot remain V5 through this B-host transaction merely by changing the probe's initial catalog construction."
+    },
+    {
+      "id": "existing-rollback-proof",
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "lines": [
+        226,
+        251
+      ],
+      "finding": "After injected health refusal, the existing source search uses the same host app, while restored A runs --check-installation. The completed-update backup is restored/read through the current host. These are the original wrapper/current-backup scopes; they do not establish installed-A reading a V5 transaction checkpoint."
+    },
+    {
+      "id": "synthetic-policy-scope",
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "lines": [
+        63,
+        105
+      ],
+      "finding": "The synthetic target declares data_schema=max(SCHEMAS) of the running host. This source review does not establish ordinary old-A policy admission of a schema-changing release."
+    }
+  ],
+  "separate_fixture_assessment": {
+    "feasibility": "A distinct synthetic library could in principle be created/imported/searched/backed up only by installed A's existing owned Python, left unopened by the B host, read again by restored A after wrapper rollback, then opened by installed B only after committed activation.",
+    "necessary_scope": "That would add separate installed-engine migration/recovery evidence. Its A-created checkpoint would not be the transaction's accepted['backup']; the original transaction catalog and preactivation backup path would remain unchanged.",
+    "identity_requirements": "Such an unimplemented scenario would need installed interpreter/module origin proof, catalog PRAGMA/manifest schema identity rather than backup-envelope version, an immutable verified A checkpoint and original/raw digests, and logical/source equality after B's expected SQLite schema change.",
+    "not_closed": "It would not close the actual transaction-created backup/admission boundary, prove ordinary old-policy admission, prove automatic data rollback, or justify a downgrade."
+  },
+  "decision": {
+    "product_changes": [],
+    "probe_changes": [],
+    "workflow_changes": [],
+    "runtime_execution": "NOT_RUN",
+    "policy_weakening_proposed": false,
+    "selected_action": "Preserve the original strict managed scope and frozen666380 source. Do not add the separate fixture/workflow now; continue current acceptance and isolated receiving.",
+    "guide_changes": [],
+    "guide_basis": "The exact existing guides already state the reviewed backup/adoption limitations; no additional user-guide change is needed."
+  },
+  "evidence_limits": [
+    "This addendum is static source analysis only, with no new native, backup, update or migration execution result.",
+    "No existing successful wrapper test is relabelled as V5-to-V6 admission or transaction-data rollback.",
+    "No schema allowlist, signature, backup fingerprint, deadline, assertion, ownership or updater gate was changed."
+  ],
+  "existing_user_guidance": [
+    {
+      "path": "carr-library/docs/CURRENT_COMPLETION_20261128.md",
+      "blob": "81b2af9579de38beffa5402e7bd6fe64114b5182",
+      "reviewed_lines": [
+        48,
+        59
+      ],
+      "finding": "Preserves historical schema definitions and passive snapshot schema/bytes, while distinguishing delayed host adoption/cancellation from a committed migration."
+    },
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "blob": "516a2c188e339c5fd80fc9757735cfc3db755b27",
+      "reviewed_lines": [
+        17,
+        27
+      ],
+      "finding": "Requires a verified pre-upgrade backup, restores to a new directory, warns against opening updated data with an unqualified old package, and distinguishes cancelling folder adoption from undoing a committed database upgrade."
+    }
+  ]
+}
