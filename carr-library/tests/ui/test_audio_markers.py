@@ -380,3 +380,206 @@ def test_actual_current_studio_lock_refuses_marker_work_until_render_releases_it
     assert value.draft.to_dict() == before
     changed, _ = add(value)
     assert changed and len(value.draft.edits) == 1
+
+
+@pytest.mark.parametrize('malformed', ['pause-value', 'marker-value'])
+def test_invalid_marked_text_roundtrips_real_recovery_and_undo_without_becoming_a_plan(
+        tmp_path, malformed):
+    app, value = studio(tmp_path)
+    add(value)
+    path = value.save_in_library()
+    valid = value.script
+    marker = value.plan().markers[0]
+    committed = path.read_bytes()
+    invalid = (valid + '\n[pause not-a-number]' if malformed == 'pause-value'
+               else valid.replace('position=0.125', 'position=not-a-number'))
+    assert invalid != valid
+    assert value.edit_script(invalid)
+    expected = value.draft.to_dict()
+    assert value.draft.source_text == '# First\nExact source.\n# Second\nOther source.'
+    recovery = value.save_recovery()
+    assert recovery.is_file() and path.read_bytes() == committed
+
+    calls = []
+    reopened = StudioController(private_root=app.root,
+        renderer=lambda *args, **kwargs: calls.append('rendered')).open(path)
+    reopened.recover()
+    assert reopened.script == invalid and reopened.draft.to_dict() == expected
+    assert tuple(reopened.draft.previous_texts())[0] == valid
+    with pytest.raises(ValueError):
+        reopened.plan()
+    with pytest.raises(ValueError):
+        reopened.render()
+    with pytest.raises(ValueError):
+        reopened.marker_editor(reopened.marker_snapshot())
+    assert calls == []
+    assert reopened._render_lock.acquire(blocking=False)
+    reopened._render_lock.release()
+
+    prior = reopened.draft.previous_texts()
+    assert reopened.draft.undo()
+    assert reopened.plan().markers == (marker,) and reopened.script == valid
+    assert next(prior) == valid
+    assert reopened.draft.redo() and reopened.script == invalid
+    reopened.save()
+    saved = StudioController(private_root=app.root).open(path)
+    assert saved.script == invalid and saved.draft.to_dict() == expected
+    assert saved.edit_script(valid + '\nMore reviewed words.')
+    assert saved.plan().markers == (marker,)
+    assert saved.draft.source_text == value.draft.source_text
+    assert saved.draft.edits[:-1] == value.draft.edits
+
+
+@pytest.mark.parametrize('change', ['scene-id', 'reorder', 'rename'])
+def test_invalid_saved_edits_cannot_erase_the_prior_marker_binding_before_a_valid_edit(
+        tmp_path, change):
+    app, value = studio(tmp_path)
+    add(value)
+    path = value.save_in_library()
+    valid = value.script
+    marker = value.plan().markers[0]
+    assert value.edit_script(valid + '\n[pause bad]')
+    assert value.edit_script(valid + '\n[pause still-bad]')
+    value.save()
+    reopened = StudioController(private_root=app.root).open(path)
+    if change == 'scene-id':
+        invalid_mapping = valid.replace('scene=scene-000001', 'scene=scene-000002')
+    elif change == 'reorder':
+        invalid_mapping = valid.replace(
+            '# First\nExact source.\n# Second\nOther source.',
+            '# Second\nOther source.\n# First\nExact source.')
+    else:
+        invalid_mapping = valid.replace('# First', '# Renamed')
+    before = reopened.draft.to_dict()
+    saved = path.read_bytes()
+    with pytest.raises(ValueError, match='scene|ambiguous'):
+        reopened.edit_script(invalid_mapping)
+    assert reopened.draft.to_dict() == before and path.read_bytes() == saved
+    assert tuple(reopened.draft.previous_texts())[1] == valid
+
+    # Explicitly remove the old directives, fix the script, then use the same
+    # marker editor to review a new binding. No marker is silently retargeted.
+    repaired = '\n'.join(line for line in invalid_mapping.splitlines()
+                         if not line.startswith('[marker '))
+    assert reopened.edit_script(repaired) and reopened.plan().markers == ()
+    changed, _ = add(reopened, scene='scene-000002', label='Reviewed new binding')
+    assert changed and reopened.plan().markers[0].id != marker.id
+    assert reopened.plan().markers[0].scene_id == 'scene-000002'
+    assert reopened.draft.source_text == value.draft.source_text
+
+
+def test_missing_valid_marker_baseline_preserves_raw_text_and_requires_explicit_repair(tmp_path):
+    app = LibraryApp(tmp_path / 'library')
+    invalid = '[marker id=old scene=scene-000001 position=0 label=Unreviewed]\n[pause bad]'
+    value = StudioController(private_root=app.root)
+    value.new(invalid, input_kind='script')
+    path = value.save_in_library()
+    original = path.read_bytes()
+    reopened = StudioController(private_root=app.root).open(path)
+    assert reopened.script == invalid and reopened.draft.edits == ()
+    before = reopened.draft.to_dict()
+    with pytest.raises(ValueError, match='No valid marker binding baseline'):
+        reopened.edit_script(invalid.replace('[pause bad]', '[pause .25]'))
+    assert reopened.draft.to_dict() == before and path.read_bytes() == original
+    with pytest.raises(ValueError):
+        reopened.plan()
+    assert reopened.edit_script('[pause .25]')
+    changed, _ = add(reopened, position=0)
+    assert changed and reopened.plan().markers[0].id != 'old'
+    reopened.save()
+    assert StudioController(private_root=app.root).open(path).plan().markers == reopened.plan().markers
+
+
+def test_marker_baseline_budget_never_discards_history_or_blocks_inert_draft_edits(tmp_path):
+    _, value = studio(tmp_path)
+    add(value)
+    value.save_in_library()
+    valid = value.script
+    invalid = valid + '\n[pause incomplete]'
+    value.loading_budget = 1
+    assert value.edit_script(invalid)
+    before = value.draft.to_dict()
+    with pytest.raises(ValueError, match='configured review budget'):
+        value.edit_script(valid.replace('# First', '# Retargeted'))
+    assert value.draft.to_dict() == before
+    assert tuple(value.draft.previous_texts())[0] == valid
+    # The explicit repair path needs no semantic scan of discarded bindings.
+    repaired = '\n'.join(line for line in valid.splitlines() if not line.startswith('[marker '))
+    assert value.edit_script(repaired) and value.plan().markers == ()
+    assert value.draft.to_dict()['edits'][:-1] == before['edits']
+    assert value.draft.source_text == before['source_text']
+
+
+def test_actual_autosave_and_save_before_close_keep_invalid_marked_native_text(tmp_path):
+    """Only inactive native controls/lifecycle are doubles; all saved state is real."""
+    import threading
+    app, value = studio(tmp_path)
+    add(value)
+    path = value.save_in_library()
+    valid = value.script
+    marker = value.plan().markers[0]
+    committed = path.read_bytes()
+    invalid = valid + '\n[pause unfinished]'
+    messages, lifecycle, questions = [], [], []
+
+    class Control:
+        def __init__(self, text='', selected=-1):
+            self.text, self.selected = text, selected
+        def GetValue(self): return self.text
+        def ChangeValue(self, text): self.text = text
+        def GetSelection(self): return self.selected
+        def SetSelection(self, selected): self.selected = selected
+        def SetFocus(self): pass
+
+    class Question:
+        def __init__(self, *args):
+            questions.append(self)
+            self.destroyed = False
+        def ShowModal(self): return wx.ID_YES
+        def Destroy(self): self.destroyed = True
+
+    wx = SimpleNamespace(MessageDialog=Question, ID_YES=1, ID_NO=2, ID_CANCEL=3,
+                         YES_NO=4, CANCEL=8, CANCEL_DEFAULT=16, ICON_QUESTION=32,
+                         NOT_FOUND=-1)
+    dialog = SimpleNamespace(controller=value, wx=wx, busy=False, closed=False,
+        editing_dirty=True, _script_dirty=True, _loading=False, voice_rows=[],
+        title=Control(value.title), voice=Control(), language=Control(value.language),
+        input_kind=Control(selected=1), output=Control(str(value.output_dir)),
+        script=Control(invalid), differences=Control(),
+        dialog=SimpleNamespace(SetTitle=lambda text: None, IsModal=lambda: False,
+                               Hide=lambda: lifecycle.append('hidden')),
+        cancelled=threading.Event(),
+        playback=SimpleNamespace(close=lambda: lifecycle.append('playback-closed')),
+        timer=SimpleNamespace(Stop=lambda: lifecycle.append('autosave-stopped')),
+        playback_timer=SimpleNamespace(Stop=lambda: lifecycle.append('playback-timer-stopped')),
+        executor=SimpleNamespace(shutdown=lambda **kwargs: lifecycle.append('executor-shutdown')),
+        _cancel_content_request=lambda: lifecycle.append('content-cancelled'),
+        _message=lambda message, **kwargs: messages.append(message),
+        _error=lambda error: pytest.fail(str(error)))
+    dialog._capture = lambda: AudioStudioDialog._capture(dialog)
+    dialog._refresh_text = lambda: AudioStudioDialog._refresh_text(dialog)
+    dialog.save = lambda: AudioStudioDialog.save(dialog)
+    dialog._unsaved = lambda: AudioStudioDialog._unsaved(dialog)
+
+    AudioStudioDialog.autosave(dialog)
+    assert value.script == invalid and path.read_bytes() == committed
+    recovered = StudioController(private_root=app.root).open(path)
+    recovered.recover()
+    assert recovered.script == invalid and recovered.draft.to_dict() == value.draft.to_dict()
+    assert messages[-1] == 'Recovery draft saved. Ctrl+S commits the project.'
+
+    second = invalid + '\n[pause also-unfinished]'
+    dialog.script.ChangeValue(second)
+    dialog._script_dirty = dialog.editing_dirty = True
+    AudioStudioDialog.close(dialog)
+    assert dialog.closed and dialog.cancelled.is_set()
+    assert len(questions) == 1 and questions[0].destroyed
+    assert lifecycle == ['content-cancelled', 'playback-closed', 'autosave-stopped',
+                         'playback-timer-stopped', 'executor-shutdown', 'hidden']
+    reopened = StudioController(private_root=app.root).open(path)
+    assert reopened.script == second and reopened.draft.to_dict() == value.draft.to_dict()
+    with pytest.raises(ValueError):
+        reopened.plan()
+    assert reopened.draft.undo() and reopened.script == invalid
+    assert reopened.draft.undo() and reopened.script == valid
+    assert reopened.plan().markers == (marker,)

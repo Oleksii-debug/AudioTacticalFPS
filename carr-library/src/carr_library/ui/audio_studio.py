@@ -163,8 +163,40 @@ class StudioController:
             return
         if isinstance(self.source_reference, dict) and self.source_reference.get('kind') == 'book-audio-part':
             raise ValueError('Book-plan projects retain their planned text and metadata. Use an independent structured project for scene markers.')
-        preserve_marker_bindings(self.script, text, title=self.title,
-                                 voice=self.voice, language=self.language)
+        from ..audio.production import parse_script
+        settings = dict(title=self.title, voice=self.voice, language=self.language)
+        try:
+            incoming = parse_script(text, **settings)
+        except ValueError:
+            # A malformed in-progress script is still the user's draft. Its
+            # ordinary history/save/recovery remains available; every plan,
+            # render and marker-editor boundary still requires valid syntax.
+            return
+        if not incoming.markers:
+            # Removing unresolved directives is the explicit repair path before
+            # adding newly reviewed markers through the existing editor.
+            return
+
+        def previous():
+            yield self.script
+            yield from self.draft.previous_texts()
+
+        remaining = self.loading_budget
+        for candidate in previous():
+            if len(candidate) > remaining:
+                raise ValueError('Marker history exceeds the configured review budget. Remove unresolved marker directives, fix the script, then add reviewed scene markers again.')
+            remaining -= len(candidate.encode('utf-8'))
+            if remaining < 0:
+                raise ValueError('Marker history exceeds the configured review budget. Remove unresolved marker directives, fix the script, then add reviewed scene markers again.')
+            try:
+                parse_script(candidate, **settings)
+            except ValueError:
+                continue
+            # Do not catch this semantic refusal: malformed intermediate edits
+            # cannot erase the last valid scene and marker binding.
+            preserve_marker_bindings(candidate, text, **settings)
+            return
+        raise ValueError('No valid marker binding baseline remains. Remove unresolved marker directives, fix the script, then add reviewed scene markers again.')
 
     def edit_script(self, text, *, reason='Explicit script edit'):
         self._preserve_markers(text)

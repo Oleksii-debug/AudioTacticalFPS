@@ -201,6 +201,14 @@ the ordered scene identities and titles. A marked title that occurs more than
 once is ambiguous: remove and review its markers before changing that script.
 Project-title changes and unchanged script text remain available.
 
+Temporarily malformed script text remains an inert draft in the same undo history,
+normal project save and recovery copy. Preview, rendering and marker operations
+still require a valid plan. When the text becomes valid again, marker bindings
+are checked against the last valid state retained in that history; malformed
+intermediate edits cannot silently reassign a marker. If no valid baseline can
+be inspected within the configured document budget, remove the unresolved marker
+directives, fix the script, and add reviewed markers with **Edit scene markers**.
+
 The structured form stores a closed directive such as:
 
 ```text
