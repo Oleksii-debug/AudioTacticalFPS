@@ -158,15 +158,30 @@ or restoring library state does not restore a live Word session.
 
 ## Availability and qualification
 
-Word support is an optional Windows dependency, `comtypes==1.5.0`, declared by
-the package's `word` extra. The separately pinned
-`packaging/windows-word-cp311.lock` admits the reviewed wheel with its SHA-256.
-The core application and its normal bundle do not acquire that optional runtime
-implicitly. Install it into the application's intended Windows environment
-through the normal reviewed package procedure before using this action.
+The FULL Windows package includes `comtypes==1.5.0` in its single sealed,
+offline installation. The exact wheel hash comes from
+`packaging/windows-word-cp311.lock`; the complete
+`packaging/windows-semantic-cp311.lock` and its CycloneDX inventory include the
+same pin. The original MIT notice is copied into the sealed package. The
+existing bootstrap installs this runtime together with the other FULL
+dependencies before it publishes installation readiness. There is no second
+installer or post-install `pip` step for an existing application environment.
+
+The core 17-dependency package and trusted 20-dependency maintenance profile
+remain separate; they do not include the Word COM client. Source development
+can select the package's existing `word` extra, but release packaging uses the
+complete hash-locked FULL profile described in [RUNNING.md](RUNNING.md).
+
+Bootstrap imports the installed COM client and its entrypoint; it does not
+query, start or attach to Word. The FULL acceptance gate separately checks
+the imported bytes against the sealed wheel and exercises a controlled
+no-active-Word refusal. That controlled boundary does not establish actual
+Office behavior or the presence or absence of Word on a user's computer.
+
 Microsoft Word must already be installed, running and holding the intended
-document. The bridge does not acquire Office, download add-ins or alter account
-state; it attaches only to an existing registered instance.
+document before the live action is used. Word and its licence are supplied
+separately. The bridge does not acquire Office, download add-ins or alter
+account state; it attaches only to an existing registered instance.
 
 The current regression suites exercise the actual CSL processor, owned local
 children, library/broker, strict native-metadata contract and borrowed worker.

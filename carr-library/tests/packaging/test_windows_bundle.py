@@ -354,7 +354,7 @@ package-dir = {"" = "src"}
 class OfflineInstallerInventoryTests(unittest.TestCase):
     def inventories(self):
         for prefix, extras in (("windows", ("desktop", "sync")),
-                               ("windows-semantic", ("desktop", "sync", "semantic"))):
+                               ("windows-semantic", ("desktop", "sync", "semantic", "word"))):
             yield prefix, extras, builder.read_lock(ROOT / "packaging" / (prefix + "-cp311.lock"))
 
     def test_installer_roots_and_locks_include_declared_application_features(self):
@@ -406,6 +406,74 @@ class OfflineInstallerInventoryTests(unittest.TestCase):
                     self.assertEqual({row["content"] for row in components[name]["hashes"]
                                       if row["alg"] == "SHA-256"}, hashes)
                     self.assertTrue(components[name]["licenses"])
+
+
+class FullWordProfileTests(unittest.TestCase):
+    def test_full_profile_word_pin_notice_and_dependency_graph_are_exact(self):
+        pins = builder.read_lock(ROOT / "packaging/windows-semantic-cp311.lock")
+        word = builder.read_lock(ROOT / "packaging/windows-word-cp311.lock")
+        self.assertEqual(word, {"comtypes": ("1.5.0", {
+            "c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5"})})
+        self.assertEqual(len(pins), 54)
+        self.assertEqual(pins["comtypes"], word["comtypes"])
+        core = builder.read_lock(ROOT / "packaging/windows-cp311.lock")
+        trusted = builder.read_lock(ROOT / "packaging/trusted-client.lock")
+        self.assertEqual(len(core), 17)
+        self.assertEqual(len(set(core) | set(trusted)), 20)
+        self.assertNotIn("comtypes", core)
+        self.assertNotIn("comtypes", trusted)
+        bom = json.loads((ROOT / "packaging/windows-semantic-sbom.cdx.json").read_bytes())
+        selected = [row for row in bom["components"] if row["name"] == "comtypes"]
+        self.assertEqual(len(selected), 1)
+        component = selected[0]
+        self.assertEqual(component["version"], word["comtypes"][0])
+        self.assertEqual(component["licenses"], [{"license": {"id": "MIT"}}])
+        self.assertEqual(component["hashes"], [{"alg": "SHA-256", "content": next(iter(word["comtypes"][1]))}])
+        graph = {row["ref"]: row.get("dependsOn", []) for row in bom["dependencies"]}
+        self.assertIn(component["bom-ref"], graph[bom["metadata"]["component"]["bom-ref"]])
+        self.assertEqual(graph[component["bom-ref"]], [])
+        notices = json.loads((ROOT / "packaging/wheel-notices/SOURCES.json").read_bytes())
+        selected = [row for row in notices if row["component"] == "comtypes"]
+        self.assertEqual(len(selected), 1)
+        notice = selected[0]
+        self.assertEqual(notice["commit"], "7732dc3de25797e658d26f375e78310bd7febbda")
+        self.assertEqual(notice["source"], "https://github.com/enthought/comtypes/blob/"
+                         + notice["commit"] + "/LICENSE.txt")
+        raw = (ROOT / "packaging/wheel-notices" / notice["file"]).read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), notice["sha256"])
+        self.assertEqual(notice["sha256"], "b3ee7a0e4b0d5645e96a06c8ff6687c642c5bddeb55943f4a9c84f1d248304a8")
+        self.assertIn(b"Permission is hereby granted", raw)
+        self.assertIn(b"Comtypes Developers", raw)
+
+    def test_existing_builder_seals_word_notice_with_selected_wheel_and_detects_tampering(self):
+        # Synthetic wheel metadata exercises the actual offline builder/installer,
+        # not the native COM implementation. The full lock has the real pin above.
+        with tempfile.TemporaryDirectory(prefix="word bundle ") as directory:
+            root = Path(directory)
+            wheels = root / "wheels"
+            wheels.mkdir()
+            client = wheel(wheels, "comtypes", "1.5.0")
+            lock = root / "selected.lock"
+            lock.write_text("comtypes==1.5.0 --hash=sha256:" + builder.sha256(client) + "\n",
+                            encoding="utf-8")
+            app = wheel(root, "universal_research_library", entrypoint=True)
+            output = root / "bundle"
+            result = builder.build_bundle(app, wheels, lock, output)
+            self.assertEqual(result["wheels"], 2)
+            installer.verify(output)
+            manifest = json.loads((output / "bundle-manifest.json").read_bytes())
+            relative = "notices/wheels/comtypes-LICENSE.txt"
+            raw = (output / relative).read_bytes()
+            self.assertEqual(raw, (ROOT / "packaging/wheel-notices/comtypes-LICENSE.txt").read_bytes())
+            self.assertEqual(manifest["files"][relative], hashlib.sha256(raw).hexdigest())
+            notice = json.loads((output / "notices/wheels/SOURCES.json").read_bytes())
+            self.assertEqual([row["component"] for row in notice], ["comtypes"])
+            self.assertEqual((output / "wheelhouse" / client.name).read_bytes(), client.read_bytes())
+            self.assertIn("comtypes==1.5.0 --hash=sha256:" + builder.sha256(client),
+                          (output / "install.lock").read_text(encoding="utf-8"))
+            (output / relative).write_bytes(raw + b"\nchanged after sealing")
+            with self.assertRaisesRegex(ValueError, "checksum"):
+                installer.verify(output)
 
 
 if __name__ == "__main__":

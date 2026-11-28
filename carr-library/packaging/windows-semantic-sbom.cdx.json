@@ -32,6 +32,10 @@
       {
         "name": "carr:sync-additions",
         "value": "cryptography 50.0.2, cffi 2.1.1, pycparser 3.12; Windows CPython 3.11 graph exported offline by uv 0.13.9; SHA256 and license expressions verified from the admitted wheels; prior inventory retained"
+      },
+      {
+        "name": "carr:word-addition",
+        "value": "comtypes 1.5.0; reviewed pure Python wheel SHA256 and upstream MIT notice; FULL offline profile only; Microsoft Word remains external; prior uv inventory retained"
       }
     ]
   },
@@ -813,6 +817,36 @@
           }
         }
       ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "carr-word-comtypes@1.5.0",
+      "name": "comtypes",
+      "version": "1.5.0",
+      "purl": "pkg:pypi/comtypes@1.5.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "carr:target",
+          "value": "CPython 3.11 Windows x64"
+        },
+        {
+          "name": "carr:source",
+          "value": "https://github.com/enthought/comtypes/tree/7732dc3de25797e658d26f375e78310bd7febbda"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -1090,7 +1124,8 @@
         "carr-academic-bibtexparser@2.1.0",
         "carr-academic-pylatexenc@2.11",
         "carr-academic-quickjs-ng@0.18.0.2",
-        "cryptography-3@50.0.2"
+        "cryptography-3@50.0.2",
+        "carr-word-comtypes@1.5.0"
       ]
     },
     {
@@ -1131,6 +1166,10 @@
     },
     {
       "ref": "pycparser-4@3.12"
+    },
+    {
+      "ref": "carr-word-comtypes@1.5.0",
+      "dependsOn": []
     }
   ]
 }

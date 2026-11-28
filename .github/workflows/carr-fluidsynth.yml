@@ -1,6 +1,11 @@
 name: CARR actual FluidSynth fixture
 
 on:
+  pull_request:
+    branches: [carr-library]
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-fluidsynth.yml
   push:
     branches: [carr-library, 'carr/v3-acceptance-*', carr/ci-fluidsynth-20261128]
     paths:
@@ -12,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: carr-fluidsynth-${{ github.sha }}
+  group: carr-fluidsynth-${{ github.event.pull_request.head.sha || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -39,7 +44,7 @@ jobs:
       - name: Check out the exact application source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
 
       - name: Check out the reviewed exact FluidSynth 2.4.4 runtime source
@@ -229,9 +234,9 @@ jobs:
           assert installed.is_relative_to(pathlib.Path(sys.prefix).resolve())
           assert not installed.is_relative_to(pathlib.Path.cwd().resolve())
           commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
-          assert commit == os.environ['GITHUB_SHA']
+          assert commit == '${{ github.event.pull_request.head.sha || github.sha }}'
           selected = sorted(source.rglob('*.py'))
-          assert len(selected) == 363
+          assert len(selected) == 382
           hashes = {}
           for path in selected:
               relative = path.relative_to(source)
@@ -310,7 +315,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: carr-fluid-${{ github.sha }}
+          name: carr-fluid-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
             carr-library/fluid-results/*.json
             carr-library/fluid-results/*.xml

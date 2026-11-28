@@ -1,6 +1,11 @@
 name: CARR V3 completion contracts
 
 on:
+  pull_request:
+    branches: [carr-library]
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-v3-contracts.yml
   push:
     branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
     paths: [carr-library/**, .github/workflows/carr-v3-contracts.yml]
