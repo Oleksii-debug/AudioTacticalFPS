@@ -310,8 +310,10 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
         return False
     if allow_loopback and suite not in (
             'tests/loopback/test_local_planning.py',
-            'tests/loopback/test_translation_local_adapter.py'):
-        print('FAIL: numeric loopback is limited to the two explicit local planning/translation HTTP fixtures.', flush=True)
+            'tests/loopback/test_translation_local_adapter.py',
+            'tests/security/test_https_updates.py',
+            'tests/security/test_update_resume_https.py'):
+        print('FAIL: numeric loopback is limited to the explicit local planning/translation and signed-update TLS fixtures.', flush=True)
         return False
     env = dict(os.environ)
     for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTHONPATH', 'CARR_CI_ALLOW_LOOPBACK'):
@@ -361,7 +363,7 @@ def main() -> int:
     parser.add_argument('--jobs', type=int, choices=range(1, 5), default=1,
                         help='Run up to four isolated required suites concurrently; default: one')
     parser.add_argument('--allow-loopback', action='store_true',
-                        help='Only the explicit synthetic planning/translation fixtures may use numeric loopback TCP')
+                        help='Only the explicit synthetic planning/translation and signed-update TLS fixtures may use numeric loopback TCP')
     parser.add_argument('--installed', action='store_true',
                         help='Use isolated installed packages and verify their Python bytes against this checkout')
     parser.add_argument('suites', nargs='+', help='Explicit required test paths relative to carr-library')
