@@ -39,7 +39,7 @@ MODULE_PINS = {
     },
     "carr_library.audio.capture_process": {
         "relative": "carr_library/audio/capture_process.py",
-        "git_blob": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a"
+        "git_blob": "28ba40c330b49862a6f43bf93ef1ebb0c8d2dcbf"
     },
     "carr_library.audio.capture_types": {
         "relative": "carr_library/audio/capture_types.py",
@@ -123,7 +123,7 @@ MODULE_PINS = {
     },
     "carr_library.operations.broker": {
         "relative": "carr_library/operations/broker.py",
-        "git_blob": "7a472bcc07a8f0de289e0f278fd9f7747728a3da"
+        "git_blob": "bb33e919c14fee2fd0fd9d9bd9a0fe0e5768042b"
     },
     "carr_library.operations.models": {
         "relative": "carr_library/operations/models.py",
