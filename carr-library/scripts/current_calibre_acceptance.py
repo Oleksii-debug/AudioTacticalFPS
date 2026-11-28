@@ -487,6 +487,117 @@ def prepare_fixtures(root, calibre, broker, selected, downloads, observer, repor
     return manifest
 
 
+def diagnose_chm_failure(error, root, calibre, selected, selected_before,
+                         acceptance, manifest, broker, observer, report):
+    """Capture a fresh fixed CHM command only after the observed failed family."""
+    from carr_library.audio.capture_process import run_process, wait_for_cleanup
+    from carr_library.audio.capture_types import AudioBudget, AudioCleanupPending
+    from carr_library.audio.jobs import file_identity, regular_file, verified_reader
+    from carr_library.conversion.calibre import MAX_LOG_BYTES, PRIVATE_BYTES, _environment, _stage_usage
+    from carr_library.conversion.models import ConversionBudget, ConversionError
+    from carr_library.operations.models import ResourceRequest
+    expected = ('The existing document reader could not produce a complete derivative. '
+                'ConversionUnavailable: Selected Calibre could not convert this '
+                'unprotected document (exit 1).')
+    failed = [row for row in observer.rows if row['phase'] == 'calibre_eight']
+    if (type(error) is not ConversionError or str(error) != expected
+            or report.get('stage') != 'calibre_eight' or len(failed) != 3
+            or [row['process'].returncode for row in failed] != [0, 0, 2]):
+        return
+    diagnostic = dict(schema='carr-current-chm-failure-diagnostic/1', status='RUNNING',
+        scope='CI_ONLY_FRESH_DIAGNOSTIC_ORIGINAL_FAILURE_RETAINED',
+        original_owner_count=len(observer.rows), timeout_seconds=120,
+        original_result_unchanged=True, qualification='NOT_QUALIFIED')
+    report['chm_failure_diagnostic'] = diagnostic
+    observer.settle()
+    diagnostic['original_owners_settled_before_diagnostic'] = True
+    deadline = time.monotonic() + 120
+    def remaining():
+        value = deadline - time.monotonic()
+        if value <= .05:
+            raise TimeoutError('The fixed CHM diagnostic exhausted its 120-second allowance.')
+        return value
+    def current():
+        remaining()
+        return False
+    rows, manifest_hash = acceptance.fixtures(manifest)
+    require(tuple(row['format'] for row, _ in rows) == FORMATS,
+            'The original eight-format fixture inventory changed.')
+    row, original = rows[2]
+    raw, original_before = read_file(original, MAX_SOURCE_BYTES)
+    require(row['format'] == '.chm' and original_before['sha256'] == row['sha256']
+            == report['runtime_inputs_before']['inputs']['putty.chm']['sha256'],
+            'The diagnostic must retain the exact selected public CHM.')
+    require(selected.snapshot(cancelled=current) == selected_before,
+            'Selected Calibre core changed before failure diagnostics.')
+    stage = root / 'failed-chm-diagnostic'
+    stage.mkdir(mode=0o700)
+    directory(stage)
+    source, output = stage / 'source.chm', stage / 'calibre-reading.txt'
+    write_new(source, raw)
+    source_before = read_file(source, MAX_SOURCE_BYTES)[1]
+    private = stage / 'calibre-private'
+    private.mkdir(mode=0o700)
+    for name in ('home', 'config', 'cache', 'temporary'):
+        (private / name).mkdir(mode=0o700)
+    arguments = [str(calibre), str(source), str(output), '--txt-output-encoding=utf-8',
+                 '--txt-output-formatting=plain', '--newline=unix', '--max-line-length=0']
+    environment = _environment(private, calibre.parent)
+    budget = ConversionBudget()
+    stage_limit = budget.max_source_bytes + budget.max_text_bytes + PRIVATE_BYTES
+    diagnostic.update(fixture_inventory_sha256=manifest_hash,
+        source_bytes=len(raw), source_sha256=source_before['sha256'],
+        arguments=['ebook-convert.exe', 'source.chm', 'calibre-reading.txt', *arguments[3:]],
+        environment='CURRENT_CALIBRE_PRIVATE_ENVIRONMENT',
+        stage_limit_bytes=stage_limit, text_limit_bytes=budget.max_text_bytes,
+        stream_limit_bytes=MAX_LOG_BYTES, printed_prefix_bytes_per_stream=4096)
+    request = ResourceRequest(cpu_slots=2, memory_bytes=3 * 1024**3,
+                              disk_path=stage, disk_bytes=stage_limit)
+    with broker.reserve(request, operation_id='selected-diagnostic:chm',
+                        timeout=min(60, remaining())) as lease:
+        def check():
+            if lease.cancelled():
+                return True
+            remaining()
+            _stage_usage(stage, stage_limit, deadline)
+            if os.path.lexists(output) and regular_file(output).st_size > budget.max_text_bytes:
+                raise ConversionError('Selected Calibre output exceeded its text budget.')
+            return False
+        with verified_reader(source, expected_identity=file_identity(regular_file(source))):
+            observer.phase = 'diagnostic_chm'
+            try:
+                try:
+                    result = run_process(arguments, owned_tree=True, cwd=stage, watch=(stage,),
+                        env=environment, cancelled=check, allow_failure=True,
+                        budget=AudioBudget(timeout=remaining(), max_log_bytes=MAX_LOG_BYTES,
+                            max_output_bytes=stage_limit, max_staging_files=10000,
+                            reserve_disk_bytes=32 * 1024**2))
+                except AudioCleanupPending as cleanup:
+                    wait_for_cleanup(cleanup)
+                    raise
+            finally:
+                observer.settle()
+    diagnostic['returncode'] = result.returncode
+    diagnostic['elapsed_seconds'] = result.elapsed
+    for name in ('stdout', 'stderr'):
+        data = getattr(result, name)
+        prefix = data[:4096]
+        diagnostic[name] = dict(bytes=len(data), sha256=sha256(data).hexdigest(),
+            prefix_hex=prefix.hex(), prefix_utf8=prefix.decode('utf-8', 'replace'),
+            prefix_complete=len(data) <= 4096)
+    require(read_file(source, MAX_SOURCE_BYTES)[1] == source_before
+            and read_file(original, MAX_SOURCE_BYTES)[1] == original_before,
+            'The exact public CHM bytes changed during diagnostics.')
+    require(acceptance.fixtures(manifest)[1] == manifest_hash
+            and selected.snapshot(cancelled=current) == selected_before,
+            'Fixture inventory or selected core changed during diagnostics.')
+    if os.path.lexists(output):
+        _, found = read_file(output, budget.max_text_bytes)
+        diagnostic['output'] = dict(bytes=found['bytes'], sha256=found['sha256'])
+    diagnostic['status'] = 'CAPTURED'
+    diagnostic['all_diagnostic_owners_settled'] = all(observer.settled(row) for row in observer.rows)
+
+
 def qualify(args, report):
     require(os.name == 'nt' and sys.flags.isolated == 1 and __debug__,
             'The actual installed owned-Job gate requires Windows, isolated Python and assertions.')
@@ -593,6 +704,15 @@ def qualify(args, report):
                 report['checks'].append('resource_leases_released')
             except BaseException as error:
                 pending = error
+                try:
+                    if report.get('stage') == 'calibre_eight':
+                        diagnose_chm_failure(error, root, calibre, selected, selected_before,
+                                             acceptance, manifest, broker, observer, report)
+                except BaseException as diagnostic_error:
+                    diagnostic = report.setdefault('chm_failure_diagnostic', {})
+                    diagnostic.update(status='DIAGNOSTIC_FAILED_OR_NOT_STARTED',
+                        error_type=type(diagnostic_error).__name__,
+                        error_message=str(diagnostic_error)[:2000])
             finally:
                 try:
                     observer.settle()
