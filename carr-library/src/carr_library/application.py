@@ -913,6 +913,10 @@ class LibraryApp:
         streamed = streamed_text_attestor(db, workspace, lambda identity: (
             self._retained_source(db, workspace, identity, checked_assets=streamed_paths, cancelled=cancelled)[0]
             if originals is None else originals.resolve_path(db, identity, cancelled=cancelled)), cancelled=cancelled)
+        from .citations.legacy_text_attestation import historical_text_attestor
+        historical = historical_text_attestor(db, workspace, lambda identity: (
+            self._retained_source(db, workspace, identity, checked_assets=streamed_paths, cancelled=cancelled)[0]
+            if originals is None else originals.resolve_path(db, identity, cancelled=cancelled)), cancelled=cancelled)
 
         def review(identity, physical):
             row = db.execute('SELECT raw_sha256,render_sha256,renderer,reviewer FROM source_page_review '
@@ -931,8 +935,12 @@ class LibraryApp:
         def attest(identity, locator, raw_hash):
             if cancelled():
                 raise InterruptedError('Source verification cancelled.')
-            verified = (text(identity, locator, raw_hash) or streamed(identity, locator, raw_hash)
-                        or file_pdf(identity, locator, raw_hash) or pdf(identity, locator, raw_hash))
+            verified = text(identity, locator, raw_hash) or streamed(identity, locator, raw_hash)
+            if not verified and historical(identity, locator, raw_hash):
+                # The historical full read performs its final cancellation
+                # callback inside its held-descriptor identity proof.
+                return True
+            verified = verified or file_pdf(identity, locator, raw_hash) or pdf(identity, locator, raw_hash)
             if cancelled():
                 raise InterruptedError('Source verification cancelled.')
             return verified

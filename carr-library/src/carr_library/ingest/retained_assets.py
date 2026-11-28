@@ -38,8 +38,10 @@ class RetainedAssets:
         """Internal verified lookup; never expose directly to unscoped UI."""
         maximum = MAX_BYTES
         if profile is not None:
+            from .historical_text import HistoricalTextProfile, retained_profile
             from .source_profiles import profile_from_value
-            profile = profile_from_value(profile)
+            profile = (retained_profile(profile) if type(profile) is HistoricalTextProfile
+                       else profile_from_value(profile))
             maximum = profile.maximum_bytes
         paths = [p for p in self._paths(digest) if os.path.lexists(p)]
         if len(paths) != 1:
@@ -79,7 +81,9 @@ class RetainedAssets:
         import shutil
         maximum = MAX_BYTES
         if profile is not None:
-            profile = profile_from_value(profile)
+            from .historical_text import HistoricalTextProfile, retained_profile
+            profile = (retained_profile(profile) if type(profile) is HistoricalTextProfile
+                       else profile_from_value(profile))
             maximum = profile.maximum_bytes
         if (mime not in SUFFIXES or type(size) is not int or not 0 < size <= maximum
                 or profile is not None and mime != profile.mime):

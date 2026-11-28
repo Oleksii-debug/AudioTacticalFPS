@@ -174,13 +174,22 @@ def catalog_profile(db, asset, mime, size):
         return None
     if mime not in ('text/plain', 'application/pdf') or size > MAX_ORIGINAL_BYTES:
         raise ValueError('The original exceeds its supported format-specific byte limit.')
-    selected = None
+    selected, historical = None, False
+    from .historical_text import CONFIG as HISTORICAL_TXT, HistoricalTextProfile
     for row in db.execute('SELECT DISTINCT r.config FROM revision r JOIN sealed s '
                           'ON s.revision=r.id WHERE r.asset=?', (asset,)):
+        if mime == 'text/plain' and row[0] == HISTORICAL_TXT:
+            historical = True
+            continue
         profile = profile_from_config(row[0])
         if profile is not None and profile.mime == mime and size <= profile.maximum_bytes:
             if selected is None or profile.maximum_bytes > selected.maximum_bytes:
                 selected = profile
+    if selected is None and historical:
+        # A sealed released revision authorizes retaining/proving these exact
+        # original bytes only. This type is deliberately absent from the public
+        # request/profile decoder, so it cannot start an old import implicitly.
+        return HistoricalTextProfile(size)
     if selected is None:
         raise ValueError('A large original has no exact sealed source profile.')
     return selected

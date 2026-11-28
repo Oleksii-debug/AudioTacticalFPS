@@ -158,7 +158,9 @@ def _open_payload_file(path):
     their separate atomic-publication sharing contract above.
     """
     if os.name != 'nt':
-        return path.open('rb')
+        # Reuse the nonblocking, no-follow descriptor admission only on POSIX.
+        # verified_reader still enforces exact immutable payload identities.
+        return _open_json_file(path)
     descriptor = _windows_descriptor(path, 0x80000000, share=0x1)
     try:
         return os.fdopen(descriptor, 'rb')
