@@ -243,11 +243,11 @@ def _environment(stage, root):
     return env
 
 
-def _stage_usage(stage, maximum, deadline):
+def _stage_usage(stage, maximum, deadline, *, live=False):
     # Reuse the complete bounded no-follow traversal already used by Office.
     from .office import _stage_usage as check
     try:
-        check(stage, maximum, deadline)
+        check(stage, maximum, deadline, live=live)
     except ConversionError as error:
         raise ConversionError(str(error).replace('LibreOffice', 'Calibre')) from error
 
@@ -273,10 +273,13 @@ def _run(args, stage, deadline, *, environment, output=None, output_limit=0, sta
                     raise ConversionError('Selected Calibre diagnostics exceeded their byte budget.')
                 if output is not None and os.path.lexists(output) and regular_file(output).st_size > output_limit:
                     raise ConversionError('Selected Calibre output exceeded its text budget.')
-                _stage_usage(stage, stage_limit, deadline)
+                _stage_usage(stage, stage_limit, deadline, live=True)
                 if process.poll() is not None:
                     break
                 time.sleep(.02)
+            process.wait()
+            # The native writer has exited: retain the ordinary fresh path audit.
+            _stage_usage(stage, stage_limit, deadline)
             if process.returncode:
                 raise ConversionUnavailable('Selected Calibre could not convert this unprotected document (exit '
                                             + str(process.returncode) + ').')

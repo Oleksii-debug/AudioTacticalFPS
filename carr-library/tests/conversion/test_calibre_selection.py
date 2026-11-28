@@ -431,3 +431,167 @@ def test_foreign_or_noisy_version_refuses_before_reading_conversion(tmp_path, mo
     assert calls == [(path, '--version')]
     assert not (tmp_path / 'calibre-reading.txt').exists() and source.read_bytes() == original
     assert calibre.CalibreSelection.capture(path).snapshot() == selection
+
+
+def test_actual_live_child_can_retire_its_transient_directory(tmp_path, monkeypatch):
+    """A Python fixture exercises real deletion, not Calibre qualification."""
+    from carr_library.conversion import office
+
+    transient, gate, removed = (tmp_path / name for name in ('transient', 'remove-now', 'removed'))
+    original = tmp_path / 'retained-source'
+    original.write_bytes(b'original bytes remain owned')
+    real_directory = office.checked_directory
+    observed = []
+
+    def remove_at_directory_admission(path, **options):
+        if Path(path) == transient and not observed:
+            assert real_directory(path, **options) == transient.resolve()
+            gate.write_bytes(b'remove')
+            until = time.monotonic() + 5
+            while not removed.is_file():
+                if time.monotonic() >= until:
+                    pytest.fail('The real child did not confirm transient directory removal.')
+                time.sleep(.01)
+            assert removed.read_bytes() == b'removed' and not transient.exists()
+            try:
+                return real_directory(path, **options)
+            except ValueError as error:
+                observed.append(error.args)
+                raise
+        return real_directory(path, **options)
+
+    monkeypatch.setattr(office, 'checked_directory', remove_at_directory_admission)
+    child = (
+        "import pathlib,time\n"
+        "root=pathlib.Path.cwd();(root/'transient').mkdir()\n"
+        "until=time.monotonic()+5\n"
+        "while not (root/'remove-now').exists():\n"
+        " if time.monotonic()>=until: raise RuntimeError('No removal admission')\n"
+        " time.sleep(.01)\n"
+        "(root/'transient').rmdir()\n"
+        "(root/'removed.pending').write_bytes(b'removed')\n"
+        "(root/'removed.pending').replace(root/'removed')\n"
+        "print('retired')\n"
+    )
+    result = calibre._run([sys.executable, '-I', '-B', '-X', 'utf8', '-c', child],
+        tmp_path, time.monotonic() + 10, environment=calibre._environment(tmp_path, tmp_path))
+    assert observed == [('The project directory does not exist.',)]
+    assert result == (b'retired\r\n' if os.name == 'nt' else b'retired\n', False)
+    assert original.read_bytes() == b'original bytes remain owned'
+    assert removed.read_bytes() == b'removed' and not transient.exists()
+
+
+def test_completed_child_receives_a_fresh_strict_staging_audit(tmp_path, monkeypatch):
+    """Publish after the last live scan; the real post-exit scan must refuse."""
+    gate, late = tmp_path / 'publish-now', tmp_path / 'late-output'
+    process = {}
+    real_launch, real_usage = subprocess.Popen, calibre._stage_usage
+    observed = []
+
+    def launch(*args, **options):
+        selected = real_launch(*args, **options)
+        process.update(owner=selected, stdout=options['stdout'], stderr=options['stderr'])
+        return selected
+
+    def release_after_live_scan(stage, maximum, deadline, *, live=False):
+        observed.append((live, process.get('owner').returncode if process else None))
+        real_usage(stage, maximum, deadline, live=live)
+        if live and not gate.exists():
+            assert not late.exists()
+            gate.write_bytes(b'publish')
+            assert process['owner'].wait(timeout=5) == 0
+            assert late.read_bytes() == b'x' * 4096
+
+    monkeypatch.setattr(subprocess, 'Popen', launch)
+    monkeypatch.setattr(calibre, '_stage_usage', release_after_live_scan)
+    child = (
+        "import pathlib,time\n"
+        "root=pathlib.Path.cwd();until=time.monotonic()+5\n"
+        "while not (root/'publish-now').exists():\n"
+        " if time.monotonic()>=until: raise RuntimeError('No publication admission')\n"
+        " time.sleep(.01)\n"
+        "(root/'late-output').write_bytes(b'x'*4096)\n"
+    )
+    with pytest.raises(ConversionError, match='Calibre staging exceeds its byte budget'):
+        calibre._run([sys.executable, '-I', '-B', '-X', 'utf8', '-c', child],
+            tmp_path, time.monotonic() + 10, environment=calibre._environment(tmp_path, tmp_path),
+            stage_limit=1024)
+    assert observed[0] == (False, None) and observed[-1] == (False, 0)
+    assert process['owner'].poll() == 0
+    assert process['stdout'].closed and process['stderr'].closed
+    assert late.read_bytes() == b'x' * 4096
+
+
+def test_strict_staging_preflight_still_refuses_before_native_launch(tmp_path, monkeypatch):
+    (tmp_path / 'already-oversized').write_bytes(b'x' * 4096)
+    monkeypatch.setattr(subprocess, 'Popen',
+                        lambda *args, **options: pytest.fail('Invalid staging launched native code.'))
+    with pytest.raises(ConversionError, match='Calibre staging exceeds its byte budget'):
+        calibre._run([sys.executable, '-I', '-B', '-c', 'raise AssertionError()'],
+            tmp_path, time.monotonic() + 10, environment=calibre._environment(tmp_path, tmp_path),
+            stage_limit=1024)
+    assert (tmp_path / 'already-oversized').read_bytes() == b'x' * 4096
+
+
+@pytest.mark.parametrize('kind', ['missing', 'reappeared', 'file', 'permission', 'other-value'])
+def test_live_staging_normalizes_only_fresh_confirmed_child_absence(tmp_path, monkeypatch, kind):
+    from carr_library.conversion import office
+
+    transient = tmp_path / 'transient'
+    transient.mkdir()
+    original = tmp_path / 'retained-source'
+    original.write_bytes(b'owned')
+    real_directory = office.checked_directory
+    failures = []
+
+    def change_at_admission(path, **options):
+        if Path(path) != transient or failures:
+            return real_directory(path, **options)
+        assert transient.is_dir()
+        if kind == 'permission':
+            error = PermissionError('The existing directory cannot be inspected.')
+        elif kind == 'other-value':
+            error = ValueError('A different path admission failure.')
+        else:
+            transient.rmdir()
+            try:
+                real_directory(path, **options)
+            except ValueError as caught:
+                error = caught
+            else:
+                pytest.fail('A removed real directory was admitted.')
+            if kind == 'reappeared':
+                transient.mkdir()
+            elif kind == 'file':
+                transient.write_bytes(b'occupied')
+        failures.append(error)
+        raise error
+
+    monkeypatch.setattr(office, 'checked_directory', change_at_admission)
+    if kind == 'missing':
+        calibre._stage_usage(tmp_path, 1024, time.monotonic() + 10, live=True)
+        assert not transient.exists()
+    else:
+        with pytest.raises(PermissionError if kind == 'permission' else ValueError) as captured:
+            calibre._stage_usage(tmp_path, 1024, time.monotonic() + 10, live=True)
+        assert captured.value is failures[0]
+        assert transient.is_file() if kind == 'file' else transient.is_dir()
+    assert len(failures) == 1
+    assert original.read_bytes() == b'owned'
+
+
+@pytest.mark.parametrize('kind', ['bytes', 'entries', 'aliased-stage'])
+def test_running_child_staging_keeps_all_existing_inventory_budgets(tmp_path, monkeypatch, kind):
+    stage = tmp_path / 'private'
+    stage.mkdir()
+    (stage / 'owned').write_bytes(b'1234')
+    maximum = 3 if kind == 'bytes' else 100
+    if kind == 'entries':
+        from carr_library.conversion import office
+        monkeypatch.setattr(office, 'MAX_STAGE_ENTRIES', 1)
+        (stage / 'other').write_bytes(b'1')
+    elif kind == 'aliased-stage':
+        os.link(stage / 'owned', tmp_path / 'outside-alias')
+    with pytest.raises((ValueError, RuntimeError)):
+        calibre._stage_usage(stage, maximum, time.monotonic() + 10, live=True)
+    assert (stage / 'owned').read_bytes() == b'1234'
