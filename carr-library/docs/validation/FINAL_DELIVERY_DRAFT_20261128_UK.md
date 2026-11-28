@@ -85,7 +85,7 @@
 | [carr-canonical-native.yml](../../../.github/workflows/carr-canonical-native.yml) | 4 | Reading, media, workspaces, assistant; 13 явних native викликів | `PENDING` |
 | **Разом** | **27** | **12 workflow** | **`PENDING`** |
 
-Точні workflow blobs, очікувані jobs і залежні gates наведено в [аудиті готовності](../evidence/full-cohort-readiness-and-2410-coverage-20261128.json). Окремий main loopback має власний результат. Він не замінює `local_translation_acceptance.py`, де потрібно **328 source + 328 installed + 8 native**; у кожній тестовій population це 42 локальні та 286 збережених випадків.
+Точні workflow blobs, очікувані jobs і залежні gates наведено в [поточному аудиті готовності](../evidence/voice-host-full-cohort-readiness-20261128.json). Окремий main loopback має власний результат. Він не замінює `local_translation_acceptance.py`, де потрібно **328 source + 328 installed + 8 native**; у кожній тестовій population це 42 локальні та 286 збережених випадків.
 
 Source, installed і native мають різні області. Перекривні Counters, directory-plus-file selections та окремі запуски не додаються в загальне число унікальних тестів. Ідентичності, допустимі пропуски та їхні причини беруться з чинного gate, а не виводяться із зеленого статусу job.
 
