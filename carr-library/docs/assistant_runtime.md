@@ -152,6 +152,7 @@ flow; an actual local model and its planning quality require separate acceptance
 | OpenAI-compatible | Text chat and proposed plans | Explicit endpoint plus `/chat/completions`; text messages, selected model, bounded tokens, optional JSON-object response |
 | Local llama-server-compatible | Optional local plan proposal | Same chat protocol, explicit `127.0.0.1` or `::1` endpoint; no automatic server launch or model download |
 | ElevenLabs | Speech | Official `/v1/text-to-speech/{voice_id}`, selected model and text; MP3 response |
+| ElevenLabs | Explicitly approved transcription of one retained recording | Official `/v1/speech-to-text`, `scribe_v2`, reviewed file upload and bounded JSON response |
 | ElevenLabs | Instrumental music | Official `/v1/music`, explicit prompt/duration and instrumental flag; MP3 response |
 | ElevenLabs | Sound effect | Official `/v1/sound-generation`, selected prompt and duration; MP3 response |
 | Google Basic v2 | Plain-text translation and supported-language declarations | Official fixed endpoint, `nmt`, explicitly selected text, API key in the OS vault |
@@ -162,10 +163,16 @@ setup, source-bound book/range selection, transfer approval, restart, offline
 export and the shared CLI. Translation uses the same provider and durable-job
 boundaries; its local-model and linguistic-quality limits remain explicit there.
 
-Remote speech recognition, vendor polling, native voice-catalog discovery and
-dynamic vendor pricing are not implemented by this adapter set. These entries
-describe implemented request protocols, not successful live-account tests or
-a promise that an account, subscription, model or region supports each option.
+The [remote transcription workflow](REMOTE_TRANSCRIPTION.md) uses the existing
+Gateway, credential vault and usage ledger for one explicitly reviewed recording.
+It requires fresh transfer approval; restored consent stays inactive. Its local
+budget reservation is not a provider-enforced billing cap. It does not upload
+other library content or automatically retry an uncertain request.
+
+Vendor polling, native voice-catalog discovery and dynamic vendor pricing are
+not implemented by this adapter set. These entries describe implemented request
+protocols, not successful live-account tests or a promise that an account,
+subscription, model or region supports each option.
 
 Official protocol references inspected on 2026-11-26:
 

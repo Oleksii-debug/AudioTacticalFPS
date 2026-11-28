@@ -98,7 +98,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $helper = 'scripts/check_integrated_source_shard.ps1'
-          $expectedBlob = 'dba0ffd3d3d8e0c5b695cbf7273b391f889ea138'
+          $expectedBlob = '65600af7f3cdf51089abbd8c5e0330d9116a00e9'
           $info = Get-Item -LiteralPath $helper -Force -ErrorAction Stop
           if ($info.PSIsContainer -or ($info.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $info.Length -gt 131072) { throw 'The source shard helper is not an ordinary bounded file.' }
           $selectedBlob = (& git rev-parse 'HEAD:carr-library/scripts/check_integrated_source_shard.ps1').Trim()
@@ -194,7 +194,7 @@ jobs:
           $tree = (& git rev-parse 'HEAD^{tree}').Trim()
           if ($LASTEXITCODE -ne 0 -or $tree -cnotmatch '^[0-9a-f]{40}$') { throw 'The required source aggregate has no exact tree.' }
           $helper = 'scripts/check_integrated_source_shard.ps1'
-          $expectedBlob = 'dba0ffd3d3d8e0c5b695cbf7273b391f889ea138'
+          $expectedBlob = '65600af7f3cdf51089abbd8c5e0330d9116a00e9'
           $info = Get-Item -LiteralPath $helper -Force -ErrorAction Stop
           if ($info.PSIsContainer -or ($info.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $info.Length -gt 131072) { throw 'The source shard helper is not an ordinary bounded file.' }
           $selectedBlob = (& git rev-parse 'HEAD:carr-library/scripts/check_integrated_source_shard.ps1').Trim()
@@ -655,7 +655,7 @@ jobs:
             'tests/packaging/test_owner_candidate_archives.py' = 22
             'tests/conversion/test_selected_conversion.py' = 39
             'tests/conversion/test_calibre_admission.py' = 49
-            'tests/conversion/test_office_admission.py' = 24
+            'tests/conversion/test_office_admission.py' = 40
             'tests/ui/test_document_conversion.py' = 20
             'tests/extract/test_document_formats_xml.py' = 151
             'tests/transcription/test_native_profiles_fixture.py' = 2
@@ -3860,7 +3860,7 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or $tree -cnotmatch '^[0-9a-f]{40}$') { throw 'The required workflow aggregate has no exact tree.' }
           $languagePath = '.github/workflows/carr-language-evidence.yml'
           $languageBlob = (& git rev-parse ('HEAD:' + $languagePath)).Trim()
-          if ($LASTEXITCODE -ne 0 -or $languageBlob -cne '29bf8a261151818ed9b45695ef5cf356f8fc552d') { throw 'The required language evidence workflow differs from its reviewed source.' }
+          if ($LASTEXITCODE -ne 0 -or $languageBlob -cne 'a3f947d3added4bea2a69f8651633bfa99153e72') { throw 'The required language evidence workflow differs from its reviewed source.' }
           $configuredPath = '.github/workflows/carr-configured-update-native.yml'
           $configuredBlob = (& git rev-parse ('HEAD:' + $configuredPath)).Trim()
           if ($LASTEXITCODE -ne 0 -or $configuredBlob -cne '14517f2e4018942a2a0a4c56ce6c59f38de861a4') { throw 'The required configured native workflow differs from its reviewed source.' }

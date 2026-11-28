@@ -1,0 +1,283 @@
+{
+  "schema": "carr-office-live-staging-metadata-component/1",
+  "created_utc": "2026-11-28 11:10:05 UTC",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "head": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+    "tree": "7650b652dcc56c27d400fcee8e9edc935e5a13e6",
+    "source_preimages_unchanged_from_H": true
+  },
+  "actual_failure": {
+    "receipt": "2337f7195066933e4fbdbf3a3de6e0b5dc7cde75",
+    "head": "becba92dbb68df16654112847d29ec7af0c905d0",
+    "run": 46135458119,
+    "job": 140949657964,
+    "phase": "formats-installed",
+    "format": ".doc",
+    "input": "synthetic native LibreOffice export; reading-1",
+    "status": "FAIL",
+    "portable_source": 358,
+    "portable_installed": 358,
+    "other_native_phases_passed": 5,
+    "all_owned_jobs_closed": "PASS",
+    "owned_jobs": 11,
+    "attribution": "WinError5 came from the installed selected conversion worker on a private LibreOffice temporary path. The worker prints only type/message, so this record does not establish the exact inner metadata call or claim this candidate resolves that actual failure."
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/conversion/office.py",
+      "preimage": "fab629a5d4d14fe847fcc6ff0ebbda0041c0ada2",
+      "blob": "a03ba65966cc1a05a70bce1a957c51026b92ceee",
+      "sha256": "d9900e434d9be0a59bacda722da9c81c6ca0a17316bf08b906c279ceb353aa41",
+      "bytes": 23938,
+      "readback": true
+    },
+    {
+      "path": "carr-library/tests/conversion/test_office_admission.py",
+      "preimage": "62266cf4ef3fd2acd22b3f5fa8984dcf3a6e8fa0",
+      "blob": "8dae7cb3c4e1158c12970c3b22986d0f4d6f82c0",
+      "sha256": "f961709f620b3f1c5bd1406a6f3a00013147017c97fea75ee3177611e4d8aa2c",
+      "bytes": 28174,
+      "readback": true
+    }
+  ],
+  "source_changes": [
+    "Only live Windows LibreOffice staging/output metadata uses an access0, share7, OPEN_EXISTING, OPEN_REPARSE_POINT handle. The existing default/POSIX regular_file route remains.",
+    "Current os.fstat on the owned metadata descriptor supplies actual type, size, link count and file attributes. No cached enumeration size, fabricated link count or newer FileStatBasic ABI is used.",
+    "Portable basename, fresh local ancestors and before/after parent identity are required; regular type, one link and no reparse attributes remain required.",
+    "Native handle ownership transfers once to a CRT descriptor with O_NOINHERIT. Both adoption failures and later failures close their exact owner immediately; no fallback or retry.",
+    "Existing staging count/depth/byte/deadline/root guards remain. Output lookup catches only absence. After actual child wait, the ordinary fresh staging audit runs before successful output is returned.",
+    "All original native arguments, environment scrubbing, profile/filters, Job/group ownership, broker/cancellation boundaries and final intermediate parsing/publication remain."
+  ],
+  "source_forward_inverse_operations": [
+    {
+      "before": "from pathlib import Path\n",
+      "after": "from pathlib import Path, PureWindowsPath\n"
+    },
+    {
+      "before": "def _stage_usage(stage, maximum, deadline):\n    \"\"\"Bound profile, intermediates and transient files without following links.\"\"\"\n",
+      "after": "def _stage_file(path, *, live=False):\n    \"\"\"Inspect owned staging without opening a live Windows writer for data.\"\"\"\n    if not live or os.name != 'nt':\n        return regular_file(path)\n    import ctypes\n    from ctypes import wintypes\n    import msvcrt\n\n    raw = os.fspath(path)\n    if not isinstance(raw, str) or not raw or '\\x00' in raw or raw.startswith(('\\\\\\\\', '//')):\n        raise ValueError('Choose a local file; network paths are not permitted.')\n    result = Path(raw).absolute()\n    name = result.name\n    if (not name or name.rstrip(' .') != name or PureWindowsPath(name).is_reserved()\n            or any(c in '<>:\"/\\\\|?*' or ord(c) < 32 for c in name)):\n        raise ValueError('Choose a portable local filename without reserved characters.')\n    parent = checked_directory(result.parent)\n    before = parent.stat()\n    text = str(result)\n    if not text.startswith('\\\\\\\\?\\\\'):\n        text = '\\\\\\\\?\\\\' + text\n\n    kernel = ctypes.WinDLL('kernel32', use_last_error=True)\n    create = kernel.CreateFileW\n    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,\n                       ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)\n    create.restype = wintypes.HANDLE\n    close = kernel.CloseHandle\n    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL\n    # Metadata only; SHARE_READ | WRITE | DELETE; OPEN_EXISTING;\n    # OPEN_REPARSE_POINT. No data read/write, deletion or inherited handle.\n    handle = create(text, 0, 0x7, None, 3, 0x00200000, None)\n    if handle == ctypes.c_void_p(-1).value:\n        error = ctypes.WinError(ctypes.get_last_error())\n        error.filename = raw\n        raise error\n    descriptor = None\n    try:\n        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)\n        handle = None  # The CRT descriptor owns this exact native handle.\n        info = os.fstat(descriptor)\n    finally:\n        if descriptor is not None:\n            os.close(descriptor)\n        elif handle is not None and not close(handle):\n            raise ctypes.WinError(ctypes.get_last_error())\n    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1\n            or getattr(info, 'st_file_attributes', 0) & 0x400):\n        raise ValueError('The file must be regular and must not have links or reparse points.')\n    after = checked_directory(result.parent).stat()\n    if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):\n        raise ConversionError('Private LibreOffice staging parent was replaced.')\n    return info\n\n\ndef _stage_usage(stage, maximum, deadline, *, live=False):\n    \"\"\"Bound profile, intermediates and transient files without following links.\"\"\"\n"
+    },
+    {
+      "before": "                            info = regular_file(entry.path)\n",
+      "after": "                            info = _stage_file(entry.path, live=live)\n"
+    },
+    {
+      "before": "                if output is not None and os.path.lexists(output) and regular_file(output).st_size > output_limit:\n                    raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')\n                _stage_usage(stage, stage_limit, deadline)\n",
+      "after": "                if output is not None:\n                    try:\n                        info = _stage_file(output, live=True)\n                    except FileNotFoundError:\n                        pass\n                    else:\n                        if info.st_size > output_limit:\n                            raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')\n                _stage_usage(stage, stage_limit, deadline, live=True)\n"
+    },
+    {
+      "before": "            if process.returncode:\n",
+      "after": "            process.wait()\n            # The native writer has exited: retain the ordinary fresh path audit.\n            _stage_usage(stage, stage_limit, deadline)\n            if process.returncode:\n"
+    },
+    {
+      "before": "        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)\n",
+      "after": "        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY | os.O_NOINHERIT)\n"
+    }
+  ],
+  "source_inverse_result": "Exact reconstruction of fab629a5d4d14fe847fcc6ff0ebbda0041c0ada2",
+  "test_append": {
+    "preimage_bytes": 13266,
+    "old_cases": 24,
+    "old_functions": 9,
+    "prefix_exact": true,
+    "added_cases": 16,
+    "added_functions": 6,
+    "whole_cases": 40,
+    "whole_functions": 15,
+    "added_source": "\n\n# These controls exercise actual filesystem metadata. They do not qualify a\n# LibreOffice version, source format or rendered reading-copy fidelity.\nfrom contextlib import contextmanager\n\n\n@contextmanager\ndef _held_stage_writer(path, *, delete_on_close=False):\n    if os.name == 'nt':\n        import ctypes\n        from ctypes import wintypes\n        import msvcrt\n        kernel = ctypes.WinDLL('kernel32', use_last_error=True)\n        create = kernel.CreateFileW\n        create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,\n                           ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)\n        create.restype = wintypes.HANDLE\n        close = kernel.CloseHandle\n        close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL\n        # The ordinary owner is exclusive; the delete-on-close owner uses\n        # LibreOffice's read/write sharing without delete sharing.\n        # Native handles and adopted CRT descriptors are non-inheritable.\n        flags = 0x100 | (0x04000000 if delete_on_close else 0)\n        sharing = 0x3 if delete_on_close else 0\n        handle = create(str(path), 0xC0000000, sharing, None, 2, flags, None)\n        if handle == ctypes.c_void_p(-1).value:\n            raise ctypes.WinError(ctypes.get_last_error())\n        descriptor = None\n        try:\n            descriptor = msvcrt.open_osfhandle(handle, os.O_RDWR | os.O_BINARY | os.O_NOINHERIT)\n            handle = None\n            stream = os.fdopen(descriptor, 'w+b', buffering=0)\n            descriptor = None\n        finally:\n            if descriptor is not None:\n                os.close(descriptor)\n            elif handle is not None and not close(handle):\n                raise ctypes.WinError(ctypes.get_last_error())\n    else:\n        stream = path.open('w+b', buffering=0)\n    try:\n        yield stream\n    finally:\n        stream.close()\n        if delete_on_close and os.name != 'nt':\n            path.unlink()\n\n\n@pytest.mark.parametrize('delete_on_close', [False, True])\ndef test_live_office_staging_observes_actual_held_files_without_cached_size(\n        tmp_path, delete_on_close):\n    stage = tmp_path / 'owned'\n    stage.mkdir()\n    target = stage / 'lu-live-\\u03a9.tmp'\n    with _held_stage_writer(target, delete_on_close=delete_on_close) as writer:\n        writer.write(b'abc')\n        os.fsync(writer.fileno())\n        if os.name == 'nt' and not delete_on_close:\n            with pytest.raises(PermissionError):\n                with target.open('rb'):\n                    pytest.fail('The actual exclusive writer admitted a new data-read handle.')\n        first = office._stage_file(target, live=True)\n        assert first.st_nlink == 1 and first.st_size == 3\n        office._stage_usage(stage, 3, time.monotonic() + 5, live=True)\n        writer.seek(0, os.SEEK_END)\n        writer.write(b'defgh')\n        os.fsync(writer.fileno())\n        grown = office._stage_file(target, live=True)\n        assert grown.st_nlink == 1 and grown.st_size == 8\n        assert (grown.st_dev, grown.st_ino) == (first.st_dev, first.st_ino)\n        with pytest.raises(ConversionError, match='byte budget'):\n            office._stage_usage(stage, 7, time.monotonic() + 5, live=True)\n    assert target.exists() is (not delete_on_close)\n    if not delete_on_close:\n        assert target.read_bytes() == b'abcdefgh'\n    office._stage_usage(stage, 8, time.monotonic() + 5)\n\n\n@pytest.mark.parametrize('kind', ['hardlink', 'directory', 'linked-parent'])\ndef test_live_office_staging_keeps_actual_alias_type_and_parent_refusals(\n        tmp_path, kind):\n    stage, outside = tmp_path / 'owned', tmp_path / 'outside'\n    stage.mkdir()\n    outside.mkdir()\n    original = outside / 'original'\n    original.write_bytes(b'Outside bytes remain unchanged.')\n    target = stage / 'candidate'\n    if kind == 'hardlink':\n        os.link(original, target)\n    elif kind == 'directory':\n        target.mkdir()\n    else:\n        if os.name == 'nt':\n            import subprocess\n            command = Path(os.environ['SYSTEMROOT']) / 'System32/cmd.exe'\n            subprocess.run([str(command), '/d', '/c', 'mklink', '/J',\n                            str(target), str(outside)], check=True,\n                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10)\n        else:\n            target.symlink_to(outside, target_is_directory=True)\n        target = target / original.name\n    with pytest.raises((ValueError, OSError)):\n        office._stage_file(target, live=True)\n    if kind != 'directory':\n        with pytest.raises((ValueError, OSError)):\n            office._stage_usage(stage, 1024, time.monotonic() + 5, live=True)\n    assert original.read_bytes() == b'Outside bytes remain unchanged.'\n\n\n@pytest.mark.parametrize('boundary', ['adoption', 'metadata'])\ndef test_live_office_metadata_errors_propagate_once_and_close_owned_handles(\n        tmp_path, monkeypatch, boundary):\n    target = tmp_path / 'observed'\n    target.write_bytes(b'Unchanged source.')\n    original_error = PermissionError('actual metadata boundary refuses this observation')\n    calls = []\n    if os.name == 'nt':\n        import ctypes\n        import msvcrt\n        real_adopt, real_fstat = msvcrt.open_osfhandle, os.fstat\n        handles, descriptors = [], []\n        def adopt(handle, flags):\n            handles.append(handle)\n            if boundary == 'adoption':\n                calls.append(boundary)\n                raise original_error\n            descriptor = real_adopt(handle, flags)\n            descriptors.append(descriptor)\n            return descriptor\n        def inspect(descriptor):\n            if descriptor in descriptors:\n                calls.append(boundary)\n                assert os.get_inheritable(descriptor) is False\n                real_fstat(descriptor)  # The real metadata handle is open here.\n                raise original_error\n            return real_fstat(descriptor)\n        monkeypatch.setattr(msvcrt, 'open_osfhandle', adopt)\n        monkeypatch.setattr(os, 'fstat', inspect)\n    else:\n        real_lstat = Path.lstat\n        def inspect(path, *args, **kwargs):\n            if path == target:\n                calls.append(boundary)\n                real_lstat(path, *args, **kwargs)\n                raise original_error\n            return real_lstat(path, *args, **kwargs)\n        monkeypatch.setattr(Path, 'lstat', inspect)\n    with pytest.raises(PermissionError) as caught:\n        office._stage_file(target, live=True)\n    assert caught.value is original_error and calls == [boundary]\n    if os.name == 'nt':\n        query = ctypes.WinDLL('kernel32', use_last_error=True).GetHandleInformation\n        query.argtypes = (ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))\n        query.restype = ctypes.c_int32\n        assert len(handles) == 1\n        flags = ctypes.c_uint32()\n        ctypes.set_last_error(0)\n        assert not query(handles[0], ctypes.byref(flags))\n        assert ctypes.get_last_error() == 6  # ERROR_INVALID_HANDLE: actual owner closed.\n    monkeypatch.undo()\n    assert target.read_bytes() == b'Unchanged source.'\n\n\ndef test_live_office_staging_rechecks_actual_root_and_parent_identity(tmp_path, monkeypatch):\n    stage, displaced = tmp_path / 'owned', tmp_path / 'retired'\n    stage.mkdir()\n    target = stage / 'source'\n    target.write_bytes(b'Original staged source.')\n    initial = stage.stat()\n    original = office._stage_file\n    changed, denied = [], []\n    def observe(path, **kwargs):\n        info = original(path, **kwargs)\n        if Path(path) == target and not changed:\n            try:\n                stage.rename(displaced)\n            except PermissionError as error:\n                # An actual Windows enumeration can prevent directory rename.\n                # This is native prevention, not a simulated successful swap.\n                if os.name != 'nt' or getattr(error, 'winerror', None) != 5:\n                    raise\n                denied.append(error)\n                raise\n            stage.mkdir()\n            target.write_bytes(b'Original staged source.')\n            changed.append(True)\n        return info\n    monkeypatch.setattr(office, '_stage_file', observe)\n    with pytest.raises((ConversionError, PermissionError)) as caught:\n        office._stage_usage(stage, 1024, time.monotonic() + 5, live=True)\n    if denied:\n        assert len(denied) == 1 and caught.value is denied[0]\n        assert os.name == 'nt' and caught.value.winerror == 5\n        assert not changed and not displaced.exists()\n        current = stage.stat()\n        assert (current.st_dev, current.st_ino) == (initial.st_dev, initial.st_ino)\n        assert target.read_bytes() == b'Original staged source.'\n    else:\n        assert isinstance(caught.value, ConversionError)\n        assert 'staging was replaced' in str(caught.value) and changed == [True]\n        assert (displaced / 'source').read_bytes() == target.read_bytes() == b'Original staged source.'\n    monkeypatch.undo()\n    if os.name == 'nt':\n        import ctypes\n        import msvcrt\n        parent, old_parent = tmp_path / 'parent', tmp_path / 'old-parent'\n        parent.mkdir()\n        selected = parent / 'source'\n        selected.write_bytes(b'Fresh parent identity.')\n        initial = parent.stat()\n        real_fstat = os.fstat\n        changed, denied, handles = [], [], []\n        def replace_parent(descriptor):\n            info = real_fstat(descriptor)\n            if not handles:\n                handles.append(msvcrt.get_osfhandle(descriptor))\n                try:\n                    parent.rename(old_parent)\n                except PermissionError as error:\n                    if getattr(error, 'winerror', None) != 5:\n                        raise\n                    denied.append(error)\n                    raise\n                parent.mkdir()\n                selected.write_bytes(b'Fresh parent identity.')\n                changed.append(True)\n            return info\n        monkeypatch.setattr(os, 'fstat', replace_parent)\n        with pytest.raises((ConversionError, PermissionError)) as caught:\n            office._stage_file(selected, live=True)\n        if denied:\n            assert len(denied) == 1 and caught.value is denied[0] and caught.value.winerror == 5\n            assert not changed and not old_parent.exists()\n            current = parent.stat()\n            assert (current.st_dev, current.st_ino) == (initial.st_dev, initial.st_ino)\n            assert selected.read_bytes() == b'Fresh parent identity.'\n        else:\n            assert isinstance(caught.value, ConversionError)\n            assert 'parent was replaced' in str(caught.value) and changed == [True]\n            assert selected.read_bytes() == (old_parent / 'source').read_bytes() == b'Fresh parent identity.'\n        query = ctypes.WinDLL('kernel32', use_last_error=True).GetHandleInformation\n        query.argtypes = (ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))\n        query.restype = ctypes.c_int32\n        assert len(handles) == 1\n        flags = ctypes.c_uint32()\n        ctypes.set_last_error(0)\n        assert not query(handles[0], ctypes.byref(flags))\n        assert ctypes.get_last_error() == 6\n\n\n@pytest.mark.parametrize('kind', ['entries', 'depth', 'bytes', 'deadline'])\ndef test_live_office_staging_keeps_existing_finite_budgets(tmp_path, monkeypatch, kind):\n    stage = tmp_path / 'owned'\n    stage.mkdir()\n    (stage / 'source').write_bytes(b'1234')\n    maximum, deadline = 4, time.monotonic() + 5\n    if kind == 'entries':\n        monkeypatch.setattr(office, 'MAX_STAGE_ENTRIES', 0)\n    elif kind == 'depth':\n        nested = stage\n        for _ in range(17):\n            nested = nested / 'd'\n            nested.mkdir()\n    elif kind == 'bytes':\n        maximum = 3\n    else:\n        deadline = time.monotonic() - 1\n    with pytest.raises((ConversionError, TimeoutError)):\n        office._stage_usage(stage, maximum, deadline, live=True)\n    assert (stage / 'source').read_bytes() == b'1234'\n\n\n@pytest.mark.parametrize('outcome', ['complete', 'alias', 'growth', 'lookup'])\ndef test_office_run_retains_strict_audit_after_actual_native_child_exit(\n        tmp_path, monkeypatch, outcome):\n    import sys\n    stage = tmp_path / 'owned'\n    stage.mkdir()\n    payload, release = stage / 'payload', stage / 'release'\n    payload.write_bytes(b'abc')\n    original_popen, original_usage, original_lstat = office.subprocess.Popen, office._stage_usage, Path.lstat\n    children, streams, strict, changed = [], [], [], []\n    error = PermissionError('strict final metadata refusal')\n    code = (\n        \"from pathlib import Path; import sys,time\\n\"\n        \"release=Path(sys.argv[1]); deadline=time.monotonic()+5\\n\"\n        \"while not release.exists():\\n\"\n        \" if time.monotonic()>=deadline: raise RuntimeError('Parent did not finish live audit')\\n\"\n        \" time.sleep(.005)\\n\"\n        \"sys.stdout.buffer.write(b'closed')\\n\"\n    )\n    def spawn(*args, **kwargs):\n        child = original_popen(*args, **kwargs)\n        children.append(child)\n        streams.extend(kwargs[name] for name in ('stdin', 'stdout', 'stderr'))\n        return child\n    def lstat(path, *args, **kwargs):\n        if outcome == 'lookup' and changed and path == payload:\n            raise error\n        return original_lstat(path, *args, **kwargs)\n    def usage(root, maximum, deadline, *, live=False):\n        if not live:\n            strict.append(bool(children) and children[0].poll() is not None)\n        result = original_usage(root, maximum, deadline, live=live)\n        if live and not changed:\n            release.write_bytes(b'release')\n            assert children[0].wait(timeout=5) == 0\n            if outcome == 'alias':\n                os.link(payload, stage / 'alias')\n            elif outcome == 'growth':\n                payload.write_bytes(b'x' * 101)\n            changed.append(True)\n        return result\n    monkeypatch.setattr(office.subprocess, 'Popen', spawn)\n    monkeypatch.setattr(office, '_stage_usage', usage)\n    monkeypatch.setattr(Path, 'lstat', lstat)\n    try:\n        args = [sys.executable, '-I', '-B', '-X', 'utf8', '-c', code, str(release)]\n        if outcome == 'complete':\n            raw, warnings = office._run(args, stage, time.monotonic() + 10, stage_limit=100)\n            assert raw == b'closed' and warnings is False\n        else:\n            with pytest.raises((ValueError, ConversionError, PermissionError)) as caught:\n                office._run(args, stage, time.monotonic() + 10, stage_limit=100)\n            if outcome == 'lookup':\n                assert caught.value is error\n        assert strict == [False, True] and changed == [True]\n        assert len(children) == 1 and children[0].poll() == 0\n        assert len(streams) == 3 and all(stream.closed for stream in streams)\n    finally:\n        for child in children:\n            if child.poll() is None:\n                child.kill()\n            child.wait()\n"
+  },
+  "static_audit": {
+    "old_test_function_order_preserved": true,
+    "office_records_entire_body_unchanged": true,
+    "source_and_test_full_readbacks": true,
+    "local_parser_or_pytest": "NOT_RUN"
+  },
+  "contract_inventory": {
+    "path": "tests/conversion/test_office_admission.py",
+    "old_count": 24,
+    "count": 40,
+    "old_functions": 9,
+    "functions": [
+      "test_selected_inventory_checks_fixed_installed_filter_without_executing",
+      "test_snapshot_rechecks_earlier_component_after_last_hash",
+      "test_worker_admission_refuses_changed_or_incomplete_inventory",
+      "test_fixed_adapter_rejects_false_format_before_runtime_admission",
+      "test_expired_deadline_never_spawns_a_native_process",
+      "test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration",
+      "test_staging_budget_and_lookup_failures_cannot_report_complete",
+      "test_profile_is_per_operation_and_disables_active_content_and_external_updates",
+      "test_fixed_xls_route_alone_selects_inactive_page_omission_with_real_intermediate_parser",
+      "test_live_office_staging_observes_actual_held_files_without_cached_size",
+      "test_live_office_staging_keeps_actual_alias_type_and_parent_refusals",
+      "test_live_office_metadata_errors_propagate_once_and_close_owned_handles",
+      "test_live_office_staging_rechecks_actual_root_and_parent_identity",
+      "test_live_office_staging_keeps_existing_finite_budgets",
+      "test_office_run_retains_strict_audit_after_actual_native_child_exit"
+    ],
+    "added_cases": [
+      {
+        "name": "test_live_office_staging_observes_actual_held_files_without_cached_size",
+        "count": 2
+      },
+      {
+        "name": "test_live_office_staging_keeps_actual_alias_type_and_parent_refusals",
+        "count": 3
+      },
+      {
+        "name": "test_live_office_metadata_errors_propagate_once_and_close_owned_handles",
+        "count": 2
+      },
+      {
+        "name": "test_live_office_staging_rechecks_actual_root_and_parent_identity",
+        "count": 1
+      },
+      {
+        "name": "test_live_office_staging_keeps_existing_finite_budgets",
+        "count": 4
+      },
+      {
+        "name": "test_office_run_retains_strict_audit_after_actual_native_child_exit",
+        "count": 4
+      }
+    ],
+    "companion_changes": [],
+    "origin_changes": [],
+    "focused_total": {
+      "old": 358,
+      "new": 374,
+      "whole_modules": 8
+    },
+    "direct_pin_targets": [
+      {
+        "path": "carr-library/scripts/ci_selected_conversion_contracts.py",
+        "role": "office",
+        "old_sha": "fab629a5d4d14fe847fcc6ff0ebbda0041c0ada2",
+        "occurrences": 1
+      },
+      {
+        "path": "carr-library/scripts/ci_selected_conversion_contracts.py",
+        "role": "test",
+        "old_sha": "62266cf4ef3fd2acd22b3f5fa8984dcf3a6e8fa0",
+        "occurrences": 1
+      }
+    ],
+    "helper_callers": [
+      {
+        "path": ".github/workflows/carr-next15-conversion.yml",
+        "helper_sha": "31eaef849aa2836ffd44d7a75090eb5245f1918c",
+        "occurrences": 2
+      }
+    ],
+    "shared_case_data": {
+      "path": "carr-library/scripts/ci_v3_feature_case_contracts.json",
+      "preimage": "b8f6c288b53cb14a6a5339d28d7e50843f15a438",
+      "old_count": 24,
+      "count": 40,
+      "old_functions": [
+        "test_selected_inventory_checks_fixed_installed_filter_without_executing",
+        "test_snapshot_rechecks_earlier_component_after_last_hash",
+        "test_worker_admission_refuses_changed_or_incomplete_inventory",
+        "test_fixed_adapter_rejects_false_format_before_runtime_admission",
+        "test_expired_deadline_never_spawns_a_native_process",
+        "test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration",
+        "test_staging_budget_and_lookup_failures_cannot_report_complete",
+        "test_profile_is_per_operation_and_disables_active_content_and_external_updates",
+        "test_fixed_xls_route_alone_selects_inactive_page_omission_with_real_intermediate_parser"
+      ],
+      "functions": [
+        "test_selected_inventory_checks_fixed_installed_filter_without_executing",
+        "test_snapshot_rechecks_earlier_component_after_last_hash",
+        "test_worker_admission_refuses_changed_or_incomplete_inventory",
+        "test_fixed_adapter_rejects_false_format_before_runtime_admission",
+        "test_expired_deadline_never_spawns_a_native_process",
+        "test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration",
+        "test_staging_budget_and_lookup_failures_cannot_report_complete",
+        "test_profile_is_per_operation_and_disables_active_content_and_external_updates",
+        "test_fixed_xls_route_alone_selects_inactive_page_omission_with_real_intermediate_parser",
+        "test_live_office_staging_observes_actual_held_files_without_cached_size",
+        "test_live_office_staging_keeps_actual_alias_type_and_parent_refusals",
+        "test_live_office_metadata_errors_propagate_once_and_close_owned_handles",
+        "test_live_office_staging_rechecks_actual_root_and_parent_identity",
+        "test_live_office_staging_keeps_existing_finite_budgets",
+        "test_office_run_retains_strict_audit_after_actual_native_child_exit"
+      ]
+    }
+  },
+  "core_review": {
+    "owner": "/root",
+    "status": "ACCEPTED_STATIC_NOT_RUN",
+    "peer": "33ab38e0595188195a7530837921692fb730d2bb",
+    "source_blob": "a03ba65966cc1a05a70bce1a957c51026b92ceee",
+    "preimage": "fab629a5d4d14fe847fcc6ff0ebbda0041c0ada2",
+    "scope": "Independent current worker audit, metadata-only native/CRT ownership, fresh alias/type/reparse/parent/root and exact deadline/limit preservation; no execution or exact inner-call attribution."
+  },
+  "fixture_reviews": [
+    {
+      "peer": "302b7f43593ca981d95fcfe6cc3dc6e93de3278f",
+      "status": "ACCEPTED_STATIC_NOT_RUN",
+      "scope": "Full16-case regression/API and actual rename-denial boundary on970fde."
+    },
+    {
+      "peer": "a677820f67ebc2ef0d4231b7dbde7f64dc7cd604",
+      "status": "ACCEPTED_STATIC_NOT_RUN",
+      "scope": "Final8dae/a03 exclusive-writer and O_NOINHERIT successor; counts40/15 unchanged."
+    }
+  ],
+  "primary_source_basis": [
+    {
+      "url": "https://api.github.com/repos/python/cpython/contents/Modules/posixmodule.c?ref=v3.11.9",
+      "sha256": "7a22f2f32f341fe14f7625318b9c40b47d54a7275d3ef2a5b7fd58cd71d218c7",
+      "bytes": 428822,
+      "fact": "win32_xstat_impl first uses FILE_READ_ATTRIBUTES with share0; its directory fallback does not supply a real link count. DirEntry non-following Windows stat uses enumeration metadata."
+    },
+    {
+      "url": "https://api.github.com/repos/python/cpython/contents/Python/fileutils.c?ref=v3.11.9",
+      "sha256": "55dc664936e1eecfce4a1acb990659f529ae87777558754c717b105f4b97c47f",
+      "bytes": 74370,
+      "fact": "Windows fstat uses GetFileType and the classic GetFileInformationByHandle, copying actual nNumberOfLinks, size, attributes and identity."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew",
+      "fact": "The documented metadata access0 and compatible share flags support this candidate. They do not establish that the observed LibreOffice path will open."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/open-osfhandle?view=msvc-170",
+      "fact": "The CRT descriptor takes ownership of the Win32 handle; closing the descriptor closes that underlying handle."
+    },
+    {
+      "url": "https://api.github.com/repos/LibreOffice/core/contents/tools/source/stream/strmwnt.cxx?ref=861effc5289d539f15c4c18d1ba8579ffd78728b",
+      "sha256": "32d4dd90d47ecd3fb72c628d63ce5e24cf1fc94797bd10c943218386aca0d8aa",
+      "bytes": 12429,
+      "native_reported_commit": "861effc5289d539f15c4c18d1ba8579ffd78728b",
+      "fact": "The exact version26.8.3.1 source includes the temporary delete-on-close and read/write-sharing code used as the native fixture's concrete pattern; it does not identify the failing runtime object's handle flags."
+    },
+    {
+      "url": "https://api.github.com/repos/LibreOffice/core/contents/unotools/source/ucbhelper/tempfile.cxx?ref=861effc5289d539f15c4c18d1ba8579ffd78728b",
+      "sha256": "c3c1b08f88f3729920d0976ade444519e743c1c275eb47c6dc2b3a1411a86e9a",
+      "bytes": 20198,
+      "native_reported_commit": "861effc5289d539f15c4c18d1ba8579ffd78728b",
+      "fact": "The exact version26.8.3.1 source includes the temporary delete-on-close and read/write-sharing code used as the native fixture's concrete pattern; it does not identify the failing runtime object's handle flags."
+    }
+  ],
+  "unchanged_boundaries": {
+    "no_new_whole_selector": true,
+    "no_new_companion": true,
+    "no_new_imported_product_origin": true,
+    "no_product_timeout_change": true,
+    "no_retry_or_permission_swallow": true,
+    "no_gate_file_in_this_component": true,
+    "gate_pin_count_composition": "Owned separately by root; inventory lists exact affected source/test/count/function and dependent helper paths."
+  },
+  "qualification": {
+    "source_candidate": "STATIC_NOT_RUN",
+    "whole40_source_and_installed": "NOT_RUN",
+    "actual_selected_14_formats_each_mode": "REQUIRED_NOT_RUN_FOR_CANDIDATE",
+    "all_original_old34_and_gui30_modes": "REQUIRED_UNCHANGED",
+    "physical_device": "NOT_RUN",
+    "model_or_acoustic": "NOT_RUN",
+    "manual_NVDA": "NOT_RUN",
+    "no_ref_action": true
+  }
+}

@@ -64,7 +64,7 @@ PINS = {
     "src/carr_library/runtime_settings.py": "00df790d393f9d54f87d0dcf891e6506916437a1",
     "src/carr_library/speech/__init__.py": "f3a90829d0e3780e4fd88512f200e64a947c83a8",
     "src/carr_library/ui/command_registry.py": "2fe71b6b3b7c46cef384d6fddb56997b30564e08",
-    "tests/language_qualification/test_catalog.py": "eeee7e7b0bb1fad0aa7f9baa2209a3fddb9b1642",
+    "tests/language_qualification/test_catalog.py": "2ac9aa852516a1e086d2d8a199780a9a513a86c5",
     "tests/language_qualification/test_ui.py": "2e263b45440ed8ada0e443998885f69c48f3820c",
     "tests/language_qualification/test_evidence.py": "6c5d52a8102d40842f23838a1eb65630626a2a9d",
     "tests/language_qualification/test_evidence_backup.py": "a40f8b1964fa0a2ccc66e06e46134701484adb38",

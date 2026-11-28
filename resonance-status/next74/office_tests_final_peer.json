@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "component": "Office metadata explicit non-inheritance and exclusive-writer test successor",
+  "reviewer": "locate_project",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "prior_peer": "302b7f43593ca981d95fcfe6cc3dc6e93de3278f",
+  "source": {
+    "path": "carr-library/src/carr_library/conversion/office.py",
+    "before": "3fa2404d56f54442f63d9fd79096acb991dc3dbb",
+    "after": "a03ba65966cc1a05a70bce1a957c51026b92ceee",
+    "inverse_exact": true,
+    "hunks": [
+      {
+        "old_line": 286,
+        "new_line": 286,
+        "removed": [
+          "        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY)"
+        ],
+        "added": [
+          "        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY | os.O_NOINHERIT)"
+        ]
+      }
+    ]
+  },
+  "test": {
+    "path": "carr-library/tests/conversion/test_office_admission.py",
+    "before": "970fde3d767ba763dd9488db2cf536ab31f561da",
+    "after": "8dae7cb3c4e1158c12970c3b22986d0f4d6f82c0",
+    "inverse_exact": true,
+    "hunks": [
+      {
+        "old_line": 267,
+        "new_line": 267,
+        "removed": [
+          "        # Real read/write owner, sharing read/write but not deletion, as with",
+          "        # LibreOffice's temporary SvFileStream. No inherited handle."
+        ],
+        "added": [
+          "        # The ordinary owner is exclusive; the delete-on-close owner uses",
+          "        # LibreOffice's read/write sharing without delete sharing.",
+          "        # Native handles and adopted CRT descriptors are non-inheritable."
+        ]
+      },
+      {
+        "old_line": 270,
+        "new_line": 271,
+        "removed": [
+          "        handle = create(str(path), 0xC0000000, 0x3, None, 2, flags, None)"
+        ],
+        "added": [
+          "        sharing = 0x3 if delete_on_close else 0",
+          "        handle = create(str(path), 0xC0000000, sharing, None, 2, flags, None)"
+        ]
+      },
+      {
+        "old_line": 275,
+        "new_line": 277,
+        "removed": [
+          "            descriptor = msvcrt.open_osfhandle(handle, os.O_RDWR | os.O_BINARY)"
+        ],
+        "added": [
+          "            descriptor = msvcrt.open_osfhandle(handle, os.O_RDWR | os.O_BINARY | os.O_NOINHERIT)"
+        ]
+      },
+      {
+        "old_line": 303,
+        "new_line": 305,
+        "removed": [],
+        "added": [
+          "        if os.name == 'nt' and not delete_on_close:",
+          "            with pytest.raises(PermissionError):",
+          "                with target.open('rb'):",
+          "                    pytest.fail('The actual exclusive writer admitted a new data-read handle.')"
+        ]
+      },
+      {
+        "old_line": 374,
+        "new_line": 380,
+        "removed": [],
+        "added": [
+          "                assert os.get_inheritable(descriptor) is False"
+        ]
+      }
+    ],
+    "old24_prefix_exact": true,
+    "cases": 40,
+    "functions": 15,
+    "names_unchanged": true
+  },
+  "findings": [
+    "Production uses O_NOINHERIT at the same metadata-handle CRT adoption; no new native access, ownership transfer or error path.",
+    "Native fixture adoption uses the same explicit descriptor flag; the existing fstat failure control additionally asserts actual os.get_inheritable(descriptor) is False while the owned descriptor is open.",
+    "Ordinary Windows writer now opens with share mode0; a real Path.open('rb') must raise PermissionError before fresh production metadata is exercised. DELETE_ON_CLOSE writer remains share3.",
+    "Exact five test hunks plus one source line independently reverse to the reviewed predecessors. Root/parent real rename-denial identity and strict-success branches remain byte-identical.",
+    "No test functions, parametrizations, old24 bytes, budgets, skips, strict child/final audit or physical-format claims changed."
+  ],
+  "api_references": [
+    "https://docs.python.org/3.11/library/msvcrt.html#msvcrt.open_osfhandle",
+    "https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/open-osfhandle?view=msvc-170",
+    "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew"
+  ],
+  "scope": "Narrow regression/API successor; broad source acceptance remains root. No Python parser, Windows execution or LibreOffice fidelity claim.",
+  "changes_by_reviewer": "None"
+}

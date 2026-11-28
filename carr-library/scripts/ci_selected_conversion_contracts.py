@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SUITES = {
     "tests/conversion/test_selected_conversion.py": 39,
     "tests/conversion/test_calibre_admission.py": 49,
-    "tests/conversion/test_office_admission.py": 24,
+    "tests/conversion/test_office_admission.py": 40,
     "tests/ui/test_document_conversion.py": 20,
     "tests/extract/test_document_formats_xml.py": 151,
     "tests/audio/test_audio_process.py": 23,
@@ -30,7 +30,7 @@ SUITES = {
 PINS = {
     "src/carr_library/conversion/_selected_files.py": "2b8030e3c437b0b3a4ccb6d8bce8d67b6b68ebf4",
     "src/carr_library/conversion/calibre.py": "917146418b06b28ac927c9a5cccbe90e9e86426c",
-    "src/carr_library/conversion/office.py": "fab629a5d4d14fe847fcc6ff0ebbda0041c0ada2",
+    "src/carr_library/conversion/office.py": "a03ba65966cc1a05a70bce1a957c51026b92ceee",
     "src/carr_library/conversion/selected_adapters.py": "51ed8d7076ab9a5f4168aeaba8f2365e18ce588a",
     "src/carr_library/conversion/selected_worker.py": "f1ec36e0c1a3a2e482a85087874b82f28c9b8673",
     "src/carr_library/conversion/selected.py": "cfc956106d320c43a3cd5b78c58eed3e3dc64de6",
@@ -40,7 +40,7 @@ PINS = {
     "src/carr_library/ui/document_conversion.py": "83a48872bd07a0e4611ee68b1a59155fe4468239",
     "tests/conversion/test_selected_conversion.py": "16b19effb90f86ebc7b2b595de9441b69e28d767",
     "tests/conversion/test_calibre_admission.py": "bdea0804017e54a38d6036ca137feb778fea2e97",
-    "tests/conversion/test_office_admission.py": "62266cf4ef3fd2acd22b3f5fa8984dcf3a6e8fa0",
+    "tests/conversion/test_office_admission.py": "8dae7cb3c4e1158c12970c3b22986d0f4d6f82c0",
     "tests/ui/test_document_conversion.py": "e1430ee06f64fd55e472c9cda884bb433e2d570d",
     "tests/conversion/test_conversion.py": "db3884363c51654c7d16ef2c5d2e82d0e714b411",
     "src/carr_library/extract/document_formats.py": "557798e324a126ee12bb439c6fea25237eece59d",

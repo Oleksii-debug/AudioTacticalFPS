@@ -1,0 +1,132 @@
+{
+  "schema": "carr-I-remote-transcription-guide-drift/1",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED",
+  "created_utc": "2026-11-28 10:49:30 UTC",
+  "base": {
+    "commit": "becba92dbb68df16654112847d29ec7af0c905d0",
+    "tree": "cd339ad7cdfb97d2b60065b02f1fce42b9dddc92"
+  },
+  "files": [
+    {
+      "key": "assistant",
+      "path": "carr-library/docs/assistant_runtime.md",
+      "old": "88a313b9c52a03a86823da13fc79687820cf8dc6",
+      "git_blob": "e9fd93d196c32bc8be200e246b6e9792f05088bf",
+      "size_bytes": 15069,
+      "replacements": [
+        {
+          "old": "| ElevenLabs | Speech | Official `/v1/text-to-speech/{voice_id}`, selected model and text; MP3 response |",
+          "new": "| ElevenLabs | Speech | Official `/v1/text-to-speech/{voice_id}`, selected model and text; MP3 response |\n| ElevenLabs | Explicitly approved transcription of one retained recording | Official `/v1/speech-to-text`, `scribe_v2`, reviewed file upload and bounded JSON response |"
+        },
+        {
+          "old": "Remote speech recognition, vendor polling, native voice-catalog discovery and\ndynamic vendor pricing are not implemented by this adapter set. These entries\ndescribe implemented request protocols, not successful live-account tests or\na promise that an account, subscription, model or region supports each option.",
+          "new": "The [remote transcription workflow](REMOTE_TRANSCRIPTION.md) uses the existing\nGateway, credential vault and usage ledger for one explicitly reviewed recording.\nIt requires fresh transfer approval; restored consent stays inactive. Its local\nbudget reservation is not a provider-enforced billing cap. It does not upload\nother library content or automatically retry an uncertain request.\n\nVendor polling, native voice-catalog discovery and dynamic vendor pricing are\nnot implemented by this adapter set. These entries describe implemented request\nprotocols, not successful live-account tests or a promise that an account,\nsubscription, model or region supports each option."
+        }
+      ],
+      "hunks": [
+        {
+          "old_line": 155,
+          "new_line": 155,
+          "removed": [],
+          "added": [
+            "| ElevenLabs | Explicitly approved transcription of one retained recording | Official `/v1/speech-to-text`, `scribe_v2`, reviewed file upload and bounded JSON response |"
+          ]
+        },
+        {
+          "old_line": 165,
+          "new_line": 166,
+          "removed": [
+            "Remote speech recognition, vendor polling, native voice-catalog discovery and",
+            "dynamic vendor pricing are not implemented by this adapter set. These entries",
+            "describe implemented request protocols, not successful live-account tests or",
+            "a promise that an account, subscription, model or region supports each option."
+          ],
+          "added": [
+            "The [remote transcription workflow](REMOTE_TRANSCRIPTION.md) uses the existing",
+            "Gateway, credential vault and usage ledger for one explicitly reviewed recording.",
+            "It requires fresh transfer approval; restored consent stays inactive. Its local",
+            "budget reservation is not a provider-enforced billing cap. It does not upload",
+            "other library content or automatically retry an uncertain request.",
+            "",
+            "Vendor polling, native voice-catalog discovery and dynamic vendor pricing are",
+            "not implemented by this adapter set. These entries describe implemented request",
+            "protocols, not successful live-account tests or a promise that an account,",
+            "subscription, model or region supports each option."
+          ]
+        }
+      ],
+      "inverse_exact": true,
+      "readback_exact": true
+    },
+    {
+      "key": "remote",
+      "path": "carr-library/docs/REMOTE_TRANSCRIPTION.md",
+      "old": "4b169cd24758337a90bf9881f7dd98542ec8e5ba",
+      "git_blob": "7dbdc03de85111f614bc3dac01d8d3c3862686b2",
+      "size_bytes": 7298,
+      "replacements": [
+        {
+          "old": "Three complete portable suites: 39 provider, 29 retained-job and 17 UI cases,",
+          "new": "Three complete portable suites: 39 provider, 29 retained-job and 18 UI cases,"
+        }
+      ],
+      "hunks": [
+        {
+          "old_line": 116,
+          "new_line": 116,
+          "removed": [
+            "- Three complete portable suites: 39 provider, 29 retained-job and 17 UI cases,"
+          ],
+          "added": [
+            "- Three complete portable suites: 39 provider, 29 retained-job and 18 UI cases,"
+          ]
+        }
+      ],
+      "inverse_exact": true,
+      "readback_exact": true
+    }
+  ],
+  "reason": "Reconcile two concrete stale documentation claims against the already-present current optional remote-transcription adapter. No implementation, gate or permission change.",
+  "bindings": [
+    {
+      "path": "carr-library/src/carr_library/assistant/transcription_provider.py",
+      "sha": "122c20bb4a442abdefb652ec2e4e9c98ecd74b2f",
+      "role": "Current official synchronous speech-to-text protocol, exact scribe_v2 request and bounded response."
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/transcription_worker.py",
+      "sha": "1651009d71e720ddad1793b35f8fad1464af7422",
+      "role": "Existing restricted child with current Gateway/vault/ledger route."
+    },
+    {
+      "path": "carr-library/scripts/ci_transcription_remote_contracts.py",
+      "sha": "46c643f10171b0d8404db3dd4bd2e15baf7d7ee3",
+      "whole_spec": {
+        "tests/assistant/test_transcription_provider.py": 39,
+        "tests/transcription/test_remote_service.py": 29,
+        "tests/ui/test_transcription_remote.py": 18
+      },
+      "total": 86
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_remote.py",
+      "sha": "fff4d63049cb191c56be757ec2e3f7a3c14e387d",
+      "role": "Existing18-case UI whole, already required by the current helper."
+    }
+  ],
+  "preserved": [
+    "All other provider table rows and protocol claims",
+    "Explicit local-only/transfer approval and restored-consent boundaries",
+    "Vendor polling, voice-catalog discovery and dynamic-pricing exclusions",
+    "No automatic retransmission of uncertain work",
+    "Local reservation is not a provider billing cap",
+    "Native73/23, loopback6+6 and all required source/installed contracts",
+    "No real paid-provider or acoustic/NVDA execution claim"
+  ],
+  "test_and_runtime": "NOT_RUN_DOC_ONLY",
+  "review": {
+    "owner": "root",
+    "status": "PENDING"
+  },
+  "refs_changed": false
+}

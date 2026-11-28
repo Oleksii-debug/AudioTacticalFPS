@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from hashlib import sha256
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 import re
 import stat
 import subprocess
@@ -245,7 +245,62 @@ def _runtime_lease(selection):
         yield
 
 
-def _stage_usage(stage, maximum, deadline):
+def _stage_file(path, *, live=False):
+    """Inspect owned staging without opening a live Windows writer for data."""
+    if not live or os.name != 'nt':
+        return regular_file(path)
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    raw = os.fspath(path)
+    if not isinstance(raw, str) or not raw or '\x00' in raw or raw.startswith(('\\\\', '//')):
+        raise ValueError('Choose a local file; network paths are not permitted.')
+    result = Path(raw).absolute()
+    name = result.name
+    if (not name or name.rstrip(' .') != name or PureWindowsPath(name).is_reserved()
+            or any(c in '<>:"/\\|?*' or ord(c) < 32 for c in name)):
+        raise ValueError('Choose a portable local filename without reserved characters.')
+    parent = checked_directory(result.parent)
+    before = parent.stat()
+    text = str(result)
+    if not text.startswith('\\\\?\\'):
+        text = '\\\\?\\' + text
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    create = kernel.CreateFileW
+    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,
+                       ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)
+    create.restype = wintypes.HANDLE
+    close = kernel.CloseHandle
+    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL
+    # Metadata only; SHARE_READ | WRITE | DELETE; OPEN_EXISTING;
+    # OPEN_REPARSE_POINT. No data read/write, deletion or inherited handle.
+    handle = create(text, 0, 0x7, None, 3, 0x00200000, None)
+    if handle == ctypes.c_void_p(-1).value:
+        error = ctypes.WinError(ctypes.get_last_error())
+        error.filename = raw
+        raise error
+    descriptor = None
+    try:
+        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY | os.O_NOINHERIT)
+        handle = None  # The CRT descriptor owns this exact native handle.
+        info = os.fstat(descriptor)
+    finally:
+        if descriptor is not None:
+            os.close(descriptor)
+        elif handle is not None and not close(handle):
+            raise ctypes.WinError(ctypes.get_last_error())
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+            or getattr(info, 'st_file_attributes', 0) & 0x400):
+        raise ValueError('The file must be regular and must not have links or reparse points.')
+    after = checked_directory(result.parent).stat()
+    if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+        raise ConversionError('Private LibreOffice staging parent was replaced.')
+    return info
+
+
+def _stage_usage(stage, maximum, deadline, *, live=False):
     """Bound profile, intermediates and transient files without following links."""
     from .selected_adapters import _remaining
     root = checked_directory(stage)
@@ -268,7 +323,7 @@ def _stage_usage(stage, maximum, deadline):
                                 raise ConversionError('Selected LibreOffice staging exceeds its depth budget.')
                             pending.append((checked_directory(entry.path), depth + 1))
                         else:
-                            info = regular_file(entry.path)
+                            info = _stage_file(entry.path, live=live)
                             if info.st_nlink != 1:
                                 raise ConversionError('Selected LibreOffice staging contains an aliased file.')
                             size += info.st_size
@@ -310,12 +365,21 @@ def _run(args, stage, deadline, *, output=None, output_limit=0, stage_limit=PROF
                 _remaining(deadline)
                 if any(os.fstat(stream.fileno()).st_size > 256 * 1024 for stream in (stdout, stderr)):
                     raise ConversionError('Selected LibreOffice diagnostics exceeded their byte budget.')
-                if output is not None and os.path.lexists(output) and regular_file(output).st_size > output_limit:
-                    raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')
-                _stage_usage(stage, stage_limit, deadline)
+                if output is not None:
+                    try:
+                        info = _stage_file(output, live=True)
+                    except FileNotFoundError:
+                        pass
+                    else:
+                        if info.st_size > output_limit:
+                            raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')
+                _stage_usage(stage, stage_limit, deadline, live=True)
                 if process.poll() is not None:
                     break
                 time.sleep(.02)
+            process.wait()
+            # The native writer has exited: retain the ordinary fresh path audit.
+            _stage_usage(stage, stage_limit, deadline)
             if process.returncode:
                 raise ConversionUnavailable('The selected LibreOffice fixed conversion failed (exit ' + str(process.returncode) + ').')
             stdout.seek(0)

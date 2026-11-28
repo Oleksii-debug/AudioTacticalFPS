@@ -1,0 +1,30 @@
+{
+  "schema": "carr-bounded-peer-review/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "scope": "Only the required language workflow raw hash in the root-owned main workflow.",
+  "path": ".github/workflows/carr-windows.yml",
+  "preimage": "8724a4036ec50037e44179e2dba939758ca1ebfb",
+  "successor": "ec95c7c4a9ee6b89086f2251afa8b4086915fa8a",
+  "hunks": [
+    {
+      "oldLine": 3863,
+      "newLine": 3863,
+      "before": [
+        "          if ($LASTEXITCODE -ne 0 -or $languageBlob -cne '29bf8a261151818ed9b45695ef5cf356f8fc552d') { throw 'The required language evidence workflow differs from its reviewed source.' }"
+      ],
+      "after": [
+        "          if ($LASTEXITCODE -ne 0 -or $languageBlob -cne 'a3f947d3added4bea2a69f8651633bfa99153e72') { throw 'The required language evidence workflow differs from its reviewed source.' }"
+      ]
+    }
+  ],
+  "exact_inverse_reconstruction": true,
+  "utf8_bytes": 404596,
+  "checks": [
+    "Exactly one occurrence of the old reusable workflow SHA is replaced with the accepted a3f947d3 UTF-8-fixture successor.",
+    "Reverse replacement reconstructs the complete old404596-byte workflow; every selector/count/source or installed/native execution body, job dependency and deadline is byte-identical.",
+    "No parser or runtime execution is claimed; actual H failure remains separately recorded."
+  ],
+  "accepted_language_peer": "a2a5548a1b1a50345d836ee4d5adca5d0113c083",
+  "actual_failure_receipt": "e635ae981e4f700beb8bd6f9a999d24a2381148d"
+}

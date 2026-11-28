@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "component": "Ukrainian and Slovak interface localization implementation plan",
+  "status": "ACCEPTED_STATIC_DOCUMENTATION_ONLY",
+  "authority": {
+    "current_core_head": "becba92dbb68df16654112847d29ec7af0c905d0",
+    "current_core_tree": "cd339ad7cdfb97d2b60065b02f1fce42b9dddc92",
+    "scope_audit": "83b5d6d53c0f5989ccfcbb16b1fa02b1acd2d07b",
+    "requirements": [
+      {
+        "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+        "blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+        "section": "V3-10 initial English UI plus Ukrainian/Slovak localization plan"
+      },
+      {
+        "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+        "blob": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+        "section": "V3-15 exact canonical135, language-independent architecture, separate UI/menu/help and actual review"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "carr-library/docs/INTERFACE_LOCALIZATION_PLAN.md",
+      "before": null,
+      "after": "b4e992581f1f9308f9b7acbfe0c6d4d9a6c37588",
+      "bytes": 9832,
+      "sha256": "69574d327908d82dd6bb1d7ebf8dde5b1aee5a2dabb05ab41ff10235d072b4ed",
+      "words": 1288,
+      "inverse": "Remove this newly added document; absence in the inspected source tree was verified."
+    },
+    {
+      "path": "carr-library/docs/KEYBOARD_SHORTCUTS.md",
+      "before": "ffdb46c139776e341f918a511434b4d979064b52",
+      "after": "34dd22a0cc8deedb3042e92c293ec3ead966725c",
+      "bytes": 4766,
+      "sha256": "95146101f4a8e028964bbc106c25d97f62d023c1dcddd8176ffeaf679cf2b8b3",
+      "inverse": {
+        "operation": "Remove exactly this unique inserted section before the existing Local profiles heading.",
+        "text": "## Interface language plan\n\nThe current interface defaults to English. The\n[English, Ukrainian and Slovak localization plan](INTERFACE_LOCALIZATION_PLAN.md)\ndescribes the remaining message, preference, help and accessibility work.\nTranslated labels must preserve stable command IDs, saved shortcuts and command\nauthorization. The language capability matrix alone does not supply translated\nmenus or establish language quality.\n\n"
+      },
+      "exact_predecessor_restored": true
+    }
+  ],
+  "source_bindings": [
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "blob": "85c0991f744bd521ca247a0e15da93aa585ea30d"
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "blob": "a1772425f4cd1b1d923ac06c96a71e75a2afdd72"
+    },
+    {
+      "path": "carr-library/src/carr_library/desktop_preferences.py",
+      "blob": "2a7d1d315a081d5ddd92718f344eed41f4f26d33"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_settings.py",
+      "blob": "a30d58fa01ac6c412612042cad61504418751543"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/command_registry.py",
+      "blob": "2fe71b6b3b7c46cef384d6fddb56997b30564e08"
+    },
+    {
+      "path": "carr-library/src/carr_library/language_qualification/catalog.py",
+      "blob": "236a61ecb765b544ca4e0005fb94e6b462256996"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/language_matrix.py",
+      "blob": "3c5a50d5117f25b58a5333f4165a661db22f80b0"
+    }
+  ],
+  "primary_design_reference": {
+    "url": "https://docs.python.org/3.11/library/gettext.html#class-based-api",
+    "read": "2026-11-28",
+    "use": "Explicit translation object/contextual and plural-aware messages; no process-wide installation or environment-based selection."
+  },
+  "scope": [
+    "Implementation sequence, not a claim that localization software or translated resources now exist.",
+    "English default and current command/keymap/worker/authorization behavior remain baseline obligations.",
+    "Replace caption-dependent routing before construction-time caption translation; preserve document/user/protocol bytes.",
+    "Typed existing preference migration, root/CAS/lock/durable Save and passive backup; one fixed context per session.",
+    "Actual complete Ukrainian/Slovak offline resource packs, source/wheel binding and separate menu/help/accessibility coverage tied to existing canonical IDs and capabilities.",
+    "Full135 integration/resources/script/locale/quality remain open; fallback and matrix presence cannot satisfy them."
+  ],
+  "packaging": {
+    "builder": "carr-library/packaging/build_windows_bundle.py",
+    "blob": "d2dc46cc56dda98e901f8a183be8253447dcfd7d",
+    "changed": false,
+    "reason": "The linked KEYBOARD_SHORTCUTS.md is currently repository documentation, absent from the explicit USER_GUIDES list. This task adds an implementation plan and repository link, with no claim of new bundled/localized help. Future localized help staging is an explicit implementation step."
+  },
+  "validation": {
+    "all_authored_blobs_readback_exact": true,
+    "guide_full_inverse": true,
+    "relative_document_links_checked": true,
+    "source_edits": 0,
+    "test_inventory_changes": 0,
+    "ci_changes": 0,
+    "refs_changed": false,
+    "execution": "NOT_RUN; documentation-only",
+    "translation_delivery": "NOT_IMPLEMENTED_BY_THIS_CHANGE",
+    "language_quality": "NOT_QUALIFIED"
+  },
+  "independent_review": {
+    "reviewer": "canonical_regression",
+    "receipt": "11044bbc36432cb4357db5e0666fc2448b6cab3d",
+    "status": "ACCEPTED_STATIC_NOT_RUN"
+  }
+}

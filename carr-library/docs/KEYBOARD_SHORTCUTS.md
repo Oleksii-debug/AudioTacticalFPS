@@ -27,6 +27,15 @@ keyboard shortcuts. Its guide and button labels show the current assignments.
 Escape retains its native Close reader action. Busy, disabled and closed reader
 commands do not run through a shortcut or command search.
 
+## Interface language plan
+
+The current interface defaults to English. The
+[English, Ukrainian and Slovak localization plan](INTERFACE_LOCALIZATION_PLAN.md)
+describes the remaining message, preference, help and accessibility work.
+Translated labels must preserve stable command IDs, saved shortcuts and command
+authorization. The language capability matrix alone does not supply translated
+menus or establish language quality.
+
 ## Local profiles
 
 Each library data folder has its own `keyboard-shortcuts.json`. Changing the

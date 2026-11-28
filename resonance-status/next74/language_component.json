@@ -1,0 +1,139 @@
+{
+  "schema": "carr-language-catalog-utf8-fixture-correction/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base": {
+    "head": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+    "tree": "7650b652dcc56c27d400fcee8e9edc935e5a13e6",
+    "parent": "becba92dbb68df16654112847d29ec7af0c905d0",
+    "preimages_also_exact_H": true
+  },
+  "actual_failure_receipt": "e635ae981e4f700beb8bd6f9a999d24a2381148d",
+  "reason": "The independent catalog-source reconstruction in the installed test used the Windows locale rather than the UTF-8 contract of the pinned document.",
+  "paths": [
+    {
+      "path": "carr-library/tests/language_qualification/test_catalog.py",
+      "old_blob": "eeee7e7b0bb1fad0aa7f9baa2209a3fddb9b1642",
+      "new_blob": "2ac9aa852516a1e086d2d8a199780a9a513a86c5",
+      "hunks": [
+        {
+          "oldLine": 51,
+          "newLine": 51,
+          "before": [
+            "    source = (module._DATA / 'SELECTED_LANGUAGES_UK.md').read_text().splitlines()"
+          ],
+          "after": [
+            "    source = (module._DATA / 'SELECTED_LANGUAGES_UK.md').read_text(encoding='utf-8').splitlines()"
+          ]
+        }
+      ],
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/scripts/ci_language_evidence_contracts.py",
+      "old_blob": "9a75188ec6a583aade9a5970dc548d3d35724b9d",
+      "new_blob": "aaea19e8fa41176b1524afa91572291fac7a1a1d",
+      "hunks": [
+        {
+          "oldLine": 67,
+          "newLine": 67,
+          "before": [
+            "    \"tests/language_qualification/test_catalog.py\": \"eeee7e7b0bb1fad0aa7f9baa2209a3fddb9b1642\","
+          ],
+          "after": [
+            "    \"tests/language_qualification/test_catalog.py\": \"2ac9aa852516a1e086d2d8a199780a9a513a86c5\","
+          ]
+        }
+      ],
+      "readback_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-language-evidence.yml",
+      "old_blob": "29bf8a261151818ed9b45695ef5cf356f8fc552d",
+      "new_blob": "a3f947d3added4bea2a69f8651633bfa99153e72",
+      "hunks": [
+        {
+          "oldLine": 56,
+          "newLine": 56,
+          "before": [
+            "          pins = {\"scripts/ci_language_evidence_contracts.py\":\"9a75188ec6a583aade9a5970dc548d3d35724b9d\",\"scripts/ci_language_evidence_cases.json\":\"6797df44d708230f38ba999760bbfd3cb8581e40\",\"scripts/windows_language_evidence_smoke.py\":\"1a0358e96abb435b6b944c8a69046e8f3f178c1b\",\"packaging/windows-cp311.lock\":\"8dad99c0ea80470b7253873aee78e08857affec6\",\"packaging/windows-sync-cp311.lock\":\"cd9c18a24d7a7ac203d81cf6a8d82d8bcb8f8ab3\",\"packaging/trusted-client.lock\":\"6c4b48ac09572dc259d62d0d801057ab47c04583\",\"packaging/windows-sync-test-cp311.lock\":\"e3f6eda5976e867abe7267c04e0b867b1fd16f7a\"}"
+          ],
+          "after": [
+            "          pins = {\"scripts/ci_language_evidence_contracts.py\":\"aaea19e8fa41176b1524afa91572291fac7a1a1d\",\"scripts/ci_language_evidence_cases.json\":\"6797df44d708230f38ba999760bbfd3cb8581e40\",\"scripts/windows_language_evidence_smoke.py\":\"1a0358e96abb435b6b944c8a69046e8f3f178c1b\",\"packaging/windows-cp311.lock\":\"8dad99c0ea80470b7253873aee78e08857affec6\",\"packaging/windows-sync-cp311.lock\":\"cd9c18a24d7a7ac203d81cf6a8d82d8bcb8f8ab3\",\"packaging/trusted-client.lock\":\"6c4b48ac09572dc259d62d0d801057ab47c04583\",\"packaging/windows-sync-test-cp311.lock\":\"e3f6eda5976e867abe7267c04e0b867b1fd16f7a\"}"
+          ]
+        }
+      ],
+      "readback_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "old_blob": "8724a4036ec50037e44179e2dba939758ca1ebfb",
+      "new_blob": "ec95c7c4a9ee6b89086f2251afa8b4086915fa8a",
+      "owner": "root",
+      "hunks": [
+        {
+          "oldLine": 3863,
+          "newLine": 3863,
+          "before": [
+            "          if ($LASTEXITCODE -ne 0 -or $languageBlob -cne '29bf8a261151818ed9b45695ef5cf356f8fc552d') { throw 'The required language evidence workflow differs from its reviewed source.' }"
+          ],
+          "after": [
+            "          if ($LASTEXITCODE -ne 0 -or $languageBlob -cne 'a3f947d3added4bea2a69f8651633bfa99153e72') { throw 'The required language evidence workflow differs from its reviewed source.' }"
+          ]
+        }
+      ],
+      "readback_exact": true
+    }
+  ],
+  "test_contract": {
+    "path": "carr-library/tests/language_qualification/test_catalog.py",
+    "cases": 31,
+    "functions": [
+      "test_exact_pinned_source_bytes_and_135_stable_unique_entries",
+      "test_geographic_order_and_overlaps_are_preserved_without_double_counting",
+      "test_source_lines_reconstruct_every_selected_geographic_row",
+      "test_ambiguous_groups_named_standards_and_ndebele_remain_distinct",
+      "test_upstream_inventory_is_never_claimed_as_installed_or_acoustically_verified",
+      "test_canonical_catalog_is_immutable_and_generated_snapshots_are_independent",
+      "test_search_uses_unicode_names_countries_and_fixed_region",
+      "test_tampered_selection_or_audit_is_rejected",
+      "test_structural_tags_preserve_script_region_variants_and_extensions",
+      "test_unsafe_or_malformed_tags_are_rejected",
+      "test_explicit_exact_tag_match_never_falls_back_to_parent_locale_or_voice_name",
+      "test_partial_group_resource_does_not_qualify_every_variety",
+      "test_binding_is_explicit_and_cannot_be_a_verification_certificate",
+      "test_catalog_and_matrix_do_not_launch_processes_or_discover_resources"
+    ],
+    "functions_count": 14,
+    "all_existing_assertions_and_parameters_unchanged": true
+  },
+  "focused_contract": {
+    "whole_suites": 5,
+    "source_cases": 147,
+    "installed_cases": 147,
+    "native_required_checks": 75,
+    "native_origins": 14,
+    "actual_origin_modules": 36,
+    "companion_files": 1,
+    "all_counts_and_budgets_unchanged": true,
+    "prospective_pins_count": 48,
+    "prospective_pins_exact": true
+  },
+  "production_source_unchanged": true,
+  "validation": [
+    "All four exact inverse reconstructions and immutable blob readbacks PASS; the main hash cascade is root-authored and independently peered.",
+    "All48 focused source pins match immutable I plus this one test overlay.",
+    "Catalog production source236a61ecb765b544ca4e0005fb94e6b462256996 already reads bytes and strictly decodes UTF-8.",
+    "No parser, runtime, installed or native qualification is inferred from static review.",
+    "The I and H preimages for all four paths are identical; this component is intended for root's next coherent J candidate, with no ref changes by this agent."
+  ],
+  "recorded_utc": "2026-11-28 10:55:40 UTC",
+  "review_records": {
+    "test_and_focused_cascade": "a2a5548a1b1a50345d836ee4d5adca5d0113c083",
+    "root_main_pin": "c093f757d93f66bb3d48e9e36691708d3594b2c1"
+  },
+  "additional_whole_suites": 0,
+  "origin_changes": [],
+  "new_companions": [],
+  "unchanged_case_data": "6797df44d708230f38ba999760bbfd3cb8581e40",
+  "unchanged_native_script": "1a0358e96abb435b6b944c8a69046e8f3f178c1b"
+}

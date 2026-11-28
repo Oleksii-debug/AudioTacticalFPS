@@ -1,0 +1,68 @@
+{
+  "schema": "carr-localization-plan-independent-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "reviewed_utc": "2026-11-28 11:05:09 UTC",
+  "base_head": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+  "paths": [
+    {
+      "path": "carr-library/docs/INTERFACE_LOCALIZATION_PLAN.md",
+      "preimage": null,
+      "successor": "b4e992581f1f9308f9b7acbfe0c6d4d9a6c37588"
+    },
+    {
+      "path": "carr-library/docs/KEYBOARD_SHORTCUTS.md",
+      "preimage": "ffdb46c139776e341f918a511434b4d979064b52",
+      "successor": "34dd22a0cc8deedb3042e92c293ec3ead966725c",
+      "exact_inverse_hunks": [
+        {
+          "oldLine": 30,
+          "newLine": 30,
+          "before": [],
+          "after": [
+            "## Interface language plan",
+            "",
+            "The current interface defaults to English. The",
+            "[English, Ukrainian and Slovak localization plan](INTERFACE_LOCALIZATION_PLAN.md)",
+            "describes the remaining message, preference, help and accessibility work.",
+            "Translated labels must preserve stable command IDs, saved shortcuts and command",
+            "authorization. The language capability matrix alone does not supply translated",
+            "menus or establish language quality.",
+            ""
+          ]
+        }
+      ]
+    }
+  ],
+  "scope": "Documentation authority, current implementation boundaries, and additive keyboard-guide continuity; no implementation or runtime qualification.",
+  "findings": [
+    "V3-10 d0b276 explicitly calls for the initial English default plus a Ukrainian/Slovak plan; V3-15 db8ad retains the full canonical135 capability obligation. The new document separates this plan from implementation and real acceptance.",
+    "Current desktop_preferences2a7d has only version1 tray/global shortcuts,8192-byte UTF-8 validation,duplicate-field refusal,root identity,real lock,CAS and durable-save acknowledgement. The proposed versioned choice preserves those exact boundaries and keeps old bytes unchanged until explicit Save.",
+    "Current CommandSpec2fe71 separates command_id/context from label/default shortcut; DesktopFrame85c099 line653 still routes a registry binding by English menu/title text. Replacing this dependency before translating captions is a concrete necessary step.",
+    "Canonical catalog236a already defines ui_translation,menu_translation,help_translation. Reusing its exact entry identities and existing evidence statuses avoids a second editable language/capability catalog.",
+    "The explicit immutable session context,admitted packaged bytes,closed resource manifest,complete activation and passive restore avoid ambient language changes,live callback retargeting or imported resource execution. These are proposed implementation requirements,not delivered behavior.",
+    "Message/user-data boundaries are explicit: original exceptions,protocol IDs,source/document/quotation/provider/user bytes remain unchanged; application-owned surrounding templates,contexts,plurals and placeholder checks are localization scope.",
+    "Resource completeness is kept separate from native keyboard behavior and human language/accessibility evidence. English fallback and synthetic tests cannot mark target-language coverage or verification.",
+    "The remaining135 resource authoring and software integration are explicitly open software obligations; language review and actual-device evidence are separate later requirements.",
+    "The keyboard guide has exactly one additive link section. Its complete predecessor reconstructs byte-for-byte by removing that section.",
+    "Current build_windows_bundle d2dc46 USER_GUIDES includes neither this keyboard guide nor the new plan. Leaving that builder unchanged is consistent with a repository plan; this does not claim new installed help assets."
+  ],
+  "source_bindings": {
+    "carr-library/src/carr_library/desktop_preferences.py": "2a7d1d315a081d5ddd92718f344eed41f4f26d33",
+    "carr-library/src/carr_library/ui/desktop_settings.py": "a30d58fa01ac6c412612042cad61504418751543",
+    "carr-library/src/carr_library/ui/command_registry.py": "2fe71b6b3b7c46cef384d6fddb56997b30564e08",
+    "carr-library/src/carr_library/ui/desktop_app.py": "85c0991f744bd521ca247a0e15da93aa585ea30d",
+    "carr-library/src/carr_library/ui/language_matrix.py": "3c5a50d5117f25b58a5333f4165a661db22f80b0",
+    "carr-library/src/carr_library/language_qualification/catalog.py": "236a61ecb765b544ca4e0005fb94e6b462256996",
+    "carr-library/packaging/build_windows_bundle.py": "d2dc46cc56dda98e901f8a183be8253447dcfd7d",
+    "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+    "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md": "db8adbdc483a03c262885928c7ed214ca70bbaa7"
+  },
+  "primary_api": "https://docs.python.org/3.11/library/gettext.html#class-based-api",
+  "limits": [
+    "No product,fixture,gate or builder change is part of this two-document review.",
+    "No Ukrainian/Slovak resources,135-language UI coverage,NVDA or device acceptance is established by the plan.",
+    "The prior399-module broad cache was unavailable; current specific implementation seams and immutable tree/guide lists were read directly.",
+    "No ref mutation or independent source execution occurred."
+  ]
+}

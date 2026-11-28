@@ -1,0 +1,59 @@
+{
+  "schema": "carr-installed-catalog-utf8-independent-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "root",
+  "base": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+  "actual_H_failure": "e635ae981e4f700beb8bd6f9a999d24a2381148d",
+  "files": [
+    {
+      "path": "carr-library/tests/language_qualification/test_catalog.py",
+      "preimage": "eeee7e7b0bb1fad0aa7f9baa2209a3fddb9b1642",
+      "blob": "2ac9aa852516a1e086d2d8a199780a9a513a86c5",
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/scripts/ci_language_evidence_contracts.py",
+      "preimage": "9a75188ec6a583aade9a5970dc548d3d35724b9d",
+      "blob": "aaea19e8fa41176b1524afa91572291fac7a1a1d",
+      "inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-language-evidence.yml",
+      "preimage": "29bf8a261151818ed9b45695ef5cf356f8fc552d",
+      "blob": "a3f947d3added4bea2a69f8651633bfa99153e72",
+      "inverse_exact": true
+    }
+  ],
+  "checks": [
+    "The sole test edit makes the declared UTF-8 source read explicit; it removes dependence on the installed Python process cp1252 locale without changing catalog data, hashes, expected rows or equality checks.",
+    "Actual production catalog236a strictly decodes the same source bytes as UTF-8 already. No production decoder or global interpreter setting is changed.",
+    "Every original test function, parametrization and assert/raises line remains exact.31 cases/14functions remain the existing whole obligation.",
+    "Helperaaea and workflowa3f each have exactly one literal pin update and fully invert to their current predecessor.147+147 and native75, origin inventories, data, wheels, bounds and cleanup requirements remain unchanged.",
+    "Full current63-gate957-pin audit resolves with zero errors after the root-owned dependent main workflow pin is staged; that main-only edit remains separately reviewable."
+  ],
+  "inventory": {
+    "functions": 14,
+    "function_names_equal": true,
+    "assert_and_param_lines": 61,
+    "assert_and_param_lines_equal": true,
+    "whole_cases": 31
+  },
+  "product_binding": {
+    "path": "carr-library/src/carr_library/language_qualification/catalog.py",
+    "blob": "236a61ecb765b544ca4e0005fb94e6b462256996",
+    "decoder": "raw.decode('utf-8')"
+  },
+  "root_owned_dependent_main": {
+    "path": ".github/workflows/carr-windows.yml",
+    "preimage": "8724a4036ec50037e44179e2dba939758ca1ebfb",
+    "blob": "ec95c7c4a9ee6b89086f2251afa8b4086915fa8a",
+    "sole_pin": "29bf8a261151818ed9b45695ef5cf356f8fc552d -> a3f947d3added4bea2a69f8651633bfa99153e72",
+    "independent_review": "PENDING"
+  },
+  "qualification": {
+    "candidate_execution": "NOT_RUN",
+    "source_H": "147/147 PASS in exact H merge tree",
+    "installed_H": "catalog30 PASS/1 FAIL; remaining wholes/native NOT_RUN",
+    "no_result_transfer": true
+  }
+}

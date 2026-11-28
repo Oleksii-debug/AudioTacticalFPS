@@ -1,0 +1,173 @@
+{
+  "schema": "carr-office-live-metadata-core-independent-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "root",
+  "source_base": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+  "observed_failure": "2337f7195066933e4fbdbf3a3de6e0b5dc7cde75",
+  "path": "carr-library/src/carr_library/conversion/office.py",
+  "preimage": "fab629a5d4d14fe847fcc6ff0ebbda0041c0ada2",
+  "blob": "a03ba65966cc1a05a70bce1a957c51026b92ceee",
+  "hunks": [
+    {
+      "old_line": 12,
+      "new_line": 12,
+      "removed": [
+        "from pathlib import Path"
+      ],
+      "added": [
+        "from pathlib import Path, PureWindowsPath"
+      ]
+    },
+    {
+      "old_line": 248,
+      "new_line": 248,
+      "removed": [
+        "def _stage_usage(stage, maximum, deadline):"
+      ],
+      "added": [
+        "def _stage_file(path, *, live=False):",
+        "    \"\"\"Inspect owned staging without opening a live Windows writer for data.\"\"\"",
+        "    if not live or os.name != 'nt':",
+        "        return regular_file(path)",
+        "    import ctypes",
+        "    from ctypes import wintypes",
+        "    import msvcrt",
+        "",
+        "    raw = os.fspath(path)",
+        "    if not isinstance(raw, str) or not raw or '\\x00' in raw or raw.startswith(('\\\\\\\\', '//')):",
+        "        raise ValueError('Choose a local file; network paths are not permitted.')",
+        "    result = Path(raw).absolute()",
+        "    name = result.name",
+        "    if (not name or name.rstrip(' .') != name or PureWindowsPath(name).is_reserved()",
+        "            or any(c in '<>:\"/\\\\|?*' or ord(c) < 32 for c in name)):",
+        "        raise ValueError('Choose a portable local filename without reserved characters.')",
+        "    parent = checked_directory(result.parent)",
+        "    before = parent.stat()",
+        "    text = str(result)",
+        "    if not text.startswith('\\\\\\\\?\\\\'):",
+        "        text = '\\\\\\\\?\\\\' + text",
+        "",
+        "    kernel = ctypes.WinDLL('kernel32', use_last_error=True)",
+        "    create = kernel.CreateFileW",
+        "    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,",
+        "                       ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)",
+        "    create.restype = wintypes.HANDLE",
+        "    close = kernel.CloseHandle",
+        "    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL",
+        "    # Metadata only; SHARE_READ | WRITE | DELETE; OPEN_EXISTING;",
+        "    # OPEN_REPARSE_POINT. No data read/write, deletion or inherited handle.",
+        "    handle = create(text, 0, 0x7, None, 3, 0x00200000, None)",
+        "    if handle == ctypes.c_void_p(-1).value:",
+        "        error = ctypes.WinError(ctypes.get_last_error())",
+        "        error.filename = raw",
+        "        raise error",
+        "    descriptor = None",
+        "    try:",
+        "        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY | os.O_NOINHERIT)",
+        "        handle = None  # The CRT descriptor owns this exact native handle.",
+        "        info = os.fstat(descriptor)",
+        "    finally:",
+        "        if descriptor is not None:",
+        "            os.close(descriptor)",
+        "        elif handle is not None and not close(handle):",
+        "            raise ctypes.WinError(ctypes.get_last_error())",
+        "    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1",
+        "            or getattr(info, 'st_file_attributes', 0) & 0x400):",
+        "        raise ValueError('The file must be regular and must not have links or reparse points.')",
+        "    after = checked_directory(result.parent).stat()",
+        "    if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):",
+        "        raise ConversionError('Private LibreOffice staging parent was replaced.')",
+        "    return info",
+        "",
+        "",
+        "def _stage_usage(stage, maximum, deadline, *, live=False):"
+      ]
+    },
+    {
+      "old_line": 271,
+      "new_line": 326,
+      "removed": [
+        "                            info = regular_file(entry.path)"
+      ],
+      "added": [
+        "                            info = _stage_file(entry.path, live=live)"
+      ]
+    },
+    {
+      "old_line": 313,
+      "new_line": 368,
+      "removed": [
+        "                if output is not None and os.path.lexists(output) and regular_file(output).st_size > output_limit:",
+        "                    raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')",
+        "                _stage_usage(stage, stage_limit, deadline)"
+      ],
+      "added": [
+        "                if output is not None:",
+        "                    try:",
+        "                        info = _stage_file(output, live=True)",
+        "                    except FileNotFoundError:",
+        "                        pass",
+        "                    else:",
+        "                        if info.st_size > output_limit:",
+        "                            raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')",
+        "                _stage_usage(stage, stage_limit, deadline, live=True)"
+      ]
+    },
+    {
+      "old_line": 319,
+      "new_line": 380,
+      "removed": [],
+      "added": [
+        "            process.wait()",
+        "            # The native writer has exited: retain the ordinary fresh path audit.",
+        "            _stage_usage(stage, stage_limit, deadline)"
+      ]
+    }
+  ],
+  "full_inverse": true,
+  "checks": [
+    "The full office preimage reconstructs exactly from the reviewed source delta. Only the explicit live Windows metadata seam and its callers change, plus an added strict post-child staging audit.",
+    "CreateFileW uses desired access0, shared READ|WRITE|DELETE, OPEN_EXISTING and OPEN_REPARSE_POINT. It grants no file data read/write or deletion. Portable basename and fresh existing ancestor checks precede the query.",
+    "Actual os.fstat supplies current size, device/inode, link count, file type and reparse attributes. A true hardlink is still rejected during live observation; no cached-size or zero-count fallback is introduced.",
+    "The metadata-only handle transfers exactly once into the CRT descriptor. O_NOINHERIT makes descriptor intent explicit. All normal, adoption-error and metadata-error paths either close the native handle or its owning descriptor; failures propagate.",
+    "The parent identity is freshly checked after closing the metadata descriptor. Existing full-stage root identity, entry/depth/time/byte limits, vanished-transient handling and unsafe-path refusals remain active.",
+    "Only owned LibreOffice live staging/output calls request live=True. The default and POSIX metadata helper path delegates to the original regular_file. The run loop additionally performs a fresh strict full staging audit after process.wait before returning.",
+    "The existing worker audit722d is unchanged: no network, unselected native command or write outside staging permission is added. The explicit runtime lease, fixed filters, output identity/publication and host-owned child cleanup remain unchanged.",
+    "No timeout, budget, error suppression, busy retry, cached metadata substitute or global filesystem hook is added."
+  ],
+  "regression_bindings": {
+    "test_blob": "8dae7cb3c4e1158c12970c3b22986d0f4d6f82c0",
+    "original_test_blob": "62266cf4ef3fd2acd22b3f5fa8984dcf3a6e8fa0",
+    "old_prefix_exact": true,
+    "old_cases": 24,
+    "added_cases": 16,
+    "new_cases": 40,
+    "functions": 15,
+    "base_test_peer": "302b7f43593ca981d95fcfe6cc3dc6e93de3278f",
+    "final_successor_peer": "a677820f67ebc2ef0d4231b7dbde7f64dc7cd604"
+  },
+  "primary_sources": [
+    {
+      "url": "https://github.com/python/cpython/blob/v3.11.9/Modules/posixmodule.c",
+      "finding": "Exact3.11.9 win32_xstat_impl opens FILE_READ_ATTRIBUTES/share0 and uses a directory fallback after access/sharing errors."
+    },
+    {
+      "url": "https://github.com/python/cpython/blob/v3.11.9/PC/msvcrtmodule.c",
+      "finding": "The exact runtime forwards the supplied ownership flags to the CRT adapter."
+    },
+    {
+      "url": "https://learn.microsoft.com/en-us/cpp/c-runtime-library/reference/open-osfhandle?view=msvc-170",
+      "finding": "Successful CRT adoption transfers native handle ownership; descriptor closure closes the native handle."
+    },
+    {
+      "url": "https://docs.python.org/3/library/msvcrt.html",
+      "finding": "Current official documentation records O_NOINHERIT; it is not substituted for exact3.11 source or actual execution."
+    }
+  ],
+  "qualification": {
+    "runtime": "NOT_RUN",
+    "native_format_acceptance": "PENDING",
+    "root_cause": "The observed .doc child reports Win5 without an inner traceback. This review establishes a real live-metadata compatibility seam, not proof of the unlogged precise failing statement.",
+    "release": "NOT_QUALIFIED"
+  }
+}

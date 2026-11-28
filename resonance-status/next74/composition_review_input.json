@@ -1,0 +1,937 @@
+{
+  "schema": "carr-J-composed-correction-review-input/1",
+  "status": "STATIC_COMPOSITION_READY_RUNTIME_NOT_RUN",
+  "base": {
+    "commit": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+    "tree": "7650b652dcc56c27d400fcee8e9edc935e5a13e6",
+    "parent": "becba92dbb68df16654112847d29ec7af0c905d0",
+    "anchor": "carr/integration-i-20261128-5a9e",
+    "files": 2091,
+    "changes": 13,
+    "live_changes": 5,
+    "evidence_records": 8,
+    "manifest": "d3f427b1d136b2ce0ea30476f9cdda959da9fa57",
+    "independent_peer": "50529f9b291f157ca59ff74b2f46ead3fc722e1f",
+    "pins": 957,
+    "gates": 63,
+    "full_tree_equal": true,
+    "commit_ref_readback": true,
+    "pr_head": "becba92dbb68df16654112847d29ec7af0c905d0",
+    "execution": "BOTH_OS_CURSOR_CAUSAL_CONTROL_PASS_DIAGNOSTIC_PENDING",
+    "pr_promoted": false,
+    "cursor_run": 46136555038,
+    "diagnostic_run": 46136559446,
+    "cursor_receipt": "bac1db26c7604c14e64bea7c5a15987ba060ed9c"
+  },
+  "live_map": {
+    "files": 2092,
+    "encoding": "sorted path NUL mode NUL blob SHA LF",
+    "digest": {
+      "bytes": 210675,
+      "sha256": "990cb9530acb2cb0f77ded40848b877180cf2a4f6ee6a452eaf1594adbc2e7a4"
+    }
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/language_qualification/test_catalog.py",
+      "preimage": "eeee7e7b0bb1fad0aa7f9baa2209a3fddb9b1642",
+      "blob": "2ac9aa852516a1e086d2d8a199780a9a513a86c5",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 9752,
+        "sha256": "3cae36dcf8fb19a7ef790f16b0c506bbd78a2680219a4c71acd6077fda8353e8"
+      },
+      "replacements": [
+        {
+          "before": "    source = (module._DATA / 'SELECTED_LANGUAGES_UK.md').read_text().splitlines()",
+          "after": "    source = (module._DATA / 'SELECTED_LANGUAGES_UK.md').read_text(encoding='utf-8').splitlines()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/ci_language_evidence_contracts.py",
+      "preimage": "9a75188ec6a583aade9a5970dc548d3d35724b9d",
+      "blob": "aaea19e8fa41176b1524afa91572291fac7a1a1d",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 31101,
+        "sha256": "a81dc6d9080630834d8d8d03f6d67fdf60e3ce57c68fbc18c95fc466898d5095"
+      },
+      "replacements": [
+        {
+          "before": "eeee7e7b0bb1fad0aa7f9baa2209a3fddb9b1642",
+          "after": "2ac9aa852516a1e086d2d8a199780a9a513a86c5"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-language-evidence.yml",
+      "preimage": "29bf8a261151818ed9b45695ef5cf356f8fc552d",
+      "blob": "a3f947d3added4bea2a69f8651633bfa99153e72",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 12090,
+        "sha256": "a718b4453644e2c6f62cc50ddc32c368b40032d19d12689676929ffc6290719e"
+      },
+      "replacements": [
+        {
+          "before": "9a75188ec6a583aade9a5970dc548d3d35724b9d",
+          "after": "aaea19e8fa41176b1524afa91572291fac7a1a1d"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/docs/assistant_runtime.md",
+      "preimage": "88a313b9c52a03a86823da13fc79687820cf8dc6",
+      "blob": "e9fd93d196c32bc8be200e246b6e9792f05088bf",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 15069,
+        "sha256": "1655fa3717960f21f3cffb1095c854597abff7ed0ccc48d0d1ad7c94b2244d87"
+      },
+      "replacements": [
+        {
+          "before": "| ElevenLabs | Speech | Official `/v1/text-to-speech/{voice_id}`, selected model and text; MP3 response |",
+          "after": "| ElevenLabs | Speech | Official `/v1/text-to-speech/{voice_id}`, selected model and text; MP3 response |\n| ElevenLabs | Explicitly approved transcription of one retained recording | Official `/v1/speech-to-text`, `scribe_v2`, reviewed file upload and bounded JSON response |"
+        },
+        {
+          "before": "Remote speech recognition, vendor polling, native voice-catalog discovery and\ndynamic vendor pricing are not implemented by this adapter set. These entries\ndescribe implemented request protocols, not successful live-account tests or\na promise that an account, subscription, model or region supports each option.",
+          "after": "The [remote transcription workflow](REMOTE_TRANSCRIPTION.md) uses the existing\nGateway, credential vault and usage ledger for one explicitly reviewed recording.\nIt requires fresh transfer approval; restored consent stays inactive. Its local\nbudget reservation is not a provider-enforced billing cap. It does not upload\nother library content or automatically retry an uncertain request.\n\nVendor polling, native voice-catalog discovery and dynamic vendor pricing are\nnot implemented by this adapter set. These entries describe implemented request\nprotocols, not successful live-account tests or a promise that an account,\nsubscription, model or region supports each option."
+        }
+      ]
+    },
+    {
+      "path": "carr-library/docs/REMOTE_TRANSCRIPTION.md",
+      "preimage": "4b169cd24758337a90bf9881f7dd98542ec8e5ba",
+      "blob": "7dbdc03de85111f614bc3dac01d8d3c3862686b2",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 7298,
+        "sha256": "9cfe3a04e0931fde6695375aa9fae62dfa393923013e87f1f2f08382fb150e31"
+      },
+      "replacements": [
+        {
+          "before": "Three complete portable suites: 39 provider, 29 retained-job and 17 UI cases,",
+          "after": "Three complete portable suites: 39 provider, 29 retained-job and 18 UI cases,"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "preimage": "8724a4036ec50037e44179e2dba939758ca1ebfb",
+      "blob": "50a5bd146033c58de04e38022048c6211d55a316",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 404596,
+        "sha256": "64beba63d4866c026a3fea95cfee549a80d442e1286d3e35ebf4117becc80ae3"
+      },
+      "replacements": [
+        {
+          "before": "29bf8a261151818ed9b45695ef5cf356f8fc552d",
+          "after": "a3f947d3added4bea2a69f8651633bfa99153e72"
+        },
+        {
+          "before": "'tests/conversion/test_office_admission.py' = 24",
+          "after": "'tests/conversion/test_office_admission.py' = 40",
+          "count": 1
+        },
+        {
+          "before": "dba0ffd3d3d8e0c5b695cbf7273b391f889ea138",
+          "after": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+          "count": 2,
+          "target": "carr-library/scripts/check_integrated_source_shard.ps1"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/office.py",
+      "preimage": "fab629a5d4d14fe847fcc6ff0ebbda0041c0ada2",
+      "blob": "a03ba65966cc1a05a70bce1a957c51026b92ceee",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 23938,
+        "sha256": "d9900e434d9be0a59bacda722da9c81c6ca0a17316bf08b906c279ceb353aa41"
+      },
+      "hunks": [
+        {
+          "old_line": 12,
+          "new_line": 12,
+          "removed": [
+            "from pathlib import Path"
+          ],
+          "added": [
+            "from pathlib import Path, PureWindowsPath"
+          ]
+        },
+        {
+          "old_line": 248,
+          "new_line": 248,
+          "removed": [
+            "def _stage_usage(stage, maximum, deadline):"
+          ],
+          "added": [
+            "def _stage_file(path, *, live=False):",
+            "    \"\"\"Inspect owned staging without opening a live Windows writer for data.\"\"\"",
+            "    if not live or os.name != 'nt':",
+            "        return regular_file(path)",
+            "    import ctypes",
+            "    from ctypes import wintypes",
+            "    import msvcrt",
+            "",
+            "    raw = os.fspath(path)",
+            "    if not isinstance(raw, str) or not raw or '\\x00' in raw or raw.startswith(('\\\\\\\\', '//')):",
+            "        raise ValueError('Choose a local file; network paths are not permitted.')",
+            "    result = Path(raw).absolute()",
+            "    name = result.name",
+            "    if (not name or name.rstrip(' .') != name or PureWindowsPath(name).is_reserved()",
+            "            or any(c in '<>:\"/\\\\|?*' or ord(c) < 32 for c in name)):",
+            "        raise ValueError('Choose a portable local filename without reserved characters.')",
+            "    parent = checked_directory(result.parent)",
+            "    before = parent.stat()",
+            "    text = str(result)",
+            "    if not text.startswith('\\\\\\\\?\\\\'):",
+            "        text = '\\\\\\\\?\\\\' + text",
+            "",
+            "    kernel = ctypes.WinDLL('kernel32', use_last_error=True)",
+            "    create = kernel.CreateFileW",
+            "    create.argtypes = (wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD,",
+            "                       ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE)",
+            "    create.restype = wintypes.HANDLE",
+            "    close = kernel.CloseHandle",
+            "    close.argtypes, close.restype = (wintypes.HANDLE,), wintypes.BOOL",
+            "    # Metadata only; SHARE_READ | WRITE | DELETE; OPEN_EXISTING;",
+            "    # OPEN_REPARSE_POINT. No data read/write, deletion or inherited handle.",
+            "    handle = create(text, 0, 0x7, None, 3, 0x00200000, None)",
+            "    if handle == ctypes.c_void_p(-1).value:",
+            "        error = ctypes.WinError(ctypes.get_last_error())",
+            "        error.filename = raw",
+            "        raise error",
+            "    descriptor = None",
+            "    try:",
+            "        descriptor = msvcrt.open_osfhandle(handle, os.O_RDONLY | os.O_BINARY | os.O_NOINHERIT)",
+            "        handle = None  # The CRT descriptor owns this exact native handle.",
+            "        info = os.fstat(descriptor)",
+            "    finally:",
+            "        if descriptor is not None:",
+            "            os.close(descriptor)",
+            "        elif handle is not None and not close(handle):",
+            "            raise ctypes.WinError(ctypes.get_last_error())",
+            "    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1",
+            "            or getattr(info, 'st_file_attributes', 0) & 0x400):",
+            "        raise ValueError('The file must be regular and must not have links or reparse points.')",
+            "    after = checked_directory(result.parent).stat()",
+            "    if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):",
+            "        raise ConversionError('Private LibreOffice staging parent was replaced.')",
+            "    return info",
+            "",
+            "",
+            "def _stage_usage(stage, maximum, deadline, *, live=False):"
+          ]
+        },
+        {
+          "old_line": 271,
+          "new_line": 326,
+          "removed": [
+            "                            info = regular_file(entry.path)"
+          ],
+          "added": [
+            "                            info = _stage_file(entry.path, live=live)"
+          ]
+        },
+        {
+          "old_line": 313,
+          "new_line": 368,
+          "removed": [
+            "                if output is not None and os.path.lexists(output) and regular_file(output).st_size > output_limit:",
+            "                    raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')",
+            "                _stage_usage(stage, stage_limit, deadline)"
+          ],
+          "added": [
+            "                if output is not None:",
+            "                    try:",
+            "                        info = _stage_file(output, live=True)",
+            "                    except FileNotFoundError:",
+            "                        pass",
+            "                    else:",
+            "                        if info.st_size > output_limit:",
+            "                            raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')",
+            "                _stage_usage(stage, stage_limit, deadline, live=True)"
+          ]
+        },
+        {
+          "old_line": 319,
+          "new_line": 380,
+          "removed": [],
+          "added": [
+            "            process.wait()",
+            "            # The native writer has exited: retain the ordinary fresh path audit.",
+            "            _stage_usage(stage, stage_limit, deadline)"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/conversion/test_office_admission.py",
+      "preimage": "62266cf4ef3fd2acd22b3f5fa8984dcf3a6e8fa0",
+      "blob": "8dae7cb3c4e1158c12970c3b22986d0f4d6f82c0",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 28174,
+        "sha256": "f961709f620b3f1c5bd1406a6f3a00013147017c97fea75ee3177611e4d8aa2c"
+      },
+      "append_only": true,
+      "cases": 40,
+      "functions": 15
+    },
+    {
+      "path": "carr-library/docs/INTERFACE_LOCALIZATION_PLAN.md",
+      "preimage": null,
+      "blob": "b4e992581f1f9308f9b7acbfe0c6d4d9a6c37588",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 9832,
+        "sha256": "69574d327908d82dd6bb1d7ebf8dde5b1aee5a2dabb05ab41ff10235d072b4ed"
+      },
+      "replacements": [],
+      "new_file": true
+    },
+    {
+      "path": "carr-library/docs/KEYBOARD_SHORTCUTS.md",
+      "preimage": "ffdb46c139776e341f918a511434b4d979064b52",
+      "blob": "34dd22a0cc8deedb3042e92c293ec3ead966725c",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 4766,
+        "sha256": "95146101f4a8e028964bbc106c25d97f62d023c1dcddd8176ffeaf679cf2b8b3"
+      },
+      "replacements": [
+        {
+          "before": "",
+          "after": "## Interface language plan\n\nThe current interface defaults to English. The\n[English, Ukrainian and Slovak localization plan](INTERFACE_LOCALIZATION_PLAN.md)\ndescribes the remaining message, preference, help and accessibility work.\nTranslated labels must preserve stable command IDs, saved shortcuts and command\nauthorization. The language capability matrix alone does not supply translated\nmenus or establish language quality.\n\n",
+          "count": 1
+        }
+      ],
+      "new_file": false
+    },
+    {
+      "path": "carr-library/scripts/ci_v3_feature_case_contracts.json",
+      "preimage": "b8f6c288b53cb14a6a5339d28d7e50843f15a438",
+      "blob": "330f4136828005495362825937e028dd8ee53e01",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 107551,
+        "sha256": "264c2746446210f70fe2a4cb35ee93cf271e78692708f6e314dfc60d25dfabe4"
+      },
+      "replacements": [
+        {
+          "before": "\"tests/conversion/test_office_admission.py\":{\"count\":24,\"functions\":[\"test_selected_inventory_checks_fixed_installed_filter_without_executing\",\"test_snapshot_rechecks_earlier_component_after_last_hash\",\"test_worker_admission_refuses_changed_or_incomplete_inventory\",\"test_fixed_adapter_rejects_false_format_before_runtime_admission\",\"test_expired_deadline_never_spawns_a_native_process\",\"test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration\",\"test_staging_budget_and_lookup_failures_cannot_report_complete\",\"test_profile_is_per_operation_and_disables_active_content_and_external_updates\",\"test_fixed_xls_route_alone_selects_inactive_page_omission_with_real_intermediate_parser\"]}",
+          "after": "\"tests/conversion/test_office_admission.py\":{\"count\":40,\"functions\":[\"test_selected_inventory_checks_fixed_installed_filter_without_executing\",\"test_snapshot_rechecks_earlier_component_after_last_hash\",\"test_worker_admission_refuses_changed_or_incomplete_inventory\",\"test_fixed_adapter_rejects_false_format_before_runtime_admission\",\"test_expired_deadline_never_spawns_a_native_process\",\"test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration\",\"test_staging_budget_and_lookup_failures_cannot_report_complete\",\"test_profile_is_per_operation_and_disables_active_content_and_external_updates\",\"test_fixed_xls_route_alone_selects_inactive_page_omission_with_real_intermediate_parser\",\"test_live_office_staging_observes_actual_held_files_without_cached_size\",\"test_live_office_staging_keeps_actual_alias_type_and_parent_refusals\",\"test_live_office_metadata_errors_propagate_once_and_close_owned_handles\",\"test_live_office_staging_rechecks_actual_root_and_parent_identity\",\"test_live_office_staging_keeps_existing_finite_budgets\",\"test_office_run_retains_strict_audit_after_actual_native_child_exit\"]}",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/check_installed_bundle.py",
+      "preimage": "3b4981beac7d036d183eff16efd6f3adb26ae458",
+      "blob": "a1698eb700a14e3cb425a43a78fff12ca6699447",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 206205,
+        "sha256": "85db89ff99f1eddf85e46907ff97228a25f0c28c893fb1bcf4b1a4cfb917767f"
+      },
+      "replacements": [
+        {
+          "before": "\"tests/conversion/test_office_admission.py\":{\"count\":24,\"functions\":[\"test_selected_inventory_checks_fixed_installed_filter_without_executing\",\"test_snapshot_rechecks_earlier_component_after_last_hash\",\"test_worker_admission_refuses_changed_or_incomplete_inventory\",\"test_fixed_adapter_rejects_false_format_before_runtime_admission\",\"test_expired_deadline_never_spawns_a_native_process\",\"test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration\",\"test_staging_budget_and_lookup_failures_cannot_report_complete\",\"test_profile_is_per_operation_and_disables_active_content_and_external_updates\",\"test_fixed_xls_route_alone_selects_inactive_page_omission_with_real_intermediate_parser\"]}",
+          "after": "\"tests/conversion/test_office_admission.py\":{\"count\":40,\"functions\":[\"test_selected_inventory_checks_fixed_installed_filter_without_executing\",\"test_snapshot_rechecks_earlier_component_after_last_hash\",\"test_worker_admission_refuses_changed_or_incomplete_inventory\",\"test_fixed_adapter_rejects_false_format_before_runtime_admission\",\"test_expired_deadline_never_spawns_a_native_process\",\"test_native_launch_keeps_existing_owner_and_scrubs_unselected_configuration\",\"test_staging_budget_and_lookup_failures_cannot_report_complete\",\"test_profile_is_per_operation_and_disables_active_content_and_external_updates\",\"test_fixed_xls_route_alone_selects_inactive_page_omission_with_real_intermediate_parser\",\"test_live_office_staging_observes_actual_held_files_without_cached_size\",\"test_live_office_staging_keeps_actual_alias_type_and_parent_refusals\",\"test_live_office_metadata_errors_propagate_once_and_close_owned_handles\",\"test_live_office_staging_rechecks_actual_root_and_parent_identity\",\"test_live_office_staging_keeps_existing_finite_budgets\",\"test_office_run_retains_strict_audit_after_actual_native_child_exit\"]}",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/check_integrated_source_shard.ps1",
+      "preimage": "dba0ffd3d3d8e0c5b695cbf7273b391f889ea138",
+      "blob": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 53697,
+        "sha256": "f59034543ad8fb510d59a9889141eb0177fe086ed2cfeeef32b4533de896c798"
+      },
+      "replacements": [
+        {
+          "before": "'tests/conversion/test_office_admission.py' = 24",
+          "after": "'tests/conversion/test_office_admission.py' = 40",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-v3.yml",
+      "preimage": "5740472c341920ac29d3d1716796662bc51a289a",
+      "blob": "d900d65e6854cf2e15a412be7e27d470131562df",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 402516,
+        "sha256": "75b6687fc64b1b657e09efc416dc6bc1eb77a5ac105f473adeacf48d0ea6b727"
+      },
+      "replacements": [
+        {
+          "before": "'tests/conversion/test_office_admission.py' = 24",
+          "after": "'tests/conversion/test_office_admission.py' = 40",
+          "count": 1
+        },
+        {
+          "before": "\"tests/conversion/test_office_admission.py\":[24,9]",
+          "after": "\"tests/conversion/test_office_admission.py\":[40,15]",
+          "count": 1
+        },
+        {
+          "before": "b8f6c288b53cb14a6a5339d28d7e50843f15a438",
+          "after": "330f4136828005495362825937e028dd8ee53e01",
+          "count": 1,
+          "target": "carr-library/scripts/ci_v3_feature_case_contracts.json"
+        },
+        {
+          "before": "107137",
+          "after": "107551",
+          "count": 3,
+          "target": "carr-library/scripts/ci_v3_feature_case_contracts.json",
+          "reason": "Exact immutable fixture byte length"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/ci_selected_conversion_contracts.py",
+      "preimage": "31eaef849aa2836ffd44d7a75090eb5245f1918c",
+      "blob": "d8cd647f32f92d34a121e0abb4aa69dd9b0089fb",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 16874,
+        "sha256": "f3c02a19905b6091278ba05bae756781aef262bde6a1f52afc2b9f19c5cc9244"
+      },
+      "replacements": [
+        {
+          "before": "\"tests/conversion/test_office_admission.py\": 24,",
+          "after": "\"tests/conversion/test_office_admission.py\": 40,",
+          "count": 1
+        },
+        {
+          "before": "fab629a5d4d14fe847fcc6ff0ebbda0041c0ada2",
+          "after": "a03ba65966cc1a05a70bce1a957c51026b92ceee",
+          "count": 1
+        },
+        {
+          "before": "62266cf4ef3fd2acd22b3f5fa8984dcf3a6e8fa0",
+          "after": "8dae7cb3c4e1158c12970c3b22986d0f4d6f82c0",
+          "count": 1
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-integrated-source-shard.yml",
+      "preimage": "dd3bdcc80cd55745508cdb6d249c34ea9e44ae73",
+      "blob": "104ddf6580d51d8a32cd76cfbfbbb619b529320f",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 11536,
+        "sha256": "b49b27f1586d30e4365ff2c2c5ae8c5848465810781b17530bb090dd3e56d63c"
+      },
+      "replacements": [
+        {
+          "before": "dba0ffd3d3d8e0c5b695cbf7273b391f889ea138",
+          "after": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+          "count": 1,
+          "target": "carr-library/scripts/check_integrated_source_shard.ps1"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-next15-conversion.yml",
+      "preimage": "7f50a1975a00f826874b0fef3c6884ca6aaf3619",
+      "blob": "799a25845335d187c4e2d72cc5fcb4dbf9427d2d",
+      "mode": "100644",
+      "utf8": {
+        "bytes": 49298,
+        "sha256": "3eebd0a1ab405f04f645912dcd5aabf24f8cb920b8184970eb60c59d3cabf37f"
+      },
+      "replacements": [
+        {
+          "before": "31eaef849aa2836ffd44d7a75090eb5245f1918c",
+          "after": "d8cd647f32f92d34a121e0abb4aa69dd9b0089fb",
+          "count": 2,
+          "target": "carr-library/scripts/ci_selected_conversion_contracts.py"
+        }
+      ]
+    }
+  ],
+  "components": {
+    "office": "f836d2a78e9bec6b2638b82ec01676d11986f592",
+    "office_core_peer": "33ab38e0595188195a7530837921692fb730d2bb",
+    "office_tests_peer": "302b7f43593ca981d95fcfe6cc3dc6e93de3278f",
+    "office_successor_peer": "a677820f67ebc2ef0d4231b7dbde7f64dc7cd604",
+    "language": "92f3e73654c582b729b323de10fa9fe400fa6137",
+    "language_peer": "a2a5548a1b1a50345d836ee4d5adca5d0113c083",
+    "language_main_only_peer": "c093f757d93f66bb3d48e9e36691708d3594b2c1",
+    "remote_docs": "abc8b55e19fd2cfb5f92a83a3ad6a4a9a67cc41d",
+    "remote_docs_peer": "4affff3d5e0950528f1b4d514b426f631cf997b8",
+    "localization_plan": "cb045812c92f66906e64948b678151695fc09310",
+    "localization_plan_peer": "11044bbc36432cb4357db5e0666fc2448b6cab3d"
+  },
+  "actual_bases": {
+    "H_conversion_failure": "2337f7195066933e4fbdbf3a3de6e0b5dc7cde75",
+    "H_installed_catalog_failure": "e635ae981e4f700beb8bd6f9a999d24a2381148d",
+    "I_cursor_both_platforms": "bac1db26c7604c14e64bea7c5a15987ba060ed9c",
+    "durable_other_receipts": {
+      "commit": "7a7a3e9de3bd71f4b0fd7c8581e72239e84af0a4",
+      "tree": "408ccb22265d3720b348f258d1dee3fc05940ba9",
+      "parent": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+      "branch": "carr/resonance-evidence-20261128-5a9e",
+      "files": 2110,
+      "records": 18,
+      "index": "de504284c29f57f3797646cb6759c101bb80488e",
+      "source_unchanged": true,
+      "full_tree_equal": true,
+      "readback": true
+    }
+  },
+  "invariants": {
+    "all_existing_paths_preserved": true,
+    "all_declared_inverse_checks": true,
+    "only_added_live_file": "carr-library/docs/INTERFACE_LOCALIZATION_PLAN.md",
+    "product_source_changed": [
+      "carr-library/src/carr_library/conversion/office.py"
+    ],
+    "other_I_source_unchanged": true,
+    "new_companions": 0,
+    "new_modules": 0,
+    "new_dependencies": 0,
+    "new_origins": 0,
+    "source493_unchanged": true,
+    "fast185_unchanged": true,
+    "composed138_unchanged": true,
+    "full_installed_342_selectors_unchanged": true,
+    "v3_late_223_source_202_installed_unchanged": true,
+    "language_147_plus_147_native75_unchanged": true,
+    "all_original_office24_bytes_retained": true,
+    "office_new_cases": 16,
+    "office_new_functions": 6,
+    "office_whole": {
+      "before": [
+        24,
+        9
+      ],
+      "after": [
+        40,
+        15
+      ]
+    },
+    "selected_conversion_wholes": 8,
+    "selected_conversion_cases_per_mode": {
+      "before": 358,
+      "after": 374
+    },
+    "selected_native14_old34_gui30_per_mode_unchanged": true,
+    "case_json": {
+      "suites": 129,
+      "cases": 3054,
+      "functions": 1438,
+      "utf8_bytes": 107551
+    },
+    "all_existing_deadlines_and_limits_unchanged": "All execution limits remain unchanged; 3 immutable fixture-size literals now match 107551 bytes.",
+    "main_utf8_bytes": 404596,
+    "v3_utf8_bytes": 402516,
+    "workflow_byte_ceiling": 500000,
+    "v3_fixture_length_guards": 3
+  },
+  "pin_audit": {
+    "gates": 63,
+    "pins": 957,
+    "bad": [],
+    "missing": [],
+    "changed_preimage_hash_residuals": [],
+    "gates_checked": [
+      {
+        "path": ".github/workflows/carr-academic-reconciliation.yml",
+        "sha": "d4fd97c03ff8f7663b2fcd184c1752dc8726915f",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-bibliography.yml",
+        "sha": "6d0ee34dfcbc71c8570711e34c81dca65c4eea70",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-ci-diagnostics.yml",
+        "sha": "b13c293cf376cbbe56c03d49a98052b22ccdf8fc",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-configured-update.yml",
+        "sha": "859d697d9a37abd522964f9c7e29dfc84fa4c845",
+        "pins": 12
+      },
+      {
+        "path": ".github/workflows/carr-corpus-profile.yml",
+        "sha": "7a7ee04513ffb6e3522c6312e89864729c4eaf04",
+        "pins": 38
+      },
+      {
+        "path": ".github/workflows/carr-flite.yml",
+        "sha": "2e0191c47c34f8a2e2deb138860d6ee2501a6229",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-integrated-source-shard.yml",
+        "sha": "104ddf6580d51d8a32cd76cfbfbbb619b529320f",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-managed-backends.yml",
+        "sha": "e5f95f0b47cf49c735e5745228d3a020b4e45b5b",
+        "pins": 16
+      },
+      {
+        "path": ".github/workflows/carr-managed-update.yml",
+        "sha": "1cb0cc8f68a03e695c874ae942744907d9f83372",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-native-launcher.yml",
+        "sha": "f8263b911e1bf209dd61859653cf84b3fb36534d",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-native-reading-publication.yml",
+        "sha": "f21146358d08de0d0dae0f3445bc714845bf6a95",
+        "pins": 7
+      },
+      {
+        "path": ".github/workflows/carr-native-saved-audio-cleanup.yml",
+        "sha": "f7a5c66669baa11f1b044e84ac0e75e86cd7ac61",
+        "pins": 7
+      },
+      {
+        "path": ".github/workflows/carr-next11-capacity-repair.yml",
+        "sha": "7177e036eb40a2c9cafbeed1649a7063f49f99ef",
+        "pins": 8
+      },
+      {
+        "path": ".github/workflows/carr-next12-book.yml",
+        "sha": "eeefe88ed2943c240025cb608b4685f64774f4bb",
+        "pins": 7
+      },
+      {
+        "path": ".github/workflows/carr-next13-partition.yml",
+        "sha": "3da5fa4ae3e7c8a20d2fab72222ff2f3f6b3e698",
+        "pins": 28
+      },
+      {
+        "path": ".github/workflows/carr-next14-native-dialog.yml",
+        "sha": "830cea1c5f50f9e13c90b7fde3c7bf8dceef44e7",
+        "pins": 2
+      },
+      {
+        "path": ".github/workflows/carr-next15-conversion.yml",
+        "sha": "799a25845335d187c4e2d72cc5fcb4dbf9427d2d",
+        "pins": 24
+      },
+      {
+        "path": ".github/workflows/carr-next8-source-verification.yml",
+        "sha": "5b048c2482c20ef419cc13fb34d95187464fafb3",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-next9-capacity.yml",
+        "sha": "9773b0a937c98401865b8e06464998d02d7c302f",
+        "pins": 22
+      },
+      {
+        "path": ".github/workflows/carr-next9-edit-docx.yml",
+        "sha": "8c590761d7963a0ef37f0ab4e6a31633d8a50ace",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-next9-final-source.yml",
+        "sha": "6e3788f45af909d00d250658f49c6b38e33bf162",
+        "pins": 97
+      },
+      {
+        "path": ".github/workflows/carr-next9-headless.yml",
+        "sha": "77371ce11bf8174bb7fe873f684a4d6f10045525",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-next9-word-refresh.yml",
+        "sha": "ba3c85502a9a983c0ec15866fab9167ac157ab25",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-owner-voice-api.yml",
+        "sha": "600729a372aac81e9929c08e5c07d24e0eca36a6",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-remote-stt.yml",
+        "sha": "33cc9467fa89ba01b84f89c636a7d7f40d2f40a6",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-sync.yml",
+        "sha": "b6e588d0d2fe1a3eb051acc9183e2941c5d88c7a",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-transcription-bridge.yml",
+        "sha": "28da3567fed054331d003bf02aa35b30fed91f1e",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-trusted-client.yml",
+        "sha": "25cd944dc1a9dd9147dbd377a67c22b746d6dca3",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-v3.yml",
+        "sha": "d900d65e6854cf2e15a412be7e27d470131562df",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-voice-management.yml",
+        "sha": "411b42e3c3c48ae48c655a3f1d3799e772aba62e",
+        "pins": 20
+      },
+      {
+        "path": ".github/workflows/carr-voice-windows-profile.yml",
+        "sha": "061e10c86b1cdde6b43c95da3f6ee2516de3a0bd",
+        "pins": 9
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "sha": "50a5bd146033c58de04e38022048c6211d55a316",
+        "pins": 0
+      },
+      {
+        "path": "carr-library/scripts/ci_book_measured_contracts.py",
+        "sha": "b815896b93fd71ec4b890ad0baf64e79c2398d04",
+        "pins": 44
+      },
+      {
+        "path": "carr-library/scripts/ci_capacity_contracts.py",
+        "sha": "ea386e787ccfeea325a4c88c22b4232b4fcb01d9",
+        "pins": 33
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "sha": "6ad3055cfcd7c6a1b1af8544ae462c5d51adb473",
+        "pins": 0
+      },
+      {
+        "path": "carr-library/scripts/ci_configured_update_contracts.py",
+        "sha": "5f188cd9645bdfccbc98b244f806723c884c2a44",
+        "pins": 53
+      },
+      {
+        "path": "carr-library/scripts/ci_managed_backend_contracts.py",
+        "sha": "c2762bc188e4156548c436c1512a2d07c350037e",
+        "pins": 71
+      },
+      {
+        "path": "carr-library/scripts/ci_native_saved_audio_cleanup.py",
+        "sha": "40d59532384bf877f92293475bcb29fa3b695360",
+        "pins": 25
+      },
+      {
+        "path": "carr-library/scripts/ci_owner_voice_api_smoke.py",
+        "sha": "e22c226ef24cf48957d04c32f25cb472e48c764e",
+        "pins": 0
+      },
+      {
+        "path": "carr-library/scripts/ci_reading_publication_contracts.py",
+        "sha": "af1fbc37e37d875d03d1c7eac2ec05e29e888ca4",
+        "pins": 33
+      },
+      {
+        "path": "carr-library/scripts/ci_selected_conversion_contracts.py",
+        "sha": "d8cd647f32f92d34a121e0abb4aa69dd9b0089fb",
+        "pins": 30
+      },
+      {
+        "path": "carr-library/scripts/ci_transcription_remote_contracts.py",
+        "sha": "46c643f10171b0d8404db3dd4bd2e15baf7d7ee3",
+        "pins": 47
+      },
+      {
+        "path": "carr-library/scripts/ci_voice_management_contracts.py",
+        "sha": "63bb13715248fae83bcac87c1a403af534532aa6",
+        "pins": 67
+      },
+      {
+        "path": "carr-library/scripts/ci_voice_management_owner_smoke.py",
+        "sha": "14bc8f48cd5c5fc4ffeca5a37a973c7860f7efef",
+        "pins": 0
+      },
+      {
+        "path": "carr-library/scripts/ci_voice_windows_profile.py",
+        "sha": "ba360c132a2a5daa1cb63a8e162e56ad08fcd1f6",
+        "pins": 0
+      },
+      {
+        "path": "carr-library/scripts/ci_update_https_contracts.py",
+        "sha": "d56854984eb138ec15232ac8901e019f9b3a49ba",
+        "pins": 29
+      },
+      {
+        "path": ".github/workflows/carr-configured-update-native.yml",
+        "sha": "14517f2e4018942a2a0a4c56ce6c59f38de861a4",
+        "pins": 6
+      },
+      {
+        "path": "carr-library/scripts/check_integrated_source_shard.ps1",
+        "sha": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+        "pins": 0
+      },
+      {
+        "path": "carr-library/scripts/check_installed_bundle.py",
+        "sha": "a1698eb700a14e3cb425a43a78fff12ca6699447",
+        "pins": 0
+      },
+      {
+        "path": "carr-library/scripts/ci_studio_timeline_contracts.py",
+        "sha": "630525a564b352eecee1822caeba3b3fa0badd1b",
+        "pins": 54
+      },
+      {
+        "path": ".github/workflows/carr-studio-timeline.yml",
+        "sha": "4bde8f89c9297dfba3dd874ddb429b1f429f8167",
+        "pins": 9
+      },
+      {
+        "path": "carr-library/scripts/ci_native_library_workflow.py",
+        "sha": "8ffc5598f8ed0bcbf570b3bd676f86a14f30c16c",
+        "pins": 12
+      },
+      {
+        "path": ".github/workflows/carr-native-library-workflow.yml",
+        "sha": "b50202409935cd0a8ca6816313fb641b5f4e600b",
+        "pins": 13
+      },
+      {
+        "path": "carr-library/scripts/ci_updater_case_contracts.json",
+        "sha": "0680e817d062f563ea5b9c429da2cd7716310f4d",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-installed-failure-contracts.yml",
+        "sha": "cae8a73f18ab2595a72688ea330d8b810430b6ca",
+        "pins": 8
+      },
+      {
+        "path": "carr-library/scripts/ci_installed_failure_contracts.py",
+        "sha": "078230c418f246a5157335bc664dc2826d1c0312",
+        "pins": 60
+      },
+      {
+        "path": "carr-library/scripts/ci_v3_feature_case_contracts.json",
+        "sha": "330f4136828005495362825937e028dd8ee53e01",
+        "pins": 0
+      },
+      {
+        "path": "carr-library/scripts/ci_language_evidence_cases.json",
+        "sha": "6797df44d708230f38ba999760bbfd3cb8581e40",
+        "pins": 0
+      },
+      {
+        "path": "carr-library/scripts/ci_language_evidence_contracts.py",
+        "sha": "aaea19e8fa41176b1524afa91572291fac7a1a1d",
+        "pins": 48
+      },
+      {
+        "path": ".github/workflows/carr-language-evidence.yml",
+        "sha": "a3f947d3added4bea2a69f8651633bfa99153e72",
+        "pins": 7
+      },
+      {
+        "path": "carr-library/scripts/windows_language_evidence_smoke.py",
+        "sha": "1a0358e96abb435b6b944c8a69046e8f3f178c1b",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-c3-capacity-evidence.yml",
+        "sha": "f551f2906d4df2689825ad41d7915ad1fd641f82",
+        "pins": 0
+      },
+      {
+        "path": ".github/workflows/carr-publication-cursor.yml",
+        "sha": "99b455fac3401613d34e037162d34a88fcf12765",
+        "pins": 11
+      }
+    ],
+    "supplemental_literal_guard_updates": [
+      {
+        "gate": ".github/workflows/carr-integrated-source-shard.yml",
+        "target": "carr-library/scripts/check_integrated_source_shard.ps1",
+        "old": "dba0ffd3d3d8e0c5b695cbf7273b391f889ea138",
+        "expected": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+        "line": 139,
+        "context": "          $expectedBlob = 'dba0ffd3d3d8e0c5b695cbf7273b391f889ea138'"
+      },
+      {
+        "gate": ".github/workflows/carr-next15-conversion.yml",
+        "target": "carr-library/scripts/ci_selected_conversion_contracts.py",
+        "old": "31eaef849aa2836ffd44d7a75090eb5245f1918c",
+        "expected": "d8cd647f32f92d34a121e0abb4aa69dd9b0089fb",
+        "line": 57,
+        "context": "          pins = {\"scripts/ci_selected_conversion_contracts.py\":\"31eaef849aa2836ffd44d7a75090eb5245f1918c\",\"scripts/prepare_selected_conversion_runtime.py\":\"de90870ad234b0a3e329b9748d05485a231f0b"
+      },
+      {
+        "gate": ".github/workflows/carr-next15-conversion.yml",
+        "target": "carr-library/scripts/ci_selected_conversion_contracts.py",
+        "old": "31eaef849aa2836ffd44d7a75090eb5245f1918c",
+        "expected": "d8cd647f32f92d34a121e0abb4aa69dd9b0089fb",
+        "line": 205,
+        "context": "          pins = {\"scripts/ci_selected_conversion_contracts.py\":\"31eaef849aa2836ffd44d7a75090eb5245f1918c\",\"scripts/prepare_selected_conversion_runtime.py\":\"de90870ad234b0a3e329b9748d05485a231f0b"
+      },
+      {
+        "gate": ".github/workflows/carr-v3.yml",
+        "target": "carr-library/scripts/ci_v3_feature_case_contracts.json",
+        "old": "b8f6c288b53cb14a6a5339d28d7e50843f15a438",
+        "expected": "330f4136828005495362825937e028dd8ee53e01",
+        "line": 1645,
+        "context": "          assert _timeline_sha1(b'blob ' + str(len(_v3_feature_raw)).encode('ascii') + b'\\0' + _v3_feature_raw).hexdigest() == 'b8f6c288b53cb14a6a5339d28d7e50843f15a438'"
+      },
+      {
+        "gate": ".github/workflows/carr-windows.yml",
+        "target": "carr-library/scripts/check_integrated_source_shard.ps1",
+        "old": "dba0ffd3d3d8e0c5b695cbf7273b391f889ea138",
+        "expected": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+        "line": 101,
+        "context": "          $expectedBlob = 'dba0ffd3d3d8e0c5b695cbf7273b391f889ea138'"
+      },
+      {
+        "gate": ".github/workflows/carr-windows.yml",
+        "target": "carr-library/scripts/check_integrated_source_shard.ps1",
+        "old": "dba0ffd3d3d8e0c5b695cbf7273b391f889ea138",
+        "expected": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+        "line": 197,
+        "context": "          $expectedBlob = 'dba0ffd3d3d8e0c5b695cbf7273b391f889ea138'"
+      }
+    ]
+  },
+  "qualification": {
+    "candidate_J": "NOT_RUN",
+    "office40_two_platforms": "PENDING",
+    "selected_native14_two_modes": "PENDING",
+    "current_full_install": "PENDING",
+    "localization": "PLAN_ONLY; no translated message packs/loader or135 completion claimed.",
+    "unchanged_I_causal_control": "Source-bound actual I proof, not a transferred J whole-suite result.",
+    "canonical_reconciliation": "PENDING against7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f; isolated I successor only."
+  },
+  "review_correction": {
+    "finding": "Independent peer found stale immutable fixture length",
+    "before": "df768249818d76d09476964868cc27b894b3669a",
+    "after": "d900d65e6854cf2e15a412be7e27d470131562df",
+    "changes": 3,
+    "bytes_before": 107137,
+    "bytes_after": 107551,
+    "whole_inverse": true
+  }
+}

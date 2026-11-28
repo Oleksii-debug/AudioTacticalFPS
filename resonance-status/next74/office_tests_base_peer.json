@@ -1,0 +1,207 @@
+{
+  "schema": 1,
+  "component": "office_live_staging_regression_api_peer",
+  "reviewer": "locate_project",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "test": {
+    "path": "carr-library/tests/conversion/test_office_admission.py",
+    "before": "62266cf4ef3fd2acd22b3f5fa8984dcf3a6e8fa0",
+    "after": "970fde3d767ba763dd9488db2cf536ab31f561da",
+    "superseded_draft": "a76c8e322443c5727e4046d59885182c0ab2a038",
+    "old_cases": 24,
+    "cases": 40,
+    "old_functions": 9,
+    "functions": 15,
+    "added_functions": {
+      "test_live_office_staging_observes_actual_held_files_without_cached_size": 2,
+      "test_live_office_staging_keeps_actual_alias_type_and_parent_refusals": 3,
+      "test_live_office_metadata_errors_propagate_once_and_close_owned_handles": 2,
+      "test_live_office_staging_rechecks_actual_root_and_parent_identity": 1,
+      "test_live_office_staging_keeps_existing_finite_budgets": 4,
+      "test_office_run_retains_strict_audit_after_actual_native_child_exit": 4
+    },
+    "old_bytes_exact_prefix": true,
+    "inverse": "Remove the exact appended suffix to recover the complete predecessor.",
+    "appended_chars": 14471
+  },
+  "source_binding": {
+    "path": "carr-library/src/carr_library/conversion/office.py",
+    "before": "fab629a5d4d14fe847fcc6ff0ebbda0041c0ada2",
+    "after": "3fa2404d56f54442f63d9fd79096acb991dc3dbb",
+    "scope": "Actual _stage_file/_stage_usage/_run API and lifetime inspected for fixture compatibility; broad source review remains with root."
+  },
+  "findings": [
+    "Real Windows CreateFile writer uses an actual CRT descriptor and unbuffered stream; two cases keep the writer open with and without DELETE_ON_CLOSE while fresh production metadata sees size3 then8 and quota refusal. POSIX uses the unchanged regular_file path.",
+    "Hardlink, ordinary directory and real Windows junction/POSIX symlink exercise actual type/ancestor/alias refusal without skips.",
+    "Controlled adoption/fstat errors retain the exact exception and a single observation; actual GetHandleInformation reports ERROR_INVALID_HANDLE after production cleanup.",
+    "Root rename remains inside the real os.scandir lifetime. Only an actual PermissionError with os.name nt and winerror5 captured at that exact rename can take the prevention branch. It must propagate as the identical exception, leave original directory identity/bytes unchanged, create no destination and set no successful-change flag.",
+    "Parent rename occurs with the production metadata descriptor open. The same narrow captured-denial proof applies; successful replacement still requires the exact parent-replaced ConversionError. The captured native handle must be closed after either outcome.",
+    "Entry/depth/byte/deadline controls retain actual staged bytes and production limits.",
+    "Actual isolated Python child completes before final strict audit. Complete/alias/growth/lookup cases require original prelaunch strict audit followed by post-exit strict audit, actual process exit and all three owned streams closed. Lookup preserves the original exception object."
+  ],
+  "primary_reference": {
+    "url": "https://learn.microsoft.com/en-us/windows/win32/api/fileapi/nf-fileapi-createfilew",
+    "verified": "Zero requested data access permits certain metadata queries; FILE_SHARE_DELETE and OPEN_REPARSE_POINT semantics checked. This source check is not native execution."
+  },
+  "exact_swap_test_successor_hunks": [
+    {
+      "old_line": 409,
+      "new_line": 409,
+      "removed": [],
+      "added": [
+        "    initial = stage.stat()"
+      ]
+    },
+    {
+      "old_line": 410,
+      "new_line": 411,
+      "removed": [
+        "    changed = []"
+      ],
+      "added": [
+        "    changed, denied = [], []"
+      ]
+    },
+    {
+      "old_line": 414,
+      "new_line": 415,
+      "removed": [
+        "            stage.rename(displaced)"
+      ],
+      "added": [
+        "            try:",
+        "                stage.rename(displaced)",
+        "            except PermissionError as error:",
+        "                # An actual Windows enumeration can prevent directory rename.",
+        "                # This is native prevention, not a simulated successful swap.",
+        "                if os.name != 'nt' or getattr(error, 'winerror', None) != 5:",
+        "                    raise",
+        "                denied.append(error)",
+        "                raise"
+      ]
+    },
+    {
+      "old_line": 420,
+      "new_line": 429,
+      "removed": [
+        "    with pytest.raises(ConversionError, match='staging was replaced'):"
+      ],
+      "added": [
+        "    with pytest.raises((ConversionError, PermissionError)) as caught:"
+      ]
+    },
+    {
+      "old_line": 422,
+      "new_line": 431,
+      "removed": [
+        "    assert changed == [True]",
+        "    assert (displaced / 'source').read_bytes() == target.read_bytes() == b'Original staged source.'"
+      ],
+      "added": [
+        "    if denied:",
+        "        assert len(denied) == 1 and caught.value is denied[0]",
+        "        assert os.name == 'nt' and caught.value.winerror == 5",
+        "        assert not changed and not displaced.exists()",
+        "        current = stage.stat()",
+        "        assert (current.st_dev, current.st_ino) == (initial.st_dev, initial.st_ino)",
+        "        assert target.read_bytes() == b'Original staged source.'",
+        "    else:",
+        "        assert isinstance(caught.value, ConversionError)",
+        "        assert 'staging was replaced' in str(caught.value) and changed == [True]",
+        "        assert (displaced / 'source').read_bytes() == target.read_bytes() == b'Original staged source.'"
+      ]
+    },
+    {
+      "old_line": 426,
+      "new_line": 444,
+      "removed": [],
+      "added": [
+        "        import ctypes",
+        "        import msvcrt"
+      ]
+    },
+    {
+      "old_line": 430,
+      "new_line": 450,
+      "removed": [],
+      "added": [
+        "        initial = parent.stat()"
+      ]
+    },
+    {
+      "old_line": 431,
+      "new_line": 452,
+      "removed": [
+        "        changed = []"
+      ],
+      "added": [
+        "        changed, denied, handles = [], [], []"
+      ]
+    },
+    {
+      "old_line": 434,
+      "new_line": 455,
+      "removed": [
+        "            if not changed:",
+        "                parent.rename(old_parent)"
+      ],
+      "added": [
+        "            if not handles:",
+        "                handles.append(msvcrt.get_osfhandle(descriptor))",
+        "                try:",
+        "                    parent.rename(old_parent)",
+        "                except PermissionError as error:",
+        "                    if getattr(error, 'winerror', None) != 5:",
+        "                        raise",
+        "                    denied.append(error)",
+        "                    raise"
+      ]
+    },
+    {
+      "old_line": 441,
+      "new_line": 469,
+      "removed": [
+        "        with pytest.raises(ConversionError, match='parent was replaced'):"
+      ],
+      "added": [
+        "        with pytest.raises((ConversionError, PermissionError)) as caught:"
+      ]
+    },
+    {
+      "old_line": 443,
+      "new_line": 471,
+      "removed": [
+        "        assert changed == [True]",
+        "        assert selected.read_bytes() == (old_parent / 'source').read_bytes() == b'Fresh parent identity.'"
+      ],
+      "added": [
+        "        if denied:",
+        "            assert len(denied) == 1 and caught.value is denied[0] and caught.value.winerror == 5",
+        "            assert not changed and not old_parent.exists()",
+        "            current = parent.stat()",
+        "            assert (current.st_dev, current.st_ino) == (initial.st_dev, initial.st_ino)",
+        "            assert selected.read_bytes() == b'Fresh parent identity.'",
+        "        else:",
+        "            assert isinstance(caught.value, ConversionError)",
+        "            assert 'parent was replaced' in str(caught.value) and changed == [True]",
+        "            assert selected.read_bytes() == (old_parent / 'source').read_bytes() == b'Fresh parent identity.'",
+        "        query = ctypes.WinDLL('kernel32', use_last_error=True).GetHandleInformation",
+        "        query.argtypes = (ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint32))",
+        "        query.restype = ctypes.c_int32",
+        "        assert len(handles) == 1",
+        "        flags = ctypes.c_uint32()",
+        "        ctypes.set_last_error(0)",
+        "        assert not query(handles[0], ctypes.byref(flags))",
+        "        assert ctypes.get_last_error() == 6"
+      ]
+    }
+  ],
+  "execution": {
+    "python_parser": "NOT_RUN",
+    "pytest": "NOT_RUN",
+    "windows_native": "NOT_RUN",
+    "libreoffice_format_fidelity": "NOT_QUALIFIED",
+    "physical_audio": "NOT_APPLICABLE"
+  },
+  "changes_by_reviewer": "None"
+}

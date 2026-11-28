@@ -48,7 +48,7 @@ def test_geographic_order_and_overlaps_are_preserved_without_double_counting():
 
 def test_source_lines_reconstruct_every_selected_geographic_row():
     catalog = load_catalog()
-    source = (module._DATA / 'SELECTED_LANGUAGES_UK.md').read_text().splitlines()
+    source = (module._DATA / 'SELECTED_LANGUAGES_UK.md').read_text(encoding='utf-8').splitlines()
     rows = [association for entry in catalog.entries for association in entry.associations]
     assert {x.source_line for x in rows} == {index for index, line in enumerate(source, 1) if line.startswith('- ')}
     for row in rows:

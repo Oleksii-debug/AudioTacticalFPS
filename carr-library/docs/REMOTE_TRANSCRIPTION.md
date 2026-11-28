@@ -113,7 +113,7 @@ ordinary transcript export remain local.
 
 The focused acceptance workflow has separate, strict obligations:
 
-- Three complete portable suites: 39 provider, 29 retained-job and 17 UI cases,
+- Three complete portable suites: 39 provider, 29 retained-job and 18 UI cases,
   run from source and from an independently installed verified wheel.
 - Six real local HTTP cases in source mode and six in installed mode, through
   the existing Windows loopback boundary. They send synthetic fixture bytes.

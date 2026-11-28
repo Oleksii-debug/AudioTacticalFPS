@@ -1,0 +1,333 @@
+{
+  "schema": "carr-independent-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "progress_completion",
+  "recorded_utc": "2026-11-28 11:22:42 UTC",
+  "input": "dc5da38712da4bdf09d92ac8d2a7edab653f1099",
+  "scope": "Only the eight Office-dependent gate/data files over immutable I. Full seventeen-file composition and later canonical reconciliation are outside this verdict.",
+  "base": {
+    "commit": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+    "tree": "7650b652dcc56c27d400fcee8e9edc935e5a13e6"
+  },
+  "product_component": "f836d2a78e9bec6b2638b82ec01676d11986f592",
+  "final_office": {
+    "source": "a03ba65966cc1a05a70bce1a957c51026b92ceee",
+    "test": "8dae7cb3c4e1158c12970c3b22986d0f4d6f82c0",
+    "old_cases": 24,
+    "new_cases": 40,
+    "old_functions": 9,
+    "new_functions": 15
+  },
+  "files": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "preimage": "8724a4036ec50037e44179e2dba939758ca1ebfb",
+      "blob": "50a5bd146033c58de04e38022048c6211d55a316",
+      "forward_exact": true,
+      "inverse_exact": true,
+      "utf8": {
+        "sha256": "64beba63d4866c026a3fea95cfee549a80d442e1286d3e35ebf4117becc80ae3",
+        "bytes": 404596
+      }
+    },
+    {
+      "path": "carr-library/scripts/ci_v3_feature_case_contracts.json",
+      "preimage": "b8f6c288b53cb14a6a5339d28d7e50843f15a438",
+      "blob": "330f4136828005495362825937e028dd8ee53e01",
+      "forward_exact": true,
+      "inverse_exact": true,
+      "utf8": {
+        "sha256": "264c2746446210f70fe2a4cb35ee93cf271e78692708f6e314dfc60d25dfabe4",
+        "bytes": 107551
+      }
+    },
+    {
+      "path": "carr-library/scripts/check_installed_bundle.py",
+      "preimage": "3b4981beac7d036d183eff16efd6f3adb26ae458",
+      "blob": "a1698eb700a14e3cb425a43a78fff12ca6699447",
+      "forward_exact": true,
+      "inverse_exact": true,
+      "utf8": {
+        "sha256": "85db89ff99f1eddf85e46907ff97228a25f0c28c893fb1bcf4b1a4cfb917767f",
+        "bytes": 206205
+      }
+    },
+    {
+      "path": "carr-library/scripts/check_integrated_source_shard.ps1",
+      "preimage": "dba0ffd3d3d8e0c5b695cbf7273b391f889ea138",
+      "blob": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+      "forward_exact": true,
+      "inverse_exact": true,
+      "utf8": {
+        "sha256": "f59034543ad8fb510d59a9889141eb0177fe086ed2cfeeef32b4533de896c798",
+        "bytes": 53697
+      }
+    },
+    {
+      "path": ".github/workflows/carr-v3.yml",
+      "preimage": "5740472c341920ac29d3d1716796662bc51a289a",
+      "blob": "d900d65e6854cf2e15a412be7e27d470131562df",
+      "forward_exact": true,
+      "inverse_exact": true,
+      "utf8": {
+        "sha256": "75b6687fc64b1b657e09efc416dc6bc1eb77a5ac105f473adeacf48d0ea6b727",
+        "bytes": 402516
+      }
+    },
+    {
+      "path": "carr-library/scripts/ci_selected_conversion_contracts.py",
+      "preimage": "31eaef849aa2836ffd44d7a75090eb5245f1918c",
+      "blob": "d8cd647f32f92d34a121e0abb4aa69dd9b0089fb",
+      "forward_exact": true,
+      "inverse_exact": true,
+      "utf8": {
+        "sha256": "f3c02a19905b6091278ba05bae756781aef262bde6a1f52afc2b9f19c5cc9244",
+        "bytes": 16874
+      }
+    },
+    {
+      "path": ".github/workflows/carr-integrated-source-shard.yml",
+      "preimage": "dd3bdcc80cd55745508cdb6d249c34ea9e44ae73",
+      "blob": "104ddf6580d51d8a32cd76cfbfbbb619b529320f",
+      "forward_exact": true,
+      "inverse_exact": true,
+      "utf8": {
+        "sha256": "b49b27f1586d30e4365ff2c2c5ae8c5848465810781b17530bb090dd3e56d63c",
+        "bytes": 11536
+      }
+    },
+    {
+      "path": ".github/workflows/carr-next15-conversion.yml",
+      "preimage": "7f50a1975a00f826874b0fef3c6884ca6aaf3619",
+      "blob": "799a25845335d187c4e2d72cc5fcb4dbf9427d2d",
+      "forward_exact": true,
+      "inverse_exact": true,
+      "utf8": {
+        "sha256": "3eebd0a1ab405f04f645912dcd5aabf24f8cb920b8184970eb60c59d3cabf37f",
+        "bytes": 49298
+      }
+    }
+  ],
+  "independent_checks": {
+    "all_sixteen_blobs_fetched": true,
+    "all_eight_complete_forward_and_reverse_reconstructions_exact": true,
+    "office_function_lists_equal_actual_fifteen_test_functions": true,
+    "existing_nine_functions_retained_in_order": true,
+    "added_six_functions": [
+      {
+        "name": "test_live_office_staging_observes_actual_held_files_without_cached_size",
+        "count": 2
+      },
+      {
+        "name": "test_live_office_staging_keeps_actual_alias_type_and_parent_refusals",
+        "count": 3
+      },
+      {
+        "name": "test_live_office_metadata_errors_propagate_once_and_close_owned_handles",
+        "count": 2
+      },
+      {
+        "name": "test_live_office_staging_rechecks_actual_root_and_parent_identity",
+        "count": 1
+      },
+      {
+        "name": "test_live_office_staging_keeps_existing_finite_budgets",
+        "count": 4
+      },
+      {
+        "name": "test_office_run_retains_strict_audit_after_actual_native_child_exit",
+        "count": 4
+      }
+    ],
+    "shared_case_data": {
+      "suites": 129,
+      "cases": 3054,
+      "functions": 1438,
+      "changed_keys": [
+        "tests/conversion/test_office_admission.py"
+      ],
+      "other_objects_unchanged": 128,
+      "order_preserved": true
+    },
+    "installed_office_case_object_equals_shared_case_data": true,
+    "selected_conversion": {
+      "wholes": 8,
+      "old": 358,
+      "cases": 374,
+      "pins": 30,
+      "changed_pins": [
+        "src/carr_library/conversion/office.py",
+        "tests/conversion/test_office_admission.py"
+      ],
+      "module_origins": 20,
+      "companions": 2,
+      "old_module_and_companion_bytes_unchanged": true
+    },
+    "inventory": {
+      "source": 493,
+      "source_unique": 493,
+      "source_includes_existing_bootstrap_semantic_probe": true,
+      "fast": 185,
+      "full_installed_selectors": 342,
+      "full_installed_whole_modules": 339,
+      "late_v3_installed": 202,
+      "late_v3_source": 223,
+      "composed_source": 138,
+      "all_selector_sequences_unchanged": true,
+      "late_v3_source_and_composed_inventory_preservation_basis": "The sole allowed changes are Office contract values and named hashes; all original command arguments/selectors outside these replacements remain byte-identical."
+    },
+    "selector_and_runtime_views": [
+      {
+        "path": "carr-library/scripts/check_integrated_source_shard.ps1",
+        "selector_occurrences": 720,
+        "selector_order_identical": true,
+        "runtime_limit_lines_identical": true
+      },
+      {
+        "path": "carr-library/scripts/check_installed_bundle.py",
+        "selector_occurrences": 904,
+        "selector_order_identical": true,
+        "runtime_limit_lines_identical": true
+      },
+      {
+        "path": "carr-library/scripts/ci_v3_feature_case_contracts.json",
+        "selector_occurrences": 129,
+        "selector_order_identical": true,
+        "runtime_limit_lines_identical": true
+      },
+      {
+        "path": "carr-library/scripts/ci_selected_conversion_contracts.py",
+        "selector_occurrences": 18,
+        "selector_order_identical": true,
+        "runtime_limit_lines_identical": true
+      },
+      {
+        "path": ".github/workflows/carr-windows.yml",
+        "selector_occurrences": 354,
+        "selector_order_identical": true,
+        "runtime_limit_lines_identical": true
+      },
+      {
+        "path": ".github/workflows/carr-v3.yml",
+        "selector_occurrences": 1001,
+        "selector_order_identical": true,
+        "runtime_limit_lines_identical": true
+      },
+      {
+        "path": ".github/workflows/carr-integrated-source-shard.yml",
+        "selector_occurrences": 0,
+        "selector_order_identical": true,
+        "runtime_limit_lines_identical": true
+      },
+      {
+        "path": ".github/workflows/carr-next15-conversion.yml",
+        "selector_occurrences": 4,
+        "selector_order_identical": true,
+        "runtime_limit_lines_identical": true
+      }
+    ],
+    "dictionary_pin_references_independently_checked": 54,
+    "dictionary_pin_bad": 0,
+    "dictionary_pin_target_basis": "Exact immutable I source map plus the seventeen explicitly declared J replacements.",
+    "focused_thirty_pins_all_current": true,
+    "supplemental_raw_guards": [
+      {
+        "gate": ".github/workflows/carr-integrated-source-shard.yml",
+        "target": "carr-library/scripts/check_integrated_source_shard.ps1",
+        "expected": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+        "actual": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+        "line": 139,
+        "line_has_expected": true,
+        "old_remaining": false
+      },
+      {
+        "gate": ".github/workflows/carr-next15-conversion.yml",
+        "target": "carr-library/scripts/ci_selected_conversion_contracts.py",
+        "expected": "d8cd647f32f92d34a121e0abb4aa69dd9b0089fb",
+        "actual": "d8cd647f32f92d34a121e0abb4aa69dd9b0089fb",
+        "line": 57,
+        "line_has_expected": true,
+        "old_remaining": false
+      },
+      {
+        "gate": ".github/workflows/carr-next15-conversion.yml",
+        "target": "carr-library/scripts/ci_selected_conversion_contracts.py",
+        "expected": "d8cd647f32f92d34a121e0abb4aa69dd9b0089fb",
+        "actual": "d8cd647f32f92d34a121e0abb4aa69dd9b0089fb",
+        "line": 205,
+        "line_has_expected": true,
+        "old_remaining": false
+      },
+      {
+        "gate": ".github/workflows/carr-v3.yml",
+        "target": "carr-library/scripts/ci_v3_feature_case_contracts.json",
+        "expected": "330f4136828005495362825937e028dd8ee53e01",
+        "actual": "330f4136828005495362825937e028dd8ee53e01",
+        "line": 1645,
+        "line_has_expected": true,
+        "old_remaining": false
+      },
+      {
+        "gate": ".github/workflows/carr-windows.yml",
+        "target": "carr-library/scripts/check_integrated_source_shard.ps1",
+        "expected": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+        "actual": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+        "line": 101,
+        "line_has_expected": true,
+        "old_remaining": false
+      },
+      {
+        "gate": ".github/workflows/carr-windows.yml",
+        "target": "carr-library/scripts/check_integrated_source_shard.ps1",
+        "expected": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+        "actual": "65600af7f3cdf51089abbd8c5e0330d9116a00e9",
+        "line": 197,
+        "line_has_expected": true,
+        "old_remaining": false
+      }
+    ],
+    "supplemental_raw_old_changed_hashes_remaining": 0,
+    "native_controls": "Both fourteen-format acceptance routes, both old thirty-four checks and both GUI thirty-check routes are byte-identical outside their exact helper pin guards.",
+    "budgets": "Every original runtime timeout, watchdog, job-count and deadline statement is unchanged. Three immutable V3 fixture byte guards are corrected to the actual 107551-byte object; this changes no execution envelope.",
+    "workflow_bytes": {
+      "main": 404596,
+      "v3": 402516,
+      "ceiling": 500000,
+      "under_ceiling": true
+    },
+    "no_new_selector_origin_companion_module_or_dependency": true,
+    "new_language_workflow_hash_in_main": "The existing separate language successor is a declared single hash replacement; its semantic review belongs to the full composition reviewer.",
+    "held_json_length_guards": {
+      "fixture_blob": "330f4136828005495362825937e028dd8ee53e01",
+      "actual_utf8_bytes": 107551,
+      "read_before": 107551,
+      "exact_length_assertion": 107551,
+      "read_after": 107551,
+      "three_literal_occurrences": true,
+      "no_remaining_stale_107137": true,
+      "actual_lines": [
+        "          _v3_feature_raw, _v3_feature_identity = _reviewed_case_read(_v3_feature_path, 107551)",
+        "          assert len(_v3_feature_raw) == 107551",
+        "          assert _timeline_sha1(b'blob ' + str(len(_v3_feature_raw)).encode('ascii') + b'\\0' + _v3_feature_raw).hexdigest() == '330f4136828005495362825937e028dd8ee53e01'",
+        "          assert _reviewed_case_read(_v3_feature_path, 107551) == (_v3_feature_raw, _v3_feature_identity), 'Reviewed V3 feature CI data changed during tests'"
+      ]
+    }
+  },
+  "exclusions": {
+    "parser_execution": "NOT_RUN",
+    "source_or_installed_pytest": "NOT_RUN",
+    "actual_windows_live_metadata_controls": "NOT_RUN",
+    "native_libreoffice_fourteen_format_acceptance": "NOT_RUN",
+    "current_canonical_reconciliation": "PENDING_ROOT_AND_LOCATE",
+    "global_957_dictionary_pin_audit": "Not repeated in this bounded eight-file verdict; the full composition reviewer owns it.",
+    "ref_mutations": false,
+    "source_edits": false
+  },
+  "findings": [],
+  "conclusion": "The corrected d900/330f held-fixture contract and forty-case/fifteen-function Office contract are coherent. All eight complete inverses and six raw hash cascades are exact. No concrete blocker remains in this bounded dependent subset.",
+  "supersedes": {
+    "peer": "15bd542f06c89c7833046ad753da8fa020ee5363",
+    "input": "101c4e460977dc9b7e387bd4952f4f68c5ce1cca",
+    "reason": "The preliminary unpublished review missed three unchanged V3 held-fixture byte guards. Locate identified that 107137 could not admit the new 107551-byte JSON. This final verdict accepts only corrected d900, not predecessor df768."
+  }
+}
