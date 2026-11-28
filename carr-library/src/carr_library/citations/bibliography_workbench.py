@@ -166,6 +166,7 @@ class BibliographyWorkbench:
 
     def __init__(self, controller):
         self.controller = controller
+        self._last_preview = None
 
     def _snapshot(self, identity):
         return self.controller.export(identity=identity, format='csl-json', include_notes=False)
@@ -180,6 +181,7 @@ class BibliographyWorkbench:
             tuple(record.get('title', 'Untitled') for record in records), result,
             tuple(dict.fromkeys((*warnings, *result.warnings))))
         self.check(preview)
+        self._last_preview = preview
         return preview
 
     def check(self, preview):

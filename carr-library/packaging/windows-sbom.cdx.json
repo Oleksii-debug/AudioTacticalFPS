@@ -32,6 +32,10 @@
       {
         "name": "carr:sync-additions",
         "value": "cryptography 50.0.2, cffi 2.1.1, pycparser 3.12; Windows CPython 3.11 graph exported offline by uv 0.13.9; SHA256 and license expressions verified from the admitted wheels; prior inventory retained"
+      },
+      {
+        "name": "carr:word-desktop-addition",
+        "value": "comtypes 1.5.0; optional Windows desktop Word attachment; exact PyPI wheel SHA256 and MIT license verified 2026-11-28; prior pinned and vendored identities retained"
       }
     ]
   },
@@ -416,6 +420,32 @@
           "value": "2221d7ba925849f78981d97d610fec208a89ed97"
         }
       ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "comtypes@1.5.0",
+      "name": "comtypes",
+      "version": "1.5.0",
+      "purl": "pkg:pypi/comtypes@1.5.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "uv:package:marker",
+          "value": "sys_platform == 'win32'"
+        }
+      ]
     }
   ],
   "dependencies": [
@@ -472,7 +502,8 @@
         "carr-academic-quickjs-ng@0.18.0.2",
         "cryptography-3@50.0.2",
         "carr-vendored-num2words-sk@0.5.14",
-        "carr-ocr-py3langid@0.4.0"
+        "carr-ocr-py3langid@0.4.0",
+        "comtypes@1.5.0"
       ]
     },
     {
@@ -516,6 +547,9 @@
       "dependsOn": [
         "numpy-4@2.4.6"
       ]
+    },
+    {
+      "ref": "comtypes@1.5.0"
     }
   ]
 }

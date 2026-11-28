@@ -214,6 +214,22 @@ def citation_document(records, *, style='apa', locale='en-US', citations=None,
     if len(serialized) > _MAX_METADATA:
         raise ValueError('Serialized citation provenance exceeds its byte budget.')
     part = Part(PackURI('/' + _PART), 'application/xml', serialized)
+    # A standard datastore identity makes the same payload addressable through
+    # Word.CustomXMLParts. The UUID identifies this part, not source authority.
+    from uuid import NAMESPACE_URL, uuid5
+    properties_namespace = 'http://schemas.openxmlformats.org/officeDocument/2006/customXml'
+    properties = etree.Element('{%s}datastoreItem' % properties_namespace,
+                               nsmap={'ds': properties_namespace})
+    properties.set('{%s}itemID' % properties_namespace,
+                   '{' + str(uuid5(NAMESPACE_URL, _NAMESPACE + ':' + sha256(raw).hexdigest())).upper() + '}')
+    references = etree.SubElement(properties, '{%s}schemaRefs' % properties_namespace)
+    etree.SubElement(references, '{%s}schemaRef' % properties_namespace).set(
+        '{%s}uri' % properties_namespace, _NAMESPACE)
+    properties_part = Part(PackURI('/customXml/carr-citations-props.xml'),
+        'application/vnd.openxmlformats-officedocument.customXmlProperties+xml',
+        etree.tostring(properties, xml_declaration=True, encoding='UTF-8', standalone=True))
+    part.relate_to(properties_part,
+        'http://schemas.openxmlformats.org/officeDocument/2006/relationships/customXmlProps')
     document.part.relate_to(part, RT.CUSTOM_XML)
     output = BytesIO()
     document.save(output)
@@ -246,9 +262,77 @@ def read_citation_docx(source):
     return _read_citation_bytes(read_document(source, byte_budget=_MAX_DOCUMENT))
 
 
-def _read_citation_bytes(data):
-    """Parse the same bounded snapshot from one already captured byte string."""
+def _citation_xml(snapshot):
+    """Encode the existing current schema for Word's CustomXMLPart."""
+    from lxml import etree
+    raw = _json(snapshot)
+    if len(raw) > _MAX_METADATA:
+        raise ValueError('Citation document provenance exceeds its byte budget.')
+    node = etree.Element('{%s}citations' % _NAMESPACE, nsmap={None: _NAMESPACE})
+    node.set('schema', SCHEMA)
+    node.set('sha256', sha256(raw).hexdigest())
+    node.text = raw.decode('utf-8')
+    value = etree.tostring(node, xml_declaration=True, encoding='UTF-8', standalone=True)
+    if len(value) > _MAX_METADATA:
+        raise ValueError('Serialized citation provenance exceeds its byte budget.')
+    _read_citation_xml_bytes(value)
+    return value
+
+
+def _citation_node(raw):
     from defusedxml import ElementTree
+    if type(raw) is not bytes or len(raw) > _MAX_METADATA:
+        raise ValueError('Citation document provenance exceeds its byte budget.')
+    return ElementTree.fromstring(raw, forbid_dtd=True, forbid_entities=True, forbid_external=True)
+
+
+def _read_citation_xml(value):
+    """Read Unicode COM XML without treating its retained encoding as authority."""
+    import re
+    if type(value) is not str or len(value) > _MAX_METADATA:
+        raise ValueError('Citation document provenance exceeds its byte budget.')
+    text = value.lstrip('\ufeff')
+    if text.startswith('<?xml'):
+        end = text.find('?>', 0, 256)
+        if end < 0 or not re.fullmatch(r'<\?xml\s[^?]*\?>', text[:end + 2]):
+            raise ValueError('Invalid citation provenance XML declaration.')
+        text = text[end + 2:]
+    return _read_citation_xml_bytes(text.encode('utf-8'))
+
+
+def _read_citation_xml_bytes(raw):
+    node = _citation_node(raw)
+    if (node.tag != '{%s}citations' % _NAMESPACE or node.get('schema') != SCHEMA
+            or len(node) != 0 or set(node.attrib) != {'schema', 'sha256'}):
+        raise ValueError('Unsupported citation snapshot schema.')
+    payload = (node.text or '').encode('utf-8')
+    if sha256(payload).hexdigest() != node.get('sha256'):
+        raise ValueError('Citation snapshot failed its integrity check.')
+    result = json.loads(payload, object_pairs_hook=_unique, parse_constant=_constant)
+    expected = {'schema', 'records', 'clusters', 'citation_ids', 'style', 'locale',
+                'processor', 'rendered', 'document', 'warnings', 'quotation_verified',
+                'visible_edits_verified'}
+    if (type(result) is not dict or set(result) != expected or result['schema'] != SCHEMA
+            or result['quotation_verified'] is not False or result['visible_edits_verified'] is not False):
+        raise ValueError('Invalid citation snapshot contract.')
+    budget = RenderBudget()
+    rows, identities, _ = _records(result['records'], budget)
+    if type(result['style']) is not dict or result['style'].get('kind') not in ('note', 'in-text'):
+        raise ValueError('Invalid citation style metadata.')
+    clusters, _, contexts, _ = _clusters(result['clusters'], rows, identities, budget,
+        note_style=result['style']['kind'] == 'note')
+    if result['citation_ids'] != [context['id'] for context in contexts]:
+        raise ValueError('Citation snapshot occurrence identities changed.')
+    return result
+
+
+def _read_citation_bytes(data):
+    """Read the unique inert current snapshot, including a Word-renamed part.
+
+    Word can rename custom XML parts when saving. Exact namespace, schema,
+    duplicate-field and checksum checks still apply; no source authority is
+    inferred from a part name or a datastore identity.
+    """
     if type(data) is not bytes or len(data) > _MAX_DOCUMENT:
         raise ValueError('Citation document exceeds its byte budget.')
     try:
@@ -256,39 +340,30 @@ def _read_citation_bytes(data):
             infos = archive.infolist()
             if len(infos) > 10_000 or sum(info.file_size for info in infos) > 100_000_000:
                 raise ValueError('Citation document exceeds its archive budget.')
-            names = set()
+            names, folded, matches = set(), set(), []
             for info in infos:
                 path = PurePosixPath(info.filename)
                 if (info.orig_filename != info.filename or '\\' in info.filename
-                        or path.is_absolute() or '..' in path.parts or info.filename in names):
+                        or path.is_absolute() or '..' in path.parts or info.filename in names
+                        or info.filename.casefold() in folded):
                     raise ValueError('Citation document contains an ambiguous archive entry.')
                 names.add(info.filename)
-            matches = [info for info in infos if info.filename == _PART]
-            if len(matches) != 1 or matches[0].file_size > _MAX_METADATA:
+                folded.add(info.filename.casefold())
+                if (not info.filename.startswith('customXml/')
+                        or info.filename.count('/') != 1 or not info.filename.endswith('.xml')):
+                    continue
+                if info.file_size > _MAX_METADATA:
+                    raise ValueError('No unique bounded citation snapshot is present.')
+                raw = archive.read(info)
+                node = _citation_node(raw)
+                if node.tag == '{%s}citations' % _NAMESPACE:
+                    matches.append(raw)
+                elif info.filename == _PART:
+                    raise ValueError('Unsupported citation snapshot schema.')
+                if len(matches) > 1:
+                    raise ValueError('No unique bounded citation snapshot is present.')
+            if len(matches) != 1:
                 raise ValueError('No unique bounded citation snapshot is present.')
-            raw = archive.read(matches[0])
-        node = ElementTree.fromstring(raw, forbid_dtd=True, forbid_entities=True, forbid_external=True)
-        if (node.tag != '{%s}citations' % _NAMESPACE or node.get('schema') != SCHEMA
-                or len(node) != 0 or set(node.attrib) != {'schema', 'sha256'}):
-            raise ValueError('Unsupported citation snapshot schema.')
-        payload = (node.text or '').encode('utf-8')
-        if sha256(payload).hexdigest() != node.get('sha256'):
-            raise ValueError('Citation snapshot failed its integrity check.')
-        result = json.loads(payload, object_pairs_hook=_unique, parse_constant=_constant)
-        expected = {'schema', 'records', 'clusters', 'citation_ids', 'style', 'locale',
-                    'processor', 'rendered', 'document', 'warnings', 'quotation_verified',
-                    'visible_edits_verified'}
-        if (type(result) is not dict or set(result) != expected or result['schema'] != SCHEMA
-                or result['quotation_verified'] is not False or result['visible_edits_verified'] is not False):
-            raise ValueError('Invalid citation snapshot contract.')
-        budget = RenderBudget()
-        rows, identities, _ = _records(result['records'], budget)
-        if type(result['style']) is not dict or result['style'].get('kind') not in ('note', 'in-text'):
-            raise ValueError('Invalid citation style metadata.')
-        clusters, _, contexts, _ = _clusters(result['clusters'], rows, identities, budget,
-            note_style=result['style']['kind'] == 'note')
-        if result['citation_ids'] != [context['id'] for context in contexts]:
-            raise ValueError('Citation snapshot occurrence identities changed.')
-        return result
+            return _read_citation_xml_bytes(matches[0])
     except (BadZipFile, OSError, UnicodeError, RecursionError) as exc:
         raise ValueError('Citation document is unreadable or exceeds its input limits.') from exc
