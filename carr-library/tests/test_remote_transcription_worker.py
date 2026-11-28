@@ -79,7 +79,27 @@ if SCENARIO in ('request-bytes', 'definition', 'request-alias'):
         value['title'] = 'Changed inside the actual child before provider admission'
         temporary = definition.with_name('changed-definition.tmp')
         temporary.write_bytes(worker.remote.canonical(value))
-        os.replace(temporary, definition)
+        # The parent checks this exact definition while the real child starts.
+        # CPython on Windows briefly opens Path.resolve() with share mode zero;
+        # keep this adversarial writer bounded while that read-only handle closes.
+        replacement_deadline = time.monotonic() + 5
+        observation = MARKER.with_name('definition-replacement-observation.json')
+        attempts, last_winerror = 0, None
+        while True:
+            attempts += 1
+            observation.write_text(json.dumps(dict(attempts=attempts,
+                last_winerror=last_winerror)), encoding='utf-8')
+            try:
+                os.replace(temporary, definition)
+                break
+            except PermissionError as error:
+                last_winerror = getattr(error, 'winerror', None)
+                observation.write_text(json.dumps(dict(attempts=attempts,
+                    last_winerror=last_winerror)), encoding='utf-8')
+                if (os.name != 'nt' or last_winerror != 32
+                        or time.monotonic() >= replacement_deadline):
+                    raise
+                time.sleep(.01)
     else:
         alias = MARKER.with_name('private-request-alias.json')
         os.link(request, alias)
@@ -351,4 +371,7 @@ def test_actual_child_refuses_changed_private_request_before_provider_or_ledger(
         assert not (tmp_path / 'private-request-alias.json').exists()
     elif change == 'definition':
         definition = json.loads((prepared.service._job(identity) / 'job.json').read_bytes())
-        assert definition['title'] == 'Changed inside the actual child before provider admission'
+        observation = tmp_path / 'definition-replacement-observation.json'
+        diagnostic = (json.loads(observation.read_bytes()) if observation.exists()
+                      else 'The child did not reach the staged replacement.')
+        assert definition['title'] == 'Changed inside the actual child before provider admission', diagnostic
