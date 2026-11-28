@@ -217,7 +217,37 @@ def _runtime_lease(selection):
         yield
 
 
-def _stage_usage(stage, maximum, deadline):
+def _stage_file(path, *, live=False):
+    """Inspect owned staging without opening a live Windows writer for data."""
+    if not live or os.name != 'nt':
+        return regular_file(path)
+    from ..audio.jobs import _windows_descriptor
+    from ..audio.paths import filename_component
+
+    result = Path(path).absolute()
+    filename_component(result.name)
+    parent = checked_directory(result.parent)
+    before = parent.stat()
+    text = str(result)
+    if not text.startswith('\\\\?\\'):
+        text = '\\\\?\\' + text
+    # Reuse the existing noninheritable, OPEN_REPARSE_POINT descriptor owner.
+    # Zero desired access observes metadata; it never reads or writes data.
+    descriptor = _windows_descriptor(text, 0, share=0x7)
+    try:
+        info = os.fstat(descriptor)
+    finally:
+        os.close(descriptor)
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+            or getattr(info, 'st_file_attributes', 0) & 0x400):
+        raise ValueError('The file must be regular and must not have links or reparse points.')
+    after = checked_directory(result.parent).stat()
+    if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+        raise ConversionError('Private LibreOffice staging parent was replaced.')
+    return info
+
+
+def _stage_usage(stage, maximum, deadline, *, live=False):
     """Bound profile, intermediates and transient files without following links."""
     from .adapters import _remaining
     root = checked_directory(stage)
@@ -240,7 +270,7 @@ def _stage_usage(stage, maximum, deadline):
                                 raise ConversionError('Selected LibreOffice staging exceeds its depth budget.')
                             pending.append((checked_directory(entry.path), depth + 1))
                         else:
-                            info = regular_file(entry.path)
+                            info = _stage_file(entry.path, live=live)
                             if info.st_nlink != 1:
                                 raise ConversionError('Selected LibreOffice staging contains an aliased file.')
                             size += info.st_size
@@ -278,12 +308,21 @@ def _run(args, stage, deadline, *, output=None, output_limit=0, stage_limit=PROF
                 _remaining(deadline)
                 if any(os.fstat(stream.fileno()).st_size > 256 * 1024 for stream in (stdout, stderr)):
                     raise ConversionError('Selected LibreOffice diagnostics exceeded their byte budget.')
-                if output is not None and os.path.lexists(output) and regular_file(output).st_size > output_limit:
-                    raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')
-                _stage_usage(stage, stage_limit, deadline)
+                if output is not None:
+                    try:
+                        info = _stage_file(output, live=True)
+                    except FileNotFoundError:
+                        pass
+                    else:
+                        if info.st_size > output_limit:
+                            raise ConversionError('Selected LibreOffice intermediate exceeds its byte budget.')
+                _stage_usage(stage, stage_limit, deadline, live=True)
                 if process.poll() is not None:
                     break
                 time.sleep(.02)
+            process.wait()
+            # The native writer has exited: retain the ordinary fresh path audit.
+            _stage_usage(stage, stage_limit, deadline)
             if process.returncode:
                 raise ConversionUnavailable('The selected LibreOffice fixed conversion failed (exit ' + str(process.returncode) + ').')
             stdout.seek(0)

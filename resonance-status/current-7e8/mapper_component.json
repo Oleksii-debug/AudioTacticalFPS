@@ -1,0 +1,136 @@
+{
+  "schema": "carr-current-owner-ascii-run-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "head": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "purpose": "Reduce per-letter folding/map-dispatch/list append work for complete ASCII non-whitespace runs while retaining the current owner's exact raw cluster boundaries and cancellation checkpoints.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/search/literal.py",
+      "preimage": "810a814174d0daece99aef739911b078e6709710",
+      "sha": "9e773a9159e86dc4695b8677d7eb7ee6c269fe2c",
+      "mode": "100644",
+      "utf8": {
+        "sha256": "a6abd95a9be415a9e840ef2f596c65f96c503b57c439da2bef728367285f30c8",
+        "bytes": 16783
+      },
+      "inverse_exact": true,
+      "readback_exact": true
+    },
+    {
+      "path": "carr-library/tests/search/test_literal_unicode_memory.py",
+      "preimage": "611409d816da765f753c9a1f50f793cddfbdaaa6",
+      "sha": "d14ad96454e8131437e17e42d20108394546c0bb",
+      "mode": "100644",
+      "utf8": {
+        "sha256": "373699ecdd401cb9202f0b9e8725897ebe7cec8140b7854628db8230899ade5f",
+        "bytes": 15739
+      },
+      "old_prefix_exact": true,
+      "readback_exact": true
+    }
+  ],
+  "source_inverse_operations": [
+    {
+      "before": "_SPACE_RUN = re.compile(r'\\s{2,}')\n",
+      "after": "_SPACE_RUN = re.compile(r'\\s{2,}')\n_ASCII_NONSPACE_RUN = re.compile(r'[\\x00-\\x08\\x0e-\\x1b\\x21-\\x7f]+')\n",
+      "occurrences": 1
+    },
+    {
+      "before": "            next_check = i + 1024\n        j = i + 1\n",
+      "after": "            next_check = i + 1024\n        # Batch only complete ASCII non-whitespace clusters, within the same\n        # next cancellation checkpoint. A following Unicode mark still owns\n        # its preceding base and must use the original canonical-cluster path.\n        run = _ASCII_NONSPACE_RUN.match(text, i, min(len(text), next_check))\n        if run is not None:\n            end = run.end()\n            if end < len(text) and ud.category(text[end]).startswith('M'):\n                end -= 1\n            if end - i >= 2:\n                width = end - i\n                part = text[i:end].lower()\n                if compact:\n                    if not folded.startswith(part, pos):\n                        raise ValueError('unsupported normalization mapping')\n                    starts.values[pos:pos + width] = array('i', range(i, end))\n                    ends.values[pos + 1:pos + width + 1] = array('i', range(i + 1, end + 1))\n                else:\n                    starts.update(zip(range(pos, pos + width), range(i, end)))\n                    ends.update(zip(range(pos + 1, pos + width + 1), range(i + 1, end + 1)))\n                    parts.append(part)\n                pos += width\n                i = end\n                continue\n        j = i + 1\n",
+      "occurrences": 1
+    }
+  ],
+  "test_inverse": {
+    "operation": "Remove only the appended suffix; all original bytes remain exact prefix.",
+    "original_utf8": {
+      "sha256": "9d9bb790ca495c2976248994348d22911b50f5f1cf702e5931024976b9d40ff0",
+      "bytes": 5387
+    },
+    "appended_utf8": {
+      "sha256": "09ef0268959348976a0fd0c80e31c9e716576b93fd360c50d24f5472d4424317",
+      "bytes": 10352
+    }
+  },
+  "whole_suite": {
+    "path": "carr-library/tests/search/test_literal_unicode_memory.py",
+    "old_cases": 9,
+    "cases": 30,
+    "old_functions": 6,
+    "functions": 11,
+    "function_cases": {
+      "test_long_unicode_native_trigram_preserves_source_exact_spans": 1,
+      "test_compact_unicode_mapping_matches_existing_cluster_oracle": 1,
+      "test_compact_mapping_does_not_accept_partial_casefold_or_combining_cluster": 3,
+      "test_long_unicode_mapping_cancels_during_cluster_scan": 1,
+      "test_excerpt_reverse_map_keeps_compact_boundaries_and_cancellation": 1,
+      "test_real_app_long_unicode_copy_context_and_scope": 2,
+      "test_bulk_ascii_runs_match_all_boundaries": 1,
+      "test_bulk_ascii_runs_keep_checkpoints_and_bounded_work": 4,
+      "test_bulk_ascii_runs_keep_mark_cluster_edges": 6,
+      "test_bulk_ascii_runs_keep_validation_and_stop": 6,
+      "test_ascii_runs_keep_current_pagination_source_authority_and_cleanup": 4
+    },
+    "added_functions": [
+      "test_bulk_ascii_runs_match_all_boundaries",
+      "test_bulk_ascii_runs_keep_checkpoints_and_bounded_work",
+      "test_bulk_ascii_runs_keep_mark_cluster_edges",
+      "test_bulk_ascii_runs_keep_validation_and_stop",
+      "test_ascii_runs_keep_current_pagination_source_authority_and_cleanup"
+    ],
+    "added_cases": 21,
+    "companions": [],
+    "new_whole_modules": 0
+  },
+  "current_dependencies": {
+    "application": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+    "pagination": "f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1",
+    "current_pagination_tests": "8981c651fd34fca2a5fd0a56ab7d9bcc1a5d8be8"
+  },
+  "peer": {
+    "source": "705ba799607b81924192a401670cb8cfe43e4508",
+    "tests": "87211006ba1a334f3924c113fa26f1731f52a2d5"
+  },
+  "preserved": [
+    "Current long-ASCII threshold and existing _AsciiOffsets/public presentation APIs, including their existing callback behavior.",
+    "All fallback Unicode/whitespace clustering and _fold behavior, compact startswith/length and final complete-fold equality guards.",
+    "Original 1024 raw-offset cancellation checkpoints; no processing past next_check and no splitting an ASCII base from following Mn/Mc/Me.",
+    "Every raw start/end offset and original dictionary/compact representation boundary.",
+    "Every byte outside two insertions in search/literal.py; no search, pagination, source authority, storage, capacity or benchmark edits.",
+    "All original9 cases/6 functions in the affected test whole."
+  ],
+  "new_controls": [
+    "All128 ASCII characters and exact Python whitespace class; independent token/Unicode oracle for every boundary and literal span.",
+    "Deterministic Unicode classification and retained part-count bounds across256/65535/65536/65537, exact raw checkpoint positions, no wall-clock assertion.",
+    "Mn/Mc/Me at1022/1023/1024 and65534/65535/65536, full-fold inconsistency and original InterruptedError/TimeoutError object propagation.",
+    "Actual current LibraryApp37+3 page traversal, all40 ordinals with no duplicates, same-length retained-source mutation refusal, cancellation inside actual mapping, wrong-workspace cursor refusal, exact Copy/context/source bytes and closed SQLite readers."
+  ],
+  "evidence_scope": {
+    "historical_G_profile": "5220aa54d9112642a6b473a10045b07bad22d3ee",
+    "historical_G_four_corpus_metrics": "2d9e89b055abc8170f119ef973261cfe40d1843c",
+    "current_owner_comparison": "bc6c08f69da55757df4f1c53f13372ca6c812327",
+    "meaning": "Historical measurements identified mapper work as material in the old owner. Current source inspection and deterministic tests target the same pure algorithm; no current timing or throughput is inferred."
+  },
+  "execution": {
+    "local_python": "NOT_RUN",
+    "source_whole": "NOT_RUN",
+    "installed_whole": "NOT_RUN",
+    "current_owner_corpus": "NOT_RUN",
+    "two_million_qualification": "NOT_PASS",
+    "refs_changed": false
+  },
+  "validation_required": "Run the complete affected30-case whole plus existing long-source/literal/source-pagination contracts against the exact current owner in source and isolated installed modes before qualification. Keep current source/callback/budget controls; no predicted speed claim.",
+  "verification": {
+    "canonical_preimages_exact": true,
+    "full_source_inverse_exact": true,
+    "old_test_prefix_exact": true,
+    "all_blob_readbacks_exact": true,
+    "source_peers": "705ba799607b81924192a401670cb8cfe43e4508",
+    "test_peer": "87211006ba1a334f3924c113fa26f1731f52a2d5",
+    "test_count_sum": 30
+  }
+}
