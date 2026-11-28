@@ -70,6 +70,7 @@ failures = []
 class CollectionOnly:
     def __init__(self):
         self.counter = {}
+        self.qualified = {}
         self.items = 0
     def pytest_collectreport(self, report):
         if report.failed or report.skipped:
@@ -82,6 +83,7 @@ class CollectionOnly:
         if len(session.items) > 100000:
             raise RuntimeError("Collected population exceeds the explicit item bound.")
         counts = {}
+        qualified = {}
         for item in session.items:
             path = Path(str(item.path)).resolve(strict=True)
             relative = path.relative_to(root).as_posix()
@@ -92,8 +94,13 @@ class CollectionOnly:
                 raise RuntimeError("Invalid collected function identity.")
             module = relative[:-3].replace("/", ".")
             counts.setdefault(module, Counter())[function] += 1
+            classes = [node.name for node in item.listchain() if isinstance(node, pytest.Class)]
+            classname = '.'.join([module, *classes])
+            qualified.setdefault(classname, Counter())[function] += 1
         self.counter = {module: dict(sorted(functions.items()))
                         for module, functions in sorted(counts.items())}
+        self.qualified = {module: dict(sorted(functions.items()))
+                          for module, functions in sorted(qualified.items())}
         self.items = len(session.items)
     def pytest_runtest_protocol(self, item, nextitem):
         raise RuntimeError("Inventory collection must never execute a test body.")
@@ -104,7 +111,8 @@ status = int(pytest.main(["--collect-only", "-qq", "-o", "addopts=",
                          plugins=[plugin]))
 report = {"schema": "carr.integration-collection-child/1", "selector": selector,
           "collection_exit": status, "case_count": plugin.items,
-          "functions": plugin.counter, "collection_failures": failures,
+          "functions": plugin.counter, "qualified_functions": plugin.qualified,
+          "collection_failures": failures,
           "test_bodies_executed": False}
 raw = (json.dumps(report, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
 if len(raw) > 8 * 1024 * 1024:
@@ -167,7 +175,8 @@ def main():
                         or receipt.get("selector") != selector
                         or receipt.get("test_bodies_executed") is not False
                         or type(receipt.get("functions")) is not dict
-                        or type(receipt.get("case_count")) is not int):
+                        or type(receipt.get("case_count")) is not int
+                        or type(receipt.get("qualified_functions")) is not dict):
                     raise ValueError("Invalid collection receipt identity.")
                 total = 0
                 for module, functions in receipt["functions"].items():
@@ -178,6 +187,20 @@ def main():
                         if type(function) is not str or type(count) is not int or count <= 0:
                             raise ValueError("Invalid collected function counter.")
                         total += count
+                qualified_aggregate = {}
+                for classname, functions in receipt["qualified_functions"].items():
+                    owners = [module for module in receipt["functions"]
+                              if classname == module or classname.startswith(module + ".")]
+                    if len(owners) != 1 or type(functions) is not dict or not functions:
+                        raise ValueError("Invalid class-qualified inventory identity.")
+                    owner = owners[0]
+                    for function, count in functions.items():
+                        if type(function) is not str or type(count) is not int or count <= 0:
+                            raise ValueError("Invalid class-qualified function counter.")
+                        target = qualified_aggregate.setdefault(owner, Counter())
+                        target[function] += count
+                if qualified_aggregate != receipt["functions"]:
+                    raise ValueError("Class-qualified inventory differs from module totals.")
                 if total != receipt["case_count"]:
                     raise ValueError("Collection counter differs from the actual item population.")
                 ok = (code == 0 and receipt["collection_exit"] == 0
