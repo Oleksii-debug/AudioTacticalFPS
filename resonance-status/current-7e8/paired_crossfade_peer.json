@@ -1,0 +1,79 @@
+{
+  "schema": "carr-current-crossfade-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "locate_project",
+  "source": {
+    "path": "carr-library/src/carr_library/audio/clips.py",
+    "before": "26b5634d6c2f886a41b06968ddddfc2f4d554ee6",
+    "after": "aee91f9edbae17c4651d9d6934d8a8669801bdf5",
+    "full_inverse_verified": true,
+    "ui": {
+      "path": "carr-library/src/carr_library/ui/audio_clips.py",
+      "before": "6c181d4702417a575904b2531dd41f4de35590d9",
+      "after": "3e1bbae3c0550bf14035cc5a2b6b86a58b899f21"
+    },
+    "supersedes_source_peer": "0aaeb15f1dae7adce0b51f1d3425088d3ead941c"
+  },
+  "tests": {
+    "tests/audio/test_clip_crossfade.py": {
+      "git_blob": "3ffebd5ff45cc51726a467b45543431264e9a4ec",
+      "cases": 56,
+      "functions": 10,
+      "function_cases": {
+        "test_crossfade_keeps_actual_source_samples_ids_controls_and_chapter_extent": 8,
+        "test_crossfade_preserves_longer_duration_and_replaces_only_the_existing_extent": 3,
+        "test_invalid_crossfade_cannot_change_script_or_actual_sources": 18,
+        "test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit": 10,
+        "test_final_callback_preserves_original_control_exception_and_closes_real_readers": 3,
+        "test_cancelled_crossfade_preserves_the_draft_and_actual_audio": 2,
+        "test_current_controller_refuses_a_crossfade_delivered_to_changed_project_scope": 2,
+        "test_crossfade_uses_existing_draft_undo_save_and_complete_backup_restore": 1,
+        "test_crossfade_form_refuses_nonfinite_empty_and_nonpositive_values": 8,
+        "test_crossfade_form_requires_an_explicit_numeric_duration": 1
+      },
+      "companions": []
+    },
+    "tests/audio/test_clip_crossfade_render.py": {
+      "git_blob": "3d91fd5d6f76cc3f3b0312fdba0eedc8c77b2880",
+      "cases": 2,
+      "functions": 1,
+      "function_cases": {
+        "test_real_crossfade_preserves_master_frames_complementary_level_and_checked_resume": 2
+      },
+      "companions": [],
+      "requires": "actual selected FFmpeg; absence is an assertion failure, not a skip"
+    }
+  },
+  "native": {
+    "path": "carr-library/scripts/windows_clip_editor_smoke.py",
+    "before": "80b43301bd8fea7a0023eb3a5acb055d3df5f7fc",
+    "after": "1a114d2e9bbe0a8fbbc59cc1a6184cb2d0bfc76f",
+    "actions": 13,
+    "checks": 29,
+    "full_inverse_verified": true,
+    "per_action_timeout_seconds": 10
+  },
+  "reviewed_current_apis": {
+    "audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "audio/production.py": "5a4257866523115d0eca765fabead80c97eeb29d",
+    "ui/audio_studio.py": "69cef4a5401e8d6701ef3dcc773105895dd0c828",
+    "library_backup.py": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a"
+  },
+  "findings": [
+    "The final source enters the current verified_reader immediately after path/stamp capture and before wav_info or the first callback. Both readers remain owned by the crossfade-only ExitStack through the final cancellation and return boundary. Windows deny-write/rename sharing and native ChangeTime/fstat/path exit checks now cover the original header interval too. Existing actions pass readers=None and retain their previous behavior.",
+    "Either selection order resolves to the same distinct contiguous same-chapter pair. Project-sample alignment, finite positive overlap fitting both windows, interior-fade refusal and outer-fade bounds preserve IDs, exact source selections and control fields. Only the paired start/fades and minimum scene extent change.",
+    "All ten source-mutation controls use real writes/replacements at first header, second header or final callback. Only the exact captured Windows WinError5/32 may qualify the native-prevention branch; the identical exception, unchanged identity and bytes are then required. Successful mutation must instead reach the changed-input RuntimeError. No metadata or lock is mocked.",
+    "The other portable controls cover exact sample geometry at four rates in both orders, preserved later scenes, invalid values, original cancellation/control exceptions and real reader closure, current draft scope refusal, and real managed save/undo/redo/complete backup and restore.",
+    "The two actual-render cases use the current clip-only used_roles path and require a real FFmpeg runtime. Independent original/edited run keys preserve the 0.8-second frame extent; complementary overlap, padded tail, source offsets, and current sealed-output resume are asserted with original retained bytes unchanged. These assertions have not been executed in this peer.",
+    "The native delta retains all old actions and checks, adding current live crossfade controls with invalid zero retaining the modal followed by explicit 0.125 acceptance. It uses real wx native CommandEvent dispatch and existing owner/timer checks. It does not claim operating-system keyboard automation, file-picker, output-device listening or NVDA evidence.",
+    "The backup API comparison is against the exact current-canonical 6e26 owner read. L's separately reviewed language backup extension retains this API; this peer does not claim an execution result at L."
+  ],
+  "qualification": {
+    "parser": "NOT_RUN",
+    "portable": "NOT_RUN",
+    "actual_ffmpeg": "NOT_RUN",
+    "native_wx": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "refs_changed": false
+  }
+}

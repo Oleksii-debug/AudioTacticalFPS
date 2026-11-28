@@ -3,8 +3,10 @@
 The directive contract and native controls adapt canonical PR152 ClipEditor.
 There is no second project store, runtime, renderer or history implementation.
 """
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass, replace
 from pathlib import Path
+import math
 import shlex
 import shutil
 import tempfile
@@ -13,7 +15,7 @@ from uuid import uuid4
 from . import ffmpeg as audio
 from .clip_audio import CLIP_MIX_REVISION, clip_window, process_clip
 from .jobs import (ChunkCache, check_cancelled, checked_directory, file_identity,
-                   project_lock, publish_new, regular_file, sha256_file, _sync_directory)
+                   project_lock, publish_new, regular_file, sha256_file, verified_reader, _sync_directory)
 from .models import Clip, digest, number, MAX_CLIP_SECONDS
 from .production import PIPELINE_VERSION, parse_script
 
@@ -161,9 +163,11 @@ class ClipEditor:
             text = self.newline + text
         return end, end, [text]
 
-    def _retained(self, clip, *, cancelled):
+    def _retained(self, clip, *, cancelled, readers=None):
         path = checked_directory(self.root / 'assets') / clip.asset
         stamp = file_identity(regular_file(path))
+        if readers is not None:
+            readers.enter_context(verified_reader(path, expected_identity=stamp))
         info = audio.wav_info(path)
         clip_window(clip, info, self.plan.sample_rate)
         check_cancelled(cancelled)
@@ -242,9 +246,52 @@ class ClipEditor:
             raise ValueError('The joined selections do not share an exact project-sample boundary.')
         return first, second, combined
 
+    def _crossfaded(self, first, second, seconds, *, cancelled, readers):
+        """Keep both source selections; overlap only the paired scene boundary."""
+        if first.id == second.id:
+            raise ValueError('Choose two different clips to crossfade.')
+        # Enter each immutable reader before its PCM header or cancellation
+        # callback; Windows native ChangeTime must cover those first reads too.
+        _, _, first_info = self._retained(first, cancelled=cancelled, readers=readers)
+        _, _, second_info = self._retained(second, cancelled=cancelled, readers=readers)
+        rate = self.plan.sample_rate
+
+        def aligned(value, label):
+            number(value, 0, MAX_CLIP_SECONDS, label)
+            position = value * rate
+            frame = round(position)
+            if not math.isclose(position, frame, rel_tol=0,
+                                abs_tol=max(1e-7, 4 * math.ulp(position))):
+                raise ValueError(label + ' must lie on the project sample grid.')
+            return frame
+
+        a = clip_window(first, first_info, rate)
+        b = clip_window(second, second_info, rate)
+        aligned(first.start, 'First clip start')
+        aligned(second.start, 'Second clip start')
+        if b.start_frame < a.start_frame:
+            first, second, a, b = second, first, b, a
+        if a.start_frame + a.frames != b.start_frame:
+            raise ValueError('Crossfade requires two contiguous clips; review gaps or existing overlap.')
+        overlap = aligned(seconds, 'Crossfade duration')
+        if not 0 < overlap <= min(a.frames, b.frames):
+            raise ValueError('Crossfade must contain at least one sample and fit both selected clips.')
+        if first.fade_out or second.fade_in:
+            raise ValueError('Crossfade cannot replace an existing fade at the selected boundary.')
+        if a.fade_in + overlap > a.frames or b.fade_out + overlap > b.frames:
+            raise ValueError('Crossfade would overlap an existing outer fade.')
+        duration = overlap / rate
+        left = replace(first, fade_out=duration)
+        right = replace(second, start=(b.start_frame - overlap) / rate, fade_in=duration)
+        # Preserve the old scene extent so later chapters, spoken events and
+        # navigation points do not move when the right clip starts earlier.
+        extent = number((b.start_frame + b.frames) / rate, 0.000001,
+                        MAX_CLIP_SECONDS, 'Preserved chapter duration')
+        return first, second, left, right, extent
+
     def apply(self, request, *, cancelled=lambda: False):
         """Return a new script; the existing draft owner performs the final edit."""
-        if type(request) is not dict or set(request) - {'action', 'scene_id', 'clip_id', 'source', 'values', 'minimum_duration', 'clipboard', 'position', 'split_at', 'other_id'}:
+        if type(request) is not dict or set(request) - {'action', 'scene_id', 'clip_id', 'source', 'values', 'minimum_duration', 'clipboard', 'position', 'split_at', 'other_id', 'crossfade_seconds'}:
             raise ValueError('Invalid clip editing request.')
         action = request.get('action')
         values = request.get('values', {})
@@ -299,6 +346,31 @@ class ClipEditor:
                 updated = self._replace([(first_line, first_line + 1, [clip_directive(combined) + ending]),
                                          (second_line, second_line + 1, [])])
                 selected = combined.id
+            elif action == 'crossfade':
+                index, scene, original = self._clip(request['clip_id'])
+                other_index, _, other = self._clip(request['other_id'])
+                if index != other_index:
+                    raise ValueError('Choose both clips from the same chapter.')
+                # Keep both current immutable readers through the last cancellation
+                # callback and result boundary; their exit checks can still refuse it.
+                with ExitStack() as readers:
+                    first, second, left, right, extent = self._crossfaded(
+                        original, other, request.get('crossfade_seconds'), cancelled=cancelled, readers=readers)
+                    edits = []
+                    for saved, changed in ((first, left), (second, right)):
+                        line = self._clip_line(saved.id)
+                        ending = '\r\n' if self.lines[line].endswith('\r\n') else ('\n' if self.lines[line].endswith('\n') else '')
+                        edits.append((line, line + 1, [clip_directive(changed) + ending]))
+                    if scene.minimum_duration < extent:
+                        start, end = self.ranges[index]
+                        line = next((row for row in range(start, end)
+                                     if self.lines[row].strip().startswith('[duration ')), None)
+                        directive = '[duration ' + str(extent) + ']'
+                        edits.append((line, line + 1, [directive + self.newline])
+                                     if line is not None else self._append(index, directive))
+                    updated = self._replace(edits)
+                    check_cancelled(cancelled)
+                    return {'script': updated, 'fingerprint': self.fingerprint, 'clip_id': right.id}
             elif action in ('edit', 'remove', 'move', 'cut'):
                 index, scene, original = self._clip(request['clip_id'])
                 line = self._clip_line(original.id)
@@ -336,7 +408,7 @@ class ClipEditor:
                 edit = (line, line + 1, [directive + self.newline]) if line is not None else self._append(index, directive)
                 updated, selected = self._replace([edit]), None
             else:
-                raise ValueError('Choose add, edit, remove, move, copy, cut, paste, split, join or chapter duration.')
+                raise ValueError('Choose add, edit, remove, move, copy, cut, paste, split, join, crossfade or chapter duration.')
             check_cancelled(cancelled)
             result = {'script': updated, 'fingerprint': self.fingerprint, 'clip_id': selected}
             if copied is not None:
