@@ -1,0 +1,219 @@
+{
+  "schema": "carr-current-apply-actual/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "commit": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+  "tree": "880f518e35bb6ba2634bd95c2cf8e65e08d16abf",
+  "run": 46146514918,
+  "workflow": ".github/workflows/carr-canonical-apply.yml",
+  "workflow_git_blob": "babbcb313173163f078898431093afe08dcc7b65",
+  "outcome": "FAIL",
+  "scope": "Four complete current-owner portable suites in source and isolated installed modes; no compiled native cycle.",
+  "jobs": [
+    {
+      "os": "ubuntu-24.04",
+      "id": 140983653781,
+      "status": "completed",
+      "conclusion": "failure",
+      "log": {
+        "bytes": 1263161,
+        "sha256": "2200316eeec5e9c3310bfeedd7720251e6af563496a7a8471aa68baf1ad3cd0b"
+      },
+      "strict_rows": [
+        {
+          "line": 2703,
+          "status": "FAIL",
+          "suite": "tests/security/test_update_handoff.py",
+          "passed": 12,
+          "failed": 41,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 4.59
+        },
+        {
+          "line": 4861,
+          "status": "FAIL",
+          "suite": "tests/security/test_update_runtime.py",
+          "passed": 0,
+          "failed": 40,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 3.57
+        },
+        {
+          "line": 5636,
+          "status": "FAIL",
+          "suite": "tests/security/test_update_controller_actions.py",
+          "passed": 1,
+          "failed": 14,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 1.41
+        },
+        {
+          "line": 6452,
+          "status": "FAIL",
+          "suite": "tests/security/test_update_ui.py",
+          "passed": 1,
+          "failed": 15,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 1.41
+        },
+        {
+          "line": 8679,
+          "status": "FAIL",
+          "suite": "tests/security/test_update_handoff.py",
+          "passed": 12,
+          "failed": 41,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 3.54
+        },
+        {
+          "line": 10838,
+          "status": "FAIL",
+          "suite": "tests/security/test_update_runtime.py",
+          "passed": 0,
+          "failed": 40,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 3.48
+        },
+        {
+          "line": 11614,
+          "status": "FAIL",
+          "suite": "tests/security/test_update_controller_actions.py",
+          "passed": 1,
+          "failed": 14,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 1.24
+        },
+        {
+          "line": 12431,
+          "status": "FAIL",
+          "suite": "tests/security/test_update_ui.py",
+          "passed": 1,
+          "failed": 15,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 1.26
+        }
+      ],
+      "per_mode": {
+        "required": 124,
+        "passed": 14,
+        "failed": 110,
+        "skipped": 0
+      },
+      "first_failure": "_ ERROR at setup of test_exact_external_runtime_seal_refuses_every_unreviewed_payload_change[bytes] _\n\ntmp_path = PosixPath('/tmp/carr-ci-yd4sf1s6/pytest/test_exact_external_runtime_se0')\nrepository = <tests.security.conftest.Repository object at 0x7f71f8bca1d0>\n\n    @pytest.fixture\n    def configuration(tmp_path, repository):\n        runtime, root, work, library = [tmp_path / name for name in ('external-host', 'installed', 'work', 'research')]\n        for path in (runtime, root, work, library):\n            path.mkdir()\n        python, helper = runtime / 'python', runtime / 'maintenance.py'\n        python.write_bytes(b'Explicit inert interpreter marker; never executed')\n        helper.write_bytes(b'Explicit inert maintenance marker; never imported')\n        files = {p.name: sha256(p.read_bytes()).hexdigest() for p in (python, helper)}\n        sealed = json_bytes({'schema': 1, 'files': files})\n        manifest = tmp_path / 'host-manifest.json'\n        manifest.write_bytes(sealed)\n        policy = repository.policy()\n        publisher = asdict(policy)\n        publisher['bootstrap'] = base64.b64encode(policy.bootstrap).decode('ascii')\n        value = dict(schema=1, kind='carr-managed-update-host',\n            runtime=dict(root=str(runtime), manifest=str(manifest), sha256=sha256(sealed).hexdigest(),\n                         python='python', maintenance='maintenance.py'),\n            installation=dict(root=str(root), work=str(work)), library=str(library), publisher=publisher,\n            repository=dict(endpoint=None, target=repository.target_path, tls_ca_pem=None, timeout=60),\n            anchor=dict(reference='carr/provider/update-test/' + '1' * 32, binding='2' * 64, profile_id='update-test'),\n            close_timeout=3, operation_timeout=60)\n        path = tmp_path / 'owner-configuration.json'\n        raw = json_bytes(value)\n        path.write_bytes(raw)\n>       return handoff.OwnerUpdateConfiguration(path, sha256(raw).hexdigest())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests/security/test_update_handoff.py:55: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \nsrc/carr_library/security/update_handoff.py:154: in __init__\n    WindowsVaultAnchor(**self.anchor_arguments)  # validates identity; never provisions a credential\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/carr_library/security/anchors.py:76: in __init__\n    self.vault = vault if vault is not None else WindowsCredentialVault()\n                                                 ^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = <carr_library.providers.WindowsCredentialVault object at 0x7f71f8b3be50>\n\n    def __init__(self):\n        if os.name != 'nt':\n>           raise ProviderError('API key storage requires Windows Credential Manager on this installation.')\nE           carr_library.providers.ProviderError: API key storage requires Windows Credential Manager on this installation.\n\nsrc/carr_library/providers.py:254: ProviderError",
+      "cause": "Actual WindowsCredentialVault constructor refuses non-Windows while fixture tries to validate offline owner identity. No platform credential call belongs to these portable fixture controls."
+    },
+    {
+      "os": "windows-2022",
+      "id": 140983654093,
+      "status": "completed",
+      "conclusion": "failure",
+      "log": {
+        "bytes": 246774,
+        "sha256": "cff44fa1b2f10483269c6ad87539852c495d3832860d668069d9a989c1fbf432"
+      },
+      "strict_rows": [
+        {
+          "line": 552,
+          "status": "PASS",
+          "suite": "tests/security/test_update_handoff.py",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 29.81
+        },
+        {
+          "line": 610,
+          "status": "PASS",
+          "suite": "tests/security/test_update_runtime.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 44.22
+        },
+        {
+          "line": 1009,
+          "status": "FAIL",
+          "suite": "tests/security/test_update_controller_actions.py",
+          "passed": 11,
+          "failed": 4,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 7.22
+        },
+        {
+          "line": 1043,
+          "status": "PASS",
+          "suite": "tests/security/test_update_ui.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 9.3
+        },
+        {
+          "line": 1135,
+          "status": "PASS",
+          "suite": "tests/security/test_update_handoff.py",
+          "passed": 53,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 24.69
+        },
+        {
+          "line": 1194,
+          "status": "PASS",
+          "suite": "tests/security/test_update_runtime.py",
+          "passed": 40,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 44.25
+        },
+        {
+          "line": 1594,
+          "status": "FAIL",
+          "suite": "tests/security/test_update_controller_actions.py",
+          "passed": 11,
+          "failed": 4,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 7.7
+        },
+        {
+          "line": 1629,
+          "status": "PASS",
+          "suite": "tests/security/test_update_ui.py",
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 8.99
+        }
+      ],
+      "per_mode": {
+        "required": 124,
+        "passed": 120,
+        "failed": 4,
+        "skipped": 0
+      },
+      "first_failure": "_ ERROR at setup of test_local_apply_never_reinterprets_network_configuration[endpoint-prepared] _\n\ntmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-1p31n7gg/pytest/test_local_apply_never_reinter0')\nrepository = <tests.security.conftest.Repository object at 0x000001EFCFCE7110>\n\n    @pytest.fixture\n    def recipe(tmp_path, repository):\n        source = tmp_path / 'pristine-A'\n        _payload(source, '3.1.0', '1' * 40)\n        for name in ('runtime-sbom.cdx.json', 'trusted-client-dependencies.json'):\n            (source / name).write_bytes(b'{\"synthetic_fixture\":true}')\n        manifest = json.loads((source / 'bundle-manifest.json').read_bytes())\n        manifest['bundled_trusted_client'] = True\n        for name in ('runtime-sbom.cdx.json', 'trusted-client-dependencies.json'):\n            manifest['files'][name] = sha256((source / name).read_bytes()).hexdigest()\n        raw = json_bytes(manifest)\n        (source / 'bundle-manifest.json').write_bytes(raw)\n        bundle_sha = sha256(raw).hexdigest()\n        setup = tmp_path / 'setup.exe'\n        setup.write_bytes(b'Explicit inert original setup marker')\n        root = tmp_path / 'current-A'\n        maintenance.install(source, root, bundle_sha, sha256(setup.read_bytes()).hexdigest(),\n                            runner=_bootstrap, setup_source=setup)\n        library = LibraryApp(tmp_path / 'original-library')\n        workspace = library.create_workspace('Original user research')\n        library.add_text(workspace, 'Original owned source', 'This source must remain exactly unchanged.')\n        work = tmp_path / 'recovery'\n        work.mkdir()\n        marker = maintenance.marker(root)\n        policy = repository.policy()\n        publisher = asdict(policy)\n        publisher['bootstrap'] = base64.b64encode(policy.bootstrap).decode('ascii')\n        value = dict(schema=1, kind='carr-managed-update-provision',\n            runtime=dict(root=str(tmp_path / 'external-host'), manifest=str(tmp_path / 'host-seal.json')),\n            installation=dict(root=str(root), work=str(work)), library=str(library.root), publisher=publisher,\n            repository=dict(endpoint=None, target=repository.target_path, timeout=60, tls_ca_pem=None),\n            anchor=dict(reference='carr/provider/update-test/' + '1' * 32,\n                        binding='2' * 64, profile_id='update-test'),\n            source={key: marker[key] for key in ('bundle_sha256', 'setup_sha256', 'owner_sha256')},\n            configuration=str(tmp_path / 'prepared-owner.json'), close_timeout=3, operation_timeout=60)\n        path = tmp_path / 'explicit-recipe.json'\n        encoded = json_bytes(value)\n        path.write_bytes(encoded)\n>       item = runtime.UpdateHostProvisioning(path, sha256(encoded).hexdigest())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\security\\test_update_runtime.py:62: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <carr_library.security.update_runtime.UpdateHostProvisioning object at 0x000001EFCE579090>\npath = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-1p31n7gg/pytest/test_local_apply_never_reinter0/explicit-recipe.json')\nexpected_sha256 = '9391ebec1f36abf8577a32755e7ac14cc1e7e11d48aea661be2fb3d569b0c57a'\n\n    def __init__(self, path, expected_sha256):\n        self.path = Path(path).absolute()\n        self.sha256 = _digest(expected_sha256)\n        self.raw = read_bytes(self.path, 65536)\n        if sha256(self.raw).hexdigest() != self.sha256:\n            raise TrustError('The owner maintenance preparation recipe changed.')\n        value = json_value(self.raw, maximum=65536)\n        expected = {'schema', 'kind', 'runtime', 'installation', 'library', 'publisher',\n                    'repository', 'anchor', 'close_timeout', 'operation_timeout', 'source', 'configuration'}\n        if (type(value) is not dict or set(value) != expected\n                or type(value['schema']) is not int or value['schema'] != 1\n                or value['kind'] != 'carr-managed-update-provision'):\n            raise TrustError('Invalid owner maintenance preparation recipe.')\n        self.value = value\n        runtime, source = value['runtime'], value['source']\n        if (type(runtime) is not dict or set(runtime) != {'root', 'manifest'}\n                or type(source) is not dict\n                or set(source) != {'bundle_sha256', 'owner_sha256', 'setup_sha256'}\n                or type(value['installation']) is not dict\n                or set(value['installation']) != {'root', 'work'}):\n            raise TrustError('Invalid independently selected maintenance paths or A identity.')\n        self.root = directory(value['installation']['root'])\n        self.work = directory(value['installation']['work'])\n        self.library = directory(value['library'])\n        self.destination = Path(runtime['root']).absolute()\n        component(self.destination.name)\n        directory(self.destination.parent)\n        self.manifest = Path(runtime['manifest']).absolute()\n        self.configuration = Path(value['configuration']).absolute()\n        for output in (self.manifest, self.configuration):\n            component(output.name)\n            directory(output.parent)\n        if any(os.path.lexists(path) for path in (self.destination, self.manifest, self.configuration)):\n>           raise TrustError('Choose new host, manifest and configuration destinations; retain any previous attempt.')\nE           carr_library.security._files.TrustError: Choose new host, manifest and configuration destinations; retain any previous attempt.\n\nsrc\\carr_library\\security\\update_runtime.py:105: TrustError",
+      "cause": "Four network-refusal variants request configuration and recipe together. configuration creates external-host before recipe's required-new destination validation. Expected negative body was not reached."
+    }
+  ],
+  "boundaries": [
+    "Existing production source and all per-whole 600-second limits remain unchanged.",
+    "No failed whole or overall lane is relabelled PASS. Windows handoff53/runtime40/UI16 are exact same-head successes in both modes only.",
+    "Proposed fixture corrections are not executed by this receipt.",
+    "No native Windows installation, configured Apply/restart, physical audio, production publisher or NVDA qualification is established here."
+  ]
+}

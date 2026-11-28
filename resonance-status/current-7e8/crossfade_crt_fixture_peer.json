@@ -1,0 +1,29 @@
+{
+  "schema": "carr-current-crossfade-denial-peer/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "locate_project",
+  "files": [
+    {
+      "path": "carr-library/tests/audio/test_clip_crossfade.py",
+      "before": "3ffebd5ff45cc51726a467b45543431264e9a4ec",
+      "after": "be0a785a8a29710b31f2d3c0fc316b4a489fc5f0",
+      "cases": 56,
+      "functions": 10
+    },
+    {
+      "path": ".github/workflows/carr-canonical-studio.yml",
+      "before": "a6b272ac2658d43b7f5967a8cd294566830ee035",
+      "after": "15fbecaacb30b0e9625f24018edb5e253abbec81"
+    }
+  ],
+  "findings": [
+    "Both complete successor files independently reverse exactly to the named predecessors. The workflow differs only in its two exact test pins.",
+    "The only added refusal signature is an actual PermissionError thrown inside the single write operation, on Windows, mutation rewrite-restored-mtime, no winerror, errno EACCES and filename equal to the exact selected path. Existing WinError 5/32 paths remain.",
+    "Refusal must be the identical caught exception, with no changed flag, exact unchanged full file_identity and every original file byte. The real source readers must be closed.",
+    "os.utime and replacement staging remain outside the protected write exception scope. Unrelated errors cannot use the new branch. Successful mutation still requires changed RuntimeError and changed actual selected bytes.",
+    "All 56 parametrized cases/10 function names and all native/portable selectors, limits, source pins, actual PCM checks and wx checks are unchanged.",
+    "The bounded signature diagnostic is printed only after the denial preservation assertions. It does not assert an observed errno for the prior failed run."
+  ],
+  "execution": "NOT_RUN",
+  "native_audio": "No additional qualification; original current product source aee91f9edbae17c4651d9d6934d8a8669801bdf5 unchanged."
+}

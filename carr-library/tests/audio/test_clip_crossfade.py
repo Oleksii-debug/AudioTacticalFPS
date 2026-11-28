@@ -1,6 +1,8 @@
 """Paired clip edits use real PCM, current draft history and current backup owners."""
 from contextlib import contextmanager
 from dataclasses import replace
+import errno
+import json
 import os
 from pathlib import Path
 import struct
@@ -140,12 +142,17 @@ def test_invalid_crossfade_cannot_change_script_or_actual_sources(tmp_path, faul
     ('second-header', 'second'), ('last-callback', 'first'), ('last-callback', 'second')])
 @pytest.mark.parametrize('mutation', ['rewrite-restored-mtime', 'replace'])
 def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
-        tmp_path, monkeypatch, boundary, target, mutation):
+        tmp_path, monkeypatch, capsys, boundary, target, mutation):
     from carr_library.audio import clips
     root, first, second, script, _, originals = paired(tmp_path)
     editor = ClipEditor(script, root)
     state = {'headers': 0, 'prepared': False, 'attempted': False, 'changed': False,
              'denied': None, 'before_identity': None}
+    def expected_native_denial(error, path):
+        winerror = getattr(error, 'winerror', None)
+        return (os.name == 'nt' and (winerror in (5, 32)
+            or mutation == 'rewrite-restored-mtime' and winerror is None
+            and error.errno == errno.EACCES and error.filename == str(path)))
     real_info, real_replace = clips.audio.wav_info, editor._replace
     real_open, streams = jobs._open_payload_file, []
     @contextmanager
@@ -181,7 +188,7 @@ def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
                 else:
                     path.write_bytes(raw)
             except PermissionError as error:
-                if os.name != 'nt' or getattr(error, 'winerror', None) not in (5, 32):
+                if not expected_native_denial(error, path):
                     raise
                 state['denied'] = error
                 raise
@@ -199,11 +206,20 @@ def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
     selected = root / 'assets' / (target + '.wav')
     if state['denied'] is not None:
         assert not state['changed'] and caught.value is state['denied']
-        assert os.name == 'nt' and caught.value.winerror in (5, 32)
+        assert expected_native_denial(caught.value, selected)
         assert jobs.file_identity(selected.stat()) == state['before_identity']
         unchanged(originals)
+        with capsys.disabled():
+            print('CROSSFADE_MUTATION_PREVENTED ' + json.dumps(dict(
+                boundary=boundary, target=target, mutation=mutation,
+                error_type=type(caught.value).__name__, errno=caught.value.errno,
+                winerror=getattr(caught.value, 'winerror', None),
+                filename_matches=caught.value.filename == str(selected),
+                bytes_and_identity_unchanged=True)), flush=True)
     else:
-        assert state['changed'] and isinstance(caught.value, RuntimeError)
+        assert state['changed'] and isinstance(caught.value, RuntimeError), (
+            type(caught.value).__name__, str(caught.value),
+            getattr(caught.value, 'errno', None), getattr(caught.value, 'winerror', None))
         assert 'changed' in str(caught.value).lower()
         assert selected.read_bytes() != originals[selected]
     for path in originals:

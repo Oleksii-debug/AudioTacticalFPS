@@ -1,0 +1,118 @@
+{
+  "schema": "carr-current-fixture-and-diagnostic-correction/1",
+  "base": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "changes": [
+    {
+      "path": "carr-library/tests/audio/test_clip_crossfade.py",
+      "before": "3ffebd5ff45cc51726a467b45543431264e9a4ec",
+      "sha": "be0a785a8a29710b31f2d3c0fc316b4a489fc5f0",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-studio.yml",
+      "before": "a6b272ac2658d43b7f5967a8cd294566830ee035",
+      "sha": "15fbecaacb30b0e9625f24018edb5e253abbec81",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/scripts/current_office_acceptance.py",
+      "before": "5e4a66e9c4ba064de79749b5af770fd2d4823f47",
+      "sha": "3a6556db0faa4f4a2f7a0cb03749b7d8793e6425",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-regressions.yml",
+      "before": "30be2b465e9216d0e44fc82f1c466cb6ffaaf2ca",
+      "sha": "e230ea90d6b39536c15f4779a55c0d86db97fa58",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/docs/STUDIO_CLIP_EDITING.md",
+      "before": "f6909b21eefabe338d392a08fc622f8126057259",
+      "sha": "b7eb384328f4f1d4c2b24a4a8875d401bc5dfe9a",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "production_python_unchanged": true,
+  "crossfade": {
+    "peer": "f30a3892a3bf8396d6b70eb182b4e9086204ae48",
+    "operations": [
+      {
+        "before": "from dataclasses import replace\nimport os\n",
+        "after": "from dataclasses import replace\nimport errno\nimport json\nimport os\n",
+        "count": 1
+      },
+      {
+        "before": "        tmp_path, monkeypatch, boundary, target, mutation):\n",
+        "after": "        tmp_path, monkeypatch, capsys, boundary, target, mutation):\n",
+        "count": 1
+      },
+      {
+        "before": "    real_info, real_replace = clips.audio.wav_info, editor._replace\n",
+        "after": "    def expected_native_denial(error, path):\n        winerror = getattr(error, 'winerror', None)\n        return (os.name == 'nt' and (winerror in (5, 32)\n            or mutation == 'rewrite-restored-mtime' and winerror is None\n            and error.errno == errno.EACCES and error.filename == str(path)))\n    real_info, real_replace = clips.audio.wav_info, editor._replace\n",
+        "count": 1
+      },
+      {
+        "before": "                if os.name != 'nt' or getattr(error, 'winerror', None) not in (5, 32):\n",
+        "after": "                if not expected_native_denial(error, path):\n",
+        "count": 1
+      },
+      {
+        "before": "        assert os.name == 'nt' and caught.value.winerror in (5, 32)\n        assert jobs.file_identity(selected.stat()) == state['before_identity']\n        unchanged(originals)\n",
+        "after": "        assert expected_native_denial(caught.value, selected)\n        assert jobs.file_identity(selected.stat()) == state['before_identity']\n        unchanged(originals)\n        with capsys.disabled():\n            print('CROSSFADE_MUTATION_PREVENTED ' + json.dumps(dict(\n                boundary=boundary, target=target, mutation=mutation,\n                error_type=type(caught.value).__name__, errno=caught.value.errno,\n                winerror=getattr(caught.value, 'winerror', None),\n                filename_matches=caught.value.filename == str(selected),\n                bytes_and_identity_unchanged=True)), flush=True)\n",
+        "count": 1
+      },
+      {
+        "before": "        assert state['changed'] and isinstance(caught.value, RuntimeError)\n",
+        "after": "        assert state['changed'] and isinstance(caught.value, RuntimeError), (\n            type(caught.value).__name__, str(caught.value),\n            getattr(caught.value, 'errno', None), getattr(caught.value, 'winerror', None))\n",
+        "count": 1
+      }
+    ],
+    "contract": "Only actual Windows rewrite PermissionError may qualify through exact no-winerror/EACCES/filename tuple. Original object and every source byte/full identity must remain unchanged. Real successful mutation still requires current changed-source RuntimeError.",
+    "cases": 56,
+    "functions": 10
+  },
+  "office": {
+    "helper_operations": [
+      {
+        "before": "            members[name] = dict(bytes=len(xml), sha256=sha256(xml).hexdigest(),\n                                 observations=_odf_visibility_rows(xml))\n",
+        "after": "            members[name] = dict(bytes=len(xml), sha256=sha256(xml).hexdigest(),\n                                 observations=_odf_visibility_rows(xml))\n            # This input is the failed synthetic fixture, never a user document.\n            # Retain complete XML only when its escaped report representation fits\n            # the fixed 32 KiB/member cap; no truncation implies absent text.\n            if len(xml) <= 32 * 1024:\n                text = xml.decode('utf-8', 'strict')\n                if len(json.dumps(text, ensure_ascii=True).encode('ascii')) <= 32 * 1024:\n                    members[name]['complete_utf8_xml'] = text\n                else:\n                    members[name]['complete_xml_omitted'] = 'escaped-report-byte-cap'\n            else:\n                members[name]['complete_xml_omitted'] = 'raw-member-byte-cap'\n",
+        "count": 1
+      }
+    ],
+    "max_complete_member_json_bytes": 32768,
+    "member_count": 2,
+    "unchanged_success_checks": 20,
+    "unchanged_success_owner_count": 9,
+    "unchanged_product_module_pins": 28,
+    "reason": "Observe complete small synthetic XML; no change to output acceptance or original exception."
+  },
+  "guide": {
+    "path": "carr-library/docs/STUDIO_CLIP_EDITING.md",
+    "inverse_verified": true,
+    "operations": [
+      {
+        "before": "  or different processing into a new rendered asset remains a separate workflow.\n",
+        "after": "  or different processing into a new rendered asset remains a separate workflow.\n- **Crossfade** overlaps two contiguous clips in the same chapter. Select the\n  first clip, choose the other clip and enter a positive crossfade duration in\n  seconds. Either selection order is accepted. The duration and clip starts\n  must align with the project's sample grid; the overlap must fit both clips.\n  The first clip fades out while the second fades in. Source selections, clip\n  identities, gain, pan, track and retained audio remain intact.\n",
+        "count": 1
+      },
+      {
+        "before": "entry. Cut/Paste/Split/Join use the existing draft undo history.\n",
+        "after": "entry. Cut/Paste/Split/Join/Crossfade use the existing draft undo history.\n\nCrossfade preserves the chapter's previous end using the existing minimum\nchapter duration. Later chapters and their navigation positions therefore keep\nthat end boundary. The second clip finishes earlier after its start moves; any\nremaining unoccupied end interval is quiet. A gap, prior overlap, existing fade\nat the selected boundary, or an overlap that would cross an outer fade requires\nan explicit edit before Crossfade. Both retained PCM sources are held through\nheader validation and the final cancellation callback so a concurrent change\ncannot produce an accepted draft result from mixed source states.\n",
+        "count": 1
+      },
+      {
+        "before": "acceptance.\n\nThis candidate",
+        "after": "acceptance.\n\nThe paired-crossfade checks add different source rates, reversed selection,\ninvalid overlap/sample boundaries, real file rewrite/replacement, cancellation,\ncurrent draft acceptance, Undo/Redo and full backup/restore. The strict Windows\nFFmpeg lane renders actual paired PCM at8kHz and44.1kHz, checks complementary\nlevels and unchanged master frames, and verifies sealed-cache reuse. The native\nclip dialog probe includes invalid and valid crossfade input on actual event\nturns. These finite cases do not qualify listening quality or physical playback.\n\nThis candidate",
+        "count": 1
+      }
+    ]
+  },
+  "qualification": "NOT_RUN"
+}

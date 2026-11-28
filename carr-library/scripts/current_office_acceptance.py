@@ -547,6 +547,17 @@ def diagnose_xls_intermediate(root, source, original, before, office, broker, ob
             require(len(xml) == entry.file_size, 'Diagnostic XML member size differs.')
             members[name] = dict(bytes=len(xml), sha256=sha256(xml).hexdigest(),
                                  observations=_odf_visibility_rows(xml))
+            # This input is the failed synthetic fixture, never a user document.
+            # Retain complete XML only when its escaped report representation fits
+            # the fixed 32 KiB/member cap; no truncation implies absent text.
+            if len(xml) <= 32 * 1024:
+                text = xml.decode('utf-8', 'strict')
+                if len(json.dumps(text, ensure_ascii=True).encode('ascii')) <= 32 * 1024:
+                    members[name]['complete_utf8_xml'] = text
+                else:
+                    members[name]['complete_xml_omitted'] = 'escaped-report-byte-cap'
+            else:
+                members[name]['complete_xml_omitted'] = 'raw-member-byte-cap'
     return dict(status='OBSERVED_ONLY', source_before=before, source_after=after,
         native_export_seconds=40, fixed_input_filter='MS Excel 97', fixed_output_filter='calc8',
         private_profile_sha256=sha256(raw_profile).hexdigest(), archive=archive,
