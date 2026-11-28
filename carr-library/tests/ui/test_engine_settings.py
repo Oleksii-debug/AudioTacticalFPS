@@ -17,7 +17,7 @@ def view_fixture(tmp_path):
     view.wx = SimpleNamespace(CallAfter=lambda callback, *args: queue.append((callback, args)))
     for name in ('list', 'name', 'details', 'status'):
         setattr(view, name, Control(''))
-    view.buttons = {name: Control() for name in ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'close')}
+    view.buttons = {name: Control() for name in ('choose', 'register', 'review', 'toggle', 'remove', 'refresh', 'references', 'close')}
     view.session = TranscriptionSession(frame, dispatch=view.wx.CallAfter,
         changed=view.controls, report=view.report, close=Mock())
     def finish():
@@ -146,3 +146,20 @@ def test_studio_default_pipeline_resolves_music_only_through_local_profiles(tmp_
     controller.render(cancelled=cancelled)
     admission.assert_called_once_with(library, cancelled=cancelled)
     resolver.assert_called_once_with('profiles/' + 'a' * 32 + '.json', 'fluidsynth', cancelled=cancelled)
+
+
+def test_reference_manager_uses_the_same_frame_and_current_native_parent(tmp_path, monkeypatch):
+    from carr_library.ui import voice_profiles
+    view, finish = view_fixture(tmp_path)
+    view.dialog = object()
+    opened = Mock()
+    monkeypatch.setattr(voice_profiles, 'show_voice_profiles', opened)
+    view.references()
+    opened.assert_called_once_with(view.frame, parent=view.dialog)
+    view.session.busy = True
+    view.references()
+    assert opened.call_count == 1
+    view.session.busy = False
+    view.frame.library = SimpleNamespace(root=tmp_path / 'another-library')
+    view.references()
+    assert opened.call_count == 1

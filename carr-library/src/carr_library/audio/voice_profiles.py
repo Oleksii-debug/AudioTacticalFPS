@@ -22,6 +22,7 @@ from uuid import uuid4
 from filelock import FileLock, Timeout
 
 from ..backup_files import optional_present
+from .cleanup import AudioCleanupPending
 from .ffmpeg import measure_peak
 from .jobs import (_json_bytes, atomic_json, checked_directory, file_identity,
                    publish_new, regular_file, sha256_file, verified_reader)
@@ -313,14 +314,22 @@ class VoiceProfileStore:
             lock.acquire()
         except Timeout as exc:
             raise RuntimeError('A voice reference operation is active; retry after it finishes.') from exc
+        transferred = False
         try:
             self._root()
             if _regular(path).st_size > 1:
                 raise ValueError('The voice profile lock changed.')
             _cancel(cancelled)
             yield
+        except AudioCleanupPending as exc:
+            # The actual installed-engine owner still lives. Preserve this same
+            # profile authority until its existing native cleanup is confirmed.
+            transferred = True
+            exc.cleanup_owner.add_quiescent_callback(lock.release)
+            raise
         finally:
-            lock.release()
+            if not transferred:
+                lock.release()
 
     def _save(self, before, profiles):
         self._root()
@@ -505,6 +514,11 @@ class VoiceProfileStore:
         from .engines import VoiceRegistry
         if not isinstance(registry, VoiceRegistry) or str(voice_id).startswith(ENGINE_ID + ':'):
             raise ValueError('Choose an already installed voice from the existing voice registry.')
+        managed = registry.engines.get(ENGINE_ID)
+        if isinstance(managed, ManagedVoiceEngine):
+            if managed.registry is registry:
+                raise ValueError('A managed voice registry cannot contain itself.')
+            registry = managed.registry
         rows = registry.voices(refresh=True, cancelled=cancelled)
         matches = [row for row in rows if row.id == voice_id and row.available]
         if len(matches) != 1:

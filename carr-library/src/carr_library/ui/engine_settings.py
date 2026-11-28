@@ -48,7 +48,8 @@ class EngineSettingsDialog:
         for key, label in (
             ('choose', 'Choose and &review manifest...'), ('register', '&Save reviewed registration'),
             ('review', 'Rechec&k selected profile'), ('toggle', '&Enable or disable selected'),
-            ('remove', 'Remove re&gistration'), ('refresh', 'Re&fresh list'), ('close', '&Close')):
+            ('remove', 'Remove re&gistration'), ('refresh', 'Re&fresh list'),
+            ('references', 'Managed voice &references...'), ('close', '&Close')):
             button = wx.Button(window, id=wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label=label)
             button.SetName(label.replace('&', '').replace('...', ''))
             self.buttons[key] = button
@@ -59,7 +60,8 @@ class EngineSettingsDialog:
 
     def _bind(self):
         for key, handler in dict(choose=self.choose, register=self.register, review=self.review,
-                                 toggle=self.toggle, remove=self.remove, refresh=self.refresh, close=self.close).items():
+                                 toggle=self.toggle, remove=self.remove, refresh=self.refresh,
+                                 references=self.references, close=self.close).items():
             self.buttons[key].Bind(self.wx.EVT_BUTTON, handler)
         self.list.Bind(self.wx.EVT_LISTBOX, self.selected)
         self.dialog.Bind(self.wx.EVT_CLOSE, self.close)
@@ -76,7 +78,7 @@ class EngineSettingsDialog:
         selected = 0 <= self.list.GetSelection() < len(self.profiles)
         self.list.Enable(idle)
         self.name.Enable(idle)
-        for key in ('choose', 'refresh'):
+        for key in ('choose', 'refresh', 'references'):
             self.buttons[key].Enable(idle)
         self.buttons['register'].Enable(idle and self.reviewed is not None)
         for key in ('review', 'toggle', 'remove'):
@@ -179,6 +181,15 @@ class EngineSettingsDialog:
             profile = self._selected()
             self.session.submit('Removing local engine registration',
                 lambda: self.store.remove(profile.id), lambda _: self.refresh(), kind='configure')
+        except Exception as exc:
+            self.report(_error_text(exc))
+
+    def references(self, event=None):
+        if self.session.busy or not self.session.current():
+            return
+        from .voice_profiles import show_voice_profiles
+        try:
+            return show_voice_profiles(self.frame, parent=self.dialog)
         except Exception as exc:
             self.report(_error_text(exc))
 
