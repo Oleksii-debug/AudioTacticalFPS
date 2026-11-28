@@ -1,0 +1,106 @@
+{
+  "schema": "carr-current-voice-lease-snapshot-fixture-component/1",
+  "status": "CANDIDATE_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "date": "2026-11-28",
+  "base": {
+    "current_commit": "4f4730b5610fc3c06ba2584f4296a9cd19398417",
+    "product_equivalence": "Y packaged source equals X; these two paths are exact X successors already published.",
+    "X": "2856de32a2e463dd3a78864191512787af6242b9"
+  },
+  "actual": {
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "run": 46177340279,
+    "job": 141078911910,
+    "receipt": "108281826554b161702bb39e5c3252de3c781b8a",
+    "raw_log": "1261a17e0f0f2d6a902c1520edd7bfcd079860bd",
+    "failure": "Installed final registry case reads active Windows lease lock bytes before rename and raises PermissionError errno13.",
+    "lines": [
+      1792,
+      1823
+    ],
+    "source_timeout": "Source child reached unchanged600 seconds at the same case label; its actual unfinished operation/cause is not established and is not claimed fixed here.",
+    "old_results": "Installed211PASS/16FAIL. Source six whole suites201PASS, production3FAIL, registry23 timeout without final JUnit. Native25/10 and final409 identity PASS remain separate."
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/audio/test_voice_profile_registry.py",
+      "preimage": "0e8c22d9d77e1c94545e1ea2d58733b912ede159",
+      "successor": "acf471e32963dc62eb1332b16ec76749a6e2acbe",
+      "operations": [
+        {
+          "before": "def test_actual_library_replacement_is_refused_or_native_lock_denies_the_move(tmp_path, monkeypatch):\n    f = environment(tmp_path, monkeypatch)\n    row = f.prepared(active=True)\n    before = None\n    moved = tmp_path / \"moved-library\"\n    denied, refused = False, False\n    try:\n        with f.store.use(row[\"id\"], row[\"version\"]) as use:\n            before = tree_bytes(f.store.root)\n            try:\n                f.library.rename(moved)\n            except PermissionError as error:\n                assert os.name == \"nt\" and getattr(error, \"winerror\", None) == 5\n                denied = True\n                assert tree_bytes(f.store.root) == before and not moved.exists()\n                assert use.publication_guard() is False\n            else:\n                f.library.mkdir()\n                with pytest.raises((ValueError, InterruptedError)):\n                    use.publication_guard()\n                raise ValueError(\"Original selected library was replaced\")\n    except (ValueError, InterruptedError, ResourceStateError):\n        assert not denied and moved.is_dir()\n        refused = True\n    assert denied != refused\n    if denied:\n        assert f.library.is_dir() and not moved.exists()\n        with f.store.profile_lock(row[\"id\"], row[\"version\"]):\n            pass\n    else:\n        assert tree_bytes(moved / profiles.DIRECTORY) == before\n        assert not (f.library / profiles.DIRECTORY).exists()\n",
+          "after": "def test_actual_library_replacement_is_refused_or_native_lock_denies_the_move(tmp_path, monkeypatch):\n    f = environment(tmp_path, monkeypatch)\n    row = f.prepared(active=True)\n    # Snapshot durable bytes only while the actual native version lease is free.\n    before = tree_bytes(f.store.root)\n    moved = tmp_path / \"moved-library\"\n    denied, refused = False, False\n    try:\n        with f.store.use(row[\"id\"], row[\"version\"]) as use:\n            try:\n                f.library.rename(moved)\n            except PermissionError as error:\n                assert os.name == \"nt\" and getattr(error, \"winerror\", None) == 5\n                denied = True\n                assert use.publication_guard() is False\n            else:\n                f.library.mkdir()\n                with pytest.raises((ValueError, InterruptedError)):\n                    use.publication_guard()\n                raise ValueError(\"Original selected library was replaced\")\n    except (ValueError, InterruptedError, ResourceStateError):\n        assert not denied and moved.is_dir()\n        refused = True\n    assert denied != refused\n    if denied:\n        assert tree_bytes(f.store.root) == before and not moved.exists()\n        assert f.library.is_dir() and not moved.exists()\n        with f.store.profile_lock(row[\"id\"], row[\"version\"]):\n            pass\n    else:\n        assert tree_bytes(moved / profiles.DIRECTORY) == before\n        assert not (f.library / profiles.DIRECTORY).exists()\n"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-canonical-voice-profiles.yml",
+      "preimage": "8e7d3df81859c95ae3a3d487f18f7c4eca305ac1",
+      "successor": "a1931ccd71f29b6c055dd6bd5a10acd84f0e5cd1",
+      "operations": [
+        {
+          "before": "0e8c22d9d77e1c94545e1ea2d58733b912ede159",
+          "after": "acf471e32963dc62eb1332b16ec76749a6e2acbe"
+        }
+      ]
+    }
+  ],
+  "why": "The current NativeLock owns a Windows byte-range lock. A second full tree read during use is not an admissible durable-data snapshot. The complete inventory must be compared at an actual lease-free boundary.",
+  "change": "Take the complete original tree snapshot before use; retain the actual rename/native Win5 denial and publication_guard inside use; perform the unchanged denied complete-tree comparison after use.__exit__ releases the actual lease. The successful moved-tree comparison already follows exit and remains exact.",
+  "preserved": {
+    "case_functions": 11,
+    "case_count": 23,
+    "changed_cases": 1,
+    "all_original_assertion_and_raises_lines_retained": true,
+    "shared_tree_bytes": "4362 unchanged; no lock exclusions or swallowed PermissionError",
+    "cancellation": "Existing X RenderCancelled expectation and original LookupError identity unchanged.",
+    "product": "No product module changes",
+    "workflow": "One test hash only",
+    "focused_wholes": 8,
+    "focused_cases_per_mode": 227,
+    "focused_functions": 116,
+    "source_pins": 59,
+    "per_whole_timeout": 600,
+    "source_minutes": 85,
+    "installed_minutes": 85,
+    "job_minutes": 245,
+    "native_checks": 25,
+    "native_origins": 10,
+    "native_parent_seconds": 180,
+    "native_flow_seconds": 120,
+    "native_cleanup_seconds": 15
+  },
+  "source_bindings": [
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "git_blob": "aa89c0fa479fc12b1994e5396f0cd130a630e4df"
+    },
+    {
+      "path": "carr-library/tests/audio/voice_profile_fixture.py",
+      "git_blob": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_discovery.py",
+      "git_blob": "bffdf45601fb7bcbad6a65dc853a502187c67b35"
+    }
+  ],
+  "source_api": {
+    "profile_lock": "Acquires current native profile/version lock and releases in finally.",
+    "VoiceUse": "Acquires before verify and keeps it through guarded use; __exit__ releases even when verification or the actual root mutation raises.",
+    "prepared": "Actual prepare/review/activate already enters/releases the same version lock before the test snapshot."
+  },
+  "verification": {
+    "two_complete_inverse_hunks": true,
+    "unique_anchors": true,
+    "exact_git_create_fetch_readbacks": true,
+    "existing_function_names_unchanged": true,
+    "existing_assertion_text_multiset_unchanged": true,
+    "actual_runtime": "NOT_RUN",
+    "refs": "UNCHANGED"
+  },
+  "peer": {
+    "canonical_regression": "PENDING bounded actual-API/inverse peer"
+  },
+  "qualification": "This corrects a proven test observation before the intended rename boundary. It does not relax the native lease, prove current whole runtime success, explain source600, or qualify an acoustic model."
+}

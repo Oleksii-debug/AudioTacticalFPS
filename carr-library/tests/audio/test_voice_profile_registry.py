@@ -272,18 +272,17 @@ def test_owner_cancellation_retains_original_exception_and_never_publishes(tmp_p
 def test_actual_library_replacement_is_refused_or_native_lock_denies_the_move(tmp_path, monkeypatch):
     f = environment(tmp_path, monkeypatch)
     row = f.prepared(active=True)
-    before = None
+    # Snapshot durable bytes only while the actual native version lease is free.
+    before = tree_bytes(f.store.root)
     moved = tmp_path / "moved-library"
     denied, refused = False, False
     try:
         with f.store.use(row["id"], row["version"]) as use:
-            before = tree_bytes(f.store.root)
             try:
                 f.library.rename(moved)
             except PermissionError as error:
                 assert os.name == "nt" and getattr(error, "winerror", None) == 5
                 denied = True
-                assert tree_bytes(f.store.root) == before and not moved.exists()
                 assert use.publication_guard() is False
             else:
                 f.library.mkdir()
@@ -295,6 +294,7 @@ def test_actual_library_replacement_is_refused_or_native_lock_denies_the_move(tm
         refused = True
     assert denied != refused
     if denied:
+        assert tree_bytes(f.store.root) == before and not moved.exists()
         assert f.library.is_dir() and not moved.exists()
         with f.store.profile_lock(row["id"], row["version"]):
             pass
