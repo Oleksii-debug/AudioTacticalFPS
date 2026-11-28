@@ -1,0 +1,720 @@
+{
+  "schema": "carr-current-automatic-ocr-persistence-actual/1",
+  "status": "PASS_LINUX_PERSISTENCE_JOB_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "observed_at": "2026-11-28 20:23:18 UTC",
+  "source": {
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "published_tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "workflow": ".github/workflows/carr-canonical-automatic-ocr.yml",
+    "workflow_blob": "3eab4625c4c229e633bc59303e29b8ee64b9e510",
+    "pins": {
+      "../.github/scripts/carr_prepare_test_font.py": "a134a391fde47153d69dfed52da8df61965818de",
+      "packaging/add_trusted_client.py": "151cf99ef7373f068c0eec12e53d9e5998382ef2",
+      "packaging/build_windows_bundle.py": "2c25df88854cc0645906349650976fab1304f0b8",
+      "packaging/install_windows.py": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+      "packaging/prepare_windows_ocr.py": "f663d828e8c17fcfe622bef53d9b1c579b2541b3",
+      "packaging/source_wheel.py": "478de248451d59a44b35784eb808fb2974f0af67",
+      "packaging/trusted-client-dependencies.json": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
+      "packaging/trusted-client.lock": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+      "packaging/windows-cp311.lock": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+      "packaging/windows-ocr.lock.json": "7311c6bed03dea727f63cd369d95be44a8bb93e3",
+      "packaging/windows-roots.in": "14586ed37f3efe6b7921d03fabcd238d49d6cee0",
+      "packaging/windows-sbom.cdx.json": "f0d06bf212cfcaa8dfad83b4ef523c98d473414c",
+      "packaging/windows-semantic-cp311.lock": "3a05ee7f3879347ce91b08b8f8bedd3d5d4ee3ea",
+      "packaging/windows-semantic-roots.in": "bbe78200129e1f9405494846efab7ff2a574d5d4",
+      "packaging/windows-semantic-sbom.cdx.json": "64a9b441c065460c32abb00a4105ae98d8061339",
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "scripts/windows_automatic_ocr_smoke.py": "ad3829008213f9dc11b26a24ca3f76c33a874b7f",
+      "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "src/carr_library/conversion/adapters.py": "24d33372871b90bf48e2ddf569f3daf9a370bfad",
+      "src/carr_library/conversion/service.py": "a8d4e91f98020cc1972e8ade631977ea5a0c65b5",
+      "src/carr_library/conversion/worker.py": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad",
+      "src/carr_library/extract/PY3LANGID_LICENSE": "0fe5497e6ec0c31a974783851d8b9d0a97cafd12",
+      "src/carr_library/extract/TESSDATA_FAST_LICENSE": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "src/carr_library/extract/language_detection.py": "3efb1f5d10076c9fbbdc55d91e81c013d44a7a00",
+      "src/carr_library/extract/language_manager.py": "55c8c158c898a948e4930e11ec33359f0f8eec01",
+      "src/carr_library/extract/managed_ocr.py": "70388de61362bb959ef9c4f1a10fb729b0764ebb",
+      "src/carr_library/extract/ocr-language-detector.json": "8b48a0322aa27d74433345317c417d8b679dfc89",
+      "src/carr_library/extract/ocr-model-catalog.json": "620838122518996f48fe07cd888dddfb4eacd36f",
+      "src/carr_library/extract/ocr_languages.py": "0bdcb7c738d7440008978403b950717000fe3ba4",
+      "src/carr_library/extract/ocr_model_catalog.py": "2e50c806140e0ee13b00091709497d31cbc99778",
+      "src/carr_library/extract/ocr_process.py": "2a66ff43f7a307eee9b2854bc4490697df373270",
+      "src/carr_library/extract/ocr_regions.py": "550a45e8e1ef50a5f2604452b07b03ea01fbe543",
+      "src/carr_library/extract/ocr_runtime.py": "511e571ea2cecdba3882769be6364f2055f14f42",
+      "src/carr_library/extract/page_ocr.py": "1e49627cfbe521de1bc57f22986c7efddcb82437",
+      "src/carr_library/extract/pinned_tessdata.py": "13541a673d10fec4a9599879e7954ff90ec092e3",
+      "src/carr_library/extract/runtime_identity.py": "085d3d1e559af2f7c7bf0738a373f04c885113fa",
+      "src/carr_library/incremental_backup.py": "e16835c93efb97776b82c58d89f17a724318a93a",
+      "src/carr_library/ingest/batches.py": "592142baf447779efece27016f2e34f42823413d",
+      "src/carr_library/ingest/pipeline.py": "8b9d03992dfc66fee010723ae1a55eab012d40c3",
+      "src/carr_library/ingest/publication_identity.py": "9bfc30ffcdc22a12346dbf7a997933b51161f749",
+      "src/carr_library/ingest/source_profiles.py": "cb6d58de5b60d6aff80724c84b3290c81b4fd3f7",
+      "src/carr_library/ingest/worker.py": "96318bf135f8df81028323c0dbcd4685827c8cef",
+      "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "src/carr_library/native_checks.py": "625592586297b8b8d10dba1d4c5db0730b26b06e",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/native_runtime.py": "50ca93914325753f7d9cb91f1bc4f48fc9ae230f",
+      "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+      "src/carr_library/pending_backup.py": "b17e40e8f94ed9c3b0d6e46ecf147570945b49ca",
+      "src/carr_library/ui/ocr_language_dialog.py": "c5182a10e2811728214e28ae34230cf3135df654",
+      "src/carr_library/ui/ocr_options.py": "2d657ab760e13c5cc59db00d15d4ad6fb0deea96",
+      "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+      "tests/conversion/test_automatic_ocr.py": "3508b6bd6027139858f2ce5590144bc1ec4c483d",
+      "tests/conversion/test_conversion.py": "3937fbf237e4b850bc1cacb21b415a009188b53b",
+      "tests/conversion/test_selected_adapters.py": "82f5102e58283ce70729a60086cbb6125c67fac6",
+      "tests/e2e/test_managed_ocr_import.py": "8c2074cd72eefd57696f0d0daeb4f93d80afe237",
+      "tests/extract/test_automatic_ocr_native.py": "8ee187c417ab4cd4b8b0d88cb24a002c318a6cbf",
+      "tests/extract/test_ocr_evidence_fidelity.py": "18005ac8a79f55da7c3d6d8954aed400ab757504",
+      "tests/extract/test_ocr_language_detection.py": "290e261df9c3b4ca17e014d4521eba132274a77c",
+      "tests/extract/test_ocr_language_regions.py": "0ac16dfe19f1d72ba7d9e1a130d5feebc2e6fe5d",
+      "tests/extract/test_ocr_languages.py": "8e4a767d986d1cc15527a89e9ff77df5859ee599",
+      "tests/extract/test_page_ocr.py": "bc621372bafb1fe6aaeb642c7e738f9bfcaa0cae",
+      "tests/ingest/test_automatic_ocr_persistence.py": "84afc35ecd79143fd87b2e5bc6f7d29a7a7d34eb",
+      "tests/ingest/test_large_source_profiles.py": "96530a2881279a8ab8ec364cb7e35522e9b34941",
+      "tests/ingest/test_publication_config_compatibility.py": "0dd67ae554b6ab054167d3a927a7ea951491b12f",
+      "tests/packaging/test_automatic_ocr_inventory.py": "ababfc35de4548ea57d17a331b57d63f0b282b4a",
+      "tests/packaging/test_native_checks.py": "7f34ff51f41599b1dec55b5930e11b938cab1e55",
+      "tests/packaging/test_trusted_profile.py": "39b86afbac165f87b9445cf5b7ec8ddce019d34c",
+      "tests/packaging/test_windows_bundle.py": "1364b02facdb8339cb2001d22520ca265c22bfba",
+      "tests/storage/__init__.py": "41dd02329806846c03e3a6d52fe64197026bc046",
+      "tests/storage/test_automatic_ocr_backup.py": "605690236572a7e8cd1c9e9f226d565f357a9725",
+      "tests/storage/test_pending_backup.py": "e5a23b68f009967ab8a16c7831245d4f9953b968",
+      "tests/ui/test_ocr_language_dialog.py": "56717379972dd624a6c93fa0048e569957154305",
+      "tests/ui/test_ocr_options.py": "65d7f9b66acc14746a9ce595e7096572c3e3e6bb"
+    },
+    "pin_mismatches": [],
+    "declared_python_count": 409,
+    "source_unchanged": true
+  },
+  "execution": {
+    "run": 46177334991,
+    "job": 141078895306,
+    "attempt": 1,
+    "event": "push",
+    "branch": "carr/ci-canonical-automatic-ocr-20261128-5a9e",
+    "name": "ubuntu-24.04 OCR persistence source and installed",
+    "started": "2026-11-28T20:17:35Z",
+    "completed": "2026-11-28T20:19:30Z",
+    "conclusion": "success",
+    "checkout_commit_printed": true,
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Require exact current source and all20 whole inventories",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Install this exact application and reviewed offline classifier",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "Prepare actual local OCR with the exact four reviewed model files",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 7,
+        "name": "Prepare the exact public synthetic font used by both modes",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 8,
+        "name": "Require all10 complete source suites in this fixed bucket",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 9,
+        "name": "Require all10 isolated installed suites even after an ordinary source failure",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 10,
+        "name": "Require the complete bucket counts and current source-installed identity",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 11,
+        "name": "Exercise actual Windows automatic OCR keys from exact source",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "number": 12,
+        "name": "Exercise actual Windows automatic OCR keys from the installed wheel",
+        "status": "completed",
+        "conclusion": "skipped"
+      },
+      {
+        "number": 13,
+        "name": "Require native receipts where selected and final complete identity everywhere",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 14,
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 27,
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 28,
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 29,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "actual": {
+    "source": {
+      "wholes": 10,
+      "passed": 255,
+      "failed": 0,
+      "skipped": 0,
+      "rows": [
+        {
+          "line": 742,
+          "status": "PASS",
+          "suite": "tests/ingest/test_publication_config_compatibility.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.02
+        },
+        {
+          "line": 789,
+          "status": "PASS",
+          "suite": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.13
+        },
+        {
+          "line": 837,
+          "status": "PASS",
+          "suite": "tests/conversion/test_conversion.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.52
+        },
+        {
+          "line": 877,
+          "status": "PASS",
+          "suite": "tests/conversion/test_selected_adapters.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.05
+        },
+        {
+          "line": 897,
+          "status": "PASS",
+          "suite": "tests/e2e/test_managed_ocr_import.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.28
+        },
+        {
+          "line": 947,
+          "status": "PASS",
+          "suite": "tests/ingest/test_automatic_ocr_persistence.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.38
+        },
+        {
+          "line": 980,
+          "status": "PASS",
+          "suite": "tests/storage/test_automatic_ocr_backup.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.91
+        },
+        {
+          "line": 1022,
+          "status": "PASS",
+          "suite": "tests/packaging/test_windows_bundle.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.41
+        },
+        {
+          "line": 1066,
+          "status": "PASS",
+          "suite": "tests/packaging/test_trusted_profile.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.58
+        },
+        {
+          "line": 1154,
+          "status": "PASS",
+          "suite": "tests/packaging/test_native_checks.py",
+          "passed": 70,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.31
+        }
+      ]
+    },
+    "installed": {
+      "wholes": 10,
+      "passed": 255,
+      "failed": 0,
+      "skipped": 0,
+      "rows": [
+        {
+          "line": 1205,
+          "status": "PASS",
+          "suite": "tests/ingest/test_publication_config_compatibility.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.97
+        },
+        {
+          "line": 1253,
+          "status": "PASS",
+          "suite": "tests/ingest/test_large_source_profiles.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.42
+        },
+        {
+          "line": 1302,
+          "status": "PASS",
+          "suite": "tests/conversion/test_conversion.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.47
+        },
+        {
+          "line": 1343,
+          "status": "PASS",
+          "suite": "tests/conversion/test_selected_adapters.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.84
+        },
+        {
+          "line": 1364,
+          "status": "PASS",
+          "suite": "tests/e2e/test_managed_ocr_import.py",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.87
+        },
+        {
+          "line": 1415,
+          "status": "PASS",
+          "suite": "tests/ingest/test_automatic_ocr_persistence.py",
+          "passed": 32,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.57
+        },
+        {
+          "line": 1449,
+          "status": "PASS",
+          "suite": "tests/storage/test_automatic_ocr_backup.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.47
+        },
+        {
+          "line": 1492,
+          "status": "PASS",
+          "suite": "tests/packaging/test_windows_bundle.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.4
+        },
+        {
+          "line": 1537,
+          "status": "PASS",
+          "suite": "tests/packaging/test_trusted_profile.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.59
+        },
+        {
+          "line": 1626,
+          "status": "PASS",
+          "suite": "tests/packaging/test_native_checks.py",
+          "passed": 70,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.34
+        }
+      ]
+    },
+    "ocr_preparation": {
+      "models": {
+        "eng": {
+          "bytes": 4113088,
+          "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+        },
+        "osd": {
+          "bytes": 10562727,
+          "sha256": "9cf5d576fcc47564f11265841e5ca839001e7e6f38ff7f7aacf46d15a96b00ff"
+        },
+        "slk": {
+          "bytes": 4427661,
+          "sha256": "fbcc400a9c74c6a13d922fcb1211b655d1b165387b675ed75cd2dbd756b974a5"
+        },
+        "ukr": {
+          "bytes": 3825102,
+          "sha256": "d59e53e2bded32f4445f124b4b00240fcac7e8044c003ab822ccb94f0b3db59b"
+        }
+      },
+      "preparation": {
+        "engine": "explicit Ubuntu Tesseract package",
+        "model_files": 4,
+        "source": "current windows-ocr.lock model records through the unchanged cached_artifact validator"
+      },
+      "quality_qualification": "NOT_RUN",
+      "runtime": {
+        "engine": "tesseract 5.3.4",
+        "languages": [
+          "eng",
+          "osd",
+          "slk",
+          "ukr"
+        ],
+        "manifest_sha256": null,
+        "platform": "linux",
+        "runtime": "system",
+        "status": "PASS",
+        "synthetic_recognition": "RESEARCH",
+        "windows_execution": "NOT_RUN"
+      },
+      "status": "PASS"
+    },
+    "font_preparation": {
+      "archive_sha256": "5c6e497a2f36552cb5ffb112c413a6af39c0f3c47653662b90b4fa6499822fd7",
+      "font_sha256": "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954",
+      "scope": "public synthetic OCR test prerequisite only",
+      "selected_member": "dejavu-sans-ttf-2.37/ttf/DejaVuSans.ttf",
+      "size_bytes": 757076,
+      "source": "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-sans-ttf-2.37.zip",
+      "status": "PASS"
+    },
+    "ordinary_final_report": {
+      "bucket": "persistence",
+      "declared_python_count": 409,
+      "nvda": "NOT_RUN",
+      "ocr_quality": "NOT_RUN",
+      "required_cases_per_mode": 255,
+      "results": {
+        "installed": [
+          {
+            "elapsed_seconds": 0.97,
+            "passed": 8,
+            "suite": "tests/ingest/test_publication_config_compatibility.py"
+          },
+          {
+            "elapsed_seconds": 2.42,
+            "passed": 29,
+            "suite": "tests/ingest/test_large_source_profiles.py"
+          },
+          {
+            "elapsed_seconds": 3.47,
+            "passed": 30,
+            "suite": "tests/conversion/test_conversion.py"
+          },
+          {
+            "elapsed_seconds": 0.84,
+            "passed": 22,
+            "suite": "tests/conversion/test_selected_adapters.py"
+          },
+          {
+            "elapsed_seconds": 3.87,
+            "passed": 2,
+            "suite": "tests/e2e/test_managed_ocr_import.py"
+          },
+          {
+            "elapsed_seconds": 3.57,
+            "passed": 32,
+            "suite": "tests/ingest/test_automatic_ocr_persistence.py"
+          },
+          {
+            "elapsed_seconds": 5.47,
+            "passed": 15,
+            "suite": "tests/storage/test_automatic_ocr_backup.py"
+          },
+          {
+            "elapsed_seconds": 0.4,
+            "passed": 21,
+            "suite": "tests/packaging/test_windows_bundle.py"
+          },
+          {
+            "elapsed_seconds": 0.59,
+            "passed": 26,
+            "suite": "tests/packaging/test_trusted_profile.py"
+          },
+          {
+            "elapsed_seconds": 0.34,
+            "passed": 70,
+            "suite": "tests/packaging/test_native_checks.py"
+          }
+        ],
+        "source": [
+          {
+            "elapsed_seconds": 2.02,
+            "passed": 8,
+            "suite": "tests/ingest/test_publication_config_compatibility.py"
+          },
+          {
+            "elapsed_seconds": 5.13,
+            "passed": 29,
+            "suite": "tests/ingest/test_large_source_profiles.py"
+          },
+          {
+            "elapsed_seconds": 4.52,
+            "passed": 30,
+            "suite": "tests/conversion/test_conversion.py"
+          },
+          {
+            "elapsed_seconds": 1.05,
+            "passed": 22,
+            "suite": "tests/conversion/test_selected_adapters.py"
+          },
+          {
+            "elapsed_seconds": 4.28,
+            "passed": 2,
+            "suite": "tests/e2e/test_managed_ocr_import.py"
+          },
+          {
+            "elapsed_seconds": 4.38,
+            "passed": 32,
+            "suite": "tests/ingest/test_automatic_ocr_persistence.py"
+          },
+          {
+            "elapsed_seconds": 6.91,
+            "passed": 15,
+            "suite": "tests/storage/test_automatic_ocr_backup.py"
+          },
+          {
+            "elapsed_seconds": 0.41,
+            "passed": 21,
+            "suite": "tests/packaging/test_windows_bundle.py"
+          },
+          {
+            "elapsed_seconds": 0.58,
+            "passed": 26,
+            "suite": "tests/packaging/test_trusted_profile.py"
+          },
+          {
+            "elapsed_seconds": 0.31,
+            "passed": 70,
+            "suite": "tests/packaging/test_native_checks.py"
+          }
+        ]
+      },
+      "source_unchanged": true,
+      "status": "PASS",
+      "whole_modules_per_mode": 10
+    },
+    "native_final_report": {
+      "bucket": "persistence",
+      "declared_python_count": 409,
+      "native": {},
+      "native_required": false,
+      "nvda": "NOT_RUN",
+      "ocr_quality": "NOT_RUN",
+      "source_unchanged": true,
+      "status": "PASS"
+    },
+    "installed_identity_rows": [
+      {
+        "line": 1180,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 1207,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 1255,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 1304,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 1345,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 1366,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 1417,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 1451,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 1494,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 1539,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      }
+    ],
+    "source_inventory": {
+      "entries": 409,
+      "ordered_json_sha256": "4659efe35f84a1d55827d734eb6ecdf06392aaa7137301d18812e2e4f63c08ba",
+      "full_map": {
+        "log_blob": "7590071a18eaf2778663172d37ab693ac4d30f05",
+        "line": 269
+      }
+    }
+  },
+  "evidence": {
+    "log": {
+      "blob": "7590071a18eaf2778663172d37ab693ac4d30f05",
+      "sha256": "31a42029c6cb8254e894485200378bade2af1fea5be5375333d9c07093a4f0bb",
+      "bytes": 321412,
+      "lines": 1888
+    },
+    "artifact": {
+      "id": 15279018325,
+      "name": "carr-canonical-automatic-ocr-ubuntu-24.04-persistence-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+      "bytes": 43606,
+      "digest": "sha256:c0d3e8d4d2c479d0a1723e49e76af5864da8e3897cd14c9355cfcef4f91eb895",
+      "expired": false
+    },
+    "artifact_contents": "Archive not inspected. Closed upload log and API metadata retained; full decoded stdout is independently stored."
+  },
+  "boundaries": {
+    "collection": "Closed job log only.",
+    "whole_489_gate": "All489 Linux cases per mode are established only when this255-case persistence receipt is combined with the exact-T234-case extraction receipt7900. Windows remains NOT_RUN after prerequisite failures, so the full two-OS/native gate isFAIL.",
+    "real_native_OCR": "The job records actual Linux Tesseract and four hash-bound model files in prerequisite preparation. Execution evidence is limited to the ten named persistence suites and their actual results; the separate extraction receipt retains the nine-case automatic native OCR whole.",
+    "Windows_native_UI": "NOT_APPLICABLE_TO_THIS_LINUX_JOB",
+    "quality": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "other_heads": "No V/W runtime result is inferred from T.",
+    "actual_T_failures": "Windows persistence receipt2dd6 and Windows extraction c10a retain their actual font prerequisite failures."
+  },
+  "changes": {
+    "product": false,
+    "workflow": false,
+    "refs": false
+  },
+  "companion_extraction_receipt": "7900f4a33462423f5ccce700c1872e325da316b0",
+  "Linux_aggregate": {
+    "source_wholes": 20,
+    "installed_wholes": 20,
+    "source_passed": 489,
+    "installed_passed": 489,
+    "failures": 0,
+    "skips": 0,
+    "case_executions": 978,
+    "source_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "declared_python_count": 409,
+    "both_bucket_source_pin_maps_equal": true,
+    "both_bucket_full_source_maps_equal": true
+  },
+  "complete_T_run": {
+    "jobs_completed": 4,
+    "Linux_success_jobs": [
+      141078895306,
+      141078895341
+    ],
+    "Windows_prerequisite_failure_jobs": [
+      141078895003,
+      141078895228
+    ],
+    "verdict": "FAIL",
+    "failed_tests": "None executed in the two failed Windows jobs; source/installed/native Windows contracts remain NOT_RUN."
+  },
+  "supersedes": "6ef694c202730ada9a5b1866a3b2baf5691cfa43",
+  "metadata_precision": "Runtime wording distinguishes preparation from the exact named persistence-suite results; actual counts, traces, digests and outcomes are unchanged."
+}

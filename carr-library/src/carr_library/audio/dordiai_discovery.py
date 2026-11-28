@@ -214,11 +214,11 @@ def managed_inventory(runtime, models, references, engine, declared_languages, r
         raise ValueError('Invalid installed managed-voice inventory.')
     catalog = policy.filter_voice_catalog({identity: _text(document.get('name'), 'voice label')
         for identity, document in managed.items() if type(document) is dict})
-    if type(catalog) is not dict or len(catalog) != len(managed):
+    if not isinstance(catalog, dict) or len(catalog) != len(managed):
         raise ValueError('The managed voice is refused by installed policy.')
     if engine == 'holos':
         available = language_api.installed_languages(models)
-        if type(available) is not dict or len(available) > MAX_LANGUAGES:
+        if not isinstance(available, dict) or len(available) > MAX_LANGUAGES:
             raise ValueError('Invalid installed Holos language resources.')
         available = {_language(language_api.canonical_code(code)) for code in available}
     elif engine == 'openvoice':

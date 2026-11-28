@@ -259,7 +259,7 @@ def test_owner_cancellation_retains_original_exception_and_never_publishes(tmp_p
             raise error
         return True
     output = tmp_path / "never.wav"
-    with pytest.raises(LookupError if outcome == "original-error" else InterruptedError) as caught:
+    with pytest.raises(LookupError if outcome == "original-error" else jobs.RenderCancelled) as caught:
         engine.synthesize("Synthetic cancelled input", output,
             voice=engine.voice, language="uk", cancelled=cancelled)
     if outcome == "original-error":

@@ -1,0 +1,397 @@
+{
+  "schema": "carr-reviewed-voice-discovery-repair/1",
+  "status": "STATIC_SOURCE_PEER_CLOSED_GATE_PEER_PENDING",
+  "runtime": "NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "eaef3d2faa6e4b7e117f45e940ec6cf01aed85b6",
+    "tree": "0cfb91d6e4d9c5f4a41352825bf320bfcebf6112",
+    "all_preimages_independently_fetched_and_matched": true
+  },
+  "actual_failure": {
+    "receipt": "77ea01aefee8815805c8fa2413d99a27bfd5e300",
+    "log": "4998b20e711c9b9937a3987532302015f55c9b46",
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "job": 141078911558,
+    "source": {
+      "passed": 212,
+      "failed": 15,
+      "skipped": 0
+    },
+    "installed": {
+      "passed": 212,
+      "failed": 15,
+      "skipped": 0
+    },
+    "whole_count": 8,
+    "actual_verdict_preserved": "FAIL"
+  },
+  "entries": [
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_discovery.py",
+      "preimage": "2e981b8aafc267a78954fa1b85d13086cb14b8e0",
+      "blob": "bffdf45601fb7bcbad6a65dc853a502187c67b35",
+      "utf8_character_count": 14983,
+      "operations": [
+        {
+          "before": "    if type(catalog) is not dict or len(catalog) != len(managed):\n",
+          "after": "    if not isinstance(catalog, dict) or len(catalog) != len(managed):\n"
+        },
+        {
+          "before": "        if type(available) is not dict or len(available) > MAX_LANGUAGES:\n",
+          "after": "        if not isinstance(available, dict) or len(available) > MAX_LANGUAGES:\n"
+        }
+      ],
+      "complete_inverse_verified": true,
+      "exact_readback": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_voice_profile_registry.py",
+      "preimage": "e7dc1bc21ec4fb5fa068c58fcebf0dd17ee4755a",
+      "blob": "0e8c22d9d77e1c94545e1ea2d58733b912ede159",
+      "utf8_character_count": 14358,
+      "operations": [
+        {
+          "before": "    with pytest.raises(LookupError if outcome == \"original-error\" else InterruptedError) as caught:\n",
+          "after": "    with pytest.raises(LookupError if outcome == \"original-error\" else jobs.RenderCancelled) as caught:\n"
+        }
+      ],
+      "complete_inverse_verified": true,
+      "exact_readback": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-voice-profiles.yml",
+      "preimage": "6f8b7bea8056c8642ee3c219237dab6955629d61",
+      "blob": "8e7d3df81859c95ae3a3d487f18f7c4eca305ac1",
+      "utf8_character_count": 47422,
+      "operations": [
+        {
+          "before": "2e981b8aafc267a78954fa1b85d13086cb14b8e0",
+          "after": "bffdf45601fb7bcbad6a65dc853a502187c67b35"
+        },
+        {
+          "before": "e7dc1bc21ec4fb5fa068c58fcebf0dd17ee4755a",
+          "after": "0e8c22d9d77e1c94545e1ea2d58733b912ede159"
+        }
+      ],
+      "complete_inverse_verified": true,
+      "exact_readback": true
+    }
+  ],
+  "change_count": 3,
+  "operation_count": 5,
+  "separate_causes": [
+    {
+      "scope": "product",
+      "paths": [
+        "carr-library/src/carr_library/audio/dordiai_discovery.py"
+      ],
+      "cause": "The admitted supplied voice_policy.filter_voice_catalog and language_catalog.installed_languages return OrderedDict; managed discovery rejected both with type(...) is not dict.",
+      "repair": "Only accept dict subclasses at those two observed mapping return boundaries, as the existing installed_inventory already does. All field/value/language/path/record limits remain exact.",
+      "actual_producer_bindings": [
+        {
+          "module": "voice_policy.py",
+          "blob": "de305d15a955b92dc1a8bfb719b7f9df501a94d8",
+          "function": "filter_voice_catalog",
+          "lines": [
+            32,
+            35
+          ]
+        },
+        {
+          "module": "language_catalog.py",
+          "blob": "ee6faebefb7fdd955ce13621656bfa4678156707",
+          "function": "installed_languages",
+          "lines": [
+            624,
+            627
+          ]
+        }
+      ]
+    },
+    {
+      "scope": "fixture",
+      "paths": [
+        "carr-library/tests/audio/test_voice_profile_registry.py"
+      ],
+      "cause": "The real initial verification of the reference reaches jobs.sha256_file/check_cancelled, whose True-return cancellation contract is RenderCancelled; the old fixture expected InterruptedError.",
+      "repair": "Change only the stop branch to require jobs.RenderCancelled. The exact LookupError identity branch, no-output/no-staging assertions, profile-lock reacquisition and all decorators/parametrizations remain unchanged.",
+      "owner": {
+        "path": "carr-library/src/carr_library/audio/jobs.py",
+        "blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "lines": [
+          19,
+          25,
+          90,
+          102
+        ]
+      }
+    },
+    {
+      "scope": "dependency_pins",
+      "paths": [
+        ".github/workflows/carr-canonical-voice-profiles.yml"
+      ],
+      "repair": "Replace only the two exact source/test pins. No commands, selectors, names, counts, runtime preparation, proof, retention or limits change."
+    }
+  ],
+  "preserved_contract": {
+    "selectors": [
+      "tests/audio/test_voice_profiles.py",
+      "tests/audio/test_voice_profile_registry.py",
+      "tests/audio/test_voice_profile_production.py",
+      "tests/audio/test_voice_profile_backup.py",
+      "tests/ui/test_voice_profiles.py",
+      "tests/audio/test_engine_profiles.py",
+      "tests/ui/test_engine_settings.py",
+      "tests/storage/test_library_backup.py"
+    ],
+    "expected": {
+      "tests/audio/test_voice_profiles.py": 67,
+      "tests/audio/test_voice_profile_registry.py": 23,
+      "tests/audio/test_voice_profile_production.py": 3,
+      "tests/audio/test_voice_profile_backup.py": 8,
+      "tests/ui/test_voice_profiles.py": 44,
+      "tests/audio/test_engine_profiles.py": 38,
+      "tests/ui/test_engine_settings.py": 6,
+      "tests/storage/test_library_backup.py": 38
+    },
+    "names": {
+      "tests/audio/test_voice_profiles.py": [
+        "test_reference_retains_exact_pcm_permission_and_unreviewed_state",
+        "test_invalid_consent_never_retains_a_reference",
+        "test_invalid_pcm_geometry_is_refused_before_retention",
+        "test_reference_review_requires_the_exact_displayed_sample",
+        "test_actual_package_preparation_review_activation_are_distinct",
+        "test_missing_genuine_prepared_asset_stays_waiting_without_child",
+        "test_prepared_npy_is_real_bounded_finite_data_and_never_pickle",
+        "test_observed_npy_versions_are_copied_exactly_through_supplied_api",
+        "test_unreviewed_reference_and_duplicate_versions_never_gain_authority",
+        "test_real_metadata_compare_and_swap_retains_external_update",
+        "test_actual_hardlinks_are_rejected_without_reading_alias_authority",
+        "test_failed_import_is_indexed_unreviewed_and_explicitly_removable",
+        "test_first_save_respects_actual_library_and_namespace_writers",
+        "test_original_cancellation_prevents_retention_and_releases_actual_locks",
+        "test_live_lease_prevents_deletion_but_revocation_stops_the_owner",
+        "test_reference_revocation_stops_every_bound_version_and_cannot_be_reviewed_away",
+        "test_pcm_polling_uses_small_authority_checks_and_finalization_rechecks_assets",
+        "test_returning_observer_cannot_publish_changed_assets_or_admission",
+        "test_package_pending_owner_keeps_real_readers_until_quiescent_and_preserves_error",
+        "test_request_replaced_by_returning_cleanup_observer_is_retained",
+        "test_interrupted_version_deletion_requires_exact_inspection_and_keeps_unknown_bytes",
+        "test_export_is_explicit_encrypted_create_only_custom_data",
+        "test_strict_index_identity_does_not_coerce_metadata_types",
+        "test_protected_reference_roundtrip_requires_new_local_consent_and_review",
+        "test_protected_reference_failure_retains_source_and_grants_no_local_permission",
+        "test_protected_profile_import_remains_candidate_with_new_local_reference",
+        "test_real_reference_preview_lease_blocks_deletion_until_owner_releases"
+      ],
+      "tests/audio/test_voice_profile_registry.py": [
+        "test_actual_managed_discovery_is_version_bound_and_reports_only_present_resources",
+        "test_actual_openvoice_resource_absence_never_falls_back_to_another_engine",
+        "test_cached_voice_list_cannot_retarget_after_explicit_version_switch_or_revocation",
+        "test_configured_registry_keeps_existing_engine_and_surfaces_damaged_managed_state",
+        "test_cached_publication_guard_detects_same_bytes_replacements_and_changed_pcm",
+        "test_guard_pcm_checks_do_not_hash_runtime_and_never_call_observer",
+        "test_exact_selected_language_refuses_before_any_acoustic_worker",
+        "test_real_no_replace_publication_holds_version_lease_and_releases_it_afterward",
+        "test_returning_observer_at_actual_output_publication_cannot_grant_new_authority",
+        "test_owner_cancellation_retains_original_exception_and_never_publishes",
+        "test_actual_library_replacement_is_refused_or_native_lock_denies_the_move"
+      ],
+      "tests/audio/test_voice_profile_production.py": [
+        "test_real_production_publishes_and_reuses_current_authorized_managed_pcm",
+        "test_initial_render_publication_refuses_reference_revocation_by_returning_observer",
+        "test_cached_render_refuses_last_returning_observer_asset_substitution"
+      ],
+      "tests/audio/test_voice_profile_backup.py": [
+        "test_complete_backup_preserves_source_reviews_and_restores_dormant_until_explicit_rebind",
+        "test_restore_preserves_reference_withdrawal_and_revoked_or_deleted_profile_refusal",
+        "test_actual_live_voice_or_reference_owner_prevents_complete_backup_until_released",
+        "test_same_size_restored_mtime_change_after_validation_never_publishes_backup"
+      ],
+      "tests/ui/test_voice_profiles.py": [
+        "test_constructor_uses_current_store_named_controls_and_close_default",
+        "test_actual_form_defaults_cancel_and_clears_passphrase",
+        "test_actual_modal_rechecks_current_library_and_index_before_return",
+        "test_actual_same_path_library_replacement_is_refused_after_modal",
+        "test_import_captures_real_consent_and_pcm_before_shared_worker",
+        "test_declined_reference_import_preserves_source_and_never_submits",
+        "test_reference_review_requires_the_second_explicit_action",
+        "test_real_profile_handlers_separate_pending_prepare_review_and_activation",
+        "test_enable_cannot_bypass_real_prepared_version_review",
+        "test_revoke_and_exact_deletion_handlers_preserve_original_and_tombstones",
+        "test_protected_transfer_handlers_keep_new_recipient_permission_inactive",
+        "test_export_passphrase_failure_never_submits_or_opens_destination",
+        "test_record_handler_uses_only_the_explicit_current_saved_recording",
+        "test_queued_operation_rechecks_plain_current_authority_before_store_call",
+        "test_actual_finished_worker_waits_for_ui_delivery_and_discards_stale_result",
+        "test_original_store_error_survives_actual_worker_and_keeps_the_manager_open",
+        "test_preview_holds_exact_reference_and_releases_real_lease_after_output",
+        "test_preview_pending_output_retains_reader_quiet_and_lease_until_real_cleanup",
+        "test_listen_uses_existing_progress_quiet_request_and_stop_revokes_wait",
+        "test_registered_manager_command_refuses_busy_or_closed_host",
+        "test_constructor_failure_destroys_its_owned_dialog"
+      ],
+      "tests/audio/test_engine_profiles.py": [
+        "test_registration_is_persistent_and_does_not_execute_or_import_assets",
+        "test_registering_the_same_reviewed_installation_preserves_profile_identity",
+        "test_content_change_is_rejected_even_when_size_and_mtime_are_restored",
+        "test_captured_manifest_hash_cannot_be_silently_replaced_at_registration",
+        "test_explicit_new_manifest_revision_gets_a_new_id_and_disables_the_old_one",
+        "test_unreviewed_or_incomplete_installations_never_create_registration",
+        "test_portable_project_cannot_register_its_own_executable_installation",
+        "test_legacy_paths_remain_inert_and_exact_bytes_are_preserved_on_explicit_registration",
+        "test_disconnected_installation_remains_listed_and_can_be_disabled_or_removed",
+        "test_disabling_and_removing_never_delete_installed_assets",
+        "test_cancellation_during_inventory_verification_preserves_previous_registry",
+        "test_concurrent_settings_writer_is_not_overridden",
+        "test_new_registration_cannot_overwrite_a_duplicate_display_name",
+        "test_registry_schema_rejects_malformed_or_unscoped_records",
+        "test_copied_registry_at_another_library_root_is_not_active",
+        "test_captured_store_rejects_replaced_library_directory",
+        "test_music_reference_is_a_registered_id_and_cannot_be_a_project_path",
+        "test_registered_speech_ids_coexist_and_revalidate_before_every_call",
+        "test_invalid_local_registry_does_not_disable_installed_system_voices",
+        "test_machine_engine_registrations_are_excluded_from_complete_backup",
+        "test_write_budget_rejection_retains_the_last_readable_registry",
+        "test_profile_labels_use_normalized_unicode_before_duplicate_check",
+        "test_production_resolves_optional_music_before_any_engine_execution",
+        "test_existing_hardlinked_settings_lock_cannot_touch_another_file",
+        "test_existing_directory_settings_lock_is_rejected_before_publication",
+        "test_legacy_archive_failure_preserves_source_and_retries_without_partial_final"
+      ],
+      "tests/ui/test_engine_settings.py": [
+        "test_selecting_another_profile_clears_previous_registration_authority",
+        "test_saving_uses_the_exact_reviewed_manifest_pin_in_the_shared_worker",
+        "test_changed_manifest_error_preserves_registration_review_and_never_reports_success",
+        "test_close_waits_for_cancelled_verification_before_releasing_modal",
+        "test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install",
+        "test_studio_default_pipeline_resolves_music_only_through_local_profiles"
+      ],
+      "tests/storage/test_library_backup.py": [
+        "test_full_backup_restores_independent_libraries_and_immutable_research",
+        "test_backup_copies_only_registered_assets",
+        "test_corrupt_or_incomplete_backup_never_publishes_restore",
+        "test_no_overwrite_and_no_nested_destination",
+        "test_interrupted_publication_is_explicitly_unopenable",
+        "test_v4_exact_reading_and_audio_drafts_roundtrip",
+        "test_backup_refuses_active_project_writers_before_database_snapshot",
+        "test_copy_holds_draft_narration_and_renderer_locks",
+        "test_noncooperating_changes_abort_before_publication",
+        "test_sidecar_budgets_fail_before_snapshot_and_restore",
+        "test_bad_sidecars_rejected_before_writable_storage",
+        "test_untrusted_manifest_cannot_publish_external_or_private_paths",
+        "test_windows_path_aliases_rejected_before_publication",
+        "test_external_hardlinked_audio_never_enters_backup",
+        "test_unicode_audio_aliases_cannot_merge_on_restore",
+        "test_linked_project_parent_is_never_traversed",
+        "test_streamed_audio_copy_can_cancel_without_publication",
+        "test_sidecar_publication_interruption_keeps_completion_marker_absent"
+      ]
+    },
+    "wholes": 8,
+    "cases_per_mode": 227,
+    "function_names": 116,
+    "registry_cases": 23,
+    "registry_functions": 11,
+    "all59_pins_match_W_plus_two_overlays": true,
+    "pins": {
+      "src/carr_library/audio/dordiai_packages.py": "2ccc0d4030ef4ed13d0a9dfaf6e869072b0c9183",
+      "src/carr_library/audio/voice_profiles.py": "aa89c0fa479fc12b1994e5396f0cd130a630e4df",
+      "src/carr_library/audio/dordiai_discovery.py": "bffdf45601fb7bcbad6a65dc853a502187c67b35",
+      "src/carr_library/audio/engines.py": "22a22ee5e8198a494fad4bdd6542fb80245ba773",
+      "src/carr_library/runtime_settings.py": "d6616c27d9f7dece71c86bc617ab8947cce04449",
+      "src/carr_library/audio/production.py": "ac555c5bd52609d76f9c7f3daa48444ffacf25b9",
+      "src/carr_library/audio/voice_profile_backup.py": "61814e49934ef6683b87b17b037cc5edc5f83990",
+      "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "src/carr_library/ui/voice_profiles.py": "fb6ddb93bfae5d027998913edf58955f1a5cc82c",
+      "src/carr_library/ui/engine_settings.py": "3ad99f3ee7b63db59ef644fb854c347f4319d4af",
+      "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "src/carr_library/ui/transcription_dialog.py": "dff5a92602f6baff1debb3b41f47a8ba42a5b9f8",
+      "src/carr_library/ui/recording_dialog.py": "8f7ed66e89a5fa180ac10d89135541c2d71f6d6d",
+      "src/carr_library/ui/operation_progress.py": "c9f0f590d88ea49fb25bd12ace9dccb0693eac14",
+      "src/carr_library/ui/keyboard_settings.py": "566efb1dd5e2468fb10a02180d16923aa05fe56a",
+      "src/carr_library/interface_localization.py": "62507b80b83d2cd2076d61dda3aa3a0705bb245d",
+      "src/carr_library/ui/interface_language.py": "a0089db566e634f402ce69d00f04772df14dd4ea",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+      "src/carr_library/audio/player.py": "ac0118863edc2b33102731695ec4312660f7ae36",
+      "src/carr_library/audio/recording.py": "5245aafe775cbcffb26efdfe73d1d7b8d9fd7061",
+      "src/carr_library/audio/ffmpeg.py": "e865a7e69e562d4375211773cfd0ae648f7f2e54",
+      "src/carr_library/audio/runtime.py": "4b8dd520d74375e3d9e43303fe971d5236ed44e6",
+      "src/carr_library/audio/models.py": "62d819fd49d221299204015f416b493ba2b24ae9",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "src/carr_library/operations/_locks.py": "ba39ee8380c70b8088632a8feda8c2879b568ec2",
+      "src/carr_library/operations/models.py": "2cbf7ebddfa4492ca2b0774a1cf9e6be42f915af",
+      "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "src/carr_library/sync/archive.py": "5b57e8e412d4cd48b8e6a7a438c126099e5bb394",
+      "src/carr_library/sync/crypto.py": "e2b13dcf2cfaedf7f402b8b00ef948d17fc1f3cf",
+      "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "scripts/windows_voice_profiles_smoke.py": "293285d0f4f02f051331b57f6458d74ef35515e9",
+      "packaging/prepare_ffmpeg_runtime.py": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+      "packaging/audio-runtime/source-lock.json": "53ab236497ca4644713a86714317198853ac9e17",
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "packaging/windows-cp311.lock": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+      "tests/__init__.py": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+      "tests/storage/__init__.py": "41dd02329806846c03e3a6d52fe64197026bc046",
+      "tests/audio/voice_profile_fixture.py": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd",
+      "tests/ui/test_transcription_dialog.py": "091506a9197de57bcd82a0f81426c4674e68801f",
+      "tests/audio/test_voice_profiles.py": "36866ef4244c45e18635ca0551893adb60163d95",
+      "tests/audio/test_voice_profile_registry.py": "0e8c22d9d77e1c94545e1ea2d58733b912ede159",
+      "tests/audio/test_voice_profile_production.py": "c12fd79e732ca5fe7a6abbc15026fada2cba52ba",
+      "tests/audio/test_voice_profile_backup.py": "c9b2dacfe5254c3b57e80ab3b690a34d8ad73b04",
+      "tests/ui/test_voice_profiles.py": "d15b3908bebbc94968b88300eea70a1bc263b1c1",
+      "tests/audio/test_engine_profiles.py": "778b3d443e441b94d1cb6d035690609facc24e3c",
+      "tests/ui/test_engine_settings.py": "7dbe5c70ffccbc29717f9011f597912782428ff1",
+      "tests/storage/test_library_backup.py": "42dfa25881b5385e0c90a116d8d3052a2323d8df",
+      "docs/VOICE_PROFILES.md": "5514c8247d62d6ee692222d881d311bb4ea71921",
+      "docs/LOCAL_ENGINE_PROFILES.md": "1dad93bd17ed9eaf214dcca80fa828bb8784347e"
+    },
+    "shared_fixture": {
+      "path": "tests/audio/voice_profile_fixture.py",
+      "blob": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd",
+      "unchanged": true
+    },
+    "whole_timeout_seconds": 600,
+    "source_minutes": 85,
+    "installed_minutes": 85,
+    "job_minutes": 245,
+    "windows_native": {
+      "helper": "293285d0f4f02f051331b57f6458d74ef35515e9",
+      "ordered_unique_checks": 25,
+      "origins": 10,
+      "flow_seconds": 120,
+      "cleanup_seconds": 15,
+      "parent_seconds": 180,
+      "step_minutes": 4,
+      "unchanged": true
+    }
+  },
+  "review": {
+    "source_test_peer": "dceb6a20b6ed25299087cb6077b47bab65c0ba33",
+    "gate_pin_peer": "PENDING",
+    "raw_pin_consumer_scan": "PENDING_PROGRESS"
+  },
+  "qualification": {
+    "full_success": "NOT_RUN",
+    "real_acoustic_engine": "NOT_RUN",
+    "physical_microphone": "NOT_RUN",
+    "physical_playback": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "all_languages_quality": "NOT_ESTABLISHED",
+    "private_weights": "NOT_SUPPLIED",
+    "old_failed_result_relabelled": false,
+    "source_or_refs_modified": false
+  },
+  "instructions": "Parent owns publication. Run the same full required source/installed/native contract only on an exact reviewed successor; retain T failure as immutable historical evidence. No count/timeout reduction or fallback."
+}

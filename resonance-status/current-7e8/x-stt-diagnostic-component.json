@@ -1,0 +1,146 @@
+{
+  "schema": "carr-remote-stt-child-mutation-diagnostic-component/1",
+  "status": "STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "eaef3d2faa6e4b7e117f45e940ec6cf01aed85b6",
+    "tree": "0cfb91d6e4d9c5f4a41352825bf320bfcebf6112",
+    "parent": "25c2a9cbfce29a832bc612911f44adf9cb7e4fea",
+    "preimages_verified_from_complete_tree": true
+  },
+  "reason": {
+    "actual_receipt": "f8a1ce8bc9fb5cac591cdf4c267ab11280ef67f7",
+    "run_id": 46177367137,
+    "job_id": 141078997435,
+    "source": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "case": "tests/test_remote_transcription_worker.py::test_actual_child_refuses_changed_private_request_before_provider_or_ledger[definition]",
+    "observed": "T Windows source has316PASS/1FAIL because the expected actual child title replacement was absent. Original caught exception and mutation outcome were unreported. Installed317 and Linux317+317 pass; the product or inner native cause is not established."
+  },
+  "paths": [
+    {
+      "path": "carr-library/tests/test_remote_transcription_worker.py",
+      "before": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+      "after": "f6c7568f05e91db218dd355a3bcec96b1d0533b6",
+      "before_utf8": {
+        "bytes": 17719,
+        "sha256": "d28065b209f0f764eb68d782f4f733929d310b45fbe628baf5e3f8470294a58f"
+      },
+      "after_utf8": {
+        "bytes": 19296,
+        "sha256": "3a5f6505eb363624c72ba106a69e2f0556831f41da9ec3e3ac56621110139cad"
+      },
+      "operations": [
+        {
+          "old": "    elif SCENARIO == 'definition':\n        value = json.loads(request.read_bytes())\n        definition = Path(value['library_root']) / 'transcription-jobs' / value['job_id'] / 'job.json'\n        value = json.loads(definition.read_bytes())\n        value['title'] = 'Changed inside the actual child before provider admission'\n        temporary = definition.with_name('changed-definition.tmp')\n        temporary.write_bytes(worker.remote.canonical(value))\n        os.replace(temporary, definition)\n",
+          "new": "    elif SCENARIO == 'definition':\n        observation = {'phase': 'read-request', 'outcome': 'started'}\n        diagnostic = MARKER.with_name('definition-mutation.json')\n        try:\n            value = json.loads(request.read_bytes())\n            definition = Path(value['library_root']) / 'transcription-jobs' / value['job_id'] / 'job.json'\n            observation['phase'] = 'read-definition'\n            value = json.loads(definition.read_bytes())\n            value['title'] = 'Changed inside the actual child before provider admission'\n            temporary = definition.with_name('changed-definition.tmp')\n            observation['phase'] = 'write-replacement'\n            temporary.write_bytes(worker.remote.canonical(value))\n            observation['phase'] = 'replace-definition'\n            os.replace(temporary, definition)\n        except BaseException as error:\n            # Metadata only: never retain request, audio, credential or provider data.\n            observation.update(outcome='raised', exception_type=type(error).__name__,\n                errno=getattr(error, 'errno', None), winerror=getattr(error, 'winerror', None))\n            try:\n                diagnostic.write_text(json.dumps(observation, ensure_ascii=True), encoding='utf-8')\n            except OSError as diagnostic_error:\n                error.add_note('Fixture diagnostic write failed: ' + type(diagnostic_error).__name__)\n            raise\n        else:\n            observation['outcome'] = 'returned'\n            diagnostic.write_text(json.dumps(observation, ensure_ascii=True), encoding='utf-8')\n"
+        },
+        {
+          "old": "    processes, calls = instrument(monkeypatch, prepared, marker, change)\n    with pytest.raises((AudioError, ValueError)):\n        prepared.service.run_remote(identity, review, approved=True)\n",
+          "new": "    processes, calls = instrument(monkeypatch, prepared, marker, change)\n    with pytest.raises((AudioError, ValueError)) as caught:\n        prepared.service.run_remote(identity, review, approved=True)\n"
+        },
+        {
+          "old": "    elif change == 'definition':\n        definition = json.loads((prepared.service._job(identity) / 'job.json').read_bytes())\n        assert definition['title'] == 'Changed inside the actual child before provider admission'\n",
+          "new": "    elif change == 'definition':\n        definition = json.loads((prepared.service._job(identity) / 'job.json').read_bytes())\n        diagnostic = marker.with_name('definition-mutation.json')\n        observation = {'outcome': 'not-recorded'}\n        if diagnostic.is_file():\n            raw = diagnostic.read_bytes()\n            assert len(raw) <= 2048\n            observation = json.loads(raw)\n        assert definition['title'] == 'Changed inside the actual child before provider admission', {\n            'caught_type': type(caught.value).__name__,\n            'caught_message': str(caught.value).replace(TOKEN, '[credential omitted]')[:512],\n            'child_mutation': observation,\n        }\n"
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true,
+      "readback_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-google-oauth.yml",
+      "before": "7e42a6188b2ea8efd60cd772102f6fb637800d3c",
+      "after": "1085fea1903d96d45f8d3f1c56c8babfa1951779",
+      "before_utf8": {
+        "bytes": 26066,
+        "sha256": "f140126ebf562d37f1df0502e08891574e2b463a760e8d92ac53b6333c66992b"
+      },
+      "after_utf8": {
+        "bytes": 26066,
+        "sha256": "44ef7fdafa35396be5c5ff3b457d13cf739079e39c7a983ae7329fd1a6cc9723"
+      },
+      "operations": [
+        {
+          "old": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+          "new": "f6c7568f05e91db218dd355a3bcec96b1d0533b6"
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true,
+      "readback_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-canonical-remote-stt.yml",
+      "before": "fcaabfe198c70743209dcf7b17fd488080715b92",
+      "after": "70cb77a256931dddd276f4f5e0fd132bed477213",
+      "before_utf8": {
+        "bytes": 27214,
+        "sha256": "18c02bef17a786ebffdc30a306007de153c0942d0f614c848ebe77ed0d552d7c"
+      },
+      "after_utf8": {
+        "bytes": 27214,
+        "sha256": "1535c0f0d956d2ada426d3c69b44d7d777e0d5cf4c88edec60af9135f563d9e9"
+      },
+      "operations": [
+        {
+          "old": "92eb6ae52e3288c55e8005ace082a207c7055dc6",
+          "new": "f6c7568f05e91db218dd355a3bcec96b1d0533b6"
+        }
+      ],
+      "forward_exact": true,
+      "inverse_exact": true,
+      "readback_exact": true
+    }
+  ],
+  "product_changes": false,
+  "diagnostic_contract": {
+    "child": "Record only operation phase, returned/raised outcome, exception class and errno/winerror in an owned fixture JSON outside retained job data. Never record request/audio/credential/provider payloads. The original mutation exception is re-raised unchanged; an OSError writing its diagnostic only adds a note.",
+    "parent": "Retain the original caught exception and add bounded512-character credential-redacted text plus the <=2048-byte child observation to the existing failed title assertion.",
+    "meaning": "This adds failure evidence. It neither accepts an unperformed mutation nor converts a failed test into PASS.",
+    "original_controls": "Actual -I child/current Gateway/ledger/native owners, provider-not-called, no ledger, original mutation/title, request disposal/settlement and all other prior assertions remain intact. No retry, sleep, fallback, budget change or new provider operation."
+  },
+  "inventory": {
+    "test_cases": 16,
+    "test_functions": 9,
+    "ordered_functions": [
+      "test_real_owned_gateway_child_publishes_one_exact_response_usage_and_text",
+      "test_only_a_current_explicit_review_can_launch_the_owned_child",
+      "test_original_prelaunch_control_objects_are_preserved_without_a_recorded_attempt",
+      "test_real_child_uncertain_request_is_retained_and_never_automatically_resent",
+      "test_actual_remote_child_is_reaped_before_stop_releases_job_and_admission",
+      "test_finite_parent_timeout_retains_actual_child_ownership_until_quiescent",
+      "test_changed_profile_after_actual_submission_stops_publication_and_releases_owned_child",
+      "test_failed_response_publication_retains_paid_data_but_erases_ephemeral_approval_after_real_cleanup",
+      "test_actual_child_refuses_changed_private_request_before_provider_or_ledger"
+    ],
+    "decorators_unchanged": true,
+    "google_oauth": {
+      "wholes": 13,
+      "cases": 317,
+      "pins": 60
+    },
+    "remote_stt": {
+      "wholes": 13,
+      "cases": 284,
+      "pins": 50
+    },
+    "whole_timeout_seconds": 600,
+    "original_owned_child_timeout_seconds": 120,
+    "all_case_maps_and_function_names_unchanged": true
+  },
+  "consumer_closure": {
+    "raw_test_pin_consumers": [
+      ".github/workflows/carr-canonical-google-oauth.yml",
+      ".github/workflows/carr-canonical-remote-stt.yml"
+    ],
+    "basis": "Root's cached current scanner independently identified these only two raw92eb consumers; both exact W workflow blobs were fetched and their sole replacements/full inverses independently checked here.",
+    "all_110_workflow_pins_match_W_plus_single_test_overlay": true
+  },
+  "validation": {
+    "literal_operations": 5,
+    "all_full_forward_inverse_checks": true,
+    "all_blob_readbacks_exact": true,
+    "source_runtime": "NOT_RUN"
+  },
+  "independent_peer": "Pending bounded Progress review; its separate immutable verdict will close this candidate."
+}

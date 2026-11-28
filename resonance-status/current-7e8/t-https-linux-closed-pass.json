@@ -1,0 +1,629 @@
+{
+  "schema": "carr.closed-source-scoped-gate.v1",
+  "title": "T https linux: closed exact-source and installed acceptance",
+  "status": "PASS",
+  "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+  "run_id": 46177325392,
+  "job_id": 141078865996,
+  "job": {
+    "run_id": 46177325392,
+    "job_id": 141078865996,
+    "name": "ubuntu-24.04 configured updates source 300 plus TLS 16 and installed 300 plus TLS 16",
+    "status": "completed",
+    "conclusion": "success",
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "started": "2026-11-28T20:13:46Z",
+    "completed": "2026-11-28T20:15:38Z",
+    "log_digest": {
+      "bytes": 287165,
+      "sha256": "bace0c6b14ea28d1b6b1d68d57764179b37988154fa9854da6fc2e363d97c4f5"
+    },
+    "checkout_lines": [
+      "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+      "HEAD is now at 656bca8 feat(carr): integrate HTTPS updates, voice profiles and automatic OCR",
+      "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+    ],
+    "strict_modules": 18,
+    "strict_passed": 632,
+    "strict_failed": 0,
+    "strict_skipped": 0,
+    "strict_nonzero_exits": 0,
+    "complete_batches": 4,
+    "installed_identities": 9,
+    "structured_reports": 2,
+    "errors": [],
+    "artifact_lines": [
+      "SHA256 digest of uploaded artifact is fbe603b1ad1f97093b37baff92f847d5927edf0fbb8371a7b89a63fd9a4bfeb1",
+      "Artifact carr-canonical-update-https-ubuntu-24.04-656bca895ccf1562cacac5abfe4e3be546fe4d07-1 has been successfully uploaded! Final size is 43165 bytes. Artifact ID is 15278748400",
+      "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46177325392/artifacts/15278748400"
+    ]
+  },
+  "validation": {
+    "status": "PASS",
+    "job_id": 141078865996,
+    "source_head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "strict_cases": 632,
+    "strict_wholes": 18,
+    "complete_batches": 4,
+    "installed_identities": 9,
+    "declared_python_count": 409,
+    "before_pin_count": 62,
+    "verdict": {
+      "authenticode": "NOT_CLAIMED",
+      "child_native_os_egress_isolation": "NOT_CLAIMED",
+      "configured_apply_native_cycle": "SEPARATE_REQUIRED_GATE",
+      "declared_python_count": 409,
+      "native_ui": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "parent_python_network_audit": "EXACT_FIXTURE_LOOPBACK_EXCEPTION",
+      "production_publisher": "NOT_CONFIGURED",
+      "results": {
+        "installed": {
+          "ordinary": [
+            {
+              "elapsed_seconds": 6.94,
+              "passed": 53,
+              "suite": "tests/security/test_update_handoff.py"
+            },
+            {
+              "elapsed_seconds": 3.37,
+              "passed": 40,
+              "suite": "tests/security/test_update_runtime.py"
+            },
+            {
+              "elapsed_seconds": 0.96,
+              "passed": 15,
+              "suite": "tests/security/test_update_controller_actions.py"
+            },
+            {
+              "elapsed_seconds": 5.99,
+              "passed": 16,
+              "suite": "tests/security/test_update_ui.py"
+            },
+            {
+              "elapsed_seconds": 0.59,
+              "passed": 26,
+              "suite": "tests/packaging/test_trusted_profile.py"
+            },
+            {
+              "elapsed_seconds": 0.34,
+              "passed": 70,
+              "suite": "tests/packaging/test_native_checks.py"
+            },
+            {
+              "elapsed_seconds": 1.97,
+              "passed": 40,
+              "suite": "tests/security/test_update_https_configuration.py"
+            },
+            {
+              "elapsed_seconds": 8.16,
+              "passed": 40,
+              "suite": "tests/packaging/test_ci_check.py"
+            }
+          ],
+          "tls": [
+            {
+              "elapsed_seconds": 10.53,
+              "passed": 16,
+              "suite": "tests/security/test_update_https.py"
+            }
+          ]
+        },
+        "source": {
+          "ordinary": [
+            {
+              "elapsed_seconds": 7.83,
+              "passed": 53,
+              "suite": "tests/security/test_update_handoff.py"
+            },
+            {
+              "elapsed_seconds": 3.59,
+              "passed": 40,
+              "suite": "tests/security/test_update_runtime.py"
+            },
+            {
+              "elapsed_seconds": 1.16,
+              "passed": 15,
+              "suite": "tests/security/test_update_controller_actions.py"
+            },
+            {
+              "elapsed_seconds": 6.21,
+              "passed": 16,
+              "suite": "tests/security/test_update_ui.py"
+            },
+            {
+              "elapsed_seconds": 0.56,
+              "passed": 26,
+              "suite": "tests/packaging/test_trusted_profile.py"
+            },
+            {
+              "elapsed_seconds": 0.31,
+              "passed": 70,
+              "suite": "tests/packaging/test_native_checks.py"
+            },
+            {
+              "elapsed_seconds": 2.12,
+              "passed": 40,
+              "suite": "tests/security/test_update_https_configuration.py"
+            },
+            {
+              "elapsed_seconds": 8.07,
+              "passed": 40,
+              "suite": "tests/packaging/test_ci_check.py"
+            }
+          ],
+          "tls": [
+            {
+              "elapsed_seconds": 10.7,
+              "passed": 16,
+              "suite": "tests/security/test_update_https.py"
+            }
+          ]
+        }
+      },
+      "source_unchanged": true,
+      "status": "PASS",
+      "tls_test_identity": "SYNTHETIC_NUMERIC_LOOPBACK_ONLY"
+    },
+    "log_digest": {
+      "bytes": 287165,
+      "sha256": "bace0c6b14ea28d1b6b1d68d57764179b37988154fa9854da6fc2e363d97c4f5"
+    },
+    "qualification": "Actual synthetic numeric-loopback TLS and configured-client boundary controls only; separate Apply and external publisher qualifications remain separate."
+  },
+  "log": {
+    "path": "resonance-status/current-7e8/logs/t-https-linux-141078865996.txt",
+    "sha": "2d3e4b66db21b6c087124a20b9d78fdb9426c0c1",
+    "kind": "closed_actual_pass_log",
+    "bytes": 287165,
+    "sha256": "bace0c6b14ea28d1b6b1d68d57764179b37988154fa9854da6fc2e363d97c4f5",
+    "source_commit": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+  },
+  "strict_rows": [
+    {
+      "status": "PASS",
+      "path": "tests/security/test_update_handoff.py",
+      "passed": 53,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 7.83
+    },
+    {
+      "status": "PASS",
+      "path": "tests/security/test_update_runtime.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 3.59
+    },
+    {
+      "status": "PASS",
+      "path": "tests/security/test_update_controller_actions.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 1.16
+    },
+    {
+      "status": "PASS",
+      "path": "tests/security/test_update_ui.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 6.21
+    },
+    {
+      "status": "PASS",
+      "path": "tests/packaging/test_trusted_profile.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.56
+    },
+    {
+      "status": "PASS",
+      "path": "tests/packaging/test_native_checks.py",
+      "passed": 70,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.31
+    },
+    {
+      "status": "PASS",
+      "path": "tests/security/test_update_https_configuration.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 2.12
+    },
+    {
+      "status": "PASS",
+      "path": "tests/packaging/test_ci_check.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 8.07
+    },
+    {
+      "status": "PASS",
+      "path": "tests/security/test_update_https.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 10.7
+    },
+    {
+      "status": "PASS",
+      "path": "tests/security/test_update_handoff.py",
+      "passed": 53,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 6.94
+    },
+    {
+      "status": "PASS",
+      "path": "tests/security/test_update_runtime.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 3.37
+    },
+    {
+      "status": "PASS",
+      "path": "tests/security/test_update_controller_actions.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.96
+    },
+    {
+      "status": "PASS",
+      "path": "tests/security/test_update_ui.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 5.99
+    },
+    {
+      "status": "PASS",
+      "path": "tests/packaging/test_trusted_profile.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.59
+    },
+    {
+      "status": "PASS",
+      "path": "tests/packaging/test_native_checks.py",
+      "passed": 70,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 0.34
+    },
+    {
+      "status": "PASS",
+      "path": "tests/security/test_update_https_configuration.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 1.97
+    },
+    {
+      "status": "PASS",
+      "path": "tests/packaging/test_ci_check.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 8.16
+    },
+    {
+      "status": "PASS",
+      "path": "tests/security/test_update_https.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "elapsed_seconds": 10.53
+    }
+  ],
+  "complete_batches": [
+    "Required suites complete: 8; passed=8; failed=0",
+    "Required suites complete: 1; passed=1; failed=0",
+    "Required suites complete: 8; passed=8; failed=0",
+    "Required suites complete: 1; passed=1; failed=0"
+  ],
+  "installed_identity_lines": [
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files",
+    "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+  ],
+  "preflight": {
+    "status": "PASS",
+    "declared_python_count": 409,
+    "pins": {
+      "docs/MANAGED_UPDATES.md": "aaa5163a6941b68c150632bc9be1808b2da98b86",
+      "packaging/add_trusted_client.py": "151cf99ef7373f068c0eec12e53d9e5998382ef2",
+      "packaging/build_windows_bundle.py": "2c25df88854cc0645906349650976fab1304f0b8",
+      "packaging/create_delivery.py": "6b105aee0643d3afcac8342a067960d4f30d25ef",
+      "packaging/install_windows.py": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+      "packaging/trusted-client-dependencies.json": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
+      "packaging/trusted-client.lock": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+      "packaging/windows-cp311.lock": "65722ba0a6eae3a2beb8adabaca93817a9c0db26",
+      "packaging/windows_installer/build_setup.py": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "packaging/windows_installer/create_update_target.py": "347846c571030fb30ee809562985ab643c644b6b",
+      "packaging/windows_installer/maintenance.py": "61ce446587afc47802c7a375f5623aad69def497",
+      "packaging/windows_installer/setup.iss.in": "4b8ad93718e4e04e088478648247552ca1969ac8",
+      "pyproject.toml": "9fa2e14353e829e69ca6f68296fd935815966ec2",
+      "scripts/ci_check.py": "4d083f01560f9a90d409a8d1d78e00a664b08751",
+      "src/carr_library/__main__.py": "d8db83376901f82b05354124f8cd1f1d90adbf19",
+      "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+      "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+      "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+      "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+      "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+      "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "src/carr_library/installation_lease.py": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "src/carr_library/library_backup.py": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9",
+      "src/carr_library/managed_installation.py": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+      "src/carr_library/native_checks.py": "625592586297b8b8d10dba1d4c5db0730b26b06e",
+      "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+      "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+      "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+      "src/carr_library/progress.py": "5d4faf5ede53bec754ea6c7c535218c000f80f0c",
+      "src/carr_library/security/_files.py": "eecd5c75f606741d3457ed8aef57f86556230538",
+      "src/carr_library/security/anchors.py": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5",
+      "src/carr_library/security/boundary.py": "fcc03e8fd9eb754a1991925ce9711016ec14ea39",
+      "src/carr_library/security/controller.py": "0809224434d59509be150a20cd43d24bc2b56f15",
+      "src/carr_library/security/credentials.py": "6c712c24c78b70e072fe4424c477677153338598",
+      "src/carr_library/security/installation.py": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1",
+      "src/carr_library/security/managed_installation.py": "65131da37888860f9027c48dac752da32c8c21e4",
+      "src/carr_library/security/update_handoff.py": "c4bdef33df4ee91b7d7d7a367aa57fd40247d269",
+      "src/carr_library/security/update_host.py": "89a0454817929af0c52c8fb47625a8dd47b1be99",
+      "src/carr_library/security/update_http_worker.py": "a6fb43d6b6351191cbf7f3d752a0d9ba4c38ffcf",
+      "src/carr_library/security/update_runtime.py": "521353b8e8395351b07aaaa5257114700f4c5e69",
+      "src/carr_library/security/update_transport.py": "c6d78dfb688b61c13f910739436d51095ab09986",
+      "src/carr_library/security/updates.py": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+      "src/carr_library/security/windows_registration.py": "26c0438eaeb094d67d6f4de2006785d059ffe9c4",
+      "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "src/carr_library/ui/save_all.py": "b255b86315f78c17dce26928424b8fea63c18587",
+      "src/carr_library/ui/trust_status.py": "9e6b540500888590122f19b6c2820e3b02f453e7",
+      "tests/packaging/test_ci_check.py": "05af91504ff88781e01e7a004b54ec0f4d121991",
+      "tests/packaging/test_native_checks.py": "7f34ff51f41599b1dec55b5930e11b938cab1e55",
+      "tests/packaging/test_trusted_profile.py": "39b86afbac165f87b9445cf5b7ec8ddce019d34c",
+      "tests/security/__init__.py": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+      "tests/security/conftest.py": "b8e01dcd3d4145e9e9c433fc177fadc0f3304e18",
+      "tests/security/test_managed_installation.py": "d2286bdcfe80f82731ff1d1831adb4b876ea8443",
+      "tests/security/test_update_controller_actions.py": "475e5e9a6ba2c7e6635c66ef1138ea8519dcf74a",
+      "tests/security/test_update_handoff.py": "8dabc85af31ed1d89076f42ca11651e4bc29ab56",
+      "tests/security/test_update_https.py": "ef3dc11678b5a71204129a97d5c7fbb5049fcf38",
+      "tests/security/test_update_https_configuration.py": "974a0b7248b4dc8640c329c58ae116c251504226",
+      "tests/security/test_update_runtime.py": "5c2e58c2dacd34faff9138dc81e6fa04e3839ace",
+      "tests/security/test_update_ui.py": "6581b133ce161372c7634cdd63a312f328074b81"
+    },
+    "required_functions": {
+      "tests/packaging/test_ci_check.py": [
+        "CIEntrypointTests.test_pass",
+        "CIEntrypointTests.test_offline_gate_blocks_connections_and_name_resolution",
+        "CIEntrypointTests.test_failure_not_green",
+        "CIEntrypointTests.test_empty_not_green",
+        "CIEntrypointTests.test_skipped_not_green",
+        "CIEntrypointTests.test_missing_suite_not_hidden_by_passing_suite",
+        "CIEntrypointTests.test_inherited_pytest_addopts_cannot_turn_failure_green",
+        "CIEntrypointTests.test_outside_tree_rejected",
+        "CIEntrypointTests.test_explicit_nonstrict_xpass_not_green",
+        "CIEntrypointTests.test_xfail_not_green",
+        "CIEntrypointTests.test_mixed_pass_xpass_not_green",
+        "CIEntrypointTests.test_inactive_xfail_marker_allows_pass",
+        "CIEntrypointTests.test_parallel_workers_are_real_independent_processes",
+        "CIEntrypointTests.test_parallel_missing_suite_cannot_hide_passing_suite",
+        "CIEntrypointTests.test_parallel_skips_remain_failed_required_suites",
+        "CIEntrypointTests.test_parallel_failures_remain_failed_required_suites",
+        "CIEntrypointTests.test_worker_limit_is_explicit_and_bounded",
+        "CIEntrypointTests.test_transient_report_cleanup_permission_error_is_retried_before_pass",
+        "CIEntrypointTests.test_persistent_report_cleanup_permission_error_is_named_and_never_passes",
+        "CIEntrypointTests.test_report_cleanup_permission_error_preserves_original_timeout",
+        "CIEntrypointTests.test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed",
+        "CIEntrypointTests.test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup",
+        "CIEntrypointTests.test_numeric_loopback_requires_the_explicit_fixture_path",
+        "CIEntrypointTests.test_inherited_loopback_environment_does_not_change_default_offline_policy",
+        "CIEntrypointTests.test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings",
+        "CIEntrypointTests.test_owned_runner_accepts_probe_directory_and_explicit_timeout",
+        "CIEntrypointTests.test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence",
+        "CIEntrypointTests.test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close",
+        "CIEntrypointTests.test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup",
+        "CIEntrypointTests.test_control_signals_propagate_only_after_real_spooled_child_quiescence",
+        "CIEntrypointTests.test_actual_spool_close_errors_preserve_timeout_and_control_signals",
+        "CIEntrypointTests.test_actual_spool_close_error_cannot_turn_success_into_a_pass",
+        "InstalledIdentityTests.test_declared_wheel_python_excludes_unshipped_developer_probe",
+        "InstalledIdentityTests.test_changed_shipped_python_is_rejected",
+        "InstalledIdentityTests.test_missing_shipped_python_is_rejected",
+        "InstalledIdentityTests.test_unexpected_installed_python_is_rejected",
+        "InstalledIdentityTests.test_source_shadowing_is_rejected",
+        "InstalledIdentityTests.test_missing_application_root_cannot_shrink_installed_verification",
+        "InstalledIdentityTests.test_installed_sync_caller_runs_real_origin_and_offline_child_contract",
+        "InstalledIdentityTests.test_installed_sync_caller_cannot_bypass_changed_installed_bytes"
+      ],
+      "tests/packaging/test_native_checks.py": [
+        "test_base_native_extensions_are_loaded_without_optional_engines",
+        "test_loader_handle_survives_imports_and_closes_on_success_or_failure",
+        "test_missing_native_dll_is_failure_json_and_nonzero",
+        "test_runtime_loader_failure_prevents_native_imports",
+        "test_native_runtime_flag_is_delegated_to_canonical_loader",
+        "test_optional_semantic_uses_shared_policy_before_tokenizers",
+        "test_failed_telemetry_policy_fails_before_tokenizer_or_ocr",
+        "test_bundled_ocr_reuses_canonical_check_and_restores_environment",
+        "test_invalid_manifest_rejected_before_native_imports",
+        "test_current_optional_flags_are_preserved_for_native_admission",
+        "test_optional_flags_reject_non_boolean_values_before_loading",
+        "test_legacy_manifest_without_additive_optional_fields_remains_supported",
+        "test_exact_source_tree_identity_is_accepted_without_changing_manifest",
+        "test_invalid_source_tree_is_rejected_before_native_loading",
+        "test_unselected_trusted_profile_keeps_existing_core_imports",
+        "test_trusted_flag_requires_a_boolean_before_any_loading",
+        "test_trusted_declaration_requires_its_actual_selected_bundle_shape",
+        "test_selected_trusted_profile_loads_all_reviewed_imports_without_claiming_authority",
+        "test_each_missing_trusted_import_fails_and_closes_the_real_loader_lifetime"
+      ],
+      "tests/packaging/test_trusted_profile.py": [
+        "test_reseal_preserves_every_source_byte_and_reaches_real_installer",
+        "test_existing_and_overlapping_destinations_preserve_the_input",
+        "test_a_preexisting_trusted_declaration_is_never_overwritten",
+        "test_changed_review_inputs_cannot_announce_a_capability",
+        "test_wheel_union_cannot_omit_or_add_or_replace_a_dependency",
+        "test_application_source_authority_is_preserved_and_required",
+        "test_sbom_requires_the_exact_complete_dependency_closure",
+        "test_reviewed_notice_hash_is_verified_inside_the_actual_zip",
+        "test_copy_time_payload_change_publishes_no_completed_bundle",
+        "test_source_manifest_change_during_copy_cannot_be_resealed",
+        "test_hardlinked_profile_input_is_not_admitted",
+        "test_actual_update_source_refuses_generic_and_accepts_the_checked_profile"
+      ],
+      "tests/security/test_update_controller_actions.py": [
+        "test_unconfigured_status_never_creates_update_authority_or_contacts_a_site",
+        "test_explicit_current_library_obtains_only_actual_tuf_package_capability",
+        "test_wrong_library_is_refused_before_creating_update_cache",
+        "test_stale_same_byte_directory_scope_refuses_before_client_or_handoff",
+        "test_explicit_preparation_changes_only_this_controller_to_verified_apply_service",
+        "test_update_check_outage_preserves_reading_permission_and_starts_no_apply",
+        "test_owner_configuration_refuses_insecure_site_or_unbound_tls_trust",
+        "test_controller_requires_the_real_current_handoff_or_preparation_service",
+        "test_apply_cannot_change_the_independently_selected_download_policy"
+      ],
+      "tests/security/test_update_handoff.py": [
+        "test_offline_handoff_reverifies_actual_signed_metadata_and_complete_target",
+        "test_exact_external_runtime_seal_refuses_every_unreviewed_payload_change",
+        "test_same_byte_runtime_root_replacement_never_reuses_owner_configuration",
+        "test_owner_configuration_changes_are_refused_before_launch",
+        "test_real_supervisor_ready_never_means_apply_and_cancel_reaps_it",
+        "test_wrong_supervisor_ready_identity_is_refused_and_actual_child_is_reaped",
+        "test_only_actual_close_boolean_can_commit_the_exact_owned_handoff",
+        "test_visible_commit_survives_postpublication_error_without_terminating_host",
+        "test_uncertain_commit_retains_fixed_host_without_falsely_claiming_activation",
+        "test_external_host_uses_actual_exclusive_lease_and_existing_complete_transaction",
+        "test_external_host_failure_retains_exact_existing_rollback_and_backup",
+        "test_external_host_recovery_finishes_already_committed_b_without_rollback",
+        "test_real_application_child_excludes_host_until_its_own_lease_is_released",
+        "test_runtime_manifest_survives_only_outside_every_managed_payload",
+        "test_restart_uses_only_exact_owned_installed_entrypoint_and_current_library",
+        "test_sealed_venv_launch_binds_current_base_cfg_launcher_and_ignores_ambient_overrides",
+        "test_sealed_venv_launch_refuses_unowned_or_ambiguous_interpreter_authority",
+        "test_sealed_venv_launch_rechecks_each_real_identity_after_review",
+        "test_sealed_venv_launch_cancellation_preserves_original_control_and_starts_no_child",
+        "test_real_temporary_venv_preserves_direct_pid_installed_prefix_and_handoff_ownership",
+        "test_ready_refusal_keeps_exact_identity_and_live_process_diagnostics",
+        "test_changed_launch_binding_after_real_spawn_reaps_only_precommit_owner"
+      ],
+      "tests/security/test_update_https.py": [
+        "test_real_tls_tuf_download_authenticates_exact_target_and_reuses_verified_cache",
+        "test_cancelled_real_transfer_retains_prefix_and_resumes_with_full_signed_verification",
+        "test_real_https_refuses_redirect_encoded_or_tampered_body_without_activating",
+        "test_actual_tls_certificate_is_required_before_any_signed_metadata",
+        "test_review_change_refuses_before_target_transfer_and_never_uses_alternate_site",
+        "test_parent_deadline_reaps_actual_tls_worker_and_preserves_unverified_prefix",
+        "test_network_configuration_is_explicit_and_cannot_supply_unsafe_url_authority",
+        "test_returning_cancellation_observer_cannot_modify_the_final_verified_candidate"
+      ],
+      "tests/security/test_update_https_configuration.py": [
+        "test_explicit_https_configuration_is_lazy_and_keeps_actual_offline_tuf_import",
+        "test_invalid_transport_configuration_refuses_before_child_or_network",
+        "test_only_exact_configured_site_can_select_the_https_client",
+        "test_explicit_saved_consent_is_configuration_bound_manual_by_default_and_hourly",
+        "test_idle_metadata_guard_rechecks_returning_observer_mutations",
+        "test_idle_metadata_initial_stop_or_original_exception_never_contacts_site",
+        "test_actual_preparation_changes_authority_and_does_not_inherit_recipe_consent",
+        "test_actual_borrowed_worker_preserves_verified_package_after_late_stop_and_progress_failure",
+        "test_actual_review_body_requires_current_modal_acceptance_before_download",
+        "test_idle_timer_uses_only_the_current_serial_worker_and_never_downloads_or_opens_review",
+        "test_queued_idle_check_rereads_saved_consent_before_any_contact",
+        "test_idle_checkbox_requires_default_no_confirmation_and_persists_via_current_worker"
+      ],
+      "tests/security/test_update_runtime.py": [
+        "test_preparation_copies_only_exact_distribution_then_seals_new_offline_host",
+        "test_wrong_independent_a_identity_is_refused_before_copy_or_child",
+        "test_changed_exact_distribution_source_never_starts_offline_installer",
+        "test_changed_fixed_helper_is_refused_before_import_or_copy",
+        "test_explicit_external_destination_cannot_overlap_or_replace_owned_material",
+        "test_cancellation_before_preparation_creates_no_runtime_or_receipts",
+        "test_offline_installer_failure_retains_owned_attempt_and_leaves_a_untouched",
+        "test_real_competing_publication_is_never_overwritten",
+        "test_visible_final_configuration_retains_truth_if_acknowledgment_fails",
+        "test_exact_observed_pip_modules_copy_only_as_owned_pinned_distribution_code",
+        "test_pip_code_exception_preserves_every_private_component_refusal",
+        "test_pip_code_exception_is_closed_to_exact_observed_relative_files",
+        "test_pip_code_exception_cannot_bypass_owner_hash_or_path_identity"
+      ],
+      "tests/security/test_update_ui.py": [
+        "test_current_run_job_returns_its_real_future_and_preserves_delivery",
+        "test_normal_close_commits_once_and_final_drain_does_not_abort_transferred_host",
+        "test_close_refusal_reaps_real_prepared_host_without_commit",
+        "test_suppressed_current_callback_cannot_drop_or_transfer_prepared_owner",
+        "test_forced_close_drains_the_actual_current_worker_before_application_lease_exit",
+        "test_cancellation_after_prepare_and_before_delivery_never_commits",
+        "test_original_native_loop_error_survives_real_owned_cleanup",
+        "test_primary_entrypoint_retains_its_real_lease_around_the_finalizer_bridge",
+        "test_finished_future_observer_waits_for_original_native_delivery_on_the_same_worker"
+      ]
+    },
+    "packaged_source_map": {
+      "entries": 409,
+      "canonical_sorted_map_digest": {
+        "bytes": 44685,
+        "sha256": "1a0b9419acfea8e507ead2b13040f17f0bc19df35b6c19faf7e51cf33ec6057a"
+      },
+      "independently_compared_with_actual_git_blobs": true,
+      "full_map_location": "The exact committed raw log contains the full actual map."
+    }
+  },
+  "artifact": {
+    "id": 15278748400,
+    "node_id": "MDg6QXJ0aWZhY3QxNTI3ODc0ODQwMA==",
+    "name": "carr-canonical-update-https-ubuntu-24.04-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+    "size_in_bytes": 43165,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15278748400",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15278748400/zip",
+    "expired": false,
+    "digest": "sha256:fbe603b1ad1f97093b37baff92f847d5927edf0fbb8371a7b89a63fd9a4bfeb1",
+    "created_at": "2026-11-28T20:15:34Z",
+    "updated_at": "2026-11-28T20:15:34Z",
+    "expires_at": "2026-12-05T20:15:33Z",
+    "workflow_run": {
+      "id": 46177325392,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-canonical-update-https-20261128-5a9e",
+      "head_sha": "656bca895ccf1562cacac5abfe4e3be546fe4d07"
+    },
+    "binary_downloaded": false
+  },
+  "limitations": [
+    "This is the recorded T source execution; it is not relabeled as execution of a later commit.",
+    "Scope exclusions and native/human qualification status are retained exactly in the validated verdict."
+  ]
+}

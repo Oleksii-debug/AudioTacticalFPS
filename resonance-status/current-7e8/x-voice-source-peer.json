@@ -1,0 +1,69 @@
+{
+  "schema": "carr-current-voice-discovery-cancellation-peer/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": {
+    "discovery": {
+      "path": "carr-library/src/carr_library/audio/dordiai_discovery.py",
+      "before": "2e981b8aafc267a78954fa1b85d13086cb14b8e0",
+      "after": "bffdf45601fb7bcbad6a65dc853a502187c67b35",
+      "operations": [
+        {
+          "old": "    if type(catalog) is not dict or len(catalog) != len(managed):\n",
+          "new": "    if not isinstance(catalog, dict) or len(catalog) != len(managed):\n"
+        },
+        {
+          "old": "    if engine == 'holos':\n        available = language_api.installed_languages(models)\n        if type(available) is not dict or len(available) > MAX_LANGUAGES:\n",
+          "new": "    if engine == 'holos':\n        available = language_api.installed_languages(models)\n        if not isinstance(available, dict) or len(available) > MAX_LANGUAGES:\n"
+        }
+      ]
+    },
+    "registry": {
+      "path": "carr-library/tests/audio/test_voice_profile_registry.py",
+      "before": "e7dc1bc21ec4fb5fa068c58fcebf0dd17ee4755a",
+      "after": "0e8c22d9d77e1c94545e1ea2d58733b912ede159",
+      "operations": [
+        {
+          "old": "    with pytest.raises(LookupError if outcome == \"original-error\" else InterruptedError) as caught:\n",
+          "new": "    with pytest.raises(LookupError if outcome == \"original-error\" else jobs.RenderCancelled) as caught:\n"
+        }
+      ],
+      "cases": 23,
+      "functions": 11,
+      "ordered_functions": [
+        "test_actual_managed_discovery_is_version_bound_and_reports_only_present_resources",
+        "test_actual_openvoice_resource_absence_never_falls_back_to_another_engine",
+        "test_cached_voice_list_cannot_retarget_after_explicit_version_switch_or_revocation",
+        "test_configured_registry_keeps_existing_engine_and_surfaces_damaged_managed_state",
+        "test_cached_publication_guard_detects_same_bytes_replacements_and_changed_pcm",
+        "test_guard_pcm_checks_do_not_hash_runtime_and_never_call_observer",
+        "test_exact_selected_language_refuses_before_any_acoustic_worker",
+        "test_real_no_replace_publication_holds_version_lease_and_releases_it_afterward",
+        "test_returning_observer_at_actual_output_publication_cannot_grant_new_authority",
+        "test_owner_cancellation_retains_original_exception_and_never_publishes",
+        "test_actual_library_replacement_is_refused_or_native_lock_denies_the_move"
+      ]
+    }
+  },
+  "basis": {
+    "actual_receipt": "77ea01aefee8815805c8fa2413d99a27bfd5e300",
+    "shared_fixture": "4362f79c28b5dcde1048b155dea2ca3fb4f2fdbd",
+    "policy": "de305d15a955b92dc1a8bfb719b7f9df501a94d8",
+    "language_catalog": "ee6faebefb7fdd955ce13621656bfa4678156707",
+    "voice_assets": "6cabd9c44a3979e2b543f2272915fdc83523c87c",
+    "jobs": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8"
+  },
+  "findings": [
+    "Read exact embedded primary APIs independently: policy.filter_voice_catalog32–35 and language_catalog.installed_languages624–627 both return OrderedDict. Exact dict type equality rejects these valid supplied results. Existing installed_inventory already uses isinstance(dict).",
+    "Only the two managed result predicates change. The original counts, shape checks, current package/engine/resource-role bindings, native process contract and all limits remain intact.",
+    "Holos synthetic availability is consistent without fixture changes: the real selected language catalog includes uk/en; all six actual presence requirements for uk are staged; English Pocket resources are absent; managed Holos package provides the real holos_profile role. This proves structural availability only.",
+    "Current jobs.check_cancelled23–25 raises RenderCancelled. The one test expectation now names jobs.RenderCancelled for True cancellation. Original LookupError object identity, no-output/staging and real lock-reacquisition assertions remain unchanged.",
+    "All three complete forward/inverse operations independently reconstruct the full original files. All11 registry names and decorators remain unchanged,23 cases. Full candidate bytes were fetched by immutable SHA."
+  ],
+  "limitations": [
+    "No runtime execution or acoustic inference is claimed.",
+    "T's212/15 per-mode failure remains actual predecessor evidence. Other synthesis/production failures remain under their owner's diagnosis; this bounded peer does not infer they are all fixed.",
+    "Shared fixture4362 and its six supplied APIs are unchanged. No model, provider, budget or callback semantics change."
+  ]
+}

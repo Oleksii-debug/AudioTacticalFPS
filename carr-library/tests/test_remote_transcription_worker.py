@@ -73,13 +73,31 @@ if SCENARIO in ('request-bytes', 'definition', 'request-alias'):
     if SCENARIO == 'request-bytes':
         request.write_bytes(request.read_bytes() + b' ')
     elif SCENARIO == 'definition':
-        value = json.loads(request.read_bytes())
-        definition = Path(value['library_root']) / 'transcription-jobs' / value['job_id'] / 'job.json'
-        value = json.loads(definition.read_bytes())
-        value['title'] = 'Changed inside the actual child before provider admission'
-        temporary = definition.with_name('changed-definition.tmp')
-        temporary.write_bytes(worker.remote.canonical(value))
-        os.replace(temporary, definition)
+        observation = {'phase': 'read-request', 'outcome': 'started'}
+        diagnostic = MARKER.with_name('definition-mutation.json')
+        try:
+            value = json.loads(request.read_bytes())
+            definition = Path(value['library_root']) / 'transcription-jobs' / value['job_id'] / 'job.json'
+            observation['phase'] = 'read-definition'
+            value = json.loads(definition.read_bytes())
+            value['title'] = 'Changed inside the actual child before provider admission'
+            temporary = definition.with_name('changed-definition.tmp')
+            observation['phase'] = 'write-replacement'
+            temporary.write_bytes(worker.remote.canonical(value))
+            observation['phase'] = 'replace-definition'
+            os.replace(temporary, definition)
+        except BaseException as error:
+            # Metadata only: never retain request, audio, credential or provider data.
+            observation.update(outcome='raised', exception_type=type(error).__name__,
+                errno=getattr(error, 'errno', None), winerror=getattr(error, 'winerror', None))
+            try:
+                diagnostic.write_text(json.dumps(observation, ensure_ascii=True), encoding='utf-8')
+            except OSError as diagnostic_error:
+                error.add_note('Fixture diagnostic write failed: ' + type(diagnostic_error).__name__)
+            raise
+        else:
+            observation['outcome'] = 'returned'
+            diagnostic.write_text(json.dumps(observation, ensure_ascii=True), encoding='utf-8')
     else:
         alias = MARKER.with_name('private-request-alias.json')
         os.link(request, alias)
@@ -340,7 +358,7 @@ def test_actual_child_refuses_changed_private_request_before_provider_or_ledger(
     review = prepared.service.review_remote(identity, estimated_micros=12500)
     marker = tmp_path / 'must-not-submit'
     processes, calls = instrument(monkeypatch, prepared, marker, change)
-    with pytest.raises((AudioError, ValueError)):
+    with pytest.raises((AudioError, ValueError)) as caught:
         prepared.service.run_remote(identity, review, approved=True)
     assert not marker.exists() and len(calls) == 1
     assert_settled(prepared, processes, complete=False)
@@ -351,4 +369,14 @@ def test_actual_child_refuses_changed_private_request_before_provider_or_ledger(
         assert not (tmp_path / 'private-request-alias.json').exists()
     elif change == 'definition':
         definition = json.loads((prepared.service._job(identity) / 'job.json').read_bytes())
-        assert definition['title'] == 'Changed inside the actual child before provider admission'
+        diagnostic = marker.with_name('definition-mutation.json')
+        observation = {'outcome': 'not-recorded'}
+        if diagnostic.is_file():
+            raw = diagnostic.read_bytes()
+            assert len(raw) <= 2048
+            observation = json.loads(raw)
+        assert definition['title'] == 'Changed inside the actual child before provider admission', {
+            'caught_type': type(caught.value).__name__,
+            'caught_message': str(caught.value).replace(TOKEN, '[credential omitted]')[:512],
+            'child_mutation': observation,
+        }

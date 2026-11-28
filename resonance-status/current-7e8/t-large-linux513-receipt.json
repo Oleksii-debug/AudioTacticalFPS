@@ -1,0 +1,268 @@
+{
+  "schema": "carr-current-large-source-profile-actual/1",
+  "status": "PASS_SINGLE_PROFILE_OTHER_FIVE_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run": {
+    "id": 46177382181,
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "tree": "c4e8a2928690a89b6f54cc8f2a37df453134003b",
+    "workflow": ".github/workflows/carr-large-sources.yml",
+    "workflow_blob": "fb64c7dc21edaab63e600303ce764399bbf556b6",
+    "event": "push",
+    "attempt": 1,
+    "overall_status_at_collection": "queued",
+    "overall_conclusion": null,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46177382181"
+  },
+  "job": {
+    "id": 141079045272,
+    "name": "ubuntu-24.04 actual 513 MiB legacy playback queue",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-11-28T20:11:36Z",
+    "completed_at": "2026-11-28T20:12:49Z",
+    "steps": [
+      {
+        "number": 1,
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 2,
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 3,
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 4,
+        "name": "Install the current portable wheel and exact declared test dependencies",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 5,
+        "name": "Require installed historical archive, current migration and admission contracts",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 6,
+        "name": "Execute actual large PCM restore, explicit migration and complete rebackup",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 7,
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 13,
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 14,
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "number": 15,
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "collection_policy": "Metadata showed the job completed successfully before its log was fetched. No active-job log or artifact contents were fetched.",
+  "installed_contracts": {
+    "command": "python -I -B scripts/ci_check.py --installed --jobs 3 tests/storage/test_legacy_playlist_backup.py tests/audio/test_legacy_playlist.py tests/ui/test_legacy_playlist_controls.py tests/storage/test_legacy_playlist_acceptance.py 2>&1 | tee legacy-queue-results/contracts.txt",
+    "wholes": 4,
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "rows": [
+      {
+        "line": 452,
+        "status": "PASS",
+        "suite": "tests/ui/test_legacy_playlist_controls.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.83
+      },
+      {
+        "line": 477,
+        "status": "PASS",
+        "suite": "tests/storage/test_legacy_playlist_acceptance.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.49
+      },
+      {
+        "line": 516,
+        "status": "PASS",
+        "suite": "tests/storage/test_legacy_playlist_backup.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.63
+      },
+      {
+        "line": 555,
+        "status": "PASS",
+        "suite": "tests/audio/test_legacy_playlist.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 3.33
+      }
+    ],
+    "summary": "Required suites complete: 4; passed=4; failed=0",
+    "actual_package_identity": 409,
+    "identity_rows": [
+      {
+        "line": 427,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 454,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 478,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      },
+      {
+        "line": 517,
+        "text": "PASS: isolated installed package bytes match this exact source checkout; 409 declared Python files"
+      }
+    ]
+  },
+  "actual_retained_bytes": {
+    "command": "python -I -B scripts/legacy_playlist_acceptance.py --workdir \"$fixture_work\" --expected-package \"$expected_package\" --output legacy-queue-results/actual-513-mib.json --mib 513 --seconds 3600 2>&1 | tee legacy-queue-results/actual-513-mib.txt",
+    "report_line": 587,
+    "report": {
+      "status": "PASS",
+      "fixture": "physically_written_pcm16",
+      "bytes": 537919532,
+      "frames": 268959744,
+      "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79",
+      "selected_mib": 513,
+      "required_free_bytes": 6450839904,
+      "observed_initial_free_bytes": 94005960704,
+      "phases_seconds": {
+        "create_empty_base": 0.042,
+        "write_physical_pcm": 1.086,
+        "hash_original": 0.352,
+        "verify_actual_historical_backup": 1.422,
+        "restore_inert_history": 4.051,
+        "review_retained_history": 1.438,
+        "import_current_managed_queue": 5.76,
+        "verify_current_queue": 0.71,
+        "complete_backup": 11.218,
+        "verify_complete_backup": 3.555,
+        "restore_complete_under_new_root": 6.571,
+        "review_relocated_queue": 0.718,
+        "hash_final_retained_pcm": 0.358
+      },
+      "checks": [
+        "restore leaves historical queue inactive",
+        "restore preserves exact old queue bytes",
+        "actual retained historical input exceeds 512 MiB",
+        "saved order and historical coordinate survive explicit import",
+        "old controls and device do not become current settings",
+        "current project retains exact raw provenance",
+        "current PCM is a separate unaliased retained file",
+        "relocated managed queue preserves exact typed state",
+        "relocated project preserves original provenance bytes",
+        "relocated history preserves raw queue independently",
+        "relocated PCM matches every original byte"
+      ],
+      "historical_backup": "PASS",
+      "explicit_current_import": "PASS",
+      "complete_rebackup": "PASS",
+      "actual_audio_output": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "four_gib_capacity": "NOT_RUN"
+    },
+    "exact_stdout_check_order_matches_report": true,
+    "profile_count": 1
+  },
+  "source_bindings": [
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "blob": "fb64c7dc21edaab63e600303ce764399bbf556b6"
+    },
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "blob": "2742a69fef641e3f1cfe7bb27e612103ff4eb905"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "blob": "4d083f01560f9a90d409a8d1d78e00a664b08751"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "2473a3be26faec5f85e307d5920d396d0953db16"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "blob": "d0d39a6ebeb1a75b847ebb4585b72767da58ece9"
+    },
+    {
+      "path": "carr-library/tests/ui/test_legacy_playlist_controls.py",
+      "blob": "aa327811e2c4ec3dcd0fcdb760e9aa608a4af49e"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_acceptance.py",
+      "blob": "68c5bf5810760abaaadae1f905fd085e23f8e1be"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_backup.py",
+      "blob": "c9e14c8f92993ccb6e030606c8f7918be77d216a"
+    },
+    {
+      "path": "carr-library/tests/audio/test_legacy_playlist.py",
+      "blob": "482510e974f83995c0b207a6c131591358896a5c"
+    }
+  ],
+  "closed_log": {
+    "git_blob": "d8be3bab4c73313beebb2cf50c929151784f6832",
+    "decoded_characters": 67397,
+    "lines": 640
+  },
+  "artifact_metadata": {
+    "id": 15278639990,
+    "name": "carr-legacy-queue-ubuntu-24.04-656bca895ccf1562cacac5abfe4e3be546fe4d07-1",
+    "size_in_bytes": 5178,
+    "digest": "sha256:57c004a9a82f97f79bf7e1a64d75a0c600ff76fc3cfd9adfa2291d007d883242",
+    "expired": false,
+    "contents": "NOT_DOWNLOADED"
+  },
+  "limitations": {
+    "remaining_five_profiles": "NOT_COMPLETE; do not transfer this profile to TXT/PDF2GiB, Windows513MiB or other OS.",
+    "prior_S_failure": "S Windows2GiB final-reader timeout remains its own receipt e2b959c45b4f7d8eab9c22bba0bb38ea74ef3d78; this Linux legacy profile does not diagnose or resolve it.",
+    "actual_audio_output": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "four_gib_capacity": "NOT_RUN",
+    "U_or_W_runtime": "NOT_CLAIMED; actual checkout is T."
+  },
+  "ref_changes": false,
+  "source_changes": false
+}

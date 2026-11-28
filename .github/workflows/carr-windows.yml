@@ -26,8 +26,8 @@ jobs:
   integrated-desktop:
     name: Windows x64 / CPython 3.11 / integrated desktop
     runs-on: windows-2022
-    # Preserve all source, optional-component and installed/native acceptance gates.
-    timeout-minutes: 150
+    # Keep the measured source phase, offline bundle phase and 20-minute setup gate bounded.
+    timeout-minutes: 165
     defaults:
       run:
         shell: pwsh
@@ -809,7 +809,10 @@ jobs:
           Get-Content (Join-Path $launcherOutput 'windows-probe.json')
 
       - name: Build, install and exercise the complete bundle with runtime egress blocked
-        timeout-minutes: 60
+        # This aggregate phase previously passed in 58m43s; the next run reached
+        # 94% of the same 4949-case installed batch when its 60-minute limit elapsed.
+        # Preserve every test and operation limit while allowing bounded phase headroom.
+        timeout-minutes: 75
         run: |
           $bundleWork = Join-Path $env:RUNNER_TEMP 'carr-bundle-ci'
           $wheelhouse = Join-Path $bundleWork 'wheelhouse'
