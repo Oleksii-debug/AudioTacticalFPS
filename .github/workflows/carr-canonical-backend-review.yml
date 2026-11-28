@@ -115,6 +115,7 @@ jobs:
               "audio/capture_process.py",
               "audio/cleanup.py",
               "audio/jobs.py",
+              "audio/model_manifest.py",
           )
           
           def stamp(info):
@@ -290,7 +291,7 @@ jobs:
               else:
                   raise AssertionError("Unknown proof command.")
           PY
-          python -I -B -m py_compile ci-backend-components/check.py scripts/ci_check.py packaging/prepare_windows_ocr.py
+          python -I -B -m py_compile ci-backend-components/check.py scripts/ci_check.py packaging/prepare_windows_ocr.py packaging/prepare_ffmpeg_runtime.py
       - name: Provision real Linux OCR models for required PDF regressions
         id: ocr_linux
         if: runner.os == 'Linux'
@@ -298,7 +299,27 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk tesseract-ocr-osd
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-eng tesseract-ocr-ukr tesseract-ocr-slk tesseract-ocr-osd fonts-dejavu-core ffmpeg
+      - name: Prepare the sealed local FFmpeg runtime before audio regressions
+        id: audio_windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          New-Item -ItemType Directory -Force 'ci-backend-components' | Out-Null
+          $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-audio'
+          New-Item -ItemType Directory -Force $audioRoot | Out-Null
+          $pin = & python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          & python packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native | Tee-Object 'ci-backend-components/audio-runtime.json'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - name: Provision the current locked Windows OCR runtime
         id: ocr_windows
         if: runner.os == 'Windows'
@@ -313,8 +334,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "CARR_CI_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "CARR_OCR_DIR=$ocr" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "TESSDATA_PREFIX=$(Join-Path $ocr 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $ocr | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          python -c "import sys; from carr_library.extract.ocr_runtime import verify_ocr_bundle; runtime=verify_ocr_bundle(sys.argv[1]); runtime.require_languages('eng+ukr+slk', orientation=True); print('PASS: exact prepared OCR runtime contains every required test language and OSD')" $ocr
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require all current source backend contracts
-        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' && (steps.ocr_linux.conclusion == 'success' || steps.ocr_windows.conclusion == 'success') }}
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' && (steps.ocr_linux.conclusion == 'success' || steps.ocr_windows.conclusion == 'success') && (runner.os != 'Windows' || steps.audio_windows.conclusion == 'success') }}
         timeout-minutes: 12
         shell: bash
         run: |
@@ -322,6 +347,10 @@ jobs:
           python ci-backend-components/check.py identity source before source
           result=0
           suites=(
+            tests/storage/test_state_json_reader.py
+            tests/audio/test_job_integrity.py
+            tests/audio/test_model_snapshot.py
+            tests/audio/test_model_manifest.py
             tests/storage/test_canonical_index_streaming.py
             tests/storage/test_revisions.py
             tests/operations/test_resource_cleanup.py
@@ -355,12 +384,12 @@ jobs:
             tests/ui/test_ocr_options.py
             tests/ui/test_ocr_profile_options.py
           )
-          if [[ "$RUNNER_OS" == Linux ]]; then suites+=(tests/extract/test_language_detection_posix.py); fi
+          if [[ "$RUNNER_OS" == Linux ]]; then suites+=(tests/extract/test_language_detection_posix.py tests/storage/test_state_json_reader_posix.py); fi
           python scripts/ci_check.py --jobs 2 "${suites[@]}" 2>&1 | tee ci-backend-components/source-tests.txt || result=$?
           python ci-backend-components/check.py identity source after source
           exit "$result"
       - name: Require all current installed backend contracts
-        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' && (steps.ocr_linux.conclusion == 'success' || steps.ocr_windows.conclusion == 'success') }}
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' && (steps.ocr_linux.conclusion == 'success' || steps.ocr_windows.conclusion == 'success') && (runner.os != 'Windows' || steps.audio_windows.conclusion == 'success') }}
         timeout-minutes: 12
         shell: bash
         run: |
@@ -368,6 +397,10 @@ jobs:
           python -I -B ci-backend-components/check.py identity installed before installed
           result=0
           suites=(
+            tests/storage/test_state_json_reader.py
+            tests/audio/test_job_integrity.py
+            tests/audio/test_model_snapshot.py
+            tests/audio/test_model_manifest.py
             tests/storage/test_canonical_index_streaming.py
             tests/storage/test_revisions.py
             tests/operations/test_resource_cleanup.py
@@ -401,7 +434,7 @@ jobs:
             tests/ui/test_ocr_options.py
             tests/ui/test_ocr_profile_options.py
           )
-          if [[ "$RUNNER_OS" == Linux ]]; then suites+=(tests/extract/test_language_detection_posix.py); fi
+          if [[ "$RUNNER_OS" == Linux ]]; then suites+=(tests/extract/test_language_detection_posix.py tests/storage/test_state_json_reader_posix.py); fi
           python -I -B scripts/ci_check.py --installed --jobs 2 "${suites[@]}" 2>&1 | tee ci-backend-components/installed-tests.txt || result=$?
           python -I -B ci-backend-components/check.py identity installed after installed
           exit "$result"

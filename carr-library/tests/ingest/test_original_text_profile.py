@@ -85,7 +85,7 @@ def test_real_original_fields_keep_bom_unicode_empty_fields_and_exact_offsets(tm
     (b' \r\n\f\t', OriginalTextProfile(100, 100, 2), 'non-whitespace'),
     (b'valid\f' + b'x'*70000 + b'\xff', OriginalTextProfile(100000, 100000, 2), None),
     (b'valid\f' + b'x'*70000 + b'\x00', OriginalTextProfile(100000, 100000, 2), 'control'),
-])
+], ids=['segment-count', 'segment-bytes', 'blank', 'late-invalid-utf8', 'late-control'])
 def test_actual_complete_source_refuses_late_or_overbudget_content(tmp_path, raw, profile, message):
     source = tmp_path / 'Original.txt'
     source.write_bytes(raw)

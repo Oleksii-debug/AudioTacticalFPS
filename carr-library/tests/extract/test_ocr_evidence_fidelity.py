@@ -1,6 +1,7 @@
 """Source text and block fidelity through actual PDFium/Tesseract extraction."""
 from hashlib import sha256
 from pathlib import Path
+import os
 import shutil
 import subprocess
 from types import SimpleNamespace
@@ -13,9 +14,24 @@ from reportlab.pdfgen.canvas import Canvas
 from carr_library.extract.page_ocr import extract_page
 
 
+@pytest.fixture(autouse=True)
+def developer_runtime(monkeypatch):
+    # These existing engine-unavailable/timeout controls deliberately exercise
+    # developer PATH discovery; portable bundle authority has its own suite.
+    monkeypatch.delenv("CARR_OCR_DIR", raising=False)
+
+
+def fixture_font():
+    # Use the actual Unicode font already used by the cross-platform pack
+    # fixtures; never omit the Cyrillic/source recognition assertions.
+    name = (str(Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "arial.ttf")
+            if os.name == "nt" else "DejaVuSans.ttf")
+    return ImageFont.truetype(name, 72)
+
+
 def scanned_page(tmp_path, text, *, color="black"):
     image = Image.new("RGB", (1200, 300), "white")
-    font = ImageFont.truetype("DejaVuSans.ttf", 72)
+    font = fixture_font()
     ImageDraw.Draw(image).text((30, 70), text, font=font, fill=color)
     path = tmp_path / "scan.pdf"
     canvas = Canvas(str(path), pagesize=(612, 792))
