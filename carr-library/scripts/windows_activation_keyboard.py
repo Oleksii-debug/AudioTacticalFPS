@@ -56,6 +56,10 @@ def label(value):
     return value.replace('&', '').split('\t', 1)[0].strip()
 
 
+class _WithdrawnNativePeer(RuntimeError):
+    """A discovered HWND ceased to exist before its read-only observation."""
+
+
 class OwnedKeyboard:
     """Retain genuine process handles before observing or addressing any peer."""
     def __init__(self, child, *, seconds=1800):
@@ -112,8 +116,12 @@ class OwnedKeyboard:
         self.tick()
         pid = w.DWORD()
         thread = self.api.GetWindowThreadProcessId(hwnd, c.byref(pid))
-        if not thread or not self.api.IsWindow(hwnd) or pid.value not in self.child._process_ids():
-            raise RuntimeError('A native peer is outside the retained acceptance Job.')
+        if not self.api.IsWindow(hwnd):
+            raise _WithdrawnNativePeer('The observed native peer was destroyed.')
+        if not thread:
+            raise RuntimeError('The live native peer has no observed thread identity.')
+        if pid.value not in self.child._process_ids():
+            raise RuntimeError('A live native peer PID is outside the retained acceptance Job.')
         owner = self.owners.get(pid.value)
         if owner is None:
             owner = ProcessOwner(int(pid.value))
@@ -161,7 +169,12 @@ class OwnedKeyboard:
             if (self.api.IsWindow(hwnd) and self.api.IsWindowVisible(hwnd)
                     and self.api.GetWindowThreadProcessId(hwnd, c.byref(pid))
                     and pid.value in owned):
-                self._identity(hwnd)
+                try:
+                    self._identity(hwnd)
+                except _WithdrawnNativePeer:
+                    # Enumeration is a discovery snapshot, not retained input
+                    # authority. A destroyed candidate will not be addressed.
+                    continue
                 selected.append(hwnd)
         return selected
 
@@ -192,7 +205,14 @@ class OwnedKeyboard:
 
     def window(self, caption, *, seconds=30):
         def find():
-            values = [h for h in self._enumerate() if self.text(h) == caption]
+            values = []
+            for hwnd in self._enumerate():
+                try:
+                    observed = self.text(hwnd)
+                except _WithdrawnNativePeer:
+                    continue
+                if observed == caption:
+                    values.append(hwnd)
             if len(values) > 1:
                 raise RuntimeError('The native dialog title is ambiguous inside the owned Job.')
             return values[0] if values else None

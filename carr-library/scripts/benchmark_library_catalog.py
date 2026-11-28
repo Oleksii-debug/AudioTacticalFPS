@@ -31,6 +31,7 @@ from carr_library.backup_files import local_path, regular
 from carr_library.operations._state import atomic_json
 from carr_library.audio.jobs import read_json as _read_json
 from carr_library.ingest.source_profiles import OriginalTextProfile, profile_from_value
+from carr_library.ingest.group_policy import AtomicImportGroup, group_policy_from_value
 from carr_library.operations import ResourceBroker, ResourceLimits
 
 SCHEMA = "carr-library-catalog-benchmark/2"
@@ -57,7 +58,8 @@ _ORIGINS = (
     "application", "catalog.intake", "ingest.batches", "ingest.batch_scan",
     "ingest.scan_pages", "ingest.worker", "ingest.pipeline", "ingest.source_profiles",
     "ingest.streamed_text", "ingest.streamed_ingest", "ingest.publication_identity",
-    "ingest.retained_assets", "ingest.writer_guard", "ingest.snapshot_guard", "storage.revisions",
+    "ingest.retained_assets", "ingest.writer_guard", "ingest.snapshot_guard",
+    "ingest.group_policy", "ingest.group_publication", "storage.revisions",
     "citations.streamed_text_attestation", "search.pagination", "search.ranking",
     "search.ranked_scope", "search.federated", "search.federated_pages",
     "audio.capture_process", "audio.capture_types", "audio.jobs", "audio.cleanup",
@@ -173,6 +175,14 @@ def _state(directory):
     if type(profile) is not OriginalTextProfile:
         raise ValueError("The benchmark needs its explicit original-field profile.")
     ResourceLimits.from_dict(state["resource_limits"])
+    group = state.get("atomic_group")
+    if group is not None:
+        group = group_policy_from_value(group)
+        admitted_group = state["admission"].get("atomic_group")
+        if not isinstance(admitted_group, dict) or admitted_group.get("policy") != group.to_dict():
+            raise ValueError("The saved explicit atomic group allowance changed.")
+    elif state["admission"].get("atomic_group") is not None:
+        raise ValueError("The saved explicit group mode was removed.")
     if (type(state["worker_seconds"]) not in (int, float)
             or not math.isfinite(state["worker_seconds"])
             or not .1 <= state["worker_seconds"] <= 600
@@ -244,21 +254,51 @@ def _profile(generation):
 
 
 def _import_admission(directory, generation, profile, *, memory_bytes,
-                      search_memory_bytes, search_disk_bytes, reserve_bytes):
+                      search_memory_bytes, search_disk_bytes, reserve_bytes,
+                      atomic_group=None, page_files=1000, slice_items=1000,
+                      cancelled=lambda: False):
     from carr_library.operations.admission import document_request
     temporary = local_path(Path(gettempdir()), exists=True)
     temporary_info = regular(temporary, directory=True)
     fixture_info = regular(directory, directory=True)
     primary_disk = max(GIB, profile.maximum_bytes * 10 + 128*MIB)
+    plan = fixture.capacity_plan(generation["generated_bytes"],
+        generation["completed_books"], generation["segments"],
+        search_spool_budget_bytes=search_disk_bytes, free_reserve_bytes=reserve_bytes,
+        memory_headroom_bytes=max(memory_bytes, search_memory_bytes) + 256*MIB)
+    group_admission = None
+    if atomic_group is not None:
+        if type(atomic_group) is not AtomicImportGroup or generation["spec"]["kind"] != "corpus":
+            raise ValueError("Atomic benchmark groups require an explicit corpus and typed policy.")
+        maximum_source = 0
+        for source in fixture.source_records(directory, generation["manifest_sha256"], cancelled=cancelled):
+            atomic_group.check_usage(requests=1, source_bytes=source["size_bytes"],
+                                     fragments=profile.maximum_fragments)
+            maximum_source = max(maximum_source, source["size_bytes"])
+        members = min(atomic_group.maximum_requests, page_files, slice_items,
+                      generation["completed_books"],
+                      atomic_group.maximum_fragments // profile.maximum_fragments)
+        if members < 1:
+            raise ValueError("The explicit group cannot admit one authored source.")
+        source_upper = min(atomic_group.maximum_source_bytes, maximum_source * members)
+        catalog_allowance = max(64*MIB, plan.catalog_estimate_bytes)
+        primary_disk = max(primary_disk, catalog_allowance + 10*source_upper
+                           + 2*atomic_group.maximum_checkpoint_bytes + 128*MIB)
+        group_admission = dict(policy=atomic_group.to_dict(),
+            maximum_actual_source_bytes=maximum_source, maximum_members=members,
+            selected_group_source_upper_bound_bytes=source_upper,
+            complete_catalog_estimate_bytes=plan.catalog_estimate_bytes,
+            selected_catalog_allowance_bytes=catalog_allowance, catalog_floor_bytes=64*MIB,
+            primary_disk_allowance_bytes=primary_disk,
+            note=("Caller allowance uses the complete authored catalog estimate with an explicit "
+                  "64 MiB metadata floor and bounded "
+                  "actual source sizes. Every real group independently admits its observed "
+                  "current catalog and actual members; an estimate is not a reservation."))
     limits = ResourceLimits(cpu_slots=1, memory_bytes=memory_bytes,
         disk_bytes=primary_disk + 512*MIB, min_free_disk_bytes=reserve_bytes)
     request = replace(document_request(directory, temporary, limits), disk_bytes=primary_disk)
     if request.memory_bytes > memory_bytes or request.total_disk_bytes > limits.disk_bytes:
         raise ValueError("The selected policy cannot admit the current native document worker.")
-    plan = fixture.capacity_plan(generation["generated_bytes"],
-        generation["completed_books"], generation["segments"],
-        search_spool_budget_bytes=search_disk_bytes, free_reserve_bytes=reserve_bytes,
-        memory_headroom_bytes=max(memory_bytes, search_memory_bytes) + 256*MIB)
     admission = fixture.preflight(directory, plan)
     usage, temp_usage = shutil.disk_usage(directory), shutil.disk_usage(temporary)
     same_volume = fixture_info.st_dev == temporary_info.st_dev
@@ -276,6 +316,7 @@ def _import_admission(directory, generation, profile, *, memory_bytes,
         device=fixture_info.st_dev, inode=fixture_info.st_ino,
         comparison="maximum of complete fixture estimate and current declared worker reservation")
     admission["worker_request"] = request.to_dict()
+    admission["atomic_group"] = group_admission
     admission["temporary"] = dict(path=str(temporary), same_volume=same_volume,
         free_bytes=temp_usage.free, used_bytes=temp_usage.used, total_bytes=temp_usage.total,
         required_bytes=required_temp, device=temporary_info.st_dev, inode=temporary_info.st_ino)
@@ -287,7 +328,8 @@ def _import_admission(directory, generation, profile, *, memory_bytes,
 def initialize(directory, *, page_files=1000, slice_items=1000,
                slice_seconds=600.0, memory_bytes=3*GIB, search_disk_bytes=2*GIB,
                search_memory_bytes=None,
-               reserve_bytes=GIB, foreign_libraries=21, cancelled=lambda: False):
+               reserve_bytes=GIB, foreign_libraries=21, cancelled=lambda: False,
+               atomic_group=None):
     """Create a new current-owner profile and its first genuine review page."""
     directory = _root(directory)
     if (type(page_files) is not int or not 1 <= page_files <= 1000
@@ -302,6 +344,8 @@ def initialize(directory, *, page_files=1000, slice_items=1000,
                 type(search_memory_bytes) is not int
                 or not 16*MIB <= search_memory_bytes <= 16*GIB))):
         raise ValueError("Invalid explicit benchmark profile.")
+    if atomic_group is not None and type(atomic_group) is not AtomicImportGroup:
+        raise ValueError("Choose an explicit typed atomic import group.")
     generation = _generation(directory, cancelled)
     profile = _profile(generation)
     minimum_search_memory = max(64*MIB, profile.maximum_segment_bytes * 32 + MIB)
@@ -311,12 +355,14 @@ def initialize(directory, *, page_files=1000, slice_items=1000,
         raise ValueError("Search memory must admit the maximum authored source segment.")
     limits, admission = _import_admission(directory, generation, profile,
         memory_bytes=memory_bytes, search_memory_bytes=search_memory_bytes,
-        search_disk_bytes=search_disk_bytes, reserve_bytes=reserve_bytes)
+        search_disk_bytes=search_disk_bytes, reserve_bytes=reserve_bytes,
+        atomic_group=atomic_group, page_files=page_files, slice_items=slice_items, cancelled=cancelled)
     if admission["status"] == "NOT_RUN":
         return dict(schema=SCHEMA, status="NOT_RUN", stage="application admission", admission=admission)
     (directory / "benchmark").mkdir()
     (directory / "benchmark" / "events").mkdir()
     (directory / "benchmark" / "worker-peaks").mkdir()
+    (directory / "benchmark" / "worker-invocations").mkdir()
     # Exclusive creation refuses adoption of any existing library.
     (directory / "library").mkdir()
     app = LibraryApp(directory / "library")
@@ -342,6 +388,7 @@ def initialize(directory, *, page_files=1000, slice_items=1000,
         implementation=implementation_identity(),
         books=generation["completed_books"], segments=generation["segments"],
         source_profile=profile.to_dict(), resource_limits=limits.to_dict(),
+        atomic_group=None if atomic_group is None else atomic_group.to_dict(),
         worker_seconds=slice_seconds, page_files=page_files, slice_items=slice_items,
         first_batch=page["batch_id"], current_batch=page["batch_id"],
         scan_complete=False, import_complete=False, events=0,
@@ -354,6 +401,7 @@ def initialize(directory, *, page_files=1000, slice_items=1000,
                initial_scanned_entries=page["scan"]["scanned_entries"],
                source_books=state["books"], source_segments=state["segments"],
                source_profile=profile.to_dict(), worker_seconds=slice_seconds,
+               atomic_group=state["atomic_group"],
                coordinator_memory=fixture.process_memory())
     _require(app.close_search(), "The initialized current reader did not close.")
     return state
@@ -391,6 +439,7 @@ def observe_import_workers(directory):
     """Forward the current supervisor unchanged; measure each exited worker only."""
     from carr_library.audio import capture_process
     from carr_library.ingest import worker
+    from carr_library.ingest.publication_identity import request_identity
     from uuid import uuid4
     launch, invoke = capture_process.start_owned_process, worker._invoke
     records, launches = [], []
@@ -419,6 +468,25 @@ def observe_import_workers(directory):
 
     def observed_invoke(message, **options):
         begin, started = len(launches), time.perf_counter()
+        action = message.get("action", "import")
+        if action == "import_group":
+            members = json.loads(json.dumps(message["requests"], allow_nan=False))
+            selected_group = group_policy_from_value(message["atomic_group"]).to_dict()
+            group_id = message["group_id"]
+        else:
+            _require(action == "import", "The corpus observer received a non-import operation.")
+            members = [{key: message[key] for key in ("request_id", "attempt_id", "request_sha256")}]
+            selected_group, group_id = None, None
+        _require(1 <= len(members) <= 1000, "The measured invocation has unbounded membership.")
+        for member in members:
+            initial = worker.load_request(message["data_dir"], member["request_id"])
+            _require(initial.get("attempt") == member["attempt_id"]
+                and sha256(request_identity(initial).encode("utf-8")).hexdigest() == member["request_sha256"],
+                "The observed native message differs from its actual current launch identity.")
+            # These two permitted progress hints enter request_identity and may
+            # change during the actual worker. Preserve their real launch values.
+            member["launch_asset_sha256"] = initial.get("asset_sha256")
+            member["launch_job"] = initial.get("job")
         # The actual invoke owns its ExitStack, stop calls, streams and complete
         # native-family cleanup. Observation occurs only after it has returned.
         result = invoke(message, **options)
@@ -440,10 +508,20 @@ def observe_import_workers(directory):
                     _require(type(value) is dict and value.get("pid") == actual.pid
                         and type(value.get("peak_bytes")) is int and value["peak_bytes"] > 0,
                         "The actual exited worker did not publish its own process peak.")
-                records.append(dict(value, elapsed_seconds=elapsed, returncode=actual.returncode,
+                measured = dict(value, elapsed_seconds=elapsed, returncode=actual.returncode,
                     result_sha256=sha256(json.dumps(result, sort_keys=True, ensure_ascii=False,
                                                     allow_nan=False).encode("utf-8")).hexdigest(),
-                    timing_scope="actual current worker._invoke including owned-family cleanup"))
+                    action=action, group_id=group_id, atomic_group=selected_group,
+                    requests=members, actual_result_state=result.get("state"),
+                    actual_completed_reply=(result.get("completed") if action == "import_group" else None),
+                    measurement_file=path.name,
+                    timing_scope="actual current worker._invoke including owned-family cleanup")
+                _require(len(json.dumps(measured, ensure_ascii=False, allow_nan=False).encode("utf-8"))
+                         <= MAX_EVENT_BYTES, "The actual worker evidence exceeds its finite bound.")
+                # Persist after genuine family cleanup, before the batch progress
+                # callback can intentionally terminate this coordinator.
+                atomic_json(directory / "benchmark" / "worker-invocations" / path.name, measured)
+                records.append(measured)
         finally:
             del launches[begin:]
         return result
@@ -456,7 +534,7 @@ def observe_import_workers(directory):
 
 def run_import(directory, *, seconds=86400, cancelled=lambda: False,
                crash_after_first_commit=False, stop_after_slices=None):
-    """Resume the genuine saved queue; pause only between durable complete rows."""
+    """Resume the saved queue; pause after actual durable row or group acknowledgement."""
     deadline = Deadline(seconds, cancelled)
     if type(crash_after_first_commit) is not bool:
         raise TypeError("The authored crash boundary must be explicit.")
@@ -464,6 +542,12 @@ def run_import(directory, *, seconds=86400, cancelled=lambda: False,
         raise ValueError("Choose a positive finite slice stop.")
     with _locked(directory) as directory:
         state, generation = _state(directory)
+        selected_group = state.get("atomic_group")
+        if selected_group is not None:
+            selected_group = group_policy_from_value(selected_group)
+            selected_group = replace(selected_group, maximum_requests=(1 if crash_after_first_commit
+                else min(selected_group.maximum_requests, state["slice_items"])))
+        group_options = {} if selected_group is None else {"atomic_group": selected_group}
         app = LibraryApp(directory / "library")
         page = app.import_batch(state["workspace"], state["current_batch"])
         slices = 0
@@ -500,14 +584,17 @@ def run_import(directory, *, seconds=86400, cancelled=lambda: False,
                         page = app.run_import_batch(state["workspace"], page["batch_id"],
                             cancelled=lambda: deadline.stopped() or pause_between_rows,
                             timeout=min(state["worker_seconds"], deadline.remaining()),
-                            progress=progress)
+                            progress=progress, **group_options)
                         elapsed = time.perf_counter() - started
                         slices += 1
                         _event(directory, state, "import_slice", batch_id=page["batch_id"],
                             elapsed_seconds=elapsed, counts=page["counts"],
                             completed_this_call=sum(r["state"] == "complete" for r in page["rows"])-completed_before,
                             workers=workers[previous_workers:], coordinator_memory=fixture.process_memory(),
-                            owner_scope="one current owned document worker per attempted source")
+                            atomic_group=None if selected_group is None else selected_group.to_dict(),
+                            owner_scope=("one actual owned current worker per recorded atomic group"
+                                if selected_group is not None else
+                                "one current owned document worker per attempted source"))
                         workers.clear()
                         after = [(r["request_id"], r["state"], r.get("result")) for r in page["rows"]]
                         if before == after:
@@ -569,6 +656,161 @@ def _edition_map(app, state, deadline):
         previous, identity, page_number = identity, scan["next_batch"], page_number + 1
     _require(count == state["books"], "The durable batch population differs from the original manifest.")
     return editions, page_number
+
+
+
+def worker_publications(directory, app, state, deadline):
+    """Bind every completed original to its actual observed native attempt.
+
+    One group is one process with explicit ordered membership. Retried or
+    uncommitted attempts remain measured separately; process count never stands
+    in for a source count. This oracle reads receipts/state and never writes them.
+    """
+    from carr_library.ingest.worker import load_request
+    from carr_library.ingest.publication_identity import request_identity
+    selected = state.get("atomic_group")
+    selected = None if selected is None else group_policy_from_value(selected)
+    observed, peak_files, group_ids = {}, set(), set()
+    invocations = grouped = ordinary = replies = 0
+    minimum_members, maximum_members = 1001, 0
+    with os.scandir(directory / "benchmark" / "worker-invocations") as entries:
+        for entry in entries:
+            deadline.check()
+            invocations += 1
+            if invocations > MAX_EVENTS or not _ID.fullmatch(Path(entry.name).stem) or not entry.name.endswith(".json"):
+                raise ValueError("The actual invocation inventory exceeds its finite identity bound.")
+            value = read_json(Path(entry.path), maximum=MAX_EVENT_BYTES)
+            if (type(value) is not dict or value.get("measurement_file") != entry.name
+                    or type(value.get("pid")) is not int or value["pid"] <= 0
+                    or type(value.get("returncode")) is not int
+                    or type(value.get("elapsed_seconds")) not in (int, float)
+                    or not math.isfinite(value["elapsed_seconds"]) or value["elapsed_seconds"] <= 0
+                    or re.fullmatch("[0-9a-f]{64}", str(value.get("result_sha256", ""))) is None):
+                raise ValueError("An actual worker invocation measurement changed.")
+            members = value.get("requests")
+            if (type(members) is not list or not 1 <= len(members) <= 1000
+                    or len(observed) + len(members) > MAX_EVENTS):
+                raise ValueError("The actual measured member-attempt inventory exceeds its bound.")
+            if value.get("action") == "import_group":
+                if selected is None or not _ID.fullmatch(str(value.get("group_id", ""))):
+                    raise ValueError("An unselected or unbound atomic group was measured.")
+                actual_policy = group_policy_from_value(value.get("atomic_group"))
+                expected = replace(selected, maximum_requests=actual_policy.maximum_requests)
+                if (actual_policy != expected
+                        or not 1 <= actual_policy.maximum_requests <= min(selected.maximum_requests, state["slice_items"])
+                        or len(members) > actual_policy.maximum_requests
+                        or value["group_id"] in group_ids):
+                    raise ValueError("Actual group policy or membership changed.")
+                group_ids.add(value["group_id"])
+                grouped += 1
+                if value.get("actual_result_state") == "complete":
+                    if (type(value.get("actual_completed_reply")) is not int
+                            or value["actual_completed_reply"] != len(members)
+                            or value["returncode"] != 0):
+                        raise ValueError("The real complete group reply differs from its measured membership.")
+                    replies += value["actual_completed_reply"]
+            elif value.get("action") == "import":
+                if selected is not None or len(members) != 1 or value.get("atomic_group") is not None:
+                    raise ValueError("The benchmark silently changed its selected import mode.")
+                ordinary += 1
+            else:
+                raise ValueError("A non-import worker appeared in the corpus evidence.")
+            minimum_members = min(minimum_members, len(members))
+            maximum_members = max(maximum_members, len(members))
+            peak = value.get("peak_bytes")
+            if peak is not None:
+                if type(peak) is not int or peak <= 0:
+                    raise ValueError("The real worker peak is invalid.")
+                measured = read_json(directory / "benchmark" / "worker-peaks" / entry.name, maximum=8192)
+                if any(measured.get(key) != value.get(key) for key in ("pid", "peak_bytes", "method")):
+                    raise ValueError("The member attempt is detached from its actual exited-worker peak.")
+                peak_files.add(entry.name)
+            elif value.get("method") != "NOT_REPORTED":
+                raise ValueError("A missing actual worker peak acquired an invented method.")
+            for member in members:
+                if (type(member) is not dict
+                        or set(member) != {"request_id", "attempt_id", "request_sha256",
+                                           "launch_asset_sha256", "launch_job"}
+                        or not _ID.fullmatch(str(member["request_id"]))
+                        or not _ID.fullmatch(str(member["attempt_id"]))
+                        or re.fullmatch("[0-9a-f]{64}", str(member["request_sha256"])) is None):
+                    raise ValueError("The actual native member identity is invalid.")
+                if any(member[name] is not None and re.fullmatch("[0-9a-f]{64}", str(member[name])) is None
+                       for name in ("launch_asset_sha256", "launch_job")):
+                    raise ValueError("The actual launch progress hints changed.")
+                key = (member["request_id"], member["attempt_id"])
+                if key in observed:
+                    raise ValueError("The measured native attempt was counted twice.")
+                observed[key] = (member["request_sha256"], peak is not None,
+                                 member["launch_asset_sha256"], member["launch_job"])
+    _require(invocations > 0, "No actual native import invocation evidence exists.")
+    _require(len(peak_files) == worker_peaks(directory, deadline)["measured_worker_exits"],
+             "An actual worker peak lacks its recorded invocation identity.")
+    complete, seen = 0, set()
+    batch, previous, page_number = state["first_batch"], None, 1
+    with app.read(state["workspace"], budget=deadline) as db:
+        while True:
+            deadline.check()
+            page = app.import_batch(state["workspace"], batch)
+            _require(page["scan"]["previous_batch"] == previous and page["scan"]["page"] == page_number,
+                     "The measured completion scan chain changed.")
+            for row in page["rows"]:
+                deadline.check()
+                _require(row["state"] == "complete" and row["request_id"] not in seen,
+                         "The real completion population is incomplete or repeated.")
+                record = load_request(app.root, row["request_id"])
+                _require(record.get("state") == "complete" and record.get("workspace") == state["workspace"]
+                    and record["metadata"]["edition_id"] == row["edition_id"]
+                    and record.get("expected_manifest") == row["manifest"]
+                    and record["source"] == row["source"],
+                    "The completed current request differs from its actual planned source.")
+                key = (row["request_id"], record.get("attempt"))
+                measured = observed.get(key)
+                _require(measured is not None and measured[1] is True,
+                         "A completed source lacks its exact actual native attempt and measured peak.")
+                launch_record = dict(record, asset_sha256=measured[2], job=measured[3])
+                fingerprint = sha256(request_identity(launch_record).encode("utf-8")).hexdigest()
+                _require(measured[0] == fingerprint, "The actual frozen launch fingerprint changed.")
+                candidate, result = record.get("publication_candidate"), record.get("result")
+                _require(isinstance(candidate, dict) and isinstance(result, dict)
+                    and result == row["result"] and result.get("state") == "complete"
+                    and candidate.get("revision") == record.get("job") == result.get("id")
+                    and candidate.get("attempt") == record.get("attempt")
+                    and candidate.get("manifest") == row["manifest"]
+                    and record.get("asset_sha256") == result.get("asset") == row["manifest"]["sha256"]
+                    and candidate.get("completed") == result.get("completed"),
+                    "The final progress hints and result do not describe the same completed source.")
+                receipt = db.execute(
+                    "SELECT p.request_id,p.attempt,p.sha256,a.revision,e.asset "
+                    "FROM import_publication p JOIN active a ON a.revision=p.revision "
+                    "JOIN catalog_edition e ON e.workspace=a.workspace AND e.id=a.edition "
+                    "WHERE p.revision=? AND a.workspace=? AND a.edition=?",
+                    (candidate["revision"], state["workspace"], row["edition_id"])).fetchone()
+                _require(receipt is not None and tuple(receipt) == (
+                    row["request_id"], record["attempt"], candidate["sha256"],
+                    record["job"], row["manifest"]["sha256"]),
+                    "The actual canonical publication receipt is not this measured native attempt.")
+                seen.add(row["request_id"])
+                complete += 1
+            if page["scan"]["next_cursor"] is None:
+                break
+            _require(page["scan"]["next_batch"] is not None and page_number <= state["books"],
+                     "The measured completion scan has no finite continuation.")
+            previous, batch, page_number = batch, page["scan"]["next_batch"], page_number + 1
+    _require(complete == state["books"], "Actual native membership does not cover the original corpus.")
+    return dict(status="VERIFIED_ACTUAL_MEMBERSHIP",
+        selected_atomic_group=None if selected is None else selected.to_dict(),
+        actual_native_invocations=invocations, atomic_group_invocations=grouped,
+        ordinary_invocations=ordinary, measured_native_peaks=len(peak_files),
+        minimum_members_per_invocation=minimum_members, maximum_members_per_invocation=maximum_members,
+        observed_member_attempts=len(observed), prior_attempts_not_terminal=len(observed)-complete,
+        actual_complete_group_reply_members=replies,
+        completed_requests_with_actual_worker_peak=complete,
+        all_completed_requests_bound=True, canonical_receipts_verified=complete,
+        note=("Every completed request is matched by request ID, actual attempt and exact stable "
+              "fingerprint to an observed owned process after family cleanup and its genuine peak, "
+              "and to the actual canonical receipt/current active revision. "
+              "Prior attempts remain separate; simultaneous family peak is not measured."))
 
 
 def operation_measurements(directory, deadline):
@@ -681,6 +923,7 @@ def verify_catalog(directory, *, seconds=86400, cancelled=lambda: False):
             raw_characters=characters, durable_scan_pages=scan_pages, originals=originals,
             disk=_disk(directory, state, deadline), memory=fixture.process_memory(),
             worker_peaks=worker_peaks(directory, deadline),
+            worker_publications=worker_publications(directory, app, state, deadline),
             operations=operation_measurements(directory, deadline),
             implementation_unchanged=_implementation_bytes(implementation_identity()) == _implementation_bytes(state["implementation"]),
             actual_implementation=implementation_identity(),
@@ -933,6 +1176,7 @@ def search_catalog(directory, *, seconds=86400, query_seconds=600,
                 federated_cleanup_confirmed=federation_cleanup,
                 disk=_disk(directory, state, deadline), memory=fixture.process_memory(),
                 worker_peaks=worker_peaks(directory, deadline),
+                worker_publications=worker_publications(directory, app, state, deadline),
                 operations=operation_measurements(directory, deadline),
                 implementation_unchanged=_implementation_bytes(implementation_identity()) == _implementation_bytes(state["implementation"]),
                 actual_implementation=implementation_identity(),
@@ -942,8 +1186,8 @@ def search_catalog(directory, *, seconds=86400, query_seconds=600,
                     if os.getpid() != state["created_pid"] else
                     "fresh LibraryApp in the same process; not a process restart; OS and persistent search caches are not cleared"))
             result["elapsed_seconds"] = time.perf_counter() - started
-            _require(result["worker_peaks"]["measured_worker_exits"] >= state["books"],
-                     "Not every actually imported original has an exited-worker peak measurement.")
+            _require(result["worker_publications"]["completed_requests_with_actual_worker_peak"] == state["books"],
+                     "Not every complete source has its exact actual native attempt and peak measurement.")
             _require(result["implementation_unchanged"], "Measured implementation changed during retrieval.")
             atomic_json(directory / "benchmark" / "search-measurements.json", result, replace=True)
             _event(directory, state, "search_measured", source_books=state["books"],
@@ -967,17 +1211,22 @@ def main(argv=None):
                         help="Explicit existing search working-memory allowance; default admits one authored segment.")
     parser.add_argument("--reserve-mib", type=int, default=1024)
     parser.add_argument("--foreign-libraries", type=int, default=21)
+    parser.add_argument("--atomic-groups", action="store_true",
+                        help="Explicitly group authored corpus TXT; large-text tiers keep ordinary import.")
     parser.add_argument("--crash-after-first-commit", action="store_true")
     parser.add_argument("--stop-after-slices", type=int)
     parser.add_argument("--query-seconds", type=float, default=600)
     parser.add_argument("--query-samples", type=int, default=20)
     args = parser.parse_args(argv)
+    if args.atomic_groups and args.command != "init":
+        parser.error("--atomic-groups selects the saved policy only during init.")
     if args.command == "init":
         result = initialize(args.fixture, page_files=args.page_files, slice_items=args.slice_items,
             slice_seconds=args.slice_seconds, memory_bytes=args.memory_mib*MIB,
             search_disk_bytes=args.search_disk_mib*MIB, reserve_bytes=args.reserve_mib*MIB,
             search_memory_bytes=(None if args.search_memory_mib is None else args.search_memory_mib*MIB),
-            foreign_libraries=args.foreign_libraries)
+            foreign_libraries=args.foreign_libraries,
+            atomic_group=AtomicImportGroup() if args.atomic_groups else None)
     elif args.command == "import":
         result = run_import(args.fixture, seconds=args.seconds,
             crash_after_first_commit=args.crash_after_first_commit,

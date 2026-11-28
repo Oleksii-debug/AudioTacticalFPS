@@ -113,8 +113,9 @@ class _SearchBudget:
 
 class _CatalogPublisher:
     """Keep the existing ingest journal, with one atomic catalog publication."""
-    def __init__(self, storage, registration):
+    def __init__(self, storage, registration, *, _group=None):
         self.storage, self.record = storage, registration
+        self.group = _group
         self.db = storage.db
         self.review_records = lambda: ()
         self.published_here = False
@@ -123,7 +124,9 @@ class _CatalogPublisher:
     def publish_revision(self, workspace, edition, revision, asset, config, pages):
         if edition != self.record.edition_id or asset != self.record.manifest['sha256']:
             raise ValueError('Import identity changed.')
-        with self.storage.transaction():
+        transaction = (self.storage.transaction() if self.group is None else
+                       self.group.publication(self))
+        with transaction:
             LibraryApp._authorize(self.db, workspace)
             register_batch(Catalog(self.db, workspace), (self.record,))
             self.storage.stage_revision(workspace, edition, revision, asset, config, pages)
@@ -144,11 +147,17 @@ class _CatalogPublisher:
                      review['render_sha256'], review['renderer'], review['reviewer']))
             # Reject inconsistent candidates while this publication can still
             # roll back every catalog, source, review and search-index write.
-            self.storage._check()
+            if self.group is None:
+                self.storage._check()
             self.before_commit(workspace, revision)
-        self.published_here = True
+        # An explicit group has only released its SAVEPOINT here. It is never
+        # reported as a committed per-request publication before outer COMMIT.
+        self.published_here = self.group is None
 
     def check(self):
+        if self.group is not None:
+            self.group.check(self.storage)
+            return None
         return self.storage.check()
 
 
@@ -630,10 +639,11 @@ class LibraryApp:
         return ImportBatchStore(self).get(workspace, batch_id)
 
     def run_import_batch(self, workspace, batch_id, *, cancelled=lambda: False,
-                         timeout=120.0, retry_failed=False, progress=None):
+                         timeout=120.0, retry_failed=False, progress=None, atomic_group=None):
         from .ingest.batches import ImportBatchStore
+        options = {} if atomic_group is None else dict(atomic_group=atomic_group)
         return ImportBatchStore(self).run(workspace, batch_id, cancelled=cancelled,
-            timeout=timeout, retry_failed=retry_failed, progress=progress)
+            timeout=timeout, retry_failed=retry_failed, progress=progress, **options)
 
     def set_import_batch_row(self, workspace, batch_id, row_id, *, included):
         from .ingest.batches import ImportBatchStore
@@ -653,11 +663,49 @@ class LibraryApp:
             return confirm_review(self.root, workspace, request_id, reviewer,
                                   confirmed=confirmed, expected_checksum=expected_checksum, cancelled=cancelled)
 
+    @contextmanager
+    def _import_read(self, workspace, group):
+        if group is None:
+            with self.read(workspace) as db:
+                yield db
+            return
+        from .ingest.group_publication import _AtomicCatalogGroup
+        if type(group) is not _AtomicCatalogGroup or group.app is not self:
+            raise ValueError('The import has no current atomic group owner.')
+        group.check()
+        self._authorize(group.storage.db, workspace)
+        yield group.storage.db
+        group.check()
+
+    @contextmanager
+    def _import_storage(self, group):
+        if group is not None:
+            from .ingest.group_publication import _AtomicCatalogGroup
+            if type(group) is not _AtomicCatalogGroup or group.app is not self:
+                raise ValueError('The import has no current atomic group owner.')
+            group.check()
+            yield group.storage
+            group.check()
+            return
+        with exclusive_writer(self.root):
+            self._check_database_paths()
+            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
+                yield storage
+
+    def _import_group(self, workspace, entries, *, atomic_group, cancelled=lambda: False):
+        from .ingest.group_publication import import_group
+        return import_group(self, workspace, entries, atomic_group=atomic_group,
+                            cancelled=cancelled)
+
+    def _settle_import_group(self, entries, results, *, atomic_group):
+        from .ingest.group_publication import settle_import_group
+        return settle_import_group(self, entries, results, atomic_group=atomic_group)
+
     def _import_file(self, workspace, path, *, title=None, authors=(), language=None,
                      edition=None, volume=None, collections=(), work_id=None,
                      edition_id=None, cancelled=lambda: False, config=None,
                      _request_id=None, _resume_job=None, _expected_manifest=None,
-                     _publication_attempt=None, _source_profile=None):
+                     _publication_attempt=None, _source_profile=None, _publication_group=None):
         """Retain original bytes and reuse resumable ingest with atomic publication.
 
         A completed TXT import is independently verified against original bytes.
@@ -667,11 +715,19 @@ class LibraryApp:
         from .extract.page_ocr import Config
         path = Path(path).absolute()
         collections = tuple(collections)
-        with self.read(workspace) as db:
+        with self._import_read(workspace, _publication_group) as db:
             catalog = Catalog(db, workspace)
             for collection in collections:
                 catalog._active_collection(collection)
         profile = None
+        if _publication_group is not None:
+            from .ingest.group_publication import _AtomicCatalogGroup
+            from .ingest.source_profiles import OriginalTextProfile, profile_from_value
+            if (type(_publication_group) is not _AtomicCatalogGroup
+                    or _publication_group.app is not self
+                    or type(profile_from_value(_source_profile)) is not OriginalTextProfile):
+                raise ValueError('Atomic imports require the current original-TXT group owner.')
+            _publication_group.check()
         if _source_profile is not None:
             from .ingest.source_profiles import inspect_source, profile_from_value
             profile = profile_from_value(_source_profile)
@@ -686,135 +742,135 @@ class LibraryApp:
         record = Registration(work_id or uuid4().hex, edition_id or uuid4().hex,
             asset.manifest(), _metadata(title) or path.stem, tuple(authors), language,
             edition, volume, tuple(collections))
-        with exclusive_writer(self.root):
-            self._check_database_paths()
-            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
-                self._authorize(storage.db, workspace)
-                for collection in collections:
-                    Catalog(storage.db, workspace)._active_collection(collection)
-                if profile is not None:
-                    retained = self.assets.retain_file(path, asset.mime, asset.digest, asset.size,
-                        profile=profile, expected_identity=asset.identity, cancelled=cancelled)
+        with self._import_storage(_publication_group) as storage:
+            self._authorize(storage.db, workspace)
+            for collection in collections:
+                Catalog(storage.db, workspace)._active_collection(collection)
+            if profile is not None:
+                retained = self.assets.retain_file(path, asset.mime, asset.digest, asset.size,
+                    profile=profile, expected_identity=asset.identity, cancelled=cancelled)
+            else:
+                retained = self.assets.retain(asset.data, asset.mime, asset.digest)
+            from .ingest.worker import (RuntimeBoundIngest, load_reviews, record_progress,
+                                        record_publication_candidate)
+            record_progress(self.root, _request_id, asset_sha256=asset.digest)
+            publisher = _CatalogPublisher(storage, record, _group=_publication_group)
+            publisher.before_commit = lambda scope, revision: record_publication_candidate(
+                self.root, _request_id, storage.db, scope, revision,
+                publication_attempt=_publication_attempt, config=config or Config())
+            if asset.mime in EXTENDED_MIMES or asset.mime in (
+                    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                    'application/epub+zip'):
+                if asset.mime == 'application/epub+zip':
+                    from .extract.epub_ordered import extract_epub
+                    from .reader.ebook_contents import extraction_settings
+                    extracted = extract_epub(asset.data)
+                    source_format = 'EPUB'
+                    settings = extraction_settings(extracted)
+                elif asset.mime == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
+                    from .extract.docx_ordered import extract_docx
+                    extracted = extract_docx(asset.data)
+                    source_format = 'DOCX'
+                    # Preserve the original configuration and revision identities.
+                    settings = canonical({'adapter': 'python-docx-ordered-v1', 'kind': 'logical_segment',
+                                          'provenance': extracted['provenance']})
                 else:
-                    retained = self.assets.retain(asset.data, asset.mime, asset.digest)
-                from .ingest.worker import (RuntimeBoundIngest, load_reviews, record_progress,
-                                            record_publication_candidate)
-                record_progress(self.root, _request_id, asset_sha256=asset.digest)
-                publisher = _CatalogPublisher(storage, record)
-                publisher.before_commit = lambda scope, revision: record_publication_candidate(
-                    self.root, _request_id, storage.db, scope, revision,
-                    publication_attempt=_publication_attempt, config=config or Config())
-                if asset.mime in EXTENDED_MIMES or asset.mime in (
-                        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-                        'application/epub+zip'):
-                    if asset.mime == 'application/epub+zip':
-                        from .extract.epub_ordered import extract_epub
-                        from .reader.ebook_contents import extraction_settings
-                        extracted = extract_epub(asset.data)
-                        source_format = 'EPUB'
-                        settings = extraction_settings(extracted)
-                    elif asset.mime == 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
-                        from .extract.docx_ordered import extract_docx
-                        extracted = extract_docx(asset.data)
-                        source_format = 'DOCX'
-                        # Preserve the original configuration and revision identities.
-                        settings = canonical({'adapter': 'python-docx-ordered-v1', 'kind': 'logical_segment',
-                                              'provenance': extracted['provenance']})
-                    else:
-                        from .extract.document_formats import extract_document, extraction_settings
-                        extracted = extract_document(asset.data, SUFFIXES[asset.mime], cancelled=cancelled)
-                        source_format = FORMAT_BY_MIME[asset.mime].name
-                        settings = canonical(extraction_settings(extracted, asset.mime))
-                    if cancelled():
-                        raise InterruptedError('Import cancelled.')
-                    revision = sha256(canonical([workspace, record.edition_id, asset.digest, settings])
-                                      .encode('utf-8')).hexdigest()
-                    prior = storage.db.execute('SELECT workspace,edition,asset,config FROM revision WHERE id=?',
-                                               (revision,)).fetchone()
-                    if prior is None:
-                        publisher.publish_revision(workspace, record.edition_id, revision, asset.digest, settings,
-                            tuple(Page(r['raw_text']) for r in extracted['records']))
-                    else:
-                        if tuple(prior) != (workspace, record.edition_id, asset.digest, settings):
-                            raise ValueError(f'Published {source_format} import identity changed.')
-                        pages = storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
-                            'FROM page WHERE revision=? ORDER BY ordinal', (revision,)).fetchall()
-                        expected = tuple((i, None, None, 0, r['raw_text'], r['text_sha256'])
-                                         for i, r in enumerate(extracted['records'], 1))
-                        if (tuple(tuple(p) for p in pages) != expected or not storage.db.execute(
-                                'SELECT 1 FROM sealed WHERE revision=?', (revision,)).fetchone()):
-                            raise ValueError(f'Published {source_format} import differs from retained source bytes.')
-                        with storage.transaction():
+                    from .extract.document_formats import extract_document, extraction_settings
+                    extracted = extract_document(asset.data, SUFFIXES[asset.mime], cancelled=cancelled)
+                    source_format = FORMAT_BY_MIME[asset.mime].name
+                    settings = canonical(extraction_settings(extracted, asset.mime))
+                if cancelled():
+                    raise InterruptedError('Import cancelled.')
+                revision = sha256(canonical([workspace, record.edition_id, asset.digest, settings])
+                                  .encode('utf-8')).hexdigest()
+                prior = storage.db.execute('SELECT workspace,edition,asset,config FROM revision WHERE id=?',
+                                           (revision,)).fetchone()
+                if prior is None:
+                    publisher.publish_revision(workspace, record.edition_id, revision, asset.digest, settings,
+                        tuple(Page(r['raw_text']) for r in extracted['records']))
+                else:
+                    if tuple(prior) != (workspace, record.edition_id, asset.digest, settings):
+                        raise ValueError(f'Published {source_format} import identity changed.')
+                    pages = storage.db.execute('SELECT ordinal,physical,printed,verified,raw,digest '
+                        'FROM page WHERE revision=? ORDER BY ordinal', (revision,)).fetchall()
+                    expected = tuple((i, None, None, 0, r['raw_text'], r['text_sha256'])
+                                     for i, r in enumerate(extracted['records'], 1))
+                    if (tuple(tuple(p) for p in pages) != expected or not storage.db.execute(
+                            'SELECT 1 FROM sealed WHERE revision=?', (revision,)).fetchone()):
+                        raise ValueError(f'Published {source_format} import differs from retained source bytes.')
+                    with storage.transaction():
+                        register_batch(Catalog(storage.db, workspace), (record,))
+                        # Replays may add memberships; validate before exposing them.
+                        storage._check()
+                publisher.check()
+                return {'state': 'complete', 'edition': record.edition_id, 'id': revision,
+                        'completed': len(extracted['records']), 'verified': False,
+                        'format': source_format, 'warnings': extracted['warnings'],
+                        'message': f'{source_format} imported as unverified logical segments; '
+                                   'printed pages are unknown. ' + (
+                                       FORMAT_BY_MIME[asset.mime].limitations if asset.mime in EXTENDED_MIMES else '')}
+            engine = RuntimeBoundIngest if asset.mime == 'application/pdf' else Ingest
+            extra = (dict(reviews=load_reviews(self.root, _request_id),
+                          review_asset=retained if profile is not None else asset.data)
+                     if asset.mime == 'application/pdf' else {})
+            if profile is not None:
+                from .ingest.source_profiles import PdfProfile
+                if isinstance(profile, PdfProfile):
+                    from .ingest.file_pdf_ingest import FilePdfIngest
+                    engine, extra = FilePdfIngest, dict(extra, profile=profile)
+                else:
+                    from .ingest.streamed_ingest import StreamedTextIngest
+                    engine, extra = StreamedTextIngest, dict(profile=profile)
+                    if _publication_group is not None:
+                        extra['_publication_group'] = _publication_group
+            with closing(engine(self.root / 'imports.sqlite', publisher, **extra)) as ingest:
+                if isinstance(ingest, RuntimeBoundIngest):
+                    publisher.review_records = lambda: tuple(ingest.validated_reviews.values())
+                settings = config or Config()
+                if _resume_job is not None:
+                    previous = ingest.inspect(workspace, _resume_job)
+                    if previous['edition'] != record.edition_id or previous['asset'] != asset.digest:
+                        raise ValueError('Import resume identity differs from the retained source.')
+                    job = _resume_job
+                    if previous['state'] in ('failed', 'cancelled', 'quarantined'):
+                        ingest.retry(workspace, job)
+                else:
+                    job = ingest.start(workspace, record.edition_id, self.assets_dir, retained.name, settings,
+                                       **({'cancelled': cancelled} if profile is not None else {}))
+                record_progress(self.root, _request_id, job=job)
+                result = ingest.run(workspace, job, self.assets_dir, retained.name, settings, cancelled=cancelled)
+                if result['state'] in ('complete', 'superseded'):
+                    # A terminal journal state is not proof of publication.
+                    # Validate the sealed source and active/result identity
+                    # even when the journal has no previously stored revision.
+                    with storage.transaction():
+                        self._authorize(storage.db, workspace)
+                        current = storage.db.execute(
+                            'SELECT r.workspace,r.edition,r.asset,a.revision FROM revision r '
+                            'JOIN sealed s ON s.revision=r.id LEFT JOIN active a '
+                            'ON a.workspace=r.workspace AND a.edition=r.edition WHERE r.id=?',
+                            (job,)).fetchone()
+                        if (current is None or tuple(current[:3]) !=
+                                (workspace, record.edition_id, asset.digest)
+                                or current[3] is None):
+                            raise ValueError('Completed import is missing its sealed source revision.')
+                        if (current[3] == job) != (result['state'] == 'complete'):
+                            raise ValueError('Completed import active revision changed.')
+                        if not publisher.published_here:
+                            if cancelled():
+                                raise InterruptedError('Import cancelled before catalog registration.')
+                            # A replay may add membership with exact current
+                            # metadata, including after a metadata revision.
+                            # Registration rejects stale metadata atomically;
+                            # it never reactivates the old source revision.
                             register_batch(Catalog(storage.db, workspace), (record,))
-                            # Replays may add memberships; validate before exposing them.
                             storage._check()
-                    publisher.check()
-                    return {'state': 'complete', 'edition': record.edition_id, 'id': revision,
-                            'completed': len(extracted['records']), 'verified': False,
-                            'format': source_format, 'warnings': extracted['warnings'],
-                            'message': f'{source_format} imported as unverified logical segments; '
-                                       'printed pages are unknown. ' + (
-                                           FORMAT_BY_MIME[asset.mime].limitations if asset.mime in EXTENDED_MIMES else '')}
-                engine = RuntimeBoundIngest if asset.mime == 'application/pdf' else Ingest
-                extra = (dict(reviews=load_reviews(self.root, _request_id),
-                              review_asset=retained if profile is not None else asset.data)
-                         if asset.mime == 'application/pdf' else {})
-                if profile is not None:
-                    from .ingest.source_profiles import PdfProfile
-                    if isinstance(profile, PdfProfile):
-                        from .ingest.file_pdf_ingest import FilePdfIngest
-                        engine, extra = FilePdfIngest, dict(extra, profile=profile)
-                    else:
-                        from .ingest.streamed_ingest import StreamedTextIngest
-                        engine, extra = StreamedTextIngest, dict(profile=profile)
-                with closing(engine(self.root / 'imports.sqlite', publisher, **extra)) as ingest:
-                    if isinstance(ingest, RuntimeBoundIngest):
-                        publisher.review_records = lambda: tuple(ingest.validated_reviews.values())
-                    settings = config or Config()
-                    if _resume_job is not None:
-                        previous = ingest.inspect(workspace, _resume_job)
-                        if previous['edition'] != record.edition_id or previous['asset'] != asset.digest:
-                            raise ValueError('Import resume identity differs from the retained source.')
-                        job = _resume_job
-                        if previous['state'] in ('failed', 'cancelled', 'quarantined'):
-                            ingest.retry(workspace, job)
-                    else:
-                        job = ingest.start(workspace, record.edition_id, self.assets_dir, retained.name, settings,
-                                           **({'cancelled': cancelled} if profile is not None else {}))
-                    record_progress(self.root, _request_id, job=job)
-                    result = ingest.run(workspace, job, self.assets_dir, retained.name, settings, cancelled=cancelled)
-                    if result['state'] in ('complete', 'superseded'):
-                        # A terminal journal state is not proof of publication.
-                        # Validate the sealed source and active/result identity
-                        # even when the journal has no previously stored revision.
-                        with storage.transaction():
-                            self._authorize(storage.db, workspace)
-                            current = storage.db.execute(
-                                'SELECT r.workspace,r.edition,r.asset,a.revision FROM revision r '
-                                'JOIN sealed s ON s.revision=r.id LEFT JOIN active a '
-                                'ON a.workspace=r.workspace AND a.edition=r.edition WHERE r.id=?',
-                                (job,)).fetchone()
-                            if (current is None or tuple(current[:3]) !=
-                                    (workspace, record.edition_id, asset.digest)
-                                    or current[3] is None):
-                                raise ValueError('Completed import is missing its sealed source revision.')
-                            if (current[3] == job) != (result['state'] == 'complete'):
-                                raise ValueError('Completed import active revision changed.')
-                            if not publisher.published_here:
-                                if cancelled():
-                                    raise InterruptedError('Import cancelled before catalog registration.')
-                                # A replay may add membership with exact current
-                                # metadata, including after a metadata revision.
-                                # Registration rejects stale metadata atomically;
-                                # it never reactivates the old source revision.
-                                register_batch(Catalog(storage.db, workspace), (record,))
-                                storage._check()
-                                if cancelled():
-                                    raise InterruptedError('Import registration cancelled before commit.')
-                            # Initial publication already registered and checked
-                            # this request inside the source publication transaction.
-                    result['verified'] = asset.mime == 'text/plain' and result['state'] == 'complete'
-                    return result
+                            if cancelled():
+                                raise InterruptedError('Import registration cancelled before commit.')
+                        # Initial publication already registered and checked
+                        # this request inside the source publication transaction.
+                result['verified'] = asset.mime == 'text/plain' and result['state'] == 'complete'
+                return result
 
     def import_files(self, workspace, paths, *, progress=None, **metadata):
         """Import selected files and observe their actual completed outcomes."""

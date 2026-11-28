@@ -7,9 +7,10 @@ on:
       - carr-library/**
       - .github/workflows/carr-v3-contracts.yml
       - .github/workflows/carr-component-*.yml
+      - .github/workflows/carr-canonical-atomic-import-groups-review.yml
   push:
     branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*']
-    paths: [carr-library/**, .github/workflows/carr-v3-contracts.yml, '.github/workflows/carr-component-*.yml']
+    paths: [carr-library/**, .github/workflows/carr-v3-contracts.yml, '.github/workflows/carr-component-*.yml', .github/workflows/carr-canonical-atomic-import-groups-review.yml]
   workflow_dispatch:
 
 permissions:
@@ -155,3 +156,7 @@ jobs:
   current-installed-activation-native:
     name: Current installed GUI activation and recovery
     uses: ./.github/workflows/carr-component-installed-activation-native.yml
+
+  current-atomic-import-groups:
+    name: Current explicit atomic TXT import and recovery
+    uses: ./.github/workflows/carr-canonical-atomic-import-groups-review.yml

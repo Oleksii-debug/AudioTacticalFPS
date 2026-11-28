@@ -41,6 +41,7 @@ def center(tmp_path):
     view.collection = Control(selection=0)
     view.languages = Control()
     view.recursive = Control(True)
+    view.atomic_txt = Control(False)
     view.ocr_config = Config()
     view.scan_files, view.scan_timeout = Control(2), Control(60)
     view.batches, view.rows = Control(), Control()

@@ -517,23 +517,37 @@ class ImportBatchStore:
         row['message'] = str(result.get('message') or result.get('error') or '')[:4000]
 
     def run(self, workspace, batch_id, *, cancelled=lambda: False, timeout=120.0,
-            retry_failed=False, progress=None):
+            retry_failed=False, progress=None, atomic_group=None):
         if (not callable(cancelled) or type(timeout) not in (int, float)
                 or not math.isfinite(timeout) or not 0.1 <= timeout <= 7200
                 or type(retry_failed) is not bool or (progress is not None and not callable(progress))):
             raise ValueError('Invalid import batch execution options.')
+        if atomic_group is not None:
+            from .group_policy import AtomicImportGroup, MAX_GROUP_SECONDS
+            if type(atomic_group) is not AtomicImportGroup or timeout > MAX_GROUP_SECONDS:
+                raise ValueError('Choose a typed atomic group within the existing native time bound.')
         self._authorize(workspace)
         stopped = False
         def stop():
             nonlocal stopped
             stopped = stopped or bool(cancelled())
             return stopped
+        def halt():
+            nonlocal stopped
+            stopped = True
         def save(record):
             self._store(record, paused=stopped)
             if progress is not None:
                 progress(_copy(record))
         with self._lock(batch_id):
-            record = self.get(workspace, batch_id)
+            if atomic_group is None:
+                record = self.get(workspace, batch_id)
+            else:
+                # A request sidecar is not a publication receipt. Keep the
+                # persisted row eligible until group recovery proves it.
+                record = self._load(batch_id)
+                if record['workspace'] != workspace:
+                    raise ValueError('Import batch belongs to another library.')
             self._authorize(workspace, record['collections'])
             config = config_from_dict(record['config'])
             from .source_profiles import profile_from_value
@@ -542,6 +556,17 @@ class ImportBatchStore:
             if timeout > (profile.maximum_timeout if profile else 600):
                 raise ValueError('Import timeout exceeds this batch source profile.')
             profile_options = {} if profile is None else {'source_profile': profile}
+            if atomic_group is not None:
+                from .source_profiles import OriginalTextProfile
+                if type(profile) is not OriginalTextProfile:
+                    raise ValueError('Atomic groups require an explicitly planned original-text batch.')
+                if any(row['manifest']['mime'] != 'text/plain'
+                       or Path(row['source']).suffix.casefold() != '.txt'
+                       for row in record['rows']
+                       if row['state'] not in ('complete', 'duplicate', 'rejected', 'excluded')):
+                    raise ValueError('Every selected atomic import source must be planned TXT.')
+                return self._run_atomic(workspace, record, config, profile, atomic_group,
+                    timeout=timeout, retry_failed=retry_failed, stop=stop, halt=halt, save=save)
             for row in record['rows']:
                 if stop():
                     break
@@ -591,3 +616,133 @@ class ImportBatchStore:
                 save(record)
             save(record)
             return _copy(record)
+
+    def _run_atomic(self, workspace, record, config, profile, policy, *,
+                    timeout, retry_failed, stop, halt, save):
+        """Select finite groups; retain the existing saved rows and request IDs."""
+        from .publication_identity import request_identity
+        from .worker import _request_record, run_request_group
+        ready = []
+        source_bytes = fragments = identity_bytes = 0
+
+        def current_owner(*, authorize=True):
+            if (self.app.root != self.root
+                    or self.app.database != self.root / 'library.sqlite'
+                    or self.app.assets_dir != self.root / 'originals'):
+                raise ValueError('The captured import batch library changed.')
+            if authorize:
+                self._authorize(workspace, record['collections'])
+
+        def checked_stop():
+            stopped = stop()
+            # The child may hold SQLite's exclusive rollback-journal lock.
+            # Cancellation observes captured Python ownership, not a new reader.
+            current_owner(authorize=False)
+            return stopped
+
+        def save_current():
+            current_owner()
+            save(record)
+            current_owner()
+
+        # Every selected member must fit this explicit policy before any group
+        # can start. A lower group allowance never becomes ordinary execution.
+        current_owner()
+        for row in record['rows']:
+            if row['state'] in ('complete', 'duplicate', 'rejected', 'excluded'):
+                continue
+            if checked_stop():
+                save_current()
+                return _copy(record)
+            planned = _request_record(self.root, workspace, row['source'],
+                self._metadata(row, record), config, row['request_id'],
+                expected_manifest=row['manifest'], source_profile=profile)
+            policy.check_usage(requests=1, source_bytes=row['manifest']['size'],
+                fragments=profile.maximum_fragments,
+                identity_bytes=len(request_identity(planned).encode('utf-8')))
+
+        def flush():
+            nonlocal ready, source_bytes, fragments, identity_bytes
+            if not ready:
+                return
+            current_owner()
+            if checked_stop():
+                return
+            selected = ready
+            ready = []
+            source_bytes = fragments = identity_bytes = 0
+            for row in selected:
+                row['state'], row['message'] = 'running', ''
+            # All member IDs were already durable in the ordinary batch plan.
+            # No per-row completion is reported before the actual group commit.
+            save_current()
+            current_owner()
+            try:
+                outcomes = run_request_group(self.root, workspace,
+                    tuple(row['request_id'] for row in selected),
+                    atomic_group=policy, cancelled=checked_stop, timeout=timeout)
+                if (not isinstance(outcomes, (tuple, list)) or len(outcomes) != len(selected)
+                        or any(not isinstance(result, dict)
+                               or result.get('request_id') != row['request_id']
+                               for row, result in zip(selected, outcomes))):
+                    raise ValueError('Atomic import group returned different request identities.')
+                for row, result in zip(selected, outcomes):
+                    self._result(row, result)
+                    if result.get('state') == 'cancelled':
+                        halt()
+            except (ValueError, OSError, sqlite3.Error, RuntimeError) as exc:
+                for row in selected:
+                    self._result(row, {'state': 'failed', 'message': str(exc)[:4000]})
+            current_owner()
+            # One atomic batch acknowledgement describes the entire real
+            # committed group. A following observer may interrupt safely.
+            save_current()
+
+        for row in record['rows']:
+            if checked_stop():
+                break
+            if row['state'] in ('complete', 'duplicate', 'rejected', 'excluded'):
+                continue
+            current_owner()
+            with self.app.read(workspace) as db:
+                existing = db.execute('SELECT id FROM catalog_edition WHERE workspace=? AND asset=? '
+                    'ORDER BY (id=?) DESC LIMIT 1',
+                    (workspace, row['manifest']['sha256'], row['edition_id'])).fetchone()
+            if existing is not None and existing[0] != row['edition_id']:
+                row.update(state='duplicate', duplicate_of='existing:' + row['manifest']['sha256'],
+                           message='These source bytes are already in this library.')
+                save_current()
+                continue
+            try:
+                request = prepare_request(self.root, workspace, row['source'],
+                    self._metadata(row, record), config, request_id=row['request_id'],
+                    expected_manifest=row['manifest'], source_profile=profile)
+            except (ValueError, OSError, sqlite3.Error, RuntimeError) as exc:
+                self._result(row, {'state': 'failed', 'message': str(exc)[:4000]})
+                save_current()
+                continue
+            if (row['state'] in ('failed', 'quarantined') and not retry_failed
+                    and request.get('state') != 'complete'):
+                continue
+            if checked_stop():
+                break
+            identity_size = len(request_identity(request).encode('utf-8'))
+            try:
+                policy.check_usage(requests=len(ready) + 1,
+                    source_bytes=source_bytes + row['manifest']['size'],
+                    fragments=fragments + profile.maximum_fragments,
+                    identity_bytes=identity_bytes + identity_size)
+            except ValueError:
+                flush()
+                if checked_stop():
+                    break
+                policy.check_usage(requests=1, source_bytes=row['manifest']['size'],
+                    fragments=profile.maximum_fragments, identity_bytes=identity_size)
+            ready.append(row)
+            source_bytes += row['manifest']['size']
+            fragments += profile.maximum_fragments
+            identity_bytes += identity_size
+        if not checked_stop():
+            flush()
+        save_current()
+        return _copy(record)

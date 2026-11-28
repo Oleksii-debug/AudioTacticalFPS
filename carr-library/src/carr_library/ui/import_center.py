@@ -202,7 +202,7 @@ class ImportCenterActions:
         self.report(title + '…')
 
         def finish(value=None, error=None):
-            if self._job_token is not token or not self._native_alive():
+            if self._job_token is not token or not self.busy or not self._native_alive():
                 return
             self.busy = False
             self.cancel.Disable()
@@ -231,6 +231,34 @@ class ImportCenterActions:
         except Exception as exc:
             finish(error=exc)
 
+    def _atomic_choice(self, batch=None):
+        """Freeze an explicit choice without changing any saved batch profile."""
+        selected = self.atomic_txt.GetValue()
+        if type(selected) is not bool:
+            raise ValueError('Choose whether to use atomic original-TXT groups.')
+        if not selected:
+            return None
+        from pathlib import Path
+        from ..ingest.group_policy import AtomicImportGroup
+        from ..ingest.source_profiles import OriginalTextProfile, profile_from_value
+        policy = AtomicImportGroup()
+        if batch is not None:
+            profile = (profile_from_value(batch['source_profile'])
+                       if batch.get('version') == 3 else None)
+            if type(profile) is not OriginalTextProfile:
+                raise ValueError('Atomic groups require a saved original-TXT plan. '
+                                 'Choose Add files or Add folder with this option checked, '
+                                 'or uncheck it to use the existing plan normally.')
+            for row in batch['rows']:
+                if row['state'] in ('complete', 'duplicate', 'rejected', 'excluded'):
+                    continue
+                if (row['manifest']['mime'] != 'text/plain'
+                        or Path(row['source']).suffix.casefold() != '.txt'):
+                    raise ValueError('Every included atomic source must be planned TXT.')
+                policy.check_usage(requests=1, source_bytes=row['manifest']['size'],
+                                   fragments=profile.maximum_fragments)
+        return policy
+
     def plan(self, paths, *, paged=False):
         from dataclasses import replace
         from ..extract.page_ocr import Config
@@ -243,6 +271,20 @@ class ImportCenterActions:
         # new plans only; durable existing plans keep their original settings.
         config = replace(self.ocr_config)
         recursive = self.recursive.GetValue()
+        atomic_group = self._atomic_choice()
+        profile_options = {}
+        if atomic_group is not None:
+            from ..ingest.source_profiles import OriginalTextProfile
+            profile_options['source_profile'] = OriginalTextProfile(
+                maximum_bytes=64 * 1024**2, maximum_segment_bytes=8 * 1024**2,
+                maximum_segments=256)
+            paths, paged = tuple(paths), True
+        library, workspace, root = self.library, self.workspace, self.library.root
+        def stopped():
+            return (self.closed or getattr(self.frame, '_closing', False)
+                    or self.frame.library is not library or self.library is not library
+                    or self.workspace != workspace or library.root != root
+                    or self.frame.cancel_event.is_set())
 
         def done(batch):
             self.refresh(selected=batch['batch_id'])
@@ -257,11 +299,15 @@ class ImportCenterActions:
                 raise ValueError('Choose between 1 and 5000 supported files per scan page.')
             if type(timeout) is not int or not 1 <= timeout <= 3600:
                 raise ValueError('Choose between 1 and 3600 seconds per scan page.')
-            self._job('Checking the first folder scan page',
-                lambda: self.library.plan_import_batch_page(self.workspace, paths,
+            def page_operation():
+                if atomic_group is not None and stopped():
+                    raise InterruptedError('Atomic TXT planning cancelled before admission.')
+                return library.plan_import_batch_page(workspace, paths,
                     collections=collections, recursive=recursive, config=config,
                     file_budget=file_budget, timeout=timeout,
-                    cancelled=self.frame.cancel_event.is_set), done, planning=True)
+                    cancelled=stopped if atomic_group is not None else self.frame.cancel_event.is_set,
+                    **profile_options)
+            self._job('Checking the first folder scan page', page_operation, done, planning=True)
         else:
             self._job('Checking files and duplicates', lambda: self.library.plan_import_batch(
                 self.workspace, paths, collections=collections, recursive=recursive, config=config,
@@ -473,7 +519,16 @@ class ImportCenterActions:
             if self.batch is None:
                 raise ValueError('Select a saved import batch first.')
             batch_id = self.batch['batch_id']
+            atomic_group = self._atomic_choice(self.batch)
+            options = {} if atomic_group is None else {'atomic_group': atomic_group}
+            library, workspace, root = self.library, self.workspace, self.library.root
             token = object()
+
+            def stopped():
+                return (self.closed or getattr(self.frame, '_closing', False)
+                        or self.frame.library is not library or self.library is not library
+                        or self.workspace != workspace or library.root != root
+                        or self.frame.cancel_event.is_set())
 
             def progress(batch):
                 from ..progress import batch_progress, current_progress
@@ -482,7 +537,10 @@ class ImportCenterActions:
                     batch_progress(reporter, batch)
                 import wx
                 def apply():
-                    if (self._native_alive() and self.busy and self.frame.library is self.library
+                    if (self._native_alive() and self.busy
+                            and not getattr(self.frame, '_closing', False)
+                            and self.frame.library is library and self.library is library
+                            and self.workspace == workspace and library.root == root
                             and getattr(self, '_job_token', None) is token
                             and batch.get('batch_id') == batch_id):
                         self._display(batch)
@@ -496,9 +554,14 @@ class ImportCenterActions:
                             (' Continue with Start queued files when ready.'
                              if (self.batch or batch).get('counts', {}).get('queued') else ''))
 
-            self._job('Importing saved batch', lambda: self.library.run_import_batch(
-                self.workspace, batch_id, cancelled=self.frame.cancel_event.is_set,
-                retry_failed=retry, progress=progress), done, token=token)
+            def operation():
+                if atomic_group is not None and stopped():
+                    raise InterruptedError('Atomic TXT import cancelled before admission.')
+                return library.run_import_batch(workspace, batch_id,
+                    cancelled=stopped if atomic_group is not None else self.frame.cancel_event.is_set,
+                    retry_failed=retry, progress=progress, **options)
+            self._job('Importing atomic TXT groups' if atomic_group is not None else 'Importing saved batch',
+                      operation, done, token=token)
         except Exception as exc:
             self.report(str(exc))
 
@@ -622,6 +685,18 @@ def show_import_center(frame, workspace):
             self.recursive.SetValue(True)
             self.mutable.append(self.recursive)
             layout.Add(self.recursive, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            self.atomic_txt = wx.CheckBox(self.body, label='Atomic groups for original TXT sources')
+            self.atomic_txt.SetName('Atomic groups for original TXT sources')
+            self.atomic_txt.SetValue(False)
+            self.mutable.append(self.atomic_txt)
+            layout.Add(self.atomic_txt, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            group_help = wx.StaticText(self.body, label=
+                'Optional: each bounded group commits together, with at most 64 MiB of original bytes. '
+                'New plans use original TXT form-feed segments: at most 256 per source and 8 MiB per segment. '
+                'The scan page limits below still apply. Failure retains checkpoints for resume. '
+                'Existing saved profiles stay unchanged; uncheck this option for ordinary imports.')
+            group_help.Wrap(750)
+            layout.Add(group_help, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             add = wx.BoxSizer(wx.HORIZONTAL)
             for label, handler in [('&Add files...', self.add_files), ('Add &folder...', self.add_folder),
                                    ('Refresh saved &queues', self.refresh)]:

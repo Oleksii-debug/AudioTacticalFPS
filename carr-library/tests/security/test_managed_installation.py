@@ -299,7 +299,7 @@ def test_recovery_reopens_missing_app_gap_and_restores_original_wrapper(managed,
     d = managed
     d.adapter.failure = 'after-old-move'
     rollback = d.tx._rollback
-    monkeypatch.setattr(d.tx, '_rollback', lambda *args: (_ for _ in ()).throw(RuntimeError('synthetic stopped recovery')))
+    monkeypatch.setattr(d.tx, '_rollback', lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError('synthetic stopped recovery')))
     with pytest.raises(RuntimeError, match='stopped recovery'):
         d.tx.apply(d.package)
     assert not (d.root / 'app').exists()

@@ -33,7 +33,12 @@ def wrapper_case(configured, tmp_path, monkeypatch, capsys):
     spec.loader.exec_module(wrapper)
     # Only admission platform/context are replaced; do not modify global os/sys.
     wrapper.os = SimpleNamespace(**{**vars(os), 'name': 'nt'})
-    wrapper.sys = SimpleNamespace(**{**vars(sys), 'flags': SimpleNamespace(isolated=1)})
+    class AdmissionSys:
+        flags = SimpleNamespace(isolated=1)
+        def __getattr__(self, name):
+            # pytest changes capture streams between fixture setup and the call.
+            return getattr(sys, name)
+    wrapper.sys = AdmissionSys()
     package = Path(carr_library.__file__).resolve().parent
     paths = {key: Path(value).absolute() for key, value in maintenance.HELPERS.items()}
     checks = []

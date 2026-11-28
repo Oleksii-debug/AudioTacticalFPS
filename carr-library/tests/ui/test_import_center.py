@@ -85,6 +85,7 @@ def center(monkeypatch, tmp_path):
     view.collection, view.languages = Control(selection=1), Control(selection=3)
     view.ocr_config = Config(languages='eng+ukr+slk')
     view.recursive = Control(value=True)
+    view.atomic_txt = Control(value=False)
     view.batches, view.rows = Control(), Control(selection=0)
     view.details, view.status, view.cancel = Control(), Control(), Control()
     view.cancel.Disable()
