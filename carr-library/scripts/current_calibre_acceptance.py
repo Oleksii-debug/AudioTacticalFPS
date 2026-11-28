@@ -68,7 +68,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.office": {
         "relative": "carr_library/conversion/office.py",
-        "git_blob": "d0cf1cfa42b9bbb7a6ad2132e09713f5c9899453"
+        "git_blob": "789b362329970564229bc9dc669c57059953c28a"
     },
     "carr_library.conversion.worker": {
         "relative": "carr_library/conversion/worker.py",
@@ -140,7 +140,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.calibre": {
         "relative": "carr_library/conversion/calibre.py",
-        "git_blob": "e3fa25f98940ce6c775ad069193c21f0331b0b82"
+        "git_blob": "7c3d56910b1b192a84841fbad9f62e59868df73d"
     },
     "carr_library.audio.model_manifest": {
         "relative": "carr_library/audio/model_manifest.py",
@@ -537,9 +537,17 @@ def qualify(args, report):
                     result = native(executable, ['--version'], stage, broker,
                                     selection=selection, seconds=30)
                     observer.settle()
+                    report.setdefault('version_observations', {})[name] = {
+                        'stdout_bytes': len(result.stdout), 'stderr_bytes': len(result.stderr),
+                        'stdout_sha256': sha256(result.stdout).hexdigest(),
+                        'stderr_sha256': sha256(result.stderr).hexdigest(),
+                        'stdout_prefix_hex': result.stdout[:1024].hex(),
+                        'stderr_prefix_hex': result.stderr[:1024].hex(),
+                    }
                     value = (result.stdout + result.stderr).decode('utf-8', 'strict').strip()
-                    pattern = (r'ebook-convert(?:\.exe)? \(calibre 9\.19(?:\.0)?\)' if name == 'calibre'
-                               else r'pandoc 3\.14(?:\r?\n[\s\S]*)?')
+                    pattern = ((r'ebook-convert(?:\.exe)? \(calibre 9\.19(?:\.0)?\)'
+                                r'(?:\r?\nCreated by: Kovid Goyal <kovid@kovidgoyal\.net>)?')
+                               if name == 'calibre' else r'pandoc 3\.14(?:\r?\n[\s\S]*)?')
                     require(len(value) <= 16384 and re.fullmatch(pattern, value),
                             'Actual selected runtime version differs: ' + name)
                     report['versions'][name] = value

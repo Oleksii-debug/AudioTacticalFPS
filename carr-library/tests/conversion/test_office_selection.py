@@ -782,3 +782,155 @@ def test_actual_child_exit_keeps_missing_directory_refusal_in_the_final_audit(
             if child.poll() is None:
                 child.kill()
             child.wait()
+
+
+@pytest.mark.parametrize('boundary,levels', [
+    ('directory', 1), ('directory', 2), ('file-parent', 1), ('file-parent', 2),
+])
+def test_live_stage_handles_real_nested_ancestor_removal_after_its_first_stat(
+        tmp_path, monkeypatch, boundary, levels):
+    from carr_library.audio import jobs
+    stage = tmp_path / 'owned-stage'
+    stage.mkdir()
+    fixed = stage / 'retained'
+    fixed.write_bytes(b'Original retained bytes.')
+    root_identity = (stage.stat().st_dev, stage.stat().st_ino)
+    ancestors = [stage / 'first']
+    if levels == 2:
+        ancestors.append(ancestors[-1] / 'second')
+    selected = ancestors[-1] / 'transient'
+    selected.mkdir(parents=True)
+    real_checked = office.checked_directory
+    removed, actual_errors, safe = [], {}, []
+    def checked(path, **options):
+        target = Path(path).absolute()
+        if target in [selected, *reversed(ancestors)] and target not in removed:
+            assert target.is_dir() and list(target.iterdir()) == []
+            target.rmdir()
+            removed.append(target)
+        try:
+            result = real_checked(path, **options)
+        except ValueError as error:
+            if target in [selected, *ancestors]:
+                assert type(error) is ValueError
+                assert error.args == ('The project directory does not exist.',)
+                actual_errors.setdefault(target, []).append(error)
+            raise
+        if target == stage:
+            safe.append(result)
+        return result
+    monkeypatch.setattr(office, 'checked_directory', checked)
+    monkeypatch.setattr(jobs, 'checked_directory', checked)
+    with pytest.raises(FileNotFoundError) as caught:
+        if boundary == 'directory':
+            office._stage_directory(selected, live=True)
+        else:
+            office._stage_file(selected / 'payload', live=True)
+    assert Path(caught.value.filename) == selected
+    assert caught.value.__cause__ is actual_errors[selected][-1]
+    assert removed == [selected, *reversed(ancestors)]
+    assert all(actual_errors[path] for path in [selected, *ancestors])
+    assert safe == [stage] and not selected.exists()
+    assert fixed.read_bytes() == b'Original retained bytes.'
+    assert (stage.stat().st_dev, stage.stat().st_ino) == root_identity
+    office._stage_usage(stage, 1024, time.monotonic() + 10)
+
+
+@pytest.mark.parametrize('kind', ['unrelated', 'subclass', 'permission', 'present', 'fresh-metadata'])
+def test_live_nested_ancestor_normalization_keeps_exact_other_refusal_objects(
+        tmp_path, monkeypatch, kind):
+    stage = tmp_path / 'owned-stage'
+    parent = stage / 'transient-parent'
+    parent.mkdir(parents=True)
+    fixed = stage / 'retained'
+    fixed.write_bytes(b'Retained original.')
+    selected = parent / 'missing'
+    real_checked, real_lstat = office.checked_directory, Path.lstat
+    class SpecificRefusal(ValueError):
+        pass
+    error = (SpecificRefusal('The project directory does not exist.') if kind == 'subclass'
+             else PermissionError('Ancestor metadata denied.') if kind in ('permission', 'fresh-metadata')
+             else ValueError('Other ancestor refusal.') if kind == 'unrelated'
+             else ValueError('The project directory does not exist.'))
+    seen, actual_missing, metadata = [], [], []
+    def checked(path, **options):
+        target = Path(path).absolute()
+        if target == parent:
+            seen.append(target)
+            if kind == 'present':
+                assert parent.is_dir()
+                raise error
+            parent.rmdir()
+            if kind != 'fresh-metadata':
+                raise error
+            try:
+                return real_checked(path, **options)
+            except ValueError as missing:
+                actual_missing.append(missing)
+                raise
+        return real_checked(path, **options)
+    def inspect(path, *args, **options):
+        if path == parent and actual_missing:
+            with pytest.raises(FileNotFoundError):
+                real_lstat(path, *args, **options)
+            metadata.append(path)
+            raise error
+        return real_lstat(path, *args, **options)
+    monkeypatch.setattr(office, 'checked_directory', checked)
+    monkeypatch.setattr(Path, 'lstat', inspect)
+    with pytest.raises(type(error)) as caught:
+        office._stage_directory(selected, live=True)
+    assert caught.value is error and seen == [parent]
+    assert metadata == ([parent] if kind == 'fresh-metadata' else [])
+    assert fixed.read_bytes() == b'Retained original.'
+    assert parent.is_dir() is (kind == 'present')
+    assert not selected.exists()
+
+
+@pytest.mark.parametrize('kind', ['directory', 'file', 'link'])
+def test_reappeared_nested_ancestor_cannot_reuse_its_confirmed_absence(
+        tmp_path, monkeypatch, kind):
+    stage = tmp_path / 'owned-stage'
+    parent = stage / 'transient-parent'
+    parent.mkdir(parents=True)
+    outside = tmp_path / 'outside'
+    outside.mkdir()
+    protected = outside / 'retained'
+    protected.write_bytes(b'Outside original.')
+    selected = parent / 'missing'
+    real_checked = office.checked_directory
+    removed, reappeared, actual_errors = [], [], []
+    def checked(path, **options):
+        target = Path(path).absolute()
+        if target == parent and not removed:
+            parent.rmdir()
+            removed.append(parent)
+            try:
+                return real_checked(path, **options)
+            except ValueError as error:
+                actual_errors.append(error)
+                raise
+        result = real_checked(path, **options)
+        if target == stage and removed and not reappeared:
+            if kind == 'directory':
+                parent.mkdir()
+            elif kind == 'file':
+                parent.write_bytes(b'Replacement file.')
+            elif os.name == 'nt':
+                import subprocess
+                executable = Path(os.environ['SYSTEMROOT']) / 'System32/cmd.exe'
+                subprocess.run([str(executable), '/d', '/c', 'mklink', '/J',
+                                str(parent), str(outside)], check=True,
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10)
+            else:
+                parent.symlink_to(outside, target_is_directory=True)
+            reappeared.append(parent)
+        return result
+    monkeypatch.setattr(office, 'checked_directory', checked)
+    with pytest.raises(ValueError) as caught:
+        office._stage_directory(selected, live=True)
+    assert caught.value is actual_errors[0]
+    assert removed == reappeared == [parent]
+    assert protected.read_bytes() == b'Outside original.'
+    assert not (outside / 'missing').exists()
+    assert parent.is_file() if kind == 'file' else parent.is_dir()

@@ -232,12 +232,30 @@ def _stage_directory(path, *, live=False):
             # A missing child is harmless only below a currently safe ancestor.
             # Do not turn permissions, links, files or a reappeared name into
             # absence, and do not modify the strict pre/post native audits.
+            vanished = []
             for ancestor in selected.parents:
                 try:
                     ancestor.lstat()
                 except FileNotFoundError:
                     continue
-                checked_directory(ancestor)
+                try:
+                    checked_directory(ancestor)
+                except ValueError as ancestor_error:
+                    if (type(ancestor_error) is not ValueError
+                            or ancestor_error.args != ('The project directory does not exist.',)):
+                        raise
+                    try:
+                        ancestor.lstat()
+                    except FileNotFoundError:
+                        vanished.append((ancestor, ancestor_error))
+                        continue
+                    raise
+                for removed, refusal in vanished:
+                    try:
+                        removed.lstat()
+                    except FileNotFoundError:
+                        continue
+                    raise refusal
                 try:
                     selected.lstat()
                 except FileNotFoundError:

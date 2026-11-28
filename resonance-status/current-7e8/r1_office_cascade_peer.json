@@ -1,0 +1,82 @@
+{
+  "schema": "carr-current-office-dependent-gate-peer/1",
+  "verdict": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "locate_project",
+  "component": "ecfb920f7158a333d6a7e6b208d2fed6af31cc73",
+  "scope": "Four dependent helper/workflow files only; actual Office product and fixture behavior retain root peer10033ec0a9e8dbe6176510ff6c9d720d040c5cd6.",
+  "files": [
+    {
+      "path": "carr-library/scripts/current_office_acceptance.py",
+      "preimage": "3bf8b63c395972d5d0e1f448fd596b3f4ee4a1ce",
+      "git_blob": "c4a5ea12932521e3b07a8ecc2a4076217dd7a2a9",
+      "operations": 1,
+      "full_forward_inverse": true,
+      "pin_map_sizes": [
+        28
+      ],
+      "bad_pins": 0
+    },
+    {
+      "path": ".github/workflows/carr-canonical-regressions.yml",
+      "preimage": "1ad11424da9c590c01fe90cfaf21daf2e4bb63ce",
+      "git_blob": "2b1ea86ac278980270ceca867f1ab819568f0a65",
+      "operations": 10,
+      "full_forward_inverse": true,
+      "pin_map_sizes": [
+        13,
+        13
+      ],
+      "bad_pins": 0
+    },
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "preimage": "1fd1c8b8e935f14acbfe7c9a6e12cef92308219b",
+      "git_blob": "938dedd0e9b84c9128dbcd0dab37d13dd4b2391d",
+      "operations": 1,
+      "full_forward_inverse": true,
+      "pin_map_sizes": [
+        30
+      ],
+      "bad_pins": 0
+    },
+    {
+      "path": ".github/workflows/carr-canonical-selected-conversion.yml",
+      "preimage": "1821db1507f61d0a1feb67fff2f6c417cd78a682",
+      "git_blob": "eaf68c9ae34c03f51c9b0728246d84752014cfd6",
+      "operations": 2,
+      "full_forward_inverse": true,
+      "pin_map_sizes": [
+        39
+      ],
+      "bad_pins": 0
+    }
+  ],
+  "inventory": {
+    "office": {
+      "tests/conversion/test_office_selection.py": 68,
+      "tests/search/test_literal_unicode_memory.py": 30,
+      "tests/extract/test_odf_empty_page_variants.py": 69,
+      "tests/audio/test_capture_ownership.py": 54
+    },
+    "total": 221,
+    "functions": 72,
+    "target_functions": 25,
+    "selected": {
+      "wholes": 3,
+      "cases": 104,
+      "ordinary_functions": 34,
+      "including_native_function_names": 39
+    }
+  },
+  "findings": [
+    "Independent exact full-file forward/inverse reconstruction for all four files (1/10/1/2 operations).",
+    "Both Office names maps match all25 actual current target test definitions, append only the three reviewed functions and preserve all other names. Four whole case assertions sum68+30+69+54=221; actual map names total72.",
+    "Both13-pin Office maps, selected39-pin map and Office28/Calibre30 helper module origins match immutable Q plus exact accepted Calibre and Office overlays.",
+    "All native commands, source/installed proof bodies, actual5/8 formats,20/24 checks,9/14 owners,28/30 origins, ordinary/native deadlines, firewall and retention bytes remain unchanged by the exact inverses.",
+    "The already accepted Calibre bounded version diagnostic and exact-author parser remain byte-identical."
+  ],
+  "limits": [
+    "Static source/inventory review only; no parser, test, native runtime or reference mutation.",
+    "This peer does not transfer earlier Q/P outcomes to the successor."
+  ]
+}

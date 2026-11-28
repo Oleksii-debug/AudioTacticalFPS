@@ -370,3 +370,68 @@ def test_prc_palmdoc_family_is_admitted_without_enabling_arbitrary_pdb():
         calibre._input_header(b'\0' * 60 + b'foreign!' + b'\0' * 10, '.prc')
     with pytest.raises(ConversionError):
         calibre._input_header(b'\0' * 60 + b'TEXtREAd' + b'\0' * 10, '.azw3')
+
+
+@pytest.mark.parametrize('entrypoint,newline', [
+    ('ebook-convert', '\n'), ('ebook-convert.exe', '\n'),
+    ('ebook-convert', '\r\n'), ('ebook-convert.exe', '\r\n'),
+])
+def test_exact_upstream_version_attribution_preserves_single_line_provenance(
+        tmp_path, monkeypatch, entrypoint, newline):
+    path = installed(tmp_path)
+    selection = calibre.CalibreSelection.capture(path).snapshot()
+    source = tmp_path / 'source.tcr'
+    original = header('.tcr')
+    source.write_bytes(original)
+    first = entrypoint + ' (calibre 9.19.0)'
+    version = (first + newline + 'Created by: Kovid Goyal <kovid@kovidgoyal.net>' +
+               newline).encode('ascii')
+    calls = []
+    def run(args, stage, deadline, **options):
+        calls.append(tuple(map(str, args)))
+        if args[1] == '--version':
+            return version, False
+        Path(args[2]).write_text('Selected public reading fixture.', encoding='utf-8')
+        return b'', False
+    monkeypatch.setattr(calibre, '_run', run)
+    result = calibre.calibre_records(source, original, '.tcr', ConversionBudget(),
+                                    time.monotonic() + 10, selection)
+    assert len(calls) == 2 and calls[0] == (str(path), '--version')
+    assert calls[1][1] == str(source)
+    assert result[2][0]['logical_locator']['converter'] == first
+    assert result[2][0]['raw_text'] == 'Selected public reading fixture.'
+    assert source.read_bytes() == original
+    assert calibre.CalibreSelection.capture(path).snapshot() == selection
+
+
+@pytest.mark.parametrize('version', [
+    b'ebook-convert (calibre 9.19.0)\nCreated by: Unverified publisher\n',
+    b'ebook-convert (calibre 9.19.0)\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\nextra\n',
+    b'extra\nebook-convert (calibre 9.19.0)\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\n',
+    b'ebook-convert.exeX (calibre 9.19.0)\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\n',
+    b'ebook-convert (calibre 9.19.0000)\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\n',
+    b'ebook-convert (calibre 9.19.0)\n\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\n',
+    b'ebook-convert (calibre 9.19.0)\nCreated by: Kovid Goyal <kovid@kovidgoyal.net>\0\n',
+    b'Created by: Kovid Goyal <kovid@kovidgoyal.net>\nebook-convert (calibre 9.19.0)\n',
+])
+def test_unrecognized_version_output_is_refused_before_actual_conversion(
+        tmp_path, monkeypatch, version):
+    path = installed(tmp_path)
+    selection = calibre.CalibreSelection.capture(path).snapshot()
+    source = tmp_path / 'source.tcr'
+    original = header('.tcr')
+    source.write_bytes(original)
+    calls = []
+    def run(args, stage, deadline, **options):
+        calls.append(tuple(map(str, args)))
+        assert args[1:] == ['--version']
+        return version, False
+    monkeypatch.setattr(calibre, '_run', run)
+    with pytest.raises(ConversionUnavailable,
+                       match='selected executable did not identify a compatible bounded Calibre CLI'):
+        calibre.calibre_records(source, original, '.tcr', ConversionBudget(),
+                                time.monotonic() + 10, selection)
+    assert calls == [(str(path), '--version')]
+    assert not (source.parent / 'calibre-reading.txt').exists()
+    assert source.read_bytes() == original
+    assert calibre.CalibreSelection.capture(path).snapshot() == selection

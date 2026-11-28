@@ -1,0 +1,518 @@
+{
+  "schema": "carr-current-trusted-profile-compatibility-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base": {
+    "head": "ded6492869b16bc0c64a5bdd581384de09f3a6b3",
+    "tree": "94d242c80561983f5f59a37713788ef15cbe69c9"
+  },
+  "problem": {
+    "actual_P_run": 46151018180,
+    "actual_P_job": 140997459810,
+    "observed": "The existing installed update_runtime._source correctly refuses a generic A bundle without bundled_trusted_client and its reviewed declaration.",
+    "second_source_finding": "The existing native_checks closed flag inventory also rejects the missing additive trusted-profile flag. Older A cannot be changed in-place during acceptance."
+  },
+  "files": [
+    {
+      "path": "carr-library/packaging/add_trusted_client.py",
+      "preimage": null,
+      "sha": "ce17bcacd59601fd9a71ef4dcb05971254672aba",
+      "reuse": {
+        "current_pattern": "carr-library/packaging/add_native_runtime.py",
+        "sha": "f294be258b79774ab7ebcc1dc8fdad3c39194cea",
+        "scope": "Current verified-copy/create-new/reseal pattern; new closed reviewed trusted dependency admission."
+      },
+      "utf8": {
+        "bytes": 10991,
+        "sha256": "e3f910b685d698cf7b0aed18e4d21e16ec1791d9a9d620f97aa9204bdcde4d8b"
+      }
+    },
+    {
+      "path": "carr-library/tests/packaging/test_trusted_profile.py",
+      "preimage": null,
+      "sha": "81e2ec4edb1de7c2784d41b1133420b9291c6d23",
+      "reviewed_seed": "46cb1fa22d69763af0ff961118bef4bc7158d4f8",
+      "operations": [
+        {
+          "before": "    manifest = {\"schema\": 1, \"source_commit\": commit, \"source_tree\": tree,\n                \"bundled_python\": True, \"bundled_launcher\": True, \"files\": {}}",
+          "after": "    manifest = {\"schema\": 1, \"target\": \"Windows x64 / CPython 3.11\",\n                \"source_commit\": commit, \"source_tree\": tree,\n                \"bundled_python\": True, \"bundled_launcher\": True,\n                \"bundled_model\": False, \"bundled_ocr\": False, \"files\": {}}",
+          "count": 1
+        },
+        {
+          "before": "    profile.profile_inputs()[2][\"verify\"](prepared.output)\n",
+          "after": "    profile.profile_inputs()[2][\"verify\"](prepared.output)\n    from carr_library import native_checks\n    assert native_checks._manifest(prepared.output) == after\n",
+          "count": 1
+        }
+      ],
+      "full_inverse": true,
+      "cases": 26,
+      "names": [
+        "test_reseal_preserves_every_source_byte_and_reaches_real_installer",
+        "test_existing_and_overlapping_destinations_preserve_the_input",
+        "test_a_preexisting_trusted_declaration_is_never_overwritten",
+        "test_changed_review_inputs_cannot_announce_a_capability",
+        "test_wheel_union_cannot_omit_or_add_or_replace_a_dependency",
+        "test_application_source_authority_is_preserved_and_required",
+        "test_sbom_requires_the_exact_complete_dependency_closure",
+        "test_reviewed_notice_hash_is_verified_inside_the_actual_zip",
+        "test_copy_time_payload_change_publishes_no_completed_bundle",
+        "test_source_manifest_change_during_copy_cannot_be_resealed",
+        "test_hardlinked_profile_input_is_not_admitted",
+        "test_actual_update_source_refuses_generic_and_accepts_the_checked_profile"
+      ],
+      "utf8": {
+        "bytes": 15183,
+        "sha256": "95c0a628924e30d5dc0552a4cd6925b9c2d36251f8d2ab7114c106eea3666e90"
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/native_checks.py",
+      "preimage": "676c9bb01f2db33b6a01f7a56ab92d186e3390c6",
+      "sha": "625592586297b8b8d10dba1d4c5db0730b26b06e",
+      "operations": [
+        {
+          "before": "NATIVE_MODULES = (\n",
+          "after": "TRUSTED_MODULES = (\n    ('cryptography Ed25519', 'cryptography.hazmat.primitives.asymmetric.ed25519'),\n    ('CFFI native extension', '_cffi_backend'),\n    ('C parser dependency', 'pycparser'),\n    ('TUF metadata', 'tuf.api.metadata'),\n    ('secure system signing', 'securesystemslib.signer'),\n    ('HTTPS transport dependency', 'urllib3'),\n)\nNATIVE_MODULES = (\n",
+          "count": 1
+        },
+        {
+          "before": "                                         'bundled_audio_runtime'}",
+          "after": "                                         'bundled_audio_runtime', 'bundled_trusted_client'}",
+          "count": 1
+        },
+        {
+          "before": "    for name in ('bundled_native_runtime', 'bundled_launcher', 'bundled_audio_runtime'):",
+          "after": "    for name in ('bundled_native_runtime', 'bundled_launcher', 'bundled_audio_runtime',\n                 'bundled_trusted_client'):",
+          "count": 1
+        },
+        {
+          "before": "    return value\n\n\ndef check_native_dependencies",
+          "after": "    trusted = value.get('bundled_trusted_client', False)\n    declaration = 'trusted-client-dependencies.json'\n    if trusted:\n        if (not value['bundled_python'] or value.get('bundled_launcher') is not True\n                or declaration not in value['files']):\n            raise ValueError('The trusted profile requires its declared dependencies, Python and launcher.')\n    elif declaration in value['files'] or os.path.lexists(root / declaration):\n        raise ValueError('Unannounced trusted-client dependency declaration.')\n    return value\n\n\ndef check_native_dependencies",
+          "count": 1
+        },
+        {
+          "before": "              'semantic': {'status': 'NOT_INCLUDED'}, 'ocr': {'status': 'NOT_INCLUDED'}}",
+          "after": "              'semantic': {'status': 'NOT_INCLUDED'}, 'ocr': {'status': 'NOT_INCLUDED'},\n              'trusted_client': {'status': 'NOT_INCLUDED'}}",
+          "count": 1
+        },
+        {
+          "before": "        component = 'bundled native runtime'\n",
+          "after": "        if manifest.get('bundled_trusted_client', False):\n            report['trusted_client']['status'] = 'NOT_RUN'\n        component = 'bundled native runtime'\n",
+          "count": 1
+        },
+        {
+          "before": "        if manifest['bundled_model']:\n",
+          "after": "        if manifest.get('bundled_trusted_client', False):\n            report['trusted_client']['status'] = 'FAIL'\n            for component, module in TRUSTED_MODULES:\n                import_module(module)\n                report['checks'].append(component)\n            report['trusted_client'] = {'status': 'PASS', 'production_authority': 'NOT_ASSESSED',\n                                        'signature_protocol': 'SEPARATE_REQUIRED_ACCEPTANCE'}\n        if manifest['bundled_model']:\n",
+          "count": 1
+        }
+      ],
+      "full_inverse": true,
+      "utf8": {
+        "bytes": 9057,
+        "sha256": "bf3fc8b584729714cbde60c880378d02d9af31408bbc05b698a661f897c5e54d"
+      }
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_checks.py",
+      "preimage": "28a3d608ba0ebb02c5d959c65f63ed6370af2221",
+      "sha": "7f34ff51f41599b1dec55b5930e11b938cab1e55",
+      "appended": "\n\ndef trusted_bundle(tmp_path):\n    from hashlib import sha256\n    manifest = bundle(tmp_path)\n    manifest['bundled_launcher'] = True\n    manifest['bundled_trusted_client'] = True\n    raw = b'Explicit synthetic reviewed-profile declaration; no native acceptance.\\n'\n    (tmp_path / 'trusted-client-dependencies.json').write_bytes(raw)\n    manifest['files']['trusted-client-dependencies.json'] = sha256(raw).hexdigest()\n    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')\n    return manifest\n\n\n@pytest.mark.parametrize('explicit', [False, True])\ndef test_unselected_trusted_profile_keeps_existing_core_imports(tmp_path, monkeypatch, explicit):\n    manifest = bundle(tmp_path)\n    if explicit:\n        manifest['bundled_trusted_client'] = False\n        (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')\n    events = []\n    controlled_imports(monkeypatch, events)\n    report = native_checks.check_native_dependencies(tmp_path)\n    assert report['status'] == 'PASS' and report['trusted_client']['status'] == 'NOT_INCLUDED'\n    assert not set(name for _, name in native_checks.TRUSTED_MODULES).intersection(events)\n\n\n@pytest.mark.parametrize('value', [None, 0, 1, 'true', {}])\ndef test_trusted_flag_requires_a_boolean_before_any_loading(tmp_path, monkeypatch, value):\n    manifest = bundle(tmp_path)\n    manifest['bundled_trusted_client'] = value\n    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')\n    events = []\n    controlled_imports(monkeypatch, events)\n    report = native_checks.check_native_dependencies(tmp_path)\n    assert report['status'] == 'FAIL' and report['failed_component'] == 'installation manifest'\n    assert not events\n\n\n@pytest.mark.parametrize('change', ['missing-declaration', 'unlisted-declaration',\n                                    'unannounced-declaration', 'without-python', 'without-launcher'])\ndef test_trusted_declaration_requires_its_actual_selected_bundle_shape(\n        tmp_path, monkeypatch, change):\n    manifest = trusted_bundle(tmp_path)\n    if change in ('missing-declaration', 'unlisted-declaration'):\n        del manifest['files']['trusted-client-dependencies.json']\n        if change == 'missing-declaration':\n            (tmp_path / 'trusted-client-dependencies.json').unlink()\n    elif change == 'unannounced-declaration':\n        manifest['bundled_trusted_client'] = False\n    elif change == 'without-python':\n        manifest['bundled_python'] = False\n    else:\n        manifest['bundled_launcher'] = False\n    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')\n    events = []\n    controlled_imports(monkeypatch, events)\n    report = native_checks.check_native_dependencies(tmp_path)\n    assert report['status'] == 'FAIL' and report['failed_component'] == 'installation manifest'\n    assert not events\n\n\ndef test_selected_trusted_profile_loads_all_reviewed_imports_without_claiming_authority(\n        tmp_path, monkeypatch):\n    manifest = trusted_bundle(tmp_path)\n    raw = (tmp_path / 'bundle-manifest.json').read_bytes()\n    events = []\n    controlled_imports(monkeypatch, events)\n    original = native_checks.import_module\n    names = [name for _, name in native_checks.TRUSTED_MODULES]\n    def load(name):\n        if name in names:\n            events.append(name)\n            return SimpleNamespace()\n        return original(name)\n    monkeypatch.setattr(native_checks, 'import_module', load)\n    report = native_checks.check_native_dependencies(tmp_path)\n    assert native_checks._manifest(tmp_path) == manifest\n    assert report['status'] == report['trusted_client']['status'] == 'PASS'\n    assert report['trusted_client']['production_authority'] == 'NOT_ASSESSED'\n    assert report['trusted_client']['signature_protocol'] == 'SEPARATE_REQUIRED_ACCEPTANCE'\n    assert [name for name in events if name in names] == names\n    assert report['checks'][-6:] == [label for label, _ in native_checks.TRUSTED_MODULES]\n    assert (tmp_path / 'bundle-manifest.json').read_bytes() == raw\n\n\n@pytest.mark.parametrize('failure', [name for _, name in native_checks.TRUSTED_MODULES])\ndef test_each_missing_trusted_import_fails_and_closes_the_real_loader_lifetime(\n        tmp_path, monkeypatch, failure):\n    trusted_bundle(tmp_path)\n    events = []\n    handle = SimpleNamespace(close=lambda: events.append('close_native_handle'))\n    controlled_imports(monkeypatch, events, native_handle=handle)\n    original = native_checks.import_module\n    names = [name for _, name in native_checks.TRUSTED_MODULES]\n    def load(name):\n        if name in names:\n            events.append(name)\n            if name == failure:\n                raise ImportError('The selected trusted runtime import is unavailable.')\n            return SimpleNamespace()\n        return original(name)\n    monkeypatch.setattr(native_checks, 'import_module', load)\n    report = native_checks.check_native_dependencies(tmp_path)\n    assert report['status'] == report['trusted_client']['status'] == 'FAIL'\n    assert report['failed_component'] == dict(\n        (name, label) for label, name in native_checks.TRUSTED_MODULES)[failure]\n    assert events[-1] == 'close_native_handle' and events.count('close_native_handle') == 1\n    assert [name for name in events if name in names] == names[:names.index(failure) + 1]\n",
+      "full_inverse": true,
+      "cases": 70,
+      "new_cases": 19,
+      "names": [
+        "test_base_native_extensions_are_loaded_without_optional_engines",
+        "test_loader_handle_survives_imports_and_closes_on_success_or_failure",
+        "test_missing_native_dll_is_failure_json_and_nonzero",
+        "test_runtime_loader_failure_prevents_native_imports",
+        "test_native_runtime_flag_is_delegated_to_canonical_loader",
+        "test_optional_semantic_uses_shared_policy_before_tokenizers",
+        "test_failed_telemetry_policy_fails_before_tokenizer_or_ocr",
+        "test_bundled_ocr_reuses_canonical_check_and_restores_environment",
+        "test_invalid_manifest_rejected_before_native_imports",
+        "test_current_optional_flags_are_preserved_for_native_admission",
+        "test_optional_flags_reject_non_boolean_values_before_loading",
+        "test_legacy_manifest_without_additive_optional_fields_remains_supported",
+        "test_exact_source_tree_identity_is_accepted_without_changing_manifest",
+        "test_invalid_source_tree_is_rejected_before_native_loading",
+        "test_unselected_trusted_profile_keeps_existing_core_imports",
+        "test_trusted_flag_requires_a_boolean_before_any_loading",
+        "test_trusted_declaration_requires_its_actual_selected_bundle_shape",
+        "test_selected_trusted_profile_loads_all_reviewed_imports_without_claiming_authority",
+        "test_each_missing_trusted_import_fails_and_closes_the_real_loader_lifetime"
+      ],
+      "utf8": {
+        "bytes": 16945,
+        "sha256": "4b7531f99bdf2d249d0c115d1c74514105435ac8e65dcb7c1084d305c177c032"
+      }
+    },
+    {
+      "path": ".github/workflows/carr-canonical-apply.yml",
+      "preimage": "7cbc8c1cd68ed495e8399a81edafd717f35ba440",
+      "sha": "f72734bd729efb36f80e2dd8ed371888b91037b6",
+      "operations": [
+        {
+          "before": "{\"src/carr_library/security/update_handoff.py\":\"fdbd16befe62b9159e5baa534541a39c2232ee01\",\"src/carr_library/security/update_host.py\":\"89a0454817929af0c52c8fb47625a8dd47b1be99\",\"src/carr_library/security/update_runtime.py\":\"391f0a7758f25ad3be6df4b57bd9986157f28a8c\",\"src/carr_library/security/controller.py\":\"0bf7f70b7ada567e372c308bb51c4110052ca2f0\",\"src/carr_library/ui/trust_status.py\":\"8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/__main__.py\":\"7ad3f9faecfe14df53933e6a5c05e534934510ab\",\"tests/security/test_update_handoff.py\":\"8dabc85af31ed1d89076f42ca11651e4bc29ab56\",\"tests/security/test_update_runtime.py\":\"5c2e58c2dacd34faff9138dc81e6fa04e3839ace\",\"tests/security/test_update_controller_actions.py\":\"9f513139bd6589576a9968d112f8a263a99fcfbd\",\"tests/security/test_update_ui.py\":\"6581b133ce161372c7634cdd63a312f328074b81\",\"docs/MANAGED_UPDATES.md\":\"ff5dcdb62c32bab790498790c3ca3e840fdc4d43\",\"tests/security/__init__.py\":\"8b137891791fe96927ad78e64b0aad7bded08bdc\",\"tests/security/conftest.py\":\"b8e01dcd3d4145e9e9c433fc177fadc0f3304e18\",\"tests/security/test_managed_installation.py\":\"d2286bdcfe80f82731ff1d1831adb4b876ea8443\",\"packaging/windows_installer/build_setup.py\":\"7546c3c8b2601a5099143ab1d2231a3c02fd704b\",\"packaging/windows_installer/create_update_target.py\":\"347846c571030fb30ee809562985ab643c644b6b\",\"packaging/windows_installer/maintenance.py\":\"61ce446587afc47802c7a375f5623aad69def497\",\"packaging/windows_installer/setup.iss.in\":\"4b8ad93718e4e04e088478648247552ca1969ac8\",\"packaging/create_delivery.py\":\"6b105aee0643d3afcac8342a067960d4f30d25ef\",\"packaging/install_windows.py\":\"e3e7dacdf7cabb8041813525d3749a7572c114ea\",\"src/carr_library/installation_lease.py\":\"0114cc74398d3846d64babf8eb8cf3996b46e99d\",\"src/carr_library/managed_installation.py\":\"b68013ba422d40dc0daa5c9be68bd5447af2d0bf\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"pyproject.toml\":\"ab97d29ae81bb486d1f9f4f511bd624d51960934\",\"packaging/trusted-client.lock\":\"6c4b48ac09572dc259d62d0d801057ab47c04583\",\"src/carr_library/security/_files.py\":\"eecd5c75f606741d3457ed8aef57f86556230538\",\"src/carr_library/security/anchors.py\":\"6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5\",\"src/carr_library/security/credentials.py\":\"6c712c24c78b70e072fe4424c477677153338598\",\"src/carr_library/security/boundary.py\":\"fcc03e8fd9eb754a1991925ce9711016ec14ea39\",\"src/carr_library/security/installation.py\":\"68e0c5d6a7116114597d7cbf55652706d1ffa3f1\",\"src/carr_library/security/managed_installation.py\":\"65131da37888860f9027c48dac752da32c8c21e4\",\"src/carr_library/security/updates.py\":\"d39fc6c7979ee198c8e84041aa4d3594b00c577c\",\"src/carr_library/security/windows_registration.py\":\"26c0438eaeb094d67d6f4de2006785d059ffe9c4\",\"src/carr_library/audio/capture_process.py\":\"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/ui/save_all.py\":\"b255b86315f78c17dce26928424b8fea63c18587\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\"}",
+          "after": "{\"src/carr_library/security/update_handoff.py\":\"fdbd16befe62b9159e5baa534541a39c2232ee01\",\"src/carr_library/security/update_host.py\":\"89a0454817929af0c52c8fb47625a8dd47b1be99\",\"src/carr_library/security/update_runtime.py\":\"391f0a7758f25ad3be6df4b57bd9986157f28a8c\",\"src/carr_library/security/controller.py\":\"0bf7f70b7ada567e372c308bb51c4110052ca2f0\",\"src/carr_library/ui/trust_status.py\":\"8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/__main__.py\":\"7ad3f9faecfe14df53933e6a5c05e534934510ab\",\"tests/security/test_update_handoff.py\":\"8dabc85af31ed1d89076f42ca11651e4bc29ab56\",\"tests/security/test_update_runtime.py\":\"5c2e58c2dacd34faff9138dc81e6fa04e3839ace\",\"tests/security/test_update_controller_actions.py\":\"9f513139bd6589576a9968d112f8a263a99fcfbd\",\"tests/security/test_update_ui.py\":\"6581b133ce161372c7634cdd63a312f328074b81\",\"docs/MANAGED_UPDATES.md\":\"ff5dcdb62c32bab790498790c3ca3e840fdc4d43\",\"tests/security/__init__.py\":\"8b137891791fe96927ad78e64b0aad7bded08bdc\",\"tests/security/conftest.py\":\"b8e01dcd3d4145e9e9c433fc177fadc0f3304e18\",\"tests/security/test_managed_installation.py\":\"d2286bdcfe80f82731ff1d1831adb4b876ea8443\",\"packaging/windows_installer/build_setup.py\":\"7546c3c8b2601a5099143ab1d2231a3c02fd704b\",\"packaging/windows_installer/create_update_target.py\":\"347846c571030fb30ee809562985ab643c644b6b\",\"packaging/windows_installer/maintenance.py\":\"61ce446587afc47802c7a375f5623aad69def497\",\"packaging/windows_installer/setup.iss.in\":\"4b8ad93718e4e04e088478648247552ca1969ac8\",\"packaging/create_delivery.py\":\"6b105aee0643d3afcac8342a067960d4f30d25ef\",\"packaging/install_windows.py\":\"e3e7dacdf7cabb8041813525d3749a7572c114ea\",\"src/carr_library/installation_lease.py\":\"0114cc74398d3846d64babf8eb8cf3996b46e99d\",\"src/carr_library/managed_installation.py\":\"b68013ba422d40dc0daa5c9be68bd5447af2d0bf\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"scripts/ci_check.py\":\"a384145f94331dc4571c3c7c59c625618f91e62c\",\"pyproject.toml\":\"ab97d29ae81bb486d1f9f4f511bd624d51960934\",\"packaging/trusted-client.lock\":\"6c4b48ac09572dc259d62d0d801057ab47c04583\",\"src/carr_library/security/_files.py\":\"eecd5c75f606741d3457ed8aef57f86556230538\",\"src/carr_library/security/anchors.py\":\"6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5\",\"src/carr_library/security/credentials.py\":\"6c712c24c78b70e072fe4424c477677153338598\",\"src/carr_library/security/boundary.py\":\"fcc03e8fd9eb754a1991925ce9711016ec14ea39\",\"src/carr_library/security/installation.py\":\"68e0c5d6a7116114597d7cbf55652706d1ffa3f1\",\"src/carr_library/security/managed_installation.py\":\"65131da37888860f9027c48dac752da32c8c21e4\",\"src/carr_library/security/updates.py\":\"d39fc6c7979ee198c8e84041aa4d3594b00c577c\",\"src/carr_library/security/windows_registration.py\":\"26c0438eaeb094d67d6f4de2006785d059ffe9c4\",\"src/carr_library/audio/capture_process.py\":\"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/ui/save_all.py\":\"b255b86315f78c17dce26928424b8fea63c18587\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"packaging/build_windows_bundle.py\":\"2c25df88854cc0645906349650976fab1304f0b8\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"packaging/trusted-client-dependencies.json\":\"64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7\",\"packaging/add_trusted_client.py\":\"ce17bcacd59601fd9a71ef4dcb05971254672aba\",\"tests/packaging/test_trusted_profile.py\":\"81e2ec4edb1de7c2784d41b1133420b9291c6d23\",\"src/carr_library/native_checks.py\":\"625592586297b8b8d10dba1d4c5db0730b26b06e\",\"tests/packaging/test_native_checks.py\":\"7f34ff51f41599b1dec55b5930e11b938cab1e55\"}",
+          "count": 1
+        },
+        {
+          "before": "{\"tests/security/test_update_handoff.py\":[\"test_offline_handoff_reverifies_actual_signed_metadata_and_complete_target\",\"test_exact_external_runtime_seal_refuses_every_unreviewed_payload_change\",\"test_same_byte_runtime_root_replacement_never_reuses_owner_configuration\",\"test_owner_configuration_changes_are_refused_before_launch\",\"test_real_supervisor_ready_never_means_apply_and_cancel_reaps_it\",\"test_wrong_supervisor_ready_identity_is_refused_and_actual_child_is_reaped\",\"test_only_actual_close_boolean_can_commit_the_exact_owned_handoff\",\"test_visible_commit_survives_postpublication_error_without_terminating_host\",\"test_uncertain_commit_retains_fixed_host_without_falsely_claiming_activation\",\"test_external_host_uses_actual_exclusive_lease_and_existing_complete_transaction\",\"test_external_host_failure_retains_exact_existing_rollback_and_backup\",\"test_external_host_recovery_finishes_already_committed_b_without_rollback\",\"test_real_application_child_excludes_host_until_its_own_lease_is_released\",\"test_runtime_manifest_survives_only_outside_every_managed_payload\",\"test_restart_uses_only_exact_owned_installed_entrypoint_and_current_library\",\"test_sealed_venv_launch_binds_current_base_cfg_launcher_and_ignores_ambient_overrides\",\"test_sealed_venv_launch_refuses_unowned_or_ambiguous_interpreter_authority\",\"test_sealed_venv_launch_rechecks_each_real_identity_after_review\",\"test_sealed_venv_launch_cancellation_preserves_original_control_and_starts_no_child\",\"test_real_temporary_venv_preserves_direct_pid_installed_prefix_and_handoff_ownership\",\"test_ready_refusal_keeps_exact_identity_and_live_process_diagnostics\",\"test_changed_launch_binding_after_real_spawn_reaps_only_precommit_owner\"],\"tests/security/test_update_runtime.py\":[\"test_preparation_copies_only_exact_distribution_then_seals_new_offline_host\",\"test_wrong_independent_a_identity_is_refused_before_copy_or_child\",\"test_changed_exact_distribution_source_never_starts_offline_installer\",\"test_changed_fixed_helper_is_refused_before_import_or_copy\",\"test_explicit_external_destination_cannot_overlap_or_replace_owned_material\",\"test_cancellation_before_preparation_creates_no_runtime_or_receipts\",\"test_offline_installer_failure_retains_owned_attempt_and_leaves_a_untouched\",\"test_real_competing_publication_is_never_overwritten\",\"test_visible_final_configuration_retains_truth_if_acknowledgment_fails\",\"test_exact_observed_pip_modules_copy_only_as_owned_pinned_distribution_code\",\"test_pip_code_exception_preserves_every_private_component_refusal\",\"test_pip_code_exception_is_closed_to_exact_observed_relative_files\",\"test_pip_code_exception_cannot_bypass_owner_hash_or_path_identity\"],\"tests/security/test_update_controller_actions.py\":[\"test_unconfigured_status_never_creates_update_authority_or_contacts_a_site\",\"test_explicit_current_library_obtains_only_actual_tuf_package_capability\",\"test_wrong_library_is_refused_before_creating_update_cache\",\"test_stale_same_byte_directory_scope_refuses_before_client_or_handoff\",\"test_explicit_preparation_changes_only_this_controller_to_verified_apply_service\",\"test_update_check_outage_preserves_reading_permission_and_starts_no_apply\",\"test_local_apply_never_reinterprets_network_configuration\",\"test_controller_requires_the_real_current_handoff_or_preparation_service\",\"test_apply_cannot_change_the_independently_selected_download_policy\"],\"tests/security/test_update_ui.py\":[\"test_current_run_job_returns_its_real_future_and_preserves_delivery\",\"test_normal_close_commits_once_and_final_drain_does_not_abort_transferred_host\",\"test_close_refusal_reaps_real_prepared_host_without_commit\",\"test_suppressed_current_callback_cannot_drop_or_transfer_prepared_owner\",\"test_forced_close_drains_the_actual_current_worker_before_application_lease_exit\",\"test_cancellation_after_prepare_and_before_delivery_never_commits\",\"test_original_native_loop_error_survives_real_owned_cleanup\",\"test_primary_entrypoint_retains_its_real_lease_around_the_finalizer_bridge\",\"test_finished_future_observer_waits_for_original_native_delivery_on_the_same_worker\"]}",
+          "after": "{\"tests/security/test_update_handoff.py\":[\"test_offline_handoff_reverifies_actual_signed_metadata_and_complete_target\",\"test_exact_external_runtime_seal_refuses_every_unreviewed_payload_change\",\"test_same_byte_runtime_root_replacement_never_reuses_owner_configuration\",\"test_owner_configuration_changes_are_refused_before_launch\",\"test_real_supervisor_ready_never_means_apply_and_cancel_reaps_it\",\"test_wrong_supervisor_ready_identity_is_refused_and_actual_child_is_reaped\",\"test_only_actual_close_boolean_can_commit_the_exact_owned_handoff\",\"test_visible_commit_survives_postpublication_error_without_terminating_host\",\"test_uncertain_commit_retains_fixed_host_without_falsely_claiming_activation\",\"test_external_host_uses_actual_exclusive_lease_and_existing_complete_transaction\",\"test_external_host_failure_retains_exact_existing_rollback_and_backup\",\"test_external_host_recovery_finishes_already_committed_b_without_rollback\",\"test_real_application_child_excludes_host_until_its_own_lease_is_released\",\"test_runtime_manifest_survives_only_outside_every_managed_payload\",\"test_restart_uses_only_exact_owned_installed_entrypoint_and_current_library\",\"test_sealed_venv_launch_binds_current_base_cfg_launcher_and_ignores_ambient_overrides\",\"test_sealed_venv_launch_refuses_unowned_or_ambiguous_interpreter_authority\",\"test_sealed_venv_launch_rechecks_each_real_identity_after_review\",\"test_sealed_venv_launch_cancellation_preserves_original_control_and_starts_no_child\",\"test_real_temporary_venv_preserves_direct_pid_installed_prefix_and_handoff_ownership\",\"test_ready_refusal_keeps_exact_identity_and_live_process_diagnostics\",\"test_changed_launch_binding_after_real_spawn_reaps_only_precommit_owner\"],\"tests/security/test_update_runtime.py\":[\"test_preparation_copies_only_exact_distribution_then_seals_new_offline_host\",\"test_wrong_independent_a_identity_is_refused_before_copy_or_child\",\"test_changed_exact_distribution_source_never_starts_offline_installer\",\"test_changed_fixed_helper_is_refused_before_import_or_copy\",\"test_explicit_external_destination_cannot_overlap_or_replace_owned_material\",\"test_cancellation_before_preparation_creates_no_runtime_or_receipts\",\"test_offline_installer_failure_retains_owned_attempt_and_leaves_a_untouched\",\"test_real_competing_publication_is_never_overwritten\",\"test_visible_final_configuration_retains_truth_if_acknowledgment_fails\",\"test_exact_observed_pip_modules_copy_only_as_owned_pinned_distribution_code\",\"test_pip_code_exception_preserves_every_private_component_refusal\",\"test_pip_code_exception_is_closed_to_exact_observed_relative_files\",\"test_pip_code_exception_cannot_bypass_owner_hash_or_path_identity\"],\"tests/security/test_update_controller_actions.py\":[\"test_unconfigured_status_never_creates_update_authority_or_contacts_a_site\",\"test_explicit_current_library_obtains_only_actual_tuf_package_capability\",\"test_wrong_library_is_refused_before_creating_update_cache\",\"test_stale_same_byte_directory_scope_refuses_before_client_or_handoff\",\"test_explicit_preparation_changes_only_this_controller_to_verified_apply_service\",\"test_update_check_outage_preserves_reading_permission_and_starts_no_apply\",\"test_local_apply_never_reinterprets_network_configuration\",\"test_controller_requires_the_real_current_handoff_or_preparation_service\",\"test_apply_cannot_change_the_independently_selected_download_policy\"],\"tests/security/test_update_ui.py\":[\"test_current_run_job_returns_its_real_future_and_preserves_delivery\",\"test_normal_close_commits_once_and_final_drain_does_not_abort_transferred_host\",\"test_close_refusal_reaps_real_prepared_host_without_commit\",\"test_suppressed_current_callback_cannot_drop_or_transfer_prepared_owner\",\"test_forced_close_drains_the_actual_current_worker_before_application_lease_exit\",\"test_cancellation_after_prepare_and_before_delivery_never_commits\",\"test_original_native_loop_error_survives_real_owned_cleanup\",\"test_primary_entrypoint_retains_its_real_lease_around_the_finalizer_bridge\",\"test_finished_future_observer_waits_for_original_native_delivery_on_the_same_worker\"],\"tests/packaging/test_trusted_profile.py\":[\"test_reseal_preserves_every_source_byte_and_reaches_real_installer\",\"test_existing_and_overlapping_destinations_preserve_the_input\",\"test_a_preexisting_trusted_declaration_is_never_overwritten\",\"test_changed_review_inputs_cannot_announce_a_capability\",\"test_wheel_union_cannot_omit_or_add_or_replace_a_dependency\",\"test_application_source_authority_is_preserved_and_required\",\"test_sbom_requires_the_exact_complete_dependency_closure\",\"test_reviewed_notice_hash_is_verified_inside_the_actual_zip\",\"test_copy_time_payload_change_publishes_no_completed_bundle\",\"test_source_manifest_change_during_copy_cannot_be_resealed\",\"test_hardlinked_profile_input_is_not_admitted\",\"test_actual_update_source_refuses_generic_and_accepts_the_checked_profile\"],\"tests/packaging/test_native_checks.py\":[\"test_base_native_extensions_are_loaded_without_optional_engines\",\"test_loader_handle_survives_imports_and_closes_on_success_or_failure\",\"test_missing_native_dll_is_failure_json_and_nonzero\",\"test_runtime_loader_failure_prevents_native_imports\",\"test_native_runtime_flag_is_delegated_to_canonical_loader\",\"test_optional_semantic_uses_shared_policy_before_tokenizers\",\"test_failed_telemetry_policy_fails_before_tokenizer_or_ocr\",\"test_bundled_ocr_reuses_canonical_check_and_restores_environment\",\"test_invalid_manifest_rejected_before_native_imports\",\"test_current_optional_flags_are_preserved_for_native_admission\",\"test_optional_flags_reject_non_boolean_values_before_loading\",\"test_legacy_manifest_without_additive_optional_fields_remains_supported\",\"test_exact_source_tree_identity_is_accepted_without_changing_manifest\",\"test_invalid_source_tree_is_rejected_before_native_loading\",\"test_unselected_trusted_profile_keeps_existing_core_imports\",\"test_trusted_flag_requires_a_boolean_before_any_loading\",\"test_trusted_declaration_requires_its_actual_selected_bundle_shape\",\"test_selected_trusted_profile_loads_all_reviewed_imports_without_claiming_authority\",\"test_each_missing_trusted_import_fails_and_closes_the_real_loader_lifetime\"]}",
+          "count": 1
+        },
+        {
+          "before": "{\"tests/security/test_update_handoff.py\":53,\"tests/security/test_update_runtime.py\":40,\"tests/security/test_update_controller_actions.py\":15,\"tests/security/test_update_ui.py\":16}",
+          "after": "{\"tests/security/test_update_handoff.py\":53,\"tests/security/test_update_runtime.py\":40,\"tests/security/test_update_controller_actions.py\":15,\"tests/security/test_update_ui.py\":16,\"tests/packaging/test_trusted_profile.py\":26,\"tests/packaging/test_native_checks.py\":70}",
+          "count": 1
+        },
+        {
+          "before": "source 124 and installed 124",
+          "after": "source 220 and installed 220",
+          "count": 1
+        },
+        {
+          "before": "    timeout-minutes: 130",
+          "after": "    timeout-minutes: 170",
+          "count": 1
+        },
+        {
+          "before": "    # Four complete modules per mode retain their own 600-second child limits.",
+          "after": "    # Six complete modules per mode retain their own 600-second child limits.",
+          "count": 1
+        },
+        {
+          "before": "    # 3 + 5 + 2 + 20 + 45 + 45 + 2 + 3 = 125 minutes, with 5 minutes job reserve.",
+          "after": "    # 3 + 5 + 2 + 20 + 65 + 65 + 2 + 3 = 165 minutes, with 5 minutes job reserve.",
+          "count": 1
+        },
+        {
+          "before": "Require exact reviewed source and all four case inventories",
+          "after": "Require exact reviewed source and all six case inventories",
+          "count": 1
+        },
+        {
+          "before": "Require all four complete source suites and 124 cases",
+          "after": "Require all six complete source suites and 220 cases",
+          "count": 1
+        },
+        {
+          "before": "Require all four isolated installed suites and 124 cases",
+          "after": "Require all six isolated installed suites and 220 cases",
+          "count": 1
+        },
+        {
+          "before": "Require 124 cases per mode and unchanged reviewed source",
+          "after": "Require 220 cases per mode and unchanged reviewed source",
+          "count": 1
+        },
+        {
+          "before": "        timeout-minutes: 45",
+          "after": "        timeout-minutes: 65",
+          "count": 2
+        },
+        {
+          "before": "tests/security/test_update_ui.py 2>&1 | tee",
+          "after": "tests/security/test_update_ui.py tests/packaging/test_trusted_profile.py tests/packaging/test_native_checks.py 2>&1 | tee",
+          "count": 2
+        },
+        {
+          "before": "assert len(expected) == 4 and sum(expected.values()) == 124",
+          "after": "assert len(expected) == 6 and sum(expected.values()) == 220",
+          "count": 1
+        },
+        {
+          "before": "assert len(rows) == 4 and",
+          "after": "assert len(rows) == 6 and",
+          "count": 1
+        },
+        {
+          "before": "Required suites complete: 4; passed=4; failed=0",
+          "after": "Required suites complete: 6; passed=6; failed=0",
+          "count": 1
+        },
+        {
+          "before": "assert len(identity_rows) == 4 and",
+          "after": "assert len(identity_rows) == 6 and",
+          "count": 1
+        }
+      ],
+      "full_inverse": true,
+      "pins": {
+        "src/carr_library/security/update_handoff.py": "fdbd16befe62b9159e5baa534541a39c2232ee01",
+        "src/carr_library/security/update_host.py": "89a0454817929af0c52c8fb47625a8dd47b1be99",
+        "src/carr_library/security/update_runtime.py": "391f0a7758f25ad3be6df4b57bd9986157f28a8c",
+        "src/carr_library/security/controller.py": "0bf7f70b7ada567e372c308bb51c4110052ca2f0",
+        "src/carr_library/ui/trust_status.py": "8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0",
+        "src/carr_library/ui/desktop_app.py": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+        "src/carr_library/__main__.py": "7ad3f9faecfe14df53933e6a5c05e534934510ab",
+        "tests/security/test_update_handoff.py": "8dabc85af31ed1d89076f42ca11651e4bc29ab56",
+        "tests/security/test_update_runtime.py": "5c2e58c2dacd34faff9138dc81e6fa04e3839ace",
+        "tests/security/test_update_controller_actions.py": "9f513139bd6589576a9968d112f8a263a99fcfbd",
+        "tests/security/test_update_ui.py": "6581b133ce161372c7634cdd63a312f328074b81",
+        "docs/MANAGED_UPDATES.md": "ff5dcdb62c32bab790498790c3ca3e840fdc4d43",
+        "tests/security/__init__.py": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+        "tests/security/conftest.py": "b8e01dcd3d4145e9e9c433fc177fadc0f3304e18",
+        "tests/security/test_managed_installation.py": "d2286bdcfe80f82731ff1d1831adb4b876ea8443",
+        "packaging/windows_installer/build_setup.py": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+        "packaging/windows_installer/create_update_target.py": "347846c571030fb30ee809562985ab643c644b6b",
+        "packaging/windows_installer/maintenance.py": "61ce446587afc47802c7a375f5623aad69def497",
+        "packaging/windows_installer/setup.iss.in": "4b8ad93718e4e04e088478648247552ca1969ac8",
+        "packaging/create_delivery.py": "6b105aee0643d3afcac8342a067960d4f30d25ef",
+        "packaging/install_windows.py": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+        "src/carr_library/installation_lease.py": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+        "src/carr_library/managed_installation.py": "b68013ba422d40dc0daa5c9be68bd5447af2d0bf",
+        "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+        "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+        "pyproject.toml": "ab97d29ae81bb486d1f9f4f511bd624d51960934",
+        "packaging/trusted-client.lock": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+        "src/carr_library/security/_files.py": "eecd5c75f606741d3457ed8aef57f86556230538",
+        "src/carr_library/security/anchors.py": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5",
+        "src/carr_library/security/credentials.py": "6c712c24c78b70e072fe4424c477677153338598",
+        "src/carr_library/security/boundary.py": "fcc03e8fd9eb754a1991925ce9711016ec14ea39",
+        "src/carr_library/security/installation.py": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1",
+        "src/carr_library/security/managed_installation.py": "65131da37888860f9027c48dac752da32c8c21e4",
+        "src/carr_library/security/updates.py": "d39fc6c7979ee198c8e84041aa4d3594b00c577c",
+        "src/carr_library/security/windows_registration.py": "26c0438eaeb094d67d6f4de2006785d059ffe9c4",
+        "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+        "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "src/carr_library/audio/model_manifest.py": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+        "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+        "src/carr_library/operations/_state.py": "b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b",
+        "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+        "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+        "src/carr_library/backup_capacity.py": "e281ab50c9c34d104367c9765d0585f5b004e68f",
+        "src/carr_library/operations/policy_backup.py": "2eb505330a6367fc549de26cf86e095b0ed77785",
+        "src/carr_library/application.py": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+        "src/carr_library/ui/save_all.py": "b255b86315f78c17dce26928424b8fea63c18587",
+        "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+        "packaging/build_windows_bundle.py": "2c25df88854cc0645906349650976fab1304f0b8",
+        "packaging/windows-cp311.lock": "5e906b9500636d4e580609b50af7c486de8058a0",
+        "packaging/trusted-client-dependencies.json": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
+        "packaging/add_trusted_client.py": "ce17bcacd59601fd9a71ef4dcb05971254672aba",
+        "tests/packaging/test_trusted_profile.py": "81e2ec4edb1de7c2784d41b1133420b9291c6d23",
+        "src/carr_library/native_checks.py": "625592586297b8b8d10dba1d4c5db0730b26b06e",
+        "tests/packaging/test_native_checks.py": "7f34ff51f41599b1dec55b5930e11b938cab1e55"
+      },
+      "names": {
+        "tests/security/test_update_handoff.py": [
+          "test_offline_handoff_reverifies_actual_signed_metadata_and_complete_target",
+          "test_exact_external_runtime_seal_refuses_every_unreviewed_payload_change",
+          "test_same_byte_runtime_root_replacement_never_reuses_owner_configuration",
+          "test_owner_configuration_changes_are_refused_before_launch",
+          "test_real_supervisor_ready_never_means_apply_and_cancel_reaps_it",
+          "test_wrong_supervisor_ready_identity_is_refused_and_actual_child_is_reaped",
+          "test_only_actual_close_boolean_can_commit_the_exact_owned_handoff",
+          "test_visible_commit_survives_postpublication_error_without_terminating_host",
+          "test_uncertain_commit_retains_fixed_host_without_falsely_claiming_activation",
+          "test_external_host_uses_actual_exclusive_lease_and_existing_complete_transaction",
+          "test_external_host_failure_retains_exact_existing_rollback_and_backup",
+          "test_external_host_recovery_finishes_already_committed_b_without_rollback",
+          "test_real_application_child_excludes_host_until_its_own_lease_is_released",
+          "test_runtime_manifest_survives_only_outside_every_managed_payload",
+          "test_restart_uses_only_exact_owned_installed_entrypoint_and_current_library",
+          "test_sealed_venv_launch_binds_current_base_cfg_launcher_and_ignores_ambient_overrides",
+          "test_sealed_venv_launch_refuses_unowned_or_ambiguous_interpreter_authority",
+          "test_sealed_venv_launch_rechecks_each_real_identity_after_review",
+          "test_sealed_venv_launch_cancellation_preserves_original_control_and_starts_no_child",
+          "test_real_temporary_venv_preserves_direct_pid_installed_prefix_and_handoff_ownership",
+          "test_ready_refusal_keeps_exact_identity_and_live_process_diagnostics",
+          "test_changed_launch_binding_after_real_spawn_reaps_only_precommit_owner"
+        ],
+        "tests/security/test_update_runtime.py": [
+          "test_preparation_copies_only_exact_distribution_then_seals_new_offline_host",
+          "test_wrong_independent_a_identity_is_refused_before_copy_or_child",
+          "test_changed_exact_distribution_source_never_starts_offline_installer",
+          "test_changed_fixed_helper_is_refused_before_import_or_copy",
+          "test_explicit_external_destination_cannot_overlap_or_replace_owned_material",
+          "test_cancellation_before_preparation_creates_no_runtime_or_receipts",
+          "test_offline_installer_failure_retains_owned_attempt_and_leaves_a_untouched",
+          "test_real_competing_publication_is_never_overwritten",
+          "test_visible_final_configuration_retains_truth_if_acknowledgment_fails",
+          "test_exact_observed_pip_modules_copy_only_as_owned_pinned_distribution_code",
+          "test_pip_code_exception_preserves_every_private_component_refusal",
+          "test_pip_code_exception_is_closed_to_exact_observed_relative_files",
+          "test_pip_code_exception_cannot_bypass_owner_hash_or_path_identity"
+        ],
+        "tests/security/test_update_controller_actions.py": [
+          "test_unconfigured_status_never_creates_update_authority_or_contacts_a_site",
+          "test_explicit_current_library_obtains_only_actual_tuf_package_capability",
+          "test_wrong_library_is_refused_before_creating_update_cache",
+          "test_stale_same_byte_directory_scope_refuses_before_client_or_handoff",
+          "test_explicit_preparation_changes_only_this_controller_to_verified_apply_service",
+          "test_update_check_outage_preserves_reading_permission_and_starts_no_apply",
+          "test_local_apply_never_reinterprets_network_configuration",
+          "test_controller_requires_the_real_current_handoff_or_preparation_service",
+          "test_apply_cannot_change_the_independently_selected_download_policy"
+        ],
+        "tests/security/test_update_ui.py": [
+          "test_current_run_job_returns_its_real_future_and_preserves_delivery",
+          "test_normal_close_commits_once_and_final_drain_does_not_abort_transferred_host",
+          "test_close_refusal_reaps_real_prepared_host_without_commit",
+          "test_suppressed_current_callback_cannot_drop_or_transfer_prepared_owner",
+          "test_forced_close_drains_the_actual_current_worker_before_application_lease_exit",
+          "test_cancellation_after_prepare_and_before_delivery_never_commits",
+          "test_original_native_loop_error_survives_real_owned_cleanup",
+          "test_primary_entrypoint_retains_its_real_lease_around_the_finalizer_bridge",
+          "test_finished_future_observer_waits_for_original_native_delivery_on_the_same_worker"
+        ],
+        "tests/packaging/test_trusted_profile.py": [
+          "test_reseal_preserves_every_source_byte_and_reaches_real_installer",
+          "test_existing_and_overlapping_destinations_preserve_the_input",
+          "test_a_preexisting_trusted_declaration_is_never_overwritten",
+          "test_changed_review_inputs_cannot_announce_a_capability",
+          "test_wheel_union_cannot_omit_or_add_or_replace_a_dependency",
+          "test_application_source_authority_is_preserved_and_required",
+          "test_sbom_requires_the_exact_complete_dependency_closure",
+          "test_reviewed_notice_hash_is_verified_inside_the_actual_zip",
+          "test_copy_time_payload_change_publishes_no_completed_bundle",
+          "test_source_manifest_change_during_copy_cannot_be_resealed",
+          "test_hardlinked_profile_input_is_not_admitted",
+          "test_actual_update_source_refuses_generic_and_accepts_the_checked_profile"
+        ],
+        "tests/packaging/test_native_checks.py": [
+          "test_base_native_extensions_are_loaded_without_optional_engines",
+          "test_loader_handle_survives_imports_and_closes_on_success_or_failure",
+          "test_missing_native_dll_is_failure_json_and_nonzero",
+          "test_runtime_loader_failure_prevents_native_imports",
+          "test_native_runtime_flag_is_delegated_to_canonical_loader",
+          "test_optional_semantic_uses_shared_policy_before_tokenizers",
+          "test_failed_telemetry_policy_fails_before_tokenizer_or_ocr",
+          "test_bundled_ocr_reuses_canonical_check_and_restores_environment",
+          "test_invalid_manifest_rejected_before_native_imports",
+          "test_current_optional_flags_are_preserved_for_native_admission",
+          "test_optional_flags_reject_non_boolean_values_before_loading",
+          "test_legacy_manifest_without_additive_optional_fields_remains_supported",
+          "test_exact_source_tree_identity_is_accepted_without_changing_manifest",
+          "test_invalid_source_tree_is_rejected_before_native_loading",
+          "test_unselected_trusted_profile_keeps_existing_core_imports",
+          "test_trusted_flag_requires_a_boolean_before_any_loading",
+          "test_trusted_declaration_requires_its_actual_selected_bundle_shape",
+          "test_selected_trusted_profile_loads_all_reviewed_imports_without_claiming_authority",
+          "test_each_missing_trusted_import_fails_and_closes_the_real_loader_lifetime"
+        ]
+      },
+      "counts": {
+        "tests/security/test_update_handoff.py": 53,
+        "tests/security/test_update_runtime.py": 40,
+        "tests/security/test_update_controller_actions.py": 15,
+        "tests/security/test_update_ui.py": 16,
+        "tests/packaging/test_trusted_profile.py": 26,
+        "tests/packaging/test_native_checks.py": 70
+      },
+      "contract": {
+        "wholes": 6,
+        "cases": 220,
+        "names": 84,
+        "whole_seconds": 600,
+        "jobs": 1,
+        "mode_minutes": 65,
+        "stage_minutes": 165,
+        "job_minutes": 170
+      },
+      "utf8": {
+        "bytes": 21030,
+        "sha256": "29baa1f3eb4f6fc201357ebd2922f3c2cf5d7e88d9069dc9c5371d221d1c2219"
+      }
+    },
+    {
+      "path": ".github/workflows/carr-canonical-apply-native.yml",
+      "preimage": "0b6ee58cce03e845528a0500a33b124f67fee02a",
+      "operations": [
+        {
+          "before": "{\"scripts/windows_standard_installer_smoke.py\":\"f7ad5d260eb4c30809cbcb536094c13cc7b4c023\",\"scripts/windows_managed_update_smoke.py\":\"76f89c293248411365cfa468011db10d9822502f\",\"packaging/source_wheel.py\":\"478de248451d59a44b35784eb808fb2974f0af67\",\"packaging/build_windows_bundle.py\":\"2c25df88854cc0645906349650976fab1304f0b8\",\"packaging/install_windows.py\":\"e3e7dacdf7cabb8041813525d3749a7572c114ea\",\"packaging/add_native_runtime.py\":\"f294be258b79774ab7ebcc1dc8fdad3c39194cea\",\"packaging/prepare_native_runtime.py\":\"ecb65fdbadf8ef8528df4532a01afc3c9e970047\",\"packaging/windows-python.json\":\"3945fc762a831fcf59c66a5f8afe88f7fef6c97a\",\"packaging/native-runtime/source-lock.json\":\"f6452ed7bd1c13da81b04835edf546038e4ee1b6\",\"packaging/native-launcher/toolchain.lock.json\":\"75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91\",\"packaging/native-launcher/build_launcher.py\":\"beb1c95f9ec999be261bda1c38593a4f849525d0\",\"packaging/native-launcher/probe_pe.py\":\"6dc2708791108b9ebf4656e3f8480945e337d10b\",\"packaging/native-launcher/probe_windows.py\":\"8c27c4d79a411a5c550e114d8978e0d08746ee76\",\"packaging/windows_installer/build_setup.py\":\"7546c3c8b2601a5099143ab1d2231a3c02fd704b\",\"packaging/windows_installer/create_update_target.py\":\"347846c571030fb30ee809562985ab643c644b6b\",\"packaging/windows_installer/maintenance.py\":\"61ce446587afc47802c7a375f5623aad69def497\",\"packaging/windows_installer/prepare_inno.ps1\":\"8222437089386c87599299d45bf4ea2ce84f2db9\",\"packaging/windows_installer/toolchain.lock.json\":\"5092ad9c032b5b497f00b841295263a997534f9c\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"packaging/windows-sbom.cdx.json\":\"7a918a3f36db9ba2fcdf72aaff20206c4bee2592\",\"packaging/trusted-client.lock\":\"6c4b48ac09572dc259d62d0d801057ab47c04583\",\"packaging/trusted-client-dependencies.json\":\"64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7\",\"packaging/windows-sync-test-cp311.lock\":\"e3f6eda5976e867abe7267c04e0b867b1fd16f7a\",\"scripts/windows_current_apply_smoke.py\":\"8b71074df8237828cdf8b7ae0660b304c84bf689\",\"src/carr_library/security/update_handoff.py\":\"fdbd16befe62b9159e5baa534541a39c2232ee01\",\"src/carr_library/security/update_host.py\":\"89a0454817929af0c52c8fb47625a8dd47b1be99\",\"src/carr_library/security/update_runtime.py\":\"391f0a7758f25ad3be6df4b57bd9986157f28a8c\",\"src/carr_library/security/controller.py\":\"0bf7f70b7ada567e372c308bb51c4110052ca2f0\",\"src/carr_library/ui/trust_status.py\":\"8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/__main__.py\":\"7ad3f9faecfe14df53933e6a5c05e534934510ab\",\"src/carr_library/installation_lease.py\":\"0114cc74398d3846d64babf8eb8cf3996b46e99d\",\"src/carr_library/managed_installation.py\":\"b68013ba422d40dc0daa5c9be68bd5447af2d0bf\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"pyproject.toml\":\"ab97d29ae81bb486d1f9f4f511bd624d51960934\",\"src/carr_library/security/_files.py\":\"eecd5c75f606741d3457ed8aef57f86556230538\",\"src/carr_library/security/anchors.py\":\"6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5\",\"src/carr_library/security/credentials.py\":\"6c712c24c78b70e072fe4424c477677153338598\",\"src/carr_library/security/boundary.py\":\"fcc03e8fd9eb754a1991925ce9711016ec14ea39\",\"src/carr_library/security/installation.py\":\"68e0c5d6a7116114597d7cbf55652706d1ffa3f1\",\"src/carr_library/security/managed_installation.py\":\"65131da37888860f9027c48dac752da32c8c21e4\",\"src/carr_library/security/updates.py\":\"d39fc6c7979ee198c8e84041aa4d3594b00c577c\",\"src/carr_library/security/windows_registration.py\":\"26c0438eaeb094d67d6f4de2006785d059ffe9c4\",\"src/carr_library/audio/capture_process.py\":\"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/ui/save_all.py\":\"b255b86315f78c17dce26928424b8fea63c18587\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"src/carr_library/native_runtime.py\":\"50ca93914325753f7d9cb91f1bc4f48fc9ae230f\"}",
+          "after": "{\"scripts/windows_standard_installer_smoke.py\":\"f7ad5d260eb4c30809cbcb536094c13cc7b4c023\",\"scripts/windows_managed_update_smoke.py\":\"76f89c293248411365cfa468011db10d9822502f\",\"packaging/source_wheel.py\":\"478de248451d59a44b35784eb808fb2974f0af67\",\"packaging/build_windows_bundle.py\":\"2c25df88854cc0645906349650976fab1304f0b8\",\"packaging/install_windows.py\":\"e3e7dacdf7cabb8041813525d3749a7572c114ea\",\"packaging/add_native_runtime.py\":\"f294be258b79774ab7ebcc1dc8fdad3c39194cea\",\"packaging/prepare_native_runtime.py\":\"ecb65fdbadf8ef8528df4532a01afc3c9e970047\",\"packaging/windows-python.json\":\"3945fc762a831fcf59c66a5f8afe88f7fef6c97a\",\"packaging/native-runtime/source-lock.json\":\"f6452ed7bd1c13da81b04835edf546038e4ee1b6\",\"packaging/native-launcher/toolchain.lock.json\":\"75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91\",\"packaging/native-launcher/build_launcher.py\":\"beb1c95f9ec999be261bda1c38593a4f849525d0\",\"packaging/native-launcher/probe_pe.py\":\"6dc2708791108b9ebf4656e3f8480945e337d10b\",\"packaging/native-launcher/probe_windows.py\":\"8c27c4d79a411a5c550e114d8978e0d08746ee76\",\"packaging/windows_installer/build_setup.py\":\"7546c3c8b2601a5099143ab1d2231a3c02fd704b\",\"packaging/windows_installer/create_update_target.py\":\"347846c571030fb30ee809562985ab643c644b6b\",\"packaging/windows_installer/maintenance.py\":\"61ce446587afc47802c7a375f5623aad69def497\",\"packaging/windows_installer/prepare_inno.ps1\":\"8222437089386c87599299d45bf4ea2ce84f2db9\",\"packaging/windows_installer/toolchain.lock.json\":\"5092ad9c032b5b497f00b841295263a997534f9c\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"packaging/windows-sbom.cdx.json\":\"7a918a3f36db9ba2fcdf72aaff20206c4bee2592\",\"packaging/trusted-client.lock\":\"6c4b48ac09572dc259d62d0d801057ab47c04583\",\"packaging/trusted-client-dependencies.json\":\"64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7\",\"packaging/windows-sync-test-cp311.lock\":\"e3f6eda5976e867abe7267c04e0b867b1fd16f7a\",\"scripts/windows_current_apply_smoke.py\":\"8b71074df8237828cdf8b7ae0660b304c84bf689\",\"src/carr_library/security/update_handoff.py\":\"fdbd16befe62b9159e5baa534541a39c2232ee01\",\"src/carr_library/security/update_host.py\":\"89a0454817929af0c52c8fb47625a8dd47b1be99\",\"src/carr_library/security/update_runtime.py\":\"391f0a7758f25ad3be6df4b57bd9986157f28a8c\",\"src/carr_library/security/controller.py\":\"0bf7f70b7ada567e372c308bb51c4110052ca2f0\",\"src/carr_library/ui/trust_status.py\":\"8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/__main__.py\":\"7ad3f9faecfe14df53933e6a5c05e534934510ab\",\"src/carr_library/installation_lease.py\":\"0114cc74398d3846d64babf8eb8cf3996b46e99d\",\"src/carr_library/managed_installation.py\":\"b68013ba422d40dc0daa5c9be68bd5447af2d0bf\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"pyproject.toml\":\"ab97d29ae81bb486d1f9f4f511bd624d51960934\",\"src/carr_library/security/_files.py\":\"eecd5c75f606741d3457ed8aef57f86556230538\",\"src/carr_library/security/anchors.py\":\"6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5\",\"src/carr_library/security/credentials.py\":\"6c712c24c78b70e072fe4424c477677153338598\",\"src/carr_library/security/boundary.py\":\"fcc03e8fd9eb754a1991925ce9711016ec14ea39\",\"src/carr_library/security/installation.py\":\"68e0c5d6a7116114597d7cbf55652706d1ffa3f1\",\"src/carr_library/security/managed_installation.py\":\"65131da37888860f9027c48dac752da32c8c21e4\",\"src/carr_library/security/updates.py\":\"d39fc6c7979ee198c8e84041aa4d3594b00c577c\",\"src/carr_library/security/windows_registration.py\":\"26c0438eaeb094d67d6f4de2006785d059ffe9c4\",\"src/carr_library/audio/capture_process.py\":\"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/ui/save_all.py\":\"b255b86315f78c17dce26928424b8fea63c18587\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"src/carr_library/native_runtime.py\":\"50ca93914325753f7d9cb91f1bc4f48fc9ae230f\",\"packaging/add_trusted_client.py\":\"ce17bcacd59601fd9a71ef4dcb05971254672aba\",\"tests/packaging/test_trusted_profile.py\":\"46cb1fa22d69763af0ff961118bef4bc7158d4f8\"}",
+          "count": 1
+        },
+        {
+          "before": "          compile((root/'scripts/windows_current_apply_smoke.py').read_bytes(),\n                  'scripts/windows_current_apply_smoke.py', 'exec')",
+          "after": "          for relative in ('scripts/windows_current_apply_smoke.py',\n                           'packaging/add_trusted_client.py',\n                           'tests/packaging/test_trusted_profile.py'):\n              compile((root/relative).read_bytes(), relative, 'exec')",
+          "count": 1
+        },
+        {
+          "before": "          foreach ($label in @('a', 'b')) {",
+          "after": "          # The current B adapter seals both independently verified generic bundles.\n          # A remains immutable; its actual installed update-source checks stay strict.\n          $trustedProfileTool = Join-Path $env:GITHUB_WORKSPACE 'source-b/carr-library/packaging/add_trusted_client.py'\n          foreach ($label in @('a', 'b')) {",
+          "count": 1
+        },
+        {
+          "before": "              $base = Join-Path $build 'trusted-base'\n              $bundle = Join-Path $build 'trusted-bundle'",
+          "after": "              $base = Join-Path $build 'trusted-base'\n              $profileBase = Join-Path $build 'trusted-profile'\n              $bundle = Join-Path $build 'trusted-bundle'",
+          "count": 1
+        },
+        {
+          "before": "              & $python -I -B packaging/add_native_runtime.py --bundle $base --native-runtime (Join-Path $private 'native-runtime') --output $bundle | Tee-Object (Join-Path $report ('trusted-native-' + $label + '.json'))",
+          "after": "              & $python -I -B $trustedProfileTool --bundle $base --output $profileBase | Tee-Object (Join-Path $report ('trusted-profile-' + $label + '.json'))\n              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n              & $python -I -B packaging/add_native_runtime.py --bundle $profileBase --native-runtime (Join-Path $private 'native-runtime') --output $bundle | Tee-Object (Join-Path $report ('trusted-native-' + $label + '.json'))",
+          "count": 1
+        },
+        {
+          "before": "                  ('trusted-build','.json'),('trusted-native','.json'),('setup-build','.txt'),",
+          "after": "                  ('trusted-build','.json'),('trusted-profile','.json'),('trusted-native','.json'),('setup-build','.txt'),",
+          "count": 1
+        },
+        {
+          "before": "{\"scripts/windows_standard_installer_smoke.py\":\"f7ad5d260eb4c30809cbcb536094c13cc7b4c023\",\"scripts/windows_managed_update_smoke.py\":\"76f89c293248411365cfa468011db10d9822502f\",\"packaging/source_wheel.py\":\"478de248451d59a44b35784eb808fb2974f0af67\",\"packaging/build_windows_bundle.py\":\"2c25df88854cc0645906349650976fab1304f0b8\",\"packaging/install_windows.py\":\"e3e7dacdf7cabb8041813525d3749a7572c114ea\",\"packaging/add_native_runtime.py\":\"f294be258b79774ab7ebcc1dc8fdad3c39194cea\",\"packaging/prepare_native_runtime.py\":\"ecb65fdbadf8ef8528df4532a01afc3c9e970047\",\"packaging/windows-python.json\":\"3945fc762a831fcf59c66a5f8afe88f7fef6c97a\",\"packaging/native-runtime/source-lock.json\":\"f6452ed7bd1c13da81b04835edf546038e4ee1b6\",\"packaging/native-launcher/toolchain.lock.json\":\"75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91\",\"packaging/native-launcher/build_launcher.py\":\"beb1c95f9ec999be261bda1c38593a4f849525d0\",\"packaging/native-launcher/probe_pe.py\":\"6dc2708791108b9ebf4656e3f8480945e337d10b\",\"packaging/native-launcher/probe_windows.py\":\"8c27c4d79a411a5c550e114d8978e0d08746ee76\",\"packaging/windows_installer/build_setup.py\":\"7546c3c8b2601a5099143ab1d2231a3c02fd704b\",\"packaging/windows_installer/create_update_target.py\":\"347846c571030fb30ee809562985ab643c644b6b\",\"packaging/windows_installer/maintenance.py\":\"61ce446587afc47802c7a375f5623aad69def497\",\"packaging/windows_installer/prepare_inno.ps1\":\"8222437089386c87599299d45bf4ea2ce84f2db9\",\"packaging/windows_installer/toolchain.lock.json\":\"5092ad9c032b5b497f00b841295263a997534f9c\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"packaging/windows-sbom.cdx.json\":\"7a918a3f36db9ba2fcdf72aaff20206c4bee2592\",\"packaging/trusted-client.lock\":\"6c4b48ac09572dc259d62d0d801057ab47c04583\",\"packaging/trusted-client-dependencies.json\":\"64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7\",\"packaging/windows-sync-test-cp311.lock\":\"e3f6eda5976e867abe7267c04e0b867b1fd16f7a\",\"scripts/windows_current_apply_smoke.py\":\"8b71074df8237828cdf8b7ae0660b304c84bf689\",\"src/carr_library/security/update_handoff.py\":\"fdbd16befe62b9159e5baa534541a39c2232ee01\",\"src/carr_library/security/update_host.py\":\"89a0454817929af0c52c8fb47625a8dd47b1be99\",\"src/carr_library/security/update_runtime.py\":\"391f0a7758f25ad3be6df4b57bd9986157f28a8c\",\"src/carr_library/security/controller.py\":\"0bf7f70b7ada567e372c308bb51c4110052ca2f0\",\"src/carr_library/ui/trust_status.py\":\"8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/__main__.py\":\"7ad3f9faecfe14df53933e6a5c05e534934510ab\",\"src/carr_library/installation_lease.py\":\"0114cc74398d3846d64babf8eb8cf3996b46e99d\",\"src/carr_library/managed_installation.py\":\"b68013ba422d40dc0daa5c9be68bd5447af2d0bf\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"pyproject.toml\":\"ab97d29ae81bb486d1f9f4f511bd624d51960934\",\"src/carr_library/security/_files.py\":\"eecd5c75f606741d3457ed8aef57f86556230538\",\"src/carr_library/security/anchors.py\":\"6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5\",\"src/carr_library/security/credentials.py\":\"6c712c24c78b70e072fe4424c477677153338598\",\"src/carr_library/security/boundary.py\":\"fcc03e8fd9eb754a1991925ce9711016ec14ea39\",\"src/carr_library/security/installation.py\":\"68e0c5d6a7116114597d7cbf55652706d1ffa3f1\",\"src/carr_library/security/managed_installation.py\":\"65131da37888860f9027c48dac752da32c8c21e4\",\"src/carr_library/security/updates.py\":\"d39fc6c7979ee198c8e84041aa4d3594b00c577c\",\"src/carr_library/security/windows_registration.py\":\"26c0438eaeb094d67d6f4de2006785d059ffe9c4\",\"src/carr_library/audio/capture_process.py\":\"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/ui/save_all.py\":\"b255b86315f78c17dce26928424b8fea63c18587\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"src/carr_library/native_runtime.py\":\"50ca93914325753f7d9cb91f1bc4f48fc9ae230f\",\"packaging/add_trusted_client.py\":\"ce17bcacd59601fd9a71ef4dcb05971254672aba\",\"tests/packaging/test_trusted_profile.py\":\"46cb1fa22d69763af0ff961118bef4bc7158d4f8\"}",
+          "after": "{\"scripts/windows_standard_installer_smoke.py\":\"f7ad5d260eb4c30809cbcb536094c13cc7b4c023\",\"scripts/windows_managed_update_smoke.py\":\"76f89c293248411365cfa468011db10d9822502f\",\"packaging/source_wheel.py\":\"478de248451d59a44b35784eb808fb2974f0af67\",\"packaging/build_windows_bundle.py\":\"2c25df88854cc0645906349650976fab1304f0b8\",\"packaging/install_windows.py\":\"e3e7dacdf7cabb8041813525d3749a7572c114ea\",\"packaging/add_native_runtime.py\":\"f294be258b79774ab7ebcc1dc8fdad3c39194cea\",\"packaging/prepare_native_runtime.py\":\"ecb65fdbadf8ef8528df4532a01afc3c9e970047\",\"packaging/windows-python.json\":\"3945fc762a831fcf59c66a5f8afe88f7fef6c97a\",\"packaging/native-runtime/source-lock.json\":\"f6452ed7bd1c13da81b04835edf546038e4ee1b6\",\"packaging/native-launcher/toolchain.lock.json\":\"75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91\",\"packaging/native-launcher/build_launcher.py\":\"beb1c95f9ec999be261bda1c38593a4f849525d0\",\"packaging/native-launcher/probe_pe.py\":\"6dc2708791108b9ebf4656e3f8480945e337d10b\",\"packaging/native-launcher/probe_windows.py\":\"8c27c4d79a411a5c550e114d8978e0d08746ee76\",\"packaging/windows_installer/build_setup.py\":\"7546c3c8b2601a5099143ab1d2231a3c02fd704b\",\"packaging/windows_installer/create_update_target.py\":\"347846c571030fb30ee809562985ab643c644b6b\",\"packaging/windows_installer/maintenance.py\":\"61ce446587afc47802c7a375f5623aad69def497\",\"packaging/windows_installer/prepare_inno.ps1\":\"8222437089386c87599299d45bf4ea2ce84f2db9\",\"packaging/windows_installer/toolchain.lock.json\":\"5092ad9c032b5b497f00b841295263a997534f9c\",\"packaging/windows-cp311.lock\":\"5e906b9500636d4e580609b50af7c486de8058a0\",\"packaging/windows-sbom.cdx.json\":\"7a918a3f36db9ba2fcdf72aaff20206c4bee2592\",\"packaging/trusted-client.lock\":\"6c4b48ac09572dc259d62d0d801057ab47c04583\",\"packaging/trusted-client-dependencies.json\":\"64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7\",\"packaging/windows-sync-test-cp311.lock\":\"e3f6eda5976e867abe7267c04e0b867b1fd16f7a\",\"scripts/windows_current_apply_smoke.py\":\"8b71074df8237828cdf8b7ae0660b304c84bf689\",\"src/carr_library/security/update_handoff.py\":\"fdbd16befe62b9159e5baa534541a39c2232ee01\",\"src/carr_library/security/update_host.py\":\"89a0454817929af0c52c8fb47625a8dd47b1be99\",\"src/carr_library/security/update_runtime.py\":\"391f0a7758f25ad3be6df4b57bd9986157f28a8c\",\"src/carr_library/security/controller.py\":\"0bf7f70b7ada567e372c308bb51c4110052ca2f0\",\"src/carr_library/ui/trust_status.py\":\"8a5c4e642fdf31c0cd5c61ee2bd4b885c8a76af0\",\"src/carr_library/ui/desktop_app.py\":\"536446635dfe3c94e719cac0441b64ac46d1eb4e\",\"src/carr_library/__main__.py\":\"7ad3f9faecfe14df53933e6a5c05e534934510ab\",\"src/carr_library/installation_lease.py\":\"0114cc74398d3846d64babf8eb8cf3996b46e99d\",\"src/carr_library/managed_installation.py\":\"b68013ba422d40dc0daa5c9be68bd5447af2d0bf\",\"src/carr_library/audio/windows_job.py\":\"64953a31f6949c9f85ff5a2c6426f6126715e473\",\"src/carr_library/audio/cleanup.py\":\"f73a023a1078cce32138bfe0d8ba88076f40da4c\",\"src/carr_library/audio/capture_types.py\":\"a94b63e644f800b80b0cb507d52377c8416052bb\",\"pyproject.toml\":\"ab97d29ae81bb486d1f9f4f511bd624d51960934\",\"src/carr_library/security/_files.py\":\"eecd5c75f606741d3457ed8aef57f86556230538\",\"src/carr_library/security/anchors.py\":\"6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5\",\"src/carr_library/security/credentials.py\":\"6c712c24c78b70e072fe4424c477677153338598\",\"src/carr_library/security/boundary.py\":\"fcc03e8fd9eb754a1991925ce9711016ec14ea39\",\"src/carr_library/security/installation.py\":\"68e0c5d6a7116114597d7cbf55652706d1ffa3f1\",\"src/carr_library/security/managed_installation.py\":\"65131da37888860f9027c48dac752da32c8c21e4\",\"src/carr_library/security/updates.py\":\"d39fc6c7979ee198c8e84041aa4d3594b00c577c\",\"src/carr_library/security/windows_registration.py\":\"26c0438eaeb094d67d6f4de2006785d059ffe9c4\",\"src/carr_library/audio/capture_process.py\":\"ddd61338d2c4fa7b3423bf4e7bc05a556483dc78\",\"src/carr_library/audio/jobs.py\":\"5aa752490ed875aaba4eda1d875d52cb26e3d7b8\",\"src/carr_library/audio/model_manifest.py\":\"9e2cb3346ff5439e35427bb1ba46236d093fe53d\",\"src/carr_library/native_file_metadata.py\":\"3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a\",\"src/carr_library/operations/_state.py\":\"b9dbe94ba9f4e2f8dc4a6b637e344f44abceb91b\",\"src/carr_library/ingest/writer_guard.py\":\"2445a40f97cdb45bd590e64da415a18fae31ce54\",\"src/carr_library/backup_files.py\":\"0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972\",\"src/carr_library/backup_capacity.py\":\"e281ab50c9c34d104367c9765d0585f5b004e68f\",\"src/carr_library/operations/policy_backup.py\":\"2eb505330a6367fc549de26cf86e095b0ed77785\",\"src/carr_library/application.py\":\"2c709aec25e5e31a58735eb8ce82608dfe2243c2\",\"src/carr_library/ui/save_all.py\":\"b255b86315f78c17dce26928424b8fea63c18587\",\"src/carr_library/library_backup.py\":\"acc61b61d195a3894bf1cc7e67a17694c65bf899\",\"src/carr_library/native_runtime.py\":\"50ca93914325753f7d9cb91f1bc4f48fc9ae230f\",\"packaging/add_trusted_client.py\":\"ce17bcacd59601fd9a71ef4dcb05971254672aba\",\"tests/packaging/test_trusted_profile.py\":\"81e2ec4edb1de7c2784d41b1133420b9291c6d23\",\"src/carr_library/native_checks.py\":\"625592586297b8b8d10dba1d4c5db0730b26b06e\",\"tests/packaging/test_native_checks.py\":\"7f34ff51f41599b1dec55b5930e11b938cab1e55\"}",
+          "count": 1
+        },
+        {
+          "before": "                           'tests/packaging/test_trusted_profile.py'):",
+          "after": "                           'tests/packaging/test_trusted_profile.py',\n                           'src/carr_library/native_checks.py',\n                           'tests/packaging/test_native_checks.py'):",
+          "count": 1
+        }
+      ],
+      "full_inverse": true,
+      "pins": 62,
+      "sha": "551c7da88dd5172b00f9fa5cccd91bc8106b3c04",
+      "baseline": "Still immutable N; root must select a new immutable baseline containing the accepted native-check compatibility before the next actual A-to-B run.",
+      "utf8": {
+        "bytes": 62852,
+        "sha256": "b9dcaa54d78a93ee8e4ff1d118feffa74a575a7ce5ed4f93e356a57011b06701"
+      }
+    },
+    {
+      "path": "carr-library/docs/TRUSTED_PROFILE_PACKAGING.md",
+      "preimage": null,
+      "sha": "9e71b4d4ffb62912719fd02dd248957bc00be71a",
+      "utf8": {
+        "bytes": 3056,
+        "sha256": "d4f3fd6906aaa84243311bcf326e143cb0b7a3b04322ee35e441ead969038cf9"
+      }
+    }
+  ],
+  "peers": {
+    "packaging": "6d30b6bf94d2625aa27661bb838a29c0dee60d25",
+    "native_compatibility": "fd24260439bd443df4590f3c6587e0565237578b",
+    "final_test_workflow": "e5ba290512b888485e4df4d17e292303021d455b"
+  },
+  "acceptance": {
+    "ordinary_wholes": 6,
+    "ordinary_cases_per_mode": 220,
+    "ordinary_names": 84,
+    "ordinary_child_seconds": 600,
+    "ordinary_jobs": 1,
+    "mode_minutes": 65,
+    "stage_minutes": 165,
+    "portable_job_minutes": 170,
+    "native_stage_minutes": 262,
+    "native_job_minutes": 270,
+    "native_step_minutes": 150,
+    "native_family_seconds": 5400,
+    "native_ui_seconds": 2700,
+    "public_outputs_added": 2
+  },
+  "baseline": {
+    "old_immutable_N": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+    "old_anchor": "carr/current-apply-baseline-20261128-5a9e",
+    "policy": "Preserve N and its failure. Root will publish a reviewed compatibility baseline, create a separate new immutable baseline anchor, and select it before a later distinct B actual run.",
+    "native_workflow_candidate": "Still refers to old N; do not invoke the next new-profile A-to-B acceptance until the new baseline constant is composed."
+  },
+  "qualification": [
+    "No newly changed source or fixture has executed yet.",
+    "Packaging fixtures use synthetic wheels/runtime/launcher bytes and do not qualify a native installation.",
+    "No product trust refusal, immutable older application or signature validation is bypassed.",
+    "Actual trusted module imports assess dependency availability; production authority is NOT_ASSESSED.",
+    "Existing native/UI/cleanup/resource limits are unchanged. Additional ordinary-whole stage time is exact600 seconds per complete selected module plus fixed reserve."
+  ],
+  "supersedes_metadata": "f55042563b3ecabed4ade192861649c98ef4e494"
+}

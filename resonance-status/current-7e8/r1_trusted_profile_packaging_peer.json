@@ -1,0 +1,69 @@
+{
+  "schema": "carr-independent-static-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Current create-only trusted-profile packaging adapter and actual file/ZIP/admission fixtures",
+  "source": {
+    "path": "carr-library/packaging/add_trusted_client.py",
+    "git_blob": "ce17bcacd59601fd9a71ef4dcb05971254672aba",
+    "bytes": 10991,
+    "predecessor": null
+  },
+  "tests": {
+    "path": "carr-library/tests/packaging/test_trusted_profile.py",
+    "git_blob": "46cb1fa22d69763af0ff961118bef4bc7158d4f8",
+    "predecessor": null,
+    "functions": 12,
+    "cases": 26,
+    "function_cases": {
+      "test_reseal_preserves_every_source_byte_and_reaches_real_installer": 1,
+      "test_existing_and_overlapping_destinations_preserve_the_input": 3,
+      "test_a_preexisting_trusted_declaration_is_never_overwritten": 3,
+      "test_changed_review_inputs_cannot_announce_a_capability": 3,
+      "test_wheel_union_cannot_omit_or_add_or_replace_a_dependency": 3,
+      "test_application_source_authority_is_preserved_and_required": 3,
+      "test_sbom_requires_the_exact_complete_dependency_closure": 5,
+      "test_reviewed_notice_hash_is_verified_inside_the_actual_zip": 1,
+      "test_copy_time_payload_change_publishes_no_completed_bundle": 1,
+      "test_source_manifest_change_during_copy_cannot_be_resealed": 1,
+      "test_hardlinked_profile_input_is_not_admitted": 1,
+      "test_actual_update_source_refuses_generic_and_accepts_the_checked_profile": 1
+    }
+  },
+  "inputs": {
+    "build_windows_bundle.py": "2c25df88854cc0645906349650976fab1304f0b8",
+    "install_windows.py": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+    "windows-cp311.lock": "5e906b9500636d4e580609b50af7c486de8058a0",
+    "trusted-client.lock": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+    "trusted-client-dependencies.json": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7"
+  },
+  "current_api_sources": {
+    "generic_builder": "2c25df88854cc0645906349650976fab1304f0b8",
+    "installer": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+    "native_attachment_pattern": "f294be258b79774ab7ebcc1dc8fdad3c39194cea",
+    "strict_update_runtime": "391f0a7758f25ad3be6df4b57bd9986157f28a8c",
+    "current_tree": "94d242c80561983f5f59a37713788ef15cbe69c9"
+  },
+  "checks": [
+    "Independently fetched the complete helper/tests plus actual current builder, installer, runtime source and all five pinned inputs. All five pins equal the Q tree.",
+    "Parsed the real core17 and trusted6 locks independently: exact overlap cryptography/cffi/pycparser, matching versions with nonempty admitted-hash intersections; complete union20. All six reviewed Windows wheel versions/digests belong to the exact trusted lock.",
+    "The generic source bundle is fully installer-verified before copying. The adapter requires bundled Python/launcher, bound source commit/tree, one actual application wheel, exact install.lock/wheel union, complete twenty-component SBOM with closed unique graph references, and the exact pinned six-dependency review plus individual notice hashes.",
+    "Only already declared files are copied. Every copied digest is checked; the source manifest and complete source payload are verified again and all five profile inputs are read back before publishing. New declaration bytes and capability flag are sealed in a fresh manifest; overlap/existing outputs and existing announcements refuse.",
+    "The actual current _source remains unchanged and strict. The test demonstrates generic-bundle refusal followed by checked-profile admission using the real _source/file hashing and real installer.verify, with explicit synthetic fixture authorities.",
+    "All twelve test functions and twenty-six cases independently counted. Real file/ZIP, manifest/lock/SBOM/notice mutation, duplicate/extra/missing dependencies, hardlinks and copy-time changes use the actual helper and preserve create-only output semantics."
+  ],
+  "required_packaging_companions": [
+    "packaging/add_trusted_client.py",
+    "packaging/build_windows_bundle.py",
+    "packaging/install_windows.py",
+    "packaging/windows-cp311.lock",
+    "packaging/trusted-client.lock",
+    "packaging/trusted-client-dependencies.json"
+  ],
+  "limitations": [
+    "No code was executed during this peer; parsing and actual source/installed fixture execution remain CI obligations.",
+    "The fixture replaces profile pins with explicit synthetic wheel/runtime/launcher inputs. It proves structural admission and mutation controls, not native installation or cryptographic publisher authentication.",
+    "Existing publication semantics are a reserved new output directory followed by moving the already verified stage; no new crash-atomic directory-transaction claim is made.",
+    "The caller must bind this helper identity when using current B tooling for both immutable A and B. Native A-to-B execution and whole workflow integration are separate."
+  ]
+}

@@ -261,3 +261,112 @@ def test_invalid_source_tree_is_rejected_before_native_loading(tmp_path, monkeyp
     assert report['status'] == 'FAIL'
     assert report['failed_component'] == 'installation manifest'
     assert not events
+
+
+def trusted_bundle(tmp_path):
+    from hashlib import sha256
+    manifest = bundle(tmp_path)
+    manifest['bundled_launcher'] = True
+    manifest['bundled_trusted_client'] = True
+    raw = b'Explicit synthetic reviewed-profile declaration; no native acceptance.\n'
+    (tmp_path / 'trusted-client-dependencies.json').write_bytes(raw)
+    manifest['files']['trusted-client-dependencies.json'] = sha256(raw).hexdigest()
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    return manifest
+
+
+@pytest.mark.parametrize('explicit', [False, True])
+def test_unselected_trusted_profile_keeps_existing_core_imports(tmp_path, monkeypatch, explicit):
+    manifest = bundle(tmp_path)
+    if explicit:
+        manifest['bundled_trusted_client'] = False
+        (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'PASS' and report['trusted_client']['status'] == 'NOT_INCLUDED'
+    assert not set(name for _, name in native_checks.TRUSTED_MODULES).intersection(events)
+
+
+@pytest.mark.parametrize('value', [None, 0, 1, 'true', {}])
+def test_trusted_flag_requires_a_boolean_before_any_loading(tmp_path, monkeypatch, value):
+    manifest = bundle(tmp_path)
+    manifest['bundled_trusted_client'] = value
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'FAIL' and report['failed_component'] == 'installation manifest'
+    assert not events
+
+
+@pytest.mark.parametrize('change', ['missing-declaration', 'unlisted-declaration',
+                                    'unannounced-declaration', 'without-python', 'without-launcher'])
+def test_trusted_declaration_requires_its_actual_selected_bundle_shape(
+        tmp_path, monkeypatch, change):
+    manifest = trusted_bundle(tmp_path)
+    if change in ('missing-declaration', 'unlisted-declaration'):
+        del manifest['files']['trusted-client-dependencies.json']
+        if change == 'missing-declaration':
+            (tmp_path / 'trusted-client-dependencies.json').unlink()
+    elif change == 'unannounced-declaration':
+        manifest['bundled_trusted_client'] = False
+    elif change == 'without-python':
+        manifest['bundled_python'] = False
+    else:
+        manifest['bundled_launcher'] = False
+    (tmp_path / 'bundle-manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
+    events = []
+    controlled_imports(monkeypatch, events)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == 'FAIL' and report['failed_component'] == 'installation manifest'
+    assert not events
+
+
+def test_selected_trusted_profile_loads_all_reviewed_imports_without_claiming_authority(
+        tmp_path, monkeypatch):
+    manifest = trusted_bundle(tmp_path)
+    raw = (tmp_path / 'bundle-manifest.json').read_bytes()
+    events = []
+    controlled_imports(monkeypatch, events)
+    original = native_checks.import_module
+    names = [name for _, name in native_checks.TRUSTED_MODULES]
+    def load(name):
+        if name in names:
+            events.append(name)
+            return SimpleNamespace()
+        return original(name)
+    monkeypatch.setattr(native_checks, 'import_module', load)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert native_checks._manifest(tmp_path) == manifest
+    assert report['status'] == report['trusted_client']['status'] == 'PASS'
+    assert report['trusted_client']['production_authority'] == 'NOT_ASSESSED'
+    assert report['trusted_client']['signature_protocol'] == 'SEPARATE_REQUIRED_ACCEPTANCE'
+    assert [name for name in events if name in names] == names
+    assert report['checks'][-6:] == [label for label, _ in native_checks.TRUSTED_MODULES]
+    assert (tmp_path / 'bundle-manifest.json').read_bytes() == raw
+
+
+@pytest.mark.parametrize('failure', [name for _, name in native_checks.TRUSTED_MODULES])
+def test_each_missing_trusted_import_fails_and_closes_the_real_loader_lifetime(
+        tmp_path, monkeypatch, failure):
+    trusted_bundle(tmp_path)
+    events = []
+    handle = SimpleNamespace(close=lambda: events.append('close_native_handle'))
+    controlled_imports(monkeypatch, events, native_handle=handle)
+    original = native_checks.import_module
+    names = [name for _, name in native_checks.TRUSTED_MODULES]
+    def load(name):
+        if name in names:
+            events.append(name)
+            if name == failure:
+                raise ImportError('The selected trusted runtime import is unavailable.')
+            return SimpleNamespace()
+        return original(name)
+    monkeypatch.setattr(native_checks, 'import_module', load)
+    report = native_checks.check_native_dependencies(tmp_path)
+    assert report['status'] == report['trusted_client']['status'] == 'FAIL'
+    assert report['failed_component'] == dict(
+        (name, label) for label, name in native_checks.TRUSTED_MODULES)[failure]
+    assert events[-1] == 'close_native_handle' and events.count('close_native_handle') == 1
+    assert [name for name in events if name in names] == names[:names.index(failure) + 1]
