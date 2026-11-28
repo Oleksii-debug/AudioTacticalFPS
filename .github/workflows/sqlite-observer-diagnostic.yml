@@ -1,4 +1,4 @@
-name: CARR SQLite observer controls
+name: CARR SQLite multiline call-position diagnosis
 
 on:
   push:
@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022, ubuntu-26.04]
+        os: [ubuntu-26.04]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     defaults:
@@ -124,6 +124,117 @@ jobs:
                                 installed_python_files=len(hashes), installed_root=str(installed))))
           '@
           $proof | & $env:CARR_PYTHON -I -B - 2>&1 | Tee-Object 'ci-sqlite-observer/installed-source.txt'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Record exact CPython multiline call positions
+        timeout-minutes: 2
+        run: |
+          $positions = @'
+          import ast, dis, hashlib, importlib.util, json, os, pathlib, sys
+          from types import CodeType
+          from carr_library.storage.revisions import Storage
+
+          root = pathlib.Path.cwd().resolve()
+          fixture_path = root / 'tests/performance/test_sqlite_call_observer.py'
+          with fixture_path.open('rb') as stream:
+              fixture_raw = stream.read(2 * 1024 * 1024 + 1)
+          assert len(fixture_raw) <= 2 * 1024 * 1024
+          assert hashlib.sha256(fixture_raw).hexdigest() == '422413f3b0d7f1743b34937111153226b90ec1e15c6ecfe4830939fc01558786'
+          spec = importlib.util.spec_from_file_location('_carr_sqlite_position_fixture', fixture_path)
+          fixture = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = fixture
+          spec.loader.exec_module(fixture)
+          assert sys.implementation.name == 'cpython' and sys.version_info[:2] == (3, 11)
+          assert sys.flags.optimize == 0
+          revision_path = pathlib.Path(Storage._check.__code__.co_filename).resolve()
+          assert revision_path.is_relative_to(pathlib.Path(sys.prefix).resolve())
+          revision_sha = 'b27ff39ba22b691d3be76fdc550efa4c60d341c783091a27c03c74ffc0112e2b'
+          selected = (
+              (fixture.interruptible, '422413f3b0d7f1743b34937111153226b90ec1e15c6ecfe4830939fc01558786'),
+              (Storage._check, revision_sha),
+              (Storage._check_locators, revision_sha),
+          )
+
+          def codes(code):
+              yield code
+              for value in code.co_consts:
+                  if isinstance(value, CodeType):
+                      yield from codes(value)
+
+          def span(node):
+              return [node.lineno, node.end_lineno, node.col_offset, node.end_col_offset]
+
+          rows = []
+          for function, expected in selected:
+              code = function.__code__
+              path = pathlib.Path(code.co_filename).resolve()
+              with path.open('rb') as stream:
+                  raw = stream.read(2 * 1024 * 1024 + 1)
+              assert len(raw) <= 2 * 1024 * 1024 and hashlib.sha256(raw).hexdigest() == expected
+              compiled = tuple(codes(compile(raw, code.co_filename, 'exec', dont_inherit=True, optimize=0)))
+              assert len(compiled) <= 4096
+              matches = [item for item in compiled if item.co_qualname == code.co_qualname
+                         and item.co_firstlineno == code.co_firstlineno]
+              assert len(matches) == 1 and matches[0] == code
+              source = raw.decode('utf-8')
+              nodes = [node for node in ast.walk(ast.parse(source, filename=str(path)))
+                       if isinstance(node, ast.FunctionDef) and node.name == code.co_name
+                       and node.lineno == code.co_firstlineno and not node.decorator_list]
+              assert len(nodes) == 1
+              calls = [node for node in ast.walk(nodes[0])
+                       if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+                       and node.func.attr in ('execute', 'fetchone', 'fetchmany', 'fetchall')]
+              assert 0 < len(calls) <= 64
+              definitions = []
+              for node in calls:
+                  expression = ast.get_source_segment(source, node)
+                  assert expression is not None
+                  definitions.append(dict(operation=node.func.attr, ast_span=span(node),
+                      attribute_span=span(node.func),
+                      expression_sha256=hashlib.sha256(expression.encode('utf-8')).hexdigest()))
+              instructions = []
+              for instruction in dis.get_instructions(code, show_caches=True, adaptive=False):
+                  if instruction.opname not in ('LOAD_METHOD', 'PRECALL', 'CALL', 'CALL_FUNCTION_EX'):
+                      continue
+                  location = instruction.positions
+                  item = dict(offset=instruction.offset, opname=instruction.opname,
+                      position=[location.lineno, location.end_lineno, location.col_offset, location.end_col_offset])
+                  if instruction.opname == 'LOAD_METHOD' and instruction.argval in fixture.observer_module.OPERATIONS:
+                      item['native_method'] = instruction.argval
+                  instructions.append(item)
+              assert 0 < len(instructions) <= 512
+              observed_positions = {tuple(item['position']) for item in instructions
+                                    if item['opname'] in ('PRECALL', 'CALL', 'CALL_FUNCTION_EX')}
+              missing = [item for item in definitions if tuple(item['ast_span']) not in observed_positions]
+              try:
+                  fixture.observer_module.NativeSQLiteObserver((function,), {path: expected})
+              except Exception as error:
+                  constructor = dict(status='REFUSED', error_type=type(error).__name__, detail=str(error)[:512])
+              else:
+                  constructor = dict(status='CONSTRUCTED')
+              rows.append(dict(function=code.co_qualname, first_line=code.co_firstlineno,
+                  source_file=str(path), source_sha256=expected, ast_calls=definitions,
+                  instructions=instructions, unmatched_full_ast_spans=missing,
+                  unchanged_observer_constructor=constructor))
+
+          report = dict(schema='carr-sqlite-exact-call-positions/1',
+              tested_commit=os.environ['GITHUB_SHA'],
+              unchanged_source_component='d525228479fb9b5e929503d5c4d89fdd35f35a05',
+              python=sys.version, functions=rows,
+              scope='Actual CPython code positions for three hash-bound functions; no query execution, SQL text, bindings, locals or mapping relaxation.')
+          encoded = json.dumps(report, ensure_ascii=True, sort_keys=True, separators=(',', ':'), allow_nan=False).encode('ascii')
+          assert len(encoded) <= 128 * 1024
+          output = root / 'ci-sqlite-observer/native-call-positions.json'
+          with output.open('xb') as stream:
+              stream.write(encoded)
+          text = encoded.decode('ascii')
+          chunks = [text[index:index + 8192] for index in range(0, len(text), 8192)]
+          print(json.dumps(dict(sqlite_position_report=True, byte_length=len(encoded),
+              byte_sha256=hashlib.sha256(encoded).hexdigest(), chunk_count=len(chunks))), flush=True)
+          for index, chunk in enumerate(chunks):
+              print(json.dumps(dict(sqlite_position_chunk=index, text=chunk), ensure_ascii=True), flush=True)
+          '@
+          $positions | & $env:CARR_PYTHON -I -B - 2>&1 | Tee-Object 'ci-sqlite-observer/native-call-positions.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Execute strict benchmark harness and native SQLite observer controls
