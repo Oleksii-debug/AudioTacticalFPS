@@ -1,0 +1,36 @@
+{
+  "schema": "carr-exact-text-inverse/1",
+  "source_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+  "before_git_blob": "0dd67ae554b6ab054167d3a927a7ea951491b12f",
+  "after_git_blob": "00c8431240bb8fc67084f7ec94e126410cdfe1ff",
+  "purpose": "Restore the exact previous fixture bytes; no runtime source changes.",
+  "inverse_replacements": [
+    {
+      "from": "    assert verify_backup(folder, digest)['schema_version'] == CURRENT_SCHEMA_VERSION\n",
+      "to": "    assert verify_backup(folder, digest)['schema_version'] == 5\n",
+      "required_occurrences": 1
+    },
+    {
+      "from": "from carr_library.library_backup import create_backup, restore_backup, verify_backup\nfrom carr_library.storage.revisions import CURRENT_SCHEMA_VERSION\n",
+      "to": "from carr_library.library_backup import create_backup, restore_backup, verify_backup\n",
+      "required_occurrences": 1
+    }
+  ],
+  "checks": {
+    "inverse_exact": true,
+    "old_assertion_lines": 17,
+    "unchanged_assertion_lines": 16,
+    "test_functions": 4,
+    "planned_cases": 8,
+    "before": {
+      "sha256": "45d02764412367262486c4c6381c1f632a2bfe29673aa33b2116f027fb80558f",
+      "bytes": 5113
+    },
+    "after": {
+      "sha256": "e8cc9bd43157e363f5356dbdb0e4c3448790e77051879e0f56cbe61ca3a06f48",
+      "bytes": 5200
+    }
+  },
+  "runtime_status": "NOT_RUN"
+}

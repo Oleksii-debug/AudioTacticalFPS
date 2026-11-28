@@ -1,0 +1,151 @@
+{
+  "schema": "carr-bounded-source-diagnosis/1",
+  "recorded_at_utc": "2026-11-28 16:33:17 UTC",
+  "source_head": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "source_tree": "e2def8b03364fac7df6c94bc0a79f866bc6dc138",
+  "status": "NO_CONCRETE_NEW_CODE_DEFECT_ESTABLISHED",
+  "execution": "NOT_RUN_BY_THIS_REVIEW",
+  "files": [
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "sha": "76dde418ecfcc4a019fce4a480371dec88703ed7",
+      "scope": "full runner or ownership source read"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "sha": "9dff9911a265264ecb0b73d8213761f86eccc5d7",
+      "scope": "full runner or ownership source read"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "sha": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+      "scope": "full runner or ownership source read"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "sha": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "scope": "full runner or ownership source read"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/cleanup.py",
+      "sha": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+      "scope": "full runner or ownership source read"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/worker_lifetime.py",
+      "sha": "79dd7644b1b666480888f8565417cab620900466",
+      "scope": "full runner or ownership source read"
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_fields.py",
+      "sha": "240c1cb61654d52cfec999d4b71466b07a44254a",
+      "scope": "wait/cleanup/private-path fixture inspection"
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com.py",
+      "sha": "1db7f82e2c660956668a9b48d2f709ac25affbfd",
+      "scope": "wait/cleanup/private-path fixture inspection"
+    },
+    {
+      "path": "carr-library/tests/ui/test_word_citations.py",
+      "sha": "b0898ba78f8688b832fff4bb78361b1a20d8205c",
+      "scope": "wait/cleanup/private-path fixture inspection"
+    },
+    {
+      "path": "carr-library/tests/ui/test_worker_lifetime.py",
+      "sha": "50ec27f9ba2b1b8e861e8d57d68c57ca84ca7a2c",
+      "scope": "wait/cleanup/private-path fixture inspection"
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_input.py",
+      "sha": "d1c00f483e3f17bca8d1d499edde86778f09e83b",
+      "scope": "wait/cleanup/private-path fixture inspection"
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_desktop_controls.py",
+      "sha": "8cbb6d592ced99331211fa711c1bfc2e034d9c37",
+      "scope": "wait/cleanup/private-path fixture inspection"
+    },
+    {
+      "path": "carr-library/tests/ui/test_productivity.py",
+      "sha": "f1cac2da53b77271cf662e4ce6737ebcfcda7c69",
+      "scope": "wait/cleanup/private-path fixture inspection"
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "sha": "5b06534e26884290fd5281113a91dea9dc2f39f7",
+      "scope": "exact configured limits and invocation"
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "sha": "50d16ef14cc1b349c340b7d2027cd8e8757bc40e",
+      "scope": "65-selector inventory"
+    }
+  ],
+  "terminal_evidence": {
+    "tree": "1b7e87ce5dd5b49651e3fdb5bd0fd23e8bddb882",
+    "head": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+    "run_id": 46155817527,
+    "job_id": 141012124477,
+    "job_metadata_blob": "748d3e741ae3182edf9db53566399dc0681e5327",
+    "log_unavailable_blob": "65d8241d9521294dfc8806b861e955b9420d734c",
+    "artifacts_blob": "08944e0f51c515b2a160ffd22abef9ef99fda766",
+    "conclusion": "cancelled",
+    "started_at": "2026-11-28T15:13:08Z",
+    "completed_at": "2026-11-28T16:28:08Z",
+    "observed_elapsed_seconds": 4500,
+    "source_step_metadata": "in_progress at terminal snapshot",
+    "installed_step_metadata": "pending",
+    "log": "HTTP404 BlobNotFound at first terminal request",
+    "artifacts_listed": 0,
+    "test_counts": null,
+    "last_started_test": null,
+    "cancellation_initiator": "NOT_ESTABLISHED"
+  },
+  "configured_bounds": {
+    "job_minutes": 70,
+    "source_step_minutes": 20,
+    "installed_step_minutes": 20,
+    "per_suite_seconds": 600,
+    "parallel_suites": 57,
+    "parallel_workers": 3,
+    "serial_ocr_suites": 8,
+    "serial_workers": 1,
+    "spool_bytes_per_stream": 16777216,
+    "report_cleanup_attempts": 5,
+    "report_cleanup_sleep_seconds": 0.05
+  },
+  "findings": [
+    {
+      "finding": "The current test_ci_check fixture contains 45 test methods; each filesystem fixture uses its own temporary root. Scoped module/owner monkeypatches execute in an isolated suite interpreter. No deterministic cross-suite shared fixture path was identified.",
+      "scope": "Source only"
+    },
+    {
+      "finding": "The runner uses separate regular stdout/stderr spools. It reads or closes them only after its exact native process family is quiet. This source path does not use an unread child stdout PIPE.",
+      "scope": "Source only; does not exclude other native/environment causes"
+    },
+    {
+      "finding": "The 600-second work deadline is enforced inside the process wait loop. Its finally calls stop_owned_process; that helper may retain the owner and synchronously retry native cleanup until quiescence. A persistent cleanup refusal can therefore outlast the work deadline.",
+      "scope": "Established retention semantics, not evidence that this terminal job reached them"
+    },
+    {
+      "finding": "DesktopExecutor preserves an unconfirmed registered owner's same worker and waits for explicit retry. The inspected new fixtures release their modeled gates in finally; no deterministic missing release was established.",
+      "scope": "Source only; no runtime stack/owner state available"
+    },
+    {
+      "finding": "ThreadPoolExecutor consumes every suite future and each suite independently reports before main's final aggregate. Ordered map consumption alone does not establish the observed stall.",
+      "scope": "Source reasoning only"
+    },
+    {
+      "finding": "Observed75-minute job duration differs from the committed70-minute job setting. No cancellation initiator, last suite, native cleanup error, resource state, or failed assertion can be inferred from the stale step summary.",
+      "scope": "Exact metadata and source comparison"
+    }
+  ],
+  "conclusion": "No product, test, runner or deadline change is proposed. Preserve ownership and all existing limits; diagnose a concrete failing child or cleanup state when terminal logs or retained state are available.",
+  "excluded_claims": [
+    "No test PASS/FAIL count is invented for the cancelled job.",
+    "No root cause is assigned to --jobs3, test_ci_check, native cleanup, stdout pipes, or the new Word fixtures.",
+    "Other-head MAIN progress or historical successful suites do not qualify this cancelled focused job.",
+    "The source review is not a replacement for completed source and isolated-installed focused gates."
+  ]
+}

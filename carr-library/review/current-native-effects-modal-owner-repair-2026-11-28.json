@@ -1,0 +1,144 @@
+{
+  "schema": "carr-source-reviewed-native-modal-owner/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+  "source_tree": "52a2c390865e00523e9f69feeb008471a6b2bcc9",
+  "observed_failure": {
+    "head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+    "run_id": 46158219036,
+    "job_id": 141019460665,
+    "evidence_tree": "149620a211577960de6e3578f3333349a977f7f2",
+    "raw_blob": "3ee31990e8dbca88264033ae60fda89e6a10bf31",
+    "raw_sha256": "64a9943050bc74f93d041c569c2b82a04ff9ddcfe2886eeef6d5325cf0e9e105",
+    "trace_blob": "7e7c2996c6edb176d5f0ce7394630e13f7871db9",
+    "last_pass": "native routing child Destroy revokes accepted values",
+    "partial_pass_lines": 196,
+    "required_checks": 200,
+    "actual_stop": "Original 60-second native watchdog",
+    "cause_limit": "The exact native assertion/dialog/blocked call was not printed. Source review establishes an invalid inactive-loop exit boundary reached by direct parent Destroy during a child's ShowModal; it does not uniquely identify the historical hang subtype."
+  },
+  "upstream": {
+    "reported_runtime": "wxPython 4.2.4 msw (phoenix), wxWidgets 3.2.8",
+    "verified_tag": "v3.2.8",
+    "files": [
+      {
+        "path": "src/common/toplvcmn.cpp",
+        "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/common/toplvcmn.cpp",
+        "sha256": "472a01f906a103a545cbce5308423a5192ab052e71a3957ada5a2ad558c37aa3",
+        "bytes": 17225
+      },
+      {
+        "path": "src/msw/dialog.cpp",
+        "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/msw/dialog.cpp",
+        "sha256": "e905be8e9b21d40ae1935bd5a5e1ce61f7dc89d1557ccca452041e7207a65c85",
+        "bytes": 10837
+      },
+      {
+        "path": "src/common/evtloopcmn.cpp",
+        "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/common/evtloopcmn.cpp",
+        "sha256": "bdabb1825717176051be919608e92a7d0fa9579e0f3434748fb9ab8c10ae646a",
+        "bytes": 13753
+      },
+      {
+        "path": "include/wx/evtloop.h",
+        "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/include/wx/evtloop.h",
+        "sha256": "4afc33d59aa1651d9f6b67bbb837c0ee22c1211a2dd45c70e196361b5af46dfa",
+        "bytes": 15407
+      }
+    ],
+    "verified_relationship": [
+      "Top-level Destroy queues deletion and hides while another top-level window is visible.",
+      "MSW modal dialog Hide invokes its own modal loop Exit.",
+      "Exit requires IsRunning, which compares the loop to the currently active loop.",
+      "A nested child's ShowModal makes the child's loop active until it returns."
+    ]
+  },
+  "source_changes": [
+    "The existing outer effect dialog owns only the exact object and captured ID of its routing/music modal child.",
+    "Destroy revokes logical authority immediately, then requests cancellation of that exact child before native parent destruction.",
+    "Native parent Destroy is invoked from the finally path after the exact child ShowModal returns, never merely from a deferred GUI callback.",
+    "An EndModal exception preserves revocation and the active child; a later explicit Destroy retries only the unacknowledged request. A successful EndModal is not replayed.",
+    "Without an active child, the existing native Destroy is delegated; false results remain retryable.",
+    "The private _carr_effect_destroy_accepted flag acknowledges a native destruction request or already-deleting/deleted peer. It does not prove operating-system deletion.",
+    "No global window enumeration or replacement peer is used by this owner path."
+  ],
+  "tests": {
+    "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+    "old_file_exact_prefix": true,
+    "old_assertion_or_raises_lines": 50,
+    "added_cases": 9,
+    "scope": "Portable modeled wx active-loop contract, alongside unchanged actual native destruction visits.",
+    "cases": [
+      "Three return/cancel/error cases enforce child EndModal then actual child return then native parent Destroy, immediate acceptance revocation and repeated-call idempotence.",
+      "No-child native false result and explicit retry remain observable.",
+      "Changed native child ID and deleted child are not ended as the captured child.",
+      "Reentrant child entry is refused before native ShowModal.",
+      "An ordinary parent retains the direct ShowModal contract.",
+      "Transient EndModal failure preserves exception identity and retries only unacknowledged child cleanup."
+    ]
+  },
+  "native": {
+    "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+    "original_predicate_lines": 69,
+    "all_predicate_lines_byte_identical": true,
+    "dynamic_checks": 200,
+    "visit_seconds": 15,
+    "watchdog_seconds": 60,
+    "direct_parent_and_child_destroy_retained": true,
+    "source_draft_equality_retained": true,
+    "diagnostic_only_changes": "Fixed short phase messages for each owned visit and faulthandler stack output at the existing watchdog; no extra PASS predicate or timeout change."
+  },
+  "independent_review": {
+    "reviewer": "/root/voice_reading",
+    "verdict": "CLEAR",
+    "checkpoint": "52a2c390865e00523e9f69feeb008471a6b2bcc9",
+    "scope": "Source exact-child ordering/retry and portable fixture/API/native diagnostic preservation.",
+    "execution": "NOT_RUN",
+    "peer_tree": "6910990cb6f5640f6e9f643d9363871611f757fe",
+    "peer_blob": "8d87fd88fc0f90142ed6e793584e1944a3e53872"
+  },
+  "root_review": "Bounded mechanism and regression/diagnostic scope approved; final composition and receiving remain root-owned.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "before_blob": "273dda103df8858c40c0b68b027a12c06f742ce0",
+      "after_blob": "7c92edfe73420931b02ef4d57efd050ca53538ed",
+      "before_sha256": "91603927d3f62d43e770275e36c1ca4164f0ddccd4e2420f8d9670463fd3879b",
+      "after_sha256": "255a349521c1444f7c7dc4de066af4dd484945539db6ed1f834abbb1036834ed",
+      "before_bytes": 27292,
+      "after_bytes": 30213,
+      "full_readback_exact": true,
+      "inverse_recovers_full_preimage": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "before_blob": "34e29ab4a158428f9bdba6a0fc39b60de4a5e040",
+      "after_blob": "44fb3b049c221dfc50047deee04462ef350620a7",
+      "before_sha256": "aaf17f531cdcd065485aaa25adaf55878a54cb5a7d04c354d2802a6f7e9b030f",
+      "after_sha256": "33917f362c1784bfbf2ef71779e23607658d23ceb5d44c906fcc68d6447db248",
+      "before_bytes": 16888,
+      "after_bytes": 24101,
+      "full_readback_exact": true,
+      "inverse_recovers_full_preimage": true
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "before_blob": "23ff802ec3b5aaccf460e690ce783098d6fa15b3",
+      "after_blob": "3228b029a658ccbdd3487df1301824de83da0751",
+      "before_sha256": "ac08d4ef0d64a406ee3bd3e84f5dbcb0392e6b79f6b631ad1718ab94e3bb7cd6",
+      "after_sha256": "32578d52d1de230f30c9e02d90545209d85397fd048f52e3173969b4cfb47e14",
+      "before_bytes": 41048,
+      "after_bytes": 41559,
+      "full_readback_exact": true,
+      "inverse_recovers_full_preimage": true
+    }
+  ],
+  "limits": [
+    "No universal interception of C++-initiated parent destruction or every wx shutdown path is claimed.",
+    "Actual native 200-check success still requires execution on the integrated successor.",
+    "No prior failed run is relabelled; no physical audio, listening quality or NVDA qualification is inferred.",
+    "No product schemas, effects, numerical predicates, engine or resource budgets, source text or audio processing change."
+  ]
+}

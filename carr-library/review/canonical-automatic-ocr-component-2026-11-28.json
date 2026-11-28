@@ -1,0 +1,359 @@
+{
+  "schema": "carr-canonical-automatic-ocr-component/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "base_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "base_tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa",
+  "source_test_docs_tree": "bfc3d3fb6d2512e1e09f14fd65f9cbc3bcd413f6",
+  "requirement": "V3-01 explicit optional language identification and bounded regional OCR through current canonical owners.",
+  "scope": [
+    "Keep the default manual Config serialization byte-compatible (nine fields); add only strict automatic_languages=True when selected. Transport/recovery validators are a separately reviewed Voice component.",
+    "Reuse exact reviewed regional algorithm and pinned py3langid source/model buffers with canonical verified_reader identity checks; only models in the existing explicit selected pool can be used.",
+    "Reuse canonical PDF extraction, managed/offline model selection, existing OCR process bridge, absolute page deadline, source identity and review-required publication boundaries.",
+    "Raster reading derivatives receive the same option through current ConversionService and owned ingest worker; no raster catalog reader, separate process supervisor, store or engine gateway is introduced.",
+    "Keep all baseline raw source and changed-candidate evidence; raw/TSV consistency is checked before exposing coordinates. Inconsistent layout loses usable boxes rather than changing raw text.",
+    "Optional detector absence, uncertainty, out-of-pool/ambiguous language, time/pixel/evidence exhaustion retain baseline with explicit status. Cancellation propagates, including fingerprint hashing.",
+    "Existing native chooser/presets provide explicit opt-in, manual override, Escape, model ordering and same asynchronous inventory ownership."
+  ],
+  "resource_limits": {
+    "selected_models": 8,
+    "regions": 12,
+    "words_per_region": 1024,
+    "region_pixels": 20000000,
+    "seconds_extra_within_original_deadline": 12,
+    "per_second_pass_read_bytes": 524288,
+    "language_evidence_bytes": 1048576,
+    "raster_cumulative_language_evidence_bytes": 4194304,
+    "unchanged_conversion_report_bytes": 16777216,
+    "admission": "Existing document worker declares3GiB memory plus512MiB scratch; selected conversion broker path declares3GiB. This is not a measured peak or a Windows address-space sandbox.",
+    "new_worker_or_runtime": false
+  },
+  "dependency": {
+    "package": "py3langid",
+    "version": "0.4.0",
+    "upstream_commit": "3b99caf00d0dcbc9416a9d06f8e5b690e919a74e",
+    "manifest_blob": "8b48a0322aa27d74433345317c417d8b679dfc89",
+    "wheel_sha256": "c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616",
+    "model_sha256": "f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963",
+    "license_sha256": "1694ffed7731df5c6e3d95ad5aa2398bf64f9377636ead34a23f385dd3598a0c",
+    "packaging_owner": "root: named optional extra, exact desktop2.4.6/semantic2.3.5 NumPy profiles, wheel/notice/package data and CI prerequisites; no packaging files changed in this component.",
+    "runtime_download": false
+  },
+  "reuse": {
+    "donor_detector": "96b2a376f1a1003bc92e1efcc01578510e8eb3d4",
+    "donor_regions_exact": "550a45e8e1ef50a5f2604452b07b03ea01fbe543",
+    "donor_page_algorithm": "2da809c386532166134435e8c09b0832131edd4f",
+    "decision": "Adapt narrow algorithm/API hunks to canonical7e8; never transplant the archived alternative application or its qualification.",
+    "detector_test": "c9d048fd86b3c2011f17e800fcff6bdab466f746",
+    "regions_test_exact": "0ac16dfe19f1d72ba7d9e1a130d5feebc2e6fe5d",
+    "native_probe_donor": "0b85a10da7e10a97d5f05da2e8025894d40ea950"
+  },
+  "planned_new_cases": 79,
+  "planned_new_cases_by_path": {
+    "carr-library/tests/extract/test_ocr_language_detection.py": 27,
+    "carr-library/tests/extract/test_ocr_language_regions.py": 12,
+    "carr-library/tests/extract/test_automatic_ocr_native.py": 9,
+    "carr-library/tests/conversion/test_automatic_ocr.py": 6,
+    "carr-library/tests/extract/test_ocr_languages.py": 12,
+    "carr-library/tests/ui/test_ocr_language_dialog.py": 5,
+    "carr-library/tests/ui/test_ocr_options.py": 2,
+    "carr-library/tests/extract/test_ocr_evidence_fidelity.py": 6
+  },
+  "native": {
+    "path": "carr-library/scripts/windows_automatic_ocr_smoke.py",
+    "blob": "ad3829008213f9dc11b26a24ca3f76c33a874b7f",
+    "source_args": [
+      "--source",
+      "src",
+      "--report",
+      "<new-report.json>"
+    ],
+    "installed_args": [
+      "--expect-installed",
+      "--report",
+      "<new-report.json>"
+    ],
+    "required_checks": {
+      "source": 28,
+      "installed": 26
+    },
+    "exact_modules": [
+      "carr_library.extract.page_ocr",
+      "carr_library.extract.language_detection",
+      "carr_library.extract.ocr_regions",
+      "carr_library.extract.ocr_languages",
+      "carr_library.ui.ocr_options",
+      "carr_library.ui.ocr_language_dialog"
+    ],
+    "operation_seconds": 90,
+    "whole_process_watchdog_seconds": 120,
+    "manual_nvda": "NOT_RUN",
+    "ocr_accuracy_qualification": "NOT_RUN",
+    "details": "Native keyboard/settings/inventory proof is distinct from real scanned-PDF/raster OCR cases and from language-quality acceptance."
+  },
+  "compatibility": {
+    "existing_files_modified": 12,
+    "new_paths": 9,
+    "deletions": 0,
+    "old_test_assertions": "All old assertion lines preserved; three old test files retain exact prefixes, UI fixture adds only the real automatic control then all old code inverse-recovers.",
+    "existing_manual_config_shape": 9,
+    "legacy_pending_shape": 7,
+    "preset_version": "4 only while at least one explicit automatic=True preset exists; manual-only output returns to prior exact version/bytes.",
+    "runtime_identity": "Manual field/source-inventory shape preserved. Changed source bytes still participate in existing implementation fingerprint refusal; no permission to mix old and new checkpoints.",
+    "package_namespace": {
+      "base_python": 363,
+      "component_python": 365,
+      "base_all": 430,
+      "component_all": 433
+    }
+  },
+  "peer_reviews": [
+    {
+      "reviewer": "root",
+      "scope": "Full detector/regions and existing source diffs; canonical owner/model/policy/provenance",
+      "status": "CLEAR_SOURCE_ONLY"
+    },
+    {
+      "reviewer": "voice_reading",
+      "scope": "UI/preset fixtures and native chooser API/lifetime/count/origins",
+      "status": "CLEAR_SOURCE_ONLY",
+      "source_tree": "9f5f97ac4fd09646a4cf70db242962ee7ea7475a"
+    },
+    {
+      "reviewer": "audio_render",
+      "scope": "Actual PDF/raster test APIs, real owned cancellation and evidence controls",
+      "status": "CLEAR_SOURCE_ONLY",
+      "tree": "3156651dc82586505ede7717aae7ff8e3b82c98e",
+      "blob": "cdcccdcd626776f4c3f90b98c0b1f2b45a1cecd3"
+    }
+  ],
+  "related_disjoint_component": {
+    "owner": "voice_reading",
+    "tree": "00123dda91d7c2ae51fd4c3d8b4035f48793605a",
+    "planned_cases": 47,
+    "reviewed_by": "locate_project",
+    "status": "CLEAR_SOURCE_ONLY",
+    "scope": "Seven canonical request/pipeline/profile/batch/conversion serializers plus strict compatibility fixtures and real pending/full backup/review/resume tests."
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "before_blob": "59898013025d896862dbb14e3931ad88500a9014",
+      "after_blob": "1e49627cfbe521de1bc57f22986c7efddcb82437",
+      "before_sha256": "b5624f7622b8576248bfc81f14c6606130403d8f38e983f8309affdcee151438",
+      "after_sha256": "368a0493ac46825e1e0963dec02074a392e9140ce961cc67d0f2874435d38920",
+      "bytes": 20994,
+      "donor_blob": null,
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/language_detection.py",
+      "before_blob": null,
+      "after_blob": "3efb1f5d10076c9fbbdc55d91e81c013d44a7a00",
+      "before_sha256": null,
+      "after_sha256": "cfd9cd8f725654df7a65683d392baa37ec4ec49052944e1e4ab0449cef9821d7",
+      "bytes": 11073,
+      "donor_blob": null,
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+      "before_blob": null,
+      "after_blob": "550a45e8e1ef50a5f2604452b07b03ea01fbe543",
+      "before_sha256": null,
+      "after_sha256": "05d5709f9ac75c032b43b845ea8fabad85ce63d31760b9839e0e0d7e210484e6",
+      "bytes": 9619,
+      "donor_blob": null,
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/runtime_identity.py",
+      "before_blob": "a1a9fd9b2c9ae0c61810f11aa5240d2e9c7e8450",
+      "after_blob": "085d3d1e559af2f7c7bf0738a373f04c885113fa",
+      "before_sha256": "8c58c6857439ae2cd02ba63797310df95e6ff9ffd80e6d956c1fe060d72198ad",
+      "after_sha256": "ef01c2898561d27b987d8f1681cca9597e5d4b0ef31351b8d5816eb1281d6d2f",
+      "bytes": 6767,
+      "donor_blob": null,
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "before_blob": "15233ebe533b6a7d25c4b9e0bb7d0dc38e17a43b",
+      "after_blob": "0bdcb7c738d7440008978403b950717000fe3ba4",
+      "before_sha256": "20b09d8ecd396bccb40eb5dbbaa4903d27bd229158efa370486365c5657c6bf7",
+      "after_sha256": "67731a3e7064005e6fae3de6b6153f41cf85900f288d5b5739944d4896bea7b5",
+      "bytes": 20666,
+      "donor_blob": null,
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr-language-detector.json",
+      "before_blob": null,
+      "after_blob": "8b48a0322aa27d74433345317c417d8b679dfc89",
+      "before_sha256": null,
+      "after_sha256": "3ea64dd62399daf2a896b9376b61e02b1a0a26d084754314ac77b384440f01f5",
+      "bytes": 1847,
+      "donor_blob": "8b48a0322aa27d74433345317c417d8b679dfc89",
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+      "before_blob": "4252f9c353418f701bbc949cfdf9c583dcec0fdb",
+      "after_blob": "c5182a10e2811728214e28ae34230cf3135df654",
+      "before_sha256": "90538031af32674e9bf8744dca1a9f2fa9138be5195d811328440da9b52a8ad4",
+      "after_sha256": "1c9ca3e402e40fafee17d909ade8726e858041179592a73362c4b08b3db0c1e4",
+      "bytes": 35562,
+      "donor_blob": null,
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_options.py",
+      "before_blob": "23872c178f45f6e8f5ba6d62dc3e1b0ae2bdc1ec",
+      "after_blob": "2d657ab760e13c5cc59db00d15d4ad6fb0deea96",
+      "before_sha256": "b5624e876a1d59d3a57580cede25111e2849bd7235f3d74b77252474734c5b06",
+      "after_sha256": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a",
+      "bytes": 1682,
+      "donor_blob": null,
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/adapters.py",
+      "before_blob": "c5d82bcc45700b4b6f3ee03771ebbfa6166ccdfd",
+      "after_blob": "24d33372871b90bf48e2ddf569f3daf9a370bfad",
+      "before_sha256": "5b9afbde48f43a2108a9f247405bf437d1e4b8b0240e9606e78eef353a7f74d9",
+      "after_sha256": "b7e3513cbc507de4dbf25b802e8d0685b513016f92f79249dcf2075d20f5e6e1",
+      "bytes": 17672,
+      "donor_blob": null,
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_language_detection.py",
+      "before_blob": null,
+      "after_blob": "ba79cf4035020bbbcfa425f6808644b2b16f99ff",
+      "before_sha256": null,
+      "after_sha256": "864ec9d6c8099c73072be8510b6949e0382082dc3c3fe207c495d4475277f322",
+      "bytes": 11595,
+      "donor_blob": "c9d048fd86b3c2011f17e800fcff6bdab466f746",
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_language_regions.py",
+      "before_blob": null,
+      "after_blob": "0ac16dfe19f1d72ba7d9e1a130d5feebc2e6fe5d",
+      "before_sha256": null,
+      "after_sha256": "6d70c970ae6b12780d53791841d5a73ffb71ae0be9b1f386d76a238aa198f1f6",
+      "bytes": 10289,
+      "donor_blob": "0ac16dfe19f1d72ba7d9e1a130d5feebc2e6fe5d",
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/tests/extract/test_automatic_ocr_native.py",
+      "before_blob": null,
+      "after_blob": "8ee187c417ab4cd4b8b0d88cb24a002c318a6cbf",
+      "before_sha256": null,
+      "after_sha256": "c691cb82c57b62f4a7223a0f6d0f2e3df73772287cfbb84a20ef7166a8b44cde",
+      "bytes": 8123,
+      "donor_blob": "f85351d57624a284549ecfd9f2c7a17fd598bfcf",
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/tests/conversion/test_automatic_ocr.py",
+      "before_blob": null,
+      "after_blob": "50ac27429073845334a80bfb82be7db6de568794",
+      "before_sha256": null,
+      "after_sha256": "26ab406bc73e948011e87d9f831171b1a2f3884b8eb53a954c4fbad0a4f17d02",
+      "bytes": 8814,
+      "donor_blob": null,
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_languages.py",
+      "before_blob": "316cc12b14dc268e77bf4e71e3504b7a98ff42f9",
+      "after_blob": "8e4a767d986d1cc15527a89e9ff77df5859ee599",
+      "before_sha256": "67923ea3b0e8e51d0749baf594d73550431c4ef81d1a876b37fcf816e65949a3",
+      "after_sha256": "3ed221454f2c3570cfaa7dbecd591aade5e35d64eae54716136670b18a55abd5",
+      "bytes": 26709,
+      "donor_blob": null,
+      "old_prefix_preserved": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_language_dialog.py",
+      "before_blob": "ca4e38828a4b4e5d934805fe5b472cb5bfc2a634",
+      "after_blob": "56717379972dd624a6c93fa0048e569957154305",
+      "before_sha256": "a45ae03ae21d26280b9bda8ddd3b2081602ff2dc37dd76afb0966db6bd2449fb",
+      "after_sha256": "280404fb97f3bba592138c35b2da6f604f23119a520b1d9b33386a31ba02654b",
+      "bytes": 19974,
+      "donor_blob": null,
+      "old_prefix_preserved": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_options.py",
+      "before_blob": "cce8a79e18d73fa7efb5423f50ba9b26c56fc22a",
+      "after_blob": "65d7f9b66acc14746a9ce595e7096572c3e3e6bb",
+      "before_sha256": "42e8ff0d0812350fedde7e5458c2edc4923234b328587f0bd7d8e74033ab9426",
+      "after_sha256": "afa0be074c61c6053633be48829bd5ac1098cdc674449d63c7f05175e78da53f",
+      "bytes": 3278,
+      "donor_blob": null,
+      "old_prefix_preserved": true
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_evidence_fidelity.py",
+      "before_blob": "1d18912cc4e0bcd4e692d2450748ce9c11ca03df",
+      "after_blob": "376d482d8fe69c5cb1175703c493fe24eb4f6c71",
+      "before_sha256": "3b686314d9b8a7f1ec7eebb22ce0a3d2fade43c71f5bc70fc16356ffbdc19017",
+      "after_sha256": "5768b5ab489279a1f2c63278b41d0103c9723ca9ae0576beb58e3a81f68b3227",
+      "bytes": 5724,
+      "donor_blob": null,
+      "old_prefix_preserved": true
+    },
+    {
+      "path": "carr-library/scripts/windows_automatic_ocr_smoke.py",
+      "before_blob": null,
+      "after_blob": "ad3829008213f9dc11b26a24ca3f76c33a874b7f",
+      "before_sha256": null,
+      "after_sha256": "060e8f84d05b2f75ffed9162d116b324f6bb22c77f9d1e27c2100f19e5718dfc",
+      "bytes": 14847,
+      "donor_blob": "0b85a10da7e10a97d5f05da2e8025894d40ea950",
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/docs/AUTOMATIC_OCR.md",
+      "before_blob": null,
+      "after_blob": "a1da476ab6efa4a27121e361db8a1b7d7934d990",
+      "before_sha256": null,
+      "after_sha256": "ca64d13eb555c9a3998f6ddf85845e1fb11c4c5a4fe5ff022c44322de8ca55e7",
+      "bytes": 7612,
+      "donor_blob": "fc6cd17a87014ecdd9a3bba459d6f13814f70aa2",
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/docs/OCR_LANGUAGE_MANAGER.md",
+      "before_blob": "5929f3114da73919eaa67dac4a4178ae3731c80a",
+      "after_blob": "4226ac4630969cbbc80555c05efd82d5ad496378",
+      "before_sha256": "afb4eab1cd00daea77df3e557fb04b9256ae2a5e4224aaa285c89f54c20e7799",
+      "after_sha256": "e5ec8a1e35f5513bd99a2b68e714b3c51b8b86e41d67987e1713ddd6f7a124df",
+      "bytes": 6091,
+      "donor_blob": null,
+      "old_prefix_preserved": null
+    },
+    {
+      "path": "carr-library/docs/OCR_MODEL_MANAGER.md",
+      "before_blob": "00453a78bbfb02f284b17c26f2c84a7922ed5a69",
+      "after_blob": "a94907c90b5762b359efba12abade90ee68bdfa3",
+      "before_sha256": "a0d753860aeb144fca4f552b198b0e2671aab917c12caeadf8f745cc7c6acfc3",
+      "after_sha256": "2f53f4d779ab4209cc52b41358135a3d1d4db638bc16f2070d7d438f55ccab06",
+      "bytes": 11622,
+      "donor_blob": null,
+      "old_prefix_preserved": null
+    }
+  ],
+  "verification": {
+    "full_readbacks": 21,
+    "all_exact": true,
+    "all_existing_inverse_hunks_exact": true,
+    "native_execution": false,
+    "pytest_execution": false,
+    "branch_or_ref_changes": false,
+    "existing_ci_results_transferred": false
+  }
+}

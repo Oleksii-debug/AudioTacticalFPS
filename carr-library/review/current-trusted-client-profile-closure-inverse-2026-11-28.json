@@ -1,0 +1,627 @@
+{
+  "schema": "carr.exact-source-inverse.v1",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "source_component_tree": "115948a1f7a444de459b90faddd2e3f7cb72ed61",
+  "files": [
+    {
+      "path": "carr-library/packaging/windows-roots.in",
+      "source_blob": "ba4fca2919a88ccfd41e5246cdebba5ab2646bc2",
+      "proposed_blob": "e2e45218258701b7880b9f98da2fe99a73c70008",
+      "source_sha256": {
+        "sha256": "9b07de0107e7f7b4c6ba362e371c5e99483246298831c1f3939563e07c7496a1",
+        "bytes": 249
+      },
+      "proposed_sha256": {
+        "sha256": "bc75044146402317ba115d3f8bf68b173a01936c8bc8b0abb4bcc98f42dfef94",
+        "bytes": 327
+      },
+      "inverse_hunks": [
+        {
+          "start": 14,
+          "removed": [
+            "cffi==2.1.1",
+            "tuf==7.0.1",
+            "securesystemslib==1.6.0",
+            "urllib3==2.8.0",
+            "pycparser==3.12"
+          ],
+          "added": []
+        }
+      ],
+      "exact_inverse_verified": true
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "source_blob": "f0762ba74fd283f6ceda65fca5bf5c65a5ab008f",
+      "proposed_blob": "2c23419163625fd495384b5c11634509329e86c2",
+      "source_sha256": {
+        "sha256": "793085958a0a0c567b836371f6ba9f80465c080919f231a6862eedc5fb4be692",
+        "bytes": 34654
+      },
+      "proposed_sha256": {
+        "sha256": "41d964affb43063958a99b4b5a678b77ca0e35766d0302a5b3a1ce69dbb84db9",
+        "bytes": 35040
+      },
+      "inverse_hunks": [
+        {
+          "start": 427,
+          "removed": [
+            "# Existing reviewed trusted-client wheels; earlier pins and hash sets retained.",
+            "tuf==7.0.1 \\",
+            "    --hash=sha256:d30434bda6e079ab303fb30d1b3006d939a10ca34783b1573d61cd9b802fa45c",
+            "securesystemslib==1.6.0 \\",
+            "    --hash=sha256:1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e",
+            "urllib3==2.8.0 \\",
+            "    --hash=sha256:0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+            ""
+          ],
+          "added": []
+        }
+      ],
+      "exact_inverse_verified": true
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "source_blob": "dc82d4755d5dd8664968565d853f5d57ba66c38e",
+      "proposed_blob": "37631a6461294400ade65fb110bd46fb3503d45e",
+      "source_sha256": {
+        "sha256": "03ade78143fbd26cb8da6a2eaaa70b9ae4093f66eda4dbbd542c4bf11abee4f7",
+        "bytes": 13188
+      },
+      "proposed_sha256": {
+        "sha256": "fc5b3f20478e475f90d733bce33d78f07860abf06e0fd91862c565bc250bc172",
+        "bytes": 17358
+      },
+      "inverse_hunks": [
+        {
+          "start": 42,
+          "removed": [
+            "      },",
+            "      {",
+            "        \"name\": \"carr:trusted-client-profile-closure\",",
+            "        \"value\": \"Manually reviewed additive inventory from trusted-client-dependencies.json (Windows CPython 3.11); existing pyproject trusted-client versions and admitted hashes retained. No new uv resolution. Root and enabled TUF/crypto dependency edges included.\""
+          ],
+          "added": []
+        },
+        {
+          "start": 431,
+          "removed": [
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"carr-trusted-client-tuf@7.0.1\",",
+            "      \"name\": \"tuf\",",
+            "      \"version\": \"7.0.1\",",
+            "      \"purl\": \"pkg:pypi/tuf@7.0.1\",",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"d30434bda6e079ab303fb30d1b3006d939a10ca34783b1573d61cd9b802fa45c\"",
+            "        }",
+            "      ],",
+            "      \"licenses\": [",
+            "        {",
+            "          \"expression\": \"Apache-2.0 OR MIT\"",
+            "        }",
+            "      ],",
+            "      \"externalReferences\": [",
+            "        {",
+            "          \"type\": \"distribution\",",
+            "          \"url\": \"https://pypi.org/project/tuf/7.0.1/\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:reviewed-wheel\",",
+            "          \"value\": \"tuf-7.0.1-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:license-members\",",
+            "          \"value\": \"[[\\\"tuf-7.0.1.dist-info/licenses/LICENSE\\\",\\\"d3174ad63e721d4c9dccb8ad4320848992d314369bc46319720b5802c9153fe9\\\",9694],[\\\"tuf-7.0.1.dist-info/licenses/LICENSE-MIT\\\",\\\"ad52fe92b0d21a9b3733b484eb6f865e83855f4a6f9b9b8812b9012dc4587d27\\\",1086]]\"",
+            "        }",
+            "      ]",
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"carr-trusted-client-securesystemslib@1.6.0\",",
+            "      \"name\": \"securesystemslib\",",
+            "      \"version\": \"1.6.0\",",
+            "      \"purl\": \"pkg:pypi/securesystemslib@1.6.0\",",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e\"",
+            "        }",
+            "      ],",
+            "      \"licenses\": [",
+            "        {",
+            "          \"expression\": \"MIT AND CC0-1.0\"",
+            "        }",
+            "      ],",
+            "      \"externalReferences\": [",
+            "        {",
+            "          \"type\": \"distribution\",",
+            "          \"url\": \"https://pypi.org/project/securesystemslib/1.6.0/\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:reviewed-wheel\",",
+            "          \"value\": \"securesystemslib-1.6.0-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:license-members\",",
+            "          \"value\": \"[[\\\"securesystemslib/_vendor/ed25519/LICENSE\\\",\\\"a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499\\\",7048],[\\\"securesystemslib-1.6.0.dist-info/licenses/LICENSE\\\",\\\"6357addf59ba70a824bc678c35e0936916e1cc38182f503372147191ed227bd3\\\",1082]]\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:enabled-crypto-backend\",",
+            "          \"value\": \"cryptography==50.0.2; reviewed trusted-client runtime\"",
+            "        }",
+            "      ]",
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"carr-trusted-client-urllib3@2.8.0\",",
+            "      \"name\": \"urllib3\",",
+            "      \"version\": \"2.8.0\",",
+            "      \"purl\": \"pkg:pypi/urllib3@2.8.0\",",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3\"",
+            "        }",
+            "      ],",
+            "      \"licenses\": [",
+            "        {",
+            "          \"license\": {",
+            "            \"id\": \"MIT\"",
+            "          }",
+            "        }",
+            "      ],",
+            "      \"externalReferences\": [",
+            "        {",
+            "          \"type\": \"distribution\",",
+            "          \"url\": \"https://pypi.org/project/urllib3/2.8.0/\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:reviewed-wheel\",",
+            "          \"value\": \"urllib3-2.8.0-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:license-members\",",
+            "          \"value\": \"[[\\\"urllib3-2.8.0.dist-info/licenses/LICENSE.txt\\\",\\\"130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686\\\",1093]]\"",
+            "        }",
+            "      ]"
+          ],
+          "added": []
+        },
+        {
+          "start": 595,
+          "removed": [
+            "        \"carr-word-comtypes@1.5.0\",",
+            "        \"cffi-2@2.1.1\",",
+            "        \"carr-trusted-client-tuf@7.0.1\",",
+            "        \"carr-trusted-client-securesystemslib@1.6.0\",",
+            "        \"carr-trusted-client-urllib3@2.8.0\",",
+            "        \"pycparser-4@3.12\""
+          ],
+          "added": [
+            "        \"carr-word-comtypes@1.5.0\""
+          ]
+        },
+        {
+          "start": 645,
+          "removed": [
+            "    },",
+            "    {",
+            "      \"ref\": \"carr-trusted-client-tuf@7.0.1\",",
+            "      \"dependsOn\": [",
+            "        \"carr-trusted-client-securesystemslib@1.6.0\",",
+            "        \"carr-trusted-client-urllib3@2.8.0\"",
+            "      ]",
+            "    },",
+            "    {",
+            "      \"ref\": \"carr-trusted-client-securesystemslib@1.6.0\",",
+            "      \"dependsOn\": [",
+            "        \"cryptography-3@50.0.2\"",
+            "      ]",
+            "    },",
+            "    {",
+            "      \"ref\": \"carr-trusted-client-urllib3@2.8.0\""
+          ],
+          "added": []
+        }
+      ],
+      "exact_inverse_verified": true
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-roots.in",
+      "source_blob": "da066c276e7c70b34b394569fa5ba4f6a215cbdc",
+      "proposed_blob": "4e4bf158a3e5ce140ade295e51d9fd8e018c9b74",
+      "source_sha256": {
+        "sha256": "0ab44d825922d8cd7b3dfeb825d3c78f6b64490f809880d53473d9274060d126",
+        "bytes": 342
+      },
+      "proposed_sha256": {
+        "sha256": "e15679dfaaa8ee79d73ef37187ec037f4cab4a931115c486f1f0bed1eed181d0",
+        "bytes": 420
+      },
+      "inverse_hunks": [
+        {
+          "start": 19,
+          "removed": [
+            "cffi==2.1.1",
+            "tuf==7.0.1",
+            "securesystemslib==1.6.0",
+            "urllib3==2.8.0",
+            "pycparser==3.12"
+          ],
+          "added": []
+        }
+      ],
+      "exact_inverse_verified": true
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "source_blob": "8368fb6ed7bcbc7677638d24bb55f5c50e22d205",
+      "proposed_blob": "6c602e874392b2e235f97593080d7a134a50d702",
+      "source_sha256": {
+        "sha256": "8fb199e0d76b544b481b894e5d36e5ea1b2a95dc0a384d44988c3290df40ba27",
+        "bytes": 97336
+      },
+      "proposed_sha256": {
+        "sha256": "e59f686ee8ce8395cd8782f18af62dd527e332a66e8d43d328db88c03bfed820",
+        "bytes": 97622
+      },
+      "inverse_hunks": [
+        {
+          "start": 1193,
+          "removed": [
+            "# Existing reviewed trusted-client wheels; earlier pins and hash sets retained.",
+            "tuf==7.0.1 \\",
+            "    --hash=sha256:d30434bda6e079ab303fb30d1b3006d939a10ca34783b1573d61cd9b802fa45c",
+            "securesystemslib==1.6.0 \\",
+            "    --hash=sha256:1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e",
+            ""
+          ],
+          "added": []
+        }
+      ],
+      "exact_inverse_verified": true
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "source_blob": "cc6fa542d52137cfebd8b635de8538ac7eb874ec",
+      "proposed_blob": "4c13a4a457fc92a34acae4bb1c1c87c85e118817",
+      "source_sha256": {
+        "sha256": "fdd433c59f1958ca6b1e8af2ebc3daa2de66d8855c542cf274e6b6ffef542434",
+        "bytes": 29171
+      },
+      "proposed_sha256": {
+        "sha256": "bef34c489f56b1b26c35df77c8fb59d89c84ad940fd05fcaee02409d29cbd43e",
+        "bytes": 33142
+      },
+      "inverse_hunks": [
+        {
+          "start": 42,
+          "removed": [
+            "      },",
+            "      {",
+            "        \"name\": \"carr:trusted-client-profile-closure\",",
+            "        \"value\": \"Manually reviewed additive inventory from trusted-client-dependencies.json (Windows CPython 3.11); existing pyproject trusted-client versions and admitted hashes retained. No new uv resolution. Root and enabled TUF/crypto dependency edges included.\""
+          ],
+          "added": []
+        },
+        {
+          "start": 645,
+          "removed": [
+            "        },",
+            "        {",
+            "          \"name\": \"carr:reviewed-wheel\",",
+            "          \"value\": \"urllib3-2.8.0-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:license-members\",",
+            "          \"value\": \"[[\\\"urllib3-2.8.0.dist-info/licenses/LICENSE.txt\\\",\\\"130e3a64d5fdd5d096a752694634a7d9df284469de86e5732100268041e3d686\\\",1093]]\""
+          ],
+          "added": []
+        },
+        {
+          "start": 654,
+          "removed": [
+            "      ],",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3\"",
+            "        },",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"63bf2ead4c879426ebf22ef2a781eeb4aa3b4ae798a0435506f8687fd5bb9b63\"",
+            "        }",
+            "      ],",
+            "      \"licenses\": [",
+            "        {",
+            "          \"license\": {",
+            "            \"id\": \"MIT\"",
+            "          }",
+            "        }",
+            "      ],",
+            "      \"externalReferences\": [",
+            "        {",
+            "          \"type\": \"distribution\",",
+            "          \"url\": \"https://pypi.org/project/urllib3/2.8.0/\"",
+            "        }"
+          ],
+          "added": []
+        },
+        {
+          "start": 930,
+          "removed": [
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"carr-trusted-client-tuf@7.0.1\",",
+            "      \"name\": \"tuf\",",
+            "      \"version\": \"7.0.1\",",
+            "      \"purl\": \"pkg:pypi/tuf@7.0.1\",",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"d30434bda6e079ab303fb30d1b3006d939a10ca34783b1573d61cd9b802fa45c\"",
+            "        }",
+            "      ],",
+            "      \"licenses\": [",
+            "        {",
+            "          \"expression\": \"Apache-2.0 OR MIT\"",
+            "        }",
+            "      ],",
+            "      \"externalReferences\": [",
+            "        {",
+            "          \"type\": \"distribution\",",
+            "          \"url\": \"https://pypi.org/project/tuf/7.0.1/\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:reviewed-wheel\",",
+            "          \"value\": \"tuf-7.0.1-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:license-members\",",
+            "          \"value\": \"[[\\\"tuf-7.0.1.dist-info/licenses/LICENSE\\\",\\\"d3174ad63e721d4c9dccb8ad4320848992d314369bc46319720b5802c9153fe9\\\",9694],[\\\"tuf-7.0.1.dist-info/licenses/LICENSE-MIT\\\",\\\"ad52fe92b0d21a9b3733b484eb6f865e83855f4a6f9b9b8812b9012dc4587d27\\\",1086]]\"",
+            "        }",
+            "      ]",
+            "    },",
+            "    {",
+            "      \"type\": \"library\",",
+            "      \"bom-ref\": \"carr-trusted-client-securesystemslib@1.6.0\",",
+            "      \"name\": \"securesystemslib\",",
+            "      \"version\": \"1.6.0\",",
+            "      \"purl\": \"pkg:pypi/securesystemslib@1.6.0\",",
+            "      \"hashes\": [",
+            "        {",
+            "          \"alg\": \"SHA-256\",",
+            "          \"content\": \"1c1aa00f058f4851f038d409c8ca4a727db854a91f07ec3a0fa047bb93e43e0e\"",
+            "        }",
+            "      ],",
+            "      \"licenses\": [",
+            "        {",
+            "          \"expression\": \"MIT AND CC0-1.0\"",
+            "        }",
+            "      ],",
+            "      \"externalReferences\": [",
+            "        {",
+            "          \"type\": \"distribution\",",
+            "          \"url\": \"https://pypi.org/project/securesystemslib/1.6.0/\"",
+            "        }",
+            "      ],",
+            "      \"properties\": [",
+            "        {",
+            "          \"name\": \"carr:reviewed-wheel\",",
+            "          \"value\": \"securesystemslib-1.6.0-py3-none-any.whl\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:license-members\",",
+            "          \"value\": \"[[\\\"securesystemslib/_vendor/ed25519/LICENSE\\\",\\\"a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499\\\",7048],[\\\"securesystemslib-1.6.0.dist-info/licenses/LICENSE\\\",\\\"6357addf59ba70a824bc678c35e0936916e1cc38182f503372147191ed227bd3\\\",1082]]\"",
+            "        },",
+            "        {",
+            "          \"name\": \"carr:enabled-crypto-backend\",",
+            "          \"value\": \"cryptography==50.0.2; reviewed trusted-client runtime\"",
+            "        }",
+            "      ]"
+          ],
+          "added": []
+        },
+        {
+          "start": 1281,
+          "removed": [
+            "        \"carr-word-comtypes@1.5.0\",",
+            "        \"cffi-2@2.1.1\",",
+            "        \"carr-trusted-client-tuf@7.0.1\",",
+            "        \"carr-trusted-client-securesystemslib@1.6.0\",",
+            "        \"pycparser-4@3.12\""
+          ],
+          "added": [
+            "        \"carr-word-comtypes@1.5.0\""
+          ]
+        },
+        {
+          "start": 1336,
+          "removed": [
+            "    },",
+            "    {",
+            "      \"ref\": \"carr-trusted-client-tuf@7.0.1\",",
+            "      \"dependsOn\": [",
+            "        \"carr-trusted-client-securesystemslib@1.6.0\",",
+            "        \"urllib3-45@2.8.0\"",
+            "      ]",
+            "    },",
+            "    {",
+            "      \"ref\": \"carr-trusted-client-securesystemslib@1.6.0\",",
+            "      \"dependsOn\": [",
+            "        \"cryptography-3@50.0.2\"",
+            "      ]"
+          ],
+          "added": []
+        }
+      ],
+      "exact_inverse_verified": true
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "source_blob": "60aa028220636d978047b32f5cc87023c0f6fd95",
+      "proposed_blob": "653b209d2c51b36638a7726c0f24bdcdec63af29",
+      "source_sha256": {
+        "sha256": "d271ae228897b410073fdacb6780be3962021b0b7832aebd26e1a399f3554e2b",
+        "bytes": 21166
+      },
+      "proposed_sha256": {
+        "sha256": "6ab5e18bd3fc7fe710052d1b49149cc48cecd2998259abfbcd3e2dd21268e275",
+        "bytes": 23056
+      },
+      "inverse_hunks": [
+        {
+          "start": 355,
+          "removed": [
+            "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\", \"ocr-language-detection\", \"word\", \"trusted-client\")),",
+            "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\", \"ocr-language-detection\", \"word\", \"trusted-client\"))):"
+          ],
+          "added": [
+            "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\", \"ocr-language-detection\", \"word\")),",
+            "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\", \"ocr-language-detection\", \"word\"))):"
+          ]
+        },
+        {
+          "start": 410,
+          "removed": [
+            "    def test_trusted_client_reviewed_wheels_and_dependency_edges_reach_each_installer(self):",
+            "        review = json.loads((ROOT / \"packaging/trusted-client-dependencies.json\").read_text(encoding=\"utf-8\"))",
+            "        dependencies = review[\"dependencies\"]",
+            "        self.assertEqual({row[\"name\"] for row in dependencies},",
+            "                         {\"cryptography\", \"cffi\", \"tuf\", \"securesystemslib\", \"urllib3\", \"pycparser\"})",
+            "        for prefix, _extras, pins in self.inventories():",
+            "            with self.subTest(installer=prefix):",
+            "                bom = json.loads((ROOT / \"packaging\" / (prefix + \"-sbom.cdx.json\")).read_text(encoding=\"utf-8\"))",
+            "                components = {builder.canonicalize_name(row[\"name\"]): row for row in bom[\"components\"]}",
+            "                root = bom[\"metadata\"][\"component\"][\"bom-ref\"]",
+            "                graph = {row[\"ref\"]: set(row.get(\"dependsOn\", ())) for row in bom[\"dependencies\"]}",
+            "                for row in dependencies:",
+            "                    name = builder.canonicalize_name(row[\"name\"])",
+            "                    version, hashes = pins[name]",
+            "                    self.assertEqual(version, row[\"version\"])",
+            "                    self.assertIn(row[\"sha256\"], hashes)",
+            "                    component = components[name]",
+            "                    self.assertEqual(component[\"version\"], version)",
+            "                    self.assertEqual({item[\"content\"] for item in component[\"hashes\"]",
+            "                                      if item[\"alg\"] == \"SHA-256\"}, hashes)",
+            "                    self.assertTrue(component[\"licenses\"])",
+            "                    self.assertIn(component[\"bom-ref\"], graph[root])",
+            "                refs = {name: components[name][\"bom-ref\"] for name in components}",
+            "                self.assertLessEqual({refs[\"securesystemslib\"], refs[\"urllib3\"]}, graph[refs[\"tuf\"]])",
+            "                self.assertIn(refs[\"cryptography\"], graph[refs[\"securesystemslib\"]])",
+            "",
+            ""
+          ],
+          "added": []
+        }
+      ],
+      "exact_inverse_verified": true
+    },
+    {
+      "path": "carr-library/packaging/WINDOWS_WHEELHOUSE.md",
+      "source_blob": "3009c4d4d5d4b52e51ee53f80323db088b722ce9",
+      "proposed_blob": "3e514b2fc344d2fba3bf6d961b968c77acab5d40",
+      "source_sha256": {
+        "sha256": "c27c289702785381da0c905d3bd5a15c1973975a4e1f65c3516cf59ece021d5d",
+        "bytes": 7861
+      },
+      "proposed_sha256": {
+        "sha256": "a490f157615b858052c2ff4acb888c0fb4cc59a5b7554611099a5dd12eea01e4",
+        "bytes": 8956
+      },
+      "inverse_hunks": [
+        {
+          "start": 34,
+          "removed": [
+            "wheel recorded in `word-com-binding.json`. The desktop inventory has 22",
+            "dependencies and the semantic inventory has 57. All earlier pins, including"
+          ],
+          "added": [
+            "wheel recorded in `word-com-binding.json`. The desktop inventory has 19",
+            "dependencies and the semantic inventory has 55. All earlier pins, including"
+          ]
+        },
+        {
+          "start": 46,
+          "removed": [
+            "## Installed signed-update client",
+            "",
+            "Both Windows profiles include the six existing `trusted-client` requirements:",
+            "`cryptography==50.0.2`, `cffi==2.1.1`, `tuf==7.0.1`,",
+            "`securesystemslib==1.6.0`, `urllib3==2.8.0` and `pycparser==3.12`.",
+            "The Windows wheel identities and license members are retained in",
+            "`trusted-client-dependencies.json`. The desktop profile adds three missing",
+            "packages for 22 pins; the semantic profile adds two for 57. Its existing",
+            "urllib3 pin and both admitted hashes remain unchanged.",
+            "",
+            "All earlier lock pins, root requirements and dependency edges remain present.",
+            "The semantic urllib3 SBOM entry retains its original reference and marker and",
+            "gains the reviewed hash/license metadata. Other existing component objects",
+            "remain unchanged. This additive closure reuses the current reviewed wheels;",
+            "it is not represented as a newly executed resolver run.",
+            "",
+            "The installed client has its verification dependencies available without a",
+            "separate manual package installation. Trusted-root approval, signed release",
+            "metadata, account policy and managed activation retain their existing gates.",
+            ""
+          ],
+          "added": []
+        }
+      ],
+      "exact_inverse_verified": true
+    },
+    {
+      "path": "carr-library/docs/CURRENT_COMPLETION_20261128.md",
+      "source_blob": "81b2af9579de38beffa5402e7bd6fe64114b5182",
+      "proposed_blob": "2fd26232d57f8ad9704a80654f0c890b3a001e88",
+      "source_sha256": {
+        "sha256": "12501624727dbf4f4971810f04a31856308d1b1dfc1b88716c428ce3de074bee",
+        "bytes": 11698
+      },
+      "proposed_sha256": {
+        "sha256": "c310d6ba344d005609bb9218550236a905a24085b53bf6dff14e44c4b5c4dc15",
+        "bytes": 11883
+      },
+      "inverse_hunks": [
+        {
+          "start": 77,
+          "removed": [
+            "and the optional Windows COM binding/license. The desktop profile has 22",
+            "runtime dependencies and retains NumPy 2.4.6; the semantic profile has 57 and",
+            "retains NumPy 2.3.5. The optional spelling component is added separately. Both profiles also carry",
+            "the existing reviewed trusted-client dependencies and their license inventory;",
+            "trusted-root admission and managed activation keep their current explicit gates."
+          ],
+          "added": [
+            "and the optional Windows COM binding/license. The desktop profile has 19",
+            "runtime dependencies and retains NumPy 2.4.6; the semantic profile has 55 and",
+            "retains NumPy 2.3.5. The optional spelling component is added separately."
+          ]
+        },
+        {
+          "start": 113,
+          "removed": [
+            "with the current 22-dependency B. Large-source gates use actual retained files;"
+          ],
+          "added": [
+            "with the current 19-dependency B. Large-source gates use actual retained files;"
+          ]
+        }
+      ],
+      "exact_inverse_verified": true
+    }
+  ]
+}

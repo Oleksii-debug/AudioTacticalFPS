@@ -197,7 +197,7 @@ class BookPlan:
 
     def to_dict(self):
         value = {'schema': PLAN_SCHEMA, 'id': self.id, 'source': self.source,
-                'options': asdict(self.options), 'role': asdict(self.role),
+                'options': asdict(self.options), 'role': self.role.to_dict(),
                 'parts': [asdict(part) for part in self.parts], 'format': self.format,
                 'sample_rate': self.sample_rate}
         if self.landmarks_json:
@@ -250,7 +250,9 @@ class BookPlan:
             title=self.options.title(index, source['title'], part.label),
             voice=self.role.voice, language=self.role.language)
         return replace(plan, roles=(self.role,), output_format=self.format,
-                       sample_rate=self.sample_rate, export_stems=False)
+                       sample_rate=self.sample_rate, export_stems=False,
+                       schema_version=4 if self.role.route != 'stereo' or self.role.stem_channels != 2
+                       else plan.schema_version)
 
     def reference(self, index):
         part = self.parts[index - 1] if type(index) is int and 1 <= index <= len(self.parts) else None

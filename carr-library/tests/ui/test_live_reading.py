@@ -167,6 +167,8 @@ def window(tmp_path):
     value._say, value._select, value._enable = messages.append, selected.append, lambda: None
     value.modes = ['cursor']
     value.mode = SimpleNamespace(SetSelection=lambda index: None)
+    for name in ('sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms'):
+        setattr(value, name, PauseValue('0'))
     registry = PcmRegistry()
     broker = ResourceBroker.for_app(tmp_path, limits=ResourceLimits(cpu_slots=1, memory_bytes=64*1024**2))
     session = SpeechSession(tmp_path, value.source, SpeechSettings('fixture:voice', 'en'),
@@ -321,3 +323,224 @@ def test_verified_pcm_stays_owned_through_delayed_media_handoff(window):
     assert SpeechPositionStore(value.root).load(value.source)['cursor'] == 0
     assert not excerpt.path.exists()
 
+
+
+class PauseValue:
+    def __init__(self, value):
+        self.value = value
+
+    def GetValue(self):
+        return self.value
+
+    def ChangeValue(self, value):
+        self.value = value
+
+
+def pause_settings_dialog():
+    value = object.__new__(LiveReadingDialog)
+    value.voice_rows = [Voice('fixture:voice', 'PCM', ('en',), 'fixture',
+                              controls=('rate', 'pitch', 'volume'))]
+    value.voice = SimpleNamespace(GetSelection=lambda: 0)
+    for name, text in dict(language='en', rate='0', pitch='0', volume='0.8',
+                          sentence_pause_ms='125', paragraph_pause_ms='250',
+                          section_pause_ms='375').items():
+        setattr(value, name, PauseValue(text))
+    return value
+
+
+def test_native_settings_reader_uses_all_three_typed_local_pause_fields():
+    value = pause_settings_dialog()
+    settings = value._settings()
+    assert (settings.sentence_pause_ms, settings.paragraph_pause_ms,
+            settings.section_pause_ms) == (125, 250, 375)
+    assert settings.voice_options() == {
+        'voice': 'fixture:voice', 'language': 'en', 'rate': 0, 'pitch': 0, 'volume': .8}
+
+
+@pytest.mark.parametrize('name', ['sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms'])
+def test_invalid_pause_native_text_is_rejected_before_a_session_is_constructed(name):
+    value = pause_settings_dialog()
+    getattr(value, name).ChangeValue('1.5')
+    with pytest.raises(ValueError):
+        value._settings()
+
+
+@pytest.mark.parametrize('saved', [False, True])
+def test_actual_resume_worker_restores_only_passive_pause_values(window, saved):
+    value, registry, broker, queue, messages, selected, disposed = window
+    value.session.close()
+    value.session = None
+    settings = (SpeechSettings('fixture:voice', 'en', sentence_pause_ms=125,
+                               paragraph_pause_ms=250, section_pause_ms=375)
+                if saved else SpeechSettings('fixture:voice', 'en'))
+    SpeechPositionStore(value.root).remember(value.source, 6, settings)
+    for name in ('sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms'):
+        getattr(value, name).ChangeValue('999')
+    value.restore_cursor()
+    drain(value, queue)
+    assert selected == [(6, 6)]
+    assert tuple(getattr(value, name).GetValue() for name in (
+        'sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms')) == (
+            ('125', '250', '375') if saved else ('0', '0', '0'))
+    assert value.session is None and value.future is None and not value.playing
+    assert broker.snapshot()['leases'] == []
+    assert 'does not start speech' in messages[-1]
+
+
+class PreferenceChoice:
+    def __init__(self, value='', items=()):
+        self.value, self.items, self.index = value, list(items), -1
+    def GetValue(self):
+        return self.value
+    def SetItems(self, items):
+        self.items = list(items)
+    def GetSelection(self):
+        return self.index
+    def SetSelection(self, index):
+        self.index = index
+
+
+@pytest.fixture
+def preference_window(window):
+    from carr_library.reader.live_speech import VoicePreferences
+    value, old_registry, broker, queue, messages, selected, disposed = window
+    value.session.close()
+    value.session = None
+    voice = Voice('fixture:saved', 'Saved local voice', ('en-US',), 'fixture', revision='one')
+    class Registry:
+        current = voice
+        hook = lambda self: None
+        def voices(self, *, refresh=False, cancelled):
+            assert refresh is True
+            cancelled()
+            self.hook()
+            cancelled()
+            return (self.current,)
+        def synthesize(self, *args, **kwargs):
+            pytest.fail('A preference action synthesized or played audio.')
+    value.registry = Registry()
+    value.voice_rows = [voice]
+    value.voice_preferences = VoicePreferences()
+    value.voice, value.language = PreferenceChoice(), PreferenceChoice('en-US')
+    value.voice.SetSelection(0)
+    value.wx.NOT_FOUND = -1
+    value._voice_controls = lambda event=None: None
+    errors = []
+    value._error = errors.append
+    return value, queue, errors, voice
+
+
+def test_explicit_favorite_default_use_and_clear_use_actual_worker_without_playback(preference_window):
+    value, queue, errors, voice = preference_window
+    value.save_voice_preference('favorite')
+    drain(value, queue)
+    assert errors == []
+    assert SpeechPositionStore(value.root).preferences().favorites == (voice.id,)
+    assert value.voice.items[0].startswith('Favorite: ')
+    value.save_voice_preference('default')
+    drain(value, queue)
+    assert errors == []
+    assert SpeechPositionStore(value.root).preferences().selected('en-US', [voice]) == voice
+    value.voice.SetSelection(-1)
+    value.use_voice_default()
+    assert value.voice.GetSelection() == 0
+    assert value.player.calls == [] and value.session is None
+    value.save_voice_preference('clear')
+    drain(value, queue)
+    value.voice.SetSelection(-1)
+    value.use_voice_default()
+    assert value.voice.GetSelection() == -1
+    assert SpeechPositionStore(value.root).preferences().favorites == (voice.id,)
+    assert value.player.calls == [] and value.session is None
+
+
+def test_changed_selected_voice_is_refused_before_preference_publication(preference_window):
+    from dataclasses import replace
+    value, queue, errors, voice = preference_window
+    value.registry.current = replace(voice, revision='replaced')
+    value.save_voice_preference('default')
+    drain(value, queue)
+    assert len(errors) == 1 and 'changed' in str(errors[0])
+    assert not SpeechPositionStore(value.root).path.exists()
+    assert value.player.calls == [] and value.session is None
+
+
+def test_cancel_during_fresh_preference_review_preserves_existing_record(preference_window):
+    value, queue, errors, voice = preference_window
+    value.save_voice_preference('favorite')
+    drain(value, queue)
+    before = SpeechPositionStore(value.root).path.read_bytes()
+    value.registry.hook = value.cancelled.set
+    value.save_voice_preference('default')
+    drain(value, queue)
+    assert len(errors) == 1 and isinstance(errors[0], InterruptedError)
+    assert SpeechPositionStore(value.root).path.read_bytes() == before
+    assert value.player.calls == [] and value.session is None
+
+
+@pytest.mark.parametrize('existing_history', [False, True])
+def test_ephemeral_actual_pcm_completion_never_creates_or_changes_saved_cursor_history(window, existing_history):
+    value, registry, broker, queue, messages, selected, disposed = window
+    value.session.close()
+    store = SpeechPositionStore(value.root)
+    if existing_history:
+        store.remember('An independently opened original source.', 3, SpeechSettings('fixture:voice', 'en'))
+    before = store.path.read_bytes() if store.path.exists() else None
+    session = SpeechSession(value.root, value.source, SpeechSettings('fixture:voice', 'en'),
+        SpeechSelection(0, len(value.source)), registry=registry, broker=broker,
+        remember_position=False)
+    value.session, value.remember_position = session, False
+    try:
+        excerpt = session.render_next()
+        assert excerpt.frames > 0 and excerpt.selection.start == 0
+        value.player.path, value.playing = excerpt.path, True
+        value.tick()
+        drain(value, queue, predicate=lambda current: current.session is None)
+        assert session.cursor == excerpt.selection.end and session.cursor > 0
+        assert not excerpt.path.exists() and broker.snapshot()['leases'] == []
+        assert (store.path.read_bytes() if store.path.exists() else None) == before
+        assert store.load(value.source) is None
+        assert not selected
+        value.restore_cursor()
+        assert value.future is None and 'no saved cursor history' in messages[-1]
+    finally:
+        session.close()
+
+
+def test_ephemeral_session_cannot_borrow_an_actual_book_source_location(tmp_path):
+    from carr_library.application import LibraryApp
+    from carr_library.reader.reading_desk import ReadingDesk
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Synthetic owner')
+    added = app.add_text(workspace, 'Original source', 'Immutable original sentence.')
+    page = ReadingDesk(app, workspace, added['edition']).page(1)
+    with pytest.raises(ValueError, match='Ephemeral'):
+        SpeechSession(app.root, page.raw_text, SpeechSettings('fixture:voice', 'en'),
+            SpeechSelection(0, len(page.raw_text)), location=page.location,
+            remember_position=False)
+    assert not SpeechPositionStore(app.root).path.exists()
+
+
+def test_direct_native_destroy_revokes_desktop_controls_before_actual_worker_cleanup(window):
+    value, registry, broker, queue, messages, selected, disposed = window
+    entered, release = Event(), Event()
+    value.dialog_id = 17
+    revocations, skipped = [], []
+    value.desktop_controls = SimpleNamespace(close=lambda: (revocations.append(True), '')[1])
+    def barrier():
+        entered.set()
+        assert release.wait(5), 'The actual synthesis worker was not released.'
+    registry.hook = barrier
+    session = value.session
+    value._work(session.render_next, lambda result: pytest.fail('Destroyed reader became playable.'))
+    try:
+        assert entered.wait(5)
+        value._native_destroyed(SimpleNamespace(GetId=lambda: 17, Skip=lambda: skipped.append(True)))
+        assert value.destroyed and value.close_pending and not value.closed
+        assert revocations and session.directory.exists() and value.future is not None
+    finally:
+        release.set()
+    drain(value, queue, predicate=lambda current: current.closed)
+    assert value.session is None and not session.directory.exists()
+    assert broker.snapshot()['leases'] == [] and skipped == [True]
+    assert 1 not in disposed and 'destroy' not in disposed

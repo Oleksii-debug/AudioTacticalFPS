@@ -1,0 +1,965 @@
+{
+  "schema": "carr-independent-test-compatibility-audit/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "baseline": {
+    "head": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+    "tree": "e2def8b03364fac7df6c94bc0a79f866bc6dc138"
+  },
+  "purpose": "Bounded test-fixture audit for the proposed catalog V6 descriptor index, separate from backup envelope versions.",
+  "scope": {
+    "storage_python_files": 59,
+    "adjacent_backup_test_files": 8,
+    "total_files": 67,
+    "total_utf8_bytes": 639134,
+    "all_input_blobs_verified_against_baseline_tree": true,
+    "whole_repository_exhaustiveness_claim": false
+  },
+  "findings": [
+    {
+      "path": "carr-library/tests/storage/test_publication_migration.py",
+      "function": "test_app_migrates_exact_old_schema_without_manufacturing_receipts",
+      "kind": "current-writer-target",
+      "change": "Use revisions.CURRENT_SCHEMA_VERSION for the three current-writer version/signature/reopen expressions after LibraryApp. Preserve explicit historical V5 controls elsewhere.",
+      "owner": "locate_project",
+      "included_in_reviewed_tree": "9fbbe8f571406372b3b8baf71f296694d382b9fa"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+      "function": "test_legacy_state_is_inert_hash_bound_and_survives_current_rebackup",
+      "kind": "current-catalog-inside-historical-envelope",
+      "change": "Import CURRENT_SCHEMA_VERSION and use it for the contained catalog schema assertion. The helper constructs the current LibraryApp and changes only the outer archive family. Retain the version 3/4 envelope comparison and all byte/hash/restore assertions.",
+      "owner": "locate_project",
+      "included_in_reviewed_tree": "9fbbe8f571406372b3b8baf71f296694d382b9fa"
+    }
+  ],
+  "preserved_boundaries": [
+    "Explicit historical schemas 1–5, captured schema fingerprints, malformed draft rejection and crash/rollback controls are not current-writer expectations and remain unchanged.",
+    "Backup manifest.version is an archive-envelope discriminator. Existing version 5 native backup assertions and version 6 large-source envelope assertions do not identify the SQLite catalog schema.",
+    "The legacy transcription pure-metadata fixture declares a historical schema 5 and synthetic fingerprint without constructing a current database; it does not require retargeting.",
+    "Current schema fingerprint and foreign/unknown-layout rejection remain required. No allowlist or stored manifest gains authority from an archive label.",
+    "No production or test edits were made by this audit, and no test or capacity result is inferred."
+  ],
+  "inputs": [
+    {
+      "path": "carr-library/tests/storage/backup_compat_fixture.py",
+      "git_blob": "d859713ad5d19c4c4aaa4ace60bed7414aae926c",
+      "utf8_bytes": 1987,
+      "sha256": "f5fb7e5c068bfe8f435d20dbdfc7fb6c4b3341c3d090f0e88675ce99723b6f84",
+      "matching_lines": [
+        {
+          "line": 19,
+          "text": "    if manifest['version'] == 5:"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_academic_migration.py",
+      "git_blob": "1be22b0b3f1299f6560a4dc9e62ad1d5bbac7a09",
+      "utf8_bytes": 20385,
+      "sha256": "97ecee0616158c4e061b14dc3e32fc73cab8ced0bfb43d1c01a40e0b0f019d6a",
+      "matching_lines": [
+        {
+          "line": 26,
+          "text": "from carr_library.storage.revisions import (Page, Storage, CURRENT_SCHEMA_VERSION,"
+        },
+        {
+          "line": 27,
+          "text": "                                            _expected_signature, _schema_signature)"
+        },
+        {
+          "line": 51,
+          "text": "    with closing(Storage(path, schema_version=3)) as storage:"
+        },
+        {
+          "line": 91,
+          "text": "    with closing(Storage(path, schema_version=3)) as old:"
+        },
+        {
+          "line": 93,
+          "text": "        assert _schema_signature(old.db) == _expected_signature(3)"
+        },
+        {
+          "line": 94,
+          "text": "    with closing(Storage(path, schema_version=4)) as upgraded:"
+        },
+        {
+          "line": 96,
+          "text": "        assert upgraded.schema_version == 4"
+        },
+        {
+          "line": 97,
+          "text": "        assert upgraded.db.execute('PRAGMA user_version').fetchone()[0] == 4"
+        },
+        {
+          "line": 98,
+          "text": "        assert _schema_signature(upgraded.db) == _expected_signature(4)"
+        },
+        {
+          "line": 124,
+          "text": "        Storage(path, schema_version=4)"
+        },
+        {
+          "line": 127,
+          "text": "        assert db.execute('PRAGMA user_version').fetchone()[0] == 3"
+        },
+        {
+          "line": 137,
+          "text": "        Storage(path, schema_version=4)"
+        },
+        {
+          "line": 139,
+          "text": "    with closing(Storage(path, schema_version=3)) as old:"
+        },
+        {
+          "line": 147,
+          "text": "    with closing(Storage(path, schema_version=version)):"
+        },
+        {
+          "line": 151,
+          "text": "        Storage(path, schema_version=4)"
+        },
+        {
+          "line": 162,
+          "text": "    with closing(Storage(path, schema_version=old_version)) as storage:"
+        },
+        {
+          "line": 167,
+          "text": "    manifest = dict(version=manifest_version, kind='carr-library', schema_version=old_version,"
+        },
+        {
+          "line": 179,
+          "text": "        assert db.execute('PRAGMA user_version').fetchone()[0] == old_version"
+        },
+        {
+          "line": 188,
+          "text": "        assert db.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION"
+        },
+        {
+          "line": 215,
+          "text": "    assert manifest['schema_version'] == CURRENT_SCHEMA_VERSION"
+        },
+        {
+          "line": 216,
+          "text": "    assert manifest['schema_fingerprint'] == expected_schema_fingerprint(CURRENT_SCHEMA_VERSION)"
+        },
+        {
+          "line": 269,
+          "text": "    with closing(Storage(path, schema_version=3)) as old:"
+        },
+        {
+          "line": 270,
+          "text": "        assert old.db.execute(\"PRAGMA journal_mode=\" + mode).fetchone()[0] == mode.lower()"
+        },
+        {
+          "line": 288,
+          "text": "    with closing(Storage(path, schema_version=expected)) as recovered:"
+        },
+        {
+          "line": 289,
+          "text": "        assert recovered.schema_version == expected"
+        },
+        {
+          "line": 291,
+          "text": "        assert _schema_signature(recovered.db) == _expected_signature(expected)"
+        },
+        {
+          "line": 302,
+          "text": "    with closing(Storage(path, schema_version=4)) as upgraded:"
+        },
+        {
+          "line": 309,
+          "text": "    with closing(Storage(target, schema_version=4)) as restored:"
+        },
+        {
+          "line": 319,
+          "text": "    with closing(Storage(path, schema_version=old_version)):"
+        },
+        {
+          "line": 328,
+          "text": "        Storage(path, schema_version=5)"
+        },
+        {
+          "line": 331,
+          "text": "        assert db.execute('PRAGMA user_version').fetchone()[0] == old_version"
+        },
+        {
+          "line": 341,
+          "text": "    with closing(Storage(path, schema_version=old_version)) as old:"
+        },
+        {
+          "line": 342,
+          "text": "        assert old.db.execute('PRAGMA journal_mode=' + mode).fetchone()[0] == mode.lower()"
+        },
+        {
+          "line": 358,
+          "text": "    with closing(Storage(path, schema_version=expected)) as recovered:"
+        },
+        {
+          "line": 361,
+          "text": "        assert recovered.schema_version == expected"
+        },
+        {
+          "line": 362,
+          "text": "        assert _schema_signature(recovered.db) == _expected_signature(expected)"
+        },
+        {
+          "line": 367,
+          "text": "    with closing(Storage(path, schema_version=5)) as current:"
+        },
+        {
+          "line": 381,
+          "text": "            if self.in_transaction and self.execute(\"PRAGMA user_version\").fetchone()[0] == target_version:"
+        },
+        {
+          "line": 384,
+          "text": "                if target_version == 5:"
+        },
+        {
+          "line": 396,
+          "text": "    with closing(Storage(path, schema_version=target_version)):"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_schema_identity.py",
+      "git_blob": "3d4627fa6495bb99ad79034d54288c889c3a0283",
+      "utf8_bytes": 8560,
+      "sha256": "6eb6316c0bed1a562aa606ddf8560cebf8c37139cbfcb5fb48363304ef076efd",
+      "matching_lines": [
+        {
+          "line": 13,
+          "text": "from carr_library.storage.revisions import Storage, CURRENT_SCHEMA_VERSION"
+        },
+        {
+          "line": 54,
+          "text": "    assert manifest['schema_version'] == CURRENT_SCHEMA_VERSION"
+        },
+        {
+          "line": 55,
+          "text": "    assert set(manifest) == {'version', 'kind', 'schema_version',"
+        },
+        {
+          "line": 60,
+          "text": "    assert manifest['schema_fingerprint'] == expected_schema_fingerprint(CURRENT_SCHEMA_VERSION)"
+        },
+        {
+          "line": 70,
+          "text": "    with closing(Storage(tmp_path / 'one.sqlite', schema_version=3)) as first:"
+        },
+        {
+          "line": 71,
+          "text": "        with closing(Storage(tmp_path / 'two.sqlite', schema_version=3)) as second:"
+        },
+        {
+          "line": 78,
+          "text": "            first.db.execute('PRAGMA user_version=4')"
+        },
+        {
+          "line": 80,
+          "text": "            first.db.execute('PRAGMA user_version=3')"
+        },
+        {
+          "line": 102,
+          "text": "    # The competing unreleased layout used workspace_profile at user_version=3."
+        },
+        {
+          "line": 106,
+          "text": "    'PRAGMA user_version=99',"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_v3_compatibility.py",
+      "git_blob": "4069f29a4e66911ffc28b0642037cea81b22d832",
+      "utf8_bytes": 4327,
+      "sha256": "90b4cbddc3c8efc8be7f3b45005adfbc345858c680bd127fc355948898c1edab",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+      "git_blob": "eb9d8e6d5ea5e6af7cf87a56284679b8f8db395d",
+      "utf8_bytes": 16234,
+      "sha256": "817cb63f9ff845d2f3d1d1b6ed7fc08063e77c4f91dd9f6aefb8f840fcfff161",
+      "matching_lines": [
+        {
+          "line": 87,
+          "text": "        manifest.update(version=5, state=[record(name.removeprefix('state/'), raw)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_publication_migration.py",
+      "git_blob": "36d8d80d7a90b94a08e2fbfc45f3230aa89f8a53",
+      "utf8_bytes": 11001,
+      "sha256": "226daeb3dd9d2b324ff0367e69cdea350597acbe37621b9a5c6c348710c5cb32",
+      "matching_lines": [
+        {
+          "line": 14,
+          "text": "from carr_library.storage.revisions import Storage, _expected_signature, _schema_signature"
+        },
+        {
+          "line": 66,
+          "text": "        with closing(Storage(path, schema_version=4)):"
+        },
+        {
+          "line": 80,
+          "text": "        reference.executescript(revisions.SCHEMA_V4 + _CANONICAL_IMPORT_PUBLICATION_SCHEMA"
+        },
+        {
+          "line": 81,
+          "text": "                                + '\\nPRAGMA user_version=5;\\n')"
+        },
+        {
+          "line": 82,
+          "text": "        assert _schema_signature(reference) == _expected_signature(5)"
+        },
+        {
+          "line": 93,
+          "text": "        db.executescript(_OLD_DRAFT_PUBLICATION_SCHEMA + '\\nPRAGMA user_version=5;\\n')"
+        },
+        {
+          "line": 94,
+          "text": "        assert [row[1] for row in db.execute('PRAGMA table_info(publication_receipt)')] == ["
+        },
+        {
+          "line": 103,
+          "text": "            with closing(Storage(path, schema_version=5)):"
+        },
+        {
+          "line": 110,
+          "text": "        assert db.execute('PRAGMA user_version').fetchone()[0] == 5"
+        },
+        {
+          "line": 120,
+          "text": "    with closing(Storage(path, schema_version=version)) as old:"
+        },
+        {
+          "line": 124,
+          "text": "        assert db.execute('PRAGMA user_version').fetchone()[0] == 5"
+        },
+        {
+          "line": 125,
+          "text": "        assert _schema_signature(db) == _expected_signature(5)"
+        },
+        {
+          "line": 129,
+          "text": "    with closing(Storage(path, schema_version=5)) as reopened:"
+        },
+        {
+          "line": 148,
+          "text": "        Storage(path, schema_version=5)"
+        },
+        {
+          "line": 151,
+          "text": "        assert db.execute('PRAGMA user_version').fetchone()[0] == version"
+        },
+        {
+          "line": 168,
+          "text": "            if storage.schema_version == 5:"
+        },
+        {
+          "line": 173,
+          "text": "        Storage(path, schema_version=5)"
+        },
+        {
+          "line": 175,
+          "text": "    with closing(Storage(path, schema_version=version)) as old:"
+        },
+        {
+          "line": 177,
+          "text": "        assert _schema_signature(old.db) == _expected_signature(version)"
+        },
+        {
+          "line": 185,
+          "text": "    with closing(Storage(path, schema_version=version)) as old:"
+        },
+        {
+          "line": 186,
+          "text": "        assert old.db.execute('PRAGMA journal_mode=' + mode).fetchone()[0] == mode.lower()"
+        },
+        {
+          "line": 195,
+          "text": "        \"        if self.in_transaction and self.execute('PRAGMA user_version').fetchone()[0] == 5:\","
+        },
+        {
+          "line": 204,
+          "text": "        'revisions.Storage(sys.argv[1],schema_version=5)',"
+        },
+        {
+          "line": 211,
+          "text": "    with closing(Storage(path, schema_version=expected)) as recovered:"
+        },
+        {
+          "line": 213,
+          "text": "        assert _schema_signature(recovered.db) == _expected_signature(expected)"
+        },
+        {
+          "line": 215,
+          "text": "    with closing(Storage(path, schema_version=5)) as upgraded:"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_research_schema.py",
+      "git_blob": "3d3896eaed6cc8ef84e8529754b50df415793efa",
+      "utf8_bytes": 12789,
+      "sha256": "5fad7b5d480f805673be01cf0a9bd87dd3683731d050d72b5b54609bf75a055f",
+      "matching_lines": [
+        {
+          "line": 24,
+          "text": "        self.storage = Storage(self.path, schema_version=3)"
+        },
+        {
+          "line": 79,
+          "text": "        self.storage = Storage(self.path, schema_version=3)"
+        },
+        {
+          "line": 82,
+          "text": "        copy = Storage(snapshot, schema_version=3)"
+        },
+        {
+          "line": 130,
+          "text": "        copy = Storage(target,schema_version=3)"
+        },
+        {
+          "line": 196,
+          "text": "        old = Storage(source, schema_version=2)"
+        },
+        {
+          "line": 211,
+          "text": "        migrated = Storage(target,schema_version=3)"
+        },
+        {
+          "line": 223,
+          "text": "            Storage(source,schema_version=3)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_schema_boundary.py",
+      "git_blob": "2b647eb1d6d39b4b9a59a30caa41e25ad66b9f85",
+      "utf8_bytes": 2351,
+      "sha256": "b407e84d7cc0e52f86473fc0cf3e7f7938807687fcdb6a47c4a4a31604ac1d5e",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/__init__.py",
+      "git_blob": "41dd02329806846c03e3a6d52fe64197026bc046",
+      "utf8_bytes": 73,
+      "sha256": "133dac0936d6e430af23a6ea8041d800ff72d4ee8b7e6bae54d16d6d0bff3efb",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/legacy_transcription_fixture.py",
+      "git_blob": "dc4dd718ee3338322f92d11ed7711a7758a98bea",
+      "utf8_bytes": 7260,
+      "sha256": "87e4369deb14ccd21129e97897f0adfa2f762e1ac02508e497d5e0d2dd076ff4",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_atomic_v2.py",
+      "git_blob": "e28595a819652bbd2531b3a46ce0b85ddcf6a52d",
+      "utf8_bytes": 5190,
+      "sha256": "9610b92ae9c0da775a64e3733527bfcf447b9df1af9ce7a9cead8f504115f76b",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_automatic_ocr_backup.py",
+      "git_blob": "605690236572a7e8cd1c9e9f226d565f357a9725",
+      "utf8_bytes": 13180,
+      "sha256": "8238a06fffb4618cf7b9d552b9f0a18b2ffe799262af8ea8c90f157b45dcdfc0",
+      "matching_lines": [
+        {
+          "line": 55,
+          "text": "        assert verify_backup(folder, digest)['version'] == 5"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_assistant_state.py",
+      "git_blob": "e871a055158a3f7173cf93905dcc90735717203f",
+      "utf8_bytes": 12041,
+      "sha256": "65b877b03d762e3047450dfd85ebb70150deed525c8360c8d56b8fc2f438ec27",
+      "matching_lines": [
+        {
+          "line": 65,
+          "text": "    assert manifest['version'] == 5"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_boundary.py",
+      "git_blob": "896613d3d73ba46cfb3df571dbd0501236f84689",
+      "utf8_bytes": 2774,
+      "sha256": "6d2e6ca2c294ae52736f630e52884445e566ba79283f4e63a26a4ed5ddf695b7",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_content_revalidation.py",
+      "git_blob": "620d4fccbe3d5e8c28a62b5598b2cf7d8bee1d4a",
+      "utf8_bytes": 3749,
+      "sha256": "c2dc76e400bc9a963351a9cfbf54b2c39c2692eecb00fec83c7e12445c4c27a1",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+      "git_blob": "6cbce099df2ab71b88255660758188a963fe9e6c",
+      "utf8_bytes": 15427,
+      "sha256": "9c5840007b5a590d9374f1bc637236f3e9ea66b6d734fc41319b66c16b143969",
+      "matching_lines": [
+        {
+          "line": 50,
+          "text": "    assert manifest['version'] == 5"
+        },
+        {
+          "line": 148,
+          "text": "    assert verify_backup(target, digest)['version'] == 5"
+        },
+        {
+          "line": 262,
+          "text": "    assert manifest['version'] == version and manifest['schema_version'] == 5"
+        },
+        {
+          "line": 282,
+          "text": "    assert result['version'] == 5"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_productivity_state.py",
+      "git_blob": "8ef21521aa79a9b725f21d050de9802608f019a6",
+      "utf8_bytes": 6059,
+      "sha256": "4284f9703c614b19301ff64b382773fa6d913d8fd59c6e4ba1a4fec6d6138f8e",
+      "matching_lines": [
+        {
+          "line": 41,
+          "text": "    assert manifest['version'] == 5"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_reading_state.py",
+      "git_blob": "53a6f2551aff20ec2e949f843f3c28130b3ceb50",
+      "utf8_bytes": 14463,
+      "sha256": "50c33222be276afb80666d9451508d58a066a7c0fba4b95e1a0a10e264c08ab4",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_recovery_and_verify.py",
+      "git_blob": "57b2305d3868acebfb9671dc73f90e4af6c65b5a",
+      "utf8_bytes": 10158,
+      "sha256": "64c5ae1d728c06063726e10bb3a6b7555c8fcbe633bbf9e9f31892114539a7b7",
+      "matching_lines": [
+        {
+          "line": 58,
+          "text": "    assert manifest['version'] == (historical or 5)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_source_binding_review.py",
+      "git_blob": "323e03b6dfbdf6ae32712db2d079f086a343b37b",
+      "utf8_bytes": 2869,
+      "sha256": "762be3ae238471088070232e42ecd6c442304f7d6568cfce1b69f4eb7365c1ae",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_unified_audio.py",
+      "git_blob": "78ba167e65ae6c8a87bfa164aca2826910de7470",
+      "utf8_bytes": 10868,
+      "sha256": "64381bbecfcf9da536d8c9257e4e9653e060b369c04e6f73c94143a43fc5db1e",
+      "matching_lines": [
+        {
+          "line": 103,
+          "text": "    assert manifest['version'] == 5"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_book_audio_backup.py",
+      "git_blob": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
+      "utf8_bytes": 6123,
+      "sha256": "6aa4ef1de39b6e268f12dd58ecb2d55ddfae4f260517fb4e6a4f2e2dc11026e7",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_catalog_composition.py",
+      "git_blob": "c627543505addb5cfba418d21fbe4a71c8bac1c5",
+      "utf8_bytes": 6212,
+      "sha256": "864c6b58d10ffc0c91e8ab9e6dcc88aa89e2bbe99337981a75452eefeae84bcd",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_complete_pending_backup.py",
+      "git_blob": "dc7d6a9d955e4a5116a3916966bd1ab5bae45359",
+      "utf8_bytes": 3601,
+      "sha256": "059df14632292dc6f4526af5f4291a8b3c6c2ac7ccc0dd063ca287deef6fb3ac",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_crash_backup.py",
+      "git_blob": "1e61da6457677758a5dffd365fb577b58ada96a3",
+      "utf8_bytes": 4168,
+      "sha256": "3e9ca3e5d7d9c6cc078d5ff72ddf12bf7ce09741a4da59e705999a0bfcb33f36",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_evidence_drafts.py",
+      "git_blob": "6478be38517786c48e56ab7865a18eacea88b253",
+      "utf8_bytes": 8962,
+      "sha256": "2c3003d45ecf45cef4ec84af071f6290c01de6b839fa24737548367cfd195e42",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_finish_workspace_integrity.py",
+      "git_blob": "dc53e19d8bc70e6ebc5c0f8ef4e88a84df108c66",
+      "utf8_bytes": 3134,
+      "sha256": "3d04853eb8eab914383b26bf99da587d03364bd9222f715e43f33ed64d642d4d",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_incremental_backup.py",
+      "git_blob": "c4e4f7e0d988c404330895c86f1718d382c35ae5",
+      "utf8_bytes": 30357,
+      "sha256": "d6dab581e3d26bf18a0445310640bb4ecd1c74860a4275357e35cb6a2ee2551f",
+      "matching_lines": [
+        {
+          "line": 276,
+          "text": "    assert verify_backup(full, first['backup_manifest_sha256'])['version'] in (1, 2, 3, 4, 5)"
+        },
+        {
+          "line": 581,
+          "text": "    assert verify_backup(target, first['backup_manifest_sha256'])['version'] in (1, 2, 3, 4, 5)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_incremental_backup_cli.py",
+      "git_blob": "96151c05c0dd31bd7ee82c365b570d1ab3439b92",
+      "utf8_bytes": 5282,
+      "sha256": "e1c986ca3f3331cc5ff7268868cbdd42775f48998812ba090643b5a974ee7ee8",
+      "matching_lines": [
+        {
+          "line": 48,
+          "text": "    assert verify_backup(output, second['backup_manifest_sha256'])['version'] in (1, 2, 3, 4, 5)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_keyboard_preferences.py",
+      "git_blob": "a2b12f19dc58974ce56d70d8262ac077ba1ce3d0",
+      "utf8_bytes": 10378,
+      "sha256": "c476609f518c07ba7f6f453088900a3de941fb3d1a18be724a53610db756d769",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_large_source_backup.py",
+      "git_blob": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43",
+      "utf8_bytes": 13064,
+      "sha256": "2fc97314daa2f2a886d5452908e7849e9df08b2fcba7a8b1a64eb683bcb861a5",
+      "matching_lines": [
+        {
+          "line": 67,
+          "text": "    assert value['version'] == 6 and value['capacity_profile'] == LARGE_SOURCE_PROFILE"
+        },
+        {
+          "line": 95,
+          "text": "    assert data['version'] == 6 and data['pending'] is None and data['sidecars'] == []"
+        },
+        {
+          "line": 133,
+          "text": "        value['version'] = 5"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_acceptance.py",
+      "git_blob": "68c5bf5810760abaaadae1f905fd085e23f8e1be",
+      "utf8_bytes": 2873,
+      "sha256": "60376a24c72f2be773e0c5726d6c9284a00aa2fedba71901e265153a6b10f5fd",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_backup.py",
+      "git_blob": "c9e14c8f92993ccb6e030606c8f7918be77d216a",
+      "utf8_bytes": 12282,
+      "sha256": "4bb517003f757207f81893ae996accb3484b46f075760bf56ea7c5cdf78dc486",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_reading_backup.py",
+      "git_blob": "5ae1c644de41d5cd3129719e6d164b0b880ad0a4",
+      "utf8_bytes": 14331,
+      "sha256": "6119ff2b95db4bbd2fbfb5b201b7433ccac296d540ade8ce093252b86aaa46f0",
+      "matching_lines": [
+        {
+          "line": 41,
+          "text": "        edits=[dict(start=0, end=5, replacement='Chosen', label='Historical edit'),"
+        },
+        {
+          "line": 42,
+          "text": "               dict(start=0, end=6, replacement='First', label='Retained redo')], revision=1,"
+        },
+        {
+          "line": 90,
+          "text": "        voice_id='historical-local-voice', rate=2, volume=71, cursor=4, audio_seconds=3.5)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_state_portability.py",
+      "git_blob": "99be6e5353809bafd93a2546272285f99628400b",
+      "utf8_bytes": 5091,
+      "sha256": "b393c41851ea9ef6f75f4c1118a77fc60c206da2dc63a157668efecca68bf775",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_transcription_recovery.py",
+      "git_blob": "b64b87e4383869ee8046765f606c1a6b9401fd99",
+      "utf8_bytes": 25140,
+      "sha256": "8823cacfe9f804aeb12b740dca340606e4d966ae8bd5f86e0d6860a901721d67",
+      "matching_lines": [
+        {
+          "line": 424,
+          "text": "    entries = [dict(filename=name[6:] if state_list else name,"
+        },
+        {
+          "line": 428,
+          "text": "    manifest = dict(version=version, kind='carr-library', schema_version=5,"
+        },
+        {
+          "line": 429,
+          "text": "                    schema_fingerprint='5' * 64, database={}, assets=[],"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_ui_preferences.py",
+      "git_blob": "41724c41bcecfeef5b284a8b6663815cdc5dfff2",
+      "utf8_bytes": 9653,
+      "sha256": "f1a7a492e35326cc20c91ccdd421f8ed13d187c73837eaad50e48e2c95c11b8b",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_library_backup.py",
+      "git_blob": "42dfa25881b5385e0c90a116d8d3052a2323d8df",
+      "utf8_bytes": 20863,
+      "sha256": "7f915182aa1b51cae6ed9155a367a3aa1e873c45e64d096e92e04d38dbbaaf46",
+      "matching_lines": [
+        {
+          "line": 202,
+          "text": "    assert manifest['version'] == 5"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/storage/test_library_backup_reading_state.py",
+      "git_blob": "a48da19613d5bc1d5fd86c33bad38ff99c9c3493",
+      "utf8_bytes": 20649,
+      "sha256": "3787dd9b06b00d708edee55a97c56d91ed9b406fafaedc867aee00118cf43825",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_live_reading_backup.py",
+      "git_blob": "a060d1f5fd78b34485dda206b4511e558588ef3e",
+      "utf8_bytes": 8905,
+      "sha256": "f1c43bf481f6f44b7e7b8816dc6ddda95aad1fc824d0b52b9a03898c3adcd0f7",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_locator_integrity.py",
+      "git_blob": "dcdaba8eac7bb7894de9e87df74019240db187ae",
+      "utf8_bytes": 2614,
+      "sha256": "042a2338ab29df63721612816acd2a68451fecac0ceb14806dcd98458155f1ff",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_media_conversion_backup.py",
+      "git_blob": "7266f9fb84bf03a53da000c02e24a945981071de",
+      "utf8_bytes": 11421,
+      "sha256": "298eb29d26f1da7db52fbd713afb5ef77dead32ec8c70292f32a8cb193f0eaaa",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_optional_backup_roots.py",
+      "git_blob": "9b0e6e2b148e7741f36fd2291f9193f9898f7478",
+      "utf8_bytes": 7699,
+      "sha256": "49103f6d628f89b6c6ea9160aa2cf2150dc37892cb889e2bbb6ebebc431e0521",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_pending_backup.py",
+      "git_blob": "e5a23b68f009967ab8a16c7831245d4f9953b968",
+      "utf8_bytes": 30856,
+      "sha256": "213f3b88624fb7d6761937ffe1b3ffdf6ba779890ab98071c0c27e1b227d5375",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_pending_backup_ocr.py",
+      "git_blob": "364056f581845ce3a7eff4c66314a55e0c7927c0",
+      "utf8_bytes": 1936,
+      "sha256": "4a5bedaa81826654baaa08669d011f4d6aff184d2d63c5e2828af04694f6284e",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_printed_label_integrity.py",
+      "git_blob": "0cc3cc1c0d0002c2dcda6c3a16f417ff3fe2d7d5",
+      "utf8_bytes": 5614,
+      "sha256": "8875a04d376f4bd23cb094232c229579964d48dbc7dd5f784538c0ceb2fd77c3",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_read_boundary.py",
+      "git_blob": "4a760e122a3db3444457eeef477a3a13a98cc6db",
+      "utf8_bytes": 2629,
+      "sha256": "b79b15f0bd39128b76744618b29912020016e251730dc11e3f8eb1d380455859",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_recording_backup.py",
+      "git_blob": "25cf9745eeee2448f435fc3efa30567861882d8e",
+      "utf8_bytes": 10253,
+      "sha256": "a5f8ab7b1693e2714586883d0112239532d3804d486b472dba05d4ad2ee93457",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_replace_boundary.py",
+      "git_blob": "b5a3311f269ceb430c9bc46d61c01f0c3c8bf0ec",
+      "utf8_bytes": 2652,
+      "sha256": "e7e7fd1a6fe66c4250189d7a8bd3ef664671bd1dac19f999175b794c302aea58",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_revisions.py",
+      "git_blob": "fb852dfba3f52e998e25d5f3c7b3dabcbe0e95a9",
+      "utf8_bytes": 3209,
+      "sha256": "970c2bd853e01f175ad8c299fb5a9555b4649a3c17ceb46c014d0c403e59b872",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_saved_query_v4_upgrade.py",
+      "git_blob": "e8518e81baec2966b0b580029f50c584e11fc364",
+      "utf8_bytes": 7238,
+      "sha256": "985923222136b2af293c0c52a83982b88e006875a04a47d28dfa4d894c690af2",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_scan_pages_backup.py",
+      "git_blob": "57230fd83962d5a6145c8021ac65d8cba6856837",
+      "utf8_bytes": 6878,
+      "sha256": "c15ced340d74ebde53492f1ca79349fde395d925f8830a31960618c43023de86",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_scoped_locator_capacity.py",
+      "git_blob": "489dec6a00fb8e4ae16611fefb84616a5ec77592",
+      "utf8_bytes": 2179,
+      "sha256": "95bdf27dbc8747f58f9bbaacdbd29ee2d844fe9d3314589978486a3f932d25ab",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_seal_integrity.py",
+      "git_blob": "7d59fc861845b8f1cc4513441cb51ce3c370f650",
+      "utf8_bytes": 2439,
+      "sha256": "09ad31256bd782b60cf08ae5f56cd1e56ae48c1ef2b68fbb2afa2af0893a1b37",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_state_json_reader.py",
+      "git_blob": "7318914bdc261c9fa23fdf46178bd686942375e1",
+      "utf8_bytes": 20354,
+      "sha256": "7b7e176e8aa694e0f26948fecf4c8c04bb9c0b1f8623c3167e71ebe26d51ea9b",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_streamed_source_backup.py",
+      "git_blob": "e4d2446acac1ac51d51dde7420242d1112422876",
+      "utf8_bytes": 9351,
+      "sha256": "a6ec04944a01c048a1d18a8f47e923918cb559ac104f5c01b0c4c34c71bfc360",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_transcription_backup.py",
+      "git_blob": "ea6d31433db5c207fa90925371781218cf8a6bee",
+      "utf8_bytes": 23941,
+      "sha256": "cfc2dee4a500fb7f47791b56d8d8814c95d4657c78503065211f11da292ebf86",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_translation_structure_backup.py",
+      "git_blob": "ee122f3ca2d2c27e494dc7f77a698948f1cbbaed",
+      "utf8_bytes": 4767,
+      "sha256": "54bc4dd0286f63905fdfca5c4654153cee43296c370a75e414698307165c47fa",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/storage/test_v2_recovery.py",
+      "git_blob": "deddcddba360a54299b249128334b3e63f228e2e",
+      "utf8_bytes": 7676,
+      "sha256": "c9a9a73406a4cf15b5c94870eea8f0d1b25a1f9b5b8dd95530b2b9bb54c51e2f",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/assistant/test_backup_receipt.py",
+      "git_blob": "0fb3da14881b400b71409567eb7d5a96c07d0f41",
+      "utf8_bytes": 13578,
+      "sha256": "e14c7eac20ad97ba5bb5e64112979862a9bd4b90a96ca5884b4c3f3c8df07da4",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/assistant/test_canonical_backup.py",
+      "git_blob": "d63aedb495cfd378ef3b6da5c4a1e0cf0f708a13",
+      "utf8_bytes": 17200,
+      "sha256": "7e6fc019c5b8a660849248d7304e75edf871b1f9db735b0270051f759aa1532f",
+      "matching_lines": [
+        {
+          "line": 60,
+          "text": "    assert manifest['version'] == 5"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_audio_backup.py",
+      "git_blob": "084110b74be6742b51b00466ae33137566bb1818",
+      "utf8_bytes": 6037,
+      "sha256": "5504dd132f4db03d6371ff43408775ec431371de11b6749da3c7f16322f5f80a",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/audio/test_input_asset_backup.py",
+      "git_blob": "471214d6d70fc28f14db84bdb92fc3c85f081cb2",
+      "utf8_bytes": 10124,
+      "sha256": "657a96b64ff02564896a9460cfb8336fe341ec4106cbf9cfe460cfcb5e7dfaa1",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/audio/test_project_backup.py",
+      "git_blob": "5cf164f9e6a82ec4709216bbe2c4177da93fe4ce",
+      "utf8_bytes": 19642,
+      "sha256": "8303cad9185664a738de0685c24c2c95e9de0c851ce2b570e4460c0c44907079",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/catalog/test_metadata_backup_roundtrip.py",
+      "git_blob": "16c650d640122c750125aeb67db9290d4e07698f",
+      "utf8_bytes": 5745,
+      "sha256": "877ac52684264a2e2d60c08f3a5d424298d5246b88418bc33dd0a2bd0acb69d5",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_backup_capacity.py",
+      "git_blob": "eeb90b7d68eee80126a8f405c40a83546a9368c1",
+      "utf8_bytes": 1664,
+      "sha256": "ec08a79f84c83ef66d887295a0564fc546b4c5335832a7dbdd67a73c4bd25d2a",
+      "matching_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_incremental_backup_dialog.py",
+      "git_blob": "2ee1c55d8eff36605b9426857fd5c01e541696ab",
+      "utf8_bytes": 8625,
+      "sha256": "b04abc85fcb2b64db3d3e5244efda6f40106a18d53abe9429be3516dc4cd693d",
+      "matching_lines": []
+    }
+  ]
+}

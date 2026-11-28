@@ -8,10 +8,11 @@ import pytest
 
 from carr_library.application import LibraryApp
 from carr_library.catalog.intake import snapshot
-from carr_library.extract.page_ocr import Config
+from carr_library.extract.page_ocr import Config, config_dict
 from carr_library.ingest import worker
 from carr_library.ingest.publication_identity import request_identity, validate_configuration
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
+from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION
 
 
 def prepared(tmp_path):
@@ -31,7 +32,7 @@ def prepared(tmp_path):
 
 @pytest.mark.parametrize('fields', [7, 9], ids=['canonical-seven', 'verified-pack-nine'])
 def test_config_reader_preserves_exact_released_fields(fields):
-    value = asdict(Config())
+    value = config_dict(Config())
     if fields == 7:
         for name in ('model_pack_path', 'model_pack_sha256'):
             del value[name]
@@ -45,7 +46,7 @@ def test_config_reader_preserves_exact_released_fields(fields):
 @pytest.mark.parametrize('change', ['missing', 'unknown', 'half-pack', 'boolean-budget'],
                          ids=['partial-core', 'foreign-key', 'partial-pack', 'wrong-budget-type'])
 def test_compatibility_does_not_admit_partial_or_ambiguous_configuration(change):
-    value = asdict(Config())
+    value = config_dict(Config())
     if change == 'missing':
         del value['dpi']
     elif change == 'unknown':
@@ -80,7 +81,7 @@ def test_legacy_pending_and_published_receipts_survive_restore_without_old_attem
     original = source.read_bytes()
     folder = tmp_path / 'queued-backup'
     digest = create_backup(app, folder)
-    assert verify_backup(folder, digest)['schema_version'] == 5
+    assert verify_backup(folder, digest)['schema_version'] == CURRENT_SCHEMA_VERSION
     source.unlink()
     restored = LibraryApp(restore_backup(folder, tmp_path / 'restored', digest))
     rebound = worker.load_request(restored.root, planned['request_id'])

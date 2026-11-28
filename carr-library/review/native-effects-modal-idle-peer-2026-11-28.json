@@ -1,0 +1,108 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "CLEAR_SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "voice_reading",
+  "base_head": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+  "candidate_tree": "7256dea36a5a610ab69d8f6c74687ca82cec9a46",
+  "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+  "preimage": {
+    "git_blob": "8112763f0961a75b776c658fb8a200d2a096951e",
+    "sha256": "4749f70e8d615af363f6bc3605269b5c0fee0309d82c94127f57aea259433c47",
+    "bytes": 40555
+  },
+  "successor": {
+    "git_blob": "23ff802ec3b5aaccf460e690ce783098d6fa15b3",
+    "sha256": "ac08d4ef0d64a406ee3bd3e84f5dbcb0392e6b79f6b631ad1718ab94e3bb7cd6",
+    "bytes": 41048
+  },
+  "actual_failure": {
+    "evidence_tree": "8580f30fe1f33ad843be647d853825f89104cbb8",
+    "raw_log_blob": "45d792bfbfbe4d1cc6f18e31a4d6ec8cab2277a5",
+    "raw_log_sha256": "73a0b4edb8f8f8371df77771d08c834594bf3abcbeae7e19f010af2f9b294aa4",
+    "raw_log_bytes": 133859,
+    "inspected_trace_blob": "3a52205f60cc071d186af725c0be6fc49de6f710",
+    "inspected_terminal_metadata_blob": "b039a3a482ac1b821835ab0c59cc4c0510602d15",
+    "last_successful_check": "native routing child Destroy revokes accepted values",
+    "terminal_reason": "The native effects probe exceeded 60 seconds.",
+    "cause_limit": "The source proves the old idle/deadline chain was not active during nested ShowModal. The historical trace does not identify every internal wx wait or independently prove the exclusive cause."
+  },
+  "verified": {
+    "exact_five_hunk_inverse_recovers_preimage": true,
+    "all_69_assertion_and_check_lines_byte_identical": true,
+    "original_200_check_contract_preserved": true,
+    "same_15_second_per_visit_deadline": true,
+    "same_60_second_watchdog": true,
+    "direct_child_and_parent_destroy_actions_preserved": true,
+    "no_draft_change_and_exact_native_identity_predicates_preserved": true,
+    "one_timer_chain_started_before_modal_entry": true,
+    "no_duplicate_after_return_timer": true,
+    "failure_unwind_uses_captured_children_before_captured_owner": true,
+    "unwind_requires_current_native_identity_and_IsModal": true,
+    "active_flag_revoked_before_timer_stop_and_final_cleanup": true,
+    "application_sources_and_tests_unchanged": true
+  },
+  "primary_api": {
+    "repository": "wxWidgets/wxWidgets",
+    "ref": "v3.2.8.1",
+    "path": "src/common/evtloopcmn.cpp",
+    "git_blob": "c197250d67c9877f7fec3f0a843e910eb7dc2c5a",
+    "url": "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8.1/src/common/evtloopcmn.cpp",
+    "finding": "ProcessIdle directly forwards to wxTheApp->ProcessIdle and has no IsRunning requirement. Exit requires a running loop, and the reviewed probe retains its IsRunning guard."
+  },
+  "execution": "NOT_RUN",
+  "limits": [
+    "This peer review does not convert the actual 4201 failure into a pass.",
+    "A new native run must execute all200 existing checks within the unchanged watchdog.",
+    "No physical audio, keyboard or NVDA qualification."
+  ],
+  "inverse_hunks": [
+    {
+      "before_start": 488,
+      "after_start": 488,
+      "deleted": [],
+      "added": [
+        "        def unwind_owned_modals():",
+        "            for window, identity in (*captured, *owners):",
+        "                if audio_effects._native_window_current(window, identity) and window.IsModal():",
+        "                    window.EndModal(wx.ID_CANCEL)",
+        ""
+      ]
+    },
+    {
+      "before_start": 492,
+      "after_start": 497,
+      "deleted": [],
+      "added": [
+        "                if failures:",
+        "                    unwind_owned_modals()"
+      ]
+    },
+    {
+      "before_start": 496,
+      "after_start": 503,
+      "deleted": [],
+      "added": [
+        "                unwind_owned_modals()"
+      ]
+    },
+    {
+      "before_start": 504,
+      "after_start": 512,
+      "deleted": [],
+      "added": [
+        "        # The child ShowModal is nested inside the real editor. Keep the same",
+        "        # idle/deadline chain active while either modal is still waiting.",
+        "        timers.append(wx.CallLater(1, poll_destroy))"
+      ]
+    },
+    {
+      "before_start": 508,
+      "after_start": 519,
+      "deleted": [
+        "                timers.append(wx.CallLater(1, poll_destroy))"
+      ],
+      "added": []
+    }
+  ],
+  "reviewed_at_utc": "2026-11-28 15:03:13 UTC"
+}

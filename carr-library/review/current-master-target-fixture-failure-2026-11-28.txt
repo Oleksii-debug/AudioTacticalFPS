@@ -1,0 +1,26 @@
+2026-11-28T17:38:15.7389013Z ================================== FAILURES ===================================
+2026-11-28T17:38:15.7391785Z _ test_combined_role_master_edit_retains_exact_non_effect_source_and_reversible_draft _
+2026-11-28T17:38:15.7393740Z 
+2026-11-28T17:38:15.7395731Z     def test_combined_role_master_edit_retains_exact_non_effect_source_and_reversible_draft():
+2026-11-28T17:38:15.7398779Z         from carr_library.reader.narration_text import NarrationDraft
+2026-11-28T17:38:15.7400850Z     
+2026-11-28T17:38:15.7402780Z         source = ('[role Master pan=left]\r\n [effect Master gain gain_db=-3] \r\n'
+2026-11-28T17:38:15.7408244Z                   '# Оригінальний розділ\r\nMaster:  Точні слова. \r\nNarrator: After.')
+2026-11-28T17:38:15.7410962Z         editor = RoleEffectEditor(source)
+2026-11-28T17:38:15.7414928Z >       assert editor.targets == ('Narrator', 'Master', None)
+2026-11-28T17:38:15.7417789Z E       AssertionError: assert ('Narrator', 'Master', None, ('scene', 'scene-000001')) == ('Narrator', 'Master', None)
+2026-11-28T17:38:15.7420020Z E         
+2026-11-28T17:38:15.7422185Z E         Left contains one more item: ('scene', 'scene-000001')
+2026-11-28T17:38:15.7424038Z E         
+2026-11-28T17:38:15.7426116Z E         Full diff:
+2026-11-28T17:38:15.7428022Z E           (
+2026-11-28T17:38:15.7429704Z E               'Narrator',
+2026-11-28T17:38:15.7431633Z E               'Master',
+2026-11-28T17:38:15.7433605Z E               None,
+2026-11-28T17:38:15.7435257Z E         +     (
+2026-11-28T17:38:15.7437226Z E         +         'scene',
+2026-11-28T17:38:15.7439289Z E         +         'scene-000001',
+2026-11-28T17:38:15.7441062Z E         +     ),
+2026-11-28T17:38:15.7443168Z E           )
+2026-11-28T17:38:15.7444511Z 
+2026-11-28T17:38:15.7448272Z tests\audio\test_master_effects.py:135: AssertionError

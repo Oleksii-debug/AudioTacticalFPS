@@ -1,0 +1,194 @@
+{
+  "schema": "carr-current-final-source-assembly/1",
+  "revision": "r88",
+  "status": "COMPOSED_SOURCE_REVIEWED_NOT_RUN",
+  "parent_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "parent_tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "reason": "Correct two observed stale fixture expectations while retaining all product bytes and admitting the observed master-effects module to the focused gate.",
+  "components": [
+    {
+      "key": "r88_master",
+      "tree": "3f040c09b0cc74edeff31ac6e9d0fa7be28bf413"
+    },
+    {
+      "key": "r88_master_peer",
+      "tree": "f9c4e5769a49432d2f95893fc1a18dad820d844e"
+    },
+    {
+      "key": "r88_focus",
+      "tree": "798c8ec8ab53a85631db2507c3402405f7e5d993"
+    },
+    {
+      "key": "r88_focus_peer",
+      "tree": "daec885c52d383a1fd95273e55b4a7afed966d47"
+    },
+    {
+      "key": "r88_compat",
+      "tree": "c26397820ed51aca053053a53fcd636fd1913568"
+    },
+    {
+      "key": "r88_compat_peer",
+      "tree": "34971b232f8f0dcead167f14c74388fe68f68b7f"
+    },
+    {
+      "key": "r88_schema_fixture_audit",
+      "tree": "d4d70bc1f789aae525602ded3b4113a079125bba"
+    }
+  ],
+  "changed_paths": [
+    {
+      "path": "carr-library/tests/audio/test_master_effects.py",
+      "before": "2fa590047d8b90e36fd1686a756074a2c9c2e7f5",
+      "after": "fcc931334d66f1f0b4520956fb5f6a438145bb07"
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "before": "f08963b8b3a987a3e88499b1bab4e2fa9c965031",
+      "after": "c078b10b07f2027c008c9efdab281a26f14daffd"
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "before": "324297de5a5fa6965ffcf10e7ffdfb89a8ecf1ad",
+      "after": "b919078a4b35d41e1f1cadd3527dc164ecd1eda4"
+    },
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "before": "0dd67ae554b6ab054167d3a927a7ea951491b12f",
+      "after": "00c8431240bb8fc67084f7ec94e126410cdfe1ff"
+    }
+  ],
+  "added_review_paths": [
+    {
+      "path": "carr-library/review/current-master-target-fixture-failure-2026-11-28.txt",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b888ab3564761db67a94a125f2b64041912946bb"
+    },
+    {
+      "path": "carr-library/review/current-master-target-fixture-inverse-2026-11-28.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "d535cd5912f92b8659ff623175d342d279d2117e"
+    },
+    {
+      "path": "carr-library/review/current-master-target-fixture-repair-2026-11-28.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3c2ad841e42699d7761e9cd03d532603c44a0b69"
+    },
+    {
+      "path": "carr-library/review/current-master-target-fixture-peer-voice-2026-11-28.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f15645ed63b20f17a1681b50c1d678c90721dd67"
+    },
+    {
+      "path": "carr-library/review/current-master-effect-focused-admission-2026-11-28-r88.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ffa47da9ff5b9d7cdc3886bf3f452cfba6775307"
+    },
+    {
+      "path": "carr-library/review/current-master-effects-focused-admission-peer-2026-11-28.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1c8bc50cd66573870698086f3d85945c5832e6e5"
+    },
+    {
+      "path": "carr-library/review/current-publication-config-schema-fixture-inverse-2026-11-28.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ec7df14b1ffc5979d48cf8950280d4c08f7adf3"
+    },
+    {
+      "path": "carr-library/review/current-publication-config-schema-fixture-repair-2026-11-28.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "9634becbb9885d11bf74391c84a0164d9280b60a"
+    },
+    {
+      "path": "carr-library/review/current-publication-config-schema-fixture-peer-2026-11-28.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "254b58264ea8b20a9c2f8ff353eadce4fdc6d305"
+    },
+    {
+      "path": "carr-library/review/current-catalog-v6-related-fixture-audit-2026-11-28.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a59dbc95daba62ae748b0ef58ca3b4c045f993bc"
+    }
+  ],
+  "observed_failures": [
+    {
+      "commit": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+      "run": 46162504632,
+      "job": 141032739787,
+      "receipt_tree": "729902ec681fc95439a1ed92f02b775bc10ad3eb",
+      "selector": "tests/audio/test_master_effects.py",
+      "passed": 42,
+      "failed": 1,
+      "skipped": 0,
+      "raw": {
+        "sha256": "8cce9e0a01f59407dae8ae241d6aed235bc12ad336e9efc62ec6256cfd05a5d7",
+        "bytes": 1057304
+      },
+      "problem": "Exact fixture target tuple omitted the current typed scene target."
+    },
+    {
+      "commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+      "run": 46166155391,
+      "job": 141044021424,
+      "receipt_tree": "22896b3ef7c1b8234c7c02ef23adbd551d6b3b21",
+      "selector": "tests/ingest/test_publication_config_compatibility.py",
+      "passed": 7,
+      "failed": 1,
+      "skipped": 0,
+      "raw": {
+        "sha256": "54affa8e690ad9989db6316d5d8d588427d1392e9a9ea69fb7cc70e3ac0e6da5",
+        "bytes": 791111
+      },
+      "problem": "Fixture creates the current catalog but expected historical version five; its legacy contract is the seven-field import configuration."
+    }
+  ],
+  "preservation": {
+    "all_parent_paths": true,
+    "declared_runtime_python": 391,
+    "declared_runtime_inventory_source": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+    "declared_runtime_blob_changes": 0,
+    "application_src_blobs": 445,
+    "application_source_changes": 0,
+    "dependencies_changed": 0,
+    "genuine_legacy_schema_assertions_changed": 0,
+    "master_other_assertions_retained": 73,
+    "compat_other_assertions_retained": 16,
+    "existing_test_functions_retained": 22,
+    "existing_planned_cases": 51,
+    "no_added_or_removed_test_functions": true,
+    "focus_old_prefix": 68,
+    "focus_new_selectors": 69,
+    "focus_unique_files": 63,
+    "serial_ocr": 8,
+    "parallel_selectors": 61,
+    "parallel_workers": 3,
+    "source_and_installed_step_minutes": 20,
+    "job_minutes": 70,
+    "strict_suite_seconds": 600
+  },
+  "source_review": {
+    "master_peer": "f9c4e5769a49432d2f95893fc1a18dad820d844e",
+    "compat_peer": "34971b232f8f0dcead167f14c74388fe68f68b7f",
+    "focused_peer": "daec885c52d383a1fd95273e55b4a7afed966d47",
+    "related_catalog_fixture_audit": {
+      "tree": "d4d70bc1f789aae525602ded3b4113a079125bba",
+      "files": 110,
+      "additional_stale_assertions": 0
+    }
+  },
+  "runtime_limits": [
+    "This successor has not run. Source review and exact inverses are not runtime acceptance.",
+    "Earlier executed results, including 1cb5 source migration49, desktop101 and Reader35 per mode, retain their exact tested commit.",
+    "The isolated diagnostic orchestration77a remains pinned to1cb5 and is not silently relabeled.",
+    "No old failure, canceled job, unavailable log, artifact-member limitation or external qualification is removed."
+  ]
+}

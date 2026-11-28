@@ -1,0 +1,73 @@
+{
+  "schema": "carr-v6-focused-admission-independent-peer/1",
+  "recorded_at_utc": "2026-11-28 16:22:36 UTC",
+  "status": "CLEAR_SOURCE_ONLY",
+  "execution": "NOT_RUN",
+  "reviewed_tree": "2b0e90a04f41e8cd4c964d7a969dcb053cd9f244",
+  "before_commit": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "files": [
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "git_blob": "f08963b8b3a987a3e88499b1bab4e2fa9c965031"
+    },
+    {
+      "path": "carr-library/review/current-v6-focused-admission-inverse-2026-11-28.json",
+      "git_blob": "cd5b9de02de3f2f677f580ba76e60bc018dfbd5c"
+    },
+    {
+      "path": "carr-library/review/current-v6-focused-admission-review-2026-11-28.json",
+      "git_blob": "15e66bb08b5b3bbd50b073354fd26d411148f11a"
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "git_blob": "324297de5a5fa6965ffcf10e7ffdfb89a8ecf1ad"
+    }
+  ],
+  "old_selectors": 65,
+  "new_selectors": 68,
+  "added": [
+    "tests/storage/test_publication_migration.py",
+    "tests/reader/test_reading_desk.py",
+    "tests/storage/test_backup_pending_integration.py"
+  ],
+  "serial": [
+    "tests/extract/test_automatic_ocr_native.py",
+    "tests/conversion/test_automatic_ocr.py",
+    "tests/extract/test_ocr_evidence_fidelity.py",
+    "tests/extract/test_ocr_runtime.py",
+    "tests/e2e/test_managed_ocr_import.py",
+    "tests/extract/test_page_ocr.py",
+    "tests/extract/test_ocr_profile_union.py",
+    "tests/storage/test_pending_backup_ocr.py"
+  ],
+  "parallel_count": 60,
+  "workflow_changed_numeric_operands": 8,
+  "workflow_changed_guard_statements": 4,
+  "job_timeout_minutes": 70,
+  "source_step_minutes": 20,
+  "installed_step_minutes": 20,
+  "all_remaining_workflow_bytes_identical": true,
+  "strict_statuses_and_native_guards_unchanged": true,
+  "profiles": [
+    "portable",
+    "windows",
+    "windows-semantic"
+  ],
+  "test_prerequisites": {
+    "result": "Existing profile already supplies the added modules' prerequisites.",
+    "windows_lock_git_blob": "f0762ba74fd283f6ceda65fca5bf5c65a5ab008f",
+    "examples": [
+      "Actual SQLite/stdlib migration and child process controls need no new runtime dependency.",
+      "Reader PDF/DOCX cases use existing reportlab, pypdf/PDFium and python-docx1.2.0.",
+      "Pending backup remains within existing source/current library helpers and installed profile."
+    ],
+    "installed_helper_resolution": "The unchanged ci_check.py76dde executes trusted checkout test paths while isolating carr_library and validating installed bytes; sibling runpy test_academic_migration.py remains available. No source package injection added."
+  },
+  "notes": [
+    "The old65 selector values remain the exact prefix in the same order.",
+    "The unchanged workflow serializes the same eight OCR suites and retains independent parallel/serial failure status in both modes.",
+    "Exactly eight 65-to68 count operands in four existing statements are the whole workflow delta; their inverse recovers the full preimage.",
+    "No skip/xfail acceptance, individual test/product deadline, native receipt predicate, permissions or runtime selection change.",
+    "The original review metadata's75-minute/desktop wording was corrected to actual70-minute/portable; code was already unchanged at70."
+  ]
+}

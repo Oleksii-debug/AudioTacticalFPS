@@ -1,0 +1,146 @@
+{
+  "schema": "carr-current-focused-correction-selection/1",
+  "status": "SOURCE_REVIEW_CLEAR_EXECUTION_NOT_RUN",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "ordered_workflow_preimage": {
+    "git_blob": "b4dd1f80c24be55e8c5d2184c6890f55c252c816",
+    "description": "Apply after Voice's reviewed installed trusted-client profile closure. This successor preserves its exact dependency setup and22/57 inventory/import predicates."
+  },
+  "core_tree": "ed62996f5ac934db290cf546f7984a579b3f1a26",
+  "files": [
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "before_git_blob": "b919078a4b35d41e1f1cadd3527dc164ecd1eda4",
+      "after_git_blob": "b1b32db60a359cca946e29d535bf0b1c398ca912",
+      "before_sha256": "28e37a6dffe623489eb6b3b641954036fb38746cf3e4b32d333dbc43c2f04e8f",
+      "after_sha256": "a8556b6f9831871c22991faa408e138960084e7d5bd430dcbf921646d2fb3edf",
+      "before_bytes": 3502,
+      "after_bytes": 3742
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "before_git_blob": "b4dd1f80c24be55e8c5d2184c6890f55c252c816",
+      "after_git_blob": "ea8006b8e14230091379f42a9bacd32bc170788d",
+      "before_sha256": "46ad2012873594bea64126ca11741d3b8c90a19d0320c5d1a90b6e0012e3793f",
+      "after_sha256": "4c701b27c58b114f408891794f9d908745028c2cab665992e474a3bfe83fc584",
+      "before_bytes": 25296,
+      "after_bytes": 25296
+    }
+  ],
+  "selection": {
+    "before_selectors": 69,
+    "after_selectors": 74,
+    "before_unique_files": 63,
+    "after_unique_files": 68,
+    "old69_ordered_prefix_exact": true,
+    "added_selectors": [
+      "tests/ingest/test_worker_publication_boundary.py",
+      "tests/conversion/test_calibre_selection.py",
+      "tests/conversion/test_calibre_process_ownership.py",
+      "tests/conversion/test_office_selection.py",
+      "tests/e2e/test_source_file.py"
+    ],
+    "serial_inventory_blob": "647613e18507551221fee979869ca9ce57b10ef8",
+    "serial_exact": [
+      "tests/extract/test_automatic_ocr_native.py",
+      "tests/conversion/test_automatic_ocr.py",
+      "tests/extract/test_ocr_evidence_fidelity.py",
+      "tests/extract/test_ocr_runtime.py",
+      "tests/e2e/test_managed_ocr_import.py",
+      "tests/extract/test_page_ocr.py",
+      "tests/extract/test_ocr_profile_union.py",
+      "tests/storage/test_pending_backup_ocr.py"
+    ],
+    "serial_count": 8,
+    "parallel_count": 66,
+    "new_suites_added_to_parallel": true,
+    "source_and_installed_use_same_list": true
+  },
+  "selected_final_tests": [
+    {
+      "selector": "tests/ingest/test_worker_publication_boundary.py",
+      "git_blob": "04ebf188f6b1f3908a2cd610c3dbb26289d16771",
+      "utf8_bytes": 31469,
+      "sha256": "99d0aba5fe8227a6223d55559284f2705817eeda3e16de01aec01cd9d88b6d44",
+      "platform_skip_or_xfail_calls": [],
+      "requires_actual_external_calibre_or_libreoffice": false
+    },
+    {
+      "selector": "tests/conversion/test_calibre_selection.py",
+      "git_blob": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+      "utf8_bytes": 21422,
+      "sha256": "7a1b268188bf5852b5a40ff835fae72951e8e42deba8756f8b72eb4c5ca9d995",
+      "platform_skip_or_xfail_calls": [],
+      "requires_actual_external_calibre_or_libreoffice": false
+    },
+    {
+      "selector": "tests/conversion/test_calibre_process_ownership.py",
+      "git_blob": "76c0364e1746edce551ae307276ee8cc5a33e403",
+      "utf8_bytes": 26624,
+      "sha256": "c451d872d46fbc3dc8f900737045b9eb2af95c806b61ad60ae39ebd4b225f614",
+      "platform_skip_or_xfail_calls": [],
+      "requires_actual_external_calibre_or_libreoffice": false
+    },
+    {
+      "selector": "tests/conversion/test_office_selection.py",
+      "git_blob": "b4e3cb9f06362d6f608fbfd0d26328adb36aecf4",
+      "utf8_bytes": 42720,
+      "sha256": "8798ae560f74838b8f665872a7751ba52b9fa630e3e211847ed05203023cf504",
+      "platform_skip_or_xfail_calls": [],
+      "requires_actual_external_calibre_or_libreoffice": false
+    },
+    {
+      "selector": "tests/e2e/test_source_file.py",
+      "git_blob": "e91a31401010249ca699a30edea3168486cf9709",
+      "utf8_bytes": 11773,
+      "sha256": "c9cadb164885203df3a720121639c82dc18ae0ba97c9163e0359ff99e497125c",
+      "platform_skip_or_xfail_calls": [],
+      "requires_actual_external_calibre_or_libreoffice": false
+    }
+  ],
+  "prerequisite_review": {
+    "inspected_all_five_complete_test_blobs": true,
+    "skip_scan": "No pytest.skip/importorskip, skip/skipif/xfail decorators or unittest SkipTest calls occur in the five selected modules.",
+    "ancestor_conftests": "No conftest.py exists at carr-library/, tests/, tests/ingest/, tests/conversion/ or tests/e2e/ in the exact current tree.",
+    "actual_prerequisites": "The five modules use existing pytest/package dependencies and owned current Python children. The conversion candidate/live-stage suites do not require an external Calibre or LibreOffice installation. Existing portable and Windows OCR/audio prerequisites remain unchanged.",
+    "spelling_excluded": {
+      "path": "tests/spelling/test_component.py",
+      "git_blob": "83fb2728e40bf4a0cdf544b3603de0c01f8f4e79",
+      "reason": "Its mandatory prepared_code_wheel fixture requires CARR_SPELLCHECK_WHEEL pointing to the exact224323-byte derived spylls wheel and its backend test requires the installed spylls0.1.7+carr.1 component. The focused preimage prepares neither; adding it here would require a new dependency/asset setup beyond this companion.",
+      "retained_acceptance": "Existing full MAIN spelling gate remains required and unchanged; no test or assertion is removed."
+    }
+  },
+  "preservation": {
+    "all_old_selector_order": true,
+    "all_timeout_literals_exact": true,
+    "job_minutes": 70,
+    "source_step_minutes": 20,
+    "installed_step_minutes": 20,
+    "parallel_workers": 3,
+    "serial_workers": 1,
+    "ci_check_blob": "76dde418ecfcc4a019fce4a480371dec88703ed7",
+    "ci_check_suite_seconds": 600,
+    "strict_policy_unchanged": true,
+    "native_steps_and_receipt_predicates_exact": true,
+    "source_installed_identity_checks_exact": true,
+    "setup_and_offline_policy_exact": true
+  },
+  "changes": "Only append the five named existing modules and update the four matching count-guard lines (eight69→74 literals). No production, test, CI runner, dependency, native or deadline changes.",
+  "verification": {
+    "core_readback": "2/2 EXACT",
+    "both_literal_inverses": "EXACT",
+    "peer": {
+      "reviewer": "locate_project",
+      "verdict": "CLEAR",
+      "tree": "cb2290052383773896c4c7d91c5102c45bbb4b38",
+      "review_blob": "e8e5318b3517e4870220dea863eff47972993614",
+      "scope": "Exact ordered selection/count inverse, unchanged limits/origin/native/setup policies, final five test pins and prerequisites/no-skip controls.",
+      "execution": "NOT_RUN"
+    },
+    "runtime": "NOT_RUN",
+    "refs_changed": false,
+    "separate_runs_started": false,
+    "complete_hold_readback": "4/4 EXACT at46eb5437d0873ec34d9c6c524c217115192b9a5f"
+  },
+  "limits": "This source-only selection companion does not qualify any new test or transfer earlier PASS results."
+}

@@ -313,3 +313,136 @@ def test_noncontiguous_physical_locations_use_reading_order_not_fake_page_number
     assert desk.validate(second.location) == second
     with pytest.raises(ValueError, match='within this book'):
         desk.page(9)
+
+
+def _traced_descriptor_inventory(app, workspace, edition, monkeypatch):
+    from contextlib import contextmanager
+    statements = []
+    original_read = app.read
+
+    @contextmanager
+    def traced_read(*args, **kwargs):
+        with original_read(*args, **kwargs) as db:
+            db.set_trace_callback(statements.append)
+            try:
+                yield db
+            finally:
+                db.set_trace_callback(None)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(app, 'read', traced_read)
+        desk = ReadingDesk(app, workspace, edition, timeout=60)
+    selected = [sql for sql in statements if sql.startswith(
+        'SELECT ordinal,physical,printed,verified,digest FROM page ')]
+    assert len(selected) == 1
+    return desk, selected[0]
+
+
+def _assert_descriptor_query_is_covered(app, workspace, sql):
+    with app.read(workspace) as db:
+        roots = dict(db.execute(
+            "SELECT name,rootpage FROM sqlite_master WHERE name IN ('page','page_descriptor_inventory')"))
+        assert set(roots) == {'page', 'page_descriptor_inventory'}
+        plan = tuple(tuple(row) for row in db.execute('EXPLAIN QUERY PLAN ' + sql))
+        assert any('USING COVERING INDEX page_descriptor_inventory' in row[3] for row in plan)
+        program = tuple(tuple(row) for row in db.execute('EXPLAIN ' + sql))
+        opened = {row[3] for row in program if row[1] == 'OpenRead' and row[4] == 0}
+        assert roots['page_descriptor_inventory'] in opened
+        assert roots['page'] not in opened
+        # A distinct non-covering control must still return the exact same
+        # descriptors and demonstrably open the raw-payload table.
+        unindexed = sql.replace('FROM page ', 'FROM page NOT INDEXED ', 1)
+        negative = tuple(tuple(row) for row in db.execute('EXPLAIN ' + unindexed))
+        assert any(row[1] == 'OpenRead' and row[3] == roots['page'] and row[4] == 0
+                   for row in negative)
+        assert tuple(tuple(row) for row in db.execute(sql)) == tuple(
+            tuple(row) for row in db.execute(unindexed))
+        return plan
+
+
+def test_restored_reader_uses_metadata_index_without_traversing_raw_overflow_rows(
+        tmp_path, monkeypatch):
+    from carr_library.library_backup import restore_backup, verify_backup
+    body = 'Абетка Straße 🚂.\r\n' * 4096
+    parts = [f'Section {n}\n' + body for n in range(24)]
+    parts.insert(1, '')
+    parts.append('Exact restored tail Україна\r\n')
+    raw = '\f'.join(parts)
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Overflow descriptor proof')
+    book = app.add_text(workspace, 'Exact Unicode original', raw)
+    assert book['state'] == 'complete'
+    with app.read(workspace) as db:
+        page_size = db.execute('PRAGMA page_size').fetchone()[0]
+        # This is actual stored text with SQLite overflow payload, not a mocked
+        # page count or sparse file standing in for a large source.
+        size = db.execute('SELECT max(length(CAST(raw AS BLOB))) FROM page '
+                          'WHERE revision=?', (book['id'],)).fetchone()[0]
+        assert size > page_size * 8
+    original_bytes = app.assets.resolve(book['asset']).read_bytes()
+    assert original_bytes == raw.encode('utf-8') and len(original_bytes) > 1024**2
+    desk, sql = _traced_descriptor_inventory(app, workspace, book['edition'], monkeypatch)
+    _assert_descriptor_query_is_covered(app, workspace, sql)
+    assert [p.text_sha256 for p in desk.pages] == [digest(part) for part in parts]
+    assert [p.ordinal for p in desk.pages] == list(range(1, len(parts) + 1))
+    assert [p.locator.index for p in desk.pages] == list(range(1, len(parts) + 1))
+    assert all(p.kind == 'logical_segment' for p in desk.pages)
+    first, empty, tail = (desk.page(n) for n in (1, 2, len(parts)))
+    assert [first.raw_text, empty.raw_text, tail.raw_text] == [parts[0], '', parts[-1]]
+    assert first.verified and empty.verified and tail.verified
+    archive = tmp_path / 'backup'
+    manifest_digest = app.backup(archive)
+    assert verify_backup(archive, manifest_digest)['schema_version'] == 6
+    snapshot_before = (archive / 'library.sqlite').read_bytes()
+    restored = LibraryApp(restore_backup(archive, tmp_path / 'restored', manifest_digest))
+    reopened, restored_sql = _traced_descriptor_inventory(
+        restored, workspace, book['edition'], monkeypatch)
+    _assert_descriptor_query_is_covered(restored, workspace, restored_sql)
+    assert reopened.pages == desk.pages and reopened.identity == desk.identity
+    assert reopened.validate(first.location).raw_text == first.raw_text
+    assert reopened.validate(empty.location).raw_text == ''
+    assert reopened.validate(tail.location).raw_text == tail.raw_text
+    assert restored.assets.resolve(book['asset']).read_bytes() == original_bytes
+    assert (archive / 'library.sqlite').read_bytes() == snapshot_before
+    assert app._selections == restored._selections == {}
+
+
+@pytest.mark.parametrize('stop', ('cancelled', 'deadline'))
+def test_indexed_descriptor_inventory_keeps_original_cancellation_and_deadline(
+        text_book, monkeypatch, stop):
+    from contextlib import contextmanager
+    import carr_library.application as application
+    app, workspace, book, _ = text_book
+    original_read = app.read
+    stopped = Event()
+    clock = [100.0]
+    seen = []
+    before = app.database.read_bytes()
+    monkeypatch.setattr(application, 'monotonic', lambda: clock[0])
+
+    @contextmanager
+    def observed_read(*args, **kwargs):
+        with original_read(*args, **kwargs) as db:
+            def trace(sql):
+                if sql.startswith('SELECT ordinal,physical,printed,verified,digest FROM page '):
+                    seen.append(sql)
+                    if stop == 'cancelled':
+                        stopped.set()
+                    else:
+                        clock[0] += 61.0
+            db.set_trace_callback(trace)
+            try:
+                yield db
+            finally:
+                db.set_trace_callback(None)
+
+    def no_source_after_stop(*args, **kwargs):
+        pytest.fail('A revoked descriptor inventory must not continue into original-source I/O.')
+
+    monkeypatch.setattr(app, 'read', observed_read)
+    monkeypatch.setattr(app.assets, 'resolve', no_source_after_stop)
+    with pytest.raises(TimeoutError, match='cancelled|timed out'):
+        ReadingDesk(app, workspace, book['edition'], cancelled=stopped.is_set, timeout=60)
+    assert len(seen) == 1
+    assert app.database.read_bytes() == before
+    assert app._selections == {}

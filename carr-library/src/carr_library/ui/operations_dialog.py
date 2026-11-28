@@ -91,6 +91,7 @@ class OperationsController:
         self.closed = self.busy = self.close_pending = self.operation_finished = False
         self.status = 'Load saved operations and local resource allowances.'
         self.jobs, self.snapshot, self.policy = (), None, None
+        self.inspected, self.inspect_focus = None, None
         self._services_pair = self._token = None
         self._stop = threading.Event()
 
@@ -132,6 +133,7 @@ class OperationsController:
 
     def _display(self, result):
         self.jobs, self.snapshot = tuple(result['jobs']), result['resources']
+        self.inspected, self.inspect_focus = None, None
         self.policy = ResourceLimits.from_dict(self.snapshot['limits'])
         self.status = (f'{len(self.jobs)} saved operations; {len(self.snapshot["leases"])} live reservations. '
             'Completion is a journal observation. Verify results and resume in the original workflow.')
@@ -237,6 +239,25 @@ class OperationsController:
                 self.status = 'Resource allowances saved. ' + self.status
         return self._job('Saving local resource allowances', work, done)
 
+    def inspect(self, key):
+        selected = next((row for row in self.jobs if row.key == key), None)
+        if selected is None:
+            self.report('Select an existing saved operation to inspect its identities.', focus=True)
+            return False
+
+        def work():
+            _, facade = self._pair()
+            return facade.record(selected.kind, selected.id, workspace=selected.workspace,
+                                 maximum_identities=256, cancelled=self.cancelled)
+
+        def done(result):
+            if result.key != selected.key:
+                raise ValueError('The inspected operation identity changed.')
+            self.inspected, self.inspect_focus = (selected.key, result), selected.key
+            self.status = ('Saved identities loaded. Source and output bytes were not reverified; '
+                           'use the original workflow to verify or resume.')
+        return self._job('Loading saved operation identities', work, done)
+
     def control(self, key, action):
         selected = next((row for row in self.jobs if row.key == key), None)
         if selected is None or action not in selected.controls:
@@ -336,7 +357,8 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
                                 style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 90))
             row = wx.BoxSizer(wx.HORIZONTAL)
             self.buttons = {}
-            for key, label in (('refresh', '&Refresh'), ('pause', '&Pause selected'),
+            for key, label in (('refresh', '&Refresh'), ('inspect', 'Inspect &identities'),
+                               ('pause', '&Pause selected'),
                                ('cancel', 'Cance&l selected'),
                                ('save', '&Save allowances'), ('close', 'Cl&ose')):
                 button = wx.Button(self, wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label)
@@ -348,6 +370,7 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             self.SetEscapeId(wx.ID_CLOSE)
             self.listing.Bind(wx.EVT_LISTBOX, self.selected)
             self.buttons['refresh'].Bind(wx.EVT_BUTTON, lambda event: self.controller.refresh())
+            self.buttons['inspect'].Bind(wx.EVT_BUTTON, self.inspect)
             self.buttons['pause'].Bind(wx.EVT_BUTTON, lambda event: self.control('pause'))
             self.buttons['cancel'].Bind(wx.EVT_BUTTON, lambda event: self.control('cancel'))
             self.buttons['save'].Bind(wx.EVT_BUTTON, self.save)
@@ -363,7 +386,16 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
 
         def selected(self, event=None):
             current = self.selection()
-            self.detail.ChangeValue(json.dumps(asdict(current), ensure_ascii=False, indent=2) if current else '')
+            inspected = getattr(self.controller, 'inspected', None)
+            if current is not None and inspected is not None and inspected[0] == current.key:
+                from ..operations.records import format_record
+                self.detail.ChangeValue(format_record(inspected[1]))
+                if getattr(self.controller, 'inspect_focus', None) == current.key and not self.controller.busy:
+                    self.controller.inspect_focus = None
+                    self.detail.SetInsertionPoint(0)
+                    self.detail.SetFocus()
+            else:
+                self.detail.ChangeValue(json.dumps(asdict(current), ensure_ascii=False, indent=2) if current else '')
             self.render_controls()
 
         def render_controls(self):
@@ -373,6 +405,7 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             self.buttons['refresh'].Enable(not self.controller.busy)
             self.buttons['save'].Enable(ready)
             current = self.selection()
+            self.buttons['inspect'].Enable(ready and current is not None)
             for action in ('pause', 'cancel'):
                 self.buttons[action].Enable(ready and current is not None and action in current.controls)
 
@@ -409,6 +442,11 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
                 self.status.SetFocus()
             if self.controller.close_pending and not self.controller.busy:
                 wx.CallAfter(self.close)
+
+        def inspect(self, event=None):
+            current = self.selection()
+            if current is not None:
+                self.controller.inspect(current.key)
 
         def control(self, action):
             current = self.selection()

@@ -132,7 +132,7 @@ def test_combined_role_master_edit_retains_exact_non_effect_source_and_reversibl
     source = ('[role Master pan=left]\r\n [effect Master gain gain_db=-3] \r\n'
               '# Оригінальний розділ\r\nMaster:  Точні слова. \r\nNarrator: After.')
     editor = RoleEffectEditor(source)
-    assert editor.targets == ('Narrator', 'Master', None)
+    assert editor.targets == ('Narrator', 'Master', None, ('scene', 'scene-000001'))
     editor.bypass('Master', 0)
     editor.add(None, Effect('gain', (('gain_db', -6),)))
     editor.set_master_mix(.5)

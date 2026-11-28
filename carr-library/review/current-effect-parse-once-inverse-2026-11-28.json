@@ -1,0 +1,42 @@
+{
+  "schema": "carr-exact-text-inverse/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "base": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "entries": [
+    {
+      "path": "carr-library/src/carr_library/audio/effect_editing.py",
+      "before_git_blob": "ad800c8d88fa90b35728eaa1dd630337f8d7f582",
+      "after_git_blob": "2289eb51ef6d40a7dd916487e6e087eae16eda71",
+      "before": {
+        "sha256": "2c18e1d2b931c70d82110c9b91e8c01ab532e5e603223b39bbff0d89a33a163f",
+        "bytes": 18565
+      },
+      "after": {
+        "sha256": "c9c4109861136bf9d0d1b9d603de31c9b92d681b7944d799b1414452e1c9986e",
+        "bytes": 19016
+      },
+      "inverse": {
+        "replace_exactly_once": "def _extension_state(plan, editor):\n    roles = tuple(replace(role, route=editor.routes[role.name][0],\n                          stem_channels=editor.routes[role.name][1], pan=editor.routes[role.name][2]) for role in plan.roles)\n    scenes = tuple(replace(scene, effects=editor.effects(_scene_target(scene.id)),\n                           mix=editor.scene_mixes[scene.id], music=editor.scene_music[scene.id])\n                   for scene in plan.scenes)\n    return roles, scenes\n\n\ndef _rewrite_extensions(script, editor):\n    \"\"\"Change only selected typed directives, then compare the complete parsed plan.\"\"\"\n    # Role/master-only edits were already validated by _rewrite_script. Keep\n    # unchanged extension data on that single-parse path, without skipping\n    # the same typed Role/Scene validation for the captured editor state.\n    if _extension_state(editor.plan, editor) == (editor.plan.roles, editor.plan.scenes):\n        return script\n    ranges = []\n    plan = parse_script(script, voice=editor.voice, language=editor.language, _ranges=ranges)\n    roles, scenes = _extension_state(plan, editor)\n",
+        "with": "def _rewrite_extensions(script, editor):\n    \"\"\"Change only selected typed directives, then compare the complete parsed plan.\"\"\"\n    ranges = []\n    plan = parse_script(script, voice=editor.voice, language=editor.language, _ranges=ranges)\n    roles = tuple(replace(role, route=editor.routes[role.name][0],\n                          stem_channels=editor.routes[role.name][1], pan=editor.routes[role.name][2]) for role in plan.roles)\n    scenes = tuple(replace(scene, effects=editor.effects(_scene_target(scene.id)),\n                           mix=editor.scene_mixes[scene.id], music=editor.scene_music[scene.id])\n                   for scene in plan.scenes)\n"
+      },
+      "verified_inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_effect_editing.py",
+      "before_git_blob": "19a840fea7ec19f4f03b284f1ae21cb22c4fe808",
+      "after_git_blob": "ce5b3f02d2743427262a5cb518535adcdb6b29e7",
+      "before": {
+        "sha256": "59049ee9135e746218c5bdfd0a8ed66d80e5ddce12b474ac1c674a9f38850063",
+        "bytes": 16723
+      },
+      "after": {
+        "sha256": "6ac839c0662b35281ae4f229d5fd57038354a5d270f374053512037be841f07c",
+        "bytes": 19071
+      },
+      "inverse": {
+        "remove_exact_trailing_text": "\ndef test_reverted_extensions_keep_role_and_master_acceptance_on_the_existing_single_parse_path(monkeypatch):\n    from carr_library.audio.models import MusicCue\n\n    calls = []\n    real = effect_editing.parse_script\n    monkeypatch.setattr(effect_editing, 'parse_script',\n                        lambda *args, **kwargs: (calls.append(1), real(*args, **kwargs))[1])\n    source = '[role Alice]\\n# First\\nAlice: Exact first words.\\n# Second\\nNarrator: Exact second words.'\n    editor = RoleEffectEditor(source)\n    scene = editor.plan.scenes[0]\n    original_role = role(editor.plan, 'Alice')\n    editor.set_route('Alice', 'right', 1, 0)\n    editor.set_route('Alice', original_role.route, original_role.stem_channels, original_role.pan)\n    editor.add(('scene', scene.id), Effect('gain', (('gain_db', -3),)))\n    editor.remove(('scene', scene.id), 0)\n    editor.set_scene_mix(scene.id, .25)\n    editor.set_scene_mix(scene.id, scene.mix)\n    editor.set_music(scene.id, MusicCue())\n    editor.set_music(scene.id, scene.music)\n    assert editor.script() == source and len(calls) == 1\n\n    effect = Effect('gain', (('gain_db', -2),))\n    editor.add('Alice', effect)\n    editor.add(None, effect)\n    accepted = real(editor.script())\n    assert len(calls) == 2\n    assert role(accepted, 'Alice').effects == accepted.master_effects == (effect,)\n    assert accepted.scenes == editor.plan.scenes\n    assert (role(accepted, 'Alice').route, role(accepted, 'Alice').stem_channels,\n            role(accepted, 'Alice').pan) == editor.routes['Alice']\n\n\n@pytest.mark.parametrize('field', ['pan', 'stem_channels', 'scene_mix'])\ndef test_unchanged_numeric_values_do_not_bypass_typed_extension_validation(monkeypatch, field):\n    source = '[role Alice stem_channels=1]\\nAlice: Exact words.'\n    editor = RoleEffectEditor(source)\n    if field == 'pan':\n        editor.routes['Alice'] = ('stereo', 1, False)\n    elif field == 'stem_channels':\n        editor.routes['Alice'] = ('stereo', True, 0)\n    else:\n        editor.scene_mixes[editor.plan.scenes[0].id] = True\n    def no_parse(*args, **kwargs):\n        raise AssertionError('Invalid captured extension data must fail its typed validation first.')\n    monkeypatch.setattr(effect_editing, 'parse_script', no_parse)\n    with pytest.raises(ValueError):\n        editor.script()\n    assert editor.original_script == source\n"
+      },
+      "verified_old_prefix_exact": true
+    }
+  ]
+}

@@ -194,3 +194,47 @@ def test_save_no_draft_is_honest_about_modal_editors():
     assert save_current(frame)
     assert 'already saved' in frame.report.call_args.args[0]
     assert 'editors' in frame.report.call_args.args[0]
+
+
+@pytest.mark.parametrize('outcome', ['accept', 'cancel', 'revoked', 'destroyed'])
+def test_manual_reading_handoff_has_no_active_book_or_history_authority(tmp_path, monkeypatch, outcome):
+    from carr_library.application import LibraryApp
+    from carr_library.reader.live_speech import SpeechPositionStore
+    from carr_library.ui.productivity import NarrationActions
+    from carr_library.ui import reading_input, live_reading
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Current library')
+    dead = [False]
+    frame = SimpleNamespace(library=app, active=(workspace, None), working=False, busy=False,
+        _closing=False, GetId=lambda: 17, IsBeingDeleted=lambda: dead[0], report=Mock())
+    text, opened = 'Exact temporary Україна 😀.\nNo source permission is inherited.', []
+    def input_dialog(parent, *, guard):
+        assert parent is frame
+        guard()
+        if outcome == 'cancel':
+            return None
+        if outcome == 'revoked':
+            frame.active = None
+        if outcome == 'destroyed':
+            dead[0] = True
+        return text
+    def reader(parent, root, source, **options):
+        options['guard']()
+        opened.append((parent, root, source, options))
+    monkeypatch.setattr(reading_input, 'show_reading_input', input_dialog)
+    monkeypatch.setattr(live_reading, 'show_live_reader', reader)
+    NarrationActions(frame).live_text()
+    if outcome == 'accept':
+        assert len(opened) == 1
+        parent, root, source, options = opened[0]
+        assert parent is frame and root == app.root and source == text
+        assert options['remember_position'] is False
+        assert 'location' not in options and 'source_loader' not in options
+        frame.report.assert_not_called()
+    else:
+        assert opened == []
+        if outcome == 'revoked':
+            assert 'changed' in frame.report.call_args.args[0]
+        else:
+            frame.report.assert_not_called()
+    assert not SpeechPositionStore(app.root).path.exists()

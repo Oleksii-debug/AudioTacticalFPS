@@ -1,0 +1,383 @@
+{
+  "schema": "carr-exact-component-inverse/1",
+  "base": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+  "base_tree": "e6b737f578353acc91bc78819ac9bf0198a508ee",
+  "candidate_source_tree": "c68b29322e75ebf9cb7d9212c2d64f28671cf26a",
+  "scope": "Only three current production paths and two newly added test modules.",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "preimage": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "postimage": "8096b5fec42742a0fcbf374bc0c649229633b712",
+      "preimage_sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb",
+      "postimage_sha256": "e0c337c165c4e84a6891b61729dd5ec05b7e14b9cf852d3cf940e5cb42243fde",
+      "operation": "replace declared hunks in reverse order",
+      "hunks": [
+        {
+          "oldLine": 12,
+          "newLine": 12,
+          "old": "",
+          "new": "import threading",
+          "oldCount": 0,
+          "newCount": 1
+        },
+        {
+          "oldLine": 27,
+          "newLine": 28,
+          "old": "",
+          "new": "# Nested current-owner snapshot validation may borrow only this thread's gate.\n_GATES = threading.local()",
+          "oldCount": 0,
+          "newCount": 2
+        },
+        {
+          "oldLine": 172,
+          "newLine": 175,
+          "old": "        lock = NativeLock(self.root / '.admission.lock')",
+          "new": "        path = self.root / '.admission.lock'\n        held = getattr(_GATES, 'held', None)\n        if held is None:\n            held = _GATES.held = {}\n        key = str(path)\n        previous = held.get(key)\n        if previous is not None and key in getattr(_GATES, 'borrowable', ()):\n            if cancelled():\n                raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')\n            lock, pid, root_identity = previous\n            current_root = regular(local_path(self.root, exists=True), directory=True)\n            current = regular(local_path(path, exists=True))\n            descriptor = lock.lock._context.lock_file_fd\n            opened = os.fstat(descriptor) if descriptor is not None else None\n            if (pid != os.getpid() or not lock.held\n                    or (current_root.st_dev, current_root.st_ino) != root_identity\n                    or opened is None\n                    or (current.st_dev, current.st_ino) != (opened.st_dev, opened.st_ino)):\n                raise ResourceStateError('The retained admission root or native lock changed.')\n            yield\n            return\n        lock = NativeLock(path)",
+          "oldCount": 1,
+          "newCount": 22
+        },
+        {
+          "oldLine": 182,
+          "newLine": 206,
+          "old": "                    if cancelled():\n                        raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')\n                    yield",
+          "new": "                    root_info = regular(local_path(self.root, exists=True), directory=True)\n                    held[key] = (lock, os.getpid(), (root_info.st_dev, root_info.st_ino))\n                    try:\n                        if cancelled():\n                            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')\n                        yield\n                    finally:\n                        del held[key]",
+          "oldCount": 3,
+          "newCount": 8
+        },
+        {
+          "oldLine": 192,
+          "newLine": 221,
+          "old": "",
+          "new": "    @contextmanager\n    def _maintenance_gate(self, deadline, cancelled):\n        \"\"\"Borrow only a newly acquired maintenance owner's native admission.\"\"\"\n        key = str(self.root / '.admission.lock')\n        permitted = getattr(_GATES, 'borrowable', None)\n        if permitted is None:\n            permitted = _GATES.borrowable = set()\n        if key in permitted:\n            raise ResourceConflict('Another maintenance operation owns this admission gate.')\n        with self._gate(deadline, cancelled):\n            permitted.add(key)\n            try:\n                yield\n            finally:\n                permitted.remove(key)\n",
+          "oldCount": 0,
+          "newCount": 16
+        }
+      ],
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "preimage": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "postimage": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "preimage_sha256": "4042fb16b57555aa94c40a8fd63ad06e4772d1f980f4d08d61bfdbff9b7f218c",
+      "postimage_sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692",
+      "operation": "replace declared hunks in reverse order",
+      "hunks": [
+        {
+          "oldLine": 5,
+          "newLine": 5,
+          "old": "",
+          "new": "import os",
+          "oldCount": 0,
+          "newCount": 1
+        },
+        {
+          "oldLine": 8,
+          "newLine": 9,
+          "old": "\nLOCK_NAME = '.carr-ingest-writer.lock'",
+          "new": "import threading\n\nLOCK_NAME = '.carr-ingest-writer.lock'\n# Only a live native owner in this process and thread can be borrowed.\n_WRITERS = threading.local()",
+          "oldCount": 2,
+          "newCount": 5
+        },
+        {
+          "oldLine": 61,
+          "newLine": 65,
+          "old": "    lock = FileLock(path, mode=0o600)",
+          "new": "    held = getattr(_WRITERS, 'held', None)\n    if held is None:\n        held = _WRITERS.held = {}\n    key = str(root)\n    previous = held.get(key)\n    if previous is not None and key not in getattr(_WRITERS, 'borrowable', ()):\n        raise WriterBusy('another library writer holds the lock')\n    if previous is None:\n        lock = FileLock(path, mode=0o600)\n    else:\n        lock, pid, root_identity, lock_identity = previous\n        current_root, current_lock = root.stat(), path.lstat()\n        if (pid != os.getpid() or type(lock) is not expected or not lock.is_locked\n                or (current_root.st_dev, current_root.st_ino) != root_identity\n                or (current_lock.st_dev, current_lock.st_ino) != lock_identity):\n            raise WriterGuardError('the retained writer root or native lock changed')\n        descriptor = lock._context.lock_file_fd\n        opened = os.fstat(descriptor) if descriptor is not None else None\n        if opened is None or (opened.st_dev, opened.st_ino) != lock_identity:\n            raise WriterGuardError('the retained writer has no matching native descriptor')",
+          "oldCount": 1,
+          "newCount": 20
+        },
+        {
+          "oldLine": 70,
+          "newLine": 93,
+          "old": "        yield root",
+          "new": "        if previous is not None:\n            yield root\n            return\n        _regular_if_present(path, empty=True)\n        current_root, current_lock = root.stat(), path.lstat()\n        descriptor = lock._context.lock_file_fd\n        opened = os.fstat(descriptor) if descriptor is not None else None\n        identity = (current_lock.st_dev, current_lock.st_ino)\n        if opened is None or (opened.st_dev, opened.st_ino) != identity:\n            raise WriterGuardError('the writer path differs from its native descriptor')\n        held[key] = (lock, os.getpid(), (current_root.st_dev, current_root.st_ino), identity)\n        try:\n            yield root\n        finally:\n            del held[key]",
+          "oldCount": 1,
+          "newCount": 15
+        },
+        {
+          "oldLine": 74,
+          "newLine": 111,
+          "old": "",
+          "new": "def _maintenance_writer(root):\n    \"\"\"Enable nested snapshot writers only under this newly acquired owner.\"\"\"\n    root = _private_root(root)\n    key = str(root)\n    permitted = getattr(_WRITERS, 'borrowable', None)\n    if permitted is None:\n        permitted = _WRITERS.borrowable = set()\n    if key in permitted:\n        raise WriterBusy('another maintenance operation owns this writer')\n    with exclusive_writer(root) as owned:\n        permitted.add(key)\n        try:\n            yield owned\n        finally:\n            permitted.remove(key)\n\n\n@contextmanager",
+          "oldCount": 0,
+          "newCount": 18
+        }
+      ],
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "preimage": "65131da37888860f9027c48dac752da32c8c21e4",
+      "postimage": "b241b29066e76d1d05c0ca54776141b8dec5194e",
+      "preimage_sha256": "cb2fc44f7f601ba83e34d36780014a7ba94e823ce6c7d7d0f5d437ad04521024",
+      "postimage_sha256": "8c9206927acd11faeda7fa47493eed998b8e3916c8087e76806c4a0d18283390",
+      "operation": "replace declared hunks in reverse order",
+      "hunks": [
+        {
+          "oldLine": 11,
+          "newLine": 11,
+          "old": "",
+          "new": "from contextlib import nullcontext",
+          "oldCount": 0,
+          "newCount": 1
+        },
+        {
+          "oldLine": 26,
+          "newLine": 27,
+          "old": "",
+          "new": "from . import descriptor_migration",
+          "oldCount": 0,
+          "newCount": 1
+        },
+        {
+          "oldLine": 277,
+          "newLine": 279,
+          "old": "    def __init__(self, app, installed, work, policy, anchor, adapter, *, idle_lease, clock=time.time):",
+          "new": "    def __init__(self, app, installed, work, policy, anchor, adapter, *, idle_lease,\n                 clock=time.time, data_migration=None):\n        if data_migration is not None and (\n                type(data_migration) is not str or data_migration != descriptor_migration.NAME\n                or policy.data_schema != 6):\n            raise TrustError('Only the explicit V6-target descriptor migration is supported.')\n        self.data_migration = data_migration",
+          "oldCount": 1,
+          "newCount": 7
+        },
+        {
+          "oldLine": 303,
+          "newLine": 311,
+          "old": "        if (type(value) is not dict or set(value) != fields or type(value['version']) is not int\n                or value['version'] != 1 or value['kind'] != 'standard-setup'\n                or value['phase'] not in ('prepared', 'activating', 'health-checked', 'complete', 'rolled-back')",
+          "new": "        version = value.get('version') if type(value) is dict else None\n        phases = ('prepared', 'activating', 'health-checked', 'complete', 'rolled-back')\n        if version == 2:\n            fields.add('migration')\n            phases += ('migrating-data', 'data-migrated', 'reversing-data', 'data-reversed')\n        if (type(value) is not dict or set(value) != fields or type(version) is not int\n                or version not in (1, 2) or value['kind'] != 'standard-setup'\n                or value['phase'] not in phases",
+          "oldCount": 3,
+          "newCount": 8
+        },
+        {
+          "oldLine": 312,
+          "newLine": 325,
+          "old": "        before = Anchor.decode(json_bytes(value['before']))\n        release = Release(**value['release'])",
+          "new": "        if version == 2:\n            descriptor_migration.validate(value['migration'])\n        before = Anchor.decode(json_bytes(value['before']))\n        release = Release(**value['release'])\n        if version == 2 and release.data_schema != 6:\n            raise TrustError('The managed migration target must declare schema V6.')",
+          "oldCount": 2,
+          "newCount": 6
+        },
+        {
+          "oldLine": 331,
+          "newLine": 348,
+          "old": "    def _rollback(self, record, owner):\n        _, previous, _ = self._paths(record)",
+          "new": "    def _verified_data_snapshot(self, record):\n        plan = descriptor_migration.validate(record['migration'])\n        frozen = descriptor_migration.verified_archive(\n            self.work / record['backup'], record['backup_sha256'])\n        if frozen != plan['catalog']:\n            raise TrustError('The migration proof differs from its verified V5 snapshot.')\n        descriptor_migration.binding(self.app, plan)\n        return plan\n\n    def _migration_graph(self, record):\n        \"\"\"Use complete-backup owners only while the migration is nonterminal.\"\"\"\n        if record['version'] == 1:\n            return nullcontext(None)\n        from ..library_backup import _preserved_source_graph\n        return _preserved_source_graph(self.app, self.work / record['backup'],\n                                       record['backup_sha256'])\n\n    def _require_migration_graph(self, record, required, check_graph):\n        if check_graph is None:\n            raise TrustError('The nonterminal migration requires its held complete-backup owners.')\n        plan = record['migration']\n        descriptor_migration.require_live(self.app, plan, required=required)\n        if check_graph() is not True:\n            raise TrustError('The preserved complete library graph was not verified.')\n        descriptor_migration.binding(self.app, plan)\n\n    def _terminal_migration(self, record, before, release):\n        \"\"\"Terminal receipts still require the matching schema, anchor and program.\"\"\"\n        plan = self._verified_data_snapshot(record)\n        current = self.anchor.load()\n        wanted = 6 if record['phase'] == 'complete' else 5\n        if ((wanted == 6 and (current.sequence, current.digest) != (release.build, release.sha256))\n                or (wanted == 5 and current != before)):\n            raise TrustError('The terminal migration receipt disagrees with protected update state.')\n        descriptor_migration.recover_observed(self.app, plan, required=wanted)\n        stage, previous, _ = self._paths(record)\n        marker = self.adapter.verify_current(self.root)\n        proof = protocol.decode_proof(read_bytes(previous / protocol.PROOF_FILE, protocol.MAX_PROOF),\n                                      record['proof_sha256'])\n        selected = proof['new' if wanted == 6 else 'old']\n        if any(marker[key] != selected[key] for key in ('bundle_sha256', 'setup_sha256')):\n            raise TrustError('The terminal migration receipt names another installed program.')\n        if wanted == 6 and not self.adapter.health(self.root, stage, release):\n            raise TrustError('The completed migrated installation needs reviewed recovery.')\n        descriptor_migration.binding(self.app, plan)\n\n    def _rollback(self, record, owner, *, check_graph=None):\n        _, previous, _ = self._paths(record)\n        if record['version'] == 2:\n            before = Anchor.decode(json_bytes(record['before']))\n            if self.anchor.load() != before:\n                raise TrustError('Protected update state changed; schema reversal is refused.')\n            plan = self._verified_data_snapshot(record)\n            observed = descriptor_migration.recover_observed(self.app, plan)\n            self._require_migration_graph(record, observed, check_graph)\n            self._write(record, 'reversing-data')\n            descriptor_migration.inverse(self.app, plan)\n            self._write(record, 'data-reversed')\n            if self.anchor.load() != before:\n                raise TrustError('Protected update state changed; old-program readiness is refused.')\n            self._require_migration_graph(record, 5, check_graph)",
+          "oldCount": 2,
+          "newCount": 61
+        },
+        {
+          "oldLine": 343,
+          "newLine": 419,
+          "old": "            if record['phase'] in ('complete', 'rolled-back'):\n                return record['phase']\n            current = self.anchor.load()\n            stage, previous, _ = self._paths(record)\n            if current.sequence == release.build and current.digest == release.sha256:\n                if not self.adapter.health(self.root, stage, release):\n                    raise TrustError('A committed managed update needs reviewed recovery; its previous files remain retained.')\n                self.adapter.maintenance.finish_upgrade(self.root,\n                    proof_file=previous / protocol.PROOF_FILE, proof_sha256=record['proof_sha256'], owner=owner)\n                self._write(record, 'complete')\n                return 'complete'\n            if current != before:\n                raise TrustError('Protected update state changed; automatic rollback is refused.')\n            self._rollback(record, owner)\n            return 'rolled-back'",
+          "new": "            if record['version'] == 1 and self.data_migration is not None:\n                raise TrustError('A version-one journal grants no schema-migration recovery authority.')\n            if record['version'] == 2 and self.data_migration != descriptor_migration.NAME:\n                raise TrustError('Recover this migration with its explicit V6-host data-migration selection.')\n            if record['phase'] in ('complete', 'rolled-back'):\n                if record['version'] == 2:\n                    self._terminal_migration(record, before, release)\n                return record['phase']\n            # Validate the journal-bound archive before taking graph owners.\n            # Their entry does not open live SQLite; hot recovery follows under\n            # the existing library writer and installation lease.\n            if record['version'] == 2:\n                plan = self._verified_data_snapshot(record)\n            with self._migration_graph(record) as check_graph:\n                current = self.anchor.load()\n                stage, previous, _ = self._paths(record)\n                if current.sequence == release.build and current.digest == release.sha256:\n                    if record['version'] == 2:\n                        descriptor_migration.recover_observed(self.app, plan, required=6)\n                        self._require_migration_graph(record, 6, check_graph)\n                    if not self.adapter.health(self.root, stage, release):\n                        raise TrustError('A committed managed update needs reviewed recovery; its previous files remain retained.')\n                    if record['version'] == 2:\n                        self._require_migration_graph(record, 6, check_graph)\n                    self.adapter.maintenance.finish_upgrade(self.root,\n                        proof_file=previous / protocol.PROOF_FILE, proof_sha256=record['proof_sha256'], owner=owner)\n                    self._write(record, 'complete')\n                    return 'complete'\n                if current != before:\n                    raise TrustError('Protected update state changed; automatic rollback is refused.')\n                self._rollback(record, owner, check_graph=check_graph)\n                return 'rolled-back'",
+          "oldCount": 15,
+          "newCount": 32
+        },
+        {
+          "oldLine": 370,
+          "newLine": 463,
+          "old": "                existing, _, _ = self._record()\n                if existing['phase'] not in ('complete', 'rolled-back'):\n                    raise TrustError('Recover the pending managed update before preparing another.')",
+          "new": "                existing, old_before, old_release = self._record()\n                if existing['phase'] not in ('complete', 'rolled-back'):\n                    raise TrustError('Recover the pending managed update before preparing another.')\n                if existing['version'] == 2:\n                    self._terminal_migration(existing, old_before, old_release)",
+          "oldCount": 3,
+          "newCount": 5
+        },
+        {
+          "oldLine": 379,
+          "newLine": 474,
+          "old": "",
+          "new": "            captured = None\n            if self.data_migration is not None:\n                _cancel(cancelled)\n                captured = descriptor_migration.binding(self.app)\n                descriptor_migration.recover_observed(self.app, captured, required=5)",
+          "oldCount": 0,
+          "newCount": 5
+        },
+        {
+          "oldLine": 391,
+          "newLine": 491,
+          "old": "            record['backup_sha256'] = create_backup(self.app, self.work / record['backup'], cancelled=cancelled)\n            _cancel(cancelled)\n            self._write(record, 'prepared')\n            with exclusive_writer(self.app.root):\n                try:\n                    self._write(record, 'activating')\n                    self.adapter.activate(self.root, stage, release, previous / protocol.PROOF_FILE,\n                                          record['proof_sha256'], owner, cancelled)\n                    _cancel(cancelled)\n                    if not self.adapter.health(self.root, stage, release):\n                        raise TrustError('The new standard installation failed its complete health check.')\n                    self._write(record, 'health-checked')\n                    replacement = Anchor(release.build, release.sha256, max(before.max_utc, now))\n                    self.anchor.compare_and_set(before, replacement, guard=lambda: _cancel(cancelled))\n                    self.adapter.maintenance.finish_upgrade(self.root,\n                        proof_file=previous / protocol.PROOF_FILE, proof_sha256=record['proof_sha256'], owner=owner)\n                except BaseException:\n                    # Even a native setup exception is delivered only after its\n                    # owned family is quiescent. A committed anchor never rolls\n                    # back: recovery finishes B under this same exclusive lease.\n                    if self.anchor.load() == before:\n                        self._rollback(record, owner)\n                    raise\n            self._write(record, 'complete')",
+          "new": "            if captured is None:\n                record['backup_sha256'] = create_backup(self.app, self.work / record['backup'], cancelled=cancelled)\n            else:\n                _cancel(cancelled)\n                descriptor_migration.binding(self.app, captured)\n                record['backup_sha256'] = create_backup(self.app, self.work / record['backup'],\n                    source_schema_version=5, cancelled=cancelled)\n                record['migration'] = descriptor_migration.prepare(self.app,\n                    self.work / record['backup'], record['backup_sha256'], captured, cancelled=cancelled)\n                record['version'] = 2\n            with self._migration_graph(record) as check_graph:\n                _cancel(cancelled)\n                if record['version'] == 2:\n                    self._require_migration_graph(record, 5, check_graph)\n                self._write(record, 'prepared')\n                with exclusive_writer(self.app.root):\n                    try:\n                        self._write(record, 'activating')\n                        self.adapter.activate(self.root, stage, release, previous / protocol.PROOF_FILE,\n                                              record['proof_sha256'], owner, cancelled)\n                        _cancel(cancelled)\n                        if record['version'] == 2:\n                            self._require_migration_graph(record, 5, check_graph)\n                            self._write(record, 'migrating-data')\n                            # The user callback has returned before the complete\n                            # graph proof. No caller callback runs between that\n                            # proof and the fixed Storage index transaction.\n                            descriptor_migration.migrate(self.app, record['migration'])\n                            _cancel(cancelled)\n                            self._require_migration_graph(record, 6, check_graph)\n                            self._write(record, 'data-migrated')\n                        if not self.adapter.health(self.root, stage, release):\n                            raise TrustError('The new standard installation failed its complete health check.')\n                        self._write(record, 'health-checked')\n                        replacement = Anchor(release.build, release.sha256, max(before.max_utc, now))\n                        def commit_guard():\n                            _cancel(cancelled)\n                            if record['version'] == 2:\n                                self._require_migration_graph(record, 6, check_graph)\n                        self.anchor.compare_and_set(before, replacement, guard=commit_guard)\n                        self.adapter.maintenance.finish_upgrade(self.root,\n                            proof_file=previous / protocol.PROOF_FILE, proof_sha256=record['proof_sha256'], owner=owner)\n                    except BaseException:\n                        # Even a native setup exception is delivered only after\n                        # its owned family is quiescent. A committed anchor never\n                        # rolls back; recovery finishes B under the same owners.\n                        if self.anchor.load() == before:\n                            self._rollback(record, owner, check_graph=check_graph)\n                        raise\n                self._write(record, 'complete')",
+          "oldCount": 24,
+          "newCount": 50
+        }
+      ],
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/security/test_managed_descriptor_migration.py",
+      "preimage": null,
+      "postimage": "c41a41492f5ff4e5a378a76589509ca159839f35",
+      "operation": "delete added file",
+      "sha256": "e28d41db1eb7c850f74d4936172974121cd5b7b424d7b9d1df2c23a0f01bab94"
+    },
+    {
+      "path": "carr-library/tests/security/test_maintenance_ownership.py",
+      "preimage": null,
+      "postimage": "8211bfbe62f32669323674aceb53a83cd073f113",
+      "operation": "delete added file",
+      "sha256": "7f2e00ef519f257aa64043edd3851eb1ce34308b24338b96608bf86a8f9c8068"
+    }
+  ],
+  "donor_test_adaptation": {
+    "commit": "910bff9d5f8b5804056c3211605fa499cc510748",
+    "migration_test": {
+      "blob": "edeffac5da965d1e49ffc835d767ef85b8f2d0cd",
+      "hunks": [
+        {
+          "oldLine": 91,
+          "newLine": 91,
+          "old": "    assert d.app.close_search() is True",
+          "new": "",
+          "oldCount": 1,
+          "newCount": 0
+        },
+        {
+          "oldLine": 115,
+          "newLine": 114,
+          "old": "    assert value.data.app.close_search() is True",
+          "new": "",
+          "oldCount": 1,
+          "newCount": 0
+        },
+        {
+          "oldLine": 150,
+          "newLine": 148,
+          "old": "    try:\n        assert version(app.database) == 6\n        row = app.search(d.workspace, 'Ukrainian')[0]\n        assert app.copy(d.workspace, row.ref, row.revision, field='quote') == 'Ukrainian'\n        assert app.assets.resolve(d.book['asset']).read_bytes() == value.before_original\n    finally:\n        assert app.close_search() is True",
+          "new": "    assert version(app.database) == 6\n    row = app.search(d.workspace, 'Ukrainian')[0]\n    assert app.copy(d.workspace, row.ref, row.revision, field='quote') == 'Ukrainian'\n    assert app.assets.resolve(d.book['asset']).read_bytes() == value.before_original",
+          "oldCount": 7,
+          "newCount": 4
+        },
+        {
+          "oldLine": 359,
+          "newLine": 354,
+          "old": "    assert app.close_search() is True",
+          "new": "",
+          "oldCount": 1,
+          "newCount": 0
+        },
+        {
+          "oldLine": 410,
+          "newLine": 404,
+          "old": "    assert app.close_search() is True",
+          "new": "",
+          "oldCount": 1,
+          "newCount": 0
+        },
+        {
+          "oldLine": 437,
+          "newLine": 430,
+          "old": "        actual_space = revisions.Storage._descriptor_migration_space\n        def limited_cache(self):\n            actual_space(self)\n            self.db.execute('PRAGMA cache_size=1')\n            self.db.execute('PRAGMA cache_spill=ON')\n        revisions.Storage._descriptor_migration_space = limited_cache\n        class ExitConnection(sqlite3.Connection):\n            def execute(self, sql, *args, **kwargs):\n                result = super().execute(sql, *args, **kwargs)\n                if sql.lstrip().upper().startswith('CREATE INDEX PAGE_DESCRIPTOR '):",
+          "new": "        class ExitConnection(sqlite3.Connection):\n            def execute(self, sql, *args, **kwargs):\n                selected_index = sql.lstrip().upper().startswith(\n                    'CREATE INDEX PAGE_DESCRIPTOR_INVENTORY ')\n                if selected_index:\n                    # Bound the real selected connection before its actual\n                    # index statement; the current Storage has no cache hook.\n                    assert self.in_transaction\n                    super().execute('PRAGMA cache_size=1')\n                    super().execute('PRAGMA cache_spill=ON')\n                result = super().execute(sql, *args, **kwargs)\n                if selected_index:",
+          "oldCount": 10,
+          "newCount": 12
+        },
+        {
+          "oldLine": 451,
+          "newLine": 446,
+          "old": "                        \"SELECT 1 FROM sqlite_master WHERE name='page_descriptor'\").fetchone()",
+          "new": "                        \"SELECT 1 FROM sqlite_master WHERE name='page_descriptor_inventory'\").fetchone()",
+          "oldCount": 1,
+          "newCount": 1
+        },
+        {
+          "oldLine": 474,
+          "newLine": 469,
+          "old": "        options={key: str(item) for key, item in value.options.items() if key != 'maintenance'})",
+          "new": "        options={key: str(item) if isinstance(item, Path) else item\n                 for key, item in value.options.items() if key != 'maintenance'})",
+          "oldCount": 1,
+          "newCount": 2
+        },
+        {
+          "oldLine": 556,
+          "newLine": 552,
+          "old": "    assert value.data.app.close_search() is True",
+          "new": "",
+          "oldCount": 1,
+          "newCount": 0
+        },
+        {
+          "oldLine": 638,
+          "newLine": 633,
+          "old": "            db.execute('DROP INDEX page_descriptor')",
+          "new": "            db.execute('DROP INDEX page_descriptor_inventory')",
+          "oldCount": 1,
+          "newCount": 1
+        },
+        {
+          "oldLine": 648,
+          "newLine": 643,
+          "old": "def test_existing_gui_parser_argument_set_does_not_gain_migration_authority():\n    raw = ['apply', '--program', 'program', '--data', 'data', '--recovery', 'recovery',\n           '--configuration', 'config', '--configuration-sha256', 'a'*64,",
+          "new": "def test_ordinary_operator_argument_set_does_not_gain_migration_authority():\n    raw = ['apply', '--program', 'program', '--data', 'data', '--recovery', 'recovery',\n           '--repository', 'repository', '--bootstrap', 'root.json',\n           '--bootstrap-sha256', 'a'*64, '--product', 'resonance', '--channel', 'stable',\n           '--current-build', '1', '--cache', 'cache', '--target', 'targets/setup.zip',",
+          "oldCount": 3,
+          "newCount": 5
+        },
+        {
+          "oldLine": 655,
+          "newLine": 652,
+          "old": "",
+          "new": "    assert ordinary['current_build'] == 1",
+          "oldCount": 0,
+          "newCount": 1
+        }
+      ]
+    },
+    "owner_test": {
+      "blob": "faad52bf6d268e981a801983a31f2adb96b0ee15",
+      "hunks": [
+        {
+          "oldLine": 7,
+          "newLine": 7,
+          "old": "from contextlib import contextmanager",
+          "new": "",
+          "oldCount": 1,
+          "newCount": 0
+        },
+        {
+          "oldLine": 35,
+          "newLine": 34,
+          "old": "    close = getattr(app, 'close_search', None)\n    if close is not None:\n        assert close()",
+          "new": "",
+          "oldCount": 3,
+          "newCount": 0
+        },
+        {
+          "oldLine": 74,
+          "newLine": 70,
+          "old": "    try:\n        row = restored.search(workspace, 'Україна')[0]\n        assert restored.copy(workspace, row.ref, row.revision, 'quote') == 'Україна'\n        assert restored.assets.resolve(book['asset']).read_bytes() == app.assets.resolve(book['asset']).read_bytes()\n        assert app.database.read_bytes() == original\n    finally:\n        close = getattr(restored, 'close_search', None)\n        if close is not None:\n            assert close()",
+          "new": "    row = restored.search(workspace, 'Україна')[0]\n    assert restored.copy(workspace, row.ref, row.revision, 'quote') == 'Україна'\n    assert restored.assets.resolve(book['asset']).read_bytes() == app.assets.resolve(book['asset']).read_bytes()\n    assert app.database.read_bytes() == original",
+          "oldCount": 9,
+          "newCount": 4
+        }
+      ]
+    }
+  },
+  "preservation": {
+    "resource_lease_class_byte_exact": true,
+    "resource_active_and_admission_tail_byte_exact": true,
+    "ingest_session_tail_byte_exact": true,
+    "setup_adapter_byte_exact": true
+  },
+  "assertion_deltas": {
+    "migration": {
+      "donor": 134,
+      "current": 130,
+      "removed": [
+        "assert d.app.close_search() is True",
+        "assert value.data.app.close_search() is True",
+        "assert app.close_search() is True",
+        "assert app.close_search() is True",
+        "assert app.close_search() is True",
+        "assert value.data.app.close_search() is True"
+      ],
+      "added": [
+        "assert self.in_transaction",
+        "assert ordinary['current_build'] == 1"
+      ]
+    },
+    "owner": {
+      "donor": 43,
+      "current": 41,
+      "removed": [
+        "assert close()",
+        "assert close()"
+      ],
+      "added": []
+    }
+  },
+  "runtime_status": "NOT_RUN"
+}

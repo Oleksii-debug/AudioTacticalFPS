@@ -1,0 +1,654 @@
+{
+  "schema": "carr-current-catalog-fixture-audit/1",
+  "reviewed_at_utc": "2026-11-28 17:55:51 UTC",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "verdict": "NO_ADDITIONAL_CURRENT_CATALOG_V5_ASSERTION",
+  "source": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+    "tree": "4773493ec948132e3cbae87615ebf14cda7f508b"
+  },
+  "scope": {
+    "python_files": 110,
+    "groups": {
+      "ingest": 27,
+      "packaging": 24,
+      "storage": 59
+    },
+    "inventory_sha256": "b165229dd1e9759f15a45358f8a2a7ee5f4f81ec64d838e8a8e0fcb2906c6df1",
+    "method": [
+      "Fetched or reused exact current Git blobs for every listed Python file and matched complete UTF-8 byte lengths to the recursive source tree.",
+      "Scanned all listed content for catalog schema/version/fingerprint helpers, literal 5/6 current and future-version expectations, and related backup/revisions imports.",
+      "Read matching assertions and their constructors, fixture helpers, explicit schema targets and enclosing negative or recovery cases. This is a bounded current-catalog-version audit, not a general correctness review of all 110 files."
+    ]
+  },
+  "concrete_existing_finding": {
+    "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+    "git_blob": "0dd67ae554b6ab054167d3a927a7ea951491b12f",
+    "line": 83,
+    "function": "test_legacy_pending_and_published_receipts_survive_restore_without_old_attempt_authority",
+    "explanation": "prepared() constructs a current LibraryApp, then removes only two OCR configuration fields. Its ordinary create_backup/verify_backup schema_version expectation is therefore CURRENT_SCHEMA_VERSION, not the historical literal 5.",
+    "owner": "/root/voice_reading",
+    "disposition": "Already assigned and repaired separately by that owner; this audit changes no fixture."
+  },
+  "no_additional_findings": true,
+  "classifications": [
+    {
+      "paths": [
+        "carr-library/tests/storage/test_publication_migration.py",
+        "carr-library/tests/storage/test_academic_migration.py"
+      ],
+      "kind": "deliberate_historical_schema",
+      "explanation": "Explicit Storage(..., schema_version=5), exact canonical V5 DDL/fingerprints, V3/V4-to-V5 process-exit assertions and rollback expected versions remain intentional. Current-app assertions in publication_migration already use CURRENT_SCHEMA_VERSION; the new explicit V6 tests remain version-specific."
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+      "kind": "already_current",
+      "explanation": "The contained current catalog assertion already uses CURRENT_SCHEMA_VERSION. The independently selected historical archive envelope and ordinary version 5 expectations remain unchanged."
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_transcription_recovery.py",
+      "function": "test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope",
+      "kind": "synthetic_historical_envelope",
+      "explanation": "Its schema_version=5 and dummy fingerprint are authored metadata for a pure historical envelope/cache-inclusion validator; this function creates no current LibraryApp database. It must not be converted to a current-catalog expectation."
+    },
+    {
+      "paths": [
+        "carr-library/tests/storage/backup_compat_fixture.py",
+        "carr-library/tests/storage/test_automatic_ocr_backup.py",
+        "carr-library/tests/storage/test_library_backup.py",
+        "carr-library/tests/storage/test_incremental_backup.py",
+        "carr-library/tests/storage/test_incremental_backup_cli.py"
+      ],
+      "kind": "backup_envelope_not_catalog_schema",
+      "explanation": "version 5 denotes the existing ordinary pending backup envelope; supported envelope lists and historical conversion helpers are independent of catalog schema_version 6."
+    },
+    {
+      "path": "carr-library/tests/storage/test_large_source_backup.py",
+      "kind": "selected_capacity_envelope",
+      "explanation": "Explicit backup version 6/capacity_profile and its negative change to envelope version 5 test the large-source archive protocol, not a stale current catalog assumption."
+    },
+    {
+      "paths": [
+        "carr-library/tests/storage/test_backup_schema_identity.py",
+        "carr-library/tests/storage/test_saved_query_v4_upgrade.py"
+      ],
+      "kind": "current_target_already_dynamic",
+      "explanation": "Current LibraryApp schema and fingerprint assertions already use CURRENT_SCHEMA_VERSION; separate exact historical targets remain intact."
+    },
+    {
+      "path": "carr-library/tests/storage/test_schema_boundary.py",
+      "kind": "passive_legacy_storage",
+      "explanation": "These fixtures intentionally use default Storage and validate the V1 schema boundary, rather than requesting the current writer migration."
+    },
+    {
+      "path": "carr-library/tests/packaging/test_word_binding_inventory.py",
+      "kind": "unrelated_dependency_inventory",
+      "explanation": "Its schema_version=1 and package version 1.5.0 describe the comtypes binding declaration, not the SQLite catalog."
+    }
+  ],
+  "prior_audit_relation": {
+    "storage_test_audit": "aa3308c0f0bfebcfdcfc2fad66534e1914898ef5",
+    "note": "That prior audit covered 59 storage tests and eight named backup consumers, not ingest or packaging. The current 27 ingest and 24 packaging files are explicitly included here; the observed publication_config_compatibility assertion is not represented as previously covered."
+  },
+  "effects": {
+    "product_changes": 0,
+    "test_changes": 0,
+    "workflow_changes": 0,
+    "ref_changes": 0,
+    "execution": "NOT_RUN",
+    "qualification_transfer": false
+  },
+  "inventory": [
+    {
+      "path": "carr-library/tests/ingest/test_application_atomic_docx_gate.py",
+      "git_blob": "f5331953d238476301316e8bb9d2efff3554ec40",
+      "utf8_bytes": 3479
+    },
+    {
+      "path": "carr-library/tests/ingest/test_application_atomic_gate.py",
+      "git_blob": "477093d586ec83f6bddee09530b139d1d77d6d26",
+      "utf8_bytes": 3204
+    },
+    {
+      "path": "carr-library/tests/ingest/test_asset_copy.py",
+      "git_blob": "764d85f65791549abb4da72fffb903b13ecba86b",
+      "utf8_bytes": 3981
+    },
+    {
+      "path": "carr-library/tests/ingest/test_automatic_ocr_persistence.py",
+      "git_blob": "84afc35ecd79143fd87b2e5bc6f7d29a7a7d34eb",
+      "utf8_bytes": 15401
+    },
+    {
+      "path": "carr-library/tests/ingest/test_batch_scan.py",
+      "git_blob": "db22e7a8efbd19e935fd0295d9b874ee95a186a8",
+      "utf8_bytes": 13603
+    },
+    {
+      "path": "carr-library/tests/ingest/test_bundle.py",
+      "git_blob": "7293ae86c047a0a2190beae92e4cb94f11d7de3b",
+      "utf8_bytes": 5204
+    },
+    {
+      "path": "carr-library/tests/ingest/test_canonical_publication_binding.py",
+      "git_blob": "1dcafa4393aefafbab6ea4d03ddb93990fc74c9f",
+      "utf8_bytes": 4612
+    },
+    {
+      "path": "carr-library/tests/ingest/test_catalog_asset_copy.py",
+      "git_blob": "8b8f469cefed009fcd5798eaf528aaab0d791eeb",
+      "utf8_bytes": 6199
+    },
+    {
+      "path": "carr-library/tests/ingest/test_guarded_roundtrip.py",
+      "git_blob": "d8b190ee49e042a65f9cfb5258af2a3bf8ba9ae3",
+      "utf8_bytes": 4331
+    },
+    {
+      "path": "carr-library/tests/ingest/test_import_metadata_shape.py",
+      "git_blob": "09c7c790ab07beb90f3300b27ff58193c0ff7e30",
+      "utf8_bytes": 4603
+    },
+    {
+      "path": "carr-library/tests/ingest/test_import_replay_identity.py",
+      "git_blob": "3714cb6024cfbae3fddac3519d8f93e8ba6d7c4d",
+      "utf8_bytes": 13901
+    },
+    {
+      "path": "carr-library/tests/ingest/test_import_roundtrip.py",
+      "git_blob": "80e06ae55c7883740f09f5bd1e9d4f80c504a136",
+      "utf8_bytes": 9127
+    },
+    {
+      "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+      "git_blob": "96530a2881279a8ab8ec364cb7e35522e9b34941",
+      "utf8_bytes": 11844
+    },
+    {
+      "path": "carr-library/tests/ingest/test_pipeline.py",
+      "git_blob": "11e68408f08dd08ad3cc961487354040155b10f5",
+      "utf8_bytes": 5601
+    },
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "git_blob": "0dd67ae554b6ab054167d3a927a7ea951491b12f",
+      "utf8_bytes": 5113
+    },
+    {
+      "path": "carr-library/tests/ingest/test_restore.py",
+      "git_blob": "0e950bfd2c746d1bd6974bf026ac2c3decc00bbd",
+      "utf8_bytes": 4399
+    },
+    {
+      "path": "carr-library/tests/ingest/test_retained_assets.py",
+      "git_blob": "edd45add5f532d08788b4c799695a47556ea7bce",
+      "utf8_bytes": 5562
+    },
+    {
+      "path": "carr-library/tests/ingest/test_retained_assets_recovery.py",
+      "git_blob": "a3faf4702b45ea2986c2fc0ee429677d8434f7d0",
+      "utf8_bytes": 11520
+    },
+    {
+      "path": "carr-library/tests/ingest/test_scan_pagination.py",
+      "git_blob": "953dc1557250277e092f3436c121c04973900193",
+      "utf8_bytes": 9192
+    },
+    {
+      "path": "carr-library/tests/ingest/test_streamed_ingest.py",
+      "git_blob": "71e557fcb0af80349363b28fe3bf8527cb87eedd",
+      "utf8_bytes": 6470
+    },
+    {
+      "path": "carr-library/tests/ingest/test_streamed_text.py",
+      "git_blob": "758c1d87d6db0aec96da6046e0833f8dbbd6757a",
+      "utf8_bytes": 8062
+    },
+    {
+      "path": "carr-library/tests/ingest/test_terminal_replay_registration.py",
+      "git_blob": "47e7e039ebdf8bcc32661b2e14d11944695057b8",
+      "utf8_bytes": 11118
+    },
+    {
+      "path": "carr-library/tests/ingest/test_txt_replay_registration.py",
+      "git_blob": "2b14a34e22510debb8c564bfe9e28db0fdab661b",
+      "utf8_bytes": 6854
+    },
+    {
+      "path": "carr-library/tests/ingest/test_worker_isolated_launch.py",
+      "git_blob": "ccca34153d9acafcc12725be7ed9c7e57237cea0",
+      "utf8_bytes": 5347
+    },
+    {
+      "path": "carr-library/tests/ingest/test_worker_process_ownership.py",
+      "git_blob": "15543bd583c713daa66b3133db5bb33d71339865",
+      "utf8_bytes": 3088
+    },
+    {
+      "path": "carr-library/tests/ingest/test_worker_publication_boundary.py",
+      "git_blob": "d25115fc38941535341d2c255e1729b671408d52",
+      "utf8_bytes": 17924
+    },
+    {
+      "path": "carr-library/tests/ingest/test_writer_guard.py",
+      "git_blob": "25b6e886aaf7007d2e860a32ce41d9da54cc7bad",
+      "utf8_bytes": 4675
+    },
+    {
+      "path": "carr-library/tests/packaging/test_audio_bundle.py",
+      "git_blob": "587bab23e4d0d632b36d873edfea432282527bc2",
+      "utf8_bytes": 4526
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "git_blob": "9dff9911a265264ecb0b73d8213761f86eccc5d7",
+      "utf8_bytes": 41518
+    },
+    {
+      "path": "carr-library/tests/packaging/test_delivery_archive.py",
+      "git_blob": "8c4bd6e6ccd505914411f35eef0f68d5af6dfa5c",
+      "utf8_bytes": 25246
+    },
+    {
+      "path": "carr-library/tests/packaging/test_install_bytecode.py",
+      "git_blob": "a5d9b2c775905968d24ccac4682c469f8d3bb43c",
+      "utf8_bytes": 16617
+    },
+    {
+      "path": "carr-library/tests/packaging/test_library_corpus_benchmark.py",
+      "git_blob": "80b2261523153ee2add868c53eb8848953d7c65a",
+      "utf8_bytes": 5525
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_audio_setup.py",
+      "git_blob": "c0a32b7eea724a665e4218743fe1e3f0ced1b8da",
+      "utf8_bytes": 11482
+    },
+    {
+      "path": "carr-library/tests/packaging/test_managed_launch_boundary.py",
+      "git_blob": "964388e7360848dc20e339e34ad46c19da13a7e4",
+      "utf8_bytes": 4597
+    },
+    {
+      "path": "carr-library/tests/packaging/test_managed_update_native_policy.py",
+      "git_blob": "02f7bca4682a64a2eaa4c9095982a65c6d5ea908",
+      "utf8_bytes": 3166
+    },
+    {
+      "path": "carr-library/tests/packaging/test_model_bundle.py",
+      "git_blob": "3def3e7e0b4b6a8ff451c6c1b11e25a9a2bea40e",
+      "utf8_bytes": 4370
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_checks.py",
+      "git_blob": "28a3d608ba0ebb02c5d959c65f63ed6370af2221",
+      "utf8_bytes": 11576
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_integration.py",
+      "git_blob": "2094a35a247256a1f3b3eb45f6bb5be050fb0c5d",
+      "utf8_bytes": 3687
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_launcher_bundle.py",
+      "git_blob": "963078093f6cfe441cf626b4eb6d9de7b2d9c531",
+      "utf8_bytes": 7208
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_runtime.py",
+      "git_blob": "654d56141e63d05627e43662131cda77b51db9a5",
+      "utf8_bytes": 9045
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+      "git_blob": "977b09fbc5cc34fbf34fdb46a0cafa201ae097e0",
+      "utf8_bytes": 3513
+    },
+    {
+      "path": "carr-library/tests/packaging/test_offline_pdf_smoke.py",
+      "git_blob": "83b0dc0fcc58a3d9656a8f5627cd3711699906bf",
+      "utf8_bytes": 2405
+    },
+    {
+      "path": "carr-library/tests/packaging/test_offline_runtime_policy.py",
+      "git_blob": "e059f9893cbb1d9f9285f0d668f087f907ec8b4d",
+      "utf8_bytes": 5842
+    },
+    {
+      "path": "carr-library/tests/packaging/test_prepare_windows_ocr.py",
+      "git_blob": "22a679ce9d86128a9daafedc3b336f11f4a0e0c3",
+      "utf8_bytes": 4864
+    },
+    {
+      "path": "carr-library/tests/packaging/test_runtime_layout.py",
+      "git_blob": "3c30721d254b333570899c0b7b22807cb8c2c9a8",
+      "utf8_bytes": 3810
+    },
+    {
+      "path": "carr-library/tests/packaging/test_source_wheel.py",
+      "git_blob": "d217b22cb1b1a6f3e5ba3afc1fa307f60abba4d5",
+      "utf8_bytes": 18458
+    },
+    {
+      "path": "carr-library/tests/packaging/test_standard_installer.py",
+      "git_blob": "c299a1cebc30cd562fc116df6065ec5f94fcf235",
+      "utf8_bytes": 56660
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "git_blob": "60aa028220636d978047b32f5cc87023c0f6fd95",
+      "utf8_bytes": 21166
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_ocr_bundle.py",
+      "git_blob": "2f8908399ce972f2b846a5c3fcd201007f8cbb7a",
+      "utf8_bytes": 4932
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_wheelhouse.py",
+      "git_blob": "8e66db65c76eed9bd05989f028276a5c2bc346ad",
+      "utf8_bytes": 7638
+    },
+    {
+      "path": "carr-library/tests/packaging/test_word_binding_inventory.py",
+      "git_blob": "da9e0de8e88d66f88ad962a0cc54bfd1eca4f22c",
+      "utf8_bytes": 5033
+    },
+    {
+      "path": "carr-library/tests/storage/__init__.py",
+      "git_blob": "41dd02329806846c03e3a6d52fe64197026bc046",
+      "utf8_bytes": 73
+    },
+    {
+      "path": "carr-library/tests/storage/backup_compat_fixture.py",
+      "git_blob": "d859713ad5d19c4c4aaa4ace60bed7414aae926c",
+      "utf8_bytes": 1987
+    },
+    {
+      "path": "carr-library/tests/storage/legacy_transcription_fixture.py",
+      "git_blob": "dc4dd718ee3338322f92d11ed7711a7758a98bea",
+      "utf8_bytes": 7260
+    },
+    {
+      "path": "carr-library/tests/storage/test_academic_migration.py",
+      "git_blob": "1be22b0b3f1299f6560a4dc9e62ad1d5bbac7a09",
+      "utf8_bytes": 20385
+    },
+    {
+      "path": "carr-library/tests/storage/test_atomic_v2.py",
+      "git_blob": "e28595a819652bbd2531b3a46ce0b85ddcf6a52d",
+      "utf8_bytes": 5190
+    },
+    {
+      "path": "carr-library/tests/storage/test_automatic_ocr_backup.py",
+      "git_blob": "605690236572a7e8cd1c9e9f226d565f357a9725",
+      "utf8_bytes": 13180
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_assistant_state.py",
+      "git_blob": "e871a055158a3f7173cf93905dcc90735717203f",
+      "utf8_bytes": 12041
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_boundary.py",
+      "git_blob": "896613d3d73ba46cfb3df571dbd0501236f84689",
+      "utf8_bytes": 2774
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_content_revalidation.py",
+      "git_blob": "620d4fccbe3d5e8c28a62b5598b2cf7d8bee1d4a",
+      "utf8_bytes": 3749
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+      "git_blob": "b55232c8f9ddf4c4f3646def566c8a6d167d38b0",
+      "utf8_bytes": 15514
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_productivity_state.py",
+      "git_blob": "8ef21521aa79a9b725f21d050de9802608f019a6",
+      "utf8_bytes": 6059
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_reading_state.py",
+      "git_blob": "53a6f2551aff20ec2e949f843f3c28130b3ceb50",
+      "utf8_bytes": 14463
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_recovery_and_verify.py",
+      "git_blob": "57b2305d3868acebfb9671dc73f90e4af6c65b5a",
+      "utf8_bytes": 10158
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_schema_identity.py",
+      "git_blob": "3d4627fa6495bb99ad79034d54288c889c3a0283",
+      "utf8_bytes": 8560
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_source_binding_review.py",
+      "git_blob": "323e03b6dfbdf6ae32712db2d079f086a343b37b",
+      "utf8_bytes": 2869
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_unified_audio.py",
+      "git_blob": "78ba167e65ae6c8a87bfa164aca2826910de7470",
+      "utf8_bytes": 10868
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_v3_compatibility.py",
+      "git_blob": "4069f29a4e66911ffc28b0642037cea81b22d832",
+      "utf8_bytes": 4327
+    },
+    {
+      "path": "carr-library/tests/storage/test_book_audio_backup.py",
+      "git_blob": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
+      "utf8_bytes": 6123
+    },
+    {
+      "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+      "git_blob": "eb9d8e6d5ea5e6af7cf87a56284679b8f8db395d",
+      "utf8_bytes": 16234
+    },
+    {
+      "path": "carr-library/tests/storage/test_catalog_composition.py",
+      "git_blob": "c627543505addb5cfba418d21fbe4a71c8bac1c5",
+      "utf8_bytes": 6212
+    },
+    {
+      "path": "carr-library/tests/storage/test_complete_pending_backup.py",
+      "git_blob": "dc7d6a9d955e4a5116a3916966bd1ab5bae45359",
+      "utf8_bytes": 3601
+    },
+    {
+      "path": "carr-library/tests/storage/test_crash_backup.py",
+      "git_blob": "1e61da6457677758a5dffd365fb577b58ada96a3",
+      "utf8_bytes": 4168
+    },
+    {
+      "path": "carr-library/tests/storage/test_evidence_drafts.py",
+      "git_blob": "6478be38517786c48e56ab7865a18eacea88b253",
+      "utf8_bytes": 8962
+    },
+    {
+      "path": "carr-library/tests/storage/test_finish_workspace_integrity.py",
+      "git_blob": "dc53e19d8bc70e6ebc5c0f8ef4e88a84df108c66",
+      "utf8_bytes": 3134
+    },
+    {
+      "path": "carr-library/tests/storage/test_incremental_backup.py",
+      "git_blob": "c4e4f7e0d988c404330895c86f1718d382c35ae5",
+      "utf8_bytes": 30357
+    },
+    {
+      "path": "carr-library/tests/storage/test_incremental_backup_cli.py",
+      "git_blob": "96151c05c0dd31bd7ee82c365b570d1ab3439b92",
+      "utf8_bytes": 5282
+    },
+    {
+      "path": "carr-library/tests/storage/test_keyboard_preferences.py",
+      "git_blob": "a2b12f19dc58974ce56d70d8262ac077ba1ce3d0",
+      "utf8_bytes": 10378
+    },
+    {
+      "path": "carr-library/tests/storage/test_large_source_backup.py",
+      "git_blob": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43",
+      "utf8_bytes": 13064
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_acceptance.py",
+      "git_blob": "68c5bf5810760abaaadae1f905fd085e23f8e1be",
+      "utf8_bytes": 2873
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_backup.py",
+      "git_blob": "c9e14c8f92993ccb6e030606c8f7918be77d216a",
+      "utf8_bytes": 12282
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_reading_backup.py",
+      "git_blob": "5ae1c644de41d5cd3129719e6d164b0b880ad0a4",
+      "utf8_bytes": 14331
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_state_portability.py",
+      "git_blob": "99be6e5353809bafd93a2546272285f99628400b",
+      "utf8_bytes": 5091
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_transcription_recovery.py",
+      "git_blob": "b64b87e4383869ee8046765f606c1a6b9401fd99",
+      "utf8_bytes": 25140
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_ui_preferences.py",
+      "git_blob": "41724c41bcecfeef5b284a8b6663815cdc5dfff2",
+      "utf8_bytes": 9653
+    },
+    {
+      "path": "carr-library/tests/storage/test_library_backup.py",
+      "git_blob": "42dfa25881b5385e0c90a116d8d3052a2323d8df",
+      "utf8_bytes": 20863
+    },
+    {
+      "path": "carr-library/tests/storage/test_library_backup_reading_state.py",
+      "git_blob": "a48da19613d5bc1d5fd86c33bad38ff99c9c3493",
+      "utf8_bytes": 20649
+    },
+    {
+      "path": "carr-library/tests/storage/test_live_reading_backup.py",
+      "git_blob": "a060d1f5fd78b34485dda206b4511e558588ef3e",
+      "utf8_bytes": 8905
+    },
+    {
+      "path": "carr-library/tests/storage/test_locator_integrity.py",
+      "git_blob": "dcdaba8eac7bb7894de9e87df74019240db187ae",
+      "utf8_bytes": 2614
+    },
+    {
+      "path": "carr-library/tests/storage/test_media_conversion_backup.py",
+      "git_blob": "7266f9fb84bf03a53da000c02e24a945981071de",
+      "utf8_bytes": 11421
+    },
+    {
+      "path": "carr-library/tests/storage/test_optional_backup_roots.py",
+      "git_blob": "9b0e6e2b148e7741f36fd2291f9193f9898f7478",
+      "utf8_bytes": 7699
+    },
+    {
+      "path": "carr-library/tests/storage/test_pending_backup.py",
+      "git_blob": "e5a23b68f009967ab8a16c7831245d4f9953b968",
+      "utf8_bytes": 30856
+    },
+    {
+      "path": "carr-library/tests/storage/test_pending_backup_ocr.py",
+      "git_blob": "364056f581845ce3a7eff4c66314a55e0c7927c0",
+      "utf8_bytes": 1936
+    },
+    {
+      "path": "carr-library/tests/storage/test_printed_label_integrity.py",
+      "git_blob": "0cc3cc1c0d0002c2dcda6c3a16f417ff3fe2d7d5",
+      "utf8_bytes": 5614
+    },
+    {
+      "path": "carr-library/tests/storage/test_publication_migration.py",
+      "git_blob": "f2f3758881b8ef0386a7937dfb81af559956e151",
+      "utf8_bytes": 21301
+    },
+    {
+      "path": "carr-library/tests/storage/test_read_boundary.py",
+      "git_blob": "4a760e122a3db3444457eeef477a3a13a98cc6db",
+      "utf8_bytes": 2629
+    },
+    {
+      "path": "carr-library/tests/storage/test_recording_backup.py",
+      "git_blob": "25cf9745eeee2448f435fc3efa30567861882d8e",
+      "utf8_bytes": 10253
+    },
+    {
+      "path": "carr-library/tests/storage/test_replace_boundary.py",
+      "git_blob": "b5a3311f269ceb430c9bc46d61c01f0c3c8bf0ec",
+      "utf8_bytes": 2652
+    },
+    {
+      "path": "carr-library/tests/storage/test_research_schema.py",
+      "git_blob": "3d3896eaed6cc8ef84e8529754b50df415793efa",
+      "utf8_bytes": 12789
+    },
+    {
+      "path": "carr-library/tests/storage/test_revisions.py",
+      "git_blob": "fb852dfba3f52e998e25d5f3c7b3dabcbe0e95a9",
+      "utf8_bytes": 3209
+    },
+    {
+      "path": "carr-library/tests/storage/test_saved_query_v4_upgrade.py",
+      "git_blob": "e8518e81baec2966b0b580029f50c584e11fc364",
+      "utf8_bytes": 7238
+    },
+    {
+      "path": "carr-library/tests/storage/test_scan_pages_backup.py",
+      "git_blob": "57230fd83962d5a6145c8021ac65d8cba6856837",
+      "utf8_bytes": 6878
+    },
+    {
+      "path": "carr-library/tests/storage/test_schema_boundary.py",
+      "git_blob": "2b647eb1d6d39b4b9a59a30caa41e25ad66b9f85",
+      "utf8_bytes": 2351
+    },
+    {
+      "path": "carr-library/tests/storage/test_scoped_locator_capacity.py",
+      "git_blob": "489dec6a00fb8e4ae16611fefb84616a5ec77592",
+      "utf8_bytes": 2179
+    },
+    {
+      "path": "carr-library/tests/storage/test_seal_integrity.py",
+      "git_blob": "7d59fc861845b8f1cc4513441cb51ce3c370f650",
+      "utf8_bytes": 2439
+    },
+    {
+      "path": "carr-library/tests/storage/test_state_json_reader.py",
+      "git_blob": "7318914bdc261c9fa23fdf46178bd686942375e1",
+      "utf8_bytes": 20354
+    },
+    {
+      "path": "carr-library/tests/storage/test_streamed_source_backup.py",
+      "git_blob": "e4d2446acac1ac51d51dde7420242d1112422876",
+      "utf8_bytes": 9351
+    },
+    {
+      "path": "carr-library/tests/storage/test_transcription_backup.py",
+      "git_blob": "ea6d31433db5c207fa90925371781218cf8a6bee",
+      "utf8_bytes": 23941
+    },
+    {
+      "path": "carr-library/tests/storage/test_translation_structure_backup.py",
+      "git_blob": "ee122f3ca2d2c27e494dc7f77a698948f1cbbaed",
+      "utf8_bytes": 4767
+    },
+    {
+      "path": "carr-library/tests/storage/test_v2_recovery.py",
+      "git_blob": "deddcddba360a54299b249128334b3e63f228e2e",
+      "utf8_bytes": 7676
+    }
+  ]
+}

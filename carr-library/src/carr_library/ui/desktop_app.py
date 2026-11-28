@@ -3,7 +3,7 @@
 The existing scoped panels and wx data-view grid supply the main workflows.
 Long operations run outside the UI thread; focus returns to readable status.
 """
-from concurrent.futures import ThreadPoolExecutor
+from .worker_lifetime import DesktopExecutor
 from contextlib import contextmanager
 from pathlib import Path
 import threading
@@ -571,7 +571,7 @@ class DesktopFrame(WorkspaceFrame):
         self.trust_controller = trust_controller
         self.library = library
         self.remember_data_dir = remember_data_dir
-        self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='library')
+        self.executor = DesktopExecutor()
         self.cancel_event = threading.Event()
         self.working = False
         self._closing = False
@@ -643,6 +643,8 @@ class DesktopFrame(WorkspaceFrame):
         install_research_actions(self)
         install_source_review_actions(self)
         install_academic_actions(self)
+        from .word_citations import install_word_actions
+        install_word_actions(self)
         install_academic_comparison_actions(self)
         install_reading_desk_actions(self)
         from .ebook_reader import install_ebook_reader
@@ -780,13 +782,42 @@ class DesktopFrame(WorkspaceFrame):
             progress.request_cancel()
         self.report('Cancellation requested. Waiting for the operation to stop or save its result.')
 
-    def run_job(self, title, operation, done=None, failed=None, *, progress_total=None, progress_unit='items'):
-        if self._closing:
+    def run_job(self, title, operation, done=None, failed=None, *, progress_total=None,
+                progress_unit='items', settled=None):
+        if settled is not None and not callable(settled):
+            raise TypeError('Use a callable task-settlement observer.')
+        observed = [False]
+
+        def notify_settled(delivered):
+            if observed[0]:
+                return
+            observed[0] = True
+            if settled is not None:
+                try:
+                    settled(delivered)
+                except Exception:
+                    # Settlement is an observer, never a replacement outcome
+                    # or permission to report into a different library.
+                    pass
+
+        def alive():
+            if self._closing:
+                return False
+            try:
+                deleted = getattr(self, 'IsBeingDeleted', None)
+                return not callable(deleted) or not deleted()
+            except (RuntimeError, ReferenceError):
+                return False
+
+        if not alive():
             return
         if self.working:
             self.report('An operation is already running. Wait or choose Cancel current operation.')
+            notify_settled(False)
             return
         library = getattr(self, 'library', None)
+        library_root = getattr(library, 'root', None)
+        job_owner = self._host_job_owner = object()
         progress = getattr(self, 'operation_progress', None)
         token = None
         progress_error = None
@@ -833,21 +864,44 @@ class DesktopFrame(WorkspaceFrame):
                         observe(lambda: binding.__exit__(*error))
             future = self.executor.submit(observed_operation)
         except Exception as exc:
-            self._finish_job_controls()
-            if progress is not None and token is not None:
-                observe(lambda: progress.fail(exc, token=token))
-            self.report(f'{title}: could not start: {exc}')
-            if failed is not None:
-                failed(exc)
+            if alive() and getattr(self, '_host_job_owner', None) is job_owner:
+                self._finish_job_controls()
+                self._host_job_owner = None
+                if (getattr(self, 'library', None) is not library
+                        or getattr(library, 'root', None) != library_root):
+                    notify_settled(False)
+                    return
+                if progress is not None and token is not None:
+                    observe(lambda: progress.fail(exc, token=token))
+                self.report(f'{title}: could not start: {exc}')
+                try:
+                    if failed is not None:
+                        failed(exc)
+                finally:
+                    notify_settled(True)
             return
 
         def finish(future):
             if self._closing:
                 return
             def apply():
-                if self._closing or getattr(self, 'library', None) is not library:
+                if not alive():
+                    return
+                if getattr(self, '_host_job_owner', None) is not job_owner:
+                    # An obsolete delivery must not enable another job's
+                    # controls or overwrite its status/progress.
+                    notify_settled(False)
+                    return
+                if (getattr(self, 'library', None) is not library
+                        or getattr(library, 'root', None) != library_root):
+                    # This same live host still owns its control cleanup after
+                    # a library change, but no old result/error/progress.
+                    self._finish_job_controls()
+                    self._host_job_owner = None
+                    notify_settled(False)
                     return
                 self._finish_job_controls()
+                self._host_job_owner = None
                 try:
                     result = future.result()
                 except Exception as exc:
@@ -857,8 +911,11 @@ class DesktopFrame(WorkspaceFrame):
                         else:
                             observe(lambda: progress.fail(exc, token=token))
                     self.report(f'{title}: {exc}')
-                    if failed is not None:
-                        failed(exc)
+                    try:
+                        if failed is not None:
+                            failed(exc)
+                    finally:
+                        notify_settled(True)
                     return
                 summary = title + (': result returned.' if progress is not None else ': complete.')
                 if progress is not None and token is not None and progress_error is None:
@@ -886,6 +943,8 @@ class DesktopFrame(WorkspaceFrame):
                     self.report(f'{title}: result returned, but its display failed: {exc}')
                     if failed is not None:
                         failed(exc)
+                finally:
+                    notify_settled(True)
             wx.CallAfter(apply)
         future.add_done_callback(finish)
 
@@ -905,29 +964,69 @@ class DesktopFrame(WorkspaceFrame):
             self.open_selected()
 
     def _open_data_root(self,path):
+        if self._closing:
+            return False
+        if self.working:
+            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            return False
         path = Path(path)
         if not (path / 'library.sqlite').is_file():
             raise ValueError('Choose an existing research-library data folder containing library.sqlite.')
+        library = self.library
+        library_root = library.root
+        ranker = library.semantic_ranker
         if not self._confirm():
             return False
-        candidate = LibraryApp(path,semantic_ranker=self.library.semantic_ranker)
-        if self.remember_data_dir is not None:
-            self.remember_data_dir(candidate.root)
-        self._drop()
-        self.library = candidate
-        progress = getattr(self, 'operation_progress', None)
-        if progress is not None:
-            progress.change_root()
-        if getattr(self, 'keyboard_commands', None) is not None:
-            self.keyboard_commands.change_root(candidate.root)
-        self.list_scopes = candidate.list_scopes
-        keyboard = getattr(self, 'keyboard_commands', None)
-        keyboard_notice = keyboard.load_notice if keyboard is not None else ''
-        self.refresh_scopes()
-        if self.scopes:
-            self.choice.SetSelection(0)
-            self.open_selected()
-        self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
+        if self.library is not library or library.root != library_root:
+            raise ValueError('The current library folder changed. Choose the folder again.')
+        cancel_event = self.cancel_event
+
+        def stopped():
+            # Python state only: the worker never reads native controls.
+            return (cancel_event.is_set() or self._closing or self.library is not library
+                    or library.root != library_root)
+
+        def prepare():
+            if stopped():
+                raise InterruptedError('Opening the library folder was cancelled before validation.')
+            # The existing worker may have queued this request. Do not let a
+            # removed catalog turn LibraryApp's create-new behavior into an open.
+            if not (path / 'library.sqlite').is_file():
+                raise ValueError('The selected library.sqlite is no longer present.')
+            candidate = LibraryApp(path, semantic_ranker=ranker)
+            # SQLite validation/migration owns its existing transaction. Cancel
+            # prevents adoption after it settles; it does not undo a committed upgrade.
+            if stopped():
+                raise InterruptedError('Library validation finished; opening was cancelled. '
+                                       'Any completed schema upgrade was retained.')
+            return candidate
+
+        def opened(candidate):
+            # Cancellation can arrive after the worker returns but before the
+            # same owner's UI completion. run_job already fences stale/dead hosts.
+            if stopped():
+                self.report('Library validation finished; opening was cancelled. '
+                            'Any completed schema upgrade was retained.')
+                return
+            if self.remember_data_dir is not None:
+                self.remember_data_dir(candidate.root)
+            self._drop()
+            self.library = candidate
+            progress = getattr(self, 'operation_progress', None)
+            if progress is not None:
+                progress.change_root()
+            if getattr(self, 'keyboard_commands', None) is not None:
+                self.keyboard_commands.change_root(candidate.root)
+            self.list_scopes = candidate.list_scopes
+            keyboard = getattr(self, 'keyboard_commands', None)
+            keyboard_notice = keyboard.load_notice if keyboard is not None else ''
+            self.refresh_scopes()
+            if self.scopes:
+                self.choice.SetSelection(0)
+                self.open_selected()
+            self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
+
+        self.run_job('Checking library folder before opening', prepare, opened)
         return True
 
     def open_library_folder(self,event):
@@ -1433,6 +1532,9 @@ class DesktopFrame(WorkspaceFrame):
                 event.Veto()
                 self.report('An operation is running. Cancel it or wait before closing.')
                 return
+        from .word_citations import defer_worker_close
+        if defer_worker_close(self, event):
+            return
         super().on_close(event)
         if not event.GetVeto():
             self._closing = True

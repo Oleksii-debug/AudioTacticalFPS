@@ -66,6 +66,68 @@ def main():
         assert second['run_key'] == output['run_key'] and second['files'] == output['files']
         checks.append('verified complete output reused without resynthesis')
 
+        # Exercise the explicit extensions with the same accepted speech cache.
+        # The original programme and all original acceptance predicates remain.
+        from dataclasses import replace
+        from carr_library.audio.effect_editing import RoleEffectEditor
+        from carr_library.audio.models import Effect, MusicDirection
+        editor = RoleEffectEditor(script, voice=voice)
+        editor.set_route('Left', 'left', 1, 0)
+        editor.set_route('Right', 'right', 2, 0)
+        editor.add(('scene', plan.scenes[0].id), Effect('gain', (('gain_db', -3),)))
+        editor.set_scene_mix(plan.scenes[0].id, .5)
+        editor.set_music(plan.scenes[0].id, replace(plan.scenes[0].music,
+            direction=MusicDirection('classical', 'strings', 'D', 'minor', '3/4', .4, .05, .05)))
+        directed = parse_script(editor.script(), voice=voice)
+        assert directed.schema_version == 4 and not directed.master_enabled
+        assert directed.master_effects == ()
+        checks.append('explicit scene and music choices keep the original master path disabled')
+        original_master = Path(output['output']).read_bytes()
+        original_other = (Path(output['output']).parent / 'chapter-000002.wav').read_bytes()
+        actual_synthesize = registry.synthesize
+        forbidden = []
+        def no_repeat(*args, **kwargs):
+            forbidden.append(True)
+            raise AssertionError('An effect, route or music edit attempted to synthesize unchanged speech.')
+        registry.synthesize = no_repeat
+        try:
+            extended = render_project(directed, root / 'render', engine=registry, ffmpeg=ffmpeg)
+        finally:
+            registry.synthesize = actual_synthesize
+        assert forbidden == []
+        checks.append('actual extension render reuses every unchanged SAPI speech object')
+        extended_root = Path(extended['output']).parent
+        assert (extended_root / 'chapter-000002.wav').read_bytes() == original_other
+        assert wav_info(extended['output']).frames == info.frames
+        checks.append('scene processing preserves exact programme frames and the unaffected chapter')
+        left_name = next(name for name, label in extended['stem_labels'].items() if label.startswith('Left ('))
+        right_name = next(name for name, label in extended['stem_labels'].items() if label.startswith('Right ('))
+        left_info = wav_info(extended_root / left_name)
+        right_info = wav_info(extended_root / right_name)
+        assert left_info.channels == 1 and right_info.channels == 2
+        assert left_info.frames == right_info.frames == info.frames
+        with (extended_root / right_name).open('rb') as stream:
+            stream.seek(right_info.data_offset)
+            right_pcm = stream.read(right_info.data_size)
+        assert all(right_pcm[index:index + 2] == b'\0\0' for index in range(0, len(right_pcm), 4))
+        assert any(right_pcm[index:index + 2] != b'\0\0' for index in range(2, len(right_pcm), 4))
+        checks.append('actual independent mono stem and right-only stereo stem preserve routing')
+        midi = (extended_root / 'music-000001.mid').read_bytes()
+        assert b'\x00\xff\x58\x04\x03\x02\x18\x08' in midi
+        assert b'\x00\xff\x59\x02\xff\x01' in midi
+        assert directed.scenes[0].music.direction.instrumentation == 'strings'
+        checks.append('actual exported MIDI carries the selected three-four meter and D-minor key')
+        assert Path(output['output']).read_bytes() == original_master
+        assert [scene.events for scene in directed.scenes] == [scene.events for scene in plan.scenes]
+        assert script == plan.original_script
+        checks.append('extension render preserves the original completed output and exact spoken source')
+        extension_measurements = {'frames': extended['frames'], 'sample_rate': directed.sample_rate,
+            'master_sha256': sha256(Path(extended['output']).read_bytes()).hexdigest(),
+            'midi_sha256': sha256(midi).hexdigest(), 'left_stem_channels': left_info.channels,
+            'right_stem_channels': right_info.channels, 'music_direction': directed.scenes[0].music.to_dict()['direction'],
+            'scene_mix': directed.scenes[0].mix, 'speech_resynthesized': False}
+
+
         vault = WindowsCredentialVault()
         reference, binding = 'url-api-' + uuid.uuid4().hex, sha256(b'synthetic-vault-binding').hexdigest()
         synthetic_secret = 'carr-synthetic-not-an-api-key-' + uuid.uuid4().hex
@@ -257,7 +319,7 @@ def main():
             application.Yield()
     print(json.dumps({'status': 'PASS', 'checks': checks, 'sapi_voices_available': len(voices),
         'distinct_voices_used': min(3, len(voices)), 'duration_seconds': output['duration_seconds'],
-        'measurements': output['measurements'], 'manual_nvda': 'NOT_RUN',
+        'measurements': output['measurements'], 'extension_measurements': extension_measurements, 'manual_nvda': 'NOT_RUN',
         'physical_playback_device': 'NOT_RUN', 'neural_music': 'NOT_RUN',
         'native_ukrainian_slovak_quality': 'NOT_RUN'}, ensure_ascii=False))
     return 0

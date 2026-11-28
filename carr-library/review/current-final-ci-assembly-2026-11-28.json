@@ -1,0 +1,186 @@
+{
+  "schema": "carr-current-final-ci-review/1",
+  "status": "SOURCE_REVIEWED_PENDING_EXECUTION",
+  "base_commit": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "ci_source_tree": "47b74aeaba8fc401723570a248323d70e45c016d",
+  "inventory": {
+    "windows": {
+      "early": {
+        "before": 113,
+        "after": 113,
+        "unique": 113,
+        "original_prefix": true
+      },
+      "integrated": {
+        "before": 258,
+        "after": 264,
+        "unique": 264,
+        "original_prefix": true
+      },
+      "portable": {
+        "before": 210,
+        "after": 217,
+        "unique": 217,
+        "original_prefix": true
+      },
+      "full": {
+        "before": 186,
+        "after": 192,
+        "unique": 192,
+        "original_prefix": true
+      }
+    },
+    "audio": {
+      "before": 91,
+      "after": 94,
+      "unique": 94,
+      "original_prefix": true
+    },
+    "focus": {
+      "before": 58,
+      "after": 65,
+      "original_prefix": true
+    }
+  },
+  "word": {
+    "source_component_tree": "f08a9f4532ae5a921c5fc6b0f28c30bd11e1f011",
+    "probe_blob": "0dea9e4adfc302ebd5e67a610c48c15990c231a1",
+    "styles": [
+      "apa",
+      "chicago-note"
+    ],
+    "each_checks": 36,
+    "each_modules": 8,
+    "focus_origins": [
+      "source",
+      "installed"
+    ],
+    "main_and_bundle_origins": [
+      "installed"
+    ],
+    "office": "MODELED_NOT_QUALIFIED",
+    "nvda": "NOT_RUN",
+    "new_step_deadline_minutes": 8
+  },
+  "temporary_reading": {
+    "each_checks": 35,
+    "module_names": [
+      "carr_library.ui.reading_input",
+      "carr_library.ui.live_desktop_controls",
+      "carr_library.ui.live_reading",
+      "carr_library.ui.productivity",
+      "carr_library.ui.audio_effects",
+      "carr_library.reader.live_speech",
+      "carr_library.audio.engines",
+      "carr_library.operations.broker"
+    ],
+    "required_fields": {
+      "native_clipboard": "EXECUTED_SYNTHETIC_TEXT",
+      "native_hotkey_registration": "EXECUTED",
+      "hotkey_dispatch": "SYNTHETIC_NATIVE_EVENT",
+      "native_tray_set_remove": "EXECUTED",
+      "tray_object_deletion": "REQUESTED_THROUGH_WX",
+      "existing_desktop_worker": "EXECUTED",
+      "actual_sapi_pcm": "EXECUTED",
+      "physical_keyboard": "NOT_RUN",
+      "physical_playback": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "cleanup": "QUIESCENT"
+    },
+    "focus_origins": [
+      "source",
+      "installed"
+    ],
+    "main_audio_and_bundle_origins": [
+      "installed"
+    ],
+    "new_focus_step_deadline_minutes": 8,
+    "new_main_audio_step_deadline_minutes": 4,
+    "full_bundle_existing_step_deadline_minutes": 60,
+    "source_component_tree": "e8212db2ed7e37baabf93a4849f2c3021f5fa4c5",
+    "probe_blob": "19b6b2f075b4a4ff49b3d4320c97a9e5cb624b7d",
+    "failure_cleanup": "Drain both existing reader and desktop clipboard owners within the same180-second watchdog before destroying the host or deleting its owned stage. Required successful cleanup is QUIESCENT; an incomplete drain retains the root and fails."
+  },
+  "required_existing_native_counts": {
+    "live_reader": 47,
+    "effects": 200,
+    "silence_each_origin": 26,
+    "transcription_each_origin": 29
+  },
+  "repairs": [
+    "Preserve the 210 existing portable selectors and add seven; synchronize both the previously stale190 uniqueness guard and the210 partition guard to217.",
+    "Preserve all required installed spelling predicates and update only the two exact parameter case IDs to windows19 and windows-semantic55.",
+    "Create the full-bundle Word receipt directory before its first Tee-Object writer.",
+    "Use a distinct provider-transcription filename so the existing local transcription report is not overwritten.",
+    "Update the managed B profile comment to55; all runtime pins, installer A/B semantics and test commands remain unchanged."
+  ],
+  "preserved": [
+    "Every prior selector remains in the same order before the appended selectors.",
+    "Existing per-test, step and aggregate deadlines are unchanged. New native steps have explicit finite deadlines.",
+    "The old113 early contracts remain required. Source and installed modes keep strict no-skip/no-XFAIL/no-XPASS acceptance.",
+    "Full native receipt bytes are printed in logs and retained as files; expected origins must agree before and after."
+  ],
+  "execution": "NOT_RUN on this final CI source. Existing failures retain their original exact-head receipts.",
+  "files": [
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "preimage_blob": "5373388e7adb8c34f84e103ad14a8db40a73badd",
+      "before": {
+        "sha256": "ed96d972f406391daefef0ea2bbea8702a2249c3fff33e139905df8b06e50b7c",
+        "bytes": 145815
+      },
+      "after": {
+        "sha256": "24aefcbc37e687c116ed2c7c5058fbf3716b70a25a1542e44a09cbac7ec038f1",
+        "bytes": 154381
+      }
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "preimage_blob": "4c0eb47d65adc880f9019940fbd16b597c1417c5",
+      "before": {
+        "sha256": "2b57f3ecc2219feaad8af77789f2fb923ce5327674f1f7dd9eece87216239301",
+        "bytes": 20461
+      },
+      "after": {
+        "sha256": "6c7df67af971b8ed92bce1d7b63c261250815b7aa47b9ea5d2d257a50609d804",
+        "bytes": 25215
+      }
+    },
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "preimage_blob": "173695f023184e9d60f51806a57a184e20c4b9e0",
+      "before": {
+        "sha256": "593fd3d53c6975d079a8f942ce364f4af10ea95e868a8afbc53d2bbe3d94624b",
+        "bytes": 14831
+      },
+      "after": {
+        "sha256": "43efd5021ca4385799fc3f668dbb9f28a84757ca4d091406a377d35efe6afef4",
+        "bytes": 17211
+      }
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "preimage_blob": "2ed95cbf705dedc4b459f3cea4a1ad88d5110a6a",
+      "before": {
+        "sha256": "1be0d8df31afa16258a139c3c016d22b54cc78ba71f2cdb043b7664d3870aa63",
+        "bytes": 3051
+      },
+      "after": {
+        "sha256": "aac73a3589c72d392c1ef76398a378aaf7c22d6d5c01341ee8141594d71a5bd3",
+        "bytes": 3320
+      }
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "preimage_blob": "e8b370ee0d8f00c5958956866c99ef3ff2e016ad",
+      "before": {
+        "sha256": "b6e29d79707f15c2304ac30461402a3d60c9029a4e29569bea9dd400ca3e9dfa",
+        "bytes": 16700
+      },
+      "after": {
+        "sha256": "93d530cd6290c7b3a5c9119f2ddadc3ae6200bcd2858af34a804466ae448670e",
+        "bytes": 16700
+      }
+    }
+  ]
+}

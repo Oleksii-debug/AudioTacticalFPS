@@ -4,7 +4,7 @@ The reader renders one utterance at a time. Offsets identify exact input text;
 they are not synthesized word timings or quotation approval. The caller owns
 playback and acknowledges a completed utterance before advancing its cursor.
 """
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha256
 import json
 import os
@@ -12,13 +12,14 @@ from pathlib import Path
 import re
 import tempfile
 import threading
+import time
 from uuid import uuid4
 
 from ..audio.engines import Voice, _request
-from ..audio.ffmpeg import wav_info
+from ..audio.ffmpeg import wav_info, _write_header
 from ..audio.capture_types import AudioBudget
 from ..audio.playback_processing import PlaybackControls, prepare_playback
-from ..audio.jobs import (atomic_json, checked_directory, file_identity, read_json,
+from ..audio.jobs import (atomic_json, checked_directory, check_cancelled, file_identity, read_json,
                           regular_file, sha256_file, verified_reader)
 from ..audio.production import plan_narration
 from ..backup_files import optional_present
@@ -34,6 +35,8 @@ MAX_POSITIONS = 10000
 MAX_TEXT_CHARACTERS = 2_000_000
 MAX_UTTERANCE_CHARACTERS = 1200
 MODES = ('selection', 'cursor', 'word', 'line', 'sentence', 'paragraph', 'page')
+PAUSE_FIELDS = ('sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms')
+MAX_PAUSE_MS = 30000
 
 
 def text_hash(value):
@@ -92,7 +95,7 @@ def select_range(text, mode, *, cursor=0, selection=None):
     return SpeechSelection(start, end)
 
 
-def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
+def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS, section_breaks=False):
     """Return an exact bounded slice, preferring punctuation then whitespace."""
     if (type(start) is not int or type(end) is not int or not 0 <= start <= end <= len(text)
             or type(maximum) is not int or not 32 <= maximum <= MAX_UTTERANCE_CHARACTERS):
@@ -102,7 +105,9 @@ def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     if start == end:
         return None
     stop = min(end, start + maximum)
-    candidates = list(re.finditer(r'[.!?。！？]+(?=\s|$)|\n', text[start:stop]))
+    pattern = (r"""[.!?]+["'”’»)\]]*(?=\s|$)|[。！？]+["'”’»)\]]*|\r\n?|\n|\f""" if section_breaks
+               else r'[.!?。！？]+(?=\s|$)|\n')
+    candidates = list(re.finditer(pattern, text[start:stop]))
     if candidates:
         stop = start + candidates[0].end()
     elif stop < end:
@@ -114,6 +119,96 @@ def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
     return SpeechSelection(start, stop)
 
 
+def reading_pause(text, selected, end, settings, *, following_section=False,
+                  cancelled=lambda: False):
+    """Choose one explicit separator; never add sentence and paragraph pauses.
+
+    A paragraph is at least two logical line breaks. A section is a form feed
+    or at least three logical line breaks, or the next selected book location.
+    These are source separators, not inferred linguistic/structural semantics.
+    No pause is added at the end of a standalone selection.
+    """
+    check_cancelled(cancelled)
+    after, breaks, section = selected.end, 0, False
+    while after < end and text[after].isspace():
+        if (after - selected.end) % 4096 == 0:
+            check_cancelled(cancelled)
+        char = text[after]
+        if char == '\f':
+            section = True
+        if char == '\r':
+            breaks += 1
+            if after + 1 < end and text[after + 1] == '\n':
+                after += 1
+        elif char == '\n':
+            breaks += 1
+        after += 1
+    check_cancelled(cancelled)
+    if after == end:
+        kind = 'section' if following_section else None
+    elif section or breaks >= 3:
+        kind = 'section'
+    elif breaks >= 2:
+        kind = 'paragraph'
+    elif re.search(r"""[.!?。！？]["'”’»)\]]*$""", text[selected.start:selected.end]):
+        kind = 'sentence'
+    else:
+        kind = None
+    return kind, 0 if kind is None else getattr(settings, kind + '_pause_ms')
+
+
+def _append_pause(source, output, milliseconds, *, maximum_bytes, cancelled):
+    """Copy validated PCM16 unchanged and append exact rounded silence frames."""
+    if type(milliseconds) is not int or not 1 <= milliseconds <= MAX_PAUSE_MS:
+        raise ValueError('Choose an integer pause from 1 to 30000 milliseconds.')
+    check_cancelled(cancelled)
+    identity = file_identity(regular_file(source))
+    info = wav_info(source)
+    pause_frames = (info.rate * milliseconds + 500) // 1000
+    frames = info.frames + pause_frames
+    data_bytes = frames * info.channels * 2
+    header_bytes = 44 if data_bytes + 36 <= 0xffffffff else 80
+    # The immutable voice input and the complete derivative coexist. Refuse
+    # before opening another file if either the lease or selected budget loses.
+    if os.stat(source).st_size + header_bytes + data_bytes > maximum_bytes:
+        raise ValueError('Reading pause PCM exceeds the selected temporary audio allowance.')
+    output = Path(output)
+    checked_directory(output.parent)
+    created = False
+    try:
+        with verified_reader(source, expected_identity=identity) as original:
+            with output.open('xb') as target:
+                created = True
+                _write_header(target, frames, info.rate, info.channels)
+                original.seek(info.data_offset)
+                remaining = info.data_size
+                while remaining:
+                    check_cancelled(cancelled)
+                    block = original.read(min(1024 * 1024, remaining))
+                    if not block:
+                        raise ValueError('The voice PCM was truncated while adding its reading pause.')
+                    target.write(block)
+                    remaining -= len(block)
+                remaining, zero = pause_frames * info.channels * 2, b'\0' * (1024 * 1024)
+                while remaining:
+                    check_cancelled(cancelled)
+                    count = min(len(zero), remaining)
+                    target.write(zero[:count])
+                    remaining -= count
+                target.flush()
+                os.fsync(target.fileno())
+        check_cancelled(cancelled)
+        result = wav_info(output)
+        if (result.rate, result.channels, result.frames) != (info.rate, info.channels, frames):
+            raise ValueError('The measured reading pause does not match the requested PCM frames.')
+        check_cancelled(cancelled)
+        return pause_frames
+    except BaseException:
+        if created:
+            output.unlink(missing_ok=True)
+        raise
+
+
 @dataclass(frozen=True)
 class SpeechSettings:
     voice: str
@@ -121,12 +216,33 @@ class SpeechSettings:
     rate: float = 0
     pitch: float = 0
     volume: float = .8
+    sentence_pause_ms: int = field(default=0, kw_only=True)
+    paragraph_pause_ms: int = field(default=0, kw_only=True)
+    section_pause_ms: int = field(default=0, kw_only=True)
 
     def __post_init__(self):
         if (not isinstance(self.voice, str) or ':' not in self.voice or len(self.voice) > 2048
                 or any(ord(char) < 32 for char in self.voice)):
             raise ValueError('Explicitly choose an enumerated local voice.')
         _request('Selected reading text', self.language, self.rate, self.pitch, self.volume)
+        for name in PAUSE_FIELDS:
+            value = getattr(self, name)
+            if type(value) is not int or not 0 <= value <= MAX_PAUSE_MS:
+                raise ValueError('Reading pauses must be whole milliseconds from 0 to 30000.')
+
+    @property
+    def has_pauses(self):
+        return any(getattr(self, name) for name in PAUSE_FIELDS)
+
+    def voice_options(self):
+        # Keep the actual five-field engine request exact, including zero pacing.
+        return dict(voice=self.voice, language=self.language, rate=self.rate,
+                    pitch=self.pitch, volume=self.volume)
+
+    def to_dict(self):
+        value = self.voice_options()
+        value.update((name, getattr(self, name)) for name in PAUSE_FIELDS if getattr(self, name))
+        return value
 
     def check_voice(self, voice):
         if type(voice) is not Voice or voice.id != self.voice or not voice.available:
@@ -135,6 +251,103 @@ class SpeechSettings:
                                         ('volume', self.volume, 1)):
             if control not in voice.controls and value != default:
                 raise ValueError('The selected voice does not support ' + control + '.')
+
+
+
+MAX_FAVORITE_VOICES = 256
+MAX_LANGUAGE_DEFAULTS = 64
+
+
+def _language_key(value):
+    if type(value) is not str or not re.fullmatch(r'[A-Za-z]{2,8}(?:[-_][A-Za-z0-9]{1,8})*', value):
+        raise ValueError('Use an explicit language code for a saved voice default.')
+    if len(value) > 80:
+        raise ValueError('The language code is too long.')
+    return value.replace('_', '-').lower()
+
+
+def _voice_signature(voice):
+    if type(voice) is not Voice or not voice.available:
+        raise ValueError('Choose a currently available local voice.')
+    SpeechSettings(voice.id, 'en')
+    return text_hash(json.dumps(dict(id=voice.id, engine=voice.engine, revision=voice.revision,
+                                    languages=voice.languages, controls=voice.controls),
+                                sort_keys=True, ensure_ascii=False))
+
+
+@dataclass(frozen=True)
+class VoicePreferences:
+    """Explicit local choices; restoring them never opens an engine or plays audio."""
+    favorites: tuple[str, ...] = ()
+    defaults: tuple[tuple[str, str, str], ...] = ()
+
+    def __post_init__(self):
+        if type(self.favorites) is not tuple or len(self.favorites) > MAX_FAVORITE_VOICES:
+            raise ValueError('Choose at most 256 favorite local voices.')
+        for voice in self.favorites:
+            SpeechSettings(voice, 'en')
+        if len(set(self.favorites)) != len(self.favorites):
+            raise ValueError('Favorite voices must be unique.')
+        if type(self.defaults) is not tuple or len(self.defaults) > MAX_LANGUAGE_DEFAULTS:
+            raise ValueError('Choose at most 64 explicit language defaults.')
+        languages = set()
+        for row in self.defaults:
+            if type(row) is not tuple or len(row) != 3:
+                raise ValueError('Invalid saved language voice.')
+            language, voice, signature = row
+            if _language_key(language) != language or language in languages:
+                raise ValueError('Saved language defaults must be canonical and unique.')
+            SpeechSettings(voice, language)
+            if type(signature) is not str or not re.fullmatch('[0-9a-f]{64}', signature):
+                raise ValueError('A saved voice default needs its reviewed voice identity.')
+            languages.add(language)
+
+    def to_dict(self):
+        return {'favorites': list(self.favorites),
+                'defaults': [dict(language=language, voice=voice, signature=signature)
+                             for language, voice, signature in self.defaults]}
+
+    @classmethod
+    def from_dict(cls, value):
+        if (type(value) is not dict or set(value) != {'favorites', 'defaults'}
+                or type(value['favorites']) is not list or type(value['defaults']) is not list):
+            raise ValueError('Invalid saved local voice preferences.')
+        rows = []
+        for row in value['defaults']:
+            if type(row) is not dict or set(row) != {'language', 'voice', 'signature'}:
+                raise ValueError('Invalid saved language default.')
+            rows.append((row['language'], row['voice'], row['signature']))
+        return cls(tuple(value['favorites']), tuple(rows))
+
+    def favorite(self, voice, enabled=True):
+        SpeechSettings(voice, 'en')
+        if type(enabled) is not bool:
+            raise ValueError('Favorite selection must be explicit.')
+        values = tuple(item for item in self.favorites if item != voice)
+        return replace(self, favorites=(*values, voice) if enabled else values)
+
+    def for_language(self, language, voice):
+        language = _language_key(language)
+        rows = tuple(row for row in self.defaults if row[0] != language)
+        if voice is None:
+            return replace(self, defaults=rows)
+        signature = _voice_signature(voice)
+        # This is a choice among the current voice's declared languages, not a
+        # request to install or substitute another engine.
+        if not any(_language_key(item).split('-')[0] == language.split('-')[0]
+                   for item in voice.languages):
+            raise ValueError('The selected voice does not declare this language.')
+        return replace(self, defaults=(*rows, (language, voice.id, signature)))
+
+    def selected(self, language, voices):
+        language = _language_key(language)
+        row = next((row for row in self.defaults if row[0] == language), None)
+        if row is None:
+            return None
+        matches = [voice for voice in voices if type(voice) is Voice and voice.id == row[1]]
+        if len(matches) != 1 or not matches[0].available:
+            return None
+        return matches[0] if _voice_signature(matches[0]) == row[2] else None
 
 
 def _key(digest, location):
@@ -153,10 +366,17 @@ def decode_positions(raw):
                            parse_constant=lambda _: (_ for _ in ()).throw(ValueError('Invalid number.')))
     except (UnicodeError, RecursionError) as exc:
         raise ValueError('Live reading state must be bounded UTF-8 JSON.') from exc
-    if (type(value) is not dict or set(value) != {'schema', 'positions'}
-            or value['schema'] != 'carr-live-reading/1' or type(value['positions']) is not list
+    if type(value) is not dict:
+        raise ValueError('Unsupported live reading state.')
+    version = value.get('schema')
+    expected = ({'schema', 'positions'} if version == 'carr-live-reading/1'
+                else {'schema', 'positions', 'voice_preferences'}
+                if version == 'carr-live-reading/2' else set())
+    if (not expected or set(value) != expected or type(value['positions']) is not list
             or len(value['positions']) > MAX_POSITIONS):
         raise ValueError('Unsupported live reading state.')
+    if version == 'carr-live-reading/2':
+        VoicePreferences.from_dict(value['voice_preferences'])
     rows = {}
     for row in value['positions']:
         if (type(row) is not dict or set(row) != {'key', 'text_sha256', 'characters', 'cursor',
@@ -165,8 +385,9 @@ def decode_positions(raw):
                 or not re.fullmatch('[0-9a-f]{64}', row['text_sha256'])
                 or type(row['characters']) is not int or not 1 <= row['characters'] <= MAX_TEXT_CHARACTERS
                 or type(row['cursor']) is not int or not 0 <= row['cursor'] <= row['characters']
-                or type(row['settings']) is not dict or set(row['settings']) != {
-                    'voice', 'language', 'rate', 'pitch', 'volume'}):
+                or type(row['settings']) is not dict
+                or not {'voice', 'language', 'rate', 'pitch', 'volume'} <= set(row['settings'])
+                or set(row['settings']) - {'voice', 'language', 'rate', 'pitch', 'volume', *PAUSE_FIELDS}):
             raise ValueError('Invalid live reading position.')
         location = None if row['location'] is None else _location(row['location'])
         SpeechSettings(**row['settings'])
@@ -189,11 +410,39 @@ class SpeechPositionStore:
         self.root = checked_directory(root)
         self.path = self.root / FILENAME
 
-    def _read(self):
+    def _value(self):
         if not optional_present(self.path):
-            return {}
+            return {'schema': 'carr-live-reading/1', 'positions': []}
         value = read_json(self.path, limit=MAX_STATE_BYTES)
-        return decode_positions(json.dumps(value, ensure_ascii=False).encode('utf-8'))
+        decode_positions(json.dumps(value, ensure_ascii=False).encode('utf-8'))
+        return value
+
+    def _read(self):
+        return decode_positions(json.dumps(self._value(), ensure_ascii=False).encode('utf-8'))
+
+    def preferences(self):
+        value = self._value()
+        return (VoicePreferences.from_dict(value['voice_preferences'])
+                if value['schema'] == 'carr-live-reading/2' else VoicePreferences())
+
+    def save_preferences(self, preferences, *, expected=None, guard=lambda: None):
+        if type(preferences) is not VoicePreferences:
+            raise ValueError('Validated local voice preferences are required.')
+        if expected is not None and type(expected) is not VoicePreferences:
+            raise ValueError('A validated previous voice preference is required.')
+        with exclusive_writer(self.root):
+            guard()
+            value = self._value()
+            current = (VoicePreferences.from_dict(value['voice_preferences'])
+                       if value['schema'] == 'carr-live-reading/2' else VoicePreferences())
+            if expected is not None and current != expected:
+                raise ValueError('Local voice preferences changed. Refresh before saving.')
+            updated = {'schema': 'carr-live-reading/2', 'positions': value['positions'],
+                       'voice_preferences': preferences.to_dict()}
+            decode_positions(json.dumps(updated, ensure_ascii=False).encode('utf-8'))
+            guard()
+            atomic_json(self.path, updated)
+        return preferences
 
     def load(self, text, location=None):
         _text(text)
@@ -215,13 +464,16 @@ class SpeechPositionStore:
         digest = text_hash(text)
         row = dict(key=_key(digest, location), text_sha256=digest, characters=len(text), cursor=cursor,
                    location=asdict(location) if location is not None else None,
-                   settings=asdict(settings), updated_at=_now())
+                   settings=settings.to_dict(), updated_at=_now())
         decode_positions(json.dumps({'schema': 'carr-live-reading/1', 'positions': [row]}).encode())
         with exclusive_writer(self.root):
             guard()
-            rows = self._read()
+            previous = self._value()
+            rows = decode_positions(json.dumps(previous, ensure_ascii=False).encode('utf-8'))
             rows[row['key']] = row
-            value = {'schema': 'carr-live-reading/1', 'positions': list(rows.values())}
+            value = {'schema': previous['schema'], 'positions': list(rows.values())}
+            if previous['schema'] == 'carr-live-reading/2':
+                value['voice_preferences'] = previous['voice_preferences']
             decode_positions(json.dumps(value, ensure_ascii=False).encode('utf-8'))
             guard()
             atomic_json(self.path, value)
@@ -237,6 +489,12 @@ class RenderedUtterance:
     sample_rate: int
     text_sha256: str
     identity: tuple
+    pause_frames: int = 0
+    pause_kind: str | None = None
+
+    @property
+    def speech_frames(self):
+        return self.frames - self.pause_frames
 
 
 class SpeechSession:
@@ -248,7 +506,8 @@ class SpeechSession:
     """
     def __init__(self, root, text, settings, selection, *, registry=None, guard=lambda: None,
                  location=None, broker=None, temporary_parent=None, validate_source=lambda: None,
-                 playback_controls=None, playback_budget=None, ffmpeg=None):
+                 playback_controls=None, playback_budget=None, ffmpeg=None, following_section=False,
+                 remember_position=True):
         self.root, self.text = checked_directory(root), _text(text)
         if type(settings) is not SpeechSettings or type(selection) is not SpeechSelection:
             raise ValueError('A selected source range and speech settings are required.')
@@ -256,12 +515,18 @@ class SpeechSession:
             raise ValueError('The speech range is outside its source.')
         self.settings, self.selection, self.guard, self.location = settings, selection, guard, location
         self.validate_source = validate_source
+        if type(remember_position) is not bool or not remember_position and location is not None:
+            raise ValueError('Ephemeral reading cannot inherit a saved book location.')
+        self.remember_position = remember_position
         if location is not None and (type(location) is not ReadingLocation or location.text_sha256 != text_hash(text)):
             raise ValueError('The selected speech text does not match its immutable source location.')
         self.playback_controls = PlaybackControls() if playback_controls is None else playback_controls
         self.playback_budget = AudioBudget() if playback_budget is None else playback_budget
         if type(self.playback_controls) is not PlaybackControls or type(self.playback_budget) is not AudioBudget:
             raise TypeError('Choose typed independent playback controls and a bounded audio allowance.')
+        if type(following_section) is not bool:
+            raise ValueError('The next book source location must be explicit.')
+        self.following_section = following_section
         self.ffmpeg = ffmpeg
         self.registry = registry
         self.broker = broker
@@ -286,39 +551,62 @@ class SpeechSession:
         if not self._lock.acquire(blocking=False):
             raise RuntimeError('A speech utterance is already being prepared.')
         try:
-            self._check()
+            deadline = time.monotonic() + self.playback_budget.timeout if self.settings.has_pauses else None
+            def checked():
+                self._check()
+                if deadline is not None and time.monotonic() >= deadline:
+                    raise TimeoutError('Reading and pause preparation exceeded its selected time allowance.')
+                return False
+            check = checked if deadline is not None else self._check
+            check()
             self.validate_source()
             if self.current is not None or self._prepared_playback is not None:
                 raise RuntimeError('Stop and release the previous utterance before preparing the next one.')
             self.invalid_audio = False
-            selected = next_utterance(self.text, self.cursor, self.selection.end)
+            selected = next_utterance(self.text, self.cursor, self.selection.end,
+                                      section_breaks=self.settings.has_pauses)
             if selected is None:
                 self.cursor = self.selection.end
                 return None
             if self.registry is None:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
-            voices = self.registry.voices(cancelled=self._check)
+            voices = self.registry.voices(cancelled=check)
             voice = next((voice for voice in voices if voice.id == self.settings.voice), None)
             self.settings.check_voice(voice)
-            identity = self.registry.cache_identity(self.settings.voice, cancelled=self._check)
+            identity = self.registry.cache_identity(self.settings.voice, cancelled=check)
             if self._voice_identity is not None and self._voice_identity != identity:
                 raise ValueError('The selected voice/runtime changed. Start a new reviewed reading session.')
             self._voice_identity = identity
             if self.broker is None:
-                self.broker = ResourceBroker.for_app(self.root, cancelled=self._check)
+                self.broker = ResourceBroker.for_app(self.root, cancelled=check)
             value = self.text[selected.start:selected.end]
             plan = plan_narration(value, voice=self.settings.voice, language=self.settings.language)
             request = production_request(plan, self.directory, self.broker.limits)
+            kind, pause_ms = (reading_pause(self.text, selected, self.selection.end, self.settings,
+                following_section=self.following_section, cancelled=check)
+                if self.settings.has_pauses else (None, 0))
+            if pause_ms:
+                # Two possible copies of maximum-rate stereo silence, on the
+                # same declared disk as the current voice and assembly files.
+                request = replace(request, disk_bytes=request.disk_bytes
+                                  + 2 * ((192000 * pause_ms + 500) // 1000 * 4 + 80))
             path = self.directory / (uuid4().hex + '.wav')
+            voice_path = path.with_name(path.stem + '-voice.wav') if pause_ms else path
+            pause_frames = 0
             try:
                 with self.broker.reserve(request, operation_id='reader:' + self.identity,
-                                         cancelled=self._check) as lease:
+                                         cancelled=check) as lease:
                     def stopped():
-                        self._check()
+                        check()
                         lease.checkpoint()
                         return False
-                    self.registry.synthesize(value, path, **asdict(self.settings), cancelled=stopped)
+                    self.registry.synthesize(value, voice_path, **self.settings.voice_options(), cancelled=stopped)
+                    if pause_ms:
+                        pause_frames = _append_pause(voice_path, path, pause_ms,
+                            maximum_bytes=min(request.disk_bytes, self.playback_budget.max_output_bytes),
+                            cancelled=stopped)
+                        voice_path.unlink()
                     stopped()
                     payload_identity = file_identity(regular_file(path))
                     info = wav_info(path)
@@ -332,17 +620,20 @@ class SpeechSession:
                 if not self.playback_controls.original:
                     self._prepared_playback = prepare_playback(path, self.playback_controls,
                         library_root=self.root, budget=self.playback_budget, ffmpeg=self.ffmpeg,
-                        broker=self.broker, cancelled=self._check, temporary_parent=self.directory)
+                        broker=self.broker, cancelled=check, temporary_parent=self.directory)
                 self.validate_source()
-                self._check()
+                check()
                 self.current = RenderedUtterance(selected, path, digest, info.frames, info.rate,
-                                                 text_hash(value), payload_identity)
+                                                 text_hash(value), payload_identity, pause_frames,
+                                                 kind if pause_frames else None)
                 return self.current
             except BaseException:
                 # This worker never opened a device; all processor children have
                 # settled. Keep the cleanup owner if deleting private PCM fails.
                 self._discard_prepared(validate=False)
                 path.unlink(missing_ok=True)
+                if voice_path != path:
+                    voice_path.unlink(missing_ok=True)
                 raise
         finally:
             self._lock.release()
@@ -489,6 +780,9 @@ class SpeechSession:
                 self.cursor = completed_cursor
 
     def checkpoint(self):
+        if not self.remember_position:
+            self.guard()
+            return None  # Explicit ephemeral text never creates a cursor or digest history.
         row = SpeechPositionStore(self.root).remember(self.text, self.cursor, self.settings,
                                                       self.location, guard=self.guard)
         if self.location is not None:

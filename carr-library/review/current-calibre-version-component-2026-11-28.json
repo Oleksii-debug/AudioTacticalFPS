@@ -1,0 +1,73 @@
+{
+  "schema": "carr-current-calibre-version-component/1",
+  "status": "HOLD_SOURCE_REVIEWED_NOT_RUN",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "base_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "reason": "The current selected Calibre parser refuses the exact additional author line retained in the pinned native donor report. Preserve its version grammar and one-line logical-locator identity while accepting only this exact optional LF/CRLF suffix.",
+  "reuse": {
+    "donor_pr": 211,
+    "donor_head": "c92b9338b81221a4b16f51a40af6d155cacfbdd9",
+    "source_and_tests": "EXACT_REUSE_OF_REVIEWED_BLOBS_ON_MATCHING_CURRENT_PREIMAGES",
+    "donor_minimal_source": "7c3d56910b1b192a84841fbad9f62e59868df73d",
+    "donor_peer": "b75876ebb1656736391019a3a8cdd5d0b3101cc2",
+    "actual_report": "6fad5e5ec445d82d8eadff63e018b2ed66fbe2e8",
+    "actual_report_source": "9d9fa718dbc595e044064cd146029de6ead70714",
+    "actual_report_run": 46161094496,
+    "stdout": {
+      "stderr_bytes": 0,
+      "stderr_prefix_hex": "",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stdout_bytes": 84,
+      "stdout_prefix_hex": "65626f6f6b2d636f6e766572742e657865202863616c6962726520392e31392e30290d0a437265617465642062793a204b6f76696420476f79616c203c6b6f766964406b6f766964676f79616c2e6e65743e0d0a",
+      "stdout_sha256": "1a1736b6eb33982cb77068c3fdb81550fbb2e5c4f0eb03480df5c7534752e55b"
+    },
+    "interpretation": "The complete 84-byte retained version observation is incompatible with the old fullmatch grammar. This is an attributed donor runtime observation, not a new current-head execution or a complete Calibre eight-format qualification."
+  },
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/conversion/calibre.py",
+      "before": "e3fa25f98940ce6c775ad069193c21f0331b0b82",
+      "after": "7c3d56910b1b192a84841fbad9f62e59868df73d",
+      "before_utf8_bytes": 17133,
+      "after_utf8_bytes": 17264,
+      "before_sha256": "0d5229a9b5ac2fb4ada279fb42a313f5c680b29bfd6a1714b2c798781f4e3219",
+      "after_sha256": "e925df9092c6c26c988c8b98c15bae84cf528c8730956e6eb21ff0ab1aac4703"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_calibre_selection.py",
+      "before": "17cf6582b634136d9738a016032ef900b1bce1bc",
+      "after": "69d46d75e0dc63f67c2c03c3e0eeedf0be60fd93",
+      "before_utf8_bytes": 18079,
+      "after_utf8_bytes": 21422,
+      "before_sha256": "24a10f66435e849341e095ce9d8c45b51feb65eb46715e7663f6339291312d61",
+      "after_sha256": "7a1b268188bf5852b5a40ff835fae72951e8e42deba8756f8b72eb4c5ca9d995"
+    }
+  ],
+  "scope": {
+    "source_changes": "Two exact parser hunks only. No process invocation, guard, deadline, limit, source byte, final text validation, output path, or public selection shape changes.",
+    "canonical_identity": "The original first line, capture group1, remains logical_locator.converter.",
+    "private_chm_and_live_stage": "SEPARATE_REVIEW_COMPONENT_NOT_INCLUDED",
+    "package_namespace": "No additions or deletions; existing module count unchanged.",
+    "test_selector": "tests/conversion/test_calibre_selection.py"
+  },
+  "tests": {
+    "old_cases": 59,
+    "added_cases": 12,
+    "planned_total_cases": 71,
+    "old_test_prefix_utf8_bytes": 18079,
+    "old_prefix_exact": true,
+    "old_assertion_and_case_bytes": "PRESERVED_ENTIRELY_BY_PREFIX",
+    "added_positive_cases": 4,
+    "added_negative_cases": 8,
+    "positive": "Actual selected-file snapshot and calibre_records path with scoped _run output adapter; both executable names and LF/CRLF preserve first-line provenance, output bytes, exact source/core snapshots and two-call order.",
+    "negative": "Changed publisher, extra line/prefix, wrong executable, oversized version field, blank separator, NUL and reversed line order all refuse after the one version call and before conversion; original files remain exact.",
+    "qualification": "Synthetic executable files are never run. These are parser/admission controls; actual native Calibre and fidelity remain NOT_RUN on this component."
+  },
+  "proof": {
+    "full_source_inverse_exact": true,
+    "full_test_suffix_inverse_exact": true,
+    "source_tree": "26cb49fc32b50f1327d53133392bf8551af69bf0",
+    "independent_peer": "PENDING_VOICE_READING",
+    "refs_mutated": false
+  }
+}

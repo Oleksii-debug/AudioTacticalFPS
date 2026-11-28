@@ -1,0 +1,67 @@
+{
+  "schema": "carr-current-request-identity-shape-review/1",
+  "status": "SOURCE_REVIEW_PENDING_EXECUTION_NOT_RUN",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "base_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "source": {
+    "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+    "before_git_blob": "9bfc30ffcdc22a12346dbf7a997933b51161f749",
+    "after_git_blob": "4eabec87869d531e42ab99d839f84b0421f19174",
+    "before": {
+      "sha256": "1e7048955118ae66f689a90f71f879992d276ee7c84a3978808b84375ed003c8",
+      "bytes": 6153
+    },
+    "after": {
+      "sha256": "60cd3f578628b057f5649f936f49b97cb624bddf2161aefdb2fac04d3de0bbae",
+      "bytes": 6183
+    },
+    "change": "Forward an explicitly present source_profile even when the caller supplies version1, so the existing closed _request schema refuses that forged legacy shape."
+  },
+  "tests": {
+    "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+    "before_git_blob": "96530a2881279a8ab8ec364cb7e35522e9b34941",
+    "after_git_blob": "6b4a6c1d613ab8d8e05e6759f10a6f24a7f723ac",
+    "before": {
+      "sha256": "ab1d712e68cb22765b227a7ead66c0e36883db26a2d3a2b2530ac3df47b600d0",
+      "bytes": 11844
+    },
+    "after": {
+      "sha256": "f06517f6d8949324e1aad9eef9ea4c5710278c3427f1f4fa6b1fd452a4db3e8e",
+      "bytes": 15576
+    },
+    "old_file_is_exact_prefix": true,
+    "old_assert_or_raises_lines": 52,
+    "added_test_functions": 3,
+    "added_cases": 10,
+    "planned_total_cases": 39,
+    "controls": [
+      "Four positive identities: legacy PDF, ordinary streamed text, explicit large text and file PDF; exact canonical bytes and PublicationAttempt decoding, no input mutation or journal creation.",
+      "Three direct-helper controls retain an explicitly selected typed profile while forging version1; all must be refused by the unchanged closed validator.",
+      "Three direct-helper controls add an explicit null, False or empty mapping profile to a legacy request; presence must be rejected rather than discarded."
+    ],
+    "selection": "The existing test_large_source_profiles suite is already selected in current focused69 and both source/installed standard contracts. No new suite or selector is added.",
+    "historical_scope": "The unchanged old29 cases actually passed on1cb in source/installed contracts; that observation does not qualify these10 new cases or any successor."
+  },
+  "normal_path_boundary": {
+    "worker_git_blob": "2652eedbba305e66b046647051a5274f3eca682f",
+    "finding": "validate_request_metadata/load_request already rejects version1 plus source_profile before resumed admission, post-lease recheck and child reconstruction.",
+    "qualification": "This closes the direct helper's input-shape normalization gap. No observed current ordinary-worker exploit, source loss or historical cancellation cause is claimed."
+  },
+  "preservation": [
+    "All valid V1/V2/V3 serialized identity bytes and field sets remain unchanged.",
+    "No worker admission, profile parser, process owner, cancellation, deadline, schema, journal, export or UI code changes.",
+    "The entire original test file and every old assertion remain exact; tests append only."
+  ],
+  "reuse": {
+    "review_tree": "ce2eb94026a4706b5d0fa01d0b8a21b176804d07",
+    "donor_source": "93a1002de14138315ff6258f63894f1cf00dede3",
+    "scope": "Only the one presence-forwarding condition is reused. Tests are written against current666 Config/_request_record/PublicationAttempt APIs; no donor service or test file replacement."
+  },
+  "verification": {
+    "source_literal_inverse": "EXACT",
+    "test_suffix_inverse": "EXACT",
+    "source_readback": "EXACT",
+    "runtime": "NOT_RUN",
+    "refs_changed": false
+  }
+}

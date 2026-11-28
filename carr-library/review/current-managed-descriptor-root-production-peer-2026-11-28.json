@@ -1,0 +1,106 @@
+{
+  "schema": "carr-managed-descriptor-root-production-peer/1",
+  "status": "CLEAR_SOURCE_ONLY_NOT_RUN",
+  "base": {
+    "commit": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+    "tree": "e6b737f578353acc91bc78819ac9bf0198a508ee"
+  },
+  "reviewer": "root",
+  "component_trees": {
+    "transaction": "06a7510f023c75c3c2bf08dd05de2985e37a4100",
+    "leaf": "da507f2d9bb57dad5ecc6a1650ebc79a6e86b25e"
+  },
+  "scope": "Independent full production review of the fixed managed descriptor transition, preserved backup graph and native owner borrowing; this is not a runtime result.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "before": "65131da37888860f9027c48dac752da32c8c21e4",
+      "after": "b241b29066e76d1d05c0ca54776141b8dec5194e",
+      "sha256": "8c9206927acd11faeda7fa47493eed998b8e3916c8087e76806c4a0d18283390",
+      "bytes": 32655
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "before": "7a472bcc07a8f0de289e0f278fd9f7747728a3da",
+      "after": "8096b5fec42742a0fcbf374bc0c649229633b712",
+      "sha256": "e0c337c165c4e84a6891b61729dd5ec05b7e14b9cf852d3cf940e5cb42243fde",
+      "bytes": 24135
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+      "before": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+      "after": "8c8d6526b53d8a7461c3f868c733de49944206b6",
+      "sha256": "456e04ab6105d22eabeca15ee99684e73461a6d45c47f174436bf14bc521d692",
+      "bytes": 6676
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "before": "6173ee79adc25ff39a088944ab6f840acb39fb99",
+      "after": "b700de3627343fb2ce7e16c95a4edb9e4dc96308",
+      "sha256": "ba47b0f7febb14ee048e117a87583738ab1277f71920550cfb72493d79a46985",
+      "bytes": 84044
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "before": "d858f0a9d65dd333f26e8c5d2f5bea0d8cc6f482",
+      "after": "2ea68ce84bea938b4630f07c76f39396231b94d7",
+      "sha256": "9c3ea1a52033c776250adffd11298c26c70840106013325af86c71b2f3b9568c",
+      "bytes": 101963
+    },
+    {
+      "path": "carr-library/src/carr_library/security/descriptor_migration.py",
+      "before": null,
+      "after": "ac5c06ee3c9e34863b972810c3b89ec7051079ec",
+      "sha256": "95123ed611e010fa421a9a9cf8397d26dc9885c9fb4d01a833a48928e5371cbf",
+      "bytes": 13283
+    }
+  ],
+  "exact_preservation": {
+    "setup_adapter_exact": true,
+    "ingest_session_tail_exact": true,
+    "resource_lease_entire_class_exact": true,
+    "resource_broker_admission_tail_exact": true
+  },
+  "findings": [],
+  "reviewed_invariants": [
+    "Ordinary application read binding still requires exact current V6. Only private strict-int5 maintenance binding captures existing canonical native identities without opening SQL; the r89 required-existing constructor and other application code remain exact.",
+    "Source-schema snapshot accepts only V5 when CURRENT is6, proves exact schema before live Storage, requests require_existing_schema for live and staged Storage, retains all existing backup format/capacity limits and rechecks the source before publication.",
+    "Recover observes an existing V5/V6 header and existing-only mode=rw connection, closes the observer, then uses Storage with the exact observed schema and require_existing_schema=True. Retained and named native identities are checked around both stages; no empty/unversioned catalog can be initialized.",
+    "The logical proof includes typed rows of every actual stored table, including FTS shadow tables, in stable native key order. The exact fixed schema controls interpolated identifiers. The V5/V6 transition adds or drops only page_descriptor_inventory.",
+    "The complete-backup graph binds archive manifest/database/originals/sidecars, current pending records, typed pending journal rows and source bindings under current native project/import owners. It calls current pending APIs and refuses expired or another-thread checker use.",
+    "Borrowing is restricted to newly acquired maintenance contexts and the existing same-process/thread native lock, root and descriptor identities. Ordinary writers remain non-reentrant. ResourceLease release, ordinary broker admission and ingest-session tails are unchanged.",
+    "Version-one records retain their closed shape and normal path. Version-two records require the fixed V5-to-V6 plan and V6 target; unknown selectors, versions and retargeting are refused.",
+    "Before protected anchor commit, inverse requires the original anchor and unchanged complete catalog/source graph, removes only the derived index and verifies V5 before old-program readiness. It never copies archived database bytes over later user edits.",
+    "After protected anchor commit, exceptions never inverse the schema. Recovery validates V6 and B health and completes B. Terminal receipts validate schema/anchor/program without requiring the current user catalog to remain identical to the old snapshot.",
+    "A subsequent ordinary same-schema update may validate the completed migration receipt and replace its journal. Re-requesting the fixed V5 transition on V6 refuses at exact observed-source admission.",
+    "Caller cancellation returns before final graph proofs, migration and guarded anchor compare-and-set. Existing installation lease and child-family settling remain the sole native setup owner."
+  ],
+  "related_peers": [
+    {
+      "scope": "29 descriptor fixture/API cases",
+      "tree": "e351c1e65203ac44f597d7b7def878325c58dad5",
+      "status": "CLEAR_SOURCE_ONLY_NOT_RUN"
+    },
+    {
+      "scope": "20 preserved graph fixture/API cases",
+      "tree": "6788efdb3f22b831bbb63a00b67cd87602aa2bc3",
+      "status": "CLEAR_SOURCE_ONLY_NOT_RUN"
+    },
+    {
+      "scope": "34 transaction fixture/API cases",
+      "tree": "a9975d4bc5f9bec63c650bfcb86834aa34bf2fa7",
+      "status": "CLEAR_SOURCE_ONLY_NOT_RUN"
+    },
+    {
+      "scope": "14 owner fixture/API cases",
+      "tree": "e54614367d7d100a7986eddb43970075453e7a36",
+      "status": "CLEAR_SOURCE_ONLY_NOT_RUN"
+    }
+  ],
+  "limits": [
+    "Source review only; no Python execution, native installer qualification, human NVDA, private engine, physical audio or production publisher claim.",
+    "The fixed transition uses the ordinary complete-backup envelope; larger capacity profiles are not silently enabled.",
+    "The source safety model remains cooperating owners in stable private local directories, not protection against hostile external writers.",
+    "A current-source cumulative commit and its source/installed/native CI are still required."
+  ]
+}

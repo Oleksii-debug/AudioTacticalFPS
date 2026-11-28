@@ -8,7 +8,7 @@ approval's currency; reported estimates are never represented as actual bills.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from contextlib import contextmanager
 from hashlib import sha256
@@ -34,6 +34,9 @@ import uuid
 
 MAX_REQUEST = 512 * 1024
 MAX_RESPONSE = 128 * 1024 * 1024
+MAX_TRANSCRIPTION_AUDIO = 32 * 1024 * 1024
+MAX_TRANSCRIPTION_RESPONSE = 8 * 1024 * 1024
+TRANSCRIPTION_MODELS = ('scribe_v2', 'scribe_v3')
 _ID = re.compile(r'[a-zA-Z0-9_-]{1,100}')
 CAPABILITIES = {'llm', 'tts', 'music', 'sound_effects'}
 GOOGLE_TRANSLATION_ENDPOINT = 'https://translation.googleapis.com/language/translate/v2'
@@ -169,12 +172,16 @@ class ProviderProfile:
         if self.provider not in ('elevenlabs', 'openai-compatible', *TRANSLATION_PROVIDERS):
             raise ProviderError('This provider adapter is not installed.')
         if (not isinstance(self.capabilities, tuple) or not self.capabilities
-                or set(self.capabilities) - (CAPABILITIES | {'translation'}) or len(set(self.capabilities)) != len(self.capabilities)):
+                or set(self.capabilities) - (CAPABILITIES | {'translation', 'stt'}) or len(set(self.capabilities)) != len(self.capabilities)):
             raise ProviderError('Select supported, distinct capabilities.')
         if self.provider == 'openai-compatible' and self.capabilities != ('llm',):
             raise ProviderError('The compatible adapter currently supports text reasoning only.')
-        if self.provider == 'elevenlabs' and set(self.capabilities) - {'tts', 'music', 'sound_effects'}:
-            raise ProviderError('The speech/music adapter only supports speech, music and sound effects.')
+        if self.provider == 'elevenlabs' and set(self.capabilities) - {'tts', 'music', 'sound_effects', 'stt'}:
+            raise ProviderError('The speech/music adapter only supports its typed audio capabilities.')
+        if 'stt' in self.capabilities and (
+                self.provider != 'elevenlabs' or self.capabilities != ('stt',)
+                or self.model not in TRANSCRIPTION_MODELS):
+            raise ProviderError('Transcription needs a separate ElevenLabs profile with an explicitly selected Scribe v2 or v3 model.')
         if self.provider == 'google-translation-v2' and (
                 self.capabilities != ('translation',) or self.model != 'nmt'
                 or self.local or self.endpoint != GOOGLE_TRANSLATION_ENDPOINT):
@@ -455,6 +462,69 @@ class ProviderRequest:
 
     def fingerprint(self, profile):
         return _digest({'profile': profile.fingerprint, 'request': asdict(self)})
+
+
+@dataclass(frozen=True)
+class AudioTranscriptionRequest:
+    """One immutable PCM-WAV payload; old text requests and approval hashes stay exact."""
+    audio: bytes = field(repr=False)
+    language: str = 'auto'
+    audio_sha256: str = field(init=False)
+    _info: object = field(init=False, repr=False, compare=False)
+
+    def __post_init__(self):
+        from .audio.ffmpeg import wav_info_bytes
+        if type(self.audio) is not bytes or not 1 <= len(self.audio) <= MAX_TRANSCRIPTION_AUDIO:
+            raise ProviderError('Select one PCM16 WAV file of at most 32 MiB.')
+        if self.language != 'auto' and (
+                type(self.language) is not str or not re.fullmatch(r'[a-z]{2,3}', self.language)):
+            raise ProviderError('Use auto or an explicit two- or three-letter lowercase language code.')
+        try:
+            info = wav_info_bytes(self.audio)
+        except (ValueError, OSError, OverflowError):
+            raise ProviderError('Select a complete mono or stereo PCM16 WAV file.') from None
+        if info.frames * 10 < info.rate:
+            raise ProviderError('Transcription requires at least 100 milliseconds of audio.')
+        object.__setattr__(self, '_info', info)
+        object.__setattr__(self, 'audio_sha256', sha256(self.audio).hexdigest())
+
+    @property
+    def capability(self):
+        return 'stt'
+
+    @property
+    def source(self):
+        return {'sha256': self.audio_sha256, 'bytes': len(self.audio),
+                'format': 'pcm16-wav', 'sample_rate': self._info.rate,
+                'channels': self._info.channels, 'frames': self._info.frames}
+
+    def fingerprint(self, profile):
+        return _digest({'profile': profile.fingerprint, 'request': {
+            'schema': 'carr-provider-transcription-request/1', 'capability': 'stt',
+            'source': self.source, 'language': self.language, 'timestamps': 'word',
+            'diarize': False, 'tag_audio_events': False, 'webhook': False,
+            'use_multi_channel': False}})
+
+
+def _transcription_wire(profile, request):
+    if (type(request) is not AudioTranscriptionRequest or profile.provider != 'elevenlabs'
+            or profile.capabilities != ('stt',) or profile.model not in TRANSCRIPTION_MODELS):
+        raise ProviderError('Use the exact typed audio request and reviewed transcription profile.')
+    boundary = 'carr-' + request.audio_sha256
+    marker = ('--' + boundary).encode('ascii')
+    if marker in request.audio:
+        raise ProviderError('The selected file cannot be represented by this bounded multipart request.')
+    fields = [('model_id', profile.model), ('timestamps_granularity', 'word'),
+              ('diarize', 'false'), ('tag_audio_events', 'false'), ('file_format', 'other'),
+              ('webhook', 'false'), ('use_multi_channel', 'false')]
+    if request.language != 'auto':
+        fields.append(('language_code', request.language))
+    pieces = [marker + b'\r\nContent-Disposition: form-data; name="' + name.encode('ascii')
+              + b'"\r\n\r\n' + value.encode('ascii') + b'\r\n' for name, value in fields]
+    pieces.extend((marker + b'\r\nContent-Disposition: form-data; name="file"; filename="audio.wav"'
+                   b'\r\nContent-Type: audio/wav\r\n\r\n', request.audio,
+                   b'\r\n' + marker + b'--\r\n'))
+    return '/speech-to-text', b''.join(pieces), boundary
 
 
 @dataclass(frozen=True)
@@ -894,20 +964,33 @@ class BudgetLedger:
 
 class DirectTransport:
     """DNS-checked and address-pinned HTTP. No proxy, redirect or automatic retry."""
-    def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None):
+    def post(self, profile, route, payload, headers, *, cancelled=lambda: False, credential_expires_at=None,
+             speech_boundary=None):
         return self._send('POST', profile, route, payload, headers, cancelled=cancelled,
-                          credential_expires_at=credential_expires_at)
+                          credential_expires_at=credential_expires_at, speech_boundary=speech_boundary)
 
     def get(self, profile, route, headers, *, cancelled=lambda: False, credential_expires_at=None):
         return self._send('GET', profile, route, None, headers, cancelled=cancelled,
                           credential_expires_at=credential_expires_at)
 
-    def _send(self, method, profile, route, payload, headers, *, cancelled, credential_expires_at=None):
+    def _send(self, method, profile, route, payload, headers, *, cancelled, credential_expires_at=None,
+              speech_boundary=None):
         parts = urlsplit(profile.endpoint)
         port = parts.port or (443 if parts.scheme == 'https' else 80)
         google = profile.provider in GOOGLE_TRANSLATION_PROVIDERS
         local_translation = profile.provider == LOCAL_TRANSLATION_PROVIDER
         advanced = profile.provider == 'google-translation-v3'
+        speech = profile.provider == 'elevenlabs' and profile.capabilities == ('stt',)
+        if speech:
+            if (method != 'POST' or route != '/speech-to-text' or type(payload) is not bytes
+                    or not 0 < len(payload) <= MAX_TRANSCRIPTION_AUDIO + 8192
+                    or type(speech_boundary) is not str
+                    or not re.fullmatch(r'carr-[0-9a-f]{64}', speech_boundary)
+                    or not payload.startswith(('--' + speech_boundary + '\r\n').encode('ascii'))
+                    or not payload.endswith(('--' + speech_boundary + '--\r\n').encode('ascii'))):
+                raise ProviderError('Invalid bounded transcription multipart request.')
+        elif speech_boundary is not None:
+            raise ProviderError('Multipart audio is restricted to the explicit transcription adapter.')
         if advanced:
             expected = (':translateText' if method == 'POST' else
                         _advanced_wire(profile, GoogleAdvancedTranslationRequest(operation='languages'))[0])
@@ -925,7 +1008,8 @@ class DirectTransport:
                 raise ProviderError('Invalid local translation route or forbidden credential header.')
         elif method != 'POST' or not re.fullmatch(r'/[a-zA-Z0-9_/-]+', route):
             raise ProviderError('Invalid adapter route.')
-        maximum = MAX_TRANSLATION_RESPONSE if google or local_translation else MAX_RESPONSE
+        maximum = (MAX_TRANSCRIPTION_RESPONSE if speech else
+                   MAX_TRANSLATION_RESPONSE if google or local_translation else MAX_RESPONSE)
         host = parts.hostname
         deadline = monotonic() + 120
         sent = False
@@ -966,14 +1050,15 @@ class DirectTransport:
             active(connection)
             sent = True  # Expiry gates transmission, not an already accepted response body.
             connection.request(method, parts.path.rstrip('/') + route, body=payload,
-                headers={**headers, 'Host': host_header, 'Content-Type': 'application/json',
-                         'Accept': 'application/json' if google or local_translation or route.endswith('/completions') else 'audio/mpeg',
+                headers={**headers, 'Host': host_header,
+                         'Content-Type': ('multipart/form-data; boundary=' + speech_boundary if speech else 'application/json'),
+                         'Accept': 'application/json' if speech or google or local_translation or route.endswith('/completions') else 'audio/mpeg',
                          'Connection': 'close'})
             active(connection)
             response = connection.getresponse()
             if response.status != 200:
                 raise ProviderError(f'Provider returned HTTP {response.status}; no automatic retry was made.')
-            if (advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
+            if (speech or advanced or local_translation) and response.getheader('Content-Type', '').split(';', 1)[0].strip().lower() != 'application/json':
                 raise ProviderError('The selected translation provider returned an unexpected content type.')
             declared = response.getheader('Content-Length')
             if declared and (not declared.isdecimal() or int(declared) > maximum):
@@ -1012,7 +1097,7 @@ class ProviderGateway:
 
     def perform(self, profile, request, *, approval, operation_id, estimated_micros,
                 cancelled=lambda: False):
-        if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest)) or not isinstance(approval, JobApproval):
+        if not isinstance(profile, ProviderProfile) or not isinstance(request, (ProviderRequest, GoogleTranslationRequest, AudioTranscriptionRequest)) or not isinstance(approval, JobApproval):
             raise ProviderError('A typed profile, request and explicit job approval are required.')
         if approval.profile_fingerprint != profile.fingerprint or request.fingerprint(profile) not in approval.request_hashes:
             raise ProviderError('This provider, model or task data is outside the approved job.')
@@ -1023,6 +1108,10 @@ class ProviderGateway:
                 or (profile.provider == LOCAL_TRANSLATION_PROVIDER and type(request) is not LocalTranslationRequest)
                 or (profile.provider not in TRANSLATION_PROVIDERS and isinstance(request, GoogleTranslationRequest))):
             raise ProviderError('Use the typed request for the selected provider adapter.')
+        if ((request.capability == 'stt') != (type(request) is AudioTranscriptionRequest)
+                or (type(request) is AudioTranscriptionRequest and (
+                    profile.provider != 'elevenlabs' or profile.capabilities != ('stt',)))):
+            raise ProviderError('Transcription requires the separately typed audio request.')
         if profile.provider == LOCAL_TRANSLATION_PROVIDER and (
                 approval.mode != 'LOCAL_ONLY' or approval.budget_micros != 0
                 or type(estimated_micros) is not int or estimated_micros != 0):
@@ -1034,7 +1123,10 @@ class ProviderGateway:
             raise ProviderError('LOCAL ONLY blocks every remote provider request.')
         if cancelled():
             raise ProviderError('Provider operation cancelled before transmission.')
-        if type(request) is LocalTranslationRequest:
+        speech_boundary = None
+        if type(request) is AudioTranscriptionRequest:
+            route, raw, speech_boundary = _transcription_wire(profile, request)
+        elif type(request) is LocalTranslationRequest:
             route, body = _local_translation_wire(profile, request)
         elif isinstance(request, GoogleAdvancedTranslationRequest):
             route, body = _advanced_wire(profile, request)
@@ -1057,8 +1149,9 @@ class ProviderGateway:
         else:
             route = '/sound-generation'
             body = {'text': request.text, 'model_id': profile.model, 'duration_seconds': request.duration_seconds}
-        raw = _json(body)
-        if len(raw) > MAX_REQUEST:
+        if speech_boundary is None:
+            raw = _json(body)
+        if len(raw) > (MAX_TRANSCRIPTION_AUDIO + 8192 if speech_boundary else MAX_REQUEST):
             raise ProviderError('Request exceeds its resource budget.')
         headers = {}
         self.ledger.reserve(operation_id, approval, request.fingerprint(profile), estimated_micros)
@@ -1088,6 +1181,8 @@ class ProviderGateway:
             transport_options = {'cancelled': cancelled}
             if expires_at is not None:
                 transport_options['credential_expires_at'] = expires_at
+            if speech_boundary is not None:
+                transport_options['speech_boundary'] = speech_boundary
             submitted = True
             if isinstance(request, GoogleTranslationRequest) and request.operation == 'languages':
                 output = self.transport.get(profile, route, headers, **transport_options)
@@ -1095,7 +1190,10 @@ class ProviderGateway:
                 output = self.transport.post(profile, route, raw, headers, **transport_options)
             if not isinstance(output, bytes) or not 0 < len(output) <= MAX_RESPONSE:
                 raise ProviderError('Invalid or oversized provider result.')
-            if isinstance(request, GoogleTranslationRequest):
+            if type(request) is AudioTranscriptionRequest:
+                from .provider_speech import decode_transcription_response
+                decode_transcription_response(request, output, secret=secret, cancelled=cancelled)
+            elif isinstance(request, GoogleTranslationRequest):
                 decode_translation_response(request, output, secret=secret, profile=profile)
             elif request.capability == 'llm':
                 try:

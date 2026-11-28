@@ -1,0 +1,165 @@
+{
+  "schema": "carr-literal-inverse/1",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "source_tree": "951afde61a371bbe77b30e1823f9b0a189928acb",
+  "status": "EXACT_RECONSTRUCTION_CHECKED",
+  "instructions": "For each file, apply the listed replacements in this order exactly once. Reconstructed bytes must equal the before identity.",
+  "files": [
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "before_git_blob": "c078b10b07f2027c008c9efdab281a26f14daffd",
+      "after_git_blob": "b4dd1f80c24be55e8c5d2184c6890f55c252c816",
+      "replacements": [
+        {
+          "from": "expected={'windows':(22,'2.4.6'),'windows-semantic':(57,'2.3.5')}",
+          "to": "expected={'windows':(19,'2.4.6'),'windows-semantic':(55,'2.3.5')}"
+        },
+        {
+          "from": "import importlib.metadata as m,json,pathlib,re,sys; import tuf.ngclient,securesystemslib.signer,urllib3,cryptography,cffi,pycparser; profile=sys.argv[1];",
+          "to": "import importlib.metadata as m,json,pathlib,re,sys; profile=sys.argv[1];"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "before_git_blob": "7569fa9b75175f992a62ce36b1510a8366707248",
+      "after_git_blob": "0a4cc3d9942ae1e8e5cc92d8639dfb062f18981c",
+      "replacements": [
+        {
+          "from": "{'installed_host':str(p),'version':m.version('universal-research-library'),'trusted_client_imports':'PASS'}",
+          "to": "{'installed_host':str(p),'version':m.version('universal-research-library')}"
+        },
+        {
+          "from": "import carr_library,importlib.metadata as m,json,pathlib; import tuf.ngclient,securesystemslib.signer,urllib3,cryptography,cffi,pycparser; p=pathlib.Path(carr_library.__file__).resolve();",
+          "to": "import carr_library,importlib.metadata as m,json,pathlib; p=pathlib.Path(carr_library.__file__).resolve();"
+        },
+        {
+          "from": "# core installer transaction. Current full 57-wheel/OCR/audio",
+          "to": "# core installer transaction. Current full 55-wheel/OCR/audio"
+        },
+        {
+          "from": "$expectedPinCount = if ($label -eq 'a') { 17 } else { 22 }",
+          "to": "$expectedPinCount = if ($label -eq 'a') { 17 } else { 19 }"
+        },
+        {
+          "from": "current B: 22 pinned core wheels including the reviewed detector, optional Word binding and trusted-client dependencies; current 57-wheel semantic profile",
+          "to": "current B: 19 pinned core wheels including the reviewed detector and optional Word binding; current 55-wheel semantic profile"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-publication.yml",
+      "before_git_blob": "5fc1cd56b36d81b06141a3842e443fb085fc16e6",
+      "after_git_blob": "b91d7af9a5036ad1bd27149fe4d4a98cc10e2678",
+      "replacements": [
+        {
+          "from": "publication-ci-results/runtime-57-pins-after-test-tools.json",
+          "to": "publication-ci-results/runtime-55-pins-after-test-tools.json"
+        },
+        {
+          "from": "publication-ci-results/runtime-57-pins.json",
+          "to": "publication-ci-results/runtime-55-pins.json"
+        },
+        {
+          "from": "assert len(pins) == 57 and actual == pins",
+          "to": "assert len(pins) == 55 and actual == pins"
+        },
+        {
+          "from": "          import importlib.metadata as metadata, json, pathlib, re\n          import tuf.ngclient, securesystemslib.signer, urllib3, cryptography, cffi, pycparser\n",
+          "to": "          import importlib.metadata as metadata, json, pathlib, re\n"
+        },
+        {
+          "from": "Build the source-bound wheel and install the reviewed 57-pin runtime",
+          "to": "Build the source-bound wheel and install the reviewed 55-pin runtime"
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before_git_blob": "d7457145ed0f1c60c1b804724c8c6444d46c85b6",
+      "after_git_blob": "595523289eed0bb3a0d16a01224da4428921c87c",
+      "replacements": [
+        {
+          "from": "          & $installedPython -I -B -m carr_library --self-test | Tee-Object 'ci-results/core-bundle-self-test.json'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          & $installedPython -I -B -c \"import importlib.metadata as m,json; import tuf.ngclient,securesystemslib.signer,urllib3,cryptography,cffi,pycparser; expected={'cryptography':'50.0.2','tuf':'7.0.1','securesystemslib':'1.6.0','urllib3':'2.8.0','cffi':'2.1.1','pycparser':'3.12'}; actual={name:m.version(name) for name in expected}; assert actual==expected; print(json.dumps({'status':'PASS','scope':'installed-full-bundle','inventory':actual},sort_keys=True))\" | Tee-Object 'ci-results/full-bundle-trusted-client-imports.json'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n",
+          "to": "          & $installedPython -I -B -m carr_library --self-test | Tee-Object 'ci-results/core-bundle-self-test.json'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+        },
+        {
+          "from": "test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic-57]",
+          "to": "test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic-55]"
+        },
+        {
+          "from": "test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-22]",
+          "to": "test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-19]"
+        },
+        {
+          "from": "base_components=57; optional_component='spylls==0.1.7+carr.1'; sealed_components=58",
+          "to": "base_components=55; optional_component='spylls==0.1.7+carr.1'; sealed_components=56"
+        },
+        {
+          "from": "assert len(pins) == len(base['components']) == len(actual) == 57",
+          "to": "assert len(pins) == len(base['components']) == len(actual) == 55"
+        },
+        {
+          "from": "# The selected spelling wheel extends the reviewed 57-pin source SBOM.",
+          "to": "# The selected spelling wheel extends the reviewed 55-pin source SBOM."
+        },
+        {
+          "from": "assert len(pins)==57 and actual==pins",
+          "to": "assert len(pins)==55 and actual==pins"
+        },
+        {
+          "from": "import importlib.metadata as m,json,pathlib,re; import tuf.ngclient,securesystemslib.signer,urllib3,cryptography,cffi,pycparser; pins=dict(re.findall",
+          "to": "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/spelling/test_component.py",
+      "before_git_blob": "698c370aed7b6d21108395964e10cb44bfa6fc91",
+      "after_git_blob": "83fb2728e40bf4a0cdf544b3603de0c01f8f4e79",
+      "replacements": [
+        {
+          "from": "@pytest.mark.parametrize('prefix,count', [('windows', 22), ('windows-semantic', 57)])",
+          "to": "@pytest.mark.parametrize('prefix,count', [('windows', 19), ('windows-semantic', 55)])"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+      "before_git_blob": "977b09fbc5cc34fbf34fdb46a0cafa201ae097e0",
+      "after_git_blob": "788c616737468c6bfdaa1cd577b586419278bc01",
+      "replacements": [
+        {
+          "from": "(\"windows\", \"2.4.6\", 22), (\"windows-semantic\", \"2.3.5\", 57)",
+          "to": "(\"windows\", \"2.4.6\", 19), (\"windows-semantic\", \"2.3.5\", 55)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_word_binding_inventory.py",
+      "before_git_blob": "da9e0de8e88d66f88ad962a0cc54bfd1eca4f22c",
+      "after_git_blob": "63e862f35ad277db9856602afc9f7ae0d576ebec",
+      "replacements": [
+        {
+          "from": "@pytest.mark.parametrize(\"prefix,count\", [(\"windows\", 22), (\"windows-semantic\", 57)])",
+          "to": "@pytest.mark.parametrize(\"prefix,count\", [(\"windows\", 19), (\"windows-semantic\", 55)])"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/docs/SPELLING_REVIEW.md",
+      "before_git_blob": "9fce9d361274601e2f29b60f93460d37ba14f144",
+      "after_git_blob": "c599b693318c72f3d4e595edf65a9b526f6f01ab",
+      "replacements": [
+        {
+          "from": "then extends the captured base SBOM from 57 to 58 components (or core 22 to 23)",
+          "to": "then extends the captured base SBOM from 53 to 54 components (or core17 to18)"
+        },
+        {
+          "from": "The current 22-package base lock and 57-package full lock remain unchanged by\nan optional spelling build. Spelling is",
+          "to": "The 17-package base lock and 53-package full lock remain unchanged. Spelling is"
+        }
+      ]
+    }
+  ]
+}

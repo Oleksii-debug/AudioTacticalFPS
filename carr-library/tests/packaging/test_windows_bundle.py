@@ -353,8 +353,8 @@ package-dir = {"" = "src"}
 
 class OfflineInstallerInventoryTests(unittest.TestCase):
     def inventories(self):
-        for prefix, extras in (("windows", ("desktop", "sync")),
-                               ("windows-semantic", ("desktop", "sync", "semantic"))):
+        for prefix, extras in (("windows", ("desktop", "sync", "ocr-language-detection", "word", "trusted-client")),
+                               ("windows-semantic", ("desktop", "sync", "semantic", "ocr-language-detection", "word", "trusted-client"))):
             yield prefix, extras, builder.read_lock(ROOT / "packaging" / (prefix + "-cp311.lock"))
 
     def test_installer_roots_and_locks_include_declared_application_features(self):
@@ -406,6 +406,33 @@ class OfflineInstallerInventoryTests(unittest.TestCase):
                     self.assertEqual({row["content"] for row in components[name]["hashes"]
                                       if row["alg"] == "SHA-256"}, hashes)
                     self.assertTrue(components[name]["licenses"])
+
+
+    def test_trusted_client_reviewed_wheels_and_dependency_edges_reach_each_installer(self):
+        review = json.loads((ROOT / "packaging/trusted-client-dependencies.json").read_text(encoding="utf-8"))
+        dependencies = review["dependencies"]
+        self.assertEqual({row["name"] for row in dependencies},
+                         {"cryptography", "cffi", "tuf", "securesystemslib", "urllib3", "pycparser"})
+        for prefix, _extras, pins in self.inventories():
+            with self.subTest(installer=prefix):
+                bom = json.loads((ROOT / "packaging" / (prefix + "-sbom.cdx.json")).read_text(encoding="utf-8"))
+                components = {builder.canonicalize_name(row["name"]): row for row in bom["components"]}
+                root = bom["metadata"]["component"]["bom-ref"]
+                graph = {row["ref"]: set(row.get("dependsOn", ())) for row in bom["dependencies"]}
+                for row in dependencies:
+                    name = builder.canonicalize_name(row["name"])
+                    version, hashes = pins[name]
+                    self.assertEqual(version, row["version"])
+                    self.assertIn(row["sha256"], hashes)
+                    component = components[name]
+                    self.assertEqual(component["version"], version)
+                    self.assertEqual({item["content"] for item in component["hashes"]
+                                      if item["alg"] == "SHA-256"}, hashes)
+                    self.assertTrue(component["licenses"])
+                    self.assertIn(component["bom-ref"], graph[root])
+                refs = {name: components[name]["bom-ref"] for name in components}
+                self.assertLessEqual({refs["securesystemslib"], refs["urllib3"]}, graph[refs["tuf"]])
+                self.assertIn(refs["cryptography"], graph[refs["securesystemslib"]])
 
 
 if __name__ == "__main__":

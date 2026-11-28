@@ -154,24 +154,34 @@ class _CatalogPublisher:
 
 class LibraryApp:
     """One private data directory, persistent workspaces and fresh scoped services."""
-    def __init__(self, data_dir, *, semantic_ranker=None):
+    def __init__(self, data_dir, *, semantic_ranker=None, require_current_schema=False):
+        """Open a library; stopped-worker recovery may forbid creation/migration."""
+        if type(require_current_schema) is not bool:
+            raise ValueError('Existing-schema admission must be an explicit boolean.')
         self.root = guard_data_directory(data_dir)
         if (self.root / '.restore-incomplete').exists():
             raise ValueError('This restore is incomplete. Restore again to a new directory.')
-        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if require_current_schema:
+            if not self.root.is_dir():
+                raise ValueError('Stopped-worker recovery requires an existing library directory.')
+        else:
+            self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
         if self.root.is_symlink():
             raise ValueError('Choose a local data directory, not a symbolic link.')
         self.root = self.root.resolve()
         self.database = self.root / 'library.sqlite'
         self.assets_dir = self.root / 'originals'
-        self.assets_dir.mkdir(mode=0o700, exist_ok=True)
+        if not require_current_schema:
+            self.assets_dir.mkdir(mode=0o700, exist_ok=True)
         self.assets = RetainedAssets(self.assets_dir)
         self.semantic_ranker = semantic_ranker
         self.semantic_cache = None
         self._selections = {}
+        storage_options = {'require_existing_schema': True} if require_current_schema else {}
         with exclusive_writer(self.root):
             self._check_database_paths()
-            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
+            with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION,
+                                 **storage_options)) as storage:
                 storage.check()
         if semantic_ranker is not None:
             from .semantic import OfflineSemanticRanker
@@ -351,6 +361,12 @@ class LibraryApp:
         from .acquisition.service import service_for
         return service_for(self).lookup(workspace, doi, online_allowed=online_allowed,
             providers=providers, unpaywall_email=unpaywall_email, cancelled=cancelled)
+
+    def lookup_isbn(self, workspace, isbn, *, online_allowed=False, cancelled=lambda: False):
+        """Search deposited Crossref ISBNs, retaining the existing DOI review authority."""
+        from .acquisition.service import service_for
+        return service_for(self).lookup_isbn(workspace, isbn, online_allowed=online_allowed,
+                                           cancelled=cancelled)
 
     def save_doi_reference(self, workspace, preview, *, cancelled=lambda: False):
         from .acquisition.service import service_for
@@ -1357,13 +1373,23 @@ class LibraryApp:
 
 
 
-def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60):
+def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60,
+                          _maintenance_schema=None):
     """Bind the current reader services without creating or migrating a library.
 
     Construction performs only local path and read-only schema checks. Explicit
     mutation methods on the returned application retain their ordinary writer
     guards; this helper does not grant permission to mutate anything.
+
+    The private V5 maintenance binding defers SQL validation until the existing
+    maintenance owner holds its real idle, writer and installation leases. This
+    permits that owner to recover a hot rollback journal without an early live
+    upgrade. Ordinary readers still require the exact current schema.
     """
+    if (_maintenance_schema is not None and
+            (type(_maintenance_schema) is not int or _maintenance_schema != 5
+             or CURRENT_SCHEMA_VERSION != 6)):
+        raise ValueError('Only the explicit V5-to-V6 maintenance binding is supported.')
     from .audio.jobs import checked_directory, regular_file
     from .backup_files import optional_present
     budget = _SearchBudget(timeout, cancelled)
@@ -1383,8 +1409,16 @@ def open_existing_library(data_dir, *, cancelled=lambda: False, timeout=60):
     app.semantic_ranker = app.semantic_cache = None
     app._selections = {}
     app._check_database_paths()
-    with app.read(budget=budget):
-        budget.check()
+    if _maintenance_schema is None:
+        with app.read(budget=budget):
+            budget.check()
+    else:
+        # No SQL is opened here. The transaction rechecks these exact native
+        # identities before its observed-schema Storage recovery and snapshot.
+        assets_identity = assets_dir.stat()
+        app._maintenance_schema_binding = (
+            5, root_identity, (original.st_dev, original.st_ino),
+            (assets_identity.st_dev, assets_identity.st_ino))
     current = regular_file(database)
     if (current.st_nlink != 1 or (current.st_dev, current.st_ino) !=
             (original.st_dev, original.st_ino)

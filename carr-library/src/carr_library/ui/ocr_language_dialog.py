@@ -112,6 +112,7 @@ class OcrOptionsActions:
         pack = getattr(self, 'active_pack', None)
         config = replace(self.initial, languages='+'.join(self.selected_codes),
                          orientation=self.orientation.GetValue(),
+                         automatic_languages=self.automatic.GetValue(),
                          model_policy=('default', POLICY)[index],
                          model_profile=model_profile,
                          model_pack_path=pack[0] if pack else None,
@@ -176,6 +177,7 @@ class OcrOptionsActions:
                 self.selected_codes = list(split_languages(settings['languages']))
                 self.profile.SetSelection(0 if settings['model_policy'] == 'default' else 1)
                 self.orientation.SetValue(settings['orientation'])
+                self.automatic.SetValue(settings.get('automatic_languages', False))
                 self.filter_models()
                 self._show_selected(0)
                 self.chosen.SetFocus()
@@ -303,6 +305,7 @@ class OcrOptionsActions:
 
     def _enable_pack_controls(self, enabled):
         self.profile.Enable() if enabled else self.profile.Disable()
+        self.automatic.Enable() if enabled else self.automatic.Disable()
         if hasattr(self, 'model_source'):
             self.model_source.Enable() if enabled else self.model_source.Disable()
         for control in getattr(self, 'pack_controls', ()):
@@ -575,7 +578,8 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
             selection = wx.Panel(self.pages)
             layout = wx.BoxSizer(wx.VERTICAL)
             introduction = wx.StaticText(selection, label='Choose installed languages or script models for scanned pages. '
-                'Filter, add models, then order them. Automatic language detection is not enabled. '
+                'Filter, add models, then order them. Optional automatic review uses only this model pool; '
+                'language confidence is not OCR accuracy, and OSD only checks orientation. '
                 'Originals stay unchanged and recognized text still requires review.')
             introduction.Wrap(730)
             layout.Add(introduction, 0, wx.EXPAND | wx.ALL, 8)
@@ -629,6 +633,10 @@ def create_ocr_dialog(parent, initial=None, *, preset_root=None):
                     button.Disable()
                 presets.Add(button, 0, wx.RIGHT, 6)
             layout.Add(presets, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+            self.automatic = wx.CheckBox(selection, label='Automatic &language review within selected models')
+            self.automatic.SetName('Automatic language review within selected models')
+            self.automatic.SetValue(self.initial.automatic_languages)
+            layout.Add(self.automatic, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
             self.orientation = wx.CheckBox(selection, label='Check page &orientation with the installed OSD model')
             self.orientation.SetName('Check page orientation with the installed OSD model')
             self.orientation.SetValue(self.initial.orientation)

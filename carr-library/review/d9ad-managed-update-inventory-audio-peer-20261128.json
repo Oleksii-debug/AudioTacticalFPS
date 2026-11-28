@@ -1,0 +1,31 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "reviewer": "audio_render",
+  "observed_head": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "candidate_tree": "9d615596665db44bc7a92b0399a4d67b20543402",
+  "path": ".github/workflows/carr-managed-update.yml",
+  "candidate_blob": "4a3d9493c8d551fdd101d97327a907101d80b3df",
+  "exact_hunks": 3,
+  "whole_file_inverse_exact": true,
+  "scope": {
+    "historical_a": {
+      "head": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+      "core_pins": 17,
+      "lock_sha256": "75aff80e44ecfbcf23be9db25e5f8ca34eba3b59cdb7ab14f26967bc3c4eb3ff"
+    },
+    "current_b": {
+      "head": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+      "core_pins": 18,
+      "lock_sha256": "f09864758a1e494bee0304d6847b163dd0d2bcfb0e842ba36f54f87386b26ec2",
+      "semantic_pins": 54
+    }
+  },
+  "findings": [
+    "The fixed foreach inventory is exactly labels a,b; count selection preserves historical A17 and requires current B18.",
+    "Current B adds the explicitly pinned py3langid0.4.0 to the original17 core entries; full semantic lock has54 exact pins.",
+    "All source selection, wheel/runtime identity, native lifecycle assertions and deadlines remain byte-identical. The other two hunks update descriptive receipt/comment text only.",
+    "This is a source-reviewed workflow correction for the parent's captured pre-lifecycle count failure; no managed lifecycle execution or application fix is claimed."
+  ]
+}

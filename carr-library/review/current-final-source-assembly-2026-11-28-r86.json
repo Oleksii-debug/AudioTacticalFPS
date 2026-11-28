@@ -1,0 +1,148 @@
+{
+  "schema": "carr-current-word-menu-fixtures-assembly/1",
+  "status": "SOURCE_REVIEWED_EXECUTION_PENDING",
+  "parent_commit": "b4bad5dcbf26e186306ee1fc483afd27d58fa9df",
+  "parent_tree": "5ccb54e5ac5dd6ca5111a4ad9f3d5f153e5691ad",
+  "canonical_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "governing_inputs": {
+    "instructions": "080bb9104d3224749e9317c2273d803c0ac37835",
+    "finalization_project": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "audio_agent_project": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+  },
+  "issue1_body": {
+    "sha256": "22f227a37837334801ed1788c4231f1189be9b3dca16e30bc0c9c3590eac5f84",
+    "bytes": 5003,
+    "updated_at": "2026-11-27T16:44:15Z"
+  },
+  "observed_failures": {
+    "source_commit": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+    "complete_receipt_tree": "3e627b6dc2c904675f9f61feccc98fa3226e575c",
+    "jobs": [
+      {
+        "id": 141012137667,
+        "scope": "Windows integrated early source suites",
+        "raw_sha256": "50e6bad2c5e5402b2d8fc3eb50f816e2919550bf1647369f8f2c73a62bb8bd49",
+        "raw_bytes": 787546,
+        "failure": "The existing combined-menu headless fixture lacks GetMenuBar required by the actual Word installer.",
+        "module_result": {
+          "passed": 83,
+          "failed": 1,
+          "skipped": 0
+        }
+      },
+      {
+        "id": 141012137609,
+        "scope": "Windows native academic menu inventory",
+        "raw_sha256": "9d525f29be36c87e70331a445c1c1ea8780100bf1daf740a2d4898bb9ea86b99",
+        "raw_bytes": 55474,
+        "failure": "The explicit expected seven-action inventory lacks the added Word action. The old failure label said four and the trace did not print an observed numeric count.",
+        "passed_before_failure": 4
+      }
+    ],
+    "same_fixture_failure_also_received": [
+      141012137420,
+      141012137679,
+      141012137632
+    ],
+    "qualification": "Both source fixture preimages are byte-identical in the parent b4ba; evidence remains attached to the actual earlier head."
+  },
+  "repairs": [
+    {
+      "tree": "588d448f0e7cf776d5058d260e8bc5271062c23c",
+      "peer_tree": "d477037c1ae0963f12ac0f35f631a3ef88ff71dd",
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "behavior": "Model the current native menu lookup APIs; keep the real Word installer, require exactly one Word command, exercise its actual bound callback against a modeled dialog leaf and preserve the complete shortcut inventory.",
+      "inverse_hunks": 6,
+      "old_assert_and_raises_lines_retained": 151,
+      "test_functions_retained": 53,
+      "existing_actual_case_count": 84
+    },
+    {
+      "tree": "2ae3fbb9f1c07a4420ba4466f12d085bd15d7848",
+      "peer_tree": "2cb3940557b7e468363c6bc947350be0b9040f23",
+      "path": "carr-library/tests/ui/native_academic_comparison_smoke.py",
+      "behavior": "Preserve every existing explicit academic action and require the exact added Word action; correct the stale description from four to eight.",
+      "inverse_hunks": 2,
+      "prior_expected_actions": 7,
+      "current_expected_actions": 8,
+      "literal_check_call_sites": 44,
+      "wait_seconds": 12,
+      "watchdog_seconds": 60
+    }
+  ],
+  "bounded_wait_audit": {
+    "tree": "881d000bdf25e56d64e0255e5d50b73e87b85cbf",
+    "result": "Source-only review of seven added focused fixtures and seven directly called owners found no deterministic missing release. It records deliberate unbounded owner-cleanup seams without attributing historical cancellations or claiming execution."
+  },
+  "preserved": {
+    "all_runtime_sources": true,
+    "all_workflows_and_suite_inventories": true,
+    "all_previous_test_cases_and_parameterizations": true,
+    "all_native_time_bounds": true,
+    "application_python_modules": 376,
+    "declared_python_modules": 391,
+    "changed_existing_paths": 2,
+    "unselected_parent_paths": 1544,
+    "all_parent_paths_retained": true
+  },
+  "execution": {
+    "this_successor": "NOT_RUN",
+    "required": "Fresh source, isolated installed, native Windows, installer and both retained-source matrices; the unique final-assembly record admits both existing matrices.",
+    "historical_results": "All prior PASS/FAIL/cancelled records retain their exact head and do not transfer.",
+    "real_office": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_listening": "NOT_RUN"
+  },
+  "selected": [
+    {
+      "path": "carr-library/review/current-academic-native-menu-inventory-inverse-2026-11-28.json",
+      "before": null,
+      "after": "ee84d5785c8bc6472c93966632bf654af157b719"
+    },
+    {
+      "path": "carr-library/review/current-academic-native-menu-inventory-repair-2026-11-28.json",
+      "before": null,
+      "after": "23131a1f4532a36bb2632491d4c7c48f6a0251ca"
+    },
+    {
+      "path": "carr-library/review/current-desktop-word-menu-fixture-failure-2026-11-28.txt",
+      "before": null,
+      "after": "95d36b006dea47080d60febf4190e3afcf958627"
+    },
+    {
+      "path": "carr-library/review/current-desktop-word-menu-fixture-inverse-2026-11-28.json",
+      "before": null,
+      "after": "b764e2f1570ec5a146a4834745a5b6fa7a2b9549"
+    },
+    {
+      "path": "carr-library/review/current-desktop-word-menu-fixture-repair-2026-11-28.json",
+      "before": null,
+      "after": "55d022d9b2228eb8425bc2e3e00f8fb7d62cdadd"
+    },
+    {
+      "path": "carr-library/review/current-focused-wait-source-audit-2026-11-28.json",
+      "before": null,
+      "after": "e64f5653d71eb7660c157403945af2f37aa1b33e"
+    },
+    {
+      "path": "carr-library/review/current-word-menu-fixture-independent-peer-2026-11-28.json",
+      "before": null,
+      "after": "d148c97b10215e91ec81c28f806e9ab827d8f8ce"
+    },
+    {
+      "path": "carr-library/review/native-academic-word-menu-peer-2026-11-28.json",
+      "before": null,
+      "after": "ac44ad7144d725b1928355f075f7d6b7e0137333"
+    },
+    {
+      "path": "carr-library/tests/ui/native_academic_comparison_smoke.py",
+      "before": "f5859d555829e8186487811a16b26a020a1b79b8",
+      "after": "a3f53569d1616313652fcc5470ae18a6b38b3da4"
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "before": "7207eaaa474c2c59efdaa439765af45f989805a1",
+      "after": "3fd3ecaf41b723d6f48480369f94660fc00c845a"
+    }
+  ]
+}

@@ -34,8 +34,9 @@ class CIEntrypointTests(unittest.TestCase):
             fixture.write_text(source, encoding='utf-8')
             env = dict(os.environ)
             env.update(extra_env or {})
+            env['PYTHONUTF8'] = '1'
             return subprocess.run([sys.executable, str(root / 'scripts' / SCRIPT.name), *suites],
-                                  cwd=root, env=env, capture_output=True, text=True, timeout=60)
+                                  cwd=root, env=env, capture_output=True, text=True, encoding='utf-8', timeout=60)
 
     def test_pass(self):
         result = self.run_fixture('def test_ok(): assert True\n', 'test_sample.py')
@@ -370,7 +371,7 @@ def test_parallel_barrier():
         result = self.run_fixture('def test_ok(): assert True\n',
                                   '--allow-loopback', 'test_sample.py')
         self.assertEqual(result.returncode, 1)
-        self.assertIn('limited to the two explicit local planning/translation HTTP fixtures', result.stdout)
+        self.assertIn('limited to the explicit planning, translation and transcription HTTP fixtures', result.stdout)
 
     def test_inherited_loopback_environment_does_not_change_default_offline_policy(self):
         source = """import socket,pytest
@@ -401,7 +402,8 @@ def test_local_only():
             denied()
 """
         for path in ('tests/loopback/test_local_planning.py',
-                     'tests/loopback/test_translation_local_adapter.py'):
+                     'tests/loopback/test_translation_local_adapter.py',
+                     'tests/loopback/test_provider_transcription_http.py'):
             with self.subTest(path=path):
                 result = self.run_fixture(source, '--allow-loopback', path, fixture_path=path)
                 self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -727,6 +729,69 @@ class InstalledIdentityTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('differs from the tested source', result.stdout + result.stderr)
         self.assertEqual(cases, [])
+
+
+
+class ExplicitFunctionSelectorTests(unittest.TestCase):
+    run_fixture = CIEntrypointTests.run_fixture
+
+    def test_actual_selected_function_keeps_parameters_and_offline_policy_without_native_skip(self):
+        source = """import pytest, socket
+@pytest.mark.parametrize('value', [1, 2])
+def test_portable(value):
+    assert value in (1, 2)
+    with pytest.raises(OSError, match='disabled during offline verification'):
+        socket.getaddrinfo('example.invalid', 443)
+def test_native():
+    pytest.skip('This separately selected native prerequisite is unavailable here.')
+def test_unselected_failure():
+    assert False
+"""
+        result = self.run_fixture(source, 'test_sample.py::test_portable')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('junit_passed=2, failed=0, skipped=0', result.stdout)
+
+    def test_actual_missing_function_never_becomes_an_empty_pass(self):
+        result = self.run_fixture('def test_present(): assert True\n',
+                                  'test_sample.py::test_missing')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('passed=0', result.stdout)
+
+    def test_actual_selected_skip_and_failure_are_still_red(self):
+        for statement in ("import pytest; pytest.skip('selected missing prerequisite')",
+                          "assert False"):
+            with self.subTest(statement=statement):
+                result = self.run_fixture('def test_selected(): ' + statement + '\n',
+                                          'test_sample.py::test_selected')
+                self.assertEqual(result.returncode, 1)
+                self.assertIn('FAIL: test_sample.py::test_selected:', result.stdout)
+
+    def test_invalid_or_outside_selectors_never_start_a_test_process(self):
+        spec = importlib.util.spec_from_file_location('_selector_runner', SCRIPT)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / 'root'
+            root.mkdir()
+            (root / 'test_sample.py').write_text('def test_present(): assert True\n', encoding='utf-8')
+            (root.parent / 'outside.py').write_text('raise AssertionError()\n', encoding='utf-8')
+            with mock.patch.object(runner, 'ROOT', root), mock.patch.object(
+                    runner, '_run_test_process', side_effect=AssertionError('Invalid selector started a child')):
+                for selection in ('test_sample.py::', 'test_sample.py::test_present::other',
+                                  'test_sample.py::test_present[case]', 'test_sample.py::--help',
+                                  'test_sample.py::test_present/../../outside',
+                                  'test_sample.py::test_é', '../outside.py::test_present',
+                                  '.::test_present', 'missing.py::test_present'):
+                    with self.subTest(selection=selection), contextlib.redirect_stdout(io.StringIO()):
+                        self.assertFalse(runner.run_suite(selection))
+
+    def test_function_selection_does_not_expand_explicit_loopback_authority(self):
+        source = 'def test_selected(): assert True\n'
+        result = self.run_fixture(source, '--allow-loopback',
+            'tests/loopback/test_provider_transcription_http.py::test_selected',
+            fixture_path='tests/loopback/test_provider_transcription_http.py')
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('numeric loopback is limited', result.stdout)
 
 
 if __name__ == '__main__':

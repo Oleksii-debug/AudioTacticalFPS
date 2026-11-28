@@ -1,0 +1,51 @@
+{
+  "schema": "carr-automatic-ocr-first-receiving-repair/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "base_tree": "8ea90a685268c00c89615b9fb8a8f07a4a3a055b",
+  "evidence": {
+    "run": 46140970710,
+    "job": 140966593774,
+    "platform": "Linux",
+    "provenance": "Decoded terminal job log excerpt provided and frozen by the receiving peer; no artifact-member or native quality claim.",
+    "trace_blob": "76d8e9ece569987dd47a89375e91b14f0dc0f5c7",
+    "full_decoded_log_blob": "0c4b4b8f0d4e4c8b89b34c258cba067742c1fc3a",
+    "facts": [
+      "Detector suite:26 passed,1failed in1.10seconds; exception correctly rejects9models and spells eight while fixture expected8.",
+      "Raster suite:4passed,2failed in54.73seconds. Whole-page eng+ukr fixture is refused at pinned model presence/size check; MAIN Linux apt command includes only English data.",
+      "TIFF has correct source/hash/config/model/document checks, then empty accepted regional-candidate list. The original trace omits regional status/detail, so its exact cause is not established."
+    ]
+  },
+  "changes": [
+    {
+      "path": "carr-library/tests/extract/test_ocr_language_detection.py",
+      "before_blob": "ba79cf4035020bbbcfa425f6808644b2b16f99ff",
+      "after_blob": "290e261df9c3b4ca17e014d4521eba132274a77c",
+      "sha256": "ff5674a68d6f48c96e5672857d5904ffd33a343a5b6901f477cd52abf2d0d39e",
+      "bytes": 11599
+    },
+    {
+      "path": "carr-library/tests/conversion/test_automatic_ocr.py",
+      "before_blob": "50ac27429073845334a80bfb82be7db6de568794",
+      "after_blob": "3508b6bd6027139858f2ce5590144bc1ec4c483d",
+      "sha256": "b3697afbb462ecc31cfbbf751a8a76d613119d7adb965f702330df516fca8da0",
+      "bytes": 9225
+    }
+  ],
+  "behavior": [
+    "One exact error-text regex correction; the actual invalid nine-model call and ValueError refusal remain unchanged.",
+    "One failure-only bounded status/detail/selection/confidence diagnostic on the identical regional-candidate assertion. No raw source text, model bytes or private asset contents are added to that diagnostic."
+  ],
+  "preserved": {
+    "all_33_cases": true,
+    "payloads": true,
+    "product_limits": true,
+    "fixture_deadlines": true,
+    "all_assertion_conditions": true,
+    "no_application_changes": true
+  },
+  "remaining": [
+    "MAIN actual Ukrainian traineddata prerequisite is parent-owned.",
+    "The TIFF failure is not claimed fixed by adding diagnostic context; next exact-head execution must reveal the reason and satisfy the original assertion."
+  ]
+}

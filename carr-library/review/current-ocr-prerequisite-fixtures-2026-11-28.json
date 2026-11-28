@@ -1,0 +1,113 @@
+{
+  "schema": "carr-current-ocr-prerequisite-fixture-review/1",
+  "date_utc": "2026-11-28",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "base_tree": "8ea90a685268c00c89615b9fb8a8f07a4a3a055b",
+  "component_tree": "4fd1d0595d58cd9da75a480e86c1b1e116fe5b62",
+  "rationale": [
+    "The newly selected existing OCR fidelity and page suites request ImageFont.truetype('DejaVuSans.ttf', 72). Focused Windows prepared no such fixture asset; Linux already installs fonts-dejavu-core.",
+    "The two deliberately fabricated fidelity engine-output fixtures patched global subprocess.run and indexed the fully bound argv at [2]. The current portable runtime inserts --tessdata-dir before image/output arguments. They now model only page_ocr.run_ocr(runtime, argv, *, remaining), using the real OcrRuntime type, while all real PDF rendering, output reading, layout parsing and refusal assertions remain.",
+    "The missing-engine case patched only shutil.which, which current explicit CARR_OCR_DIR discovery bypasses. It now models absence at page_ocr.discover_ocr_runtime. All resource/refusal assertions are unchanged."
+  ],
+  "source_bindings": {
+    "page_ocr": "1e49627cfbe521de1bc57f22986c7efddcb82437",
+    "ocr_process": "2a66ff43f7a307eee9b2854bc4490697df373270",
+    "ocr_runtime": "511e571ea2cecdba3882769be6364f2055f14f42",
+    "ci_check": "a384145f94331dc4571c3c7c59c625618f91e62c"
+  },
+  "source_precision": "Current ocr_process._execute still calls subprocess.run; Python owns its internal Popen. This correction does not claim that run_ocr directly uses a different process implementation.",
+  "changes": [
+    {
+      "path": ".github/scripts/carr_prepare_test_font.py",
+      "before_blob": null,
+      "after_blob": "a134a391fde47153d69dfed52da8df61965818de",
+      "sha256": "75ba69cd05cf565f144ea5926d305447263d0143453c3e296ec6cbb024df132a",
+      "bytes": 2525,
+      "exact_reuse": true
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "before_blob": "0c33976ebb46f26e3fc5be742342ba127eda02e4",
+      "after_blob": "77a663c5d71f13deff8856fc17b875ebc40f3e33",
+      "sha256": "804e4ff661557c3a6ffb32384038e5a8ce09731e5ce2635c86ed4bb383d6f2ff",
+      "bytes": 14328,
+      "exact_reuse": false
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_evidence_fidelity.py",
+      "before_blob": "376d482d8fe69c5cb1175703c493fe24eb4f6c71",
+      "after_blob": "18005ac8a79f55da7c3d6d8954aed400ab757504",
+      "sha256": "f4a90f29aedb7dfeffe6c7288bbe91bc79b03ce5cfd2e2c5060e6e1ccaf61a91",
+      "bytes": 6008,
+      "exact_reuse": false
+    },
+    {
+      "path": "carr-library/tests/extract/test_page_ocr.py",
+      "before_blob": "65a3e2a7772b4fada5cc62d89c8703367dc0c0b4",
+      "after_blob": "bc621372bafb1fe6aaeb642c7e738f9bfcaa0cae",
+      "sha256": "205b7838bd23810e2b6001e7f2160f904cfe61accd02c55bb5ca84e8cd953a2f",
+      "bytes": 3592,
+      "exact_reuse": false
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "carr-library/tests/extract/test_ocr_evidence_fidelity.py",
+      "test_functions": 6,
+      "assertion_lines": 20,
+      "all_assertion_lines_byte_identical": true,
+      "all_test_signatures_byte_identical": true,
+      "planned_cases": 15
+    },
+    {
+      "path": "carr-library/tests/extract/test_page_ocr.py",
+      "test_functions": 5,
+      "assertion_lines": 16,
+      "all_assertion_lines_byte_identical": true,
+      "all_test_signatures_byte_identical": true,
+      "planned_cases": 5
+    }
+  ],
+  "preserved": {
+    "application_blobs": "all unchanged",
+    "source_and_installed_suite_inventory": 33,
+    "job_timeout_minutes": 70,
+    "existing_source_step_timeout_minutes": 20,
+    "existing_installed_step_timeout_minutes": 20,
+    "native_scope_and_counts": "unchanged",
+    "test_assertions": "all unchanged",
+    "fixture_payloads": "all unchanged",
+    "real_tesseract_cases": "all unchanged",
+    "new_fixture_cases": 0
+  },
+  "font_reuse": {
+    "blob": "a134a391fde47153d69dfed52da8df61965818de",
+    "archive_sha256": "5c6e497a2f36552cb5ffb112c413a6af39c0f3c47653662b90b4fa6499822fd7",
+    "archive_max_bytes": 1048576,
+    "zip_max_entries": 64,
+    "zip_max_expanded_bytes": 4194304,
+    "selected_member": "exactly one basename DejaVuSans.ttf",
+    "output": "create-only current project working directory; same directory used by source and isolated-installed test children",
+    "proof": "Pillow resolves that exact created file; font hash, selected archive member and byte count enter retained JSON",
+    "new_windows_step_timeout_minutes": 2
+  },
+  "adjacent_audit": {
+    "outcome": "No additional same-mechanism edit identified among selected OCR suites.",
+    "details": [
+      "test_ocr_runtime isolates CARR_OCR_DIR and interpreter prefixes explicitly.",
+      "test_ocr_languages and test_ocr_selection already model public discovery/capture seams.",
+      "test_page_ocr timeout deliberately raises through subprocess.run; no fragile operand indexing and no missing-runtime assertion, so left unchanged.",
+      "All actual OCR, model tamper, managed import and new automatic-mode cases remain untouched."
+    ]
+  },
+  "evidence_limits": {
+    "run": 46140970760,
+    "state_at_review": "all three focused jobs queued at 11:53:33 UTC; no job logs fetched",
+    "claim": "These are source-established prerequisite/fixture mismatches, not an assertion that a terminal d9ad result has occurred.",
+    "runtime": "NOT_RUN",
+    "quality": "NOT_ASSESSED",
+    "nvda": "NOT_RUN",
+    "refs": "No refs changed."
+  }
+}

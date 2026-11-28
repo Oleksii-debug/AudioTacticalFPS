@@ -17,7 +17,7 @@ from . import ffmpeg as audio
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
                    publish_noreplace, read_json, regular_file, sha256_file)
-from .models import (Clip, Effect, Line, MusicCue, Pause, ProductionPlan, Role, Scene,
+from .models import (Clip, Effect, Line, MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
                      Sound, canonical, digest, text)
 
 
@@ -69,6 +69,25 @@ automatic gain normalization; a 0.95 safety limiter controls excess peaks.
 Tempo and pitch remain role-only so measured subtitle/chapter frames stay fixed.
 Master effect tails stop at the final programme boundary. Chapter WAVs are exact
 frame slices of the processed master; stems are labelled pre-master.
+Explicit music directions, scene processing and channel routing use an opt-in
+version-four plan. Existing scripts without these controls retain versions 1-3.
+[role Alice route=left stem_channels=1 pan=center]
+Route stereo keeps normal pan. Left/right average the processed channels into
+only that channel; centered pan is required. Independent role stems may be
+mono (1) or stereo (2). Routing follows role effects without adding a limiter.
+[scene mix=0.5]
+[scene-effect equalizer frequency=500 gain_db=-2 q=1]
+Place scene settings before its first event. The selected chain processes the
+completed scene mix using the same fixed-frame mastering controls and 0.95
+safety ceiling. Tails stop at that scene boundary; stems remain pre-scene.
+[music genre=classical instrumentation=strings key=D mode=minor meter=3/4 intensity=0.4 fade_in=1 fade_out=2]
+Music genres: ambient, cinematic, classical, electronic. Instruments: piano,
+strings, organ, brass, woodwind, mallet, synth. Keys: C, C#, D, Eb, E, F, F#, G,
+Ab, A, Bb, B; mode major/minor; meter 3/4, 4/4 or 6/8. Intensity is 0-1.
+PCM fade-in/out are 0-60 seconds and together cannot exceed the actual cue.
+The existing engine remains explicit. Procedural audio is a tone preview;
+General MIDI programs describe instrumentation in the exported note score.
+A new scene/route/music choice alone does not enable master processing.
 Output formats: wav, flac, mp3, opus, m4a, m4b, aiff, ogg, aac, wma.
 Optional MusicGen: [music engine=musicgen model_manifest=musicgen/manifest.json]
 Optional SoundFont: [music engine=fluidsynth model_manifest=fluidsynth/manifest.json]
@@ -117,6 +136,7 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
     settings = {}
     used_roles = set()
     master_effects, master_configured = [], False
+    scene_effects, scene_mix, scene_configured = [], 1.0, False
 
     def event_id():
         nonlocal serial
@@ -124,13 +144,16 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
         return f'event-{serial:08d}'
 
     def finish(end):
-        nonlocal events, clips, minimum_duration
+        nonlocal events, clips, minimum_duration, scene_effects, scene_mix, scene_configured
+        if not (events or clips or minimum_duration) and (scene_effects or scene_configured):
+            raise ValueError('Scene processing needs actual events, retained clips or a declared duration.')
         if events or clips or minimum_duration:
             scenes.append(Scene(f'scene-{len(scenes)+1:06d}', scene_title, tuple(events), music,
-                                tuple(clips), minimum_duration))
+                                tuple(clips), minimum_duration, tuple(scene_effects), scene_mix))
             if _ranges is not None:
                 _ranges.append((scene_start, end))
             events, clips, minimum_duration = [], [], 0.0
+            scene_effects, scene_mix, scene_configured = [], 1.0, False
 
     script_lines = script.splitlines()
     for lineno, original in enumerate(script_lines, 1):
@@ -157,7 +180,11 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                     name = parts[1]
                     if name in used_roles:
                         raise ValueError('Define role settings before that role speaks. Use a different role name for a later voice change.')
-                    p = _options(parts[2:], ('voice', 'language', 'pan', 'rate', 'pitch', 'volume'))
+                    p = _options(parts[2:], ('voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'route', 'stem_channels'))
+                    if {'route', 'stem_channels'}.intersection(p):
+                        version = 4
+                    if 'stem_channels' in p:
+                        p['stem_channels'] = int(p['stem_channels'])
                     for key in ('rate', 'pitch'):
                         if key in p:
                             p[key] = int(p[key])
@@ -173,7 +200,17 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                     if parts[1:] == ['off']:
                         music = None
                     else:
-                        p = _options(parts[1:], ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest'))
+                        direction_fields = ('genre', 'instrumentation', 'key', 'mode', 'meter',
+                                            'intensity', 'fade_in', 'fade_out')
+                        p = _options(parts[1:], ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest',
+                                                *direction_fields))
+                        if set(direction_fields).intersection(p):
+                            direction = {key: p.pop(key) for key in direction_fields if key in p}
+                            for key in ('intensity', 'fade_in', 'fade_out'):
+                                if key in direction:
+                                    direction[key] = float(direction[key])
+                            p['direction'] = MusicDirection(**direction)
+                            version = 4
                         for key in ('tempo', 'seed'):
                             if key in p:
                                 p[key] = int(p[key])
@@ -205,6 +242,23 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                     from .models import number, MAX_CLIP_SECONDS
                     number(minimum_duration, 0.000001, MAX_CLIP_SECONDS, 'Chapter minimum duration')
                     version = max(version, 2)
+                elif kind in ('scene', 'scene-effect'):
+                    if events or clips or minimum_duration:
+                        raise ValueError('Define scene processing before its first timeline event.')
+                    if kind == 'scene':
+                        if scene_configured:
+                            raise ValueError('Set scene dry/wet mix once.')
+                        parameters = _options(parts[1:], ('mix',))
+                        scene_mix = float(parameters.get('mix', 1))
+                        scene_configured = True
+                    elif len(parts) >= 2:
+                        from .models import master_chain
+                        candidate = _effect_options(parts[1], parts[2:])
+                        master_chain((*scene_effects, candidate))
+                        scene_effects.append(candidate)
+                    else:
+                        raise ValueError('Choose a typed scene effect.')
+                    version = 4
                 elif kind in ('master', 'master-effect'):
                     if scenes or events or clips or minimum_duration:
                         raise ValueError('Define master processing before the first timeline event.')
@@ -221,7 +275,7 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                         master_effects.append(candidate)
                     else:
                         raise ValueError('Choose a master effect.')
-                    version = 3
+                    version = max(version, 3)
                 elif kind == 'effect' and len(parts) >= 3:
                     from .models import EFFECT_PARAMETERS
                     role_name, effect_name = parts[1:3]
@@ -258,8 +312,10 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
         except (ValueError, TypeError, KeyError) as exc:
             raise ValueError(f'Script line {lineno}: {exc}') from exc
     finish(len(script_lines))
-    if version == 3:
+    if version >= 3:
         settings['master_effects'] = tuple(master_effects)
+    if version == 4:
+        settings['master_enabled'] = bool(master_effects or master_configured)
     return ProductionPlan(title, script, tuple(roles.values()), tuple(scenes), schema_version=version, **settings)
 
 
@@ -568,7 +624,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
-    if plan.schema_version >= 3:
+    if (plan.schema_version == 3 or plan.master_enabled):
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
     run_key = digest(run_settings)
@@ -688,6 +744,15 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                     sample_rate=plan.sample_rate, pan=r.pan, effects=r.effects, cancelled=cancelled),
                                 estimate=round(raw_info['frames'] / raw_info['sample_rate'] * plan.sample_rate * 4) + 80,
                                 dependencies=((raw, raw_info),))
+                            if role.route != 'stereo':
+                                routed_source, routed_info = processed
+                                processed = cached({'kind': 'explicit_role_route',
+                                    'input_sha256': routed_info['sha256'], 'route': role.route,
+                                    'matrix_revision': 1, 'processor': processor},
+                                    lambda path, source=routed_source, route=role.route: audio.route_channels(
+                                        source, path, ffmpeg=ffmpeg, route=route, cancelled=cancelled),
+                                    estimate=routed_info['frames'] * 4 + 80,
+                                    dependencies=((routed_source, routed_info),))
                             spoken_parts.append(processed)
                         if len(spoken_parts) == 1:
                             chunk, info = spoken_parts[0]
@@ -781,7 +846,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 if scene.music is not None:
                     from .music import generate_music
                     cue = scene.music
-                    settings = {'kind': 'music', 'cue': asdict(cue), 'rate': plan.sample_rate,
+                    settings = {'kind': 'music', 'cue': cue.to_dict(), 'rate': plan.sample_rate,
                         'frames': scene_frames, 'processor': processor, 'composer': composer_identity,
                         'model': music_identities.get(cue.model_manifest)}
                     music_key = digest({'pipeline_version': PIPELINE_VERSION, **settings})
@@ -801,6 +866,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                     and current.frames == scene_frames and current.rate == plan.sample_rate
                                     and record.get('engine') == cue.engine and record.get('mood') == cue.mood
                                     and record.get('tempo') == cue.tempo and record.get('seed') == cue.seed
+                                    and (cue.direction is None or record.get('direction') == asdict(cue.direction))
                                     and all(generated.with_suffix(suffix).is_file() for suffix in companions))
                             except (ValueError, OSError, KeyError, TypeError):
                                 valid = False
@@ -819,13 +885,14 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 mood=cue.mood, tempo=cue.tempo, seed=cue.seed, engine=cue.engine,
                                 gain=0.35, sample_rate=plan.sample_rate, cancelled=cancelled,
                                 manifest=selected_model, on_status=on_status,
-                                max_output_bytes=max(1, plan.disk_budget_bytes - cache.used))
+                                max_output_bytes=max(1, plan.disk_budget_bytes - cache.used),
+                                **({'direction': cue.direction} if cue.direction is not None else {}))
                         publish_new(generated, path, cancelled=cancelled)
                         for suffix in companions:
                             publish_new(generated.with_suffix(suffix), path.with_suffix(suffix), cancelled=cancelled)
 
                     music_file, music_info = cached(settings, create_music,
-                        provenance={'kind': 'generated_music', 'method': cue.engine, 'cue': asdict(cue),
+                        provenance={'kind': 'generated_music', 'method': cue.engine, 'cue': cue.to_dict(),
                                     'model': music_identities.get(cue.model_manifest)},
                         estimate=scene_frames * 6 + 80, companions=companions)
                     music_companions.append((scene_index + 1, music_info))
@@ -853,6 +920,17 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                         lambda path: audio.mix_scene(core, music_file, path, ffmpeg=ffmpeg,
                             music_gain=scene.music.gain if scene.music else 0, cancelled=cancelled), estimate=scene_frames * 4 + 80,
                         dependencies=((core, core_info),) + (((music_file, music_info),) if music_file else ()))
+                if scene.effects or scene.mix != 1:
+                    from .mastering import MASTER_REVISION, process_master
+                    dry_scene, dry_info = mixed, mixed_info
+                    mixed, mixed_info = cached({'kind': 'scene_processing',
+                        'input_sha256': dry_info['sha256'], 'effects': [asdict(e) for e in scene.effects],
+                        'mix': scene.mix, 'processor': processor, 'master_revision': MASTER_REVISION},
+                        lambda path, source=dry_scene, effects=scene.effects, mix=scene.mix: process_master(
+                            source, path, ffmpeg=ffmpeg, effects=effects, mix=mix, cancelled=cancelled),
+                        estimate=dry_info['frames'] * 4 + 80, dependencies=((dry_scene, dry_info),))
+                    if (mixed_info['frames'], mixed_info['sample_rate']) != (dry_info['frames'], plan.sample_rate):
+                        raise RuntimeError('Scene processing changed its accepted timeline.')
                 scene_audio.append((mixed, mixed_info))
                 stems = {}
                 if plan.export_stems:
@@ -903,13 +981,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 position += mixed_info['frames']
                 checkpoint(f'Chapter {scene_index+1} is complete and saved.')
 
-            cache.reserve(position * 4 * (2 + (4 if plan.schema_version >= 3 else 0) + (plan.output_format != 'wav')
+            cache.reserve(position * 4 * (2 + (4 if (plan.schema_version == 3 or plan.master_enabled) else 0) + (plan.output_format != 'wav')
                 + (len(role_names) + 2 + (4 if any(s.clips for s in plan.scenes) else 0) if plan.export_stems else 0)) + 1024 ** 2)
             scene_identities = verify_dependencies(scene_audio)
             staged_output = checked_directory(temp / 'finished', create=True)
             master = staged_output / 'master.wav'
             master_report = None
-            if plan.schema_version >= 3:
+            if (plan.schema_version == 3 or plan.master_enabled):
                 from .mastering import MASTER_REVISION, process_master, split_master
                 assembled, assembled_info = cached({'kind': 'master_assembly',
                     'parts': [info['sha256'] for _, info in scene_audio], 'rate': plan.sample_rate},
@@ -943,13 +1021,32 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             if plan.export_stems:
                 all_stems = list(dict.fromkeys(name for stems in scene_stems for name in stems))
                 for index, name in enumerate(all_stems, 1):
-                    parts = []
+                    parts, part_records = [], []
                     for stems, (_, scene_info) in zip(scene_stems, scene_audio):
-                        parts.append(stems[name][0] if name in stems else quiet(scene_info['frames'])[0])
+                        entry = stems[name] if name in stems else quiet(scene_info['frames'])
+                        parts.append(entry[0])
+                        part_records.append(entry)
                     filename = f'stem-{index:03d}.wav'
-                    audio.concatenate(parts, staged_output / filename, cancelled=cancelled)
+                    if name in roles and roles[name].stem_channels == 1:
+                        source_stem, source_info = cached({'kind': 'mono_stem_assembly',
+                            'parts': [info['sha256'] for _, info in part_records],
+                            'rate': plan.sample_rate},
+                            lambda path, selected=tuple(parts): audio.concatenate(selected, path, cancelled=cancelled),
+                            estimate=position * 4 + 80,
+                            dependencies=tuple(part_records))
+                        route = {'stereo': 'mono', 'left': 'mono-left', 'right': 'mono-right'}[roles[name].route]
+                        mono_stem, _ = cached({'kind': 'mono_role_stem', 'input_sha256': source_info['sha256'],
+                            'route': route, 'matrix_revision': 1, 'processor': processor},
+                            lambda path, source=source_stem, route=route: audio.route_channels(
+                                source, path, ffmpeg=ffmpeg, route=route, cancelled=cancelled),
+                            estimate=position * 2 + 80, dependencies=((source_stem, source_info),))
+                        publish_new(mono_stem, staged_output / filename, cancelled=cancelled)
+                    else:
+                        audio.concatenate(parts, staged_output / filename, cancelled=cancelled)
                     stem_names.append(filename)
                     stem_labels[filename] = name + (' (pre-master)' if master_report is not None else '')
+                    if any(scene.effects or scene.mix != 1 for scene in plan.scenes):
+                        stem_labels[filename] += ' (pre-scene processing)'
             if master_report is not None:
                 split_master(master, tuple((item['start_frame'], item['end_frame']) for item in chapters),
                              staged_output, cancelled=cancelled)
@@ -993,6 +1090,12 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                           'Line timing is measured; word alignment is unavailable.',
                           'Music uses only the explicitly selected local engine; quality and continuity require listening assessment.',
                           'Output measurements do not replace listening or Windows/NVDA acceptance.']}
+            if plan.schema_version == 4:
+                result['role_routing'] = [{ 'role': role.name, 'route': role.route,
+                    'stem_channels': role.stem_channels} for role in plan.roles]
+                result['scene_processing'] = [{'scene_id': scene.id,
+                    'effects': json.loads(canonical([asdict(effect) for effect in scene.effects])),
+                    'mix': scene.mix, 'tail_policy': 'trim at the accepted scene end'} for scene in plan.scenes]
             if master_report is not None:
                 result['master_processing'] = master_report
             atomic_json(staged_output / 'complete.json', result)

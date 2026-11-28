@@ -1,0 +1,45 @@
+{
+  "schema": "carr-observed-fixture-repair/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "source_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "path": "carr-library/tests/reader/test_live_speech.py",
+  "before_blob": "5c45b43f7af038989ce25407721deb3a9592539d",
+  "after_blob": "b51f4405fe7d20ce40e29606d79ce8ccb8f5c7ff",
+  "before_sha256": "c6de1a1029fe8f9ac43647514e70d655d2655390059bda1e8f60fafae55620a1",
+  "after_sha256": "0e8754962bae3dc24f251f0dcdc43d3452777ba5a4fab04a7d38ffdbc88a5551",
+  "failure": {
+    "run_id": 46140970710,
+    "job_id": 140966593494,
+    "node": "tests/reader/test_live_speech.py::test_long_blank_separator_remains_cancellable_before_synthesis",
+    "trace_blob": "59ee168af298e173299e397eb314c6b83c1daa1f",
+    "trace_bytes": 4506,
+    "trace_sha256": "6aff905d0ad3df810dfb79a1d6775cd7cf9142ef350ae23d6f0243ca314ff44a",
+    "full_log_blob": "e5a56c4f73dedc8b0a6d3051e9742831d8b5437b",
+    "module_passed": 80,
+    "module_failed": 1,
+    "module_skipped": 0,
+    "observed": "Actual canonical check_cancelled raises RenderCancelled(RuntimeError), while the newly added direct-helper test expected InterruptedError."
+  },
+  "contract": {
+    "production_blob": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+    "production_unchanged": true,
+    "fix": "Import and require canonical RenderCancelled only in the new direct reading_pause cancellation test.",
+    "cases_preserved": 81,
+    "assert_lines_preserved": 104,
+    "separator_newlines": 20000,
+    "cancellation_callback_number": 4,
+    "original_deadlines_unchanged": true,
+    "other_exception_expectations_unchanged": true,
+    "inverse_hunks": 2,
+    "whole_file_inverse_exact": true
+  },
+  "review": {
+    "audio_render": "Actual trace and unchanged cancellation API read; exact two-hunk inverse and all104 assert lines retained.",
+    "voice_reading": "Independent full before/after readback CLEAR; exact reverse recovers5c45b43f, all input/callback bounds retained."
+  },
+  "limitations": [
+    "No new execution result is claimed; receiving gates must rerun the corrected exact source.",
+    "The current d9ad audio and focused desktop jobs remain separately received; their outcomes are not inferred from this repair."
+  ]
+}

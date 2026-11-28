@@ -1,0 +1,122 @@
+[
+  {
+    "path": "carr-library/src/carr_library/ui/audio_effects.py",
+    "preimage": "564b5ef66f737608b061e796f75ee660ae7fff02",
+    "bytes": 27292,
+    "sha256": "91603927d3f62d43e770275e36c1ca4164f0ddccd4e2420f8d9670463fd3879b",
+    "hunks": [
+      {
+        "oldLine": 129,
+        "newLine": 129,
+        "old": "",
+        "new": "def _native_window_current(window, identity):\n    if window is None:\n        return identity is None\n    try:\n        return window.GetId() == identity and not window.IsBeingDeleted()\n    except (RuntimeError, ReferenceError):\n        return False\n\n",
+        "oldCount": 0,
+        "newCount": 9
+      },
+      {
+        "oldLine": 155,
+        "newLine": 164,
+        "old": "    try:\n        if dialog.ShowModal() != wx.ID_OK:",
+        "new": "    dialog_identity = dialog.GetId()\n    parent_identity = parent.GetId() if parent is not None else None\n    def current_owner():\n        return (_native_window_current(dialog, dialog_identity)\n                and _native_window_current(parent, parent_identity))\n    try:\n        if dialog.ShowModal() != wx.ID_OK or not current_owner():",
+        "oldCount": 2,
+        "newCount": 7
+      },
+      {
+        "oldLine": 160,
+        "newLine": 174,
+        "old": "    finally:\n        dialog.Destroy()",
+        "new": "    except (RuntimeError, ReferenceError):\n        if not current_owner():\n            return None\n        raise\n    finally:\n        if _native_window_current(dialog, dialog_identity):\n            dialog.Destroy()",
+        "oldCount": 2,
+        "newCount": 7
+      },
+      {
+        "oldLine": 214,
+        "newLine": 233,
+        "old": "    try:\n        if dialog.ShowModal() != wx.ID_OK:",
+        "new": "    dialog_identity = dialog.GetId()\n    parent_identity = parent.GetId() if parent is not None else None\n    def current_owner():\n        return (_native_window_current(dialog, dialog_identity)\n                and _native_window_current(parent, parent_identity))\n    try:\n        if dialog.ShowModal() != wx.ID_OK or not current_owner():",
+        "oldCount": 2,
+        "newCount": 7
+      },
+      {
+        "oldLine": 227,
+        "newLine": 251,
+        "old": "    finally:\n        dialog.Destroy()",
+        "new": "    except (RuntimeError, ReferenceError):\n        if not current_owner():\n            return None\n        raise\n    finally:\n        if _native_window_current(dialog, dialog_identity):\n            dialog.Destroy()",
+        "oldCount": 2,
+        "newCount": 7
+      },
+      {
+        "oldLine": 328,
+        "newLine": 357,
+        "old": "                if result is not None:\n                    editor.set_route(role, result.route, result.stem_channels, result.pan)",
+        "new": "                if result is None:\n                    return\n                editor.set_route(role, result.route, result.stem_channels, result.pan)",
+        "oldCount": 2,
+        "newCount": 3
+      },
+      {
+        "oldLine": 333,
+        "newLine": 363,
+        "old": "                if result is not None:\n                    editor.set_scene_mix(scene.id, result[0])\n                    editor.set_music(scene.id, result[1])",
+        "new": "                if result is None:\n                    return\n                editor.set_scene_mix(scene.id, result[0])\n                editor.set_music(scene.id, result[1])",
+        "oldCount": 3,
+        "newCount": 4
+      },
+      {
+        "oldLine": 467,
+        "newLine": 498,
+        "old": "",
+        "new": "    dialog_identity = dialog.GetId()\n    parent_identity = parent.GetId() if parent is not None else None\n    def current_owner():\n        return (_native_window_current(dialog, dialog_identity)\n                and _native_window_current(parent, parent_identity))",
+        "oldCount": 0,
+        "newCount": 5
+      },
+      {
+        "oldLine": 471,
+        "newLine": 507,
+        "old": "        return accepted if dialog.ShowModal() == wx.ID_OK else None\n    finally:\n        dialog.Destroy()",
+        "new": "        return accepted if dialog.ShowModal() == wx.ID_OK and current_owner() else None\n    except (RuntimeError, ReferenceError):\n        if not current_owner():\n            return None\n        raise\n    finally:\n        if _native_window_current(dialog, dialog_identity):\n            dialog.Destroy()",
+        "oldCount": 3,
+        "newCount": 8
+      }
+    ]
+  },
+  {
+    "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+    "preimage": "8c147a0b3ae62088de79094e61b7fbf0db768a31",
+    "bytes": 16888,
+    "sha256": "aaf17f531cdcd065485aaa25adaf55878a54cb5a7d04c354d2802a6f7e9b030f",
+    "hunks": [
+      {
+        "oldLine": 260,
+        "newLine": 260,
+        "old": "",
+        "new": "@pytest.mark.parametrize('kind', ['routing', 'music'])\n@pytest.mark.parametrize('outcome', ['accept', 'child-destroy', 'parent-destroy',\n                                     'deleted-peer-error', 'live-error'])\ndef test_new_native_modal_uses_only_live_captured_owner_and_preserves_unrelated_errors(\n        monkeypatch, kind, outcome):\n    \"\"\"Deleted-peer model; the Windows probe separately performs actual Destroy.\"\"\"\n    import sys\n    from carr_library.audio.models import Role, Scene, Pause\n\n    windows, invalid_reads = [], []\n    failure = RuntimeError('specific native modal failure')\n\n    class Window:\n        serial = 0\n        def __init__(self, parent=None, *, value='', choices=(), **options):\n            Window.serial += 1\n            self.identity, self.parent = Window.serial, parent\n            self.children, self.deleted, self.destroy_calls = [], False, 0\n            self.value, self.choices, self.selection = value, list(choices), 0\n            if parent is not None:\n                parent.children.append(self)\n        def GetId(self):\n            if self.deleted:\n                raise RuntimeError('wrapped native peer has been deleted')\n            return self.identity\n        def IsBeingDeleted(self):\n            return self.deleted\n        def _close(self):\n            self.deleted = True\n            for child in self.children:\n                child._close()\n        def Destroy(self):\n            if self.deleted:\n                raise AssertionError('Destroyed native peer was destroyed a second time')\n            self.destroy_calls += 1\n            self._close()\n        def _read(self):\n            if self.deleted:\n                invalid_reads.append(self.identity)\n                raise AssertionError('Deleted native control was read')\n        def SetName(self, value):\n            self.name = value\n        def SetSelection(self, value):\n            self.selection = value\n        def GetSelection(self):\n            self._read()\n            return self.selection\n        def GetStringSelection(self):\n            self._read()\n            return self.choices[self.selection]\n        def GetValue(self):\n            self._read()\n            return self.value\n        def Enable(self, value):\n            self.enabled = value\n        def Bind(self, *args):\n            pass\n        def SetSizerAndFit(self, layout):\n            pass\n        def CreateSeparatedButtonSizer(self, flags):\n            return object()\n\n    class Dialog(Window):\n        def __init__(self, *args, **kwargs):\n            super().__init__(*args, **kwargs)\n            windows.append(self)\n        def ShowModal(self):\n            if outcome == 'parent-destroy':\n                self.parent.Destroy()\n            elif outcome in ('child-destroy', 'deleted-peer-error'):\n                self.Destroy()\n            if outcome in ('deleted-peer-error', 'live-error'):\n                raise failure\n            return 1\n\n    class Choice(Window):\n        pass\n\n    class Sizer:\n        def __init__(self, *args, **kwargs):\n            pass\n        def Add(self, *args, **kwargs):\n            pass\n        def AddGrowableCol(self, *args):\n            pass\n\n    fake = SimpleNamespace(Dialog=Dialog, Choice=Choice, TextCtrl=Window, StaticText=Window,\n        BoxSizer=Sizer, FlexGridSizer=Sizer, DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2,\n        VERTICAL=1, EXPAND=2, ALL=4, ALIGN_CENTER_VERTICAL=8, OK=16, CANCEL=32,\n        ID_OK=1, EVT_CHOICE=object())\n    monkeypatch.setitem(sys.modules, 'wx', fake)\n    parent = Window()\n    def invoke():\n        if kind == 'routing':\n            return audio_effects.edit_role_routing(parent, Role('Narrator'), ('stereo', 2, 0))\n        return audio_effects.edit_scene_music(parent, Scene('scene-1', 'Exact scene', (Pause('pause-1', .1),)), 1, None)\n    if outcome == 'live-error':\n        with pytest.raises(RuntimeError) as raised:\n            invoke()\n        assert raised.value is failure\n    else:\n        result = invoke()\n        if outcome == 'accept':\n            if kind == 'routing':\n                assert result == Role('Narrator')\n            else:\n                assert result == (1, None)\n        else:\n            assert result is None\n    assert invalid_reads == []\n    assert len(windows) == 1 and windows[0].deleted\n    assert windows[0].destroy_calls == (0 if outcome == 'parent-destroy' else 1)\n    assert parent.deleted == (outcome == 'parent-destroy')\n",
+        "oldCount": 0,
+        "newCount": 114
+      }
+    ]
+  },
+  {
+    "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+    "preimage": "dd560644fa8a44a9e90531b3ca8e98f2952999a5",
+    "bytes": 40555,
+    "sha256": "4749f70e8d615af363f6bc3605269b5c0fee0309d82c94127f57aea259433c47",
+    "hunks": [
+      {
+        "oldLine": 419,
+        "newLine": 419,
+        "old": "",
+        "new": "def drive_extension_destruction(wx, audio_effects, frame, check, *, private_root):\n    \"\"\"Destroy actual nested children/parents through the current editor buttons.\"\"\"\n    from carr_library.audio.effect_editing import RoleEffectEditor\n\n    def visit(kind, target):\n        source = 'Narrator: Exact lifecycle source.'\n        editor = RoleEffectEditor(source)\n        owners, captured, destroyed, failures, timers = [], [], [], [], []\n        active = [True]\n        deadline = monotonic() + 15\n        loop = wx.GUIEventLoop()\n\n        def press(button):\n            assert isinstance(button, wx.Button) and button.IsEnabled()\n            event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())\n            event.SetEventObject(button)\n            assert button.GetEventHandler().ProcessEvent(event)\n\n        def close_modal():\n            if not active[0]:\n                return\n            try:\n                owner, owner_id = owners[0]\n                title = ('Role routing and stem channels' if kind == 'routing'\n                         else 'Scene mix and music directions')\n                dialogs = [window for window in wx.GetTopLevelWindows()\n                    if isinstance(window, wx.Dialog) and window.GetParent() is owner\n                    and window.GetTitle() == title and window.IsModal()]\n                if len(dialogs) != 1:\n                    raise AssertionError('The exact new extension modal is not uniquely owned.')\n                child = dialogs[0]\n                identity = child.GetId()\n                captured.append((child, identity))\n                def on_destroy(event):\n                    if event.GetId() == identity:\n                        destroyed.append(identity)\n                    event.Skip()\n                child.Bind(wx.EVT_WINDOW_DESTROY, on_destroy)\n                (child if target == 'child' else owner).Destroy()\n            except BaseException:\n                failures.append(traceback.format_exc())\n                if owners:\n                    owner, owner_id = owners[0]\n                    for window in wx.GetTopLevelWindows():\n                        if (isinstance(window, wx.Dialog) and window.IsModal()\n                                and (window is owner or window.GetParent() is owner)):\n                            window.EndModal(wx.ID_CANCEL)\n\n        def ready(owner, fields, buttons, status):\n            if not active[0]:\n                return\n            try:\n                identity = owner.GetId()\n                owners.append((owner, identity))\n                if kind == 'music':\n                    fields['role'].SetSelection(editor.targets.index(('scene', editor.plan.scenes[0].id)))\n                    event = wx.CommandEvent(wx.EVT_CHOICE.typeId, fields['role'].GetId())\n                    event.SetEventObject(fields['role'])\n                    assert fields['role'].GetEventHandler().ProcessEvent(event)\n                wx.CallAfter(close_modal)\n                press(buttons['routing' if kind == 'routing' else 'scene_music'])\n                if audio_effects._native_window_current(owner, identity) and owner.IsModal():\n                    owner.EndModal(wx.ID_CANCEL)\n            except BaseException:\n                failures.append(traceback.format_exc())\n                if owners:\n                    owner, identity = owners[0]\n                    if audio_effects._native_window_current(owner, identity) and owner.IsModal():\n                        owner.EndModal(wx.ID_CANCEL)\n\n        def poll_destroy():\n            if not active[0]:\n                return\n            if destroyed or failures:\n                if loop.IsRunning():\n                    loop.Exit()\n            elif monotonic() >= deadline:\n                failures.append('Native extension destruction did not complete within 15 seconds.')\n                if loop.IsRunning():\n                    loop.Exit()\n            else:\n                # Existing task-view acceptance uses the same real idle pass\n                # to acknowledge pending top-level native deletion.\n                loop.ProcessIdle()\n                timers.append(wx.CallLater(10, poll_destroy))\n\n        try:\n            result = audio_effects.show_effect_editor(\n                frame, editor, private_root=private_root, on_ready=ready)\n            if not destroyed and not failures:\n                timers.append(wx.CallLater(1, poll_destroy))\n                loop.Run()\n            if failures:\n                raise AssertionError(failures[0])\n            check('native ' + kind + ' ' + target + ' Destroy revokes accepted values',\n                  result is None and editor.script() == source and len(owners) == 1\n                  and len(captured) == 1 and destroyed == [captured[0][1]])\n        finally:\n            active[0] = False\n            for timer in timers:\n                timer.Stop()\n            for window, identity in (*captured, *owners):\n                if audio_effects._native_window_current(window, identity):\n                    window.Destroy()\n\n    for kind in ('routing', 'music'):\n        for target in ('child', 'parent'):\n            visit(kind, target)\n\n",
+        "oldCount": 0,
+        "newCount": 110
+      },
+      {
+        "oldLine": 636,
+        "newLine": 746,
+        "old": "",
+        "new": "            drive_extension_destruction(wx, audio_effects, frame, check, private_root=private)",
+        "oldCount": 0,
+        "newCount": 1
+      }
+    ]
+  }
+]

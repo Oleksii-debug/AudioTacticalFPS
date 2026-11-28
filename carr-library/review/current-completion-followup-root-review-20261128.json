@@ -1,0 +1,62 @@
+{
+  "schema": "carr-current-followup-root-review/1",
+  "base_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "policy_source": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "scope": [
+    "Add existing-owner long-silence source/UI acceptance and native source/installed checks",
+    "Preserve every previous suite while separating actual OCR callers from concurrent work",
+    "Supply the selected Ukrainian OCR model in Linux integrated acceptance",
+    "Retain font prerequisite and all existing deadlines"
+  ],
+  "suite_inventories": {
+    "focused": {
+      "before": 33,
+      "after": 35,
+      "parallel": 27,
+      "serial": 8
+    },
+    "main_integrated_source": {
+      "before": 245,
+      "after": 247,
+      "parallel": 243,
+      "serial": 4,
+      "note": "Selectors include the existing tests/assistant and tests/language_qualification directories."
+    },
+    "portable": {
+      "before": 188,
+      "after": 190,
+      "parallel": 188,
+      "serial": 2
+    },
+    "audio": {
+      "before": 81,
+      "after": 83
+    }
+  },
+  "native_silence": {
+    "script": "scripts/windows_studio_silence_smoke.py",
+    "source_argument": ".",
+    "installed_argument": "--expect-installed",
+    "required_checks_each": 26,
+    "required_unique_labels": 26,
+    "origins_each": 8,
+    "before_after_equal": true,
+    "watchdog_seconds": 180,
+    "physical_playback": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "full_bundle_runtime": "Current bundled native activation and FFmpeg samefile predicate in the same probe process, after removing the host CARR_FFMPEG override."
+  },
+  "preserved_deadlines": {
+    "focused_suite_step_minutes": 20,
+    "focused_job_minutes": 70,
+    "main_source_step_minutes": 30,
+    "portable_step_minutes": 20,
+    "integrated_job_minutes": 150,
+    "full_bundle_minutes": 60,
+    "ocr_regional_seconds": 12,
+    "actual_raster_fixture_seconds": 120
+  },
+  "execution": "NOT_RUN; requires a fresh exact successor commit",
+  "inverse_convention": "zero-based line indices into after content; apply in descending order; every reconstructed prior file compared in full"
+}

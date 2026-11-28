@@ -1,0 +1,92 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "CLEAR_SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "voice_reading",
+  "reviewed_at_utc": "2026-11-28 20:06:38 UTC",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "candidate_sparse_tree": "d1eb652513759b7fb5da5f67d00001352d894b41",
+  "bindings": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "before_git_blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917",
+      "after_git_blob": "6173ee79adc25ff39a088944ab6f840acb39fb99",
+      "before": {
+        "sha256": "dfbb89ecac6b8696470ce9073c095db92357b7cced1c8aacaacf782749aad8dc",
+        "bytes": 82362
+      },
+      "after": {
+        "sha256": "34ad82b4e3294c2b7b5546389e7efe2ac5601661257683b5044ccead975a7af9",
+        "bytes": 82998
+      },
+      "exact_hunk_count": 5
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "before_git_blob": "2652eedbba305e66b046647051a5274f3eca682f",
+      "after_git_blob": "27525fee97bb575ed4c32ce35b137cc5abdb657e",
+      "before": {
+        "sha256": "c7cd963c1668baebeca1c2c710225a69ccdfc81ce3432c54fbfeada8fafe50aa",
+        "bytes": 52307
+      },
+      "after": {
+        "sha256": "1ded37ce25de55b1e15e9c9b69b1cfc1455678aa7da4c74fc7eef9f685aa2a59",
+        "bytes": 52664
+      },
+      "exact_hunk_count": 3
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "before_git_blob": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac",
+      "after_git_blob": "84da58c0aaf0271e834d7a9eb365be33c5ae3fcd",
+      "before": {
+        "sha256": "3d15288564ba9fd7d9d807fbb9cd4c1f5fde2f74568ccc3f70c3ab24d9c14159",
+        "bytes": 30372
+      },
+      "after": {
+        "sha256": "9c0842f5e45f65a5e1abb95d4287c517c3dfc13cbf8efe5d793ce73d50725892",
+        "bytes": 31191
+      },
+      "exact_hunk_count": 3
+    },
+    {
+      "path": "carr-library/tests/ingest/test_worker_publication_boundary.py",
+      "before_git_blob": "d25115fc38941535341d2c255e1729b671408d52",
+      "after_git_blob": "04ebf188f6b1f3908a2cd610c3dbb26289d16771",
+      "before": {
+        "sha256": "80fe41ea2928863084f75b0ecb934e138e8708ed314bbebbf5e914cbe4957db2",
+        "bytes": 17924
+      },
+      "after": {
+        "sha256": "99d0aba5fe8227a6223d55559284f2705817eeda3e16de01aec01cd9d88b6d44",
+        "bytes": 31469
+      },
+      "exact_hunk_count": 1
+    }
+  ],
+  "mechanical_verification": {
+    "full_decoded_blob_readbacks": "EXACT",
+    "inverse_recovery": "EXACT for every reviewed file",
+    "old_test_prefix": "EXACT"
+  },
+  "planned_cases": {
+    "old": 40,
+    "added": 14,
+    "total": 54,
+    "execution": "NOT_RUN"
+  },
+  "findings": [
+    "Independent fixture/API review of the seven appended test functions (14 parameter-expanded cases); parent reviews the production recovery design.",
+    "Actual owned child instrumentation pauses only the ingest worker after real Storage.stage_revision has spilled an uncommitted rollback journal.",
+    "Three stop modes require a positive marker, a stopped launched child, a nonzero journal header and the unchanged real read-only application's SQLITE_READONLY_ROLLBACK failure without modifying database or journal bytes.",
+    "After existing supervised-family settlement, recovery must restore the original catalog bytes, preserve the retained source and request identity, and allow real resume after the original file is removed.",
+    "Missing and explicit V4/V5 replacement catalogs are installed inside the real exclusive-writer boundary; tests require refusal without creation, migration or request mutation.",
+    "Other controls cover live writer ownership, foreign directory/hardlink journal objects, attempt/candidate refusal before writer admission, strict boolean arguments before path creation, and an altered V6 fingerprint.",
+    "Existing 30-second source-operation budget and actual native process ownership are retained; no new sleep-based success oracle or runtime result is claimed."
+  ],
+  "limits": [
+    "All 40 old cases and their 57 assert/raises lines remain an exact file prefix.",
+    "No execution was performed in this review; all 14 appended cases remain NOT_RUN.",
+    "No claim that this establishes the cause of unavailable logs or current focused cancellations."
+  ],
+  "refs_changed": false
+}

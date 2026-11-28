@@ -1,0 +1,917 @@
+{
+  "schema": "carr-independent-admission-audit/1",
+  "status": "CLEAR",
+  "execution": "NOT_RUN",
+  "baseline_head": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "baseline_tree": "e2def8b03364fac7df6c94bc0a79f866bc6dc138",
+  "purpose": "Final bounded catalog-V6 and asynchronous-library-opening compatibility check of committed helpers and native/probe consumers.",
+  "scope": {
+    "direct_files": 120,
+    "direct_utf8_bytes": 1640724,
+    "packaging_files": 90,
+    "carr_workflows": 11,
+    "github_helper_files": 1,
+    "general_script_files": 18,
+    "independent_native_probe_files": 87,
+    "overlap_files": 16,
+    "unique_combined_files": 191,
+    "all_current_carr_script_files": 56,
+    "uncovered_current_carr_script_files": 0
+  },
+  "keyword_scan": [
+    "schema.?version",
+    "user_version",
+    "CURRENT_SCHEMA",
+    "expected_signature",
+    "schema_fingerprint",
+    "_open_data_root",
+    "open_library_folder",
+    "Open existing library folder"
+  ],
+  "findings": [
+    "All 120 directly inspected helper/packaging/workflow sources are exact baseline blobs. No hardcoded current catalog schema 5 admission was found.",
+    "The catalog corpus benchmark imports and passes CURRENT_SCHEMA_VERSION dynamically; it needs no literal-version update.",
+    "packaging/word-com-binding.json declares its independent binding format schema_version 1. This is not a catalog database version and remains unchanged.",
+    "The independent native/probe pass pins all 87 sources to the same baseline. Its audio plan/Director schema 3 and 4 assertions are unrelated formats and remain unchanged.",
+    "No literal _open_data_root or open_library_folder call occurs in the covered native/probe files. No additional source-level synchronous adoption expectation was identified.",
+    "The combined inventory covers all 56 current carr-library/scripts entries, all 90 packaging entries, the current GitHub helper, all 11 CARR workflows and 33 additional native/probe test files.",
+    "No extra source or fixture edit is requested. Historical archive envelope versions and other protocol numbers are not retargeted."
+  ],
+  "independent_native_audit": {
+    "tree": "3924ee10aff96c4d4b764d7ef31208416a818d53",
+    "path": "carr-library/review/current-v6-native-consumer-audit-2026-11-28.json",
+    "blob": "1d4480aa04e14de8c1165e2b34b8759672392f03",
+    "all_87_path_blob_pairs_independently_compared_to_baseline": true,
+    "additional_cached_label_check": {
+      "terms": [
+        "Open existing library folder",
+        "Open the restored libraries",
+        "restore-to-desktop-open sequence"
+      ],
+      "result": "No matching menu dispatch or restore-to-desktop-open sequence in the same 87 exact baseline blobs.",
+      "remaining_open_calls": "Broader open/restored hits use direct application APIs or unrelated editor/source/snapshot actions, not the changed DesktopFrame callback.",
+      "evidence_kind": "Independent reviewer supplementary source check on the already pinned inventory."
+    }
+  },
+  "direct_inventory": [
+    {
+      "path": ".github/scripts/carr_prepare_test_font.py",
+      "blob": "a134a391fde47153d69dfed52da8df61965818de",
+      "utf8_bytes": 2525,
+      "sha256": "75ba69cd05cf565f144ea5926d305447263d0143453c3e296ec6cbb024df132a",
+      "matches": []
+    },
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "blob": "02cac299a80abd395dbb2fded0dfd8ff1b2821d6",
+      "utf8_bytes": 17211,
+      "sha256": "43efd5021ca4385799fc3f668dbb9f28a84757ca4d091406a377d35efe6afef4",
+      "matches": []
+    },
+    {
+      "path": ".github/workflows/carr-bibliography.yml",
+      "blob": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
+      "utf8_bytes": 7379,
+      "sha256": "93438f616582f9d376c5215483549bb6da350db7935217e749c2f249b13440ee",
+      "matches": []
+    },
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "blob": "7286fd13ae05129a4a41e8b1ec59044cfd32eee9",
+      "utf8_bytes": 6050,
+      "sha256": "382339aa2e3ab6d38fa8aa46e51f47899282fb75fd20728b479ef4bfe99edddd",
+      "matches": []
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "blob": "5b06534e26884290fd5281113a91dea9dc2f39f7",
+      "utf8_bytes": 25215,
+      "sha256": "6c7df67af971b8ed92bce1d7b63c261250815b7aa47b9ea5d2d257a50609d804",
+      "matches": []
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "blob": "087eab1196c1fc25748bc52d54a87c216d41ee82",
+      "utf8_bytes": 6977,
+      "sha256": "03702ef50a0bb79f51674694573ce6e980331f8f61f42cb04cf00819cdcfb528",
+      "matches": []
+    },
+    {
+      "path": ".github/workflows/carr-managed-update.yml",
+      "blob": "7569fa9b75175f992a62ce36b1510a8366707248",
+      "utf8_bytes": 16700,
+      "sha256": "93d530cd6290c7b3a5c9119f2ddadc3ae6200bcd2858af34a804466ae448670e",
+      "matches": []
+    },
+    {
+      "path": ".github/workflows/carr-publication.yml",
+      "blob": "5fc1cd56b36d81b06141a3842e443fb085fc16e6",
+      "utf8_bytes": 12706,
+      "sha256": "90e42c5ea9860097c34728284049a50a3df7ec57fe6d298e453140707c543e23",
+      "matches": []
+    },
+    {
+      "path": ".github/workflows/carr-sync.yml",
+      "blob": "48bd8f135dd544ddd25bf4b2241fd7b26ae82462",
+      "utf8_bytes": 4625,
+      "sha256": "6d7404c8d79761b8c818b44a8735b28e10698e88987c2fbfdd3d512afc964671",
+      "matches": []
+    },
+    {
+      "path": ".github/workflows/carr-trusted-client.yml",
+      "blob": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
+      "utf8_bytes": 4977,
+      "sha256": "3d47567bb71045f91062c062bfda1f6ef9cbe6a8a15e83c60b802747f7670cec",
+      "matches": []
+    },
+    {
+      "path": ".github/workflows/carr-v3-contracts.yml",
+      "blob": "01c790b6204226a9e96c0128d7aed7c0ac2a81eb",
+      "utf8_bytes": 4739,
+      "sha256": "bf4c5627c77e35cf2b27ddb5f74d45e4e6af4ce17d2338beae27e2e19b88ca05",
+      "matches": []
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "blob": "d7457145ed0f1c60c1b804724c8c6444d46c85b6",
+      "utf8_bytes": 154381,
+      "sha256": "24aefcbc37e687c116ed2c7c5058fbf3716b70a25a1542e44a09cbac7ec038f1",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/CheckInstallation.cmd",
+      "blob": "740b75ba4edf930b7d7351f3df3148beb22aa9d1",
+      "utf8_bytes": 825,
+      "sha256": "5ac486f0aee8edfb444758a89733f7e3a7d705712e2ecd98689d5f00a3bdb09e",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/Install.cmd",
+      "blob": "0c87f92648c72138d5ffce17a14224f71924c4af",
+      "utf8_bytes": 508,
+      "sha256": "0c73949f5262babc69979eb36b1c61ad054ade3c05c7aefab3db408a07cb529a",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/MODEL_LICENSE.txt",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "utf8_bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/ResearchLibrary.cmd",
+      "blob": "8237cff7bee47d0aafea270700ce145b66d7f849",
+      "utf8_bytes": 917,
+      "sha256": "9c9733de23d3fafe79d787345a847c17c04dd7ee48bf46d5d56cf135bc460e63",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/SetupLocalAudio.cmd",
+      "blob": "95276c45e65191c6a5ccef371959bbe6fa6a2ba7",
+      "utf8_bytes": 582,
+      "sha256": "b297f9c289e2b4bfcd559bb0fe96cd3d8568c7b6b51016ce2ecc8e20b2275404",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/add_native_runtime.py",
+      "blob": "f294be258b79774ab7ebcc1dc8fdad3c39194cea",
+      "utf8_bytes": 4944,
+      "sha256": "8b5daf0d36b11a29f652ff3d7ca6a3149bd83946f526d5f93ef89e315ec27984",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/audio-runtime/source-lock.json",
+      "blob": "53ab236497ca4644713a86714317198853ac9e17",
+      "utf8_bytes": 7780,
+      "sha256": "34992db6bd04f54e83a1ee3faa03c906b419f2c2289f8a86826106a71e163a86",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "blob": "a734c3ba230a2eff537b0c85b601fe5fbc4964ff",
+      "utf8_bytes": 31682,
+      "sha256": "ae138f6509be41d8fd7dfa5d08446dd7dda754d4e3edbc590520f5a15bdb9992",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/create_delivery.py",
+      "blob": "6b105aee0643d3afcac8342a067960d4f30d25ef",
+      "utf8_bytes": 26512,
+      "sha256": "de1c4fe6c91454fef8dc300f35a14d4a160d38a81c5d67fcf2c875df9383d730",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/daisy-validation-schemas.json",
+      "blob": "b065cb7ede672ab7518dc78e16935da1e29cef52",
+      "utf8_bytes": 1239,
+      "sha256": "5d130fcdaa843b6a64330608db6cf0049b451910001b366572714956f0546699",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/epubcheck.json",
+      "blob": "2c735b1bcdfb4710d41bec17eee8227e3b139279",
+      "utf8_bytes": 869,
+      "sha256": "a8e1b142cba7879a08e25f98cebd0e40b13491af54a0fa24580b180089f30569",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "blob": "e3e7dacdf7cabb8041813525d3749a7572c114ea",
+      "utf8_bytes": 13681,
+      "sha256": "ed6d352de9118fadaa94995844add62f475d1c66bede9918f08f84ea191c44b9",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/model_bundle.py",
+      "blob": "5533046bd42cd10af74cd3ea028553c59ead832d",
+      "utf8_bytes": 3381,
+      "sha256": "9c2fd46df0789d3e15affb05870200a5678926d5d0cf407275841b45698715ad",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/build_launcher.py",
+      "blob": "beb1c95f9ec999be261bda1c38593a4f849525d0",
+      "utf8_bytes": 5511,
+      "sha256": "bb47a3fb9b6e0ad73be48d6034b4cfd4452b3a6dbffb2a2dea3cc25447fab06c",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/build_msvc.ps1",
+      "blob": "5e4cb7103b78797fd46c1b0092b3b1c2d71b351d",
+      "utf8_bytes": 3335,
+      "sha256": "3bab5f4319b3f025ecb1aa027befd448bbf1cf567a660441e39744e2570255c8",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/probe_installed_windows.py",
+      "blob": "5f34976bad8376469decfc5cfc5a00c5f13eec9e",
+      "utf8_bytes": 2149,
+      "sha256": "02c902c1e477addb0f38b978a2cfd1619bea0f8a964c8e57a6346330e68cf5fc",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/probe_pe.py",
+      "blob": "6dc2708791108b9ebf4656e3f8480945e337d10b",
+      "utf8_bytes": 4236,
+      "sha256": "149e147197c94c067cb6211c9ecd51d3316b0c978ff830aa040e365d664759e3",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/probe_windows.py",
+      "blob": "8c27c4d79a411a5c550e114d8978e0d08746ee76",
+      "utf8_bytes": 6329,
+      "sha256": "c99024ec736f86c95fcbebe7985ff422b0e4e0d50079fe47e8b5e94210609e8d",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/toolchain.lock.json",
+      "blob": "75e7cc434ef2a50ab3f08fd1d0ab1a5b9eaedf91",
+      "utf8_bytes": 591,
+      "sha256": "8b54b661859effc9a0a4447da2636dbe5b4bf68918ac5d3ec1e2c163bb79bd50",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/windows_ci_steps.yml",
+      "blob": "a2e2fad74517ed43523310f9acc97bdc6f1f8b6a",
+      "utf8_bytes": 1985,
+      "sha256": "8aeb8d44a489d9c9c1257a9682b6a80214f7ad7a79bdaba6d1c67ba673047fcf",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-runtime/README.txt",
+      "blob": "3c1a278382b212452c98d6faf80b1eddaff15800",
+      "utf8_bytes": 992,
+      "sha256": "e685c5510e456e5b4c36fd93b1f35e7df0cd3b74504903175a7b53035cdd37fc",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-runtime/pe-compatibility.json",
+      "blob": "62ba1121ae932c7fb7b24e0f853bf3f15dfa7f32",
+      "utf8_bytes": 133207,
+      "sha256": "dd2fe3da5bff6d0488f09cded05d9e8a5a87d54edd6ea75cb4084a13c55d9350",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-runtime/source-lock.json",
+      "blob": "f6452ed7bd1c13da81b04835edf546038e4ee1b6",
+      "utf8_bytes": 1975,
+      "sha256": "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/offline_pdf_smoke.py",
+      "blob": "58d007760e9ae99deea02ddd59efcb11ac74e8e6",
+      "utf8_bytes": 4033,
+      "sha256": "886a8e02f62e162cba548bf79eaa936f5b48658cf0c235daba7cec2460cf135b",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/prepare_ffmpeg_runtime.py",
+      "blob": "d8b2fbef5defb741a12f553bd5555e0bdbd94bd8",
+      "utf8_bytes": 9055,
+      "sha256": "d14ec8d07b4b6d6ad07674b270ef6c887c7add6655042c865c50cb0cee24992e",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/prepare_native_runtime.py",
+      "blob": "ecb65fdbadf8ef8528df4532a01afc3c9e970047",
+      "utf8_bytes": 4469,
+      "sha256": "9e091fc896bcb634b07159ce90dbc9d184042c30ff971cde1305d06896901177",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/prepare_windows_ocr.py",
+      "blob": "f663d828e8c17fcfe622bef53d9b1c579b2541b3",
+      "utf8_bytes": 10754,
+      "sha256": "cbd7512fe80a1310dcf7b994975264e8b21fafac669f54de0def303381da449d",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/runtime-notices/LICENSE.bzip2.txt",
+      "blob": "cf96e1cb95cfcee7d762ba176bc5a953060e7003",
+      "utf8_bytes": 1780,
+      "sha256": "bd5628cc76fb0ebf9c657d1dd4d1a240a1a7b216c31663e7bbf1131c0b70a910",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/runtime-notices/LICENSE.cpython.txt",
+      "blob": "2308494de96a4a483e9aa7e9e1eb8dddb03f099d",
+      "utf8_bytes": 36935,
+      "sha256": "8fe98bf9822926d854f56ffd8d97877d8b942617aa44eb7ea77fd99e22f2537e",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/runtime-notices/LICENSE.libffi.txt",
+      "blob": "ad3c09a2dc506f8cdd6ef35cc11daa276c8d662c",
+      "utf8_bytes": 1153,
+      "sha256": "9afb8970cd29fc1031fa647278e4bef613399e2e3468a1e3a397f4d158c6101c",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/runtime-notices/LICENSE.liblzma.txt",
+      "blob": "71bace856d56870590508924bea22e7c361ebb6b",
+      "utf8_bytes": 673,
+      "sha256": "d87d218dd908b3243ec4cbc72af400e5b7437513ea9d9229291d0812b8464fec",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/runtime-notices/LICENSE.libuuid.txt",
+      "blob": "77dfae44b7606110a5535148c924f140c9e21086",
+      "utf8_bytes": 1459,
+      "sha256": "cbccaa3efe07a9a602751375085be572d4410a250b996716fbe8c5255c7ec6f2",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/runtime-notices/LICENSE.openssl-3.txt",
+      "blob": "3e705150955c622ca1e9d2c71a9c3dfe2c830fcb",
+      "utf8_bytes": 10352,
+      "sha256": "ed72ce2b51ee58f117e5a021e2e04af158857f40269fbc03491f0b2a99dbcc96",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/runtime-notices/LICENSE.sqlite.txt",
+      "blob": "f43ea61f9d596168ad892459091c8377dc4e2892",
+      "utf8_bytes": 1504,
+      "sha256": "d8eb9aba7ef6b5ed06cb3ec19a7242316af2e5933c638eb67fb781c13884e01d",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/runtime-notices/LICENSE.tcl.txt",
+      "blob": "393489a07af7eccf240029f62ce513e6fdc1e96e",
+      "utf8_bytes": 2295,
+      "sha256": "41613eabfc08921a7da9c4bfd7f3ce5d5406f55214b253d89f392ed86eebeb8f",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/runtime-notices/LICENSE.tix.txt",
+      "blob": "e9d1a6164d3d76c4c16637a8ecb50e13ca6745b6",
+      "utf8_bytes": 2880,
+      "sha256": "8cdff3addb9e9eb108c78e2cf5e05f26b216c098304945733bbec382b2eaef66",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/runtime-notices/SOURCES.json",
+      "blob": "145181f42f418ebb70624de52407ac85401e0756",
+      "utf8_bytes": 2181,
+      "sha256": "f534b5e6b531465c2a2de20c4a85541296cd1f95186e7ced618a411e0ee3c6b9",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/runtime_layout.py",
+      "blob": "0310bfcdb5d0ff29daad750887d285962b9a3469",
+      "utf8_bytes": 1261,
+      "sha256": "a2da9efd6fd0c592b8d6a4fe5c773f00c29702ecd3f17e5f3db7451d3634a186",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/setup_local_audio.py",
+      "blob": "fe47eeaf6a6a0809edc5485a3d872943d18c87cf",
+      "utf8_bytes": 15087,
+      "sha256": "2d00d28e6ff2f7c86430f4c1bd285b58896f799151cf6961e086f15a2eff52c1",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/source_wheel.py",
+      "blob": "478de248451d59a44b35784eb808fb2974f0af67",
+      "utf8_bytes": 14934,
+      "sha256": "14a7d757620cd8f2b71aa9e4eab5c5cb09d94eee5491b4a5103a2b5b547f78b4",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/spellcheck-sbom.json",
+      "blob": "512da9a43eaf2f0c9e7ab58ffdf55cea3b82851c",
+      "utf8_bytes": 1548,
+      "sha256": "013e3087790ac1e003c09c1e8195becbde5c786de37c92afcf902e845d6d2016",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/trusted-client-dependencies.json",
+      "blob": "64891aff3bdc46a7d92f26a7d620ec8c1ef8fbb7",
+      "utf8_bytes": 4238,
+      "sha256": "c93c997e9fda39686a485f90d983bc865f1fb01efb7da4279d4d5a83d5bff310",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/uv_sbom_smoke.py",
+      "blob": "8077ada90c40d9cc4246eb3a293990f983c95e88",
+      "utf8_bytes": 4698,
+      "sha256": "d43b4326d9a74fc6c140e98dd162e009e1b3f05a3d7e5e9ee622e6db0ccea9d5",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/wheel-notices/SOURCES.json",
+      "blob": "525566c34859bd7510867ba9cbd0ecd4f36027c4",
+      "utf8_bytes": 1300,
+      "sha256": "d7b45263028afb04af8e6643b5773383702ccf0f9c6ee485dbea16deaa30703b",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/wheel-notices/comtypes-LICENSE.txt",
+      "blob": "51bfc346ac073acf16d0ecc1c75b0c108e522661",
+      "utf8_bytes": 1249,
+      "sha256": "b3ee7a0e4b0d5645e96a06c8ff6687c642c5bddeb55943f4a9c84f1d248304a8",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/wheel-notices/flatbuffers-LICENSE.txt",
+      "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "utf8_bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/wheel-notices/loguru-LICENSE.txt",
+      "blob": "5285f420ff222526f9afa7acf507362367132f9c",
+      "utf8_bytes": 1056,
+      "sha256": "b35d026cc7aca9d5859a02eb87ddf7a386a24c986838651bd1f283f94e003327",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/wheel-notices/tokenizers-LICENSE.txt",
+      "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+      "utf8_bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows-ocr.lock.json",
+      "blob": "7311c6bed03dea727f63cd369d95be44a8bb93e3",
+      "utf8_bytes": 442575,
+      "sha256": "02aadefa97724ad5b1ab74fb7bd19b430f9a0d0a56c86bd71648376aa3f365bc",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows-python.json",
+      "blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+      "utf8_bytes": 822,
+      "sha256": "5b182edde45a20c40e879e3f5d933ad34433ede426806e86c7b4417df1a8491b",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows-roots.in",
+      "blob": "ba4fca2919a88ccfd41e5246cdebba5ab2646bc2",
+      "utf8_bytes": 249,
+      "sha256": "9b07de0107e7f7b4c6ba362e371c5e99483246298831c1f3939563e07c7496a1",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "blob": "dc82d4755d5dd8664968565d853f5d57ba66c38e",
+      "utf8_bytes": 13188,
+      "sha256": "03ade78143fbd26cb8da6a2eaaa70b9ae4093f66eda4dbbd542c4bf11abee4f7",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-roots.in",
+      "blob": "da066c276e7c70b34b394569fa5ba4f6a215cbdc",
+      "utf8_bytes": 342,
+      "sha256": "0ab44d825922d8cd7b3dfeb825d3c78f6b64490f809880d53473d9274060d126",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "blob": "cc6fa542d52137cfebd8b635de8538ac7eb874ec",
+      "utf8_bytes": 29171,
+      "sha256": "fdd433c59f1958ca6b1e8af2ebc3daa2de66d8855c542cf274e6b6ffef542434",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/build_setup.py",
+      "blob": "7546c3c8b2601a5099143ab1d2231a3c02fd704b",
+      "utf8_bytes": 8942,
+      "sha256": "e897a8defc0c5c561a82a94c216be55e5246c788a6c739eed3b9a8662b0e041d",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/create_update_target.py",
+      "blob": "347846c571030fb30ee809562985ab643c644b6b",
+      "utf8_bytes": 8413,
+      "sha256": "e7fa31a4ffba048ce1098130755f183108e56085e5a6d6dd4f35b3e8b570bc5d",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/maintenance.py",
+      "blob": "61ce446587afc47802c7a375f5623aad69def497",
+      "utf8_bytes": 37349,
+      "sha256": "1f56a947bd4be29cd458de13fdfc1fd4ac63e27e58f6d2591a4c758d5191ab02",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/prepare_inno.ps1",
+      "blob": "8222437089386c87599299d45bf4ea2ce84f2db9",
+      "utf8_bytes": 1905,
+      "sha256": "06b5b37e667ca3dec40d470404c7cc3067c28a20571e45979095ec40ac794dc7",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/setup.iss.in",
+      "blob": "4b8ad93718e4e04e088478648247552ca1969ac8",
+      "utf8_bytes": 11895,
+      "sha256": "1e6e1510da51718b813a7b1707a388ce3102d2bf0d7220954e8e8d13189e8bdb",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/toolchain.lock.json",
+      "blob": "5092ad9c032b5b497f00b841295263a997534f9c",
+      "utf8_bytes": 478,
+      "sha256": "5e23b0faa37b56c39cd14598c929f18ff9e7d969a5c38d5517fb4a19feae0bb5",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/windows_ci_steps.yml",
+      "blob": "8cea4156701529e227e8fb2d48189e4b3e648751",
+      "utf8_bytes": 3741,
+      "sha256": "0946d3ce11c6b05bac9ec6aa909009fe27581a9827550fcafabee827a8cbe44b",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows_wheelhouse.py",
+      "blob": "86a8ea2b4a4d533d6e454f4477b7c75665292985",
+      "utf8_bytes": 5949,
+      "sha256": "066bc0d95a12c54071cae8743ed96de8b970ea393804334c4d7fae1341986a1f",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/word-com-binding.json",
+      "blob": "d36ded336163184645408cebae871f1feb52d493",
+      "utf8_bytes": 1357,
+      "sha256": "2f7b438a04f3bdd4f0b9bd0db898c982c9b9c663039f847145ec792e878bd13a",
+      "matches": [
+        {
+          "line": 2,
+          "text": "  \"schema_version\": 1,"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/packaging/CI_ENTRYPOINT.md",
+      "blob": "4f2fd8788a379a27588e1586110b483cb5c1409e",
+      "utf8_bytes": 8955,
+      "sha256": "dcbf103c3d71313df0674ca49a1bd7f660ef7028561beacfc33448ad3efccc27",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/EPUB_XML_RUNTIME.md",
+      "blob": "628f560a2974771add6f867b7dffba09f6421c96",
+      "utf8_bytes": 3582,
+      "sha256": "855f678fceadde8739b6928bc7f6b03843b543c1879066e956bfcb43ec29d974",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/LICENSES.md",
+      "blob": "5b6b740240ac6950f1f5de7f6c531bde69b93ae6",
+      "utf8_bytes": 2608,
+      "sha256": "8558118e8d8f04a73a46011512ebd3a85c51f5adda45aa018953f82309baaac2",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/MODEL_BUNDLE.md",
+      "blob": "91e659e65c458f003069f00ad349030cecd321dc",
+      "utf8_bytes": 5118,
+      "sha256": "710a9a08967c1016cf96ff1671feb8adde7db0ad2f1f2b5e595ca2cd89e3c5bb",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/NATIVE_RUNTIME.md",
+      "blob": "57d8cbf36d9fe393547f6bfd026da15ecc80c54b",
+      "utf8_bytes": 3637,
+      "sha256": "0b253e5556c4a0fcb4e561d618147343eb761b42fb6cd0303f2b2190b7f7a192",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/OCR_RUNTIME.md",
+      "blob": "e52378dda491e86cb413e72cff33584998cf8c63",
+      "utf8_bytes": 3386,
+      "sha256": "0952c711e2ee1f5d12770994635fd0ad191cf304a81f8b4b8f5da42caf44a4d8",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/README.md",
+      "blob": "2491be3f56c39f776d3df05e6e7c290129b55a16",
+      "utf8_bytes": 3270,
+      "sha256": "84d4a2ad498b4f1553ab51fa1412d81a7a29a7a15d59ebd1c6e79bcc8c7c85ab",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/RUNTIME_LAYOUT.md",
+      "blob": "d1d7303d3d0e72c2b62a5cb2ae42a71b147aabaa",
+      "utf8_bytes": 3603,
+      "sha256": "7b65d75a7b8c298cc5e5bc0e3bc1f1e1deb670d0672c2f7d53c8f3d2a11cb811",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/UV_SBOM.md",
+      "blob": "4764c811c96d8b0f4892d92584b6e9d15015d792",
+      "utf8_bytes": 5748,
+      "sha256": "7627a28fbef0a4874e8e7afc8f338ec191bd438171c96f9b260c191ba984319a",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/WINDOWS_WHEELHOUSE.md",
+      "blob": "3009c4d4d5d4b52e51ee53f80323db088b722ce9",
+      "utf8_bytes": 7861,
+      "sha256": "c27c289702785381da0c905d3bd5a15c1973975a4e1f65c3516cf59ece021d5d",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/audio-test-cp311.lock",
+      "blob": "cf5eb835249079221e1d583456f13a3d70bf6aac",
+      "utf8_bytes": 339,
+      "sha256": "7836d1394cbffb4dd5901d62cb77a538e7b9b16427956ba645b17f70e406b396",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/README.md",
+      "blob": "070b7167e70a7d2d5b54ad97e84dc3441d3f394c",
+      "utf8_bytes": 3849,
+      "sha256": "1ded20628ed375668974feb0c19e0349b90d1379783c3684400d7b810e92bb45",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/launcher.c",
+      "blob": "ba94779d7d914fd3a32345fed4c3210cbd729a17",
+      "utf8_bytes": 11448,
+      "sha256": "76832fdb7cf75e7aabdce5dbe4c186aa17620ea1dde2c661de6598de2b304d87",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/launcher.manifest",
+      "blob": "cfaea634d9705ae75f23b9423350e051cce7b732",
+      "utf8_bytes": 929,
+      "sha256": "a1a68c930e5bd6380727f6fc88c49c4ba9b84dd8e688a48fb32857c58b6b1f1a",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/launcher.rc",
+      "blob": "7cf42ebb63320940ad33bda24747a292bd67ed63",
+      "utf8_bytes": 25,
+      "sha256": "1b5c2ee4213d3967649d8f2bb469081bbc910f0614125968e668a79c072a3db2",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/launcher_core.h",
+      "blob": "456ff2695b5b5749290e054d1f8031e483999374",
+      "utf8_bytes": 2359,
+      "sha256": "d6dcc488585e38acdc2d11ab014c18b0a38d3b23650b3eab1c3f2aa7310a0a1b",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/test_launcher_core.c",
+      "blob": "ad1da0c1511ec18b9a22cf9386062d0c5ecd3447",
+      "utf8_bytes": 1479,
+      "sha256": "851e7336ed86ba069ffc0e77906e0e505fdf7e5d0d05e42ad92d6a0500e8e4e4",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/windows_child_probe.c",
+      "blob": "0cd3039053be35eb3e9f76960eccc7557d73e46d",
+      "utf8_bytes": 2526,
+      "sha256": "2e7e8b2dae95b2a7a8b89675815a7804644ac4e90c02622290002729d3179b15",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/requirements-layout.lock",
+      "blob": "c9ba480fbc078edfc4a8d896e101b91433b44901",
+      "utf8_bytes": 254,
+      "sha256": "413b35be3c20734eb88c9b0ba2ae4231019bae92f177cd8ea4ff705cc6737fae",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/requirements-pdf-smoke.lock",
+      "blob": "53685172b2ea62d619a6c669fb65fb30615c6568",
+      "utf8_bytes": 190,
+      "sha256": "9e3536c5b09e93be66aa6c57d9ef622402231c22f597dd013508f840830fb438",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/spellcheck.lock",
+      "blob": "bfb377fc44e6b10a0645e0ed5c414431fa687d93",
+      "utf8_bytes": 202,
+      "sha256": "48298b3334d9c85f80a7ac1432825d8f493cb6f696d658ee9697dd472106e6da",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/trusted-client.lock",
+      "blob": "6c4b48ac09572dc259d62d0d801057ab47c04583",
+      "utf8_bytes": 13946,
+      "sha256": "51117188b2dbce9dac63c45ffdf0e913b19778eb8e44f1dcfb6a2a723d5ff856",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "blob": "f0762ba74fd283f6ceda65fca5bf5c65a5ab008f",
+      "utf8_bytes": 34654,
+      "sha256": "793085958a0a0c567b836371f6ba9f80465c080919f231a6862eedc5fb4be692",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "blob": "8368fb6ed7bcbc7677638d24bb55f5c50e22d205",
+      "utf8_bytes": 97336,
+      "sha256": "8fb199e0d76b544b481b894e5d36e5ea1b2a95dc0a384d44988c3290df40ba27",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows-sync-cp311.lock",
+      "blob": "cd9c18a24d7a7ac203d81cf6a8d82d8bcb8f8ab3",
+      "utf8_bytes": 596,
+      "sha256": "0a827bc66a49ddd698a97f4ae4e4d39006e734b2fefd0fc2994875e41275ebdf",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows-sync-test-cp311.lock",
+      "blob": "e3f6eda5976e867abe7267c04e0b867b1fd16f7a",
+      "utf8_bytes": 961,
+      "sha256": "ea8bab4a5fc3b7e579f75244439ddc1a38872070a46867f9f18719bec7af69fc",
+      "matches": []
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/README.md",
+      "blob": "ecc11775260bfd7ea81715fa5025a78e6b291d4e",
+      "utf8_bytes": 6984,
+      "sha256": "867eb48a6213d61e521af4b5e9b1197710c18c55c1e0f63201920e4ce519bd03",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "blob": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a",
+      "utf8_bytes": 33932,
+      "sha256": "85110d26578eb74a57ebe9776137c3081bc308359a095a60a26b3eda6f4be5e4",
+      "matches": [
+        {
+          "line": 155,
+          "text": "    from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION, Page, Storage"
+        },
+        {
+          "line": 161,
+          "text": "    with exclusive_writer(app.root), closing(Storage(app.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/benchmark_semantic_cache.py",
+      "blob": "898b05e37b5a50c018567e35c44ef71f1393535d",
+      "utf8_bytes": 13390,
+      "sha256": "c842c46f01e116a65f956f70381c4d73aaeabb2babc7903bda10e48f29c2c42c",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/calibre_conversion_acceptance.py",
+      "blob": "497549f2aead724fc42231594578a6476e69a180",
+      "utf8_bytes": 7505,
+      "sha256": "9237cd796f496059812ab8d421054b3cec9f4c4094f1ff8b0f0b900fd83441cd",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/ci_audio_check.py",
+      "blob": "3ef73f2932b3d4df0294117a09aae38e0584e04f",
+      "utf8_bytes": 1023,
+      "sha256": "98859f35e05dd08a15e6554f5820f8b7ef1bfa13f3bf32d854344f5e9c54f0bc",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "blob": "76dde418ecfcc4a019fce4a480371dec88703ed7",
+      "utf8_bytes": 17171,
+      "sha256": "0933b45b7e809fca588892b427a23380e882f0f42e1d7b46cfd0380db96db218",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "blob": "50d16ef14cc1b349c340b7d2027cd8e8757bc40e",
+      "utf8_bytes": 3320,
+      "sha256": "aac73a3589c72d392c1ef76398a378aaf7c22d6d5c01341ee8141594d71a5bd3",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/daisy_schema_acceptance.py",
+      "blob": "7afba062aa2c3aebdafc257e60cfe5ff5d977d5e",
+      "utf8_bytes": 9223,
+      "sha256": "80970987d6956df0c3c7c735bef848bd4f7187551d3cef0d7dbd4a8e9839887c",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/epubcheck_acceptance.py",
+      "blob": "b80af61269d6c4ca6229ce9ea7a13a8973717db0",
+      "utf8_bytes": 14933,
+      "sha256": "9a921085f330267525f537ed4b64934001a6489e9c35e34e7820deb29d42c2be",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/installed_sync_probe.py",
+      "blob": "65f5a2d0f1dbfbf613ea03a50c9298b721fe3987",
+      "utf8_bytes": 2614,
+      "sha256": "43b50fb4248811c3e5ea98767aa3a566267b0bc53a4a9274498d86ecbcc3fbea",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "utf8_bytes": 16257,
+      "sha256": "b8d19875beb1033c34f8b0657f4674064e7d2bf7620418f8ff0134feaaf38978",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "blob": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "utf8_bytes": 11210,
+      "sha256": "0e55c8af1c0a6e4c6870f2bd7b54a2aad1c5c1a54885c0ba0d1286d00d7aa3aa",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/long_audio_benchmark.py",
+      "blob": "46db08e036f089cb3727999249ab5375b5b99c8f",
+      "utf8_bytes": 5413,
+      "sha256": "7709dab20d186c1f94ef8c2eeb6371324b52df975085442cfbdb36a19fbfd58a",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/ocr_acceptance_serial_suites.json",
+      "blob": "647613e18507551221fee979869ca9ce57b10ef8",
+      "utf8_bytes": 352,
+      "sha256": "a2bdab5a162691aee72d1b58b7ffd4124a75d9fff0758c6e91409ff8f5f0e0f7",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/ocr_catalog_smoke.py",
+      "blob": "b97a945bf5121c9155e22e5a7371b6f7ffdb17d2",
+      "utf8_bytes": 3608,
+      "sha256": "e3f67cf4dfcd6ae21dbe29d61a4524a23031346655f58ee5f6ce1c17f48f1b92",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/prepare_supplied_asr.py",
+      "blob": "d22d172ee6904097b2ffc1cebeed03fc5bda580e",
+      "utf8_bytes": 7739,
+      "sha256": "1b8c97d5812f04eef38a730ff667ce61443e1cab387ed1de93570b40c429adf9",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/repack_spellcheck.py",
+      "blob": "bef41d77b934540e37ad64624f69279d15a3c802",
+      "utf8_bytes": 4525,
+      "sha256": "e4ec44a833022e669a5e00500db61fe5b87f2d9b83d04e6b3ce7c1a129fbc59d",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/verify_current_install.py",
+      "blob": "6392a8d4e603cea5c2dafc05f6b83da980e9174f",
+      "utf8_bytes": 5077,
+      "sha256": "768de8ec8b2152462f643624dc9551177e4af09ccdee16efd4c89b6c5b245ac0",
+      "matches": []
+    },
+    {
+      "path": "carr-library/scripts/verify_offline.py",
+      "blob": "d84f633f904f80edd63650c3b692280487732bf6",
+      "utf8_bytes": 5529,
+      "sha256": "cf4c03a86686369a855e7755f3ae0706fde89a74ac67a30f9d1508e5e4b8dc24",
+      "matches": []
+    }
+  ],
+  "limitations": [
+    "Static source audit only; no script, test, native menu or migration was executed.",
+    "No whole-repository or dynamically generated-call completeness claim beyond the listed inventory.",
+    "The new async-open and V6 test packages have separate source peers; this audit transfers no execution verdict."
+  ]
+}

@@ -1,0 +1,161 @@
+{
+  "schema": "carr-readingdesk-descriptor-index-component/1",
+  "recorded_at_utc": "2026-11-28 16:19:49 UTC",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_commit": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "base_tree": "e2def8b03364fac7df6c94bc0a79f866bc6dc138",
+  "code_tree": "9fbbe8f571406372b3b8baf71f296694d382b9fa",
+  "observed_failure": {
+    "head": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+    "run_id": 46155817577,
+    "job_id": 141012124868,
+    "evidence_tree": "aeb6324f0ba71d6de86d12ac4fb1b98e98ed6f15",
+    "trace_git_blob": "233a14391b1a2b7fc0f4845db6f14585412dfb36",
+    "full_decoded_log_git_blob": "3020e35f09d28eb35250887d7434f10a97196421",
+    "location": "ReadingDesk constructor metadata SELECT ordinal,physical,printed,verified,digest fetchall after full backup/new-root restore; sqlite3 interrupted becomes the unchanged 60-second search TimeoutError.",
+    "not_observed": [
+      "No LENGTH(raw) occurs in the failed inventory query.",
+      "No final scenario JSON or numeric actual-size report was emitted in that failed job.",
+      "The log does not exclusively establish storage I/O as the historical timeout cause."
+    ]
+  },
+  "source_reason": {
+    "facts": [
+      "Current page table stores the immutable digest column after raw text, and its two prior unique indexes do not cover the full Reader descriptor output.",
+      "The new V6 schema adds exactly one covering index of existing revision/ordinal/physical/printed/verified/digest columns; raw text and every old table/trigger definition remain unchanged.",
+      "Reader production, descriptor query, page size/codepoint/digest checks, source attestors, coordinates, original 60-second deadline, actual 2 GiB scenario, import/resource limits and workflow commands are unchanged."
+    ],
+    "inference": "A covering plan can read the bounded descriptor inventory without traversing each large page table record. Tests now assert that the actual constructor query uses that plan. The performance outcome is NOT_RUN until receiving CI and the unchanged actual 2 GiB scenario execute.",
+    "primary_references": [
+      {
+        "url": "https://www.sqlite.org/fileformat.html#record_format",
+        "relevance": "SQLite table-record values follow declared column order."
+      },
+      {
+        "url": "https://www.sqlite.org/fileformat.html#overflow_pages",
+        "relevance": "Large table-record payload uses linked overflow pages."
+      },
+      {
+        "url": "https://www.sqlite.org/queryplanner.html#covidx",
+        "relevance": "A covering output index can avoid original table lookups."
+      }
+    ]
+  },
+  "changes": {
+    "production_files": 4,
+    "modified_test_files": 3,
+    "new_modules": 0,
+    "deleted_paths": 0,
+    "index": "CREATE INDEX page_descriptor_inventory ON page(revision,ordinal,physical,printed,verified,digest)",
+    "schema_version": 6,
+    "legacy_ddl": "SCHEMA and SCHEMA_V2 through SCHEMA_V5 definitions remain byte-for-byte unchanged; existing historical fingerprint tests retained.",
+    "migration": "The existing explicit target-version transaction validates every prior layout/data and extends V3/V4/V5 to V6. LibraryApp continues to call it under the existing exclusive writer. Passive Storage(path) never chooses a new target.",
+    "backup": "Only additive V6 entries in the three exact catalog-schema allowlists. Manifest fingerprint checks, declared-version private snapshot opens, all archive family versions and old bounds remain unchanged.",
+    "gui": "The already-existing synchronous live GUI open boundary is reviewed separately by Voice; no desktop/UI source is included in this component."
+  },
+  "tests": {
+    "execution": "NOT_RUN",
+    "new_cases": 27,
+    "new_migration_cases": 24,
+    "new_reader_cases": 3,
+    "selectors": [
+      "tests/storage/test_publication_migration.py",
+      "tests/reader/test_reading_desk.py",
+      "tests/storage/test_backup_pending_integration.py"
+    ],
+    "planned_case_counts": {
+      "publication_migration": 49,
+      "reading_desk": 35
+    },
+    "assertions": [
+      "Exact one-index V6 schema delta and index columns; all V5 fingerprint assertions remain.",
+      "Actual V3/V4/V5 migration preserves original source rows, retained bytes, saved evidence and receipt rows.",
+      "Passive V5/V6 Storage/check/snapshot keeps the declared schema and source/snapshot bytes.",
+      "Unknown/unversioned index, missing trigger, corrupt text and wrong V6 index definition fail closed.",
+      "DDL and final-validation failure roll back every migration in the same transaction.",
+      "Real child exit73 before/after commit in DELETE/WAL preserves either exact V5 or complete V6; original30-second child limit.",
+      "Real V5 archive remains V5 throughout passive restore, then migrates only on LibraryApp open.",
+      "Actual >1MiB Unicode/empty-segment source and full backup/new-root restore retain precise descriptor hashes, saved locations and original bytes.",
+      "The actual traced Reader query is inspected with EXPLAIN QUERY PLAN and EXPLAIN; assertions require a covering-index cursor and no page-table cursor. A NOT INDEXED control must open the table and return identical descriptors.",
+      "Inventory cancellation and expiry still prevent source I/O and return no page under the same60-second deadline."
+    ],
+    "old_preservation": {
+      "reading_desk": "Entire 13,810-character old file is an exact prefix.",
+      "publication_migration": "Only the existing app-current-version test's three hardcoded5 targets become CURRENT_SCHEMA_VERSION. Explicit historical V5 migration/crash/DDL/fingerprint assertions remain exact.",
+      "backup_pending_integration": "Only CURRENT_SCHEMA_VERSION import and the current-created catalog comparison; outer historical archive versions and all other assertions unchanged."
+    }
+  },
+  "qualification": {
+    "source_review": "CLEAR by independent source and test/API peers; exact final blob readbacks and inverse checks complete.",
+    "test_execution": "NOT_RUN",
+    "windows_2gib_successor": "NOT_RUN",
+    "legacy_result_transfer": false,
+    "nvda": "NOT_RUN",
+    "physical_audio": "NOT_APPLICABLE"
+  },
+  "peers": [
+    {
+      "path": "carr-library/review/current-readingdesk-v6-source-peer-2026-11-28.json",
+      "git_blob": "966c1715c5da1533fe07b2ce4da9d5df975cef84"
+    },
+    {
+      "path": "carr-library/review/current-v6-tests-independent-peer-2026-11-28.json",
+      "git_blob": "84ca0dcd05f171080da93ad71198413e91ee7a85"
+    },
+    {
+      "path": "carr-library/review/current-v6-test-compatibility-audit-2026-11-28.json",
+      "git_blob": "aa3308c0f0bfebcfdcfc2fad66534e1914898ef5"
+    }
+  ],
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "before_git_blob": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+      "after_git_blob": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac",
+      "utf8_bytes": 30372,
+      "sha256": "3d15288564ba9fd7d9d807fbb9cd4c1f5fde2f74568ccc3f70c3ab24d9c14159"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "before_git_blob": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a",
+      "after_git_blob": "d858f0a9d65dd333f26e8c5d2f5bea0d8cc6f482",
+      "utf8_bytes": 81670,
+      "sha256": "2bec628de971985f20c3bbc35389023204c96c00b2a14721a45982f6d1b849a1"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_historical.py",
+      "before_git_blob": "dca07e8496c54c26ea29508242b4c4d2d73d1d88",
+      "after_git_blob": "7eea047e9ee8bb258b2188ea569d9fe32e7fc8df",
+      "utf8_bytes": 15205,
+      "sha256": "fdec58f3f531b40fb25421105a3c39ccb8074de4782e5cea1b4b22d9acc325d5"
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "before_git_blob": "b17e40e8f94ed9c3b0d6e46ecf147570945b49ca",
+      "after_git_blob": "25840ceab01be1e1140ba232e95cf96647772fab",
+      "utf8_bytes": 69554,
+      "sha256": "294acbefb063b28ca99fa56f186e3194fe9b35336443a6b13f23aa26adedc2aa"
+    },
+    {
+      "path": "carr-library/tests/storage/test_publication_migration.py",
+      "before_git_blob": "36d8d80d7a90b94a08e2fbfc45f3230aa89f8a53",
+      "after_git_blob": "f2f3758881b8ef0386a7937dfb81af559956e151",
+      "utf8_bytes": 21301,
+      "sha256": "0a53816d920bf699792ae7b15169d6966b82c7fd1b6a4bf5b3f19316d947f855"
+    },
+    {
+      "path": "carr-library/tests/reader/test_reading_desk.py",
+      "before_git_blob": "3c7a66bec4a6f790ef535c2aba3c8e85150ea178",
+      "after_git_blob": "31b0fe693ddbeff962bfda34e63f943a74dedeb1",
+      "utf8_bytes": 20419,
+      "sha256": "2ca0f2252a51ae4ed5b8858b0c47910dfe28c4721e3b884d32239f490a5125fe"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+      "before_git_blob": "6cbce099df2ab71b88255660758188a963fe9e6c",
+      "after_git_blob": "b55232c8f9ddf4c4f3646def566c8a6d167d38b0",
+      "utf8_bytes": 15514,
+      "sha256": "64203295bed9338f7f2924bd5e03ca34a73cf907c743416ee454c5ff9e2a6c41"
+    }
+  ]
+}

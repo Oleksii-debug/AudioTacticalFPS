@@ -1,0 +1,403 @@
+{
+  "schema": "carr-canonical-automatic-ocr-inverse/1",
+  "base_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "base_tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "before_blob": "59898013025d896862dbb14e3931ad88500a9014",
+      "after_blob": "1e49627cfbe521de1bc57f22986c7efddcb82437",
+      "before_sha256": "b5624f7622b8576248bfc81f14c6606130403d8f38e983f8309affdcee151438",
+      "after_sha256": "368a0493ac46825e1e0963dec02074a392e9140ce961cc67d0f2874435d38920",
+      "bytes": 20994,
+      "donor_blob": null,
+      "old_prefix_preserved": null,
+      "hunks": [
+        {
+          "before": "\"\"\"Page-preserving adapter over pypdf, PDFium and Tesseract; trusted inputs only.\"\"\"\nfrom dataclasses import dataclass\nfrom contextlib import closing\nfrom hashlib import sha256\nfrom io import BytesIO, StringIO\n",
+          "after": "\"\"\"Page-preserving adapter over pypdf, PDFium and Tesseract; trusted inputs only.\"\"\"\nfrom dataclasses import asdict, dataclass\nfrom contextlib import closing\nfrom hashlib import sha256\nfrom io import BytesIO, StringIO\n"
+        },
+        {
+          "before": "    pass\n\n\ndef _read_ocr_output(path):\n    # Match the ingestion checkpoint ceiling before reading an unbounded file.\n    # The journal still checks the size of the complete serialized checkpoint.\n    with path.open('rb') as stream:\n        data = stream.read(_MAX_OCR_OUTPUT_BYTES + 1)\n    if len(data) > _MAX_OCR_OUTPUT_BYTES:\n        raise _OcrOutputLimit('OCR output exceeds checkpoint limit')\n    return data.decode('utf-8')\n\n",
+          "after": "    pass\n\n\ndef _read_ocr_output(path, maximum=_MAX_OCR_OUTPUT_BYTES):\n    # Match the ingestion checkpoint ceiling before reading an unbounded file.\n    # The journal still checks the size of the complete serialized checkpoint.\n    if type(maximum) is not int or not 1 <= maximum <= _MAX_OCR_OUTPUT_BYTES:\n        raise ValueError('Invalid OCR output budget.')\n    with path.open('rb') as stream:\n        data = stream.read(maximum + 1)\n    if len(data) > maximum:\n        raise _OcrOutputLimit('OCR output exceeds checkpoint limit')\n    return data.decode('utf-8')\n\n"
+        },
+        {
+          "before": "        raise ValueError('unexpected OCR layout header')\n    width, height = render_size\n    blocks = []\n    for row in rows:\n        if None in row or any(value is None for value in row.values()):\n            raise ValueError('incomplete OCR layout row')\n",
+          "after": "        raise ValueError('unexpected OCR layout header')\n    width, height = render_size\n    blocks = []\n    seen_words = set()\n    for row in rows:\n        if None in row or any(value is None for value in row.values()):\n            raise ValueError('incomplete OCR layout row')\n"
+        },
+        {
+          "before": "        confidence = float(row['conf'])\n        left, top, box_width, box_height = (int(row[k]) for k in ('left', 'top', 'width', 'height'))\n        line = tuple(int(row[k]) for k in ('block_num', 'par_num', 'line_num'))\n        if (not math.isfinite(confidence) or not -1 <= confidence <= 100\n                or not (0 <= left < width and 0 <= top < height)\n                or not (0 < box_width <= width - left and 0 < box_height <= height - top)\n                or any(part < 1 for part in line) or int(row['word_num']) < 1\n                or '\\x00' in row['text']):\n            raise ValueError('invalid OCR layout word')\n        blocks.append(dict(text=row['text'], confidence=confidence,\n                           bbox=(left, top, box_width, box_height), line=line))\n    return blocks\n\n\n@dataclass(frozen=True)\nclass Config:\n    languages: str = 'eng'\n",
+          "after": "        confidence = float(row['conf'])\n        left, top, box_width, box_height = (int(row[k]) for k in ('left', 'top', 'width', 'height'))\n        line = tuple(int(row[k]) for k in ('block_num', 'par_num', 'line_num'))\n        word = (*line, int(row['word_num']))\n        if (word in seen_words or not row['text'].strip()\n                or not math.isfinite(confidence) or not -1 <= confidence <= 100\n                or not (0 <= left < width and 0 <= top < height)\n                or not (0 < box_width <= width - left and 0 < box_height <= height - top)\n                or any(part < 1 for part in line) or int(row['word_num']) < 1\n                or '\\x00' in row['text']):\n            raise ValueError('invalid OCR layout word')\n        seen_words.add(word)\n        blocks.append(dict(text=row['text'], confidence=confidence,\n                           bbox=(left, top, box_width, box_height), line=line))\n    return blocks\n\n\ndef _matching_ocr_blocks(tsv, render_size, raw):\n    \"\"\"Admit layout only when its text agrees with the raw OCR candidate.\n\n    Ignore layout whitespace, not punctuation, Unicode code points or order.\n    This is a consistency check, not proof that OCR recognized the source.\n    \"\"\"\n    blocks = _ocr_blocks(tsv, render_size)\n    if ''.join(raw.split()) != ''.join(part for block in blocks for part in block['text'].split()):\n        raise ValueError('OCR layout and raw text disagree')\n    return blocks\n\n\n@dataclass(frozen=True)\nclass Config:\n    languages: str = 'eng'\n"
+        },
+        {
+          "before": "    model_pack_path: str | None = None\n    model_pack_sha256: str | None = None\n    model_profile: str = 'installed'\n\n    def __post_init__(self):\n        from .language_manager import validate_pack_selection\n",
+          "after": "    model_pack_path: str | None = None\n    model_pack_sha256: str | None = None\n    model_profile: str = 'installed'\n    automatic_languages: bool = False\n\n    def __post_init__(self):\n        from .language_manager import validate_pack_selection\n"
+        },
+        {
+          "before": "            raise ValueError('the pinned Fast policy cannot use the Best model profile')\n        if type(self.orientation) is not bool:\n            raise ValueError('orientation must be boolean')\n        selected = model_ids(self.languages)\n        if self.model_policy not in ('default', POLICY):\n            raise ValueError('unknown OCR model policy')\n        if self.model_policy == POLICY:\n",
+          "after": "            raise ValueError('the pinned Fast policy cannot use the Best model profile')\n        if type(self.orientation) is not bool:\n            raise ValueError('orientation must be boolean')\n        if type(self.automatic_languages) is not bool:\n            raise ValueError('automatic language selection must be boolean')\n        selected = model_ids(self.languages)\n        if self.automatic_languages and len(selected) > 8:\n            raise ValueError('Automatic OCR supports at most eight reviewed bootstrap models.')\n        if self.model_policy not in ('default', POLICY):\n            raise ValueError('unknown OCR model policy')\n        if self.model_policy == POLICY:\n"
+        },
+        {
+          "before": "            raise ValueError('invalid resource limit')\n\n\ndef extract_page(asset, physical_index, config=Config()):\n    \"\"\"Keep the original bounded byte API and its exact extraction semantics.\"\"\"\n    deadline = time.monotonic() + config.timeout\n",
+          "after": "            raise ValueError('invalid resource limit')\n\n\ndef config_dict(config):\n    \"\"\"Preserve legacy manual request bytes; automatic mode is explicit.\"\"\"\n    if not isinstance(config, Config):\n        raise TypeError('Choose a validated OCR configuration.')\n    value = asdict(config)\n    if not config.automatic_languages:\n        value.pop('automatic_languages')\n    return value\n\n\ndef extract_page(asset, physical_index, config=Config()):\n    \"\"\"Keep the original bounded byte API and its exact extraction semantics.\"\"\"\n    deadline = time.monotonic() + config.timeout\n"
+        },
+        {
+          "before": "                  printed_label_verified=False, raw_text=native, blocks=[], warnings=[],\n                  provenance=dict(asset_sha256=asset_digest, native_text=native,\n                                  native_engine='pypdf', native_version=metadata.version('pypdf'),\n                                  rotation=source.rotation, config=vars(config).copy()))\n    provenance = result['provenance']\n    if len(doc) != len(reader.pages):\n        raise ValueError('parser page count disagreement')\n",
+          "after": "                  printed_label_verified=False, raw_text=native, blocks=[], warnings=[],\n                  provenance=dict(asset_sha256=asset_digest, native_text=native,\n                                  native_engine='pypdf', native_version=metadata.version('pypdf'),\n                                  rotation=source.rotation, config=config_dict(config)))\n    provenance = result['provenance']\n    if len(doc) != len(reader.pages):\n        raise ValueError('parser page count disagreement')\n"
+        },
+        {
+          "before": "                    provenance['ocr_runtime'] = runtime.fingerprint()\n\n                with tempfile.TemporaryDirectory() as tmp:\n                    def run(args):\n                        return run_ocr(runtime, args, remaining=remaining)\n\n                    model_args = []\n                    if config.model_policy == POLICY:\n",
+          "after": "                    provenance['ocr_runtime'] = runtime.fingerprint()\n\n                with tempfile.TemporaryDirectory() as tmp:\n                    def run(args, *, budget=None):\n                        return run_ocr(runtime, args, remaining=remaining if budget is None else budget)\n\n                    model_args = []\n                    if config.model_policy == POLICY:\n"
+        },
+        {
+          "before": "                            return result\n                        provenance['ocr_model'] = model_provenance\n\n                    def recognize(raster, name):\n                        inp, out = Path(tmp) / (name + '.png'), Path(tmp) / name\n                        raster.save(inp, dpi=(config.dpi, config.dpi))\n                        run([exe, str(inp), str(out), '-l', config.languages,\n                             '--dpi', str(config.dpi), '--psm', '3', *model_args,\n                             '-c', 'tessedit_create_txt=1', '-c', 'tessedit_create_tsv=1'])\n                        return (_read_ocr_output(out.with_suffix('.txt')),\n                                _read_ocr_output(out.with_suffix('.tsv')))\n\n                    provenance['ocr_engine'] = run([exe, '--version']).stdout.decode('utf-8', 'replace').splitlines()[0]\n                    raw, tsv = recognize(image, 'baseline')\n                    provenance['ocr_coordinate_frame'] = 'source_render_pixels_top_left'\n                    if config.orientation:\n                        from .ocr_orientation_bridge import orientation_candidate\n",
+          "after": "                            return result\n                        provenance['ocr_model'] = model_provenance\n\n                    def recognize(raster, name, *, languages=None, psm=3,\n                                  maximum=_MAX_OCR_OUTPUT_BYTES, budget=None):\n                        languages = config.languages if languages is None else languages\n                        if not set(model_ids(languages)) <= set(model_ids(config.languages)) or psm not in (3, 6):\n                            raise ValueError('A regional OCR pass must use the reviewed model pool.')\n                        check = remaining if budget is None else budget\n                        check()\n                        inp, out = Path(tmp) / (name + '.png'), Path(tmp) / name\n                        raster.save(inp, dpi=(config.dpi, config.dpi))\n                        run([exe, str(inp), str(out), '-l', languages,\n                             '--dpi', str(config.dpi), '--psm', str(psm), *model_args,\n                             '-c', 'tessedit_create_txt=1', '-c', 'tessedit_create_tsv=1'], budget=check)\n                        values = (_read_ocr_output(out.with_suffix('.txt'), maximum),\n                                  _read_ocr_output(out.with_suffix('.tsv'), maximum))\n                        check()\n                        return values\n\n                    provenance['ocr_engine'] = run([exe, '--version']).stdout.decode('utf-8', 'replace').splitlines()[0]\n                    raw, tsv = recognize(image, 'baseline')\n                    if config.automatic_languages:\n                        from .ocr_regions import language_candidates\n                        observations, candidate = language_candidates(\n                            image, raw, tsv, config, remaining, recognize)\n                        provenance['language_detection'] = observations\n                        result['warnings'].append('automatic_language_candidates_require_review')\n                        if candidate is not None:\n                            raw, tsv = candidate\n                        else:\n                            result['warnings'].append('automatic_language_baseline_retained:' + observations['status'])\n                    provenance['ocr_coordinate_frame'] = 'source_render_pixels_top_left'\n                    if config.orientation:\n                        from .ocr_orientation_bridge import orientation_candidate\n"
+        },
+        {
+          "before": "                result['status'] = 'review_required'\n                result['warnings'].append('portable_ocr_runtime_unavailable_or_invalid')\n                return result\n            except (OSError, subprocess.SubprocessError, UnicodeError):\n                result['status'] = 'review_required'\n                result['warnings'].append('ocr_failed_or_timed_out')\n                return result\n    provenance.update(method='ocr_candidate', ocr_text=raw, ocr_tsv=tsv, psm=3)\n    try:\n        result['blocks'] = _ocr_blocks(tsv, provenance['render_size'])\n    except (csv.Error, ValueError, OverflowError):\n        # Preserve both raw outputs for review, but never expose a partial or\n        # malformed layout as usable word-coordinate evidence.\n",
+          "after": "                result['status'] = 'review_required'\n                result['warnings'].append('portable_ocr_runtime_unavailable_or_invalid')\n                return result\n            except InterruptedError:\n                raise\n            except (OSError, subprocess.SubprocessError, UnicodeError):\n                result['status'] = 'review_required'\n                result['warnings'].append('ocr_failed_or_timed_out')\n                return result\n    provenance.update(method='ocr_candidate', ocr_text=raw, ocr_tsv=tsv, psm=3)\n    try:\n        result['blocks'] = _matching_ocr_blocks(tsv, provenance['render_size'], raw)\n    except (csv.Error, ValueError, OverflowError):\n        # Preserve both raw outputs for review, but never expose a partial or\n        # malformed layout as usable word-coordinate evidence.\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/language_detection.py",
+      "before_blob": null,
+      "after_blob": "3efb1f5d10076c9fbbdc55d91e81c013d44a7a00",
+      "before_sha256": null,
+      "after_sha256": "cfd9cd8f725654df7a65683d392baa37ec4ec49052944e1e4ab0449cef9821d7",
+      "bytes": 11073,
+      "donor_blob": null,
+      "old_prefix_preserved": null,
+      "hunks": []
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+      "before_blob": null,
+      "after_blob": "550a45e8e1ef50a5f2604452b07b03ea01fbe543",
+      "before_sha256": null,
+      "after_sha256": "05d5709f9ac75c032b43b845ea8fabad85ce63d31760b9839e0e0d7e210484e6",
+      "bytes": 9619,
+      "donor_blob": null,
+      "old_prefix_preserved": null,
+      "hunks": []
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/runtime_identity.py",
+      "before_blob": "a1a9fd9b2c9ae0c61810f11aa5240d2e9c7e8450",
+      "after_blob": "085d3d1e559af2f7c7bf0738a373f04c885113fa",
+      "before_sha256": "8c58c6857439ae2cd02ba63797310df95e6ff9ffd80e6d956c1fe060d72198ad",
+      "after_sha256": "ef01c2898561d27b987d8f1681cca9597e5d4b0ef31351b8d5816eb1281d6d2f",
+      "bytes": 6767,
+      "donor_blob": null,
+      "old_prefix_preserved": null,
+      "hunks": [
+        {
+          "before": "    Caller must compare before resume, and after extraction before checkpoint.\n    \"\"\"\n    settings = asdict(config)\n    # The binding is private job configuration; the fingerprint retains its\n    # manifest identity without disclosing a local model installation path.\n    settings.pop('model_pack_path', None)\n",
+          "after": "    Caller must compare before resume, and after extraction before checkpoint.\n    \"\"\"\n    settings = asdict(config)\n    if not settings.get('automatic_languages', False):\n        settings.pop('automatic_languages', None)\n    # The binding is private job configuration; the fingerprint retains its\n    # manifest identity without disclosing a local model installation path.\n    settings.pop('model_pack_path', None)\n"
+        },
+        {
+          "before": "        return seconds\n\n    try:\n        ocr_languages.model_ids(config.languages)\n        pack_path = getattr(config, 'model_pack_path', None)\n        profile = getattr(config, 'model_profile', 'installed')\n",
+          "after": "        return seconds\n\n    try:\n        if getattr(config, 'automatic_languages', False):\n            from .language_detection import DetectorUnavailable, detector_identity, POLICY as DETECTOR_POLICY\n            root = Path(__file__).parent\n            identity['source_sha256'].update({\n                name: _hash(root / name, remaining=remaining)\n                for name in ('language_detection.py', 'ocr_regions.py')})\n            try:\n                identity['language_detection'] = {'state': 'present', **detector_identity(remaining)}\n            except DetectorUnavailable:\n                # Unavailable optional detection is explicit and cannot alter\n                # the selected manual/bootstrap OCR or grant source authority.\n                identity['language_detection'] = {'state': 'unavailable', 'policy': DETECTOR_POLICY}\n            remaining()\n        ocr_languages.model_ids(config.languages)\n        pack_path = getattr(config, 'model_pack_path', None)\n        profile = getattr(config, 'model_profile', 'installed')\n"
+        },
+        {
+          "before": "            raise IdentityError('OCR executable changed during fingerprint')\n        runtime.assert_unchanged(remaining)\n        remaining()\n    except (OSError, subprocess.SubprocessError, ValueError, IndexError) as exc:\n        raise IdentityError('OCR runtime fingerprint unavailable') from None\n    identity['ocr'] = dict(state='present', version=version, executable_sha256=before,\n",
+          "after": "            raise IdentityError('OCR executable changed during fingerprint')\n        runtime.assert_unchanged(remaining)\n        remaining()\n    except InterruptedError:\n        raise\n    except (OSError, subprocess.SubprocessError, ValueError, IndexError) as exc:\n        raise IdentityError('OCR runtime fingerprint unavailable') from None\n    identity['ocr'] = dict(state='present', version=version, executable_sha256=before,\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr_languages.py",
+      "before_blob": "15233ebe533b6a7d25c4b9e0bb7d0dc38e17a43b",
+      "after_blob": "0bdcb7c738d7440008978403b950717000fe3ba4",
+      "before_sha256": "20b09d8ecd396bccb40eb5dbbaa4903d27bd229158efa370486365c5657c6bf7",
+      "after_sha256": "67731a3e7064005e6fae3de6b6153f41cf85900f288d5b5739944d4896bea7b5",
+      "bytes": 20666,
+      "donor_blob": null,
+      "old_prefix_preserved": null,
+      "hunks": [
+        {
+          "before": "    except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:\n        raise OcrLanguageError('The saved OCR presets are invalid.') from exc\n    if (type(data) is not dict or set(data) != {'version', 'presets'}\n            or type(data['version']) is not int or data['version'] not in (1, 2, 3)\n            or type(data['presets']) is not list or len(data['presets']) > MAX_PRESETS):\n        raise OcrLanguageError('The saved OCR preset format is unsupported.')\n    names = set()\n    for item in data['presets']:\n        fields = {'name', 'languages', 'model_policy', 'orientation'}\n        pack_fields = {'model_pack_path', 'model_pack_sha256'}\n        allowed = (fields, fields | pack_fields, fields | {'model_profile'})\n        if (type(item) is not dict or set(item) not in allowed\n                or data['version'] == 1 and set(item) != fields\n                or data['version'] < 3 and 'model_profile' in item):\n            raise OcrLanguageError('The saved OCR preset fields are invalid.')\n        name = _name(item['name']).casefold()\n        if name in names:\n",
+          "after": "    except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:\n        raise OcrLanguageError('The saved OCR presets are invalid.') from exc\n    if (type(data) is not dict or set(data) != {'version', 'presets'}\n            or type(data['version']) is not int or data['version'] not in (1, 2, 3, 4)\n            or type(data['presets']) is not list or len(data['presets']) > MAX_PRESETS):\n        raise OcrLanguageError('The saved OCR preset format is unsupported.')\n    names = set()\n    for item in data['presets']:\n        fields = {'name', 'languages', 'model_policy', 'orientation'}\n        pack_fields = {'model_pack_path', 'model_pack_sha256'}\n        old_shapes = (fields, fields | pack_fields, fields | {'model_profile'})\n        allowed = (*old_shapes, *(shape | {'automatic_languages'} for shape in old_shapes))\n        if (type(item) is not dict or set(item) not in allowed\n                or data['version'] == 1 and set(item) != fields\n                or data['version'] < 3 and 'model_profile' in item\n                or 'automatic_languages' in item and (\n                    data['version'] < 4 or item['automatic_languages'] is not True)):\n            raise OcrLanguageError('The saved OCR preset fields are invalid.')\n        name = _name(item['name']).casefold()\n        if name in names:\n"
+        },
+        {
+          "before": "        item.update(model_pack_path=config.model_pack_path, model_pack_sha256=config.model_pack_sha256)\n    if getattr(config, 'model_profile', 'installed') != 'installed':\n        item['model_profile'] = config.model_profile\n    with exclusive_writer(root) as base:\n        presets = list(load_presets(base))\n        existing = next((i for i, old in enumerate(presets)\n",
+          "after": "        item.update(model_pack_path=config.model_pack_path, model_pack_sha256=config.model_pack_sha256)\n    if getattr(config, 'model_profile', 'installed') != 'installed':\n        item['model_profile'] = config.model_profile\n    if getattr(config, 'automatic_languages', False):\n        if config.automatic_languages is not True:\n            raise OcrLanguageError('Automatic OCR language review must be an explicit boolean choice.')\n        item['automatic_languages'] = True\n    with exclusive_writer(root) as base:\n        presets = list(load_presets(base))\n        existing = next((i for i, old in enumerate(presets)\n"
+        },
+        {
+          "before": "\n\ndef _write_presets(root, presets):\n    version = 3 if any('model_profile' in row for row in presets) else 2 if any('model_pack_path' in row for row in presets) else 1\n    raw = (json.dumps({'version': version, 'presets': presets}, ensure_ascii=False,\n                      sort_keys=True, separators=(',', ':')) + '\\n').encode('utf-8')\n    validate_presets_bytes(raw)\n",
+          "after": "\n\ndef _write_presets(root, presets):\n    version = (4 if any('automatic_languages' in row for row in presets) else\n               3 if any('model_profile' in row for row in presets) else\n               2 if any('model_pack_path' in row for row in presets) else 1)\n    raw = (json.dumps({'version': version, 'presets': presets}, ensure_ascii=False,\n                      sort_keys=True, separators=(',', ':')) + '\\n').encode('utf-8')\n    validate_presets_bytes(raw)\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr-language-detector.json",
+      "before_blob": null,
+      "after_blob": "8b48a0322aa27d74433345317c417d8b679dfc89",
+      "before_sha256": null,
+      "after_sha256": "3ea64dd62399daf2a896b9376b61e02b1a0a26d084754314ac77b384440f01f5",
+      "bytes": 1847,
+      "donor_blob": "8b48a0322aa27d74433345317c417d8b679dfc89",
+      "old_prefix_preserved": null,
+      "hunks": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+      "before_blob": "4252f9c353418f701bbc949cfdf9c583dcec0fdb",
+      "after_blob": "c5182a10e2811728214e28ae34230cf3135df654",
+      "before_sha256": "90538031af32674e9bf8744dca1a9f2fa9138be5195d811328440da9b52a8ad4",
+      "after_sha256": "1c9ca3e402e40fafee17d909ade8726e858041179592a73362c4b08b3db0c1e4",
+      "bytes": 35562,
+      "donor_blob": null,
+      "old_prefix_preserved": null,
+      "hunks": [
+        {
+          "before": "        pack = getattr(self, 'active_pack', None)\n        config = replace(self.initial, languages='+'.join(self.selected_codes),\n                         orientation=self.orientation.GetValue(),\n                         model_policy=('default', POLICY)[index],\n                         model_profile=model_profile,\n                         model_pack_path=pack[0] if pack else None,\n",
+          "after": "        pack = getattr(self, 'active_pack', None)\n        config = replace(self.initial, languages='+'.join(self.selected_codes),\n                         orientation=self.orientation.GetValue(),\n                         automatic_languages=self.automatic.GetValue(),\n                         model_policy=('default', POLICY)[index],\n                         model_profile=model_profile,\n                         model_pack_path=pack[0] if pack else None,\n"
+        },
+        {
+          "before": "                self.selected_codes = list(split_languages(settings['languages']))\n                self.profile.SetSelection(0 if settings['model_policy'] == 'default' else 1)\n                self.orientation.SetValue(settings['orientation'])\n                self.filter_models()\n                self._show_selected(0)\n                self.chosen.SetFocus()\n",
+          "after": "                self.selected_codes = list(split_languages(settings['languages']))\n                self.profile.SetSelection(0 if settings['model_policy'] == 'default' else 1)\n                self.orientation.SetValue(settings['orientation'])\n                self.automatic.SetValue(settings.get('automatic_languages', False))\n                self.filter_models()\n                self._show_selected(0)\n                self.chosen.SetFocus()\n"
+        },
+        {
+          "before": "\n    def _enable_pack_controls(self, enabled):\n        self.profile.Enable() if enabled else self.profile.Disable()\n        if hasattr(self, 'model_source'):\n            self.model_source.Enable() if enabled else self.model_source.Disable()\n        for control in getattr(self, 'pack_controls', ()):\n",
+          "after": "\n    def _enable_pack_controls(self, enabled):\n        self.profile.Enable() if enabled else self.profile.Disable()\n        self.automatic.Enable() if enabled else self.automatic.Disable()\n        if hasattr(self, 'model_source'):\n            self.model_source.Enable() if enabled else self.model_source.Disable()\n        for control in getattr(self, 'pack_controls', ()):\n"
+        },
+        {
+          "before": "            selection = wx.Panel(self.pages)\n            layout = wx.BoxSizer(wx.VERTICAL)\n            introduction = wx.StaticText(selection, label='Choose installed languages or script models for scanned pages. '\n                'Filter, add models, then order them. Automatic language detection is not enabled. '\n                'Originals stay unchanged and recognized text still requires review.')\n            introduction.Wrap(730)\n            layout.Add(introduction, 0, wx.EXPAND | wx.ALL, 8)\n",
+          "after": "            selection = wx.Panel(self.pages)\n            layout = wx.BoxSizer(wx.VERTICAL)\n            introduction = wx.StaticText(selection, label='Choose installed languages or script models for scanned pages. '\n                'Filter, add models, then order them. Optional automatic review uses only this model pool; '\n                'language confidence is not OCR accuracy, and OSD only checks orientation. '\n                'Originals stay unchanged and recognized text still requires review.')\n            introduction.Wrap(730)\n            layout.Add(introduction, 0, wx.EXPAND | wx.ALL, 8)\n"
+        },
+        {
+          "before": "                    button.Disable()\n                presets.Add(button, 0, wx.RIGHT, 6)\n            layout.Add(presets, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)\n            self.orientation = wx.CheckBox(selection, label='Check page &orientation with the installed OSD model')\n            self.orientation.SetName('Check page orientation with the installed OSD model')\n            self.orientation.SetValue(self.initial.orientation)\n",
+          "after": "                    button.Disable()\n                presets.Add(button, 0, wx.RIGHT, 6)\n            layout.Add(presets, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)\n            self.automatic = wx.CheckBox(selection, label='Automatic &language review within selected models')\n            self.automatic.SetName('Automatic language review within selected models')\n            self.automatic.SetValue(self.initial.automatic_languages)\n            layout.Add(self.automatic, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)\n            self.orientation = wx.CheckBox(selection, label='Check page &orientation with the installed OSD model')\n            self.orientation.SetName('Check page orientation with the installed OSD model')\n            self.orientation.SetValue(self.initial.orientation)\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_options.py",
+      "before_blob": "23872c178f45f6e8f5ba6d62dc3e1b0ae2bdc1ec",
+      "after_blob": "2d657ab760e13c5cc59db00d15d4ad6fb0deea96",
+      "before_sha256": "b5624e876a1d59d3a57580cede25111e2849bd7235f3d74b77252474734c5b06",
+      "after_sha256": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a",
+      "bytes": 1682,
+      "donor_blob": null,
+      "old_prefix_preserved": null,
+      "hunks": [
+        {
+          "before": "    if config.model_pack_path:\n        profile = 'verified offline pack; manifest SHA256 ' + config.model_pack_sha256\n    names = ', '.join(model_label(code) for code in split_languages(config.languages))\n    return names + '; ' + profile + ('; orientation check on' if config.orientation else '')\n\n\ndef choose_model_config(parent, initial=None, *, preset_root=None):\n",
+          "after": "    if config.model_pack_path:\n        profile = 'verified offline pack; manifest SHA256 ' + config.model_pack_sha256\n    names = ', '.join(model_label(code) for code in split_languages(config.languages))\n    return (names + '; ' + profile + ('; orientation check on' if config.orientation else '')\n            + ('; automatic language review within selected models' if config.automatic_languages else ''))\n\n\ndef choose_model_config(parent, initial=None, *, preset_root=None):\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/adapters.py",
+      "before_blob": "c5d82bcc45700b4b6f3ee03771ebbfa6166ccdfd",
+      "after_blob": "24d33372871b90bf48e2ddf569f3daf9a370bfad",
+      "before_sha256": "5b9afbde48f43a2108a9f247405bf437d1e4b8b0240e9606e78eef353a7f74d9",
+      "after_sha256": "b7e3513cbc507de4dbf25b802e8d0685b513016f92f79249dcf2075d20f5e6e1",
+      "bytes": 17672,
+      "donor_blob": null,
+      "old_prefix_preserved": null,
+      "hunks": [
+        {
+          "before": "outer ingest._invoke owner retains every native descendant until it is stopped,\nincluding cancellation while Pandoc or the existing Unicode OCR bridge runs.\n\"\"\"\nfrom dataclasses import asdict\nfrom hashlib import sha256\nfrom io import BytesIO\nimport os\nfrom pathlib import Path\nimport re\n",
+          "after": "outer ingest._invoke owner retains every native descendant until it is stopped,\nincluding cancellation while Pandoc or the existing Unicode OCR bridge runs.\n\"\"\"\nfrom hashlib import sha256\nfrom io import BytesIO\nimport json\nimport os\nfrom pathlib import Path\nimport re\n"
+        },
+        {
+          "before": "from .capabilities import IMAGES\nfrom .models import ConversionError, ConversionUnavailable\n\n\ndef _remaining(deadline):\n    value = deadline - time.monotonic()\n    if value <= 0:\n",
+          "after": "from .capabilities import IMAGES\nfrom .models import ConversionError, ConversionUnavailable\n\n# Optional OCR observations share the existing 16 MiB conversion report.\n# Reserve a small status entry for every frame before admitting full evidence.\n_MAX_AUTOMATIC_REPORT_BYTES = 4 * 1024 * 1024\n_AUTOMATIC_FRAME_STATUS_BYTES = 1024\n\n\ndef _remaining(deadline):\n    value = deadline - time.monotonic()\n    if value <= 0:\n"
+        },
+        {
+          "before": "    from PIL import Image\n    from ..extract.ocr_runtime import bind_model_pack, discover_ocr_runtime\n    from ..extract.ocr_process import run_ocr\n    from ..extract.page_ocr import _read_ocr_output\n    from ..extract.pinned_tessdata import POLICY, stage_pinned_models\n\n    expected = {'.png': 'PNG', '.jpg': 'JPEG', '.jpeg': 'JPEG', '.bmp': 'BMP',\n",
+          "after": "    from PIL import Image\n    from ..extract.ocr_runtime import bind_model_pack, discover_ocr_runtime\n    from ..extract.ocr_process import run_ocr\n    from ..extract.page_ocr import _read_ocr_output, _MAX_OCR_OUTPUT_BYTES, config_dict\n    from ..extract.pinned_tessdata import POLICY, stage_pinned_models\n\n    expected = {'.png': 'PNG', '.jpg': 'JPEG', '.jpeg': 'JPEG', '.bmp': 'BMP',\n"
+        },
+        {
+          "before": "                raise ConversionUnavailable('No reviewed local OCR runtime is available for the selected languages.')\n            with TemporaryDirectory(prefix='raster-ocr-', dir=source.parent) as temporary:\n                stage = Path(temporary)\n                def run(args):\n                    return run_ocr(runtime, args, remaining=remaining)\n                model_args = []\n                if config.model_policy == POLICY:\n                    inventory = run([runtime.executable, '--list-langs']).stdout.decode('utf-8')\n",
+          "after": "                raise ConversionUnavailable('No reviewed local OCR runtime is available for the selected languages.')\n            with TemporaryDirectory(prefix='raster-ocr-', dir=source.parent) as temporary:\n                stage = Path(temporary)\n                def run(args, *, budget=None):\n                    return run_ocr(runtime, args, remaining=remaining if budget is None else budget)\n                model_args = []\n                if config.model_policy == POLICY:\n                    inventory = run([runtime.executable, '--list-langs']).stdout.decode('utf-8')\n"
+        },
+        {
+          "before": "                version = run([runtime.executable, '--version']).stdout.decode('utf-8', 'strict').splitlines()[0]\n                if not 1 <= len(version) <= 256:\n                    raise ConversionError('The OCR runtime returned invalid version metadata.')\n                settings = {key: value for key, value in asdict(config).items() if key != 'model_pack_path'}\n                for index, size in enumerate(frames):\n                    active_deadline[0] = min(deadline, time.monotonic() + config.timeout)\n                    remaining()\n",
+          "after": "                version = run([runtime.executable, '--version']).stdout.decode('utf-8', 'strict').splitlines()[0]\n                if not 1 <= len(version) <= 256:\n                    raise ConversionError('The OCR runtime returned invalid version metadata.')\n                settings = {key: value for key, value in config_dict(config).items() if key != 'model_pack_path'}\n                automatic_bytes = 0\n                for index, size in enumerate(frames):\n                    active_deadline[0] = min(deadline, time.monotonic() + config.timeout)\n                    remaining()\n"
+        },
+        {
+          "before": "                    # gives transparent document margins explicit white pixels.\n                    with image.convert('RGBA') as rgba, Image.new('RGB', size, 'white') as raster:\n                        raster.paste(rgba, mask=rgba.getchannel('A'))\n                        def recognize(selected, name):\n                            inp, out = stage / (name + '.png'), stage / name\n                            for product in (inp, out.with_suffix('.txt'), out.with_suffix('.tsv')):\n                                if os.path.lexists(product):\n",
+          "after": "                    # gives transparent document margins explicit white pixels.\n                    with image.convert('RGBA') as rgba, Image.new('RGB', size, 'white') as raster:\n                        raster.paste(rgba, mask=rgba.getchannel('A'))\n                        def recognize(selected, name, *, languages=None, psm=3,\n                                      maximum=_MAX_OCR_OUTPUT_BYTES, budget=None):\n                            from ..extract.ocr_languages import model_ids\n                            languages = config.languages if languages is None else languages\n                            if not set(model_ids(languages)) <= set(model_ids(config.languages)) or psm not in (3, 6):\n                                raise ConversionError('A regional OCR pass must use the reviewed model pool.')\n                            check = remaining if budget is None else budget\n                            check()\n                            inp, out = stage / (name + '.png'), stage / name\n                            for product in (inp, out.with_suffix('.txt'), out.with_suffix('.tsv')):\n                                if os.path.lexists(product):\n"
+        },
+        {
+          "before": "                                        raise ConversionError('A private OCR product acquired an unexpected alias.')\n                                    product.unlink()\n                            selected.save(inp, dpi=(config.dpi, config.dpi))\n                            run([runtime.executable, str(inp), str(out), '-l', config.languages,\n                                 '--dpi', str(config.dpi), '--psm', '3', *model_args,\n                                 '-c', 'tessedit_create_txt=1', '-c', 'tessedit_create_tsv=1'])\n                            return _read_ocr_output(out.with_suffix('.txt')), _read_ocr_output(out.with_suffix('.tsv'))\n                        raw, _ = recognize(raster, 'frame')\n                        orientation = None\n                        if config.orientation:\n                            from ..extract.ocr_orientation_bridge import orientation_candidate\n",
+          "after": "                                        raise ConversionError('A private OCR product acquired an unexpected alias.')\n                                    product.unlink()\n                            selected.save(inp, dpi=(config.dpi, config.dpi))\n                            run([runtime.executable, str(inp), str(out), '-l', languages,\n                                 '--dpi', str(config.dpi), '--psm', str(psm), *model_args,\n                                 '-c', 'tessedit_create_txt=1', '-c', 'tessedit_create_tsv=1'], budget=check)\n                            values = (_read_ocr_output(out.with_suffix('.txt'), maximum),\n                                      _read_ocr_output(out.with_suffix('.tsv'), maximum))\n                            check()\n                            return values\n                        raw, tsv = recognize(raster, 'frame')\n                        automatic = None\n                        automatic_warnings = []\n                        if config.automatic_languages:\n                            from ..extract.ocr_regions import language_candidates, MAX_EVIDENCE_BYTES\n                            from ..extract.page_ocr import _matching_ocr_blocks\n                            maximum = (_MAX_AUTOMATIC_REPORT_BYTES - automatic_bytes\n                                - (len(frames) - index) * _AUTOMATIC_FRAME_STATUS_BYTES)\n                            if maximum < 2 * MAX_EVIDENCE_BYTES:\n                                automatic = {'status': 'conversion_evidence_budget',\n                                             'baseline_retained': True}\n                            else:\n                                observations, candidate = language_candidates(\n                                    raster, raw, tsv, config, remaining, recognize)\n                                automatic = {'language_detection': observations,\n                                             'baseline_retained': candidate is None}\n                                if candidate is not None:\n                                    candidate_raw, candidate_tsv = candidate\n                                    automatic.update(candidate_raw_tsv=candidate_tsv,\n                                        candidate_blocks=_matching_ocr_blocks(candidate_tsv, raster.size, candidate_raw),\n                                        coordinate_frame='source_render_pixels_top_left')\n                                size_bytes = len(json.dumps(automatic, ensure_ascii=False,\n                                    allow_nan=False, separators=(',', ':')).encode('utf-8'))\n                                if size_bytes > min(maximum, 2 * MAX_EVIDENCE_BYTES):\n                                    automatic = {'status': 'conversion_evidence_budget',\n                                                 'baseline_retained': True}\n                                elif candidate is not None:\n                                    raw, tsv = candidate\n                            automatic_bytes += len(json.dumps(automatic, ensure_ascii=False,\n                                allow_nan=False, separators=(',', ':')).encode('utf-8'))\n                            automatic_warnings.append('automatic_language_candidates_require_review')\n                            if automatic['baseline_retained']:\n                                reason = automatic.get('status') or automatic['language_detection']['status']\n                                automatic_warnings.append('automatic_language_baseline_retained:' + reason)\n                        orientation = None\n                        if config.orientation:\n                            from ..extract.ocr_orientation_bridge import orientation_candidate\n"
+        },
+        {
+          "before": "                            orientation = orientation_candidate(raster, config, runtime.executable, remaining, run, recognize,\n                                native_cli=runtime.portable or bool(config.model_pack_path) or getattr(runtime, 'managed', False))\n                    runtime.assert_unchanged(remaining)\n                    yield dict(raw_text=raw, physical_index=None, status='review_required',\n                        logical_locator={'image_frame': index + 1, 'image_format': expected,\n                            'image_size': list(size), 'ocr_engine': version, 'ocr_config': settings,\n                            'runtime_manifest_sha256': runtime.manifest_sha256,\n                            'orientation_review': orientation},\n                        warnings=['ocr_not_verified', 'image_frame_is_not_a_printed_page'])\n\n\ndef selected_records(source, data, suffix, config, budget, deadline, selection):\n",
+          "after": "                            orientation = orientation_candidate(raster, config, runtime.executable, remaining, run, recognize,\n                                native_cli=runtime.portable or bool(config.model_pack_path) or getattr(runtime, 'managed', False))\n                    runtime.assert_unchanged(remaining)\n                    locator = {'image_frame': index + 1, 'image_format': expected,\n                        'image_size': list(size), 'ocr_engine': version, 'ocr_config': settings,\n                        'runtime_manifest_sha256': runtime.manifest_sha256,\n                        'orientation_review': orientation}\n                    if automatic is not None:\n                        locator['automatic_language_review'] = automatic\n                    yield dict(raw_text=raw, physical_index=None, status='review_required',\n                        logical_locator=locator,\n                        warnings=['ocr_not_verified', 'image_frame_is_not_a_printed_page', *automatic_warnings])\n\n\ndef selected_records(source, data, suffix, config, budget, deadline, selection):\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_language_detection.py",
+      "before_blob": null,
+      "after_blob": "ba79cf4035020bbbcfa425f6808644b2b16f99ff",
+      "before_sha256": null,
+      "after_sha256": "864ec9d6c8099c73072be8510b6949e0382082dc3c3fe207c495d4475277f322",
+      "bytes": 11595,
+      "donor_blob": "c9d048fd86b3c2011f17e800fcff6bdab466f746",
+      "old_prefix_preserved": null,
+      "hunks": []
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_language_regions.py",
+      "before_blob": null,
+      "after_blob": "0ac16dfe19f1d72ba7d9e1a130d5feebc2e6fe5d",
+      "before_sha256": null,
+      "after_sha256": "6d70c970ae6b12780d53791841d5a73ffb71ae0be9b1f386d76a238aa198f1f6",
+      "bytes": 10289,
+      "donor_blob": "0ac16dfe19f1d72ba7d9e1a130d5feebc2e6fe5d",
+      "old_prefix_preserved": null,
+      "hunks": []
+    },
+    {
+      "path": "carr-library/tests/extract/test_automatic_ocr_native.py",
+      "before_blob": null,
+      "after_blob": "8ee187c417ab4cd4b8b0d88cb24a002c318a6cbf",
+      "before_sha256": null,
+      "after_sha256": "c691cb82c57b62f4a7223a0f6d0f2e3df73772287cfbb84a20ef7166a8b44cde",
+      "bytes": 8123,
+      "donor_blob": "f85351d57624a284549ecfd9f2c7a17fd598bfcf",
+      "old_prefix_preserved": null,
+      "hunks": []
+    },
+    {
+      "path": "carr-library/tests/conversion/test_automatic_ocr.py",
+      "before_blob": null,
+      "after_blob": "50ac27429073845334a80bfb82be7db6de568794",
+      "before_sha256": null,
+      "after_sha256": "26ab406bc73e948011e87d9f831171b1a2f3884b8eb53a954c4fbad0a4f17d02",
+      "bytes": 8814,
+      "donor_blob": null,
+      "old_prefix_preserved": null,
+      "hunks": []
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_languages.py",
+      "before_blob": "316cc12b14dc268e77bf4e71e3504b7a98ff42f9",
+      "after_blob": "8e4a767d986d1cc15527a89e9ff77df5859ee599",
+      "before_sha256": "67923ea3b0e8e51d0749baf594d73550431c4ef81d1a876b37fcf816e65949a3",
+      "after_sha256": "3ed221454f2c3570cfaa7dbecd591aade5e35d64eae54716136670b18a55abd5",
+      "bytes": 26709,
+      "donor_blob": null,
+      "old_prefix_preserved": true,
+      "hunks": [
+        {
+          "before": "        ocr_runtime.check_runtime()\n    assert execute.call_count == 2\n    native.assert_unchanged.assert_not_called()\n",
+          "after": "        ocr_runtime.check_runtime()\n    assert execute.call_count == 2\n    native.assert_unchanged.assert_not_called()\n\n\ndef test_automatic_preset_version_four_preserves_manual_bytes_when_removed(tmp_path):\n    manual = Config(languages='ukr+eng', model_profile='fast')\n    models.store_preset(tmp_path, 'Manual', manual)\n    path = tmp_path / models.FILENAME\n    original = path.read_bytes()\n    assert json.loads(original)['version'] == 3\n    models.store_preset(tmp_path, 'Automatic', Config(languages='eng+ukr',\n                        model_profile='fast', automatic_languages=True))\n    saved = models.validate_presets_bytes(path.read_bytes())\n    assert saved['version'] == 4\n    assert saved['presets'][0] == json.loads(original)['presets'][0]\n    assert saved['presets'][1]['automatic_languages'] is True\n    models.delete_preset(tmp_path, 'Automatic')\n    assert path.read_bytes() == original\n    models.store_preset(tmp_path, 'Manual', manual, replace=True)\n    assert path.read_bytes() == original\n\n\n@pytest.mark.parametrize('value', [False, 0, 1, None, 'true', [], {}],\n                         ids=['false', 'zero', 'one', 'null', 'string', 'list', 'object'])\ndef test_preset_automatic_field_requires_explicit_true_and_never_rewrites_prior_file(tmp_path, value):\n    models.store_preset(tmp_path, 'Automatic', Config(automatic_languages=True))\n    path = tmp_path / models.FILENAME\n    original = path.read_bytes()\n    payload = json.loads(original)\n    payload['presets'][0]['automatic_languages'] = value\n    with pytest.raises(ValueError, match='fields'):\n        models.validate_presets_bytes(json.dumps(payload).encode('utf-8'))\n    assert path.read_bytes() == original\n\n\n@pytest.mark.parametrize('version', [1, 2, 3])\ndef test_automatic_preset_cannot_claim_an_old_schema(tmp_path, version):\n    models.store_preset(tmp_path, 'Automatic', Config(automatic_languages=True))\n    path = tmp_path / models.FILENAME\n    original = path.read_bytes()\n    payload = json.loads(original)\n    payload['version'] = version\n    with pytest.raises(ValueError, match='fields'):\n        models.validate_presets_bytes(json.dumps(payload).encode('utf-8'))\n    assert path.read_bytes() == original\n\n\ndef test_automatic_preset_survives_real_backup_without_enabling_execution(tmp_path):\n    from carr_library.application import LibraryApp\n    from carr_library.library_backup import restore_backup\n    app = LibraryApp(tmp_path / 'library')\n    workspace = app.create_workspace('Automatic OCR review settings')\n    source = app.add_text(workspace, 'Retained original', 'The source remains unchanged.')\n    original = app.assets.resolve(source['asset']).read_bytes()\n    models.store_preset(app.root, 'Reviewed multilingual pool',\n        Config(languages='eng+ukr+slk', automatic_languages=True))\n    raw = (app.root / models.FILENAME).read_bytes()\n    receipt = app.backup(tmp_path / 'archive')\n    target = tmp_path / 'restored'\n    restore_backup(tmp_path / 'archive', target, expected_manifest_sha256=receipt)\n    assert (target / models.FILENAME).read_bytes() == raw\n    assert models.load_presets(target)[0]['automatic_languages'] is True\n    assert models.load_presets(target)[0]['languages'] == 'eng+ukr+slk'\n    assert app.assets.resolve(source['asset']).read_bytes() == original\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_language_dialog.py",
+      "before_blob": "ca4e38828a4b4e5d934805fe5b472cb5bfc2a634",
+      "after_blob": "56717379972dd624a6c93fa0048e569957154305",
+      "before_sha256": "a45ae03ae21d26280b9bda8ddd3b2081602ff2dc37dd76afb0966db6bd2449fb",
+      "after_sha256": "280404fb97f3bba592138c35b2da6f604f23119a520b1d9b33386a31ba02654b",
+      "bytes": 19974,
+      "donor_blob": null,
+      "old_prefix_preserved": true,
+      "hunks": [
+        {
+          "before": "    view.result = None\n    view.filter, view.available, view.chosen = Control(), Control(), Control()\n    view.profile, view.orientation, view.presets = Control(selection=0), Control(False), Control()\n    view.status, view.ok, view.rescan_button = Control(), Control(), Control()\n    view.preset_root = tmp_path\n    view.EndModal = Mock()\n",
+          "after": "    view.result = None\n    view.filter, view.available, view.chosen = Control(), Control(), Control()\n    view.profile, view.orientation, view.presets = Control(selection=0), Control(False), Control()\n    view.automatic = Control(False)\n    view.status, view.ok, view.rescan_button = Control(), Control(), Control()\n    view.preset_root = tmp_path\n    view.EndModal = Mock()\n"
+        },
+        {
+          "before": "    dialog.manage_models()\n    manager.assert_called_once_with(dialog)\n    assert dialog.busy and dialog.executor.submit.call_count == 1\n",
+          "after": "    dialog.manage_models()\n    manager.assert_called_once_with(dialog)\n    assert dialog.busy and dialog.executor.submit.call_count == 1\n\n\ndef test_explicit_automatic_choice_retains_model_order_and_all_limits(dialog):\n    before = dialog.initial\n    dialog.selected_codes = ['ukr', 'eng']\n    dialog.automatic.SetValue(True)\n    dialog.accept()\n    assert dialog.result == replace(before, languages='ukr+eng', automatic_languages=True)\n    assert before.automatic_languages is False\n    assert not (dialog.preset_root / FILENAME).exists()\n    dialog.EndModal.assert_called_once_with(1)\n\n\ndef test_legacy_preset_is_an_explicit_manual_override(dialog):\n    store_preset(dialog.preset_root, 'Manual Ukrainian', Config(languages='ukr'))\n    dialog._presets()\n    dialog.automatic.SetValue(True)\n    dialog.presets.selection = next(i for i, row in enumerate(dialog.preset_items)\n                                   if row[2] == 'Manual Ukrainian')\n    dialog.apply_preset()\n    assert dialog.automatic.GetValue() is False\n    assert dialog.current_config() == replace(dialog.initial, languages='ukr')\n\n\n@pytest.mark.parametrize('cancelled', [False, True])\ndef test_automatic_managed_preset_waits_for_fresh_inventory_and_preserves_cancel(dialog, cancelled):\n    store_preset(dialog.preset_root, 'Automatic Best',\n                 Config(languages='ukr+eng', model_profile='best', automatic_languages=True))\n    dialog._presets()\n    dialog.presets.selection = next(i for i, row in enumerate(dialog.preset_items)\n                                   if row[2] == 'Automatic Best')\n    original = dialog.catalog\n    dialog.apply_preset()\n    assert dialog.busy and not dialog.automatic.enabled\n    assert dialog.automatic.GetValue() is False\n    dialog.future.set_result(LanguageCatalog(('ukr', 'eng'), integrity='verified_managed_profile',\n                                            model_profile='best'))\n    if cancelled:\n        dialog.cancel_event.set()\n    dialog.pending.pop(0)()\n    assert dialog.automatic.enabled\n    if cancelled:\n        assert dialog.catalog is original and dialog.automatic.GetValue() is False\n        assert dialog.current_config() == dialog.initial\n    else:\n        assert dialog.automatic.GetValue() is True\n        assert dialog.current_config() == replace(dialog.initial, languages='ukr+eng',\n                                                  model_profile='best', automatic_languages=True)\n\n\ndef test_automatic_choice_cannot_accept_a_missing_selected_model(dialog):\n    dialog.selected_codes = ['eng', 'deu']\n    dialog.automatic.SetValue(True)\n    dialog.accept()\n    assert dialog.result is None\n    assert 'not installed' in dialog.status.GetValue()\n    dialog.EndModal.assert_not_called()\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_options.py",
+      "before_blob": "cce8a79e18d73fa7efb5423f50ba9b26c56fc22a",
+      "after_blob": "65d7f9b66acc14746a9ce595e7096572c3e3e6bb",
+      "before_sha256": "42e8ff0d0812350fedde7e5458c2edc4923234b328587f0bd7d8e74033ab9426",
+      "after_sha256": "afa0be074c61c6053633be48829bd5ac1098cdc674449d63c7f05175e78da53f",
+      "bytes": 3278,
+      "donor_blob": null,
+      "old_prefix_preserved": true,
+      "hunks": [
+        {
+          "before": "def test_text_import_needs_no_window(monkeypatch):\n    monkeypatch.setitem(sys.modules, 'wx', None)\n    assert choose_ocr_config(None, ['source.txt', 'report.docx']).languages == 'eng'\n",
+          "after": "def test_text_import_needs_no_window(monkeypatch):\n    monkeypatch.setitem(sys.modules, 'wx', None)\n    assert choose_ocr_config(None, ['source.txt', 'report.docx']).languages == 'eng'\n\n\ndef test_summary_distinguishes_optional_language_review_from_osd():\n    from carr_library.ui.ocr_options import config_summary\n    manual = Config(languages='eng+ukr')\n    baseline = config_summary(manual)\n    assert baseline == 'English [eng], Ukrainian [ukr]; installed model profile'\n    automatic = config_summary(Config(languages='eng+ukr', automatic_languages=True))\n    assert automatic == baseline + '; automatic language review within selected models'\n    assert 'orientation' not in automatic\n    assert config_summary(Config(languages='eng+ukr', orientation=True,\n                          automatic_languages=True)) == (\n        baseline + '; orientation check on; automatic language review within selected models')\n\n\ndef test_selected_automatic_config_returns_only_after_explicit_acceptance(monkeypatch):\n    observed = []\n    accepted = Config(languages='eng+ukr', automatic_languages=True)\n    dialog = SimpleNamespace(ShowModal=lambda: 1, result=accepted,\n                             Destroy=lambda: observed.append('closed'))\n    monkeypatch.setattr(ocr_language_dialog, 'create_ocr_dialog', lambda *a, **k: dialog)\n    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1))\n    assert choose_ocr_config(None, ['scan.pdf']) is accepted\n    assert observed == ['closed']\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/extract/test_ocr_evidence_fidelity.py",
+      "before_blob": "1d18912cc4e0bcd4e692d2450748ce9c11ca03df",
+      "after_blob": "376d482d8fe69c5cb1175703c493fe24eb4f6c71",
+      "before_sha256": "3b686314d9b8a7f1ec7eebb22ce0a3d2fade43c71f5bc70fc16356ffbdc19017",
+      "after_sha256": "5768b5ab489279a1f2c63278b41d0103c9723ca9ae0576beb58e3a81f68b3227",
+      "bytes": 5724,
+      "donor_blob": null,
+      "old_prefix_preserved": true,
+      "hunks": [
+        {
+          "before": "    assert result[\"status\"] == \"review_required\"\n    assert \"ocr_output_limit\" in result[\"warnings\"]\n    assert result[\"blocks\"] == []\n",
+          "after": "    assert result[\"status\"] == \"review_required\"\n    assert \"ocr_output_limit\" in result[\"warnings\"]\n    assert result[\"blocks\"] == []\n\n\n@pytest.mark.parametrize('raw,rows', [\n    ('Railway bridge', ['Railway', 'different']),\n    ('Railway bridge', ['bridge', 'Railway']),\n    ('Railway bridge', ['Railway', 'bridge', 'extra']),\n    ('Railway bridge', ['Railway']),\n    ('\"Railway\" bridge', ['Railway', 'bridge']),\n], ids=['different-word', 'different-order', 'extra-word', 'missing-word', 'literal-punctuation'])\ndef test_matching_layout_does_not_erase_text_disagreement(raw, rows):\n    from carr_library.extract.page_ocr import _matching_ocr_blocks\n    tsv = TSV_HEADER + ''.join(\n        f'5\\t1\\t1\\t1\\t1\\t{index}\\t20\\t20\\t100\\t30\\t90\\t{word}\\n'\n        for index, word in enumerate(rows, 1))\n    with pytest.raises(ValueError, match='disagree'):\n        _matching_ocr_blocks(tsv, (1200, 300), raw)\n\n\ndef test_matching_layout_ignores_only_spacing_and_preserves_duplicate_refusal():\n    from carr_library.extract.page_ocr import _matching_ocr_blocks\n    first = '5\\t1\\t1\\t1\\t1\\t1\\t20\\t20\\t100\\t30\\t90\\tRailway\\n'\n    second = '5\\t1\\t1\\t1\\t1\\t2\\t140\\t20\\t100\\t30\\t90\\tbridge\\n'\n    blocks = _matching_ocr_blocks(TSV_HEADER + first + second, (1200, 300), 'Railway \\n bridge')\n    assert [row['text'] for row in blocks] == ['Railway', 'bridge']\n    with pytest.raises(ValueError, match='invalid OCR layout'):\n        _matching_ocr_blocks(TSV_HEADER + first + first, (1200, 300), 'Railway Railway')\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_automatic_ocr_smoke.py",
+      "before_blob": null,
+      "after_blob": "ad3829008213f9dc11b26a24ca3f76c33a874b7f",
+      "before_sha256": null,
+      "after_sha256": "060e8f84d05b2f75ffed9162d116b324f6bb22c77f9d1e27c2100f19e5718dfc",
+      "bytes": 14847,
+      "donor_blob": "0b85a10da7e10a97d5f05da2e8025894d40ea950",
+      "old_prefix_preserved": null,
+      "hunks": []
+    },
+    {
+      "path": "carr-library/docs/AUTOMATIC_OCR.md",
+      "before_blob": null,
+      "after_blob": "a1da476ab6efa4a27121e361db8a1b7d7934d990",
+      "before_sha256": null,
+      "after_sha256": "ca64d13eb555c9a3998f6ddf85845e1fb11c4c5a4fe5ff022c44322de8ca55e7",
+      "bytes": 7612,
+      "donor_blob": "fc6cd17a87014ecdd9a3bba459d6f13814f70aa2",
+      "old_prefix_preserved": null,
+      "hunks": []
+    },
+    {
+      "path": "carr-library/docs/OCR_LANGUAGE_MANAGER.md",
+      "before_blob": "5929f3114da73919eaa67dac4a4178ae3731c80a",
+      "after_blob": "4226ac4630969cbbc80555c05efd82d5ad496378",
+      "before_sha256": "afb4eab1cd00daea77df3e557fb04b9256ae2a5e4224aaa285c89f54c20e7799",
+      "after_sha256": "e5ec8a1e35f5513bd99a2b68e714b3c51b8b86e41d67987e1713ddd6f7a124df",
+      "bytes": 6091,
+      "donor_blob": null,
+      "old_prefix_preserved": null,
+      "hunks": [
+        {
+          "before": "best models, installs a reviewed pack into a new directory, and explicitly binds\nthat verified pack to the import configuration. See [OCR_MODELS.md](OCR_MODELS.md)\nfor the preparation/checksum/install/use workflow. The chooser never downloads\nmodels. It does not claim an arbitrary system model is an official upstream model,\nidentify a document's language, automatically choose languages, or guarantee\naccuracy for every listed pack.\nOSD checks orientation and script; it does not identify the language.\nAutomatic/per-region language selection remains separate V3 work. Existing OCR\nsize, runtime and pixel\nbudgets remain in force. Raw OCR still requires independent review before it can\nbe used as approved source evidence.\n\nIf no OCR engine is installed, the dialog offers **Continue with available text**.\n",
+          "after": "best models, installs a reviewed pack into a new directory, and explicitly binds\nthat verified pack to the import configuration. See [OCR_MODELS.md](OCR_MODELS.md)\nfor the preparation/checksum/install/use workflow. The chooser never downloads\nmodels or claim that an arbitrary system model is an official upstream model.\nThe optional **Automatic language review within selected models** checkbox\nadds bounded offline language and paragraph review after the first OCR pass.\nIt selects only from the explicitly chosen model pool and preserves baseline\ntext when confidence, models, time or evidence are insufficient. See\n[AUTOMATIC_OCR.md](AUTOMATIC_OCR.md) for its separate source and qualification\nscope. OSD checks orientation and script; it does not identify the language.\nExisting OCR size, runtime and pixel budgets remain in force. Raw OCR still requires independent review before it can\nbe used as approved source evidence.\n\nIf no OCR engine is installed, the dialog offers **Continue with available text**.\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/docs/OCR_MODEL_MANAGER.md",
+      "before_blob": "00453a78bbfb02f284b17c26f2c84a7922ed5a69",
+      "after_blob": "a94907c90b5762b359efba12abade90ee68bdfa3",
+      "before_sha256": "a0d753860aeb144fca4f552b198b0e2671aab917c12caeadf8f745cc7c6acfc3",
+      "after_sha256": "2f53f4d779ab4209cc52b41358135a3d1d4db638bc16f2070d7d438f55ccab06",
+      "bytes": 11622,
+      "donor_blob": null,
+      "old_prefix_preserved": null,
+      "hunks": [
+        {
+          "before": "`script/Latin` and `script/Cyrillic` are distinct from language models such as\n`lat`, `eng`, `ukr` and `slk`. The exact model identifier and byte identity remain\nin extraction and resume provenance. Script selection and orientation detection\nare **not automatic language identification**. Automatic region-level language\nidentification and a per-language accuracy benchmark are not provided by this\nchange. OCR remains an unverified candidate until the existing independent\nsource-review workflow is completed.\n\n### Existing selections and presets\n",
+          "after": "`script/Latin` and `script/Cyrillic` are distinct from language models such as\n`lat`, `eng`, `ukr` and `slk`. The exact model identifier and byte identity remain\nin extraction and resume provenance. Script selection and orientation detection\nare **not automatic language identification**. The separate opt-in\n**Automatic language review within selected models** performs bounded offline\nfirst-pass language analysis and paragraph OCR through the same selected runtime.\nIts detector confidence is not a per-language OCR accuracy benchmark; see\n[AUTOMATIC_OCR.md](AUTOMATIC_OCR.md) for the retained evidence and limits.\nOCR remains an unverified candidate until the existing independent\nsource-review workflow is completed.\n\n### Existing selections and presets\n"
+        }
+      ]
+    }
+  ]
+}

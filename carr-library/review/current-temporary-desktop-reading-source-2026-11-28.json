@@ -1,0 +1,332 @@
+{
+  "schema": "carr-source-review/1",
+  "status": "SOURCE_REVIEWED",
+  "execution": "NOT_RUN",
+  "base_head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "base_tree": "46015d53034281cec029ee38aab8080fd3b87c0e",
+  "code_tree": "941c1b0617654a941ac79935c1a8c16805effe22",
+  "scope": "Required manual/clipboard reading entry, explicit ephemeral cursor ownership, optional session-only tray/global keys; previously reviewed modal lifetime and reader inventory correction composed without other source overlays.",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "preimage": "76cab5d99dd47b64935d3f4ff8c38b4468a1a282",
+      "blob": "01fe24523ffcd7befcbb59f06b975d4d064067fc",
+      "bytes": 39139,
+      "sha256": "5cf35c5e0fb1ee5213dee11c0059da3ee84427169d75d7648d253b1306870a2a",
+      "new_file": false,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "preimage": "7a873a6861859edeac64d77a81846351ba4d1643",
+      "blob": "ecf1bc8dda06a189a5003b15b8281f4315e709e5",
+      "bytes": 41392,
+      "sha256": "ebbfda1dbc7a2d5c182dbe0e32d43c4f347fa39e7d886c5f1250c490863e49ac",
+      "new_file": false,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/productivity.py",
+      "preimage": "a1a72bb82c6008a540086dd486344bc641d0c80b",
+      "blob": "ce3ad1ccd9c6e02f594786a579256b11c999a332",
+      "bytes": 15709,
+      "sha256": "c3a97b6800c4c3b8fa299044f113a534703aceb69ac0afba15ad5efc1884eb24",
+      "new_file": false,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_input.py",
+      "preimage": null,
+      "blob": "dc2291dfe41ede5409f27bc10da3c44973d8a19a",
+      "bytes": 14837,
+      "sha256": "eceb070ecc34e19d510d33702dda766dc3f3d30fd5376f91af5e763ac938c3b0",
+      "new_file": true,
+      "inverse_exact": false
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_desktop_controls.py",
+      "preimage": null,
+      "blob": "81c5226b5126b50426941026ac1140848bcf2ef5",
+      "bytes": 10167,
+      "sha256": "4b82c7b843b0fa076fc8efd84472c040bb5daf2f6e264db6919668c3dc67435e",
+      "new_file": true,
+      "inverse_exact": false
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_input.py",
+      "preimage": null,
+      "blob": "d1c00f483e3f17bca8d1d499edde86778f09e83b",
+      "bytes": 10270,
+      "sha256": "8bc547473df899aef8f6c85dc75a043d73be025a68354b0d2adccb419d6c2b06",
+      "new_file": true,
+      "inverse_exact": false
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_desktop_controls.py",
+      "preimage": null,
+      "blob": "8cbb6d592ced99331211fa711c1bfc2e034d9c37",
+      "bytes": 10399,
+      "sha256": "8d9763126fff20d1a6e6294cff077cba46dc94780c02a0f1ca7aac97fb21dc36",
+      "new_file": true,
+      "inverse_exact": false
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "preimage": "b62055ce04cc7557a280a48e6464f63872c6571e",
+      "blob": "320c2a2b38cccf07836ebf8dc0e49cd70ef5deb1",
+      "bytes": 22911,
+      "sha256": "8cc3800a45ee200afc71723f583ecd3bbf38f70a4f573340513b2db14ad0d602",
+      "new_file": false,
+      "inverse_exact": true,
+      "old_test_prefix": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_productivity.py",
+      "preimage": "836d338f29ea4d9c45e31b38903a8df271bfa800",
+      "blob": "f1cac2da53b77271cf662e4ce6737ebcfcda7c69",
+      "bytes": 10330,
+      "sha256": "88d0d9693e0bd8879044f74b562499618a0a8c138c642c90ff1b7ce6a5654207",
+      "new_file": false,
+      "inverse_exact": true,
+      "old_test_prefix": true
+    },
+    {
+      "path": "carr-library/scripts/windows_live_desktop_controls_smoke.py",
+      "preimage": null,
+      "blob": "19b6b2f075b4a4ff49b3d4320c97a9e5cb624b7d",
+      "bytes": 24374,
+      "sha256": "40f5614704c367cef5f01d5bb887273fce7341aaef5795525165afa6a9e2200c",
+      "new_file": true,
+      "inverse_exact": false
+    },
+    {
+      "path": "carr-library/docs/LIVE_SOURCE_READING.md",
+      "preimage": "d8ec33a4d10a7a56d232739ffbf241b018c9d79a",
+      "blob": "bcf20aed41ea7956c0519fbe1b226a8c73828d8e",
+      "bytes": 12940,
+      "sha256": "1edf154c0c00a652d3dc66dc3d9142d4e4fa6304a909f494bf4423266086ce52",
+      "new_file": false,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "preimage": "564b5ef66f737608b061e796f75ee660ae7fff02",
+      "blob": "273dda103df8858c40c0b68b027a12c06f742ce0",
+      "bytes": 27292,
+      "sha256": "91603927d3f62d43e770275e36c1ca4164f0ddccd4e2420f8d9670463fd3879b",
+      "new_file": false,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "preimage": "8c147a0b3ae62088de79094e61b7fbf0db768a31",
+      "blob": "34e29ab4a158428f9bdba6a0fc39b60de4a5e040",
+      "bytes": 16888,
+      "sha256": "aaf17f531cdcd065485aaa25adaf55878a54cb5a7d04c354d2802a6f7e9b030f",
+      "new_file": false,
+      "inverse_exact": true,
+      "old_test_prefix": true
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "preimage": "dd560644fa8a44a9e90531b3ca8e98f2952999a5",
+      "blob": "8112763f0961a75b776c658fb8a200d2a096951e",
+      "bytes": 40555,
+      "sha256": "4749f70e8d615af363f6bc3605269b5c0fee0309d82c94127f57aea259433c47",
+      "new_file": false,
+      "inverse_exact": true
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "preimage": "dd98284e5e20e46577e1975dcc879ee78b86c96d",
+      "blob": "b08a110f2b68fa8d271b3a44922650eb6359ced8",
+      "bytes": 22065,
+      "sha256": "cb0c87e5e12007e286f600bb3225b2b5bb95343cd318d5dd1d69a13f1ffc55d6",
+      "new_file": false,
+      "inverse_exact": true
+    }
+  ],
+  "full_preimage_readback": true,
+  "full_result_readback": true,
+  "invariants": [
+    "Existing SpeechSession remains the only synthesis/session route. remember_position=True remains the default; existing source/cache/voice/saved bytes retain their prior paths.",
+    "Manual and clipboard entry passes remember_position=False with no ReadingLocation or source_loader. Exact temporary source text remains in memory; no text/cursor/digest history is created by checkpoint.",
+    "Explicit shared voice preferences still require the existing current library/selection guard; they do not include clipboard content.",
+    "Clipboard watch, tray and global keys start off and are not persisted. Watching stages a candidate; explicit Use/Open/Read remain distinct actions.",
+    "CF_UNICODETEXT GlobalSize is checked before GlobalLock/string_at; two-million-character limit; actual borrowed lock and clipboard close are attempted on every exit.",
+    "Capture uses the current desktop executor with cancellation/generation revocation. Delayed Windows clipboard calls cannot be preempted inside the OS, and no hard interruptibility claim is made.",
+    "Only successful hotkey registrations belonging to the captured native window are released; conflicts do not replace foreign keys. Ctrl+Alt+F8 Show/F9 Read/F10 Pause-resume/F11 Stop; reserved F12 excluded.",
+    "Show, owned release/removal and the existing Pause-vs-resume distinction remain usable after source revocation; new Read/enabling/minimization remain guarded.",
+    "Existing reader process/audio ownership is retained through close/direct Destroy. No new engine, player, broker, pool, saved namespace, remote path or consent policy.",
+    "The new native probe drains both existing reader and clipboard workers before host/root removal; failure retains its explicit private root and existing 180-second watchdog."
+  ],
+  "tests": {
+    "execution": "NOT_RUN",
+    "planned_new_reading_cases": 60,
+    "modules": [
+      {
+        "path": "tests/ui/test_reading_input.py",
+        "planned": 33,
+        "new_module": true
+      },
+      {
+        "path": "tests/ui/test_live_desktop_controls.py",
+        "planned": 19,
+        "new_module": true
+      },
+      {
+        "path": "tests/ui/test_live_reading.py",
+        "added": 4,
+        "old_prefix_exact": true
+      },
+      {
+        "path": "tests/ui/test_productivity.py",
+        "added": 4,
+        "old_prefix_exact": true
+      }
+    ],
+    "separate_prior_modal_added_cases": 10,
+    "total_added_in_cumulative_package": 70,
+    "meaningful_boundaries": [
+      "Actual ctypes Unicode buffer decoding; reject before allocation; release and original-exception identity.",
+      "Actual existing ThreadPoolExecutor held requests, generation cancellation and fresh source authority before delivery.",
+      "Current-window registration conflict/rollback/retry and no automatic action; no blanket unregistration.",
+      "Actual current speech PCM completion/cancellation and broker/temp cleanup with no ephemeral history; real book location rejection.",
+      "Actual existing productivity callback captures library scope and refuses revoked/dead host handoff without borrowing book authority.",
+      "Existing ordinary saved-cursor tests remain byte-identical; all three changed old test files are exact prefixes."
+    ]
+  },
+  "native": {
+    "path": "scripts/windows_live_desktop_controls_smoke.py",
+    "blob": "19b6b2f075b4a4ff49b3d4320c97a9e5cb624b7d",
+    "cli": [
+      "--source . | --expect-installed",
+      "--report <create-only JSON path>"
+    ],
+    "schema": "carr-native-live-desktop-controls/1",
+    "mode": [
+      "source",
+      "installed"
+    ],
+    "checks": 35,
+    "unique_labels": true,
+    "labels": [
+      "actual desktop exposes one named temporary reading menu action",
+      "temporary route begins with no source cursor history",
+      "manual entry uses four named native buttons and editable Unicode text",
+      "clipboard watch begins off without a read request",
+      "explicit Paste reads the exact native Unicode clipboard text",
+      "clipboard capture uses only the existing desktop executor",
+      "watch stages a changed candidate without changing chosen text or speaking",
+      "only explicit Use selects the watched candidate",
+      "turning watch off revokes its pending generation",
+      "temporary reader has exact text identity without book location or history authority",
+      "native tray and global controls are named and initially inactive",
+      "temporary text cannot restore any saved source cursor",
+      "real global-key conflict rolls back only this readers successful registrations",
+      "conflicting foreign registration remains owned by its original window",
+      "four nonreserved global keys are registered to the current native window",
+      "global Read preserves explicit current voice selection",
+      "actual wx tray icon is installed only after explicit selection",
+      "native tray menu exposes only current reader controls",
+      "native minimize retains an installed tray route back to the reader",
+      "Show restores the exact current native window after source revocation",
+      "revoked source still refuses new reading",
+      "temporary reader discovers actual current SAPI voices",
+      "actual selected SAPI PCM is prepared through the existing ephemeral session",
+      "global Stop settles actual preparation and releases its retained temporary PCM",
+      "completed temporary preparation and Stop leave cursor history absent",
+      "manual and clipboard reading preserve the active original source bytes",
+      "explicit global-key disable releases every current registration",
+      "normal reader Close releases actual keys and requests its own tray deletion",
+      "normal modal exit makes all four actual native keys available again",
+      "second reader starts without inherited session controls or speech",
+      "second native reader independently owns its selected controls",
+      "direct native Destroy revokes only its reader and settles the current owner",
+      "direct Destroy leaves every actual selected global key available",
+      "neither native visit records temporary text or cursor history",
+      "loaded current-owner module bytes are unchanged by both native visits"
+    ],
+    "origin_keys": [
+      "carr_library.ui.reading_input",
+      "carr_library.ui.live_desktop_controls",
+      "carr_library.ui.live_reading",
+      "carr_library.ui.productivity",
+      "carr_library.ui.audio_effects",
+      "carr_library.reader.live_speech",
+      "carr_library.audio.engines",
+      "carr_library.operations.broker"
+    ],
+    "origin_count": 8,
+    "origins_after_required": true,
+    "watchdog_seconds": 180,
+    "success_cleanup": "QUIESCENT",
+    "actual_boundaries": [
+      "Current imported DesktopFrame and its composed executor",
+      "Actual wx manual modal/native command",
+      "Actual synthetic Unicode clipboard block",
+      "Actual Windows RegisterHotKey/UnregisterHotKey",
+      "Actual wx TaskBarIcon SetIcon/RemoveIcon; delayed object destruction requested",
+      "Current actual selected SAPI PCM and shared broker/temporary owner"
+    ],
+    "exclusions": [
+      "Physical keyboard input NOT_RUN; dispatch uses synthetic native events",
+      "Physical playback/listening/NVDA NOT_RUN",
+      "No engine/model-quality claim",
+      "No automatic clipboard history or speech"
+    ]
+  },
+  "retained_probes": {
+    "live_reader": {
+      "checks": 47,
+      "watchdog_seconds": 90,
+      "inventory_keys": 14,
+      "correction_only": "Exact current key set retains all original button type/name predicates."
+    },
+    "effects": {
+      "old_checks": 196,
+      "new_checks": 200,
+      "watchdog_seconds": 60
+    },
+    "sapi_studio": {
+      "checks": 23,
+      "unchanged": true
+    }
+  },
+  "peers": {
+    "reading": {
+      "tree": "d5fdafd9bcd9b23213fc019efa1cdc6baecf2de9",
+      "review": "4aed886ca3a838ee03be3031869dcf678c473a3b",
+      "status": "CLEAR",
+      "candidate": "e8212db2ed7e37baabf93a4849f2c3021f5fa4c5",
+      "scope": "source/lifetime/test/API/native/docs",
+      "later_doc_changes": "Only explicit historical-acceptance label and primary RegisterHotKey link, requested/reviewed by root."
+    },
+    "modal": {
+      "tree": "2730810a66bde222806838a136f4187f2d0d001b",
+      "review": "a0edfb905156f97b2c2e137ccd207eb434b3490a",
+      "status": "CLEAR"
+    },
+    "reader_inventory": {
+      "tree": "97c5ac066f6de6110ab2f4ea05adc01144055c03",
+      "review": "231a574376d649eb3d85f4a7b25c2d20d257fe73",
+      "status": "CLEAR"
+    },
+    "root": "Core/source/native accepted; original full preimages, explicit cleanup predicate and documentation distinction reviewed."
+  },
+  "lineage": {
+    "modal_package": "a4e51d8896eb76cea69db04abf8b608307cb2aa0",
+    "reader_inventory_package": "0de59cab765bd7b0e07c22aaefc2b38899167eff",
+    "original_failure_tree": "d5d0e60e1e8cfa8b6b6c2dc98e8f8a713e4a9e80",
+    "original_failure_head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+    "original_audio_run": 46150847141,
+    "original_audio_job": 140996943360,
+    "original_status": "FAIL; later source changes do not transfer earlier native PASS or repair the historical result."
+  },
+  "primary_references": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-getclipboarddata",
+    "https://docs.wxpython.org/wx.Window.html",
+    "https://docs.wxpython.org/wx.adv.TaskBarIcon.html"
+  ]
+}

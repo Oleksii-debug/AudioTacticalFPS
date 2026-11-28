@@ -4,7 +4,6 @@ This is process isolation with time/resource limits, not an OS security sandbox.
 The existing ingest journal remains the only extraction/checkpoint pipeline.
 """
 from contextlib import ExitStack, closing, contextmanager, redirect_stdout
-from dataclasses import asdict
 from hashlib import sha256
 import json
 import math
@@ -22,6 +21,7 @@ from uuid import uuid4
 
 from .pipeline import Ingest, canonical
 from ..extract.document_formats import MIME_SUFFIXES
+from ..extract.page_ocr import config_dict
 
 MAX_REQUEST = 64_000
 MAX_REPLY = 64_000
@@ -46,13 +46,8 @@ def _path(root, request_id):
     return _directory(root) / (request_id + '.json')
 
 
-def load_request(root, request_id):
-    path = _path(root, request_id)
-    info = path.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_REQUEST
-            or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
-        raise ValueError('Invalid import request file.')
-    record = json.loads(path.read_text(encoding='utf-8'))
+def validate_request_metadata(record, *, root, request_id):
+    """Validate the existing request envelope without opening its selected source."""
     if (not isinstance(record, dict) or type(record.get('version')) is not int or record['version'] not in (1, 2, 3)
             or record.get('request_id') != request_id
             or record.get('data_dir') != str(Path(root).resolve())):
@@ -66,6 +61,16 @@ def load_request(root, request_id):
     elif 'source_profile' in record:
         raise ValueError('Legacy import cannot acquire a streamed source profile.')
     return record
+
+
+def load_request(root, request_id):
+    path = _path(root, request_id)
+    info = path.lstat()
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_REQUEST
+            or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+        raise ValueError('Invalid import request file.')
+    record = json.loads(path.read_text(encoding='utf-8'))
+    return validate_request_metadata(record, root=root, request_id=request_id)
 
 
 def _store(root, request_id, record, *, create=False):
@@ -229,7 +234,7 @@ def record_publication_candidate(root, request_id, db, workspace, revision, *,
                     'metadata', 'config', 'expected_manifest') +
                     (('source_profile',) if expected['version'] >= 2 else ())))
             or config is None
-            or asdict(config) != asdict(validate_configuration(expected['config']))
+            or config_dict(config) != config_dict(validate_configuration(expected['config']))
             or expected['pinned_asset'] not in (None, record.get('asset_sha256'))
             or expected['resume_job'] not in (None, revision)):
         raise ValueError('Import publication attempt changed.')
@@ -243,14 +248,14 @@ def record_publication_candidate(root, request_id, db, workspace, revision, *,
 
 
 def _reconcile_publication(root, request_id, attempt, *, initial=None):
-    """Recover only a fresh publication from this stopped child, without replay."""
+    """Recover stopped writes; report only this child's fresh publication."""
     record = load_request(root, request_id)
     if initial is not None and _request_identity(record) != _request_identity(initial):
         raise ValueError('Import request changed after this worker launch.')
     candidate = record.get('publication_candidate')
-    if candidate is None:
-        return None
-    if (record.get('attempt') != attempt or not isinstance(candidate, dict)
+    if record.get('attempt') != attempt:
+        raise ValueError('Import publication attempt changed.')
+    if candidate is not None and (not isinstance(candidate, dict)
             or set(candidate) != {'attempt', 'revision', 'sha256', 'completed', 'manifest'}
             or candidate.get('attempt') != attempt
             or not isinstance(candidate.get('revision'), str)
@@ -263,7 +268,12 @@ def _reconcile_publication(root, request_id, attempt, *, initial=None):
     from ..application import LibraryApp
     from ..citations.anchors import Identity
 
-    app = LibraryApp(root)
+    # The supervisor reaches this point only after its native family is quiet.
+    # A transaction may have spilled before any publication candidate existed.
+    # Recover through the same exclusive writer, refusing creation or migration.
+    app = LibraryApp(root, require_current_schema=True)
+    if candidate is None:
+        return None
     with app.read(record['workspace']) as db:
         receipt = db.execute('SELECT request_id,attempt,sha256 FROM import_publication '
                              'WHERE revision=?', (candidate['revision'],)).fetchone()
@@ -518,7 +528,7 @@ def _request_record(root, workspace, source, metadata, config, request_id, expec
     metadata['edition_id'] = metadata.get('edition_id') or uuid4().hex
     record = dict(version=1, request_id=request_id, data_dir=str(Path(root).resolve()),
                   workspace=workspace, source=str(Path(source).absolute()),
-                  metadata=metadata, config=asdict(config), state='pending')
+                  metadata=metadata, config=config_dict(config), state='pending')
     profile = None
     if source_profile is not None:
         from .source_profiles import profile_from_value

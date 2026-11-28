@@ -1,0 +1,30 @@
+{
+  "schema": "carr-current-completion-independent-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "/root/voice_reading",
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "reviewed_tree": "e88cb718cb3643264852d2d9170a0752a143d909",
+  "prerequisite_fix": {
+    "tree": "d52621de8afb6c552b674a534a06a67c273fb686",
+    "workflow": "0c33976ebb46f26e3fc5be742342ba127eda02e4",
+    "finding": "prepare_windows_ocr imports zstandard; the new Windows venv initially omitted it",
+    "resolution": "The exact existing canonical build-tool pin zstandard==0.25.0 is added to the focused Windows test-tool install; runtime locks remain unchanged"
+  },
+  "checks": [
+    "All twelve modified preimages and forward inverse hunks reconstruct the reviewed source exactly.",
+    "Both previous runtime lock files are exact prefixes; desktop18 retains NumPy2.4.6 and semantic54 retains NumPy2.3.5.",
+    "Prior SBOM components and existing dependency edges are preserved; the sole new package and its NumPy edge match the reviewed detector declaration.",
+    "The installed package resource and wheel license declaration include the exact 1676-byte BSD notice with SHA2561694ffed7731df5c6e3d95ad5aa2398bf64f9377636ead34a23f385dd3598a0c.",
+    "The focused list contains33 unique selectors, all present in canonical or the declared reviewed components.",
+    "verify_current_install uses the existing source_wheel and ci_check INSTALLED_IDENTITY APIs; committed package data, Python namespace, wheel payload and installed RECORD are compared before and after execution.",
+    "Source and isolated installed gates retain strict no-skip/no-xfail semantics; independent installed/native/after-identity steps are gated on successful initial identity.",
+    "Native commands and receipt fields match the supplied scripts:41 live-reading,182 effect-control,28 source-OCR and26 installed-OCR checks; the OCR script requires six exact module origins.",
+    "All prior MAIN required-case names and timeout values remain. Six added essential names are present in reviewed tests.",
+    "The capacity matrix adds Windows1000/10000/50000 measurements using the existing public script and125-minute limit; cancellation is disabled for concurrent exact-head receiving."
+  ],
+  "limits": [
+    "No execution was possible in the unavailable local host.",
+    "No source/installed/native result is transferred from the canonical base or superseded lineage.",
+    "Pinned detector identity does not establish recognition or language accuracy; native NVDA and physical listening remain NOT_RUN."
+  ]
+}

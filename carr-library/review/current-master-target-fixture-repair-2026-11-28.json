@@ -1,0 +1,166 @@
+{
+  "schema": "carr-reviewed-fixture-repair/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_head": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "base_tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "problem": "The older master-effect fixture expected only role names and the master sentinel. The required editor now also exposes explicit scene targets.",
+  "observed": {
+    "head": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+    "run_id": 46162504632,
+    "job_id": 141032739787,
+    "receipt_tree": "729902ec681fc95439a1ed92f02b775bc10ad3eb",
+    "raw_log": {
+      "blob": "15c2b1d5f6182dc747bd0bd8c3c53185153c02e7",
+      "bytes": 1057304,
+      "sha256": "8cce9e0a01f59407dae8ae241d6aed235bc12ad336e9efc62ec6256cfd05a5d7",
+      "hit_lines": [
+        7061,
+        7085,
+        7087,
+        7118
+      ]
+    },
+    "strict_rows_blob": "533259d8a1e1c582bbf749118c0029338b8c3c5a",
+    "actual_module_verdict": {
+      "status": "FAIL",
+      "selector": "tests/audio/test_master_effects.py",
+      "passed": 42,
+      "failed": 1,
+      "skipped": 0,
+      "exit": 1,
+      "seconds": 20.19
+    },
+    "node": "tests/audio/test_master_effects.py::test_combined_role_master_edit_retains_exact_non_effect_source_and_reversible_draft",
+    "assertion_line": 135,
+    "actual_tuple": "('Narrator', 'Master', None, ('scene', 'scene-000001'))",
+    "old_expected_tuple": "('Narrator', 'Master', None)",
+    "limitation": "This completed 20.19-second module trial does not establish the cause of unavailable cancellation logs from other jobs."
+  },
+  "exact_preimage_binding": [
+    {
+      "path": "carr-library/tests/audio/test_master_effects.py",
+      "observed_bb97_blob": "2fa590047d8b90e36fd1686a756074a2c9c2e7f5",
+      "current_1cb5_blob": "2fa590047d8b90e36fd1686a756074a2c9c2e7f5",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/effect_editing.py",
+      "observed_bb97_blob": "2289eb51ef6d40a7dd916487e6e087eae16eda71",
+      "current_1cb5_blob": "2289eb51ef6d40a7dd916487e6e087eae16eda71",
+      "unchanged": true
+    }
+  ],
+  "changed_file": {
+    "path": "carr-library/tests/audio/test_master_effects.py",
+    "preimage": "2fa590047d8b90e36fd1686a756074a2c9c2e7f5",
+    "successor": "fcc931334d66f1f0b4520956fb5f6a438145bb07",
+    "before_bytes": 19489,
+    "after_bytes": 19516,
+    "before_sha256": "934ddd4981fca923900b64341c925d132617e7761c4b25195ecb8bff5cf4b8b2",
+    "after_sha256": "cebcc4b3e4b378314d2ce1bab6f79ecd8e3e628f5cb545b65f7e9db11d7f8489"
+  },
+  "change": "Append the explicit ('scene', 'scene-000001') target to the exact expected tuple after the unchanged Narrator/Master/None prefix. Do not derive the expectation from the actual result or replace equality with a count/subset check.",
+  "source_contract": {
+    "path": "carr-library/src/carr_library/audio/effect_editing.py",
+    "blob": "2289eb51ef6d40a7dd916487e6e087eae16eda71",
+    "line": 264,
+    "code": "self.targets = (*self.roles, None, *(_scene_target(scene.id) for scene in self.plan.scenes))"
+  },
+  "preservation": {
+    "full_inverse_exact": true,
+    "diff_hunks": 1,
+    "changed_lines": 1,
+    "test_functions": 18,
+    "observed_original_cases": 43,
+    "successor_planned_cases": 43,
+    "assertion_and_raises_lines": 74,
+    "other_assertion_and_raises_lines_byte_identical": 73,
+    "retained": "Original role order, master sentinel, role bypass, master gain/mix, schema3, identical non-effect scenes, original Unicode/CRLF source suffix, original draft source and undo assertions are unchanged.",
+    "source_and_budget_changes": "None. No application, fixture setup, native call, timing allowance, skip, selector, required gate or workflow is changed."
+  },
+  "bounded_related_search": {
+    "query": "Literal .targets and def targets in nine related effect/production/audio-Studio test files; targeted constructor read only.",
+    "files": [
+      {
+        "path": "carr-library/tests/audio/test_effect_editing.py",
+        "blob": "ce5b3f02d2743427262a5cb518535adcdb6b29e7",
+        "bytes": 19071,
+        "hits": [
+          {
+            "line": 259,
+            "text": "    editor = RoleEffectEditor('# Same\\nAlice: First.\\n# Same\\nAlice: Second.')\n    assert editor.targets[:len(editor.roles) + 1] == (*editor.roles, None)\n    assert editor.targets[-2:] == (('scene', 'scene-000001'), ('scene', 'scene-000002'))\n    assert editor.script() == editor.original_script\n"
+          },
+          {
+            "line": 260,
+            "text": "    assert editor.targets[:len(editor.roles) + 1] == (*editor.roles, None)\n    assert editor.targets[-2:] == (('scene', 'scene-000001'), ('scene', 'scene-000002'))\n    assert editor.script() == editor.original_script\n\n"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/audio/test_extended_effects.py",
+        "blob": "a9ab70cd2e9b1b72ae7a6c641b6fcc4cd30a4a48",
+        "bytes": 17859,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/audio/test_master_effects.py",
+        "blob": "2fa590047d8b90e36fd1686a756074a2c9c2e7f5",
+        "bytes": 19489,
+        "hits": [
+          {
+            "line": 135,
+            "text": "    editor = RoleEffectEditor(source)\n    assert editor.targets == ('Narrator', 'Master', None)\n    editor.bypass('Master', 0)\n    editor.add(None, Effect('gain', (('gain_db', -6),)))\n    editor.set_master_mix(.5)"
+          }
+        ]
+      },
+      {
+        "path": "carr-library/tests/audio/test_music_directions.py",
+        "blob": "33c43ed0e1ad20c00773d71f6cebdd67f9bc6ac7",
+        "bytes": 7648,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/audio/test_production.py",
+        "blob": "d4db2b25773e6b6202d7c035fbe695df3ea8da38",
+        "bytes": 12442,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/audio/test_production_extensions.py",
+        "blob": "a47a37bff54efe8834a734c336222abf4db94b02",
+        "bytes": 12078,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/audio/test_production_integrity.py",
+        "blob": "0ad0c2427db86840ea99f3d1591aacc958c17506",
+        "bytes": 7739,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+        "blob": "44fb3b049c221dfc50047deee04462ef350620a7",
+        "bytes": 24101,
+        "hits": []
+      },
+      {
+        "path": "carr-library/tests/ui/test_audio_studio.py",
+        "blob": "f73c6544ecd91b4d92f9bb3d067f69bf38289af9",
+        "bytes": 28849,
+        "hits": []
+      }
+    ],
+    "conclusion": "Only this master-effect assertion retains the old complete target tuple. The two target assertions in test_effect_editing.py already preserve roles/None and require the typed scene targets. No second correction found in this bounded scope."
+  },
+  "review": {
+    "root": "Assigned the concrete failure and narrow exact-current fixture repair.",
+    "independent_peer": "CLEAR",
+    "peer_tree": "f9c4e5769a49432d2f95893fc1a18dad820d844e",
+    "peer_blob": "f15645ed63b20f17a1681b50c1d678c90721dd67",
+    "source_only": true
+  },
+  "inverse_file": "current-master-target-fixture-inverse-2026-11-28.json",
+  "failure_excerpt_file": "current-master-target-fixture-failure-2026-11-28.txt",
+  "execution": "The successor has not been executed. The observed FAIL remains an actual historical result.",
+  "refs": "No refs moved; root owns composition and dispatch."
+}

@@ -1,0 +1,863 @@
+[
+  {
+    "path": "carr-library/src/carr_library/audio/models.py",
+    "preimage": "fb426da25e304293cb129071cdacdf79c7a41e83",
+    "sha256": "447ab89c716a4170d71281b02bf0c538b1ac44d53fc363901a806f9734c2d6e3",
+    "bytes": 29192,
+    "hunks": [
+      {
+        "oldLine": 180,
+        "newLine": 180,
+        "old": "",
+        "new": "    route: str = 'stereo'\n    stem_channels: int = 2",
+        "oldCount": 0,
+        "newCount": 2
+      },
+      {
+        "oldLine": 188,
+        "newLine": 190,
+        "old": "",
+        "new": "        if self.route not in ('stereo', 'left', 'right'):\n            raise ValueError('Choose stereo placement, left-only routing or right-only routing.')\n        if self.route != 'stereo' and self.pan != 0:\n            raise ValueError('Explicit channel routing requires centered pan; routing is applied after role effects.')\n        if type(self.stem_channels) is not int or self.stem_channels not in (1, 2):\n            raise ValueError('Choose one or two channels for the independent role stem.')\n        if self.stem_channels == 1 and self.name in ('Sound effects', 'Music (dry)'):\n            raise ValueError('Rename this role before selecting a mono stem; that label is reserved for a non-voice stem.')",
+        "oldCount": 0,
+        "newCount": 8
+      },
+      {
+        "oldLine": 196,
+        "newLine": 206,
+        "old": "    @classmethod\n    def from_dict(cls, value):\n        value = _strict(value, ('name', 'voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'effects'), 'role')",
+        "new": "    def to_dict(self):\n        value = asdict(self)\n        if self.route == 'stereo' and self.stem_channels == 2:\n            value.pop('route')\n            value.pop('stem_channels')\n        return value\n\n    @classmethod\n    def from_dict(cls, value):\n        value = _strict(value, ('name', 'voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'effects',\n                               'route', 'stem_channels'), 'role')",
+        "oldCount": 3,
+        "newCount": 11
+      },
+      {
+        "oldLine": 291,
+        "newLine": 309,
+        "old": "@dataclass(frozen=True)\nclass MusicCue:\n    mood: str = 'calm'\n    tempo: int = 90\n    gain: float = 0.15\n    seed: int = 0\n    engine: str = 'procedural'\n    model_manifest: str | None = None\n\n    def __post_init__(self):\n        text(self.mood, 'Music mood', 80)\n        if self.mood not in ('calm', 'suspense', 'bright', 'sad', 'neutral', 'energetic', 'dark'):\n            raise ValueError('Choose a supported music mood: calm, suspense, bright, sad, neutral, energetic or dark.')\n        if type(self.tempo) is not int or type(self.seed) is not int:\n            raise ValueError('Music tempo and seed must be integers.')\n        number(self.tempo, 30, 240, 'Music tempo')\n        number(self.seed, 0, 2147483647, 'Music seed')\n        number(self.gain, 0, 0.8, 'Music gain')\n        if self.engine not in ('procedural', 'musicgen', 'fluidsynth', 'ace-step'):\n            raise ValueError('Choose procedural, or an explicitly reviewed MusicGen, ACE-Step or FluidSynth installation.')\n        if self.model_manifest is not None:\n            text(self.model_manifest, 'Model manifest', 1024)\n            path = PurePosixPath(self.model_manifest)\n            if path.is_absolute() or any(c in self.model_manifest for c in '\\\\:\\n\\r') or any(p in ('', '.', '..') for p in self.model_manifest.split('/')):\n                raise ValueError('Model manifest must be a relative path under the project models directory.')\n        if self.engine != 'procedural' and self.model_manifest is None:\n            raise ValueError('The selected music engine needs an explicitly reviewed local asset manifest.')\n        if self.engine == 'procedural' and self.model_manifest is not None:\n            raise ValueError('Procedural music does not use an installed asset manifest.')",
+        "new": "MUSIC_GENRES = ('ambient', 'cinematic', 'classical', 'electronic')\nMUSIC_INSTRUMENTS = ('piano', 'strings', 'organ', 'brass', 'woodwind', 'mallet', 'synth')\nMUSIC_KEYS = ('C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B')\nMUSIC_METERS = ('3/4', '4/4', '6/8')",
+        "oldCount": 29,
+        "newCount": 4
+      },
+      {
+        "oldLine": 323,
+        "newLine": 316,
+        "old": "class Scene:\n    id: str\n    title: str\n    events: tuple[Line | Pause | Sound, ...]\n    music: MusicCue | None = None\n    clips: tuple[Clip, ...] = ()\n    minimum_duration: float = 0.0\n\n    def __post_init__(self):\n        identity(self.id)\n        text(self.title, 'Scene title', 500)\n        if not isinstance(self.events, tuple) or len(self.events) > 100000:\n            raise ValueError('Split very large scenes into chapters.')\n        number(self.minimum_duration, 0, MAX_CLIP_SECONDS, 'Scene minimum duration')\n        if (not isinstance(self.clips, tuple) or len(self.clips) > MAX_SCENE_CLIPS\n                or not all(isinstance(clip, Clip) for clip in self.clips)):\n            raise ValueError('A scene supports at most thirty-two typed clips.')\n        if not self.events and not self.clips and self.minimum_duration <= 0:\n            raise ValueError('A scene needs spoken events, clips or an explicit duration.')\n        if not all(isinstance(e, (Line, Pause, Sound)) for e in self.events):\n            raise ValueError('Unknown scene event.')\n        if len({e.id for e in (*self.events, *self.clips)}) != len(self.events) + len(self.clips):\n            raise ValueError('Duplicate scene event or clip identity.')\n        if self.music is not None and not isinstance(self.music, MusicCue):\n            raise ValueError('Invalid music cue.')",
+        "new": "class MusicDirection:\n    \"\"\"Explicit compositional choices, never executable prompt/filter text.\"\"\"\n    genre: str = 'cinematic'\n    instrumentation: str = 'piano'\n    key: str = 'C'\n    mode: str = 'major'\n    meter: str = '4/4'\n    intensity: float = 0.5\n    fade_in: float = 0.0\n    fade_out: float = 0.0\n\n    def __post_init__(self):\n        if self.genre not in MUSIC_GENRES or self.instrumentation not in MUSIC_INSTRUMENTS:\n            raise ValueError('Choose a supported composition preset and instrument family.')\n        if self.key not in MUSIC_KEYS or self.mode not in ('major', 'minor') or self.meter not in MUSIC_METERS:\n            raise ValueError('Choose a supported key, major/minor mode and 3/4, 4/4 or 6/8 meter.')\n        number(self.intensity, 0, 1, 'Music intensity')\n        number(self.fade_in, 0, 60, 'Music fade-in seconds')\n        number(self.fade_out, 0, 60, 'Music fade-out seconds')\n\n    @property\n    def quarter_beats(self):\n        numerator, denominator = (int(value) for value in self.meter.split('/'))\n        return numerator * 4 / denominator\n\n    @classmethod\n    def from_dict(cls, value):\n        fields = ('genre', 'instrumentation', 'key', 'mode', 'meter', 'intensity', 'fade_in', 'fade_out')\n        value = _strict(value, fields, 'music direction')\n        if set(value) != set(fields):\n            raise ValueError('A saved music direction must contain every declared choice.')\n        return cls(**value)",
+        "oldCount": 25,
+        "newCount": 32
+      },
+      {
+        "oldLine": 351,
+        "newLine": 351,
+        "old": "",
+        "new": "class MusicCue:\n    mood: str = 'calm'\n    tempo: int = 90\n    gain: float = 0.15\n    seed: int = 0\n    engine: str = 'procedural'\n    model_manifest: str | None = None\n    direction: MusicDirection | None = None\n\n    def __post_init__(self):\n        if self.direction is not None and type(self.direction) is not MusicDirection:\n            raise ValueError('Choose a validated optional music direction.')\n        text(self.mood, 'Music mood', 80)\n        if self.mood not in ('calm', 'suspense', 'bright', 'sad', 'neutral', 'energetic', 'dark'):\n            raise ValueError('Choose a supported music mood: calm, suspense, bright, sad, neutral, energetic or dark.')\n        if type(self.tempo) is not int or type(self.seed) is not int:\n            raise ValueError('Music tempo and seed must be integers.')\n        number(self.tempo, 30, 240, 'Music tempo')\n        number(self.seed, 0, 2147483647, 'Music seed')\n        number(self.gain, 0, 0.8, 'Music gain')\n        if self.engine not in ('procedural', 'musicgen', 'fluidsynth', 'ace-step'):\n            raise ValueError('Choose procedural, or an explicitly reviewed MusicGen, ACE-Step or FluidSynth installation.')\n        if self.model_manifest is not None:\n            text(self.model_manifest, 'Model manifest', 1024)\n            path = PurePosixPath(self.model_manifest)\n            if path.is_absolute() or any(c in self.model_manifest for c in '\\\\:\\n\\r') or any(p in ('', '.', '..') for p in self.model_manifest.split('/')):\n                raise ValueError('Model manifest must be a relative path under the project models directory.')\n        if self.engine != 'procedural' and self.model_manifest is None:\n            raise ValueError('The selected music engine needs an explicitly reviewed local asset manifest.')\n        if self.engine == 'procedural' and self.model_manifest is not None:\n            raise ValueError('Procedural music does not use an installed asset manifest.')\n\n\n    def to_dict(self):\n        value = asdict(self)\n        if self.direction is None:\n            value.pop('direction')\n        return value\n\n\n@dataclass(frozen=True)\nclass Scene:\n    id: str\n    title: str\n    events: tuple[Line | Pause | Sound, ...]\n    music: MusicCue | None = None\n    clips: tuple[Clip, ...] = ()\n    minimum_duration: float = 0.0\n    effects: tuple[Effect, ...] = ()\n    mix: float = 1.0\n\n    def __post_init__(self):\n        master_chain(self.effects)\n        number(self.mix, 0, 1, 'Scene dry/wet mix')\n        identity(self.id)\n        text(self.title, 'Scene title', 500)\n        if not isinstance(self.events, tuple) or len(self.events) > 100000:\n            raise ValueError('Split very large scenes into chapters.')\n        number(self.minimum_duration, 0, MAX_CLIP_SECONDS, 'Scene minimum duration')\n        if (not isinstance(self.clips, tuple) or len(self.clips) > MAX_SCENE_CLIPS\n                or not all(isinstance(clip, Clip) for clip in self.clips)):\n            raise ValueError('A scene supports at most thirty-two typed clips.')\n        if not self.events and not self.clips and self.minimum_duration <= 0:\n            raise ValueError('A scene needs spoken events, clips or an explicit duration.')\n        if not all(isinstance(e, (Line, Pause, Sound)) for e in self.events):\n            raise ValueError('Unknown scene event.')\n        if len({e.id for e in (*self.events, *self.clips)}) != len(self.events) + len(self.clips):\n            raise ValueError('Duplicate scene event or clip identity.')\n        if self.music is not None and not isinstance(self.music, MusicCue):\n            raise ValueError('Invalid music cue.')\n\n\n@dataclass(frozen=True)",
+        "oldCount": 0,
+        "newCount": 73
+      },
+      {
+        "oldLine": 364,
+        "newLine": 437,
+        "old": "",
+        "new": "    master_enabled: bool = False",
+        "oldCount": 0,
+        "newCount": 1
+      },
+      {
+        "oldLine": 371,
+        "newLine": 445,
+        "old": "        if type(self.schema_version) is not int or self.schema_version not in (1, 2, 3):\n            raise ValueError('Unsupported production project version.')",
+        "new": "        if type(self.schema_version) is not int or self.schema_version not in (1, 2, 3, 4):\n            raise ValueError('Unsupported production project version.')\n        if type(self.master_enabled) is not bool or (self.schema_version < 4 and self.master_enabled):\n            raise ValueError('An explicit master-processing flag belongs only to version four.')\n        if self.schema_version == 4 and not self.master_enabled and (self.master_effects or self.master_mix != 1):\n            raise ValueError('Enable the declared master chain before applying its settings.')",
+        "oldCount": 2,
+        "newCount": 6
+      },
+      {
+        "oldLine": 383,
+        "newLine": 461,
+        "old": "",
+        "new": "        extended = (any(role.route != 'stereo' or role.stem_channels != 2 for role in self.roles)\n                    or any(scene.effects or scene.mix != 1 or (scene.music and scene.music.direction is not None)\n                           for scene in self.scenes))\n        if extended and self.schema_version < 4:\n            raise ValueError('Music directions, scene processing and explicit routing require version four.')",
+        "oldCount": 0,
+        "newCount": 5
+      },
+      {
+        "oldLine": 412,
+        "newLine": 495,
+        "old": "        for effects in (self.master_effects, *(role.effects for role in self.roles)):",
+        "new": "        for effects in (self.master_effects, *(role.effects for role in self.roles),\n                        *(scene.effects for scene in self.scenes)):",
+        "oldCount": 1,
+        "newCount": 2
+      },
+      {
+        "oldLine": 424,
+        "newLine": 508,
+        "old": "",
+        "new": "        data['roles'] = tuple(role.to_dict() for role in self.roles)\n        if self.schema_version < 4:\n            data.pop('master_enabled')",
+        "oldCount": 0,
+        "newCount": 3
+      },
+      {
+        "oldLine": 429,
+        "newLine": 516,
+        "old": "",
+        "new": "            scene['music'] = original.music.to_dict() if original.music is not None else None\n            if self.schema_version < 4:\n                scene.pop('effects')\n                scene.pop('mix')",
+        "oldCount": 0,
+        "newCount": 4
+      },
+      {
+        "oldLine": 446,
+        "newLine": 537,
+        "old": "        value = _strict(value, ('schema_version', 'title', 'original_script', 'roles', 'scenes', 'output_format', 'sample_rate', 'export_stems', 'disk_budget_bytes', 'input_kind', 'master_effects', 'master_mix'), 'project')\n        version = value.get('schema_version', 1)\n        master_fields = {'master_effects', 'master_mix'}\n        if version == 3:",
+        "new": "        value = _strict(value, ('schema_version', 'title', 'original_script', 'roles', 'scenes', 'output_format', 'sample_rate', 'export_stems', 'disk_budget_bytes', 'input_kind', 'master_effects', 'master_mix', 'master_enabled'), 'project')\n        version = value.get('schema_version', 1)\n        master_fields = {'master_effects', 'master_mix'}\n        if version in (3, 4):",
+        "oldCount": 4,
+        "newCount": 4
+      },
+      {
+        "oldLine": 455,
+        "newLine": 546,
+        "old": "        scenes = []\n        for item in value['scenes']:\n            fields = ('id', 'title', 'events', 'music') + (('clips', 'minimum_duration') if version in (2, 3) else ())",
+        "new": "        if version == 4:\n            if type(value.get('master_enabled')) is not bool:\n                raise ValueError('Version four requires an explicit master-processing choice.')\n        elif 'master_enabled' in value:\n            raise ValueError('Version four settings cannot be hidden in a legacy project.')\n        if version != 4 and any({'route', 'stem_channels'}.intersection(role) for role in value['roles']):\n            raise ValueError('Role routing cannot be hidden in a legacy project.')\n        scenes = []\n        for item in value['scenes']:\n            fields = (('id', 'title', 'events', 'music')\n                      + (('clips', 'minimum_duration') if version in (2, 3, 4) else ())\n                      + (('effects', 'mix') if version == 4 else ()))",
+        "oldCount": 3,
+        "newCount": 12
+      },
+      {
+        "oldLine": 469,
+        "newLine": 569,
+        "old": "                music = MusicCue(**_strict(music, ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest'), 'music cue'))\n            clips = tuple(Clip(**_strict(clip, ('id', 'asset', 'start', 'gain_db', 'pan', 'track',\n                'trim_start', 'duration', 'fade_in', 'fade_out', 'title'), 'clip')) for clip in item.get('clips', ()))\n            scenes.append(Scene(item['id'], item['title'], tuple(events), music, clips,\n                                item.get('minimum_duration', 0.0)))\n        master = ({'master_effects': tuple(Effect.from_dict(item) for item in value['master_effects'])}\n                  if version == 3 else {})",
+        "new": "                music = _strict(music, ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest')\n                                + (('direction',) if version == 4 else ()), 'music cue')\n                if 'direction' in music:\n                    music = {**music, 'direction': MusicDirection.from_dict(music['direction'])}\n                music = MusicCue(**music)\n            clips = tuple(Clip(**_strict(clip, ('id', 'asset', 'start', 'gain_db', 'pan', 'track',\n                'trim_start', 'duration', 'fade_in', 'fade_out', 'title'), 'clip')) for clip in item.get('clips', ()))\n            if version == 4 and (not {'effects', 'mix'} <= item.keys()\n                                 or type(item['effects']) not in (list, tuple) or len(item['effects']) > 16):\n                raise ValueError('Version four requires a bounded scene chain and dry/wet choice.')\n            scenes.append(Scene(item['id'], item['title'], tuple(events), music, clips,\n                                item.get('minimum_duration', 0.0),\n                                tuple(Effect.from_dict(effect) for effect in item.get('effects', ())),\n                                item.get('mix', 1.0)))\n        master = ({'master_effects': tuple(Effect.from_dict(item) for item in value['master_effects'])}\n                  if version in (3, 4) else {})",
+        "oldCount": 7,
+        "newCount": 16
+      }
+    ]
+  },
+  {
+    "path": "carr-library/src/carr_library/audio/music.py",
+    "preimage": "38af31266ea2c01dff6f7b8b7526472663847b67",
+    "sha256": "49aaf55b1301d451f2e661c53803da90176fb0ab16a45b93a0af7e4b88d79342",
+    "bytes": 55135,
+    "hunks": [
+      {
+        "oldLine": 9,
+        "newLine": 9,
+        "old": "from dataclasses import dataclass",
+        "new": "from dataclasses import asdict, dataclass",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 23,
+        "newLine": 23,
+        "old": "",
+        "new": "from .models import MusicDirection, MUSIC_KEYS",
+        "oldCount": 0,
+        "newCount": 1
+      },
+      {
+        "oldLine": 34,
+        "newLine": 35,
+        "old": "",
+        "new": "DIRECTION_REVISION = 1\n# General MIDI program numbers, zero-based. Procedural audio remains explicitly\n# labelled a tone preview; the selected instruments are carried in its SMF.\nINSTRUMENT_PROGRAMS = {'piano': (0, 0), 'strings': (48, 48), 'organ': (19, 16),\n                       'brass': (61, 60), 'woodwind': (73, 71), 'mallet': (11, 8),\n                       'synth': (80, 89)}\n\n\ndef _direction_options(direction):\n    if direction is None:\n        return {}\n    if type(direction) is not MusicDirection:\n        raise ValueError('Choose a validated music direction.')\n    return {'direction': direction}\n\n\ndef _bar_beats(direction):\n    return 4 if direction is None else direction.quarter_beats\n\n\ndef _prompt(mood, tempo, direction):\n    legacy = f'Original instrumental music, no vocals, {mood} mood, {tempo:g} beats per minute.'\n    if direction is None:\n        return legacy\n    return (legacy + f' {direction.genre} composition; {direction.instrumentation}; '\n            f'{direction.key} {direction.mode}; {direction.meter} meter; '\n            f'{direction.intensity * 100:g} percent musical intensity.')\n\n",
+        "oldCount": 0,
+        "newCount": 29
+      },
+      {
+        "oldLine": 59,
+        "newLine": 89,
+        "old": "def _notes_for_bars(first_bar, bar_count, *, sample_rate, tempo, mood, seed, total_frames):\n    \"\"\"Compose a bounded group of bars with stable per-bar random decisions.\"\"\"\n    minor = mood in ('suspense', 'sad', 'dark')\n    scale = (0, 2, 3, 5, 7, 8, 10) if minor else (0, 2, 4, 5, 7, 9, 11)\n    root = 57 if minor else 60\n    progression = (0, 5, 3, 4) if minor else (0, 3, 5, 4)",
+        "new": "def _notes_for_bars(first_bar, bar_count, *, sample_rate, tempo, mood, seed, total_frames, direction=None):\n    \"\"\"Compose a bounded group of bars with stable per-bar random decisions.\"\"\"\n    _direction_options(direction)\n    minor = mood in ('suspense', 'sad', 'dark') if direction is None else direction.mode == 'minor'\n    scale = (0, 2, 3, 5, 7, 8, 10) if minor else (0, 2, 4, 5, 7, 9, 11)\n    root = (57 if minor else 60) if direction is None else 60 + MUSIC_KEYS.index(direction.key)\n    progression = (0, 5, 3, 4) if minor else (0, 3, 5, 4)\n    if direction is not None:\n        progression = {'ambient': (0, 3, 0, 4), 'cinematic': progression,\n                       'classical': (0, 3, 4, 0), 'electronic': (0, 5, 3, 4)}[direction.genre]\n    beats = _bar_beats(direction)",
+        "oldCount": 6,
+        "newCount": 11
+      },
+      {
+        "oldLine": 68,
+        "newLine": 103,
+        "old": "        start = round(bar * 4 * beat)\n        if start >= total_frames:\n            break\n        end = min(total_frames, round((bar + 1) * 4 * beat))",
+        "new": "        start = round(bar * beats * beat)\n        if start >= total_frames:\n            break\n        end = min(total_frames, round((bar + 1) * beats * beat))",
+        "oldCount": 4,
+        "newCount": 4
+      },
+      {
+        "oldLine": 76,
+        "newLine": 111,
+        "old": "            notes.append(Note(start, end, pitch, 44 if mood == 'calm' else 50, 1))\n        melody_steps = 4 if mood in ('calm', 'sad') else 8\n        for position in range(melody_steps):\n            begin = round((bar * 4 + position * 4 / melody_steps) * beat)\n            stop = min(total_frames, round((bar * 4 + (position + .85) * 4 / melody_steps) * beat))",
+        "new": "            velocity = 44 if mood == 'calm' else 50\n            if direction is not None:\n                velocity = round(velocity * direction.intensity)\n            notes.append(Note(start, end, pitch, velocity, 1))\n        melody_steps = (4 if mood in ('calm', 'sad') else 8) if direction is None else {\n            'ambient': 2, 'cinematic': 4, 'classical': 6, 'electronic': 8}[direction.genre]\n        for position in range(melody_steps):\n            begin = round((bar * beats + position * beats / melody_steps) * beat)\n            stop = min(total_frames, round((bar * beats + (position + .85) * beats / melody_steps) * beat))",
+        "oldCount": 5,
+        "newCount": 9
+      },
+      {
+        "oldLine": 85,
+        "newLine": 124,
+        "old": "            notes.append(Note(begin, stop, pitch, random_source.randrange(54, 79), 0))",
+        "new": "            velocity = random_source.randrange(54, 79)\n            if direction is not None:\n                velocity = round(velocity * direction.intensity)\n            notes.append(Note(begin, stop, pitch, velocity, 0))",
+        "oldCount": 1,
+        "newCount": 4
+      },
+      {
+        "oldLine": 100,
+        "newLine": 142,
+        "old": "                first_bar=0, start_frame=0):",
+        "new": "                first_bar=0, start_frame=0, direction=None):",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 105,
+        "newLine": 147,
+        "old": "    bar_count = math.ceil(end_frame / (sample_rate * 240 / tempo))",
+        "new": "    direction_options = _direction_options(direction)\n    bar_count = math.ceil(end_frame / (sample_rate * _bar_beats(direction) * 60 / tempo))",
+        "oldCount": 1,
+        "newCount": 2
+      },
+      {
+        "oldLine": 111,
+        "newLine": 154,
+        "old": "        stream.write(b'\\x00\\xc0\\x04\\x00\\xc1\\x58')",
+        "new": "        if direction is None:\n            stream.write(b'\\x00\\xc0\\x04\\x00\\xc1\\x58')\n        else:\n            numerator, denominator = (int(part) for part in direction.meter.split('/'))\n            stream.write(b'\\x00\\xff\\x58\\x04' + bytes((numerator, denominator.bit_length() - 1, 24, 8)))\n            signatures = ((0, 7, 2, -3, 4, -1, 6, 1, -4, 3, -2, 5) if direction.mode == 'major'\n                          else (-3, 4, -1, -6, 1, -4, 3, -2, -7, 0, -5, 2))\n            stream.write(b'\\x00\\xff\\x59\\x02' + bytes((signatures[MUSIC_KEYS.index(direction.key)] & 255,\n                                                       int(direction.mode == 'minor'))))\n            first_program, second_program = INSTRUMENT_PROGRAMS[direction.instrumentation]\n            stream.write(bytes((0, 0xc0, first_program, 0, 0xc1, second_program)))",
+        "oldCount": 1,
+        "newCount": 11
+      },
+      {
+        "oldLine": 116,
+        "newLine": 169,
+        "old": "                                    tempo=tempo, mood=mood, seed=seed, total_frames=end_frame)",
+        "new": "                                    tempo=tempo, mood=mood, seed=seed, total_frames=end_frame, **direction_options)",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 163,
+        "newLine": 216,
+        "old": "                             tempo, mood, seed, gain, ffmpeg, cancelled):\n    notes = _notes_for_bars(first_bar, 4, sample_rate=sample_rate, tempo=tempo,\n                            mood=mood, seed=seed, total_frames=total_frames)",
+        "new": "                             tempo, mood, seed, gain, ffmpeg, cancelled, direction=None):\n    notes = _notes_for_bars(first_bar, 4, sample_rate=sample_rate, tempo=tempo,\n                            mood=mood, seed=seed, total_frames=total_frames, **_direction_options(direction))",
+        "oldCount": 3,
+        "newCount": 3
+      },
+      {
+        "oldLine": 247,
+        "newLine": 300,
+        "old": "                          manifest, previous, cancelled):",
+        "new": "                          manifest, previous, cancelled, direction=None):",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 269,
+        "newLine": 322,
+        "old": "    prompt = f'Original instrumental music, no vocals, {mood} mood, {tempo:g} beats per minute.'",
+        "new": "    prompt = _prompt(mood, tempo, direction)",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 459,
+        "newLine": 512,
+        "old": "                             tempo, mood, seed, gain, ffmpeg, manifest, cancelled):",
+        "new": "                             tempo, mood, seed, gain, ffmpeg, manifest, cancelled, direction=None):",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 463,
+        "newLine": 516,
+        "old": "    score_start = round(score_first * sample_rate * 240 / tempo)",
+        "new": "    score_start = round(score_first * sample_rate * _bar_beats(direction) * 60 / tempo)",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 469,
+        "newLine": 522,
+        "old": "                    tempo=tempo, seed=seed, first_bar=score_first, start_frame=score_start, cancelled=cancelled)",
+        "new": "                    tempo=tempo, seed=seed, first_bar=score_first, start_frame=score_start, cancelled=cancelled,\n                    **_direction_options(direction))",
+        "oldCount": 1,
+        "newCount": 2
+      },
+      {
+        "oldLine": 580,
+        "newLine": 634,
+        "old": "                         ffmpeg, manifest, cancelled):",
+        "new": "                         ffmpeg, manifest, cancelled, direction=None):",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 593,
+        "newLine": 647,
+        "old": "",
+        "new": "        worker = _ACESTEP_WORKER\n        if direction is not None:\n            _direction_options(direction)\n            request.update(keyscale=f'{direction.key} {direction.mode}',\n                           prompt=_prompt(mood, tempo, direction),\n                           timesignature=direction.meter.split('/')[0])\n            worker = _ACESTEP_WORKER.replace(\"timesignature='4'\", \"timesignature=job['timesignature']\")",
+        "oldCount": 0,
+        "newCount": 7
+      },
+      {
+        "oldLine": 600,
+        "newLine": 661,
+        "old": "        result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],",
+        "new": "        result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', worker],",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 632,
+        "newLine": 693,
+        "old": "                 on_status=lambda message: None, max_output_bytes=16 * 1024**3):",
+        "new": "                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, direction=None):",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 640,
+        "newLine": 701,
+        "old": "",
+        "new": "    direction_options = _direction_options(direction)\n    fade_in_frames = 0 if direction is None or direction.fade_in == 0 else max(1, round(direction.fade_in * sample_rate))\n    fade_out_frames = 0 if direction is None or direction.fade_out == 0 else max(1, round(direction.fade_out * sample_rate))\n    if fade_in_frames + fade_out_frames > frames:\n        raise ValueError('Music transition fades exceed the measured cue duration.')",
+        "oldCount": 0,
+        "newCount": 5
+      },
+      {
+        "oldLine": 663,
+        "newLine": 729,
+        "old": "",
+        "new": "    if direction is not None:\n        settings.update(direction=asdict(direction), direction_revision=DIRECTION_REVISION)",
+        "oldCount": 0,
+        "newCount": 2
+      },
+      {
+        "oldLine": 675,
+        "newLine": 743,
+        "old": "    bytes_needed = frames * 4 + 8 * 1024 * 1024  # chunks plus final PCM and small metadata",
+        "new": "    fades = direction is not None and (direction.fade_in or direction.fade_out)\n    bytes_needed = frames * (6 if fades else 4) + 8 * 1024 * 1024  # chunks, output and optional transition stage",
+        "oldCount": 1,
+        "newCount": 2
+      },
+      {
+        "oldLine": 679,
+        "newLine": 748,
+        "old": "        chunk_size = sample_rate * 16 * 60 / tempo  # four bars; globally rounded boundaries",
+        "new": "        chunk_size = sample_rate * (4 * _bar_beats(direction)) * 60 / tempo  # four bars; globally rounded boundaries",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 720,
+        "newLine": 789,
+        "old": "                        mood=mood, seed=seed, gain=gain, ffmpeg=binary, cancelled=cancelled)",
+        "new": "                        mood=mood, seed=seed, gain=gain, ffmpeg=binary, cancelled=cancelled, **direction_options)",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 724,
+        "newLine": 793,
+        "old": "                        gain=gain, ffmpeg=binary, manifest=model, cancelled=cancelled)",
+        "new": "                        gain=gain, ffmpeg=binary, manifest=model, cancelled=cancelled, **direction_options)",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 728,
+        "newLine": 797,
+        "old": "                        ffmpeg=binary, manifest=model, cancelled=cancelled)",
+        "new": "                        ffmpeg=binary, manifest=model, cancelled=cancelled, **direction_options)",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 732,
+        "newLine": 801,
+        "old": "                        manifest=model, previous=previous, cancelled=cancelled)",
+        "new": "                        manifest=model, previous=previous, cancelled=cancelled, **direction_options)",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 761,
+        "newLine": 830,
+        "old": "",
+        "new": "        if fades:\n            faded = work / 'faded.partial.wav'\n            local_path(faded, must_exist=False)\n            faded.unlink(missing_ok=True)\n            filters = []\n            if direction.fade_in:\n                filters.append(f'afade=t=in:ss=0:ns={fade_in_frames}')\n            if direction.fade_out:\n                count = fade_out_frames\n                filters.append(f'afade=t=out:ss={frames - count}:ns={count}')\n            try:\n                _run([binary, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',\n                      '-f', 'wav', '-i', assembled, '-af', ','.join(filters), '-ar', str(sample_rate), '-ac', '1',\n                      '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', faded],\n                     timeout=max(300, frames / sample_rate), cancelled=cancelled, env=offline_environment())\n                if _wave_frames(faded) != info:\n                    raise ValueError('Music transition processing changed the measured PCM geometry.')\n                if cancelled():\n                    raise InterruptedError('Music transition processing cancelled.')\n                os.replace(faded, assembled)\n            finally:\n                faded.unlink(missing_ok=True)",
+        "oldCount": 0,
+        "newCount": 22
+      },
+      {
+        "oldLine": 769,
+        "newLine": 860,
+        "old": "                        seed=seed, cancelled=cancelled)",
+        "new": "                        seed=seed, cancelled=cancelled, **direction_options)",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 788,
+        "newLine": 879,
+        "old": "",
+        "new": "        if direction is not None:\n            provenance.update(direction=asdict(direction), direction_revision=DIRECTION_REVISION,\n                instrument_scope=('General MIDI assignment; procedural waveform is a tone preview'\n                                  if engine == 'procedural' else 'selected MIDI program or explicit model prompt'),\n                fade_frames={'in': fade_in_frames, 'out': fade_out_frames})",
+        "oldCount": 0,
+        "newCount": 5
+      },
+      {
+        "oldLine": 828,
+        "newLine": 924,
+        "old": "                 on_status=lambda message: None, max_output_bytes=16 * 1024**3):",
+        "new": "                 on_status=lambda message: None, max_output_bytes=16 * 1024**3, direction=None):",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 842,
+        "newLine": 938,
+        "old": "                             max_output_bytes=max_output_bytes)",
+        "new": "                             max_output_bytes=max_output_bytes, **_direction_options(direction))",
+        "oldCount": 1,
+        "newCount": 1
+      }
+    ]
+  },
+  {
+    "path": "carr-library/src/carr_library/audio/production.py",
+    "preimage": "5a4257866523115d0eca765fabead80c97eeb29d",
+    "sha256": "9a0e646a2dcd5ba2fcf6602322c6e7c694eb17d2f11f433c8890ff95a991425c",
+    "bytes": 68981,
+    "hunks": [
+      {
+        "oldLine": 20,
+        "newLine": 20,
+        "old": "from .models import (Clip, Effect, Line, MusicCue, Pause, ProductionPlan, Role, Scene,",
+        "new": "from .models import (Clip, Effect, Line, MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 72,
+        "newLine": 72,
+        "old": "",
+        "new": "Explicit music directions, scene processing and channel routing use an opt-in\nversion-four plan. Existing scripts without these controls retain versions 1-3.\n[role Alice route=left stem_channels=1 pan=center]\nRoute stereo keeps normal pan. Left/right average the processed channels into\nonly that channel; centered pan is required. Independent role stems may be\nmono (1) or stereo (2). Routing follows role effects without adding a limiter.\n[scene mix=0.5]\n[scene-effect equalizer frequency=500 gain_db=-2 q=1]\nPlace scene settings before its first event. The selected chain processes the\ncompleted scene mix using the same fixed-frame mastering controls and 0.95\nsafety ceiling. Tails stop at that scene boundary; stems remain pre-scene.\n[music genre=classical instrumentation=strings key=D mode=minor meter=3/4 intensity=0.4 fade_in=1 fade_out=2]\nMusic genres: ambient, cinematic, classical, electronic. Instruments: piano,\nstrings, organ, brass, woodwind, mallet, synth. Keys: C, C#, D, Eb, E, F, F#, G,\nAb, A, Bb, B; mode major/minor; meter 3/4, 4/4 or 6/8. Intensity is 0-1.\nPCM fade-in/out are 0-60 seconds and together cannot exceed the actual cue.\nThe existing engine remains explicit. Procedural audio is a tone preview;\nGeneral MIDI programs describe instrumentation in the exported note score.\nA new scene/route/music choice alone does not enable master processing.",
+        "oldCount": 0,
+        "newCount": 19
+      },
+      {
+        "oldLine": 120,
+        "newLine": 139,
+        "old": "",
+        "new": "    scene_effects, scene_mix, scene_configured = [], 1.0, False",
+        "oldCount": 0,
+        "newCount": 1
+      },
+      {
+        "oldLine": 127,
+        "newLine": 147,
+        "old": "        nonlocal events, clips, minimum_duration\n        if events or clips or minimum_duration:\n            scenes.append(Scene(f'scene-{len(scenes)+1:06d}', scene_title, tuple(events), music,\n                                tuple(clips), minimum_duration))",
+        "new": "        nonlocal events, clips, minimum_duration, scene_effects, scene_mix, scene_configured\n        if not (events or clips or minimum_duration) and (scene_effects or scene_configured):\n            raise ValueError('Scene processing needs actual events, retained clips or a declared duration.')\n        if events or clips or minimum_duration:\n            scenes.append(Scene(f'scene-{len(scenes)+1:06d}', scene_title, tuple(events), music,\n                                tuple(clips), minimum_duration, tuple(scene_effects), scene_mix))",
+        "oldCount": 4,
+        "newCount": 6
+      },
+      {
+        "oldLine": 134,
+        "newLine": 156,
+        "old": "",
+        "new": "            scene_effects, scene_mix, scene_configured = [], 1.0, False",
+        "oldCount": 0,
+        "newCount": 1
+      },
+      {
+        "oldLine": 160,
+        "newLine": 183,
+        "old": "                    p = _options(parts[2:], ('voice', 'language', 'pan', 'rate', 'pitch', 'volume'))",
+        "new": "                    p = _options(parts[2:], ('voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'route', 'stem_channels'))\n                    if {'route', 'stem_channels'}.intersection(p):\n                        version = 4\n                    if 'stem_channels' in p:\n                        p['stem_channels'] = int(p['stem_channels'])",
+        "oldCount": 1,
+        "newCount": 5
+      },
+      {
+        "oldLine": 176,
+        "newLine": 203,
+        "old": "                        p = _options(parts[1:], ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest'))",
+        "new": "                        direction_fields = ('genre', 'instrumentation', 'key', 'mode', 'meter',\n                                            'intensity', 'fade_in', 'fade_out')\n                        p = _options(parts[1:], ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest',\n                                                *direction_fields))\n                        if set(direction_fields).intersection(p):\n                            direction = {key: p.pop(key) for key in direction_fields if key in p}\n                            for key in ('intensity', 'fade_in', 'fade_out'):\n                                if key in direction:\n                                    direction[key] = float(direction[key])\n                            p['direction'] = MusicDirection(**direction)\n                            version = 4",
+        "oldCount": 1,
+        "newCount": 11
+      },
+      {
+        "oldLine": 208,
+        "newLine": 245,
+        "old": "",
+        "new": "                elif kind in ('scene', 'scene-effect'):\n                    if events or clips or minimum_duration:\n                        raise ValueError('Define scene processing before its first timeline event.')\n                    if kind == 'scene':\n                        if scene_configured:\n                            raise ValueError('Set scene dry/wet mix once.')\n                        parameters = _options(parts[1:], ('mix',))\n                        scene_mix = float(parameters.get('mix', 1))\n                        scene_configured = True\n                    elif len(parts) >= 2:\n                        from .models import master_chain\n                        candidate = _effect_options(parts[1], parts[2:])\n                        master_chain((*scene_effects, candidate))\n                        scene_effects.append(candidate)\n                    else:\n                        raise ValueError('Choose a typed scene effect.')\n                    version = 4",
+        "oldCount": 0,
+        "newCount": 17
+      },
+      {
+        "oldLine": 224,
+        "newLine": 278,
+        "old": "                    version = 3",
+        "new": "                    version = max(version, 3)",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 261,
+        "newLine": 315,
+        "old": "    if version == 3:\n        settings['master_effects'] = tuple(master_effects)",
+        "new": "    if version >= 3:\n        settings['master_effects'] = tuple(master_effects)\n    if version == 4:\n        settings['master_enabled'] = bool(master_effects or master_configured)",
+        "oldCount": 2,
+        "newCount": 4
+      },
+      {
+        "oldLine": 571,
+        "newLine": 627,
+        "old": "    if plan.schema_version >= 3:",
+        "new": "    if (plan.schema_version == 3 or plan.master_enabled):",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 691,
+        "newLine": 747,
+        "old": "",
+        "new": "                            if role.route != 'stereo':\n                                routed_source, routed_info = processed\n                                processed = cached({'kind': 'explicit_role_route',\n                                    'input_sha256': routed_info['sha256'], 'route': role.route,\n                                    'matrix_revision': 1, 'processor': processor},\n                                    lambda path, source=routed_source, route=role.route: audio.route_channels(\n                                        source, path, ffmpeg=ffmpeg, route=route, cancelled=cancelled),\n                                    estimate=routed_info['frames'] * 4 + 80,\n                                    dependencies=((routed_source, routed_info),))",
+        "oldCount": 0,
+        "newCount": 9
+      },
+      {
+        "oldLine": 784,
+        "newLine": 849,
+        "old": "                    settings = {'kind': 'music', 'cue': asdict(cue), 'rate': plan.sample_rate,",
+        "new": "                    settings = {'kind': 'music', 'cue': cue.to_dict(), 'rate': plan.sample_rate,",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 804,
+        "newLine": 869,
+        "old": "",
+        "new": "                                    and (cue.direction is None or record.get('direction') == asdict(cue.direction))",
+        "oldCount": 0,
+        "newCount": 1
+      },
+      {
+        "oldLine": 822,
+        "newLine": 888,
+        "old": "                                max_output_bytes=max(1, plan.disk_budget_bytes - cache.used))",
+        "new": "                                max_output_bytes=max(1, plan.disk_budget_bytes - cache.used),\n                                **({'direction': cue.direction} if cue.direction is not None else {}))",
+        "oldCount": 1,
+        "newCount": 2
+      },
+      {
+        "oldLine": 828,
+        "newLine": 895,
+        "old": "                        provenance={'kind': 'generated_music', 'method': cue.engine, 'cue': asdict(cue),",
+        "new": "                        provenance={'kind': 'generated_music', 'method': cue.engine, 'cue': cue.to_dict(),",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 856,
+        "newLine": 923,
+        "old": "",
+        "new": "                if scene.effects or scene.mix != 1:\n                    from .mastering import MASTER_REVISION, process_master\n                    dry_scene, dry_info = mixed, mixed_info\n                    mixed, mixed_info = cached({'kind': 'scene_processing',\n                        'input_sha256': dry_info['sha256'], 'effects': [asdict(e) for e in scene.effects],\n                        'mix': scene.mix, 'processor': processor, 'master_revision': MASTER_REVISION},\n                        lambda path, source=dry_scene, effects=scene.effects, mix=scene.mix: process_master(\n                            source, path, ffmpeg=ffmpeg, effects=effects, mix=mix, cancelled=cancelled),\n                        estimate=dry_info['frames'] * 4 + 80, dependencies=((dry_scene, dry_info),))\n                    if (mixed_info['frames'], mixed_info['sample_rate']) != (dry_info['frames'], plan.sample_rate):\n                        raise RuntimeError('Scene processing changed its accepted timeline.')",
+        "oldCount": 0,
+        "newCount": 11
+      },
+      {
+        "oldLine": 906,
+        "newLine": 984,
+        "old": "            cache.reserve(position * 4 * (2 + (4 if plan.schema_version >= 3 else 0) + (plan.output_format != 'wav')",
+        "new": "            cache.reserve(position * 4 * (2 + (4 if (plan.schema_version == 3 or plan.master_enabled) else 0) + (plan.output_format != 'wav')",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 912,
+        "newLine": 990,
+        "old": "            if plan.schema_version >= 3:",
+        "new": "            if (plan.schema_version == 3 or plan.master_enabled):",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 946,
+        "newLine": 1024,
+        "old": "                    parts = []\n                    for stems, (_, scene_info) in zip(scene_stems, scene_audio):\n                        parts.append(stems[name][0] if name in stems else quiet(scene_info['frames'])[0])\n                    filename = f'stem-{index:03d}.wav'\n                    audio.concatenate(parts, staged_output / filename, cancelled=cancelled)\n                    stem_names.append(filename)\n                    stem_labels[filename] = name + (' (pre-master)' if master_report is not None else '')",
+        "new": "                    parts, part_records = [], []\n                    for stems, (_, scene_info) in zip(scene_stems, scene_audio):\n                        entry = stems[name] if name in stems else quiet(scene_info['frames'])\n                        parts.append(entry[0])\n                        part_records.append(entry)\n                    filename = f'stem-{index:03d}.wav'\n                    if name in roles and roles[name].stem_channels == 1:\n                        source_stem, source_info = cached({'kind': 'mono_stem_assembly',\n                            'parts': [info['sha256'] for _, info in part_records],\n                            'rate': plan.sample_rate},\n                            lambda path, selected=tuple(parts): audio.concatenate(selected, path, cancelled=cancelled),\n                            estimate=position * 4 + 80,\n                            dependencies=tuple(part_records))\n                        route = {'stereo': 'mono', 'left': 'mono-left', 'right': 'mono-right'}[roles[name].route]\n                        mono_stem, _ = cached({'kind': 'mono_role_stem', 'input_sha256': source_info['sha256'],\n                            'route': route, 'matrix_revision': 1, 'processor': processor},\n                            lambda path, source=source_stem, route=route: audio.route_channels(\n                                source, path, ffmpeg=ffmpeg, route=route, cancelled=cancelled),\n                            estimate=position * 2 + 80, dependencies=((source_stem, source_info),))\n                        publish_new(mono_stem, staged_output / filename, cancelled=cancelled)\n                    else:\n                        audio.concatenate(parts, staged_output / filename, cancelled=cancelled)\n                    stem_names.append(filename)\n                    stem_labels[filename] = name + (' (pre-master)' if master_report is not None else '')\n                    if any(scene.effects or scene.mix != 1 for scene in plan.scenes):\n                        stem_labels[filename] += ' (pre-scene processing)'",
+        "oldCount": 7,
+        "newCount": 26
+      },
+      {
+        "oldLine": 996,
+        "newLine": 1093,
+        "old": "",
+        "new": "            if plan.schema_version == 4:\n                result['role_routing'] = [{ 'role': role.name, 'route': role.route,\n                    'stem_channels': role.stem_channels} for role in plan.roles]\n                result['scene_processing'] = [{'scene_id': scene.id,\n                    'effects': json.loads(canonical([asdict(effect) for effect in scene.effects])),\n                    'mix': scene.mix, 'tail_policy': 'trim at the accepted scene end'} for scene in plan.scenes]",
+        "oldCount": 0,
+        "newCount": 6
+      }
+    ]
+  },
+  {
+    "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+    "preimage": "4b8838d8d7a4f2b4d52672569d67c6a5f38e4ac7",
+    "sha256": "09e4a093bbda3f24af9d89c655be27f80781b97d5e52680b9a9224840e28df41",
+    "bytes": 35865,
+    "hunks": [
+      {
+        "oldLine": 371,
+        "newLine": 371,
+        "old": "",
+        "new": "\ndef route_channels(source, output, *, ffmpeg, route, cancelled=lambda: False):\n    \"\"\"Route the averaged stereo programme to an isolated channel or mono stem.\n\n    This is an explicit bounded matrix after role effects, independent of pan.\n    Averaging never amplifies the input peak; no hidden limiter or resampling is\n    added. The unselected output channel is digital zero, including effect tails.\n    \"\"\"\n    if route not in ('left', 'right', 'mono', 'mono-left', 'mono-right'):\n        raise ValueError('Choose left-only, right-only or mono channel routing.')\n    source, output = Path(source).absolute(), _destination(output)\n    identity = file_identity(regular_file(source))\n    channels = 1 if route.startswith('mono') else 2\n    matrix = {'left': 'pan=stereo|c0=0.5*c0+0.5*c1|c1=0*c0',\n              'right': 'pan=stereo|c0=0*c0|c1=0.5*c0+0.5*c1',\n              'mono': 'pan=mono|c0=0.5*c0+0.5*c1',\n              'mono-left': 'pan=mono|c0=c0', 'mono-right': 'pan=mono|c0=c1'}[route]\n    with tempfile.TemporaryDirectory(prefix='.route-', dir=output.parent) as folder:\n        target = Path(folder) / 'routed.wav'\n        with verified_reader(source, expected_identity=identity):\n            info = wav_info(source)\n            if info.channels != 2 or info.frames < 1 or info.rate not in SAMPLE_RATES:\n                raise ValueError('Channel routing needs a nonempty supported stereo PCM programme.')\n            run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),\n                '-vn', '-af', matrix, '-ar', str(info.rate), '-ac', str(channels),\n                '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(target)],\n                cancelled=cancelled)\n            result = wav_info(target)\n            if (result.frames, result.rate, result.channels) != (info.frames, info.rate, channels):\n                raise RuntimeError('Channel routing changed the exact programme frame geometry.')\n            if file_identity(regular_file(source)) != identity:\n                raise RuntimeError('The routing source changed during processing.')\n        check_cancelled(cancelled)\n        publish_noreplace(target, output, cancelled=cancelled)\n    return output\n\n",
+        "oldCount": 0,
+        "newCount": 37
+      }
+    ]
+  },
+  {
+    "path": "carr-library/src/carr_library/audio/book_plan.py",
+    "preimage": "c7514f1d717b3e4423b71be23ab4ee7b0236116a",
+    "sha256": "9ee4a93ce3a1b3e97383d2d2ecccbc633faa772e12c51b7437526c2b5e93dadc",
+    "bytes": 22081,
+    "hunks": [
+      {
+        "oldLine": 200,
+        "newLine": 200,
+        "old": "                'options': asdict(self.options), 'role': asdict(self.role),",
+        "new": "                'options': asdict(self.options), 'role': self.role.to_dict(),",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 253,
+        "newLine": 253,
+        "old": "                       sample_rate=self.sample_rate, export_stems=False)",
+        "new": "                       sample_rate=self.sample_rate, export_stems=False,\n                       schema_version=4 if self.role.route != 'stereo' or self.role.stem_channels != 2\n                       else plan.schema_version)",
+        "oldCount": 1,
+        "newCount": 3
+      }
+    ]
+  },
+  {
+    "path": "carr-library/src/carr_library/audio/clips.py",
+    "preimage": "26b5634d6c2f886a41b06968ddddfc2f4d554ee6",
+    "sha256": "8a1b002722b2ddcd0f93cdfc4da545a803703b7b46a2e4bb64bca1d5839e50d6",
+    "bytes": 24012,
+    "hunks": [
+      {
+        "oldLine": 407,
+        "newLine": 407,
+        "old": "            preview_plan = replace(self.plan, schema_version=2, master_effects=(), master_mix=1.0,",
+        "new": "            preview_plan = replace(self.plan, schema_version=4 if self.plan.schema_version == 4 else 2,\n                master_effects=(), master_mix=1.0, master_enabled=False,",
+        "oldCount": 1,
+        "newCount": 2
+      }
+    ]
+  },
+  {
+    "path": "carr-library/src/carr_library/operations/admission.py",
+    "preimage": "934cbdd5bc02b824155d53a658061a70b938b010",
+    "sha256": "b6371465145f708b6054e89ed6dc6455d524ab302f8bbf78a77ac4f33c025b74",
+    "bytes": 6444,
+    "hunks": [
+      {
+        "oldLine": 88,
+        "newLine": 88,
+        "old": "    mastering = 4 if plan.schema_version >= 3 else 0\n    disk = (pcm * (8 + mastering + 3 * stems + 3 * music + int(plan.output_format != 'wav'))",
+        "new": "    mastering = 4 if plan.schema_version == 3 or plan.master_enabled else 0\n    extensions = (3 * int(any(scene.effects or scene.mix != 1 for scene in plan.scenes))\n                  + 2 * int(any(role.route != 'stereo' for role in plan.roles))\n                  + int(any(role.stem_channels == 1 for role in plan.roles)))\n    disk = (pcm * (8 + mastering + extensions + 3 * stems + 3 * music + int(plan.output_format != 'wav'))",
+        "oldCount": 2,
+        "newCount": 5
+      }
+    ]
+  },
+  {
+    "path": "carr-library/src/carr_library/audio/effect_editing.py",
+    "preimage": "2697282ccd4beb36414c52202d51c795af2fbdb4",
+    "sha256": "2c18e1d2b931c70d82110c9b91e8c01ab532e5e603223b39bbff0d89a33a163f",
+    "bytes": 18565,
+    "hunks": [
+      {
+        "oldLine": 17,
+        "newLine": 17,
+        "old": "from .models import Effect, Role, master_chain, number",
+        "new": "from .models import Effect, Role, MusicCue, master_chain, number",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 147,
+        "newLine": 147,
+        "old": "                       schema_version=max(plan.schema_version, 3) if master_changed else plan.schema_version)",
+        "new": "                       schema_version=max(plan.schema_version, 3) if master_changed else plan.schema_version,\n                       master_enabled=(plan.master_enabled or master_changed) if plan.schema_version == 4 else False)",
+        "oldCount": 1,
+        "newCount": 2
+      },
+      {
+        "oldLine": 153,
+        "newLine": 154,
+        "old": "",
+        "new": "\ndef _scene_target(scene_id):\n    return ('scene', scene_id)\n\n\ndef _music_directive(cue):\n    if cue is None:\n        return '[music off]'\n    values = cue.to_dict()\n    direction = values.pop('direction', {})\n    values.update(direction)\n    options = ''.join(' ' + key + '=' + shlex.quote(str(value))\n                      for key, value in values.items() if value is not None)\n    return '[music' + options + ']'\n\n\ndef _rewrite_extensions(script, editor):\n    \"\"\"Change only selected typed directives, then compare the complete parsed plan.\"\"\"\n    ranges = []\n    plan = parse_script(script, voice=editor.voice, language=editor.language, _ranges=ranges)\n    roles = tuple(replace(role, route=editor.routes[role.name][0],\n                          stem_channels=editor.routes[role.name][1], pan=editor.routes[role.name][2]) for role in plan.roles)\n    scenes = tuple(replace(scene, effects=editor.effects(_scene_target(scene.id)),\n                           mix=editor.scene_mixes[scene.id], music=editor.scene_music[scene.id])\n                   for scene in plan.scenes)\n    if roles == plan.roles and scenes == plan.scenes:\n        return script\n    lines = script.splitlines(keepends=True)\n    ending = next((_ending(line) for line in lines if _ending(line)), '\\n')\n    insertions, omitted = {}, set()\n    declarations, first_speech = {}, {}\n    for index, raw in enumerate(lines):\n        line = raw.strip()\n        if line.startswith('[') and line.endswith(']'):\n            parts = shlex.split(line[1:-1], posix=True)\n            if len(parts) >= 2 and parts[0] == 'role':\n                declarations.setdefault(parts[1], []).append(index)\n        elif not line.startswith('# ') and ':' in line:\n            first_speech.setdefault(line.split(':', 1)[0], index)\n        elif line and not line.startswith('# '):\n            first_speech.setdefault('Narrator', index)\n    for old, role in zip(plan.roles, roles):\n        if (old.route, old.stem_channels, old.pan) == (role.route, role.stem_channels, role.pan):\n            continue\n        declared = declarations.get(role.name, ())\n        at = declared[-1] + 1 if declared else first_speech.get(role.name, 0)\n        insertions.setdefault(at, []).append(\n            f'[role {shlex.quote(role.name)} route={role.route} stem_channels={role.stem_channels} pan={role.pan!r}]{ending}')\n    for old, scene, (first, last) in zip(plan.scenes, scenes, ranges):\n        effect_changed = (old.effects, old.mix) != (scene.effects, scene.mix)\n        music_changed = old.music != scene.music\n        if not (effect_changed or music_changed):\n            continue\n        selected = []\n        for index in range(first, last):\n            line = lines[index].strip()\n            if line.startswith('[') and line.endswith(']'):\n                parts = shlex.split(line[1:-1], posix=True)\n                if parts and ((effect_changed and parts[0] in ('scene', 'scene-effect'))\n                              or (music_changed and parts[0] == 'music')):\n                    selected.append(index)\n        at = min(selected) if selected else first\n        added = []\n        if effect_changed:\n            added.append(f'[scene mix={scene.mix!r}]{ending}')\n            for effect in scene.effects:\n                parameters = ''.join(f' {name}={value!r}' for name, value in effect.parameters)\n                enabled = '' if effect.enabled else ' enabled=false'\n                added.append(f'[scene-effect {effect.kind}{parameters}{enabled}]{ending}')\n        if music_changed:\n            added.append(_music_directive(scene.music) + ending)\n        insertions.setdefault(at, []).extend(added)\n        omitted.update(selected)\n    result = []\n    for index in range(len(lines) + 1):\n        if insertions.get(index):\n            if result and not _ending(result[-1]):\n                result[-1] += ending\n            result.extend(insertions[index])\n        if index < len(lines) and index not in omitted:\n            result.append(lines[index])\n    updated = ''.join(result)\n    after = parse_script(updated, voice=editor.voice, language=editor.language)\n    expected = replace(plan, original_script=updated, roles=roles, scenes=scenes,\n                       schema_version=after.schema_version,\n                       master_enabled=(plan.schema_version == 3 or plan.master_enabled)\n                       if after.schema_version == 4 else False)\n    if after != expected:\n        raise ValueError('The selected scene, music or routing edit would change another part of the plan.')\n    return updated\n\n",
+        "oldCount": 0,
+        "newCount": 92
+      },
+      {
+        "oldLine": 161,
+        "newLine": 254,
+        "old": "        self.targets = (*self.roles, None)",
+        "new": "        self.targets = (*self.roles, None, *(_scene_target(scene.id) for scene in self.plan.scenes))",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 165,
+        "newLine": 258,
+        "old": "",
+        "new": "        self.routes = {role.name: (role.route, role.stem_channels, role.pan) for role in self.plan.roles}\n        self.scene_mixes = {scene.id: scene.mix for scene in self.plan.scenes}\n        self.scene_music = {scene.id: scene.music for scene in self.plan.scenes}\n        self._effects.update((_scene_target(scene.id), scene.effects) for scene in self.plan.scenes)",
+        "oldCount": 0,
+        "newCount": 4
+      },
+      {
+        "oldLine": 173,
+        "newLine": 270,
+        "old": "        candidate = master_chain(effects) if role is None else _chain(effects)",
+        "new": "        candidate = master_chain(effects) if role is None or type(role) is tuple else _chain(effects)",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 179,
+        "newLine": 276,
+        "old": "",
+        "new": "    def set_scene_mix(self, scene_id, value):\n        if scene_id not in self.scene_mixes:\n            raise ValueError('Choose a scene from the current plan.')\n        self.scene_mixes[scene_id] = number(value, 0, 1, 'Scene dry/wet mix')\n\n    def set_music(self, scene_id, cue):\n        if scene_id not in self.scene_music or cue is not None and type(cue) is not MusicCue:\n            raise ValueError('Choose typed music settings for a current scene.')\n        self.scene_music[scene_id] = cue\n\n    def set_route(self, role, route, stem_channels, pan=None):\n        original = next((item for item in self.plan.roles if item.name == role), None)\n        if original is None:\n            raise ValueError('Choose a role from the current plan.')\n        checked = replace(original, route=route, stem_channels=stem_channels,\n                          pan=original.pan if pan is None else pan)\n        self.routes[role] = (checked.route, checked.stem_channels, checked.pan)\n",
+        "oldCount": 0,
+        "newCount": 18
+      },
+      {
+        "oldLine": 221,
+        "newLine": 336,
+        "old": "        return _rewrite_script(self.original_script, self.plan, self._effects,\n                               master_effects=self.effects(None), master_mix=self.master_mix,\n                               voice=self.voice, language=self.language)",
+        "new": "        updated = _rewrite_script(self.original_script, self.plan, self._effects,\n                                  master_effects=self.effects(None), master_mix=self.master_mix,\n                                  voice=self.voice, language=self.language)\n        return _rewrite_extensions(updated, self)",
+        "oldCount": 3,
+        "newCount": 4
+      }
+    ]
+  },
+  {
+    "path": "carr-library/src/carr_library/ui/audio_effects.py",
+    "preimage": "26679424ee9e43794f947d153f1905f7a42424fb",
+    "sha256": "ffff1bcd566726d68dcf2edbb0a65cd6f6aebbefce9c671b95e3c38998ceb4fd",
+    "bytes": 25619,
+    "hunks": [
+      {
+        "oldLine": 4,
+        "newLine": 4,
+        "old": "from ..audio.models import Effect, effect_controls",
+        "new": "from ..audio.models import (Effect, Role, MusicCue, MusicDirection, MUSIC_GENRES, MUSIC_INSTRUMENTS,\n                            MUSIC_KEYS, MUSIC_METERS, effect_controls, number)",
+        "oldCount": 1,
+        "newCount": 2
+      },
+      {
+        "oldLine": 110,
+        "newLine": 111,
+        "old": "def show_effect_editor(parent, editor, *, private_root, protect_destination=lambda path: None,\n                       on_ready=None):\n    \"\"\"Keep pending chain edits isolated until the native Apply button is used.\"\"\"\n    import wx\n    from pathlib import Path\n    from ..audio.effect_editing import RoleEffectEditor, load_preset, save_preset\n    from .export_destination import approve_export_destination\n\n    if not isinstance(editor, RoleEffectEditor):\n        raise TypeError('Open an effect editor for the current production script.')\n    dialog = wx.Dialog(parent, title='Role and master effect chains', size=(900, 780),\n                       style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)\n    dialog.SetName('Role and master effect chains')\n    accepted, loaded = None, None\n    layout = wx.BoxSizer(wx.VERTICAL)\n    layout.Add(wx.StaticText(dialog, label=(\n        'Effects run from top to bottom. Bypass retains a step and its settings.\\n'\n        'Apply chain changes updates the reading draft; Cancel keeps its current script.\\n'\n        'Saving a preset writes a separate file immediately. Original text and audio stay unchanged.')),\n        0, wx.EXPAND | wx.ALL, 8)\n    layout.Add(wx.StaticText(dialog, label='Processing target'), 0, wx.LEFT | wx.TOP, 8)\n    role_choice = wx.Choice(dialog, choices=[f'Role: {name}' for name in editor.roles]\n                            + ['Master: entire programme'])\n    role_choice.SetName('Effect chain target')\n    role_choice.SetSelection(0)\n    layout.Add(role_choice, 0, wx.EXPAND | wx.ALL, 8)\n    layout.Add(wx.StaticText(dialog, label=(\n        'Master dry/wet: 0 keeps dry audio; 1 uses the complete chain. Linear blend, no automatic gain normalization.\\n'\n        'Tempo and pitch are role-only. Master chapters keep exact frame boundaries; stems remain pre-master.')),\n        0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)\n    mix = wx.TextCtrl(dialog, value=str(editor.master_mix))\n    mix.SetName('Master dry wet mix from zero to one')\n    layout.Add(mix, 0, wx.EXPAND | wx.ALL, 8)\n    chain = wx.ListBox(dialog, style=wx.LB_SINGLE | wx.LB_HSCROLL, size=(-1, 160))\n    chain.SetName('Effects in processing order')\n    layout.Add(chain, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)\n    buttons = {}\n    status = wx.TextCtrl(dialog, value='Choose a role or master and an effect to edit.',\n                        style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 65))\n    status.SetName('Effect editing status')\n\n    def current_role():\n        index = role_choice.GetSelection()\n        if not 0 <= index < len(editor.targets):\n            raise ValueError('Choose a role or the master.')\n        return editor.targets[index]\n\n    def target_name(role):\n        return 'Master: entire programme' if role is None else role\n\n    def current_index():\n        index = chain.GetSelection()\n        if not 0 <= index < len(editor.effects(current_role())):\n            raise ValueError('Choose an effect in the current role chain.')\n        return index\n\n    def selected(event=None):\n        effects, index = editor.effects(current_role()), chain.GetSelection()\n        valid = 0 <= index < len(effects)\n        for name in ('edit', 'bypass', 'remove'):\n            if name in buttons:\n                buttons[name].Enable(valid)\n        if 'up' in buttons:\n            buttons['up'].Enable(valid and index > 0)\n            buttons['down'].Enable(valid and index + 1 < len(effects))\n            buttons['add'].Enable(len(effects) < 16)\n            label = 'Bypass effect' if valid and effects[index].enabled else 'Enable effect'\n            buttons['bypass'].SetLabel(label)\n            buttons['bypass'].SetName(label)\n\n    def refresh(index=0):\n        effects = editor.effects(current_role())\n        mix.Enable(current_role() is None)\n        chain.SetItems([f'{number}. {effect_summary(effect)}' for number, effect in enumerate(effects, 1)])\n        chain.SetSelection(min(index, len(effects) - 1) if effects else wx.NOT_FOUND)\n        selected()\n\n    def report(message):\n        status.ChangeValue(str(message))\n        status.SetFocus()\n\n    def change(action):\n        try:\n            role = current_role()\n            index = chain.GetSelection()\n            if action == 'add':\n                result = choose_role_effect(dialog, (target_name(role),))\n                if result is None:\n                    return\n                editor.add(role, result[1])\n                index = len(editor.effects(role)) - 1\n            elif action == 'edit':\n                index = current_index()\n                result = edit_effect_parameters(dialog, target_name(role), editor.effects(role)[index])\n                if result is None:\n                    return\n                editor.edit(role, index, result)\n            elif action in ('up', 'down'):\n                index = current_index()\n                target = index + (-1 if action == 'up' else 1)\n                editor.move(role, index, target)\n                index = target\n            elif action == 'bypass':\n                index = current_index()\n                editor.bypass(role, index)\n            elif action == 'remove':\n                index = current_index()\n                editor.remove(role, index)\n            refresh(max(0, index))\n            report('Pending chain updated. Choose Apply chain changes to keep it in the draft.')\n        except (ValueError, TypeError, OSError, RuntimeError) as exc:\n            report(exc)\n\n    row = wx.BoxSizer(wx.HORIZONTAL)\n    for action, label in (('add', 'Add effect'), ('edit', 'Edit settings'), ('up', 'Move up'),\n                          ('down', 'Move down'), ('bypass', 'Bypass effect'), ('remove', 'Remove effect')):\n        button = wx.Button(dialog, label=label)\n        button.SetName(label)\n        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: change(choice))\n        buttons[action] = button\n        row.Add(button, 0, wx.ALL, 4)\n    layout.Add(row, 0, wx.EXPAND | wx.LEFT, 4)\n    layout.Add(wx.StaticText(dialog, label='Name for a saved preset'), 0, wx.LEFT | wx.TOP, 8)\n    preset_name = wx.TextCtrl(dialog, value='')\n    preset_name.SetName('Effect preset name')\n    layout.Add(preset_name, 0, wx.EXPAND | wx.ALL, 8)\n    preview = wx.TextCtrl(dialog, value='No preset loaded.', style=wx.TE_READONLY | wx.TE_MULTILINE,\n                          size=(-1, 85))\n    preview.SetName('Loaded effect preset preview')\n    layout.Add(preview, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)\n\n    def preset_action(action):\n        nonlocal loaded\n        try:\n            role = current_role()\n            if action == 'apply_preset':\n                editor.apply_preset(role, loaded)\n                refresh()\n                report(f'Preset \"{loaded.name}\" replaces the pending chain for {target_name(role)}. Apply changes to keep it.')\n                return\n            preset = editor.preset(role, preset_name.GetValue()) if action == 'save_preset' else None\n            picker = wx.FileDialog(dialog,\n                'Save a reusable effect preset' if preset else 'Load an effect preset',\n                wildcard='Effect presets (*.json)|*.json',\n                style=wx.FD_SAVE if preset else wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)\n            try:\n                if picker.ShowModal() != wx.ID_OK:\n                    return\n                path = Path(picker.GetPath())\n            finally:\n                picker.Destroy()\n            if preset is not None:\n                protect_destination(path)\n                approval = approve_export_destination(dialog, path, private_root=private_root)\n                if approval is None:\n                    return\n                save_preset(path, preset, private_root=private_root, approval=approval)\n                report(f'Preset \"{preset.name}\" saved separately. The project draft is not yet changed.')\n            else:\n                candidate = load_preset(path)\n                loaded = candidate\n                preset_name.ChangeValue(candidate.name)\n                preview.ChangeValue(candidate.name + '\\n' + (\n                    '\\n'.join(f'{index}. {effect_summary(effect)}' for index, effect in enumerate(candidate.effects, 1))\n                    or 'Empty chain: applying it removes every effect from the selected target.'))\n                buttons['apply_preset'].Enable(True)\n                report('Preset checked. Review its steps, choose a role or master, then Apply loaded preset. Master restrictions apply.')\n        except (ValueError, TypeError, OSError, RuntimeError) as exc:\n            report(exc)\n\n    row = wx.BoxSizer(wx.HORIZONTAL)\n    for action, label in (('load_preset', 'Load preset...'), ('apply_preset', 'Apply loaded preset'),\n                          ('save_preset', 'Save named preset...')):\n        button = wx.Button(dialog, label=label)\n        button.SetName(label)\n        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: preset_action(choice))\n        buttons[action] = button\n        row.Add(button, 0, wx.ALL, 4)\n    buttons['apply_preset'].Enable(False)\n    layout.Add(row, 0, wx.EXPAND | wx.LEFT, 4)\n    layout.Add(status, 0, wx.EXPAND | wx.ALL, 8)\n\n    def apply(event):\n        nonlocal accepted\n        try:\n            editor.set_master_mix(float(mix.GetValue()))\n            accepted = editor.script()\n            dialog.EndModal(wx.ID_OK)\n        except (ValueError, TypeError, OSError, RuntimeError) as exc:\n            report(exc)\n\n    row = wx.BoxSizer(wx.HORIZONTAL)\n    for identifier, key, label in ((wx.ID_OK, 'accept', 'Apply chain changes'),\n                                    (wx.ID_CANCEL, 'cancel', 'Cancel chain changes')):\n        button = wx.Button(dialog, identifier, label)\n        button.SetName(label)\n        if identifier == wx.ID_OK:\n            button.Bind(wx.EVT_BUTTON, apply)\n        buttons[key] = button\n        row.Add(button, 0, wx.ALL, 4)\n    layout.Add(row, 0, wx.ALIGN_RIGHT | wx.ALL, 4)\n    dialog.SetSizer(layout)\n    dialog.SetMinSize((750, 720))\n    role_choice.Bind(wx.EVT_CHOICE, lambda event: refresh())\n    chain.Bind(wx.EVT_LISTBOX, selected)\n    refresh()\n    role_choice.SetFocus()\n    try:\n        if on_ready is not None:\n            wx.CallAfter(on_ready, dialog, {'role': role_choice, 'chain': chain,\n                'master_mix': mix, 'preset_name': preset_name, 'preset_preview': preview}, buttons, status)\n        return accepted if dialog.ShowModal() == wx.ID_OK else None\n    finally:\n        dialog.Destroy()\n\n\ndef effect_reference():\n    lines = ['Local effect controls', '',\n             'Use Structured production script and Role and master effect chains.',\n             'Edit, move, bypass or remove steps, then Apply chain changes.',\n             'Each role and the master has at most 16 effects; they run in the displayed order.',\n             'Load a named JSON preset, review it, then apply it to one selected role or the master.',\n             'Save named preset writes a separate reusable file after destination approval.',\n             'Preset files contain only a name and typed numeric effects, never voices or executable paths.',\n             'Reverb uses four reflections. Pitch and tempo are separate controls.',\n             'Master dry/wet uses a linear blend from 0 (dry) to 1 (fully processed), with no automatic gain normalization.',\n             'The master uses a 0.95 safety ceiling. Tempo and pitch remain role-only before timing is measured.',\n             'Master chapter files are exact frame slices of the processed programme; stems are pre-master.',\n             'No effect downloads a model or changes the original source.', '']\n    for kind, parameters in effect_controls().items():\n        lines.append(kind)\n        if not parameters:\n            lines.append('  Uses the bounded FFmpeg default settings.')\n        for name, spec in parameters.items():\n            lines.append(f'  {name}: default {spec[\"default\"]}; '\n                         f'{spec[\"minimum\"]} to {spec[\"maximum\"]} {spec[\"unit\"]}')\n        lines.append('')\n    return '\\n'.join(lines)\n",
+        "new": "\ndef music_direction_fields(fields):\n    names = {'genre', 'instrumentation', 'key', 'mode', 'meter', 'intensity', 'fade_in', 'fade_out'}\n    if type(fields) is not dict or set(fields) != names or any(type(value) is not str for value in fields.values()):\n        raise ValueError('Review all displayed music direction settings.')\n    values = dict(fields)\n    for name in ('intensity', 'fade_in', 'fade_out'):\n        values[name] = float(values[name])\n    return MusicDirection(**values)\n\n\ndef route_fields(role, route, stem_channels, pan):\n    if type(role) is not Role or type(stem_channels) is not str or type(pan) is not str:\n        raise ValueError('Review the selected role routing controls.')\n    from dataclasses import replace\n    return replace(role, route=route, stem_channels=int(stem_channels), pan=float(pan))\n\n\ndef edit_role_routing(parent, role, current):\n    import wx\n    dialog = wx.Dialog(parent, title='Role routing and stem channels',\n                       style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)\n    dialog.SetName('Role routing and stem channels')\n    layout = wx.BoxSizer(wx.VERTICAL)\n    layout.Add(wx.StaticText(dialog, label=(\n        'Stereo keeps normal pan processing. Left-only or right-only averages the processed channels '\n        'into the selected channel and silences the other; set pan to zero for these routes. '\n        'An independent mono stem keeps the active routed signal.')), 0, wx.EXPAND | wx.ALL, 8)\n    fields = {}\n    for name, label, values, selected in (\n            ('route', 'Explicit output route', ('stereo', 'left', 'right'), current[0]),\n            ('stem_channels', 'Independent stem channels', ('1', '2'), str(current[1]))):\n        layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, 4)\n        control = wx.Choice(dialog, choices=list(values))\n        control.SetName(label)\n        control.SetSelection(values.index(selected))\n        fields[name] = control\n        layout.Add(control, 0, wx.EXPAND | wx.ALL, 4)\n    layout.Add(wx.StaticText(dialog, label='Role pan, -1 to 1; explicit route requires zero'), 0, wx.ALL, 4)\n    pan = wx.TextCtrl(dialog, value=str(current[2]))\n    pan.SetName('Role pan, -1 to 1; explicit route requires zero')\n    layout.Add(pan, 0, wx.EXPAND | wx.ALL, 4)\n    layout.Add(dialog.CreateSeparatedButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)\n    dialog.SetSizerAndFit(layout)\n    try:\n        if dialog.ShowModal() != wx.ID_OK:\n            return None\n        return route_fields(role, fields['route'].GetStringSelection(),\n                            fields['stem_channels'].GetStringSelection(), pan.GetValue())\n    finally:\n        dialog.Destroy()\n\n\ndef edit_scene_music(parent, scene, mix, cue):\n    import wx\n    from dataclasses import asdict, replace\n    dialog = wx.Dialog(parent, title='Scene mix and music directions',\n                       style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)\n    dialog.SetName('Scene mix and music directions')\n    layout = wx.BoxSizer(wx.VERTICAL)\n    base = cue if cue is not None else MusicCue()\n    direction = base.direction if base.direction is not None else MusicDirection()\n    layout.Add(wx.StaticText(dialog, label=(\n        'Scene: ' + scene.title + '\\nScene effects process the completed mix without moving its frames. '\n        'Music directions affect this cue only. The existing selected engine and reviewed model stay selected. '\n        'Procedural audio is a tone preview; instrument assignments are represented in MIDI.')),\n        0, wx.EXPAND | wx.ALL, 8)\n    grid = wx.FlexGridSizer(cols=2, vgap=4, hgap=8)\n    grid.AddGrowableCol(1)\n    def text_field(label, value):\n        grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)\n        control = wx.TextCtrl(dialog, value=str(value))\n        control.SetName(label)\n        grid.Add(control, 1, wx.EXPAND)\n        return control\n    mix_control = text_field('Scene dry wet mix from zero to one', mix)\n    grid.Add(wx.StaticText(dialog, label='Scene music selection'), 0, wx.ALIGN_CENTER_VERTICAL)\n    selection = wx.Choice(dialog, choices=['Keep current music settings', 'No scene music', 'Use explicit music directions'])\n    selection.SetName('Scene music selection')\n    selection.SetSelection(2 if base.direction is not None else 0)\n    grid.Add(selection, 1, wx.EXPAND)\n    controls = {}\n    for name, choices in (('genre', MUSIC_GENRES), ('instrumentation', MUSIC_INSTRUMENTS),\n                          ('key', MUSIC_KEYS), ('mode', ('major', 'minor')), ('meter', MUSIC_METERS)):\n        label = 'Music ' + name\n        grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)\n        control = wx.Choice(dialog, choices=list(choices))\n        control.SetName(label)\n        control.SetSelection(choices.index(getattr(direction, name)))\n        controls[name] = control\n        grid.Add(control, 1, wx.EXPAND)\n    for name in ('intensity', 'fade_in', 'fade_out'):\n        controls[name] = text_field('Music ' + name.replace('_', ' '), getattr(direction, name))\n    tempo = text_field('Music tempo, 30 to 240 beats per minute', base.tempo)\n    gain = text_field('Music gain, zero to 0.8', base.gain)\n    def enabled(event=None):\n        for control in (*controls.values(), tempo, gain):\n            control.Enable(selection.GetSelection() == 2)\n    selection.Bind(wx.EVT_CHOICE, enabled)\n    enabled()\n    layout.Add(grid, 1, wx.EXPAND | wx.ALL, 8)\n    layout.Add(dialog.CreateSeparatedButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)\n    dialog.SetSizerAndFit(layout)\n    try:\n        if dialog.ShowModal() != wx.ID_OK:\n            return None\n        selected = selection.GetSelection()\n        if selected not in (0, 1, 2):\n            raise ValueError('Choose the scene music action explicitly.')\n        result = cue if selected == 0 else None\n        if selected == 2:\n            fields = {name: (control.GetStringSelection() if isinstance(control, wx.Choice)\n                             else control.GetValue()) for name, control in controls.items()}\n            result = replace(base, direction=music_direction_fields(fields),\n                             tempo=int(tempo.GetValue()), gain=float(gain.GetValue()))\n        return number(float(mix_control.GetValue()), 0, 1, 'Scene dry/wet mix'), result\n    finally:\n        dialog.Destroy()\n\n\ndef show_effect_editor(parent, editor, *, private_root, protect_destination=lambda path: None,\n                       on_ready=None):\n    \"\"\"Keep pending chain edits isolated until the native Apply button is used.\"\"\"\n    import wx\n    from pathlib import Path\n    from ..audio.effect_editing import RoleEffectEditor, load_preset, save_preset\n    from .export_destination import approve_export_destination\n\n    if not isinstance(editor, RoleEffectEditor):\n        raise TypeError('Open an effect editor for the current production script.')\n    dialog = wx.Dialog(parent, title='Role and master effect chains', size=(900, 780),\n                       style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)\n    dialog.SetName('Role and master effect chains')\n    accepted, loaded = None, None\n    layout = wx.BoxSizer(wx.VERTICAL)\n    layout.Add(wx.StaticText(dialog, label=(\n        'Effects run from top to bottom. Bypass retains a step and its settings.\\n'\n        'Apply chain changes updates the reading draft; Cancel keeps its current script.\\n'\n        'Saving a preset writes a separate file immediately. Original text and audio stay unchanged.')),\n        0, wx.EXPAND | wx.ALL, 8)\n    layout.Add(wx.StaticText(dialog, label='Processing target'), 0, wx.LEFT | wx.TOP, 8)\n    role_choice = wx.Choice(dialog, choices=[f'Role: {name}' for name in editor.roles]\n                            + ['Master: entire programme']\n                            + [f'Scene: {scene.title} ({scene.id})' for scene in editor.plan.scenes])\n    role_choice.SetName('Effect chain target')\n    role_choice.SetSelection(0)\n    layout.Add(role_choice, 0, wx.EXPAND | wx.ALL, 8)\n    layout.Add(wx.StaticText(dialog, label=(\n        'Master dry/wet: 0 keeps dry audio; 1 uses the complete chain. Linear blend, no automatic gain normalization.\\n'\n        'Tempo and pitch are role-only. Master chapters keep exact frame boundaries; stems remain pre-master.')),\n        0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)\n    mix = wx.TextCtrl(dialog, value=str(editor.master_mix))\n    mix.SetName('Master dry wet mix from zero to one')\n    layout.Add(mix, 0, wx.EXPAND | wx.ALL, 8)\n    chain = wx.ListBox(dialog, style=wx.LB_SINGLE | wx.LB_HSCROLL, size=(-1, 160))\n    chain.SetName('Effects in processing order')\n    layout.Add(chain, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)\n    buttons = {}\n    status = wx.TextCtrl(dialog, value='Choose a role or master and an effect to edit.',\n                        style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 65))\n    status.SetName('Effect editing status')\n\n    def current_role():\n        index = role_choice.GetSelection()\n        if not 0 <= index < len(editor.targets):\n            raise ValueError('Choose a role or the master.')\n        return editor.targets[index]\n\n    def target_name(role):\n        if role is None:\n            return 'Master: entire programme'\n        if type(role) is tuple:\n            scene = next(scene for scene in editor.plan.scenes if scene.id == role[1])\n            return 'Scene: ' + scene.title\n        return role\n\n    def current_index():\n        index = chain.GetSelection()\n        if not 0 <= index < len(editor.effects(current_role())):\n            raise ValueError('Choose an effect in the current role chain.')\n        return index\n\n    def selected(event=None):\n        effects, index = editor.effects(current_role()), chain.GetSelection()\n        valid = 0 <= index < len(effects)\n        for name in ('edit', 'bypass', 'remove'):\n            if name in buttons:\n                buttons[name].Enable(valid)\n        if 'up' in buttons:\n            buttons['up'].Enable(valid and index > 0)\n            buttons['down'].Enable(valid and index + 1 < len(effects))\n            buttons['add'].Enable(len(effects) < 16)\n            label = 'Bypass effect' if valid and effects[index].enabled else 'Enable effect'\n            buttons['bypass'].SetLabel(label)\n            buttons['bypass'].SetName(label)\n\n    def refresh(index=0):\n        effects = editor.effects(current_role())\n        mix.Enable(current_role() is None)\n        if 'routing' in buttons:\n            buttons['routing'].Enable(type(current_role()) is str)\n            buttons['scene_music'].Enable(type(current_role()) is tuple)\n        chain.SetItems([f'{number}. {effect_summary(effect)}' for number, effect in enumerate(effects, 1)])\n        chain.SetSelection(min(index, len(effects) - 1) if effects else wx.NOT_FOUND)\n        selected()\n\n    def report(message):\n        status.ChangeValue(str(message))\n        status.SetFocus()\n\n    def change(action):\n        try:\n            role = current_role()\n            index = chain.GetSelection()\n            if action == 'routing':\n                original = next(item for item in editor.plan.roles if item.name == role)\n                result = edit_role_routing(dialog, original, editor.routes[role])\n                if result is not None:\n                    editor.set_route(role, result.route, result.stem_channels, result.pan)\n            elif action == 'scene_music':\n                scene = next(item for item in editor.plan.scenes if item.id == role[1])\n                result = edit_scene_music(dialog, scene, editor.scene_mixes[scene.id], editor.scene_music[scene.id])\n                if result is not None:\n                    editor.set_scene_mix(scene.id, result[0])\n                    editor.set_music(scene.id, result[1])\n            elif action == 'add':\n                result = choose_role_effect(dialog, (target_name(role),))\n                if result is None:\n                    return\n                editor.add(role, result[1])\n                index = len(editor.effects(role)) - 1\n            elif action == 'edit':\n                index = current_index()\n                result = edit_effect_parameters(dialog, target_name(role), editor.effects(role)[index])\n                if result is None:\n                    return\n                editor.edit(role, index, result)\n            elif action in ('up', 'down'):\n                index = current_index()\n                target = index + (-1 if action == 'up' else 1)\n                editor.move(role, index, target)\n                index = target\n            elif action == 'bypass':\n                index = current_index()\n                editor.bypass(role, index)\n            elif action == 'remove':\n                index = current_index()\n                editor.remove(role, index)\n            refresh(max(0, index))\n            report('Pending chain updated. Choose Apply chain changes to keep it in the draft.')\n        except (ValueError, TypeError, OSError, RuntimeError) as exc:\n            report(exc)\n\n    row = wx.BoxSizer(wx.HORIZONTAL)\n    for action, label in (('add', 'Add effect'), ('edit', 'Edit settings'), ('up', 'Move up'),\n                          ('down', 'Move down'), ('bypass', 'Bypass effect'), ('remove', 'Remove effect')):\n        button = wx.Button(dialog, label=label)\n        button.SetName(label)\n        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: change(choice))\n        buttons[action] = button\n        row.Add(button, 0, wx.ALL, 4)\n    layout.Add(row, 0, wx.EXPAND | wx.LEFT, 4)\n    directions = wx.BoxSizer(wx.HORIZONTAL)\n    for action, label in (('routing', 'Role routing and stem channels...'),\n                          ('scene_music', 'Scene mix and music directions...')):\n        button = wx.Button(dialog, label=label)\n        button.SetName(label)\n        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: change(choice))\n        buttons[action] = button\n        directions.Add(button, 0, wx.ALL, 4)\n    layout.Add(directions, 0, wx.EXPAND | wx.LEFT, 4)\n    layout.Add(wx.StaticText(dialog, label='Name for a saved preset'), 0, wx.LEFT | wx.TOP, 8)\n    preset_name = wx.TextCtrl(dialog, value='')\n    preset_name.SetName('Effect preset name')\n    layout.Add(preset_name, 0, wx.EXPAND | wx.ALL, 8)\n    preview = wx.TextCtrl(dialog, value='No preset loaded.', style=wx.TE_READONLY | wx.TE_MULTILINE,\n                          size=(-1, 85))\n    preview.SetName('Loaded effect preset preview')\n    layout.Add(preview, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)\n\n    def preset_action(action):\n        nonlocal loaded\n        try:\n            role = current_role()\n            if action == 'apply_preset':\n                editor.apply_preset(role, loaded)\n                refresh()\n                report(f'Preset \"{loaded.name}\" replaces the pending chain for {target_name(role)}. Apply changes to keep it.')\n                return\n            preset = editor.preset(role, preset_name.GetValue()) if action == 'save_preset' else None\n            picker = wx.FileDialog(dialog,\n                'Save a reusable effect preset' if preset else 'Load an effect preset',\n                wildcard='Effect presets (*.json)|*.json',\n                style=wx.FD_SAVE if preset else wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)\n            try:\n                if picker.ShowModal() != wx.ID_OK:\n                    return\n                path = Path(picker.GetPath())\n            finally:\n                picker.Destroy()\n            if preset is not None:\n                protect_destination(path)\n                approval = approve_export_destination(dialog, path, private_root=private_root)\n                if approval is None:\n                    return\n                save_preset(path, preset, private_root=private_root, approval=approval)\n                report(f'Preset \"{preset.name}\" saved separately. The project draft is not yet changed.')\n            else:\n                candidate = load_preset(path)\n                loaded = candidate\n                preset_name.ChangeValue(candidate.name)\n                preview.ChangeValue(candidate.name + '\\n' + (\n                    '\\n'.join(f'{index}. {effect_summary(effect)}' for index, effect in enumerate(candidate.effects, 1))\n                    or 'Empty chain: applying it removes every effect from the selected target.'))\n                buttons['apply_preset'].Enable(True)\n                report('Preset checked. Review its steps, choose a role or master, then Apply loaded preset. Master restrictions apply.')\n        except (ValueError, TypeError, OSError, RuntimeError) as exc:\n            report(exc)\n\n    row = wx.BoxSizer(wx.HORIZONTAL)\n    for action, label in (('load_preset', 'Load preset...'), ('apply_preset', 'Apply loaded preset'),\n                          ('save_preset', 'Save named preset...')):\n        button = wx.Button(dialog, label=label)\n        button.SetName(label)\n        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: preset_action(choice))\n        buttons[action] = button\n        row.Add(button, 0, wx.ALL, 4)\n    buttons['apply_preset'].Enable(False)\n    layout.Add(row, 0, wx.EXPAND | wx.LEFT, 4)\n    layout.Add(status, 0, wx.EXPAND | wx.ALL, 8)\n\n    def apply(event):\n        nonlocal accepted\n        try:\n            editor.set_master_mix(float(mix.GetValue()))\n            accepted = editor.script()\n            dialog.EndModal(wx.ID_OK)\n        except (ValueError, TypeError, OSError, RuntimeError) as exc:\n            report(exc)\n\n    row = wx.BoxSizer(wx.HORIZONTAL)\n    for identifier, key, label in ((wx.ID_OK, 'accept', 'Apply chain changes'),\n                                    (wx.ID_CANCEL, 'cancel', 'Cancel chain changes')):\n        button = wx.Button(dialog, identifier, label)\n        button.SetName(label)\n        if identifier == wx.ID_OK:\n            button.Bind(wx.EVT_BUTTON, apply)\n        buttons[key] = button\n        row.Add(button, 0, wx.ALL, 4)\n    layout.Add(row, 0, wx.ALIGN_RIGHT | wx.ALL, 4)\n    dialog.SetSizer(layout)\n    dialog.SetMinSize((750, 720))\n    role_choice.Bind(wx.EVT_CHOICE, lambda event: refresh())\n    chain.Bind(wx.EVT_LISTBOX, selected)\n    refresh()\n    role_choice.SetFocus()\n    try:\n        if on_ready is not None:\n            wx.CallAfter(on_ready, dialog, {'role': role_choice, 'chain': chain,\n                'master_mix': mix, 'preset_name': preset_name, 'preset_preview': preview}, buttons, status)\n        return accepted if dialog.ShowModal() == wx.ID_OK else None\n    finally:\n        dialog.Destroy()\n\n\ndef effect_reference():\n    lines = ['Local effect controls', '',\n             'Use Structured production script and Role and master effect chains.',\n             'Edit, move, bypass or remove steps, then Apply chain changes.',\n             'Each role and the master has at most 16 effects; they run in the displayed order.',\n             'Load a named JSON preset, review it, then apply it to one selected role or the master.',\n             'Save named preset writes a separate reusable file after destination approval.',\n             'Preset files contain only a name and typed numeric effects, never voices or executable paths.',\n             'Reverb uses four reflections. Pitch and tempo are separate controls.',\n             'Master dry/wet uses a linear blend from 0 (dry) to 1 (fully processed), with no automatic gain normalization.',\n             'The master uses a 0.95 safety ceiling. Tempo and pitch remain role-only before timing is measured.',\n             'Master chapter files are exact frame slices of the processed programme; stems are pre-master.',\n             'Scene targets follow the existing roles and master. Their chain has independent dry/wet and fixed-frame tails.',\n             'Choose Scene mix and music directions for explicit genre, instrument, key/mode, meter, intensity and audio fades.',\n             'Choose Role routing and stem channels for an isolated left/right output or independent mono stem. Explicit routing requires centered pan.',\n             'These choices create an opt-in version-four plan; unchanged old scripts retain their original wire and cache settings.',\n             'No effect downloads a model or changes the original source.', '']\n    for kind, parameters in effect_controls().items():\n        lines.append(kind)\n        if not parameters:\n            lines.append('  Uses the bounded FFmpeg default settings.')\n        for name, spec in parameters.items():\n            lines.append(f'  {name}: default {spec[\"default\"]}; '\n                         f'{spec[\"minimum\"]} to {spec[\"maximum\"]} {spec[\"unit\"]}')\n        lines.append('')\n    return '\\n'.join(lines)\n",
+        "oldCount": 239,
+        "newCount": 392
+      }
+    ]
+  },
+  {
+    "path": "carr-library/tests/audio/test_production_extensions.py",
+    "preimage": null,
+    "sha256": "9837ac1db9ee1dc7d2e5672f676839026997e092973f96ab717c842027ddfbf4",
+    "bytes": 12078,
+    "hunks": null
+  },
+  {
+    "path": "carr-library/tests/audio/test_music_directions.py",
+    "preimage": null,
+    "sha256": "2f3485e08435bd9ef7ff4afc9876da932a8842c91e8c65db4c835c3028c48820",
+    "bytes": 7648,
+    "hunks": null
+  },
+  {
+    "path": "carr-library/tests/audio/test_effect_editing.py",
+    "preimage": "da0bf8cec218a3b35f4d58c58a2a68b968498e53",
+    "sha256": "59049ee9135e746218c5bdfd0a8ed66d80e5ddce12b474ac1c674a9f38850063",
+    "bytes": 16723,
+    "hunks": [
+      {
+        "oldLine": 256,
+        "newLine": 256,
+        "old": "",
+        "new": "\ndef test_scene_targets_append_after_every_legacy_role_and_master_target():\n    editor = RoleEffectEditor('# Same\\nAlice: First.\\n# Same\\nAlice: Second.')\n    assert editor.targets[:len(editor.roles) + 1] == (*editor.roles, None)\n    assert editor.targets[-2:] == (('scene', 'scene-000001'), ('scene', 'scene-000002'))\n    assert editor.script() == editor.original_script\n\n\ndef test_scene_chain_and_dry_wet_edit_keep_other_scene_and_source_words_exact():\n    source = ('[role Alice voice=fixture:a]\\r\\n# Same\\r\\nAlice:  First 😀.  \\r\\n'\n              '# Same\\r\\nAlice:  Second українською.  \\r\\n')\n    editor = RoleEffectEditor(source)\n    target = ('scene', 'scene-000002')\n    editor.add(target, Effect('equalizer', (('frequency', 500), ('gain_db', -2), ('q', 1))))\n    editor.add(target, Effect('gain', (('gain_db', -3),)))\n    editor.move(target, 1, 0)\n    editor.bypass(target, 1)\n    editor.set_scene_mix(target[1], .25)\n    updated = editor.script()\n    before, after = parse_script(source), parse_script(updated)\n    assert updated.startswith('[role Alice voice=fixture:a]\\r\\n# Same\\r\\nAlice:  First 😀.  \\r\\n')\n    assert updated.endswith('Alice:  Second українською.  \\r\\n')\n    assert after.scenes[0] == before.scenes[0]\n    assert after.scenes[1].events == before.scenes[1].events\n    assert after.scenes[1].effects == editor.effects(target)\n    assert after.scenes[1].mix == .25 and after.master_enabled is False\n\n\ndef test_scene_extension_keeps_existing_master_chain_and_processing_enabled():\n    source = '[master mix=.5]\\n[master-effect gain gain_db=-3]\\n# First\\nOriginal.'\n    editor = RoleEffectEditor(source)\n    editor.add(('scene', 'scene-000001'), Effect('gain', (('gain_db', -2),)))\n    updated = parse_script(editor.script())\n    assert updated.schema_version == 4 and updated.master_enabled is True\n    assert updated.master_effects == editor.plan.master_effects\n    assert updated.master_mix == .5\n    editor.add(None, Effect('highpass', (('frequency', 80),)))\n    final = parse_script(editor.script())\n    assert final.master_enabled and final.master_effects == editor.effects(None)\n    assert final.scenes[0].effects == updated.scenes[0].effects\n\n\ndef test_music_directions_edit_only_one_exact_scene_and_preserve_engine_selection():\n    from carr_library.audio.models import MusicCue, MusicDirection\n    source = '[music mood=calm seed=4]\\nNarrator: First.\\n# Next\\n[music mood=sad seed=7]\\nNarrator: Second.'\n    editor = RoleEffectEditor(source)\n    old = editor.plan.scenes[1].music\n    changed = replace(old, direction=MusicDirection('classical', 'strings', 'D', 'minor', '3/4', .4, .1, .2))\n    editor.set_music('scene-000002', changed)\n    final = parse_script(editor.script())\n    assert final.scenes[0] == editor.plan.scenes[0]\n    assert final.scenes[1].music == changed\n    assert final.scenes[1].events == editor.plan.scenes[1].events\n    assert final.scenes[1].music.engine == old.engine and final.scenes[1].music.seed == 7\n    editor.set_music('scene-000002', None)\n    removed = parse_script(editor.script())\n    assert removed.scenes[0].music == editor.plan.scenes[0].music\n    assert removed.scenes[1].music is None\n\n\n@pytest.mark.parametrize('explicit', [True, False])\ndef test_route_rewrite_preserves_role_order_words_and_unchanged_settings(explicit):\n    source = ('[role Alice pan=.25 voice=fixture:a]\\n' if explicit else '')\n    source += 'Narrator: Before.\\nAlice: Exact words.\\nBob: Other words.'\n    editor = RoleEffectEditor(source)\n    editor.set_route('Alice', 'right', 1, 0)\n    final = parse_script(editor.script())\n    assert [role.name for role in final.roles] == [role.name for role in editor.plan.roles]\n    assert final.roles[0] == editor.plan.roles[0] and final.roles[-1] == editor.plan.roles[-1]\n    before = next(role for role in editor.plan.roles if role.name == 'Alice')\n    assert next(role for role in final.roles if role.name == 'Alice') == replace(\n        before, route='right', stem_channels=1, pan=0)\n    assert final.scenes == editor.plan.scenes\n    assert all(line in editor.script() for line in ('Narrator: Before.', 'Alice: Exact words.', 'Bob: Other words.'))\n\n\n@pytest.mark.parametrize('name', ['Sound effects', 'Music (dry)'])\ndef test_mono_voice_stem_cannot_reuse_a_non_voice_stem_label(name):\n    from carr_library.audio.models import Role\n    assert Role(name).stem_channels == 2\n    with pytest.raises(ValueError, match='reserved'):\n        Role(name, stem_channels=1)\n",
+        "oldCount": 0,
+        "newCount": 83
+      }
+    ]
+  },
+  {
+    "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+    "preimage": "63c6f01855a262468d0538b6294de7e1ce33a6ea",
+    "sha256": "1f5265082e43f2a22cd100c69017c59b11802607fcf97eddf7ea5873df935923",
+    "bytes": 12458,
+    "hunks": [
+      {
+        "oldLine": 205,
+        "newLine": 205,
+        "old": "",
+        "new": "\ndef test_music_native_fields_use_the_single_typed_direction_policy():\n    from dataclasses import asdict\n    from carr_library.audio.models import MusicDirection\n    values = {name: str(value) for name, value in asdict(MusicDirection()).items()}\n    assert audio_effects.music_direction_fields(values) == MusicDirection()\n    changed = {**values, 'genre': 'classical', 'instrumentation': 'strings',\n               'key': 'D', 'mode': 'minor', 'meter': '3/4', 'intensity': '.4'}\n    assert audio_effects.music_direction_fields(changed) == MusicDirection(\n        'classical', 'strings', 'D', 'minor', '3/4', .4)\n\n\n@pytest.mark.parametrize('name,value', [('intensity', 'nan'), ('fade_in', '-1'), ('fade_out', '61'),\n                                      ('meter', '7/8'), ('key', 'H'), ('genre', 'command'),\n                                      ('instrumentation', '../model'), ('intensity', 1)])\ndef test_native_direction_fields_refuse_untyped_or_unbounded_choices(name, value):\n    from dataclasses import asdict\n    from carr_library.audio.models import MusicDirection\n    values = {field: str(current) for field, current in asdict(MusicDirection()).items()}\n    values[name] = value\n    with pytest.raises(ValueError):\n        audio_effects.music_direction_fields(values)\n\n\ndef test_native_routing_requires_explicit_centered_pan_and_typed_mono_choice():\n    from carr_library.audio.models import Role\n    original = Role('Alice', pan=.25)\n    with pytest.raises(ValueError, match='centered'):\n        audio_effects.route_fields(original, 'left', '1', '.25')\n    selected = audio_effects.route_fields(original, 'left', '1', '0')\n    assert selected.route == 'left' and selected.stem_channels == 1 and selected.pan == 0\n    assert original.pan == .25 and original.route == 'stereo'\n\n\n@pytest.mark.parametrize('scope', ['scene', 'music', 'routing'])\ndef test_existing_studio_accepts_one_explicit_extension_as_one_undoable_draft_edit(dialog, monkeypatch, scope):\n    from carr_library.audio.models import MusicCue, MusicDirection\n    window, errors, messages, refreshed = dialog\n    original = window.controller.script\n    def accept(parent, editor, **options):\n        if scope == 'scene':\n            editor.add(('scene', editor.plan.scenes[0].id), Effect('gain', (('gain_db', -2),)))\n            editor.set_scene_mix(editor.plan.scenes[0].id, .5)\n        elif scope == 'music':\n            editor.set_music(editor.plan.scenes[0].id, MusicCue(direction=MusicDirection(key='D')))\n        else:\n            editor.set_route('Narrator', 'left', 1)\n        return editor.script()\n    monkeypatch.setattr(audio_effects, 'show_effect_editor', accept)\n    AudioStudioDialog.add_effect(window)\n    assert errors == [] and len(refreshed) == 1 and messages\n    assert window.controller.draft.source_text == original\n    assert len(window.controller.draft.edits) == 1\n    assert window.controller.draft.undo() and window.controller.script == original\n",
+        "oldCount": 0,
+        "newCount": 55
+      }
+    ]
+  },
+  {
+    "path": "carr-library/tests/audio/test_audio_backup.py",
+    "preimage": "1828f90ea89753bc7f621e468470c379de2770c1",
+    "sha256": "5504dd132f4db03d6371ff43408775ec431371de11b6749da3c7f16322f5f80a",
+    "bytes": 6037,
+    "hunks": [
+      {
+        "oldLine": 72,
+        "newLine": 72,
+        "old": "",
+        "new": "\n@pytest.mark.parametrize('completed', [False, True])\ndef test_opt_in_scene_music_and_routing_restore_through_current_managed_production(tmp_path, completed):\n    from hashlib import sha256\n    from carr_library.audio.jobs import RenderCancelled\n    from carr_library.audio.production import parse_script\n    from carr_library.ui.audio_studio import StudioController\n    class FixtureEngine:\n        def __init__(self):\n            self.calls = []\n        def cache_identity(self, voice):\n            return {'fixture': 'version-four-recovery-pcm', 'voice': voice}\n        def synthesize(self, text, output, **options):\n            self.calls.append(text)\n            with wave.open(str(output), 'wb') as stream:\n                stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))\n                stream.writeframes(b'\\x00\\x10' * 800)\n            return output\n    app = LibraryApp(tmp_path / 'library')\n    engine = FixtureEngine()\n    studio = StudioController(private_root=app.root, registry=engine, ffmpeg=FFMPEG)\n    script = ('[output sample_rate=8000]\\n[role Narrator route=left stem_channels=1]\\n'\n              '# One\\n[scene mix=.5]\\n[scene-effect gain gain_db=-3]\\nNarrator: First.\\n'\n              '# Two\\n[music genre=classical instrumentation=strings key=D mode=minor meter=3/4 intensity=.4]\\n'\n              'Narrator: Second.')\n    studio.new(script, title='Explicit production choices', input_kind='script')\n    studio.configure(voice='fixture:local')\n    source = studio.save_in_library()\n    before_source = source.read_bytes()\n    stopped = False\n    def progress(message):\n        nonlocal stopped\n        if not completed and 'saved an audio step' in message:\n            stopped = True\n    if completed:\n        before = studio.render()\n        before_digest = sha256(Path(before['output']).read_bytes()).hexdigest()\n    else:\n        with pytest.raises(RenderCancelled):\n            studio.render(cancelled=lambda: stopped, on_status=progress)\n    assert len(engine.calls) == (2 if completed else 1)\n    digest = create_backup(app, tmp_path / 'snapshot')\n    restored = restore_backup(tmp_path / 'snapshot', tmp_path / 'restored', digest)\n    reopened = StudioController(private_root=restored, registry=engine, ffmpeg=FFMPEG)\n    new_source = restored / source.relative_to(app.root)\n    reopened.open(new_source)\n    typed = parse_script(reopened.script, voice=reopened.voice, language=reopened.language)\n    assert typed.schema_version == 4 and typed.master_enabled is False\n    assert typed.roles[0].route == 'left' and typed.roles[0].stem_channels == 1\n    assert typed.scenes[0].effects[0].kind == 'gain'\n    assert typed.scenes[1].music.direction.key == 'D'\n    result = reopened.render()\n    assert engine.calls == ['First.', 'Second.']\n    assert result['frames'] == 1600 and Path(result['output']).is_relative_to(restored)\n    if completed:\n        assert sha256(Path(result['output']).read_bytes()).hexdigest() == before_digest\n    assert new_source.read_bytes() == source.read_bytes() == before_source\n",
+        "oldCount": 0,
+        "newCount": 58
+      }
+    ]
+  },
+  {
+    "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+    "preimage": "8359325d1b72b56cd857c4b467bcf2f6c60ba75d",
+    "sha256": "5189d040b4b3104680fa49e5f0931fd0d6660a69b4ff3c445103646e438dd62f",
+    "bytes": 35306,
+    "hunks": [
+      {
+        "oldLine": 204,
+        "newLine": 204,
+        "old": "def run_native():\n    from carr_library.native_runtime import activate_bundled_runtime\n    native_handle = activate_bundled_runtime()\n    import wx\n    from carr_library.audio import models\n    from carr_library.ui import audio_effects\n    from carr_library.audio.effect_editing import RoleEffectEditor, load_preset, save_preset\n    from carr_library.audio.production import parse_script\n    from carr_library.reader.narration_text import NarrationDraft\n    from carr_library.research.export_file import capture_export_destination\n    from tempfile import TemporaryDirectory\n\n    checks, errors = [], []\n\n    def check(label, condition):\n        if not condition:\n            raise AssertionError(label)\n        checks.append(label)\n        print('PASS:', label, flush=True)\n\n    class ProbeApp(wx.App):\n        def OnExceptionInMainLoop(self):\n            errors.append(traceback.format_exc())\n            for window in wx.GetTopLevelWindows():\n                if isinstance(window, wx.Dialog) and window.IsModal():\n                    window.EndModal(wx.ID_CANCEL)\n            return False\n\n    gui = ProbeApp(False)\n    native_loop = wx.GUIEventLoop()\n    activation = wx.EventLoopActivator(native_loop)\n    check('actual Windows wx controls', wx.Platform == '__WXMSW__')\n    check('effect implementation loaded from installed package', all(\n        'site-packages' in [part.casefold() for part in Path(module.__file__).parts]\n        for module in (audio_effects, models)))\n    frame = wx.Frame(None, title='Synthetic local audio-effect controls')\n    gui.SetTopWindow(frame)\n    frame.Show()\n    roles = ('Narrator', 'Ірина')\n    kind = 'compressor'\n    values = dict(threshold_db=-24, ratio=2.5, attack_ms=15,\n                  release_ms=180, knee=3, makeup_db=2, mix=.75)\n    definitions = models.effect_controls()\n\n    def owned_modals():\n        return [window for window in wx.GetTopLevelWindows()\n                if isinstance(window, wx.Dialog) and window.IsModal()\n                and window.GetParent() is frame]\n\n    def descendants(window):\n        pending, result = list(window.GetChildren()), []\n        while pending:\n            child = pending.pop()\n            result.append(child)\n            if len(result) > 128:\n                raise AssertionError('The effect dialog has an unexpected control inventory.')\n            pending.extend(child.GetChildren())\n        return result\n\n    def press(dialog, identifier):\n        button = dialog.FindWindow(identifier)\n        check('actual enabled native dialog button',\n              isinstance(button, wx.Button) and button.IsEnabled())\n        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())\n        event.SetEventObject(button)\n        check('native dialog button dispatch', button.GetEventHandler().ProcessEvent(event))\n\n    def selected_choice(dialog, expected):\n        # wx.SingleChoiceDialog caches its public string result on acceptance.\n        # Inspect the real list while modal; verify the returned role after OK.\n        lists = [control for control in descendants(dialog) if isinstance(control, wx.ListBox)]\n        check('one native choice list retains its exact Unicode inventory',\n              len(lists) == 1 and tuple(lists[0].GetStrings()) == tuple(expected))\n        return lists[0].GetStringSelection()\n\n    def drive(*, cancel_at=None, invalid_number=False):\n        state = dict(active=True, phase=0, complete=False)\n        timer = [None]\n        deadline = monotonic() + 12\n        phases = ('role', 'effect', 'parameters')\n\n        def schedule():\n            timer[0] = wx.CallLater(25, poll)\n\n        def poll():\n            if not state['active']:\n                return\n            try:\n                if monotonic() >= deadline:\n                    raise TimeoutError('The native effect dialog did not complete in time.')\n                dialogs = owned_modals()\n                if not dialogs:\n                    schedule()\n                    return\n                check('one modal belongs to the synthetic parent', len(dialogs) == 1)\n                dialog, phase = dialogs[0], phases[state['phase']]\n                if phase == 'role':\n                    check('named role selector', isinstance(dialog, wx.SingleChoiceDialog)\n                          and dialog.GetName() == 'Role for the new audio effect')\n                    dialog.SetSelection(1)\n                    check('Unicode role selection is retained', selected_choice(dialog, roles) == roles[1])\n                elif phase == 'effect':\n                    check('named effect selector', isinstance(dialog, wx.SingleChoiceDialog)\n                          and dialog.GetName() == 'Audio effect type')\n                    dialog.SetSelection(tuple(definitions).index(kind))\n                    check('selected typed effect kind', selected_choice(dialog, tuple(definitions)) == kind)\n                else:\n                    check('named parameter dialog', dialog.GetName() == f'Parameters for {kind} on {roles[1]}')\n                    fields = [control for control in descendants(dialog) if isinstance(control, wx.TextCtrl)]\n                    expected = {\n                        f'{name.replace(\"_\", \" \")} ({spec[\"unit\"]}; {spec[\"minimum\"]} to {spec[\"maximum\"]})': name\n                        for name, spec in definitions[kind].items()}\n                    if kind == 'graphic_equalizer':\n                        expected = {\n                            f'{spec[\"label\"]} ({spec[\"unit\"]}; {spec[\"minimum\"]} to {spec[\"maximum\"]})': name\n                            for name, spec in definitions[kind].items()}\n                    check('every numeric control has its name, unit and bounds',\n                          len(fields) == len(expected) and {field.GetName() for field in fields} == set(expected))\n                    for field in fields:\n                        name = expected[field.GetName()]\n                        check('numeric control is editable', field.IsEnabled() and field.IsEditable())\n                        field.SetValue('not a number' if invalid_number and name == 'threshold_db'\n                                       else str(values[name]))\n                if phase == cancel_at:\n                    state['complete'] = True\n                    press(dialog, wx.ID_CANCEL)\n                    return\n                state['phase'] += 1\n                if state['phase'] < len(phases):\n                    schedule()\n                else:\n                    state['complete'] = True\n                press(dialog, wx.ID_OK)\n            except Exception:\n                errors.append(traceback.format_exc())\n                state['active'] = False\n                for dialog in owned_modals():\n                    dialog.EndModal(wx.ID_CANCEL)\n\n        schedule()\n        try:\n            try:\n                result = audio_effects.choose_role_effect(frame, roles)\n            except ValueError:\n                if not invalid_number:\n                    raise\n                result = 'invalid-number-rejected'\n            if errors:\n                raise AssertionError(errors[-1][-2000:])\n            check('native modal sequence completed', state['complete'])\n            check('no effect modal remains after return', not owned_modals())\n            return result\n        finally:\n            state['active'] = False\n            if timer[0] is not None:\n                timer[0].Stop()\n\n    try:\n        result = drive()\n        check('confirmed dialog returns the selected role and typed Effect',\n              isinstance(result, tuple) and len(result) == 2 and result[0] == roles[1]\n              and type(result[1]) is models.Effect and result[1].kind == kind\n              and result[1].enabled is True)\n        check('typed parameters match the actual edited controls', dict(result[1].parameters) == values)\n        for phase in ('role', 'effect', 'parameters'):\n            check('Cancel returns no effect from ' + phase, drive(cancel_at=phase) is None)\n        check('invalid numeric entry is rejected after native confirmation',\n              drive(invalid_number=True) == 'invalid-number-rejected')\n        source = ('[master mix=1]\\r\\n[master-effect gain gain_db=-6]\\r\\n'\n                  '[master-effect limiter ceiling_db=-3]\\r\\n'\n                  '[role Ірина]\\r\\n[effect Ірина gain gain_db=-6]\\r\\n'\n                  '[effect Ірина highpass frequency=80]\\r\\nІрина: Точні слова.')\n        with TemporaryDirectory(prefix='carr-native-effect-chain-') as folder:\n            private = Path(folder) / 'library'\n            private.mkdir()\n            for cancel in (False, True):\n                draft = NarrationDraft(source, source_id='synthetic-native-effects')\n                editor = RoleEffectEditor(draft.text)\n                result = drive_chain(wx, audio_effects.show_effect_editor, frame, editor,\n                                     private_root=private, check=check, cancel=cancel)\n                if result is not None:\n                    draft.edit_text(result, reason='Native effect-chain acceptance')\n                    plan = parse_script(result)\n                    selected = next(role for role in plan.roles if role.name == 'Ірина')\n                    check('accepted typed chain keeps order, settings and bypass',\n                          selected.effects == (models.Effect('highpass', (('frequency', 80.0),)),\n                              models.Effect('gain', (('gain_db', -9.0),), enabled=False)))\n                    check('unselected native role remains unchanged', plan.roles[0].effects == ())\n                    check('native master apply retains typed mix, order and bypass',\n                          plan.schema_version == 3 and plan.master_mix == .5\n                          and plan.master_effects == (models.Effect('limiter', (('ceiling_db', -3.0),)),\n                              models.Effect('gain', (('gain_db', -6.0),), enabled=False)))\n                    check('native chain retains exact spoken source',\n                          plan.scenes == parse_script(source).scenes and draft.source_text == source)\n                    path = Path(folder) / 'synthetic-preset.json'\n                    preset = editor.preset('Ірина', 'Синтетичний голос')\n                    approval = capture_export_destination(path, private_root=private)\n                    save_preset(path, preset, private_root=private, approval=approval)\n                    check('actual bounded preset file roundtrip preserves typed chain', load_preset(path) == preset)\n                else:\n                    check('native cancel leaves the source draft without edits', draft.text == source and not draft.edits)\n        kind = 'graphic_equalizer'\n        values = {name: (-3 if name == 'band_1000_db' else 0)\n                  for name in definitions[kind]}\n        graphic = drive()\n        check('native ten-band EQ confirms all bounded numeric gains',\n              graphic[0] == roles[1] and graphic[1].kind == kind\n              and len(graphic[1].parameters) == 10 and dict(graphic[1].parameters) == values)\n        check('graphic band labels retain decimal centre and frequency units',\n              definitions[kind]['band_31_5_db']['label'] == '31.5 Hz band gain'\n              and definitions[kind]['band_16000_db']['label'] == '16000 Hz band gain')\n        check('no native callback failed', not errors)\n        print(json.dumps(dict(status='PASS', checks=len(checks), wx=wx.version(),\n                              native_controls='PASS', typed_parameters='PASS', cancellation='PASS',\n                              role_chain='PASS', master_chain='PASS', master_mix='PASS',\n                              preset_file_roundtrip='PASS', preset_native_picker='NOT_RUN',\n                              nvda='NOT_RUN', signal_rendering='NOT_RUN'), sort_keys=True), flush=True)\n    finally:\n        for dialog in owned_modals():\n            dialog.EndModal(wx.ID_CANCEL)\n        frame.Destroy()\n        gui.Yield()\n    return 0\n\n\ndef main():\n    parser = ArgumentParser(description=__doc__)\n    parser.add_argument('--native', action='store_true')\n    args = parser.parse_args()\n    if not args.native or os.name != 'nt':\n        print(json.dumps(dict(status='NOT_RUN', reason='An explicit native Windows run is required.',\n                              nvda='NOT_RUN')), flush=True)\n        return 77\n    finished = Event()\n\n    def watchdog():\n        if not finished.wait(60):\n            print(json.dumps(dict(status='FAIL', reason='The native effects probe exceeded 60 seconds.',\n                                  nvda='NOT_RUN')), flush=True)\n            os._exit(1)  # Standalone synthetic probe only.\n\n    Thread(target=watchdog, name='native-effects-watchdog', daemon=True).start()\n    try:\n        return run_native()\n    except BaseException as error:\n        print(json.dumps(dict(status='FAIL', error=type(error).__name__ + ': ' + str(error)[:600],\n                              nvda='NOT_RUN')), flush=True)\n        return 1\n    finally:\n        finished.set()\n\n\nif __name__ == '__main__':\n    raise SystemExit(main())\n",
+        "new": "\ndef drive_extensions(wx, show_editor, frame, editor, *, private_root, check):\n    \"\"\"Exercise the same native typed dialogs; no renderer or engine is started.\"\"\"\n    state = {'active': True, 'dialog': None, 'fields': None, 'buttons': None,\n             'phase': 'ready', 'error': None}\n    timers = []\n    deadline = monotonic() + 15\n    def schedule():\n        timers.append(wx.CallLater(25, poll))\n    def descendants(parent):\n        result, pending = [], list(parent.GetChildren())\n        while pending:\n            control = pending.pop()\n            result.append(control)\n            if len(result) > 128:\n                raise AssertionError('The native extension dialog exceeds its bounded control inventory.')\n            pending.extend(control.GetChildren())\n        return result\n    def press(button):\n        assert isinstance(button, wx.Button) and button.IsEnabled()\n        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())\n        event.SetEventObject(button)\n        assert button.GetEventHandler().ProcessEvent(event)\n    def accept(dialog):\n        matches = [control for control in descendants(dialog) if isinstance(control, wx.Button)\n                   and control.GetId() == wx.ID_OK and wx.GetTopLevelParent(control) is dialog]\n        assert len(matches) == 1\n        press(matches[0])\n    def choose(control, value):\n        index = list(control.GetStrings()).index(value)\n        control.SetSelection(index)\n        event = wx.CommandEvent(wx.EVT_CHOICE.typeId, control.GetId())\n        event.SetEventObject(control)\n        control.GetEventHandler().ProcessEvent(event)\n    def children():\n        return [item for item in wx.GetTopLevelWindows() if isinstance(item, wx.Dialog)\n                and item.IsModal() and item.GetParent() is state['dialog']]\n    def poll():\n        if not state['active']:\n            return\n        try:\n            if monotonic() >= deadline:\n                raise TimeoutError('The native production extension controls exceeded 15 seconds.')\n            dialog, phase = state['dialog'], state['phase']\n            if dialog is None or not dialog.IsModal():\n                schedule()\n                return\n            fields, buttons = state['fields'], state['buttons']\n            if phase == 'ready':\n                check('extension targets retain legacy roles/master before scenes',\n                      tuple(fields['role'].GetStrings())[:len(editor.roles) + 1] ==\n                      (*('Role: ' + name for name in editor.roles), 'Master: entire programme')\n                      and fields['role'].GetCount() == len(editor.roles) + 1 + len(editor.plan.scenes))\n                choose(fields['role'], 'Role: Ірина')\n                state['phase'] = 'routing'\n                schedule()\n                press(buttons['routing'])\n                return\n            elif phase == 'routing':\n                nested = children()\n                if not nested:\n                    schedule()\n                    return\n                assert len(nested) == 1 and nested[0].GetName() == 'Role routing and stem channels'\n                child = nested[0]\n                controls = {item.GetName(): item for item in descendants(child)\n                            if isinstance(item, (wx.Choice, wx.TextCtrl))}\n                check('native routing dialog exposes named route, stem and pan controls',\n                      set(controls) == {'Explicit output route', 'Independent stem channels',\n                                       'Role pan, -1 to 1; explicit route requires zero'})\n                choose(controls['Explicit output route'], 'left')\n                choose(controls['Independent stem channels'], '1')\n                controls['Role pan, -1 to 1; explicit route requires zero'].ChangeValue('0')\n                check('native routing selection keeps explicit left mono centered choice',\n                      controls['Explicit output route'].GetStringSelection() == 'left'\n                      and controls['Independent stem channels'].GetStringSelection() == '1')\n                state['phase'] = 'scene'\n                schedule()\n                accept(child)\n                return\n            elif phase == 'scene':\n                if children():\n                    schedule()\n                    return\n                check('routing acceptance updates only the selected role',\n                      editor.routes['Ірина'] == ('left', 1, 0) and editor.routes['Narrator'] == ('stereo', 2, 0))\n                target = 'Scene: ' + editor.plan.scenes[0].title + ' (' + editor.plan.scenes[0].id + ')'\n                choose(fields['role'], target)\n                check('native scene target exposes independent settings',\n                      buttons['scene_music'].IsEnabled() and not buttons['routing'].IsEnabled()\n                      and not fields['master_mix'].IsEnabled())\n                state['phase'] = 'music'\n                schedule()\n                press(buttons['scene_music'])\n                return\n            elif phase == 'music':\n                nested = children()\n                if not nested:\n                    schedule()\n                    return\n                assert len(nested) == 1 and nested[0].GetName() == 'Scene mix and music directions'\n                child = nested[0]\n                controls = {item.GetName(): item for item in descendants(child)\n                            if isinstance(item, (wx.Choice, wx.TextCtrl))}\n                names = {'Scene dry wet mix from zero to one', 'Scene music selection',\n                         'Music genre', 'Music instrumentation', 'Music key', 'Music mode', 'Music meter',\n                         'Music intensity', 'Music fade in', 'Music fade out',\n                         'Music tempo, 30 to 240 beats per minute', 'Music gain, zero to 0.8'}\n                check('native music dialog exposes every named typed choice', set(controls) == names)\n                check('music directions require explicit activation',\n                      controls['Scene music selection'].GetSelection() == 0\n                      and not controls['Music genre'].IsEnabled())\n                choose(controls['Scene music selection'], 'Use explicit music directions')\n                for name, value in (('Music genre', 'classical'), ('Music instrumentation', 'strings'),\n                                    ('Music key', 'D'), ('Music mode', 'minor'), ('Music meter', '3/4')):\n                    choose(controls[name], value)\n                values = {'Scene dry wet mix from zero to one': '.4', 'Music intensity': '.4',\n                          'Music fade in': '.02', 'Music fade out': '.03',\n                          'Music tempo, 30 to 240 beats per minute': '120', 'Music gain, zero to 0.8': '.1'}\n                for name, value in values.items():\n                    controls[name].ChangeValue(value)\n                check('native selected music directions and transition fields remain exact',\n                      all(controls[name].IsEnabled() and controls[name].GetValue() == value\n                          for name, value in values.items())\n                      and controls['Music meter'].GetStringSelection() == '3/4')\n                state['phase'] = 'add'\n                schedule()\n                accept(child)\n                return\n            elif phase == 'add':\n                if children():\n                    schedule()\n                    return\n                cue = editor.scene_music[editor.plan.scenes[0].id]\n                check('native scene music returns its typed bounded direction',\n                      cue.direction.key == 'D' and cue.direction.instrumentation == 'strings'\n                      and cue.direction.fade_in == .02 and cue.tempo == 120 and cue.gain == .1)\n                state['phase'] = 'kind'\n                schedule()\n                press(buttons['add'])\n                return\n            elif phase == 'kind':\n                nested = children()\n                if not nested:\n                    schedule()\n                    return\n                child = nested[0]\n                check('scene effect uses existing effect-kind chooser',\n                      len(nested) == 1 and isinstance(child, wx.SingleChoiceDialog)\n                      and child.GetName() == 'Audio effect type')\n                from carr_library.audio.models import effect_controls\n                child.SetSelection(tuple(effect_controls()).index('gain'))\n                state['phase'] = 'gain'\n                schedule()\n                accept(child)\n                return\n            elif phase == 'gain':\n                nested = children()\n                if not nested or isinstance(nested[0], wx.SingleChoiceDialog):\n                    schedule()\n                    return\n                child = nested[0]\n                entries = [item for item in descendants(child) if isinstance(item, wx.TextCtrl)]\n                check('scene effect numeric controls carry existing bounds',\n                      len(nested) == 1 and len(entries) == 1 and entries[0].IsEditable()\n                      and 'gain db' in entries[0].GetName() and 'dB' in entries[0].GetName())\n                entries[0].ChangeValue('-3')\n                state['phase'] = 'apply'\n                schedule()\n                accept(child)\n                return\n            elif phase == 'apply':\n                if children():\n                    schedule()\n                    return\n                state['phase'] = 'finished'\n                schedule()\n                press(buttons['accept'])\n                return\n            else:\n                raise AssertionError('The native extension Apply did not settle.')\n            schedule()\n        except BaseException as error:\n            state['error'], state['active'] = error, False\n            for item in children():\n                item.EndModal(wx.ID_CANCEL)\n            if state['dialog'] is not None and state['dialog'].IsModal():\n                state['dialog'].EndModal(wx.ID_CANCEL)\n    def ready(dialog, fields, buttons, status):\n        state.update(dialog=dialog, fields=fields, buttons=buttons)\n        schedule()\n    try:\n        result = show_editor(frame, editor, private_root=private_root, on_ready=ready)\n        state['active'] = False\n        if state['error'] is not None:\n            raise state['error']\n        from carr_library.audio.production import parse_script\n        parsed = parse_script(result)\n        check('native extension Apply returns version four without implicit master processing',\n              state['phase'] == 'finished' and parsed.schema_version == 4 and not parsed.master_enabled)\n        selected = next(role for role in parsed.roles if role.name == 'Ірина')\n        check('native selected routing and scene effects persist in returned plan',\n              selected.route == 'left' and selected.stem_channels == 1 and selected.pan == 0\n              and parsed.scenes[0].mix == .4 and parsed.scenes[0].effects[0].kind == 'gain'\n              and parsed.scenes[0].music.direction.meter == '3/4')\n        check('native edits preserve every source event and the other scene',\n              [scene.events for scene in parsed.scenes] == [scene.events for scene in editor.plan.scenes]\n              and parsed.scenes[1] == editor.plan.scenes[1] and editor.original_script.endswith('Narrator: Other source.'))\n        return result\n    finally:\n        state['active'] = False\n        for timer in timers:\n            timer.Stop()\n\n\ndef run_native():\n    from carr_library.native_runtime import activate_bundled_runtime\n    native_handle = activate_bundled_runtime()\n    import wx\n    from carr_library.audio import models\n    from carr_library.ui import audio_effects\n    from carr_library.audio.effect_editing import RoleEffectEditor, load_preset, save_preset\n    from carr_library.audio.production import parse_script\n    from carr_library.reader.narration_text import NarrationDraft\n    from carr_library.research.export_file import capture_export_destination\n    from tempfile import TemporaryDirectory\n\n    checks, errors = [], []\n\n    def check(label, condition):\n        if not condition:\n            raise AssertionError(label)\n        checks.append(label)\n        print('PASS:', label, flush=True)\n\n    class ProbeApp(wx.App):\n        def OnExceptionInMainLoop(self):\n            errors.append(traceback.format_exc())\n            for window in wx.GetTopLevelWindows():\n                if isinstance(window, wx.Dialog) and window.IsModal():\n                    window.EndModal(wx.ID_CANCEL)\n            return False\n\n    gui = ProbeApp(False)\n    native_loop = wx.GUIEventLoop()\n    activation = wx.EventLoopActivator(native_loop)\n    check('actual Windows wx controls', wx.Platform == '__WXMSW__')\n    check('effect implementation loaded from installed package', all(\n        'site-packages' in [part.casefold() for part in Path(module.__file__).parts]\n        for module in (audio_effects, models)))\n    frame = wx.Frame(None, title='Synthetic local audio-effect controls')\n    gui.SetTopWindow(frame)\n    frame.Show()\n    roles = ('Narrator', 'Ірина')\n    kind = 'compressor'\n    values = dict(threshold_db=-24, ratio=2.5, attack_ms=15,\n                  release_ms=180, knee=3, makeup_db=2, mix=.75)\n    definitions = models.effect_controls()\n\n    def owned_modals():\n        return [window for window in wx.GetTopLevelWindows()\n                if isinstance(window, wx.Dialog) and window.IsModal()\n                and window.GetParent() is frame]\n\n    def descendants(window):\n        pending, result = list(window.GetChildren()), []\n        while pending:\n            child = pending.pop()\n            result.append(child)\n            if len(result) > 128:\n                raise AssertionError('The effect dialog has an unexpected control inventory.')\n            pending.extend(child.GetChildren())\n        return result\n\n    def press(dialog, identifier):\n        button = dialog.FindWindow(identifier)\n        check('actual enabled native dialog button',\n              isinstance(button, wx.Button) and button.IsEnabled())\n        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())\n        event.SetEventObject(button)\n        check('native dialog button dispatch', button.GetEventHandler().ProcessEvent(event))\n\n    def selected_choice(dialog, expected):\n        # wx.SingleChoiceDialog caches its public string result on acceptance.\n        # Inspect the real list while modal; verify the returned role after OK.\n        lists = [control for control in descendants(dialog) if isinstance(control, wx.ListBox)]\n        check('one native choice list retains its exact Unicode inventory',\n              len(lists) == 1 and tuple(lists[0].GetStrings()) == tuple(expected))\n        return lists[0].GetStringSelection()\n\n    def drive(*, cancel_at=None, invalid_number=False):\n        state = dict(active=True, phase=0, complete=False)\n        timer = [None]\n        deadline = monotonic() + 12\n        phases = ('role', 'effect', 'parameters')\n\n        def schedule():\n            timer[0] = wx.CallLater(25, poll)\n\n        def poll():\n            if not state['active']:\n                return\n            try:\n                if monotonic() >= deadline:\n                    raise TimeoutError('The native effect dialog did not complete in time.')\n                dialogs = owned_modals()\n                if not dialogs:\n                    schedule()\n                    return\n                check('one modal belongs to the synthetic parent', len(dialogs) == 1)\n                dialog, phase = dialogs[0], phases[state['phase']]\n                if phase == 'role':\n                    check('named role selector', isinstance(dialog, wx.SingleChoiceDialog)\n                          and dialog.GetName() == 'Role for the new audio effect')\n                    dialog.SetSelection(1)\n                    check('Unicode role selection is retained', selected_choice(dialog, roles) == roles[1])\n                elif phase == 'effect':\n                    check('named effect selector', isinstance(dialog, wx.SingleChoiceDialog)\n                          and dialog.GetName() == 'Audio effect type')\n                    dialog.SetSelection(tuple(definitions).index(kind))\n                    check('selected typed effect kind', selected_choice(dialog, tuple(definitions)) == kind)\n                else:\n                    check('named parameter dialog', dialog.GetName() == f'Parameters for {kind} on {roles[1]}')\n                    fields = [control for control in descendants(dialog) if isinstance(control, wx.TextCtrl)]\n                    expected = {\n                        f'{name.replace(\"_\", \" \")} ({spec[\"unit\"]}; {spec[\"minimum\"]} to {spec[\"maximum\"]})': name\n                        for name, spec in definitions[kind].items()}\n                    if kind == 'graphic_equalizer':\n                        expected = {\n                            f'{spec[\"label\"]} ({spec[\"unit\"]}; {spec[\"minimum\"]} to {spec[\"maximum\"]})': name\n                            for name, spec in definitions[kind].items()}\n                    check('every numeric control has its name, unit and bounds',\n                          len(fields) == len(expected) and {field.GetName() for field in fields} == set(expected))\n                    for field in fields:\n                        name = expected[field.GetName()]\n                        check('numeric control is editable', field.IsEnabled() and field.IsEditable())\n                        field.SetValue('not a number' if invalid_number and name == 'threshold_db'\n                                       else str(values[name]))\n                if phase == cancel_at:\n                    state['complete'] = True\n                    press(dialog, wx.ID_CANCEL)\n                    return\n                state['phase'] += 1\n                if state['phase'] < len(phases):\n                    schedule()\n                else:\n                    state['complete'] = True\n                press(dialog, wx.ID_OK)\n            except Exception:\n                errors.append(traceback.format_exc())\n                state['active'] = False\n                for dialog in owned_modals():\n                    dialog.EndModal(wx.ID_CANCEL)\n\n        schedule()\n        try:\n            try:\n                result = audio_effects.choose_role_effect(frame, roles)\n            except ValueError:\n                if not invalid_number:\n                    raise\n                result = 'invalid-number-rejected'\n            if errors:\n                raise AssertionError(errors[-1][-2000:])\n            check('native modal sequence completed', state['complete'])\n            check('no effect modal remains after return', not owned_modals())\n            return result\n        finally:\n            state['active'] = False\n            if timer[0] is not None:\n                timer[0].Stop()\n\n    try:\n        result = drive()\n        check('confirmed dialog returns the selected role and typed Effect',\n              isinstance(result, tuple) and len(result) == 2 and result[0] == roles[1]\n              and type(result[1]) is models.Effect and result[1].kind == kind\n              and result[1].enabled is True)\n        check('typed parameters match the actual edited controls', dict(result[1].parameters) == values)\n        for phase in ('role', 'effect', 'parameters'):\n            check('Cancel returns no effect from ' + phase, drive(cancel_at=phase) is None)\n        check('invalid numeric entry is rejected after native confirmation',\n              drive(invalid_number=True) == 'invalid-number-rejected')\n        source = ('[master mix=1]\\r\\n[master-effect gain gain_db=-6]\\r\\n'\n                  '[master-effect limiter ceiling_db=-3]\\r\\n'\n                  '[role Ірина]\\r\\n[effect Ірина gain gain_db=-6]\\r\\n'\n                  '[effect Ірина highpass frequency=80]\\r\\nІрина: Точні слова.')\n        with TemporaryDirectory(prefix='carr-native-effect-chain-') as folder:\n            private = Path(folder) / 'library'\n            private.mkdir()\n            for cancel in (False, True):\n                draft = NarrationDraft(source, source_id='synthetic-native-effects')\n                editor = RoleEffectEditor(draft.text)\n                result = drive_chain(wx, audio_effects.show_effect_editor, frame, editor,\n                                     private_root=private, check=check, cancel=cancel)\n                if result is not None:\n                    draft.edit_text(result, reason='Native effect-chain acceptance')\n                    plan = parse_script(result)\n                    selected = next(role for role in plan.roles if role.name == 'Ірина')\n                    check('accepted typed chain keeps order, settings and bypass',\n                          selected.effects == (models.Effect('highpass', (('frequency', 80.0),)),\n                              models.Effect('gain', (('gain_db', -9.0),), enabled=False)))\n                    check('unselected native role remains unchanged', plan.roles[0].effects == ())\n                    check('native master apply retains typed mix, order and bypass',\n                          plan.schema_version == 3 and plan.master_mix == .5\n                          and plan.master_effects == (models.Effect('limiter', (('ceiling_db', -3.0),)),\n                              models.Effect('gain', (('gain_db', -6.0),), enabled=False)))\n                    check('native chain retains exact spoken source',\n                          plan.scenes == parse_script(source).scenes and draft.source_text == source)\n                    path = Path(folder) / 'synthetic-preset.json'\n                    preset = editor.preset('Ірина', 'Синтетичний голос')\n                    approval = capture_export_destination(path, private_root=private)\n                    save_preset(path, preset, private_root=private, approval=approval)\n                    check('actual bounded preset file roundtrip preserves typed chain', load_preset(path) == preset)\n                else:\n                    check('native cancel leaves the source draft without edits', draft.text == source and not draft.edits)\n        kind = 'graphic_equalizer'\n        values = {name: (-3 if name == 'band_1000_db' else 0)\n                  for name in definitions[kind]}\n        graphic = drive()\n        check('native ten-band EQ confirms all bounded numeric gains',\n              graphic[0] == roles[1] and graphic[1].kind == kind\n              and len(graphic[1].parameters) == 10 and dict(graphic[1].parameters) == values)\n        check('graphic band labels retain decimal centre and frequency units',\n              definitions[kind]['band_31_5_db']['label'] == '31.5 Hz band gain'\n              and definitions[kind]['band_16000_db']['label'] == '16000 Hz band gain')\n        with TemporaryDirectory(prefix='carr-native-directions-') as folder:\n            private = Path(folder) / 'library'\n            private.mkdir()\n            extension = RoleEffectEditor('[role Ірина voice=fixture:local]\\n# First\\nІрина: Exact source.\\n# Next\\nNarrator: Other source.')\n            drive_extensions(wx, audio_effects.show_effect_editor, frame, extension,\n                             private_root=private, check=check)\n        check('no native callback failed', not errors)\n        print(json.dumps(dict(status='PASS', checks=len(checks), wx=wx.version(),\n                              native_controls='PASS', typed_parameters='PASS', cancellation='PASS',\n                              role_chain='PASS', master_chain='PASS', master_mix='PASS',\n                              preset_file_roundtrip='PASS', preset_native_picker='NOT_RUN',\n                              nvda='NOT_RUN', signal_rendering='NOT_RUN'), sort_keys=True), flush=True)\n    finally:\n        for dialog in owned_modals():\n            dialog.EndModal(wx.ID_CANCEL)\n        frame.Destroy()\n        gui.Yield()\n    return 0\n\n\ndef main():\n    parser = ArgumentParser(description=__doc__)\n    parser.add_argument('--native', action='store_true')\n    args = parser.parse_args()\n    if not args.native or os.name != 'nt':\n        print(json.dumps(dict(status='NOT_RUN', reason='An explicit native Windows run is required.',\n                              nvda='NOT_RUN')), flush=True)\n        return 77\n    finished = Event()\n\n    def watchdog():\n        if not finished.wait(60):\n            print(json.dumps(dict(status='FAIL', reason='The native effects probe exceeded 60 seconds.',\n                                  nvda='NOT_RUN')), flush=True)\n            os._exit(1)  # Standalone synthetic probe only.\n\n    Thread(target=watchdog, name='native-effects-watchdog', daemon=True).start()\n    try:\n        return run_native()\n    except BaseException as error:\n        print(json.dumps(dict(status='FAIL', error=type(error).__name__ + ': ' + str(error)[:600],\n                              nvda='NOT_RUN')), flush=True)\n        return 1\n    finally:\n        finished.set()\n\n\nif __name__ == '__main__':\n    raise SystemExit(main())\n",
+        "oldCount": 255,
+        "newCount": 476
+      }
+    ]
+  },
+  {
+    "path": "carr-library/scripts/windows_audio_smoke.py",
+    "preimage": "8e8756758341c3e01a8542fcbdf5535606a9411a",
+    "sha256": "5787d2c26411d439bc90f727057ed65f737bc61ca192e093e00364d5eaca4513",
+    "bytes": 19760,
+    "hunks": [
+      {
+        "oldLine": 69,
+        "newLine": 69,
+        "old": "",
+        "new": "        # Exercise the explicit extensions with the same accepted speech cache.\n        # The original programme and all original acceptance predicates remain.\n        from dataclasses import replace\n        from carr_library.audio.effect_editing import RoleEffectEditor\n        from carr_library.audio.models import Effect, MusicDirection\n        editor = RoleEffectEditor(script, voice=voice)\n        editor.set_route('Left', 'left', 1, 0)\n        editor.set_route('Right', 'right', 2, 0)\n        editor.add(('scene', plan.scenes[0].id), Effect('gain', (('gain_db', -3),)))\n        editor.set_scene_mix(plan.scenes[0].id, .5)\n        editor.set_music(plan.scenes[0].id, replace(plan.scenes[0].music,\n            direction=MusicDirection('classical', 'strings', 'D', 'minor', '3/4', .4, .05, .05)))\n        directed = parse_script(editor.script(), voice=voice)\n        assert directed.schema_version == 4 and not directed.master_enabled\n        assert directed.master_effects == ()\n        checks.append('explicit scene and music choices keep the original master path disabled')\n        original_master = Path(output['output']).read_bytes()\n        original_other = (Path(output['output']).parent / 'chapter-000002.wav').read_bytes()\n        actual_synthesize = registry.synthesize\n        forbidden = []\n        def no_repeat(*args, **kwargs):\n            forbidden.append(True)\n            raise AssertionError('An effect, route or music edit attempted to synthesize unchanged speech.')\n        registry.synthesize = no_repeat\n        try:\n            extended = render_project(directed, root / 'render', engine=registry, ffmpeg=ffmpeg)\n        finally:\n            registry.synthesize = actual_synthesize\n        assert forbidden == []\n        checks.append('actual extension render reuses every unchanged SAPI speech object')\n        extended_root = Path(extended['output']).parent\n        assert (extended_root / 'chapter-000002.wav').read_bytes() == original_other\n        assert wav_info(extended['output']).frames == info.frames\n        checks.append('scene processing preserves exact programme frames and the unaffected chapter')\n        left_name = next(name for name, label in extended['stem_labels'].items() if label.startswith('Left ('))\n        right_name = next(name for name, label in extended['stem_labels'].items() if label.startswith('Right ('))\n        left_info = wav_info(extended_root / left_name)\n        right_info = wav_info(extended_root / right_name)\n        assert left_info.channels == 1 and right_info.channels == 2\n        assert left_info.frames == right_info.frames == info.frames\n        with (extended_root / right_name).open('rb') as stream:\n            stream.seek(right_info.data_offset)\n            right_pcm = stream.read(right_info.data_size)\n        assert all(right_pcm[index:index + 2] == b'\\0\\0' for index in range(0, len(right_pcm), 4))\n        assert any(right_pcm[index:index + 2] != b'\\0\\0' for index in range(2, len(right_pcm), 4))\n        checks.append('actual independent mono stem and right-only stereo stem preserve routing')\n        midi = (extended_root / 'music-000001.mid').read_bytes()\n        assert b'\\x00\\xff\\x58\\x04\\x03\\x02\\x18\\x08' in midi\n        assert b'\\x00\\xff\\x59\\x02\\xff\\x01' in midi\n        assert directed.scenes[0].music.direction.instrumentation == 'strings'\n        checks.append('actual exported MIDI carries the selected three-four meter and D-minor key')\n        assert Path(output['output']).read_bytes() == original_master\n        assert [scene.events for scene in directed.scenes] == [scene.events for scene in plan.scenes]\n        assert script == plan.original_script\n        checks.append('extension render preserves the original completed output and exact spoken source')\n        extension_measurements = {'frames': extended['frames'], 'sample_rate': directed.sample_rate,\n            'master_sha256': sha256(Path(extended['output']).read_bytes()).hexdigest(),\n            'midi_sha256': sha256(midi).hexdigest(), 'left_stem_channels': left_info.channels,\n            'right_stem_channels': right_info.channels, 'music_direction': directed.scenes[0].music.to_dict()['direction'],\n            'scene_mix': directed.scenes[0].mix, 'speech_resynthesized': False}\n\n",
+        "oldCount": 0,
+        "newCount": 62
+      },
+      {
+        "oldLine": 260,
+        "newLine": 322,
+        "old": "        'measurements': output['measurements'], 'manual_nvda': 'NOT_RUN',",
+        "new": "        'measurements': output['measurements'], 'extension_measurements': extension_measurements, 'manual_nvda': 'NOT_RUN',",
+        "oldCount": 1,
+        "newCount": 1
+      }
+    ]
+  },
+  {
+    "path": "carr-library/docs/production_directions.md",
+    "preimage": null,
+    "sha256": "8c902431f65ad2e0c6958ed369f4e30e87bacbe97ca732402371896c6dcf3bd8",
+    "bytes": 3898,
+    "hunks": null
+  }
+]

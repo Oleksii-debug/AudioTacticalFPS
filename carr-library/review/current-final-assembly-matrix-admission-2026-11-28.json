@@ -1,0 +1,51 @@
+{
+  "schema": "carr-final-assembly-large-capacity-admission-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base_commit": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+  "base_tree": "73f89b55d6e84e335feb26b633fb00dc9780acec",
+  "reason": "Both finite receiving matrices must run for an explicit reviewed final source assembly, even when its feature delta does not otherwise match their narrow historical push paths.",
+  "changes": [
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "before_git_blob": "f3a57591b79873f9f9e40f48a2509c91a2cf4491",
+      "after_git_blob": "7286fd13ae05129a4a41e8b1ec59044cfd32eee9",
+      "added_comment_lines": 1,
+      "added_path_lines": 1,
+      "watched_path": "carr-library/review/current-final-source-assembly-*.json",
+      "full_inverse_exact": true
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "before_git_blob": "b3647912ad39015afe5e7d32f4585c9b24d86386",
+      "after_git_blob": "087eab1196c1fc25748bc52d54a87c216d41ee82",
+      "added_comment_lines": 1,
+      "added_path_lines": 1,
+      "watched_path": "carr-library/review/current-final-source-assembly-*.json",
+      "full_inverse_exact": true
+    }
+  ],
+  "assembly_path_contract": {
+    "pattern": "carr-library/review/current-final-source-assembly-*.json",
+    "current_committed_match": {
+      "path": "carr-library/review/current-final-source-assembly-2026-11-28.json",
+      "git_blob": "cbbe32847200546598b1876e2b8ec0d357ed111c"
+    },
+    "proposed_distinct_successor_name_matches": "carr-library/review/current-final-source-assembly-2026-11-28-r83.json",
+    "no_history_overwrite": "The owner will use a new manifest filename; this HOLD does not write or replace an assembly manifest."
+  },
+  "preserved": [
+    "All existing push paths in original order and all branch restrictions",
+    "Both workflow_dispatch entries, read-only permissions and original concurrency policies",
+    "All matrices, jobs, commands, test selectors, dependency setup and artifact rules",
+    "Capacity 15/125-minute job bounds and 7200-second measurement allowance",
+    "Large-source 180/90-minute job bounds and 7200/3600-second scenario allowances",
+    "The already reviewed actual-size.json log emission on large-sources b3647912"
+  ],
+  "prior_capacity_peer": {
+    "tree": "e7e848c1c5f3a79a0bc6f432bcca6e625c19e445",
+    "blob": "9fbaa0a43b5e81e0fe20bac2ca9810e69241f031",
+    "unchanged_capacity_after_blob": "7286fd13ae05129a4a41e8b1ec59044cfd32eee9"
+  },
+  "validation": "Exact complete-file inverses remove only one comment and one watched path in each workflow. No table, command, assertion, scenario or timeout edits.",
+  "qualification": "HOLD only. No dispatch, ref change, current-head PASS or retroactive acceptance is claimed."
+}

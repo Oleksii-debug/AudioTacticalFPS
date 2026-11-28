@@ -14,7 +14,7 @@ from pathlib import Path
 import shlex
 
 from .jobs import read_json
-from .models import Effect, Role, master_chain, number
+from .models import Effect, Role, MusicCue, master_chain, number
 from .production import parse_script
 
 
@@ -144,9 +144,112 @@ def _rewrite_script(script, plan, chains, *, master_effects, master_mix, voice, 
     expected = replace(plan, original_script=updated,
                        roles=tuple(replace(role, effects=chains[role.name]) for role in plan.roles),
                        master_effects=master_effects, master_mix=master_mix,
-                       schema_version=max(plan.schema_version, 3) if master_changed else plan.schema_version)
+                       schema_version=max(plan.schema_version, 3) if master_changed else plan.schema_version,
+                       master_enabled=(plan.master_enabled or master_changed) if plan.schema_version == 4 else False)
     if after != expected:
         raise ValueError('The effect edit would change another part of the production plan.')
+    return updated
+
+
+
+def _scene_target(scene_id):
+    return ('scene', scene_id)
+
+
+def _music_directive(cue):
+    if cue is None:
+        return '[music off]'
+    values = cue.to_dict()
+    direction = values.pop('direction', {})
+    values.update(direction)
+    options = ''.join(' ' + key + '=' + shlex.quote(str(value))
+                      for key, value in values.items() if value is not None)
+    return '[music' + options + ']'
+
+
+def _extension_state(plan, editor):
+    roles = tuple(replace(role, route=editor.routes[role.name][0],
+                          stem_channels=editor.routes[role.name][1], pan=editor.routes[role.name][2]) for role in plan.roles)
+    scenes = tuple(replace(scene, effects=editor.effects(_scene_target(scene.id)),
+                           mix=editor.scene_mixes[scene.id], music=editor.scene_music[scene.id])
+                   for scene in plan.scenes)
+    return roles, scenes
+
+
+def _rewrite_extensions(script, editor):
+    """Change only selected typed directives, then compare the complete parsed plan."""
+    # Role/master-only edits were already validated by _rewrite_script. Keep
+    # unchanged extension data on that single-parse path, without skipping
+    # the same typed Role/Scene validation for the captured editor state.
+    if _extension_state(editor.plan, editor) == (editor.plan.roles, editor.plan.scenes):
+        return script
+    ranges = []
+    plan = parse_script(script, voice=editor.voice, language=editor.language, _ranges=ranges)
+    roles, scenes = _extension_state(plan, editor)
+    if roles == plan.roles and scenes == plan.scenes:
+        return script
+    lines = script.splitlines(keepends=True)
+    ending = next((_ending(line) for line in lines if _ending(line)), '\n')
+    insertions, omitted = {}, set()
+    declarations, first_speech = {}, {}
+    for index, raw in enumerate(lines):
+        line = raw.strip()
+        if line.startswith('[') and line.endswith(']'):
+            parts = shlex.split(line[1:-1], posix=True)
+            if len(parts) >= 2 and parts[0] == 'role':
+                declarations.setdefault(parts[1], []).append(index)
+        elif not line.startswith('# ') and ':' in line:
+            first_speech.setdefault(line.split(':', 1)[0], index)
+        elif line and not line.startswith('# '):
+            first_speech.setdefault('Narrator', index)
+    for old, role in zip(plan.roles, roles):
+        if (old.route, old.stem_channels, old.pan) == (role.route, role.stem_channels, role.pan):
+            continue
+        declared = declarations.get(role.name, ())
+        at = declared[-1] + 1 if declared else first_speech.get(role.name, 0)
+        insertions.setdefault(at, []).append(
+            f'[role {shlex.quote(role.name)} route={role.route} stem_channels={role.stem_channels} pan={role.pan!r}]{ending}')
+    for old, scene, (first, last) in zip(plan.scenes, scenes, ranges):
+        effect_changed = (old.effects, old.mix) != (scene.effects, scene.mix)
+        music_changed = old.music != scene.music
+        if not (effect_changed or music_changed):
+            continue
+        selected = []
+        for index in range(first, last):
+            line = lines[index].strip()
+            if line.startswith('[') and line.endswith(']'):
+                parts = shlex.split(line[1:-1], posix=True)
+                if parts and ((effect_changed and parts[0] in ('scene', 'scene-effect'))
+                              or (music_changed and parts[0] == 'music')):
+                    selected.append(index)
+        at = min(selected) if selected else first
+        added = []
+        if effect_changed:
+            added.append(f'[scene mix={scene.mix!r}]{ending}')
+            for effect in scene.effects:
+                parameters = ''.join(f' {name}={value!r}' for name, value in effect.parameters)
+                enabled = '' if effect.enabled else ' enabled=false'
+                added.append(f'[scene-effect {effect.kind}{parameters}{enabled}]{ending}')
+        if music_changed:
+            added.append(_music_directive(scene.music) + ending)
+        insertions.setdefault(at, []).extend(added)
+        omitted.update(selected)
+    result = []
+    for index in range(len(lines) + 1):
+        if insertions.get(index):
+            if result and not _ending(result[-1]):
+                result[-1] += ending
+            result.extend(insertions[index])
+        if index < len(lines) and index not in omitted:
+            result.append(lines[index])
+    updated = ''.join(result)
+    after = parse_script(updated, voice=editor.voice, language=editor.language)
+    expected = replace(plan, original_script=updated, roles=roles, scenes=scenes,
+                       schema_version=after.schema_version,
+                       master_enabled=(plan.schema_version == 3 or plan.master_enabled)
+                       if after.schema_version == 4 else False)
+    if after != expected:
+        raise ValueError('The selected scene, music or routing edit would change another part of the plan.')
     return updated
 
 
@@ -158,10 +261,14 @@ class RoleEffectEditor:
         self.voice, self.language = voice, language
         self.plan = parse_script(script, voice=voice, language=language)
         self.roles = tuple(role.name for role in self.plan.roles)
-        self.targets = (*self.roles, None)
+        self.targets = (*self.roles, None, *(_scene_target(scene.id) for scene in self.plan.scenes))
         self._effects = {role.name: role.effects for role in self.plan.roles}
         self._effects[None] = self.plan.master_effects
         self.master_mix = self.plan.master_mix
+        self.routes = {role.name: (role.route, role.stem_channels, role.pan) for role in self.plan.roles}
+        self.scene_mixes = {scene.id: scene.mix for scene in self.plan.scenes}
+        self.scene_music = {scene.id: scene.music for scene in self.plan.scenes}
+        self._effects.update((_scene_target(scene.id), scene.effects) for scene in self.plan.scenes)
 
     def effects(self, role):
         if role not in self._effects:
@@ -170,11 +277,29 @@ class RoleEffectEditor:
 
     def set_chain(self, role, effects):
         self.effects(role)
-        candidate = master_chain(effects) if role is None else _chain(effects)
+        candidate = master_chain(effects) if role is None or type(role) is tuple else _chain(effects)
         self._effects[role] = candidate
 
     def set_master_mix(self, value):
         self.master_mix = number(value, 0, 1, 'Master dry/wet mix')
+
+    def set_scene_mix(self, scene_id, value):
+        if scene_id not in self.scene_mixes:
+            raise ValueError('Choose a scene from the current plan.')
+        self.scene_mixes[scene_id] = number(value, 0, 1, 'Scene dry/wet mix')
+
+    def set_music(self, scene_id, cue):
+        if scene_id not in self.scene_music or cue is not None and type(cue) is not MusicCue:
+            raise ValueError('Choose typed music settings for a current scene.')
+        self.scene_music[scene_id] = cue
+
+    def set_route(self, role, route, stem_channels, pan=None):
+        original = next((item for item in self.plan.roles if item.name == role), None)
+        if original is None:
+            raise ValueError('Choose a role from the current plan.')
+        checked = replace(original, route=route, stem_channels=stem_channels,
+                          pan=original.pan if pan is None else pan)
+        self.routes[role] = (checked.route, checked.stem_channels, checked.pan)
 
     def _index(self, role, index):
         effects = self.effects(role)
@@ -218,9 +343,10 @@ class RoleEffectEditor:
         self.set_chain(role, preset.effects)
 
     def script(self):
-        return _rewrite_script(self.original_script, self.plan, self._effects,
-                               master_effects=self.effects(None), master_mix=self.master_mix,
-                               voice=self.voice, language=self.language)
+        updated = _rewrite_script(self.original_script, self.plan, self._effects,
+                                  master_effects=self.effects(None), master_mix=self.master_mix,
+                                  voice=self.voice, language=self.language)
+        return _rewrite_extensions(updated, self)
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,5 @@
 """Conversion dispatch inside the existing ingest worker and process supervisor."""
-from dataclasses import asdict, replace
+from dataclasses import replace
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -12,7 +12,7 @@ import time
 from ..audio.jobs import checked_directory, regular_file, verified_reader
 from ..catalog.intake import classify
 from ..extract.document_formats import FORMAT_BY_SUFFIX, extract_document
-from ..extract.page_ocr import Config
+from ..extract.page_ocr import Config, config_dict
 from .models import ConversionBudget, ConversionError, MAX_REPORT_BYTES
 from .capabilities import CALIBRE_SUFFIXES, CONVERSION_SUFFIXES, IMAGES, OFFICE_SUFFIXES
 
@@ -72,8 +72,12 @@ def convert_request(message):
     budget = ConversionBudget(**message['budget'])
     if message['timeout'] != budget.timeout:
         raise ConversionError('Conversion worker time limits disagree.')
+    manual_fields = set(config_dict(Config()))
     if (not isinstance(message['ocr_config'], dict)
-            or set(message['ocr_config']) != set(asdict(Config()))):
+            or set(message['ocr_config']) not in (manual_fields,
+                                                  manual_fields | {'automatic_languages'})
+            or 'automatic_languages' in message['ocr_config']
+            and message['ocr_config']['automatic_languages'] is not True):
         raise ConversionError('Invalid conversion OCR configuration.')
     config = Config(**message['ocr_config'])
     source = Path(message['source'])

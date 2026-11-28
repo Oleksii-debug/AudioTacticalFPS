@@ -1,0 +1,85 @@
+{
+  "schema": "carr-independent-source-peer/1",
+  "date_utc": "2026-11-28",
+  "reviewer": "voice_reading",
+  "verdict": "CLEAR",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "component_tree": "d16ca7cef7c94cb3c853fe1449ab59a78e9ff63b",
+  "scope": "Explicit local voice favorites/defaults: store identity and compatibility, current worker API and new tests, passive backup/recovery; bounded native control/API readback.",
+  "entries": [
+    {
+      "path": "carr-library/docs/live_voice_preferences.md",
+      "git_blob": "8aebcd929253301cfa49e2d104710f8b873fea7f",
+      "sha256": "cb0799ecff44c81849165953e0e46dc23a52d9e17f6d72d755e57521df4804be",
+      "bytes": 1224
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "git_blob": "dd98284e5e20e46577e1975dcc879ee78b86c96d",
+      "sha256": "bfb2238e12c4a76915355f25edcc4803ab63263d9c0b7a9e689b6d4b71ccba85",
+      "bytes": 21798
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "git_blob": "76cab5d99dd47b64935d3f4ff8c38b4468a1a282",
+      "sha256": "375f5f784cea263b30fdd7e1cd0fda4c3a8d19663cb221fc1a545b9288b61ad5",
+      "bytes": 38704
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "git_blob": "7a873a6861859edeac64d77a81846351ba4d1643",
+      "sha256": "7012a0f6dc0c31dc59f43ab9a9eac741b1d90714fca33f3a2ce613991b1a5d52",
+      "bytes": 39054
+    },
+    {
+      "path": "carr-library/tests/reader/test_voice_preferences.py",
+      "git_blob": "3f2cc693951fe0f81e753a55d35ae3ac738391bb",
+      "sha256": "d119d2850dd39ea1b75bd347557f99e4e6f6ff233dd7fd4aff310ef715f20e77",
+      "bytes": 5985
+    },
+    {
+      "path": "carr-library/tests/storage/test_live_reading_backup.py",
+      "git_blob": "a060d1f5fd78b34485dda206b4511e558588ef3e",
+      "sha256": "f1c43bf481f6f44b7e7b8816dc6ddda95aad1fc824d0b52b9a03898c3adcd0f7",
+      "bytes": 8905,
+      "old_test_prefix": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "git_blob": "b62055ce04cc7557a280a48e6464f63872c6571e",
+      "sha256": "c49be4471ebc8eab4713ddc4321ffc11e2e3dfce1c21c32d85bbcd5c4ff2c0d8",
+      "bytes": 19371,
+      "old_test_prefix": true
+    }
+  ],
+  "planned_cases": {
+    "reader": 20,
+    "ui": 3,
+    "backup": 2,
+    "total": 25
+  },
+  "native": {
+    "old_dynamic_checks": 41,
+    "additional_checks": 6,
+    "planned_dynamic_checks": 47,
+    "old_literal_checks": 36,
+    "old_literal_checks_retained_in_order": true,
+    "watchdog_seconds": 90,
+    "execution": "NOT_RUN"
+  },
+  "findings": [
+    "Unused preference reads create no state. The existing schema1 position shape is preserved until an explicit preference save; the existing writer publishes schema2 with the unchanged source-bound position records.",
+    "Typed preferences admit bounded unique favorites and canonical language/signature records. Missing, unavailable, ambiguous or changed voices cannot substitute another voice; favorite labels confer no synthesis authority.",
+    "Saving uses fresh selected descriptor/availability plus the existing exclusive writer and compare-and-set of the previous preferences, with source-owner/cancellation guards before commit.",
+    "RenderedUtterance and the entire SpeechSession tail are byte-identical to the preimage. Current synthesis, PCM, reader, resource and cursor ownership are not replaced.",
+    "The old UI and backup test files are exact prefixes. New UI cases execute the current worker; new backup cases use real create/verify/restore and require exact preserved bytes without voice discovery.",
+    "The existing library_backup module delegates this file to decode_positions/saved_locations, so the new schema has the same semantic validation and source-bound recovery route.",
+    "The native addition uses actual current favorite/default/use/clear controls before the original preparation flow, retains all old checks in order and adds no playback/voice-quality claim."
+  ],
+  "execution": {
+    "portable_tests": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "physical_audio": "NOT_RUN",
+    "nvda": "NOT_RUN"
+  }
+}

@@ -26,7 +26,9 @@ def main():
     from carr_library.audio.ffmpeg import wav_info
     from carr_library.audio.jobs import sha256_file
     from carr_library.operations import ResourceBroker
-    from carr_library.reader.live_speech import SpeechPositionStore
+    from carr_library.reader.live_speech import SpeechPositionStore, PAUSE_FIELDS
+    from carr_library.reader import live_speech as speech_module
+    from carr_library.ui import live_reading as reading_module
     from carr_library.reader.reading_desk import ReadingDesk
     from carr_library.reader.reading_state import ReadingState
     from carr_library.ui.live_reading import LiveReadingDialog, native_offset, selected_source_offsets
@@ -66,6 +68,9 @@ def main():
         last = source.index(' Second')
         before = sha256(source.encode('utf-8')).hexdigest()
         registry = VoiceRegistry((SAPI5Engine(),))
+        check('pause and live-reader modules are actually installed', all(
+            'site-packages' in [part.casefold() for part in Path(module.__file__).parts]
+            for module in (speech_module, reading_module)))
 
         def load(ordinal, cancelled):
             if cancelled():
@@ -91,7 +96,10 @@ def main():
                 if phase == 'ready':
                     check('named read-only native source control', isinstance(window.text, wx.TextCtrl)
                           and not window.text.IsEditable() and window.dialog.GetName() == 'Live source reading')
-                    check('all ten live reading actions are native and named', len(window.controls) == 10
+                    check('all fourteen live reading and preference actions are native and named',
+                          set(window.controls) == {'voices', 'read', 'prepare', 'play', 'pause', 'stop',
+                              'seek', 'resume', 'where', 'close', 'favorite', 'voice_default',
+                              'use_voice_default', 'clear_voice_default'}
                           and all(isinstance(control, wx.Button) and control.GetName()
                                   for control in window.controls.values()))
                     check('native emoji and newline selection identifies exact source',
@@ -103,6 +111,11 @@ def main():
                               selected_source_offsets(window.text, source) == (offset, offset))
                     window._select((first, last))
                     check('native reading range includes whole book', 'book' in window.modes)
+                    check('three native local pause controls start at the legacy zero defaults', all(
+                        isinstance(getattr(window, name), wx.TextCtrl)
+                        and getattr(window, name).GetValue() == '0'
+                        and 'milliseconds' in getattr(window, name).GetName()
+                        for name in PAUSE_FIELDS))
                     press(window.controls['voices'])
                     state['phase'] = 'voices'
                 elif phase == 'voices':
@@ -128,6 +141,57 @@ def main():
                     window.playback_volume.ChangeValue('0.6')
                     window.playback_pan.ChangeValue('-0.25')
                     window.mode.SetSelection(window.modes.index('selection'))
+                    state['selected_voice'] = index
+                    press(window.controls['favorite'])
+                    state['phase'] = 'favorite'
+                elif phase == 'favorite':
+                    if window.future is not None:
+                        schedule()
+                        return
+                    voice = window.voice_rows[state['selected_voice']]
+                    check('native favorite button persists the exact selected local voice',
+                          voice.id in SpeechPositionStore(app.root).preferences().favorites
+                          and window.voice.GetString(state['selected_voice']).startswith('Favorite: '))
+                    check('saving a voice preference neither synthesizes nor plays',
+                          window.session is None and window.player.path is None and not window.playing)
+                    press(window.controls['voice_default'])
+                    state['phase'] = 'voice-default'
+                elif phase == 'voice-default':
+                    if window.future is not None:
+                        schedule()
+                        return
+                    voice = window.voice_rows[state['selected_voice']]
+                    check('native language default binds the current selected voice identity',
+                          SpeechPositionStore(app.root).preferences().selected(
+                              window.language.GetValue(), window.voice_rows) == voice)
+                    window.voice.SetSelection(wx.NOT_FOUND)
+                    press(window.controls['use_voice_default'])
+                    check('using the saved language default selects only that exact voice',
+                          window.voice.GetSelection() == state['selected_voice']
+                          and window.session is None and not window.playing)
+                    press(window.controls['clear_voice_default'])
+                    state['phase'] = 'clear-voice-default'
+                elif phase == 'clear-voice-default':
+                    if window.future is not None:
+                        schedule()
+                        return
+                    window.voice.SetSelection(wx.NOT_FOUND)
+                    press(window.controls['use_voice_default'])
+                    check('clearing the saved language default leaves no implicit fallback',
+                          window.voice.GetSelection() == wx.NOT_FOUND
+                          and SpeechPositionStore(app.root).preferences().selected(
+                              window.language.GetValue(), window.voice_rows) is None)
+                    window.voice.SetSelection(state['selected_voice'])
+                    press(window.controls['favorite'])
+                    state['phase'] = 'remove-favorite'
+                elif phase == 'remove-favorite':
+                    if window.future is not None:
+                        schedule()
+                        return
+                    check('native favorite removal is persisted without starting playback',
+                          window.voice_rows[state['selected_voice']].id not in
+                          SpeechPositionStore(app.root).preferences().favorites
+                          and window.session is None and not window.playing)
                     window.voice.SetFocus()
                     state['phase'] = 'focus'
                 elif phase == 'focus':
@@ -195,6 +259,74 @@ def main():
                     press(window.controls['where'])
                     check('where-am-I is exposed through named native status',
                           'Source location 1 of 1.' in window.status.GetValue())
+                    window.playback_speed.ChangeValue('1')
+                    window.playback_pitch.ChangeValue('0')
+                    window.playback_volume.ChangeValue('1')
+                    window.playback_pan.ChangeValue('0')
+                    for name, value in zip(PAUSE_FIELDS, ('250', '500', '750')):
+                        getattr(window, name).ChangeValue(value)
+                    window.mode.SetSelection(window.modes.index('cursor'))
+                    window.paragraph_pause_ms.ChangeValue('-1')
+                    press(window.controls['prepare'])
+                    check('invalid local pause is refused before a new native worker starts',
+                          window.future is None and window.session is None
+                          and 'milliseconds' in window.status.GetValue())
+                    window.paragraph_pause_ms.ChangeValue('500')
+                    press(window.controls['prepare'])
+                    state['phase'] = 'pause-prepared'
+                elif phase == 'pause-prepared':
+                    if window.future is not None:
+                        schedule()
+                        return
+                    check('actual selected SAPI completes paced preparation',
+                          window.session is not None and window.session.current is not None)
+                    excerpt = window.session.current
+                    info = wav_info(excerpt.path)
+                    with excerpt.path.open('rb') as stream:
+                        stream.seek(info.data_offset)
+                        pcm = stream.read(info.data_size)
+                    speech_bytes = excerpt.speech_frames * info.channels * 2
+                    check('actual sentence pause has exact rounded PCM frames',
+                          excerpt.pause_kind == 'sentence'
+                          and excerpt.pause_frames == (info.rate * 250 + 500) // 1000
+                          and info.frames == excerpt.speech_frames + excerpt.pause_frames)
+                    check('actual selected speech stays nonempty before exact zero PCM',
+                          excerpt.speech_frames > 0 and any(pcm[:speech_bytes])
+                          and pcm[speech_bytes:] == b'\0' * (excerpt.pause_frames * info.channels * 2))
+                    check('pause assembly retains exact source range without playback or cursor advance',
+                          excerpt.selection.start == first and excerpt.selection.end == last
+                          and selected_source_offsets(window.text, source) == (first, last)
+                          and window.session.cursor == first and not window.playing
+                          and window.player.path is None and window.session.text == source)
+                    metrics['pause_frames'] = excerpt.pause_frames
+                    metrics['paused_speech_frames'] = excerpt.speech_frames
+                    metrics['paused_pcm_sha256'] = sha256_file(excerpt.path)
+                    state['paused_pcm'] = excerpt.path
+                    press(window.controls['stop'])
+                    state['phase'] = 'pause-stopped'
+                elif phase == 'pause-stopped':
+                    if window.future is not None or window.session is not None:
+                        schedule()
+                        return
+                    row = SpeechPositionStore(app.root).load(source, page.location)
+                    check('paced stop preserves typed settings and only the completed source cursor',
+                          row['cursor'] == first
+                          and tuple(row['settings'][name] for name in PAUSE_FIELDS) == (250, 500, 750))
+                    check('paced stop releases actual native preparation and all shared leases',
+                          not state['paused_pcm'].exists()
+                          and ResourceBroker.for_app(app.root).snapshot()['leases'] == [])
+                    for name in PAUSE_FIELDS:
+                        getattr(window, name).ChangeValue('0')
+                    press(window.controls['resume'])
+                    state['phase'] = 'pause-restored'
+                elif phase == 'pause-restored':
+                    if window.future is not None:
+                        schedule()
+                        return
+                    check('native checkpoint restore recovers pauses without activation',
+                          tuple(getattr(window, name).GetValue() for name in PAUSE_FIELDS) == ('250', '500', '750')
+                          and window.session is None and not window.playing
+                          and selected_source_offsets(window.text, source) == (first, first))
                     state['done'] = True
                     state['phase'] = 'closing'
                     press(window.controls['close'])

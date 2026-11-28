@@ -1,0 +1,25 @@
+{
+  "schema": "carr-source-peer-review/1",
+  "classification": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "audio_render",
+  "candidate_tree": "cdd3ab45c408f97e5734d5e7c0374d0add9dc044",
+  "path": "carr-library/tests/packaging/test_ci_check.py",
+  "preimage": "24261df8d07a8cdbf508642e1fbdaec70aaca086",
+  "candidate": "89ee1ac625aeae12ec4052b2b263ae2e6db888d5",
+  "inverse_exact": true,
+  "assertion_raises_lines": 136,
+  "assertions_unchanged": true,
+  "test_methods": 40,
+  "findings": [
+    "The non-isolated fixture child is explicitly selected to emit UTF-8 with PYTHONUTF8=1; the parent capture decodes UTF-8 explicitly, including when the parent itself is launched with -I.",
+    "Unicode working-directory names, all existing runner arguments, real child/process tests, all original assertions and the 60-second timeout are unchanged.",
+    "Exact terminal desktop evidence shows subprocess._readerthread CP1252 decoding UnicodeDecodeError followed by stdout=None; this is a local fixture transport correction, not a product/global encoding change."
+  ],
+  "evidence": {
+    "run": 46140970760,
+    "job": 140966593762,
+    "raw_log_blob": "b1224ec1644d9f3caf541b7902ef6e3f5ad8b6d2",
+    "trace_blob": "afb32ae0bdd854d9f012179047328b8f7e8b3b1e"
+  },
+  "verdict": "CLEAR"
+}

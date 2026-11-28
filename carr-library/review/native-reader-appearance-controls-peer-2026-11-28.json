@@ -1,0 +1,81 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "CLEAR_SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "voice_reading",
+  "base_head": "70755413df569550ceb751543714e82b26ae4a5d",
+  "candidate_tree": "b852e679b6a5c76217ee925a28b23159d9e22011",
+  "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+  "preimage": {
+    "git_blob": "b113d2948f99db4ff874643db1c6b8298a5b238d",
+    "sha256": "6652a0858171d44193d7c6ce2d3c590648ec5dbc270c44ad245c1a6b97b23bbe",
+    "bytes": 15201
+  },
+  "successor": {
+    "git_blob": "5bcbb76a03c0ce700312592f300cce77d59b788c",
+    "sha256": "7a2951ff8b3ea287005f51a44e88163269c3180d825395c15b72a72b6c19471a",
+    "bytes": 15436
+  },
+  "actual_failure": {
+    "run_id": 46160084904,
+    "job_id": 141025262608,
+    "evidence_tree": "9391db6c6247ccad2bd3f582c4c0200f79ec2dbe",
+    "raw_log_blob": "f25b9c549b0a79ba13001200c7116b97862ef795",
+    "inspected_trace_blob": "85b51d914c60852e118ef7ca0280bb6284e6b8af",
+    "failed_check": "existing playback controls unchanged",
+    "qualification": "The actual trace reaches the live reader and fails this predicate, then closes the current reader owner. It does not print the numeric control count."
+  },
+  "current_contract": {
+    "source_path": "carr-library/src/carr_library/ui/live_reading.py",
+    "source_git_blob": "ecf1bc8dda06a189a5003b15b8281f4315e709e5",
+    "independent_reference_probe": "b08a110f2b68fa8d271b3a44922650eb6359ced8",
+    "exact_keys": [
+      "voices",
+      "read",
+      "prepare",
+      "play",
+      "pause",
+      "stop",
+      "seek",
+      "resume",
+      "where",
+      "close",
+      "favorite",
+      "voice_default",
+      "use_voice_default",
+      "clear_voice_default"
+    ]
+  },
+  "verified": {
+    "one_hunk_inverse_recovers_all_preimage_bytes": true,
+    "exact_fourteen_key_predicate_matches_current_constructor": true,
+    "all_ten_legacy_keys_retained": true,
+    "all_four_existing_preference_keys_required": true,
+    "all_28_check_call_labels_identical": true,
+    "all_other_source_bytes_identical": true,
+    "visit_deadline_seconds": 75,
+    "watchdog_threshold_seconds": 90,
+    "application_sources_and_other_tests_unchanged": true
+  },
+  "inverse_hunks": [
+    {
+      "before_start": 212,
+      "after_start": 212,
+      "deleted": [
+        "                check('existing playback controls unchanged', len(live.controls) == 10)"
+      ],
+      "added": [
+        "                check('existing playback controls unchanged',",
+        "                      set(live.controls) == {'voices', 'read', 'prepare', 'play', 'pause', 'stop',",
+        "                          'seek', 'resume', 'where', 'close', 'favorite', 'voice_default',",
+        "                          'use_voice_default', 'clear_voice_default'})"
+      ]
+    }
+  ],
+  "limits": [
+    "Fixture correction only; no new execution is claimed.",
+    "Native effects200 and live reader47 received on707 are separately scoped results, not a pass for this corrected appearance probe.",
+    "Sibling probe auditing is separately owned by locate_project; this review does not claim an additional repository-wide scan.",
+    "Physical keyboard, playback and NVDA remain outside this source review."
+  ],
+  "reviewed_at_utc": "2026-11-28 15:38:02 UTC"
+}

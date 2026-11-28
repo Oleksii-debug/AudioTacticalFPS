@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "base_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "status": "SOURCE_REVIEWED_EXECUTION_NOT_RUN",
+  "supersedes_root_hold": "54bbc00c1aaf1f5b86d94defb02988fa22f07aed",
+  "dependency_inventory": {
+    "windows": {
+      "components": 18,
+      "numpy": "2.4.6"
+    },
+    "windows-semantic": {
+      "components": 54,
+      "numpy": "2.3.5"
+    },
+    "detector": "py3langid==0.4.0",
+    "license": "BSD-3-Clause",
+    "prior_pins_and_components_retained": true
+  },
+  "focused": {
+    "profiles": [
+      "ubuntu-24.04/portable",
+      "windows-2022/desktop",
+      "windows-2022/semantic"
+    ],
+    "required_suites": 33,
+    "source_and_installed": true,
+    "before_after_wheel_package_data_license_record_and_all_python": true,
+    "installed_runs_after_source_failure_when_identity_admitted": true,
+    "native_required": {
+      "live": 41,
+      "effects": 182,
+      "ocr_source": 28,
+      "ocr_installed": 26
+    }
+  },
+  "main": {
+    "prior_selectors_assertions_and_deadlines_retained": true,
+    "added_explicit_suites": 7,
+    "added_exact_installed_cases": [
+      "test_zero_pauses_preserve_engine_arguments_utterance_slices_and_saved_bytes",
+      "test_actual_graphic_equalizer_changes_only_selected_frequency_bands",
+      "test_actual_installed_detector_model_code_and_notice_match_reviewed_admission",
+      "test_actual_english_ocr_detects_language_and_keeps_region_and_source_evidence",
+      "test_actual_manual_override_never_loads_or_executes_language_detector",
+      "test_actual_ocr_with_missing_detector_keeps_the_baseline_candidate"
+    ]
+  },
+  "capacity": {
+    "linux_previous_rows_retained": 3,
+    "windows_rows_added": 3,
+    "books": [
+      1000,
+      10000,
+      50000
+    ],
+    "timeout_minutes": 125
+  },
+  "runtime_qualification": "NOT_RUN; all numerical counts are required gates, not received PASS.",
+  "paths": [
+    {
+      "path": "carr-library/pyproject.toml",
+      "before_blob": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+      "before_sha256": "244fb0e1fcf8b5b1d109d5e00e22563b0adc7eb9604e489f156a2a88948b4973",
+      "after_sha256": "961bda800ae7f24eb3cb0a863ebe9eb293688bb2f27538295264272b9b4c433e"
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "before_blob": "5e906b9500636d4e580609b50af7c486de8058a0",
+      "before_sha256": "75aff80e44ecfbcf23be9db25e5f8ca34eba3b59cdb7ab14f26967bc3c4eb3ff",
+      "after_sha256": "f09864758a1e494bee0304d6847b163dd0d2bcfb0e842ba36f54f87386b26ec2"
+    },
+    {
+      "path": "carr-library/packaging/windows-roots.in",
+      "before_blob": "a756376c28b24fa1d3090362ba30709c90231663",
+      "before_sha256": "cb895c8792edb4f0f3a2917da31b9eb251be9293db844a710c6bdea77f422b8c",
+      "after_sha256": "2261e52eca9fdf68adb699e3f7b929e968cfceb8fd2138006de1859fbce128ac"
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "before_blob": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592",
+      "before_sha256": "aaedf345accc27544f7544889e91f9f10ac2e2040e1abbfa78b03f2ac2cacc5c",
+      "after_sha256": "ef761ad55e1087a1c9f04e58556a15f87943fef3e11fecf1b3fae445ec0e7a6c"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "before_blob": "3d2103dff105fd1acbfba5459aaa87225c2c53e1",
+      "before_sha256": "9e37f548a044e6534e2675ef0e1b49cef3b5e91f202e6c206dc011ff336d236d",
+      "after_sha256": "a437fd63254ce1909950d456be14b943eb1f5d146811b3fc3bf52922317da829"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-roots.in",
+      "before_blob": "f311cc7652ad42252c0c4be734db275caebbb7d7",
+      "before_sha256": "18464a51583ecaccbcf66a30492f2878500fc0e128be8387999e085a56fa3ead",
+      "after_sha256": "3d147a774bb009e996567525ca891c8b2051a55fc1fa52db2f56d09b2a5544e8"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "before_blob": "fa676a4f0c53324660e0c3a90d1396b5a5662c68",
+      "before_sha256": "599ce4e4a4fca11c8020a68dcf4e4e9338551367d3a8794310bbe3d1d06e9f67",
+      "after_sha256": "57f4b3cb11ff3fc508f59fa103ac5b55cca0017dfe9bf75eed146b2f8930f2fb"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "before_blob": "d28e52824345bc950a9d20de0071a721946c3169",
+      "before_sha256": "3c483eeef227f6c9f94d9d5d1bb202baaf5e2de26ce395755a95274ffbd061b3",
+      "after_sha256": "eb5d88023f80fe875319d715b8ec58c66f93683dec04d217ebf33e28ef417387"
+    },
+    {
+      "path": "carr-library/tests/spelling/test_component.py",
+      "before_blob": "e46012b79410e5c17ca7f6e882b259da9ea36a5e",
+      "before_sha256": "e60e5a217d383526eb0b3a5a16459d0440ba5f8305992d5844548c92feedeabf",
+      "after_sha256": "9ce92bdbb819b5cab5784112392ac7e5e798e52a94be98478777aaca2562e214"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "before_blob": "22eb918d025c879295ca771ae53deb541981bdd4",
+      "before_sha256": "cb4cab774c6d6e9abc35a278576032175731cb522510be3c0a68995bfcb19919",
+      "after_sha256": "47611af9bbd755674eb81111854842f5b7c652f6a80a44df05847a628b364a40"
+    },
+    {
+      "path": ".github/workflows/carr-publication.yml",
+      "before_blob": "eb298f2c76771e0e283c93abd167d128c3b00bb4",
+      "before_sha256": "0ae7c103df3971f80ef048ec8555e0e715c340bf8499d272dd32d33372044117",
+      "after_sha256": "9b9e2fb53e94d863859260ae88d58388f1831521bc9759e57bf1991036c229f7"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/ocr-language-detector.json",
+      "added": true,
+      "after_sha256": "3ea64dd62399daf2a896b9376b61e02b1a0a26d084754314ac77b384440f01f5"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/PY3LANGID_LICENSE",
+      "added": true,
+      "after_sha256": "1694ffed7731df5c6e3d95ad5aa2398bf64f9377636ead34a23f385dd3598a0c"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+      "added": true,
+      "after_sha256": "e0e496c356f40c0894fb7e806c6464f4395e99860673b5bf5dbee15b82fb4a33"
+    },
+    {
+      "path": ".github/workflows/carr-capacity.yml",
+      "before_blob": "c17652a9a5fdf246dfcaeab92a92f4b872a25deb",
+      "before_sha256": "88f482fcf0a8ba7fe87da0499ed79f1c9e1c0c111cb97fe4426b0f947e9fdbb2",
+      "after_sha256": "99c21f9d526977e6e754e51920df5c241724138bc47c034b996ba2795155323f"
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "added": true,
+      "after_sha256": "0b4bb3d9681d7816635db72360d198683505f0b6cef3a5d8a8a4902f4c64078f"
+    },
+    {
+      "path": "carr-library/scripts/verify_current_install.py",
+      "added": true,
+      "after_sha256": "768de8ec8b2152462f643624dc9551177e4af09ccdee16efd4c89b6c5b245ac0"
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "added": true,
+      "after_sha256": "8aab6b8e2a7a48ecb030c6c09c8b59501017c4e6479247b912b8e2b05e825bec"
+    }
+  ],
+  "peer_review": {
+    "verdict": "CLEAR_SOURCE_ONLY",
+    "reviewed_root_hold": "e88cb718cb3643264852d2d9170a0752a143d909",
+    "reviewed_workflow_override": "d52621de8afb6c552b674a534a06a67c273fb686",
+    "fixed_prerequisite": "Pinned zstandard==0.25.0 build/test tool in each Windows focus venv; runtime inventories unchanged."
+  }
+}

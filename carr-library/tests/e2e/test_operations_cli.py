@@ -43,3 +43,41 @@ def test_invalid_policy_preserves_previous_configuration_and_redacts_diagnostics
     error = capsys.readouterr().err
     assert 'PRIVATE' not in error and str(path) not in error
     assert ResourceBroker.for_app(app.root).limits == before
+
+
+
+def test_cli_inspect_reports_saved_hashes_and_cannot_run_or_modify_a_job(tmp_path, capsys):
+    from hashlib import sha256
+    from carr_library.extract.page_ocr import Config
+    from carr_library.ingest.worker import prepare_request
+    from uuid import uuid4
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Identity inspection')
+    original = tmp_path / 'PRIVATE absent.txt'
+    metadata = dict(title='PRIVATE', authors=(), language=None, edition=None, volume=None,
+                    collections=(), work_id=uuid4().hex, edition_id=uuid4().hex)
+    request = prepare_request(app.root, workspace, original, metadata, Config(),
+        expected_manifest=dict(sha256='a' * 64, mime='text/plain', size=123))
+    path = app.root / 'import-requests' / (request['request_id'] + '.json')
+    before = path.read_bytes()
+    assert main(['--data-dir', str(app.root), '--workspace', workspace,
+                 'inspect', 'document', request['request_id'], '--maximum-identities', '1']) == 0
+    raw = capsys.readouterr().out
+    record = json.loads(raw)
+    assert record['schema'] == 'carr-operation-record/1' and record['state'] == 'pending'
+    assert record['checkpoint_sha256'] == sha256(before).hexdigest()
+    assert record['sources'] == [dict(id='source-000001', sha256='a' * 64, bytes=123)]
+    assert record['verification'] == 'recorded_metadata_only'
+    assert 'PRIVATE' not in raw and str(original) not in raw
+    assert path.read_bytes() == before and not original.exists() and not (app.root / 'runtime').exists()
+
+
+def test_cli_inspect_refuses_unknown_or_unbounded_identity_without_new_files(tmp_path, capsys):
+    app = LibraryApp(tmp_path / 'library')
+    for arguments in (['asr', '../PRIVATE'], ['asr', 'a' * 32, '--maximum-identities', '1001'],
+                      ['provider', 'b' * 32]):
+        assert main(['--data-dir', str(app.root), 'inspect', *arguments]) == 1
+        captured = capsys.readouterr()
+        assert captured.out == '' and 'PRIVATE' not in captured.err
+    assert not (app.root / 'runtime').exists() and not (app.root / 'state').exists()
+    assert not (app.root / 'api-operations.sqlite').exists()

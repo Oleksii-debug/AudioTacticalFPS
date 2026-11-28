@@ -1,7 +1,8 @@
 """Native, named controls for typed local audio effects and explicit presets."""
 from __future__ import annotations
 
-from ..audio.models import Effect, effect_controls
+from ..audio.models import (Effect, Role, MusicCue, MusicDirection, MUSIC_GENRES, MUSIC_INSTRUMENTS,
+                            MUSIC_KEYS, MUSIC_METERS, effect_controls, number)
 
 
 def effect_fields(kind, fields, *, existing=None):
@@ -49,7 +50,8 @@ def edit_effect_parameters(parent, role, effect, *, new=False):
     for name, definition in definitions.items():
         unit = definition['unit']
         minimum, maximum = definition['minimum'], definition['maximum']
-        label = f'{name.replace("_", " ")} ({unit}; {minimum} to {maximum})'
+        title = definition.get('label', name.replace('_', ' '))
+        label = f'{title} ({unit}; {minimum} to {maximum})'
         grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
         control = wx.TextCtrl(dialog, value=str(previous.get(name, definition['default'])))
         control.SetName(label)
@@ -106,6 +108,221 @@ def effect_summary(effect):
             + (': ' + parameters if parameters else ': original defaults'))
 
 
+
+def music_direction_fields(fields):
+    names = {'genre', 'instrumentation', 'key', 'mode', 'meter', 'intensity', 'fade_in', 'fade_out'}
+    if type(fields) is not dict or set(fields) != names or any(type(value) is not str for value in fields.values()):
+        raise ValueError('Review all displayed music direction settings.')
+    values = dict(fields)
+    for name in ('intensity', 'fade_in', 'fade_out'):
+        values[name] = float(values[name])
+    return MusicDirection(**values)
+
+
+def route_fields(role, route, stem_channels, pan):
+    if type(role) is not Role or type(stem_channels) is not str or type(pan) is not str:
+        raise ValueError('Review the selected role routing controls.')
+    from dataclasses import replace
+    return replace(role, route=route, stem_channels=int(stem_channels), pan=float(pan))
+
+
+def _native_window_current(window, identity):
+    if window is None:
+        return identity is None
+    try:
+        return (not getattr(window, '_carr_effect_destroy_requested', False)
+                and window.GetId() == identity and not window.IsBeingDeleted())
+    except (RuntimeError, ReferenceError):
+        return False
+
+
+def _effect_editor_dialog(wx, parent, **options):
+    """Unwind the exact active child before destroying its modal owner."""
+    class EffectEditorDialog(wx.Dialog):
+        def __init__(self, *args, **kwargs):
+            self._carr_effect_child = None
+            self._carr_effect_child_end_requested = False
+            self._carr_effect_destroy_requested = False
+            self._carr_effect_destroy_accepted = False
+            super().__init__(*args, **kwargs)
+            self._carr_effect_identity = self.GetId()
+
+        def _finish_effect_destroy(self):
+            if self._carr_effect_destroy_accepted:
+                return True
+            try:
+                if self.GetId() != self._carr_effect_identity:
+                    return False
+                if self.IsBeingDeleted():
+                    self._carr_effect_destroy_accepted = True
+                    return True
+            except (RuntimeError, ReferenceError):
+                self._carr_effect_destroy_accepted = True
+                return True
+            result = super().Destroy()
+            self._carr_effect_destroy_accepted = bool(result)
+            return result
+
+        def Destroy(self):
+            self._carr_effect_destroy_requested = True
+            active_child = self._carr_effect_child
+            if active_child is None:
+                return self._finish_effect_destroy()
+            child, identity = active_child
+            if (not self._carr_effect_child_end_requested
+                    and _native_window_current(child, identity) and child.IsModal()):
+                child.EndModal(wx.ID_CANCEL)
+                self._carr_effect_child_end_requested = True
+            return True
+
+        def _show_effect_child(self, child):
+            if self._carr_effect_destroy_requested:
+                return wx.ID_CANCEL
+            if self._carr_effect_child is not None:
+                raise RuntimeError('An effect editor child is already active.')
+            self._carr_effect_child = (child, child.GetId())
+            self._carr_effect_child_end_requested = False
+            try:
+                return child.ShowModal()
+            finally:
+                self._carr_effect_child = None
+                self._carr_effect_child_end_requested = False
+                if self._carr_effect_destroy_requested:
+                    # The child's ShowModal has returned: the owner's modal
+                    # loop is current again. A queued callback alone cannot
+                    # establish this ordering.
+                    self._finish_effect_destroy()
+
+    return EffectEditorDialog(parent, **options)
+
+
+def _show_effect_child(parent, dialog):
+    show = getattr(parent, '_show_effect_child', None)
+    return dialog.ShowModal() if show is None else show(dialog)
+
+
+def edit_role_routing(parent, role, current):
+    import wx
+    dialog = wx.Dialog(parent, title='Role routing and stem channels',
+                       style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+    dialog.SetName('Role routing and stem channels')
+    layout = wx.BoxSizer(wx.VERTICAL)
+    layout.Add(wx.StaticText(dialog, label=(
+        'Stereo keeps normal pan processing. Left-only or right-only averages the processed channels '
+        'into the selected channel and silences the other; set pan to zero for these routes. '
+        'An independent mono stem keeps the active routed signal.')), 0, wx.EXPAND | wx.ALL, 8)
+    fields = {}
+    for name, label, values, selected in (
+            ('route', 'Explicit output route', ('stereo', 'left', 'right'), current[0]),
+            ('stem_channels', 'Independent stem channels', ('1', '2'), str(current[1]))):
+        layout.Add(wx.StaticText(dialog, label=label), 0, wx.ALL, 4)
+        control = wx.Choice(dialog, choices=list(values))
+        control.SetName(label)
+        control.SetSelection(values.index(selected))
+        fields[name] = control
+        layout.Add(control, 0, wx.EXPAND | wx.ALL, 4)
+    layout.Add(wx.StaticText(dialog, label='Role pan, -1 to 1; explicit route requires zero'), 0, wx.ALL, 4)
+    pan = wx.TextCtrl(dialog, value=str(current[2]))
+    pan.SetName('Role pan, -1 to 1; explicit route requires zero')
+    layout.Add(pan, 0, wx.EXPAND | wx.ALL, 4)
+    layout.Add(dialog.CreateSeparatedButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+    dialog.SetSizerAndFit(layout)
+    dialog_identity = dialog.GetId()
+    parent_identity = parent.GetId() if parent is not None else None
+    def current_owner():
+        return (_native_window_current(dialog, dialog_identity)
+                and _native_window_current(parent, parent_identity))
+    try:
+        if _show_effect_child(parent, dialog) != wx.ID_OK or not current_owner():
+            return None
+        return route_fields(role, fields['route'].GetStringSelection(),
+                            fields['stem_channels'].GetStringSelection(), pan.GetValue())
+    except (RuntimeError, ReferenceError):
+        if not current_owner():
+            return None
+        raise
+    finally:
+        if _native_window_current(dialog, dialog_identity):
+            dialog.Destroy()
+
+
+def edit_scene_music(parent, scene, mix, cue):
+    import wx
+    from dataclasses import asdict, replace
+    dialog = wx.Dialog(parent, title='Scene mix and music directions',
+                       style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+    dialog.SetName('Scene mix and music directions')
+    layout = wx.BoxSizer(wx.VERTICAL)
+    base = cue if cue is not None else MusicCue()
+    direction = base.direction if base.direction is not None else MusicDirection()
+    layout.Add(wx.StaticText(dialog, label=(
+        'Scene: ' + scene.title + '\nScene effects process the completed mix without moving its frames. '
+        'Music directions affect this cue only. The existing selected engine and reviewed model stay selected. '
+        'Procedural audio is a tone preview; instrument assignments are represented in MIDI.')),
+        0, wx.EXPAND | wx.ALL, 8)
+    grid = wx.FlexGridSizer(cols=2, vgap=4, hgap=8)
+    grid.AddGrowableCol(1)
+    def text_field(label, value):
+        grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+        control = wx.TextCtrl(dialog, value=str(value))
+        control.SetName(label)
+        grid.Add(control, 1, wx.EXPAND)
+        return control
+    mix_control = text_field('Scene dry wet mix from zero to one', mix)
+    grid.Add(wx.StaticText(dialog, label='Scene music selection'), 0, wx.ALIGN_CENTER_VERTICAL)
+    selection = wx.Choice(dialog, choices=['Keep current music settings', 'No scene music', 'Use explicit music directions'])
+    selection.SetName('Scene music selection')
+    selection.SetSelection(2 if base.direction is not None else 0)
+    grid.Add(selection, 1, wx.EXPAND)
+    controls = {}
+    for name, choices in (('genre', MUSIC_GENRES), ('instrumentation', MUSIC_INSTRUMENTS),
+                          ('key', MUSIC_KEYS), ('mode', ('major', 'minor')), ('meter', MUSIC_METERS)):
+        label = 'Music ' + name
+        grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
+        control = wx.Choice(dialog, choices=list(choices))
+        control.SetName(label)
+        control.SetSelection(choices.index(getattr(direction, name)))
+        controls[name] = control
+        grid.Add(control, 1, wx.EXPAND)
+    for name in ('intensity', 'fade_in', 'fade_out'):
+        controls[name] = text_field('Music ' + name.replace('_', ' '), getattr(direction, name))
+    tempo = text_field('Music tempo, 30 to 240 beats per minute', base.tempo)
+    gain = text_field('Music gain, zero to 0.8', base.gain)
+    def enabled(event=None):
+        for control in (*controls.values(), tempo, gain):
+            control.Enable(selection.GetSelection() == 2)
+    selection.Bind(wx.EVT_CHOICE, enabled)
+    enabled()
+    layout.Add(grid, 1, wx.EXPAND | wx.ALL, 8)
+    layout.Add(dialog.CreateSeparatedButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+    dialog.SetSizerAndFit(layout)
+    dialog_identity = dialog.GetId()
+    parent_identity = parent.GetId() if parent is not None else None
+    def current_owner():
+        return (_native_window_current(dialog, dialog_identity)
+                and _native_window_current(parent, parent_identity))
+    try:
+        if _show_effect_child(parent, dialog) != wx.ID_OK or not current_owner():
+            return None
+        selected = selection.GetSelection()
+        if selected not in (0, 1, 2):
+            raise ValueError('Choose the scene music action explicitly.')
+        result = cue if selected == 0 else None
+        if selected == 2:
+            fields = {name: (control.GetStringSelection() if isinstance(control, wx.Choice)
+                             else control.GetValue()) for name, control in controls.items()}
+            result = replace(base, direction=music_direction_fields(fields),
+                             tempo=int(tempo.GetValue()), gain=float(gain.GetValue()))
+        return number(float(mix_control.GetValue()), 0, 1, 'Scene dry/wet mix'), result
+    except (RuntimeError, ReferenceError):
+        if not current_owner():
+            return None
+        raise
+    finally:
+        if _native_window_current(dialog, dialog_identity):
+            dialog.Destroy()
+
+
 def show_effect_editor(parent, editor, *, private_root, protect_destination=lambda path: None,
                        on_ready=None):
     """Keep pending chain edits isolated until the native Apply button is used."""
@@ -116,7 +333,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
 
     if not isinstance(editor, RoleEffectEditor):
         raise TypeError('Open an effect editor for the current production script.')
-    dialog = wx.Dialog(parent, title='Role and master effect chains', size=(900, 780),
+    dialog = _effect_editor_dialog(wx, parent, title='Role and master effect chains', size=(900, 780),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     dialog.SetName('Role and master effect chains')
     accepted, loaded = None, None
@@ -128,7 +345,8 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         0, wx.EXPAND | wx.ALL, 8)
     layout.Add(wx.StaticText(dialog, label='Processing target'), 0, wx.LEFT | wx.TOP, 8)
     role_choice = wx.Choice(dialog, choices=[f'Role: {name}' for name in editor.roles]
-                            + ['Master: entire programme'])
+                            + ['Master: entire programme']
+                            + [f'Scene: {scene.title} ({scene.id})' for scene in editor.plan.scenes])
     role_choice.SetName('Effect chain target')
     role_choice.SetSelection(0)
     layout.Add(role_choice, 0, wx.EXPAND | wx.ALL, 8)
@@ -154,7 +372,12 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         return editor.targets[index]
 
     def target_name(role):
-        return 'Master: entire programme' if role is None else role
+        if role is None:
+            return 'Master: entire programme'
+        if type(role) is tuple:
+            scene = next(scene for scene in editor.plan.scenes if scene.id == role[1])
+            return 'Scene: ' + scene.title
+        return role
 
     def current_index():
         index = chain.GetSelection()
@@ -179,6 +402,9 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
     def refresh(index=0):
         effects = editor.effects(current_role())
         mix.Enable(current_role() is None)
+        if 'routing' in buttons:
+            buttons['routing'].Enable(type(current_role()) is str)
+            buttons['scene_music'].Enable(type(current_role()) is tuple)
         chain.SetItems([f'{number}. {effect_summary(effect)}' for number, effect in enumerate(effects, 1)])
         chain.SetSelection(min(index, len(effects) - 1) if effects else wx.NOT_FOUND)
         selected()
@@ -191,7 +417,20 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         try:
             role = current_role()
             index = chain.GetSelection()
-            if action == 'add':
+            if action == 'routing':
+                original = next(item for item in editor.plan.roles if item.name == role)
+                result = edit_role_routing(dialog, original, editor.routes[role])
+                if result is None:
+                    return
+                editor.set_route(role, result.route, result.stem_channels, result.pan)
+            elif action == 'scene_music':
+                scene = next(item for item in editor.plan.scenes if item.id == role[1])
+                result = edit_scene_music(dialog, scene, editor.scene_mixes[scene.id], editor.scene_music[scene.id])
+                if result is None:
+                    return
+                editor.set_scene_mix(scene.id, result[0])
+                editor.set_music(scene.id, result[1])
+            elif action == 'add':
                 result = choose_role_effect(dialog, (target_name(role),))
                 if result is None:
                     return
@@ -228,6 +467,15 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
         buttons[action] = button
         row.Add(button, 0, wx.ALL, 4)
     layout.Add(row, 0, wx.EXPAND | wx.LEFT, 4)
+    directions = wx.BoxSizer(wx.HORIZONTAL)
+    for action, label in (('routing', 'Role routing and stem channels...'),
+                          ('scene_music', 'Scene mix and music directions...')):
+        button = wx.Button(dialog, label=label)
+        button.SetName(label)
+        button.Bind(wx.EVT_BUTTON, lambda event, choice=action: change(choice))
+        buttons[action] = button
+        directions.Add(button, 0, wx.ALL, 4)
+    layout.Add(directions, 0, wx.EXPAND | wx.LEFT, 4)
     layout.Add(wx.StaticText(dialog, label='Name for a saved preset'), 0, wx.LEFT | wx.TOP, 8)
     preset_name = wx.TextCtrl(dialog, value='')
     preset_name.SetName('Effect preset name')
@@ -313,13 +561,23 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
     chain.Bind(wx.EVT_LISTBOX, selected)
     refresh()
     role_choice.SetFocus()
+    dialog_identity = dialog.GetId()
+    parent_identity = parent.GetId() if parent is not None else None
+    def current_owner():
+        return (_native_window_current(dialog, dialog_identity)
+                and _native_window_current(parent, parent_identity))
     try:
         if on_ready is not None:
             wx.CallAfter(on_ready, dialog, {'role': role_choice, 'chain': chain,
                 'master_mix': mix, 'preset_name': preset_name, 'preset_preview': preview}, buttons, status)
-        return accepted if dialog.ShowModal() == wx.ID_OK else None
+        return accepted if dialog.ShowModal() == wx.ID_OK and current_owner() else None
+    except (RuntimeError, ReferenceError):
+        if not current_owner():
+            return None
+        raise
     finally:
-        dialog.Destroy()
+        if _native_window_current(dialog, dialog_identity):
+            dialog.Destroy()
 
 
 def effect_reference():
@@ -334,6 +592,10 @@ def effect_reference():
              'Master dry/wet uses a linear blend from 0 (dry) to 1 (fully processed), with no automatic gain normalization.',
              'The master uses a 0.95 safety ceiling. Tempo and pitch remain role-only before timing is measured.',
              'Master chapter files are exact frame slices of the processed programme; stems are pre-master.',
+             'Scene targets follow the existing roles and master. Their chain has independent dry/wet and fixed-frame tails.',
+             'Choose Scene mix and music directions for explicit genre, instrument, key/mode, meter, intensity and audio fades.',
+             'Choose Role routing and stem channels for an isolated left/right output or independent mono stem. Explicit routing requires centered pan.',
+             'These choices create an opt-in version-four plan; unchanged old scripts retain their original wire and cache settings.',
              'No effect downloads a model or changes the original source.', '']
     for kind, parameters in effect_controls().items():
         lines.append(kind)

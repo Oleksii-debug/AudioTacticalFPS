@@ -1,0 +1,621 @@
+[
+  {
+    "path": "carr-library/pyproject.toml",
+    "before_blob": "bcd0d90680c2bf42e7473541b3fd4915d0883378",
+    "before_sha256": "244fb0e1fcf8b5b1d109d5e00e22563b0adc7eb9604e489f156a2a88948b4973",
+    "after_sha256": "961bda800ae7f24eb3cb0a863ebe9eb293688bb2f27538295264272b9b4c433e",
+    "changes": [
+      {
+        "start": 34,
+        "removed": [],
+        "added": [
+          "  \"src/carr_library/extract/PY3LANGID_LICENSE\","
+        ]
+      },
+      {
+        "start": 39,
+        "removed": [],
+        "added": [
+          "ocr-language-detection = [\"py3langid==0.4.0\"]"
+        ]
+      },
+      {
+        "start": 115,
+        "removed": [
+          "\"carr_library.extract\" = [\"ocr-model-catalog.json\", \"TESSDATA_FAST_LICENSE\", \"TESSDATA_BEST_LICENSE\"]"
+        ],
+        "added": [
+          "\"carr_library.extract\" = [\"ocr-model-catalog.json\", \"ocr-language-detector.json\", \"PY3LANGID_LICENSE\", \"TESSDATA_FAST_LICENSE\", \"TESSDATA_BEST_LICENSE\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "carr-library/packaging/windows-cp311.lock",
+    "before_blob": "5e906b9500636d4e580609b50af7c486de8058a0",
+    "before_sha256": "75aff80e44ecfbcf23be9db25e5f8ca34eba3b59cdb7ab14f26967bc3c4eb3ff",
+    "after_sha256": "f09864758a1e494bee0304d6847b163dd0d2bcfb0e842ba36f54f87386b26ec2",
+    "changes": [
+      {
+        "start": 419,
+        "removed": [],
+        "added": [
+          "# Reviewed automatic OCR language detector; existing profile NumPy pin retained.",
+          "py3langid==0.4.0 \\",
+          "    --hash=sha256:c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616",
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "path": "carr-library/packaging/windows-roots.in",
+    "before_blob": "a756376c28b24fa1d3090362ba30709c90231663",
+    "before_sha256": "cb895c8792edb4f0f3a2917da31b9eb251be9293db844a710c6bdea77f422b8c",
+    "after_sha256": "2261e52eca9fdf68adb699e3f7b929e968cfceb8fd2138006de1859fbce128ac",
+    "changes": [
+      {
+        "start": 12,
+        "removed": [],
+        "added": [
+          "py3langid==0.4.0"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "carr-library/packaging/windows-sbom.cdx.json",
+    "before_blob": "7a918a3f36db9ba2fcdf72aaff20206c4bee2592",
+    "before_sha256": "aaedf345accc27544f7544889e91f9f10ac2e2040e1abbfa78b03f2ac2cacc5c",
+    "after_sha256": "ef761ad55e1087a1c9f04e58556a15f87943fef3e11fecf1b3fae445ec0e7a6c",
+    "changes": [
+      {
+        "start": 3,
+        "removed": [
+          "  \"version\": 4,"
+        ],
+        "added": [
+          "  \"version\": 5,"
+        ]
+      },
+      {
+        "start": 34,
+        "removed": [],
+        "added": [
+          "      },",
+          "      {",
+          "        \"name\": \"carr:automatic-ocr-language-addition\",",
+          "        \"value\": \"Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy 2.4.6 satisfies upstream numpy>=2.0.0.\""
+        ]
+      },
+      {
+        "start": 347,
+        "removed": [],
+        "added": [
+          "    },",
+          "    {",
+          "      \"type\": \"library\",",
+          "      \"bom-ref\": \"py3langid@0.4.0\",",
+          "      \"name\": \"py3langid\",",
+          "      \"version\": \"0.4.0\",",
+          "      \"purl\": \"pkg:pypi/py3langid@0.4.0\",",
+          "      \"licenses\": [",
+          "        {",
+          "          \"license\": {",
+          "            \"id\": \"BSD-3-Clause\"",
+          "          }",
+          "        }",
+          "      ],",
+          "      \"hashes\": [",
+          "        {",
+          "          \"alg\": \"SHA-256\",",
+          "          \"content\": \"c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616\"",
+          "        }",
+          "      ],",
+          "      \"properties\": [",
+          "        {",
+          "          \"name\": \"carr:artifact\",",
+          "          \"value\": \"py3langid-0.4.0-py3-none-any.whl\"",
+          "        },",
+          "        {",
+          "          \"name\": \"carr:artifact:size_bytes\",",
+          "          \"value\": \"4600605\"",
+          "        },",
+          "        {",
+          "          \"name\": \"carr:upstream:commit\",",
+          "          \"value\": \"3b99caf00d0dcbc9416a9d06f8e5b690e919a74e\"",
+          "        },",
+          "        {",
+          "          \"name\": \"carr:model:sha256\",",
+          "          \"value\": \"f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963\"",
+          "        }",
+          "      ]"
+        ]
+      },
+      {
+        "start": 401,
+        "removed": [
+          "        \"cryptography-3@50.0.2\""
+        ],
+        "added": [
+          "        \"cryptography-3@50.0.2\",",
+          "        \"py3langid@0.4.0\""
+        ]
+      },
+      {
+        "start": 436,
+        "removed": [],
+        "added": [
+          "    },",
+          "    {",
+          "      \"ref\": \"py3langid@0.4.0\",",
+          "      \"dependsOn\": [",
+          "        \"numpy-4@2.4.6\"",
+          "      ]"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "carr-library/packaging/windows-semantic-cp311.lock",
+    "before_blob": "3d2103dff105fd1acbfba5459aaa87225c2c53e1",
+    "before_sha256": "9e37f548a044e6534e2675ef0e1b49cef3b5e91f202e6c206dc011ff336d236d",
+    "after_sha256": "a437fd63254ce1909950d456be14b943eb1f5d146811b3fc3bf52922317da829",
+    "changes": [
+      {
+        "start": 1185,
+        "removed": [],
+        "added": [
+          "# Reviewed automatic OCR language detector; existing profile NumPy pin retained.",
+          "py3langid==0.4.0 \\",
+          "    --hash=sha256:c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616",
+          ""
+        ]
+      }
+    ]
+  },
+  {
+    "path": "carr-library/packaging/windows-semantic-roots.in",
+    "before_blob": "f311cc7652ad42252c0c4be734db275caebbb7d7",
+    "before_sha256": "18464a51583ecaccbcf66a30492f2878500fc0e128be8387999e085a56fa3ead",
+    "after_sha256": "3d147a774bb009e996567525ca891c8b2051a55fc1fa52db2f56d09b2a5544e8",
+    "changes": [
+      {
+        "start": 17,
+        "removed": [],
+        "added": [
+          "py3langid==0.4.0"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+    "before_blob": "fa676a4f0c53324660e0c3a90d1396b5a5662c68",
+    "before_sha256": "599ce4e4a4fca11c8020a68dcf4e4e9338551367d3a8794310bbe3d1d06e9f67",
+    "after_sha256": "57f4b3cb11ff3fc508f59fa103ac5b55cca0017dfe9bf75eed146b2f8930f2fb",
+    "changes": [
+      {
+        "start": 3,
+        "removed": [
+          "  \"version\": 4,"
+        ],
+        "added": [
+          "  \"version\": 5,"
+        ]
+      },
+      {
+        "start": 34,
+        "removed": [],
+        "added": [
+          "      },",
+          "      {",
+          "        \"name\": \"carr:automatic-ocr-language-addition\",",
+          "        \"value\": \"Manually reviewed additive inventory: py3langid 0.4.0, BSD-3-Clause; exact wheel and non-pickle model pins; existing uv components and dependency edges retained. This addition is not represented as a new uv resolution; existing profile NumPy 2.3.5 satisfies upstream numpy>=2.0.0.\""
+        ]
+      },
+      {
+        "start": 815,
+        "removed": [],
+        "added": [
+          "    },",
+          "    {",
+          "      \"type\": \"library\",",
+          "      \"bom-ref\": \"py3langid@0.4.0\",",
+          "      \"name\": \"py3langid\",",
+          "      \"version\": \"0.4.0\",",
+          "      \"purl\": \"pkg:pypi/py3langid@0.4.0\",",
+          "      \"licenses\": [",
+          "        {",
+          "          \"license\": {",
+          "            \"id\": \"BSD-3-Clause\"",
+          "          }",
+          "        }",
+          "      ],",
+          "      \"hashes\": [",
+          "        {",
+          "          \"alg\": \"SHA-256\",",
+          "          \"content\": \"c25bd038147951ba3a89efe9ec12cc7d2116cb6f311ff8af84ade398a8bc0616\"",
+          "        }",
+          "      ],",
+          "      \"properties\": [",
+          "        {",
+          "          \"name\": \"carr:artifact\",",
+          "          \"value\": \"py3langid-0.4.0-py3-none-any.whl\"",
+          "        },",
+          "        {",
+          "          \"name\": \"carr:artifact:size_bytes\",",
+          "          \"value\": \"4600605\"",
+          "        },",
+          "        {",
+          "          \"name\": \"carr:upstream:commit\",",
+          "          \"value\": \"3b99caf00d0dcbc9416a9d06f8e5b690e919a74e\"",
+          "        },",
+          "        {",
+          "          \"name\": \"carr:model:sha256\",",
+          "          \"value\": \"f4f4a2c3465ca1f081541037f9cac23021d68151c2f709c55ae5eedfca522963\"",
+          "        }",
+          "      ]"
+        ]
+      },
+      {
+        "start": 1092,
+        "removed": [
+          "        \"cryptography-3@50.0.2\""
+        ],
+        "added": [
+          "        \"cryptography-3@50.0.2\",",
+          "        \"py3langid@0.4.0\""
+        ]
+      },
+      {
+        "start": 1133,
+        "removed": [],
+        "added": [
+          "    },",
+          "    {",
+          "      \"ref\": \"py3langid@0.4.0\",",
+          "      \"dependsOn\": [",
+          "        \"numpy-23@2.3.5\"",
+          "      ]"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "carr-library/tests/packaging/test_windows_bundle.py",
+    "before_blob": "d28e52824345bc950a9d20de0071a721946c3169",
+    "before_sha256": "3c483eeef227f6c9f94d9d5d1bb202baaf5e2de26ce395755a95274ffbd061b3",
+    "after_sha256": "eb5d88023f80fe875319d715b8ec58c66f93683dec04d217ebf33e28ef417387",
+    "changes": [
+      {
+        "start": 355,
+        "removed": [
+          "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\")),",
+          "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\"))):"
+        ],
+        "added": [
+          "        for prefix, extras in ((\"windows\", (\"desktop\", \"sync\", \"ocr-language-detection\")),",
+          "                               (\"windows-semantic\", (\"desktop\", \"sync\", \"semantic\", \"ocr-language-detection\"))):"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "carr-library/tests/spelling/test_component.py",
+    "before_blob": "e46012b79410e5c17ca7f6e882b259da9ea36a5e",
+    "before_sha256": "e60e5a217d383526eb0b3a5a16459d0440ba5f8305992d5844548c92feedeabf",
+    "after_sha256": "9ce92bdbb819b5cab5784112392ac7e5e798e52a94be98478777aaca2562e214",
+    "changes": [
+      {
+        "start": 126,
+        "removed": [
+          "@pytest.mark.parametrize('prefix,count', [('windows', 17), ('windows-semantic', 53)])"
+        ],
+        "added": [
+          "@pytest.mark.parametrize('prefix,count', [('windows', 18), ('windows-semantic', 54)])"
+        ]
+      }
+    ]
+  },
+  {
+    "path": ".github/workflows/carr-windows.yml",
+    "before_blob": "22eb918d025c879295ca771ae53deb541981bdd4",
+    "before_sha256": "cb4cab774c6d6e9abc35a278576032175731cb522510be3c0a68995bfcb19919",
+    "after_sha256": "47611af9bbd755674eb81111854842f5b7c652f6a80a44df05847a628b364a40",
+    "changes": [
+      {
+        "start": 307,
+        "removed": [
+          "          & $env:CARR_PYTHON -I -B -c \"import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==53 and actual==pins; print(json.dumps(actual,sort_keys=True))\" | Tee-Object 'ci-results/full-lock-source-inventory.json'"
+        ],
+        "added": [
+          "          & $env:CARR_PYTHON -I -B -c \"import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==54 and actual==pins; print(json.dumps(actual,sort_keys=True))\" | Tee-Object 'ci-results/full-lock-source-inventory.json'"
+        ]
+      },
+      {
+        "start": 427,
+        "removed": [],
+        "added": [
+          "          & $env:CARR_PYTHON -I -B scripts/windows_automatic_ocr_smoke.py --expect-installed --report ci-results/native-automatic-ocr.json 2>&1 | Tee-Object 'ci-results/native-automatic-ocr.txt'",
+          "          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+        ]
+      },
+      {
+        "start": 750,
+        "removed": [],
+        "added": [
+          "          $suites += @(",
+          "            'tests/extract/test_ocr_language_detection.py',",
+          "            'tests/extract/test_ocr_language_regions.py',",
+          "            'tests/extract/test_automatic_ocr_native.py',",
+          "            'tests/conversion/test_automatic_ocr.py',",
+          "            'tests/ingest/test_automatic_ocr_persistence.py',",
+          "            'tests/storage/test_automatic_ocr_backup.py',",
+          "            'tests/packaging/test_ocr_language_detector_inventory.py'",
+          "          )"
+        ]
+      },
+      {
+        "start": 849,
+        "removed": [
+          "          # The selected spelling wheel extends the unchanged 53-pin source SBOM."
+        ],
+        "added": [
+          "          # The selected spelling wheel extends the reviewed 54-pin source SBOM."
+        ]
+      },
+      {
+        "start": 861,
+        "removed": [
+          "          assert len(pins) == len(base['components']) == len(actual) == 53"
+        ],
+        "added": [
+          "          assert len(pins) == len(base['components']) == len(actual) == 54"
+        ]
+      },
+      {
+        "start": 875,
+        "removed": [
+          "          @{ status='PASS'; sha256=$actualSbom; base_sha256=$baseSbom; base_components=53; optional_component='spylls==0.1.7+carr.1'; sealed_components=54 } | ConvertTo-Json | Set-Content 'ci-results/sealed-sbom.json'"
+        ],
+        "added": [
+          "          @{ status='PASS'; sha256=$actualSbom; base_sha256=$baseSbom; base_components=54; optional_component='spylls==0.1.7+carr.1'; sealed_components=55 } | ConvertTo-Json | Set-Content 'ci-results/sealed-sbom.json'"
+        ]
+      },
+      {
+        "start": 992,
+        "removed": [],
+        "added": [
+          "          & $installedPython -I -B scripts/windows_automatic_ocr_smoke.py --expect-installed --report ci-results/full-bundle-native-automatic-ocr.json 2>&1 | Tee-Object 'ci-results/full-bundle-native-automatic-ocr.txt'",
+          "          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+        ]
+      },
+      {
+        "start": 1283,
+        "removed": [],
+        "added": [
+          "          contents_suites.extend([",
+          "              'tests/extract/test_ocr_language_detection.py',",
+          "              'tests/extract/test_ocr_language_regions.py',",
+          "              'tests/extract/test_automatic_ocr_native.py',",
+          "              'tests/conversion/test_automatic_ocr.py',",
+          "              'tests/ingest/test_automatic_ocr_persistence.py',",
+          "              'tests/storage/test_automatic_ocr_backup.py',",
+          "              'tests/packaging/test_ocr_language_detector_inventory.py'",
+          "          ])"
+        ]
+      },
+      {
+        "start": 1305,
+        "removed": [
+          "          & $python -I -B -c \"import json,xml.etree.ElementTree as E; cases=list(E.parse('ci-results/full-bundle-workflows.xml').iter('testcase')); failed=sum(any(c.find(t) is not None for t in ('failure','error')) for c in cases); skipped=sum(c.find('skipped') is not None for c in cases); passed=len(cases)-failed-skipped; required={'test_actual_owned_cli_and_new_export_complete_then_verify_without_runtime','test_prepare_commit_before_assistant_checkpoint_recovers_the_same_job','test_templates_and_complete_backup_preserve_bindings_but_never_activate_archived_runtime','test_post_move_directory_sync_failure_requires_successful_verified_retry','test_guided_native_help_and_cli_explain_the_exact_runtime_contract','test_actual_owned_copies_cursor_controls_restart_and_inert_review','test_complete_backup_different_root_rebackup_and_inert_copies','test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement','test_destroyed_native_window_cannot_receive_save_all_failure_focus','test_real_release_failure_returns_exact_committed_receipt_with_warning[project-lock-measured-pcm]','test_actual_pcm_parts_exact_concatenation_original_unchanged_and_offline_receipt','test_restored_measured_archive_verifies_without_engine_or_old_paths','test_isolated_review_publish_verify_and_offline_batch_reexport','test_large_v6_real_restore_resume_keeps_exact_owned_source[prepared]','test_large_v6_real_restore_resume_keeps_exact_owned_source[partial]','test_large_v6_real_restore_resume_keeps_exact_owned_source[complete]','test_current_pdf_parsers_use_independent_held_cursors_and_original_hash','test_loaded_workflow_requires_fresh_preview_and_separate_actual_run','test_late_queued_save_cannot_cross_changed_or_closed_owner[scope]','test_late_queued_save_cannot_cross_changed_or_closed_owner[same_root_app]','test_late_queued_save_cannot_cross_changed_or_closed_owner[root]','test_late_queued_save_cannot_cross_changed_or_closed_owner[close]','test_actual_render_resume_independent_export_and_recorded_status','test_restored_completed_books_export_without_any_live_engine_or_ffmpeg','test_source_revoked_after_engine_work_blocks_final_publication','test_scoped_locator_validation_does_not_scan_unrelated_books','test_fixture_creates_distinct_retained_books_and_exact_source_segments','test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views','test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits','test_shared_operation_cancel_stops_the_real_retained_source_capture','test_sigint_returns_130_with_the_durable_paused_job_and_without_remote_text','test_exact_markdown_boundaries_and_literal_code_survive_real_job_export','test_accepted_structured_chunks_resume_without_repeating_remote_calls','test_library_batch_preserves_selected_order_and_revalidates_original_authority','test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections','test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources','test_actual_cli_preview_queue_inspect_run_and_export_keep_explicit_transfer','test_isolated_installed_translation_origin_matches_exact_source','test_complete_structured_backup_restores_exact_sources_and_offline_exports_only','test_rehashed_structured_history_must_match_the_copied_database[metadata]','test_rehashed_structured_history_must_match_the_copied_database[workspace]','test_existing_reader_never_constructs_storage_or_takes_writer','test_real_protocol_cli_run_restart_and_read_after_original_runtime_removal','test_manifest_replacement_after_cli_selection_is_not_implicitly_accepted','test_exact_saved_outputs_export_offline_as_independent_files','test_post_move_sync_failure_is_explicit_and_retains_published_directory','test_stop_after_commit_does_not_relabel_completed_export','test_top_level_route_and_isolated_installed_origin','test_explicit_profile_and_selected_scope_apply_and_undo_current_history','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[crlf-native]','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[lf-native]','test_forged_shared_replacements_are_bounded_before_reconstruction','test_actual_pause_closes_capture_then_resume_retains_exact_segment_frames','test_monitor_taps_actual_same_pcm_with_bounded_blocks_and_no_second_input','test_unconfirmed_monitor_close_retains_owned_state_and_blocks_another_capture','test_pause_request_is_not_acknowledged_until_actual_worker_notice','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[revoked-source]','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[invalid-derivative]','test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime','test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion','test_actual_prepare_commit_survives_a_following_definition_read_failure','test_explicit_capture_and_selected_import_use_current_worker_boundary','test_actual_controlled_utterance_keeps_original_bytes_exact_range_and_completion_cursor','test_controlled_pcm_cleanup_failure_retains_exact_owner_and_never_advances_cursor','test_validation_failure_is_sticky_and_a_retry_cannot_acknowledge_changed_speech','test_cancellation_after_real_derivative_preparation_releases_both_pcm_owners','test_recorded_reader_maps_observed_frames_to_original_intervals_and_saves_original_time','test_failed_native_stop_retains_both_verified_readers_and_controlled_pcm','test_live_play_and_seek_use_controlled_pcm_and_original_coordinates','test_recorded_controls_stay_pinned_through_deferred_native_action_and_close','test_full_library_backup_restores_exact_preferences_without_active_lock','test_other_window_save_is_rejected_without_changing_current_view','test_unicode_crlf_selection_is_exact_and_original_bytes_never_change','test_slow_gui_never_skips_groups_or_catches_up_without_display_time','test_native_owner_destruction_stops_timer_before_late_callbacks','test_unchanged_payloads_are_reused_without_rewriting_or_hardlinking','test_actual_process_death_preserves_older_snapshot_and_commit_boundary[head-73]','test_prepared_pending_source_restores_without_external_original','test_current_completed_translation_remains_passive_and_exports_after_incremental_restore','test_shared_resource_cleanup_failure_cannot_hide_committed_snapshot','test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revisions','test_ui_actions_use_real_canonical_repository_and_never_switch_library','test_restore_flush_failure_keeps_exact_destination_and_recovery_code','test_history_read_rejects_foreign_folder_without_adding_vault_files','test_capture_cancelled_before_open','test_native_export_handler_retains_text_return_and_cleanup_notice','test_reading_export_honours_cancellation_during_final_staging','test_import_report_preserves_success_and_cleanup_notice','test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-17]','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic-53]','test_actual_large_original_view_streams_retries_preserves_edits_and_rechecks_authority','test_actual_byte_validation_stays_on_worker_and_readers_survive_gui_handoff','test_actual_worker_waits_and_native_action_runs_only_on_driving_thread','test_source_worker_never_reads_native_selection_controls_or_opens_the_viewer','test_expired_event_is_refused_before_worker_poll_observes_timeout[exact-deadline]','test_actual_video_extraction_uses_explicit_selected_audio_stream','test_prepared_snapshot_preserves_owned_sources_and_resumes_after_originals_are_lost','test_modal_close_waits_for_settled_operation_and_discards_late_callbacks','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[epub]','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[daisy]','test_complete_backup_restores_external_publication_positions_without_reopening_audio','test_close_waits_for_actual_worker_and_disposes_late_prepared_result','test_revoked_frame_guard_still_releases_actual_reader_and_finishes_close','test_snapshot_rechecks_earlier_component_after_last_hash','test_real_over_64_mib_source_has_bounded_python_memory_and_exact_identity','test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments','test_same_timestamp_change_outside_quote_invalidates_an_already_warm_action','test_actual_over_64_mib_source_imports_without_the_legacy_byte_api','test_real_worker_cancellation_can_resume_from_owned_bytes_after_source_is_deleted','test_actual_large_prepared_request_restore_resume_rebackup_and_verified_quote','test_mixed_streamed_request_and_folder_cursor_restore_keep_external_scan_inactive','test_cli_import_and_reopened_resume_keep_profile_and_original','test_native_handler_captures_profile_and_waits_for_real_worker_completion','test_completed_playback_stops_its_owner_before_advancing_and_saving_cursor','test_verified_pcm_stays_owned_through_delayed_media_handoff','test_live_reading_checkpoint_roundtrips_source_page_and_exact_text_cursor','test_real_master_delay_crosses_chapters_once_and_partitions_are_byte_exact','test_completed_master_survives_full_library_backup_and_exported_publication','test_positive_available_budget_still_completes_a_real_operation[1e+300]', 'test_empty_directory_inventory_has_a_bound', 'test_exact_deadline_before_dispatch_expires_inclusively', 'test_scanned_pdf_requires_explicit_review_for_each_exact_page_before_publication', 'test_valid_unicode_metadata_is_stored_by_real_import[tuple]', 'test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes', 'test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion', 'test_cancel_settles_existing_ocr_family_before_removing_its_private_files', 'test_completed_step_is_retained_and_resumed_without_duplicate_mutation', 'test_actual_multilingual_ranker_and_complete_token_coverage', 'test_actual_semantic_snapshot_survives_concurrent_membership_revocation', 'test_isolated_cli_reopens_and_reaches_every_retained_source_segment', 'test_real_601_edition_catalog_all_results_reachable_and_exact', 'test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation', 'test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page', 'test_actual_5003_files_form_finite_saved_successors_after_reopen', 'test_tampered_managed_model_blocks_reviewed_resume_without_publication', 'test_positive_available_budget_still_completes_a_real_operation[1.0]', 'test_cli_pages_all_twenty_five_explicitly_selected_libraries', 'test_unreadable_directory_rejects_entire_inventory', 'test_reviewed_import_rejects_changed_approval_without_publishing', 'test_positive_available_budget_still_completes_a_real_operation[1]', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[unicode-png]', 'test_academic_reference_roundtrip_preserves_source_evidence', 'test_academic_import_is_atomic_and_exports_preserve_metadata', 'test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker', 'test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation', 'test_valid_unicode_metadata_is_stored_by_real_import[list]', 'test_actual_application_semantic_scope_and_original_quotes', 'test_notebook_search_fresh_navigation_and_backup_restore', 'test_directory_inventory_checks_budget_between_entries', 'test_restore_rebackup_preserves_saved_inputs_but_never_reactivates_external_cursor', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[two-frame-tiff]'} | {'test_long_ascii_source_search_copy_and_context_use_exact_tail['+mode+'-'+retrieval+']' for mode in ('short','thematic') for retrieval in ('thematic','semantic')} | {'test_application_exports_the_selected_topic_with_readable_title['+format+']' for format in ('docx','html')}; assert required<={c.get('name') for c in cases} and failed==skipped==0; print(json.dumps(dict(status='PASS',passed=passed,failed=failed,skipped=skipped,semantic_inference='PASS',scanned_source_workflow='PASS',import_batch_review='PASS',academic_workflow='PASS',notebook_research='PASS',large_source_presentation='PASS',streamed_original_import='PASS',streamed_cross_root_recovery='PASS',academic_documents='PASS',nvda='NOT_RUN')))\" | Tee-Object 'ci-results/full-bundle-workflows.json'"
+        ],
+        "added": [
+          "          & $python -I -B -c \"import json,xml.etree.ElementTree as E; cases=list(E.parse('ci-results/full-bundle-workflows.xml').iter('testcase')); failed=sum(any(c.find(t) is not None for t in ('failure','error')) for c in cases); skipped=sum(c.find('skipped') is not None for c in cases); passed=len(cases)-failed-skipped; required={'test_zero_pauses_preserve_engine_arguments_utterance_slices_and_saved_bytes','test_actual_graphic_equalizer_changes_only_selected_frequency_bands','test_actual_installed_detector_model_code_and_notice_match_reviewed_admission','test_actual_english_ocr_detects_language_and_keeps_region_and_source_evidence','test_actual_manual_override_never_loads_or_executes_language_detector','test_actual_ocr_with_missing_detector_keeps_the_baseline_candidate','test_actual_owned_cli_and_new_export_complete_then_verify_without_runtime','test_prepare_commit_before_assistant_checkpoint_recovers_the_same_job','test_templates_and_complete_backup_preserve_bindings_but_never_activate_archived_runtime','test_post_move_directory_sync_failure_requires_successful_verified_retry','test_guided_native_help_and_cli_explain_the_exact_runtime_contract','test_actual_owned_copies_cursor_controls_restart_and_inert_review','test_complete_backup_different_root_rebackup_and_inert_copies','test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement','test_destroyed_native_window_cannot_receive_save_all_failure_focus','test_real_release_failure_returns_exact_committed_receipt_with_warning[project-lock-measured-pcm]','test_actual_pcm_parts_exact_concatenation_original_unchanged_and_offline_receipt','test_restored_measured_archive_verifies_without_engine_or_old_paths','test_isolated_review_publish_verify_and_offline_batch_reexport','test_large_v6_real_restore_resume_keeps_exact_owned_source[prepared]','test_large_v6_real_restore_resume_keeps_exact_owned_source[partial]','test_large_v6_real_restore_resume_keeps_exact_owned_source[complete]','test_current_pdf_parsers_use_independent_held_cursors_and_original_hash','test_loaded_workflow_requires_fresh_preview_and_separate_actual_run','test_late_queued_save_cannot_cross_changed_or_closed_owner[scope]','test_late_queued_save_cannot_cross_changed_or_closed_owner[same_root_app]','test_late_queued_save_cannot_cross_changed_or_closed_owner[root]','test_late_queued_save_cannot_cross_changed_or_closed_owner[close]','test_actual_render_resume_independent_export_and_recorded_status','test_restored_completed_books_export_without_any_live_engine_or_ffmpeg','test_source_revoked_after_engine_work_blocks_final_publication','test_scoped_locator_validation_does_not_scan_unrelated_books','test_fixture_creates_distinct_retained_books_and_exact_source_segments','test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views','test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits','test_shared_operation_cancel_stops_the_real_retained_source_capture','test_sigint_returns_130_with_the_durable_paused_job_and_without_remote_text','test_exact_markdown_boundaries_and_literal_code_survive_real_job_export','test_accepted_structured_chunks_resume_without_repeating_remote_calls','test_library_batch_preserves_selected_order_and_revalidates_original_authority','test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections','test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources','test_actual_cli_preview_queue_inspect_run_and_export_keep_explicit_transfer','test_isolated_installed_translation_origin_matches_exact_source','test_complete_structured_backup_restores_exact_sources_and_offline_exports_only','test_rehashed_structured_history_must_match_the_copied_database[metadata]','test_rehashed_structured_history_must_match_the_copied_database[workspace]','test_existing_reader_never_constructs_storage_or_takes_writer','test_real_protocol_cli_run_restart_and_read_after_original_runtime_removal','test_manifest_replacement_after_cli_selection_is_not_implicitly_accepted','test_exact_saved_outputs_export_offline_as_independent_files','test_post_move_sync_failure_is_explicit_and_retains_published_directory','test_stop_after_commit_does_not_relabel_completed_export','test_top_level_route_and_isolated_installed_origin','test_explicit_profile_and_selected_scope_apply_and_undo_current_history','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[crlf-native]','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[lf-native]','test_forged_shared_replacements_are_bounded_before_reconstruction','test_actual_pause_closes_capture_then_resume_retains_exact_segment_frames','test_monitor_taps_actual_same_pcm_with_bounded_blocks_and_no_second_input','test_unconfirmed_monitor_close_retains_owned_state_and_blocks_another_capture','test_pause_request_is_not_acknowledged_until_actual_worker_notice','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[revoked-source]','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[invalid-derivative]','test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime','test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion','test_actual_prepare_commit_survives_a_following_definition_read_failure','test_explicit_capture_and_selected_import_use_current_worker_boundary','test_actual_controlled_utterance_keeps_original_bytes_exact_range_and_completion_cursor','test_controlled_pcm_cleanup_failure_retains_exact_owner_and_never_advances_cursor','test_validation_failure_is_sticky_and_a_retry_cannot_acknowledge_changed_speech','test_cancellation_after_real_derivative_preparation_releases_both_pcm_owners','test_recorded_reader_maps_observed_frames_to_original_intervals_and_saves_original_time','test_failed_native_stop_retains_both_verified_readers_and_controlled_pcm','test_live_play_and_seek_use_controlled_pcm_and_original_coordinates','test_recorded_controls_stay_pinned_through_deferred_native_action_and_close','test_full_library_backup_restores_exact_preferences_without_active_lock','test_other_window_save_is_rejected_without_changing_current_view','test_unicode_crlf_selection_is_exact_and_original_bytes_never_change','test_slow_gui_never_skips_groups_or_catches_up_without_display_time','test_native_owner_destruction_stops_timer_before_late_callbacks','test_unchanged_payloads_are_reused_without_rewriting_or_hardlinking','test_actual_process_death_preserves_older_snapshot_and_commit_boundary[head-73]','test_prepared_pending_source_restores_without_external_original','test_current_completed_translation_remains_passive_and_exports_after_incremental_restore','test_shared_resource_cleanup_failure_cannot_hide_committed_snapshot','test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revisions','test_ui_actions_use_real_canonical_repository_and_never_switch_library','test_restore_flush_failure_keeps_exact_destination_and_recovery_code','test_history_read_rejects_foreign_folder_without_adding_vault_files','test_capture_cancelled_before_open','test_native_export_handler_retains_text_return_and_cleanup_notice','test_reading_export_honours_cancellation_during_final_staging','test_import_report_preserves_success_and_cleanup_notice','test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-18]','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic-54]','test_actual_large_original_view_streams_retries_preserves_edits_and_rechecks_authority','test_actual_byte_validation_stays_on_worker_and_readers_survive_gui_handoff','test_actual_worker_waits_and_native_action_runs_only_on_driving_thread','test_source_worker_never_reads_native_selection_controls_or_opens_the_viewer','test_expired_event_is_refused_before_worker_poll_observes_timeout[exact-deadline]','test_actual_video_extraction_uses_explicit_selected_audio_stream','test_prepared_snapshot_preserves_owned_sources_and_resumes_after_originals_are_lost','test_modal_close_waits_for_settled_operation_and_discards_late_callbacks','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[epub]','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[daisy]','test_complete_backup_restores_external_publication_positions_without_reopening_audio','test_close_waits_for_actual_worker_and_disposes_late_prepared_result','test_revoked_frame_guard_still_releases_actual_reader_and_finishes_close','test_snapshot_rechecks_earlier_component_after_last_hash','test_real_over_64_mib_source_has_bounded_python_memory_and_exact_identity','test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments','test_same_timestamp_change_outside_quote_invalidates_an_already_warm_action','test_actual_over_64_mib_source_imports_without_the_legacy_byte_api','test_real_worker_cancellation_can_resume_from_owned_bytes_after_source_is_deleted','test_actual_large_prepared_request_restore_resume_rebackup_and_verified_quote','test_mixed_streamed_request_and_folder_cursor_restore_keep_external_scan_inactive','test_cli_import_and_reopened_resume_keep_profile_and_original','test_native_handler_captures_profile_and_waits_for_real_worker_completion','test_completed_playback_stops_its_owner_before_advancing_and_saving_cursor','test_verified_pcm_stays_owned_through_delayed_media_handoff','test_live_reading_checkpoint_roundtrips_source_page_and_exact_text_cursor','test_real_master_delay_crosses_chapters_once_and_partitions_are_byte_exact','test_completed_master_survives_full_library_backup_and_exported_publication','test_positive_available_budget_still_completes_a_real_operation[1e+300]', 'test_empty_directory_inventory_has_a_bound', 'test_exact_deadline_before_dispatch_expires_inclusively', 'test_scanned_pdf_requires_explicit_review_for_each_exact_page_before_publication', 'test_valid_unicode_metadata_is_stored_by_real_import[tuple]', 'test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes', 'test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion', 'test_cancel_settles_existing_ocr_family_before_removing_its_private_files', 'test_completed_step_is_retained_and_resumed_without_duplicate_mutation', 'test_actual_multilingual_ranker_and_complete_token_coverage', 'test_actual_semantic_snapshot_survives_concurrent_membership_revocation', 'test_isolated_cli_reopens_and_reaches_every_retained_source_segment', 'test_real_601_edition_catalog_all_results_reachable_and_exact', 'test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation', 'test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page', 'test_actual_5003_files_form_finite_saved_successors_after_reopen', 'test_tampered_managed_model_blocks_reviewed_resume_without_publication', 'test_positive_available_budget_still_completes_a_real_operation[1.0]', 'test_cli_pages_all_twenty_five_explicitly_selected_libraries', 'test_unreadable_directory_rejects_entire_inventory', 'test_reviewed_import_rejects_changed_approval_without_publishing', 'test_positive_available_budget_still_completes_a_real_operation[1]', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[unicode-png]', 'test_academic_reference_roundtrip_preserves_source_evidence', 'test_academic_import_is_atomic_and_exports_preserve_metadata', 'test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker', 'test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation', 'test_valid_unicode_metadata_is_stored_by_real_import[list]', 'test_actual_application_semantic_scope_and_original_quotes', 'test_notebook_search_fresh_navigation_and_backup_restore', 'test_directory_inventory_checks_budget_between_entries', 'test_restore_rebackup_preserves_saved_inputs_but_never_reactivates_external_cursor', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[two-frame-tiff]'} | {'test_long_ascii_source_search_copy_and_context_use_exact_tail['+mode+'-'+retrieval+']' for mode in ('short','thematic') for retrieval in ('thematic','semantic')} | {'test_application_exports_the_selected_topic_with_readable_title['+format+']' for format in ('docx','html')}; assert required<={c.get('name') for c in cases} and failed==skipped==0; print(json.dumps(dict(status='PASS',passed=passed,failed=failed,skipped=skipped,semantic_inference='PASS',scanned_source_workflow='PASS',import_batch_review='PASS',academic_workflow='PASS',notebook_research='PASS',large_source_presentation='PASS',streamed_original_import='PASS',streamed_cross_root_recovery='PASS',academic_documents='PASS',nvda='NOT_RUN')))\" | Tee-Object 'ci-results/full-bundle-workflows.json'"
+        ]
+      },
+      {
+        "start": 1571,
+        "removed": [
+          "          python -m pip install '.[test,sync]'"
+        ],
+        "added": [
+          "          python -m pip install '.[test,sync,ocr-language-detection]'"
+        ]
+      },
+      {
+        "start": 1767,
+        "removed": [],
+        "added": [
+          "            tests/extract/test_ocr_language_detection.py \\",
+          "            tests/extract/test_ocr_language_regions.py \\",
+          "            tests/extract/test_automatic_ocr_native.py \\",
+          "            tests/conversion/test_automatic_ocr.py \\",
+          "            tests/ingest/test_automatic_ocr_persistence.py \\",
+          "            tests/storage/test_automatic_ocr_backup.py \\",
+          "            tests/packaging/test_ocr_language_detector_inventory.py \\"
+        ]
+      }
+    ]
+  },
+  {
+    "path": ".github/workflows/carr-publication.yml",
+    "before_blob": "eb298f2c76771e0e283c93abd167d128c3b00bb4",
+    "before_sha256": "0ae7c103df3971f80ef048ec8555e0e715c340bf8499d272dd32d33372044117",
+    "after_sha256": "9b9e2fb53e94d863859260ae88d58388f1831521bc9759e57bf1991036c229f7",
+    "changes": [
+      {
+        "start": 49,
+        "removed": [
+          "      - name: Build the source-bound wheel and install the unchanged 53-pin runtime"
+        ],
+        "added": [
+          "      - name: Build the source-bound wheel and install the unchanged 54-pin runtime"
+        ]
+      },
+      {
+        "start": 84,
+        "removed": [
+          "          assert len(pins) == 53 and actual == pins"
+        ],
+        "added": [
+          "          assert len(pins) == 54 and actual == pins"
+        ]
+      },
+      {
+        "start": 87,
+        "removed": [
+          "          & $python -I -B -c $inventory | Tee-Object 'publication-ci-results/runtime-53-pins.json'"
+        ],
+        "added": [
+          "          & $python -I -B -c $inventory | Tee-Object 'publication-ci-results/runtime-54-pins.json'"
+        ]
+      },
+      {
+        "start": 92,
+        "removed": [
+          "          & $python -I -B -c $inventory | Tee-Object 'publication-ci-results/runtime-53-pins-after-test-tools.json'"
+        ],
+        "added": [
+          "          & $python -I -B -c $inventory | Tee-Object 'publication-ci-results/runtime-54-pins-after-test-tools.json'"
+        ]
+      }
+    ]
+  },
+  {
+    "path": "carr-library/src/carr_library/extract/ocr-language-detector.json",
+    "added": true,
+    "after_sha256": "3ea64dd62399daf2a896b9376b61e02b1a0a26d084754314ac77b384440f01f5"
+  },
+  {
+    "path": "carr-library/src/carr_library/extract/PY3LANGID_LICENSE",
+    "added": true,
+    "after_sha256": "1694ffed7731df5c6e3d95ad5aa2398bf64f9377636ead34a23f385dd3598a0c"
+  },
+  {
+    "path": "carr-library/tests/packaging/test_ocr_language_detector_inventory.py",
+    "added": true,
+    "after_sha256": "e0e496c356f40c0894fb7e806c6464f4395e99860673b5bf5dbee15b82fb4a33"
+  },
+  {
+    "path": ".github/workflows/carr-capacity.yml",
+    "before_blob": "c17652a9a5fdf246dfcaeab92a92f4b872a25deb",
+    "before_sha256": "88f482fcf0a8ba7fe87da0499ed79f1c9e1c0c111cb97fe4426b0f947e9fdbb2",
+    "after_sha256": "99c21f9d526977e6e754e51920df5c241724138bc47c034b996ba2795155323f",
+    "changes": [
+      {
+        "start": 28,
+        "removed": [
+          "  cancel-in-progress: true"
+        ],
+        "added": [
+          "  cancel-in-progress: false"
+        ]
+      },
+      {
+        "start": 67,
+        "removed": [
+          "    name: ${{ matrix.books }} retained books and ${{ matrix.segments }} actual source segments per book"
+        ],
+        "added": [
+          "    name: ${{ matrix.os }} / ${{ matrix.books }} retained books and ${{ matrix.segments }} actual source segments per book"
+        ]
+      },
+      {
+        "start": 69,
+        "removed": [
+          "    runs-on: ubuntu-24.04"
+        ],
+        "added": [
+          "    runs-on: ${{ matrix.os }}"
+        ]
+      },
+      {
+        "start": 75,
+        "removed": [
+          "          - books: 1000"
+        ],
+        "added": [
+          "          - os: ubuntu-24.04",
+          "            books: 1000",
+          "            segments: 20",
+          "          - os: ubuntu-24.04",
+          "            books: 10000",
+          "            segments: 20",
+          "          - os: ubuntu-24.04",
+          "            books: 50000",
+          "            segments: 20",
+          "          - os: windows-2022",
+          "            books: 1000"
+        ]
+      },
+      {
+        "start": 77,
+        "removed": [
+          "          - books: 10000"
+        ],
+        "added": [
+          "          - os: windows-2022",
+          "            books: 10000"
+        ]
+      },
+      {
+        "start": 79,
+        "removed": [
+          "          - books: 50000"
+        ],
+        "added": [
+          "          - os: windows-2022",
+          "            books: 50000"
+        ]
+      },
+      {
+        "start": 110,
+        "removed": [
+          "          measured_root=\"$RUNNER_TEMP/carr-capacity-${{ matrix.books }}\""
+        ],
+        "added": [
+          "          capacity_temp=\"$RUNNER_TEMP\"",
+          "          if [ \"$RUNNER_OS\" = \"Windows\" ]; then capacity_temp=\"$(cygpath -u \"$RUNNER_TEMP\")\"; fi",
+          "          measured_root=\"$capacity_temp/carr-capacity-${{ matrix.books }}\""
+        ]
+      },
+      {
+        "start": 116,
+        "removed": [
+          "          measured_report=\"$RUNNER_TEMP/carr-capacity-${{ matrix.books }}/library-corpus.json\""
+        ],
+        "added": [
+          "          capacity_temp=\"$RUNNER_TEMP\"",
+          "          if [ \"$RUNNER_OS\" = \"Windows\" ]; then capacity_temp=\"$(cygpath -u \"$RUNNER_TEMP\")\"; fi",
+          "          measured_report=\"$capacity_temp/carr-capacity-${{ matrix.books }}/library-corpus.json\""
+        ]
+      },
+      {
+        "start": 124,
+        "removed": [
+          "          name: carr-capacity-${{ matrix.books }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}"
+        ],
+        "added": [
+          "          name: carr-capacity-${{ matrix.os }}-${{ matrix.books }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}"
+        ]
+      }
+    ]
+  },
+  {
+    "path": ".github/workflows/carr-current-completion.yml",
+    "added": true,
+    "after_sha256": "0b4bb3d9681d7816635db72360d198683505f0b6cef3a5d8a8a4902f4c64078f"
+  },
+  {
+    "path": "carr-library/scripts/verify_current_install.py",
+    "added": true,
+    "after_sha256": "768de8ec8b2152462f643624dc9551177e4af09ccdee16efd4c89b6c5b245ac0"
+  },
+  {
+    "path": "carr-library/scripts/current_completion_suites.json",
+    "added": true,
+    "after_sha256": "8aab6b8e2a7a48ecb030c6c09c8b59501017c4e6479247b912b8e2b05e825bec"
+  }
+]

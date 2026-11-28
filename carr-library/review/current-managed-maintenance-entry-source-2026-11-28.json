@@ -1,0 +1,215 @@
+{
+  "schema": "carr-managed-maintenance-source-review/1",
+  "date": "2026-11-28",
+  "author": "/root/voice_reading",
+  "status": "PREPARED_SOURCE_REVIEWED_NOT_RUN",
+  "base": {
+    "head": "fd84f07523053f9b33fca2e7ebbd13170df8b7e4",
+    "tree": "e6b737f578353acc91bc78819ac9bf0198a508ee"
+  },
+  "source_component_tree": "9b18ccb9985bc0ebde5a71cd3b0412cf131e9f8b",
+  "inputs": [
+    {
+      "path": "carr-library/src/carr_library/security/maintenance.py",
+      "before_blob": null,
+      "after_blob": "73f00c06979983bafe3d63c4e4c23d3485cd38b2",
+      "sha256": "012eae667ec887066b877c9457d718171359fd0cca555b438749e461d81fbdf1",
+      "bytes": 7872
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/managed_update.py",
+      "before_blob": null,
+      "after_blob": "b71c682369983c307b458ae43c0b04051b8b2181",
+      "sha256": "e6701caf84078ec55a62aeb59a44c14f9178153175de0de152261821aa4ccd6a",
+      "bytes": 12286
+    },
+    {
+      "path": "carr-library/tests/security/test_managed_maintenance_entry.py",
+      "before_blob": null,
+      "after_blob": "bbd4959fb611cffad8f03e56e34a7ae575a69fcb",
+      "sha256": "994c5f1823c777c88557abf27171f7755253f8378fff076fbdc4d80fdac84999",
+      "bytes": 14285
+    },
+    {
+      "path": "carr-library/tests/packaging/test_managed_maintenance_host.py",
+      "before_blob": null,
+      "after_blob": "1f817540ebd98a4951c8a7e0d9385d5116825758",
+      "sha256": "220b8999017f1f1700a4f169c4dacc6a2b9a50d64814f3bd089275b7459f164f",
+      "bytes": 12294
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "before_blob": "76f89c293248411365cfa468011db10d9822502f",
+      "after_blob": "eb2d2d655597f2f3e6b855f9e0a13954df480ee5",
+      "sha256": "7f09bec3165d944177ac4ef80b56103a276ad95fe10843038aa2645e6b0020fd",
+      "bytes": 22231
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_descriptor_migration_smoke.py",
+      "before_blob": null,
+      "after_blob": "eb6032a0abe113d9ee8532b2b88f40d0dcffc1a0",
+      "sha256": "a6ad4f57bc45e27cf390a1a2ff6af749466d3819036032905bd4d70ecee7a72f",
+      "bytes": 34770
+    },
+    {
+      "path": "carr-library/docs/MANAGED_MAINTENANCE.md",
+      "before_blob": null,
+      "after_blob": "834ec2cb4b9b365544a4fb916c1be3b23c745e71",
+      "sha256": "c9d5e3b5b12d9e35af23a69342636c3476c5e8bcbb6bb04a6898270573c09d86",
+      "bytes": 6326
+    }
+  ],
+  "donor": {
+    "head": "910bff9d5f8b5804056c3211605fa499cc510748",
+    "tree": "d66f94d25ee83cfb157217bfd3e6cfe0d17ba59a",
+    "paths": [
+      {
+        "path": "carr-library/src/carr_library/security/maintenance.py",
+        "blob": "829f39f2a82574fdc67cf218a34b5a3048a55448"
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/managed_update.py",
+        "blob": "aa31f35327e0ca624bb018f0e874d45152b273db"
+      },
+      {
+        "path": "carr-library/tests/security/test_managed_maintenance_entry.py",
+        "blob": "6d673fd96d43bc6cf253f3f99691db2a81c8bb55"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_managed_maintenance_host.py",
+        "blob": "d5a0678b01c18aa6c6a65a724ed39f94cfa7876a"
+      },
+      {
+        "path": "carr-library/scripts/windows_managed_update_smoke.py",
+        "blob": "10b422730393a9c1fb16f4ecf08c6ee9539073bd"
+      },
+      {
+        "path": "carr-library/scripts/windows_managed_descriptor_migration_smoke.py",
+        "blob": "6c13218cd650c95724d1fe7a0ecf764be96b42f6"
+      }
+    ],
+    "qualification": "Reuse source only; donor execution does not qualify the current component."
+  },
+  "implementation": [
+    "The new security.maintenance entry uses only the current explicitly selected local signed-repository client, reviewed bootstrap/package digests, existing protected anchor, standard installer adapter and managed transaction. It adds no network downloader, configuration store, GUI activation or existing CLI routing changes.",
+    "Signed apply transfer and exact package approval precede library binding and writable admission. Unknown selectors fail earlier; a V5 catalog without the explicit fixed migration selection reaches only the existing strict read-only current-schema admission and cannot silently migrate.",
+    "Only explicit v5-to-v6-page-descriptor requests select the reviewed metadata-only V5 binding. The actual borrowed owners and migration transaction belong to the separately reviewed Audio/Locate components.",
+    "Recovery never creates a transfer client and accepts no replacement package approval. All native root, resource and writer owners remain the existing ones, including the five-second admission budget.",
+    "The external isolated Windows host compares the complete installed carr_library package against its adjacent reviewed source and exact current seven installer helpers before and after execution. Program, data, recovery and explicit mutable cache paths are excluded before helper/client admission.",
+    "The pre-existing managed scenario retains its original current-host-created data scope and every old final result row; it now exercises the actual explicit public entry, rejected bootstrap/package approvals, journal recovery and repeated unchanged host identity.",
+    "The separate actual-A scenario uses the donor's exact immutable installed-data child through A665acf's own -I -B interpreter. It binds all carr_library/bootstrap wheel bytes, genuinely seeds V5 and reopens it using restored A after a refused B health result. Successful B6, fresh V5 restore followed by ordinary current open, protected anchor and uninstall are separate fixed criteria.",
+    "MANAGED_MAINTENANCE.md documents the explicit local operator route, independent-host boundary, no missing-anchor provisioning, refusal of later edits and no schema inverse after the B anchor commits."
+  ],
+  "fixed_api": {
+    "existing_application_and_security_cli": "unchanged",
+    "entry_module": "carr_library.security.maintenance",
+    "wrapper": "packaging/windows_installer/managed_update.py",
+    "migration": "v5-to-v6-page-descriptor",
+    "current_schema_probe": {
+      "path": "scripts/windows_managed_update_smoke.py",
+      "arguments": [
+        "--setup-a",
+        "--build-a",
+        "--prepared-b",
+        "--source-a",
+        "--source-b",
+        "--work",
+        "--report"
+      ],
+      "report": "managed-update.json",
+      "new_host_receipts": 3,
+      "existing_scope": "CURRENT_HOST_CREATED_DATA"
+    },
+    "actual_a_probe": {
+      "path": "scripts/windows_managed_descriptor_migration_smoke.py",
+      "arguments": [
+        "--setup-a",
+        "--build-a",
+        "--prepared-b",
+        "--source-a",
+        "--source-b",
+        "--source-a-repository",
+        "--work",
+        "--report"
+      ],
+      "source_a": "665acf2c1fdb5a30a05ef31c482eb02dcaf1e141",
+      "report": "managed-descriptor-migration.json",
+      "schema": "carr-managed-descriptor-native/1",
+      "criteria": 12,
+      "owned_seconds": 660,
+      "source_schema": 5,
+      "target_schema": 6,
+      "host_receipts": 3,
+      "entry_scope": "EXPLICIT_V6_EXTERNAL_HOST",
+      "unmodified_v5_client_accepts_v6_target": "NOT_CLAIMED"
+    }
+  },
+  "planned_tests": {
+    "entry": 21,
+    "host": 23,
+    "total": 44,
+    "selectors": [
+      "tests/security/test_managed_maintenance_entry.py",
+      "tests/packaging/test_managed_maintenance_host.py"
+    ],
+    "runtime": "NOT_RUN"
+  },
+  "preservation": {
+    "old_report_rows": 7,
+    "all_old_report_rows_retained": true,
+    "old_timeouts": [
+      "timeout=1800",
+      "timeout=10",
+      "timeout=300",
+      "timeout=300",
+      "timeout=1800",
+      "timeout=900"
+    ],
+    "actual_a_child_equal": true,
+    "actual_a_child": {
+      "sha256": "b159a96c359e3e4d2e6857c4cb28e7185c0910bb73d4c547b1c2808dfe4eccf9",
+      "bytes": 5290
+    }
+  },
+  "peer_reviews": [
+    {
+      "reviewer": "/root/audio_render",
+      "scope": "entry/host/current fixture APIs",
+      "tree": "3bf71c055228e5e7bf872c8112199e01297ae10c",
+      "blob": "d16adeb2ecc79741da61b7d212f95ae8ade0e0c6",
+      "status": "CLEAR_SOURCE_ONLY_NOT_RUN"
+    },
+    {
+      "reviewer": "/root/locate_project",
+      "scope": "actual installed-A probe/current local entry APIs",
+      "tree": "a9975d4bc5f9bec63c650bfcb86834aa34bf2fa7",
+      "blob": "cfe805afa0d9f741692db0f66ced657244efcaa4",
+      "status": "CLEAR_SOURCE_ONLY_NOT_RUN"
+    }
+  ],
+  "integration": {
+    "root_owns": [
+      "CI and packaging wiring",
+      "broad transaction/source approval",
+      "composition and reference updates"
+    ],
+    "separate_components": [
+      "metadata-only V5 app binding and preserved source graph",
+      "descriptor migration and inverse",
+      "maintenance broker/writer borrowing and version-two transaction"
+    ],
+    "guide_seal": "Root adds the exact new guide filename to the existing complete guide list."
+  },
+  "validation": {
+    "all_seven_source_blobs_previously_read_back_exact": true,
+    "existing_probe_complete_inverse_validated": true,
+    "new_paths_absent_from_base": true,
+    "source_refs_mutated": false,
+    "executed_tests": false
+  },
+  "limits": [
+    "Actual new source and native probes require exact-head CI.",
+    "The host's B authority depends on the CI's complete source/wheel/installed binding.",
+    "No unmodified installed V5 client activation, production publisher, Authenticode or human NVDA qualification is claimed."
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "schema": "carr-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "source_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "source_tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "scope": "Repair one current-catalog fixture expectation while retaining historical import-configuration and restored publication-authority checks.",
+  "change": {
+    "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+    "before_git_blob": "0dd67ae554b6ab054167d3a927a7ea951491b12f",
+    "after_git_blob": "00c8431240bb8fc67084f7ec94e126410cdfe1ff",
+    "hunks": [
+      "Import CURRENT_SCHEMA_VERSION from carr_library.storage.revisions.",
+      "Require the backup of the fixture's current LibraryApp catalog to report CURRENT_SCHEMA_VERSION instead of literal 5."
+    ],
+    "source_only_tree": "5c32d0dc5bccb11588d2b936bbcf99d8777e3ae0"
+  },
+  "observed_failure": {
+    "tree": "22896b3ef7c1b8234c7c02ef23adbd551d6b3b21",
+    "receipt_blob": "5f13c44dbc078582ac4553eb942f75ca219e0729",
+    "raw_blob": "6128605e606f35402dbe56e0de02ece8c741c9c4",
+    "raw_sha256": "54affa8e690ad9989db6316d5d8d588427d1392e9a9ea69fb7cc70e3ac0e6da5",
+    "raw_bytes": 791111,
+    "run_id": 46166155391,
+    "job_id": 141044021424,
+    "head": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+    "node": "tests/ingest/test_publication_config_compatibility.py::test_legacy_pending_and_published_receipts_survive_restore_without_old_attempt_authority",
+    "failure": "assert 6 == 5",
+    "actual_module_result": {
+      "passed": 7,
+      "failed": 1,
+      "skipped": 0
+    },
+    "actual_strict_result": {
+      "suites": 121,
+      "passed": 3000,
+      "failed": 1,
+      "skipped": 0
+    }
+  },
+  "boundary_evidence": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917",
+      "finding": "LibraryApp.__init__ opens Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION) under the existing exclusive writer."
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "blob": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac",
+      "finding": "CURRENT_SCHEMA_VERSION is 6; historical V1-V5 schema definitions remain separate."
+    },
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "blob": "0dd67ae554b6ab054167d3a927a7ea951491b12f",
+      "finding": "prepared() creates a current LibraryApp and modifies only the request's two optional model-pack fields to produce the historical seven-field configuration. It does not construct or import a V5 catalog."
+    }
+  ],
+  "preserved": [
+    "All seven/nine-field configuration admission and rejection cases.",
+    "Original retained source bytes, request identity and actual resumed child path.",
+    "Pending restore rebinding and completed publication receipt equality.",
+    "Restored final request has neither attempt nor publication_candidate authority.",
+    "All other assertion/raises lines, all four test functions and all eight parametrized cases.",
+    "All runtime source files, selectors, limits and deadlines."
+  ],
+  "mechanical_checks": {
+    "inverse_exact": true,
+    "old_assertion_lines": 17,
+    "unchanged_assertion_lines": 16,
+    "test_functions": 4,
+    "planned_cases": 8,
+    "before": {
+      "sha256": "45d02764412367262486c4c6381c1f632a2bfe29673aa33b2116f027fb80558f",
+      "bytes": 5113
+    },
+    "after": {
+      "sha256": "e8cc9bd43157e363f5356dbdb0e4c3448790e77051879e0f56cbe61ca3a06f48",
+      "bytes": 5200
+    }
+  },
+  "inverse_path": "carr-library/review/current-publication-config-schema-fixture-inverse-2026-11-28.json",
+  "runtime": {
+    "status": "NOT_RUN",
+    "planned_cases": 8,
+    "limits": [
+      "This fixture correction has not executed on a successor candidate.",
+      "The historical failure remains a failed exact-1cb5 result.",
+      "No full-gate or installed qualification is inferred from this source review."
+    ]
+  },
+  "peer": {
+    "status": "CLEAR_SOURCE_REVIEW_NOT_RUN",
+    "reviewer": "/root/audio_render",
+    "scope": "Independent full source/preimage readback, exact two-hunk inverse, actual current LibraryApp and schema APIs, preserved historical configuration and restored authority invariants.",
+    "received_at": "2026-11-28",
+    "findings": "The fixture makes the import configuration legacy by removing two model-pack keys; it does not create a historical V5 catalog. All sixteen other assertion/raises lines, four functions and eight cases remain exact."
+  }
+}

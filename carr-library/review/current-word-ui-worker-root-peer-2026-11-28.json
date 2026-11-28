@@ -1,0 +1,40 @@
+{
+  "schema": "carr-source-peer-review/1",
+  "status": "SOURCE_REVIEWED",
+  "input_tree": "e5bd129e0e9a41d7577264af921f1839701c6a1d",
+  "scope": "Word-only GUI worker boundary and existing single desktop executor",
+  "verdict": "CLEAR",
+  "source": [
+    {
+      "path": "carr-library/src/carr_library/ui/word_citations.py",
+      "git_blob": "fa38ef3b30e77fad2349d7ded52d2257faa39ecd",
+      "sha256": "9df48942d2a0c3e9c637a59815f0ef6041d15d2be20eb9275ef83611b87bbeb4",
+      "bytes": 28736
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/worker_lifetime.py",
+      "git_blob": "79dd7644b1b666480888f8565417cab620900466",
+      "sha256": "80188e33f0c96992834ef7f3fd2c81060703095087b299df8411595825711298",
+      "bytes": 6152
+    },
+    {
+      "path": "carr-library/tests/ui/test_word_citations.py",
+      "git_blob": "b0898ba78f8688b832fff4bb78361b1a20d8205c",
+      "sha256": "9c6a07d54b684c6b79dc5e1e2956542c0b0384bbce1ef23ecd934386f8899046",
+      "bytes": 16208
+    }
+  ],
+  "reviewed": [
+    "Word failures are converted to bounded plain-data exception classes on the original worker. Original traceback frames, chained native errors, args and custom attributes are cleared on that same worker; the replacement is raised outside the except scope.",
+    "Captured native references intentionally owned by the registered Word bridge remain reachable until explicit same-worker close; sanitization removes only error-owned transient references. Operation cancellation, timeout, unavailable runtime and uncertain partial mutation retain distinct classifications.",
+    "The same sanitizer guards release failures before DesktopExecutor can retain a cause or deliver a Future. Three completed close refusals retain the exact registered owner for explicit Retry close and never replay a document mutation.",
+    "DesktopExecutor remains one ThreadPoolExecutor with one worker. Ordinary Future behavior is preserved; cancellation is checked at admission, finalizers are serial behind running work, and the normal shutdown sentinel is submitted only after every exact owner confirms release.",
+    "Closing and stale-library GUI deliveries suppress old results while preserving native release. Close is asynchronous and retryable; double shutdown uses the same release Future.",
+    "Modeled regression cases cover four operation error classes with destructor-thread evidence and three failed close attempts followed by explicit successful retry. Existing real SQLite/CSL scopes, canceled confirmations, in-flight mutations and source preservation assertions remain required."
+  ],
+  "execution": "NOT_RUN: source review is not Windows execution or actual Microsoft Word qualification.",
+  "outside_scope": [
+    "Field/COM implementation and native 36-check runner are separately reviewed by the Word peer.",
+    "Actual Office attachment, NVDA navigation and physical human review remain separately unqualified."
+  ]
+}

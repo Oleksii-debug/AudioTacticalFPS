@@ -1,0 +1,48 @@
+{
+  "schema": "carr-current-source-file-fixture-repair/1",
+  "status": "SOURCE_REVIEW_PENDING_EXECUTION_NOT_RUN",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "base_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "path": "carr-library/tests/e2e/test_source_file.py",
+  "before_git_blob": "102fabc29155d05800f95d305570dcb766aed601",
+  "after_git_blob": "e91a31401010249ca699a30edea3168486cf9709",
+  "source_owner": {
+    "path": "carr-library/src/carr_library/reader/source_file.py",
+    "git_blob": "91d9d956f26ad736fb0f5394b9a61e6a770e9bc1",
+    "finding": "The actual staged-copy verification supplies cancelled= to _view_matches; the old local test callback accepted positional arguments only."
+  },
+  "change": "Accept and forward the exact current cancellation keyword, prove it is the selected Event callback, require the real verification to return True, then arm the existing cancellation event.",
+  "preservation": {
+    "old_assert_or_raises_lines": 50,
+    "new_assert_or_raises_lines": 53,
+    "all_old_assertions_in_order": true,
+    "test_functions": 15,
+    "test_function_names_unchanged": true,
+    "added_test_cases": 0,
+    "source_cleanup_and_original_byte_oracles_unchanged": true,
+    "product_changes": 0,
+    "budget_or_deadline_changes": 0
+  },
+  "reuse": {
+    "donor_commit": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+    "donor_blob": "e91a31401010249ca699a30edea3168486cf9709",
+    "current_preimage_exact": true,
+    "review_tree": "ce2eb94026a4706b5d0fa01d0b8a21b176804d07",
+    "limits": "This is a concrete static callback-contract mismatch on current666; no new666 runtime failure or transferred donor PASS is claimed."
+  },
+  "hashes": {
+    "before": {
+      "sha256": "64e3fb1cc7b75f2fab8ffad344b14d2e8239b36a589419dd26f9810e325f19a5",
+      "bytes": 11624
+    },
+    "after": {
+      "sha256": "c9cadb164885203df3a720121639c82dc18ae0ba97c9163e0359ff99e497125c",
+      "bytes": 11773
+    }
+  },
+  "validation": {
+    "whole_file_inverse": "EXACT",
+    "full_blob_readback": "REQUIRED_AFTER_CREATION",
+    "runtime": "NOT_RUN"
+  }
+}

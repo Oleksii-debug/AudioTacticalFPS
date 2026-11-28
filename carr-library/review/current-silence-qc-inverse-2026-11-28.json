@@ -1,0 +1,272 @@
+{
+  "schema": "carr-reviewed-source-inverse/1",
+  "base_commit": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "source_tree": "6821d37d64598ab5289db159d6b3f7a90b2626bc",
+  "execution": "NOT_RUN",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "change": "modify",
+      "before_git_blob": "f04c241596085b8140352733107759501a98bb09",
+      "after_git_blob": "4b8838d8d7a4f2b4d52672569d67c6a5f38e4ac7",
+      "before": {
+        "sha256": "24d38653fbfb2b7197f6794a1c7c6fe09ffc9f28c14040655e278ec46bb36cd5",
+        "bytes": 28601
+      },
+      "after": {
+        "sha256": "a3217c81f84e9d74bddb33e5949da04ef184a6d952e0fc234127eb8b405b82a2",
+        "bytes": 33646
+      },
+      "inverse_readback": "EXACT",
+      "operations": [
+        {
+          "label": "typed criteria arithmetic imports",
+          "before": "from dataclasses import dataclass\n",
+          "after": "from dataclasses import dataclass\nfrom decimal import Decimal, localcontext, ROUND_FLOOR\nfrom fractions import Fraction\nfrom hashlib import sha256\n"
+        },
+        {
+          "label": "optional bounded scan in existing metric owner",
+          "before": "def measure_peak(path, *, cancelled=lambda: False):\n    \"\"\"Integer peak measurement in 1 MiB blocks, independent of project length.\"\"\"\n    identity = file_identity(regular_file(path))\n    info, peak = wav_info(path), 0\n    with verified_reader(path, expected_identity=identity) as source:\n        source.seek(info.data_offset)\n        remaining = info.data_size\n        while remaining:\n            check_cancelled(cancelled)\n            block = source.read(min(1024 * 1024, remaining))\n            if not block:\n                raise ValueError('Truncated audio while measuring peak.')\n            values = array('h')\n            values.frombytes(block)\n            if sys.byteorder != 'little':\n                values.byteswap()\n            peak = max(peak, abs(min(values)), abs(max(values)))\n            remaining -= len(block)\n    return {'peak': peak / 32768, 'clipped': peak >= 32767,\n            'frames': info.frames, 'sample_rate': info.rate, 'channels': info.channels,\n            'duration_seconds': info.seconds}\n\n\n",
+          "after": "\nMAX_SILENCE_INTERVALS = 4096\n\n\n@dataclass(frozen=True)\nclass SilenceCriteria:\n    \"\"\"An explicit PCM sample threshold, not a speech or quality classifier.\"\"\"\n    threshold_dbfs: float = -50.0\n    minimum_seconds: float = 2.0\n\n    def __post_init__(self):\n        for name, lower, upper, inclusive in (\n                ('threshold_dbfs', -192.0, 0.0, True),\n                ('minimum_seconds', 0.0, 365.0 * 86400, False)):\n            value = getattr(self, name)\n            if (type(value) not in (int, float) or value > upper\n                    or (value < lower if inclusive else value <= lower) or not math.isfinite(value)):\n                raise ValueError('Silence review requires a finite threshold from -192 to 0 dBFS '\n                                 'and a duration greater than zero and no longer than one year.')\n            object.__setattr__(self, name, float(value))\n\n    def minimum_frames(self, sample_rate):\n        if type(sample_rate) is not int or not 1 <= sample_rate <= 192000:\n            raise ValueError('Silence review requires a valid integer sample rate.')\n        # The submitted float's shortest decimal representation is the contract.\n        exact = Fraction(str(self.minimum_seconds)) * sample_rate\n        return (exact.numerator + exact.denominator - 1) // exact.denominator\n\n    def amplitude_limit(self):\n        with localcontext() as context:\n            context.prec = 64\n            value = Decimal(32768) * (Decimal(10) ** (Decimal(str(self.threshold_dbfs)) / 20))\n            limit = int(value.to_integral_value(rounding=ROUND_FLOOR))\n            # Decimal precision must not round a strictly negative near-zero\n            # threshold into permission for the -32768 full-scale sample.\n            return min(limit, 32767 if self.threshold_dbfs < 0 else 32768)\n\n    def to_dict(self, sample_rate):\n        return {'threshold_dbfs': self.threshold_dbfs, 'minimum_seconds': self.minimum_seconds,\n                'minimum_frames': self.minimum_frames(sample_rate),\n                'amplitude_limit_s16': self.amplitude_limit(),\n                'comparison': 'absolute-sample-at-or-below', 'channel_policy': 'every-channel',\n                'interval_convention': 'half-open-frames'}\n\n\nclass _SilenceScan:\n    \"\"\"A fixed-size finding list carried across the existing bounded PCM reads.\"\"\"\n    def __init__(self, criteria, info):\n        self.criteria, self.info = criteria, info\n        self.limit = criteria.amplitude_limit()\n        self.minimum = criteria.minimum_frames(info.rate)\n        self.frames, self.start, self.total = 0, None, 0\n        self.intervals, self.pcm = [], sha256()\n\n    def _end(self, end):\n        if self.start is not None and end - self.start >= self.minimum:\n            self.total += 1\n            if len(self.intervals) < MAX_SILENCE_INTERVALS:\n                self.intervals.append({'start_frame': self.start, 'end_frame': end,\n                    'start_seconds': self.start / self.info.rate,\n                    'end_seconds': end / self.info.rate,\n                    'duration_seconds': (end - self.start) / self.info.rate})\n        self.start = None\n\n    def add(self, block, values, cancelled):\n        channels = self.info.channels\n        if len(block) % (2 * channels):\n            raise ValueError('Unaligned PCM while reviewing silence.')\n        self.pcm.update(block)\n        for index in range(0, len(values), channels):\n            if index % (4096 * channels) == 0:\n                check_cancelled(cancelled)\n            quiet = all(abs(values[index + channel]) <= self.limit for channel in range(channels))\n            if quiet:\n                if self.start is None:\n                    self.start = self.frames\n            elif self.start is not None:\n                self._end(self.frames)\n            self.frames += 1\n\n    def finish(self, cancelled):\n        check_cancelled(cancelled)\n        if self.frames != self.info.frames:\n            raise ValueError('Silence review did not cover the exact measured frame count.')\n        self._end(self.frames)\n        return {'criteria': self.criteria.to_dict(self.info.rate),\n                'intervals': self.intervals, 'interval_count': self.total,\n                'retained_count': len(self.intervals),\n                'omitted_count': self.total - len(self.intervals),\n                'maximum_retained_intervals': MAX_SILENCE_INTERVALS,\n                'pcm_sha256': self.pcm.hexdigest()}\n\n\ndef measure_peak(path, *, cancelled=lambda: False, silence=None):\n    \"\"\"Integer peak measurement, optionally with explicit bounded silence findings.\"\"\"\n    if silence is not None and not isinstance(silence, SilenceCriteria):\n        raise ValueError('Silence review requires typed explicit criteria.')\n    identity = file_identity(regular_file(path))\n    info, peak = wav_info(path), 0\n    scan = None if silence is None else _SilenceScan(silence, info)\n    with verified_reader(path, expected_identity=identity) as source:\n        source.seek(info.data_offset)\n        remaining = info.data_size\n        while remaining:\n            check_cancelled(cancelled)\n            block = source.read(min(1024 * 1024, remaining))\n            if not block:\n                raise ValueError('Truncated audio while measuring peak.')\n            values = array('h')\n            values.frombytes(block)\n            if sys.byteorder != 'little':\n                values.byteswap()\n            peak = max(peak, abs(min(values)), abs(max(values)))\n            if scan is not None:\n                scan.add(block, values, cancelled)\n            remaining -= len(block)\n        findings = None if scan is None else scan.finish(cancelled)\n    measured = {'peak': peak / 32768, 'clipped': peak >= 32767,\n                'frames': info.frames, 'sample_rate': info.rate, 'channels': info.channels,\n                'duration_seconds': info.seconds}\n    if findings is not None:\n        measured['silence_review'] = findings\n    return measured\n\n\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "change": "modify",
+      "before_git_blob": "170780d857610ca76d9ca6df385dbf909a1e5347",
+      "after_git_blob": "08ea9ccc667bf92e74bc107f1dd14b746fcb0a57",
+      "before": {
+        "sha256": "b8e58d35d1936b5049acf8976fe4ff8fa2549fb6ec97efb00cad1543e5183622",
+        "bytes": 68767
+      },
+      "after": {
+        "sha256": "e83e452fcbf2a7e3d6bed0158ec290536d19cc6c2cada2a030c098c36e9ccd01",
+        "bytes": 79318
+      },
+      "inverse_readback": "EXACT",
+      "operations": [
+        {
+          "label": "read-only current completed-production review adapter",
+          "before": "    def review_pcm_parts(",
+          "after": "    def inspect_silence(self, run_key, *, criteria, cancelled=lambda: False,\n                        progress=None, source_guard=lambda: None, output=None,\n                        approval=None, expected_review_sha256=None):\n        \"\"\"Review exact completed PCM; optionally save the same reviewed JSON.\n\n        This is a read-only adapter over the current completed-production owner.\n        No speech engine, decoder, quality verdict or render mutation is involved.\n        \"\"\"\n        from ..research.export_file import write_export\n        from ..native_file_metadata import stream_change_time\n        if not isinstance(criteria, audio.SilenceCriteria):\n            raise ValueError('Choose explicit typed silence-review criteria.')\n        if not isinstance(run_key, str) or not _HASH.fullmatch(run_key):\n            raise ValueError('Choose an exact completed production identity.')\n        if not callable(source_guard):\n            raise ValueError('Silence review requires a callable current-source guard.')\n        if expected_review_sha256 is not None and (\n                not isinstance(expected_review_sha256, str)\n                or not _HASH.fullmatch(expected_review_sha256)):\n            raise ValueError('The displayed silence-review identity is invalid.')\n        maximum_report = 2 * 1024**2\n        selected = None\n        if output is not None:\n            selected = capture_export_destination(output, private_root=self.private_root,\n                                                  cancelled=cancelled)\n            if approval is not None and (type(approval) is not ExportDestination or approval != selected):\n                raise ValueError('The selected report destination changed. Choose it again.')\n            if not selected.require_absent:\n                raise FileExistsError('Choose a new silence-report filename; existing reports are retained.')\n            if selected.target.suffix.casefold() != '.json' or selected.target.is_relative_to(self.root):\n                raise ValueError('Save the JSON review outside its source audio project.')\n        elif approval is not None:\n            raise ValueError('A report destination is required for its approval.')\n        started, lease = monotonic(), None\n        observer = progress\n\n        def progress(message):\n            if observer is not None:\n                try:\n                    observer(message)\n                except Exception:\n                    pass\n\n        def check():\n            if cancelled() or (lease is not None and lease.cancelled()):\n                raise PublicationCancelled('Silence review cancelled; completed audio is unchanged.')\n            if monotonic() - started > self.timeout:\n                raise TimeoutError('Silence review exceeded its selected time budget.')\n\n        def stopping():\n            check()\n            return False\n\n        def waiting_stop():\n            return cancelled() or monotonic() - started > self.timeout\n\n        report = None\n        with _PublicationCompletion() as completion, project_lock(self.root), ExitStack() as resources:\n            check()\n            if self.broker is not None:\n                from ..operations import ResourceBroker, ResourceRequest\n                if not isinstance(self.broker, ResourceBroker):\n                    raise ValueError('Use the existing shared resource broker for silence review.')\n                request = ResourceRequest(cpu_slots=1, memory_bytes=256 * 1024**2,\n                    disk_bytes=0 if selected is None else 2 * maximum_report,\n                    disk_path=None if selected is None else selected.target.parent)\n                progress('Waiting for available local audio review resources.')\n                lease = resources.enter_context(self.broker.reserve(request,\n                    operation_id=self.operation_id or 'silence-review:' + uuid4().hex,\n                    cancelled=waiting_stop, timeout=min(60, self.timeout), run_timeout=self.timeout))\n            check()\n            source_guard()\n            check()\n            # Keep these same four file identities open through final graph\n            # validation and an optional report publication. No all-artifact\n            # handle inventory or second snapshot authority is introduced.\n            directory = checked_directory(checked_directory(self.root / 'renders') / run_key)\n            with ExitStack() as held:\n                identities = []\n                for path in (self.root / ('plan-' + run_key + '.json'),\n                             directory / 'complete.json', directory / 'timeline.json',\n                             directory / 'master.wav'):\n                    check()\n                    identity = file_identity(regular_file(path))\n                    stream = held.enter_context(verified_reader(path, expected_identity=identity))\n                    identities.append((path, stream, identity, stream_change_time(stream)))\n                def unchanged_sources():\n                    check()\n                    source_guard()\n                    check()\n                    for path, stream, identity, native_time in identities:\n                        if (file_identity(regular_file(path)) != identity\n                                or file_identity(os.fstat(stream.fileno())) != identity\n                                or stream_change_time(stream) != native_time):\n                            raise ValueError('The completed source changed before silence-report publication.')\n                    return False\n                plan, timeline, paths, proof, info = self._source(run_key, check, progress)\n                progress('Reviewing exact PCM frames for long silence.')\n                measured = audio.measure_peak(paths['master.wav'][0], cancelled=stopping,\n                                              silence=criteria)\n                findings = measured.pop('silence_review')\n                # _source has already bound every measured event to the typed\n                # plan. Planned pause overlap is context, not acoustic intent.\n                pauses = []\n                for chapter, scene in zip(timeline['chapters'], timeline['scenes']):\n                    check()\n                    for event in scene['events']:\n                        if event['kind'] == 'pause':\n                            start = chapter['start_frame'] + event['start_frame']\n                            pauses.append((start, start + event['frames']))\n                cursor = 0\n                for interval in findings['intervals']:\n                    check()\n                    start, end = interval['start_frame'], interval['end_frame']\n                    while cursor < len(pauses) and pauses[cursor][1] <= start:\n                        cursor += 1\n                    overlap, index = 0, cursor\n                    while index < len(pauses) and pauses[index][0] < end:\n                        check()\n                        left, right = pauses[index]\n                        overlap += max(0, min(end, right) - max(start, left))\n                        index += 1\n                    interval['scripted_pause_overlap_frames'] = overlap\n                    interval['context'] = ('within-scripted-pause' if overlap == end - start else\n                                           'partly-scripted-pause' if overlap else 'no-scripted-pause-overlap')\n                master_proof = paths['master.wav'][1]\n                report = {'schema': 'resonance-silence-review/1', 'status': 'complete',\n                    'assessment': 'review-findings-only',\n                    'notice': ('Intervals are measurements at the selected sample threshold, not defects or '\n                               'a listening-quality verdict. Scripted pause overlap is context only; music, '\n                               'clips, natural pauses and unmeasured intent require human review.'),\n                    'source': {key: proof[key] for key in\n                               ('job_id', 'job_sha256', 'project_sha256', 'plan_file_sha256',\n                                'source_script_sha256')},\n                    'master': dict(master_proof), 'audio': measured,\n                    'scripted_pause_count': len(pauses), **findings}\n                report['source']['artifact_count'] = len(proof['artifacts'])\n                report['source']['artifact_graph_sha256'] = digest(proof['artifacts'])\n                content = encode(report)\n                if len(content) > maximum_report:\n                    raise ValueError('The bounded silence report exceeds its JSON byte allowance.')\n                review_hash = sha256(content).hexdigest()\n                if expected_review_sha256 is not None and review_hash != expected_review_sha256:\n                    raise ValueError('The source or silence review changed. Inspect it again before saving.')\n                progress('Rechecking the completed source and measured audio.')\n                source_guard()\n                check()\n                final = self._source(run_key, check, progress)\n                if final[3] != proof or final[4] != info:\n                    raise ValueError('The completed production changed during silence review.')\n                source_guard()\n                check()\n                if selected is not None:\n                    if shutil.disk_usage(selected.target.parent).free < 2 * maximum_report + self.reserve_bytes:\n                        raise OSError('Not enough free disk for the report and its selected reserve.')\n                    progress('Saving the explicitly reviewed silence report.')\n                    source_guard()\n                    unchanged_sources()\n                    saved = write_export(selected.requested, content.decode('utf-8'),\n                        private_root=self.private_root, cancelled=unchanged_sources,\n                        require_absent=True, approval=selected)\n                    completion.receipt = {'id': review_hash, 'status': 'complete',\n                        'path': str(saved.path), 'sha256': review_hash, 'size': len(content)}\n                    if saved.cleanup_warning:\n                        completion.receipt['cleanup_warning'] = saved.cleanup_warning\n        # Do not run a new cancellation check after an atomic report commit.\n        # Existing completion handling preserves that accepted result.\n        result = dict(report, review_sha256=review_hash)\n        if completion.receipt is not None:\n            result['saved_report'] = completion.receipt\n        return result\n\n    def review_pcm_parts("
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "change": "modify",
+      "before_git_blob": "69cef4a5401e8d6701ef3dcc773105895dd0c828",
+      "after_git_blob": "71710607c3ce7b8717bace7cdc5766e7a42d4501",
+      "before": {
+        "sha256": "6a87f644f6d5fa90e25489c14f3622bcc6839e28cb962513004af7cf4a5b1fa2",
+        "bytes": 115258
+      },
+      "after": {
+        "sha256": "1f42a2dd4344d276a4e88f3f5777c912d59c29ab09a004b0d79ffe02c7320de2",
+        "bytes": 124685
+      },
+      "inverse_readback": "EXACT",
+      "operations": [
+        {
+          "label": "same-controller binding and inspection",
+          "before": "    def publish_book(self, path,",
+          "after": "    def silence_binding(self):\n        \"\"\"Cheap current Studio identity; no engine discovery or native widgets.\"\"\"\n        return (_json_text(self.to_dict()), str(self.private_root), str(self.project_path),\n                str(self.output_dir),\n                self.result.get('run_key') if isinstance(self.result, dict) else None)\n\n    def inspect_silence(self, criteria, *, cancelled=lambda: False,\n                        on_status=lambda message: None, current=lambda: True,\n                        output=None, approval=None, expected_review_sha256=None):\n        \"\"\"Use the same completed-plan publication owner without rendering.\"\"\"\n        if not self._render_lock.acquire(blocking=False):\n            raise RuntimeError('Wait for the current Studio operation before inspecting audio.')\n        try:\n            from ..audio.jobs import read_json\n            from ..audio.models import digest\n            binding = self.silence_binding()\n            def source_guard():\n                if cancelled() or not current():\n                    raise InterruptedError('Silence review owner changed or was cancelled.')\n                if self.silence_binding() != binding:\n                    raise ValueError('The Studio project changed. Inspect its current completed audio again.')\n                if isinstance(self.source_reference, dict) and self.source_reference.get('kind') == 'book-audio-part':\n                    from ..audio.book_store import part_plan\n                    book, index = part_plan(self.private_root, self.to_dict(), current=True, cancelled=cancelled)\n                    if digest(book.project(index).to_dict()) != service.expected_plan_sha256:\n                        raise ValueError('The original Book source changed before silence review.')\n            if cancelled() or not current():\n                raise InterruptedError('Silence review cancelled before admission.')\n            service = self._publication_service(bind_plan=True, resources=True, cancelled=cancelled)\n            result = self.result\n            if result is None:\n                result = read_json(service.root / 'render-journal.json', limit=1024 * 1024)\n            run_key = result.get('run_key') if isinstance(result, dict) else None\n            return service.inspect_silence(run_key, criteria=criteria,\n                cancelled=cancelled, progress=on_status, source_guard=source_guard,\n                output=output, approval=approval, expected_review_sha256=expected_review_sha256)\n        finally:\n            self._render_lock.release()\n\n    def publish_book(self, path,"
+        },
+        {
+          "label": "passive per-dialog request state",
+          "before": "        self.busy = self.closed = self.close_pending = False\n",
+          "after": "        self.busy = self.closed = self.close_pending = False\n        self._silence_request = self._silence_review = None\n"
+        },
+        {
+          "label": "two existing-page actions",
+          "before": "        self._button(production_page, production_buttons, 'Verify saved audiobook', self.verify_book)\n",
+          "after": "        self._button(production_page, production_buttons, 'Verify saved audiobook', self.verify_book)\n        self._button(production_page, production_buttons, 'Inspect long silence', self.inspect_silence)\n        self._button(production_page, production_buttons, 'Save silence review report', self.save_silence_report)\n"
+        },
+        {
+          "label": "actual own-native-destruction revocation",
+          "before": "        self.dialog.Bind(wx.EVT_CLOSE, self.close)\n",
+          "after": "        self.dialog.Bind(wx.EVT_CLOSE, self.close)\n        self._silence_native_identity = self.dialog.GetId()\n        self.dialog.Bind(wx.EVT_WINDOW_DESTROY, self._native_destroyed)\n"
+        },
+        {
+          "label": "optional existing-worker presentation scope",
+          "before": "    def _run(self, label, action, done, *, failed=None, stop_playback=True, quiet=False):",
+          "after": "    def _run(self, label, action, done, *, failed=None, stop_playback=True, quiet=False,\n             owner_current=None):"
+        },
+        {
+          "label": "same native-job cleanup before scoped presentation",
+          "before": "                    self.cancel_button.Disable()\n                    result = completed.result()\n                    if progress is not None:\n                        progress.finish_result(result, cancelled=self.cancelled.is_set(), token=token)\n                        progress.tick()\n                    done(result)\n",
+          "after": "                    self.cancel_button.Disable()\n                    # The same live window/job still owns control cleanup even\n                    # after its source scope is revoked. Result, error and\n                    # progress presentation require the separately captured owner.\n                    if owner_current is None or owner_current():\n                        result = completed.result()\n                        if progress is not None:\n                            progress.finish_result(result, cancelled=self.cancelled.is_set(), token=token)\n                            progress.tick()\n                        done(result)\n"
+        },
+        {
+          "label": "native choices/report callbacks with captured owner",
+          "before": "    def _show_text(self, title, value):",
+          "after": "    def _native_destroyed(self, event):\n        if event.GetId() == self._silence_native_identity:\n            self.closed = True\n            self.cancelled.set()\n            self._silence_request = None\n        event.Skip()\n\n    def _silence_owner(self, controller, library, request):\n        return (not self.closed and not self.close_pending\n                and self.controller is controller\n                and getattr(self.parent, 'library', None) is library\n                and not getattr(self.parent, '_closing', False)\n                and self._silence_request is request)\n\n    def _silence_native_current(self):\n        try:\n            return not self.closed and not self.close_pending and bool(self.dialog) and not self.dialog.IsBeingDeleted()\n        except (RuntimeError, ReferenceError):\n            return False\n\n    def _silence_job(self, criteria, binding, controller, library, request, *,\n                     output=None, approval=None, review_sha256=None):\n        def current():\n            return self._silence_owner(controller, library, request) and not self.cancelled.is_set()\n        def source_current():\n            return current() and controller.silence_binding() == binding\n        def presentation_current():\n            try:\n                return (self._silence_owner(controller, library, request)\n                        and controller.silence_binding() == binding)\n            except (RuntimeError, ValueError, ReferenceError):\n                return False\n        def phase(message):\n            def show():\n                if current() and self._silence_native_current():\n                    self._message(message)\n            self.wx.CallAfter(show)\n        def accepted(report):\n            if not self._silence_owner(controller, library, request) or not self._silence_native_current():\n                return\n            saved = report.get('saved_report')\n            if saved is not None:\n                message = 'Silence review report saved: ' + saved['path']\n                if not source_current():\n                    message += ' The Studio changed afterward; this report remains bound to the reviewed source.'\n                if saved.get('cleanup_warning'):\n                    message += ' ' + saved['cleanup_warning']\n                self._message(message, focus=True)\n                return\n            if not source_current():\n                self._message('The Studio changed before the review could be displayed. Inspect the current audio again.')\n                return\n            from .audio_silence import format_report\n            self._silence_review = (controller, library, binding, criteria, report)\n            self.plan_text.ChangeValue(format_report(report))\n            self.plan_text.SetInsertionPoint(0)\n            self.plan_text.SetFocus()\n            self._message(f\"Silence review complete: {report['interval_count']} matching intervals, \"\n                          f\"{report['omitted_count']} omitted. Findings require listening.\")\n        return self._run('Preparing completed audio for silence review.',\n            lambda: controller.inspect_silence(criteria, cancelled=lambda: not current(),\n                on_status=phase, current=source_current, output=output, approval=approval,\n                expected_review_sha256=review_sha256), accepted, owner_current=presentation_current)\n\n    def inspect_silence(self, event=None):\n        if self.busy or not self._silence_native_current():\n            return\n        try:\n            self._capture()\n            controller, library = self.controller, getattr(self.parent, 'library', None)\n            binding, request = controller.silence_binding(), object()\n            self._silence_request = request\n            from .audio_silence import choose_criteria\n            def current():\n                return (self._silence_owner(controller, library, request)\n                        and self._silence_native_current()\n                        and controller.silence_binding() == binding)\n            criteria = choose_criteria(self.dialog, current=current, wx=self.wx)\n            if criteria is None or not current():\n                return\n            self._capture()\n            if not current():\n                return\n            self._silence_review = None\n            self._silence_job(criteria, binding, controller, library, request)\n        except Exception as exc:\n            if self._silence_native_current():\n                self._error(exc)\n\n    def save_silence_report(self, event=None):\n        if self.busy or not self._silence_native_current():\n            return\n        try:\n            self._capture()\n            saved = self._silence_review\n            if saved is None:\n                raise ValueError('Inspect the current completed audio before saving a silence report.')\n            controller, library, binding, criteria, report = saved\n            request = object()\n            self._silence_request = request\n            from .audio_silence import choose_report_path\n            def current():\n                return (self._silence_owner(controller, library, request)\n                        and self._silence_native_current()\n                        and controller.silence_binding() == binding)\n            if not current():\n                raise ValueError('The Studio changed. Inspect its current completed audio again.')\n            path = choose_report_path(self.dialog, current=current, wx=self.wx)\n            if path is None or not current():\n                return\n            self._capture()\n            if not current():\n                return\n            approval = capture_export_destination(path, private_root=controller.private_root)\n            if not approval.require_absent:\n                raise FileExistsError('Choose a new silence-report filename.')\n            self._silence_job(criteria, binding, controller, library, request,\n                output=path, approval=approval, review_sha256=report['review_sha256'])\n        except Exception as exc:\n            if self._silence_native_current():\n                self._error(exc)\n\n    def _show_text(self, title, value):"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_silence.py",
+      "change": "add",
+      "after_git_blob": "c2eafed2af881288008c7491daf2eacbaf5d54b8",
+      "after": {
+        "sha256": "4dee2099a9348572cd80415013be6f51af24ea84577389df7d67f9d50f9647d6",
+        "bytes": 4822
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_silence_review.py",
+      "change": "add",
+      "after_git_blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+      "after": {
+        "sha256": "54b43e8b9b03181ff05c9c435a173f2f86981212c7f0f77c061de1d3ecdc8a72",
+        "bytes": 21062
+      }
+    },
+    {
+      "path": "carr-library/tests/ui/test_silence_review.py",
+      "change": "add",
+      "after_git_blob": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61",
+      "after": {
+        "sha256": "c0605b0e88ae1470056ae774fb5c8dafcecb0c7779d6d4d5f938d59c4099515c",
+        "bytes": 18697
+      }
+    },
+    {
+      "path": "carr-library/scripts/windows_studio_silence_smoke.py",
+      "change": "add",
+      "after_git_blob": "59aa5430a1c7f1146efe93ede952ad9488c3f1cd",
+      "after": {
+        "sha256": "f88c919a215ebbca1e8421646f65017dd2ab474efbdfd4dbf57d228ab1ee7657",
+        "bytes": 16304
+      }
+    },
+    {
+      "path": "carr-library/docs/AUDIO_STUDIO_V3.md",
+      "change": "modify",
+      "before_git_blob": "7d9738e75b715d0d2554f1523c7ab267d5522e78",
+      "after_git_blob": "3afd25b2fcfcaf5a1bf4f91c27e5f1c6bb43b7cb",
+      "before": {
+        "sha256": "bb2cc44b991b8b7e6ac48172cd8a0099e6f350b2611f35f28dbf7098bd708173",
+        "bytes": 10643
+      },
+      "after": {
+        "sha256": "e3826042aa941cb45f135a1f42646065fa855e9df41e65c2bc8a1920b724df14",
+        "bytes": 14188
+      },
+      "inverse_readback": "EXACT",
+      "operations": [
+        {
+          "label": "additive current UI/results/limits guide",
+          "before": "",
+          "after": "\n\n## Explicit long-silence review of completed audio\n\nIn **Audio > Audio Studio > Production**, choose **Inspect long silence** after\nthe current plan has a completed render. The native criteria dialog starts with\n**Sample threshold (dBFS, -192 to 0)** at **-50** and **Minimum interval duration\n(seconds; greater than 0, up to one year)** at **2**. The threshold is inclusive:\na frame qualifies only when the absolute PCM16 sample in every channel is at or\nbelow that threshold. A strictly negative threshold excludes the full-scale\nnegative sample; exactly 0 dBFS includes the entire representable sample range.\nThis is a sample measurement, not a perceptual or speech-activity classifier.\n\nThe minimum duration is rounded upward to whole frames using the submitted\nnumber's shortest decimal representation. Findings have exact half-open frame\nranges, alongside start, end and duration in seconds. The readable result also\nshows the sample rate, total frames, original WAV hash, PCM hash and completed\nproduction identity. At most 4,096 intervals are retained in the report. The\ntotal count and omitted count remain explicit; a full list never implies that\nthere were no further matches.\n\nAn overlap with an explicit structured-script pause is shown as timing context.\nIt does not classify the pause as correct, excuse a finding or prove an\nunplanned defect. Music or clips can overlap a scripted pause, and natural or\ndeliberate quiet may occur elsewhere. Use listening and the original source to\nreview the findings. No automatic failure, trimming, signal rewriting, ASR or\nquality PASS follows from this inspection. A result with no matching interval\nmeans only that no interval met the selected criteria.\n\nInspection uses the current Studio worker and shared local resource policy.\n**Cancel studio operation** cancels the review. The completed render, original\nscript, cache, journal and existing measurement values are retained unchanged.\nA project/library change or a destroyed window revokes the current request;\nan obsolete completion does not replace the new owner's result or error text.\nOpening the dialog or inspecting audio never starts playback or synthesis.\n\nAfter inspection, **Save silence review report** lets you choose a new JSON\nfile outside the private library and source audio project. Saving rechecks the\nsame completed artifact graph, current source, selected criteria and displayed\nreview identity, then uses the existing create-only export writer. An existing\nfile is not overwritten. The report retains exact source/plan/receipt and WAV\nidentities without creating another project-state or backup namespace. A saved\nreport describes the measured source at that time; it does not change later\naudio or become an independent source authority. Cancellation before publication\nleaves no completed report. If publication committed and later cleanup reports\na problem, retain the saved file and its receipt instead of repeating the export.\n\nThe focused portable suites are tests/audio/test_silence_review.py and\ntests/ui/test_silence_review.py. The native scripts/windows_studio_silence_smoke.py\nexercises the actual Studio controls and worker over a real completed synthetic\nPCM artifact, including exact frames, resource cancellation, direct native\ndestruction and the same report writer. The destination answer is controlled\nfor that automated probe. These additions are source-reviewed until their own\nexact-head execution is recorded; manual NVDA, physical playback and listening\nquality remain separate acceptance.\n",
+          "position": "EOF"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/README.md",
+      "change": "modify",
+      "before_git_blob": "81be8ea85232057e63fd4e03cbbd828e739dba12",
+      "after_git_blob": "fe3568168097edd34ae879db79cd662bd713db8f",
+      "before": {
+        "sha256": "934ba06cfe2321d9fdda60182d73bbc02b04d57f511ca813f3ae294629df6a5c",
+        "bytes": 8518
+      },
+      "after": {
+        "sha256": "3806e9fafc52b1ab678fa730812f5220cd8cb93f21e5897e2a8eb6c3222bbc5f",
+        "bytes": 9004
+      },
+      "inverse_readback": "EXACT",
+      "operations": [
+        {
+          "label": "candidate capability link",
+          "before": "## Implemented workflows\n",
+          "after": "Completed Studio audio also has an explicit **Inspect long silence** action on\nthe Production page. Its bounded frame findings, scripted-pause context and\ncreate-only JSON report reuse the existing verified audio and publication\nowners; they do not rewrite the render or declare listening quality. See\n[the Studio review workflow and limits](docs/AUDIO_STUDIO_V3.md#explicit-long-silence-review-of-completed-audio).\nThe new portable/native checks require their own exact-head results.\n\n## Implemented workflows\n"
+        }
+      ]
+    }
+  ],
+  "native_reviewed_successors": [
+    {
+      "before_git_blob": "35d8e22a61914ad4e1bf4fdc8d0d3243f35a0c21",
+      "after_git_blob": "4a42b5950600f5c4fdcd2d339b94c3aad81ec6a5",
+      "scope": "Unique emitted labels only; four actual criteria visits and all predicates/deadlines unchanged.",
+      "hunks": [
+        {
+          "old_start": 3860,
+          "old_end": 3892,
+          "new_start": 3860,
+          "new_end": 3902,
+          "before": "    def criteria(cancel=False):\n",
+          "after": "    def criteria(visit, *, cancel=False):\n"
+        },
+        {
+          "old_start": 4196,
+          "old_end": 4291,
+          "new_start": 4206,
+          "new_end": 4311,
+          "before": "                check('native criteria expose two named bounded text fields', len(fields) == 2\n",
+          "after": "                check(visit + ': native criteria expose two named bounded text fields', len(fields) == 2\n"
+        },
+        {
+          "old_start": 4582,
+          "old_end": 4660,
+          "new_start": 4602,
+          "new_end": 4690,
+          "before": "                check('actual native criteria retain selected sample values',\n",
+          "after": "                check(visit + ': actual native criteria retain selected sample values',\n"
+        },
+        {
+          "old_start": 8296,
+          "old_end": 8326,
+          "new_start": 8326,
+          "new_end": 8375,
+          "before": "        criteria(cancel=True)\n",
+          "after": "        criteria('criteria-cancel', cancel=True)\n"
+        },
+        {
+          "old_start": 8471,
+          "old_end": 8490,
+          "new_start": 8520,
+          "new_end": 8557,
+          "before": "        criteria()\n",
+          "after": "        criteria('completed-review')\n"
+        },
+        {
+          "old_start": 11226,
+          "old_end": 11249,
+          "new_start": 11293,
+          "new_end": 11333,
+          "before": "            criteria()\n",
+          "after": "            criteria('resource-cancel')\n"
+        },
+        {
+          "old_start": 12657,
+          "old_end": 12680,
+          "new_start": 12741,
+          "new_end": 12780,
+          "before": "            criteria()\n",
+          "after": "            criteria('native-destroy')\n"
+        }
+      ],
+      "inverse": "EXACT"
+    },
+    {
+      "before_git_blob": "4a42b5950600f5c4fdcd2d339b94c3aad81ec6a5",
+      "after_git_blob": "59aa5430a1c7f1146efe93ede952ad9488c3f1cd",
+      "scope": "The same existing activate_bundled_runtime call used by the current native effects probe, before importing wx; independent local handle retained through main.",
+      "hunks": [
+        {
+          "old_start": 1453,
+          "old_end": 1453,
+          "new_start": 1453,
+          "new_end": 1569,
+          "before": "",
+          "after": "    from carr_library.native_runtime import activate_bundled_runtime\n    native_handle = activate_bundled_runtime()\n"
+        }
+      ],
+      "inverse": "EXACT"
+    }
+  ]
+}

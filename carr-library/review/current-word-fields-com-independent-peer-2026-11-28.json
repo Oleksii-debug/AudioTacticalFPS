@@ -1,0 +1,94 @@
+{
+  "schema": "carr-independent-source-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "voice_reading",
+  "tree": "e5bd129e0e9a41d7577264af921f1839701c6a1d",
+  "verdict": "CLEAR_IN_ASSIGNED_FIELDS_MODEL_COM_AND_NATIVE_SCOPE",
+  "rows": [
+    {
+      "path": "carr-library/src/carr_library/citations/word_fields.py",
+      "git_blob": "c7bef13cd77e6b5135c8af9b4c8fc103c543de10",
+      "sha256": "b33397965580532ca8a7caa439d925c969e4e96d602724dcc13da6aedaa29b3a",
+      "bytes": 30851
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_com.py",
+      "git_blob": "576642b2557bc18113c0c44fda370c9cef22121b",
+      "sha256": "bf1c5e6f5a5d42b4beb5d226208450e802900fd9c6fee4cb34e64b4de4f26bc4",
+      "bytes": 40920
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_fields.py",
+      "git_blob": "240c1cb61654d52cfec999d4b71466b07a44254a",
+      "sha256": "2776c8516d693a2be7c33c44caed05af821322c5dbd92f2898290811c39ba6dd",
+      "bytes": 14595
+    },
+    {
+      "path": "carr-library/tests/citations/test_word_com.py",
+      "git_blob": "1db7f82e2c660956668a9b48d2f709ac25affbfd",
+      "sha256": "7c09328502137e6bb8d167b7b3ff8267ea7d1bd69c0c0bc20e655e108001016f",
+      "bytes": 26239
+    },
+    {
+      "path": "carr-library/tests/fixtures/word_model.py",
+      "git_blob": "3c5632ddf10f20f876649e31b6ffa2229da84a7f",
+      "sha256": "823f18fafcb720aca9db1f5fa68850d2cc31af3cb72bff58667df4bfcab90ada",
+      "bytes": 13541
+    },
+    {
+      "path": "carr-library/scripts/windows_word_citations_smoke.py",
+      "git_blob": "0faff2d23907deda458378fdecdeb45af31f0eec",
+      "sha256": "e7c4d9afaf752646df59dc6d91ab24408f7441beef35e740f9b025e6de8cf69a",
+      "bytes": 30718
+    }
+  ],
+  "source_findings": [
+    "The field service uses the current canonical CSL and AcademicController/library export; explicit source/locator approval and immutable library snapshots remain required.",
+    "Native text exclusions use Word Range.SetRange/Text rather than Python character offsets. Owned fields are bounded and exactly revalidated; foreign add-in data is not evaluated.",
+    "Bookmarks, comments, nested controls, source scope, external working-file identity and owned-field preimages are protected before writes. Failed view restoration remains owned until a successful same-worker close.",
+    "A successful final observed field receipt is retained after the final acknowledged write; partial failures do not replay, Save, Open, Quit, Undo or mutate the immutable library source."
+  ],
+  "resolved_blocker": {
+    "name": "comtypes first-import STA imbalance",
+    "preimage": "2ccab24240d440a0c98f962acbd1fe9e3641055a",
+    "successor": "576642b2557bc18113c0c44fda370c9cef22121b",
+    "correction": "Explicit main-thread prepare_runtime imports and caches only binding functions/modules. Worker initialization refuses unprepared use without importing comtypes and owns exactly one successful CoInitializeEx(2), balanced by same-worker close.",
+    "primary_sources": [
+      {
+        "url": "https://github.com/enthought/comtypes/blob/7732dc3de25797e658d26f375e78310bd7febbda/comtypes/__init__.py",
+        "sha256": "2259b33ae42b3d9c84565afb820d00164d963f9b682800360d8cdb994496e278",
+        "bytes": 9361
+      },
+      {
+        "url": "https://github.com/enthought/comtypes/blob/7732dc3de25797e658d26f375e78310bd7febbda/comtypes/_post_coinit/unknwn.py",
+        "sha256": "13837b58383e409c5f656aaf8224c74d7f7b77133cac3c9de804462babd65516",
+        "bytes": 17018
+      }
+    ],
+    "boundary": "Upstream initializes its first importer, registers process atexit uninitialization, and releases Python-held COM references on their final-reference thread. Root independently reviews UI traceback sanitization and exact executor settlement."
+  },
+  "fixture_review": {
+    "actual_services": "Current SQLite library, retained DOCX/source assets, real canonical CSL processor and current backup APIs",
+    "modeled_boundary": "Office object-model calls are explicitly modeled in portable tests.",
+    "old_com_assertion_and_raises_lines_preserved_in_order": 100,
+    "main_thread_preparation_controls": "First/reused preparation, wrong-thread refusal, unprepared worker no optional import, failed attachment with balanced close."
+  },
+  "native": {
+    "path": "carr-library/scripts/windows_word_citations_smoke.py",
+    "schema": "carr-word-native-probe/1",
+    "modeled_checks": 36,
+    "unique_checks": 36,
+    "origins": 8,
+    "scenario_deadline_seconds": 180,
+    "diagnostic_watchdog_seconds": 90,
+    "watchdog_terminates_native_write": false,
+    "real_binding_only": "Actual optional binding prepare plus same worker STA initialize/close; no GetActiveObject or Office document read in this check.",
+    "modeled_ui": "Actual wx controls, existing DesktopFrame worker, canonical CSL, explicit named model, exact stable IDs/source quote/queued Destroy assertions.",
+    "office_mode": "Separate explicit allow-word-write plus exact external DOCX and fixture token; attaches only to already running Word, never creates or saves the document."
+  },
+  "excluded_scope": [
+    "Root owns final UI traceback sanitization, executor lifetime and DesktopFrame menu integration review.",
+    "No execution in this source review.",
+    "No real Office, human NVDA, native picker or manual keyboard qualification transferred from modeled evidence."
+  ]
+}

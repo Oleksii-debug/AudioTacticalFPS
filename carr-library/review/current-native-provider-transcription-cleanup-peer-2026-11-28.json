@@ -1,0 +1,97 @@
+{
+  "schema": "carr-native-provider-transcription-cleanup-peer/1",
+  "reviewer": "audio_render",
+  "status": "SOURCE_REVIEW_CLEAR_EXECUTION_NOT_RUN",
+  "candidate_tree": "90b2fb9fa027bfcbd32cfc7a0ab6c48083672bbe",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "path": "carr-library/scripts/windows_provider_transcription_smoke.py",
+  "before": {
+    "git_blob": "8dc18d2bc72ba9b14449825f8db9947acbb97329",
+    "utf8_bytes": 21968,
+    "sha256": "df495a1e819900846453e428d2f1965b3c3a3fbac4b9cb037f38151723a96e56"
+  },
+  "after": {
+    "git_blob": "eb23fba1af5319b44508905f778912c9c32adc62",
+    "utf8_bytes": 21995,
+    "sha256": "b37a89567641f78be6ac3bc349b70e543298a8c57b43d35f635454e7f0079849"
+  },
+  "observed_failure": {
+    "head": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+    "full_raw_git_blob": "72e45a28ef4f8a26e2211e218a0369a8f9046625",
+    "full_raw_utf8_bytes": 1087673,
+    "full_raw_sha256": "6e9ec4915d5621dbbead01c52677a4b6186bb11b1a5d4a7177bbb0849509ee95",
+    "bounded_trace": {
+      "git_blob": "dd5c6b531b3b2d4c07844bd1b30f094d1810ffff",
+      "utf8_bytes": 6101,
+      "sha256": "4b2682c9e8b30a232e028153c0b7b5168aefc14c0507f77f5a9e88a2e5ceb950",
+      "independently_read": true
+    },
+    "actual_scope": "The bounded terminal trace has29 PASS check lines followed by both WinError32 cleanup tracebacks for api-operations.sqlite and process exit1. It is a failed native execution: final success JSON was not emitted. No overall PASS or successor runtime verdict is inferred."
+  },
+  "source_localization": [
+    "Both probe-only mode=ro connections use the sqlite3 connection transaction context without explicit close. The second local db remains referenced in main through temporary.cleanup.",
+    "Each query calls fetchall inside its own same-thread context. Both results are ordinary row lists used after the context; no cursor or lazy iteration is exported.",
+    "Production BudgetLedger._db in e85b80cdf4f50c96bb9e1245762f433419f93e0b already closes its connection in a finally block. This repair changes only the native probe."
+  ],
+  "repair": [
+    "Import contextlib.closing and wrap each of the two existing read-only connections.",
+    "Close each reader immediately after fetchall or on its exception path, before later worker/host shutdown and the unchanged strict temporary cleanup.",
+    "All SELECT strings, row assertions, worker/broker/ledger operations, source/output checks, native29 contract,180-second watchdog and final report predicates remain byte-identical."
+  ],
+  "primary_references": [
+    {
+      "url": "https://docs.python.org/3.11/library/sqlite3.html#how-to-use-the-connection-context-manager",
+      "finding": "The connection context controls commit/rollback and does not close the connection; the documentation directs callers needing closure to contextlib.closing."
+    },
+    {
+      "url": "https://docs.python.org/3.11/library/contextlib.html#contextlib.closing",
+      "finding": "closing calls the object's close method when its block exits, including an exception path."
+    }
+  ],
+  "mechanical": {
+    "hunks": [
+      {
+        "oldLine": 8,
+        "newLine": 8,
+        "old": "from contextlib import contextmanager",
+        "new": "from contextlib import closing, contextmanager",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 146,
+        "newLine": 146,
+        "old": "            with sqlite3.connect((library.root / 'api-operations.sqlite').as_uri() + '?mode=ro', uri=True) as db:",
+        "new": "            with closing(sqlite3.connect((library.root / 'api-operations.sqlite').as_uri() + '?mode=ro', uri=True)) as db:",
+        "oldCount": 1,
+        "newCount": 1
+      },
+      {
+        "oldLine": 305,
+        "newLine": 305,
+        "old": "        with sqlite3.connect((library.root / 'api-operations.sqlite').as_uri() + '?mode=ro', uri=True) as db:",
+        "new": "        with closing(sqlite3.connect((library.root / 'api-operations.sqlite').as_uri() + '?mode=ro', uri=True)) as db:",
+        "oldCount": 1,
+        "newCount": 1
+      }
+    ],
+    "inverse_exact": true,
+    "old_predicates_queries_ownership_deadline_cleanup_exact": true,
+    "selected_preserved_lines": 49,
+    "closing_calls": 2,
+    "read_only_calls": 2
+  },
+  "preserved": {
+    "product_source_unchanged": true,
+    "actual_queries_unchanged": true,
+    "check_count": 29,
+    "origin_count": 9,
+    "watchdog_seconds": 180,
+    "strict_cleanup_unchanged": true,
+    "no_gc_sleep_retry_or_ignore_errors_added": true,
+    "cli_and_source_installed_modes_unchanged": true
+  },
+  "execution": "NOT_RUN",
+  "limits": "This peer establishes source/API correctness of the three-line lifetime correction; the same native probe must complete cleanup and emit its exact final receipt on the next tested head.",
+  "refs_changed": false
+}

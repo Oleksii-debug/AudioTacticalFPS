@@ -7,6 +7,9 @@ from __future__ import annotations
 
 from array import array
 from dataclasses import dataclass
+from decimal import Decimal, localcontext, ROUND_FLOOR
+from fractions import Fraction
+from hashlib import sha256
 import json
 import math
 import os
@@ -20,7 +23,8 @@ import time
 
 from .jobs import (checked_directory, check_cancelled, file_identity, publish_noreplace,
                    regular_file, sha256_file, verified_reader)
-from .models import Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, number
+from .models import (Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, GRAPHIC_EQ_BANDS,
+                     number, validate_graphic_equalizer_rate)
 from .paths import filename_component
 from .capture_process import native_audio_environment, start_owned_process, stop_owned_process
 
@@ -50,70 +54,82 @@ def wav_info(path):
     which must never disagree with the duration accepted during preflight.
     """
     with verified_reader(path) as stream:
-        total = os.fstat(stream.fileno()).st_size
-        head = stream.read(12)
-        if len(head) != 12 or head[:4] not in (b'RIFF', b'RF64') or head[8:] != b'WAVE':
-            raise ValueError('Audio must be a PCM WAV file.')
-        rf64 = head[:4] == b'RF64'
-        declared = struct.unpack('<I', head[4:8])[0]
-        if (rf64 and declared != 0xffffffff) or (not rf64 and declared + 8 != total):
-            raise ValueError('WAV size declaration does not match the file.')
-        data64, frames64, format_info, result = None, None, None, None
-        # An attacker cannot make us traverse millions of tiny metadata chunks.
-        for _ in range(1024):
-            if stream.tell() == total:
-                break
-            header = stream.read(8)
-            if len(header) != 8:
-                raise ValueError('Truncated WAV chunk header.')
-            name, size = struct.unpack('<4sI', header)
-            declared_chunk_size = size
-            at = stream.tell()
-            if size == 0xffffffff:
-                if name != b'data' or not rf64 or data64 is None:
-                    raise ValueError('Invalid RF64 size reference.')
-                size = data64
-            if at + size + (size & 1) > total:
-                raise ValueError('Truncated WAV chunk.')
-            if name == b'ds64':
-                if not rf64 or data64 is not None or not 28 <= size <= 65536:
-                    raise ValueError('Invalid RF64 size table.')
-                riff_size, data64, frames64, table = struct.unpack('<QQQI', stream.read(28))
-                if not table and riff_size + 8 > total:
-                    raise ValueError('RF64 audio is truncated.')
-                if table or riff_size + 8 != total:
-                    raise ValueError('Unsupported or inconsistent RF64 size table.')
-            elif name == b'fmt ':
-                if format_info is not None or not 16 <= size <= 65536:
-                    raise ValueError('Duplicate or invalid WAV format.')
-                encoding, channels, rate, byte_rate, align, bits = struct.unpack('<HHIIHH', stream.read(16))
-                if encoding == 65534 and size >= 40:
-                    extended = stream.read(24)
-                    extension_size, valid_bits = struct.unpack('<HH', extended[:4])
-                    if extension_size < 22 or valid_bits not in (0, 16) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):
-                        raise ValueError('Expected uncompressed integer PCM.')
-                    encoding = 1
-                if encoding != 1 or channels not in (1, 2) or bits != 16 or not 8000 <= rate <= 192000 or align != channels * 2 or byte_rate != rate * align:
-                    raise ValueError('Expected mono or stereo PCM16 WAV.')
-                format_info = (rate, channels, align)
-            elif name == b'data':
-                if rf64 and declared_chunk_size != 0xffffffff:
-                    raise ValueError('RF64 data requires its 64-bit size sentinel.')
-                if result is not None or format_info is None or size <= 0 or (rf64 and data64 is None):
-                    raise ValueError('Duplicate, empty or invalid WAV audio data.')
-                rate, channels, align = format_info
-                if size % align:
-                    raise ValueError('Incomplete audio frame.')
-                if frames64 not in (None, 0, size // align):
-                    raise ValueError('RF64 frame count does not match its PCM data.')
-                if rf64 and size != data64:
-                    raise ValueError('RF64 data size does not match its size table.')
-                result = WaveInfo(rate, channels, size // align, at, size)
-            stream.seek(at + size + (size & 1))
-        if stream.tell() != total:
-            raise ValueError('Too many WAV metadata chunks.')
-        if result is not None:
-            return result
+        return _wav_info_reader(stream, os.fstat(stream.fileno()).st_size)
+
+
+def wav_info_bytes(raw):
+    """Apply the same bounded PCM16 parser to an immutable approved payload."""
+    from io import BytesIO
+    if type(raw) is not bytes:
+        raise ValueError('Audio payload must be immutable bytes.')
+    with BytesIO(raw) as stream:
+        return _wav_info_reader(stream, len(raw))
+
+
+def _wav_info_reader(stream, total):
+    head = stream.read(12)
+    if len(head) != 12 or head[:4] not in (b'RIFF', b'RF64') or head[8:] != b'WAVE':
+        raise ValueError('Audio must be a PCM WAV file.')
+    rf64 = head[:4] == b'RF64'
+    declared = struct.unpack('<I', head[4:8])[0]
+    if (rf64 and declared != 0xffffffff) or (not rf64 and declared + 8 != total):
+        raise ValueError('WAV size declaration does not match the file.')
+    data64, frames64, format_info, result = None, None, None, None
+    # An attacker cannot make us traverse millions of tiny metadata chunks.
+    for _ in range(1024):
+        if stream.tell() == total:
+            break
+        header = stream.read(8)
+        if len(header) != 8:
+            raise ValueError('Truncated WAV chunk header.')
+        name, size = struct.unpack('<4sI', header)
+        declared_chunk_size = size
+        at = stream.tell()
+        if size == 0xffffffff:
+            if name != b'data' or not rf64 or data64 is None:
+                raise ValueError('Invalid RF64 size reference.')
+            size = data64
+        if at + size + (size & 1) > total:
+            raise ValueError('Truncated WAV chunk.')
+        if name == b'ds64':
+            if not rf64 or data64 is not None or not 28 <= size <= 65536:
+                raise ValueError('Invalid RF64 size table.')
+            riff_size, data64, frames64, table = struct.unpack('<QQQI', stream.read(28))
+            if not table and riff_size + 8 > total:
+                raise ValueError('RF64 audio is truncated.')
+            if table or riff_size + 8 != total:
+                raise ValueError('Unsupported or inconsistent RF64 size table.')
+        elif name == b'fmt ':
+            if format_info is not None or not 16 <= size <= 65536:
+                raise ValueError('Duplicate or invalid WAV format.')
+            encoding, channels, rate, byte_rate, align, bits = struct.unpack('<HHIIHH', stream.read(16))
+            if encoding == 65534 and size >= 40:
+                extended = stream.read(24)
+                extension_size, valid_bits = struct.unpack('<HH', extended[:4])
+                if extension_size < 22 or valid_bits not in (0, 16) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):
+                    raise ValueError('Expected uncompressed integer PCM.')
+                encoding = 1
+            if encoding != 1 or channels not in (1, 2) or bits != 16 or not 8000 <= rate <= 192000 or align != channels * 2 or byte_rate != rate * align:
+                raise ValueError('Expected mono or stereo PCM16 WAV.')
+            format_info = (rate, channels, align)
+        elif name == b'data':
+            if rf64 and declared_chunk_size != 0xffffffff:
+                raise ValueError('RF64 data requires its 64-bit size sentinel.')
+            if result is not None or format_info is None or size <= 0 or (rf64 and data64 is None):
+                raise ValueError('Duplicate, empty or invalid WAV audio data.')
+            rate, channels, align = format_info
+            if size % align:
+                raise ValueError('Incomplete audio frame.')
+            if frames64 not in (None, 0, size // align):
+                raise ValueError('RF64 frame count does not match its PCM data.')
+            if rf64 and size != data64:
+                raise ValueError('RF64 data size does not match its size table.')
+            result = WaveInfo(rate, channels, size // align, at, size)
+        stream.seek(at + size + (size & 1))
+    if stream.tell() != total:
+        raise ValueError('Too many WAV metadata chunks.')
+    if result is not None:
+        return result
     raise ValueError('No valid PCM audio data found.')
 
 
@@ -212,6 +228,11 @@ def _extended_effect(effect, sample_rate):
     values = {name: p.get(name, spec[0])
               for name, spec in EFFECT_CONTROLS[effect.kind].items()}
     kind, v = effect.kind, values
+    if kind == 'graphic_equalizer':
+        # One octave at each fixed centre, using the same equalizer primitive
+        # as the existing parametric control. Zero bands are exact no-ops.
+        return [f'equalizer=f={frequency:.8f}:t=q:w={math.sqrt(2):.8f}:g={v[name]:.8f}'
+                for name, frequency in GRAPHIC_EQ_BANDS if v[name] != 0]
     if kind == 'gain':
         return [f'volume={v["gain_db"]:.8f}dB']
     if kind in ('lowshelf', 'highshelf', 'notch'):
@@ -261,6 +282,9 @@ def effect_filters(effects, *, sample_rate=48000):
     for effect in effects:
         if not isinstance(effect, Effect):
             raise ValueError('Expected a typed audio effect.')
+        # Retained bypassed graphic bands share the plan's early validation.
+        # Inactive upper bands stay serializable without resampling.
+        validate_graphic_equalizer_rate(effect, sample_rate)
         if not effect.enabled:
             continue
         p = dict(effect.parameters)
@@ -351,6 +375,43 @@ def process_voice(source, output, *, ffmpeg, sample_rate=48000, pan=0.0, gain=1.
             raise RuntimeError('The voice processor returned an invalid waveform.')
         if file_identity(regular_file(source)) != identity:
             raise RuntimeError('An audio input changed during processing. Restart the production.')
+        check_cancelled(cancelled)
+        publish_noreplace(target, output, cancelled=cancelled)
+    return output
+
+
+
+def route_channels(source, output, *, ffmpeg, route, cancelled=lambda: False):
+    """Route the averaged stereo programme to an isolated channel or mono stem.
+
+    This is an explicit bounded matrix after role effects, independent of pan.
+    Averaging never amplifies the input peak; no hidden limiter or resampling is
+    added. The unselected output channel is digital zero, including effect tails.
+    """
+    if route not in ('left', 'right', 'mono', 'mono-left', 'mono-right'):
+        raise ValueError('Choose left-only, right-only or mono channel routing.')
+    source, output = Path(source).absolute(), _destination(output)
+    identity = file_identity(regular_file(source))
+    channels = 1 if route.startswith('mono') else 2
+    matrix = {'left': 'pan=stereo|c0=0.5*c0+0.5*c1|c1=0*c0',
+              'right': 'pan=stereo|c0=0*c0|c1=0.5*c0+0.5*c1',
+              'mono': 'pan=mono|c0=0.5*c0+0.5*c1',
+              'mono-left': 'pan=mono|c0=c0', 'mono-right': 'pan=mono|c0=c1'}[route]
+    with tempfile.TemporaryDirectory(prefix='.route-', dir=output.parent) as folder:
+        target = Path(folder) / 'routed.wav'
+        with verified_reader(source, expected_identity=identity):
+            info = wav_info(source)
+            if info.channels != 2 or info.frames < 1 or info.rate not in SAMPLE_RATES:
+                raise ValueError('Channel routing needs a nonempty supported stereo PCM programme.')
+            run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
+                '-vn', '-af', matrix, '-ar', str(info.rate), '-ac', str(channels),
+                '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(target)],
+                cancelled=cancelled)
+            result = wav_info(target)
+            if (result.frames, result.rate, result.channels) != (info.frames, info.rate, channels):
+                raise RuntimeError('Channel routing changed the exact programme frame geometry.')
+            if file_identity(regular_file(source)) != identity:
+                raise RuntimeError('The routing source changed during processing.')
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output
@@ -475,10 +536,106 @@ def mix_scene(voices, music, output, *, ffmpeg, music_gain=0.15, cancelled=lambd
     return output
 
 
-def measure_peak(path, *, cancelled=lambda: False):
-    """Integer peak measurement in 1 MiB blocks, independent of project length."""
+
+MAX_SILENCE_INTERVALS = 4096
+
+
+@dataclass(frozen=True)
+class SilenceCriteria:
+    """An explicit PCM sample threshold, not a speech or quality classifier."""
+    threshold_dbfs: float = -50.0
+    minimum_seconds: float = 2.0
+
+    def __post_init__(self):
+        for name, lower, upper, inclusive in (
+                ('threshold_dbfs', -192.0, 0.0, True),
+                ('minimum_seconds', 0.0, 365.0 * 86400, False)):
+            value = getattr(self, name)
+            if (type(value) not in (int, float) or value > upper
+                    or (value < lower if inclusive else value <= lower) or not math.isfinite(value)):
+                raise ValueError('Silence review requires a finite threshold from -192 to 0 dBFS '
+                                 'and a duration greater than zero and no longer than one year.')
+            object.__setattr__(self, name, float(value))
+
+    def minimum_frames(self, sample_rate):
+        if type(sample_rate) is not int or not 1 <= sample_rate <= 192000:
+            raise ValueError('Silence review requires a valid integer sample rate.')
+        # The submitted float's shortest decimal representation is the contract.
+        exact = Fraction(str(self.minimum_seconds)) * sample_rate
+        return (exact.numerator + exact.denominator - 1) // exact.denominator
+
+    def amplitude_limit(self):
+        with localcontext() as context:
+            context.prec = 64
+            value = Decimal(32768) * (Decimal(10) ** (Decimal(str(self.threshold_dbfs)) / 20))
+            limit = int(value.to_integral_value(rounding=ROUND_FLOOR))
+            # Decimal precision must not round a strictly negative near-zero
+            # threshold into permission for the -32768 full-scale sample.
+            return min(limit, 32767 if self.threshold_dbfs < 0 else 32768)
+
+    def to_dict(self, sample_rate):
+        return {'threshold_dbfs': self.threshold_dbfs, 'minimum_seconds': self.minimum_seconds,
+                'minimum_frames': self.minimum_frames(sample_rate),
+                'amplitude_limit_s16': self.amplitude_limit(),
+                'comparison': 'absolute-sample-at-or-below', 'channel_policy': 'every-channel',
+                'interval_convention': 'half-open-frames'}
+
+
+class _SilenceScan:
+    """A fixed-size finding list carried across the existing bounded PCM reads."""
+    def __init__(self, criteria, info):
+        self.criteria, self.info = criteria, info
+        self.limit = criteria.amplitude_limit()
+        self.minimum = criteria.minimum_frames(info.rate)
+        self.frames, self.start, self.total = 0, None, 0
+        self.intervals, self.pcm = [], sha256()
+
+    def _end(self, end):
+        if self.start is not None and end - self.start >= self.minimum:
+            self.total += 1
+            if len(self.intervals) < MAX_SILENCE_INTERVALS:
+                self.intervals.append({'start_frame': self.start, 'end_frame': end,
+                    'start_seconds': self.start / self.info.rate,
+                    'end_seconds': end / self.info.rate,
+                    'duration_seconds': (end - self.start) / self.info.rate})
+        self.start = None
+
+    def add(self, block, values, cancelled):
+        channels = self.info.channels
+        if len(block) % (2 * channels):
+            raise ValueError('Unaligned PCM while reviewing silence.')
+        self.pcm.update(block)
+        for index in range(0, len(values), channels):
+            if index % (4096 * channels) == 0:
+                check_cancelled(cancelled)
+            quiet = all(abs(values[index + channel]) <= self.limit for channel in range(channels))
+            if quiet:
+                if self.start is None:
+                    self.start = self.frames
+            elif self.start is not None:
+                self._end(self.frames)
+            self.frames += 1
+
+    def finish(self, cancelled):
+        check_cancelled(cancelled)
+        if self.frames != self.info.frames:
+            raise ValueError('Silence review did not cover the exact measured frame count.')
+        self._end(self.frames)
+        return {'criteria': self.criteria.to_dict(self.info.rate),
+                'intervals': self.intervals, 'interval_count': self.total,
+                'retained_count': len(self.intervals),
+                'omitted_count': self.total - len(self.intervals),
+                'maximum_retained_intervals': MAX_SILENCE_INTERVALS,
+                'pcm_sha256': self.pcm.hexdigest()}
+
+
+def measure_peak(path, *, cancelled=lambda: False, silence=None):
+    """Integer peak measurement, optionally with explicit bounded silence findings."""
+    if silence is not None and not isinstance(silence, SilenceCriteria):
+        raise ValueError('Silence review requires typed explicit criteria.')
     identity = file_identity(regular_file(path))
     info, peak = wav_info(path), 0
+    scan = None if silence is None else _SilenceScan(silence, info)
     with verified_reader(path, expected_identity=identity) as source:
         source.seek(info.data_offset)
         remaining = info.data_size
@@ -492,10 +649,16 @@ def measure_peak(path, *, cancelled=lambda: False):
             if sys.byteorder != 'little':
                 values.byteswap()
             peak = max(peak, abs(min(values)), abs(max(values)))
+            if scan is not None:
+                scan.add(block, values, cancelled)
             remaining -= len(block)
-    return {'peak': peak / 32768, 'clipped': peak >= 32767,
-            'frames': info.frames, 'sample_rate': info.rate, 'channels': info.channels,
-            'duration_seconds': info.seconds}
+        findings = None if scan is None else scan.finish(cancelled)
+    measured = {'peak': peak / 32768, 'clipped': peak >= 32767,
+                'frames': info.frames, 'sample_rate': info.rate, 'channels': info.channels,
+                'duration_seconds': info.seconds}
+    if findings is not None:
+        measured['silence_review'] = findings
+    return measured
 
 
 def measure_loudness(path, *, ffmpeg, cancelled=lambda: False):

@@ -121,12 +121,12 @@ def test_app_migrates_exact_old_schema_without_manufacturing_receipts(tmp_path, 
         before = source_rows(old.db)
     app = LibraryApp(path.parent)
     with app.read() as db:
-        assert db.execute('PRAGMA user_version').fetchone()[0] == 5
-        assert _schema_signature(db) == _expected_signature(5)
+        assert db.execute('PRAGMA user_version').fetchone()[0] == revisions.CURRENT_SCHEMA_VERSION
+        assert _schema_signature(db) == _expected_signature(revisions.CURRENT_SCHEMA_VERSION)
         assert source_rows(db) == before
         assert db.execute('SELECT count(*) FROM import_publication').fetchone()[0] == 0
     assert app.evidence('a', 'topic')[0].anchor.identity.revision == 'old'
-    with closing(Storage(path, schema_version=5)) as reopened:
+    with closing(Storage(path, schema_version=revisions.CURRENT_SCHEMA_VERSION)) as reopened:
         reopened.check()
         assert source_rows(reopened.db) == before
 
@@ -216,3 +216,208 @@ def test_native_exit_during_receipt_migration(tmp_path, version, mode, committed
         upgraded.check()
         assert source_rows(upgraded.db) == before
         assert upgraded.db.execute('SELECT count(*) FROM import_publication').fetchone()[0] == 0
+
+
+# V6 adds only a descriptor index; all released table/trigger layouts above
+# remain independently identified and all V5 crash controls remain in place.
+_CANONICAL_PAGE_DESCRIPTOR_INDEX = (
+    'CREATE INDEX page_descriptor_inventory ON '
+    'page(revision,ordinal,physical,printed,verified,digest)')
+
+
+def _descriptor_library(root, version):
+    path = v3_library(root)
+    if version != 3:
+        with closing(Storage(path, schema_version=version)):
+            pass
+    return path
+
+
+def test_v6_schema_adds_only_the_exact_reader_descriptor_index(tmp_path):
+    before = set(_expected_signature(5))
+    expected = ('index', 'page_descriptor_inventory', 'page',
+                _CANONICAL_PAGE_DESCRIPTOR_INDEX)
+    with closing(Storage(tmp_path / 'v6.sqlite', schema_version=6)) as storage:
+        actual = set(_schema_signature(storage.db))
+        assert actual == before | {expected}
+        assert actual == set(_expected_signature(6))
+        assert storage.db.execute('PRAGMA user_version').fetchone()[0] == 6
+        assert [row['name'] for row in storage.db.execute(
+            'PRAGMA index_xinfo(page_descriptor_inventory)') if row['key']] == [
+                'revision', 'ordinal', 'physical', 'printed', 'verified', 'digest']
+        assert schema_fingerprint(storage.db) == expected_schema_fingerprint(6)
+    assert expected_schema_fingerprint(5) == _CANONICAL_V5_FINGERPRINT
+    assert expected_schema_fingerprint(6) != _CANONICAL_V5_FINGERPRINT
+
+
+@pytest.mark.parametrize('version', (3, 4, 5))
+def test_current_writer_adds_descriptor_index_without_retargeting_old_evidence(tmp_path, version):
+    from carr_library.reader.reading_desk import ReadingDesk
+    path = _descriptor_library(tmp_path / 'library', version)
+    with closing(Storage(path, schema_version=version)) as old:
+        before = source_rows(old.db)
+        receipts = (tuple(tuple(row) for row in old.db.execute(
+            'SELECT * FROM import_publication')) if version == 5 else ())
+    originals = {p.name: p.read_bytes() for p in (path.parent / 'originals').iterdir()}
+    app = LibraryApp(path.parent)
+    with app.read() as db:
+        assert db.execute('PRAGMA user_version').fetchone()[0] == 6
+        assert _schema_signature(db) == _expected_signature(6)
+        assert source_rows(db) == before
+        assert tuple(tuple(row) for row in db.execute('SELECT * FROM import_publication')) == receipts
+    evidence, = app.evidence('a', 'topic')
+    assert evidence.anchor.identity.revision == 'old'
+    assert evidence.anchor.quote == _helpers['RAW'][:12]
+    assert evidence.note == 'Separate research note'
+    page = ReadingDesk(app, 'a', 'edition').page(1)
+    assert page.raw_text == _helpers['RAW'] and page.verified
+    assert page.location.revision == 'current'
+    assert {p.name: p.read_bytes() for p in (path.parent / 'originals').iterdir()} == originals
+    with closing(Storage(path, schema_version=6)) as reopened:
+        reopened.check()
+        assert source_rows(reopened.db) == before
+
+
+@pytest.mark.parametrize('version', (5, 6))
+def test_passive_storage_and_snapshot_keep_the_declared_schema_and_bytes(tmp_path, version):
+    path = _descriptor_library(tmp_path / 'library', version)
+    before = path.read_bytes()
+    snapshot = tmp_path / 'snapshot.sqlite'
+    with closing(Storage(path)) as passive:
+        assert passive.schema_version == version
+        passive.check()
+        passive.backup(snapshot)
+    assert path.read_bytes() == before
+    snapshot_before = snapshot.read_bytes()
+    with closing(Storage(snapshot)) as restored:
+        assert restored.schema_version == version
+        assert _schema_signature(restored.db) == _expected_signature(version)
+        restored.check()
+        assert bool(restored.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='page_descriptor_inventory'").fetchone()) == (version == 6)
+    assert snapshot.read_bytes() == snapshot_before
+    assert not any(Path(str(snapshot) + suffix).exists()
+                   for suffix in ('-wal', '-shm', '-journal'))
+
+
+@pytest.mark.parametrize('damage', (
+    'unversioned_correct_index', 'unversioned_wrong_index', 'missing_trigger', 'damaged_text'))
+def test_v6_migration_never_legitimizes_unknown_v5_layout_or_source(tmp_path, damage):
+    path = _descriptor_library(tmp_path / 'library', 5)
+    with closing(sqlite3.connect(path)) as db:
+        if damage == 'unversioned_correct_index':
+            db.execute(_CANONICAL_PAGE_DESCRIPTOR_INDEX)
+        elif damage == 'unversioned_wrong_index':
+            db.execute('CREATE INDEX page_descriptor_inventory ON page(revision,digest)')
+        elif damage == 'missing_trigger':
+            db.execute('DROP TRIGGER revision_bu')
+        else:
+            trigger = db.execute("SELECT sql FROM sqlite_master WHERE name='page_bu'").fetchone()[0]
+            db.execute('DROP TRIGGER page_bu')
+            db.execute("UPDATE page SET raw='Changed bytes without matching hash'")
+            db.execute(trigger)
+        db.commit()
+        signature = _schema_signature(db)
+    before = path.read_bytes()
+    with pytest.raises(ValueError):
+        LibraryApp(path.parent)
+    assert path.read_bytes() == before
+    with closing(sqlite3.connect(path)) as db:
+        assert db.execute('PRAGMA user_version').fetchone()[0] == 5
+        assert _schema_signature(db) == signature
+
+
+@pytest.mark.parametrize('damage', ('missing', 'wrong_definition'))
+def test_v6_index_drift_is_rejected_without_repair_on_passive_or_current_open(tmp_path, damage):
+    path = _descriptor_library(tmp_path / 'library', 6)
+    with closing(sqlite3.connect(path)) as db:
+        db.execute('DROP INDEX page_descriptor_inventory')
+        if damage == 'wrong_definition':
+            db.execute('CREATE INDEX page_descriptor_inventory ON page(revision,ordinal,digest)')
+        db.commit()
+    before = path.read_bytes()
+    with pytest.raises(ValueError, match='schema mismatch'):
+        Storage(path)
+    assert path.read_bytes() == before
+    with pytest.raises(ValueError, match='schema mismatch'):
+        LibraryApp(path.parent)
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize('version', (3, 4, 5))
+@pytest.mark.parametrize('failure', ('ddl', 'final_validation'))
+def test_descriptor_migration_failure_rolls_back_the_whole_existing_chain(
+        tmp_path, monkeypatch, version, failure):
+    path = _descriptor_library(tmp_path / 'library', version)
+    before = path.read_bytes()
+    if failure == 'ddl':
+        monkeypatch.setattr(revisions, 'PAGE_DESCRIPTOR_SCHEMA',
+            revisions.PAGE_DESCRIPTOR_SCHEMA + '\nSELECT absent_descriptor_migration();\n')
+        expected = sqlite3.OperationalError
+    else:
+        check = Storage._check
+        def reject(storage):
+            check(storage)
+            if storage.schema_version == 6:
+                raise ValueError('Final descriptor validation failed.')
+        monkeypatch.setattr(Storage, '_check', reject)
+        expected = ValueError
+    with pytest.raises(expected):
+        Storage(path, schema_version=6)
+    assert path.read_bytes() == before
+    with closing(Storage(path, schema_version=version)) as old:
+        old.check()
+        assert _schema_signature(old.db) == _expected_signature(version)
+        assert old.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='page_descriptor_inventory'").fetchone() is None
+
+
+@pytest.mark.parametrize('mode', ('DELETE', 'WAL'))
+@pytest.mark.parametrize('committed', (False, True))
+def test_real_process_exit_during_v6_index_migration_keeps_old_or_complete_schema(
+        tmp_path, mode, committed):
+    path = _descriptor_library(tmp_path / 'library', 5)
+    with closing(Storage(path, schema_version=5)) as old:
+        assert old.db.execute('PRAGMA journal_mode=' + mode).fetchone()[0] == mode.lower()
+        before = source_rows(old.db)
+    source_root = Path(revisions.__file__).resolve().parents[2]
+    script = '\n'.join([
+        'import os,sqlite3,sys',
+        'from carr_library.storage import revisions',
+        'connect=sqlite3.connect',
+        'class ExitConnection(sqlite3.Connection):',
+        '    def commit(self):',
+        "        if self.in_transaction and self.execute('PRAGMA user_version').fetchone()[0] == 6:",
+        "            row=self.execute(\"SELECT sql FROM sqlite_master WHERE name='page_descriptor_inventory'\").fetchone()",
+        "            assert row and row[0] == " + repr(_CANONICAL_PAGE_DESCRIPTOR_INDEX),
+        "            if sys.argv[2] == '1': super().commit()",
+        '            os._exit(73)',
+        '        return super().commit()',
+        'def guarded_connect(*args, **kwargs):',
+        "    kwargs['factory']=ExitConnection",
+        '    return connect(*args, **kwargs)',
+        'revisions.sqlite3.connect=guarded_connect',
+        'revisions.Storage(sys.argv[1],schema_version=6)',
+    ])
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join((str(source_root), str(source_root.parent))))
+    result = subprocess.run([sys.executable, '-B', '-c', script, str(path), str(int(committed))],
+                            env=env, capture_output=True, text=True, timeout=30)
+    assert result.returncode == 73, (result.returncode, result.stdout, result.stderr)
+    expected = 6 if committed else 5
+    with closing(Storage(path, schema_version=expected)) as recovered:
+        recovered.check()
+        assert _schema_signature(recovered.db) == _expected_signature(expected)
+        assert source_rows(recovered.db) == before
+        assert bool(recovered.db.execute(
+            "SELECT 1 FROM sqlite_master WHERE name='page_descriptor_inventory'").fetchone()) == committed
+    with closing(Storage(path, schema_version=6)) as upgraded:
+        upgraded.check()
+        assert source_rows(upgraded.db) == before
+
+
+@pytest.mark.parametrize('manifest_version', (1, 2))
+def test_real_v5_archive_stays_v5_until_explicit_library_open(tmp_path, manifest_version):
+    # Reuse the real old archive producer/restore assertions already exercised
+    # for V3/V4, now with the last released catalog schema and the same bytes.
+    _helpers['test_previous_backups_restore_unchanged_then_migrate_normally'](
+        tmp_path, manifest_version, 5)

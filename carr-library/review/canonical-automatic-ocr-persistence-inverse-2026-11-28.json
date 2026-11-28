@@ -1,0 +1,537 @@
+{
+  "schema": "carr-exact-source-inverse/1",
+  "base": {
+    "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "tree": "7db1dac1a3a04872faafe6934b195dd46d45f9aa"
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ingest/pipeline.py",
+      "before_blob": "26a89507b7ba4dcb61a986753b17bd07a3a8591e",
+      "after_blob": "8b9d03992dfc66fee010723ae1a55eab012d40c3",
+      "before": {
+        "sha256": "b204fda6728f95360afb433052ff7adb5d40d33a98c7371617b632012b819331",
+        "bytes": 12884
+      },
+      "after": {
+        "sha256": "d75bd47ec198b086dbfedccf3dc363b49fa89c1890f3356bc8e4f12e0ba24507",
+        "bytes": 12871
+      },
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_start": 348,
+          "old_end": 379,
+          "new_start": 348,
+          "new_end": 348,
+          "before": "from dataclasses import asdict\n",
+          "after": ""
+        },
+        {
+          "old_start": 586,
+          "old_end": 649,
+          "new_start": 555,
+          "new_end": 631,
+          "before": "from carr_library.extract.page_ocr import Config, extract_page\n",
+          "after": "from carr_library.extract.page_ocr import Config, config_dict, extract_page\n"
+        },
+        {
+          "old_start": 3699,
+          "old_end": 3795,
+          "new_start": 3681,
+          "new_end": 3782,
+          "before": "            settings = dict(adapter='page_ocr-v1', kind='physical_page', config=asdict(config),\n",
+          "after": "            settings = dict(adapter='page_ocr-v1', kind='physical_page', config=config_dict(config),\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "before_blob": "28936731768f4ee57e6e9568bf4fafc26d4eedaa",
+      "after_blob": "96318bf135f8df81028323c0dbcd4685827c8cef",
+      "before": {
+        "sha256": "f22e915d83b15e403241c1323f2aef626170c5e9292233601d140d3afc9d8a0d",
+        "bytes": 52053
+      },
+      "after": {
+        "sha256": "ed29b04a0c3dd6b21c89426bf8c3bd7bb733f0460c4d0ccc74072fedf7ad3742",
+        "bytes": 52080
+      },
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_start": 311,
+          "old_end": 342,
+          "new_start": 311,
+          "new_end": 311,
+          "before": "from dataclasses import asdict\n",
+          "after": ""
+        },
+        {
+          "old_start": 704,
+          "old_end": 704,
+          "new_start": 673,
+          "new_end": 716,
+          "before": "",
+          "after": "from ..extract.page_ocr import config_dict\n"
+        },
+        {
+          "old_start": 11395,
+          "old_end": 11479,
+          "new_start": 11407,
+          "new_end": 11501,
+          "before": "            or asdict(config) != asdict(validate_configuration(expected['config']))\n",
+          "after": "            or config_dict(config) != config_dict(validate_configuration(expected['config']))\n"
+        },
+        {
+          "old_start": 27456,
+          "old_end": 27533,
+          "new_start": 27478,
+          "new_end": 27560,
+          "before": "                  metadata=metadata, config=asdict(config), state='pending')\n",
+          "after": "                  metadata=metadata, config=config_dict(config), state='pending')\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/batches.py",
+      "before_blob": "eb5b4ed3a916767b04ce4ac77b95bbdc74c65f7c",
+      "after_blob": "592142baf447779efece27016f2e34f42823413d",
+      "before": {
+        "sha256": "a28a081cb92412bf66487f32d540952d19fb18636e607607a11cc6fa935488c8",
+        "bytes": 28931
+      },
+      "after": {
+        "sha256": "532204e5c7953b54f1a5d2d7c3d2a60b5ce779c08ab67b62508588ad89ca5344",
+        "bytes": 28994
+      },
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_start": 427,
+          "old_end": 458,
+          "new_start": 427,
+          "new_end": 427,
+          "before": "from dataclasses import asdict\n",
+          "after": ""
+        },
+        {
+          "old_start": 738,
+          "old_end": 776,
+          "new_start": 707,
+          "new_end": 758,
+          "before": "from ..extract.page_ocr import Config\n",
+          "after": "from ..extract.page_ocr import Config, config_dict\n"
+        },
+        {
+          "old_start": 861,
+          "old_end": 861,
+          "new_start": 843,
+          "new_end": 900,
+          "before": "",
+          "after": "from .publication_identity import validate_configuration\n"
+        },
+        {
+          "old_start": 4790,
+          "old_end": 4825,
+          "new_start": 4829,
+          "new_end": 4878,
+          "before": "        Config(**record['config'])\n",
+          "after": "        validate_configuration(record['config'])\n"
+        },
+        {
+          "old_start": 10707,
+          "old_end": 10741,
+          "new_start": 10760,
+          "new_end": 10799,
+          "before": "        settings = asdict(config)\n",
+          "after": "        settings = config_dict(config)\n"
+        },
+        {
+          "old_start": 15204,
+          "old_end": 15250,
+          "new_start": 15262,
+          "new_end": 15313,
+          "before": "        settings = asdict(config or Config())\n",
+          "after": "        settings = config_dict(config or Config())\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+      "before_blob": "0b25cc8ca13f15753a87e13696412b06f27e312b",
+      "after_blob": "cb6d58de5b60d6aff80724c84b3290c81b4fd3f7",
+      "before": {
+        "sha256": "00b6fe0022de60543c35bd45bf4b5469f8ff918c8232249b1edb4121e11fd148",
+        "bytes": 5559
+      },
+      "after": {
+        "sha256": "6e6d3888e19356e09e2c1bab4843445b86863e5189750199e59ee1e24f587e4a",
+        "bytes": 5576
+      },
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_start": 1731,
+          "old_end": 1770,
+          "new_start": 1731,
+          "new_end": 1782,
+          "before": "        from dataclasses import asdict\n",
+          "after": "        from ..extract.page_ocr import config_dict\n"
+        },
+        {
+          "old_start": 1864,
+          "old_end": 1942,
+          "new_start": 1876,
+          "new_end": 1959,
+          "before": "                    config=asdict(config), runtime_identity=runtime_identity,\n",
+          "after": "                    config=config_dict(config), runtime_identity=runtime_identity,\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "before_blob": "69560b5ec1b36e367b24f0f6eb3f5015e391f727",
+      "after_blob": "9bfc30ffcdc22a12346dbf7a997933b51161f749",
+      "before": {
+        "sha256": "c35f695b44ec6585664f508e64703b78a5cdc1c001bc6a98943b89766ef52773",
+        "bytes": 5987
+      },
+      "after": {
+        "sha256": "1e7048955118ae66f689a90f71f879992d276ee7c84a3978808b84375ed003c8",
+        "bytes": 6153
+      },
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_start": 221,
+          "old_end": 263,
+          "new_start": 221,
+          "new_end": 255,
+          "before": "from dataclasses import asdict, dataclass\n",
+          "after": "from dataclasses import dataclass\n"
+        },
+        {
+          "old_start": 2772,
+          "old_end": 2931,
+          "new_start": 2764,
+          "new_end": 2937,
+          "before": "    \"\"\"Read either released config shape; reject partial or unknown settings.\"\"\"\n    from ..extract.page_ocr import Config\n    current = set(asdict(Config()))\n",
+          "after": "    \"\"\"Preserve released manual shapes and the explicit automatic opt-in.\"\"\"\n    from ..extract.page_ocr import Config, config_dict\n    current = set(config_dict(Config()))\n"
+        },
+        {
+          "old_start": 2967,
+          "old_end": 3035,
+          "new_start": 2973,
+          "new_end": 3201,
+          "before": "            or set(value) not in (current, _LEGACY_CONFIG_FIELDS)):\n",
+          "after": "            or set(value) not in (current, _LEGACY_CONFIG_FIELDS,\n                                  current | {'automatic_languages'})\n            or 'automatic_languages' in value and value['automatic_languages'] is not True):\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/service.py",
+      "before_blob": "471b663446dde44d2aaffbfe8d72bb6e635295be",
+      "after_blob": "e388e722c87a619fb8a04a9ac935a54e025f8ea8",
+      "before": {
+        "sha256": "e9b61782dba777ac1d718e8a574d694b99bbc5c53bd4b94528ecee7a64c4d9ca",
+        "bytes": 19620
+      },
+      "after": {
+        "sha256": "c894deecbba7d6985025a603b3e7caa559de2231703d8b3713d20d82550d656f",
+        "bytes": 19638
+      },
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_start": 550,
+          "old_end": 588,
+          "new_start": 550,
+          "new_end": 601,
+          "before": "from ..extract.page_ocr import Config\n",
+          "after": "from ..extract.page_ocr import Config, config_dict\n"
+        },
+        {
+          "old_start": 10604,
+          "old_end": 10713,
+          "new_start": 10617,
+          "new_end": 10731,
+          "before": "                budget=asdict(self.budget), ocr_config=asdict(self.ocr_config), timeout=self.budget.timeout)\n",
+          "after": "                budget=asdict(self.budget), ocr_config=config_dict(self.ocr_config), timeout=self.budget.timeout)\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/conversion/worker.py",
+      "before_blob": "f095f56ad5352730a81471235362f1fcd3d535b8",
+      "after_blob": "024e7415f9a2584ec5c4fd4cc9122a29dde922ad",
+      "before": {
+        "sha256": "d0af665cfb483870687f3d991f58cf027ed5a1389895bee125b01783c0178bc9",
+        "bytes": 8600
+      },
+      "after": {
+        "sha256": "25d251932e51ba40276c0d416ece4e659f6abc14eb339a532120cd990aa16b0a",
+        "bytes": 8876
+      },
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_start": 84,
+          "old_end": 124,
+          "new_start": 84,
+          "new_end": 116,
+          "before": "from dataclasses import asdict, replace\n",
+          "after": "from dataclasses import replace\n"
+        },
+        {
+          "old_start": 442,
+          "old_end": 480,
+          "new_start": 434,
+          "new_end": 485,
+          "before": "from ..extract.page_ocr import Config\n",
+          "after": "from ..extract.page_ocr import Config, config_dict\n"
+        },
+        {
+          "old_start": 3928,
+          "old_end": 3928,
+          "new_start": 3933,
+          "new_end": 3980,
+          "before": "",
+          "after": "    manual_fields = set(config_dict(Config()))\n"
+        },
+        {
+          "old_start": 3980,
+          "old_end": 4049,
+          "new_start": 4032,
+          "new_end": 4325,
+          "before": "            or set(message['ocr_config']) != set(asdict(Config()))):\n",
+          "after": "            or set(message['ocr_config']) not in (manual_fields,\n                                                  manual_fields | {'automatic_languages'})\n            or 'automatic_languages' in message['ocr_config']\n            and message['ocr_config']['automatic_languages'] is not True):\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "before_blob": "98af00ca60b6d2bbbdbfc4d1ba7a027e8f5a07b1",
+      "after_blob": "0dd67ae554b6ab054167d3a927a7ea951491b12f",
+      "before": {
+        "sha256": "4d164abe56df9e9f1388576f480a0dc80b660d64273be04ffed6a36ad5f5994d",
+        "bytes": 5090
+      },
+      "after": {
+        "sha256": "45d02764412367262486c4c6381c1f632a2bfe29673aa33b2116f027fb80558f",
+        "bytes": 5113
+      },
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_start": 283,
+          "old_end": 332,
+          "new_start": 283,
+          "new_end": 345,
+          "before": "from carr_library.extract.page_ocr import Config\n",
+          "after": "from carr_library.extract.page_ocr import Config, config_dict\n"
+        },
+        {
+          "old_start": 1535,
+          "old_end": 1564,
+          "new_start": 1548,
+          "new_end": 1582,
+          "before": "    value = asdict(Config())\n",
+          "after": "    value = config_dict(Config())\n"
+        },
+        {
+          "old_start": 2204,
+          "old_end": 2233,
+          "new_start": 2222,
+          "new_end": 2256,
+          "before": "    value = asdict(Config())\n",
+          "after": "    value = config_dict(Config())\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+      "before_blob": "6c757e83a84f059834db82864621ca67d75ed661",
+      "after_blob": "96530a2881279a8ab8ec364cb7e35522e9b34941",
+      "before": {
+        "sha256": "236fbc23762fb376d416c692f5b99cfbc3b399517a71c17e4ff2cb6f866601f2",
+        "bytes": 11857
+      },
+      "after": {
+        "sha256": "ab1d712e68cb22765b227a7ead66c0e36883db26a2d3a2b2530ac3df47b600d0",
+        "bytes": 11844
+      },
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_start": 122,
+          "old_end": 153,
+          "new_start": 122,
+          "new_end": 122,
+          "before": "from dataclasses import asdict\n",
+          "after": ""
+        },
+        {
+          "old_start": 289,
+          "old_end": 338,
+          "new_start": 258,
+          "new_end": 320,
+          "before": "from carr_library.extract.page_ocr import Config\n",
+          "after": "from carr_library.extract.page_ocr import Config, config_dict\n"
+        },
+        {
+          "old_start": 3305,
+          "old_end": 3402,
+          "new_start": 3287,
+          "new_end": 3389,
+          "before": "            profile_from_config({**settings, 'config': {**asdict(Config()), 'shell': 'unsafe'}})\n",
+          "after": "            profile_from_config({**settings, 'config': {**config_dict(Config()), 'shell': 'unsafe'}})\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/conversion/test_conversion.py",
+      "before_blob": "ba877b3a6b8cf5e67a57a09d83b2c6a2e84b9fac",
+      "after_blob": "3937fbf237e4b850bc1cacb21b415a009188b53b",
+      "before": {
+        "sha256": "f1047976889a766a0c129875c047203d3e07329aa4457abf8688c6dcd46e9c58",
+        "bytes": 17782
+      },
+      "after": {
+        "sha256": "1274858ad3dc12eab2986b7c8acf9b13194c856994f31b5f169097b92d244428",
+        "bytes": 17800
+      },
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_start": 568,
+          "old_end": 617,
+          "new_start": 568,
+          "new_end": 630,
+          "before": "from carr_library.extract.page_ocr import Config\n",
+          "after": "from carr_library.extract.page_ocr import Config, config_dict\n"
+        },
+        {
+          "old_start": 15725,
+          "old_end": 15825,
+          "new_start": 15738,
+          "new_end": 15843,
+          "before": "        source_size=8, budget=asdict(ConversionBudget()), ocr_config=asdict(Config()), timeout=120)\n",
+          "after": "        source_size=8, budget=asdict(ConversionBudget()), ocr_config=config_dict(Config()), timeout=120)\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/conversion/test_selected_adapters.py",
+      "before_blob": "0d07412d22bc535a2e3348045e9d023969a14a2b",
+      "after_blob": "82f5102e58283ce70729a60086cbb6125c67fac6",
+      "before": {
+        "sha256": "6dc30c47ffa2b60ef98df2cdac9a4a16fb5be963b394b261abdcae3fac9ce4e6",
+        "bytes": 7140
+      },
+      "after": {
+        "sha256": "f7dea8d22ee897608378c1886526c0b2b7307dc2638b0039243955dde3df8356",
+        "bytes": 7158
+      },
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_start": 469,
+          "old_end": 518,
+          "new_start": 469,
+          "new_end": 531,
+          "before": "from carr_library.extract.page_ocr import Config\n",
+          "after": "from carr_library.extract.page_ocr import Config, config_dict\n"
+        },
+        {
+          "old_start": 5294,
+          "old_end": 5379,
+          "new_start": 5307,
+          "new_end": 5397,
+          "before": "        budget=asdict(ConversionBudget()), ocr_config=asdict(Config()), timeout=120,\n",
+          "after": "        budget=asdict(ConversionBudget()), ocr_config=config_dict(Config()), timeout=120,\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+      "before_blob": "ef6525077b15009a89d38542032b201d8491b198",
+      "after_blob": "8c2074cd72eefd57696f0d0daeb4f93d80afe237",
+      "before": {
+        "sha256": "1e1b295db319aceb084b4db9165f4fff08752dd7ba4d224ddad892222b330348",
+        "bytes": 9659
+      },
+      "after": {
+        "sha256": "2bf9ddb83f4ed8a8f53a15986fd693dc956b0668424207d50a26b6c01f7ba2d8",
+        "bytes": 9671
+      },
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "old_start": 403,
+          "old_end": 434,
+          "new_start": 403,
+          "new_end": 403,
+          "before": "from dataclasses import asdict\n",
+          "after": ""
+        },
+        {
+          "old_start": 932,
+          "old_end": 981,
+          "new_start": 901,
+          "new_end": 963,
+          "before": "from carr_library.extract.page_ocr import Config\n",
+          "after": "from carr_library.extract.page_ocr import Config, config_dict\n"
+        },
+        {
+          "old_start": 2981,
+          "old_end": 3028,
+          "new_start": 2963,
+          "new_end": 3015,
+          "before": "    assert planned['config'] == asdict(config)\n",
+          "after": "    assert planned['config'] == config_dict(config)\n"
+        },
+        {
+          "old_start": 3924,
+          "old_end": 3971,
+          "new_start": 3911,
+          "new_end": 3963,
+          "before": "    assert request['config'] == asdict(config)\n",
+          "after": "    assert request['config'] == config_dict(config)\n"
+        },
+        {
+          "old_start": 4967,
+          "old_end": 5015,
+          "new_start": 4959,
+          "new_end": 5012,
+          "before": "    assert settings['config'] == asdict(config)\n",
+          "after": "    assert settings['config'] == config_dict(config)\n"
+        },
+        {
+          "old_start": 5549,
+          "old_end": 5597,
+          "new_start": 5546,
+          "new_end": 5599,
+          "before": "    assert restored['config'] == asdict(config)\n",
+          "after": "    assert restored['config'] == config_dict(config)\n"
+        },
+        {
+          "old_start": 6863,
+          "old_end": 6912,
+          "new_start": 6865,
+          "new_end": 6919,
+          "before": "    assert completed['config'] == asdict(config)\n",
+          "after": "    assert completed['config'] == config_dict(config)\n"
+        },
+        {
+          "old_start": 9038,
+          "old_end": 9085,
+          "new_start": 9045,
+          "new_end": 9097,
+          "before": "    assert refused['config'] == asdict(config)\n",
+          "after": "    assert refused['config'] == config_dict(config)\n"
+        }
+      ]
+    }
+  ]
+}

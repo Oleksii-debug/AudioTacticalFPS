@@ -1,0 +1,67 @@
+{
+  "schema": "carr-source-repair-review/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "base": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+  "source_tree": "92536254aad26cf940f2e8064a50006729c421f7",
+  "source": {
+    "path": "carr-library/src/carr_library/audio/effect_editing.py",
+    "before": "ad800c8d88fa90b35728eaa1dd630337f8d7f582",
+    "after": "2289eb51ef6d40a7dd916487e6e087eae16eda71",
+    "sha256": "c9c4109861136bf9d0d1b9d603de31c9b92d681b7944d799b1414452e1c9986e",
+    "bytes": 19016
+  },
+  "tests": {
+    "path": "carr-library/tests/audio/test_effect_editing.py",
+    "before": "19a840fea7ec19f4f03b284f1ae21cb22c4fe808",
+    "after": "ce5b3f02d2743427262a5cb518535adcdb6b29e7",
+    "sha256": "6ac839c0662b35281ae4f229d5fd57038354a5d270f374053512037be841f07c",
+    "bytes": 19071,
+    "old_full_prefix_exact": true,
+    "old_assertion_and_raises_lines_preserved": 81,
+    "old_cases": 43,
+    "added_cases": 4,
+    "planned_cases": 47,
+    "execution": "NOT_RUN_FOR_REPAIR"
+  },
+  "actual_failure_basis": {
+    "job_id": 140996943427,
+    "head": "d735bdbe012c4844b4511751e8cf87625eafb11c",
+    "log_sha256": "f6a6fb6d8509c99f6d4e08fb2707694b130b427e0ec38054e107b385e010089a",
+    "log_bytes": 1006790,
+    "reported_by": "root terminal MAIN receiving",
+    "suite_result": {
+      "passed": 42,
+      "failed": 1,
+      "skipped": 0
+    },
+    "node": "tests/audio/test_effect_editing.py::test_multiple_role_changes_scan_and_parse_only_once_on_accept",
+    "assertion": "assert editor.script() == source and len(calls) == 1",
+    "observed": "The returned source is identical, but len(calls) is 2 after unchanged acceptance.",
+    "receipt_scope": "This source component references root's terminal raw-log receipt rather than duplicating it."
+  },
+  "diagnosis": "_rewrite_extensions parsed the complete source before discovering unchanged route/scene/music data. The untouched legacy acceptance and the role/master-only acceptance therefore acquired an unnecessary extra parse.",
+  "change": "Extract the identical existing typed Role and Scene replacements into _extension_state. Validate the captured extension state against the original plan before parsing. If it is unchanged, return the source already validated by _rewrite_script. If it differs, retain the complete original parse/range extraction, targeted rewrite and full reparsed-plan equality.",
+  "preserved": [
+    "Original failed test and every original source/test assertion remain unchanged.",
+    "Actual route/scene/music changes still validate through the complete existing parser and full plan comparison.",
+    "Mixed role/master and extension edits retain current parsed role effects rather than rebuilding them from the initial plan.",
+    "No engine, media bytes, cache schema, source words, publication behavior, budget, deadline or selector is changed."
+  ],
+  "added_controls": [
+    "All four extension settings can be edited and reverted; accepting then changing only role/master chains stays on the established single-parse path.",
+    "Equal-valued bool corruption of pan, stem channel count and scene mix is refused by typed constructors before equality can skip parsing."
+  ],
+  "inverse_blob": "31f9cd58809ba0eaf36436f7c66237ec30e1b894",
+  "execution": "NOT_RUN",
+  "limitations": [
+    "Static source/fixture review does not replace execution of the unchanged failing scenario and full module on the final composed head."
+  ],
+  "independent_peer": {
+    "reviewer": "audio_render",
+    "status": "CLEAR",
+    "tree": "adb105db38166b62c89a83df1cd0f89e871e59b6",
+    "blob": "6b6b2f0320a33afca6d91ac28029e92305d960ec",
+    "execution": "NOT_RUN",
+    "full_readback_exact": true
+  }
+}

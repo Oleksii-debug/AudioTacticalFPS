@@ -1,0 +1,186 @@
+{
+  "schema": "carr-stopped-writer-recovery-source-review/1",
+  "status": "SOURCE_REVIEW_CLEAR_EXECUTION_NOT_RUN",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "base_tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+  "core_tree": "d1eb652513759b7fb5da5f67d00001352d894b41",
+  "problem": "The stopped-worker reconciler returned before writer admission when no publication candidate existed. A real child may have spilled an uncommitted SQLite transaction before recording that candidate; an existing read-only application handle then cannot roll back the hot journal.",
+  "donor_review": {
+    "pull_request": 213,
+    "head": "de06307130df8d7ef7183cca3dd6d604683a7215",
+    "tree": "87f5f033ff50b0996dc2066278fcc11fcf5284d5",
+    "updated_at": "2026-11-28T19:31:21Z",
+    "component_commit": "d864e5e97c52662cc0cb27cf827eec8092659618",
+    "worker_blob": "6064e04a74d5c960dc4df0654288dbdf4abcc4c8",
+    "application_blob": "ac6654fe8df0cef6b5d6d88c11a22c42ab8d5442",
+    "storage_blob": "b1b72dccbedc118cfb0c942661049b359e617457",
+    "test_blob": "a1997101da324fe70086c16d831777f985393ce4",
+    "composition_record": "c80ac5123fa26b6a207587fc043ec1acb9cdb956",
+    "reuse": "Narrow current-schema admission design and exact real spilled-journal fixture block, adapted to current V6. No donor whole application/Storage/worker replacement; no donor execution verdict is transferred.",
+    "differences": "Current validate_request_metadata and V6 remain. Attempt and candidate validation precede recovery admission. Existing default LibraryApp calls pass no new Storage option."
+  },
+  "changes": [
+    "Add explicit require_existing_schema=False to Storage. Only True uses SQLite mode=rw and checks the requested exact version on the actual guarded connection before any schema creation or migration; all current schema signatures and full checks remain.",
+    "Add explicit require_current_schema=False to LibraryApp. True refuses a missing root/asset directory and passes the selected admission option under the existing exclusive_writer; ordinary default paths and Storage argument set are unchanged.",
+    "After native family quiescence, reconcile only the exact current attempt and validated candidate. Open the existing current library writer even when no candidate exists so SQLite can recover its interrupted transaction; then return no publication. Existing receipt/source/candidate checks remain for a candidate.",
+    "Append real hot-journal and refusal tests to the existing worker-publication suite; preserve its entire old prefix."
+  ],
+  "source_invariants": {
+    "schema_ddl_v1_through_v6_and_signature_helpers_byte_exact": true,
+    "existing_v3_to_v6_migration_and_fingerprint_bodies_byte_exact": true,
+    "existing_request_metadata_validator_byte_exact": true,
+    "run_request_native_quiescence_and_resource_release_tail_byte_exact": true,
+    "ordinary_readonly_read_implementation_byte_exact": true,
+    "existing_writer_guard_blob": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+    "retained_assets_constructor_blob": "b15cd7530176093f6e84a271ad30e364c5e3ad43",
+    "old_test_prefix_chars": 17916,
+    "old_test_prefix_exact": true,
+    "old_assertions_and_deadlines_unchanged": true
+  },
+  "sources": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "before": "4b0a3e70a61cd3cb3f58a49b8d607319ef5bc917",
+      "after": "6173ee79adc25ff39a088944ab6f840acb39fb99",
+      "chars": 82998
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "before": "2652eedbba305e66b046647051a5274f3eca682f",
+      "after": "27525fee97bb575ed4c32ce35b137cc5abdb657e",
+      "chars": 52664
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "before": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac",
+      "after": "84da58c0aaf0271e834d7a9eb365be33c5ae3fcd",
+      "chars": 31191
+    },
+    {
+      "path": "carr-library/tests/ingest/test_worker_publication_boundary.py",
+      "before": "d25115fc38941535341d2c255e1729b671408d52",
+      "after": "04ebf188f6b1f3908a2cd610c3dbb26289d16771",
+      "chars": 31461
+    }
+  ],
+  "planned_tests": {
+    "selector": "tests/ingest/test_worker_publication_boundary.py",
+    "original_cases": 40,
+    "added_cases": 14,
+    "total_cases": 54,
+    "status": "NOT_RUN",
+    "cases": [
+      {
+        "scope": "Real spilled journal; current read-only path first proves SQLITE_READONLY_ROLLBACK; then actual recovery, original DB/source bytes, retained-source deletion/resume and exactly one publication",
+        "parameters": [
+          "cancel",
+          "timeout",
+          "crash"
+        ],
+        "cases": 3
+      },
+      {
+        "scope": "Replace catalog under the actual writer guard; refuse creation or implicit legacy migration and preserve bytes",
+        "parameters": [
+          "missing",
+          "legacy4",
+          "legacy5"
+        ],
+        "cases": 3
+      },
+      {
+        "scope": "Real existing writer lock blocks recovery; successful later current admission stays byte-identical",
+        "cases": 1
+      },
+      {
+        "scope": "Refuse foreign journal objects without changing them or the database",
+        "parameters": [
+          "directory",
+          "hardlink"
+        ],
+        "cases": 2
+      },
+      {
+        "scope": "Invalid attempt or candidate cannot reach LibraryApp writer admission",
+        "parameters": [
+          "attempt",
+          "candidate"
+        ],
+        "cases": 2
+      },
+      {
+        "scope": "Nonboolean selected-admission flag refuses before creating paths",
+        "parameters": [
+          "application",
+          "storage"
+        ],
+        "cases": 2
+      },
+      {
+        "scope": "V6 user_version alone cannot admit a catalog missing the descriptor index; exact fingerprint remains mandatory",
+        "cases": 1
+      }
+    ],
+    "fixture_limits": "The reused actual child waits 60 seconds only inside the existing parent-owned finite 30-second import operation. Existing stop/cancellation/cleanup assertions and all original deadlines are retained. No test execution is claimed."
+  },
+  "selection": {
+    "main_workflow_blob": "d7457145ed0f1c60c1b804724c8c6444d46c85b6",
+    "existing_occurrences": [
+      {
+        "line": 182,
+        "phase": "Require shared tasks, V5 publication, local profiles and scoped reading contracts",
+        "text": "'tests/ingest/test_worker_publication_boundary.py',"
+      },
+      {
+        "line": 774,
+        "phase": "Run required integrated source workflows",
+        "text": "'tests/ingest/test_worker_publication_boundary.py',"
+      },
+      {
+        "line": 1360,
+        "phase": "Build, install and exercise the complete bundle with runtime egress blocked",
+        "text": "'tests/ingest/test_worker_publication_boundary.py',"
+      },
+      {
+        "line": 1818,
+        "phase": "Require portable publication, recovery and resource contracts",
+        "text": "tests/ingest/test_worker_publication_boundary.py"
+      }
+    ],
+    "main_workflow_modified": false,
+    "focus_list_blob": "b919078a4b35d41e1f1cadd3527dc164ecd1eda4",
+    "focus_selector_present": false,
+    "note": "The whole module already occurs in ordinary MAIN source, installed/bundle, and portable selections. The current focused69 list does not contain this module; any additional receiving gate is root-owned."
+  },
+  "review": {
+    "parent_source": {
+      "reviewer": "root",
+      "verdict": "CLEAR",
+      "execution": "NOT_RUN",
+      "binding": {
+        "application": "6173ee79adc25ff39a088944ab6f840acb39fb99",
+        "worker": "27525fee97bb575ed4c32ce35b137cc5abdb657e",
+        "storage": "84da58c0aaf0271e834d7a9eb365be33c5ae3fcd"
+      },
+      "findings": "Same guarded mode=rw connection; exact version/fingerprint refusal before initialization or migration; schema/migration/default bodies retained; exact attempt/candidate checked before recovery admission after native family settlement; missing root/assets/database refused and RetainedAssets constructor creates nothing."
+    },
+    "independent_fixture_api": {
+      "reviewer": "voice_reading",
+      "verdict": "CLEAR",
+      "tree": "208d47200fc908c827e7804a48485a950b0a9cc8",
+      "review_blob": "01d5ae4aab441992341785b3a3cb7af529cf8d16",
+      "execution": "NOT_RUN",
+      "scope": "All 40 original cases and14 appended cases against current LibraryApp/Storage/request/supervisor APIs; actual spilled nonzero journal/READONLY_ROLLBACK counterfactual, retained-source resume, writer replacement/refusal and fingerprint oracles."
+    },
+    "complete_inverse": "ALL_FOUR_PATHS_BYTE_EXACT",
+    "full_source_test_readback": "4/4 EXACT",
+    "prior_complete_package_readback": "6/6 EXACT at04b6d0c879f796c5fd1182d624cbc37d0df17194",
+    "execution": "NOT_RUN"
+  },
+  "limitations": [
+    "This is a source correction and test plan on frozen666, not a runtime PASS.",
+    "No diagnosis of historical cancelled audio/focused jobs is inferred.",
+    "No schema6 downgrade, passive snapshot rewrite, publication fabrication or source-content rewrite is introduced.",
+    "No Calibre, CI-runner, managed-updater or voice-profile changes are included."
+  ]
+}

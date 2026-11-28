@@ -201,6 +201,351 @@ def drive_chain(wx, show_editor, frame, editor, *, private_root, check, cancel=F
             timer.Stop()
 
 
+
+def drive_extensions(wx, show_editor, frame, editor, *, private_root, check):
+    """Exercise the same native typed dialogs; no renderer or engine is started."""
+    state = {'active': True, 'dialog': None, 'fields': None, 'buttons': None,
+             'phase': 'ready', 'error': None}
+    timers = []
+    deadline = monotonic() + 15
+    def schedule():
+        timers.append(wx.CallLater(25, poll))
+    def descendants(parent):
+        result, pending = [], list(parent.GetChildren())
+        while pending:
+            control = pending.pop()
+            result.append(control)
+            if len(result) > 128:
+                raise AssertionError('The native extension dialog exceeds its bounded control inventory.')
+            pending.extend(control.GetChildren())
+        return result
+    def press(button):
+        assert isinstance(button, wx.Button) and button.IsEnabled()
+        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+        event.SetEventObject(button)
+        assert button.GetEventHandler().ProcessEvent(event)
+    def accept(dialog):
+        matches = [control for control in descendants(dialog) if isinstance(control, wx.Button)
+                   and control.GetId() == wx.ID_OK and wx.GetTopLevelParent(control) is dialog]
+        assert len(matches) == 1
+        press(matches[0])
+    def choose(control, value):
+        index = list(control.GetStrings()).index(value)
+        control.SetSelection(index)
+        event = wx.CommandEvent(wx.EVT_CHOICE.typeId, control.GetId())
+        event.SetEventObject(control)
+        control.GetEventHandler().ProcessEvent(event)
+    def children():
+        return [item for item in wx.GetTopLevelWindows() if isinstance(item, wx.Dialog)
+                and item.IsModal() and item.GetParent() is state['dialog']]
+    def poll():
+        if not state['active']:
+            return
+        try:
+            if monotonic() >= deadline:
+                raise TimeoutError('The native production extension controls exceeded 15 seconds.')
+            dialog, phase = state['dialog'], state['phase']
+            if dialog is None or not dialog.IsModal():
+                schedule()
+                return
+            fields, buttons = state['fields'], state['buttons']
+            if phase == 'ready':
+                check('extension targets retain legacy roles/master before scenes',
+                      tuple(fields['role'].GetStrings())[:len(editor.roles) + 1] ==
+                      (*('Role: ' + name for name in editor.roles), 'Master: entire programme')
+                      and fields['role'].GetCount() == len(editor.roles) + 1 + len(editor.plan.scenes))
+                choose(fields['role'], 'Role: Ірина')
+                state['phase'] = 'routing'
+                schedule()
+                press(buttons['routing'])
+                return
+            elif phase == 'routing':
+                nested = children()
+                if not nested:
+                    schedule()
+                    return
+                assert len(nested) == 1 and nested[0].GetName() == 'Role routing and stem channels'
+                child = nested[0]
+                controls = {item.GetName(): item for item in descendants(child)
+                            if isinstance(item, (wx.Choice, wx.TextCtrl))}
+                check('native routing dialog exposes named route, stem and pan controls',
+                      set(controls) == {'Explicit output route', 'Independent stem channels',
+                                       'Role pan, -1 to 1; explicit route requires zero'})
+                choose(controls['Explicit output route'], 'left')
+                choose(controls['Independent stem channels'], '1')
+                controls['Role pan, -1 to 1; explicit route requires zero'].ChangeValue('0')
+                check('native routing selection keeps explicit left mono centered choice',
+                      controls['Explicit output route'].GetStringSelection() == 'left'
+                      and controls['Independent stem channels'].GetStringSelection() == '1')
+                state['phase'] = 'scene'
+                schedule()
+                accept(child)
+                return
+            elif phase == 'scene':
+                if children():
+                    schedule()
+                    return
+                check('routing acceptance updates only the selected role',
+                      editor.routes['Ірина'] == ('left', 1, 0) and editor.routes['Narrator'] == ('stereo', 2, 0))
+                target = 'Scene: ' + editor.plan.scenes[0].title + ' (' + editor.plan.scenes[0].id + ')'
+                choose(fields['role'], target)
+                check('native scene target exposes independent settings',
+                      buttons['scene_music'].IsEnabled() and not buttons['routing'].IsEnabled()
+                      and not fields['master_mix'].IsEnabled())
+                state['phase'] = 'music'
+                schedule()
+                press(buttons['scene_music'])
+                return
+            elif phase == 'music':
+                nested = children()
+                if not nested:
+                    schedule()
+                    return
+                assert len(nested) == 1 and nested[0].GetName() == 'Scene mix and music directions'
+                child = nested[0]
+                controls = {item.GetName(): item for item in descendants(child)
+                            if isinstance(item, (wx.Choice, wx.TextCtrl))}
+                names = {'Scene dry wet mix from zero to one', 'Scene music selection',
+                         'Music genre', 'Music instrumentation', 'Music key', 'Music mode', 'Music meter',
+                         'Music intensity', 'Music fade in', 'Music fade out',
+                         'Music tempo, 30 to 240 beats per minute', 'Music gain, zero to 0.8'}
+                check('native music dialog exposes every named typed choice', set(controls) == names)
+                check('music directions require explicit activation',
+                      controls['Scene music selection'].GetSelection() == 0
+                      and not controls['Music genre'].IsEnabled())
+                choose(controls['Scene music selection'], 'Use explicit music directions')
+                for name, value in (('Music genre', 'classical'), ('Music instrumentation', 'strings'),
+                                    ('Music key', 'D'), ('Music mode', 'minor'), ('Music meter', '3/4')):
+                    choose(controls[name], value)
+                values = {'Scene dry wet mix from zero to one': '.4', 'Music intensity': '.4',
+                          'Music fade in': '.02', 'Music fade out': '.03',
+                          'Music tempo, 30 to 240 beats per minute': '120', 'Music gain, zero to 0.8': '.1'}
+                for name, value in values.items():
+                    controls[name].ChangeValue(value)
+                check('native selected music directions and transition fields remain exact',
+                      all(controls[name].IsEnabled() and controls[name].GetValue() == value
+                          for name, value in values.items())
+                      and controls['Music meter'].GetStringSelection() == '3/4')
+                state['phase'] = 'add'
+                schedule()
+                accept(child)
+                return
+            elif phase == 'add':
+                if children():
+                    schedule()
+                    return
+                cue = editor.scene_music[editor.plan.scenes[0].id]
+                check('native scene music returns its typed bounded direction',
+                      cue.direction.key == 'D' and cue.direction.instrumentation == 'strings'
+                      and cue.direction.fade_in == .02 and cue.tempo == 120 and cue.gain == .1)
+                state['phase'] = 'kind'
+                schedule()
+                press(buttons['add'])
+                return
+            elif phase == 'kind':
+                nested = children()
+                if not nested:
+                    schedule()
+                    return
+                child = nested[0]
+                check('scene effect uses existing effect-kind chooser',
+                      len(nested) == 1 and isinstance(child, wx.SingleChoiceDialog)
+                      and child.GetName() == 'Audio effect type')
+                from carr_library.audio.models import effect_controls
+                child.SetSelection(tuple(effect_controls()).index('gain'))
+                state['phase'] = 'gain'
+                schedule()
+                accept(child)
+                return
+            elif phase == 'gain':
+                nested = children()
+                if not nested or isinstance(nested[0], wx.SingleChoiceDialog):
+                    schedule()
+                    return
+                child = nested[0]
+                entries = [item for item in descendants(child) if isinstance(item, wx.TextCtrl)]
+                check('scene effect numeric controls carry existing bounds',
+                      len(nested) == 1 and len(entries) == 1 and entries[0].IsEditable()
+                      and 'gain db' in entries[0].GetName() and 'dB' in entries[0].GetName())
+                entries[0].ChangeValue('-3')
+                state['phase'] = 'apply'
+                schedule()
+                accept(child)
+                return
+            elif phase == 'apply':
+                if children():
+                    schedule()
+                    return
+                state['phase'] = 'finished'
+                schedule()
+                press(buttons['accept'])
+                return
+            else:
+                raise AssertionError('The native extension Apply did not settle.')
+            schedule()
+        except BaseException as error:
+            state['error'], state['active'] = error, False
+            for item in children():
+                item.EndModal(wx.ID_CANCEL)
+            if state['dialog'] is not None and state['dialog'].IsModal():
+                state['dialog'].EndModal(wx.ID_CANCEL)
+    def ready(dialog, fields, buttons, status):
+        state.update(dialog=dialog, fields=fields, buttons=buttons)
+        schedule()
+    try:
+        result = show_editor(frame, editor, private_root=private_root, on_ready=ready)
+        state['active'] = False
+        if state['error'] is not None:
+            raise state['error']
+        from carr_library.audio.production import parse_script
+        parsed = parse_script(result)
+        check('native extension Apply returns version four without implicit master processing',
+              state['phase'] == 'finished' and parsed.schema_version == 4 and not parsed.master_enabled)
+        selected = next(role for role in parsed.roles if role.name == 'Ірина')
+        check('native selected routing and scene effects persist in returned plan',
+              selected.route == 'left' and selected.stem_channels == 1 and selected.pan == 0
+              and parsed.scenes[0].mix == .4 and parsed.scenes[0].effects[0].kind == 'gain'
+              and parsed.scenes[0].music.direction.meter == '3/4')
+        check('native edits preserve every source event and the other scene',
+              [scene.events for scene in parsed.scenes] == [scene.events for scene in editor.plan.scenes]
+              and parsed.scenes[1] == editor.plan.scenes[1] and editor.original_script.endswith('Narrator: Other source.'))
+        return result
+    finally:
+        state['active'] = False
+        for timer in timers:
+            timer.Stop()
+
+
+def drive_extension_destruction(wx, audio_effects, frame, check, *, private_root):
+    """Destroy actual nested children/parents through the current editor buttons."""
+    from carr_library.audio.effect_editing import RoleEffectEditor
+
+    def visit(kind, target):
+        source = 'Narrator: Exact lifecycle source.'
+        editor = RoleEffectEditor(source)
+        owners, captured, destroyed, failures, timers = [], [], [], [], []
+        active = [True]
+        deadline = monotonic() + 15
+        loop = wx.GUIEventLoop()
+
+        def phase(name):
+            print('DIAG: effect-dialog', kind, target, name, flush=True)
+
+        phase('visit-start')
+
+        def press(button):
+            assert isinstance(button, wx.Button) and button.IsEnabled()
+            event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
+            event.SetEventObject(button)
+            assert button.GetEventHandler().ProcessEvent(event)
+
+        def close_modal():
+            if not active[0]:
+                return
+            try:
+                owner, owner_id = owners[0]
+                title = ('Role routing and stem channels' if kind == 'routing'
+                         else 'Scene mix and music directions')
+                dialogs = [window for window in wx.GetTopLevelWindows()
+                    if isinstance(window, wx.Dialog) and window.GetParent() is owner
+                    and window.GetTitle() == title and window.IsModal()]
+                if len(dialogs) != 1:
+                    raise AssertionError('The exact new extension modal is not uniquely owned.')
+                child = dialogs[0]
+                identity = child.GetId()
+                captured.append((child, identity))
+                phase('child-captured')
+                def on_destroy(event):
+                    if event.GetId() == identity:
+                        destroyed.append(identity)
+                        phase('child-destroyed')
+                    event.Skip()
+                child.Bind(wx.EVT_WINDOW_DESTROY, on_destroy)
+                phase('destroy-request')
+                (child if target == 'child' else owner).Destroy()
+                phase('destroy-return')
+            except BaseException:
+                failures.append(traceback.format_exc())
+                if owners:
+                    owner, owner_id = owners[0]
+                    for window in wx.GetTopLevelWindows():
+                        if (isinstance(window, wx.Dialog) and window.IsModal()
+                                and (window is owner or window.GetParent() is owner)):
+                            window.EndModal(wx.ID_CANCEL)
+
+        def ready(owner, fields, buttons, status):
+            if not active[0]:
+                return
+            try:
+                identity = owner.GetId()
+                owners.append((owner, identity))
+                if kind == 'music':
+                    fields['role'].SetSelection(editor.targets.index(('scene', editor.plan.scenes[0].id)))
+                    event = wx.CommandEvent(wx.EVT_CHOICE.typeId, fields['role'].GetId())
+                    event.SetEventObject(fields['role'])
+                    assert fields['role'].GetEventHandler().ProcessEvent(event)
+                wx.CallAfter(close_modal)
+                press(buttons['routing' if kind == 'routing' else 'scene_music'])
+                if audio_effects._native_window_current(owner, identity) and owner.IsModal():
+                    owner.EndModal(wx.ID_CANCEL)
+            except BaseException:
+                failures.append(traceback.format_exc())
+                if owners:
+                    owner, identity = owners[0]
+                    if audio_effects._native_window_current(owner, identity) and owner.IsModal():
+                        owner.EndModal(wx.ID_CANCEL)
+
+        def unwind_owned_modals():
+            for window, identity in (*captured, *owners):
+                if audio_effects._native_window_current(window, identity) and window.IsModal():
+                    window.EndModal(wx.ID_CANCEL)
+
+        def poll_destroy():
+            if not active[0]:
+                return
+            if destroyed or failures:
+                if failures:
+                    unwind_owned_modals()
+                if loop.IsRunning():
+                    loop.Exit()
+            elif monotonic() >= deadline:
+                failures.append('Native extension destruction did not complete within 15 seconds.')
+                unwind_owned_modals()
+                if loop.IsRunning():
+                    loop.Exit()
+            else:
+                # Existing task-view acceptance uses the same real idle pass
+                # to acknowledge pending top-level native deletion.
+                loop.ProcessIdle()
+                timers.append(wx.CallLater(10, poll_destroy))
+
+        # The child ShowModal is nested inside the real editor. Keep the same
+        # idle/deadline chain active while either modal is still waiting.
+        timers.append(wx.CallLater(1, poll_destroy))
+        try:
+            result = audio_effects.show_effect_editor(
+                frame, editor, private_root=private_root, on_ready=ready)
+            phase('outer-modal-returned')
+            if not destroyed and not failures:
+                loop.Run()
+            if failures:
+                raise AssertionError(failures[0])
+            check('native ' + kind + ' ' + target + ' Destroy revokes accepted values',
+                  result is None and editor.script() == source and len(owners) == 1
+                  and len(captured) == 1 and destroyed == [captured[0][1]])
+        finally:
+            active[0] = False
+            for timer in timers:
+                timer.Stop()
+            for window, identity in (*captured, *owners):
+                if audio_effects._native_window_current(window, identity):
+                    window.Destroy()
+
+    for kind in ('routing', 'music'):
+        for target in ('child', 'parent'):
+            visit(kind, target)
+
+
 def run_native():
     from carr_library.native_runtime import activate_bundled_runtime
     native_handle = activate_bundled_runtime()
@@ -313,6 +658,10 @@ def run_native():
                     expected = {
                         f'{name.replace("_", " ")} ({spec["unit"]}; {spec["minimum"]} to {spec["maximum"]})': name
                         for name, spec in definitions[kind].items()}
+                    if kind == 'graphic_equalizer':
+                        expected = {
+                            f'{spec["label"]} ({spec["unit"]}; {spec["minimum"]} to {spec["maximum"]})': name
+                            for name, spec in definitions[kind].items()}
                     check('every numeric control has its name, unit and bounds',
                           len(fields) == len(expected) and {field.GetName() for field in fields} == set(expected))
                     for field in fields:
@@ -398,6 +747,23 @@ def run_native():
                     check('actual bounded preset file roundtrip preserves typed chain', load_preset(path) == preset)
                 else:
                     check('native cancel leaves the source draft without edits', draft.text == source and not draft.edits)
+        kind = 'graphic_equalizer'
+        values = {name: (-3 if name == 'band_1000_db' else 0)
+                  for name in definitions[kind]}
+        graphic = drive()
+        check('native ten-band EQ confirms all bounded numeric gains',
+              graphic[0] == roles[1] and graphic[1].kind == kind
+              and len(graphic[1].parameters) == 10 and dict(graphic[1].parameters) == values)
+        check('graphic band labels retain decimal centre and frequency units',
+              definitions[kind]['band_31_5_db']['label'] == '31.5 Hz band gain'
+              and definitions[kind]['band_16000_db']['label'] == '16000 Hz band gain')
+        with TemporaryDirectory(prefix='carr-native-directions-') as folder:
+            private = Path(folder) / 'library'
+            private.mkdir()
+            extension = RoleEffectEditor('[role Ірина voice=fixture:local]\n# First\nІрина: Exact source.\n# Next\nNarrator: Other source.')
+            drive_extensions(wx, audio_effects.show_effect_editor, frame, extension,
+                             private_root=private, check=check)
+            drive_extension_destruction(wx, audio_effects, frame, check, private_root=private)
         check('no native callback failed', not errors)
         print(json.dumps(dict(status='PASS', checks=len(checks), wx=wx.version(),
                               native_controls='PASS', typed_parameters='PASS', cancellation='PASS',
@@ -426,6 +792,11 @@ def main():
         if not finished.wait(60):
             print(json.dumps(dict(status='FAIL', reason='The native effects probe exceeded 60 seconds.',
                                   nvda='NOT_RUN')), flush=True)
+            try:
+                import faulthandler
+                faulthandler.dump_traceback(all_threads=True)
+            except BaseException:
+                pass
             os._exit(1)  # Standalone synthetic probe only.
 
     Thread(target=watchdog, name='native-effects-watchdog', daemon=True).start()

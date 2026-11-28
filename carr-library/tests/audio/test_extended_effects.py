@@ -257,3 +257,95 @@ def test_script_bypass_and_order_change_reach_actual_signal_path(tmp_path, ffmpe
     dry = process_voice(source, tmp_path / 'dry.wav', ffmpeg=ffmpeg)
     assert samples(bypassed) == samples(dry)
     assert hashlib.sha256(source.read_bytes()).digest() == before
+
+
+
+def test_graphic_equalizer_has_ten_independent_named_numeric_controls_and_zero_is_exact_noop():
+    from carr_library.audio.models import GRAPHIC_EQ_BANDS
+    descriptions = effect_controls()['graphic_equalizer']
+    assert len(descriptions) == 10
+    assert tuple(descriptions) == tuple(name for name, _ in GRAPHIC_EQ_BANDS)
+    assert tuple(frequency for _, frequency in GRAPHIC_EQ_BANDS) == (
+        31.5, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
+    for name, frequency in GRAPHIC_EQ_BANDS:
+        assert descriptions[name] == dict(default=0, minimum=-24, maximum=24,
+                                          unit='dB', label=f'{frequency:g} Hz band gain')
+    descriptions['band_1000_db']['default'] = 12
+    assert effect_controls()['graphic_equalizer']['band_1000_db']['default'] == 0
+    explicit = Effect('graphic_equalizer', tuple((name, 0) for name, _ in GRAPHIC_EQ_BANDS))
+    assert effect_filters((Effect('graphic_equalizer'),), sample_rate=8000) == []
+    assert effect_filters((explicit,), sample_rate=8000) == []
+
+
+@pytest.mark.parametrize('enabled', [False, True])
+@pytest.mark.parametrize('rate,band', [(8000, 'band_4000_db'), (16000, 'band_8000_db'),
+                                      (24000, 'band_16000_db')])
+def test_graphic_equalizer_refuses_nonzero_nyquist_or_upper_bands_even_when_bypassed(enabled, rate, band):
+    with pytest.raises(ValueError, match='half'):
+        effect_filters((Effect('graphic_equalizer', ((band, -3),), enabled=enabled),),
+                       sample_rate=rate)
+
+
+@pytest.mark.parametrize('parameters', [
+    (('frequency', 1000),), (('band_1000_db', True),),
+    (('band_1000_db', float('nan')),), (('band_250_db', 24.01),),
+    (('band_16000_db', -24.01),), (('band_63_db', '0;amovie=private.txt'),),
+    (('band_500_db', 0), ('band_500_db', 1)),
+])
+def test_graphic_equalizer_cannot_admit_arbitrary_filters_or_untyped_gains(parameters):
+    with pytest.raises(ValueError):
+        Effect('graphic_equalizer', parameters, enabled=False)
+
+
+def test_actual_graphic_equalizer_changes_only_selected_frequency_bands(tmp_path, ffmpeg):
+    source = tone(tmp_path / 'source.wav', rate=24000, frequencies=(250, 1000, 4000), amplitude=1000)
+    before = source.read_bytes()
+    baseline = process_voice(source, tmp_path / 'baseline.wav', ffmpeg=ffmpeg, sample_rate=24000)
+    effect = Effect('graphic_equalizer', (('band_250_db', -6), ('band_1000_db', 6)))
+    changed = process_voice(source, tmp_path / 'graphic.wav', ffmpeg=ffmpeg,
+                            sample_rate=24000, effects=(effect,))
+    ratios = {frequency: component(changed, frequency) / component(baseline, frequency)
+              for frequency in (250, 1000, 4000)}
+    assert .4 < ratios[250] < .7
+    assert 1.7 < ratios[1000] < 2.2
+    assert .85 < ratios[4000] < 1.15
+    assert wav_info(changed).frames == wav_info(baseline).frames == 48000
+    assert wav_info(changed).rate == 24000 and wav_info(changed).channels == 2
+    assert 0 < measure_peak(changed)['peak'] < .5
+    assert source.read_bytes() == before
+
+
+@pytest.mark.parametrize('enabled', [False, True])
+def test_actual_zero_or_bypassed_graphic_equalizer_is_pcm_identical(tmp_path, ffmpeg, enabled):
+    from carr_library.audio.models import GRAPHIC_EQ_BANDS
+    source = tone(tmp_path / 'source.wav', rate=48000, amplitude=1200)
+    before = source.read_bytes()
+    baseline = process_voice(source, tmp_path / 'baseline.wav', ffmpeg=ffmpeg, sample_rate=48000)
+    parameters = (tuple((name, 0) for name, _ in GRAPHIC_EQ_BANDS) if enabled
+                  else (('band_1000_db', -12),))
+    changed = process_voice(source, tmp_path / 'unchanged.wav', ffmpeg=ffmpeg,
+                            sample_rate=48000,
+                            effects=(Effect('graphic_equalizer', parameters, enabled=enabled),))
+    assert samples(changed, 0) == samples(baseline, 0)
+    assert samples(changed, 1) == samples(baseline, 1)
+    assert wav_info(changed).frames == wav_info(baseline).frames
+    assert source.read_bytes() == before
+
+
+
+@pytest.mark.parametrize('target', ['role', 'master'])
+@pytest.mark.parametrize('enabled', [False, True])
+def test_graphic_band_rate_is_rejected_by_typed_plan_before_provider_work(target, enabled):
+    from dataclasses import replace
+    effect = Effect('graphic_equalizer', (('band_8000_db', -3),), enabled=enabled)
+    plan = parse_script('Exact source.')
+    options = ({'roles': (replace(plan.roles[0], effects=(effect,)),)} if target == 'role'
+               else {'schema_version': 3, 'master_effects': (effect,)})
+    with pytest.raises(ValueError, match='half'):
+        replace(plan, sample_rate=16000, **options)
+    zero = replace(effect, parameters=(('band_8000_db', 0),))
+    valid = ({'roles': (replace(plan.roles[0], effects=(zero,)),)} if target == 'role'
+             else {'schema_version': 3, 'master_effects': (zero,)})
+    kept = replace(plan, sample_rate=16000, **valid)
+    assert kept.scenes == plan.scenes and kept.original_script == plan.original_script
+    assert (kept.roles[0].effects if target == 'role' else kept.master_effects) == (zero,)

@@ -11,6 +11,7 @@ import math
 from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -304,14 +305,21 @@ raise SystemExit(status)
 
 
 def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
-    path = (ROOT / suite).resolve()
-    if not path.is_relative_to(ROOT) or not path.exists():
+    relative, separator, node = suite.partition('::')
+    if separator and re.fullmatch(r'test_[A-Za-z0-9_]{1,160}', node) is None:
+        print(f'FAIL: invalid required test function selector: {suite}', flush=True)
+        return False
+    path = (ROOT / relative).resolve()
+    if (not path.is_relative_to(ROOT) or not path.exists()
+            or (separator and (not path.is_file() or path.suffix != '.py'))):
         print(f'FAIL: missing or out-of-tree required suite: {suite}', flush=True)
         return False
+    selected = str(path) + (separator + node if separator else '')
     if allow_loopback and suite not in (
             'tests/loopback/test_local_planning.py',
-            'tests/loopback/test_translation_local_adapter.py'):
-        print('FAIL: numeric loopback is limited to the two explicit local planning/translation HTTP fixtures.', flush=True)
+            'tests/loopback/test_translation_local_adapter.py',
+            'tests/loopback/test_provider_transcription_http.py'):
+        print('FAIL: numeric loopback is limited to the explicit planning, translation and transcription HTTP fixtures.', flush=True)
         return False
     env = dict(os.environ)
     for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTHONPATH', 'CARR_CI_ALLOW_LOOPBACK'):
@@ -339,7 +347,7 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
                 '-o', 'addopts=',
                 '-o', 'xfail_strict=true', '-vv', '--durations=5', '--junitxml', str(report),
                 '--basetemp', str(Path(tmp) / 'pytest'),
-                '--', str(path),
+                '--', selected,
             ], env=env)
             cases = list(ET.parse(report).iter('testcase'))
             failed = sum(any(c.find(tag) is not None for tag in ('failure', 'error')) for c in cases)
@@ -361,10 +369,10 @@ def main() -> int:
     parser.add_argument('--jobs', type=int, choices=range(1, 5), default=1,
                         help='Run up to four isolated required suites concurrently; default: one')
     parser.add_argument('--allow-loopback', action='store_true',
-                        help='Only the explicit synthetic planning/translation fixtures may use numeric loopback TCP')
+                        help='Only the explicit synthetic planning/translation/transcription fixtures may use numeric loopback TCP')
     parser.add_argument('--installed', action='store_true',
                         help='Use isolated installed packages and verify their Python bytes against this checkout')
-    parser.add_argument('suites', nargs='+', help='Explicit required test paths relative to carr-library')
+    parser.add_argument('suites', nargs='+', help='Explicit required paths, optionally a single ::test_function, relative to carr-library')
     args = parser.parse_args()
     runner = partial(run_suite, allow_loopback=args.allow_loopback, installed=args.installed)
     if args.jobs == 1:

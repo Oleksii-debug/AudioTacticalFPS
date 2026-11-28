@@ -1,0 +1,549 @@
+{
+  "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "source_tree": "2c5bfb656ecb4d28d647f4395569255b23059113",
+  "rows": [
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "before_blob": "9f57f54b1596dd532f7d1cacfea374003eb33579",
+      "after_blob": "fb426da25e304293cb129071cdacdf79c7a41e83",
+      "before_sha256": "88d597c9604bc4679f083521604e55215918f5b1e1de162a1fe640c037ff931f",
+      "after_sha256": "436e053a7e3342c5991b42c9598255f833a5f38639f0a33e45e068d07f4e378d",
+      "before_bytes": 22082,
+      "after_bytes": 23314,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 54,
+          "newLine": 54,
+          "old": "",
+          "new": "# Fixed octave centres; documents never choose raw frequencies or filter text.\nGRAPHIC_EQ_BANDS = (\n    ('band_31_5_db', 31.5), ('band_63_db', 63), ('band_125_db', 125),\n    ('band_250_db', 250), ('band_500_db', 500), ('band_1000_db', 1000),\n    ('band_2000_db', 2000), ('band_4000_db', 4000), ('band_8000_db', 8000),\n    ('band_16000_db', 16000),\n)\n\n"
+        },
+        {
+          "oldLine": 92,
+          "newLine": 101,
+          "old": "",
+          "new": "    'graphic_equalizer': {name: (0, -24, 24, 'dB') for name, _ in GRAPHIC_EQ_BANDS},"
+        },
+        {
+          "oldLine": 101,
+          "newLine": 111,
+          "old": "    return {kind: {name: {'default': spec[0], 'minimum': spec[1],\n                         'maximum': spec[2], 'unit': spec[3]}\n                   for name, spec in values.items()}\n            for kind, values in EFFECT_CONTROLS.items()}",
+          "new": "    result = {kind: {name: {'default': spec[0], 'minimum': spec[1],\n                           'maximum': spec[2], 'unit': spec[3]}\n                    for name, spec in values.items()}\n              for kind, values in EFFECT_CONTROLS.items()}\n    for name, frequency in GRAPHIC_EQ_BANDS:\n        result['graphic_equalizer'][name]['label'] = f'{frequency:g} Hz band gain'\n    return result"
+        },
+        {
+          "oldLine": 138,
+          "newLine": 151,
+          "old": "",
+          "new": "\ndef validate_graphic_equalizer_rate(effect, sample_rate):\n    \"\"\"Reject unsupported retained bands before provider work or DSP.\"\"\"\n    if effect.kind == 'graphic_equalizer':\n        values = dict(effect.parameters)\n        if any(values.get(name, 0) != 0 and frequency >= sample_rate / 2\n               for name, frequency in GRAPHIC_EQ_BANDS):\n            raise ValueError('An active graphic EQ band must be below half the input sample rate.')\n"
+        },
+        {
+          "oldLine": 390,
+          "newLine": 412,
+          "old": "",
+          "new": "        for effects in (self.master_effects, *(role.effects for role in self.roles)):\n            for effect in effects:\n                validate_graphic_equalizer_rate(effect, self.sample_rate)"
+        }
+      ],
+      "old_assertion_lines": 0,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": false
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "before_blob": "e865a7e69e562d4375211773cfd0ae648f7f2e54",
+      "after_blob": "f04c241596085b8140352733107759501a98bb09",
+      "before_sha256": "6166c7891961bd0355188220726e588df83159b16041ce261c662295ad39c16a",
+      "after_sha256": "24d38653fbfb2b7197f6794a1c7c6fe09ffc9f28c14040655e278ec46bb36cd5",
+      "before_bytes": 27970,
+      "after_bytes": 28601,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 23,
+          "newLine": 23,
+          "old": "from .models import Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, number",
+          "new": "from .models import (Effect, EFFECT_CONTROLS, FORMATS, SAMPLE_RATES, GRAPHIC_EQ_BANDS,\n                     number, validate_graphic_equalizer_rate)"
+        },
+        {
+          "oldLine": 215,
+          "newLine": 216,
+          "old": "",
+          "new": "    if kind == 'graphic_equalizer':\n        # One octave at each fixed centre, using the same equalizer primitive\n        # as the existing parametric control. Zero bands are exact no-ops.\n        return [f'equalizer=f={frequency:.8f}:t=q:w={math.sqrt(2):.8f}:g={v[name]:.8f}'\n                for name, frequency in GRAPHIC_EQ_BANDS if v[name] != 0]"
+        },
+        {
+          "oldLine": 264,
+          "newLine": 270,
+          "old": "",
+          "new": "        # Retained bypassed graphic bands share the plan's early validation.\n        # Inactive upper bands stay serializable without resampling.\n        validate_graphic_equalizer_rate(effect, sample_rate)"
+        }
+      ],
+      "old_assertion_lines": 0,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": false
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "before_blob": "1362f72fe353231946afe59307882af510e9c011",
+      "after_blob": "26679424ee9e43794f947d153f1905f7a42424fb",
+      "before_sha256": "f19047bc11a3fb7d2cde11cca8860061bb3ae0a7397202598460e6efa75011e2",
+      "after_sha256": "266e1096ed00aaa0cd52651d18252b7544a756fdc6780773fe837a64e65fb46f",
+      "before_bytes": 16856,
+      "after_bytes": 16903,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 52,
+          "newLine": 52,
+          "old": "        label = f'{name.replace(\"_\", \" \")} ({unit}; {minimum} to {maximum})'",
+          "new": "        title = definition.get('label', name.replace('_', ' '))\n        label = f'{title} ({unit}; {minimum} to {maximum})'"
+        }
+      ],
+      "old_assertion_lines": 0,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": false
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "before_blob": "d46def0c23c50b2e3b1db9163b8d070b5cb0fe7d",
+      "after_blob": "d662c558f7f446c82310dd3472211d8a5427b0bf",
+      "before_sha256": "72a5dcbfc1cf43f6a6274276149b56a0358cc09f472f7ae4fc267cf793ae1f73",
+      "after_sha256": "d7698ab477fa08685f832f95657e73b4d83bcd3a5ca204af1a72fe1441d15eec",
+      "before_bytes": 24465,
+      "after_bytes": 31907,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 7,
+          "newLine": 7,
+          "old": "from dataclasses import asdict, dataclass",
+          "new": "from dataclasses import asdict, dataclass, field, replace"
+        },
+        {
+          "oldLine": 15,
+          "newLine": 15,
+          "old": "",
+          "new": "import time"
+        },
+        {
+          "oldLine": 18,
+          "newLine": 19,
+          "old": "from ..audio.ffmpeg import wav_info\nfrom ..audio.capture_types import AudioBudget\nfrom ..audio.playback_processing import PlaybackControls, prepare_playback\nfrom ..audio.jobs import (atomic_json, checked_directory, file_identity, read_json,",
+          "new": "from ..audio.ffmpeg import wav_info, _write_header\nfrom ..audio.capture_types import AudioBudget\nfrom ..audio.playback_processing import PlaybackControls, prepare_playback\nfrom ..audio.jobs import (atomic_json, checked_directory, check_cancelled, file_identity, read_json,"
+        },
+        {
+          "oldLine": 37,
+          "newLine": 38,
+          "old": "",
+          "new": "PAUSE_FIELDS = ('sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms')\nMAX_PAUSE_MS = 30000"
+        },
+        {
+          "oldLine": 95,
+          "newLine": 98,
+          "old": "def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):",
+          "new": "def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS, section_breaks=False):"
+        },
+        {
+          "oldLine": 105,
+          "newLine": 108,
+          "old": "    candidates = list(re.finditer(r'[.!?。！？]+(?=\\s|$)|\\n', text[start:stop]))",
+          "new": "    pattern = (r\"\"\"[.!?]+[\"'”’»)\\]]*(?=\\s|$)|[。！？]+[\"'”’»)\\]]*|\\r\\n?|\\n|\\f\"\"\" if section_breaks\n               else r'[.!?。！？]+(?=\\s|$)|\\n')\n    candidates = list(re.finditer(pattern, text[start:stop]))"
+        },
+        {
+          "oldLine": 117,
+          "newLine": 122,
+          "old": "",
+          "new": "def reading_pause(text, selected, end, settings, *, following_section=False,\n                  cancelled=lambda: False):\n    \"\"\"Choose one explicit separator; never add sentence and paragraph pauses.\n\n    A paragraph is at least two logical line breaks. A section is a form feed\n    or at least three logical line breaks, or the next selected book location.\n    These are source separators, not inferred linguistic/structural semantics.\n    No pause is added at the end of a standalone selection.\n    \"\"\"\n    check_cancelled(cancelled)\n    after, breaks, section = selected.end, 0, False\n    while after < end and text[after].isspace():\n        if (after - selected.end) % 4096 == 0:\n            check_cancelled(cancelled)\n        char = text[after]\n        if char == '\\f':\n            section = True\n        if char == '\\r':\n            breaks += 1\n            if after + 1 < end and text[after + 1] == '\\n':\n                after += 1\n        elif char == '\\n':\n            breaks += 1\n        after += 1\n    check_cancelled(cancelled)\n    if after == end:\n        kind = 'section' if following_section else None\n    elif section or breaks >= 3:\n        kind = 'section'\n    elif breaks >= 2:\n        kind = 'paragraph'\n    elif re.search(r\"\"\"[.!?。！？][\"'”’»)\\]]*$\"\"\", text[selected.start:selected.end]):\n        kind = 'sentence'\n    else:\n        kind = None\n    return kind, 0 if kind is None else getattr(settings, kind + '_pause_ms')\n\n\ndef _append_pause(source, output, milliseconds, *, maximum_bytes, cancelled):\n    \"\"\"Copy validated PCM16 unchanged and append exact rounded silence frames.\"\"\"\n    if type(milliseconds) is not int or not 1 <= milliseconds <= MAX_PAUSE_MS:\n        raise ValueError('Choose an integer pause from 1 to 30000 milliseconds.')\n    check_cancelled(cancelled)\n    identity = file_identity(regular_file(source))\n    info = wav_info(source)\n    pause_frames = (info.rate * milliseconds + 500) // 1000\n    frames = info.frames + pause_frames\n    data_bytes = frames * info.channels * 2\n    header_bytes = 44 if data_bytes + 36 <= 0xffffffff else 80\n    # The immutable voice input and the complete derivative coexist. Refuse\n    # before opening another file if either the lease or selected budget loses.\n    if os.stat(source).st_size + header_bytes + data_bytes > maximum_bytes:\n        raise ValueError('Reading pause PCM exceeds the selected temporary audio allowance.')\n    output = Path(output)\n    checked_directory(output.parent)\n    created = False\n    try:\n        with verified_reader(source, expected_identity=identity) as original:\n            with output.open('xb') as target:\n                created = True\n                _write_header(target, frames, info.rate, info.channels)\n                original.seek(info.data_offset)\n                remaining = info.data_size\n                while remaining:\n                    check_cancelled(cancelled)\n                    block = original.read(min(1024 * 1024, remaining))\n                    if not block:\n                        raise ValueError('The voice PCM was truncated while adding its reading pause.')\n                    target.write(block)\n                    remaining -= len(block)\n                remaining, zero = pause_frames * info.channels * 2, b'\\0' * (1024 * 1024)\n                while remaining:\n                    check_cancelled(cancelled)\n                    count = min(len(zero), remaining)\n                    target.write(zero[:count])\n                    remaining -= count\n                target.flush()\n                os.fsync(target.fileno())\n        check_cancelled(cancelled)\n        result = wav_info(output)\n        if (result.rate, result.channels, result.frames) != (info.rate, info.channels, frames):\n            raise ValueError('The measured reading pause does not match the requested PCM frames.')\n        check_cancelled(cancelled)\n        return pause_frames\n    except BaseException:\n        if created:\n            output.unlink(missing_ok=True)\n        raise\n\n"
+        },
+        {
+          "oldLine": 124,
+          "newLine": 219,
+          "old": "",
+          "new": "    sentence_pause_ms: int = field(default=0, kw_only=True)\n    paragraph_pause_ms: int = field(default=0, kw_only=True)\n    section_pause_ms: int = field(default=0, kw_only=True)"
+        },
+        {
+          "oldLine": 130,
+          "newLine": 228,
+          "old": "",
+          "new": "        for name in PAUSE_FIELDS:\n            value = getattr(self, name)\n            if type(value) is not int or not 0 <= value <= MAX_PAUSE_MS:\n                raise ValueError('Reading pauses must be whole milliseconds from 0 to 30000.')\n\n    @property\n    def has_pauses(self):\n        return any(getattr(self, name) for name in PAUSE_FIELDS)\n\n    def voice_options(self):\n        # Keep the actual five-field engine request exact, including zero pacing.\n        return dict(voice=self.voice, language=self.language, rate=self.rate,\n                    pitch=self.pitch, volume=self.volume)\n\n    def to_dict(self):\n        value = self.voice_options()\n        value.update((name, getattr(self, name)) for name in PAUSE_FIELDS if getattr(self, name))\n        return value"
+        },
+        {
+          "oldLine": 168,
+          "newLine": 284,
+          "old": "                or type(row['settings']) is not dict or set(row['settings']) != {\n                    'voice', 'language', 'rate', 'pitch', 'volume'}):",
+          "new": "                or type(row['settings']) is not dict\n                or not {'voice', 'language', 'rate', 'pitch', 'volume'} <= set(row['settings'])\n                or set(row['settings']) - {'voice', 'language', 'rate', 'pitch', 'volume', *PAUSE_FIELDS}):"
+        },
+        {
+          "oldLine": 218,
+          "newLine": 335,
+          "old": "                   settings=asdict(settings), updated_at=_now())",
+          "new": "                   settings=settings.to_dict(), updated_at=_now())"
+        },
+        {
+          "oldLine": 240,
+          "newLine": 357,
+          "old": "",
+          "new": "    pause_frames: int = 0\n    pause_kind: str | None = None\n\n    @property\n    def speech_frames(self):\n        return self.frames - self.pause_frames"
+        },
+        {
+          "oldLine": 251,
+          "newLine": 374,
+          "old": "                 playback_controls=None, playback_budget=None, ffmpeg=None):",
+          "new": "                 playback_controls=None, playback_budget=None, ffmpeg=None, following_section=False):"
+        },
+        {
+          "oldLine": 265,
+          "newLine": 388,
+          "old": "",
+          "new": "        if type(following_section) is not bool:\n            raise ValueError('The next book source location must be explicit.')\n        self.following_section = following_section"
+        },
+        {
+          "oldLine": 289,
+          "newLine": 415,
+          "old": "            self._check()",
+          "new": "            deadline = time.monotonic() + self.playback_budget.timeout if self.settings.has_pauses else None\n            def checked():\n                self._check()\n                if deadline is not None and time.monotonic() >= deadline:\n                    raise TimeoutError('Reading and pause preparation exceeded its selected time allowance.')\n                return False\n            check = checked if deadline is not None else self._check\n            check()"
+        },
+        {
+          "oldLine": 294,
+          "newLine": 427,
+          "old": "            selected = next_utterance(self.text, self.cursor, self.selection.end)",
+          "new": "            selected = next_utterance(self.text, self.cursor, self.selection.end,\n                                      section_breaks=self.settings.has_pauses)"
+        },
+        {
+          "oldLine": 301,
+          "newLine": 435,
+          "old": "            voices = self.registry.voices(cancelled=self._check)\n            voice = next((voice for voice in voices if voice.id == self.settings.voice), None)\n            self.settings.check_voice(voice)\n            identity = self.registry.cache_identity(self.settings.voice, cancelled=self._check)",
+          "new": "            voices = self.registry.voices(cancelled=check)\n            voice = next((voice for voice in voices if voice.id == self.settings.voice), None)\n            self.settings.check_voice(voice)\n            identity = self.registry.cache_identity(self.settings.voice, cancelled=check)"
+        },
+        {
+          "oldLine": 309,
+          "newLine": 443,
+          "old": "                self.broker = ResourceBroker.for_app(self.root, cancelled=self._check)",
+          "new": "                self.broker = ResourceBroker.for_app(self.root, cancelled=check)"
+        },
+        {
+          "oldLine": 313,
+          "newLine": 447,
+          "old": "            path = self.directory / (uuid4().hex + '.wav')\n            try:\n                with self.broker.reserve(request, operation_id='reader:' + self.identity,\n                                         cancelled=self._check) as lease:\n                    def stopped():\n                        self._check()\n                        lease.checkpoint()\n                        return False\n                    self.registry.synthesize(value, path, **asdict(self.settings), cancelled=stopped)",
+          "new": "            kind, pause_ms = (reading_pause(self.text, selected, self.selection.end, self.settings,\n                following_section=self.following_section, cancelled=check)\n                if self.settings.has_pauses else (None, 0))\n            if pause_ms:\n                # Two possible copies of maximum-rate stereo silence, on the\n                # same declared disk as the current voice and assembly files.\n                request = replace(request, disk_bytes=request.disk_bytes\n                                  + 2 * ((192000 * pause_ms + 500) // 1000 * 4 + 80))\n            path = self.directory / (uuid4().hex + '.wav')\n            voice_path = path.with_name(path.stem + '-voice.wav') if pause_ms else path\n            pause_frames = 0\n            try:\n                with self.broker.reserve(request, operation_id='reader:' + self.identity,\n                                         cancelled=check) as lease:\n                    def stopped():\n                        check()\n                        lease.checkpoint()\n                        return False\n                    self.registry.synthesize(value, voice_path, **self.settings.voice_options(), cancelled=stopped)\n                    if pause_ms:\n                        pause_frames = _append_pause(voice_path, path, pause_ms,\n                            maximum_bytes=min(request.disk_bytes, self.playback_budget.max_output_bytes),\n                            cancelled=stopped)\n                        voice_path.unlink()"
+        },
+        {
+          "oldLine": 335,
+          "newLine": 484,
+          "old": "                        broker=self.broker, cancelled=self._check, temporary_parent=self.directory)\n                self.validate_source()\n                self._check()\n                self.current = RenderedUtterance(selected, path, digest, info.frames, info.rate,\n                                                 text_hash(value), payload_identity)",
+          "new": "                        broker=self.broker, cancelled=check, temporary_parent=self.directory)\n                self.validate_source()\n                check()\n                self.current = RenderedUtterance(selected, path, digest, info.frames, info.rate,\n                                                 text_hash(value), payload_identity, pause_frames,\n                                                 kind if pause_frames else None)"
+        },
+        {
+          "oldLine": 346,
+          "newLine": 496,
+          "old": "",
+          "new": "                if voice_path != path:\n                    voice_path.unlink(missing_ok=True)"
+        }
+      ],
+      "old_assertion_lines": 0,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": false
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "before_blob": "8e48c857eff3a02c5064199dcfc2a94e7d05308a",
+      "after_blob": "2722b4046894da24cb967ae167903d7ea9b44e86",
+      "before_sha256": "77a56ae4fbf40a7d051a3b49a7711caa52de7bffb59b5641aaca06dd75281316",
+      "after_sha256": "8d3d739604b57d91dd3cadc8d83fa6ed2029c77d1927640dc87a3ff7bf058926",
+      "before_bytes": 33114,
+      "after_bytes": 34043,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 12,
+          "newLine": 12,
+          "old": "                                 SpeechSettings, select_range, text_hash, MAX_TEXT_CHARACTERS)",
+          "new": "                                 SpeechSettings, select_range, text_hash, MAX_TEXT_CHARACTERS, PAUSE_FIELDS)"
+        },
+        {
+          "oldLine": 156,
+          "newLine": 156,
+          "old": "",
+          "new": "        self.sentence_pause_ms = setting('Sentence pause, whole milliseconds, 0 to 30000', value='0')\n        self.paragraph_pause_ms = setting('Paragraph pause, whole milliseconds, 0 to 30000', value='0')\n        self.section_pause_ms = setting('Section pause, whole milliseconds, 0 to 30000', value='0')"
+        },
+        {
+          "oldLine": 161,
+          "newLine": 164,
+          "old": "        self.playback_timeout = setting('Playback preparation time allowance, seconds', value='120')",
+          "new": "        self.playback_timeout = setting('Playback and explicit-pause preparation time allowance, seconds', value='120')"
+        },
+        {
+          "oldLine": 307,
+          "newLine": 310,
+          "old": "                        self.playback_pan, self.playback_mib, self.playback_timeout):",
+          "new": "                        self.playback_pan, self.playback_mib, self.playback_timeout,\n                        self.sentence_pause_ms, self.paragraph_pause_ms, self.section_pause_ms):"
+        },
+        {
+          "oldLine": 382,
+          "newLine": 386,
+          "old": "                                float(self.volume.GetValue()))",
+          "new": "                                float(self.volume.GetValue()),\n                                **{name: int(getattr(self, name).GetValue()) for name in PAUSE_FIELDS})"
+        },
+        {
+          "oldLine": 422,
+          "newLine": 427,
+          "old": "                                     playback_controls=controls, playback_budget=budget)",
+          "new": "                                     playback_controls=controls, playback_budget=budget,\n                                      following_section=self.through_book and self.ordinal < self.total)"
+        },
+        {
+          "oldLine": 455,
+          "newLine": 461,
+          "old": "                      'Highlight covers this utterance; word timings are unavailable.')",
+          "new": "                      + (f'Includes {result.pause_frames} measured {result.pause_kind} pause frames. '\n                          if result.pause_frames else '')\n                       + 'Highlight covers this utterance; word timings are unavailable.')"
+        },
+        {
+          "oldLine": 572,
+          "newLine": 580,
+          "old": "",
+          "new": "            for name in PAUSE_FIELDS:\n                getattr(self, name).ChangeValue(str(row['settings'].get(name, 0)))"
+        }
+      ],
+      "old_assertion_lines": 0,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": false
+    },
+    {
+      "path": "carr-library/tests/audio/test_extended_effects.py",
+      "before_blob": "f476a9865ca0fa0bbc115e4cc54d9e1f251c3c9f",
+      "after_blob": "a9ab70cd2e9b1b72ae7a6c641b6fcc4cd30a4a48",
+      "before_sha256": "de3446fd9c020b23c8d45d5e51875b1e69c111f51f6cf6e884b2b69b99befc1f",
+      "after_sha256": "87d5e9a28cb43d4eb6398034db9cd6058cc63dcd7706b44d6d522d2e4706df18",
+      "before_bytes": 12754,
+      "after_bytes": 17859,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 261,
+          "newLine": 261,
+          "old": "",
+          "new": "\n\ndef test_graphic_equalizer_has_ten_independent_named_numeric_controls_and_zero_is_exact_noop():\n    from carr_library.audio.models import GRAPHIC_EQ_BANDS\n    descriptions = effect_controls()['graphic_equalizer']\n    assert len(descriptions) == 10\n    assert tuple(descriptions) == tuple(name for name, _ in GRAPHIC_EQ_BANDS)\n    assert tuple(frequency for _, frequency in GRAPHIC_EQ_BANDS) == (\n        31.5, 63, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)\n    for name, frequency in GRAPHIC_EQ_BANDS:\n        assert descriptions[name] == dict(default=0, minimum=-24, maximum=24,\n                                          unit='dB', label=f'{frequency:g} Hz band gain')\n    descriptions['band_1000_db']['default'] = 12\n    assert effect_controls()['graphic_equalizer']['band_1000_db']['default'] == 0\n    explicit = Effect('graphic_equalizer', tuple((name, 0) for name, _ in GRAPHIC_EQ_BANDS))\n    assert effect_filters((Effect('graphic_equalizer'),), sample_rate=8000) == []\n    assert effect_filters((explicit,), sample_rate=8000) == []\n\n\n@pytest.mark.parametrize('enabled', [False, True])\n@pytest.mark.parametrize('rate,band', [(8000, 'band_4000_db'), (16000, 'band_8000_db'),\n                                      (24000, 'band_16000_db')])\ndef test_graphic_equalizer_refuses_nonzero_nyquist_or_upper_bands_even_when_bypassed(enabled, rate, band):\n    with pytest.raises(ValueError, match='half'):\n        effect_filters((Effect('graphic_equalizer', ((band, -3),), enabled=enabled),),\n                       sample_rate=rate)\n\n\n@pytest.mark.parametrize('parameters', [\n    (('frequency', 1000),), (('band_1000_db', True),),\n    (('band_1000_db', float('nan')),), (('band_250_db', 24.01),),\n    (('band_16000_db', -24.01),), (('band_63_db', '0;amovie=private.txt'),),\n    (('band_500_db', 0), ('band_500_db', 1)),\n])\ndef test_graphic_equalizer_cannot_admit_arbitrary_filters_or_untyped_gains(parameters):\n    with pytest.raises(ValueError):\n        Effect('graphic_equalizer', parameters, enabled=False)\n\n\ndef test_actual_graphic_equalizer_changes_only_selected_frequency_bands(tmp_path, ffmpeg):\n    source = tone(tmp_path / 'source.wav', rate=24000, frequencies=(250, 1000, 4000), amplitude=1000)\n    before = source.read_bytes()\n    baseline = process_voice(source, tmp_path / 'baseline.wav', ffmpeg=ffmpeg, sample_rate=24000)\n    effect = Effect('graphic_equalizer', (('band_250_db', -6), ('band_1000_db', 6)))\n    changed = process_voice(source, tmp_path / 'graphic.wav', ffmpeg=ffmpeg,\n                            sample_rate=24000, effects=(effect,))\n    ratios = {frequency: component(changed, frequency) / component(baseline, frequency)\n              for frequency in (250, 1000, 4000)}\n    assert .4 < ratios[250] < .7\n    assert 1.7 < ratios[1000] < 2.2\n    assert .85 < ratios[4000] < 1.15\n    assert wav_info(changed).frames == wav_info(baseline).frames == 48000\n    assert wav_info(changed).rate == 24000 and wav_info(changed).channels == 2\n    assert 0 < measure_peak(changed)['peak'] < .5\n    assert source.read_bytes() == before\n\n\n@pytest.mark.parametrize('enabled', [False, True])\ndef test_actual_zero_or_bypassed_graphic_equalizer_is_pcm_identical(tmp_path, ffmpeg, enabled):\n    from carr_library.audio.models import GRAPHIC_EQ_BANDS\n    source = tone(tmp_path / 'source.wav', rate=48000, amplitude=1200)\n    before = source.read_bytes()\n    baseline = process_voice(source, tmp_path / 'baseline.wav', ffmpeg=ffmpeg, sample_rate=48000)\n    parameters = (tuple((name, 0) for name, _ in GRAPHIC_EQ_BANDS) if enabled\n                  else (('band_1000_db', -12),))\n    changed = process_voice(source, tmp_path / 'unchanged.wav', ffmpeg=ffmpeg,\n                            sample_rate=48000,\n                            effects=(Effect('graphic_equalizer', parameters, enabled=enabled),))\n    assert samples(changed, 0) == samples(baseline, 0)\n    assert samples(changed, 1) == samples(baseline, 1)\n    assert wav_info(changed).frames == wav_info(baseline).frames\n    assert source.read_bytes() == before\n\n\n\n@pytest.mark.parametrize('target', ['role', 'master'])\n@pytest.mark.parametrize('enabled', [False, True])\ndef test_graphic_band_rate_is_rejected_by_typed_plan_before_provider_work(target, enabled):\n    from dataclasses import replace\n    effect = Effect('graphic_equalizer', (('band_8000_db', -3),), enabled=enabled)\n    plan = parse_script('Exact source.')\n    options = ({'roles': (replace(plan.roles[0], effects=(effect,)),)} if target == 'role'\n               else {'schema_version': 3, 'master_effects': (effect,)})\n    with pytest.raises(ValueError, match='half'):\n        replace(plan, sample_rate=16000, **options)\n    zero = replace(effect, parameters=(('band_8000_db', 0),))\n    valid = ({'roles': (replace(plan.roles[0], effects=(zero,)),)} if target == 'role'\n             else {'schema_version': 3, 'master_effects': (zero,)})\n    kept = replace(plan, sample_rate=16000, **valid)\n    assert kept.scenes == plan.scenes and kept.original_script == plan.original_script\n    assert (kept.roles[0].effects if target == 'role' else kept.master_effects) == (zero,)\n"
+        }
+      ],
+      "old_assertion_lines": 40,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_effect_editing.py",
+      "before_blob": "57b80f6862ae78ede27bd8006e0bf9984c040c6a",
+      "after_blob": "da0bf8cec218a3b35f4d58c58a2a68b968498e53",
+      "before_sha256": "5b61a492997a43374ec34dbeb682381c9425e2d844b420537bef8ecd9bb3ab34",
+      "after_sha256": "3abe1567e695e8084bc16bc8c7eb6840f64d3901a919bf4adfa4d962e676a2af",
+      "before_bytes": 10626,
+      "after_bytes": 12241,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 224,
+          "newLine": 224,
+          "old": "",
+          "new": "\n\ndef test_graphic_equalizer_roundtrips_role_master_presets_and_unchanged_source(tmp_path):\n    from carr_library.audio.models import ProductionPlan\n    source = '[role Alice]\\r\\nAlice: Exact original words.\\r\\nNarrator: Unchanged.'\n    editor = RoleEffectEditor(source)\n    role_effect = Effect('graphic_equalizer', (('band_250_db', -3), ('band_1000_db', 6)))\n    master_effect = Effect('graphic_equalizer', (('band_4000_db', -2),), enabled=False)\n    editor.add('Alice', role_effect)\n    editor.add(None, master_effect)\n    accepted = editor.script()\n    plan = parse_script(accepted)\n    assert plan.scenes == parse_script(source).scenes\n    assert role(plan, 'Alice').effects == (role_effect,)\n    assert role(plan, 'Narrator') == role(parse_script(source), 'Narrator')\n    assert plan.master_effects == (master_effect,)\n    assert ProductionPlan.from_dict(plan.to_dict()) == plan\n    private = tmp_path / 'library'\n    private.mkdir()\n    destination = tmp_path / 'graphic-preset.json'\n    preset = editor.preset('Alice', 'Ten-band numeric settings')\n    save_preset(destination, preset, private_root=private,\n                approval=capture_export_destination(destination, private_root=private))\n    assert load_preset(destination).effects == (role_effect,)\n    before = editor.script()\n    editor.bypass('Alice', 0)\n    bypassed = parse_script(editor.script())\n    assert role(bypassed, 'Alice').effects == (replace(role_effect, enabled=False),)\n    assert bypassed.scenes == plan.scenes and bypassed.master_effects == plan.master_effects\n    editor.bypass('Alice', 0)\n    assert editor.script() == before\n"
+        }
+      ],
+      "old_assertion_lines": 45,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "before_blob": "acf21b2a98ed9bfe761435e07c965c522aa9afa8",
+      "after_blob": "63c6f01855a262468d0538b6294de7e1ce33a6ea",
+      "before_sha256": "a811b5fc0f3fc023adadf85d50a2955ed4c110868f58af7ec285a779d901cd7f",
+      "after_sha256": "c89d51d9eaaab301c2a82f2aa69bfaaac115bd2f96f3a4ec37a740a3f55fa6a0",
+      "before_bytes": 8544,
+      "after_bytes": 9515,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 188,
+          "newLine": 188,
+          "old": "",
+          "new": "\n\ndef test_graphic_equalizer_numeric_fields_preserve_omitted_zero_settings_and_bypass():\n    from carr_library.audio.models import Effect, effect_controls\n    from carr_library.ui.audio_effects import effect_fields\n    definitions = effect_controls()['graphic_equalizer']\n    fields = {name: str(spec['default']) for name, spec in definitions.items()}\n    original = Effect('graphic_equalizer', (('band_1000_db', -3),), enabled=False)\n    fields['band_1000_db'] = '-3'\n    assert effect_fields('graphic_equalizer', fields, existing=original) == original\n    fields['band_250_db'] = '2.5'\n    changed = effect_fields('graphic_equalizer', fields, existing=original)\n    assert changed == Effect('graphic_equalizer', (('band_1000_db', -3.0), ('band_250_db', 2.5)),\n                             enabled=False)\n    assert len(effect_fields('graphic_equalizer', fields).parameters) == 10\n    assert all(spec['label'].endswith('Hz band gain') for spec in definitions.values())\n"
+        }
+      ],
+      "old_assertion_lines": 27,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": true
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_speech.py",
+      "before_blob": "6fc859fddc8dcaa0dd5393f6024afe1ea5c411f5",
+      "after_blob": "5c45b43f7af038989ce25407721deb3a9592539d",
+      "before_sha256": "43d63d174db305b9aaa60978ca9e3eeadf83ee5abe4952e641e90049380b8fd8",
+      "after_sha256": "c6de1a1029fe8f9ac43647514e70d655d2655390059bda1e8f60fafae55620a1",
+      "before_bytes": 15519,
+      "after_bytes": 29662,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 362,
+          "newLine": 362,
+          "old": "",
+          "new": "\n# Explicit local pauses use the current engine, broker and PCM owner.\nclass PausedPcmEngine(PcmEngine):\n    id = 'fixture'\n\n    def __init__(self, *, rate=8000, channels=1, frames=128):\n        super().__init__()\n        self.rate, self.channels, self.frames = rate, channels, frames\n        self.payloads = []\n\n    def synthesize(self, text, output, *, cancelled, **settings):\n        import struct\n        import wave\n        cancelled()\n        self.calls.append((text, settings))\n        payload = b''.join(struct.pack('<h', 1000 if frame % 2 else -1000)\n                           * self.channels for frame in range(self.frames))\n        with wave.open(str(output), 'wb') as stream:\n            stream.setparams((self.channels, 2, self.rate, self.frames, 'NONE', 'PCM'))\n            stream.writeframes(payload)\n        self.payloads.append(payload)\n        self.hook()\n        cancelled()\n        return output\n\n\ndef paused_session(tmp_path, text, *, engine=None, budget=None, following_section=False, **pauses):\n    from carr_library.audio.capture_types import AudioBudget\n    from carr_library.audio.engines import VoiceRegistry\n    root = tmp_path / 'paused-library'\n    root.mkdir(exist_ok=True)\n    engine = PausedPcmEngine() if engine is None else engine\n    broker = ResourceBroker.for_app(root, limits=ResourceLimits(cpu_slots=1, memory_bytes=64*1024**2))\n    budget = AudioBudget(timeout=30, max_output_bytes=16*1024**2) if budget is None else budget\n    session = SpeechSession(root, text, SpeechSettings('fixture:voice', 'en', **pauses),\n        SpeechSelection(0, len(text)), registry=VoiceRegistry((engine,)), broker=broker,\n        temporary_parent=tmp_path, playback_budget=budget, following_section=following_section)\n    return session, engine, broker\n\n\n@pytest.mark.parametrize('name', ['sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms'])\n@pytest.mark.parametrize('value', [True, -1, 30001, 1.5, '20'])\ndef test_reading_pause_settings_are_bounded_integer_milliseconds(name, value):\n    with pytest.raises(ValueError, match='milliseconds'):\n        SpeechSettings('fixture:voice', 'en', **{name: value})\n\n\ndef test_zero_pauses_preserve_engine_arguments_utterance_slices_and_saved_bytes(tmp_path, monkeypatch):\n    from carr_library.reader import live_speech\n    monkeypatch.setattr(live_speech, '_now', lambda: '2026-11-28T00:00:00.000000Z')\n    text = 'Value 3.14 and example.org. Second!'\n    session, engine, broker = paused_session(tmp_path, text)\n    try:\n        first = session.render_next()\n        assert engine.calls == [('Value 3.14 and example.org.',\n                                 {'voice': 'fixture:voice', 'language': 'en',\n                                  'rate': 0, 'pitch': 0, 'volume': .8})]\n        assert first.frames == first.speech_frames == engine.frames and first.pause_frames == 0\n        assert first.pause_kind is None\n        session.checkpoint()\n        store = SpeechPositionStore(session.root)\n        before = store.path.read_bytes()\n        row = store.load(text)\n        assert set(row['settings']) == {'voice', 'language', 'rate', 'pitch', 'volume'}\n        store.remember(text, 0, SpeechSettings('fixture:voice', 'en',\n            sentence_pause_ms=0, paragraph_pause_ms=0, section_pause_ms=0))\n        assert store.path.read_bytes() == before\n        assert broker.snapshot()['leases'] == []\n    finally:\n        session.close()\n\n\n@pytest.mark.parametrize('text,pieces,kinds,milliseconds', [\n    ('One. Two!\\n\\nThree?\\n\\n\\nFour.\\fFive.',\n     ('One.', 'Two!', 'Three?', 'Four.', 'Five.'),\n     ('sentence', 'paragraph', 'section', 'section', None), (100, 200, 300, 300, 0)),\n    ('Value 3.14 and example.org.\" Next?!\\r\\n\\r\\nEnd.',\n     ('Value 3.14 and example.org.\"', 'Next?!', 'End.'),\n     ('sentence', 'paragraph', None), (100, 200, 0)),\n    ('第一句。第二句！\\n\\n結尾。',\n     ('第一句。', '第二句！', '結尾。'),\n     ('sentence', 'paragraph', None), (100, 200, 0)),\n])\ndef test_every_requested_boundary_has_exact_pcm_and_source_range(tmp_path, text, pieces, kinds, milliseconds):\n    import wave\n    session, engine, broker = paused_session(tmp_path, text, sentence_pause_ms=100,\n                                            paragraph_pause_ms=200, section_pause_ms=300)\n    seen = []\n    try:\n        for expected, kind, duration in zip(pieces, kinds, milliseconds):\n            prior_cursor = session.cursor\n            excerpt = session.render_next()\n            assert excerpt is not None and session.cursor == prior_cursor\n            assert session.text[excerpt.selection.start:excerpt.selection.end] == expected\n            assert excerpt.text_sha256 == text_hash(expected)\n            assert (excerpt.speech_frames, excerpt.pause_frames, excerpt.pause_kind) == (\n                engine.frames, (engine.rate * duration + 500) // 1000, kind)\n            with wave.open(str(excerpt.path), 'rb') as audio:\n                assert (audio.getframerate(), audio.getnchannels(), audio.getsampwidth()) == (\n                    engine.rate, engine.channels, 2)\n                actual = audio.readframes(audio.getnframes())\n            assert actual == engine.payloads[-1] + b'\\0' * (excerpt.pause_frames * engine.channels * 2)\n            assert excerpt.frames == engine.frames + excerpt.pause_frames\n            assert broker.snapshot()['leases'] == []\n            seen.append((excerpt.selection.start, excerpt.selection.end))\n            session.release(completed=True)\n            assert session.cursor == excerpt.selection.end and not excerpt.path.exists()\n        assert session.render_next() is None and session.cursor == len(text)\n        assert [call[0] for call in engine.calls] == list(pieces)\n        assert all(call[1] == session.settings.voice_options() for call in engine.calls)\n        assert all(len(call[0]) <= 1200 for call in engine.calls)\n        assert ''.join(text[a:b] for a, b in seen).split() == ''.join(pieces).split()\n        assert session.text == text and not list(session.directory.iterdir())\n    finally:\n        session.close()\n\n\n@pytest.mark.parametrize('rate,channels,pause_ms,expected', [\n    (8000, 1, 1, 8), (11025, 2, 20, 221),\n    (44100, 1, 5, 221), (192000, 2, 1, 192),\n])\ndef test_pause_frame_rounding_and_channels_use_actual_provider_format(tmp_path, rate, channels, pause_ms, expected):\n    import wave\n    engine = PausedPcmEngine(rate=rate, channels=channels)\n    session, _, broker = paused_session(tmp_path, 'First. Next.', engine=engine,\n                                        sentence_pause_ms=pause_ms)\n    try:\n        result = session.render_next()\n        assert result.pause_frames == expected and result.speech_frames == engine.frames\n        with wave.open(str(result.path), 'rb') as stream:\n            actual = stream.readframes(stream.getnframes())\n        assert actual == engine.payloads[0] + b'\\0' * (expected * channels * 2)\n        assert result.sample_rate == rate and result.frames == engine.frames + expected\n        assert broker.snapshot()['leases'] == []\n    finally:\n        session.close()\n\n\n@pytest.mark.parametrize('text', ['First.\\n\\nNext.', 'First.\\r\\n\\r\\nNext.', 'First.\\fNext.', 'First.\\n\\n\\nNext.'])\ndef test_specific_zero_pause_does_not_fall_back_to_sentence_pause(tmp_path, text):\n    session, engine, broker = paused_session(tmp_path, text, sentence_pause_ms=500)\n    try:\n        result = session.render_next()\n        assert result.frames == engine.frames and result.pause_frames == 0\n        assert result.pause_kind is None and len(engine.calls) == 1\n        assert broker.snapshot()['leases'] == []\n    finally:\n        session.close()\n\n\ndef test_only_explicit_following_book_location_has_a_final_section_pause(tmp_path):\n    session, engine, broker = paused_session(tmp_path, 'Final text.', section_pause_ms=250,\n                                            following_section=True)\n    try:\n        result = session.render_next()\n        assert result.pause_kind == 'section' and result.pause_frames == 2000\n        assert result.selection == SpeechSelection(0, len(session.text))\n        assert session.cursor == 0\n        session.release(completed=False)\n        assert session.cursor == 0\n        repeated = session.render_next()\n        assert repeated.frames == result.frames and repeated.pause_frames == result.pause_frames\n        session.release(completed=True)\n        assert session.render_next() is None and len(engine.calls) == 2\n        assert broker.snapshot()['leases'] == []\n    finally:\n        session.close()\n\n\ndef test_pause_assembly_and_hash_keep_the_actual_shared_resource_lease(tmp_path, monkeypatch):\n    from carr_library.reader import live_speech\n    session, engine, broker = paused_session(tmp_path, 'One. Two.', sentence_pause_ms=250)\n    original = live_speech._append_pause\n    observed = []\n\n    def held(source, output, milliseconds, **options):\n        if Path(source).parent != session.directory:\n            return original(source, output, milliseconds, **options)\n        snapshot = broker.snapshot()\n        observed.append(snapshot['leases'])\n        assert len(snapshot['leases']) == 1\n        value = original(source, output, milliseconds, **options)\n        assert len(broker.snapshot()['leases']) == 1\n        return value\n\n    monkeypatch.setattr(live_speech, '_append_pause', held)\n    try:\n        result = session.render_next()\n        assert result.pause_frames == 2000 and observed and engine.calls\n        assert broker.snapshot()['leases'] == []\n        assert len(list(session.directory.iterdir())) == 1\n    finally:\n        session.close()\n\n\ndef test_pause_storage_refusal_precedes_opening_the_derivative(tmp_path, monkeypatch):\n    from carr_library.audio.capture_types import AudioBudget\n    session, engine, broker = paused_session(tmp_path, 'One. Two.', sentence_pause_ms=1000,\n        budget=AudioBudget(timeout=30, max_output_bytes=4096))\n    original = Path.open\n\n    def guarded(path, *args, **kwargs):\n        mode = args[0] if args else kwargs.get('mode', 'r')\n        if path.parent == session.directory and '-voice' not in path.stem and 'x' in mode:\n            raise AssertionError('Oversized pause derivative was opened before admission.')\n        return original(path, *args, **kwargs)\n\n    monkeypatch.setattr(Path, 'open', guarded)\n    try:\n        with pytest.raises(ValueError, match='temporary audio allowance'):\n            session.render_next()\n        assert len(engine.calls) == 1\n        assert session.current is None and session.cursor == 0\n        assert not list(session.directory.iterdir()) and broker.snapshot()['leases'] == []\n    finally:\n        session.close()\n\n\ndef test_cancellation_during_actual_silence_write_releases_only_owned_pcm(tmp_path, monkeypatch):\n    from carr_library.reader import live_speech\n    engine = PausedPcmEngine(rate=192000, channels=2)\n    session, _, broker = paused_session(tmp_path, 'One. Two.', engine=engine, sentence_pause_ms=3000)\n    original_check = live_speech.check_cancelled\n    observations = []\n\n    def cancel_during_copy(callback):\n        for path in session.directory.glob('*.wav'):\n            if '-voice' not in path.stem and path.stat().st_size > 1024**2:\n                observations.append(path.stat().st_size)\n                session.cancel.set()\n        return original_check(callback)\n\n    monkeypatch.setattr(live_speech, 'check_cancelled', cancel_during_copy)\n    try:\n        with pytest.raises(InterruptedError):\n            session.render_next()\n        assert observations and len(engine.calls) == 1\n        assert session.cursor == 0 and session.current is None\n        assert not list(session.directory.iterdir()) and broker.snapshot()['leases'] == []\n    finally:\n        session.close()\n\n\ndef test_pause_preparation_deadline_includes_real_voice_return_and_copy(tmp_path, monkeypatch):\n    from types import SimpleNamespace\n    from carr_library.audio.capture_types import AudioBudget\n    from carr_library.reader import live_speech\n    now = [10.0]\n    monkeypatch.setattr(live_speech, 'time', SimpleNamespace(monotonic=lambda: now[0]))\n    session, engine, broker = paused_session(tmp_path, 'One. Two.', sentence_pause_ms=100,\n        budget=AudioBudget(timeout=1, max_output_bytes=1024**2))\n    engine.hook = lambda: now.__setitem__(0, 11.1)\n    try:\n        with pytest.raises(TimeoutError, match='selected time allowance'):\n            session.render_next()\n        assert len(engine.calls) == 1\n        assert session.cursor == 0 and session.current is None\n        assert not list(session.directory.iterdir()) and broker.snapshot()['leases'] == []\n    finally:\n        session.close()\n\n\ndef test_long_blank_separator_remains_cancellable_before_synthesis(tmp_path):\n    from carr_library.reader.live_speech import reading_pause\n    text = 'One.' + '\\n' * 20000 + 'Next.'\n    calls = []\n    def cancelled():\n        calls.append(True)\n        return len(calls) == 4\n    with pytest.raises(InterruptedError):\n        reading_pause(text, SpeechSelection(0, 4), len(text),\n                      SpeechSettings('fixture:voice', 'en', section_pause_ms=300),\n                      cancelled=cancelled)\n    assert len(calls) == 4\n\n\ndef test_pause_copy_accepts_verified_rf64_without_losing_original_pcm(tmp_path):\n    import struct\n    from carr_library.reader.live_speech import _append_pause\n    from carr_library.audio.ffmpeg import wav_info\n    payload = struct.pack('<hhhh', 1234, -1234, 2345, -2345)\n    source, output = tmp_path / 'source.wav', tmp_path / 'paused.wav'\n    source.write_bytes(b'RF64\\xff\\xff\\xff\\xffWAVEds64'\n        + struct.pack('<IQQQI', 28, len(payload) + 72, len(payload), 4, 0)\n        + b'fmt ' + struct.pack('<IHHIIHH', 16, 1, 1, 8000, 16000, 2, 16)\n        + b'data\\xff\\xff\\xff\\xff' + payload)\n    before = source.read_bytes()\n    assert _append_pause(source, output, 1, maximum_bytes=4096, cancelled=lambda: False) == 8\n    info = wav_info(output)\n    with output.open('rb') as stream:\n        stream.seek(info.data_offset)\n        actual = stream.read(info.data_size)\n    assert actual == payload + b'\\0' * 16 and info.frames == 12\n    assert source.read_bytes() == before\n"
+        }
+      ],
+      "old_assertion_lines": 70,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "before_blob": "05fa1e7990d018d13e074526973d117bbb0454af",
+      "after_blob": "6b2e953305c87c99206ab1a3c5688b7c6b61f9c7",
+      "before_sha256": "8f7a90558de484f2685a800d8844c57eaf644d4629a861891172757ba08ed10f",
+      "after_sha256": "7d9586c51692f0fb58ec3d3f89c4c2c5fbd7451e15498b0deac673cab0529a86",
+      "before_bytes": 12976,
+      "after_bytes": 15725,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 170,
+          "newLine": 170,
+          "old": "",
+          "new": "    for name in ('sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms'):\n        setattr(value, name, PauseValue('0'))"
+        },
+        {
+          "oldLine": 325,
+          "newLine": 327,
+          "old": "",
+          "new": "\nclass PauseValue:\n    def __init__(self, value):\n        self.value = value\n\n    def GetValue(self):\n        return self.value\n\n    def ChangeValue(self, value):\n        self.value = value\n\n\ndef pause_settings_dialog():\n    value = object.__new__(LiveReadingDialog)\n    value.voice_rows = [Voice('fixture:voice', 'PCM', ('en',), 'fixture',\n                              controls=('rate', 'pitch', 'volume'))]\n    value.voice = SimpleNamespace(GetSelection=lambda: 0)\n    for name, text in dict(language='en', rate='0', pitch='0', volume='0.8',\n                          sentence_pause_ms='125', paragraph_pause_ms='250',\n                          section_pause_ms='375').items():\n        setattr(value, name, PauseValue(text))\n    return value\n\n\ndef test_native_settings_reader_uses_all_three_typed_local_pause_fields():\n    value = pause_settings_dialog()\n    settings = value._settings()\n    assert (settings.sentence_pause_ms, settings.paragraph_pause_ms,\n            settings.section_pause_ms) == (125, 250, 375)\n    assert settings.voice_options() == {\n        'voice': 'fixture:voice', 'language': 'en', 'rate': 0, 'pitch': 0, 'volume': .8}\n\n\n@pytest.mark.parametrize('name', ['sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms'])\ndef test_invalid_pause_native_text_is_rejected_before_a_session_is_constructed(name):\n    value = pause_settings_dialog()\n    getattr(value, name).ChangeValue('1.5')\n    with pytest.raises(ValueError):\n        value._settings()\n\n\n@pytest.mark.parametrize('saved', [False, True])\ndef test_actual_resume_worker_restores_only_passive_pause_values(window, saved):\n    value, registry, broker, queue, messages, selected, disposed = window\n    value.session.close()\n    value.session = None\n    settings = (SpeechSettings('fixture:voice', 'en', sentence_pause_ms=125,\n                               paragraph_pause_ms=250, section_pause_ms=375)\n                if saved else SpeechSettings('fixture:voice', 'en'))\n    SpeechPositionStore(value.root).remember(value.source, 6, settings)\n    for name in ('sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms'):\n        getattr(value, name).ChangeValue('999')\n    value.restore_cursor()\n    drain(value, queue)\n    assert selected == [(6, 6)]\n    assert tuple(getattr(value, name).GetValue() for name in (\n        'sentence_pause_ms', 'paragraph_pause_ms', 'section_pause_ms')) == (\n            ('125', '250', '375') if saved else ('0', '0', '0'))\n    assert value.session is None and value.future is None and not value.playing\n    assert broker.snapshot()['leases'] == []\n    assert 'does not start speech' in messages[-1]\n"
+        }
+      ],
+      "old_assertion_lines": 32,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": false
+    },
+    {
+      "path": "carr-library/tests/storage/test_live_reading_backup.py",
+      "before_blob": "b77a0b17ae19179ce1b1de952db2400c28a0ee0b",
+      "after_blob": "9b4c8259d789f71eeed8fde586df3c0e4c5c828a",
+      "before_sha256": "5e3387efc846fcb319a0792adf603d6542b02284fc7014225611726a1bb524ca",
+      "after_sha256": "c9fba4d096756d3c296132fedec4b3279550c1f81d06d9ad31cb17be0d59daac",
+      "before_bytes": 3841,
+      "after_bytes": 6282,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 69,
+          "newLine": 69,
+          "old": "",
+          "new": "\n\ndef test_optional_pause_settings_roundtrip_passively_with_exact_source(tmp_path):\n    app = LibraryApp(tmp_path / 'library')\n    workspace = app.create_workspace('Paced source')\n    original = 'One. Two.\\n\\nThree.\\fFinal section.'\n    book = app.add_text(workspace, 'Unchanged source', original)\n    page = ReadingDesk(app, workspace, book['edition']).page(1)\n    settings = SpeechSettings('fixture:voice', 'en', sentence_pause_ms=125,\n                              paragraph_pause_ms=250, section_pause_ms=375)\n    store = SpeechPositionStore(app.root)\n    store.remember(page.raw_text, 4, settings, page.location)\n    before = store.path.read_bytes()\n    archive = tmp_path / 'snapshot'\n    digest = create_backup(app, archive)\n    verify_backup(archive, digest)\n    restored = LibraryApp(restore_backup(archive, tmp_path / 'restored', digest))\n    recovered = SpeechPositionStore(restored.root)\n    assert recovered.path.read_bytes() == before\n    row = recovered.load(page.raw_text, page.location)\n    assert SpeechSettings(**row['settings']) == settings and row['cursor'] == 4\n    assert ReadingDesk(restored, workspace, book['edition']).page(1) == page\n    assert store.path.read_bytes() == before\n    assert not (restored.root / 'carr-live-reading').exists()\n\n\n@pytest.mark.parametrize('name,value', [\n    ('sentence_pause_ms', True), ('paragraph_pause_ms', -1),\n    ('section_pause_ms', 30001), ('sentence_pause_ms', 1.5),\n    ('unexpected_pause_mode', 2),\n])\ndef test_malformed_pause_settings_are_rejected_before_backup_publication(tmp_path, name, value):\n    import json\n    app = LibraryApp(tmp_path / 'library')\n    workspace = app.create_workspace('Paced source')\n    book = app.add_text(workspace, 'Unchanged source', 'One. Next.')\n    page = ReadingDesk(app, workspace, book['edition']).page(1)\n    store = SpeechPositionStore(app.root)\n    store.remember(page.raw_text, 0, SpeechSettings('fixture:voice', 'en'), page.location)\n    value_json = json.loads(store.path.read_bytes())\n    value_json['positions'][0]['settings'][name] = value\n    malformed = json.dumps(value_json, ensure_ascii=False).encode('utf-8')\n    store.path.write_bytes(malformed)\n    archive = tmp_path / 'refused'\n    with pytest.raises(ValueError):\n        create_backup(app, archive)\n    assert store.path.read_bytes() == malformed and not (archive / 'manifest.json').exists()\n    assert ReadingDesk(app, workspace, book['edition']).page(1) == page\n"
+        }
+      ],
+      "old_assertion_lines": 11,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": true
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "before_blob": "0213eb6fd0828f0fe92900264fe80f1ffc62a71f",
+      "after_blob": "8359325d1b72b56cd857c4b467bcf2f6c60ba75d",
+      "before_sha256": "10ac6556ceec8d6374fd3c9b8d98607626574aa9d859eb5df8a8137e8060d773",
+      "after_sha256": "b0b3b151561c6e3c05ba8282a246f9dd9863468002d69eacd8a0b46ace5e0501",
+      "before_bytes": 22384,
+      "after_bytes": 23304,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 316,
+          "newLine": 316,
+          "old": "",
+          "new": "                    if kind == 'graphic_equalizer':\n                        expected = {\n                            f'{spec[\"label\"]} ({spec[\"unit\"]}; {spec[\"minimum\"]} to {spec[\"maximum\"]})': name\n                            for name, spec in definitions[kind].items()}"
+        },
+        {
+          "oldLine": 401,
+          "newLine": 405,
+          "old": "",
+          "new": "        kind = 'graphic_equalizer'\n        values = {name: (-3 if name == 'band_1000_db' else 0)\n                  for name in definitions[kind]}\n        graphic = drive()\n        check('native ten-band EQ confirms all bounded numeric gains',\n              graphic[0] == roles[1] and graphic[1].kind == kind\n              and len(graphic[1].parameters) == 10 and dict(graphic[1].parameters) == values)\n        check('graphic band labels retain decimal centre and frequency units',\n              definitions[kind]['band_31_5_db']['label'] == '31.5 Hz band gain'\n              and definitions[kind]['band_16000_db']['label'] == '16000 Hz band gain')"
+        }
+      ],
+      "old_assertion_lines": 44,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": false
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "before_blob": "516f4c8d794dee2e7eaa5c429ff7ee1685ca2a7e",
+      "after_blob": "9ad7bea82edd8a63fbda67c31c9f54f322cdc6e6",
+      "before_sha256": "24c6e5bd232ae0a987ba01097f33f4d954e51f891d2d775c5f4c317d0cc14b02",
+      "after_sha256": "cea1afda04ad7ba3c7ce1e11c6baf66a842c9b958e1ab29e2f952376c15369c6",
+      "before_bytes": 13146,
+      "after_bytes": 18529,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 29,
+          "newLine": 29,
+          "old": "    from carr_library.reader.live_speech import SpeechPositionStore",
+          "new": "    from carr_library.reader.live_speech import SpeechPositionStore, PAUSE_FIELDS\n    from carr_library.reader import live_speech as speech_module\n    from carr_library.ui import live_reading as reading_module"
+        },
+        {
+          "oldLine": 69,
+          "newLine": 71,
+          "old": "",
+          "new": "        check('pause and live-reader modules are actually installed', all(\n            'site-packages' in [part.casefold() for part in Path(module.__file__).parts]\n            for module in (speech_module, reading_module)))"
+        },
+        {
+          "oldLine": 106,
+          "newLine": 111,
+          "old": "",
+          "new": "                    check('three native local pause controls start at the legacy zero defaults', all(\n                        isinstance(getattr(window, name), wx.TextCtrl)\n                        and getattr(window, name).GetValue() == '0'\n                        and 'milliseconds' in getattr(window, name).GetName()\n                        for name in PAUSE_FIELDS))"
+        },
+        {
+          "oldLine": 198,
+          "newLine": 208,
+          "old": "",
+          "new": "                    window.playback_speed.ChangeValue('1')\n                    window.playback_pitch.ChangeValue('0')\n                    window.playback_volume.ChangeValue('1')\n                    window.playback_pan.ChangeValue('0')\n                    for name, value in zip(PAUSE_FIELDS, ('250', '500', '750')):\n                        getattr(window, name).ChangeValue(value)\n                    window.mode.SetSelection(window.modes.index('cursor'))\n                    window.paragraph_pause_ms.ChangeValue('-1')\n                    press(window.controls['prepare'])\n                    check('invalid local pause is refused before a new native worker starts',\n                          window.future is None and window.session is None\n                          and 'milliseconds' in window.status.GetValue())\n                    window.paragraph_pause_ms.ChangeValue('500')\n                    press(window.controls['prepare'])\n                    state['phase'] = 'pause-prepared'\n                elif phase == 'pause-prepared':\n                    if window.future is not None:\n                        schedule()\n                        return\n                    check('actual selected SAPI completes paced preparation',\n                          window.session is not None and window.session.current is not None)\n                    excerpt = window.session.current\n                    info = wav_info(excerpt.path)\n                    with excerpt.path.open('rb') as stream:\n                        stream.seek(info.data_offset)\n                        pcm = stream.read(info.data_size)\n                    speech_bytes = excerpt.speech_frames * info.channels * 2\n                    check('actual sentence pause has exact rounded PCM frames',\n                          excerpt.pause_kind == 'sentence'\n                          and excerpt.pause_frames == (info.rate * 250 + 500) // 1000\n                          and info.frames == excerpt.speech_frames + excerpt.pause_frames)\n                    check('actual selected speech stays nonempty before exact zero PCM',\n                          excerpt.speech_frames > 0 and any(pcm[:speech_bytes])\n                          and pcm[speech_bytes:] == b'\\0' * (excerpt.pause_frames * info.channels * 2))\n                    check('pause assembly retains exact source range without playback or cursor advance',\n                          excerpt.selection.start == first and excerpt.selection.end == last\n                          and selected_source_offsets(window.text, source) == (first, last)\n                          and window.session.cursor == first and not window.playing\n                          and window.player.path is None and window.session.text == source)\n                    metrics['pause_frames'] = excerpt.pause_frames\n                    metrics['paused_speech_frames'] = excerpt.speech_frames\n                    metrics['paused_pcm_sha256'] = sha256_file(excerpt.path)\n                    state['paused_pcm'] = excerpt.path\n                    press(window.controls['stop'])\n                    state['phase'] = 'pause-stopped'\n                elif phase == 'pause-stopped':\n                    if window.future is not None or window.session is not None:\n                        schedule()\n                        return\n                    row = SpeechPositionStore(app.root).load(source, page.location)\n                    check('paced stop preserves typed settings and only the completed source cursor',\n                          row['cursor'] == first\n                          and tuple(row['settings'][name] for name in PAUSE_FIELDS) == (250, 500, 750))\n                    check('paced stop releases actual native preparation and all shared leases',\n                          not state['paused_pcm'].exists()\n                          and ResourceBroker.for_app(app.root).snapshot()['leases'] == [])\n                    for name in PAUSE_FIELDS:\n                        getattr(window, name).ChangeValue('0')\n                    press(window.controls['resume'])\n                    state['phase'] = 'pause-restored'\n                elif phase == 'pause-restored':\n                    if window.future is not None:\n                        schedule()\n                        return\n                    check('native checkpoint restore recovers pauses without activation',\n                          tuple(getattr(window, name).GetValue() for name in PAUSE_FIELDS) == ('250', '500', '750')\n                          and window.session is None and not window.playing\n                          and selected_source_offsets(window.text, source) == (first, first))"
+        }
+      ],
+      "old_assertion_lines": 26,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": false
+    },
+    {
+      "path": "carr-library/docs/LIVE_SOURCE_READING.md",
+      "before_blob": "6d74cd6313d1ad40af27ee4e757be56e3cc3a576",
+      "after_blob": "d8ec33a4d10a7a56d232739ffbf241b018c9d79a",
+      "before_sha256": "701b7704d1de2a1e56701621e0799cb8b5a9035d728678e0b2979d0bbcde1812",
+      "after_sha256": "ca280cba36a5fa1dca9b08268e69f3544e4edc5b705e98926559d469357bbb49",
+      "before_bytes": 5648,
+      "after_bytes": 7550,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 30,
+          "newLine": 30,
+          "old": "silently substitute a different voice. Independent live playback speed/pitch\nremain a separate player implementation task.",
+          "new": "silently substitute a different voice. Independent playback speed and pitch use the existing prepared-audio path\nwithout changing the voice-native settings.\n\n## Extra pauses between spoken units\n\nThe **Sentence pause**, **Paragraph pause** and **Section pause** fields accept\nwhole milliseconds from 0 to 30000. Zero adds no silence. These timings add\nsilence to the voice's own natural delivery; they do not ask a provider to\ninterpret markup or change the source text.\n\nSentence boundaries follow visible punctuation. ASCII periods inside numbers\nor domains, such as `3.14` and `example.org`, stay within their source unit;\nclosing quotes remain attached. Chinese and Japanese full stops and question\nor exclamation marks can delimit units without spaces. This is a deterministic\nreading aid, not a language or sentence-analysis claim.\n\nTwo logical line breaks mark a paragraph. A form feed or three or more logical\nline breaks marks a section. Whole-book reading also uses the section pause\nbefore moving to another selected source location. A section setting takes\nprecedence over a paragraph setting, and a paragraph over a sentence setting,\nincluding when the more specific value is zero. A standalone selection has no\nextra trailing pause after its final text.\n\nThe prepared PCM retains the original speech samples and adds silence rounded\nto the nearest sample frame, with half frames rounded upward. The status reports\nthe added frame count. Independent playback speed changes the duration of both\nspeech and inserted silence; the requested milliseconds describe the original\nprepared audio.\n\nThe current preparation time and temporary-audio allowances also cover explicit\npause preparation. Stop retains the last completed text cursor, including when\nit interrupts a pause. **Restore saved text cursor** restores the saved pause\nvalues passively; it does not activate the saved voice or start reading. Reading\ncopies use this same live-reader route, while their original text and revision\nhistory remain unchanged."
+        }
+      ],
+      "old_assertion_lines": 0,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": false
+    },
+    {
+      "path": "carr-library/docs/AUDIO_STUDIO_V3.md",
+      "before_blob": "09ee48dcb32d5701f85d11574af803157609f24a",
+      "after_blob": "7d9738e75b715d0d2554f1523c7ab267d5522e78",
+      "before_sha256": "94b9c1c5357beac2bc533ecf1b772fabbac46ec32c4ddf74e4bc6f02f77ce8f9",
+      "after_sha256": "bb2cc44b991b8b7e6ac48172cd8a0099e6f350b2611f35f28dbf7098bd708173",
+      "before_bytes": 9508,
+      "after_bytes": 10643,
+      "inverse_exact": true,
+      "hunks": [
+        {
+          "oldLine": 74,
+          "newLine": 74,
+          "old": "",
+          "new": "## Graphic equalizer\n\nIn **Role and master effect chains**, add **graphic_equalizer** to the chosen\nrole or master. Its ten named numeric controls set gain for 31.5, 63, 125, 250,\n500, 1000, 2000, 4000, 8000 and 16000 Hz. Each accepts -24 to +24 dB; zero leaves\nthat band inactive. The controls use fixed octave bands through the same local\nequalizer processing as the existing parametric effect.\n\nA nonzero band must be below half the selected processing sample rate. For\nexample, a 16000 Hz band cannot be enabled in a 24000 Hz project. An unsupported\nnonzero value is refused even in a retained bypassed step; setting that band to\nzero preserves the rest of the chain without resampling or substituting a\ndifferent effect.\n\nGraphic EQ uses the existing chain order, bypass, presets, Apply and Cancel.\nRole processing changes only that role's derived audio; master processing\nretains the measured programme timeline and existing chapter boundaries.\nOriginal text and source audio stay unchanged. Use the existing measurements\nand listening checks to assess the result; selecting numeric gains is not\nevidence of perceptual quality.\n"
+        }
+      ],
+      "old_assertion_lines": 0,
+      "old_assertion_lines_retained_in_order": true,
+      "old_file_exact_prefix": false
+    }
+  ]
+}

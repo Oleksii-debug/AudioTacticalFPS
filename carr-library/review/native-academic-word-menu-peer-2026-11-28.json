@@ -1,0 +1,50 @@
+{
+  "schema": "carr-independent-source-peer/1",
+  "status": "CLEAR_SOURCE_REVIEWED_NOT_RUN",
+  "reviewer": "/root/voice_reading",
+  "candidate_tree": "30627b0e4159030e0fa155d9edb79b9c71e57aee",
+  "path": "carr-library/tests/ui/native_academic_comparison_smoke.py",
+  "preimage": {
+    "git_blob": "f5859d555829e8186487811a16b26a020a1b79b8",
+    "sha256": "2a487d4306dbb6483d18812065463cb4a9fd9784b76274030bcf8101f4700549",
+    "bytes": 22366
+  },
+  "successor": {
+    "git_blob": "a3f53569d1616313652fcc5470ae18a6b38b3da4",
+    "sha256": "8b6bfabb34b145c10cf86a2a6a385a44fb298fb8585b8cd752991346b4ab3992",
+    "bytes": 22425
+  },
+  "verified": {
+    "hunks": 2,
+    "inverse_exact": true,
+    "old_list_items": 7,
+    "new_list_items": 8,
+    "all_old_list_items_retained": true,
+    "old_check_calls": 44,
+    "new_check_calls": 44,
+    "wait_seconds": 12,
+    "watchdog_seconds": 60,
+    "all_other_bytes_unchanged": true
+  },
+  "findings": [
+    "The expected Academic list gains only the real 'Review citations in open Word...' item installed by the current DesktopFrame._menus through install_word_actions.",
+    "The previous label incorrectly said four despite an explicit seven-item list; the new label truthfully says eight.",
+    "The existing sorted exact-list predicate and shortcut/access-key collision checks remain intact.",
+    "No Office attachment or new native action is added by this probe correction."
+  ],
+  "inspected_current_owners": [
+    {
+      "path": "src/carr_library/ui/desktop_app.py",
+      "git_blob": "b82148f75d5a2f2336d200c98364e349696a0a8e"
+    },
+    {
+      "path": "src/carr_library/ui/word_citations.py",
+      "git_blob": "fa38ef3b30e77fad2349d7ded52d2257faa39ecd"
+    }
+  ],
+  "limits": [
+    "No successor probe execution performed here.",
+    "The actual terminal failure evidence is retained separately by the parent; this peer is a source/API/inverse review, not a new native PASS.",
+    "No physical keyboard, Word Office integration or NVDA qualification is inferred."
+  ]
+}
