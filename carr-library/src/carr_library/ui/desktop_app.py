@@ -99,7 +99,7 @@ def format_topic_results(rows):
 
 
 class DesktopSearchPanel(PagedSearchPanel):
-    MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic', 'advanced')
+    MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic', 'advanced', 'indexed')
 
     def __init__(self, parent, frame, services):
         self.frame = frame
@@ -110,8 +110,11 @@ class DesktopSearchPanel(PagedSearchPanel):
                          verified_copy=services.verified_copy)
         self.retrieval.SetItems(['Exact phrase', 'Whole word', 'All words on one page',
                                  'Thematic (local keywords)', 'Semantic (local model)',
-                                 'Advanced (AND, OR, NOT, NEAR)'])
+                                 'Advanced (AND, OR, NOT, NEAR)', 'Indexed semantic (complete selected scope)'])
         self.retrieval.SetSelection(0)
+        self._semantic_alive = True
+        self._semantic_window_id = self.GetId()
+        self.Bind(wx.EVT_WINDOW_DESTROY, self._semantic_destroy)
         # Source presentation is independent from retrieval. These offsets also
         # identify the quotation used by copying, saved evidence and More.
         self.filters = {}
@@ -145,6 +148,25 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.GetSizer().Insert(3, self.advanced_builder, 0, wx.ALL, 4)
         self.advanced_builder.MoveAfterInTabOrder(self.query)
         self.retrieval.MoveAfterInTabOrder(self.advanced_builder)
+        indexing = wx.BoxSizer(wx.HORIZONTAL)
+        self.index_status = wx.Button(self, label='Semantic index &status')
+        self.index_resume = wx.Button(self, label='Build or &resume semantic index')
+        self.index_status.Bind(wx.EVT_BUTTON, self.on_semantic_status)
+        self.index_resume.Bind(wx.EVT_BUTTON, self.on_semantic_resume)
+        for control in (self.index_status, self.index_resume):
+            control.SetName(control.GetLabel().replace('&', ''))
+            indexing.Add(control, 0, wx.ALL, 4)
+        self.GetSizer().Insert(4, indexing, 0, wx.ALL, 4)
+        self.index_status.MoveAfterInTabOrder(self.retrieval)
+        self.index_resume.MoveAfterInTabOrder(self.index_status)
+        limit_label = wx.StaticText(self, label='Indexed result limit')
+        self.index_limit = wx.SpinCtrl(self, min=1, max=10000, initial=100)
+        self.index_limit.SetName('Indexed result limit')
+        indexing.Add(limit_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.ALL, 4)
+        indexing.Add(self.index_limit, 0, wx.ALL, 4)
+        self.index_limit.MoveAfterInTabOrder(self.index_resume)
+        self.index_limit.Bind(wx.EVT_SPINCTRL, self.on_options_changed)
+        self.index_limit.Bind(wx.EVT_TEXT, self.on_options_changed)
         save = wx.Button(self, label='Save selected quotation to &topic')
         save.Bind(wx.EVT_BUTTON, self.save_selected)
         self.GetSizer().Add(save, 0, wx.ALL, 4)
@@ -167,6 +189,121 @@ class DesktopSearchPanel(PagedSearchPanel):
             control.Bind(wx.EVT_CHOICE, self.on_options_changed)
         for control in (self.query, *self.filters.values()):
             control.Bind(wx.EVT_TEXT, self.on_options_changed)
+
+    def _semantic_destroy(self, event):
+        if event.GetId() == self._semantic_window_id:
+            self._semantic_alive = False
+            self._context_epoch += 1
+        event.Skip()
+
+    def _semantic_current(self, workspace, epoch, library):
+        # Only Python-owned identity is consulted, including on the worker thread.
+        return (getattr(self, '_semantic_alive', True)
+                and not getattr(self.frame, '_closing', False)
+                and self._context_epoch == epoch and self.model.workspace == workspace
+                and self.bound_workspace == workspace and self.bound_library is library
+                and self.frame.library is library)
+
+    @staticmethod
+    def _semantic_status_text(status):
+        text = (f'Semantic index: {status.state}. '
+                f'{status.indexed_sources} sources and {status.indexed_windows} source windows indexed; '
+                f'The reported source scope contains {status.scope_editions} editions.')
+        if status.reason:
+            text += ' ' + status.reason
+        if status.complete:
+            text += ' Choose Indexed semantic to rank this complete selected scope.'
+        else:
+            text += ' Build or resume with the same filters to continue; partial indexes are not searched.'
+        return text
+
+    def on_semantic_status(self, event=None):
+        self._semantic_operation(build=False)
+
+    def on_semantic_resume(self, event=None):
+        self._semantic_operation(build=True)
+
+    def _semantic_operation(self, *, build):
+        if not getattr(self, '_semantic_alive', True) or getattr(self.frame, '_closing', False):
+            return
+        if self.frame.working:
+            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
+            return
+        workspace, library = self.model.workspace, self.bound_library
+        if not workspace or workspace != self.bound_workspace or self.frame.library is not library:
+            self.status.ChangeValue('Open the current library before inspecting or building its semantic index.')
+            self.status.SetFocus()
+            return
+        selected = self.collection.GetSelection()
+        if not 0 <= selected < len(self.collection_ids):
+            self.status.ChangeValue('Choose a search collection first.')
+            self.collection.SetFocus()
+            return
+        if build and library.semantic_ranker is None:
+            self.status.ChangeValue('A verified local semantic model is required to build the index. '
+                                    'Configure it before resuming; existing search modes remain available.')
+            self.status.SetFocus()
+            return
+        options = {name: control.GetValue().strip() or None
+                   for name, control in self.filters.items()}
+        options['collection'] = self.collection_ids[selected]
+        self._context_epoch += 1
+        epoch = self._context_epoch
+        self._navigation().reset()
+        self._paging_controls(busy=True)
+        self.model.clear()
+        self.results.clear()
+        self.grid.refresh()
+        self.details.ChangeValue('')
+
+        def current():
+            return self._semantic_current(workspace, epoch, library)
+
+        def cancelled():
+            return self.frame.cancel_event.is_set() or not current()
+
+        def progress(status):
+            if cancelled():
+                return
+            try:
+                from carr_library.progress import report_progress
+                report_progress(completed=status.indexed_windows, total=None,
+                    phase='Indexing the selected source scope', message=self._semantic_status_text(status))
+            except Exception:
+                # An optional progress observer cannot change a committed batch.
+                pass
+
+        def operation():
+            if cancelled():
+                raise InterruptedError('Semantic index operation cancelled.')
+            from carr_library.operations import ResourceCancelled
+            try:
+                status = (library.index_semantic(workspace, **options, cancelled=cancelled, progress=progress)
+                          if build else library.semantic_index_status(workspace, **options, cancelled=cancelled))
+            except (ResourceCancelled, TimeoutError) as exc:
+                if cancelled():
+                    raise InterruptedError('Semantic index operation cancelled; committed batches remain resumable.') from exc
+                raise
+            return {'status': 'complete' if not build or status.complete else 'paused', 'index': status}
+
+        def done(result):
+            if not current():
+                return
+            self._paging_controls()
+            self.status.ChangeValue(self._semantic_status_text(result['index']))
+            self.status.SetInsertionPoint(0)
+            self.status.SetFocus()
+
+        def failed(exc):
+            if not current():
+                return
+            self._paging_controls()
+            self.status.ChangeValue(f'Semantic index operation stopped: {exc}. '
+                                    'Use Index status, then Build or resume with the same filters.')
+            self.status.SetFocus()
+
+        self.frame.run_job('Building or resuming the semantic index' if build else 'Reading semantic index status',
+                           operation, done, failed=failed, progress_unit='source windows')
 
     def on_build_query(self, event=None):
         if self.frame.working:
@@ -237,6 +374,8 @@ class DesktopSearchPanel(PagedSearchPanel):
                 control.Enable(enabled and not busy)
 
     def on_search(self, event, *, direction='first'):
+        if not getattr(self, '_semantic_alive', True) or getattr(self.frame, '_closing', False):
+            return
         if self.frame.working:
             self.frame.report('An operation is already running. Wait or choose Cancel current operation.')
             return
@@ -252,6 +391,17 @@ class DesktopSearchPanel(PagedSearchPanel):
             self.retrieval.SetFocus()
             return
         mode = self.MODES[retrieval]
+        if mode == 'indexed' and direction != 'first':
+            self.status.ChangeValue('Indexed search ranks the whole selected scope; start a new search instead of paging.')
+            self.status.SetFocus()
+            return
+        indexed_limit = None
+        if mode == 'indexed':
+            indexed_limit = self.index_limit.GetValue()
+            if type(indexed_limit) is not int or not 1 <= indexed_limit <= 10000:
+                self.status.ChangeValue('Choose an indexed result limit from 1 to 10000.')
+                self.index_limit.SetFocus()
+                return
         if mode == 'advanced':
             from carr_library.search.advanced import compile_query
             try:
@@ -288,11 +438,11 @@ class DesktopSearchPanel(PagedSearchPanel):
         self.grid.refresh()
         self.details.ChangeValue('')
         notes = []
+        library = self.bound_library
         self._paging_controls(busy=True)
 
         def done(page):
-            if (self._context_epoch != epoch or self.model.workspace != workspace
-                    or self.frame.library is not self.bound_library):
+            if not self._semantic_current(workspace, epoch, library):
                 return
             navigation.accept(direction, continuation, page.next_cursor)
             self._paging_controls()
@@ -301,11 +451,17 @@ class DesktopSearchPanel(PagedSearchPanel):
             self.model.replace(workspace, (Hit(r.workspace, r.ref, r.revision, r.title,
                 r.author, r.edition, r.page, r.quote, r.citation) for r in rows))
             self.grid.refresh()
-            info = (f'Search page {navigation.number}: {len(rows)} results. '
-                    f'Inspected {page.scanned_segments} source segments; '
-                    f'the catalog scope contains {page.scope_editions} editions. ')
-            info += ('More sources may remain; choose Next search page.' if page.next_cursor is not None
-                     else 'The selected source search is complete.')
+            if mode == 'indexed':
+                info = (f'Indexed search: {len(rows)} of at most {page.requested_limit} results, '
+                        f'ranked across all {page.indexed_windows} indexed source windows in the '
+                        f'{page.scope_editions} editions matching the selected filters. '
+                        'This is the complete-scope ranking, not a source page.')
+            else:
+                info = (f'Search page {navigation.number}: {len(rows)} results. '
+                        f'Inspected {page.scanned_segments} source segments; '
+                        f'the catalog scope contains {page.scope_editions} editions. ')
+                info += ('More sources may remain; choose Next search page.' if page.next_cursor is not None
+                         else 'The selected source search is complete.')
             if rows:
                 info += (' Short source quotations.' if result_mode == 'short' else
                          ' Expanded source excerpts from the matching page or text segment.')
@@ -326,16 +482,33 @@ class DesktopSearchPanel(PagedSearchPanel):
                 self.status.SetFocus()
 
         def failed(exc):
-            if (self._context_epoch == epoch and self.model.workspace == workspace
-                    and self.frame.library is self.bound_library):
+            if self._semantic_current(workspace, epoch, library):
                 self._paging_controls()
-                self.status.ChangeValue(f'Search page failed: {exc}')
+                self.status.ChangeValue(f'Indexed search failed: {exc}' if mode == 'indexed'
+                                        else f'Search page failed: {exc}')
                 self.status.SetFocus()
 
-        self.frame.run_job('Searching the selected library', lambda: self.bound_library.search_page(
-            workspace, query, mode=mode, result_mode=result_mode, cancelled=self.frame.cancel_event.is_set,
-            authorized_topic=self.bound_topic, on_status=notes.append, cursor=continuation, **options), done,
-            failed=failed)
+        if mode == 'indexed':
+            topic = self.bound_topic
+            def indexed():
+                cancelled = lambda: (self.frame.cancel_event.is_set()
+                    or not self._semantic_current(workspace, epoch, library))
+                if cancelled():
+                    raise InterruptedError('Indexed search cancelled.')
+                from carr_library.operations import ResourceCancelled
+                try:
+                    return library.search_indexed(workspace, query, result_mode=result_mode, limit=indexed_limit,
+                        cancelled=cancelled, authorized_topic=topic, on_status=notes.append, **options)
+                except (ResourceCancelled, TimeoutError) as exc:
+                    if cancelled():
+                        raise InterruptedError('Indexed search cancelled.') from exc
+                    raise
+            self.frame.run_job('Searching the complete semantic index', indexed, done, failed=failed)
+        else:
+            self.frame.run_job('Searching the selected library', lambda: library.search_page(
+                workspace, query, mode=mode, result_mode=result_mode, cancelled=self.frame.cancel_event.is_set,
+                authorized_topic=self.bound_topic, on_status=notes.append, cursor=continuation, **options), done,
+                failed=failed)
 
     def on_more(self, event):
         if self.frame.working:

@@ -573,7 +573,7 @@ def test_genuine_staging_disappearance_does_not_bypass_other_watched_budgets(
     transient.mkdir()
     retained = tmp_path / 'retained'
     retained.mkdir()
-    (retained / 'one').write_bytes(b'x' * 2048)
+    (retained / 'one').write_bytes(b'x' * 8192)
     (retained / 'two').write_bytes(b'other file')
     real_scandir = process.os.scandir
     observed = []
@@ -585,12 +585,12 @@ def test_genuine_staging_disappearance_does_not_bypass_other_watched_budgets(
     children = _observe_capture_children(monkeypatch)
     monkeypatch.setattr(process.os, 'scandir', enumerate_directory)
     options = dict(timeout=15, reserve_disk_bytes=0)
-    options.update(max_output_bytes=1024) if limit == 'bytes' else options.update(max_staging_files=1)
+    options.update(max_output_bytes=4096) if limit == 'bytes' else options.update(max_staging_files=1)
     with pytest.raises(AudioError, match='output disk budget' if limit == 'bytes' else 'staging file budget'):
         process.run_process([str(Path(sys.executable).resolve()), '-I', '-c',
             "import time;time.sleep(30)"], owned_tree=True,
             budget=AudioBudget(**options), watch=(retained, transient))
     assert observed == [transient]
-    assert (retained / 'one').read_bytes() == b'x' * 2048
+    assert (retained / 'one').read_bytes() == b'x' * 8192
     assert (retained / 'two').read_bytes() == b'other file'
     _assert_capture_children_quiet(children)

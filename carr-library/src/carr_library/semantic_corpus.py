@@ -145,6 +145,7 @@ class CorpusIndex:
         self.path = self.directory / (
             'corpus-v1-' + sha256(workspace.encode('utf-8')).hexdigest() + '-' + self.model + '.sqlite')
         self.available = True
+        self._pending = frozenset()
 
     def _path_check(self, identity=None):
         _local_directory(self.directory.parent)
@@ -246,7 +247,10 @@ class CorpusIndex:
                     raise ValueError('Duplicate corpus-index generation field.')
                 result[key] = value
             return result
-        record = json.loads(raw, object_pairs_hook=pairs)
+        try:
+            record = json.loads(raw, object_pairs_hook=pairs)
+        except RecursionError as error:
+            raise ValueError('Corpus-index metadata exceeds its nesting bound.') from error
         fields = {'schema', 'contract', 'workspace', 'model', 'scope', 'binding', 'snapshot',
                   'generation', 'position', 'scope_editions', 'expected_sources', 'missing_editions',
                   'indexed_sources', 'indexed_windows', 'complete', 'blocked'}
@@ -293,10 +297,17 @@ class CorpusIndex:
             raise ValueError('Corpus rebuild must be explicit.')
         with self.open(create=True, write=True) as db:
             db.execute('BEGIN IMMEDIATE')
-            prior = self._read_manifest(db)
+            try:
+                prior = self._read_manifest(db)
+            except ValueError:
+                # open() has already admitted the exact derived schema. Only
+                # this explicit build may discard an invalid coverage record;
+                # status and retrieval continue to refuse that damaged record.
+                prior = None
             unchanged = prior is not None and all(prior[key] == descriptor[key] for key in
                 ('scope', 'binding', 'snapshot', 'scope_editions', 'expected_sources', 'missing_editions'))
             if unchanged and not reset:
+                self._trim_unbound(db)
                 db.commit()
                 return prior
             # Only recognized derived rows are replaced. Unrecognized schemas
@@ -308,8 +319,19 @@ class CorpusIndex:
                 **descriptor, generation=sha256(canonical([descriptor, uuid4().hex])).hexdigest(),
                 position=None, indexed_sources=0, indexed_windows=0, complete=False, blocked='')
             self._write_manifest(db, record)
+            self._trim_unbound(db)
             db.commit()
             return record
+
+    def _trim_unbound(self, db):
+        remove = max(0, db.execute('SELECT count(*) FROM vector').fetchone()[0] - self.budget.max_entries)
+        if remove:
+            db.execute('DELETE FROM vector WHERE identity IN (SELECT v.identity FROM vector v '
+                'WHERE NOT EXISTS(SELECT 1 FROM window w WHERE w.vector=v.identity) '
+                'ORDER BY v.identity LIMIT ?)', (remove,))
+        if db.execute('SELECT count(*) FROM vector').fetchone()[0] > self.budget.max_entries:
+            raise ValueError('Current covered vectors exceed the configured entry budget.')
+        self.check()
 
     def _decoded_vector(self, identity, value, checksum):
         _digest(identity)
@@ -322,6 +344,7 @@ class CorpusIndex:
         keys = tuple(dict.fromkeys(_digest(key) for key in islice(identities, MAX_BATCH + 1)))
         if len(keys) > MAX_BATCH:
             raise ValueError('Corpus-vector lookup batch exceeds its bound.')
+        self._pending = frozenset(keys)
         if not keys:
             return {}
         result = {}
@@ -354,6 +377,9 @@ class CorpusIndex:
         with self.open(write=True) as db:
             db.execute('BEGIN IMMEDIATE')
             keys = tuple(row[0] for row in rows)
+            if self._pending and not set(keys) <= self._pending:
+                raise ValueError('Corpus vector writes must belong to the current bounded lookup batch.')
+            protected = tuple(sorted(self._pending or keys))
             present = db.execute('SELECT count(*) FROM vector WHERE identity IN ('
                                  + ','.join('?' for _ in keys) + ')', keys).fetchone()[0]
             count = db.execute('SELECT count(*) FROM vector').fetchone()[0]
@@ -361,8 +387,8 @@ class CorpusIndex:
             if remove:
                 db.execute('DELETE FROM vector WHERE identity IN (SELECT v.identity FROM vector v '
                     'WHERE NOT EXISTS(SELECT 1 FROM window w WHERE w.vector=v.identity) '
-                    'AND v.identity NOT IN (' + ','.join('?' for _ in keys) + ') ORDER BY v.identity LIMIT ?)',
-                    (*keys, remove))
+                    'AND v.identity NOT IN (' + ','.join('?' for _ in protected) + ') ORDER BY v.identity LIMIT ?)',
+                    (*protected, remove))
             if db.execute('SELECT count(*) FROM vector').fetchone()[0] + len(rows) - present > self.budget.max_entries:
                 raise ValueError('The selected corpus exceeds its configured vector-entry budget.')
             db.executemany('INSERT INTO vector VALUES(?,?,?) ON CONFLICT(identity) DO UPDATE SET '
