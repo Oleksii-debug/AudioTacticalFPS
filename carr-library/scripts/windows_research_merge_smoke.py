@@ -69,7 +69,8 @@ def native():
     from carr_library.ingest import retained_assets, catalog_asset_copy
     from carr_library.operations import broker, models as resource_models
     from carr_library.research import academic_library
-    from carr_library.storage import revisions, publication, schema_identity
+    from carr_library.storage import revisions, schema_identity
+    from carr_library import file_publication as publication
     from carr_library.ui import desktop_app, research_merge_dialog, backup_capacity as capacity_ui
     from carr_library.ui import incremental_backup_dialog, command_registry, keyboard_settings
     from carr_library.audio import cleanup, capture_process, capture_types
