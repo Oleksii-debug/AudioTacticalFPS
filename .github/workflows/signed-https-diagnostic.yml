@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 190
     # Seven complete modules per mode retain the existing 600-second child cap.
     # Only the exact TLS suite receives numeric-loopback admission; six stay offline.
-    # 3 + 5 + 2 + 20 + 75 + 75 + 2 + 3 = 185 minutes, plus 5 minutes job reserve.
+    # 3 + 5 + 2 + 2 + 20 + 75 + 75 + 2 + 3 = 187 minutes, plus 3 minutes job reserve.
     strategy:
       fail-fast: false
       matrix:
@@ -99,6 +99,10 @@ jobs:
                             'pins': pins, 'required_functions': names,
                             'declared_python_count': len(packaged), 'packaged_source': packaged}, sort_keys=True))
           PY
+      - name: Preserve bounded raw reports through the unchanged required runner
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
           cat > signed-https-results/run-required.py <<'PY'
           from contextlib import contextmanager
           import hashlib
