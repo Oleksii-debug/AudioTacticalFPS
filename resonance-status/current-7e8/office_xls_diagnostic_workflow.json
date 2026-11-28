@@ -1,0 +1,36 @@
+{
+  "schema": "carr-current-office-diagnostic-workflow/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base": "a3b0ba90373aa0abe7c06eec62c451c531db7d36",
+  "files": [
+    {
+      "path": "carr-library/scripts/current_office_acceptance.py",
+      "before": "74bd860d6e920e91e0ab7846b559dc39df8bd384",
+      "sha": "dce4832f792240e0a9c02eb74524496efdb7ac98",
+      "inverse_verified": true,
+      "component": "0be97523050dbdeb5ff4872b093c8757d62762ea",
+      "peer": "4d73fdfbd3a1f82acc2c31ff1ce023c100dc20d9"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-regressions.yml",
+      "before": "3d8d00b6a688be9e83acd37f870ccf51ead3b18d",
+      "sha": "c5e7060f4e167d5e4e95184347e99d09b755ff53",
+      "inverse_verified": true,
+      "operations": [
+        {
+          "before": "74bd860d6e920e91e0ab7846b559dc39df8bd384",
+          "after": "dce4832f792240e0a9c02eb74524496efdb7ac98",
+          "count": 2
+        },
+        {
+          "before": "                            'cleanup_errors', 'verification_errors', 'native_owners')",
+          "after": "                            'cleanup_errors', 'verification_errors', 'native_owners',\n                            'xls_intermediate_diagnostic')",
+          "count": 2
+        }
+      ]
+    }
+  ],
+  "scope": "Failure-only bounded passive XLS intermediate observations; current product and strict success assertions unchanged",
+  "execution": "NOT_RUN",
+  "language_actual": "e8d131700f7513d57071bc9975febf73fc32371c"
+}
