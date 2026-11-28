@@ -389,7 +389,8 @@ def test_installed_cli_cannot_select_or_provision_a_managed_update_host(tmp_path
         '--current-build', '2', '--program-root', str(tmp_path / 'not-created-program'),
         '--work', str(tmp_path / 'not-created-work'), '--data', str(tmp_path / 'not-created-data'),
         '--profile-id', 'controller-test', '--active-reference', 'carr/provider/controller-test/' + '1' * 32,
-        '--active-binding', 'b' * 64, '--pending-reference', 'carr/provider/controller-test/' + '2' * 32,
+        '--active-binding', 'b' * 64, '--pending-product', 'carr-test-pending',
+        '--pending-reference', 'carr/provider/controller-test/' + '2' * 32,
         '--pending-binding', 'c' * 64]
     if command == 'apply-managed-update':
         args += ['--repository', str(tmp_path / 'not-read-repository'), '--cache', str(tmp_path / 'not-created-cache'),
@@ -413,7 +414,7 @@ def test_managed_cli_library_open_cannot_migrate_an_older_database(tmp_path, rep
         connection.execute('CREATE TABLE retained(value TEXT)')
         connection.execute('INSERT INTO retained VALUES(?)', ('Незмінний текст Ω',))
     before = database.read_bytes()
-    with pytest.raises(TrustError, match='existing supported library schema'):
+    with pytest.raises(ValueError, match='existing supported library schema'):
         _managed_library(data, repository.policy())
     assert database.read_bytes() == before
     with sqlite3.connect(database) as connection:
@@ -435,3 +436,49 @@ def test_managed_cli_opens_the_existing_populated_library_without_moving_data(tm
     assert 'quotation' in hit.quote
     for relative, raw in before.items():
         assert (app.root / relative).read_bytes() == raw
+
+
+
+def test_managed_library_schema_admission_is_inside_the_actual_writer_guard(
+        tmp_path, repository, monkeypatch):
+    from contextlib import closing, contextmanager
+    import sqlite3
+    import carr_library.application as application
+    from carr_library.security.__main__ import _managed_library
+    from carr_library.storage.revisions import Storage, CURRENT_SCHEMA_VERSION
+    older = tmp_path / 'valid-released-schema-four.sqlite'
+    with closing(Storage(older, schema_version=4)) as storage:
+        storage.check()
+    old_raw = older.read_bytes()
+    # Positive control: this actual released database really is migratable by
+    # the ordinary application. The restricted update entry must refuse it.
+    control = tmp_path / 'ordinary-migration-control'
+    (control / 'originals').mkdir(parents=True)
+    (control / 'library.sqlite').write_bytes(old_raw)
+    application.LibraryApp(control)
+    with sqlite3.connect(control / 'library.sqlite') as connection:
+        assert connection.execute('PRAGMA user_version').fetchone()[0] == CURRENT_SCHEMA_VERSION
+    app = application.LibraryApp(tmp_path / 'managed-admission-library')
+    original_writer = application.exclusive_writer
+    admissions = []
+    @contextmanager
+    def changed_at_writer_admission(root, **kwargs):
+        with original_writer(root, **kwargs) as admitted:
+            admissions.append(admitted)
+            (app.root / 'library.sqlite').write_bytes(old_raw)
+            yield admitted
+    monkeypatch.setattr(application, 'exclusive_writer', changed_at_writer_admission)
+    with pytest.raises(ValueError, match='existing supported library schema'):
+        _managed_library(app.root, repository.policy())
+    assert admissions == [app.root]
+    assert (app.root / 'library.sqlite').read_bytes() == old_raw
+    with sqlite3.connect(app.root / 'library.sqlite') as connection:
+        assert connection.execute('PRAGMA user_version').fetchone()[0] == 4
+
+
+def test_migration_disabled_library_open_does_not_create_an_absent_library(tmp_path):
+    from carr_library.application import LibraryApp
+    target = tmp_path / 'not-created'
+    with pytest.raises(ValueError, match='existing supported library schema'):
+        LibraryApp(target, allow_schema_migration=False)
+    assert not target.exists()

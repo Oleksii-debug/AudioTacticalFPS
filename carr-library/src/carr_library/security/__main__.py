@@ -20,8 +20,6 @@ from .updates import LocalRepositoryClient, UpdatePolicy
 
 def _managed_library(data, policy):
     """Open only an existing library at the admitted schema, without migration."""
-    from contextlib import closing
-    import sqlite3
     from .. import installation_lease as leases
     from ..application import CURRENT_SCHEMA_VERSION, LibraryApp
     data = Path(data).absolute()
@@ -31,10 +29,7 @@ def _managed_library(data, policy):
     leases.plain(database)
     if policy.data_schema != CURRENT_SCHEMA_VERSION:
         raise TrustError('The update host does not support this library schema.')
-    with closing(sqlite3.connect(database.as_uri() + '?mode=ro', uri=True, timeout=5)) as connection:
-        if connection.execute('PRAGMA user_version').fetchone()[0] != policy.data_schema:
-            raise TrustError('Managed activation requires the existing supported library schema; migration needs a separately reviewed backup procedure.')
-    return LibraryApp(data)
+    return LibraryApp(data, allow_schema_migration=False)
 
 
 def _managed_command(args, maintenance):
@@ -77,9 +72,10 @@ def _managed_command(args, maintenance):
     vault = WindowsCredentialVault()
     active = WindowsVaultAnchor(args.active_reference, args.active_binding, product=args.product,
                                 profile_id=args.profile_id, vault=vault)
-    pending = WindowsVaultAnchor(args.pending_reference, args.pending_binding, product=args.product,
+    pending = WindowsVaultAnchor(args.pending_reference, args.pending_binding, product=args.pending_product,
                                  profile_id=args.profile_id, vault=vault)
-    if active.reference == pending.reference or active.binding == pending.binding:
+    if (active.product == pending.product or active.reference == pending.reference
+            or active.binding == pending.binding):
         raise TrustError('Active build and pending transaction require separate protected identities.')
     if active.load().sequence <= 0:
         raise TrustError('The installed managed build must be provisioned independently.')
@@ -157,6 +153,8 @@ def main(argv=None, *, maintenance=None):
             action.add_argument('--profile-id', required=True)
             action.add_argument('--active-reference', required=True)
             action.add_argument('--active-binding', required=True)
+            action.add_argument('--pending-product', required=True,
+                                help='Separate owner-provisioned protected transaction namespace.')
             action.add_argument('--pending-reference', required=True)
             action.add_argument('--pending-binding', required=True)
             action.add_argument('--timeout', type=int, default=900)

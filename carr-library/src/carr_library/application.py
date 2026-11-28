@@ -158,8 +158,14 @@ class _CatalogPublisher:
 
 class LibraryApp:
     """One private data directory, persistent workspaces and fresh scoped services."""
-    def __init__(self, data_dir, *, semantic_ranker=None):
+    def __init__(self, data_dir, *, semantic_ranker=None, allow_schema_migration=True):
+        if type(allow_schema_migration) is not bool:
+            raise ValueError('Library schema migration requires an explicit boolean policy.')
         self.root = guard_data_directory(data_dir)
+        if not allow_schema_migration and not (
+                self.root.is_dir() and (self.root / 'originals').is_dir()
+                and (self.root / 'library.sqlite').is_file()):
+            raise ValueError('An existing supported library schema is required; no database is created.')
         if (self.root / '.restore-incomplete').exists():
             raise ValueError('This restore is incomplete. Restore again to a new directory.')
         self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -175,6 +181,13 @@ class LibraryApp:
         self._selections = {}
         with exclusive_writer(self.root):
             self._check_database_paths()
+            if not allow_schema_migration:
+                # The same writer admission protects this read and Storage's
+                # open. An update helper must not migrate before its backup.
+                with closing(sqlite3.connect(self.database.as_uri() + '?mode=ro',
+                                             uri=True, timeout=5)) as existing:
+                    if existing.execute('PRAGMA user_version').fetchone()[0] != CURRENT_SCHEMA_VERSION:
+                        raise ValueError('An existing supported library schema is required; migration needs a separately reviewed backup procedure.')
             with closing(Storage(self.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
                 storage.check()
         if semantic_ranker is not None:
