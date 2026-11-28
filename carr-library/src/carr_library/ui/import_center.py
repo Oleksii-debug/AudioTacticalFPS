@@ -424,7 +424,7 @@ class ImportCenterActions:
     def continue_scan(self, event=None):
         try:
             self._bound()
-            if self.batch is None or self.batch.get('version') != 2:
+            if self.batch is None or self.batch.get('version') not in (2, 3):
                 raise ValueError('Choose a saved bounded folder scan page first.')
             scan = self.batch['scan']
             if scan['next_cursor'] is None:

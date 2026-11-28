@@ -157,3 +157,42 @@ def test_late_saved_page_completion_cannot_replace_another_open_library(center):
     assert center.batch is None
     assert 'library folder changed' in center.status.GetValue()
     assert not center.continue_folder.enabled
+
+
+def test_current_continue_handler_accepts_explicit_v3_and_captures_same_profile(center):
+    from carr_library.ingest.source_profiles import OriginalTextProfile
+    profile = OriginalTextProfile(1024, 1024, 10)
+    first = center.library.plan_import_batch_page(center.workspace, [center.selected_root],
+        file_budget=2, source_profile=profile)
+    center._display(first)
+    assert center.continue_folder.enabled
+    center.continue_scan()
+    assert center.busy and len(center.jobs) == 1
+    center.scan_files.SetValue(1)
+    child = settle(center)
+    assert child['version'] == 3 and child['source_profile'] == profile.to_dict()
+    assert child['scan']['previous_batch'] == first['batch_id']
+    assert child['scan']['file_budget'] == 2 and child['total'] == 2
+    assert center.batch['batch_id'] == child['batch_id'] and center.continue_folder.enabled
+    assert not (center.library.root / 'import-requests').exists() or not any((center.library.root / 'import-requests').iterdir())
+
+
+def test_current_cancelled_v3_continuation_keeps_exact_profile_and_saved_page(center):
+    from carr_library.ingest.source_profiles import OriginalTextProfile
+    profile = OriginalTextProfile(1024, 1024, 10)
+    first = center.library.plan_import_batch_page(center.workspace, [center.selected_root],
+        file_budget=2, source_profile=profile)
+    center._display(first)
+    path = center.library.root / 'import-batches' / (first['batch_id'] + '.json')
+    before = path.read_bytes()
+    center.continue_scan()
+    old = center.jobs[-1]
+    center.cancel_operation()
+    with pytest.raises(InterruptedError):
+        settle(center, old)
+    assert path.read_bytes() == before and center.continue_folder.enabled
+    center.continue_scan()
+    child = settle(center)
+    old.done(first)
+    assert center.batch['batch_id'] == child['batch_id']
+    assert center.batch['source_profile'] == profile.to_dict()
