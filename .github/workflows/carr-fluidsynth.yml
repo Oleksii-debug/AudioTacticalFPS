@@ -35,7 +35,6 @@ jobs:
       ORT_DISABLE_TELEMETRY: '1'
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
-      CARR_FFMPEG: /usr/bin/ffmpeg
     steps:
       - name: Check out the exact application source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -51,6 +50,14 @@ jobs:
           path: ci-fixtures/fluidsynth-source
           persist-credentials: false
 
+      - name: Check out the declared exact FFmpeg 9.1 runtime source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: FFmpeg/FFmpeg
+          ref: 74e4393595cf2b5857f0da925c4e0dd74ea306e5
+          path: ci-fixtures/ffmpeg-source
+          persist-credentials: false
+
       - name: Set up CPython 3.11
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
@@ -64,11 +71,76 @@ jobs:
           mkdir -p fluid-results
           git rev-parse HEAD > fluid-results/tested-commit.txt
           sudo apt-get update
-          sudo apt-get install --no-install-recommends -y cmake ninja-build pkg-config libglib2.0-dev libsndfile1-dev ffmpeg
-          dpkg-query -W cmake ninja-build pkg-config libglib2.0-dev libsndfile1-dev ffmpeg > fluid-results/native-build-packages.txt
+          sudo apt-get install --no-install-recommends -y cmake ninja-build pkg-config libglib2.0-dev libsndfile1-dev make gcc
+          dpkg-query -W cmake ninja-build pkg-config libglib2.0-dev libsndfile1-dev make gcc > fluid-results/native-build-packages.txt
           cmake --version > fluid-results/cmake-version.txt
           cc --version > fluid-results/compiler-version.txt
-          /usr/bin/ffmpeg -version > fluid-results/ffmpeg-version.txt
+
+      - name: Build and verify the declared FFmpeg file-rendering fixture
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          ffmpeg_source="$GITHUB_WORKSPACE/ci-fixtures/ffmpeg-source"
+          ffmpeg_build="$RUNNER_TEMP/carr-fluid-ffmpeg-build"
+          ffmpeg_results="$GITHUB_WORKSPACE/carr-library/fluid-results"
+          test "$(git -C "$ffmpeg_source" rev-parse HEAD)" = 74e4393595cf2b5857f0da925c4e0dd74ea306e5
+          test "$(git -C "$ffmpeg_source" rev-parse HEAD:RELEASE)" = 28a2186428bce031c24134633c4ab80a86f11668
+          test "$(git -C "$ffmpeg_source" rev-parse HEAD:configure)" = f5e1fbb71b0ab60c1442d6a4904767c353c2f1c8
+          test "$(git -C "$ffmpeg_source" rev-parse HEAD:LICENSE.md)" = 0e75dd3030844784ae339fb51300bd1a3b1e6207
+          test "$(git -C "$ffmpeg_source" rev-parse HEAD:COPYING.LGPLv2.1)" = 40924c2a6da76a2b0c639f6fe7ef0b2d095a6adb
+          mkdir -p "$ffmpeg_build"
+          cd "$ffmpeg_build"
+          "$ffmpeg_source/configure" --disable-autodetect --disable-network --disable-avdevice \
+            --disable-ffplay --disable-ffprobe --disable-doc --disable-debug --disable-x86asm \
+            2>&1 | tee "$ffmpeg_results/ffmpeg-configure.txt"
+          make --jobs=4 ffmpeg 2>&1 | tee "$ffmpeg_results/ffmpeg-build.txt"
+          test -x "$ffmpeg_build/ffmpeg"
+          cp "$ffmpeg_source/LICENSE.md" "$ffmpeg_results/FFmpeg-LICENSE.txt"
+          cp "$ffmpeg_source/COPYING.LGPLv2.1" "$ffmpeg_results/FFmpeg-LGPL.txt"
+          echo "CARR_FFMPEG=$ffmpeg_build/ffmpeg" >> "$GITHUB_ENV"
+          python - "$ffmpeg_source" "$ffmpeg_build/ffmpeg" "$ffmpeg_results" <<'PY'
+          import hashlib, json, pathlib, subprocess, sys, tempfile, wave
+          source, binary, output = map(pathlib.Path, sys.argv[1:])
+          assert source.joinpath('RELEASE').read_text(encoding='ascii') == '9.1\n'
+          def bounded_run(command):
+              with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
+                  result = subprocess.run([str(item) for item in command], stdin=subprocess.DEVNULL,
+                      stdout=stdout, stderr=stderr, timeout=30, check=False)
+                  stdout.seek(0); stderr.seek(0)
+                  out, err = stdout.read(65537), stderr.read(65537)
+              assert len(out) <= 65536 and len(err) <= 65536, 'The fixed FFmpeg setup probe exceeded its diagnostic budget.'
+              return result.returncode, out.decode('utf-8'), err.decode('utf-8')
+          code, expected_version, error = bounded_run(['sh', source / 'ffbuild/version.sh', source])
+          assert code == 0 and not error
+          code, version, error = bounded_run([binary, '-version'])
+          assert code == 0 and not error
+          assert version.startswith('ffmpeg version ' + expected_version.strip() + ' ')
+          output.joinpath('ffmpeg-version.txt').write_text(version, encoding='utf-8')
+          with binary.open('rb') as stream:
+              binary_sha256 = hashlib.file_digest(stream, 'sha256').hexdigest()
+          with tempfile.TemporaryDirectory(prefix='carr-fluid-ffmpeg-option-') as folder:
+              root = pathlib.Path(folder)
+              graph, audio = root / 'fixed.filters', root / 'fixed.wav'
+              graph.write_text('sine=frequency=440:sample_rate=8000,atrim=end_sample=128[probe]\n', encoding='ascii')
+              code, stdout, stderr = bounded_run([binary, '-hide_banner', '-loglevel', 'error',
+                  '-nostdin', '-filter_complex_threads', '1', '-/filter_complex', graph,
+                  '-map', '[probe]', '-ar', '8000', '-ac', '1', '-c:a', 'pcm_s16le',
+                  '-f', 'wav', '-n', audio])
+              pcm = None
+              if code == 0:
+                  with wave.open(str(audio), 'rb') as stream:
+                      pcm = dict(frames=stream.getnframes(), rate=stream.getframerate(),
+                          channels=stream.getnchannels(), sample_width=stream.getsampwidth())
+              receipt = dict(schema='carr-fluid-ffmpeg-fixture/1', source_commit='74e4393595cf2b5857f0da925c4e0dd74ea306e5',
+                  source_release='9.1', binary_path=str(binary), binary_bytes=binary.stat().st_size,
+                  binary_sha256=binary_sha256, reported_version=version.splitlines()[0],
+                  status='PASS' if code == 0 and pcm == dict(frames=128, rate=8000, channels=1, sample_width=2) else 'FAIL',
+                  file_option_probe=dict(exit=code, pcm=pcm, stdout=stdout, stderr=stderr),
+                  scope='CI-only source-built file-rendering fixture; no Windows-binary equivalence, device, listening or redistribution claim')
+          output.joinpath('ffmpeg-fixture.json').write_text(json.dumps(receipt, sort_keys=True) + '\n', encoding='utf-8')
+          print(json.dumps(receipt, sort_keys=True), flush=True)
+          assert receipt['status'] == 'PASS', 'The exact runtime must execute the actual file-valued filter option.'
+          PY
 
       - name: Build the exact headless file-rendering runtime
         timeout-minutes: 5
@@ -113,7 +185,7 @@ jobs:
           sudo install -D -m 0644 "$font_stage/usr/share/doc/timgm6mb-soundfont/copyright" /usr/share/doc/timgm6mb-soundfont/copyright
           cp "$font_stage/usr/share/doc/timgm6mb-soundfont/copyright" fluid-results/TimGM6mb-copyright.txt
           python - <<'PY'
-          import ctypes, hashlib, json, pathlib, subprocess
+          import ctypes, hashlib, json, os, pathlib, subprocess
           library = pathlib.Path('/usr/lib/x86_64-linux-gnu/libfluidsynth.so.3.3.4')
           font = pathlib.Path('/usr/share/sounds/sf2/TimGM6mb.sf2')
           notice = pathlib.Path('/usr/share/doc/timgm6mb-soundfont/copyright')
@@ -123,14 +195,14 @@ jobs:
           native.fluid_version_str.restype = ctypes.c_char_p
           assert native.fluid_version_str().decode('ascii') == '2.4.4'
           files = {}
-          for path in (library, font, notice, pathlib.Path('/usr/bin/ffmpeg')):
+          for path in (library, font, notice, pathlib.Path(os.environ['CARR_FFMPEG'])):
               with path.open('rb') as stream:
                   digest = hashlib.file_digest(stream, 'sha256').hexdigest()
               files[str(path)] = dict(bytes=path.stat().st_size, sha256=digest)
           receipt = dict(schema='carr-fluid-fixture/1', status='PREPARED',
               runtime_source_commit='8a76c4f8c1cfa1476bbb3106dbfae5a6fc047fff',
               adapter_api_source_commit='5500b60788287ceb7297f628f75c488d2720f61a',
-              runtime_version='2.4.4',
+              runtime_version='2.4.4', ffmpeg_source_commit='74e4393595cf2b5857f0da925c4e0dd74ea306e5',
               soundfont_deb_sha256='034abdfb296d9353433513dad5dbdcab46425ee6008fc02fe7039b46e75edc54',
               files=files, audio_device_opened=False,
               source='Official FluidSynth exact source and Debian 1.3-5 test SoundFont package',
