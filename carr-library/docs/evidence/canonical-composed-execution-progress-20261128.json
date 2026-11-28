@@ -1,7 +1,7 @@
 {
-  "schema": "carr.canonical-composed-execution-progress/4",
-  "updated_utc": "2026-11-28 16:35:38 UTC",
-  "prior_checkpoint": "c975fd12939c49ffd9aa81fd66bf6de86ae634a3",
+  "schema": "carr.canonical-composed-execution-progress/5",
+  "updated_utc": "2026-11-28 17:17:13 UTC",
+  "prior_checkpoint": "7399a662088b44d032be8d2fd59223fc0f81e448",
   "application": {
     "status": "IMMUTABLE_FULL_COHORT_COMPLETED_FAILED",
     "source": "efcaeaa77535c9227f04185cf15d175661598fca",
@@ -345,7 +345,7 @@
     }
   },
   "earlier_source_preflight": {
-    "status": "queued",
+    "status": "in_progress",
     "branch": "carr/canonical-source-runtime-2410-20261128-d3a",
     "commit": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
     "tree": "da77d93a5ba99bb0e46eb942896082c6f13d9174",
@@ -382,32 +382,146 @@
       "whole_test_file_inventory": 662,
       "previous_observed_cases": 531,
       "current_observed_cases": null,
-      "status": "NOT_RUN",
+      "status": "STEP_COMPLETED_LOG_NOT_YET_INSPECTED",
       "run": 46160204571
     },
     "source_executions_expected": 14082,
     "source_unique_cases_expected": 13196,
-    "full_runtime_acceptance": "NOT_RUN",
+    "full_runtime_acceptance": "IN_PROGRESS_NO_COMPLETE_RUNTIME_RECEIPT",
     "does_not_replace_final_full_cohort": true,
     "job": 141025625053,
-    "latest_observed_utc": "2026-11-28 16:25:42 UTC",
-    "scope_note": "Earlier19-module repair/source probe retained immutable. Later audio observations produced six additional changed test modules; this source cannot qualify the newer repairs."
+    "latest_observed_utc": "2026-11-28 17:17:13 UTC",
+    "scope_note": "Earlier19-module repair/source probe retained immutable. Later audio observations produced six additional changed test modules; this source cannot qualify the newer repairs.",
+    "job_api_observation": {
+      "observed_at_utc": "2026-11-28 17:17:13 UTC",
+      "head": "2410279de7b1fe8f6c06acc4a6d6343a3d044591",
+      "attempt": 1,
+      "started_at": "2026-11-28T17:05:40Z",
+      "status": "in_progress",
+      "conclusion": null,
+      "completed_prerequisites": [
+        {
+          "number": 1,
+          "name": "Set up job"
+        },
+        {
+          "number": 2,
+          "name": "Enable complete reviewed Git history on the Windows runner"
+        },
+        {
+          "number": 3,
+          "name": "Check out the exact event commit"
+        },
+        {
+          "number": 4,
+          "name": "Check out the reviewed maintenance generation A"
+        },
+        {
+          "number": 5,
+          "name": "Check out the unchanged original generation O"
+        },
+        {
+          "number": 6,
+          "name": "Set up native x64 CPython"
+        },
+        {
+          "number": 7,
+          "name": "Compile the exact source and regression entrypoints"
+        },
+        {
+          "number": 8,
+          "name": "Install the actual desktop package in a fresh environment"
+        },
+        {
+          "number": 9,
+          "name": "Prepare the separate exact code-only spelling component"
+        },
+        {
+          "number": 10,
+          "name": "Bind the complete selected source and installed desktop payload"
+        },
+        {
+          "number": 11,
+          "name": "Check the installed application through its self-test entrypoint"
+        },
+        {
+          "number": 12,
+          "name": "Check the installed offline OCR catalogue and console entrypoint"
+        },
+        {
+          "number": 13,
+          "name": "Exercise native academic references and reading controls"
+        },
+        {
+          "number": 14,
+          "name": "Exercise native advanced query builder and source search"
+        },
+        {
+          "number": 15,
+          "name": "Retain explicit core-only fallback and offline startup coverage"
+        },
+        {
+          "number": 16,
+          "name": "Match production dependencies before required source suites"
+        },
+        {
+          "number": 17,
+          "name": "Collect the exact repaired source test identities"
+        },
+        {
+          "number": 18,
+          "name": "Prove fixed PowerShell native classification before bundle work"
+        },
+        {
+          "number": 19,
+          "name": "Prepare the verified OCR engine before its required source regression"
+        },
+        {
+          "number": 20,
+          "name": "Exercise actual managed OCR with Unicode Windows paths"
+        },
+        {
+          "number": 21,
+          "name": "Require Windows OCR script models and reviewed publication boundaries early"
+        },
+        {
+          "number": 22,
+          "name": "Prepare the sealed local FFmpeg runtime before audio regressions"
+        },
+        {
+          "number": 23,
+          "name": "Exercise only the explicit synthetic local-planning HTTP fixture"
+        }
+      ],
+      "active_step": {
+        "name": "Run required integrated source workflows",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 24,
+        "started_at": "2026-11-28T17:12:35Z",
+        "completed_at": null
+      },
+      "active_log_requested": false,
+      "inner_collection_or_runtime_counts_inferred": false
+    }
   },
   "repaired_source_validation": {
-    "schema": "carr.repaired-source-validation-state/1",
+    "schema": "carr.repaired-source-validation-state/2",
     "status": "queued",
-    "commit": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
-    "tree": "986736c61fa52ae006bae6e9c53059e075bc2b3c",
-    "files": 2191,
-    "branch": "carr/canonical-repair-validation-da87-20261128-d3a",
-    "run": 46164741779,
-    "job": 141039666924,
+    "commit": "a0cc341320c6d9efaae6b4b610ecf821f19cdf42",
+    "tree": "45dc2e69832562560146031e9258bac1fb4c4d7f",
+    "files": 2193,
+    "branch": "carr/canonical-repair-validation-a0cc-20261128-d3a",
+    "run": 46169540384,
+    "job": 141054586312,
     "attempt": 1,
-    "created_at": "2026-11-28T16:21:45Z",
+    "created_at": "2026-11-28T17:15:54Z",
+    "latest_observed_utc": "2026-11-28 17:17:13 UTC",
     "source_reviews": {
-      "root": "SOURCE_GO_NOT_EXECUTED",
+      "root": "SOURCE_GO_NOT_EXECUTED_18_EXACT_INVERSE_HUNKS",
       "native": "SOURCE_GO_NOT_EXECUTED",
-      "payload": "PLAN_AND_COUNTER_SOURCE_GO_NOT_EXECUTED"
+      "capacity": "SOURCE_GO_NOT_EXECUTED",
+      "payload": "SOURCE_GO_NOT_EXECUTED_EXACT_COMPOSITION_PLAN_AND_GATE"
     },
     "repaired_components": {
       "pending_backup": "ff79e4af52967163b9e36d343539fbf3c164b0ed",
@@ -419,41 +533,111 @@
       "trusted_linux_selection": "4d0f060be6d8b376972bd0882e0e62bc5d1d5272",
       "topic_tool_inventory": "2f21e0ca476b1a36ad2a3ce3c691077b0cb8ca7b",
       "native_observation_fixtures": "d076cace0ed999b9b615929a7610302b3b233396",
-      "descendant_identity_observer": "fa2e9d4214742749a65ba24db48e82a0e490c451"
+      "descendant_identity_observer": "fa2e9d4214742749a65ba24db48e82a0e490c451",
+      "retained_windows_member_settlement": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
+      "retained_member_fixture_companion": "d7fda7200a829052102e6059c9fb2b80bac83afe"
     },
     "collection": {
       "test_blobs": 662,
-      "required_modules": 25,
-      "previous_observed_cases": 733,
-      "previous_qualified_owners": 26,
-      "previous_function_identities": 412,
-      "plan_sha256": "3bfc4b9882f47be803fe9c790e762158622117065bc42c6b8ca52038390898a9",
+      "changed_from_efca": 27,
+      "required_modules": 27,
+      "previous_observed_cases": 777,
+      "added_source_declared_cases": 19,
+      "source_declared_expected_cases": 796,
+      "source_declared_qualified_owners": 28,
+      "source_declared_function_identities": 450,
+      "plan_sha256": "2854f7a80369197c4b5d19d7351d1823ac64c947b68c1cfd7e88e453c80c0af2",
       "current_actual_cases": null,
-      "status": "NOT_RUN",
-      "run": 46164741779,
-      "job": 141039666924
+      "status": "NOT_RUN"
     },
     "runtime": {
       "first21_main_prerequisites_exact": true,
-      "source_runner": "unchanged ci_check.py --jobs3",
-      "required_source_cases": 733,
+      "prerequisites_sha256": "76a776089455ea9b7bfcc746abd454d263e5d1d50cb374c71a0cc104bd50a5fa",
+      "source_runner": "unchanged ci_check.py --jobs 3",
+      "required_source_cases": 796,
       "exact_qualified_counter": true,
       "failures_allowed": 0,
       "skips_allowed": 0,
       "complete_before_after_source_and_installed_binding": true,
       "status": "NOT_RUN"
     },
-    "five_historical_descendant_causes": "UNRESOLVED; the original process identity and exact Job membership are now retained and the same handle must be signaled at the first post-return wait with timeout0. No production owner or grace period change.",
-    "prelaunch_parser_correction": {
-      "unlaunched": "d4aa2f6208df9bbe0ce97d7b94ead60f4135fdbb",
-      "current": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
-      "scope": "One verdict regex now exactly matches main2122, accepting an adjacent pytest dot while preserving the complete Counter/zero-failure/zero-skip gate."
+    "normal_windows_settlement": {
+      "component": "885bfb318a46ab827dc1a9ffa1d836d51207dc17",
+      "companion": "d7fda7200a829052102e6059c9fb2b80bac83afe",
+      "source_path": "carr-library/src/carr_library/audio/windows_process.py",
+      "git_blob": "60d51e7f8f77b83a51a2eaef0f0fb73984163b86",
+      "canonical_reuse": {
+        "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      },
+      "scope": "Reuse canonical per-member identity waits inside the existing stdlib _Job owner. Normal cleanup captures/verifies private Job members, terminates only those handles, waits them and repeats for late descendants without initial bulk termination.",
+      "bounds": {
+        "attempt_seconds_max": 5,
+        "member_inventory_cap": 65536,
+        "cumulative_retained_handle_cap": 65536,
+        "inventory_growth_checks_shared_deadline": true,
+        "uncertain_handles_retained": true
+      },
+      "unchanged": [
+        "stdlib launch/proxy",
+        "launch-failure fallback",
+        "read-only active_job_processes",
+        "fa2 exact original-descendant observer"
+      ],
+      "scope_limit": "The constructor-failure fallback remains byte-exact; this component does not extend normal-settlement qualification to a partially initialized Popen.",
+      "reviews": {
+        "root": "SOURCE_GO_NOT_EXECUTED",
+        "native": "SOURCE_GO_NOT_EXECUTED",
+        "payload": "SOURCE_GO_NOT_EXECUTED",
+        "capacity_companion": "SOURCE_GO_NOT_EXECUTED"
+      }
+    },
+    "five_historical_descendant_causes": "UNRESOLVED. The current source now waits on exact retained private Job member handles; the five historical failures are not causally assigned without new same-object Windows execution.",
+    "final_census_reconciliation": {
+      "status": "REQUIRED_AFTER_ACTUAL_COLLECTION_BEFORE_FINAL_FULL_COHORT",
+      "retained_historical_counts": {
+        "source_cases": 13196,
+        "source_executed_cases": 14082,
+        "installed_cases": 10296,
+        "all_collected_module_cases": 14613
+      },
+      "source_declared_added_cases": 19,
+      "conditional_counts": {
+        "source_modules": 548,
+        "source_cases": 13215,
+        "source_selectors": 550,
+        "source_executed_cases": 14101,
+        "installed_modules": 421,
+        "installed_cases": 10315,
+        "installed_selectors": 425,
+        "all_collected_modules": 662,
+        "all_collected_cases": 14632,
+        "all_collected_qualified_owners": 681
+      },
+      "tracked_test_inventory": {
+        "files": 662,
+        "changed_from_efca": 27,
+        "unchanged_from_efca": 635
+      },
+      "selected_changed_scope": {
+        "source_modules": 27,
+        "source_unique_cases": 796,
+        "source_weighted_events": 954,
+        "installed_modules": 26,
+        "installed_cases": 777,
+        "source_only_native_launcher_cases": 19
+      },
+      "inventory_note": "The662 tracked test files and662 historically collected module identities are different sets; retain the three advisory uncollected files and three collected UI probe modules.",
+      "main_workflow_byte_exact": true,
+      "current_v3_oracle_not_yet_rebound": true,
+      "reader_targets": null
     },
     "final_full_cohort_replacement": false,
     "full_platform": "NOT_QUALIFIED"
   },
   "reader": {
-    "status": "REPAIRED25_TEST_CENSUS_AND_SOURCE_REBIND_PENDING_FINAL_MAIN_TARGETS_UNBOUND",
+    "status": "REPAIRED27_TEST_CENSUS_PLUS19_ADDITIVE_CASES_REBIND_PENDING_FINAL_MAIN_TARGETS_UNBOUND",
     "component": "8f42cb323e6f6b8898676dce1f7491a88b98ef8a",
     "tree": "89934ab1538cc74b4bc63245142e779a3927fd87",
     "script_blob": "a80be7e29d2e86a6c54b41bafc73312dfeb4455e",
@@ -592,15 +776,36 @@
     "final_bound_reader_self_check": "REQUIRED_AFTER_FINAL_BINDING",
     "actual_successful_main_artifact_read": "NOT_RUN",
     "required_new_bindings": {
-      "changed_test_blobs": 25,
+      "changed_test_blobs": 27,
       "changed_existing32_source_pins": [
-        "carr-library/packaging/build_windows_bundle.py"
+        "carr-library/packaging/build_windows_bundle.py",
+        "carr-library/scripts/v3_acceptance_oracles.json (after actual collection)"
       ],
+      "census_documents": 4,
+      "added_source_declared_cases": 19,
+      "conditional_counts": {
+        "source_modules": 548,
+        "source_cases": 13215,
+        "source_selectors": 550,
+        "source_executed_cases": 14101,
+        "installed_modules": 421,
+        "installed_cases": 10315,
+        "installed_selectors": 425,
+        "all_collected_modules": 662,
+        "all_collected_cases": 14632,
+        "all_collected_qualified_owners": 681
+      },
       "fresh_collection_receipt": "PENDING",
-      "final_main_artifact": "PENDING"
+      "final_main_artifact": "PENDING",
+      "canonical_e885_digest": "SUPERSEDED_UNACTIVATED_25_MODULE_CONDITIONAL_VALUE",
+      "windows_process_binding": "Complete source and installed payload inventory; not an individual32-pin entry."
     }
   },
-  "canonical": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "canonical": {
+    "branch": "carr-library",
+    "sha": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "observed_at_utc": "2026-11-28 17:17:13 UTC"
+  },
   "pr": {
     "number": 210,
     "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/210",
@@ -610,5 +815,66 @@
   },
   "full_platform_qualification": "NOT_QUALIFIED",
   "historical_pass_transfer": false,
-  "delivery_status": "NOT_FINISHED_CURRENT_COLLECTION_RUNTIME_FULL_COHORT_AND_ARTIFACT_ACCEPTANCE_REQUIRED"
+  "delivery_status": "NOT_FINISHED_CURRENT_COLLECTION_RUNTIME_CENSUS_FULL_COHORT_AND_ARTIFACT_ACCEPTANCE_REQUIRED",
+  "repaired_source_validation_predecessors": [
+    {
+      "schema": "carr.repaired-source-validation-state/1",
+      "status": "queued",
+      "commit": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
+      "tree": "986736c61fa52ae006bae6e9c53059e075bc2b3c",
+      "files": 2191,
+      "branch": "carr/canonical-repair-validation-da87-20261128-d3a",
+      "run": 46164741779,
+      "job": 141039666924,
+      "attempt": 1,
+      "created_at": "2026-11-28T16:21:45Z",
+      "source_reviews": {
+        "root": "SOURCE_GO_NOT_EXECUTED",
+        "native": "SOURCE_GO_NOT_EXECUTED",
+        "payload": "PLAN_AND_COUNTER_SOURCE_GO_NOT_EXECUTED"
+      },
+      "repaired_components": {
+        "pending_backup": "ff79e4af52967163b9e36d343539fbf3c164b0ed",
+        "capacity_fixtures_and_budget": "88b93952b07c602abaedb5fe479427e1ab1b92d1",
+        "native_adjacent_fixtures": "62e6975343242f0e0ddbcd8fafc1c7473c84b2b5",
+        "payload_fixtures": "f7a61d5a1ce78102be73e4dd8e3dc8d38f605aeb",
+        "translation_and_scope": "8d1fe995c47ede85c199dbbf5a0f195d2c33a0ac",
+        "launcher": "41a4cfac622478d66500505a9e620d05de9fb215",
+        "trusted_linux_selection": "4d0f060be6d8b376972bd0882e0e62bc5d1d5272",
+        "topic_tool_inventory": "2f21e0ca476b1a36ad2a3ce3c691077b0cb8ca7b",
+        "native_observation_fixtures": "d076cace0ed999b9b615929a7610302b3b233396",
+        "descendant_identity_observer": "fa2e9d4214742749a65ba24db48e82a0e490c451"
+      },
+      "collection": {
+        "test_blobs": 662,
+        "required_modules": 25,
+        "previous_observed_cases": 733,
+        "previous_qualified_owners": 26,
+        "previous_function_identities": 412,
+        "plan_sha256": "3bfc4b9882f47be803fe9c790e762158622117065bc42c6b8ca52038390898a9",
+        "current_actual_cases": null,
+        "status": "NOT_RUN"
+      },
+      "runtime": {
+        "first21_main_prerequisites_exact": true,
+        "source_runner": "unchanged ci_check.py --jobs3",
+        "required_source_cases": 733,
+        "exact_qualified_counter": true,
+        "failures_allowed": 0,
+        "skips_allowed": 0,
+        "complete_before_after_source_and_installed_binding": true,
+        "status": "NOT_RUN"
+      },
+      "five_historical_descendant_causes": "UNRESOLVED; the original process identity and exact Job membership are now retained and the same handle must be signaled at the first post-return wait with timeout0. No production owner or grace period change.",
+      "prelaunch_parser_correction": {
+        "unlaunched": "d4aa2f6208df9bbe0ce97d7b94ead60f4135fdbb",
+        "current": "da8793c4a44f477efa560e9b1bf851fbb153cf39",
+        "scope": "One verdict regex now exactly matches main2122, accepting an adjacent pytest dot while preserving the complete Counter/zero-failure/zero-skip gate."
+      },
+      "final_full_cohort_replacement": false,
+      "full_platform": "NOT_QUALIFIED",
+      "latest_observed_utc": "2026-11-28 17:17:13 UTC",
+      "successor_note": "Retained immutable predecessor; does not contain the canonical per-member normal-cleanup repair or its19 added cases."
+    }
+  ]
 }
