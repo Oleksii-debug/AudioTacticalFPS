@@ -32,7 +32,8 @@ ASSET_ID = 804723015
 MIB = 1024**2
 MAX_MEMBERS = 1024
 MAX_MEMBER_BYTES = 256*MIB
-MAX_UNPACKED_BYTES = 512*MIB
+# Complete 73-member inventory of this exact pinned archive: 559,089,710 bytes.
+MAX_UNPACKED_BYTES = 559_089_710
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):

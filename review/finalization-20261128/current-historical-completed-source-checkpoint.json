@@ -1,0 +1,53 @@
+{
+  "schema": "carr-historical-text-source-review/1",
+  "base": "7c9b36c51921d31754a0e25085e8afb5e97c9bf2",
+  "base_tree": "0ab677d150ccacb8100e8fd3db1560538b871790",
+  "scope": "Current same-source proof for completed historical strict-utf8-v1 logical-segment revisions; no pending adoption authority",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/ingest/historical_text.py",
+      "sha": "04f3b3acba27ffa962aeb2cb2fa7a11a75a750a0",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/legacy_text_attestation.py",
+      "sha": "7b688641bdeddc5eeb14e9cd31c1c3ae7d401648",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+      "sha": "74368759556067e4cc30ff605b0c95888b3b9afa",
+      "preimage": "3228dc552fad0762dba5b326f1cf81adc479ec9e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/retained_assets.py",
+      "sha": "2719ee0299abd76708c74fb85eba875bf878afc9",
+      "preimage": "b15cd7530176093f6e84a271ad30e364c5e3ad43"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "sha": "7c8bc341aaca529adcc8c5a06eaca52d54b24ede",
+      "preimage": "0bb4383866a7320a370aad314a999c3cb57f3de9"
+    },
+    {
+      "path": "carr-library/tests/citations/test_historical_text_attestation.py",
+      "sha": "9fdd8f21b3a9cdf36be62a29c9fdbdb3a709a9e4",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "sha": "9ebf7441da0ef8686a9e1f13103c17fba67548ad",
+      "preimage": "dcaecc7e116fa07d287be9923fde486e06c976c7"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-historical-text-review.yml",
+      "sha": "75b58906c8000ce81a67e33da5e727b6d6d2f808",
+      "preimage": null
+    }
+  ],
+  "reviews": {
+    "product_and_tests": "reader_review approved exact04f3/7c8 callback correction, remaining five-file closure and actual14-case9fdd",
+    "shared_opener": "root and independent import_recovery_review approved9ebf POSIX-only verified payload opening",
+    "workflow": "release_audit approved75b589 over45d223"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "schema": "carr-diagnostic-source/1",
+  "base": "716d2972d162a833deafb88beb2941968abb44a4",
+  "branch": "carr/large-reader-sql-diagnostic-20261128",
+  "baseline_run": 46155555647,
+  "baseline_job": 141011299139,
+  "baseline_raw": "0d6c39963e96007ddf0a486fccfd8637118a18d4",
+  "changes": [
+    {
+      "path": "carr-library/scripts/diagnose_large_reader.py",
+      "sha": "71f438dfbf86cb5f9171ff7b5c2176fe5c148c7b",
+      "preimage": null
+    },
+    {
+      "path": ".github/workflows/carr-large-reader-sql-diagnostic.yml",
+      "sha": "267584a56a59d3153430923a224408fcf4f582b1",
+      "preimage": null
+    }
+  ],
+  "scope": "Only actual Windows2GiB TXT scenario, unchanged source/profiles/7200s worker/60s ReadingDesk. Existing SQL callback arguments and results forwarded. Post-operation EXPLAIN/VM opcode records, original progress callback counts, own-process I/O, separately labelled failure-only no-digest query. Original failures preserved; PDF not run.",
+  "product_changes": [],
+  "runtime": "NOT_RUN",
+  "full_package_proof": "same committed source, declared carr_library/bootstrap assets, installed distribution metadata and parent-held helper/before-receipt hashes",
+  "diagnostic_limits": {
+    "job_minutes": 180,
+    "step_minutes": 165,
+    "readers": 8,
+    "stages": 32,
+    "report_bytes": 524288,
+    "plan_rows": 64,
+    "opcode_rows": 256,
+    "no_digest_seconds": 60
+  },
+  "head": "91b2f3ca8bb603279f85be9d5e4fdcb1b8561029",
+  "tree": "f1c02f17f01179ad6d4cfbb53d4f3009ddfd81d2",
+  "files": 1453,
+  "source_approval": "reader_review independently approved exact source71f438/workflow267584; root authorized isolated diagnostic publication.",
+  "published": true,
+  "source_checkpoint": "29052fbed957bf42bc75204c10b773244dbd9c91"
+}

@@ -140,6 +140,7 @@ def test_combined_menus_keep_import_and_academic_actions_without_shortcut_collis
         'install_engine_settings_actions', 'install_operations_actions', 'install_reading_import_actions',
         'install_trust_actions', 'install_recording_actions', 'install_book_batch_actions',
         'install_media_overlay_actions', 'install_media_actions',
+        'install_media_metadata_actions', 'install_research_merge_actions',
         'install_about_actions', 'install_diagnostics_actions')}
     env.update(installers)
     from carr_library.ui.audio_studio import install_audio_studio_actions
@@ -281,10 +282,12 @@ def test_actual_menu_installers_compose_before_keyboard_inventory(classes, monke
                 ('recording_dialog', 'install_recording_actions'),
                 ('media_overlay_dialog', 'install_media_overlay_actions'),
                 ('media_conversion', 'install_media_actions'),
+                ('media_metadata', 'install_media_metadata_actions'),
                 ('api_connections', 'install_api_connection_actions'),
                 ('assistant_dialog', 'install_assistant_actions'),
                 ('portable_sync', 'install_portable_sync_actions'),
                 ('incremental_backup_dialog', 'install_incremental_backup'),
+                ('research_merge_dialog', 'install_research_merge_actions'),
                 ('language_matrix', 'install_language_actions'),
                 ('translation_dialog', 'install_translation_actions'),
                 ('document_conversion', 'install_conversion_actions'),

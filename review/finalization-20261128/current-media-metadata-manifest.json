@@ -1,0 +1,106 @@
+{
+  "schema": "carr-current-media-metadata-component/1",
+  "base": "716d2972d162a833deafb88beb2941968abb44a4",
+  "base_tree": "8b5fd6cdfa7f68af12fcb6160d1c3e2513b3f8a0",
+  "tree": "738d3de83dd9f4d53a5199e9d5370f969bbbf94f",
+  "files": 1460,
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/audio/media_metadata.py",
+      "preimage": null,
+      "sha": "ab820b16645de8382b3bf675ee058340f6b95833"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "preimage": "52851986cd8eb7c90ed0d88eeaffd064b9c1d993",
+      "sha": "1681b571768cfb88d2120dda935e0704469ba3ed"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_metadata.py",
+      "preimage": null,
+      "sha": "039a8e66c14a5cfcad2f96564905f54a86843ba5"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "preimage": "87b4145662ba6567167a9cc56dc414d0e5255d82",
+      "sha": "3bb041172564648c5c87fe45d3216453e32bf0e7"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata.py",
+      "preimage": null,
+      "sha": "d8c86896a8d843f24cb6c0f44fadee501dcd7a11"
+    },
+    {
+      "path": "carr-library/tests/audio/test_media_metadata_stream_hash.py",
+      "preimage": null,
+      "sha": "9acfcaf9c4815e5c4b30fe3f53cc5a0e6e53979e"
+    },
+    {
+      "path": "carr-library/tests/ui/test_media_metadata_actions.py",
+      "preimage": null,
+      "sha": "becd52cb8f4232beb45cf1617e1ae03e897a1c6b"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-media-metadata-review.yml",
+      "preimage": null,
+      "sha": "679d2905d9aebc4957b7e6ef2e8a30e1d6aa56ef"
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "preimage": "35250cf53ecf253708fd40ead2a24376d862f9b3",
+      "sha": "c6c9dce002fa867dc414f45eacd45c208c8bca5c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "preimage": "dcaecc7e116fa07d287be9923fde486e06c976c7",
+      "sha": "9ebf7441da0ef8686a9e1f13103c17fba67548ad",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "preimage": "a975835e8e4f28cbbe997a28be532973b0eae445",
+      "sha": "447e378147d7819a196f9f173114d33619302dee",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/scripts/windows_media_metadata_smoke.py",
+      "preimage": null,
+      "sha": "b9967bc5586839438e3631f922917e65a97bc475"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-media-metadata-native-review.yml",
+      "preimage": null,
+      "sha": "8b17e8fc1dce29fe9987522c53d31c64d52e6800"
+    },
+    {
+      "path": "carr-library/scripts/prepare_test_audio_linux.py",
+      "preimage": null,
+      "sha": "fb17fc44cfa819a0e4ddabe9f13ece3261e58447"
+    }
+  ],
+  "source_review": {
+    "core_service_tests": "cb404754744776f113fde59be6ea0a5f7ab33711",
+    "ui_tests": "auditor SOURCE APPROVE039a8e66/becd52cb",
+    "common_workflow_desktop_fixture": "importer SOURCE APPROVE679d/c6c9",
+    "native_lifetime": "auditor SOURCE APPROVE217d; b996 sole typed-oracle correction independently approved",
+    "native_api_workflow": "importer SOURCE APPROVE finalb996/8b17",
+    "payload_opener": "root/importer SOURCE APPROVE9ebf",
+    "resource_floor": "importer SOURCE APPROVE447e",
+    "linux_prerequisite": "reader SOURCE APPROVEfb17 after actual measured inventory637fdd1abb89528eefe8668bcca52fd6c739ff66"
+  },
+  "gates": {
+    "common_workflow": "679d2905d9aebc4957b7e6ef2e8a30e1d6aa56ef",
+    "common_suites": 11,
+    "common_selected_files": 23,
+    "native_workflow": "8b17e8fc1dce29fe9987522c53d31c64d52e6800",
+    "native_probe": "b9967bc5586839438e3631f922917e65a97bc475",
+    "native_criteria": 11,
+    "native_selected_modules": 23,
+    "native_scripts": 2,
+    "native_processors": 2
+  },
+  "runtime": "NOT_RUN; publication follows exact full-tree verification",
+  "scope": "Current MediaConversionService/current typed budget/broker/current sealed processors/create-only new folder and same Desktop executor. Actual source/cover/processor proof retained through publication. No physical audio/native picker/NVDA/general release qualification."
+}

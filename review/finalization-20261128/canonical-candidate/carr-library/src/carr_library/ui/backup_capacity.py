@@ -15,13 +15,21 @@ def choose_backup_capacity(parent):
         'Choose the capacity profile for this complete backup. The large profile is required '
         'for explicitly prepared large TXT/PDF requests. Individual audio and other sidecar limits remain unchanged.',
         'Complete-backup capacity', CHOICES)
+    native_id, alive = dialog.GetId(), [True]
+    def destroyed(event):
+        if event.GetId() == native_id:
+            alive[0] = False
+        event.Skip()
+    dialog.Bind(wx.EVT_WINDOW_DESTROY, destroyed)
     try:
         dialog.SetSelection(0)
-        if dialog.ShowModal() != wx.ID_OK:
+        answer = dialog.ShowModal()
+        if not alive[0] or not dialog or dialog.IsBeingDeleted() or answer != wx.ID_OK:
             return False, None
         selected = dialog.GetSelection()
         if type(selected) is not int or selected not in (0, 1, 2):
             raise ValueError('Choose an explicit complete-backup capacity profile.')
         return True, (None, LARGE_SOURCE_PROFILE, RESEARCH_LIBRARY_PROFILE)[selected]
     finally:
-        dialog.Destroy()
+        if alive[0] and dialog and not dialog.IsBeingDeleted():
+            dialog.Destroy()

@@ -1,0 +1,42 @@
+{
+  "schema": "carr-current-corpus-backup-api-correction/1",
+  "branch": "carr/canonical-library-corpus-review-20261128",
+  "parent": "6c1ade0aa4f651c1478a544ac42f3b0d26980b4a",
+  "head": "498661d965e9aad886e5e168640795557bd19fdf",
+  "tree": "52f683346662e2449445e4d510866434968e68ea",
+  "files": 1460,
+  "full_tree_verified": true,
+  "selection": [
+    {
+      "path": "carr-library/scripts/benchmark_library_backup.py",
+      "sha": "8e9339c80adcb4fd8f76adf126179e87f529475a",
+      "expectedBase": "1499aa872a39e4eda3869e14e478b4e647a567b5"
+    },
+    {
+      "path": "carr-library/tests/scale/test_library_backup_benchmark.py",
+      "sha": "db500b88c19ed629f571b7037eeaeba43f1f259d",
+      "expectedBase": "075e5c3ac1bd6642c4633f07015f88f101952e22"
+    }
+  ],
+  "runtime": "NOT_RUN",
+  "observed_previous": {
+    "head": "6c1ade0aa4f651c1478a544ac42f3b0d26980b4a",
+    "run": 46160191821,
+    "linux_job": 141025589130,
+    "source": {
+      "passed": 149,
+      "failed": 9
+    },
+    "installed": {
+      "passed": 149,
+      "failed": 9
+    },
+    "failure": "LibraryApp.backup rejects max_sidecar_files; current public create_backup supports it.",
+    "raw_log_blob": "83d5219fd377e3f09f20ce9c32d5bb086ae2cdc9",
+    "windows": "PENDING; original job retained",
+    "actual_tiers": "NOT_RUN; contract dependency failed"
+  },
+  "source_review": "import_recovery_review:8e9339c8/db500b88 exact call and six forwarding-reference changes",
+  "product_changes": false,
+  "oracles_unchanged": true
+}

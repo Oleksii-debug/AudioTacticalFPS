@@ -1,0 +1,205 @@
+﻿2026-11-28T15:55:50.6433104Z Current runner version: '2.338.2'
+2026-11-28T15:55:50.6451593Z ##[group]Runner Image Provisioner
+2026-11-28T15:55:50.6452216Z Hosted Compute Agent
+2026-11-28T15:55:50.6452615Z Version: 20261111.635
+2026-11-28T15:55:50.6453113Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-11-28T15:55:50.6453637Z Build Date: 2026-11-11T01:49:01Z
+2026-11-28T15:55:50.6454157Z Worker ID: {852ac562-8d58-4436-9e32-b61a16eab13d}
+2026-11-28T15:55:50.6454647Z Region: us-west-2
+2026-11-28T15:55:50.6455087Z Cloud: AWS
+2026-11-28T15:55:50.6455479Z ##[endgroup]
+2026-11-28T15:55:50.6456341Z ##[group]Operating System
+2026-11-28T15:55:50.6456767Z Ubuntu
+2026-11-28T15:55:50.6457142Z 24.04.5
+2026-11-28T15:55:50.6457510Z LTS
+2026-11-28T15:55:50.6457883Z ##[endgroup]
+2026-11-28T15:55:50.6458265Z ##[group]Runner Image
+2026-11-28T15:55:50.6458881Z Image: ubuntu-24.04
+2026-11-28T15:55:50.6459600Z Version: 20261122.23.1
+2026-11-28T15:55:50.6460566Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261122.23/images/ubuntu/Ubuntu2404-Readme.md
+2026-11-28T15:55:50.6461629Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261122.23
+2026-11-28T15:55:50.6462327Z ##[endgroup]
+2026-11-28T15:55:50.6463094Z ##[group]GITHUB_TOKEN Permissions
+2026-11-28T15:55:50.6464880Z Contents: read
+2026-11-28T15:55:50.6465341Z Metadata: read
+2026-11-28T15:55:50.6465726Z ##[endgroup]
+2026-11-28T15:55:50.6467342Z Secret source: Actions
+2026-11-28T15:55:50.6468005Z Cache mode: write
+2026-11-28T15:55:50.6468490Z Prepare workflow directory
+2026-11-28T15:55:50.6697923Z Prepare all required actions
+2026-11-28T15:55:50.6734268Z Getting action download info
+2026-11-28T15:55:51.0227072Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-11-28T15:55:52.3368500Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-11-28T15:55:52.7043614Z Complete job name: inventory
+2026-11-28T15:55:52.7758526Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-11-28T15:55:52.7760404Z with:
+2026-11-28T15:55:52.7761278Z   ref: 8a5b3ee9cac75f36c327041c4eceb44482f4f033
+2026-11-28T15:55:52.7762324Z   fetch-depth: 1
+2026-11-28T15:55:52.7763114Z   persist-credentials: false
+2026-11-28T15:55:52.7764047Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:55:52.7770753Z   token: ***
+2026-11-28T15:55:52.7771554Z   ssh-strict: true
+2026-11-28T15:55:52.7772317Z   ssh-user: git
+2026-11-28T15:55:52.7773050Z   clean: true
+2026-11-28T15:55:52.7773803Z   sparse-checkout-cone-mode: true
+2026-11-28T15:55:52.7774672Z   fetch-tags: false
+2026-11-28T15:55:52.7775496Z   show-progress: true
+2026-11-28T15:55:52.7776287Z   lfs: false
+2026-11-28T15:55:52.7777005Z   submodules: false
+2026-11-28T15:55:52.7777778Z   set-safe-directory: true
+2026-11-28T15:55:52.7778627Z   allow-unsafe-pr-checkout: false
+2026-11-28T15:55:52.7779984Z ##[endgroup]
+2026-11-28T15:55:55.0721072Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:55:55.0722484Z ##[group]Getting Git version info
+2026-11-28T15:55:55.0722898Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-11-28T15:55:55.0723580Z [command]/usr/bin/git version
+2026-11-28T15:55:55.2622293Z git version 2.56.1
+2026-11-28T15:55:55.2638124Z ##[endgroup]
+2026-11-28T15:55:55.2647678Z Temporarily overriding HOME='/home/runner/work/_temp/505d6957-36d0-41ff-acbf-82120229c05d' before making global git config changes
+2026-11-28T15:55:55.2648689Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T15:55:55.2653433Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-28T15:55:55.2699007Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-11-28T15:55:55.2701895Z ##[group]Determining repository object format
+2026-11-28T15:55:55.2702874Z ##[endgroup]
+2026-11-28T15:55:55.2703982Z ##[group]Initializing the repository
+2026-11-28T15:55:55.2706916Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-28T15:55:55.2838510Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-11-28T15:55:55.2839182Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-11-28T15:55:55.2839899Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-11-28T15:55:55.2840381Z hint: call:
+2026-11-28T15:55:55.2840684Z hint:
+2026-11-28T15:55:55.2841003Z hint: 	git config --global init.defaultBranch <name>
+2026-11-28T15:55:55.2841312Z hint:
+2026-11-28T15:55:55.2841708Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-11-28T15:55:55.2842201Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-11-28T15:55:55.2842566Z hint:
+2026-11-28T15:55:55.2842842Z hint: 	git branch -m <name>
+2026-11-28T15:55:55.2843104Z hint:
+2026-11-28T15:55:55.2843631Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-11-28T15:55:55.2845392Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-11-28T15:55:55.2852564Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:55:55.2899707Z ##[endgroup]
+2026-11-28T15:55:55.2900265Z ##[group]Disabling automatic garbage collection
+2026-11-28T15:55:55.2901871Z [command]/usr/bin/git config --local gc.auto 0
+2026-11-28T15:55:55.2924243Z ##[endgroup]
+2026-11-28T15:55:55.2924803Z ##[group]Setting up auth
+2026-11-28T15:55:55.2925145Z Removing SSH command configuration
+2026-11-28T15:55:55.2928816Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T15:55:55.2954624Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T15:55:55.5991475Z Removing HTTP extra header
+2026-11-28T15:55:55.5996004Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T15:55:55.6022317Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T15:55:55.6173720Z Removing includeIf entries pointing to credentials config files
+2026-11-28T15:55:55.6177773Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T15:55:55.6207508Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-28T15:55:55.6362697Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-65ec07e9-8888-4466-b9f2-29df0b475002.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-11-28T15:55:55.6394338Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-65ec07e9-8888-4466-b9f2-29df0b475002.config
+2026-11-28T15:55:55.6416635Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-65ec07e9-8888-4466-b9f2-29df0b475002.config
+2026-11-28T15:55:55.6438273Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-65ec07e9-8888-4466-b9f2-29df0b475002.config
+2026-11-28T15:55:55.6460466Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-65ec07e9-8888-4466-b9f2-29df0b475002.config
+2026-11-28T15:55:55.6480292Z ##[endgroup]
+2026-11-28T15:55:55.6480678Z ##[group]Fetching the repository
+2026-11-28T15:55:55.6484893Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 8a5b3ee9cac75f36c327041c4eceb44482f4f033
+2026-11-28T15:55:56.7481238Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-11-28T15:55:56.7481899Z  * branch            8a5b3ee9cac75f36c327041c4eceb44482f4f033 -> FETCH_HEAD
+2026-11-28T15:55:56.7489112Z [command]/usr/bin/git rev-parse --verify --quiet 8a5b3ee9cac75f36c327041c4eceb44482f4f033^{object}
+2026-11-28T15:55:56.7511482Z 8a5b3ee9cac75f36c327041c4eceb44482f4f033
+2026-11-28T15:55:56.7516303Z ##[endgroup]
+2026-11-28T15:55:56.7517063Z ##[group]Determining the checkout info
+2026-11-28T15:55:56.7517899Z ##[endgroup]
+2026-11-28T15:55:56.7518496Z [command]/usr/bin/git sparse-checkout disable
+2026-11-28T15:55:56.7576098Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-11-28T15:55:56.7599885Z ##[group]Checking out the ref
+2026-11-28T15:55:56.7602723Z [command]/usr/bin/git checkout --progress --force 8a5b3ee9cac75f36c327041c4eceb44482f4f033
+2026-11-28T15:55:56.8435087Z Note: switching to '8a5b3ee9cac75f36c327041c4eceb44482f4f033'.
+2026-11-28T15:55:56.8435431Z 
+2026-11-28T15:55:56.8435611Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-11-28T15:55:56.8436146Z changes and commit them, and you can discard any commits you make in this
+2026-11-28T15:55:56.8436660Z state without impacting any branches by switching back to a branch.
+2026-11-28T15:55:56.8436893Z 
+2026-11-28T15:55:56.8437074Z If you want to create a new branch to retain commits you create, you may
+2026-11-28T15:55:56.8437444Z do so (now or later) by using -c with the switch command. Example:
+2026-11-28T15:55:56.8437657Z 
+2026-11-28T15:55:56.8437760Z   git switch -c <new-branch-name>
+2026-11-28T15:55:56.8438049Z 
+2026-11-28T15:55:56.8438192Z Or undo this operation with:
+2026-11-28T15:55:56.8438354Z 
+2026-11-28T15:55:56.8438436Z   git switch -
+2026-11-28T15:55:56.8438573Z 
+2026-11-28T15:55:56.8438765Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-11-28T15:55:56.8439156Z 
+2026-11-28T15:55:56.8439519Z HEAD is now at 8a5b3ee Measure fixed Linux audio archive member inventory
+2026-11-28T15:55:56.8447595Z ##[endgroup]
+2026-11-28T15:55:56.8484870Z [command]/usr/bin/git log -1 --format=%H
+2026-11-28T15:55:56.8504667Z 8a5b3ee9cac75f36c327041c4eceb44482f4f033
+2026-11-28T15:55:56.8510817Z ##[group]Removing auth
+2026-11-28T15:55:56.8511089Z Removing SSH command configuration
+2026-11-28T15:55:56.8513149Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T15:55:56.8537840Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T15:55:56.8697334Z Removing HTTP extra header
+2026-11-28T15:55:56.8700453Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T15:55:56.8723955Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T15:55:56.8871121Z Removing includeIf entries pointing to credentials config files
+2026-11-28T15:55:56.8873760Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T15:55:56.8901166Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T15:55:56.8902234Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T15:55:56.8903106Z includeif.gitdir:/github/workspace/.git.path
+2026-11-28T15:55:56.8903711Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T15:55:56.8911297Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-11-28T15:55:56.8928744Z /home/runner/work/_temp/git-credentials-65ec07e9-8888-4466-b9f2-29df0b475002.config
+2026-11-28T15:55:56.8936342Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-65ec07e9\-8888\-4466\-b9f2\-29df0b475002\.config
+2026-11-28T15:55:56.8960096Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-11-28T15:55:56.8981780Z /home/runner/work/_temp/git-credentials-65ec07e9-8888-4466-b9f2-29df0b475002.config
+2026-11-28T15:55:56.8987600Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-65ec07e9\-8888\-4466\-b9f2\-29df0b475002\.config
+2026-11-28T15:55:56.9012135Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-11-28T15:55:56.9030186Z /github/runner_temp/git-credentials-65ec07e9-8888-4466-b9f2-29df0b475002.config
+2026-11-28T15:55:56.9034700Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-65ec07e9\-8888\-4466\-b9f2\-29df0b475002\.config
+2026-11-28T15:55:56.9059787Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-11-28T15:55:56.9077158Z /github/runner_temp/git-credentials-65ec07e9-8888-4466-b9f2-29df0b475002.config
+2026-11-28T15:55:56.9082164Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-65ec07e9\-8888\-4466\-b9f2\-29df0b475002\.config
+2026-11-28T15:55:56.9106807Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-28T15:55:56.9251362Z Removing credentials config '/home/runner/work/_temp/git-credentials-65ec07e9-8888-4466-b9f2-29df0b475002.config'
+2026-11-28T15:55:56.9256755Z ##[endgroup]
+2026-11-28T15:55:56.9444304Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-11-28T15:55:56.9444666Z with:
+2026-11-28T15:55:56.9444916Z   python-version: 3.11
+2026-11-28T15:55:56.9445155Z   check-latest: false
+2026-11-28T15:55:56.9446939Z   token: ***
+2026-11-28T15:55:56.9447242Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-11-28T15:55:56.9447623Z   update-environment: true
+2026-11-28T15:55:56.9447892Z   allow-prereleases: false
+2026-11-28T15:55:56.9448128Z   freethreaded: false
+2026-11-28T15:55:56.9448335Z ##[endgroup]
+2026-11-28T15:55:57.0280712Z ##[group]Installed versions
+2026-11-28T15:55:57.1718743Z Successfully set up CPython (3.11.18)
+2026-11-28T15:55:57.1719538Z ##[endgroup]
+2026-11-28T15:55:57.1821116Z ##[group]Run python -I -B .github/diagnostics/probe_linux_audio_archive.py --expected-head "$CARR_EXPECTED_HEAD"
+2026-11-28T15:55:57.1821889Z [36;1mpython -I -B .github/diagnostics/probe_linux_audio_archive.py --expected-head "$CARR_EXPECTED_HEAD"[0m
+2026-11-28T15:55:57.5983619Z shell: /usr/bin/bash -e {0}
+2026-11-28T15:55:57.5983909Z env:
+2026-11-28T15:55:57.5984272Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:55:57.5984661Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-11-28T15:55:57.5985048Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:55:57.5985400Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:55:57.5985730Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-11-28T15:55:57.5986077Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-11-28T15:55:57.5986452Z   CARR_EXPECTED_HEAD: 8a5b3ee9cac75f36c327041c4eceb44482f4f033
+2026-11-28T15:55:57.5986866Z ##[endgroup]
+2026-11-28T15:56:04.6281869Z CARR_AUDIO_ARCHIVE_INVENTORY {"archive_bytes": 64470932, "archive_members": 73, "archive_sha256": "7d20703621dce99b9cf62c5594c0dac6dd7d9d026b82f56ff44182333d633ed0", "asset_id": 804723015, "declared_member_bytes": 559089710, "exceeds_former_bound": true, "extraction": "NOT_PERFORMED", "former_bound_bytes": 536870912, "head": "8a5b3ee9cac75f36c327041c4eceb44482f4f033", "helper_blob": "f51d0ff0b5c20cad7ae0afcdfb4c57ba4f455c60", "members": [{"bytes": 0, "directory": true, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1", "regular": false}, {"bytes": 35147, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/LICENSE.txt", "regular": true}, {"bytes": 0, "directory": true, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/bin", "regular": false}, {"bytes": 179052144, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/bin/ffmpeg", "regular": true}, {"bytes": 181062864, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/bin/ffplay", "regular": true}, {"bytes": 178802224, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/bin/ffprobe", "regular": true}, {"bytes": 0, "directory": true, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc", "regular": false}, {"bytes": 109483, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/bootstrap.min.css", "regular": true}, {"bytes": 13505, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/community.html", "regular": true}, {"bytes": 2494, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/default.css", "regular": true}, {"bytes": 65770, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/developer.html", "regular": true}, {"bytes": 147341, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/drawvg-reference.html", "regular": true}, {"bytes": 63714, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/faq.html", "regular": true}, {"bytes": 18768, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/fate.html", "regular": true}, {"bytes": 3224525, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffmpeg-all.html", "regular": true}, {"bytes": 76435, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffmpeg-bitstream-filters.html", "regular": true}, {"bytes": 403895, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffmpeg-codecs.html", "regular": true}, {"bytes": 114015, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffmpeg-devices.html", "regular": true}, {"bytes": 1730368, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffmpeg-filters.html", "regular": true}, {"bytes": 348374, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffmpeg-formats.html", "regular": true}, {"bytes": 135480, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffmpeg-protocols.html", "regular": true}, {"bytes": 13818, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffmpeg-resampler.html", "regular": true}, {"bytes": 12981, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffmpeg-scaler.html", "regular": true}, {"bytes": 55775, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffmpeg-utils.html", "regular": true}, {"bytes": 222726, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffmpeg.html", "regular": true}, {"bytes": 2459520, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffplay-all.html", "regular": true}, {"bytes": 43483, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffplay.html", "regular": true}, {"bytes": 2475191, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffprobe-all.html", "regular": true}, {"bytes": 59074, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/ffprobe.html", "regular": true}, {"bytes": 133869, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/general.html", "regular": true}, {"bytes": 27737, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/git-howto.html", "regular": true}, {"bytes": 3147, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/libavcodec.html", "regular": true}, {"bytes": 3026, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/libavdevice.html", "regular": true}, {"bytes": 3092, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/libavfilter.html", "regular": true}, {"bytes": 3122, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/libavformat.html", "regular": true}, {"bytes": 3621, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/libavutil.html", "regular": true}, {"bytes": 4005, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/libswresample.html", "regular": true}, {"bytes": 3621, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/libswscale.html", "regular": true}, {"bytes": 31209, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/mailing-list-faq.html", "regular": true}, {"bytes": 11279, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/nut.html", "regular": true}, {"bytes": 18861, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/platform.html", "regular": true}, {"bytes": 6523, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/doc/style.min.css", "regular": true}, {"bytes": 0, "directory": true, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man", "regular": false}, {"bytes": 0, "directory": true, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1", "regular": false}, {"bytes": 2310751, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffmpeg-all.1", "regular": true}, {"bytes": 52405, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffmpeg-bitstream-filters.1", "regular": true}, {"bytes": 276189, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffmpeg-codecs.1", "regular": true}, {"bytes": 74247, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffmpeg-devices.1", "regular": true}, {"bytes": 1156642, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffmpeg-filters.1", "regular": true}, {"bytes": 243426, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffmpeg-formats.1", "regular": true}, {"bytes": 99197, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffmpeg-protocols.1", "regular": true}, {"bytes": 11452, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffmpeg-resampler.1", "regular": true}, {"bytes": 9355, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffmpeg-scaler.1", "regular": true}, {"bytes": 35121, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffmpeg-utils.1", "regular": true}, {"bytes": 186927, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffmpeg.1", "regular": true}, {"bytes": 1761307, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffplay-all.1", "regular": true}, {"bytes": 32955, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffplay.1", "regular": true}, {"bytes": 1772594, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffprobe-all.1", "regular": true}, {"bytes": 44242, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man1/ffprobe.1", "regular": true}, {"bytes": 0, "directory": true, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man3", "regular": false}, {"bytes": 2623, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man3/libavcodec.3", "regular": true}, {"bytes": 2470, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man3/libavdevice.3", "regular": true}, {"bytes": 2433, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man3/libavfilter.3", "regular": true}, {"bytes": 2562, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man3/libavformat.3", "regular": true}, {"bytes": 2991, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man3/libavutil.3", "regular": true}, {"bytes": 3408, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man3/libswresample.3", "regular": true}, {"bytes": 3060, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/man/man3/libswscale.3", "regular": true}, {"bytes": 0, "directory": true, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/presets", "regular": false}, {"bytes": 227, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/presets/libvpx-1080p.ffpreset", "regular": true}, {"bytes": 227, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/presets/libvpx-1080p50_60.ffpreset", "regular": true}, {"bytes": 219, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/presets/libvpx-360p.ffpreset", "regular": true}, {"bytes": 227, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/presets/libvpx-720p.ffpreset", "regular": true}, {"bytes": 227, "directory": false, "name": "ffmpeg-n9.1-6-gb2efecda3d-linux64-gpl-9.1/presets/libvpx-720p50_60.ffpreset", "regular": true}], "native_execution": "NOT_PERFORMED", "schema": "carr-pinned-audio-archive-inventory/1", "status": "INVENTORY_COMPLETE"}
+2026-11-28T15:56:04.6445779Z Post job cleanup.
+2026-11-28T15:56:04.7385278Z Post job cleanup.
+2026-11-28T15:56:04.8050965Z [command]/usr/bin/git version
+2026-11-28T15:56:04.8080508Z git version 2.56.1
+2026-11-28T15:56:04.8104245Z Temporarily overriding HOME='/home/runner/work/_temp/dc976cb0-e68d-448b-8df6-7fe6c190c18e' before making global git config changes
+2026-11-28T15:56:04.8105350Z Adding repository directory to the temporary git global config as a safe directory
+2026-11-28T15:56:04.8107402Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-11-28T15:56:04.8131136Z Removing SSH command configuration
+2026-11-28T15:56:04.8135530Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-11-28T15:56:04.8160621Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-11-28T15:56:04.8321257Z Removing HTTP extra header
+2026-11-28T15:56:04.8323367Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-11-28T15:56:04.8345638Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-11-28T15:56:04.8573181Z Removing includeIf entries pointing to credentials config files
+2026-11-28T15:56:04.8580376Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-11-28T15:56:04.8601149Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-11-28T15:56:04.8945571Z Cleaning up orphan processes

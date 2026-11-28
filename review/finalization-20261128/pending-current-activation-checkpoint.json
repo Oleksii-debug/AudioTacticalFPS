@@ -1,0 +1,67 @@
+{
+  "schema": "carr-installed-activation-source-checkpoint/3",
+  "status": "SOURCE_REVIEW_PENDING",
+  "supersedes": "53e391cca195a66488c398c96522240543b0fbd3",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/security/_activation_windows.py",
+      "sha": "e95a9784262ad620d1a6fa22889a9fc4f864ed7f",
+      "expectedBase": null
+    },
+    {
+      "path": "carr-library/src/carr_library/security/activation.py",
+      "sha": "729aaa089318add5238a1b618090fd5c6d3228e9",
+      "expectedBase": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/update_activation.py",
+      "sha": "7ce07c366581b7c402269aec74e9ee5bce5a1f55",
+      "expectedBase": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/update_download.py",
+      "sha": "9093d3c26b4a6cbf6f04b1aad8775062b0145277",
+      "expectedBase": "8b69a70214c56269a6bc2d2576ebeb0eda2c4c6a"
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/managed_update.py",
+      "sha": "f217fb8b1936e66347c408c5bb2d0970bba0ca45",
+      "expectedBase": "a148bb723e5f09fbb2a13bd27ad0c8a0b1ff08dd"
+    }
+  ],
+  "source_basis": {
+    "cpython3119_launcher_blob": "da566a180168c5d80104e68b3595f140c4ba989f",
+    "repository": "python/cpython",
+    "detail": "VENV_REDIRECT creates a base interpreter and waits; KILL_ON_JOB_CLOSE plus SILENT_BREAKAWAY_OK. No new job flag is set."
+  },
+  "changes_since_first": [
+    "2 or 3 exact captured native owners for app, optional current venv redirector and ResearchLibrary.exe",
+    "direct or actual configured external-host venv redirector is verified as app child",
+    "actual cached-ID download peer death plus separate posted callback before frame.Close",
+    "native independent outcome dialog after current transaction and host proof; report failure does not relabel a committed result"
+  ],
+  "tests": [
+    {
+      "path": "carr-library/tests/security/test_installed_activation.py",
+      "sha": "2a1beb95bf13af2357d09c7b8e9445f452f21547",
+      "expectedBase": null
+    },
+    {
+      "path": "carr-library/tests/security/test_activation_outcome_observers.py",
+      "sha": "d1af495d31434fb37161a1f17adbb26bcd16d5ac",
+      "expectedBase": null
+    }
+  ],
+  "limits": [
+    "Configured independently reviewed host and existing protected anchor required",
+    "No automatic provisioning, changed native launcher or owner bypass",
+    "No runtime or whole-composition claim"
+  ],
+  "corrections": [
+    "Complete post-take setup abort protection and live/current frame before native access",
+    "One retained pending owner and exact token check in delayed callbacks and before arm/close",
+    "Post-result dialog observer cannot change success or mask the original failed transaction"
+  ],
+  "runtime": "NOT_RUN",
+  "additional_tests": "Reader authors genuine-child UI lifetime controls; native handle and genuine installed GUI A-to-B gate in progress"
+}

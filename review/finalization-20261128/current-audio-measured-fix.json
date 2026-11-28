@@ -1,0 +1,38 @@
+{
+  "schema": "carr-current-audio-correction/1",
+  "base": "f3f89718ebe4f48e3c08d04ed5870a560f3d4304",
+  "base_tree": "b3566e236bad1985689ffc4c9df2e4f6729b8e4a",
+  "tree": "cca65c72bcffdf1939f2f0c5414f052ac198e725",
+  "files": 1376,
+  "changes": [
+    {
+      "path": "carr-library/scripts/prepare_test_audio_linux.py",
+      "preimage": "f51d0ff0b5c20cad7ae0afcdfb4c57ba4f455c60",
+      "sha": "fb17fc44cfa819a0e4ddabe9f13ece3261e58447"
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_interchange_silence_smoke.py",
+      "preimage": "9cd2385f618d440f75b216515c9e9d4b5fc3c04c",
+      "sha": "52c8f6c2087f5c259a72f74bd84217392e916339"
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "preimage": "a975835e8e4f28cbbe997a28be532973b0eae445",
+      "sha": "447e378147d7819a196f9f173114d33619302dee"
+    }
+  ],
+  "prior_complete_failure": "aaabc1c73493a4e26efc0af2349fdb205d425266",
+  "measured_archive": "637fdd1abb89528eefe8668bcca52fd6c739ff66",
+  "source_reviews": {
+    "helper": "reader SOURCE APPROVEfb17 measured bound only",
+    "native": "importer SOURCE APPROVE52c8 exact current numeric refusal",
+    "resource_fixture": "root authorized/importer SOURCE APPROVE447e actual total+1"
+  },
+  "workflow_unchanged": "1e1ccb03d2eb9d252dff7fa29ca467a66cd65134",
+  "runtime": "NOT_RUN on corrected head; predecessor failures remain distinct",
+  "limits": [
+    "No product source change",
+    "No native criterion/deadline/resource-broker/oracle removal",
+    "Actual Linux extraction/native probe/13-suite/libcue and Windows common/native remain required"
+  ]
+}

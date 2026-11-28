@@ -70,7 +70,7 @@ def test_real_current_roundtrip_uses_one_external_policy_and_preserves_every_ora
     original_sources = files(directory / "sources")
     original_state = (directory / "benchmark" / "state.json").read_bytes()
     calls = []
-    create = LibraryApp.backup
+    create = adapter.library_backup.create_backup
     verify = adapter.library_backup.verify_backup
     restore = adapter.library_backup.restore_backup
 
@@ -96,7 +96,7 @@ def test_real_current_roundtrip_uses_one_external_policy_and_preserves_every_ora
     def forbidden(*args, **kwargs):
         raise AssertionError("A measured restore must not launch a child or resume an import.")
 
-    monkeypatch.setattr(LibraryApp, "backup", observed_create)
+    monkeypatch.setattr(adapter.library_backup, "create_backup", observed_create)
     monkeypatch.setattr(adapter.library_backup, "verify_backup", observed_verify)
     monkeypatch.setattr(adapter.library_backup, "restore_backup", observed_restore)
     monkeypatch.setattr(LibraryApp, "run_import_batch", forbidden)
@@ -344,7 +344,7 @@ def test_first_use_guard_preparation_is_measured_before_the_full_immutable_basel
 def test_current_availability_refusal_after_real_archive_preserves_it_and_does_not_restore(
         adapter, tmp_path, monkeypatch):
     directory, _ = prepared(adapter, tmp_path)
-    actual_create, actual_memory = LibraryApp.backup, adapter.fixture.available_memory
+    actual_create, actual_memory = adapter.library_backup.create_backup, adapter.fixture.available_memory
     completed = []
     def create(app, destination, **options):
         result = actual_create(app, destination, **options)
@@ -353,7 +353,7 @@ def test_current_availability_refusal_after_real_archive_preserves_it_and_does_n
     def memory():
         actual = actual_memory()
         return {**actual, "available_bytes": 0} if completed else actual
-    monkeypatch.setattr(LibraryApp, "backup", create)
+    monkeypatch.setattr(adapter.library_backup, "create_backup", create)
     monkeypatch.setattr(adapter.fixture, "available_memory", memory)
     result = run(adapter, directory)
     assert result["status"] == "NOT_RUN" and result["stage"] == "measured verify resource admission"
@@ -373,7 +373,7 @@ def test_current_availability_refusal_after_real_archive_preserves_it_and_does_n
 def test_rehashed_archive_cannot_choose_a_different_capacity_profile(
         adapter, tmp_path, monkeypatch):
     directory, _ = prepared(adapter, tmp_path)
-    create = LibraryApp.backup
+    create = adapter.library_backup.create_backup
     actual = []
     def altered(app, destination, **options):
         receipt = create(app, destination, **options)
@@ -385,7 +385,7 @@ def test_rehashed_archive_cannot_choose_a_different_capacity_profile(
         path.write_text(json.dumps(manifest, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
         actual.append(path)
         return sha256(path.read_bytes()).hexdigest()
-    monkeypatch.setattr(LibraryApp, "backup", altered)
+    monkeypatch.setattr(adapter.library_backup, "create_backup", altered)
     with pytest.raises(AssertionError, match="explicit current research capacity profile"):
         run(adapter, directory)
     assert len(actual) == 1

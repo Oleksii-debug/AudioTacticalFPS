@@ -1,0 +1,835 @@
+name: Canonical current Word citations and controls review
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: canonical-word-controls-${{ github.event.pull_request.head.sha || github.sha }}
+  cancel-in-progress: false
+
+env:
+  CARR_COMPONENT_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+  PYTHONUTF8: '1'
+  PYTHONDONTWRITEBYTECODE: '1'
+  PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  TRANSFORMERS_OFFLINE: '1'
+  ORT_DISABLE_TELEMETRY: '1'
+  DO_NOT_TRACK: '1'
+
+jobs:
+  common:
+    name: ${{ matrix.os }} source and isolated installed current Word contracts
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install the actual current portable package
+        id: install
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -m pip install '.[test,sync,trusted-client]'
+          python -m pip check
+          python -I -B - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          import subprocess, sys, tempfile, urllib.request
+          root = Path(tempfile.mkdtemp(prefix="carr-reviewed-spelling-", dir=os.environ["RUNNER_TEMP"]))
+          source = root / "upstream"
+          optional = root / "optional"
+          source.mkdir()
+          optional.mkdir()
+          original = source / "spylls-0.1.7-py2.py3-none-any.whl"
+          url = "https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl"
+          with urllib.request.urlopen(url, timeout=60) as response:
+              raw = response.read(1509483)
+          if (len(raw) != 1509482 or hashlib.sha256(raw).hexdigest() !=
+                  "0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776"):
+              raise AssertionError("The selected upstream spelling wheel changed.")
+          with original.open("xb") as stream:
+              stream.write(raw)
+          wheel = optional / "spylls-0.1.7+carr.1-py2.py3-none-any.whl"
+          subprocess.run([sys.executable, "-I", "-B", "scripts/repack_spellcheck.py",
+                          str(original), str(wheel)], check=True, timeout=60)
+          subprocess.run([sys.executable, "-m", "pip", "install", "--no-index", "--no-deps",
+                          "--require-hashes", "--find-links", str(optional),
+                          "-r", "packaging/spellcheck.lock"], check=True, timeout=120)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as environment:
+              environment.write("CARR_SPELLCHECK_WHEEL=" + str(wheel) + "\n")
+          print(json.dumps(dict(status="PASS", spelling_wheel_bytes=wheel.stat().st_size,
+                                spelling_wheel_sha256=hashlib.sha256(wheel.read_bytes()).hexdigest())))
+          PY
+          python -m pip check
+      - name: Prepare the bounded current-owner identity and report helper
+        id: proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-word-controls-components
+          cat > ci-word-controls-components/check.py <<'PY'
+          from __future__ import annotations
+          import hashlib
+          import importlib
+          import importlib.metadata as metadata
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import stat
+          import subprocess
+          import sys
+          import sysconfig
+          import tomllib
+          
+          PROJECT = Path(__file__).resolve().parents[1]
+          OUT = PROJECT / "ci-word-controls-components"
+          MAX_FILE = 16 * 1024 * 1024
+          MAX_TOTAL = 128 * 1024 * 1024
+          NATIVE = {
+              "word-controls": ("scripts/windows_word_controls_smoke.py", [], 390),
+              "office": ("scripts/windows_word_citations_smoke.py", [], 360),
+          }
+          SELECTED = (
+              "application.py",
+              "backup_files.py",
+              "citations/documents.py",
+              "citations/csl.py",
+              "citations/regeneration.py",
+              "citations/word_com.py",
+              "citations/bibliography_workbench.py",
+              "reader/narration_text.py",
+              "audio/jobs.py",
+              "research/academic_library.py",
+              "research/export_file.py",
+              "ui/desktop_app.py",
+              "ui/academic_library_dialog.py",
+              "ui/citation_styles_dialog.py",
+              "ui/word_citations_dialog.py",
+              "ui/operation_progress.py",
+              "progress.py",
+              "operations/__init__.py",
+              "operations/admission.py",
+          )
+          
+          def stamp(info):
+              return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,
+                      info.st_mtime_ns, info.st_ctime_ns, getattr(info, "st_file_attributes", 0))
+          
+          def read(path, maximum=MAX_FILE):
+              before = path.lstat()
+              if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                      or getattr(before, "st_file_attributes", 0) & 0x400
+                      or not 0 <= before.st_size <= maximum):
+                  raise AssertionError("Not an admitted regular proof file: " + str(path))
+              with path.open("rb") as stream:
+                  if stamp(os.fstat(stream.fileno())) != stamp(before):
+                      raise AssertionError("Proof file changed before read.")
+                  raw = stream.read(maximum + 1)
+                  after = os.fstat(stream.fileno())
+              if stamp(after) != stamp(before) or stamp(path.lstat()) != stamp(before) or len(raw) != before.st_size:
+                  raise AssertionError("Proof file changed during read.")
+              return raw
+          
+          def git(*arguments):
+              result = subprocess.run(["git", *arguments], cwd=PROJECT.parent, check=True,
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+              if len(result.stdout) > 2 * 1024 * 1024:
+                  raise AssertionError("Git proof exceeded its bound.")
+              return result.stdout
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          def committed_sources():
+              head = git("rev-parse", "HEAD").decode("ascii").strip()
+              expected = os.environ["CARR_COMPONENT_HEAD"]
+              if head != expected or len(head) != 40:
+                  raise AssertionError("Checkout is not the exact selected event head.")
+              tracked = {}
+              total = 0
+              for record in git("ls-tree", "-rz", "--full-tree", "HEAD", "--", "carr-library").split(b"\0"):
+                  if not record:
+                      continue
+                  header, raw_name = record.split(b"\t", 1)
+                  mode, kind, identity = header.decode("ascii").split(" ")
+                  name = raw_name.decode("utf-8")
+                  if kind != "blob":
+                      continue
+                  relative = Path(name).relative_to("carr-library").as_posix()
+                  if not (relative.endswith(".py") or relative == "pyproject.toml"
+                          or relative == "scripts/about_native_oracle.json"
+                          or relative.startswith(("src/carr_library/", "bootstrap/"))
+                             and relative.endswith((".sql", ".json", ".md", "LICENSE", "COPYING", "CPAL", "AGPLv3"))):
+                      continue
+                  if mode not in ("100644", "100755"):
+                      raise AssertionError("Unexpected proof source mode.")
+                  raw = read(PROJECT / relative)
+                  total += len(raw)
+                  if total > MAX_TOTAL or len(tracked) >= 5000:
+                      raise AssertionError("Source proof exceeded its bound.")
+                  actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw,
+                                        usedforsecurity=False).hexdigest()
+                  if actual != identity:
+                      raise AssertionError("Source bytes differ from exact Git head: " + relative)
+                  tracked[relative] = sha(raw)
+              if not tracked or git("rev-parse", "HEAD").decode("ascii").strip() != head:
+                  raise AssertionError("Source proof lost its checkout identity.")
+              return head, tracked
+          
+          def expected_package():
+              configuration = tomllib.loads(read(PROJECT / "pyproject.toml").decode("utf-8"))
+              setup = configuration["tool"]["setuptools"]
+              packages = setup["packages"]
+              patterns = setup.get("package-data", {})
+              if setup.get("include-package-data") is not False or type(packages) is not list:
+                  raise AssertionError("This gate requires the current explicit package declarations.")
+              expected = {"carr_library": {}, "bootstrap": {}}
+              for package in packages:
+                  root, *parts = package.split(".")
+                  if root not in expected or not all(part.isidentifier() for part in (root, *parts)):
+                      raise AssertionError("Unexpected package declaration.")
+                  source_root = PROJECT / ("src/carr_library" if root == "carr_library" else "bootstrap")
+                  directory = source_root.joinpath(*parts)
+                  candidates = set(directory.glob("*.py"))
+                  for pattern in [*patterns.get("*", []), *patterns.get(package, [])]:
+                      candidates.update(path for path in directory.glob(pattern) if path.is_file())
+                  for path in candidates:
+                      relative = path.relative_to(source_root).as_posix()
+                      expected[root][relative] = sha(read(path))
+              if not all(expected.values()):
+                  raise AssertionError("Missing declared package inventory.")
+              return expected
+          
+          def capture(mode):
+              if mode not in ("source", "installed"):
+                  raise AssertionError("Unknown origin mode.")
+              head, source = committed_sources()
+              expected = expected_package()
+              if mode == "source":
+                  sys.path[:0] = [str(PROJECT / "src"), str(PROJECT)]
+              roots, inventories = {}, {}
+              for name in ("carr_library", "bootstrap"):
+                  root = Path(importlib.import_module(name).__file__).resolve(strict=True).parent
+                  source_root = (PROJECT / ("src/carr_library" if name == "carr_library" else "bootstrap")).resolve()
+                  if mode == "source" and root != source_root:
+                      raise AssertionError("Source mode imported another package.")
+                  if mode == "installed" and (root == source_root or not root.is_relative_to(Path(sys.prefix).resolve())):
+                      raise AssertionError("Installed mode was source-shadowed.")
+                  actual = {}
+                  if mode == "source":
+                      paths = [root / relative for relative in expected[name]]
+                  else:
+                      paths = [path for path in root.rglob("*") if path.is_file()
+                               and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo")]
+                  for path in paths:
+                      actual[path.relative_to(root).as_posix()] = sha(read(path))
+                  if actual != expected[name]:
+                      raise AssertionError("Declared installed/source package inventory differs: " + name)
+                  roots[name] = str(root)
+                  inventories[name] = actual
+              selected = {relative: inventories["carr_library"][relative] for relative in SELECTED}
+              purelib = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)
+              distributions = [d for d in metadata.distributions(path=[str(purelib)])
+                               if d.metadata.get("Name") == "universal-research-library"]
+              if len(distributions) != 1:
+                  raise AssertionError("Exactly one installed project distribution is required.")
+              distribution = distributions[0]
+              info = {}
+              for member in distribution.files or ():
+                  if ".dist-info/" not in str(member):
+                      continue
+                  path = Path(distribution.locate_file(member)).resolve(strict=True)
+                  if not path.is_relative_to(purelib):
+                      raise AssertionError("Distribution metadata escaped purelib.")
+                  info[str(member)] = sha(read(path))
+              if not info or not any(name.endswith("/METADATA") for name in info):
+                  raise AssertionError("Installed distribution metadata is absent.")
+              return dict(schema="carr-canonical-word-controls-proof/1", head=head, mode=mode,
+                          source=source, roots=roots, packages=inventories, selected_files=selected,
+                          installed_dist_info=info, helper_sha256=sha(read(Path(__file__))))
+          
+          def save(path, value):
+              raw = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")
+              if len(raw) > 8 * 1024 * 1024:
+                  raise AssertionError("Proof receipt exceeded its bound.")
+              with path.open("xb") as stream:
+                  stream.write(raw)
+          
+          def identity(mode, stage, label):
+              actual = capture(mode)
+              before = OUT / (label + "-before.json")
+              if stage == "before":
+                  save(before, actual)
+              elif stage == "after":
+                  expected = json.loads(read(before, 8 * 1024 * 1024))
+                  if actual != expected:
+                      raise AssertionError("Package, sources, helper or installed metadata changed during acceptance.")
+                  save(OUT / (label + "-after.json"), actual)
+              else:
+                  raise AssertionError("Unknown proof phase.")
+              python_files = sum(name.endswith(".py") for rows in actual["packages"].values() for name in rows)
+              print(json.dumps(dict(status="PASS", proof=label, phase=stage, head=actual["head"],
+                                    package_python_files=python_files,
+                                    package_entries=sum(map(len, actual["packages"].values())),
+                                    selected_files=len(actual["selected_files"]),
+                                    source_files=len(actual["source"]),
+                                    dist_info_files=len(actual["installed_dist_info"]),
+                                    inventory_sha256=sha(json.dumps(actual["packages"], sort_keys=True).encode()))),
+                    flush=True)
+          
+          def native_run(name):
+              relative, arguments, seconds = NATIVE[name]
+              specification = importlib.util.spec_from_file_location("_canonical_required_runner", PROJECT / "scripts/ci_check.py")
+              runner = importlib.util.module_from_spec(specification)
+              specification.loader.exec_module(runner)
+              return runner._run_test_process(
+                  [sys.executable, "-I", "-B", "-X", "utf8", str(PROJECT / relative), *arguments],
+                  env=dict(os.environ), cwd=PROJECT, timeout=seconds)
+          
+          def office_result(path):
+              raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")
+              rows = []
+              for line in raw.splitlines():
+                  if line.startswith("{") and len(line) <= 2 * 1024 * 1024:
+                      try:
+                          value = json.loads(line)
+                      except ValueError:
+                          continue
+                      if isinstance(value, dict) and value.get("schema") == "carr-native-current-word-citations/1":
+                          rows.append(value)
+              if len(rows) != 1:
+                  raise AssertionError("Missing unique actual Office availability or qualification report.")
+              row = rows[0]
+              if row.get("native_keyboard") != "NOT_RUN" or row.get("actual_nvda") != "NOT_RUN":
+                  raise AssertionError("The Office host probe cannot qualify manual keyboard or NVDA.")
+              if row.get("status") == "NOT_RUN":
+                  if (row.get("actual_office") != "NOT_RUN" or row.get("checks") != 0
+                          or row.get("check_names") != [] or not isinstance(row.get("reason"), str)
+                          or not row["reason"].strip()):
+                      raise AssertionError("Office absence must retain an explicit zero-check NOT_RUN reason.")
+              elif row.get("status") == "PASS":
+                  criteria = {"exact_new_copy", "native_bound_controls", "real_insert_stable_ids",
+                              "single_word_undo_restores_snapshot", "real_edit_retains_ids",
+                              "real_bibliography_refresh", "native_story_structure",
+                              "actual_word_save_readback", "foreign_active_document_refused",
+                              "original_and_prose_preserved"}
+                  expected = {style + "." + name for style in ("apa", "chicago-note") for name in criteria}
+                  origins = {"carr_library.application", "carr_library.backup_files", "carr_library.audio.jobs",
+                             "carr_library.citations.documents", "carr_library.citations.csl",
+                             "carr_library.citations.regeneration", "carr_library.citations.word_com",
+                             "carr_library.citations.bibliography_workbench", "carr_library.research.export_file",
+                             "carr_library.ui.academic_library_dialog", "carr_library.ui.citation_styles_dialog",
+                             "carr_library.ui.word_citations_dialog"}
+                  if (row.get("actual_office") != "PASS" or row.get("controlled_boundary") is not False
+                          or type(row.get("checks")) is not int or row["checks"] != 20
+                          or type(row.get("check_names")) is not list or len(row["check_names"]) != 20
+                          or set(row["check_names"]) != expected or set(row.get("source_identity", {})) != origins):
+                      raise AssertionError("The actual Office twenty-check/current-owner proof is incomplete.")
+              else:
+                  raise AssertionError("Actual Office execution failed; it cannot become an availability result.")
+              save(OUT / "native-office-result.json", row)
+              print(json.dumps(dict(status=row["status"], native="office",
+                                    checks=row["checks"], actual_office=row["actual_office"])), flush=True)
+
+          def native_result(name, path):
+              raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")
+              rows = []
+              for line in raw.splitlines():
+                  if line.startswith("{") and len(line) <= 2 * 1024 * 1024:
+                      try:
+                          value = json.loads(line)
+                      except ValueError:
+                          continue
+                      if isinstance(value, dict) and "actual_native_word_controls" in value:
+                          rows.append(value)
+              if name != "word-controls" or len(rows) != 1:
+                  raise AssertionError("Missing unique actual current Word-controls report.")
+              row = rows[0]
+              criteria = ("actual_formatter_handoff", "actual_native_word_controls",
+                          "create_only_copy", "typed_locator_review", "insert_edit_refresh",
+                          "current_schema_preserved", "exact_desktop_executor",
+                          "uncertain_host_inspection", "pending_owner_retained", "source_preserved")
+              origins = {"carr_library.application", "carr_library.backup_files",
+                         "carr_library.citations.documents", "carr_library.citations.csl",
+                         "carr_library.citations.regeneration", "carr_library.citations.word_com",
+                         "carr_library.ui.desktop_app", "carr_library.ui.academic_library_dialog",
+                         "carr_library.ui.citation_styles_dialog", "carr_library.ui.word_citations_dialog",
+                         "carr_library.citations.bibliography_workbench", "carr_library.research.export_file"}
+              if (row.get("result") != "PASS" or type(row.get("checks")) is not int
+                      or row["checks"] <= 0 or set(row.get("origins", {})) != origins
+                      or any(row.get(flag) != "PASS" for flag in criteria)
+                      or any(row.get(flag) != "NOT_RUN" for flag in
+                             ("actual_office", "actual_com_attachment", "physical_keyboard", "NVDA"))):
+                  raise AssertionError("Actual current Word-controls criteria did not pass.")
+              save(OUT / ("native-" + name + "-result.json"), row)
+              print(json.dumps(dict(status="PASS", native=name, checks=row["checks"],
+                                    firewall="NOT_ASSERTED_BY_THIS_COMPONENT_GATE")), flush=True)
+          
+          if __name__ == "__main__":
+              command = sys.argv[1]
+              if command == "identity":
+                  identity(*sys.argv[2:])
+              elif command == "native":
+                  raise SystemExit(native_run(sys.argv[2]))
+              elif command == "result":
+                  native_result(sys.argv[2], Path(sys.argv[3]))
+              elif command == "office-result":
+                  office_result(Path(sys.argv[2]))
+              else:
+                  raise AssertionError("Unknown proof command.")
+          PY
+          python -I -B -m py_compile ci-word-controls-components/check.py scripts/ci_check.py scripts/windows_word_controls_smoke.py scripts/windows_word_citations_smoke.py tests/citations/test_word_com.py tests/ui/test_word_citations_dialog.py
+      - name: Require all current source current Word citation and document contracts
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          python ci-word-controls-components/check.py identity source before source
+          result=0
+          extra=()
+          if [[ '${{ runner.os }}' == 'Linux' ]]; then extra+=(tests/citations/test_word_reader_posix.py); fi
+          python scripts/ci_check.py --jobs 2 tests/citations/test_word_com.py tests/citations/test_documents.py tests/citations/test_regeneration.py tests/citations/test_csl.py tests/citations/test_csl_contexts.py tests/citations/test_custom_csl.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/ui/test_word_citations_dialog.py tests/ui/test_citation_styles_jobs.py tests/ui/test_academic_library_dialog.py tests/ui/test_academic_export_handler.py tests/research/test_academic_library.py tests/reader/test_narration_text.py tests/reader/test_export_publication_boundary.py tests/e2e/test_academic_document_export.py tests/audio/test_job_integrity.py tests/packaging/test_windows_bundle.py tests/spelling/test_component.py "${extra[@]}" 2>&1 | tee ci-word-controls-components/source-tests.txt || result=$?
+          python ci-word-controls-components/check.py identity source after source
+          exit "$result"
+      - name: Require all current installed current Word citation and document contracts
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
+        timeout-minutes: 12
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -I -B ci-word-controls-components/check.py identity installed before installed
+          result=0
+          extra=()
+          if [[ '${{ runner.os }}' == 'Linux' ]]; then extra+=(tests/citations/test_word_reader_posix.py); fi
+          python -I -B scripts/ci_check.py --installed --jobs 2 tests/citations/test_word_com.py tests/citations/test_documents.py tests/citations/test_regeneration.py tests/citations/test_csl.py tests/citations/test_csl_contexts.py tests/citations/test_custom_csl.py tests/citations/test_bibliography_workbench.py tests/citations/test_custom_workbench.py tests/ui/test_word_citations_dialog.py tests/ui/test_citation_styles_jobs.py tests/ui/test_academic_library_dialog.py tests/ui/test_academic_export_handler.py tests/research/test_academic_library.py tests/reader/test_narration_text.py tests/reader/test_export_publication_boundary.py tests/e2e/test_academic_document_export.py tests/audio/test_job_integrity.py tests/packaging/test_windows_bundle.py tests/spelling/test_component.py "${extra[@]}" 2>&1 | tee ci-word-controls-components/installed-tests.txt || result=$?
+          python -I -B ci-word-controls-components/check.py identity installed after installed
+          exit "$result"
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-word-controls-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/ci-word-controls-components/
+          if-no-files-found: error
+          retention-days: 14
+
+  native:
+    name: Windows actual current Word citations and modal ownership
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: carr-library
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Install the exact hash-locked current desktop and application
+        id: install
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & python -m pip install --no-deps .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & python -I -B -c "import importlib.metadata as m; assert m.version('comtypes') == '1.5.0'; print('Exact optional Windows Word dependency: comtypes 1.5.0')"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare the bounded current-owner identity and report helper
+        id: proof
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-word-controls-components
+          cat > ci-word-controls-components/check.py <<'PY'
+          from __future__ import annotations
+          import hashlib
+          import importlib
+          import importlib.metadata as metadata
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import stat
+          import subprocess
+          import sys
+          import sysconfig
+          import tomllib
+          
+          PROJECT = Path(__file__).resolve().parents[1]
+          OUT = PROJECT / "ci-word-controls-components"
+          MAX_FILE = 16 * 1024 * 1024
+          MAX_TOTAL = 128 * 1024 * 1024
+          NATIVE = {
+              "word-controls": ("scripts/windows_word_controls_smoke.py", [], 390),
+              "office": ("scripts/windows_word_citations_smoke.py", [], 360),
+          }
+          SELECTED = (
+              "application.py",
+              "backup_files.py",
+              "citations/documents.py",
+              "citations/csl.py",
+              "citations/regeneration.py",
+              "citations/word_com.py",
+              "citations/bibliography_workbench.py",
+              "reader/narration_text.py",
+              "audio/jobs.py",
+              "research/academic_library.py",
+              "research/export_file.py",
+              "ui/desktop_app.py",
+              "ui/academic_library_dialog.py",
+              "ui/citation_styles_dialog.py",
+              "ui/word_citations_dialog.py",
+              "ui/operation_progress.py",
+              "progress.py",
+              "operations/__init__.py",
+              "operations/admission.py",
+          )
+          
+          def stamp(info):
+              return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size,
+                      info.st_mtime_ns, info.st_ctime_ns, getattr(info, "st_file_attributes", 0))
+          
+          def read(path, maximum=MAX_FILE):
+              before = path.lstat()
+              if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                      or getattr(before, "st_file_attributes", 0) & 0x400
+                      or not 0 <= before.st_size <= maximum):
+                  raise AssertionError("Not an admitted regular proof file: " + str(path))
+              with path.open("rb") as stream:
+                  if stamp(os.fstat(stream.fileno())) != stamp(before):
+                      raise AssertionError("Proof file changed before read.")
+                  raw = stream.read(maximum + 1)
+                  after = os.fstat(stream.fileno())
+              if stamp(after) != stamp(before) or stamp(path.lstat()) != stamp(before) or len(raw) != before.st_size:
+                  raise AssertionError("Proof file changed during read.")
+              return raw
+          
+          def git(*arguments):
+              result = subprocess.run(["git", *arguments], cwd=PROJECT.parent, check=True,
+                                      stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
+              if len(result.stdout) > 2 * 1024 * 1024:
+                  raise AssertionError("Git proof exceeded its bound.")
+              return result.stdout
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          def committed_sources():
+              head = git("rev-parse", "HEAD").decode("ascii").strip()
+              expected = os.environ["CARR_COMPONENT_HEAD"]
+              if head != expected or len(head) != 40:
+                  raise AssertionError("Checkout is not the exact selected event head.")
+              tracked = {}
+              total = 0
+              for record in git("ls-tree", "-rz", "--full-tree", "HEAD", "--", "carr-library").split(b"\0"):
+                  if not record:
+                      continue
+                  header, raw_name = record.split(b"\t", 1)
+                  mode, kind, identity = header.decode("ascii").split(" ")
+                  name = raw_name.decode("utf-8")
+                  if kind != "blob":
+                      continue
+                  relative = Path(name).relative_to("carr-library").as_posix()
+                  if not (relative.endswith(".py") or relative == "pyproject.toml"
+                          or relative == "scripts/about_native_oracle.json"
+                          or relative.startswith(("src/carr_library/", "bootstrap/"))
+                             and relative.endswith((".sql", ".json", ".md", "LICENSE", "COPYING", "CPAL", "AGPLv3"))):
+                      continue
+                  if mode not in ("100644", "100755"):
+                      raise AssertionError("Unexpected proof source mode.")
+                  raw = read(PROJECT / relative)
+                  total += len(raw)
+                  if total > MAX_TOTAL or len(tracked) >= 5000:
+                      raise AssertionError("Source proof exceeded its bound.")
+                  actual = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw,
+                                        usedforsecurity=False).hexdigest()
+                  if actual != identity:
+                      raise AssertionError("Source bytes differ from exact Git head: " + relative)
+                  tracked[relative] = sha(raw)
+              if not tracked or git("rev-parse", "HEAD").decode("ascii").strip() != head:
+                  raise AssertionError("Source proof lost its checkout identity.")
+              return head, tracked
+          
+          def expected_package():
+              configuration = tomllib.loads(read(PROJECT / "pyproject.toml").decode("utf-8"))
+              setup = configuration["tool"]["setuptools"]
+              packages = setup["packages"]
+              patterns = setup.get("package-data", {})
+              if setup.get("include-package-data") is not False or type(packages) is not list:
+                  raise AssertionError("This gate requires the current explicit package declarations.")
+              expected = {"carr_library": {}, "bootstrap": {}}
+              for package in packages:
+                  root, *parts = package.split(".")
+                  if root not in expected or not all(part.isidentifier() for part in (root, *parts)):
+                      raise AssertionError("Unexpected package declaration.")
+                  source_root = PROJECT / ("src/carr_library" if root == "carr_library" else "bootstrap")
+                  directory = source_root.joinpath(*parts)
+                  candidates = set(directory.glob("*.py"))
+                  for pattern in [*patterns.get("*", []), *patterns.get(package, [])]:
+                      candidates.update(path for path in directory.glob(pattern) if path.is_file())
+                  for path in candidates:
+                      relative = path.relative_to(source_root).as_posix()
+                      expected[root][relative] = sha(read(path))
+              if not all(expected.values()):
+                  raise AssertionError("Missing declared package inventory.")
+              return expected
+          
+          def capture(mode):
+              if mode not in ("source", "installed"):
+                  raise AssertionError("Unknown origin mode.")
+              head, source = committed_sources()
+              expected = expected_package()
+              if mode == "source":
+                  sys.path[:0] = [str(PROJECT / "src"), str(PROJECT)]
+              roots, inventories = {}, {}
+              for name in ("carr_library", "bootstrap"):
+                  root = Path(importlib.import_module(name).__file__).resolve(strict=True).parent
+                  source_root = (PROJECT / ("src/carr_library" if name == "carr_library" else "bootstrap")).resolve()
+                  if mode == "source" and root != source_root:
+                      raise AssertionError("Source mode imported another package.")
+                  if mode == "installed" and (root == source_root or not root.is_relative_to(Path(sys.prefix).resolve())):
+                      raise AssertionError("Installed mode was source-shadowed.")
+                  actual = {}
+                  if mode == "source":
+                      paths = [root / relative for relative in expected[name]]
+                  else:
+                      paths = [path for path in root.rglob("*") if path.is_file()
+                               and "__pycache__" not in path.parts and path.suffix not in (".pyc", ".pyo")]
+                  for path in paths:
+                      actual[path.relative_to(root).as_posix()] = sha(read(path))
+                  if actual != expected[name]:
+                      raise AssertionError("Declared installed/source package inventory differs: " + name)
+                  roots[name] = str(root)
+                  inventories[name] = actual
+              selected = {relative: inventories["carr_library"][relative] for relative in SELECTED}
+              purelib = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)
+              distributions = [d for d in metadata.distributions(path=[str(purelib)])
+                               if d.metadata.get("Name") == "universal-research-library"]
+              if len(distributions) != 1:
+                  raise AssertionError("Exactly one installed project distribution is required.")
+              distribution = distributions[0]
+              info = {}
+              for member in distribution.files or ():
+                  if ".dist-info/" not in str(member):
+                      continue
+                  path = Path(distribution.locate_file(member)).resolve(strict=True)
+                  if not path.is_relative_to(purelib):
+                      raise AssertionError("Distribution metadata escaped purelib.")
+                  info[str(member)] = sha(read(path))
+              if not info or not any(name.endswith("/METADATA") for name in info):
+                  raise AssertionError("Installed distribution metadata is absent.")
+              return dict(schema="carr-canonical-word-controls-proof/1", head=head, mode=mode,
+                          source=source, roots=roots, packages=inventories, selected_files=selected,
+                          installed_dist_info=info, helper_sha256=sha(read(Path(__file__))))
+          
+          def save(path, value):
+              raw = (json.dumps(value, sort_keys=True, indent=2) + "\n").encode("utf-8")
+              if len(raw) > 8 * 1024 * 1024:
+                  raise AssertionError("Proof receipt exceeded its bound.")
+              with path.open("xb") as stream:
+                  stream.write(raw)
+          
+          def identity(mode, stage, label):
+              actual = capture(mode)
+              before = OUT / (label + "-before.json")
+              if stage == "before":
+                  save(before, actual)
+              elif stage == "after":
+                  expected = json.loads(read(before, 8 * 1024 * 1024))
+                  if actual != expected:
+                      raise AssertionError("Package, sources, helper or installed metadata changed during acceptance.")
+                  save(OUT / (label + "-after.json"), actual)
+              else:
+                  raise AssertionError("Unknown proof phase.")
+              python_files = sum(name.endswith(".py") for rows in actual["packages"].values() for name in rows)
+              print(json.dumps(dict(status="PASS", proof=label, phase=stage, head=actual["head"],
+                                    package_python_files=python_files,
+                                    package_entries=sum(map(len, actual["packages"].values())),
+                                    selected_files=len(actual["selected_files"]),
+                                    source_files=len(actual["source"]),
+                                    dist_info_files=len(actual["installed_dist_info"]),
+                                    inventory_sha256=sha(json.dumps(actual["packages"], sort_keys=True).encode()))),
+                    flush=True)
+          
+          def native_run(name):
+              relative, arguments, seconds = NATIVE[name]
+              specification = importlib.util.spec_from_file_location("_canonical_required_runner", PROJECT / "scripts/ci_check.py")
+              runner = importlib.util.module_from_spec(specification)
+              specification.loader.exec_module(runner)
+              return runner._run_test_process(
+                  [sys.executable, "-I", "-B", "-X", "utf8", str(PROJECT / relative), *arguments],
+                  env=dict(os.environ), cwd=PROJECT, timeout=seconds)
+          
+          def office_result(path):
+              raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")
+              rows = []
+              for line in raw.splitlines():
+                  if line.startswith("{") and len(line) <= 2 * 1024 * 1024:
+                      try:
+                          value = json.loads(line)
+                      except ValueError:
+                          continue
+                      if isinstance(value, dict) and value.get("schema") == "carr-native-current-word-citations/1":
+                          rows.append(value)
+              if len(rows) != 1:
+                  raise AssertionError("Missing unique actual Office availability or qualification report.")
+              row = rows[0]
+              if row.get("native_keyboard") != "NOT_RUN" or row.get("actual_nvda") != "NOT_RUN":
+                  raise AssertionError("The Office host probe cannot qualify manual keyboard or NVDA.")
+              if row.get("status") == "NOT_RUN":
+                  if (row.get("actual_office") != "NOT_RUN" or row.get("checks") != 0
+                          or row.get("check_names") != [] or not isinstance(row.get("reason"), str)
+                          or not row["reason"].strip()):
+                      raise AssertionError("Office absence must retain an explicit zero-check NOT_RUN reason.")
+              elif row.get("status") == "PASS":
+                  criteria = {"exact_new_copy", "native_bound_controls", "real_insert_stable_ids",
+                              "single_word_undo_restores_snapshot", "real_edit_retains_ids",
+                              "real_bibliography_refresh", "native_story_structure",
+                              "actual_word_save_readback", "foreign_active_document_refused",
+                              "original_and_prose_preserved"}
+                  expected = {style + "." + name for style in ("apa", "chicago-note") for name in criteria}
+                  origins = {"carr_library.application", "carr_library.backup_files", "carr_library.audio.jobs",
+                             "carr_library.citations.documents", "carr_library.citations.csl",
+                             "carr_library.citations.regeneration", "carr_library.citations.word_com",
+                             "carr_library.citations.bibliography_workbench", "carr_library.research.export_file",
+                             "carr_library.ui.academic_library_dialog", "carr_library.ui.citation_styles_dialog",
+                             "carr_library.ui.word_citations_dialog"}
+                  if (row.get("actual_office") != "PASS" or row.get("controlled_boundary") is not False
+                          or type(row.get("checks")) is not int or row["checks"] != 20
+                          or type(row.get("check_names")) is not list or len(row["check_names"]) != 20
+                          or set(row["check_names"]) != expected or set(row.get("source_identity", {})) != origins):
+                      raise AssertionError("The actual Office twenty-check/current-owner proof is incomplete.")
+              else:
+                  raise AssertionError("Actual Office execution failed; it cannot become an availability result.")
+              save(OUT / "native-office-result.json", row)
+              print(json.dumps(dict(status=row["status"], native="office",
+                                    checks=row["checks"], actual_office=row["actual_office"])), flush=True)
+
+          def native_result(name, path):
+              raw = read(path, 32 * 1024 * 1024).decode("utf-8-sig")
+              rows = []
+              for line in raw.splitlines():
+                  if line.startswith("{") and len(line) <= 2 * 1024 * 1024:
+                      try:
+                          value = json.loads(line)
+                      except ValueError:
+                          continue
+                      if isinstance(value, dict) and "actual_native_word_controls" in value:
+                          rows.append(value)
+              if name != "word-controls" or len(rows) != 1:
+                  raise AssertionError("Missing unique actual current Word-controls report.")
+              row = rows[0]
+              criteria = ("actual_formatter_handoff", "actual_native_word_controls",
+                          "create_only_copy", "typed_locator_review", "insert_edit_refresh",
+                          "current_schema_preserved", "exact_desktop_executor",
+                          "uncertain_host_inspection", "pending_owner_retained", "source_preserved")
+              origins = {"carr_library.application", "carr_library.backup_files",
+                         "carr_library.citations.documents", "carr_library.citations.csl",
+                         "carr_library.citations.regeneration", "carr_library.citations.word_com",
+                         "carr_library.ui.desktop_app", "carr_library.ui.academic_library_dialog",
+                         "carr_library.ui.citation_styles_dialog", "carr_library.ui.word_citations_dialog",
+                         "carr_library.citations.bibliography_workbench", "carr_library.research.export_file"}
+              if (row.get("result") != "PASS" or type(row.get("checks")) is not int
+                      or row["checks"] <= 0 or set(row.get("origins", {})) != origins
+                      or any(row.get(flag) != "PASS" for flag in criteria)
+                      or any(row.get(flag) != "NOT_RUN" for flag in
+                             ("actual_office", "actual_com_attachment", "physical_keyboard", "NVDA"))):
+                  raise AssertionError("Actual current Word-controls criteria did not pass.")
+              save(OUT / ("native-" + name + "-result.json"), row)
+              print(json.dumps(dict(status="PASS", native=name, checks=row["checks"],
+                                    firewall="NOT_ASSERTED_BY_THIS_COMPONENT_GATE")), flush=True)
+          
+          if __name__ == "__main__":
+              command = sys.argv[1]
+              if command == "identity":
+                  identity(*sys.argv[2:])
+              elif command == "native":
+                  raise SystemExit(native_run(sys.argv[2]))
+              elif command == "result":
+                  native_result(sys.argv[2], Path(sys.argv[3]))
+              elif command == "office-result":
+                  office_result(Path(sys.argv[2]))
+              else:
+                  raise AssertionError("Unknown proof command.")
+          PY
+          python -I -B -m py_compile ci-word-controls-components/check.py scripts/ci_check.py scripts/windows_word_controls_smoke.py scripts/windows_word_citations_smoke.py tests/citations/test_word_com.py tests/ui/test_word_citations_dialog.py
+      - name: Require actual native Word controls and exact current owner settlement
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          & python -I -B ci-word-controls-components/check.py identity installed before native-word-controls
+          if ($LASTEXITCODE -ne 0) { throw 'Native before-proof failed.' }
+          $helperHash = (Get-FileHash -LiteralPath 'ci-word-controls-components/check.py' -Algorithm SHA256).Hash
+          $receiptHash = (Get-FileHash -LiteralPath 'ci-word-controls-components/native-word-controls-before.json' -Algorithm SHA256).Hash
+          $nativeExit = 1
+          try {
+            & python -I -B ci-word-controls-components/check.py native word-controls 2>&1 | Tee-Object 'ci-word-controls-components/native-word-controls.txt'
+            $nativeExit = $LASTEXITCODE
+          } finally {
+            if ((Get-FileHash -LiteralPath 'ci-word-controls-components/check.py' -Algorithm SHA256).Hash -ne $helperHash -or (Get-FileHash -LiteralPath 'ci-word-controls-components/native-word-controls-before.json' -Algorithm SHA256).Hash -ne $receiptHash) { throw 'Native proof helper or before-receipt changed.' }
+            & python -I -B ci-word-controls-components/check.py identity installed after native-word-controls
+            if ($LASTEXITCODE -ne 0) { throw 'Native after-proof failed.' }
+          }
+          if ($nativeExit -ne 0) { exit $nativeExit }
+          & python -I -B ci-word-controls-components/check.py result word-controls ci-word-controls-components/native-word-controls.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Record actual optional Office or explicit zero-check unavailability
+        if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
+        timeout-minutes: 8
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          & python -I -B ci-word-controls-components/check.py identity installed before native-office
+          if ($LASTEXITCODE -ne 0) { throw 'Native before-proof failed.' }
+          $helperHash = (Get-FileHash -LiteralPath 'ci-word-controls-components/check.py' -Algorithm SHA256).Hash
+          $receiptHash = (Get-FileHash -LiteralPath 'ci-word-controls-components/native-office-before.json' -Algorithm SHA256).Hash
+          $nativeExit = 1
+          try {
+            & python -I -B ci-word-controls-components/check.py native office 2>&1 | Tee-Object 'ci-word-controls-components/native-office.txt'
+            $nativeExit = $LASTEXITCODE
+          } finally {
+            if ((Get-FileHash -LiteralPath 'ci-word-controls-components/check.py' -Algorithm SHA256).Hash -ne $helperHash -or (Get-FileHash -LiteralPath 'ci-word-controls-components/native-office-before.json' -Algorithm SHA256).Hash -ne $receiptHash) { throw 'Native proof helper or before-receipt changed.' }
+            & python -I -B ci-word-controls-components/check.py identity installed after native-office
+            if ($LASTEXITCODE -ne 0) { throw 'Native after-proof failed.' }
+          }
+          if ($nativeExit -ne 0) { exit $nativeExit }
+          & python -I -B ci-word-controls-components/check.py office-result ci-word-controls-components/native-office.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: canonical-word-controls-native-${{ github.event.pull_request.head.sha || github.sha }}
+          path: carr-library/ci-word-controls-components/
+          if-no-files-found: error
+          retention-days: 14
