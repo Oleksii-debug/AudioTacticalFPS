@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import tempfile
 import threading
+from time import monotonic
 from uuid import uuid4
 
 from ..audio.engines import Voice, _request
@@ -33,6 +34,7 @@ MAX_STATE_BYTES = 8 * 1024 ** 2
 MAX_POSITIONS = 10000
 MAX_TEXT_CHARACTERS = 2_000_000
 MAX_UTTERANCE_CHARACTERS = 1200
+MAX_SLEEP_SECONDS = 86400.0
 MODES = ('selection', 'cursor', 'word', 'line', 'sentence', 'paragraph', 'page')
 
 
@@ -239,6 +241,25 @@ class RenderedUtterance:
     identity: tuple
 
 
+
+def checked_sleep_seconds(value):
+    if value is None:
+        return None
+    if type(value) not in (int, float) or not 0 < value <= MAX_SLEEP_SECONDS:
+        raise ValueError('Choose a sleep timer above zero and at most 86,400 seconds, or disable it.')
+    return float(value)
+
+
+@dataclass(frozen=True)
+class SpeechNavigation:
+    start: int
+    end: int
+    repeat: bool
+    pass_number: int
+    sleep_remaining: float | None
+    sleep_expired: bool
+
+
 class SpeechSession:
     """One selected source, voice and bounded in-flight utterance.
 
@@ -248,12 +269,16 @@ class SpeechSession:
     """
     def __init__(self, root, text, settings, selection, *, registry=None, guard=lambda: None,
                  location=None, broker=None, temporary_parent=None, validate_source=lambda: None,
-                 playback_controls=None, playback_budget=None, ffmpeg=None):
+                 playback_controls=None, playback_budget=None, ffmpeg=None,
+                 repeat=False, sleep_seconds=None):
         self.root, self.text = checked_directory(root), _text(text)
         if type(settings) is not SpeechSettings or type(selection) is not SpeechSelection:
             raise ValueError('A selected source range and speech settings are required.')
         if not 0 <= selection.start < selection.end <= len(text):
             raise ValueError('The speech range is outside its source.')
+        if type(repeat) is not bool:
+            raise TypeError('Source-range repetition must be an explicit boolean.')
+        sleep_seconds = checked_sleep_seconds(sleep_seconds)
         self.settings, self.selection, self.guard, self.location = settings, selection, guard, location
         self.validate_source = validate_source
         if location is not None and (type(location) is not ReadingLocation or location.text_sha256 != text_hash(text)):
@@ -267,6 +292,10 @@ class SpeechSession:
         self.broker = broker
         self.cancel = threading.Event()
         self._lock = threading.Lock()
+        self._navigation_lock = threading.Lock()
+        self.repeat, self.repeat_pass = repeat, 1
+        self._sleep_deadline = None if sleep_seconds is None else monotonic() + sleep_seconds
+        self.sleep_expired = False
         self._temporary = tempfile.TemporaryDirectory(prefix='carr-live-reading-', dir=temporary_parent)
         self.directory = Path(self._temporary.name).resolve()
         self.cursor, self.current, self.closed = selection.start, None, False
@@ -276,8 +305,44 @@ class SpeechSession:
         self._prepared_playback = None
         self.invalid_audio = False
 
+    def navigation_status(self):
+        """Observe the captured source range without granting source authority."""
+        with self._navigation_lock:
+            remaining = (None if self._sleep_deadline is None
+                         else max(0.0, self._sleep_deadline - monotonic()))
+            return SpeechNavigation(self.selection.start, self.selection.end,
+                self.repeat, self.repeat_pass, remaining, self.sleep_expired)
+
+    def set_sleep(self, seconds=None):
+        """Change only this session's monotonic deadline, including while rendering."""
+        seconds = checked_sleep_seconds(seconds)
+        self.guard()
+        with self._navigation_lock:
+            if self.closed or self.cancel.is_set():
+                raise InterruptedError('Start a current reading session before changing its sleep timer.')
+            self._sleep_deadline = None if seconds is None else monotonic() + seconds
+            self.sleep_expired = False
+
+    def cancel_navigation(self):
+        """Withdraw repetition/deadline; device and PCM release remain caller-owned."""
+        self.cancel.set()
+        with self._navigation_lock:
+            self.repeat = False
+            self._sleep_deadline = None
+
+    def check_navigation(self):
+        """Cheap owner/deadline check for the existing native playback timer."""
+        return self._check()
+
     def _check(self):
         self.guard()
+        with self._navigation_lock:
+            if self._sleep_deadline is not None and monotonic() >= self._sleep_deadline:
+                self.sleep_expired = True
+                self.cancel.set()
+            expired = self.sleep_expired
+        if expired:
+            raise InterruptedError('The live reading sleep timer expired.')
         if self.closed or self.cancel.is_set():
             raise InterruptedError('Live reading was stopped.')
         return False
@@ -292,9 +357,18 @@ class SpeechSession:
                 raise RuntimeError('Stop and release the previous utterance before preparing the next one.')
             self.invalid_audio = False
             selected = next_utterance(self.text, self.cursor, self.selection.end)
+            next_pass = self.repeat_pass
             if selected is None:
-                self.cursor = self.selection.end
-                return None
+                with self._navigation_lock:
+                    repeating = self.repeat
+                if repeating:
+                    # Prior PCM was released above. Reuse only this immutable
+                    # source range; the current-source guard already ran again.
+                    selected = next_utterance(self.text, self.selection.start, self.selection.end)
+                    next_pass += 1
+                if selected is None:
+                    self.cursor = self.selection.end
+                    return None
             if self.registry is None:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
@@ -337,6 +411,8 @@ class SpeechSession:
                 self._check()
                 self.current = RenderedUtterance(selected, path, digest, info.frames, info.rate,
                                                  text_hash(value), payload_identity)
+                with self._navigation_lock:
+                    self.repeat_pass = next_pass
                 return self.current
             except BaseException:
                 # This worker never opened a device; all processor children have
@@ -477,6 +553,8 @@ class SpeechSession:
         """Call only after the existing player has released its audio handle."""
         if type(completed) is not bool:
             raise ValueError('Playback completion must be explicit.')
+        if completed:
+            self._check()
         if completed and self.invalid_audio:
             raise ValueError('A changed utterance cannot advance the saved text cursor.')
         self._unpin_playback()
@@ -499,7 +577,7 @@ class SpeechSession:
         return row
 
     def close(self):
-        self.cancel.set()
+        self.cancel_navigation()
         if not self._lock.acquire(blocking=False):
             raise RuntimeError('Wait for speech cancellation before releasing its files.')
         try:

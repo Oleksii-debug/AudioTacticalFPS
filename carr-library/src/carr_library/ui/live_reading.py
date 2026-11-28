@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import threading
+from time import monotonic
 
 from ..audio.player import WavePlayer
 from ..audio.capture_types import AudioBudget
@@ -9,7 +10,8 @@ from ..audio.playback_processing import PlaybackControls
 from ..audio.playback import output_devices
 from ..audio.jobs import checked_directory
 from ..reader.live_speech import (MODES, SpeechPositionStore, SpeechSelection, SpeechSession,
-                                 SpeechSettings, select_range, text_hash, MAX_TEXT_CHARACTERS)
+                                 SpeechSettings, select_range, text_hash, MAX_TEXT_CHARACTERS,
+                                 checked_sleep_seconds)
 from ..reader.reading_state import ReadingLocation
 
 
@@ -111,6 +113,10 @@ class LiveReadingDialog:
         self.dialog = wx.Dialog(parent, title='Read aloud — ' + title,
                                 size=(920, 780), style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.dialog.SetName('Live source reading')
+        self._native_id = self.dialog.GetId()
+        self.native_alive = True
+        self._native_cleanup = None
+        self._native_cleanup_lock = threading.Lock()
         self.executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='live-reading')
         self.cancelled = threading.Event()
         self.future = self.session = self.media_request = None
@@ -118,6 +124,10 @@ class LiveReadingDialog:
         self.showing = self.destroyed = False
         self.auto_advance = False
         self.pause_requested = False
+        self.repeat_requested = False
+        self.range_a = self.range_b = self.range_binding = None
+        self.sleep_deadline = None
+        self.sleep_expired = False
         self.cleanup_pending = False
         self.warning = ''
         self.voice_rows, self.device_ids = [], [None]
@@ -170,6 +180,7 @@ class LiveReadingDialog:
         self.device = setting('Audio output &device', wx.Choice, choices=['System default output'])
         self.device.SetSelection(0)
         self.seek_seconds = setting('Seek in the original utterance, seconds', value='0')
+        self.sleep_seconds = setting('Sleep timer, seconds; 0 disables, maximum 86400', value='0')
         settings_panel.SetSizer(settings_grid)
         layout.Add(settings_panel, 1, wx.EXPAND | wx.ALL, 4)
         self.status = field('Reading status; sentence-level highlight, no synthesized word timing',
@@ -187,6 +198,10 @@ class LiveReadingDialog:
                 ('pause', '&Pause / resume', self.pause),
                 ('stop', '&Stop reading', self.stop),
                 ('seek', 'Seek within utterance', self.seek),
+                ('mark_a', 'Set source A', lambda event: self.mark_range('a')),
+                ('mark_b', 'Set source B', lambda event: self.mark_range('b')),
+                ('repeat', 'Repeat source A–B', lambda event: self.read(event, repeat=True)),
+                ('sleep', 'Apply sleep timer', self.apply_sleep),
                 ('resume', 'Restore saved text cursor', self.restore_cursor),
                 ('where', 'Where am I?', self.where),
                 ('close', '&Close reader', self.close)):
@@ -207,6 +222,7 @@ class LiveReadingDialog:
         self.dialog.SetSizer(layout)
         self.dialog.SetEscapeId(wx.ID_CLOSE)
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
+        self.dialog.Bind(wx.EVT_WINDOW_DESTROY, self._native_destroyed)
         self.voice.Bind(wx.EVT_CHOICE, self._voice_controls)
         self.timer = wx.Timer(self.dialog)
         self.dialog.Bind(wx.EVT_TIMER, self.tick, self.timer)
@@ -225,6 +241,7 @@ class LiveReadingDialog:
             self.player.close()
             self.unregister_player()
             self.executor.shutdown(wait=False, cancel_futures=True)
+            self.closed = True
             self.dialog.Destroy()
             raise
         self._enable()
@@ -275,7 +292,7 @@ class LiveReadingDialog:
             self.appearance.show()
 
     def _say(self, message):
-        if not self.closed:
+        if not self.closed and self.native_alive:
             self.status.ChangeValue(str(message))
 
     def _error(self, error):
@@ -283,13 +300,19 @@ class LiveReadingDialog:
         self._enable()
 
     def _select(self, selected):
+        if not self.native_alive:
+            return
         first, last = selected
         self.text.SetSelection(native_offset(self.text, self.source, first),
                                native_offset(self.text, self.source, last))
 
     def _stopped(self):
+        if not self.native_alive:
+            return True
         self.guard()
-        return self.cancelled.is_set() or self.closed
+        if self.sleep_deadline is not None and monotonic() >= self.sleep_deadline:
+            self.sleep_expired = True
+        return self.cancelled.is_set() or self.closed or self.sleep_expired
 
     def _source_guard(self):
         self.guard()
@@ -299,15 +322,18 @@ class LiveReadingDialog:
                 raise ValueError('The source changed during live reading. Reopen it explicitly.')
 
     def _enable(self):
-        if self.closed:
+        if self.closed or not self.native_alive:
             return
         idle = self.future is None and self.session is None and not self.close_pending
         for control in (self.voice, self.language, self.rate, self.pitch, self.volume, self.mode,
                         self.playback_speed, self.playback_pitch, self.playback_volume,
                         self.playback_pan, self.playback_mib, self.playback_timeout):
             control.Enable(idle)
-        for key in ('voices', 'read', 'prepare', 'resume'):
+        for key in ('voices', 'read', 'prepare', 'resume', 'mark_a', 'mark_b'):
             self.controls[key].Enable(idle)
+        self.controls['repeat'].Enable(idle and self.range_a is not None and self.range_b is not None)
+        self.controls['sleep'].Enable(not self.close_pending and not self.cleanup_pending)
+        self.sleep_seconds.Enable(not self.close_pending and not self.cleanup_pending)
         ready = self.session is not None and self.session.current is not None and self.future is None
         self.controls['play'].Enable(ready and not self.playing and not self.close_pending)
         self.controls['pause'].Enable(self.playing and self.player.native is not None)
@@ -328,12 +354,18 @@ class LiveReadingDialog:
                     control.ChangeValue(default)
 
     def _work(self, action, done):
-        if self.future is not None or self.closed:
+        if self.future is not None or self.closed or not self.native_alive:
             return False
         self.future = self.executor.submit(action)
         self._enable()
         def completed(future):
+            if not self.native_alive:
+                self._retain_native_cleanup()
+                return
             def apply():
+                if not self.native_alive:
+                    self._retain_native_cleanup()
+                    return
                 if self.closed:
                     return
                 self.future = None
@@ -341,6 +373,9 @@ class LiveReadingDialog:
                     result = future.result()
                     done(result)
                 except Exception as exc:
+                    if self.sleep_expired or (self.session is not None and self.session.sleep_expired):
+                        self.sleep_expired = True
+                        self.stop()
                     self._error(exc)
                 finally:
                     if self.cleanup_pending and self.future is None:
@@ -391,7 +426,53 @@ class LiveReadingDialog:
             timeout=float(self.playback_timeout.GetValue()))
         return controls, budget
 
-    def read(self, event=None, *, play=True):
+    def _range_identity(self):
+        return self.source, self.location, self.ordinal, self.total
+
+    def mark_range(self, endpoint):
+        if self.future is not None or self.session is not None or self.close_pending or not self.native_alive:
+            return
+        try:
+            self.guard()
+            selected_source_offsets(self.text, self.source)
+            cursor = source_offset(self.source, self.text.GetRange(0, self.text.GetInsertionPoint()))
+            binding = self._range_identity()
+            if endpoint == 'a':
+                if cursor >= len(self.source):
+                    raise ValueError('Place A before the end of this source.')
+                self.range_a, self.range_b, self.range_binding = cursor, None, binding
+            elif endpoint == 'b':
+                if self.range_binding != binding or self.range_a is None or cursor <= self.range_a:
+                    raise ValueError('Set A first, then place B after A in the same exact source.')
+                self.range_b = cursor
+            else:
+                raise ValueError('Choose source endpoint A or B.')
+            self._say(f'Source A={self.range_a}; B={self.range_b}. '
+                      'Repeat source A–B explicitly to start; original text stays unchanged.')
+            self._enable()
+        except Exception as exc:
+            self._error(exc)
+
+    def _selected_sleep(self):
+        seconds = float(self.sleep_seconds.GetValue())
+        return None if seconds == 0 else checked_sleep_seconds(seconds)
+
+    def apply_sleep(self, event=None):
+        if self.closed or self.close_pending or not self.native_alive:
+            return
+        try:
+            self.guard()
+            seconds = self._selected_sleep()
+            if self.session is not None:
+                self.session.set_sleep(seconds)
+            self.sleep_deadline = None if seconds is None else monotonic() + seconds
+            self.sleep_expired = False
+            self._say('Sleep timer disabled.' if seconds is None else
+                      f'Sleep timer set to {seconds:g} seconds; it also stops paused or preparing speech.')
+        except Exception as exc:
+            self._error(exc)
+
+    def read(self, event=None, *, play=True, repeat=False):
         if self.future is not None or self.session is not None or self.close_pending:
             return
         try:
@@ -402,11 +483,22 @@ class LiveReadingDialog:
             if not 0 <= index < len(self.modes):
                 raise ValueError('Choose a reading range.')
             mode = self.modes[index]
+            seconds = self._selected_sleep()
             first, last = selected_source_offsets(self.text, self.source)
             cursor = source_offset(self.source, self.text.GetRange(0, self.text.GetInsertionPoint()))
+            if repeat:
+                if (self.range_binding != self._range_identity() or self.range_a is None
+                        or self.range_b is None):
+                    raise ValueError('Set A and B in this exact source before repeating.')
+                selected = select_range(self.source, 'selection', selection=(self.range_a, self.range_b))
             self.cancelled.clear()
-            self.through_book = mode == 'book' and play
-            if mode == 'book':
+            self.repeat_requested = repeat
+            self.sleep_deadline = None if seconds is None else monotonic() + seconds
+            self.sleep_expired = False
+            self.through_book = mode == 'book' and play and not repeat
+            if repeat:
+                self._new_session(settings, selected, play)
+            elif mode == 'book':
                 self._load_page(1, settings, play)
             else:
                 selected = select_range(self.source, mode, cursor=cursor, selection=(first, last))
@@ -416,10 +508,16 @@ class LiveReadingDialog:
 
     def _new_session(self, settings, selected, play):
         controls, budget = self._playback_settings()
+        remaining = None if self.sleep_deadline is None else self.sleep_deadline - monotonic()
+        if remaining is not None and remaining <= 0:
+            self.sleep_expired = True
+            self.cancelled.set()
+            raise InterruptedError('The live reading sleep timer expired.')
         self.session = SpeechSession(self.root, self.source, settings, selected,
                                      registry=self.registry, guard=self.guard, location=self.location,
                                      validate_source=self._source_guard,
-                                     playback_controls=controls, playback_budget=budget)
+                                     playback_controls=controls, playback_budget=budget,
+                                     repeat=self.repeat_requested, sleep_seconds=remaining)
         self.auto_advance = play
         self._prepare(play)
 
@@ -428,6 +526,7 @@ class LiveReadingDialog:
             if self.cleanup_pending or self.close_pending or self.cancelled.is_set():
                 return
             self.source, self.location, self.ordinal, self.total = page.raw_text, page.location, page.ordinal, page.total
+            self.range_a = self.range_b = self.range_binding = None
             self.text.ChangeValue(self.source)
             if not self.source.strip():
                 if self.through_book and ordinal < self.total:
@@ -450,7 +549,9 @@ class LiveReadingDialog:
                 self._finish_source(settings, following)
                 return
             self._select((result.selection.start, result.selection.end))
+            navigation = session.navigation_status()
             self._say(f'Prepared characters {result.selection.start}–{result.selection.end}; '
+                      f'pass {navigation.pass_number}; '
                       f'{result.frames / result.sample_rate:.2f} measured seconds. '
                       'Highlight covers this utterance; word timings are unavailable.')
             if play:
@@ -467,6 +568,8 @@ class LiveReadingDialog:
             if self.through_book and following <= self.total and not self.close_pending:
                 self._load_page(following, settings, True)
             else:
+                self.sleep_deadline = None
+                self.repeat_requested = False
                 self._say('Selected reading completed. The exact completed text cursor was saved.')
         self._work(finish, finished)
 
@@ -498,7 +601,7 @@ class LiveReadingDialog:
                 begin()
             else:
                 self.media_request = self.progress.media_action(begin,
-                    alive=lambda: not self.closed and self.session is session and not self.cleanup_pending,
+                    alive=lambda: self.native_alive and not self.closed and self.session is session and not self.cleanup_pending,
                     failed=self._error)
         self._say('Verifying the prepared utterance before audio playback…')
         self._work(session.pin_playback, pinned)
@@ -509,10 +612,19 @@ class LiveReadingDialog:
                 self.guard()
                 if self.session is None:
                     raise ValueError('The paused reader no longer owns its prepared utterance.')
-                self.session.check_playback()
-                self.player.resume()
-                self.pause_requested = False
-                self._say('Reading resumed.')
+                if self.future is not None:
+                    return
+                session, excerpt = self.session, self.session.current
+                def resume(result):
+                    if (self.session is not session or result is not excerpt or self.close_pending
+                            or self.cleanup_pending or self.cancelled.is_set()):
+                        return
+                    session.check_playback()
+                    self.player.resume()
+                    self.pause_requested = False
+                    self._say('Reading resumed after current-source verification.')
+                self._say('Rechecking the original source before resuming paused speech…')
+                self._work(session.pin_playback, resume)
             else:
                 self.player.pause()
                 self.pause_requested = True
@@ -541,7 +653,13 @@ class LiveReadingDialog:
                 original = self.session.audio_to_source(observed)
                 mapped = (f'Original utterance position {original:.2f} seconds; '
                           f'mapping: {self.session.source_time_accuracy}. ')
-            self._say(f'Source location {self.ordinal} of {self.total}. '
+            navigation = None if self.session is None else self.session.navigation_status()
+            range_status = ('' if navigation is None else
+                f'Source A–B {navigation.start}–{navigation.end}; pass {navigation.pass_number}; '
+                f'repeating={navigation.repeat}; '
+                + ('sleep disabled. ' if navigation.sleep_remaining is None else
+                   f'sleep remaining {navigation.sleep_remaining:.1f} seconds. '))
+            self._say(f'Source location {self.ordinal} of {self.total}. ' + range_status
                       + (f'Utterance characters {span.start}–{span.end}. ' if span is not None else '')
                       + f'Playback {status.state}; {status.position_seconds:.2f} of '
                         f'{status.duration_seconds:.2f} seconds; position: {status.position_accuracy}. '
@@ -575,9 +693,18 @@ class LiveReadingDialog:
         self._work(load, restored)
 
     def tick(self, event=None):
-        if self.closed or self.future is not None or not self.playing or self.session is None:
+        if self.closed or not self.native_alive or self.cancelled.is_set():
             return
         try:
+            if self.sleep_deadline is not None and monotonic() >= self.sleep_deadline:
+                self.sleep_expired = True
+                self.stop()
+                self._say('The live reading sleep timer expired; current output is stopping.')
+                return
+            if self.session is not None:
+                self.session.check_navigation()
+            if self.future is not None or not self.playing or self.session is None:
+                return
             status = self.player.status()
             if status.state == 'completed':
                 self.player.stop()
@@ -600,10 +727,11 @@ class LiveReadingDialog:
             self._error(exc)
 
     def stop(self, event=None):
-        self.playing = self.through_book = False
+        self.playing = self.through_book = self.repeat_requested = False
+        self.sleep_deadline = None
         self.cancelled.set()
         if self.session is not None:
-            self.session.cancel.set()
+            self.session.cancel_navigation()
         if self.media_request is not None:
             self.media_request.close()
             self.media_request = None
@@ -637,13 +765,72 @@ class LiveReadingDialog:
         def released(warning):
             self.session = None
             self.warning = warning
-            self._say(warning or 'Reading stopped; the current source text is unchanged.')
+            self._say(warning or ('Sleep timer stopped reading; the current source text is unchanged.'
+                                  if self.sleep_expired else
+                                  'Reading stopped; the current source text is unchanged.'))
             if self.close_pending:
                 self._close_now()
         self._work(release, released)
 
+    def _native_destroyed(self, event):
+        try:
+            if event.GetId() == self._native_id:
+                self.native_alive = False
+                self.destroyed = True
+                if not self.closed:
+                    self.close_pending = True
+                    self.cancelled.set()
+                    if self.session is not None:
+                        self.session.cancel_navigation()
+                    try:
+                        self.timer.Stop()
+                        if self.media_request is not None:
+                            self.media_request.close()
+                            self.media_request = None
+                        if self.appearance is not None:
+                            self.appearance.close()
+                    finally:
+                        self._retain_native_cleanup()
+        finally:
+            event.Skip()
+
+    def _retain_native_cleanup(self):
+        # Native destruction can outlive the GUI loop. Reuse the existing
+        # process/file cleanup owner; its retry never accesses a widget.
+        with self._native_cleanup_lock:
+            if self._native_cleanup is not None or self.closed:
+                return
+            self.cancelled.set()
+            if self.session is not None:
+                self.session.cancel_navigation()
+            def finish():
+                future = self.future
+                if future is not None:
+                    if not future.done():
+                        return False
+                    try:
+                        future.result()
+                    except BaseException as exc:
+                        self.warning = str(exc)
+                self.player.close()
+                if self.session is not None:
+                    self.session.close()
+                    self.session = None
+                self.future = None
+                self.executor.shutdown(wait=False, cancel_futures=True)
+                self.playing = self.through_book = self.repeat_requested = False
+                self.sleep_deadline = None
+                self.closed = True
+                return True
+            from ..audio.cleanup import pending_cleanup
+            pending = pending_cleanup(finish, message='The closed reader is still releasing its existing audio owner.')
+            self._native_cleanup = pending.cleanup_owner
+
     def close(self, event=None):
         if self.closed:
+            return
+        if not self.native_alive:
+            self._retain_native_cleanup()
             return
         self.close_pending = True
         self.stop()
