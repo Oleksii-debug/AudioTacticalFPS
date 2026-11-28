@@ -391,7 +391,7 @@ jobs:
               else:
                   raise AssertionError("Unknown proof command.")
           PY
-          python -I -B -m py_compile ci-media-metadata-components/check.py scripts/ci_check.py scripts/prepare_test_audio_linux.py tests/audio/__init__.py tests/audio/_media_metadata_fixture.py tests/audio/test_media_metadata_remux.py tests/audio/test_media_metadata.py
+          python -I -B -m py_compile ci-media-metadata-components/check.py scripts/ci_check.py scripts/prepare_test_audio_linux.py tests/audio/__init__.py tests/audio/_media_metadata_fixture.py tests/audio/test_media_metadata_remux.py tests/audio/test_media_metadata_cover.py tests/audio/test_media_metadata.py
       - name: Require current source metadata and media-owner contracts
         if: ${{ !cancelled() && steps.install.conclusion == 'success' && steps.proof.conclusion == 'success' }}
         timeout-minutes: 12
@@ -400,7 +400,7 @@ jobs:
           set -euo pipefail
           python ci-media-metadata-components/check.py identity source before source
           result=0
-          python scripts/ci_check.py --jobs 2 tests/audio/test_media_metadata_remux.py tests/audio/test_media_metadata.py tests/audio/test_media_metadata_stream_hash.py tests/ui/test_media_metadata_actions.py tests/ui/test_desktop_handlers.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/ui/test_transcription_dialog.py tests/audio/test_publication.py tests/audio/test_publication_cleanup.py tests/operations/test_resources.py 2>&1 | tee ci-media-metadata-components/source-tests.txt || result=$?
+          python scripts/ci_check.py --jobs 2 tests/audio/test_media_metadata_remux.py tests/audio/test_media_metadata_cover.py tests/audio/test_media_metadata.py tests/audio/test_media_metadata_stream_hash.py tests/ui/test_media_metadata_actions.py tests/ui/test_desktop_handlers.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/ui/test_transcription_dialog.py tests/audio/test_publication.py tests/audio/test_publication_cleanup.py tests/operations/test_resources.py 2>&1 | tee ci-media-metadata-components/source-tests.txt || result=$?
           python ci-media-metadata-components/check.py identity source after source
           exit "$result"
       - name: Require current installed metadata and media-owner contracts
@@ -411,7 +411,7 @@ jobs:
           set -euo pipefail
           python -I -B ci-media-metadata-components/check.py identity installed before installed
           result=0
-          python -I -B scripts/ci_check.py --installed --jobs 2 tests/audio/test_media_metadata_remux.py tests/audio/test_media_metadata.py tests/audio/test_media_metadata_stream_hash.py tests/ui/test_media_metadata_actions.py tests/ui/test_desktop_handlers.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/ui/test_transcription_dialog.py tests/audio/test_publication.py tests/audio/test_publication_cleanup.py tests/operations/test_resources.py 2>&1 | tee ci-media-metadata-components/installed-tests.txt || result=$?
+          python -I -B scripts/ci_check.py --installed --jobs 2 tests/audio/test_media_metadata_remux.py tests/audio/test_media_metadata_cover.py tests/audio/test_media_metadata.py tests/audio/test_media_metadata_stream_hash.py tests/ui/test_media_metadata_actions.py tests/ui/test_desktop_handlers.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/ui/test_transcription_dialog.py tests/audio/test_publication.py tests/audio/test_publication_cleanup.py tests/operations/test_resources.py 2>&1 | tee ci-media-metadata-components/installed-tests.txt || result=$?
           python -I -B ci-media-metadata-components/check.py identity installed after installed
           exit "$result"
       - if: always()

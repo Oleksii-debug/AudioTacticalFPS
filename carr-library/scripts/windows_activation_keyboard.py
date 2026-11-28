@@ -181,8 +181,12 @@ class OwnedKeyboard:
     def message(self, hwnd, message, first=0, second=0):
         self._identity(hwnd)
         result = P()
+        c.set_last_error(0)
         if not self.api.SendMessageTimeoutW(hwnd, message, first, second, 0x22, 250, c.byref(result)):
-            raise OSError(c.get_last_error(), 'The owned native read did not finish within its bound.')
+            error = c.get_last_error()
+            if not self.api.IsWindow(hwnd):
+                raise _WithdrawnNativePeer('The observed native peer was destroyed during its read.')
+            raise OSError(error, 'The owned native read did not finish within its bound.')
         self._identity(hwnd)
         return int(result.value)
 
@@ -203,16 +207,20 @@ class OwnedKeyboard:
             raise OSError(c.get_last_error(), 'Cannot read the actual native control class.')
         return value.value
 
+    def _windows_with_caption(self, caption):
+        values = []
+        for hwnd in self._enumerate():
+            try:
+                observed = self.text(hwnd)
+            except _WithdrawnNativePeer:
+                continue
+            if observed == caption:
+                values.append(hwnd)
+        return values
+
     def window(self, caption, *, seconds=30):
         def find():
-            values = []
-            for hwnd in self._enumerate():
-                try:
-                    observed = self.text(hwnd)
-                except _WithdrawnNativePeer:
-                    continue
-                if observed == caption:
-                    values.append(hwnd)
+            values = self._windows_with_caption(caption)
             if len(values) > 1:
                 raise RuntimeError('The native dialog title is ambiguous inside the owned Job.')
             return values[0] if values else None

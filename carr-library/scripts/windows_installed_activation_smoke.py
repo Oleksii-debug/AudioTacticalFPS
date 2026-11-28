@@ -338,8 +338,7 @@ def probe(args):
                             else:
                                 if marker != old_marker and any(owner.alive() for owner in owners):
                                     raise RuntimeError('The installed marker changed before its captured owners exited.')
-                        matches = [h for h in driver._enumerate()
-                                   if driver.text(h) == 'Resonance update outcome']
+                        matches = driver._windows_with_caption('Resonance update outcome')
                         if len(matches) > 1:
                             raise RuntimeError('The independently owned outcome window is ambiguous.')
                         return matches[0] if matches else None
