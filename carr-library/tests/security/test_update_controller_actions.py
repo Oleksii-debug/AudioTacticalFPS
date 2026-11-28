@@ -109,3 +109,61 @@ def test_apply_cannot_change_the_independently_selected_download_policy(configur
     with pytest.raises(TrustError, match='same independently trusted publisher policy'):
         TrustController(updates=other, target=controller.target, context=context, handoff=controller.handoff)
     assert not (configuration.work / 'handoffs').exists()
+
+
+@pytest.mark.parametrize('field', [
+    ('runtime', 'root'), ('runtime', 'manifest'),
+    ('installation', 'root'), ('installation', 'work'), ('library',),
+])
+@pytest.mark.parametrize('invalid', [None, [], {}], ids=['null', 'array', 'object'])
+def test_malformed_optional_path_preserves_actual_desktop_startup_boundary(
+        configuration, monkeypatch, field, invalid):
+    import ast
+    from importlib.util import find_spec
+    from pathlib import Path
+    from carr_library.security import update_handoff
+
+    value = json.loads(configuration.raw)
+    parent = value if len(field) == 1 else value[field[0]]
+    parent[field[-1]] = invalid
+    raw = json_bytes(value)
+    configuration.path.write_bytes(raw)
+    expected = sha256(raw).hexdigest()
+    monkeypatch.setattr(update_handoff, 'Popen',
+        lambda *a, **k: pytest.fail('Malformed optional configuration cannot start a supervisor.'))
+    with pytest.raises(TrustError, match='nonempty local path strings'):
+        OwnerUpdateConfiguration(configuration.path, expected)
+
+    # Execute the actual optional-configuration branch and the subsequent
+    # desktop bridge call. Only the native loop is an explicit observer double;
+    # the JSON parser, selected configuration and exception handling are real.
+    origin = Path(find_spec('carr_library.__main__').origin)
+    tree = ast.parse(origin.read_text(encoding='utf-8'), filename=str(origin))
+    mains = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == 'main']
+    assert len(mains) == 1
+    selected = [node for node in ast.walk(mains[0]) if isinstance(node, ast.If)
+                and isinstance(node.test, ast.Compare)
+                and isinstance(node.test.left, ast.Attribute)
+                and isinstance(node.test.left.value, ast.Name)
+                and node.test.left.value.id == 'args' and node.test.left.attr == 'update_configuration']
+    bridges = [node for node in ast.walk(mains[0]) if isinstance(node, ast.Expr)
+               and isinstance(node.value, ast.Call) and isinstance(node.value.func, ast.Name)
+               and node.value.func.id == 'run_update_aware_desktop']
+    assert len(selected) == len(bridges) == 1
+    messages, opened = [], []
+    library = SimpleNamespace(root=configuration.library)
+    frame = SimpleNamespace(library=library, trust_controller=None, report=messages.append)
+    desktop = object()
+    namespace = dict(__name__='carr_library.__main__', __package__='carr_library',
+        args=SimpleNamespace(update_configuration=configuration.path,
+                             update_configuration_sha256=expected),
+        app=library, frame=frame, desktop=desktop,
+        run_update_aware_desktop=lambda app, owner: opened.append((app, owner)))
+    exec(compile(ast.Module(body=[selected[0], bridges[0]], type_ignores=[]),
+                 str(origin), 'exec'), namespace)
+    assert opened == [(desktop, frame)]
+    assert frame.library is library and frame.trust_controller is None
+    assert len(messages) == 1 and 'Updates are unavailable' in messages[0]
+    assert 'Reading, saving, export, backup and recovery remain available.' in messages[0]
+    assert not (configuration.work / 'handoffs').exists()
+    assert not list(configuration.root.iterdir()) and not list(configuration.library.iterdir())

@@ -103,6 +103,10 @@ class OwnerUpdateConfiguration:
         if (type(runtime) is not dict or set(runtime) != {'root', 'manifest', 'sha256', 'python'}
                 or type(installation) is not dict or set(installation) != {'root', 'work'}):
             raise TrustError('Invalid trusted maintenance runtime.')
+        selected_paths = (runtime['root'], runtime['manifest'], installation['root'],
+                          installation['work'], value['library'])
+        if any(type(path) is not str or not path for path in selected_paths):
+            raise TrustError('Configured update paths must be nonempty local path strings.')
         self.runtime = directory(runtime['root'])
         self.manifest_path = Path(runtime['manifest']).absolute()
         self.manifest_sha256 = _digest(runtime['sha256'])
