@@ -3,6 +3,8 @@
 PE bytes and the tiny Python archive are synthetic structural fixtures. They are
 never executed. Native Windows execution is covered by the separate CI probe.
 """
+import base64
+import csv
 import hashlib
 import importlib.util
 import io
@@ -11,6 +13,7 @@ import os
 from pathlib import Path
 import shutil
 import struct
+import subprocess
 import tarfile
 import tempfile
 import unittest
@@ -59,10 +62,21 @@ def wheel(path, name, *, application=False):
     metadata = "Metadata-Version: 2.3\nName: " + name + "\nVersion: 1.0\n"
     if application:
         metadata += "Requires-Dist: fixture==1.0\n"
+    prefix = name + "-1.0.dist-info/"
+    payload = {prefix + "METADATA": metadata.encode("utf-8")}
+    if application:
+        payload["carr_library/__main__.py"] = b"# Synthetic package; never executed.\n"
+        payload[prefix + "WHEEL"] = b"Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
+        rows = [[member, "sha256=" + base64.urlsafe_b64encode(
+            hashlib.sha256(raw).digest()).decode().rstrip("="), str(len(raw))]
+            for member, raw in payload.items()]
+        rows.append([prefix + "RECORD", "", ""])
+        record = io.StringIO(newline="")
+        csv.writer(record, lineterminator="\n").writerows(rows)
+        payload[prefix + "RECORD"] = record.getvalue().encode("utf-8")
     with ZipFile(filename, "w") as archive:
-        archive.writestr(name + "-1.0.dist-info/METADATA", metadata)
-        if application:
-            archive.writestr("carr_library/__main__.py", "# Synthetic package; never executed.\n")
+        for member, raw in payload.items():
+            archive.writestr(member, raw)
     return filename
 
 
@@ -204,13 +218,14 @@ class NativeLauncherBundleTests(unittest.TestCase):
         self.lock.write_text("fixture==1.0 --hash=sha256:" + builder.sha256(self.dependency) + "\n",
                              encoding="utf-8")
         self.output = self.root / "bundle"
-        self.packaging = self.root / "source/packaging"
+        self.repository = self.root / "source"
+        self.packaging = self.repository / "carr-library/packaging"
         self.packaging.mkdir(parents=True)
         native = self.packaging / "native-launcher"
         native.mkdir()
         for name in capture.SOURCE_SETS["Windows x64 / MSVC"]:
             shutil.copyfile(capture.SOURCE / name, native / name)
-        for name in ("native_launcher.py", "install_windows.py", "Install.cmd",
+        for name in ("native_launcher.py", "source_wheel.py", "install_windows.py", "Install.cmd",
                      "ResearchLibrary.cmd", "CheckInstallation.cmd", "SetupLocalAudio.cmd",
                      "setup_local_audio.py", "prepare_ffmpeg_runtime.py"):
             shutil.copyfile(ROOT / "packaging" / name, self.packaging / name)
@@ -248,9 +263,32 @@ class NativeLauncherBundleTests(unittest.TestCase):
             "release_status": "unsigned-private-candidate",
         }
         self.evidence.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        # Exercise both real source verifiers on this committed synthetic tree.
+        # The PE image and Python runtime remain inert structural fixtures.
+        (self.repository / ".gitattributes").write_bytes(b"* -text\n")
+        (self.packaging.parent / "pyproject.toml").write_text(
+            '[project]\nname = "universal-research-library"\nversion = "1.0"\n'
+            'dependencies = ["fixture==1.0"]\n[tool.setuptools]\n'
+            'packages = ["carr_library"]\npackage-dir = {"" = "src"}\n', encoding="utf-8")
+        package = self.packaging.parent / "src/carr_library"
+        package.mkdir(parents=True)
+        with ZipFile(self.application) as archive:
+            (package / "__main__.py").write_bytes(archive.read("carr_library/__main__.py"))
+        environment = dict(os.environ, GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL=os.devnull,
+            GIT_AUTHOR_NAME="Synthetic Test", GIT_AUTHOR_EMAIL="test@example.invalid",
+            GIT_COMMITTER_NAME="Synthetic Test", GIT_COMMITTER_EMAIL="test@example.invalid")
+        def git(*args):
+            return subprocess.check_output(
+                ["git", "--no-replace-objects", "-C", str(self.repository), *args],
+                env=environment, text=True, timeout=30).strip()
+        git("init", "-q")
+        git("add", ".")
+        git("commit", "-qm", "Synthetic source-bound native bundle")
+        self.source_commit = git("rev-parse", "HEAD")
+        self.source_tree = git("rev-parse", "HEAD^{tree}")
 
     def build(self, *, native=True, python=True, **overrides):
-        options = {}
+        options = {"source_commit": self.source_commit}
         if python:
             options["python_archive"] = self.runtime
         if native:
@@ -282,6 +320,8 @@ class NativeLauncherBundleTests(unittest.TestCase):
         self.build()
         manifest = self.manifest()
         self.assertIs(manifest["bundled_native_launcher"], True)
+        self.assertEqual(manifest["source_commit"], self.source_commit)
+        self.assertEqual(manifest["source_tree"], self.source_tree)
         self.assertEqual((self.output / "ResearchLibrary.exe").read_bytes(), image)
         self.assertEqual((self.output / "native-launcher-build.json").read_bytes(), report)
         self.assertEqual(manifest["files"]["ResearchLibrary.exe"], hashlib.sha256(image).hexdigest())

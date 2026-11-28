@@ -536,6 +536,9 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             (spelling_notice / "spellcheck-sbom.json").write_bytes(spelling["sbom"])
         if sbom is not None:
             (staged / "runtime-sbom.cdx.json").write_bytes(sbom_bytes)
+        if launcher_snapshot is not None:
+            (staged / "ResearchLibrary.exe").write_bytes(launcher_snapshot[0])
+            (staged / "native-launcher-build.json").write_bytes(launcher_snapshot[1])
         if source_evidence is not None:
             # Retain the verifier's exact commit/tree/wheel binding inside the
             # sealed payload. Use deterministic LF bytes on either build host.

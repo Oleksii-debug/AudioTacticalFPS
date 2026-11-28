@@ -1,0 +1,200 @@
+{
+  "schema": "carr-native-launcher-snapshot-staging-repair/1",
+  "status": "SOURCE_REPAIRED_NOT_EXECUTED",
+  "date": "2026-11-28",
+  "parent": {
+    "commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+    "tree": "a58d732c7170eadb9ad3d665763a78fd67a64048"
+  },
+  "observed": {
+    "run_id": 46156904664,
+    "job_id": 141015454237,
+    "attempt": 1,
+    "head_sha": "efcaeaa77535c9227f04185cf15d175661598fca",
+    "status": "completed",
+    "conclusion": "failure",
+    "started_at": "2026-11-28T15:17:12Z",
+    "completed_at": "2026-11-28T15:17:37Z",
+    "python": "3.11.9",
+    "test_result": {
+      "total": 19,
+      "passed": 16,
+      "failed": 1,
+      "errors": 2
+    },
+    "log": {
+      "decoded_characters": 30027,
+      "utf8_bytes": 30029,
+      "sha256": "5768e9c09f9ccf253ac70e6a8a7941d42736809c3f63e8da7555dcbb46e59dd4"
+    },
+    "artifacts": [],
+    "later_bundle_suite_msvc_and_native_probe": "SKIPPED",
+    "failures": [
+      {
+        "case": "NativeLauncherBundleTests.test_bundle_seals_both_exact_files_and_rejects_tampering",
+        "result": "ERROR",
+        "line": 285,
+        "message": "ResearchLibrary.exe is absent from the real assembled bundle."
+      },
+      {
+        "case": "NativeLauncherBundleTests.test_input_replacement_after_capture_cannot_change_sealed_bytes",
+        "result": "ERROR",
+        "line": 312,
+        "message": "ResearchLibrary.exe is absent after the immutable-input replacement scenario."
+      },
+      {
+        "case": "NativeLauncherBundleTests.test_announced_launcher_requires_complete_manifest_and_python",
+        "result": "FAIL",
+        "line": 350,
+        "message": "The current installer first requires native launcher source identity; the old synthetic fixture supplies none."
+      }
+    ]
+  },
+  "diagnosis": {
+    "product": "The builder captures and validates both launcher byte strings and sets bundled_native_launcher=true, but the merged body omitted writing both captured snapshots into the owned stage. The sealed files inventory therefore omits them.",
+    "fixture": "The selected current installer requires a valid source_commit before checking bundled Python and complete launcher evidence. The prior fixture used an uncommitted synthetic application wheel and cannot exercise the later predicate unchanged.",
+    "earlier_snapshot_binding": {
+      "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "blob": "bbc9796e465eef4e658a641b79125b3485b10b1a",
+      "sha256": "1b8cc3b82e67aaaeddc44638b769afae6d8b17fe0d140766158e058209150c34",
+      "restored_statement_block": "        if launcher_snapshot is not None:\n            (staged / \"ResearchLibrary.exe\").write_bytes(launcher_snapshot[0])\n            (staged / \"native-launcher-build.json\").write_bytes(launcher_snapshot[1])\n"
+    }
+  },
+  "correction": {
+    "product": "Restore only the exact three-line captured-byte write block before the existing source evidence and sealed inventory. No launcher input is reopened; the real stage owner and no-clobber publisher remain unchanged.",
+    "fixture": "Use a small local committed synthetic source tree, byte-preserving Git attributes, exact copied launcher source files, and a RECORD-complete application wheel. Supply its actual commit to the unchanged real application-wheel and launcher-source verifiers. Keep the PE and Python archive inert; no native-execution claim.",
+    "positive_assertions": "Require assembler manifest source_commit and source_tree to equal the real fixture commit/tree. Retain exact image/evidence bytes and hashes, both production manifest readers, checksum tamper refusal, input replacement, absent Python, missing evidence, invalid flags and no-clobber tests."
+  },
+  "unchanged_contracts": [
+    {
+      "path": "carr-library/packaging/native_launcher.py",
+      "git_blob": "17339e05da37a076ab0a476cd51345b56738c209",
+      "sha256": "276b5ab53ddcbac5b9909584d56f987620da564cad22725e94e27493cc0bf402"
+    },
+    {
+      "path": "carr-library/packaging/source_wheel.py",
+      "git_blob": "bba3d0cda29b475d51347434d832af9187840547",
+      "sha256": "fbac5259cba4dc89269d114482f2f0af8ae464ecac84e2505860263f64375d85"
+    },
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "git_blob": "33f2ef9759c77816ea556a10a80038f698b3b964",
+      "sha256": "1fa6c063274d4d972990e6e3131dc6b4bc70b88eac6bfd5fdf12597c832bb583"
+    },
+    {
+      "path": "carr-library/src/carr_library/native_checks.py",
+      "git_blob": "b1566ff3141b481e956af8a2b4e8eb5d648746d4",
+      "sha256": "66cd80625b29b515daf45474f6906ca74fb316cdf456fe6b574b3d284d65cefe"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "git_blob": "56929f9929d89bbaee6bca968d2b57c084c40292",
+      "sha256": "645ff22c32b62e0a256d02b0d391f80229b42b014f2f50a1393542eb760d8d4a"
+    }
+  ],
+  "replacements": [
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "before": "        if source_evidence is not None:\n            # Retain the verifier's exact commit/tree/wheel binding inside the\n",
+      "after": "        if launcher_snapshot is not None:\n            (staged / \"ResearchLibrary.exe\").write_bytes(launcher_snapshot[0])\n            (staged / \"native-launcher-build.json\").write_bytes(launcher_snapshot[1])\n        if source_evidence is not None:\n            # Retain the verifier's exact commit/tree/wheel binding inside the\n"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_launcher.py",
+      "before": "import hashlib\n",
+      "after": "import base64\nimport csv\nimport hashlib\n"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_launcher.py",
+      "before": "import struct\n",
+      "after": "import struct\nimport subprocess\n"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_launcher.py",
+      "before": "    with ZipFile(filename, \"w\") as archive:\n        archive.writestr(name + \"-1.0.dist-info/METADATA\", metadata)\n        if application:\n            archive.writestr(\"carr_library/__main__.py\", \"# Synthetic package; never executed.\\n\")\n",
+      "after": "    prefix = name + \"-1.0.dist-info/\"\n    payload = {prefix + \"METADATA\": metadata.encode(\"utf-8\")}\n    if application:\n        payload[\"carr_library/__main__.py\"] = b\"# Synthetic package; never executed.\\n\"\n        payload[prefix + \"WHEEL\"] = b\"Wheel-Version: 1.0\\nRoot-Is-Purelib: true\\nTag: py3-none-any\\n\"\n        rows = [[member, \"sha256=\" + base64.urlsafe_b64encode(\n            hashlib.sha256(raw).digest()).decode().rstrip(\"=\"), str(len(raw))]\n            for member, raw in payload.items()]\n        rows.append([prefix + \"RECORD\", \"\", \"\"])\n        record = io.StringIO(newline=\"\")\n        csv.writer(record, lineterminator=\"\\n\").writerows(rows)\n        payload[prefix + \"RECORD\"] = record.getvalue().encode(\"utf-8\")\n    with ZipFile(filename, \"w\") as archive:\n        for member, raw in payload.items():\n            archive.writestr(member, raw)\n"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_launcher.py",
+      "before": "        self.packaging = self.root / \"source/packaging\"\n",
+      "after": "        self.repository = self.root / \"source\"\n        self.packaging = self.repository / \"carr-library/packaging\"\n"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_launcher.py",
+      "before": "        for name in (\"native_launcher.py\", \"install_windows.py\", \"Install.cmd\",\n",
+      "after": "        for name in (\"native_launcher.py\", \"source_wheel.py\", \"install_windows.py\", \"Install.cmd\",\n"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_launcher.py",
+      "before": "        self.evidence.write_text(json.dumps(report, indent=2) + \"\\n\", encoding=\"utf-8\")\n\n    def build(self, *, native=True, python=True, **overrides):\n        options = {}\n",
+      "after": "        self.evidence.write_text(json.dumps(report, indent=2) + \"\\n\", encoding=\"utf-8\")\n        # Exercise both real source verifiers on this committed synthetic tree.\n        # The PE image and Python runtime remain inert structural fixtures.\n        (self.repository / \".gitattributes\").write_bytes(b\"* -text\\n\")\n        (self.packaging.parent / \"pyproject.toml\").write_text(\n            '[project]\\nname = \"universal-research-library\"\\nversion = \"1.0\"\\n'\n            'dependencies = [\"fixture==1.0\"]\\n[tool.setuptools]\\n'\n            'packages = [\"carr_library\"]\\npackage-dir = {\"\" = \"src\"}\\n', encoding=\"utf-8\")\n        package = self.packaging.parent / \"src/carr_library\"\n        package.mkdir(parents=True)\n        with ZipFile(self.application) as archive:\n            (package / \"__main__.py\").write_bytes(archive.read(\"carr_library/__main__.py\"))\n        environment = dict(os.environ, GIT_CONFIG_NOSYSTEM=\"1\", GIT_CONFIG_GLOBAL=os.devnull,\n            GIT_AUTHOR_NAME=\"Synthetic Test\", GIT_AUTHOR_EMAIL=\"test@example.invalid\",\n            GIT_COMMITTER_NAME=\"Synthetic Test\", GIT_COMMITTER_EMAIL=\"test@example.invalid\")\n        def git(*args):\n            return subprocess.check_output(\n                [\"git\", \"--no-replace-objects\", \"-C\", str(self.repository), *args],\n                env=environment, text=True).strip()\n        git(\"init\", \"-q\")\n        git(\"add\", \".\")\n        git(\"commit\", \"-qm\", \"Synthetic source-bound native bundle\")\n        self.source_commit = git(\"rev-parse\", \"HEAD\")\n        self.source_tree = git(\"rev-parse\", \"HEAD^{tree}\")\n\n    def build(self, *, native=True, python=True, **overrides):\n        options = {\"source_commit\": self.source_commit}\n"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_launcher.py",
+      "before": "        self.assertIs(manifest[\"bundled_native_launcher\"], True)\n",
+      "after": "        self.assertIs(manifest[\"bundled_native_launcher\"], True)\n        self.assertEqual(manifest[\"source_commit\"], self.source_commit)\n        self.assertEqual(manifest[\"source_tree\"], self.source_tree)\n"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_launcher.py",
+      "before": "                env=environment, text=True).strip()\n",
+      "after": "                env=environment, text=True, timeout=30).strip()\n"
+    }
+  ],
+  "files": [
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "before_blob": "c1537000fcce4cc7e07f297967c49b6dbd7003c1",
+      "before_sha256": "4407c54763341669280b58ab1fdd026cc67135a271b11c8a39b8e63a96f484b5",
+      "after_sha256": "54abb433e9462a361afbda02d1a630bfee211130cfc9d9c618d71808749de56e"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_native_launcher.py",
+      "before_blob": "2695907d489777c8386a774d9cba7704c5e51d25",
+      "before_sha256": "bc717d26bba9e928fb74ec49909d89efc7273de577ddfaea793307de31667f03",
+      "after_sha256": "e6e17420291b94e84aa8e3920f2f7dc5a69f76b43a8a2cd012e1c593f45f4f9a"
+    }
+  ],
+  "test_functions": [
+    "test_exact_executable_and_evidence_snapshots_are_returned",
+    "test_different_current_source_is_rejected",
+    "test_changed_executable_is_not_certified_by_old_evidence",
+    "test_duplicate_json_fields_are_rejected",
+    "test_missing_or_unknown_source_fields_are_rejected",
+    "test_invalid_toolchain_claims_are_rejected",
+    "test_wrong_pe_subsystem_is_rejected",
+    "test_oversized_executable_and_report_are_rejected",
+    "test_actual_mutation_during_capture_is_rejected",
+    "test_directory_instead_of_native_executable_is_rejected",
+    "test_other_executable_name_is_rejected",
+    "test_launcher_and_evidence_must_be_supplied_together",
+    "test_native_launcher_requires_bundled_python",
+    "test_bundle_seals_both_exact_files_and_rejects_tampering",
+    "test_input_replacement_after_capture_cannot_change_sealed_bytes",
+    "test_existing_installation_is_preserved",
+    "test_unannounced_native_files_are_rejected",
+    "test_invalid_native_launcher_flag_is_rejected",
+    "test_announced_launcher_requires_complete_manifest_and_python"
+  ],
+  "preserved": {
+    "test_count": 19,
+    "test_function_names": true,
+    "new_test_cases": 0,
+    "removed_test_cases": 0,
+    "installer_source_identity_guard": true,
+    "source_wheel_verifier": true,
+    "native_admission_and_pe_checks": true,
+    "application_source_changes": 0,
+    "workflow_or_oracle_changes": 0,
+    "exact_inverse_reconstruction": true
+  },
+  "verification": {
+    "syntax": "NOT_RUN",
+    "fresh_collection": "NOT_RUN",
+    "runtime": "NOT_RUN",
+    "native_windows_probe": "NOT_RUN",
+    "refs_changed": false,
+    "ci_started": false,
+    "artifact_zip_read": "NOT_RUN"
+  },
+  "required_followup": "Collect and execute the same nineteen tests on the composed successor, then require the actual native launcher and full cohort gates. The original efca FAILURE remains preserved."
+}
