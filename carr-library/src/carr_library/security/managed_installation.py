@@ -19,7 +19,7 @@ import uuid
 from .. import managed_installation as protocol
 from ._files import (TrustError, atomic_write, component, directory, file_info, json_bytes,
                      json_value, locked, read_bytes, sync_directory)
-from .anchors import Anchor
+from .anchors import Anchor, WindowsVaultAnchor
 from .installation import UpdateTransaction, WindowsBundleAdapter, unpack
 from .updates import Release, require_verified_package, _cancel
 from .windows_registration import WindowsRegistration, validate_snapshot
@@ -273,11 +273,16 @@ class WindowsManagedSetupAdapter:
 
 
 class ManagedUpdateTransaction(UpdateTransaction):
-    """The existing trusted transaction with standard-installer wrapper recovery."""
-    def __init__(self, app, installed, work, policy, anchor, adapter, *, idle_lease, clock=time.time):
+    """The existing trusted transaction with protected standard-setup recovery."""
+    MAX_RECORD = 16384
+    _PHASES = frozenset(('prepared', 'activating', 'health-checked', 'complete', 'rolled-back'))
+
+    def __init__(self, app, installed, work, policy, anchor, adapter, *, pending_anchor,
+                 idle_lease, clock=time.time):
         self.root = directory(installed)
         self.installed = self.root / 'app'
         self.app, self.policy, self.anchor, self.adapter = app, policy, anchor, adapter
+        self.pending_anchor = pending_anchor
         self.work = directory(work, create=True)
         self.idle_lease, self.clock = idle_lease, clock
         self.journal = self.work / 'managed-activation.json'
@@ -286,10 +291,73 @@ class ManagedUpdateTransaction(UpdateTransaction):
                 raise TrustError('Program, managed recovery and research data must be separate directories.')
         if self.work.stat().st_dev != self.root.parent.stat().st_dev:
             raise TrustError('Managed update recovery must share the program filesystem.')
+        self._bound_objects = (app, policy, anchor, pending_anchor, adapter, idle_lease, clock)
+        self._bound_vaults = tuple(
+            store.vault if isinstance(store, WindowsVaultAnchor) else None
+            for store in (anchor, pending_anchor))
+        self._owner = self._owner_identity()
+        self._pending_expected = None
+        self._protected_record = None
+        pending = self._load_pending()
         if os.path.lexists(self.installed):
             directory(self.installed)
-        elif not os.path.lexists(self.journal):
-            raise TrustError('The managed program is absent and no recovery journal exists.')
+        elif pending.digest is None:
+            raise TrustError('The managed program is absent and no protected recovery record exists.')
+
+    @staticmethod
+    def _store_identity(store):
+        if not callable(getattr(store, 'load', None)) or not callable(getattr(store, 'compare_and_set', None)):
+            raise TrustError('Two explicitly provisioned protected anchor stores are required.')
+        if isinstance(store, WindowsVaultAnchor):
+            return dict(kind='windows-vault', reference=store.reference, binding=store.binding,
+                        product=store.product, profile_id=store.profile_id,
+                        vault_reference=store.vault_reference, vault_binding=store.vault_binding)
+        # Generic stores are explicit trusted-host adapters, not a disk fallback.
+        return {'kind': type(store).__module__ + '.' + type(store).__qualname__}
+
+    def _owner_identity(self):
+        stores = [self._store_identity(store) for store in (self.anchor, self.pending_anchor)]
+        if self.anchor is self.pending_anchor:
+            raise TrustError('Active and pending protected anchors must be distinct.')
+        if all(isinstance(store, WindowsVaultAnchor) for store in (self.anchor, self.pending_anchor)):
+            if ((self.anchor.vault_reference, self.anchor.vault_binding) ==
+                    (self.pending_anchor.vault_reference, self.pending_anchor.vault_binding)
+                    or (self.anchor.reference, self.anchor.binding) ==
+                    (self.pending_anchor.reference, self.pending_anchor.binding)):
+                raise TrustError('Active and pending protected anchors alias the same vault state.')
+        roots = {}
+        for name, path in (('program', self.root), ('work', self.work), ('data', self.app.root)):
+            path = directory(path)
+            info = path.stat()
+            roots[name] = {'path': str(path), 'device': info.st_dev, 'inode': info.st_ino}
+        return dict(roots=roots, stores=stores, product=self.policy.product,
+                    channel=self.policy.channel, data_schema=self.policy.data_schema,
+                    bootstrap_sha256=self.policy.bootstrap_sha256)
+
+    def _require_owner(self):
+        current = (self.app, self.policy, self.anchor, self.pending_anchor, self.adapter,
+                   self.idle_lease, self.clock)
+        if any(actual is not captured for actual, captured in zip(current, self._bound_objects)):
+            raise TrustError('The managed recovery owner was rebound.')
+        for store, vault in zip((self.anchor, self.pending_anchor), self._bound_vaults):
+            if isinstance(store, WindowsVaultAnchor) and store.vault is not vault:
+                raise TrustError('The managed recovery vault owner was rebound.')
+        if self._owner_identity() != self._owner:
+            raise TrustError('The managed recovery roots, policy or protected-store identity changed.')
+        if self.installed != self.root / 'app' or self.journal != self.work / 'managed-activation.json':
+            raise TrustError('The managed recovery paths were rebound.')
+
+    def _load_pending(self):
+        self._require_owner()
+        value = self.pending_anchor.load()
+        if type(value) is not Anchor:
+            raise TrustError('A validated pending protected anchor is required.')
+        return value
+
+    def _pending_record_path(self, value):
+        if type(value) is not Anchor or value.sequence <= 0 or value.digest is None:
+            raise TrustError('A protected managed recovery record identity is required.')
+        return self.work / ('managed-activation-' + str(value.sequence) + '-' + value.digest + '.json')
 
     def _paths(self, record):
         token = record['transaction']
@@ -297,18 +365,33 @@ class ManagedUpdateTransaction(UpdateTransaction):
                 self.root.parent / ('.resonance-failed-' + token))
 
     def _record(self):
-        value = json_value(read_bytes(self.journal, 16384), maximum=16384)
+        selected = self._load_pending()
+        if selected.digest is None:
+            if selected.sequence != 0 or os.path.lexists(self.journal):
+                raise TrustError('Unprotected managed recovery requires owner review; it cannot be adopted.')
+            self._pending_expected, self._protected_record = selected, None
+            return None
+        raw = read_bytes(self._pending_record_path(selected), self.MAX_RECORD)
+        if _sha(raw) != selected.digest:
+            raise TrustError('The protected managed recovery record changed.')
+        envelope = json_value(raw, maximum=self.MAX_RECORD)
+        if (type(envelope) is not dict or set(envelope) != {'schema', 'generation', 'owner', 'record'}
+                or envelope['schema'] != 'carr-managed-pending/1'
+                or type(envelope['generation']) is not int or envelope['generation'] != selected.sequence
+                or envelope['owner'] != self._owner):
+            raise TrustError('The protected managed recovery record belongs to another owner.')
+        value = envelope['record']
         fields = {'version', 'kind', 'phase', 'program', 'data', 'transaction', 'backup',
                   'backup_sha256', 'proof_sha256', 'wrapper_sha256', 'before', 'release'}
         if (type(value) is not dict or set(value) != fields or type(value['version']) is not int
                 or value['version'] != 1 or value['kind'] != 'standard-setup'
-                or value['phase'] not in ('prepared', 'activating', 'health-checked', 'complete', 'rolled-back')
+                or value['phase'] not in self._PHASES
                 or value['program'] != str(self.root) or value['data'] != str(self.app.root)
                 or not isinstance(value['transaction'], str)
                 or not re.fullmatch('[0-9a-f]{32}', value['transaction'])
                 or value['backup'] != 'backup-' + value['transaction']
                 or type(value['release']) is not dict or set(value['release']) != set(Release.__dataclass_fields__)):
-            raise TrustError('Unsupported or retargeted managed update recovery journal.')
+            raise TrustError('Unsupported or retargeted managed update recovery record.')
         before = Anchor.decode(json_bytes(value['before']))
         release = Release(**value['release'])
         if (type(release.build) is not int or release.build <= before.sequence
@@ -320,31 +403,107 @@ class ManagedUpdateTransaction(UpdateTransaction):
             protocol.digest(value[key])
         protocol.digest(release.sha256)
         stage, previous, failed = self._paths(value)
-        raw = read_bytes(previous / protocol.PROOF_FILE, protocol.MAX_PROOF)
-        proof = protocol.decode_proof(raw, value['proof_sha256'])
+        proof = protocol.decode_proof(read_bytes(previous / protocol.PROOF_FILE, protocol.MAX_PROOF),
+                                      value['proof_sha256'])
         if (proof['root'] != str(self.root) or proof['transaction'] != value['transaction']
                 or proof['new']['source_commit'] != release.source_commit
                 or proof['new']['version'] != release.version):
             raise TrustError('The managed update proof belongs to another installation or release.')
+        # The original wrapper's digest is authority only because this exact
+        # record was selected by the independently protected pending anchor.
+        self.adapter._read_wrapper(self.root, previous / 'wrapper', value['wrapper_sha256'])
+        if self._load_pending() != selected:
+            raise TrustError('The protected managed recovery record changed during review.')
+        self._pending_expected = selected
+        self._protected_record = json_value(json_bytes(value), maximum=self.MAX_RECORD)
         return value, before, release
 
+    @staticmethod
+    def _content(record):
+        return json_bytes({key: value for key, value in record.items() if key != 'phase'})
+
+    def _write(self, record, phase):
+        self._require_owner()
+        expected = self._pending_expected
+        if expected is None or self._load_pending() != expected or phase not in self._PHASES:
+            raise TrustError('The managed recovery checkpoint changed before publication.')
+        previous = self._protected_record
+        if phase == 'prepared':
+            if previous is not None and previous['phase'] not in ('complete', 'rolled-back'):
+                raise TrustError('Recover the protected pending update before preparing another.')
+        elif (previous is None or self._content(previous) != self._content(record)
+              or phase not in {
+                  'prepared': ('activating', 'rolled-back'),
+                  'activating': ('health-checked', 'rolled-back', 'complete'),
+                  'health-checked': ('complete', 'rolled-back'),
+                  'complete': ('complete',),
+                  'rolled-back': ('rolled-back',),
+              }[previous['phase']]):
+            raise TrustError('The managed recovery checkpoint is not the captured transaction.')
+        updated = dict(record, phase=phase)
+        generation = expected.sequence + 1
+        raw = json_bytes(dict(schema='carr-managed-pending/1', generation=generation,
+                              owner=self._owner, record=updated))
+        if len(raw) > self.MAX_RECORD:
+            raise TrustError('The protected managed recovery record exceeds its byte allowance.')
+        replacement = Anchor(generation, _sha(raw), max(expected.max_utc, int(self.clock())))
+        target = self._pending_record_path(replacement)
+        if os.path.lexists(target):
+            if read_bytes(target, self.MAX_RECORD) != raw:
+                raise TrustError('A different retained managed recovery record occupies this identity.')
+        else:
+            fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, 'O_NOFOLLOW', 0), 0o600)
+            with os.fdopen(fd, 'wb') as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            sync_directory(self.work)
+
+        def guard():
+            self._require_owner()
+            if self._load_pending() != expected or read_bytes(target, self.MAX_RECORD) != raw:
+                raise TrustError('The managed recovery checkpoint changed before protected publication.')
+
+        self.pending_anchor.compare_and_set(expected, replacement, guard=guard)
+        if self._load_pending() != replacement:
+            raise TrustError('The pending protected checkpoint was not published.')
+        # Re-read the protected record before any activation/rollback. The
+        # mutable legacy hint is written last and can never authorize recovery.
+        self._record()
+        record['phase'] = phase
+        atomic_write(self.journal, json_bytes(updated))
+
     def _rollback(self, record, owner):
+        selected = self._record()
+        if selected is None or self._content(selected[0]) != self._content(record):
+            raise TrustError('Rollback requires the protected captured transaction.')
         _, previous, _ = self._paths(record)
         self.adapter.restore(self.root, previous / protocol.PROOF_FILE, record['proof_sha256'],
                              record['wrapper_sha256'], owner)
         self._write(record, 'rolled-back')
 
+    @staticmethod
+    def _committed(current, release):
+        return current.sequence == release.build and current.digest == release.sha256
+
     def recover(self):
-        if not os.path.lexists(self.journal):
-            return 'nothing-to-recover'
         with locked(self.work, '.update.lock'), self.idle_lease(), \
                 self.adapter.maintenance.installation_lease(self.root, exclusive=True) as owner:
-            record, before, release = self._record()
-            if record['phase'] in ('complete', 'rolled-back'):
-                return record['phase']
+            selected = self._record()
+            if selected is None:
+                return 'nothing-to-recover'
+            record, before, release = selected
             current = self.anchor.load()
+            if record['phase'] == 'complete':
+                if not self._committed(current, release):
+                    raise TrustError('The completed managed record differs from protected update state.')
+                return 'complete'
+            if record['phase'] == 'rolled-back':
+                if current != before:
+                    raise TrustError('The restored managed record differs from protected update state.')
+                return 'rolled-back'
             stage, previous, _ = self._paths(record)
-            if current.sequence == release.build and current.digest == release.sha256:
+            if self._committed(current, release):
                 if not self.adapter.health(self.root, stage, release):
                     raise TrustError('A committed managed update needs reviewed recovery; its previous files remain retained.')
                 self.adapter.maintenance.finish_upgrade(self.root,
@@ -366,10 +525,14 @@ class ManagedUpdateTransaction(UpdateTransaction):
             raise TrustError('Update product, channel or schema does not match.')
         with locked(self.work, '.update.lock'), self.idle_lease(), \
                 self.adapter.maintenance.installation_lease(self.root, exclusive=True) as owner:
-            if os.path.lexists(self.journal):
-                existing, _, _ = self._record()
-                if existing['phase'] not in ('complete', 'rolled-back'):
-                    raise TrustError('Recover the pending managed update before preparing another.')
+            selected = self._record()
+            if selected is not None:
+                existing, original, completed = selected
+                current = self.anchor.load()
+                if (existing['phase'] not in ('complete', 'rolled-back')
+                        or (existing['phase'] == 'complete' and not self._committed(current, completed))
+                        or (existing['phase'] == 'rolled-back' and current != original)):
+                    raise TrustError('Recover the protected pending managed update before preparing another.')
             before, now = self.anchor.load(), int(self.clock())
             if now + 300 < before.max_utc:
                 raise TrustError('The system clock moved backwards; update approval requires review.')
