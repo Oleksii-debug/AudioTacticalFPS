@@ -45,6 +45,25 @@ def _span(node):
     return (node.lineno, node.end_lineno, node.col_offset, node.end_col_offset)
 
 
+def _call_positions(node):
+    """Exact CPython 3.11 full-call or optimized multiline-method positions."""
+    full = _span(node)
+    positions = {full}
+    attribute = node.func
+    if node.lineno != attribute.end_lineno:
+        # Python/compile.c update_start_location_to_match_attr: optimized
+        # multiline method calls start at the attribute name, not the receiver.
+        # The original full AST span/hash remains the source identity.
+        line = attribute.end_lineno
+        column = attribute.end_col_offset - len(attribute.attr.encode("utf-8"))
+        end_line = max(line, node.end_lineno)
+        end_column = node.end_col_offset
+        if line == end_line:
+            end_column = max(column, end_column)
+        positions.add((line, end_line, column, end_column))
+    return positions
+
+
 def _position(instruction):
     value = instruction.positions
     return (value.lineno, value.end_lineno, value.col_offset, value.end_col_offset)
@@ -158,10 +177,12 @@ class NativeSQLiteObserver:
                     descriptor["allowed_instruction_offsets"] = []
                     _require(site_id not in self._definitions, "Repeated native-call source identity.")
                     self._definitions[site_id] = descriptor
-                    calls[key] = site_id
+                    for position in _call_positions(node):
+                        _require(position not in calls, "Ambiguous native-call instruction position.")
+                        calls[position] = site_id
             by_offset, active_span = {}, None
-            # PRECALL specialization and CALL caches share the same exact AST
-            # span. No line-only or nearest-offset fallback is permitted.
+            # PRECALL/CALL and their caches must match one exact compiler
+            # position. No line-only or nearest-offset fallback is permitted.
             for instruction in dis.get_instructions(code, show_caches=True, adaptive=False):
                 position = _position(instruction)
                 if instruction.opname in ("PRECALL", "CALL", "CALL_FUNCTION_EX"):
