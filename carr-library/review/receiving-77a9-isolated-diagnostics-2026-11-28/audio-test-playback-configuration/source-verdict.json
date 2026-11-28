@@ -1,0 +1,78 @@
+{
+  "schema": "carr-isolated-source-verdict/1",
+  "orchestration_commit": "77a9222c90c3e23d41f3919225eca098e1514798",
+  "tested_commit": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "tested_tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "selector": "tests/audio/test_playback_configuration.py",
+  "test_git_blob": "e766099dd5fcdeadc63f42aee412dde128b1d19d",
+  "mode": "source",
+  "strict_rows": [
+    {
+      "line": 1296,
+      "verdict": "PASS",
+      "selector": "tests/audio/test_playback_configuration.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.75,
+      "text": "PASS: tests/audio/test_playback_configuration.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.75"
+    }
+  ],
+  "actual_cases": [
+    {
+      "line": 1280,
+      "node_id": "tests/audio/test_playback_configuration.py::test_borrowed_player_restores_queue_selection_loop_segments_and_exact_deadline_without_play",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1281,
+      "node_id": "tests/audio/test_playback_configuration.py::test_return_does_not_extend_an_expired_original_sleep_deadline",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1282,
+      "node_id": "tests/audio/test_playback_configuration.py::test_changed_original_bytes_refuse_restore_even_when_size_and_mtime_are_restored[queued]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1283,
+      "node_id": "tests/audio/test_playback_configuration.py::test_changed_original_bytes_refuse_restore_even_when_size_and_mtime_are_restored[selected]",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1284,
+      "node_id": "tests/audio/test_playback_configuration.py::test_restore_requires_original_player_and_validated_navigation",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1285,
+      "node_id": "tests/audio/test_playback_configuration.py::test_unreleased_device_stops_snapshot_before_file_work_or_queue_change",
+      "outcome": "PASSED"
+    },
+    {
+      "line": 1286,
+      "node_id": "tests/audio/test_playback_configuration.py::test_configuration_hashing_obeys_the_callers_actual_cancellation",
+      "outcome": "PASSED"
+    }
+  ],
+  "runner_summary": "Required suites complete: 1; passed=1; failed=0",
+  "pytest_summary": "============================== 7 passed in 0.17s ===============================",
+  "slowest_durations": [
+    "0.02s call     tests/audio/test_playback_configuration.py::test_restore_requires_original_player_and_validated_navigation",
+    "0.01s call     tests/audio/test_playback_configuration.py::test_borrowed_player_restores_queue_selection_loop_segments_and_exact_deadline_without_play",
+    "0.01s call     tests/audio/test_playback_configuration.py::test_return_does_not_extend_an_expired_original_sleep_deadline",
+    "0.01s call     tests/audio/test_playback_configuration.py::test_changed_original_bytes_refuse_restore_even_when_size_and_mtime_are_restored[selected]",
+    "0.01s call     tests/audio/test_playback_configuration.py::test_changed_original_bytes_refuse_restore_even_when_size_and_mtime_are_restored[queued]"
+  ],
+  "installed_test_execution": "NOT_RUN_SOURCE_ONLY_MATRIX_ENTRY",
+  "installed_step_metadata": {
+    "name": "Execute the changed-source selector in the isolated installed package",
+    "status": "completed",
+    "conclusion": "skipped",
+    "number": 9,
+    "started_at": "2026-11-28T19:52:01Z",
+    "completed_at": "2026-11-28T19:52:01Z"
+  },
+  "qualification": "DIAGNOSTIC_ONLY_REQUIRED_GATES_REMAIN_SEPARATE"
+}

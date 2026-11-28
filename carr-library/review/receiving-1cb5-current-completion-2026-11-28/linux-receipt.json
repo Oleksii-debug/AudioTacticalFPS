@@ -1,0 +1,88 @@
+{
+  "schema": "carr-terminal-job-receipt/1",
+  "status": "TERMINAL_CANCELLED_LOG_UNAVAILABLE",
+  "recorded_at_utc": "2026-11-28 19:53:55 UTC",
+  "run_id": 46166150808,
+  "run_attempt": 1,
+  "job_id": 141044004624,
+  "head": "1cb5f3b9386bbbfed0e06bd2d016e3e54cd653f8",
+  "tree": "4773493ec948132e3cbae87615ebf14cda7f508b",
+  "profile": "portable",
+  "os": "ubuntu-24.04",
+  "actual_job_metadata": {
+    "status": "completed",
+    "conclusion": "cancelled",
+    "started_at": "2026-11-28T18:38:25Z",
+    "completed_at": "2026-11-28T19:53:25Z",
+    "observed_elapsed_seconds": 4500
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-current-completion.yml",
+    "git_blob": "f08963b8b3a987a3e88499b1bab4e2fa9c965031",
+    "configured_job_timeout_minutes": 70,
+    "configured_source_step_timeout_minutes": 20,
+    "expected_selectors": 68
+  },
+  "terminal_metadata_boundary": {
+    "source_step": {
+      "name": "Require every current source suite without skips or expected failures",
+      "status": "in_progress",
+      "conclusion": null,
+      "number": 10,
+      "started_at": "2026-11-28T18:39:20Z",
+      "completed_at": null
+    },
+    "later_steps": "Pending in terminal job metadata; no completed execution proof."
+  },
+  "raw_log": {
+    "status": "NOT_RECEIVED",
+    "request_after_terminal": true,
+    "request_clock_utc": "2026-11-28 19:53:55 UTC",
+    "attempts_this_terminal_receiving": 1,
+    "error_code": "NOT_FOUND",
+    "http_status": 404,
+    "storage_error": "BlobNotFound",
+    "error_file": "linux-log-request-error.json"
+  },
+  "execution": {
+    "source": "UNKNOWN",
+    "isolated_installed": "NOT_QUALIFIED",
+    "loopback": "NOT_QUALIFIED",
+    "native": "NOT_QUALIFIED",
+    "passed": null,
+    "failed": null,
+    "skipped": null,
+    "last_suite": null,
+    "emitted_module_origins": "NOT_RECEIVED",
+    "post_execution_identity": "NOT_RECEIVED"
+  },
+  "run_snapshot": {
+    "status": "completed",
+    "conclusion": "cancelled",
+    "other_jobs": [
+      {
+        "id": 141044004405,
+        "name": "windows-2022 / windows / current source and isolated installed",
+        "status": "completed",
+        "conclusion": "cancelled"
+      },
+      {
+        "id": 141044004720,
+        "name": "windows-2022 / windows-semantic / current source and isolated installed",
+        "status": "completed",
+        "conclusion": "cancelled"
+      }
+    ]
+  },
+  "artifacts_api": {
+    "total_count": 0,
+    "artifacts": []
+  },
+  "limits": [
+    "Observed elapsed time is 75 minutes; the configured job allowance is 70 minutes. The cancellation initiator, stalled child and last running suite are unestablished.",
+    "Source step 10 is still in_progress in terminal job metadata. This stale state is retained without inferring any passed or failed source suite.",
+    "Setup/before-identity metadata success supplies no raw emitted inventory, case count or post-execution proof.",
+    "The whole run is completed/cancelled. All three job logs are unavailable, so no source, installed or native count is recovered from this run.",
+    "No result is transferred across heads or profiles, and no source/test/deadline change is inferred from unavailable logs."
+  ]
+}

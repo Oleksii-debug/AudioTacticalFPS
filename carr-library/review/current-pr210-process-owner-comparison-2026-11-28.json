@@ -1,0 +1,27 @@
+{
+  "schema": "carr-process-donor-bounded-comparison/1",
+  "status": "SOURCE_ONLY_NO_ADOPTION",
+  "current_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "current": {
+    "windows_job": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "capture_process": "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+    "cleanup": "f73a023a1078cce32138bfe0d8ba88076f40da4c",
+    "ci_check": "76dde418ecfcc4a019fce4a480371dec88703ed7"
+  },
+  "donor": {
+    "windows_process": "15810511907b21a11f9fa15ed1de3de9e59af4dd",
+    "cleanup": "6a74d2d043121593bc34f7262cac7d0d21716ac7",
+    "ci_check": "05c0b40b54085965ed8cae8741138a6631e1d659",
+    "scope": "PR210 successor pins supplied by voice_reading; this review does not claim an execution result for those pins."
+  },
+  "tree_fact": "The exact current666 tree contains audio/windows_job.py and no audio/windows_process.py.",
+  "findings": [
+    "The central private-job member-settlement behavior already exists in current windows_job: bounded exact-job enumeration, retained process handles, IsProcessInJob identity checks, positive waits, and retention after failed cleanup.",
+    "Current constructor failure preserves the cleanup owner, and current capture_process synchronously waits for that same owner before caller streams/staging can unwind.",
+    "Current ci_check already loads the exact capture_process owner under a private tooling namespace and holds regular stdout/stderr spools through stop_owned_process.",
+    "The donor adapts those behaviors to a different Popen/WindowsJobProcess implementation and its separate CI binding. It is not a missing whole-file replacement for the current owner.",
+    "The implementations are not byte-equivalent: donor includes additional per-enumeration deadline/retained-count checks and a different two-attempt CI settlement policy. This review does not import or qualify those differences."
+  ],
+  "disposition": "No transplant or source mutation from this comparison. No historical cancelled-job cause is inferred.",
+  "execution": "NOT_RUN"
+}

@@ -1,0 +1,268 @@
+{
+  "schema": "carr-current-pr210-bounded-reuse-review/1",
+  "status": "SOURCE_COMPARISON_COMPLETE_NOT_RUNTIME_REQUALIFICATION",
+  "reviewed_at_utc": "2026-11-28 19:57:42 UTC",
+  "current": {
+    "commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+    "tree": "6c2af598d45a198a3556d4fb0cb9664ef1e59d38",
+    "declared_python_runtime_files": 391
+  },
+  "pull_request": {
+    "number": 210,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/210",
+    "updated_at": "2026-11-28T19:49:31Z",
+    "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+    "head_tree": "a58d732c7170eadb9ad3d665763a78fd67a64048",
+    "head_committed_at": "2026-11-28T14:52:09Z",
+    "base": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "body_file": "current-pr210-body-snapshot-2026-11-28.md",
+    "body": {
+      "sha256": "6f826b1e1c74a510a6e0f20afab34f10f9fa9f74f3b97ba1e5e7cb59b888bfb4",
+      "bytes": 14213
+    },
+    "last_head_commit_files": [
+      {
+        "path": "carr-library/docs/evidence/canonical-application-resolution-supplement-20261128.json",
+        "git_blob": "529b2b9682b60e1b5c0b6144c6e05c5df70bb9a2",
+        "status": "added"
+      },
+      {
+        "path": "carr-library/docs/evidence/canonical-final-source-freeze-20261128.json",
+        "git_blob": "a13383eecd7e4583b07300b891ac8b411c15ff56",
+        "status": "added"
+      }
+    ],
+    "finding": "The19:49 update is a PR-body update; the source head remains the14:52 commit. Its latest commit adds two evidence documents, not an application correction."
+  },
+  "comparison": {
+    "scope": "Exact path/Git-blob comparison of all src payload files, not a whole-product semantic audit.",
+    "current_src_files": 445,
+    "pr_head_src_files": 481,
+    "equal_shared_files": 257,
+    "different_shared_files": 167,
+    "pr_head_only_files": 57,
+    "current_only_files": 21,
+    "rows_sha256": "afa225ad600e99aa43b434397a361c83778e4e608a9a26c473d9f992ec92f17c"
+  },
+  "separate_successors": [
+    {
+      "commit": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+      "tree": "704ee43261e2133dfc33402de08cb8952b3df7a5",
+      "relation": "Linked by current PR body; not the PR head."
+    },
+    {
+      "commit": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+      "tree": "0fe86b533ad294d8541aa24cf6a544b657ab535f",
+      "relation": "Linked narrow resource-fixture validation successor; not the PR head."
+    }
+  ],
+  "relevant_corrections": [
+    {
+      "path": "carr-library/src/carr_library/ingest/publication_identity.py",
+      "current_blob": "9bfc30ffcdc22a12346dbf7a997933b51161f749",
+      "donor_before": "0e586de91ed9f69408813c77e8c9e8c58a6a4434",
+      "donor_after": "93a1002de14138315ff6258f63894f1cf00dede3",
+      "classification": "CURRENT_DIRECT_HELPER_CLOSED_SHAPE_HARDENING_APPROVED_SEPARATELY",
+      "finding": "request_identity currently omits source_profile when a direct caller supplies version1 plus that field, before invoking the closed _request validator. Forwarding any explicitly present profile lets the unchanged validator reject the forged legacy shape.",
+      "normal_path_limit": "Current worker2652eedbba305e66b046647051a5274f3eca682f validate_request_metadata/load_request already refuses this shape before resumed admission, the fresh post-lease read and child reconstruction. No ordinary worker bypass or historical cancellation cause is established.",
+      "planned_preservation": "Legitimate legacy and typed-profile identities stay byte-exact; no schema, budget, worker, store or process-owner change."
+    },
+    {
+      "path": "carr-library/tests/e2e/test_source_file.py",
+      "current_and_donor_before": "102fabc29155d05800f95d305570dcb766aed601",
+      "donor_after": "e91a31401010249ca699a30edea3168486cf9709",
+      "classification": "CURRENT_FIXTURE_CALLBACK_MISMATCH_APPROVED_SEPARATELY",
+      "finding": "cancel_after_check accepts only positional arguments while current source_file91d9d956f26ad736fb0f5394b9a61e6a770e9bc1 supplies cancelled= at staged-copy verification. The narrow donor hunk accepts/forwards that exact keyword and requires actual successful verification before arming cancellation.",
+      "limits": "No current666 runtime failure is claimed; existing source bytes, cancellation and cleanup assertions must remain."
+    }
+  ],
+  "already_present_or_incompatible": [
+    {
+      "paths": [
+        "audio/windows_job.py",
+        "audio/capture_process.py",
+        "scripts/ci_check.py"
+      ],
+      "current_blobs": [
+        "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "58befa85aab2ca65ef3ea3f2b0c471587ab2d93a",
+        "76dde418ecfcc4a019fce4a480371dec88703ed7"
+      ],
+      "donor_blobs": [
+        "15810511907b21a11f9fa15ed1de3de9e59af4dd",
+        "05c0b40b54085965ed8cae8741138a6631e1d659"
+      ],
+      "finding": "The donor repairs its different WindowsJobProcess/Popen owner. Current canonical JobProcess already inventories exact private-Job members, retains and verifies handles, waits for native completion, retains constructor cleanup and delegates the CI private package through the same capture owner.",
+      "peer": "audio_render independently reviewed this bounded ownership mapping. Additional donor scan/count guards and two-attempt CI policy are not declared byte-equivalent; no transplant or Linux-hang cause follows."
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "current_blob": "25840ceab01be1e1140ba232e95cf96647772fab",
+      "finding": "Current file_identity is already a module-level import; the donor removes two function-local shadows absent here."
+    },
+    {
+      "path": "carr-library/src/carr_library/translation_cli.py",
+      "current_blob": "40f59ae3f244d679326ac09cca3987c56f0208b4",
+      "finding": "The missing donor hashlib.sha256 import is already present here."
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "current_blob": "a734c3ba230a2eff537b0c85b601fe5fbc4964ff",
+      "finding": "Current staging already writes verified ResearchLibrary.exe and native-launcher-build.json before manifest construction; donor restores a missing write in its composition."
+    },
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "current_blob": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a",
+      "donor_after": "7bd8323e08dd6d3d6f732f1ba470b8336f7e0e0a",
+      "finding": "Current SearchPage f11ca1e has scope_editions/scanned_segments and current LibraryApp4b0a search_page admits timeout up to3600. The donor's total_editions/cumulative source_pages_examined and60-second changes match its different search owner; applying them here would use nonexistent fields."
+    },
+    {
+      "path": "carr-library/tests/storage/test_canonical_common_backup.py",
+      "current_blob": "eb9d8e6d5ea5e6af7cf87a56284679b8f8db395d",
+      "finding": "Current progress5d4faf5 intentionally mutes legacy speech modes while clearing voice authority; its existing assertions match. Donor preserves a different explicit mute choice."
+    },
+    {
+      "path": "carr-library/tests/ui/test_media_conversion.py",
+      "current_blob": "9b1ad76fe27107f215782b7f43c73ebca9640f11",
+      "finding": "Current keyboard_settings51fa7c still calls manager.register_menu_command(spec,item) without the donor-only fallback_unassigned keyword; no fixture change is indicated."
+    },
+    {
+      "path": "carr-library/tests/spelling/test_spellcheck.py",
+      "current_blob": "d89668f669cd23a6f807283d5ade87ce009662d3",
+      "finding": "Current capture_process58befa still uses windows_job.JobProcess on Windows and its actual subprocess launcher on POSIX. The donor's recording_process._start_process observer belongs to its changed owner."
+    },
+    {
+      "path": "carr-library/tests/operations/test_resources.py",
+      "current_blob": "a975835e8e4f28cbbe997a28be532973b0eae445",
+      "finding": "Current test_active_timeout already uses a broker-local clock with actual native lease and competing-admission checks; donor's timing repair is already represented here."
+    }
+  ],
+  "ci_observations": {
+    "basis": "Actual read-only Actions run metadata; linked PR-body counters are not independently requalified by this record.",
+    "pr_head_runs": [
+      {
+        "run": 46156904706,
+        "name": "CARR retained corpus and installed catalogue capacity",
+        "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "run": 46156904570,
+        "name": "CARR V3 completion contracts",
+        "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "run": 46156904591,
+        "name": "CARR signed client and maintenance boundaries",
+        "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "run": 46156904653,
+        "name": "CARR actual large retained sources",
+        "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "run": 46156904649,
+        "name": "CARR portable encrypted snapshots",
+        "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "run": 46156904677,
+        "name": "CARR Windows integrated desktop",
+        "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "run": 46156904582,
+        "name": "CARR actual managed A-to-B update",
+        "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "run": 46156904624,
+        "name": "CARR portable shared contracts",
+        "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "run": 46156904693,
+        "name": "CARR local audio studio",
+        "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "run": 46156904562,
+        "name": "CARR bibliography and import acceptance",
+        "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "run": 46156904691,
+        "name": "CARR canonical native feature integration",
+        "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "run": 46156904664,
+        "name": "CARR native Windows launch entry",
+        "head": "efcaeaa77535c9227f04185cf15d175661598fca",
+        "event": "pull_request",
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ],
+    "linked_runs": [
+      {
+        "run": 46173946747,
+        "head": "3ad54b63b69312e6ec584b0d4fe95fa72bb1dbbd",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "run": 46177403179,
+        "head": "5a01ebb8933eb0b6795832d50071c2a603b9c155",
+        "status": "queued",
+        "conclusion": null
+      },
+      {
+        "run": 46179522913,
+        "head": "3e7a0c50d117accadd380587a49e0c5a16251a0c",
+        "status": "queued",
+        "conclusion": null
+      }
+    ],
+    "limitation": "All12 PR-head runs failed; linked3ad also failed, while5a01 and3e7a were queued at observation. No historical passing rows qualify current666 or either pending successor."
+  },
+  "actions": {
+    "product_refs_changed": false,
+    "code_adopted_by_this_review": false,
+    "live_provider_requests": false,
+    "subsequent_work": "Two separately approved minimal components only: direct-helper closed-shape hardening and source-file callback fixture correction."
+  }
+}

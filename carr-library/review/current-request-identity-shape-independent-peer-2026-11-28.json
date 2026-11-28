@@ -1,0 +1,84 @@
+{
+  "schema": "carr-independent-request-identity-shape-peer/1",
+  "reviewer": "audio_render",
+  "status": "SOURCE_REVIEW_CLEAR_EXECUTION_NOT_RUN",
+  "candidate_tree": "a29e113c1346d6739dc3151893e12ba03a7df567",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "scope": "Direct request_identity input-shape preservation and the appended tests against the current typed profile, request builder and PublicationAttempt APIs.",
+  "inputs": [
+    {
+      "key": "request_identity_before",
+      "git_blob": "9bfc30ffcdc22a12346dbf7a997933b51161f749",
+      "utf8_bytes": 6153,
+      "sha256": "1e7048955118ae66f689a90f71f879992d276ee7c84a3978808b84375ed003c8"
+    },
+    {
+      "key": "request_identity_after",
+      "git_blob": "4eabec87869d531e42ab99d839f84b0421f19174",
+      "utf8_bytes": 6183,
+      "sha256": "60cd3f578628b057f5649f936f49b97cb624bddf2161aefdb2fac04d3de0bbae"
+    },
+    {
+      "key": "request_identity_tests_before",
+      "git_blob": "96530a2881279a8ab8ec364cb7e35522e9b34941",
+      "utf8_bytes": 11844,
+      "sha256": "ab1d712e68cb22765b227a7ead66c0e36883db26a2d3a2b2530ac3df47b600d0"
+    },
+    {
+      "key": "request_identity_tests_after",
+      "git_blob": "6b4a6c1d613ab8d8e05e6759f10a6f24a7f723ac",
+      "utf8_bytes": 15576,
+      "sha256": "f06517f6d8949324e1aad9eef9ea4c5710278c3427f1f4fa6b1fd452a4db3e8e"
+    },
+    {
+      "key": "request_identity_profiles_owner",
+      "git_blob": "cb6d58de5b60d6aff80724c84b3290c81b4fd3f7",
+      "utf8_bytes": 5576,
+      "sha256": "6e6d3888e19356e09e2c1bab4843445b86863e5189750199e59ee1e24f587e4a"
+    }
+  ],
+  "additional_current_api": {
+    "worker_git_blob": "2652eedbba305e66b046647051a5274f3eca682f",
+    "functions": [
+      "validate_request_metadata",
+      "_request_record"
+    ],
+    "request_validator": "The existing _request rejects extra source_profile on version1 by its exact field-set predicate; all existing canonicalization and size checks remain unchanged."
+  },
+  "mechanical": {
+    "source_hunks": [
+      {
+        "oldLine": 118,
+        "newLine": 118,
+        "old": "    if record['version'] >= 2:",
+        "new": "    if record['version'] >= 2 or 'source_profile' in record:",
+        "oldCount": 1,
+        "newCount": 1
+      }
+    ],
+    "source_inverse": true,
+    "test_prefix": true,
+    "test_suffix_inverse": true,
+    "old_assertion_count": 52,
+    "old_bytes": 11844,
+    "new_functions": 3,
+    "added_cases": 10,
+    "planned_total": 39
+  },
+  "findings": [
+    "The sole production condition forwards an explicitly present source_profile even when version1 is supplied. The unchanged closed validator then refuses the invalid legacy envelope instead of silently dropping that field.",
+    "Legitimate legacy, ordinary streamed-text, large-text and file-PDF identities retain the same fields and canonical JSON bytes.",
+    "The appended positive tests use the actual current _request_record and PublicationAttempt request decoder, bind all fields including None and exact absolute paths, and require no input mutation or library creation.",
+    "The six negative controls distinguish typed profile downgrades and explicit null/False/empty-map presence; all reach the exact schema rejection without changing the valid source record.",
+    "The full prior 11844-byte test file is an exact prefix. All 52 original assertion/raises lines remain; three new functions parameterize ten cases, giving 39 planned cases.",
+    "Current validate_request_metadata already rejects version1 plus source_profile on the ordinary worker path. This component closes a direct-helper normalization gap and does not establish a historical worker exploit or cancellation cause."
+  ],
+  "preserved": [
+    "No worker.py change",
+    "No profile/parser/schema/admission/process ownership/deadline/UI change",
+    "No selector removal or assertion weakening",
+    "No donor runtime result transferred"
+  ],
+  "runtime": "NOT_RUN",
+  "refs_changed": false
+}

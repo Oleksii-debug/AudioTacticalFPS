@@ -1,0 +1,23 @@
+{
+  "schema": "carr-source-peer/1",
+  "status": "SOURCE_REVIEWED_NOT_RUN",
+  "scope": "Single source-view cancellation fixture correction",
+  "base_commit": "6663805241bd6ead1f22f7c6bd3bb53a6bb67ad7",
+  "candidate_tree": "37195e36cbac98c97872e1c1e296b363647f05d1",
+  "path": "carr-library/tests/e2e/test_source_file.py",
+  "preimage": "102fabc29155d05800f95d305570dcb766aed601",
+  "successor": "e91a31401010249ca699a30edea3168486cf9709",
+  "owner": {
+    "path": "carr-library/src/carr_library/reader/source_file.py",
+    "blob": "91d9d956f26ad736fb0f5394b9a61e6a770e9bc1"
+  },
+  "proof": {
+    "inverse_exact": true,
+    "old_assertions": 50,
+    "new_assertions": 53,
+    "old_functions": 15,
+    "new_functions": 15
+  },
+  "finding": "CLEAR. The existing unprofiled-source admission yields the caller's exact cancellation callback. The modeled wrapper now accepts and forwards the existing cancelled keyword and confirms a real True verification before arming cancellation. All original source-copy cleanup and original-byte assertions remain.",
+  "execution": "NOT_RUN; no donor or earlier pass transferred."
+}
