@@ -75,6 +75,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
         def __init__(self):
             super().__init__(parent, title='Already-open Word document', size=(900, 830),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            self._owner_window_id = self.GetId()
             self.alive = True
             self.pending = None
             self.decision = None
@@ -491,7 +492,7 @@ def create_word_citation_dialog(parent, workbench, preview, *, executor, guard):
                 self.Hide()
 
         def on_destroy(self, event):
-            if event.GetEventObject() is self:
+            if event.GetId() == self._owner_window_id:
                 self.invalidate_locator_review()
                 self.alive = False
                 self.cancelled.set()

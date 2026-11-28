@@ -37,6 +37,7 @@ class Control:
     def Bind(self, event, callback): self.bindings[event] = callback
     def SetName(self, name): self.name = name
     def GetName(self): return getattr(self, 'name', '')
+    def GetId(self): return id(self)
     def SetValue(self, value): self.value = value
     def GetValue(self): return self.value
     def SetSelection(self, value): self.selection = value
@@ -160,7 +161,7 @@ def form(tmp_path, monkeypatch):
         library=library, controller=controller, row=row, workbench=workbench, preview=preview,
         instances=instances, guard=guard, queued=queued)
     held.set()
-    dialog.on_destroy(N(GetEventObject=lambda: dialog, Skip=Mock()))
+    dialog.on_destroy(N(GetEventObject=lambda: dialog, GetId=dialog.GetId, Skip=Mock()))
     shutdown(wait=True, cancel_futures=True)
     drain()
 
@@ -287,7 +288,7 @@ def test_busy_close_requests_stop_and_waits_for_outcome_before_native_destructio
 def test_destroyed_dialog_ignores_all_queued_callbacks_and_retains_worker_cleanup(form):
     start_preview(form)
     old_status, old_output = form.dialog.status.value, form.dialog.output.value
-    form.dialog.on_destroy(N(GetEventObject=lambda: form.dialog, Skip=Mock()))
+    form.dialog.on_destroy(N(GetEventObject=lambda: form.dialog, GetId=form.dialog.GetId, Skip=Mock()))
     form.until(lambda: form.dialog.pending is None)
     assert form.dialog.status.value == old_status and form.dialog.output.value == old_output
     assert not form.approved
@@ -507,6 +508,51 @@ def test_inspection_stop_and_owner_end_do_not_retain_batch_pinpoint_authority(fo
     elif boundary == 'close':
         form.dialog.on_close()
     else:
-        form.dialog.on_destroy(N(GetEventObject=lambda: form.dialog, Skip=Mock()))
+        form.dialog.on_destroy(N(GetEventObject=lambda: form.dialog, GetId=form.dialog.GetId, Skip=Mock()))
     assert form.dialog.locator_review_token is None
     assert form.approved == []
+
+
+def test_native_owner_destroy_id_revokes_review_even_with_a_replacement_python_wrapper(form):
+    dialog = form.dialog
+    captured_id = dialog._owner_window_id
+    assert captured_id == dialog.GetId()
+    dialog.locator_review_token = 'a' * 64
+    dialog.decision = ui.WordDecision()
+    dialog.decision.offer('b' * 64)
+    replacement = N(GetId=lambda: captured_id)
+    assert replacement is not dialog
+    event = N(GetEventObject=lambda: replacement, GetId=lambda: captured_id, Skip=Mock())
+    dialog.on_destroy(event)
+    assert not dialog.alive and dialog.cancelled.is_set()
+    assert dialog.decision.closed and dialog.locator_review_token is None
+    event.Skip.assert_called_once()
+
+
+def test_destroying_a_child_window_does_not_revoke_the_live_word_dialog(form):
+    dialog = form.dialog
+    child = Control(dialog)
+    assert child.GetId() != dialog._owner_window_id
+    dialog.locator_review_token = 'a' * 64
+    dialog.decision = ui.WordDecision()
+    dialog.decision.offer('b' * 64)
+    event = N(GetEventObject=lambda: child, GetId=child.GetId, Skip=Mock())
+    dialog.on_destroy(event)
+    assert dialog.alive and not dialog.cancelled.is_set()
+    assert not dialog.decision.closed and dialog.locator_review_token == 'a' * 64
+    event.Skip.assert_called_once()
+    assert form.calls == [] and form.approved == []
+
+
+def test_queued_completion_after_native_owner_destruction_cannot_touch_word_controls(form):
+    start_preview(form)
+    dialog = form.dialog
+    before = (dialog.status.value, dialog.output.value, dialog.references_output.value)
+    dialog.locator_review_token = 'a' * 64
+    replacement = N(GetId=lambda: dialog._owner_window_id)
+    dialog.on_destroy(N(GetEventObject=lambda: replacement, GetId=replacement.GetId, Skip=Mock()))
+    form.until(lambda: dialog.pending is None)
+    assert (dialog.status.value, dialog.output.value, dialog.references_output.value) == before
+    assert not dialog.alive and dialog.decision.closed and dialog.cancelled.is_set()
+    assert dialog.locator_review_token is None and form.approved == []
+    form.executor.shutdown.assert_not_called()
