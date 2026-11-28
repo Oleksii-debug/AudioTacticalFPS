@@ -467,3 +467,130 @@ def test_shared_owner_never_combines_interactive_and_file_input(tmp_path):
     with path.open('rb') as stream:
         with pytest.raises(ValueError, match='one explicit stdin'):
             JobProcess([str(Path(sys.executable).resolve())], stdin_pipe=True, stdin_file=stream)
+
+
+
+def _observe_capture_children(monkeypatch):
+    """Retain real process owners for assertions after success and refusal."""
+    children = []
+    attribute = 'JobProcess' if os.name == 'nt' else 'Popen'
+    module = sys.modules[JobProcess.__module__] if os.name == 'nt' else process.subprocess
+    original = getattr(module, attribute)
+    def launch(*args, **kwargs):
+        child = original(*args, **kwargs)
+        children.append(child)
+        return child
+    monkeypatch.setattr(module, attribute, launch)
+    return children
+
+
+def _assert_capture_children_quiet(children):
+    assert len(children) == 1
+    child = children[0]
+    assert child.poll() is not None
+    assert child.stdout.closed and child.stderr.closed
+    if os.name == 'nt':
+        assert child._job is None and child._process.hProcess is None
+
+
+def test_real_disappearing_staging_directory_keeps_owned_child_and_remaining_output(tmp_path, monkeypatch):
+    transient = tmp_path / 'transient'
+    transient.mkdir()
+    release = tmp_path / 'release'
+    output = tmp_path / 'completed.bin'
+    real_scandir = process.os.scandir
+    observed = []
+    def enumerate_directory(path):
+        if Path(path) == transient and not observed:
+            transient.rmdir()
+            release.write_text('continue', encoding='ascii')
+            observed.append(path)
+        return real_scandir(path)
+    children = _observe_capture_children(monkeypatch)
+    monkeypatch.setattr(process.os, 'scandir', enumerate_directory)
+    code = (
+        "import pathlib,time; "
+        f"ready=pathlib.Path({str(release)!r}); target=pathlib.Path({str(output)!r})\n"
+        "while not ready.exists(): time.sleep(.01)\n"
+        "target.write_bytes(b'completed exact output'); print('complete')"
+    )
+    result = execute(code, owned_tree=True, watch=(tmp_path,))
+    assert observed == [transient] and not transient.exists()
+    assert result.returncode == 0 and result.stdout.strip() == b'complete'
+    assert output.read_bytes() == b'completed exact output'
+    _assert_capture_children_quiet(children)
+
+
+@pytest.mark.parametrize('fault', [
+    'present-directory', 'replacement-directory', 'replacement-file',
+    'permission', 'not-directory', 'confirmation-permission',
+])
+def test_staging_enumeration_never_converts_other_failures_or_present_paths_to_absence(
+        tmp_path, monkeypatch, fault):
+    transient = tmp_path / 'transient'
+    transient.mkdir()
+    real_scandir, real_lstat = process.os.scandir, Path.lstat
+    missing = FileNotFoundError('Explicit enumeration boundary fixture')
+    denied = PermissionError('Explicit current metadata refusal')
+    wrong_type = NotADirectoryError('Explicit enumeration type refusal')
+    observed = []
+    def enumerate_directory(path):
+        if Path(path) != transient:
+            return real_scandir(path)
+        observed.append(path)
+        if fault == 'replacement-directory':
+            transient.rename(tmp_path / 'retained-transient')
+            transient.mkdir()
+        elif fault == 'replacement-file':
+            transient.rmdir()
+            transient.write_bytes(b'present replacement')
+        elif fault == 'permission':
+            raise denied
+        elif fault == 'not-directory':
+            raise wrong_type
+        elif fault == 'confirmation-permission':
+            transient.rmdir()
+            def metadata(path, *args, **kwargs):
+                if path == transient:
+                    raise denied
+                return real_lstat(path, *args, **kwargs)
+            monkeypatch.setattr(Path, 'lstat', metadata)
+        raise missing
+    children = _observe_capture_children(monkeypatch)
+    monkeypatch.setattr(process.os, 'scandir', enumerate_directory)
+    expected = denied if fault in ('permission', 'confirmation-permission') else (
+        wrong_type if fault == 'not-directory' else missing)
+    with pytest.raises(type(expected)) as caught:
+        execute("import time;time.sleep(30)", owned_tree=True, watch=(tmp_path,))
+    assert caught.value is expected and observed == [transient]
+    _assert_capture_children_quiet(children)
+
+
+@pytest.mark.parametrize('limit', ['bytes', 'entries'])
+def test_genuine_staging_disappearance_does_not_bypass_other_watched_budgets(
+        tmp_path, monkeypatch, limit):
+    transient = tmp_path / 'transient'
+    transient.mkdir()
+    retained = tmp_path / 'retained'
+    retained.mkdir()
+    (retained / 'one').write_bytes(b'x' * 2048)
+    (retained / 'two').write_bytes(b'other file')
+    real_scandir = process.os.scandir
+    observed = []
+    def enumerate_directory(path):
+        if Path(path) == transient and not observed:
+            transient.rmdir()
+            observed.append(path)
+        return real_scandir(path)
+    children = _observe_capture_children(monkeypatch)
+    monkeypatch.setattr(process.os, 'scandir', enumerate_directory)
+    options = dict(timeout=15, reserve_disk_bytes=0)
+    options.update(max_output_bytes=1024) if limit == 'bytes' else options.update(max_staging_files=1)
+    with pytest.raises(AudioError, match='output disk budget' if limit == 'bytes' else 'staging file budget'):
+        process.run_process([str(Path(sys.executable).resolve()), '-I', '-c',
+            "import time;time.sleep(30)"], owned_tree=True,
+            budget=AudioBudget(**options), watch=(retained, transient))
+    assert observed == [transient]
+    assert (retained / 'one').read_bytes() == b'x' * 2048
+    assert (retained / 'two').read_bytes() == b'other file'
+    _assert_capture_children_quiet(children)
