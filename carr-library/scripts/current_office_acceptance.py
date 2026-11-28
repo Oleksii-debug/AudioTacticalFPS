@@ -67,7 +67,7 @@ MODULE_PINS = {
     },
     "carr_library.conversion.office": {
         "relative": "carr_library/conversion/office.py",
-        "git_blob": "d0cf1cfa42b9bbb7a6ad2132e09713f5c9899453"
+        "git_blob": "789b362329970564229bc9dc669c57059953c28a"
     },
     "carr_library.conversion.worker": {
         "relative": "carr_library/conversion/worker.py",
