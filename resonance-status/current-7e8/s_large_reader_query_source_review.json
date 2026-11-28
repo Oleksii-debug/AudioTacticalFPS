@@ -1,0 +1,161 @@
+{
+  "schema": "carr-reading-desk-large-metadata-query-assessment/1",
+  "status": "READ_ONLY_SOURCE_FINDING_ACTUAL_CAUSE_UNRESOLVED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "date": "2026-11-28",
+  "reviewer": "progress_completion",
+  "actual_failure_receipt": "e2b959c45b4f7d8eab9c22bba0bb38ea74ef3d78",
+  "sources": [
+    {
+      "path": "carr-library/src/carr_library/reader/reading_desk.py",
+      "blob": "7b4c490e28567cc15a135aafb434d655345f2292",
+      "scope": "ReadingDesk.__init__, _header and page"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "blob": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+      "scope": "Complete schema and migrations; no covering page descriptor index"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "blob": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "scope": "_SearchBudget, read and _search_read"
+    },
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "scope": "make_text, text_case, final restored ReadingDesk call"
+    }
+  ],
+  "observed": {
+    "head": "5dd4e257bb67639da6fc178e66db3745bd609f97",
+    "run": 46163144833,
+    "job": 141034719246,
+    "phase": "Final restored TXT ReadingDesk constructor",
+    "exception": "sqlite3.OperationalError: interrupted at metadata fetchall, translated to TimeoutError: Search cancelled or timed out.",
+    "reader_total_cooperative_seconds": 60,
+    "not_outer_timeout": true,
+    "query_elapsed_seconds": "NOT_MEASURED",
+    "prior_reader": "Source ordering establishes the earlier reader/tail/quote checks returned before complete backup/restore. It does not provide their timings or prove the same cache/I/O state.",
+    "pdf": "NOT_REACHED",
+    "T_result": "NOT_RUN in this assessment"
+  },
+  "exact_query": "SELECT ordinal,physical,printed,verified,digest FROM page WHERE revision=? ORDER BY ordinal LIMIT ?",
+  "parameters": {
+    "revision": "The same actual active sealed revision obtained by the reader header, not a synthetic diagnostic revision.",
+    "limit": "maximum_pages + 1; current large profile cap is 65536, hence bounded overflow detection."
+  },
+  "schema_facts": {
+    "table": "rowid table; id INTEGER PRIMARY KEY",
+    "columns_in_declaration_order": [
+      "id",
+      "revision",
+      "ordinal",
+      "physical",
+      "printed",
+      "verified",
+      "raw",
+      "digest"
+    ],
+    "declared_unique_keys": [
+      [
+        "revision",
+        "ordinal"
+      ],
+      [
+        "revision",
+        "physical"
+      ]
+    ],
+    "suitable_ordered_access": "UNIQUE(revision, ordinal) provides a possible equality-prefix and ordinal-order path for the exact query. Missing WHERE/ORDER support cannot be established from source.",
+    "noncovering": "Neither declared page index contains all selected metadata. An ordinal-index plan still needs table values for physical, printed, verified and digest.",
+    "actual_plan": "NOT_CAPTURED. No full table scan, temporary ORDER BY sort, bad index choice or specific autoindex name is asserted.",
+    "possible_covering_shape": [
+      "revision",
+      "ordinal",
+      "physical",
+      "printed",
+      "verified",
+      "digest"
+    ],
+    "covering_shape_status": "Analysis only, not a proposed schema migration or measured speedup. Any future schema change would also need the current exact schema-signature and backup compatibility contracts.",
+    "physical_layout_limit": "The raw payload precedes digest. SQLite documents sequential record fields and linked overflow pages for large payloads. This supports investigating overflow access for the late digest field, but does not establish bytes read, cache state, storage latency or the observed 60-second cause."
+  },
+  "budget_facts": {
+    "start": "_SearchBudget constructs one monotonic deadline before LibraryApp.read.",
+    "before_query": [
+      "read-only SQLite connection",
+      "foreign-key/recursive-trigger/query-only setup",
+      "BEGIN",
+      "schema version/signature validation",
+      "workspace authorization",
+      "reader catalog/header/active-sealed metadata queries",
+      "revision config and profile parsing"
+    ],
+    "progress": "The same budget.stopped callback is installed every1000 SQLite VM instructions; busy timeout is0 for budgeted reads.",
+    "after_query": [
+      "strict sequence/digest descriptor validation",
+      "retained-original verification",
+      "final budget.check"
+    ],
+    "implication": "The traceback identifies the interruption site, not how much of the60-second allowance the descriptor query itself consumed."
+  },
+  "minimal_diagnostic_proposal": {
+    "implementation_status": "PROPOSAL_ONLY; no sources/workflows were changed, no runs or queries were executed.",
+    "placement": "Only the already-required future actual acceptance, if root authorizes diagnostic instrumentation; keep the exact reader query and existing total60-second budget.",
+    "capture": [
+      "SQLite runtime sqlite_version()/sqlite_source_id(), current page table/index definitions and bounded PRAGMA index_list/index_xinfo, page_size/page_count/cache_size.",
+      "Raw bounded EXPLAIN QUERY PLAN rows for the exact metadata SELECT with its actual revision and limit parameters; retain at most16 rows/4096 bytes. Capture as diagnostic text, not a stable machine assertion.",
+      "Monotonic operation elapsed/remaining at reader entry, after schema/header/config, immediately before the actual metadata execute/fetchall, and its return or original exception. Record diagnostic-plan overhead separately; do not reset the deadline.",
+      "Actual fetched row count only on success; original exception class/code and elapsed time on interruption. Do not log source text or synthesize partial counts after fetchall fails."
+    ],
+    "interpretation": [
+      "Ordered SEARCH using the revision/ordinal index with no temporary sort rules out the missing-order-index explanation for that observed execution.",
+      "SCAN or USE TEMP B-TREE exposes a concrete planner distinction to investigate, with the exact runtime/index inventory retained.",
+      "Little time remaining before the query redirects diagnosis to schema/header work; most time spent during fetch with the expected noncovering plan isolates the metadata access path, but still does not prove cold I/O or overflow cost.",
+      "A covering index can remove page-table lookups by design. Its actual benefit and migration costs need separate authorized evidence, not an assumed PASS."
+    ],
+    "constraints": [
+      "No second measured SELECT or warmup",
+      "No ANALYZE, index creation, schema rewrite, VACUUM or cache flushing",
+      "No count/assertion/cancellation weakening",
+      "No timeout extension",
+      "Original failure remains the result if diagnostics fail",
+      "Do not invent cache/I/O or sqlite3_stmt_status metrics unavailable through the current standard Python interface"
+    ]
+  },
+  "primary_sources": [
+    {
+      "url": "https://sqlite.org/queryplanner.html",
+      "sections": [
+        "1.7 Covering Indexes",
+        "3.1 Searching and Sorting with a Multi-Column Index"
+      ],
+      "finding": "Matching prefix order can serve filtering and ordering; an index containing all needed columns avoids table lookups."
+    },
+    {
+      "url": "https://sqlite.org/eqp.html",
+      "sections": [
+        "1.1 Table and Index Scans",
+        "1.2 Temporary Sorting B-Trees"
+      ],
+      "finding": "EQP identifies scan/search, index and covering use, and temporary sort trees. Its display format is version-sensitive and should be retained for diagnosis, not treated as a stable product protocol."
+    },
+    {
+      "url": "https://sqlite.org/fileformat2.html",
+      "sections": [
+        "1.7 Cell Payload Overflow Pages",
+        "2.1 Record Format"
+      ],
+      "finding": "Large cell payloads spill into linked pages; the record contains a header and subsequent column values. This is a layout fact, not an observed performance measurement."
+    },
+    {
+      "url": "https://sqlite.org/lang_explain.html",
+      "finding": "EXPLAIN QUERY PLAN returns a plan description in place of the ordinary statement result."
+    }
+  ],
+  "product_changes": false,
+  "workflow_changes": false,
+  "ref_changes": false,
+  "new_runs": false
+}

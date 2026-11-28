@@ -1,0 +1,130 @@
+{
+  "schema": "carr-v-font-checkout-root-proof/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "parent": {
+    "head": "c92b9338b81221a4b16f51a40af6d155cacfbdd9",
+    "tree": "358d58b287602f8f646770d43ede1c22c47b7ecf",
+    "manifest": "d7160aab4f395574675d96591512dadf17a553bf",
+    "root_proof": "88383eebbea6dc5756ca4de291741f869e736692"
+  },
+  "candidate": "ad089fd6c230b5d07f98cd7cfa524925b2859240",
+  "independent_peer": "882b0985661ea2395bac062895cb980e33dd1a78",
+  "change": {
+    "path": ".github/scripts/.gitattributes",
+    "before": null,
+    "after": "79ee9cbdca433dcd1209db0bbcf21e79757c8a70",
+    "content": "carr_prepare_test_font.py -text\n",
+    "sha256": "1607ac24baaa5b69b571b566d26d1056e4d94ac7d8bf09cec3998e7fafa846bf",
+    "bytes": 32,
+    "inverse": "Delete exactly the new path to recover every existing U entry.",
+    "forward": "Add exactly the new32-byte file to the U tree.",
+    "exact_readback": true
+  },
+  "current_failure": {
+    "source": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "run": 46177334991,
+    "job": 141078895003,
+    "receipt": "2dd6efd88cb4c375a5d7bc3889025463c38f1be6",
+    "root_independent_closed_log_digest_verified": true,
+    "tests": "NOT_RUN",
+    "native": "NOT_RUN"
+  },
+  "findings": [
+    "The committed font blob and workflow pin are equal. The actual closed Windows job rejected the working-tree file before all tests.",
+    "The only existing repository attribute file is scoped inside carr-library and does not cover .github/scripts. The new filename-scoped -text rule preserves exact committed helper bytes on checkin and checkout.",
+    "The failed log does not expose the actual worktree digest or CRLF count; end-of-line conversion remains a qualified plausible cause, not a claimed measured sole cause.",
+    "No product, packaged Python, test, helper, workflow, pin, count, runtime policy or time bound changes. The only current consumer is the unchanged OCR workflow.",
+    "The existing strict raw Git-blob guard is retained and is the actual confirmation required on Windows.",
+    "All409 packaged Python members and all other existing U file entries are byte-identical. The global105-text-source closure still matches824 pins,58 origins and115 ordered maps."
+  ],
+  "primary_reference": "https://git-scm.com/docs/gitattributes",
+  "unchanged": {
+    "packaged_python": 409,
+    "package_count": 27,
+    "workflows": 25,
+    "ocr_workflow": "3eab4625c4c229e633bc59303e29b8ee64b9e510",
+    "font": "a134a391fde47153d69dfed52da8df61965818de",
+    "ocr_wholes": 20,
+    "ocr_cases_per_mode_per_os": 489,
+    "ocr_functions": 241
+  },
+  "closure": {
+    "scanned": 105,
+    "pins": 824,
+    "origins": 58,
+    "ordered_maps": 115,
+    "ordered_functions": 1469,
+    "errors": [],
+    "missing": []
+  },
+  "records": [
+    {
+      "path": "resonance-status/current-7e8/v_font_checkout_component.json",
+      "sha": "ad089fd6c230b5d07f98cd7cfa524925b2859240",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/v_font_checkout_peer.json",
+      "sha": "882b0985661ea2395bac062895cb980e33dd1a78",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_ocr_persistence_prerequisite_failure.json",
+      "sha": "2dd6efd88cb4c375a5d7bc3889025463c38f1be6",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_ocr_persistence_prerequisite_closed.log",
+      "sha": "2f463c13cccb8d69522a8bb6fda7eeacc6740a9d",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_language_linux_actual.json",
+      "sha": "bcb25197bc2e2d1e825acf026d5389088665f655",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/s_main_closed_auxiliary_receipt.json",
+      "sha": "de9985a13179570be19febe9a63501cd72d1b138",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/u_completion_matrix.json",
+      "sha": "54fcd08ef93f94ad589f0f12d347c48dc970dec3",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/u_completion_matrix_peer.json",
+      "sha": "3a4050cbc1e94d2c9e36932faacf67b9fc7bd13b",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/s_large_reader_query_source_review.json",
+      "sha": "c9cdeb539fd8f885191d5d4588e9f05437ead940",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "execution_plan": {
+    "target_ref": "carr/ci-canonical-automatic-ocr-20261128-5a9e",
+    "expected_previous": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "action": "Stage only the existing OCR CI ref on this successor so the unchanged required four-job gate validates the repaired checkout and all whole/native controls.",
+    "development_ref": "Retain the development PR at U while current actual results are collected; the reviewed CI-only successor is ready for final fast-forward integration.",
+    "evidence": "Keep T/U/V actual checkouts distinct. U installed payload evidence can be compared to V by exact equality of all packaged bytes, but is not relabelled as a V execution.",
+    "acceptance": "No proof, queued run or predecessor success is a repaired OCR PASS. No merge/release."
+  },
+  "validation": {
+    "git_checkout": "NOT_RUN",
+    "python_parser": "NOT_RUN",
+    "pytest": "NOT_RUN",
+    "native": "NOT_RUN"
+  }
+}

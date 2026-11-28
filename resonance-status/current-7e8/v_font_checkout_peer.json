@@ -1,0 +1,82 @@
+{
+  "schema": "carr-font-checkout-attribute-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "/root/canonical_regression",
+  "component": "ad089fd6c230b5d07f98cd7cfa524925b2859240",
+  "base": {
+    "head": "c92b9338b81221a4b16f51a40af6d155cacfbdd9",
+    "tree": "358d58b287602f8f646770d43ede1c22c47b7ecf",
+    "tree_truncated": false,
+    "files": 1756
+  },
+  "change": {
+    "path": ".github/scripts/.gitattributes",
+    "preimage": null,
+    "successor": "79ee9cbdca433dcd1209db0bbcf21e79757c8a70",
+    "bytes": 32,
+    "sha256": "1607ac24baaa5b69b571b566d26d1056e4d94ac7d8bf09cec3998e7fafa846bf",
+    "content": "carr_prepare_test_font.py -text\n",
+    "inverse": "Remove exactly this new file; every existing U entry remains unchanged."
+  },
+  "independent_reads": [
+    {
+      "path": "carr-library/.gitattributes",
+      "sha": "9f82225a0a9443c12c23170c7c4fb71784bbbb39"
+    },
+    {
+      "path": ".github/scripts/carr_prepare_test_font.py",
+      "sha": "a134a391fde47153d69dfed52da8df61965818de"
+    },
+    {
+      "path": ".github/workflows/carr-canonical-automatic-ocr.yml",
+      "sha": "3eab4625c4c229e633bc59303e29b8ee64b9e510"
+    },
+    {
+      "role": "closed failure receipt",
+      "sha": "2dd6efd88cb4c375a5d7bc3889025463c38f1be6"
+    },
+    {
+      "role": "closed full log",
+      "sha": "2f463c13cccb8d69522a8bb6fda7eeacc6740a9d",
+      "bytes": 55840,
+      "sha256": "f56e7cb5131e46a81457272cd93d63ea943e30627cbcd8177a24361952798a49"
+    }
+  ],
+  "findings": [
+    "The exact U recursive tree has only carr-library/.gitattributes. Its * -text rule is outside the parent chain of the sibling .github/scripts helper.",
+    "The new filename rule matches exactly one current tracked filename. It changes no executable script, workflow, pin, package, selector, count or deadline.",
+    "The actual OCR source preflight hashes ../.github/scripts/carr_prepare_test_font.py against a134a391; its same workflow invokes that same path later. Both the helper and workflow blobs are unchanged from the failed T job.",
+    "The component's complete109-path scan inventory independently equals the current U tree's declared workflow/script/packaging text scope, with zero missing/extra/hash mismatches. The reported sole consumer was directly read at both pin and invocation. This peer did not repeat the producer's full109-text content search.",
+    "Exact32-byte candidate readback and SHA256 match the component. Its one-addition inverse is complete.",
+    "No finding weakens the existing strict hash assertion or changes offline/native ownership."
+  ],
+  "primary_reference": {
+    "url": "https://git-scm.com/docs/gitattributes",
+    "paraphrase": "Unset text disables Git end-of-line conversion on checkout and checkin. Attributes are read from the file's directory and ancestor chain, with the index used during checkout. Thus the filename-scoped -text rule supplies the missing repository-controlled byte-preservation boundary."
+  },
+  "actual_boundary": {
+    "head": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "run": 46177334991,
+    "job": 141078895003,
+    "status": "completed",
+    "conclusion": "failure",
+    "observed": "The raw helper hash guard raised AssertionError before source/installed/native execution. The committed font and expected Git pin match.",
+    "unproven": "The worktree digest, line-ending bytes and core.autocrlf were not printed; CRLF conversion is a plausible explanation, not an established sole cause.",
+    "after_repair": "NOT_RUN"
+  },
+  "unchanged": {
+    "whole_modules": 20,
+    "cases_per_os_per_mode": 489,
+    "functions": 241,
+    "declared_python": 409,
+    "all_runtime_or_hash_guards": true
+  },
+  "validation": {
+    "exact_readbacks": true,
+    "tree_inventory": true,
+    "primary_document_review": true,
+    "git_checkout_or_check_attr": "NOT_RUN",
+    "pytest_or_native": "NOT_RUN",
+    "ref_changes": false
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "schema": "carr-v-composition-manifest/1",
+  "status": "REVIEWED_CI_CHECKOUT_FIX_RUNTIME_PENDING",
+  "parent": {
+    "head": "c92b9338b81221a4b16f51a40af6d155cacfbdd9",
+    "tree": "358d58b287602f8f646770d43ede1c22c47b7ecf",
+    "manifest": "d7160aab4f395574675d96591512dadf17a553bf",
+    "root_proof": "88383eebbea6dc5756ca4de291741f869e736692"
+  },
+  "changes": [
+    {
+      "path": ".github/scripts/.gitattributes",
+      "before": null,
+      "after": "79ee9cbdca433dcd1209db0bbcf21e79757c8a70",
+      "bytes": 32,
+      "sha256": "1607ac24baaa5b69b571b566d26d1056e4d94ac7d8bf09cec3998e7fafa846bf"
+    }
+  ],
+  "root_proof": "f78ec481315bd8ba0277eef39f36e577262569a5",
+  "records": [
+    {
+      "path": "resonance-status/current-7e8/v_font_checkout_component.json",
+      "sha": "ad089fd6c230b5d07f98cd7cfa524925b2859240",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/v_font_checkout_peer.json",
+      "sha": "882b0985661ea2395bac062895cb980e33dd1a78",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_ocr_persistence_prerequisite_failure.json",
+      "sha": "2dd6efd88cb4c375a5d7bc3889025463c38f1be6",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_ocr_persistence_prerequisite_closed.log",
+      "sha": "2f463c13cccb8d69522a8bb6fda7eeacc6740a9d",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/t_language_linux_actual.json",
+      "sha": "bcb25197bc2e2d1e825acf026d5389088665f655",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/s_main_closed_auxiliary_receipt.json",
+      "sha": "de9985a13179570be19febe9a63501cd72d1b138",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/u_completion_matrix.json",
+      "sha": "54fcd08ef93f94ad589f0f12d347c48dc970dec3",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/u_completion_matrix_peer.json",
+      "sha": "3a4050cbc1e94d2c9e36932faacf67b9fc7bd13b",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/s_large_reader_query_source_review.json",
+      "sha": "c9cdeb539fd8f885191d5d4588e9f05437ead940",
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "resonance-status/current-7e8/v_root_font_checkout_proof.json",
+      "sha": "f78ec481315bd8ba0277eef39f36e577262569a5",
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "execution_plan": {
+    "target_ref": "carr/ci-canonical-automatic-ocr-20261128-5a9e",
+    "expected_previous": "656bca895ccf1562cacac5abfe4e3be546fe4d07",
+    "action": "Stage only the existing OCR CI ref on this successor so the unchanged required four-job gate validates the repaired checkout and all whole/native controls.",
+    "development_ref": "Retain the development PR at U while current actual results are collected; the reviewed CI-only successor is ready for final fast-forward integration.",
+    "evidence": "Keep T/U/V actual checkouts distinct. U installed payload evidence can be compared to V by exact equality of all packaged bytes, but is not relabelled as a V execution.",
+    "acceptance": "No proof, queued run or predecessor success is a repaired OCR PASS. No merge/release."
+  },
+  "merge": false,
+  "release": false
+}
