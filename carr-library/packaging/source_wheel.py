@@ -1,7 +1,8 @@
 """Verify a pure-Python application wheel against an exact local Git commit.
 
 This supports the project's explicit setuptools package list, package-dir and
-package-data recipe. It reads committed blobs, never imports application code or
+package-data recipe and the fixed maintenance-helper data layout. It reads
+committed blobs, never imports application code or
 executes a build configuration. Generated metadata is checked separately from
 runtime payload identity; this is not a claim of reproducible build timestamps.
 """
@@ -29,6 +30,23 @@ PROJECT = 'carr-library'
 MAX_WHEEL = 64 * 1024 * 1024
 MAX_UNPACKED = 128 * 1024 * 1024
 STANDARD_METADATA = {'METADATA', 'WHEEL', 'RECORD', 'entry_points.txt', 'top_level.txt'}
+
+# The installed external host receives the exact existing maintenance sources,
+# preserving their relative fallback paths. This is not a general data-files
+# escape hatch and does not create another maintenance implementation.
+MAINTENANCE_DATA_ROOT = 'share/resonance-maintenance'
+MAINTENANCE_DATA_FILES = {
+    MAINTENANCE_DATA_ROOT + '/packaging/windows_installer': (
+        'packaging/windows_installer/maintenance.py',),
+    MAINTENANCE_DATA_ROOT + '/packaging': ('packaging/install_windows.py',),
+    MAINTENANCE_DATA_ROOT + '/src/carr_library': (
+        'src/carr_library/installation_lease.py',
+        'src/carr_library/managed_installation.py'),
+    MAINTENANCE_DATA_ROOT + '/src/carr_library/audio': (
+        'src/carr_library/audio/windows_job.py',
+        'src/carr_library/audio/cleanup.py',
+        'src/carr_library/audio/capture_types.py'),
+}
 
 
 def _git(repository, *arguments):
@@ -94,6 +112,33 @@ def _blob(repository, entries, name):
     return _git(repository, 'cat-file', 'blob', row[2])
 
 
+def _maintenance_inventory(project, entries):
+    declaration = project.get('tool', {}).get('setuptools', {}).get('data-files')
+    if declaration is None:
+        return {}
+    if type(declaration) is not dict or set(declaration) != set(MAINTENANCE_DATA_FILES):
+        raise ValueError('Only the fixed maintenance-helper data-files layout is supported.')
+    for destination, sources in MAINTENANCE_DATA_FILES.items():
+        actual = declaration[destination]
+        if (type(actual) is not list or len(actual) != len(sources)
+                or any(type(source) is not str for source in actual)
+                or set(actual) != set(sources)):
+            raise ValueError('Only the exact seven maintenance helper sources may be installed as data.')
+    metadata = project.get('project', {})
+    if not isinstance(metadata.get('name'), str) or not isinstance(metadata.get('version'), str):
+        raise ValueError('Maintenance helper data needs a static project identity.')
+    prefix = (canonicalize_name(metadata['name']).replace('-', '_') + '-' +
+              str(Version(metadata['version'])) + '.data/data/')
+    admitted = {}
+    for destination, sources in MAINTENANCE_DATA_FILES.items():
+        for source in sources:
+            name = PROJECT + '/' + source
+            if name not in entries:
+                raise ValueError('Required maintenance helper source is absent: ' + name)
+            admitted[prefix + destination + '/' + PurePosixPath(source).name] = name
+    return admitted
+
+
 def _inventory(project, entries):
     setuptools = project.get('tool', {}).get('setuptools', {})
     packages = setuptools.get('packages')
@@ -144,6 +189,12 @@ def _inventory(project, entries):
                 required.add(destination)
     if not required:
         raise ValueError('Committed packages contain no required runtime source files.')
+    helpers = _maintenance_inventory(project, entries)
+    if set(helpers).intersection(admitted):
+        raise ValueError('Maintenance helper data aliases a declared package payload.')
+    admitted.update(helpers)
+    # Package runtime counts retain their existing meaning; helper data is
+    # separately required by the complete admitted-payload inventory below.
     return admitted, required
 
 
