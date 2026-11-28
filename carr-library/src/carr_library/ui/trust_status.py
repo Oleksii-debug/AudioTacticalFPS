@@ -60,6 +60,8 @@ class TrustStatusDialog(wx.Dialog):
             add('Check renewal now', self.on_refresh)
         if controller.updates is not None:
             add('Check offline update repository', self.on_update)
+        if controller.managed_update_available:
+            add('Recover interrupted update', self.on_recover_update)
         actions.Add(wx.Button(self, wx.ID_CANCEL, label='Close'), 0, wx.ALL, 5)
         layout.Add(actions, 0, wx.ALIGN_RIGHT)
         self.SetSizer(layout)
@@ -89,14 +91,35 @@ class TrustStatusDialog(wx.Dialog):
             failed=lambda error: self.frame.report('Renewal was cancelled or unavailable. The last verified permission and access to existing work are retained.'))
 
     def on_update(self, event=None):
-        with wx.DirDialog(self, 'Choose the signed offline repository folder') as chooser:
-            if chooser.ShowModal() != wx.ID_OK:
-                return
-            repository = chooser.GetPath()
         self.EndModal(wx.ID_OK)
-        self.frame.run_job('Check signed offline update',
-            lambda: self.controller.check_repository(repository, cancelled=self.frame.cancel_event.is_set),
-            done=lambda release: show_update_review(self.frame, self.controller, repository, release))
+        show_update_check(self.frame, self.controller)
+
+    def on_recover_update(self, event=None):
+        self.EndModal(wx.ID_OK)
+        with wx.MessageDialog(self.frame,
+                'Recover the interrupted update? Close other instances of the application first. '
+                'Recovery keeps the library and retained application versions.',
+                'Recover interrupted update', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION) as dialog:
+            if dialog.ShowModal() != wx.ID_YES:
+                return
+        self.frame.run_job('Recover interrupted update',
+            lambda: self.controller.recover_update(accepted=True, cancelled=self.frame.cancel_event.is_set),
+            done=lambda result: _show_managed_update_result(self.frame, self.controller, result))
+
+
+def show_update_check(frame, controller=None):
+    controller = controller or getattr(frame, 'trust_controller', None)
+    if controller is None or controller.updates is None:
+        frame.report('No signed update source has been configured for this installation. '
+                     'An independently trusted update source is required.')
+        return
+    with wx.DirDialog(frame, 'Choose the signed offline repository folder') as chooser:
+        if chooser.ShowModal() != wx.ID_OK:
+            return
+        repository = chooser.GetPath()
+    frame.run_job('Check signed offline update',
+        lambda: controller.check_repository(repository, cancelled=frame.cancel_event.is_set),
+        done=lambda release: show_update_review(frame, controller, repository, release))
 
 
 def show_permission_review(frame, controller, review):
@@ -113,24 +136,64 @@ def show_update_review(frame, controller, repository, release):
     dialog = wx.Dialog(frame, title='Review signed update', size=(740, 540),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     layout = wx.BoxSizer(wx.VERTICAL)
-    text = wx.TextCtrl(dialog, value=release_text(release), style=wx.TE_MULTILINE | wx.TE_READONLY)
+    details = release_text(release)
+    if controller.managed_update_available:
+        details += ('\n\nUpdate to this version uses the configured installation procedure. '
+                    'Close other application instances and finish open work first. '
+                    'The update creates a library backup and retains the previous version. '
+                    'Restart is a separate choice after completion.')
+    text = wx.TextCtrl(dialog, value=details, style=wx.TE_MULTILINE | wx.TE_READONLY)
     text.SetName('Verified update details')
     layout.Add(text, 1, wx.EXPAND | wx.ALL, 8)
     buttons = dialog.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
     dialog.FindWindow(wx.ID_OK).SetLabel('Download verified package')
     dialog.FindWindow(wx.ID_OK).SetName('Download verified package')
+    if controller.managed_update_available:
+        install = wx.Button(dialog, wx.ID_APPLY, label='Update to this version')
+        install.SetName('Update to this version')
+        install.Bind(wx.EVT_BUTTON, lambda event: dialog.EndModal(wx.ID_APPLY))
+        buttons.Add(install, 0, wx.ALL, 5)
     layout.Add(buttons, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
     dialog.SetSizer(layout)
     text.SetFocus()
     try:
-        if dialog.ShowModal() != wx.ID_OK:
-            return
+        choice = dialog.ShowModal()
     finally:
         dialog.Destroy()
+    if choice == wx.ID_APPLY and controller.managed_update_available:
+        frame.run_job('Install reviewed signed update',
+            lambda: controller.install_review(repository, release, accepted=True,
+                                               cancelled=frame.cancel_event.is_set),
+            done=lambda result: _show_managed_update_result(frame, controller, result))
+        return
+    if choice != wx.ID_OK:
+        return
     frame.run_job('Prepare signed update package',
         lambda: controller.download_review(repository, release, cancelled=frame.cancel_event.is_set),
         done=lambda package: frame.report('Verified update package prepared: ' + str(package.path)
             + '\nThe running application and open work are unchanged. Use the owner-provided installation procedure for activation.'))
+
+
+def _show_managed_update_result(frame, controller, result):
+    status = result.get('status') if type(result) is dict else result
+    if status == 'rolled-back':
+        frame.report('The previous application version was restored. The library and recovery backup are retained.')
+        return
+    if status == 'nothing-to-recover':
+        frame.report('No interrupted managed update requires recovery.')
+        return
+    if status != 'complete':
+        frame.report('The update did not confirm completion. Keep the application versions and backup for recovery.')
+        return
+    with wx.MessageDialog(frame,
+            'The reviewed update is complete and its health check passed. The library backup '
+            'and previous version are retained. Restart the application now?',
+            'Update complete', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION) as dialog:
+        if dialog.ShowModal() != wx.ID_YES:
+            return
+    frame.run_job('Restart updated application',
+        lambda: controller.restart_update(accepted=True),
+        done=lambda result: frame.report('Restart requested.'))
 
 
 def _display_status(frame, controller, value=None):
@@ -172,6 +235,9 @@ def install_trust_actions(frame):
     from .command_registry import CommandSpec
     from .keyboard_settings import register_menu_command
     register_menu_command(frame, CommandSpec('trust.status', 'License and signed updates'), item)
+    update = menu_bar.GetMenu(help_index).Append(wx.ID_ANY, 'Check for updates')
+    frame.Bind(wx.EVT_MENU, lambda event: show_update_check(frame), update)
+    register_menu_command(frame, CommandSpec('trust.update', 'Check for updates'), update)
     controller = getattr(frame, 'trust_controller', None)
     if controller is None:
         return
