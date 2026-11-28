@@ -1,0 +1,56 @@
+{
+  "schema": "carr.audio-observed-topic-tool-inventory-repair/1",
+  "status": "SOURCE_REPAIRED_NOT_EXECUTED",
+  "date": "2026-11-28",
+  "parent": "fc650e6660b43d0f42c8fd3bb8508b9694c30d8c",
+  "observed": {
+    "source_commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+    "run_id": 46156904693,
+    "job_id": 141015453954,
+    "attempt": 1,
+    "case": "tests/assistant/test_topic_tools.py::test_current_thirteen_tools_remain_allowed_alongside_exact_three_topic_tools",
+    "actual_tools": 23,
+    "old_expected_tools": 17,
+    "exact_additions": [
+      "audio.plan",
+      "audio.script_effects",
+      "evidence.search",
+      "player.inspect",
+      "reader.page",
+      "voice.list"
+    ],
+    "log": {
+      "utf8_bytes": 1904454,
+      "sha256": "fdc628c8e12aba7030f85df3c7a6a33262a01049ed9586e9578facd4c50cb57b"
+    }
+  },
+  "change": {
+    "path": "carr-library/tests/assistant/test_topic_tools.py",
+    "before_git_blob": "12f3b139024483a730f29315a936106a61418725",
+    "before_sha256": "4f41bacc15a27ebfb8a4a77d2d01047eb4ce7d87ca8dd09f281132ee6a671224",
+    "after_sha256": "893c0249dc4febcf5f0b12d3d30747f4df2ead515c4b639b43a63b449247c681",
+    "before": "        'topic.list', 'topic.create', 'topic.export', 'audio.transcribe'))",
+    "after": "        'topic.list', 'topic.create', 'topic.export', 'audio.transcribe',\n        'audio.plan', 'audio.script_effects', 'evidence.search',\n        'player.inspect', 'reader.page', 'voice.list'))"
+  },
+  "source_binding": {
+    "path": "carr-library/src/carr_library/assistant/models.py",
+    "git_blob": "89f0dc019ae95c545ef49e804a3e1c944aad362b",
+    "sha256": "fe16e87964a63d7b6f92da2d70b2aa9af2cc986b83b59d3852b88d23bc77d96a"
+  },
+  "preserved": {
+    "all_17_previous_tools": true,
+    "exact_closed_equality": true,
+    "unknown_tool_refusal": true,
+    "test_functions": 16,
+    "previous_observed_cases": 54,
+    "parametrization_bytes": true,
+    "source_or_gate_changes": 0
+  },
+  "next_collection": {
+    "this_module_required": true,
+    "current_actual_collection": "NOT_RUN",
+    "previous19_repair_modules": 531,
+    "previous_combined20_cases": 585
+  },
+  "full_platform": "NOT_QUALIFIED"
+}
