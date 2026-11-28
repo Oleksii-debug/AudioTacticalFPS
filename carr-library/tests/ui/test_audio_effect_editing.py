@@ -370,3 +370,197 @@ def test_new_native_modal_uses_only_live_captured_owner_and_preserves_unrelated_
     assert len(windows) == 1 and windows[0].deleted
     assert windows[0].destroy_calls == (0 if outcome == 'parent-destroy' else 1)
     assert parent.deleted == (outcome == 'parent-destroy')
+
+
+
+@pytest.fixture
+def modal_loop_contract():
+    """Model wx's active-modal-loop rule; native visits remain separate gates."""
+    events, active = [], []
+
+    class Dialog:
+        serial = 1000
+
+        def __init__(self, parent=None, **options):
+            Dialog.serial += 1
+            self.identity = Dialog.serial
+            self.parent = parent
+            self.deleted = False
+            self.modal = False
+            self.callback = lambda: None
+            self.result = 1
+            self.native_results = []
+            self.native_calls = 0
+            self.ends = []
+            self.shown = 0
+
+        def GetId(self):
+            if self.deleted:
+                raise RuntimeError('The exact native dialog has been deleted.')
+            return self.identity
+
+        def IsBeingDeleted(self):
+            return self.deleted
+
+        def IsModal(self):
+            return self.modal
+
+        def EndModal(self, code):
+            assert active and active[-1] is self, 'Only the active modal loop may exit.'
+            self.ends.append(code)
+            events.append(('end-child', self))
+
+        def ShowModal(self):
+            self.shown += 1
+            self.modal = True
+            active.append(self)
+            try:
+                self.callback()
+                return self.result
+            finally:
+                assert active[-1] is self
+                active.pop()
+                self.modal = False
+                events.append(('modal-returned', self))
+
+        def Destroy(self):
+            assert not active or active[-1] is self, 'Native owner Destroy cannot exit an inactive loop.'
+            self.native_calls += 1
+            events.append(('native-destroy', self))
+            result = self.native_results.pop(0) if self.native_results else True
+            if result:
+                self.deleted = True
+            return result
+
+    wx = SimpleNamespace(Dialog=Dialog, ID_OK=1, ID_CANCEL=0)
+    owner = audio_effects._effect_editor_dialog(wx, None, title='Exact effect owner')
+    owner.modal = True
+    active.append(owner)
+    return SimpleNamespace(wx=wx, owner=owner, events=events, active=active)
+
+
+@pytest.mark.parametrize('outcome', ['accepted', 'cancelled', 'raised'])
+def test_nested_owner_destroy_waits_for_exact_child_return_and_revokes_values(modal_loop_contract, outcome):
+    model = modal_loop_contract
+    owner = model.owner
+    child = model.wx.Dialog(owner)
+    identity = owner.GetId()
+    original_failure = RuntimeError('The child operation failed.')
+    if outcome == 'cancelled':
+        child.result = model.wx.ID_CANCEL
+
+    def destroy_owner():
+        assert owner.Destroy() is True
+        assert owner.Destroy() is True
+        assert owner.native_calls == 0
+        assert child.ends == [model.wx.ID_CANCEL]
+        assert not audio_effects._native_window_current(owner, identity)
+        if outcome == 'raised':
+            raise original_failure
+
+    child.callback = destroy_owner
+    if outcome == 'raised':
+        with pytest.raises(RuntimeError) as raised:
+            audio_effects._show_effect_child(owner, child)
+        assert raised.value is original_failure
+    else:
+        returned = audio_effects._show_effect_child(owner, child)
+        assert returned == child.result
+        assert not audio_effects._native_window_current(owner, identity)
+    assert model.events == [('end-child', child), ('modal-returned', child), ('native-destroy', owner)]
+    assert owner.native_calls == 1 and owner.deleted
+    assert child.ends == [model.wx.ID_CANCEL]
+    assert owner.Destroy() is True and owner.native_calls == 1
+    later = model.wx.Dialog(owner)
+    assert audio_effects._show_effect_child(owner, later) == model.wx.ID_CANCEL
+    assert later.shown == 0
+
+
+def test_owner_without_active_child_preserves_native_destroy_result_and_retry(modal_loop_contract):
+    owner = modal_loop_contract.owner
+    owner.native_results = [False, True]
+    assert owner.Destroy() is False
+    assert owner.native_calls == 1 and not owner.deleted
+    assert owner.Destroy() is True
+    assert owner.native_calls == 2 and owner.deleted
+    assert owner.Destroy() is True and owner.native_calls == 2
+
+
+@pytest.mark.parametrize('change', ['identity', 'deleted'])
+def test_owner_destroy_does_not_end_replaced_or_deleted_child_modal(modal_loop_contract, change):
+    model = modal_loop_contract
+    owner, child = model.owner, model.wx.Dialog(model.owner)
+
+    def revoke_child():
+        if change == 'identity':
+            child.identity += 1
+        else:
+            child.deleted = True
+        assert owner.Destroy() is True
+        assert owner.native_calls == 0 and child.ends == []
+
+    child.callback = revoke_child
+    audio_effects._show_effect_child(owner, child)
+    assert child.ends == []
+    assert model.events == [('modal-returned', child), ('native-destroy', owner)]
+    assert owner.native_calls == 1
+
+
+def test_nested_effect_owner_rejects_reentrant_child_before_native_entry(modal_loop_contract):
+    model = modal_loop_contract
+    owner = model.owner
+    child, unexpected = model.wx.Dialog(owner), model.wx.Dialog(owner)
+
+    def reenter():
+        with pytest.raises(RuntimeError, match='already active'):
+            audio_effects._show_effect_child(owner, unexpected)
+        assert unexpected.shown == 0
+        assert owner.native_calls == 0
+
+    child.callback = reenter
+    assert audio_effects._show_effect_child(owner, child) == model.wx.ID_OK
+    assert owner.native_calls == 0 and child.ends == []
+    assert owner.Destroy() is True and owner.native_calls == 1
+
+
+def test_effect_child_on_ordinary_parent_keeps_original_showmodal_contract(modal_loop_contract):
+    model = modal_loop_contract
+    parent = SimpleNamespace()
+    child = model.wx.Dialog(parent)
+    child.result = 17
+    assert audio_effects._show_effect_child(parent, child) == 17
+    assert child.shown == 1 and child.ends == []
+
+
+
+def test_child_endmodal_failure_keeps_revoked_owner_retryable_until_return(modal_loop_contract):
+    model = modal_loop_contract
+    owner, child = model.owner, model.wx.Dialog(model.owner)
+    original = child.EndModal
+    original_failure = RuntimeError('Native EndModal has not completed.')
+    attempts = []
+
+    def fail_once(code):
+        attempts.append(code)
+        if len(attempts) == 1:
+            raise original_failure
+        return original(code)
+
+    child.EndModal = fail_once
+
+    def request_and_retry():
+        with pytest.raises(RuntimeError) as raised:
+            owner.Destroy()
+        assert raised.value is original_failure
+        assert owner.native_calls == 0 and not owner.deleted
+        assert not audio_effects._native_window_current(owner, owner.GetId())
+        assert child.ends == []
+        assert owner.Destroy() is True
+        assert owner.Destroy() is True
+        assert attempts == [model.wx.ID_CANCEL, model.wx.ID_CANCEL]
+        assert child.ends == [model.wx.ID_CANCEL] and owner.native_calls == 0
+
+    child.callback = request_and_retry
+    audio_effects._show_effect_child(owner, child)
+    assert model.events == [('end-child', child), ('modal-returned', child), ('native-destroy', owner)]
+    assert owner.deleted and owner.native_calls == 1

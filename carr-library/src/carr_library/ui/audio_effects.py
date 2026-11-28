@@ -130,9 +130,75 @@ def _native_window_current(window, identity):
     if window is None:
         return identity is None
     try:
-        return window.GetId() == identity and not window.IsBeingDeleted()
+        return (not getattr(window, '_carr_effect_destroy_requested', False)
+                and window.GetId() == identity and not window.IsBeingDeleted())
     except (RuntimeError, ReferenceError):
         return False
+
+
+def _effect_editor_dialog(wx, parent, **options):
+    """Unwind the exact active child before destroying its modal owner."""
+    class EffectEditorDialog(wx.Dialog):
+        def __init__(self, *args, **kwargs):
+            self._carr_effect_child = None
+            self._carr_effect_child_end_requested = False
+            self._carr_effect_destroy_requested = False
+            self._carr_effect_destroy_accepted = False
+            super().__init__(*args, **kwargs)
+            self._carr_effect_identity = self.GetId()
+
+        def _finish_effect_destroy(self):
+            if self._carr_effect_destroy_accepted:
+                return True
+            try:
+                if self.GetId() != self._carr_effect_identity:
+                    return False
+                if self.IsBeingDeleted():
+                    self._carr_effect_destroy_accepted = True
+                    return True
+            except (RuntimeError, ReferenceError):
+                self._carr_effect_destroy_accepted = True
+                return True
+            result = super().Destroy()
+            self._carr_effect_destroy_accepted = bool(result)
+            return result
+
+        def Destroy(self):
+            self._carr_effect_destroy_requested = True
+            active_child = self._carr_effect_child
+            if active_child is None:
+                return self._finish_effect_destroy()
+            child, identity = active_child
+            if (not self._carr_effect_child_end_requested
+                    and _native_window_current(child, identity) and child.IsModal()):
+                child.EndModal(wx.ID_CANCEL)
+                self._carr_effect_child_end_requested = True
+            return True
+
+        def _show_effect_child(self, child):
+            if self._carr_effect_destroy_requested:
+                return wx.ID_CANCEL
+            if self._carr_effect_child is not None:
+                raise RuntimeError('An effect editor child is already active.')
+            self._carr_effect_child = (child, child.GetId())
+            self._carr_effect_child_end_requested = False
+            try:
+                return child.ShowModal()
+            finally:
+                self._carr_effect_child = None
+                self._carr_effect_child_end_requested = False
+                if self._carr_effect_destroy_requested:
+                    # The child's ShowModal has returned: the owner's modal
+                    # loop is current again. A queued callback alone cannot
+                    # establish this ordering.
+                    self._finish_effect_destroy()
+
+    return EffectEditorDialog(parent, **options)
+
+
+def _show_effect_child(parent, dialog):
+    show = getattr(parent, '_show_effect_child', None)
+    return dialog.ShowModal() if show is None else show(dialog)
 
 
 def edit_role_routing(parent, role, current):
@@ -167,7 +233,7 @@ def edit_role_routing(parent, role, current):
         return (_native_window_current(dialog, dialog_identity)
                 and _native_window_current(parent, parent_identity))
     try:
-        if dialog.ShowModal() != wx.ID_OK or not current_owner():
+        if _show_effect_child(parent, dialog) != wx.ID_OK or not current_owner():
             return None
         return route_fields(role, fields['route'].GetStringSelection(),
                             fields['stem_channels'].GetStringSelection(), pan.GetValue())
@@ -236,7 +302,7 @@ def edit_scene_music(parent, scene, mix, cue):
         return (_native_window_current(dialog, dialog_identity)
                 and _native_window_current(parent, parent_identity))
     try:
-        if dialog.ShowModal() != wx.ID_OK or not current_owner():
+        if _show_effect_child(parent, dialog) != wx.ID_OK or not current_owner():
             return None
         selected = selection.GetSelection()
         if selected not in (0, 1, 2):
@@ -267,7 +333,7 @@ def show_effect_editor(parent, editor, *, private_root, protect_destination=lamb
 
     if not isinstance(editor, RoleEffectEditor):
         raise TypeError('Open an effect editor for the current production script.')
-    dialog = wx.Dialog(parent, title='Role and master effect chains', size=(900, 780),
+    dialog = _effect_editor_dialog(wx, parent, title='Role and master effect chains', size=(900, 780),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     dialog.SetName('Role and master effect chains')
     accepted, loaded = None, None

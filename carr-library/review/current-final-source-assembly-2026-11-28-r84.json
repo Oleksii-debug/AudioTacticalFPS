@@ -1,0 +1,108 @@
+{
+  "schema": "carr-current-modal-owner-repair-assembly/1",
+  "status": "SOURCE_REVIEWED_EXECUTION_PENDING",
+  "parent_commit": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+  "parent_tree": "4a229fce7166e3a2bc65c4c4b299d9ad83f64176",
+  "canonical_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "governing_inputs": {
+    "instructions": "080bb9104d3224749e9317c2273d803c0ac37835",
+    "finalization_project": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "audio_agent_project": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+  },
+  "issue1_body": {
+    "sha256": "22f227a37837334801ed1788c4231f1189be9b3dca16e30bc0c9c3590eac5f84",
+    "bytes": 5003,
+    "updated_at": "2026-11-27T16:44:15Z"
+  },
+  "observed_failure": {
+    "head": "534a0b9d0c34e40fae1fb7ebe8bf86fac733c1c9",
+    "run": 46158219036,
+    "job": 141019460665,
+    "complete_receipt_tree": "149620a211577960de6e3578f3333349a977f7f2",
+    "raw_sha256": "64a9943050bc74f93d041c569c2b82a04ff9ddcfe2886eeef6d5325cf0e9e105",
+    "raw_bytes": 133726,
+    "trace_blob": "7e7c2996c6edb176d5f0ce7394630e13f7871db9",
+    "result": "The scheduling-only predecessor again reached the unchanged60-second watchdog after196 partial PASS lines. It did not establish all200 native checks."
+  },
+  "api_boundary": {
+    "analysis_tree": "956b9770e0860aef8a6235fe4bc426c0aea33efb",
+    "final_peer_tree": "6910990cb6f5640f6e9f643d9363871611f757fe",
+    "reported_runtime": "wxWidgets3.2.8",
+    "scope": "Pinned primary implementation requires the modal loop being exited to be the active loop. Exact native assertion subtype was not printed in prior failures; this record does not assert exclusive historical cause."
+  },
+  "repair": {
+    "component_tree": "7a3ec634f4c2e2cd6676f6c02123e40e8b6e852f",
+    "ui_blob": "7c92edfe73420931b02ef4d57efd050ca53538ed",
+    "test_blob": "44fb3b049c221dfc50047deee04462ef350620a7",
+    "probe_blob": "3228b029a658ccbdd3487df1301824de83da0751",
+    "behavior": [
+      "Use an owner-local wx.Dialog subclass for the existing effect editor; register the exact child object+ID only around its two new helper ShowModal calls.",
+      "On the owner's Python Destroy request, revoke mutation authority immediately and request cancellation of the exact current child.",
+      "Call underlying native parent Destroy only from the exact child ShowModal return/finally boundary; a queued callback alone does not establish that ordering.",
+      "A successful child EndModal is acknowledged once. A native failure retains its exact owner and an explicit retry repeats only the unacknowledged cleanup.",
+      "Preserve the no-child native Destroy path. The native return is request acceptance, not a claim of completed OS deletion.",
+      "Add bounded native phase output and faulthandler diagnostics under the same watchdog."
+    ],
+    "scope_limit": "This Python owner-local path does not claim interception of arbitrary recursive C++ shutdown."
+  },
+  "preserved": {
+    "native_checks": 200,
+    "destruction_deadline_seconds": 15,
+    "watchdog_seconds": 60,
+    "existing_native_assert_check_lines": 69,
+    "added_portable_ordering_and_failure_cases": 9,
+    "entire_previous_test_file_prefix": true,
+    "all_four_direct_child_parent_destroy_cases": true,
+    "all_existing_suite_inventories_and_ci_limits": true,
+    "application_python_modules": 376,
+    "declared_python_modules": 391,
+    "changed_existing_paths": 3,
+    "unchanged_parent_paths": 1533,
+    "all_parent_paths_retained": true
+  },
+  "execution": {
+    "this_successor": "NOT_RUN",
+    "required": "Fresh source, isolated installed, native Windows, installer and both retained-source matrices. This unique final assembly admits both existing matrix workflows.",
+    "previous_receipts": "Keep all previous heads and failures separate; no earlier PASS is transferred.",
+    "manual_nvda": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "real_office": "NOT_RUN"
+  },
+  "selected": [
+    {
+      "path": "carr-library/review/current-native-effects-modal-owner-inverse-2026-11-28.json",
+      "before": null,
+      "after": "dc46212e5a5cf38f05423ff4c1a6a6d028c92554"
+    },
+    {
+      "path": "carr-library/review/current-native-effects-modal-owner-repair-2026-11-28.json",
+      "before": null,
+      "after": "a6e4c30e98c63ab5c5277df707fa9080952b59b6"
+    },
+    {
+      "path": "carr-library/review/native-effects-parent-destroy-peer-2026-11-28.json",
+      "before": null,
+      "after": "8d87fd88fc0f90142ed6e793584e1944a3e53872"
+    },
+    {
+      "path": "carr-library/review/native-effects-parent-modal-api-analysis-2026-11-28.json",
+      "before": null,
+      "after": "0fa45470fd6e6cae5b99344f975ec61f4b72b947"
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "before": "23ff802ec3b5aaccf460e690ce783098d6fa15b3",
+      "after": "3228b029a658ccbdd3487df1301824de83da0751"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "before": "273dda103df8858c40c0b68b027a12c06f742ce0",
+      "after": "7c92edfe73420931b02ef4d57efd050ca53538ed"
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "before": "34e29ab4a158428f9bdba6a0fc39b60de4a5e040",
+      "after": "44fb3b049c221dfc50047deee04462ef350620a7"
+    }
+  ]
+}

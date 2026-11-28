@@ -428,6 +428,11 @@ def drive_extension_destruction(wx, audio_effects, frame, check, *, private_root
         deadline = monotonic() + 15
         loop = wx.GUIEventLoop()
 
+        def phase(name):
+            print('DIAG: effect-dialog', kind, target, name, flush=True)
+
+        phase('visit-start')
+
         def press(button):
             assert isinstance(button, wx.Button) and button.IsEnabled()
             event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button.GetId())
@@ -449,12 +454,16 @@ def drive_extension_destruction(wx, audio_effects, frame, check, *, private_root
                 child = dialogs[0]
                 identity = child.GetId()
                 captured.append((child, identity))
+                phase('child-captured')
                 def on_destroy(event):
                     if event.GetId() == identity:
                         destroyed.append(identity)
+                        phase('child-destroyed')
                     event.Skip()
                 child.Bind(wx.EVT_WINDOW_DESTROY, on_destroy)
+                phase('destroy-request')
                 (child if target == 'child' else owner).Destroy()
+                phase('destroy-return')
             except BaseException:
                 failures.append(traceback.format_exc())
                 if owners:
@@ -516,6 +525,7 @@ def drive_extension_destruction(wx, audio_effects, frame, check, *, private_root
         try:
             result = audio_effects.show_effect_editor(
                 frame, editor, private_root=private_root, on_ready=ready)
+            phase('outer-modal-returned')
             if not destroyed and not failures:
                 loop.Run()
             if failures:
@@ -782,6 +792,11 @@ def main():
         if not finished.wait(60):
             print(json.dumps(dict(status='FAIL', reason='The native effects probe exceeded 60 seconds.',
                                   nvda='NOT_RUN')), flush=True)
+            try:
+                import faulthandler
+                faulthandler.dump_traceback(all_threads=True)
+            except BaseException:
+                pass
             os._exit(1)  # Standalone synthetic probe only.
 
     Thread(target=watchdog, name='native-effects-watchdog', daemon=True).start()
