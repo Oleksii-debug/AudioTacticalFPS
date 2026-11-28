@@ -428,3 +428,48 @@ def test_focus_skips_replaced_registration_and_unavailable_target():
     assert summaries[0].remaining == (('First note', 'first failed'), ('Second note', 'second failed'),
                                      ('Third note', 'third failed'))
     assert focused == ['third']
+
+def test_late_cancel_after_durable_save_still_settles_pending_close(tmp_path):
+    from types import SimpleNamespace
+    from carr_library.ui.save_all import defer_close
+    coordinator = SaveCoordinator()
+    dirty, stop = [True], [False]
+    callbacks, summaries, posted, closed, messages = [], [], [], [], []
+    coordinator.register('note', 'Note', dirty=lambda: dirty[0], save=callbacks.append)
+    assert coordinator.save_all(summaries.append, cancelled=lambda: stop[0])
+    owner = SimpleNamespace()
+    assert defer_close(owner, coordinator, close=lambda: closed.append(True),
+        report=messages.append, alive=lambda: True, post=posted.append)
+    destination = tmp_path / 'confirmed.txt'
+    destination.write_text('The existing draft was durably saved.', encoding='utf-8')
+    dirty[0], stop[0] = False, True
+    callbacks[0](SaveResult(True))
+    assert len(summaries) == 1 and summaries[0].complete and not summaries[0].cancelled
+    assert len(posted) == 1 and not closed and not coordinator.busy
+    assert not owner._save_close_pending
+    posted.pop()()
+    assert closed == [True]
+    assert destination.read_text(encoding='utf-8') == 'The existing draft was durably saved.'
+
+
+def test_completion_observer_registration_change_precedes_failed_focus():
+    coordinator = SaveCoordinator()
+    callbacks, summaries, focused, observed = [], [], [], []
+    coordinator.register('first', 'First', dirty=lambda: True, save=callbacks.append,
+                         focus=lambda: focused.append('stale'))
+    coordinator.register('second', 'Second', dirty=lambda: True,
+                         save=lambda done: done(SaveResult(False, 'second failed')),
+                         focus=lambda: focused.append('second'))
+    assert coordinator.save_all(summaries.append)
+
+    def after_save(summary):
+        observed.append(summary)
+        coordinator.register('first', 'Replacement', dirty=lambda: False,
+                             save=lambda done: None, focus=lambda: focused.append('replacement'))
+
+    assert coordinator.after_current(after_save)
+    callbacks[0](SaveResult(False, 'first failed'))
+    assert summaries == observed and len(summaries) == 1
+    assert summaries[0].remaining == (('First', 'first failed'), ('Second', 'second failed'))
+    assert focused == ['second'] and not coordinator.busy
+    assert not coordinator._completion_observers

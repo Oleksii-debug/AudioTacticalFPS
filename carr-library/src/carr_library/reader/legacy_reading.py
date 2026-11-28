@@ -5,6 +5,7 @@ is a locator, never quotation authority. Opening a selected old revision creates
 an explicit derivative in the existing NarrationStore; it does not retarget old
 source positions or replace the original file.
 """
+from contextlib import contextmanager, ExitStack
 from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
@@ -22,12 +23,18 @@ DIRECTORY = 'narration-imports'
 MAX_ARCHIVES = 1000
 MAX_ARCHIVE_BYTES = 32 * 1024 * 1024
 MAX_SNAPSHOT_BYTES = 64 * 1024 * 1024
+SESSION_DIRECTORY = 'state/speech'
+MAX_SESSIONS = 1000
+MAX_SESSION_SNAPSHOT_BYTES = 64 * 1024 * 1024
 MAX_CHARACTERS = 2_000_000
 MAX_EDITS = 500
 MAX_POSITIONS = 10000
+# Slice count is bounded independently from an explicitly admitted source ordinal.
+MAX_SOURCE_ORDINAL = 65536
 _MAX_RUNS = MAX_POSITIONS * 2 + MAX_EDITS * 2
 _DIGEST = re.compile(r'[0-9a-f]{64}')
 _FILE = re.compile(r'([0-9a-f]{64})\.json')
+_SESSION_FILE = re.compile(r'([0-9a-f]{64})\.reader\.json')
 ORIGIN_KIND = 'canonical-reading-copy-origin'
 _POSITION_FIELDS = {'ordinal', 'kind', 'index', 'start', 'end', 'text_sha256',
                     'text_verified_at_capture'}
@@ -107,7 +114,7 @@ def validate_anchor(value, text):
     previous, positions = None, []
     for item in value['positions']:
         if (type(item) is not dict or set(item) != _POSITION_FIELDS
-                or type(item['ordinal']) is not int or not 1 <= item['ordinal'] <= MAX_POSITIONS
+                or type(item['ordinal']) is not int or not 1 <= item['ordinal'] <= MAX_SOURCE_ORDINAL
                 or type(item['start']) is not int or type(item['end']) is not int
                 or not 0 <= item['start'] <= item['end'] <= len(text)
                 or type(item['text_verified_at_capture']) is not bool):
@@ -431,6 +438,81 @@ def snapshot_import_files(root, *, cancelled=lambda: False):
         total += len(raw)
         if total > MAX_SNAPSHOT_BYTES:
             raise ValueError('Retained reading histories exceed their backup byte budget.')
+        result[name] = raw
+    return result
+
+
+def is_session_path(name):
+    return (type(name) is str and name.startswith(SESSION_DIRECTORY + '/')
+            and _SESSION_FILE.fullmatch(name[len(SESSION_DIRECTORY) + 1:]) is not None)
+
+
+def validate_session_payload(name, raw, *, cancelled=lambda: False):
+    if not is_session_path(name):
+        raise ValueError('Invalid canonical reader-session filename.')
+    snapshot = decode_snapshot(raw, cancelled=cancelled)
+    if snapshot.session is None:
+        raise ValueError('A reader-session file must contain its exact typed envelope.')
+    return snapshot
+
+
+def session_paths(root, *, cancelled=lambda: False):
+    """Bounded original recovery inventory; runtime profiles are never collected."""
+    root = local_path(root, exists=True)
+    directory = local_path(root / SESSION_DIRECTORY, root=root)
+    if not optional_present(directory):
+        return ()
+    regular(directory, directory=True)
+    result = []
+    with os.scandir(directory) as entries:
+        for index, entry in enumerate(entries):
+            _cancel(cancelled)
+            if index >= MAX_SESSIONS * 3:
+                raise ValueError('Too many canonical reader-session namespace entries.')
+            path = Path(entry.path)
+            regular(path)
+            if (re.fullmatch(r'\.[0-9a-f]{64}\.lock', path.name)
+                    or re.fullmatch(r'\.pending-[a-z0-9_]{8}', path.name)):
+                continue
+            if not _SESSION_FILE.fullmatch(path.name) or len(result) >= MAX_SESSIONS:
+                raise ValueError('Unexpected or excessive canonical reader-session files.')
+            result.append(path)
+    return tuple(sorted(result))
+
+
+@contextmanager
+def session_snapshot_guard(root, *, cancelled=lambda: False):
+    """Hold each released ReaderDraftStore native lock under the root writer."""
+    from filelock import FileLock, Timeout
+    before = session_paths(root, cancelled=cancelled)
+    with ExitStack() as stack:
+        for path in before:
+            _cancel(cancelled)
+            key = _SESSION_FILE.fullmatch(path.name).group(1)
+            lock = path.parent / ('.' + key + '.lock')
+            if optional_present(lock):
+                regular(lock)
+            try:
+                stack.enter_context(FileLock(lock, timeout=0, mode=0o600))
+            except Timeout as exc:
+                raise RuntimeError('A canonical reading draft is being saved. Retry backup when idle.') from exc
+        if session_paths(root, cancelled=cancelled) != before:
+            raise ValueError('Canonical reading drafts changed before snapshot.')
+        yield
+
+
+def snapshot_session_files(root, *, cancelled=lambda: False):
+    from .narration import _read_bytes
+    root = local_path(root, exists=True)
+    result, total = {}, 0
+    for path in session_paths(root, cancelled=cancelled):
+        _cancel(cancelled)
+        raw = _read_bytes(path)
+        name = path.relative_to(root).as_posix()
+        validate_session_payload(name, raw, cancelled=cancelled)
+        total += len(raw)
+        if total > MAX_SESSION_SNAPSHOT_BYTES:
+            raise ValueError('Canonical reader sessions exceed their snapshot byte budget.')
         result[name] = raw
     return result
 

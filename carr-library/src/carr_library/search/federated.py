@@ -295,7 +295,8 @@ class FederatedSearch:
     def search_page(self, workspace_ids, query, *, mode='phrase', result_mode=None,
                     title=None, author=None, language=None, edition=None, collections=None,
                     limit_per_library=50, timeout=60.0, cancelled=lambda: False,
-                    on_status=None, cursor=None, page_budget=None, scope_budget_bytes=None):
+                    on_status=None, cursor=None, page_budget=None, scope_budget_bytes=None,
+                    character_budget=None, library_budget=20):
         """One current result page, continuing every explicitly selected library.
 
         The selection and each active source fingerprint are checked in one
@@ -305,7 +306,7 @@ class FederatedSearch:
         continues the rest. Only this page's quotation capabilities are kept.
         """
         from ..catalog.membership import Catalog
-        from .pagination import (SearchPageBudget, ORDERING, _fingerprint,
+        from .pagination import (normalize_page_budget, ORDERING, _fingerprint,
                                  binding, decode_cursor, encode_cursor, semantic_identity)
         if not self._search_lock.acquire(blocking=False):
             raise RuntimeError('A selected-library search is already running.')
@@ -340,13 +341,14 @@ class FederatedSearch:
             for collection in scopes.values():
                 if collection is not None:
                     _identity(collection)
-            policy = page_budget if page_budget is not None else SearchPageBudget()
-            if type(policy) is not SearchPageBudget:
-                raise ValueError('A declared search page resource budget is required.')
+            policy = normalize_page_budget(page_budget, character_budget)
+            if type(library_budget) is not int or not 1 <= library_budget <= 20:
+                raise ValueError('Choose between 1 and 20 libraries per search work slice.')
             scope = binding({'root': str(self._identity[0]), 'database': str(self._identity[1]),
                 'workspaces': selected, 'query': query, 'mode': mode, 'result_mode': result_mode,
                 'filters': filters, 'collections': scopes, 'limit': limit_per_library,
-                'budget': policy.__dict__, 'ranker': semantic_identity(self._host, mode)})
+                'budget': policy.__dict__, 'library_budget': library_budget,
+                'ranker': semantic_identity(self._host, mode)})
             state = (decode_cursor(cursor, 'carr-federated-page/1', scope) if cursor is not None
                      else dict(snapshot='', library=0, child=None, number=1))
             if (set(state) != {'snapshot', 'library', 'child', 'number'}
@@ -380,7 +382,7 @@ class FederatedSearch:
             working._page_selection_refs = {}
             session_id, groups, owned_hits = uuid4().hex, [], {}
             examined = total_pages = 0
-            for _ in range(20):
+            for _ in range(library_budget):
                 budget.check()
                 index = state['library']
                 if index >= len(selected):

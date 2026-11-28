@@ -171,7 +171,10 @@ def main():
             academic_labels = ([item.GetItemLabelText() for item in
                                 frame.menu_bar.GetMenu(index).GetMenuItems()]
                                if index >= 0 else [])
-            required_actions = ('Compare sources in active topic',
+            required_actions = ('Academic library...',
+                                'DOI lookup and open-access sources...',
+                                'Add selected book to academic library',
+                                'Compare sources in active topic',
                                 'Export research outline with subtopics',
                                 'Import bibliographic metadata from RIS',
                                 'Check catalog quality')
