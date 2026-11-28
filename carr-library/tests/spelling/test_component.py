@@ -124,7 +124,7 @@ def test_optional_preseal_builder_seals_exact_component_and_preserves_base_input
         output / 'install.lock').read_text(encoding='utf-8')
 
 
-@pytest.mark.parametrize('prefix,count', [('windows', 17), ('windows-semantic', 53)])
+@pytest.mark.parametrize('prefix,count', [('windows', 18), ('windows-semantic', 54)])
 def test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended(
         prepared_code_wheel, prefix, count):
     builder, _, _ = packaging_modules()

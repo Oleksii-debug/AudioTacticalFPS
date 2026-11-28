@@ -193,7 +193,7 @@ def test_strict_cursor_shape_and_current_authorization(app):
             value['kind'], value['binding'], value['state']))
     app.archive_workspace(workspace)
     with pytest.raises(ValueError, match='archived'):
-        app.search_page(workspace, 'Railway', cursor=first.next_cursor)
+        app.search_page(workspace, 'Railway', limit=1, cursor=first.next_cursor)
 
 
 def test_presentation_deduplicates_adjacent_page_boundary(app):

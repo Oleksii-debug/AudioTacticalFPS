@@ -132,9 +132,10 @@ def test_cli_continuation_refuses_changed_query_without_partial_json(tmp_path):
     first = run_page(app, [workspace], limit_per_library=1)
     assert first['next_cursor']
     refused = invoke(app.root, '--search', 'different', '--workspace', workspace,
-        '--search-cursor', first['next_cursor'], expected=1)
+        '--limit-per-library', '1', '--search-cursor', first['next_cursor'], expected=1)
     assert not refused.stdout.strip()
-    assert 'start a new search' in refused.stderr.lower()
+    assert refused.stderr.strip() == (
+        'Research Library: The search continuation belongs to another query, scope or data folder.')
     retried = run_page(app, [workspace], cursor=first['next_cursor'], limit_per_library=1)
     assert retried['libraries'][0]['results'][0]['quote'] == 'Railway second.'
 
