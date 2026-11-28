@@ -104,9 +104,162 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -I -B scripts/windows_reader_appearance_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-reader-appearance.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -I -B scripts/windows_speech_preparation_smoke.py --native --output audio-ci-results/native-speech-preparation.json 2>&1 | Tee-Object audio-ci-results/native-speech-preparation.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -I -B scripts/windows_publication_smoke.py 2>&1 | Tee-Object audio-ci-results/native-audiobook-metadata.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require owned installed preparation and its exact native report
+        timeout-minutes: 8
+        env:
+          CARR_PREPARATION_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          @'
+          import hashlib, json, os
+          from pathlib import Path
+          import stat, subprocess, sys, sysconfig
+          
+          PROJECT = Path(__file__).resolve().parents[1]
+          OUT = PROJECT / "audio-ci-results"
+          NAMES = (
+              "application", "backup_files", "ingest.retained_assets", "reader.narration",
+              "reader.narration_changes", "reader.speech_normalization", "reader.reading_desk",
+              "reader._vendor_num2words.lang_SK", "reader._vendor_num2words.base",
+              "reader._vendor_num2words.utils", "reader._vendor_num2words.compat",
+              "reader._vendor_num2words.currency", "ui.desktop_app", "ui.narration_editor",
+              "ui.speech_preparation", "ui.transcription_dialog", "audio.capture_process",
+              "audio.capture_types",
+          )
+          CHECKS = ["current_desktop_owner", "verbatim_is_exact", "three_explicit_locales",
+                    "compound_save_and_draft", "save_reopen_exact", "one_revision_undo_redo",
+                    "native_cancel_completed_proposal", "direct_destroy_and_late_callback",
+                    "one_existing_executor", "native_owner_cleanup", "original_source_unchanged"]
+          
+          def read(path, maximum=16 * 1024 * 1024):
+              before = path.lstat()
+              if (not stat.S_ISREG(before.st_mode) or before.st_nlink != 1
+                      or getattr(before, "st_file_attributes", 0) & 0x400
+                      or path.resolve(strict=True) != path.absolute() or before.st_size > maximum):
+                  raise AssertionError("Unsafe or oversized proof file: " + str(path))
+              raw = path.read_bytes()
+              after = path.lstat()
+              fields = ("st_dev", "st_ino", "st_mode", "st_nlink", "st_size", "st_mtime_ns", "st_ctime_ns")
+              if len(raw) != before.st_size or any(getattr(before, key) != getattr(after, key) for key in fields):
+                  raise AssertionError("Proof file changed while read: " + str(path))
+              return raw
+          
+          def save(path, value):
+              with path.open("x", encoding="utf-8", newline="\n") as stream:
+                  stream.write(json.dumps(value, ensure_ascii=False, sort_keys=True) + "\n")
+          
+          def identity():
+              repository = PROJECT.parent
+              head = subprocess.check_output(["git", "-C", str(repository), "rev-parse", "HEAD"],
+                                             timeout=15, text=True).strip()
+              if head != os.environ["CARR_PREPARATION_HEAD"]:
+                  raise AssertionError("Preparation checkout is not the selected head.")
+              package = Path(sysconfig.get_path("purelib")).resolve(strict=True) / "carr_library"
+              relatives = {name: name.replace(".", "/") + ".py" for name in NAMES}
+              vendor = "reader/_vendor_num2words/"
+              assets = {name: vendor + name for name in ("COPYING", "UPSTREAM.json")}
+              paths = ["carr-library/src/carr_library/" + value
+                       for value in (*relatives.values(), *assets.values())]
+              paths += ["carr-library/scripts/windows_speech_preparation_smoke.py",
+                        ".github/workflows/carr-audio.yml"]
+              listing = subprocess.check_output(
+                  ["git", "-C", str(repository), "ls-tree", "-r", "--full-tree", "-z", "HEAD", "--", *paths],
+                  timeout=15).decode("utf-8")
+              tracked = {}
+              for item in listing.split("\0"):
+                  if item:
+                      metadata, name = item.split("\t", 1)
+                      mode, kind, digest = metadata.split()
+                      if mode != "100644" or kind != "blob":
+                          raise AssertionError("Unexpected preparation source kind.")
+                      tracked[name] = digest
+              if set(tracked) != set(paths):
+                  raise AssertionError("The complete preparation source set is missing.")
+              source = {}
+              for name in paths:
+                  raw = read(repository / name)
+                  if hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest() != tracked[name]:
+                      raise AssertionError("Committed preparation bytes changed: " + name)
+                  source[name] = hashlib.sha256(raw).hexdigest()
+              modules, licenses = {}, {}
+              for name, relative in relatives.items():
+                  target = package / relative
+                  digest = hashlib.sha256(read(target)).hexdigest()
+                  if digest != source["carr-library/src/carr_library/" + relative]:
+                      raise AssertionError("Installed preparation module differs: " + name)
+                  modules["carr_library." + name] = {"path": str(target.resolve(strict=True)), "sha256": digest}
+              for name, relative in assets.items():
+                  digest = hashlib.sha256(read(package / relative)).hexdigest()
+                  if digest != source["carr-library/src/carr_library/" + relative]:
+                      raise AssertionError("Installed preparation notice differs: " + name)
+                  licenses[name] = digest
+              return dict(source_commit=head, source_files=source, source_identity=modules,
+                          license_identity=licenses,
+                          probe_sha256=source["carr-library/scripts/windows_speech_preparation_smoke.py"])
+          
+          command = sys.argv[1]
+          before_path = OUT / "native-speech-preparation-before.json"
+          if command in ("before", "after"):
+              current = identity()
+              if command == "after" and current != json.loads(read(before_path)):
+                  raise AssertionError("Preparation identities changed during native execution.")
+              save(OUT / ("native-speech-preparation-" + command + ".json"), current)
+              print(json.dumps(dict(status="PASS", preparation_identity=command,
+                                    source_commit=current["source_commit"], modules=18, notices=2)))
+          elif command == "result":
+              before = json.loads(read(before_path))
+              rows = []
+              for line in read(OUT / "native-speech-preparation.txt", 32 * 1024 * 1024).decode("utf-8-sig").splitlines():
+                  if line.startswith("{") and len(line) <= 2 * 1024 * 1024:
+                      try:
+                          row = json.loads(line)
+                      except ValueError:
+                          continue
+                      if isinstance(row, dict) and "canonical_saved_and_recovery_projects" in row:
+                          rows.append(row)
+              if len(rows) != 1:
+                  raise AssertionError("Missing unique actual preparation report.")
+              row = rows[0]
+              if (row.get("result") != "PASS" or row.get("checks") != CHECKS
+                      or type(row.get("native_key_checks")) is not int or row["native_key_checks"] <= 0
+                      or row.get("three_explicit_text_locales") != ["en-US", "uk-UA", "sk-SK"]
+                      or any(row.get(key) != before[key] for key in ("source_identity", "license_identity", "probe_sha256"))
+                      or any(row.get(key) != "PASS" for key in (
+                          "native_keyboard_automation", "compound_source_maps",
+                          "canonical_saved_and_recovery_projects", "existing_desktop_worker",
+                          "held_cancel_direct_deletion_late_callback"))
+                      or any(row.get(key) != "NOT_RUN" for key in (
+                          "speech_quality", "physical_audio", "native_file_picker", "NVDA"))
+                      or row.get("controlled_seams") != ["authored imported text", "hold after genuine preparation"]):
+                  raise AssertionError("Actual preparation criteria or identities did not pass.")
+              save(OUT / "native-speech-preparation.json", row)
+              print(json.dumps(dict(status="PASS", preparation_checks=row["checks"],
+                                    native_key_checks=row["native_key_checks"])))
+          else:
+              raise AssertionError("Unknown preparation proof command.")
+          '@ | Set-Content -LiteralPath 'audio-ci-results/check-speech-preparation.py' -Encoding utf8
+          $proof = 'audio-ci-results/check-speech-preparation.py'
+          $proofHash = (Get-FileHash -LiteralPath $proof -Algorithm SHA256).Hash
+          python -I -B $proof before
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $beforeHash = (Get-FileHash -LiteralPath 'audio-ci-results/native-speech-preparation-before.json' -Algorithm SHA256).Hash
+          $probeExit = 1
+          try {
+            python -I -B scripts/windows_speech_preparation_smoke.py 2>&1 | Tee-Object audio-ci-results/native-speech-preparation.txt
+            $probeExit = $LASTEXITCODE
+          }
+          finally {
+            if ((Get-FileHash -LiteralPath $proof -Algorithm SHA256).Hash -ne $proofHash) { throw 'Preparation proof helper changed.' }
+            if ((Get-FileHash -LiteralPath 'audio-ci-results/native-speech-preparation-before.json' -Algorithm SHA256).Hash -ne $beforeHash) { throw 'Preparation before receipt changed.' }
+            python -I -B $proof after
+            if ($LASTEXITCODE -ne 0) { throw 'Preparation final identity check failed.' }
+          }
+          if ($probeExit -ne 0) { exit $probeExit }
+          python -I -B $proof result
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Require recording state and native-control contracts without skips
