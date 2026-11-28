@@ -1,0 +1,297 @@
+{
+  "schema": "carr-windows-constructor-retained-cleanup-repair/1",
+  "status": "SOURCE_REVIEWED_NOT_EXECUTED",
+  "base": {
+    "commit": "a0cc341320c6d9efaae6b4b610ecf821f19cdf42",
+    "tree": "45dc2e69832562560146031e9258bac1fb4c4d7f",
+    "leaf_count": 2193
+  },
+  "scope": {
+    "modified": [
+      "carr-library/src/carr_library/audio/windows_process.py",
+      "carr-library/tests/audio/test_windows_process.py"
+    ],
+    "added": [
+      "carr-library/docs/evidence/windows-constructor-retained-cleanup-repair-20261128.json"
+    ],
+    "deleted": [],
+    "source_refs_mutated": false,
+    "workflow_runs_launched": false,
+    "normal_settlement_component": "885bfb318a46ab827dc1a9ffa1d836d51207dc17"
+  },
+  "finding": {
+    "kind": "source-established reachable constructor exception after resume",
+    "observed_runtime_cause": false,
+    "current_contract": "A constructor failure must keep the original process family, native handles, explicit caller streams and staging scopes owned until cleanup confirms quiescence.",
+    "source_sequence": [
+      "The private proxy creates the leader suspended, assigns the exact Job, resumes it and returns the original raw process/thread handle tuple.",
+      "CPython's Windows _execute_child next calls _close_pipe_fds in a finally block before adopting the process handle and setting _child_created. Its subsequent Handle adoption/thread close can also raise.",
+      "The previous abort finally closed the Job/raw handles and the outer exception path cleared _carr_job even after a wait or close refusal.",
+      "Popen.__init__ and the caller can then unwind their streams and temporary scopes without a returned process owner. This is a reachable source gap, not an established explanation for the historical five descendant assertions."
+    ],
+    "cpython": {
+      "repository": "python/cpython",
+      "ref": "v3.11.9",
+      "path": "Lib/subprocess.py",
+      "git_blob": "1d17ae3608a51aaf7de5629f69d1f7ee42cdd3d1",
+      "sha256": "baa9f9138d8d20df6284f67e7d2e790f847f65e2c5370de322d54cccd737f2d9",
+      "url": "https://github.com/python/cpython/blob/v3.11.9/Lib/subprocess.py"
+    },
+    "historical_audio": {
+      "commit": "efcaeaa77535c9227f04185cf15d175661598fca",
+      "run_id": 46156904693,
+      "job_id": 141015453954,
+      "raw_utf8_bytes": 1904454,
+      "raw_sha256": "fdc628c8e12aba7030f85df3c7a6a33262a01049ed9586e9578facd4c50cb57b",
+      "five_descendant_failure_causes": "UNRESOLVED; no claim of observed PID reuse, accounting race, or constructor-path involvement"
+    }
+  },
+  "resolution": {
+    "native_owner": "The existing _Job and its normal 885 exact-member capture, membership, terminate/wait, repeated private inventory and retained-identity retry helpers.",
+    "helper_admission": "Import the existing sibling pending_cleanup and wait_for_cleanup at _execute_owned entry, before _Job/CreateProcess. A missing or unloadable sibling refuses before native ownership begins.",
+    "abort_attempt": "Serialize on the existing _Job lock, use one five-second absolute deadline per attempt, drain old held members before capture, settle every admitted exact Job member and the original creation-owned leader, then repeat the closed private inventory/accounting boundary before release.",
+    "suspended_leader": "The exact raw handle returned by CreateProcess remains authority for a suspended leader whose Job assignment failed. No arbitrary PID reopening or foreign termination is introduced.",
+    "release": "Thread and leader release flags are set only after their successful native closes. A failed CPython Handle.Close resets its prematurely set closed marker; an unwitnessed preclosed adopted handle refuses before raw use and again at release.",
+    "pending": "After a cleanup refusal, retain the same proxy/Job/raw handles in the existing CleanupOwner and synchronously wait in the original constructor frame. Original caller streams and staging scopes cannot unwind until the owner is quiescent.",
+    "completion": "Clear _carr_job and _child_created only after cleanup_complete. Preserve the original constructor exception, or a deferred cleanup interruption, after quiescence.",
+    "no_process": "If no process tuple was created, retry only the uncertain empty Job close.",
+    "unchanged": [
+      "The complete _Job/native API helper prefix before _OwnedWinAPI.",
+      "The complete WindowsJobProcess/active_job_processes/settle_job tail.",
+      "The 19 normal member-settlement regression cases and their exact source bytes.",
+      "The strict same-original-handle fa2 zero-time observer and all other application/test/workflow files."
+    ]
+  },
+  "source_bindings": {
+    "before": {
+      "carr-library/src/carr_library/audio/windows_process.py": {
+        "git_blob": "60d51e7f8f77b83a51a2eaef0f0fb73984163b86",
+        "utf8_bytes": 15701,
+        "sha256": "0a8c5b3dfd4e25bdc214b4a53f96738ccfd59fcf322c4c496ee7f30e20893f8c"
+      },
+      "carr-library/tests/audio/test_windows_process.py": {
+        "git_blob": "d128689aa97e0325391d094b96c4474834e1f350",
+        "utf8_bytes": 32482,
+        "sha256": "512f77b66275d77673d080819c604eaf1e9622e072fb127db31745a34ccfb9d5"
+      }
+    },
+    "after": {
+      "carr-library/src/carr_library/audio/windows_process.py": {
+        "git_blob": "15810511907b21a11f9fa15ed1de3de9e59af4dd",
+        "utf8_bytes": 19644,
+        "sha256": "3503f80fdd09c7a6851a90dfbc441318a3da0c035ae8449991c6e8770700d675"
+      },
+      "carr-library/tests/audio/test_windows_process.py": {
+        "git_blob": "837a8c37d0bc368f6d4fee3684f30e07c454e086",
+        "utf8_bytes": 60110,
+        "sha256": "323a8868faf61190aece83b02ee979b813a99896e3387d6cb35e39aca5f104dc"
+      }
+    },
+    "retained_dependencies": {
+      "carr-library/src/carr_library/audio/cleanup.py": {
+        "git_blob": "6a74d2d043121593bc34f7262cac7d0d21716ac7"
+      },
+      "carr-library/src/carr_library/audio/engines.py": {
+        "git_blob": "8a8961dedfec9ed760cec3200bb4b1d8e6a22103"
+      },
+      "carr-library/tests/audio/test_capture_ownership.py": {
+        "git_blob": "360454782986f95eee5b9ae4c3f17b2d74a7ade3"
+      },
+      "carr-library/tests/audio/test_native_process_compatibility.py": {
+        "git_blob": "743cc0c84b4df321f14c462e465694c52cae1826"
+      },
+      "carr-library/tests/audio/test_native_sapi.py": {
+        "git_blob": "bf396d164e9fbb1b65f791e5fd20efb662dea572"
+      },
+      "carr-library/tests/audio/test_owned_audio_processes.py": {
+        "git_blob": "e12b19b542a61d06f992cc48c7e5bdd98d80214b"
+      }
+    },
+    "canonical_member_algorithm_origin": {
+      "commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "git_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "usage": "Already adapted into retained 885 normal helpers; this component does not introduce or replace a second launcher."
+    },
+    "required_ci_companion": {
+      "commit": "4fc129bdfcec83a0cbbcac0ee795cfd5abf41def",
+      "tree": "b83dce81089312789887f5ce695025a8275eb971",
+      "paths": {
+        "carr-library/scripts/ci_check.py": {
+          "git_blob": "ba6a25a6edf22e173fc2a34909610f8280173b77",
+          "sha256": "4eb7f0b8407559b4c6bdff83df74f08bd38eebc960ce7b6da566858e5a8ee97c"
+        },
+        "carr-library/tests/packaging/test_ci_check.py": {
+          "git_blob": "556e17121079ff4ba430c34972b804adb14dcc05"
+        }
+      },
+      "contract": "Load the selected windows_process and cleanup siblings in one private package, verify both origins before returning the cached launcher, and stage the real cleanup sibling in CI entrypoint fixtures. Any later reviewed CI settlement successor must preserve this closure."
+    },
+    "ci_test_snippet": {
+      "git_blob": "53a7adf340745d482ce3186fdf7e94cecb07440c",
+      "sha256": "b450944fbd279dd1ea60f60e1161d943177201b2c934aec7645634b87d0a6517",
+      "appended_byte_exact": true
+    }
+  },
+  "regression_declaration": {
+    "status": "DECLARED_FROM_SOURCE_NOT_COLLECTED_OR_EXECUTED",
+    "module": "tests.audio.test_windows_process",
+    "before_cases": 34,
+    "before_functions": 17,
+    "added_cases": 12,
+    "added_functions": 8,
+    "after_cases": 46,
+    "after_functions": 25,
+    "counters": {
+      "before": {
+        "test_owned_launch_assigns_before_resume_without_changing_native_globals": 1,
+        "test_launch_failure_closes_only_exact_owned_handles": 4,
+        "test_concurrent_launcher_keeps_unrelated_process_outside_owned_proxy": 1,
+        "test_job_uses_kill_on_close_without_breakaway_and_closes_on_configuration_failure": 2,
+        "test_windows_stop_closes_owned_job_even_after_helper_exit": 2,
+        "test_stream_thread_start_failure_stops_actual_worker": 2,
+        "test_windows_cancellation_stops_descendant_after_its_helper_exits": 2,
+        "test_native_concurrent_unrelated_process_survives_owned_cancellation": 1,
+        "test_owned_member_settlement_waits_for_original_handles_after_accounting_zero": 1,
+        "test_owned_member_settlement_rechecks_children_admitted_during_parent_stop": 1,
+        "test_owned_member_settlement_never_terminates_a_foreign_reused_pid": 1,
+        "test_owned_member_inventory_enforces_complete_bounded_identity_reads": 6,
+        "test_owned_member_failure_retains_original_identity_for_same_owner_retry": 4,
+        "test_owned_member_open_refusal_requires_fresh_exact_job_disappearance": 3,
+        "test_owned_member_access_denied_termination_does_not_replace_handle_wait": 1,
+        "test_owned_member_retained_handle_cap_refuses_without_dropping_owners": 1,
+        "test_owned_member_concurrent_cleanup_refuses_without_touching_retained_state": 1
+      },
+      "added": {
+        "test_constructor_abort_retains_job_handles_and_scopes_until_same_owner_retry": 4,
+        "test_constructor_abort_retains_creation_owned_suspended_leader_after_assignment_refusal": 1,
+        "test_constructor_abort_before_process_creation_retains_only_the_uncertain_job_close": 1,
+        "test_constructor_abort_defers_original_interrupt_until_same_family_settles": 2,
+        "test_constructor_cleanup_import_refuses_before_any_native_owner": 1,
+        "test_constructor_abort_refuses_unwitnessed_preclosed_handle_before_native_use": 1,
+        "test_native_constructor_failure_retains_descendant_and_scopes_until_confirmed_abort": 1,
+        "test_ci_private_launcher_uses_selected_cleanup_after_constructor_refusal": 1
+      },
+      "after": {
+        "test_owned_launch_assigns_before_resume_without_changing_native_globals": 1,
+        "test_launch_failure_closes_only_exact_owned_handles": 4,
+        "test_concurrent_launcher_keeps_unrelated_process_outside_owned_proxy": 1,
+        "test_job_uses_kill_on_close_without_breakaway_and_closes_on_configuration_failure": 2,
+        "test_windows_stop_closes_owned_job_even_after_helper_exit": 2,
+        "test_stream_thread_start_failure_stops_actual_worker": 2,
+        "test_windows_cancellation_stops_descendant_after_its_helper_exits": 2,
+        "test_native_concurrent_unrelated_process_survives_owned_cancellation": 1,
+        "test_owned_member_settlement_waits_for_original_handles_after_accounting_zero": 1,
+        "test_owned_member_settlement_rechecks_children_admitted_during_parent_stop": 1,
+        "test_owned_member_settlement_never_terminates_a_foreign_reused_pid": 1,
+        "test_owned_member_inventory_enforces_complete_bounded_identity_reads": 6,
+        "test_owned_member_failure_retains_original_identity_for_same_owner_retry": 4,
+        "test_owned_member_open_refusal_requires_fresh_exact_job_disappearance": 3,
+        "test_owned_member_access_denied_termination_does_not_replace_handle_wait": 1,
+        "test_owned_member_retained_handle_cap_refuses_without_dropping_owners": 1,
+        "test_owned_member_concurrent_cleanup_refuses_without_touching_retained_state": 1,
+        "test_constructor_abort_retains_job_handles_and_scopes_until_same_owner_retry": 4,
+        "test_constructor_abort_retains_creation_owned_suspended_leader_after_assignment_refusal": 1,
+        "test_constructor_abort_before_process_creation_retains_only_the_uncertain_job_close": 1,
+        "test_constructor_abort_defers_original_interrupt_until_same_family_settles": 2,
+        "test_constructor_cleanup_import_refuses_before_any_native_owner": 1,
+        "test_constructor_abort_refuses_unwitnessed_preclosed_handle_before_native_use": 1,
+        "test_native_constructor_failure_retains_descendant_and_scopes_until_confirmed_abort": 1,
+        "test_ci_private_launcher_uses_selected_cleanup_after_constructor_refusal": 1
+      }
+    },
+    "coverage": [
+      "Four real CleanupOwner refusal/retry paths: exact member wait, raw thread close, adopted leader close, Job close.",
+      "Assignment-failure suspended raw leader and pre-creation Job close.",
+      "Original KeyboardInterrupt and SystemExit delivered only after cleanup.",
+      "Missing cleanup import refuses before any Job/process; unwitnessed preclosed handle refuses before native use.",
+      "Actual Windows post-resume _close_pipe_fds exception with original creation-identity/Job-member handle, retained streams/stage, and immediate zero-time exit observation before caller scopes unwind.",
+      "Actual private CI loader and same-origin cleanup on the real constructor-refusal/retry path, with absolute application imports forbidden."
+    ],
+    "native_case_platform": "The added actual Windows case follows the existing module's explicit Windows-native condition. It requires no model, device or external audio runtime. Strict Windows execution must not skip it.",
+    "old_fixture_adaptation": "The four retained launch-failure identities keep every original assertion. Their finite native model now uses actual inherited _Job methods and distinct member handles; a scoped stationary clock keeps the existing exact 5000ms expected wait under the shared deadline.",
+    "other_ci_module": "The companion changes only the real cleanup sibling staging in existing CIEntrypointTests.run_fixture; its existing 65 Windows selected cases remain unchanged."
+  },
+  "review": {
+    "product_checkpoint_tree": "acf18764a2441c460f89e3bc995ea731675558ea",
+    "independent_peer": "/root/durable_payload_composition",
+    "peer_verdict": "SOURCE_GO_NOT_EXECUTED",
+    "accepted_precommit_corrections": [
+      "Resolve retained cleanup helpers before any native owner.",
+      "Refuse unwitnessed preclosed adopted handles before raw wait/terminate instead of force-closing a potentially reused raw handle."
+    ],
+    "checks": {
+      "product_inverse": true,
+      "test_inverse": true,
+      "normal_product_prefix": true,
+      "normal_product_suffix": true,
+      "normal_19_tests_exact": true,
+      "counter_functions_before": 17,
+      "counter_cases_before": 34,
+      "added_functions": 8,
+      "added_cases": 12,
+      "final_cases": 46,
+      "appendix_chars": 23247,
+      "appendix_sha256": "771173830b08dc83c8f18db4a9c01e6c172b711831d12859949bc2da982938a9"
+    },
+    "inverse_hunks": [
+      {
+        "path": "carr-library/src/carr_library/audio/windows_process.py",
+        "before": "        self.thread_closed = False\n",
+        "after": "        self.thread_closed = False\n        self.process_closed = False\n        self.cleanup_complete = False\n"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_process.py",
+        "before": "    def abort(self, owner):\n        try:\n            if self.process is not None:\n                process, _, _, _ = self.process\n                try:\n                    self.native.TerminateProcess(process, 1)\n                except OSError:\n                    if self.native.WaitForSingleObject(process, 0) != 0:\n                        raise\n                if self.native.WaitForSingleObject(process, 5000) != 0:\n                    raise TimeoutError('The suspended local worker could not be stopped.')\n        finally:\n            owner._child_created = False\n            try:\n                self.job.close()\n            finally:\n                if self.process is not None:\n                    process, thread, _, _ = self.process\n                    try:\n                        if not self.thread_closed:\n                            self.native.CloseHandle(thread)\n                    finally:\n                        retained = getattr(owner, '_handle', None)\n                        if retained is not None and int(retained) == process:\n                            retained.Close()\n                        else:\n                            self.native.CloseHandle(process)\n",
+        "after": "    def abort(self, owner):\n        \"\"\"One bounded retained cleanup attempt before a failed launch unwinds.\"\"\"\n        if self.cleanup_complete:\n            return True\n        if not self.job._cleanup_lock.acquire(blocking=False):\n            raise RuntimeError('Windows launch cleanup is already in progress.')\n        deadline, timeout = time.monotonic() + 5, 5\n        args = getattr(owner, 'args', None)\n        try:\n            if self.process is not None:\n                process, thread, _, _ = self.process\n                retained = getattr(owner, '_handle', None)\n                if (not self.process_closed and retained is not None\n                        and int(retained) == process and getattr(retained, 'closed', False)):\n                    # An unexpected preclosed marker is not our successful\n                    # close witness and may refer to a reused raw handle.\n                    raise RuntimeError('The adopted launch handle was closed without an owned witness.')\n                if self.job.handle is not None:\n                    self.job._drain_members(deadline, args, timeout)\n                    self.job._capture_members(deadline, args, timeout)\n                    self.job._drain_members(deadline, args, timeout)\n                if not self.process_closed:\n                    outcome = self.native.WaitForSingleObject(process, 0)\n                    if outcome == 0x102:\n                        try:\n                            # Creation returned this exact retained handle even\n                            # if assignment failed while its thread was suspended.\n                            self.native.TerminateProcess(process, 1)\n                        except OSError as error:\n                            if getattr(error, 'winerror', None) != 5:\n                                raise\n                    elif outcome != 0:\n                        raise OSError('The owned launch process state could not be confirmed.')\n                    remaining = max(0, min(5000, int((deadline - time.monotonic()) * 1000)))\n                    outcome = self.native.WaitForSingleObject(process, remaining)\n                    if outcome == 0x102:\n                        raise subprocess.TimeoutExpired(args, timeout)\n                    if outcome != 0:\n                        raise OSError('The owned launch process did not confirm termination.')\n                if self.job.handle is not None:\n                    while (self.job._process_ids(deadline, args, timeout)\n                           or active_job_processes(owner)):\n                        if time.monotonic() >= deadline:\n                            raise subprocess.TimeoutExpired(args, timeout)\n                        self.job._capture_members(deadline, args, timeout)\n                        self.job._drain_members(deadline, args, timeout)\n                        time.sleep(min(.02, max(0, deadline - time.monotonic())))\n                if not self.thread_closed:\n                    self.native.CloseHandle(thread)\n                    self.thread_closed = True\n                if not self.process_closed:\n                    retained = getattr(owner, '_handle', None)\n                    if retained is not None and int(retained) == process:\n                        if getattr(retained, 'closed', False):\n                            raise RuntimeError('The adopted launch handle was closed without an owned witness.')\n                        try:\n                            retained.Close()\n                        except BaseException:\n                            # CPython Handle.Close sets this flag before\n                            # CloseHandle, even when the native close fails.\n                            retained.closed = False\n                            raise\n                    else:\n                        self.native.CloseHandle(process)\n                    self.process_closed = True\n            if self.job.handle is not None:\n                if not self.job.api.kernel.CloseHandle(self.job.handle):\n                    raise self.job.api.error()\n                self.job.handle = None\n            self.cleanup_complete = True\n            return True\n        finally:\n            self.job._cleanup_lock.release()\n"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_process.py",
+        "before": "def _execute_owned(owner, source, arguments, keywords):\n    if not isinstance(source, FunctionType) or source.__globals__.get('_winapi') is None:\n        raise OSError('The native Windows Python process launcher is unavailable.')\n    native = source.__globals__['_winapi']\n    job = _Job()\n    proxy = _OwnedWinAPI(native, job)\n    owner._carr_job = job\n    try:\n        namespace = dict(source.__globals__, _winapi=proxy)\n        launch = FunctionType(source.__code__, namespace, source.__name__,\n                              source.__defaults__, source.__closure__)\n        launch.__kwdefaults__ = source.__kwdefaults__\n        return launch(owner, *arguments, **keywords)\n    except BaseException:\n        try:\n            proxy.abort(owner)\n        finally:\n            owner._carr_job = None\n        raise\n",
+        "after": "def _execute_owned(owner, source, arguments, keywords):\n    if not isinstance(source, FunctionType) or source.__globals__.get('_winapi') is None:\n        raise OSError('The native Windows Python process launcher is unavailable.')\n    # Resolve the existing retained-owner protocol before creating any native\n    # owner: a missing sibling must refuse before a process can be resumed.\n    from .cleanup import pending_cleanup, wait_for_cleanup\n    native = source.__globals__['_winapi']\n    job = _Job()\n    proxy = _OwnedWinAPI(native, job)\n    owner._carr_job = job\n    try:\n        namespace = dict(source.__globals__, _winapi=proxy)\n        launch = FunctionType(source.__code__, namespace, source.__name__,\n                              source.__defaults__, source.__closure__)\n        launch.__kwdefaults__ = source.__kwdefaults__\n        return launch(owner, *arguments, **keywords)\n    except BaseException:\n        try:\n            try:\n                proxy.abort(owner)\n            except BaseException as cleanup_error:\n                # Keep this constructor frame, caller streams and staging\n                # scopes until the same native owner confirms all cleanup.\n                pending = pending_cleanup(lambda: proxy.abort(owner),\n                    message='Windows launch cleanup is pending; its native owners remain held.')\n                wait_for_cleanup(pending)\n                if not isinstance(cleanup_error, Exception):\n                    raise\n        finally:\n            if proxy.cleanup_complete:\n                owner._child_created = False\n                owner._carr_job = None\n        raise\n"
+      },
+      {
+        "before": "    def launch(owner, command, *, fail_after=False):\n",
+        "after": "    def launch(owner, command, *, fail_after=False, fail_before_close=False,\n               failure_type=RuntimeError):\n",
+        "path": "carr-library/tests/audio/test_windows_process.py"
+      },
+      {
+        "before": "        owner._child_created = True\n        _winapi.CloseHandle(thread)\n",
+        "after": "        owner._child_created = True\n        if fail_before_close:\n            raise failure_type('after resume before thread close')\n        _winapi.CloseHandle(thread)\n",
+        "path": "carr-library/tests/audio/test_windows_process.py"
+      },
+      {
+        "before": "def fixture_api(monkeypatch, *, fail=None, assigned=None, release=None):\n    events = []\n    closed = set()\n\n    class Native:\n        counter = 10\n        def CreateProcess(self, *arguments):\n            events.append(('create', arguments[1], arguments[5]))\n            if fail == 'create':\n                raise OSError('create failed')\n            self.counter += 10\n            return self.counter, self.counter + 1, self.counter + 2, self.counter + 3\n\n        def CloseHandle(self, handle):\n            assert handle not in closed, 'A native handle was closed twice.'\n            closed.add(handle)\n            events.append(('close', handle))\n\n        def TerminateProcess(self, process, status):\n            events.append(('terminate', process))\n\n        def WaitForSingleObject(self, process, timeout):\n            events.append(('wait', process, timeout))\n            return 0\n\n    class Job:\n        def __init__(self):\n            self.closed = False\n            events.append(('job',))\n\n        def assign(self, process):\n            events.append(('assign', process))\n            if fail == 'assign':\n                raise OSError('assign failed')\n            if assigned is not None:\n                assigned.set()\n                assert release.wait(5)\n\n        def resume(self, thread):\n            events.append(('resume', thread))\n            if fail == 'resume':\n                raise OSError('resume failed')\n\n        def close(self):\n            if not self.closed:\n                self.closed = True\n                events.append(('job-close',))\n\n    monkeypatch.setattr(module, '_Job', Job)\n    native = Native()\n    return native, events, closed\n\n",
+        "after": "def fixture_api(monkeypatch, *, fail=None, assigned=None, release=None):\n    events = []\n    closed = set()\n\n    class Native:\n        counter = 10\n        def __init__(self):\n            self.states = {}\n            self.member_handles = {}\n            self.member_closed = set()\n            self.member_counter = 10000\n            self.last_error = 123\n\n        def CreateProcess(self, *arguments):\n            events.append(('create', arguments[1], arguments[5]))\n            if fail == 'create':\n                raise OSError('create failed')\n            self.counter += 10\n            self.states[self.counter] = {'pid': self.counter + 2, 'assigned': False,\n                                        'signaled': False}\n            return self.counter, self.counter + 1, self.counter + 2, self.counter + 3\n\n        def CloseHandle(self, handle):\n            assert handle not in closed, 'A native handle was closed twice.'\n            closed.add(handle)\n            events.append(('close', handle))\n\n        def TerminateProcess(self, process, status):\n            assert status == 1 and process in self.states\n            events.append(('terminate', process))\n            self.states[process]['signaled'] = True\n\n        def WaitForSingleObject(self, process, timeout):\n            assert process in self.states and 0 <= timeout <= 5000\n            events.append(('wait', process, timeout))\n            return 0 if self.states[process]['signaled'] else 0x102\n\n    base_job = module._Job\n    class Job(base_job):\n        def __init__(self):\n            self.handle, self.closed = 101, False\n            self._members, self._verified_members = {}, set()\n            self._cleanup_lock = threading.Lock()\n            events.append(('job',))\n            native.job = self\n\n            def query(handle, kind, pointer, size, returned):\n                assert handle == self.handle == 101 and returned is None\n                identities = tuple(state['pid'] for state in native.states.values()\n                                   if state['assigned'] and not state['signaled'])\n                if kind == 3:\n                    assert size == ctypes.sizeof(pointer)\n                    header = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_uint32))\n                    header[0] = header[1] = len(identities)\n                    values = (ctypes.c_size_t * len(identities)).from_buffer(pointer, 8)\n                    for index, pid in enumerate(identities):\n                        values[index] = pid\n                else:\n                    assert kind == 1 and size == ctypes.sizeof(module._Accounting)\n                    ctypes.cast(pointer, ctypes.POINTER(module._Accounting)).contents.active_processes = len(identities)\n                return 1\n\n            def open_member(access, inherit, pid):\n                assert access == 0x00101001 and inherit is False\n                process = next(hp for hp, state in native.states.items()\n                               if state['pid'] == pid and state['assigned'])\n                native.member_counter += 1\n                handle = native.member_counter\n                native.member_handles[handle] = process\n                return handle\n\n            def membership(handle, job, pointer):\n                assert job == self.handle == 101\n                process = native.member_handles[handle]\n                ctypes.cast(pointer, ctypes.POINTER(ctypes.c_int)).contents.value = int(\n                    native.states[process]['assigned'])\n                return 1\n\n            def member_wait(handle, timeout):\n                assert handle not in native.member_closed\n                return native.WaitForSingleObject(native.member_handles[handle], timeout)\n\n            def member_terminate(handle, status):\n                assert handle not in native.member_closed\n                native.TerminateProcess(native.member_handles[handle], status)\n                return 1\n\n            def terminate_job(handle, status):\n                assert handle == 101 and status == 1\n                for process, state in native.states.items():\n                    if state['assigned'] and not state['signaled']:\n                        native.TerminateProcess(process, status)\n                return 1\n\n            def close_handle(handle):\n                if handle == 101:\n                    assert not self.closed and not self._members\n                    self.closed = True\n                    events.append(('job-close',))\n                else:\n                    assert handle in native.member_handles and handle not in native.member_closed\n                    assert native.states[native.member_handles[handle]]['signaled']\n                    native.member_closed.add(handle)\n                return 1\n\n            self.api = SimpleNamespace(kernel=SimpleNamespace(\n                QueryInformationJobObject=query, OpenProcess=open_member,\n                IsProcessInJob=membership, WaitForSingleObject=member_wait,\n                TerminateProcess=member_terminate, TerminateJobObject=terminate_job,\n                CloseHandle=close_handle), error=lambda: OSError('synthetic native failure'))\n            native.kernel = self.api.kernel\n\n        def assign(self, process):\n            events.append(('assign', process))\n            if fail == 'assign':\n                raise OSError('assign failed')\n            native.states[process]['assigned'] = True\n            if assigned is not None:\n                assigned.set()\n                assert release.wait(5)\n\n        def resume(self, thread):\n            events.append(('resume', thread))\n            if fail == 'resume':\n                raise OSError('resume failed')\n\n    monkeypatch.setattr(module, '_Job', Job)\n    native = Native()\n    return native, events, closed\n\n",
+        "path": "carr-library/tests/audio/test_windows_process.py"
+      },
+      {
+        "before": "    with pytest.raises((OSError, RuntimeError)):\n        module._execute_owned(owner, fixture_launcher(native), ('owned',),\n                              {'fail_after': failure == 'after-adoption'})\n",
+        "after": "    with monkeypatch.context() as clock:\n        clock.setattr(time, 'monotonic', lambda: 0.0)\n        with pytest.raises((OSError, RuntimeError)):\n            module._execute_owned(owner, fixture_launcher(native), ('owned',),\n                                  {'fail_after': failure == 'after-adoption'})\n",
+        "path": "carr-library/tests/audio/test_windows_process.py"
+      },
+      {
+        "path": "carr-library/tests/audio/test_windows_process.py",
+        "before": "",
+        "after": "\n\ndef _exercise_constructor_refusal(tmp_path, monkeypatch, failure, *, launch_error=RuntimeError):\n    \"\"\"Keep real CleanupOwner retries inside the original constructor scopes.\"\"\"\n    import tempfile\n    from carr_library.audio import cleanup as cleanup_module\n\n    initial_failure = 'assign' if failure == 'raw-leader-wait' else (\n        'create' if failure == 'precreate-job-close' else None)\n    native, events, closed = fixture_api(monkeypatch, fail=initial_failure)\n    release, entered, done = threading.Event(), threading.Event(), threading.Event()\n    observations, errors, pending_owners = [], [], []\n    owner = SimpleNamespace(_child_created=False, args=['synthetic owned constructor'])\n    stage, streams = [], []\n    selected_job = module._Job\n    original_init = selected_job.__init__\n    original_native_close, original_native_wait = native.CloseHandle, native.WaitForSingleObject\n\n    def init(job):\n        original_init(job)\n        member_wait, close_job = job.api.kernel.WaitForSingleObject, job.api.kernel.CloseHandle\n        def wait(handle, milliseconds):\n            if failure == 'member-wait' and milliseconds and not release.is_set():\n                return 0xffffffff\n            return member_wait(handle, milliseconds)\n        def close(handle):\n            if failure in ('job-close', 'precreate-job-close') and handle == 101 and not release.is_set():\n                return 0\n            return close_job(handle)\n        job.api.kernel.WaitForSingleObject = wait\n        job.api.kernel.CloseHandle = close\n    monkeypatch.setattr(selected_job, '__init__', init)\n\n    def close_native(handle):\n        if not release.is_set() and (\n                (failure == 'thread-close' and handle == 21)\n                or (failure == 'leader-close' and handle == 20)):\n            raise OSError('Synthetic retained native close refusal.')\n        return original_native_close(handle)\n    def wait_native(handle, milliseconds):\n        if failure == 'raw-leader-wait' and milliseconds and not release.is_set():\n            return 0x102\n        return original_native_wait(handle, milliseconds)\n    monkeypatch.setattr(native, 'CloseHandle', close_native)\n    monkeypatch.setattr(native, 'WaitForSingleObject', wait_native)\n\n    original_pending = cleanup_module.pending_cleanup\n    def retain(attempt, *, message, callbacks=()):\n        # Snapshot before the retry thread can touch the marked Handle again.\n        observations.append({\n            'job': owner._carr_job,\n            'job_handle': owner._carr_job.handle,\n            'child_created': owner._child_created,\n            'handle_closed': getattr(getattr(owner, '_handle', None), 'closed', None),\n            'streams_open': all(not stream.closed for stream in streams),\n            'stage_present': stage[0].is_dir(),\n        })\n        entered.set()\n        pending = original_pending(attempt, message=message, callbacks=callbacks)\n        pending_owners.append(pending.cleanup_owner)\n        return pending\n    monkeypatch.setattr(cleanup_module, 'pending_cleanup', retain)\n\n    def operation():\n        try:\n            with tempfile.TemporaryDirectory(prefix='owned-constructor-', dir=tmp_path) as folder:\n                stage.append(Path(folder))\n                with (stage[0] / 'borrowed.bin').open('wb') as output:\n                    streams.append(output)\n                    module._execute_owned(owner, fixture_launcher(native), ('owned',),\n                                          {'fail_before_close': True, 'failure_type': launch_error})\n        except BaseException as error:\n            errors.append(error)\n        finally:\n            done.set()\n\n    worker = threading.Thread(target=operation, name='constructor-retention-fixture')\n    worker.start()\n    try:\n        assert entered.wait(5), 'Constructor did not enter the existing retained cleanup protocol.'\n        assert worker.is_alive() and not done.is_set() and errors == []\n        assert len(observations) == 1 and observations[0]['job'] is native.job\n        assert observations[0]['job_handle'] == 101 and owner._carr_job is native.job\n        assert observations[0]['streams_open'] and observations[0]['stage_present']\n        assert all(not stream.closed for stream in streams) and stage[0].is_dir()\n        if failure == 'leader-close':\n            assert observations[0]['handle_closed'] is False, 'A failed native close was hidden by Handle.closed.'\n        if failure in ('raw-leader-wait', 'precreate-job-close'):\n            assert native.member_handles == {}, 'An unassigned/absent child acquired fabricated Job membership.'\n        else:\n            assert observations[0]['child_created'] is True\n        if failure == 'member-wait':\n            assert native.job._members and not native.member_closed\n        assert ('job-close',) not in events\n        release.set()\n        worker.join(10)\n        assert not worker.is_alive() and done.is_set()\n        expected = OSError if initial_failure is not None else launch_error\n        assert len(errors) == 1 and type(errors[0]) is expected\n        assert str(errors[0]) == (\n            initial_failure + ' failed' if initial_failure is not None\n            else 'after resume before thread close')\n        assert len(pending_owners) == 1 and pending_owners[0].quiescent\n        assert owner._carr_job is None and owner._child_created is False\n        assert all(stream.closed for stream in streams) and not stage[0].exists()\n        assert events.count(('job-close',)) == 1 and native.job.handle is None\n        assert closed == (set() if failure == 'precreate-job-close' else {20, 21})\n        assert all(state['signaled'] for state in native.states.values())\n        assert native.member_closed == set(native.member_handles)\n        return observations[0]\n    finally:\n        release.set()\n        worker.join(10)\n        assert not worker.is_alive(), 'Constructor cleanup must settle before fixture teardown.'\n\n\n@pytest.mark.parametrize('failure', ['member-wait', 'thread-close', 'leader-close', 'job-close'])\ndef test_constructor_abort_retains_job_handles_and_scopes_until_same_owner_retry(tmp_path, monkeypatch, failure):\n    _exercise_constructor_refusal(tmp_path, monkeypatch, failure)\n\n\ndef test_constructor_abort_retains_creation_owned_suspended_leader_after_assignment_refusal(tmp_path, monkeypatch):\n    snapshot = _exercise_constructor_refusal(tmp_path, monkeypatch, 'raw-leader-wait')\n    assert snapshot['child_created'] is False and snapshot['handle_closed'] is None\n\n\ndef test_constructor_abort_before_process_creation_retains_only_the_uncertain_job_close(tmp_path, monkeypatch):\n    snapshot = _exercise_constructor_refusal(tmp_path, monkeypatch, 'precreate-job-close')\n    assert snapshot['child_created'] is False and snapshot['handle_closed'] is None\n\n\n@pytest.mark.parametrize('interruption', [KeyboardInterrupt, SystemExit])\ndef test_constructor_abort_defers_original_interrupt_until_same_family_settles(tmp_path, monkeypatch, interruption):\n    _exercise_constructor_refusal(tmp_path, monkeypatch, 'member-wait', launch_error=interruption)\n\n\ndef test_constructor_cleanup_import_refuses_before_any_native_owner(monkeypatch):\n    import builtins\n    native, events, closed = fixture_api(monkeypatch)\n    owner = SimpleNamespace(_child_created=False)\n    source = fixture_launcher(native)\n    original_import = builtins.__import__\n\n    def refuse_sibling(name, globals=None, locals=None, fromlist=(), level=0):\n        if name == 'cleanup' and level == 1 and (globals or {}).get('__name__') == module.__name__:\n            raise ImportError('Synthetic selected cleanup sibling refusal.')\n        return original_import(name, globals, locals, fromlist, level)\n\n    with monkeypatch.context() as patch:\n        patch.setattr(builtins, '__import__', refuse_sibling)\n        with pytest.raises(ImportError, match='^Synthetic selected cleanup sibling refusal[.]$'):\n            module._execute_owned(owner, source, ('owned',), {})\n    assert events == [] and closed == set() and native.states == {}\n    assert not hasattr(owner, '_carr_job') and owner._child_created is False\n\n\ndef test_constructor_abort_refuses_unwitnessed_preclosed_handle_before_native_use(monkeypatch):\n    native, events, closed = fixture_api(monkeypatch)\n    job = module._Job()\n    proxy = module._OwnedWinAPI(native, job)\n    process, thread, pid, _ = proxy.CreateProcess(\n        None, 'owned', None, None, True, 0, None, None, None)\n\n    class Handle(int):\n        closed = True\n        def Close(self):\n            assert not self.closed\n            self.closed = True\n            native.CloseHandle(int(self))\n\n    owner = SimpleNamespace(_child_created=True, _carr_job=job, _handle=Handle(process),\n                            pid=pid, args=['owned'])\n    before = list(events)\n    try:\n        with pytest.raises(RuntimeError, match='closed without an owned witness'):\n            proxy.abort(owner)\n        assert events == before and closed == set() and native.member_handles == {}\n        assert job.handle == 101 and not proxy.process_closed and not proxy.cleanup_complete\n        assert owner._carr_job is job and owner._child_created is True\n        assert job._cleanup_lock.acquire(blocking=False)\n        job._cleanup_lock.release()\n    finally:\n        # Only this synthetic marker was changed; no native close was issued.\n        owner._handle.closed = False\n        assert proxy.abort(owner)\n    assert closed == {process, thread} and proxy.cleanup_complete and job.handle is None\n\n\n@pytest.mark.skipif(os.name != 'nt', reason='Requires actual Windows post-resume constructor failure.')\ndef test_native_constructor_failure_retains_descendant_and_scopes_until_confirmed_abort(tmp_path, monkeypatch):\n    import tempfile\n    from ctypes import wintypes\n\n    kernel = ctypes.WinDLL('kernel32', use_last_error=True)\n    signatures = {\n        'OpenProcess': ((wintypes.DWORD, wintypes.BOOL, wintypes.DWORD), wintypes.HANDLE),\n        'GetProcessId': ((wintypes.HANDLE,), wintypes.DWORD),\n        'GetProcessTimes': ((wintypes.HANDLE, ctypes.POINTER(wintypes.FILETIME),\n                            ctypes.POINTER(wintypes.FILETIME), ctypes.POINTER(wintypes.FILETIME),\n                            ctypes.POINTER(wintypes.FILETIME)), wintypes.BOOL),\n        'IsProcessInJob': ((wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.BOOL)),\n                           wintypes.BOOL),\n        'WaitForSingleObject': ((wintypes.HANDLE, wintypes.DWORD), wintypes.DWORD),\n        'TerminateProcess': ((wintypes.HANDLE, wintypes.UINT), wintypes.BOOL),\n        'CloseHandle': ((wintypes.HANDLE,), wintypes.BOOL),\n    }\n    for name, (arguments, result) in signatures.items():\n        function = getattr(kernel, name)\n        function.argtypes, function.restype = arguments, result\n    release, retained, done = threading.Event(), threading.Event(), threading.Event()\n    owners, proxies, streams, stages, errors, escaped = [], [], [], [], [], []\n    child_handle = None\n    child_identity = None\n    record = tmp_path / 'constructor-descendant.json'\n    code = '''\nimport json, subprocess, sys, time\nfrom pathlib import Path\nchild = subprocess.Popen(\n    [sys.executable, '-I', '-c', 'import time;time.sleep(30)'],\n    stdout=sys.stdout, stderr=sys.stderr,\n    creationflags=subprocess.CREATE_NO_WINDOW)\nrecord = Path(sys.argv[1])\nstage = record.with_suffix('.tmp')\nstage.write_text(json.dumps({'pid': child.pid}), encoding='utf-8')\nstage.replace(record)\ntime.sleep(30)\n'''\n\n    def identity(handle):\n        created, exited, system, user = (wintypes.FILETIME() for _ in range(4))\n        if not kernel.GetProcessTimes(handle, ctypes.byref(created), ctypes.byref(exited),\n                                      ctypes.byref(system), ctypes.byref(user)):\n            raise ctypes.WinError(ctypes.get_last_error())\n        value = (created.dwHighDateTime << 32) | created.dwLowDateTime\n        assert value > 0\n        return int(kernel.GetProcessId(handle)), value\n\n    class RefusingLaunch(module.WindowsJobProcess):\n        def _close_pipe_fds(self, *arguments):\n            nonlocal child_handle, child_identity\n            super()._close_pipe_fds(*arguments)\n            owners.append(self)\n            assert self._carr_job.handle is not None and not self._child_created\n            deadline = time.monotonic() + 5\n            while not record.exists() and time.monotonic() < deadline:\n                time.sleep(.01)\n            assert record.exists(), 'The actual resumed leader did not record its descendant.'\n            pid = json.loads(record.read_text(encoding='utf-8'))['pid']\n            assert type(pid) is int and pid > 0\n            child_handle = kernel.OpenProcess(0x00101001, False, pid)\n            if not child_handle:\n                raise ctypes.WinError(ctypes.get_last_error())\n            child_identity = identity(child_handle)\n            assert child_identity[0] == pid\n            belongs = wintypes.BOOL()\n            if not kernel.IsProcessInJob(child_handle, self._carr_job.handle, ctypes.byref(belongs)):\n                raise ctypes.WinError(ctypes.get_last_error())\n            assert belongs.value and kernel.WaitForSingleObject(child_handle, 0) == 0x102\n            raise RuntimeError('Synthetic actual post-resume constructor refusal.')\n\n        def _execute_child(self, *arguments, **keywords):\n            try:\n                return super()._execute_child(*arguments, **keywords)\n            except BaseException:\n                # Observe the same original handle before Popen or caller\n                # stream/temporary-directory exception scopes can unwind.\n                escaped.append((None if child_handle is None else\n                                kernel.WaitForSingleObject(child_handle, 0),\n                                self._carr_job, self._child_created,\n                                all(not stream.closed for stream in streams),\n                                bool(stages) and stages[0].is_dir()))\n                raise\n\n    original_abort = module._OwnedWinAPI.abort\n    def refuse_first(proxy, owner):\n        if not proxies:\n            proxies.append(proxy)\n        assert proxies == [proxy] and owners == [owner]\n        if not release.is_set():\n            retained.set()\n            raise OSError('Synthetic actual native cleanup retry boundary.')\n        return original_abort(proxy, owner)\n    monkeypatch.setattr(module._OwnedWinAPI, 'abort', refuse_first)\n\n    def operation():\n        try:\n            with tempfile.TemporaryDirectory(prefix='native-owned-constructor-', dir=tmp_path) as folder:\n                stages.append(Path(folder))\n                source = stages[0] / 'input.bin'\n                source.write_bytes(b'')\n                with source.open('rb') as stdin, (stages[0] / 'stdout.bin').open('wb') as stdout, \\\n                        (stages[0] / 'stderr.bin').open('wb') as stderr:\n                    streams.extend((stdin, stdout, stderr))\n                    RefusingLaunch([str(Path(sys.executable).resolve()), '-I', '-c', code, str(record)],\n                                   stdin=stdin, stdout=stdout, stderr=stderr, shell=False,\n                                   close_fds=True)\n        except BaseException as error:\n            errors.append(error)\n        finally:\n            done.set()\n\n    worker = threading.Thread(target=operation, name='actual-constructor-owner', daemon=True)\n    worker.start()\n    try:\n        assert retained.wait(10), 'The actual constructor did not reach retained cleanup.'\n        assert worker.is_alive() and not done.is_set() and errors == [] and escaped == []\n        assert len(owners) == len(proxies) == 1 and child_handle is not None\n        assert owners[0]._carr_job is proxies[0].job and proxies[0].job.handle is not None\n        assert proxies[0].process is not None and not proxies[0].cleanup_complete\n        assert all(not stream.closed for stream in streams) and stages[0].is_dir()\n        assert kernel.WaitForSingleObject(child_handle, 0) == 0x102\n        release.set()\n        worker.join(10)\n        assert not worker.is_alive() and done.is_set()\n        assert len(errors) == 1 and type(errors[0]) is RuntimeError\n        assert str(errors[0]) == 'Synthetic actual post-resume constructor refusal.'\n        assert escaped == [(0, None, False, True, True)]\n        assert identity(child_handle) == child_identity\n        assert kernel.WaitForSingleObject(child_handle, 0) == 0\n        assert proxies[0].cleanup_complete and proxies[0].process_closed and proxies[0].thread_closed\n        assert proxies[0].job.handle is None and owners[0]._carr_job is None\n        assert all(stream.closed for stream in streams) and not stages[0].exists()\n    finally:\n        release.set()\n        worker.join(10)\n        if child_handle is not None:\n            try:\n                state = kernel.WaitForSingleObject(child_handle, 0)\n                if state == 0x102:\n                    terminated = kernel.TerminateProcess(child_handle, 1)\n                    if not terminated and kernel.WaitForSingleObject(child_handle, 0) != 0:\n                        raise ctypes.WinError(ctypes.get_last_error())\n                    assert kernel.WaitForSingleObject(child_handle, 5000) == 0\n                else:\n                    assert state == 0\n            finally:\n                if not kernel.CloseHandle(child_handle):\n                    raise ctypes.WinError(ctypes.get_last_error())\n        worker.join(5)\n        assert not worker.is_alive(), 'Actual constructor cleanup must settle before fixture teardown.'\n\n\ndef test_ci_private_launcher_uses_selected_cleanup_after_constructor_refusal(monkeypatch):\n    import builtins\n    import importlib.util\n\n    selected_owner = Path(module.__file__).resolve(strict=True)\n    script = Path(__file__).resolve().parents[2] / 'scripts' / 'ci_check.py'\n    spec = importlib.util.spec_from_file_location('_carr_ci_loader_origin_test', script)\n    assert spec is not None and spec.loader is not None\n    runner = importlib.util.module_from_spec(spec)\n    spec.loader.exec_module(runner)\n    monkeypatch.setattr(runner, 'WINDOWS_OWNER', selected_owner)\n    application_before = {name: value for name, value in tuple(sys.modules.items())\n                          if name == 'carr_library' or name.startswith('carr_library.')}\n    private_before = {name: value for name, value in tuple(sys.modules.items())\n                      if name.startswith('_carr_ci_windows_')}\n    original_import = builtins.__import__\n    private_name = None\n\n    def no_application_import(name, *arguments, **keywords):\n        if name == 'carr_library' or name.startswith('carr_library.'):\n            raise AssertionError('The CI private owner imported the application package.')\n        return original_import(name, *arguments, **keywords)\n\n    try:\n        with monkeypatch.context() as patch:\n            patch.setattr(builtins, '__import__', no_application_import)\n            launcher = runner._windows_launcher()\n            assert runner._windows_launcher() is launcher\n            private_name = launcher.__module__.rsplit('.', 1)[0]\n            assert private_name.startswith('_carr_ci_windows_')\n            private = sys.modules[launcher.__module__]\n            package = sys.modules[private_name]\n            assert private is not module\n            assert Path(private.__file__).resolve(strict=True) == selected_owner\n            assert package.__path__ == [str(selected_owner.parent)]\n            events = []\n            closed = set()\n            owner = SimpleNamespace(args=('owned',), _child_created=False)\n            attempts = []\n\n            def query(job, kind, pointer, size, returned):\n                assert job == 101 and returned is None\n                assert owner._carr_job.handle == 101\n                if kind == 3:\n                    header = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_uint32))\n                    header[0] = header[1] = 0\n                else:\n                    assert kind == 1 and size == ctypes.sizeof(private._Accounting)\n                    ctypes.cast(pointer, ctypes.POINTER(private._Accounting)).contents.active_processes = 0\n                events.append(('query', kind))\n                return 1\n\n            def close_job(handle):\n                assert handle == 101\n                assert owner._carr_job.handle == 101 and owner._child_created\n                assert closed == {20, 21}\n                attempts.append(handle)\n                events.append(('job-close', len(attempts)))\n                return len(attempts) > 1\n\n            kernel = SimpleNamespace(\n                CreateJobObjectW=lambda security, name: 101,\n                SetInformationJobObject=lambda *arguments: 1,\n                AssignProcessToJobObject=lambda job, process: 1,\n                ResumeThread=lambda thread: 1,\n                QueryInformationJobObject=query,\n                CloseHandle=close_job,\n            )\n            patch.setattr(private, '_kernel', lambda: SimpleNamespace(\n                kernel=kernel, error=lambda: OSError('retry the same private Job close')))\n\n            class Native:\n                def CreateProcess(self, *arguments):\n                    assert arguments[1] == 'owned'\n                    assert arguments[5] == private.CREATE_SUSPENDED | private.CREATE_NO_WINDOW\n                    events.append(('created', 20, 21))\n                    return 20, 21, 22, 23\n\n                def CloseHandle(self, handle):\n                    assert handle in (20, 21) and handle not in closed\n                    closed.add(handle)\n                    events.append(('native-close', handle))\n\n                def WaitForSingleObject(self, process, timeout):\n                    assert process == 20 and 0 <= timeout <= 5000\n                    events.append(('leader-signaled', timeout))\n                    return 0\n\n                def TerminateProcess(self, process, status):\n                    raise AssertionError('The already-signaled retained leader must not be killed.')\n\n            with pytest.raises(RuntimeError, match='^after handle adoption$'):\n                private._execute_owned(owner, fixture_launcher(Native()), ('owned',),\n                                       {'fail_after': True})\n            cleanup = sys.modules[private_name + '.cleanup']\n            assert Path(cleanup.__file__).resolve(strict=True) == selected_owner.with_name('cleanup.py')\n            assert cleanup.__package__ == private_name\n            assert attempts == [101, 101] and closed == {20, 21}\n            assert events.count(('native-close', 20)) == events.count(('native-close', 21)) == 1\n            assert owner._carr_job is None and owner._child_created is False\n            assert {name: value for name, value in tuple(sys.modules.items())\n                    if name == 'carr_library' or name.startswith('carr_library.')} == application_before\n    finally:\n        runner._windows_launcher.cache_clear()\n        if private_name is not None:\n            for name in tuple(sys.modules):\n                if ((name == private_name or name.startswith(private_name + '.'))\n                        and name not in private_before):\n                    sys.modules.pop(name)\n",
+        "position": "append_after_complete_adapted_old_file"
+      }
+    ]
+  },
+  "execution": {
+    "python_syntax": "NOT_RUN",
+    "pytest_collection": "NOT_RUN",
+    "portable_regressions": "NOT_RUN",
+    "windows_native_regression": "NOT_RUN",
+    "main_cohort": "NOT_RUN",
+    "artifact_zip_read": false
+  },
+  "limits": [
+    "This component establishes reviewed source and authored regressions only. No queued a0cc result is transferred to this successor.",
+    "The 12 added case identities require actual successor collection, refreshed source/installed oracle/census and exact final reader pins before qualification.",
+    "The independent CI loader companion is required; this source-only component alone does not update ci_check.py or its fixture.",
+    "A permanently unconfirmable native close remains retained by the existing cleanup protocol. No completion is fabricated or unknown native handle killed.",
+    "Historical five descendant failures remain unexplained until current-source execution. No actual PID reuse or observer-induced accounting deadlock is asserted.",
+    "No physical device, real model, NVDA, signing or broader platform qualification is claimed."
+  ]
+}

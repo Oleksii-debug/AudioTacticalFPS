@@ -201,6 +201,8 @@ class _OwnedWinAPI:
         self.native, self.job = native, job
         self.process = None
         self.thread_closed = False
+        self.process_closed = False
+        self.cleanup_complete = False
 
     def __getattr__(self, name):
         return getattr(self.native, name)
@@ -223,37 +225,86 @@ class _OwnedWinAPI:
         return result
 
     def abort(self, owner):
+        """One bounded retained cleanup attempt before a failed launch unwinds."""
+        if self.cleanup_complete:
+            return True
+        if not self.job._cleanup_lock.acquire(blocking=False):
+            raise RuntimeError('Windows launch cleanup is already in progress.')
+        deadline, timeout = time.monotonic() + 5, 5
+        args = getattr(owner, 'args', None)
         try:
             if self.process is not None:
-                process, _, _, _ = self.process
-                try:
-                    self.native.TerminateProcess(process, 1)
-                except OSError:
-                    if self.native.WaitForSingleObject(process, 0) != 0:
-                        raise
-                if self.native.WaitForSingleObject(process, 5000) != 0:
-                    raise TimeoutError('The suspended local worker could not be stopped.')
-        finally:
-            owner._child_created = False
-            try:
-                self.job.close()
-            finally:
-                if self.process is not None:
-                    process, thread, _, _ = self.process
-                    try:
-                        if not self.thread_closed:
-                            self.native.CloseHandle(thread)
-                    finally:
-                        retained = getattr(owner, '_handle', None)
-                        if retained is not None and int(retained) == process:
+                process, thread, _, _ = self.process
+                retained = getattr(owner, '_handle', None)
+                if (not self.process_closed and retained is not None
+                        and int(retained) == process and getattr(retained, 'closed', False)):
+                    # An unexpected preclosed marker is not our successful
+                    # close witness and may refer to a reused raw handle.
+                    raise RuntimeError('The adopted launch handle was closed without an owned witness.')
+                if self.job.handle is not None:
+                    self.job._drain_members(deadline, args, timeout)
+                    self.job._capture_members(deadline, args, timeout)
+                    self.job._drain_members(deadline, args, timeout)
+                if not self.process_closed:
+                    outcome = self.native.WaitForSingleObject(process, 0)
+                    if outcome == 0x102:
+                        try:
+                            # Creation returned this exact retained handle even
+                            # if assignment failed while its thread was suspended.
+                            self.native.TerminateProcess(process, 1)
+                        except OSError as error:
+                            if getattr(error, 'winerror', None) != 5:
+                                raise
+                    elif outcome != 0:
+                        raise OSError('The owned launch process state could not be confirmed.')
+                    remaining = max(0, min(5000, int((deadline - time.monotonic()) * 1000)))
+                    outcome = self.native.WaitForSingleObject(process, remaining)
+                    if outcome == 0x102:
+                        raise subprocess.TimeoutExpired(args, timeout)
+                    if outcome != 0:
+                        raise OSError('The owned launch process did not confirm termination.')
+                if self.job.handle is not None:
+                    while (self.job._process_ids(deadline, args, timeout)
+                           or active_job_processes(owner)):
+                        if time.monotonic() >= deadline:
+                            raise subprocess.TimeoutExpired(args, timeout)
+                        self.job._capture_members(deadline, args, timeout)
+                        self.job._drain_members(deadline, args, timeout)
+                        time.sleep(min(.02, max(0, deadline - time.monotonic())))
+                if not self.thread_closed:
+                    self.native.CloseHandle(thread)
+                    self.thread_closed = True
+                if not self.process_closed:
+                    retained = getattr(owner, '_handle', None)
+                    if retained is not None and int(retained) == process:
+                        if getattr(retained, 'closed', False):
+                            raise RuntimeError('The adopted launch handle was closed without an owned witness.')
+                        try:
                             retained.Close()
-                        else:
-                            self.native.CloseHandle(process)
+                        except BaseException:
+                            # CPython Handle.Close sets this flag before
+                            # CloseHandle, even when the native close fails.
+                            retained.closed = False
+                            raise
+                    else:
+                        self.native.CloseHandle(process)
+                    self.process_closed = True
+            if self.job.handle is not None:
+                if not self.job.api.kernel.CloseHandle(self.job.handle):
+                    raise self.job.api.error()
+                self.job.handle = None
+            self.cleanup_complete = True
+            return True
+        finally:
+            self.job._cleanup_lock.release()
 
 
 def _execute_owned(owner, source, arguments, keywords):
     if not isinstance(source, FunctionType) or source.__globals__.get('_winapi') is None:
         raise OSError('The native Windows Python process launcher is unavailable.')
+    # Resolve the existing retained-owner protocol before creating any native
+    # owner: a missing sibling must refuse before a process can be resumed.
+    from .cleanup import pending_cleanup, wait_for_cleanup
     native = source.__globals__['_winapi']
     job = _Job()
     proxy = _OwnedWinAPI(native, job)
@@ -266,9 +317,20 @@ def _execute_owned(owner, source, arguments, keywords):
         return launch(owner, *arguments, **keywords)
     except BaseException:
         try:
-            proxy.abort(owner)
+            try:
+                proxy.abort(owner)
+            except BaseException as cleanup_error:
+                # Keep this constructor frame, caller streams and staging
+                # scopes until the same native owner confirms all cleanup.
+                pending = pending_cleanup(lambda: proxy.abort(owner),
+                    message='Windows launch cleanup is pending; its native owners remain held.')
+                wait_for_cleanup(pending)
+                if not isinstance(cleanup_error, Exception):
+                    raise
         finally:
-            owner._carr_job = None
+            if proxy.cleanup_complete:
+                owner._child_created = False
+                owner._carr_job = None
         raise
 
 

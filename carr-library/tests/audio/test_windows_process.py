@@ -23,12 +23,15 @@ def fixture_launcher(native):
                 self.closed = True
                 native.CloseHandle(int(self))
 
-    def launch(owner, command, *, fail_after=False):
+    def launch(owner, command, *, fail_after=False, fail_before_close=False,
+               failure_type=RuntimeError):
         process, thread, pid, _ = _winapi.CreateProcess(
             None, command, None, None, True, 0, None, None, None)
         owner._handle = Handle(process)
         owner.pid = pid
         owner._child_created = True
+        if fail_before_close:
+            raise failure_type('after resume before thread close')
         _winapi.CloseHandle(thread)
         if fail_after:
             raise RuntimeError('after handle adoption')
@@ -46,11 +49,20 @@ def fixture_api(monkeypatch, *, fail=None, assigned=None, release=None):
 
     class Native:
         counter = 10
+        def __init__(self):
+            self.states = {}
+            self.member_handles = {}
+            self.member_closed = set()
+            self.member_counter = 10000
+            self.last_error = 123
+
         def CreateProcess(self, *arguments):
             events.append(('create', arguments[1], arguments[5]))
             if fail == 'create':
                 raise OSError('create failed')
             self.counter += 10
+            self.states[self.counter] = {'pid': self.counter + 2, 'assigned': False,
+                                        'signaled': False}
             return self.counter, self.counter + 1, self.counter + 2, self.counter + 3
 
         def CloseHandle(self, handle):
@@ -59,21 +71,95 @@ def fixture_api(monkeypatch, *, fail=None, assigned=None, release=None):
             events.append(('close', handle))
 
         def TerminateProcess(self, process, status):
+            assert status == 1 and process in self.states
             events.append(('terminate', process))
+            self.states[process]['signaled'] = True
 
         def WaitForSingleObject(self, process, timeout):
+            assert process in self.states and 0 <= timeout <= 5000
             events.append(('wait', process, timeout))
-            return 0
+            return 0 if self.states[process]['signaled'] else 0x102
 
-    class Job:
+    base_job = module._Job
+    class Job(base_job):
         def __init__(self):
-            self.closed = False
+            self.handle, self.closed = 101, False
+            self._members, self._verified_members = {}, set()
+            self._cleanup_lock = threading.Lock()
             events.append(('job',))
+            native.job = self
+
+            def query(handle, kind, pointer, size, returned):
+                assert handle == self.handle == 101 and returned is None
+                identities = tuple(state['pid'] for state in native.states.values()
+                                   if state['assigned'] and not state['signaled'])
+                if kind == 3:
+                    assert size == ctypes.sizeof(pointer)
+                    header = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_uint32))
+                    header[0] = header[1] = len(identities)
+                    values = (ctypes.c_size_t * len(identities)).from_buffer(pointer, 8)
+                    for index, pid in enumerate(identities):
+                        values[index] = pid
+                else:
+                    assert kind == 1 and size == ctypes.sizeof(module._Accounting)
+                    ctypes.cast(pointer, ctypes.POINTER(module._Accounting)).contents.active_processes = len(identities)
+                return 1
+
+            def open_member(access, inherit, pid):
+                assert access == 0x00101001 and inherit is False
+                process = next(hp for hp, state in native.states.items()
+                               if state['pid'] == pid and state['assigned'])
+                native.member_counter += 1
+                handle = native.member_counter
+                native.member_handles[handle] = process
+                return handle
+
+            def membership(handle, job, pointer):
+                assert job == self.handle == 101
+                process = native.member_handles[handle]
+                ctypes.cast(pointer, ctypes.POINTER(ctypes.c_int)).contents.value = int(
+                    native.states[process]['assigned'])
+                return 1
+
+            def member_wait(handle, timeout):
+                assert handle not in native.member_closed
+                return native.WaitForSingleObject(native.member_handles[handle], timeout)
+
+            def member_terminate(handle, status):
+                assert handle not in native.member_closed
+                native.TerminateProcess(native.member_handles[handle], status)
+                return 1
+
+            def terminate_job(handle, status):
+                assert handle == 101 and status == 1
+                for process, state in native.states.items():
+                    if state['assigned'] and not state['signaled']:
+                        native.TerminateProcess(process, status)
+                return 1
+
+            def close_handle(handle):
+                if handle == 101:
+                    assert not self.closed and not self._members
+                    self.closed = True
+                    events.append(('job-close',))
+                else:
+                    assert handle in native.member_handles and handle not in native.member_closed
+                    assert native.states[native.member_handles[handle]]['signaled']
+                    native.member_closed.add(handle)
+                return 1
+
+            self.api = SimpleNamespace(kernel=SimpleNamespace(
+                QueryInformationJobObject=query, OpenProcess=open_member,
+                IsProcessInJob=membership, WaitForSingleObject=member_wait,
+                TerminateProcess=member_terminate, TerminateJobObject=terminate_job,
+                CloseHandle=close_handle), error=lambda: OSError('synthetic native failure'))
+            native.kernel = self.api.kernel
 
         def assign(self, process):
             events.append(('assign', process))
             if fail == 'assign':
                 raise OSError('assign failed')
+            native.states[process]['assigned'] = True
             if assigned is not None:
                 assigned.set()
                 assert release.wait(5)
@@ -82,11 +168,6 @@ def fixture_api(monkeypatch, *, fail=None, assigned=None, release=None):
             events.append(('resume', thread))
             if fail == 'resume':
                 raise OSError('resume failed')
-
-        def close(self):
-            if not self.closed:
-                self.closed = True
-                events.append(('job-close',))
 
     monkeypatch.setattr(module, '_Job', Job)
     native = Native()
@@ -111,9 +192,11 @@ def test_owned_launch_assigns_before_resume_without_changing_native_globals(monk
 def test_launch_failure_closes_only_exact_owned_handles(monkeypatch, failure):
     native, events, closed = fixture_api(monkeypatch, fail=failure)
     owner = SimpleNamespace(_child_created=False)
-    with pytest.raises((OSError, RuntimeError)):
-        module._execute_owned(owner, fixture_launcher(native), ('owned',),
-                              {'fail_after': failure == 'after-adoption'})
+    with monkeypatch.context() as clock:
+        clock.setattr(time, 'monotonic', lambda: 0.0)
+        with pytest.raises((OSError, RuntimeError)):
+            module._execute_owned(owner, fixture_launcher(native), ('owned',),
+                                  {'fail_after': failure == 'after-adoption'})
     assert events.count(('job-close',)) == 1
     assert owner._carr_job is None and owner._child_created is False
     if failure == 'create':
@@ -726,3 +809,454 @@ def test_owned_member_concurrent_cleanup_refuses_without_touching_retained_state
             state.job._cleanup_lock.release()
         assert module.settle_job(state.process)
     assert state.closed == [201, 202, 101]
+
+
+def _exercise_constructor_refusal(tmp_path, monkeypatch, failure, *, launch_error=RuntimeError):
+    """Keep real CleanupOwner retries inside the original constructor scopes."""
+    import tempfile
+    from carr_library.audio import cleanup as cleanup_module
+
+    initial_failure = 'assign' if failure == 'raw-leader-wait' else (
+        'create' if failure == 'precreate-job-close' else None)
+    native, events, closed = fixture_api(monkeypatch, fail=initial_failure)
+    release, entered, done = threading.Event(), threading.Event(), threading.Event()
+    observations, errors, pending_owners = [], [], []
+    owner = SimpleNamespace(_child_created=False, args=['synthetic owned constructor'])
+    stage, streams = [], []
+    selected_job = module._Job
+    original_init = selected_job.__init__
+    original_native_close, original_native_wait = native.CloseHandle, native.WaitForSingleObject
+
+    def init(job):
+        original_init(job)
+        member_wait, close_job = job.api.kernel.WaitForSingleObject, job.api.kernel.CloseHandle
+        def wait(handle, milliseconds):
+            if failure == 'member-wait' and milliseconds and not release.is_set():
+                return 0xffffffff
+            return member_wait(handle, milliseconds)
+        def close(handle):
+            if failure in ('job-close', 'precreate-job-close') and handle == 101 and not release.is_set():
+                return 0
+            return close_job(handle)
+        job.api.kernel.WaitForSingleObject = wait
+        job.api.kernel.CloseHandle = close
+    monkeypatch.setattr(selected_job, '__init__', init)
+
+    def close_native(handle):
+        if not release.is_set() and (
+                (failure == 'thread-close' and handle == 21)
+                or (failure == 'leader-close' and handle == 20)):
+            raise OSError('Synthetic retained native close refusal.')
+        return original_native_close(handle)
+    def wait_native(handle, milliseconds):
+        if failure == 'raw-leader-wait' and milliseconds and not release.is_set():
+            return 0x102
+        return original_native_wait(handle, milliseconds)
+    monkeypatch.setattr(native, 'CloseHandle', close_native)
+    monkeypatch.setattr(native, 'WaitForSingleObject', wait_native)
+
+    original_pending = cleanup_module.pending_cleanup
+    def retain(attempt, *, message, callbacks=()):
+        # Snapshot before the retry thread can touch the marked Handle again.
+        observations.append({
+            'job': owner._carr_job,
+            'job_handle': owner._carr_job.handle,
+            'child_created': owner._child_created,
+            'handle_closed': getattr(getattr(owner, '_handle', None), 'closed', None),
+            'streams_open': all(not stream.closed for stream in streams),
+            'stage_present': stage[0].is_dir(),
+        })
+        entered.set()
+        pending = original_pending(attempt, message=message, callbacks=callbacks)
+        pending_owners.append(pending.cleanup_owner)
+        return pending
+    monkeypatch.setattr(cleanup_module, 'pending_cleanup', retain)
+
+    def operation():
+        try:
+            with tempfile.TemporaryDirectory(prefix='owned-constructor-', dir=tmp_path) as folder:
+                stage.append(Path(folder))
+                with (stage[0] / 'borrowed.bin').open('wb') as output:
+                    streams.append(output)
+                    module._execute_owned(owner, fixture_launcher(native), ('owned',),
+                                          {'fail_before_close': True, 'failure_type': launch_error})
+        except BaseException as error:
+            errors.append(error)
+        finally:
+            done.set()
+
+    worker = threading.Thread(target=operation, name='constructor-retention-fixture')
+    worker.start()
+    try:
+        assert entered.wait(5), 'Constructor did not enter the existing retained cleanup protocol.'
+        assert worker.is_alive() and not done.is_set() and errors == []
+        assert len(observations) == 1 and observations[0]['job'] is native.job
+        assert observations[0]['job_handle'] == 101 and owner._carr_job is native.job
+        assert observations[0]['streams_open'] and observations[0]['stage_present']
+        assert all(not stream.closed for stream in streams) and stage[0].is_dir()
+        if failure == 'leader-close':
+            assert observations[0]['handle_closed'] is False, 'A failed native close was hidden by Handle.closed.'
+        if failure in ('raw-leader-wait', 'precreate-job-close'):
+            assert native.member_handles == {}, 'An unassigned/absent child acquired fabricated Job membership.'
+        else:
+            assert observations[0]['child_created'] is True
+        if failure == 'member-wait':
+            assert native.job._members and not native.member_closed
+        assert ('job-close',) not in events
+        release.set()
+        worker.join(10)
+        assert not worker.is_alive() and done.is_set()
+        expected = OSError if initial_failure is not None else launch_error
+        assert len(errors) == 1 and type(errors[0]) is expected
+        assert str(errors[0]) == (
+            initial_failure + ' failed' if initial_failure is not None
+            else 'after resume before thread close')
+        assert len(pending_owners) == 1 and pending_owners[0].quiescent
+        assert owner._carr_job is None and owner._child_created is False
+        assert all(stream.closed for stream in streams) and not stage[0].exists()
+        assert events.count(('job-close',)) == 1 and native.job.handle is None
+        assert closed == (set() if failure == 'precreate-job-close' else {20, 21})
+        assert all(state['signaled'] for state in native.states.values())
+        assert native.member_closed == set(native.member_handles)
+        return observations[0]
+    finally:
+        release.set()
+        worker.join(10)
+        assert not worker.is_alive(), 'Constructor cleanup must settle before fixture teardown.'
+
+
+@pytest.mark.parametrize('failure', ['member-wait', 'thread-close', 'leader-close', 'job-close'])
+def test_constructor_abort_retains_job_handles_and_scopes_until_same_owner_retry(tmp_path, monkeypatch, failure):
+    _exercise_constructor_refusal(tmp_path, monkeypatch, failure)
+
+
+def test_constructor_abort_retains_creation_owned_suspended_leader_after_assignment_refusal(tmp_path, monkeypatch):
+    snapshot = _exercise_constructor_refusal(tmp_path, monkeypatch, 'raw-leader-wait')
+    assert snapshot['child_created'] is False and snapshot['handle_closed'] is None
+
+
+def test_constructor_abort_before_process_creation_retains_only_the_uncertain_job_close(tmp_path, monkeypatch):
+    snapshot = _exercise_constructor_refusal(tmp_path, monkeypatch, 'precreate-job-close')
+    assert snapshot['child_created'] is False and snapshot['handle_closed'] is None
+
+
+@pytest.mark.parametrize('interruption', [KeyboardInterrupt, SystemExit])
+def test_constructor_abort_defers_original_interrupt_until_same_family_settles(tmp_path, monkeypatch, interruption):
+    _exercise_constructor_refusal(tmp_path, monkeypatch, 'member-wait', launch_error=interruption)
+
+
+def test_constructor_cleanup_import_refuses_before_any_native_owner(monkeypatch):
+    import builtins
+    native, events, closed = fixture_api(monkeypatch)
+    owner = SimpleNamespace(_child_created=False)
+    source = fixture_launcher(native)
+    original_import = builtins.__import__
+
+    def refuse_sibling(name, globals=None, locals=None, fromlist=(), level=0):
+        if name == 'cleanup' and level == 1 and (globals or {}).get('__name__') == module.__name__:
+            raise ImportError('Synthetic selected cleanup sibling refusal.')
+        return original_import(name, globals, locals, fromlist, level)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(builtins, '__import__', refuse_sibling)
+        with pytest.raises(ImportError, match='^Synthetic selected cleanup sibling refusal[.]$'):
+            module._execute_owned(owner, source, ('owned',), {})
+    assert events == [] and closed == set() and native.states == {}
+    assert not hasattr(owner, '_carr_job') and owner._child_created is False
+
+
+def test_constructor_abort_refuses_unwitnessed_preclosed_handle_before_native_use(monkeypatch):
+    native, events, closed = fixture_api(monkeypatch)
+    job = module._Job()
+    proxy = module._OwnedWinAPI(native, job)
+    process, thread, pid, _ = proxy.CreateProcess(
+        None, 'owned', None, None, True, 0, None, None, None)
+
+    class Handle(int):
+        closed = True
+        def Close(self):
+            assert not self.closed
+            self.closed = True
+            native.CloseHandle(int(self))
+
+    owner = SimpleNamespace(_child_created=True, _carr_job=job, _handle=Handle(process),
+                            pid=pid, args=['owned'])
+    before = list(events)
+    try:
+        with pytest.raises(RuntimeError, match='closed without an owned witness'):
+            proxy.abort(owner)
+        assert events == before and closed == set() and native.member_handles == {}
+        assert job.handle == 101 and not proxy.process_closed and not proxy.cleanup_complete
+        assert owner._carr_job is job and owner._child_created is True
+        assert job._cleanup_lock.acquire(blocking=False)
+        job._cleanup_lock.release()
+    finally:
+        # Only this synthetic marker was changed; no native close was issued.
+        owner._handle.closed = False
+        assert proxy.abort(owner)
+    assert closed == {process, thread} and proxy.cleanup_complete and job.handle is None
+
+
+@pytest.mark.skipif(os.name != 'nt', reason='Requires actual Windows post-resume constructor failure.')
+def test_native_constructor_failure_retains_descendant_and_scopes_until_confirmed_abort(tmp_path, monkeypatch):
+    import tempfile
+    from ctypes import wintypes
+
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    signatures = {
+        'OpenProcess': ((wintypes.DWORD, wintypes.BOOL, wintypes.DWORD), wintypes.HANDLE),
+        'GetProcessId': ((wintypes.HANDLE,), wintypes.DWORD),
+        'GetProcessTimes': ((wintypes.HANDLE, ctypes.POINTER(wintypes.FILETIME),
+                            ctypes.POINTER(wintypes.FILETIME), ctypes.POINTER(wintypes.FILETIME),
+                            ctypes.POINTER(wintypes.FILETIME)), wintypes.BOOL),
+        'IsProcessInJob': ((wintypes.HANDLE, wintypes.HANDLE, ctypes.POINTER(wintypes.BOOL)),
+                           wintypes.BOOL),
+        'WaitForSingleObject': ((wintypes.HANDLE, wintypes.DWORD), wintypes.DWORD),
+        'TerminateProcess': ((wintypes.HANDLE, wintypes.UINT), wintypes.BOOL),
+        'CloseHandle': ((wintypes.HANDLE,), wintypes.BOOL),
+    }
+    for name, (arguments, result) in signatures.items():
+        function = getattr(kernel, name)
+        function.argtypes, function.restype = arguments, result
+    release, retained, done = threading.Event(), threading.Event(), threading.Event()
+    owners, proxies, streams, stages, errors, escaped = [], [], [], [], [], []
+    child_handle = None
+    child_identity = None
+    record = tmp_path / 'constructor-descendant.json'
+    code = '''
+import json, subprocess, sys, time
+from pathlib import Path
+child = subprocess.Popen(
+    [sys.executable, '-I', '-c', 'import time;time.sleep(30)'],
+    stdout=sys.stdout, stderr=sys.stderr,
+    creationflags=subprocess.CREATE_NO_WINDOW)
+record = Path(sys.argv[1])
+stage = record.with_suffix('.tmp')
+stage.write_text(json.dumps({'pid': child.pid}), encoding='utf-8')
+stage.replace(record)
+time.sleep(30)
+'''
+
+    def identity(handle):
+        created, exited, system, user = (wintypes.FILETIME() for _ in range(4))
+        if not kernel.GetProcessTimes(handle, ctypes.byref(created), ctypes.byref(exited),
+                                      ctypes.byref(system), ctypes.byref(user)):
+            raise ctypes.WinError(ctypes.get_last_error())
+        value = (created.dwHighDateTime << 32) | created.dwLowDateTime
+        assert value > 0
+        return int(kernel.GetProcessId(handle)), value
+
+    class RefusingLaunch(module.WindowsJobProcess):
+        def _close_pipe_fds(self, *arguments):
+            nonlocal child_handle, child_identity
+            super()._close_pipe_fds(*arguments)
+            owners.append(self)
+            assert self._carr_job.handle is not None and not self._child_created
+            deadline = time.monotonic() + 5
+            while not record.exists() and time.monotonic() < deadline:
+                time.sleep(.01)
+            assert record.exists(), 'The actual resumed leader did not record its descendant.'
+            pid = json.loads(record.read_text(encoding='utf-8'))['pid']
+            assert type(pid) is int and pid > 0
+            child_handle = kernel.OpenProcess(0x00101001, False, pid)
+            if not child_handle:
+                raise ctypes.WinError(ctypes.get_last_error())
+            child_identity = identity(child_handle)
+            assert child_identity[0] == pid
+            belongs = wintypes.BOOL()
+            if not kernel.IsProcessInJob(child_handle, self._carr_job.handle, ctypes.byref(belongs)):
+                raise ctypes.WinError(ctypes.get_last_error())
+            assert belongs.value and kernel.WaitForSingleObject(child_handle, 0) == 0x102
+            raise RuntimeError('Synthetic actual post-resume constructor refusal.')
+
+        def _execute_child(self, *arguments, **keywords):
+            try:
+                return super()._execute_child(*arguments, **keywords)
+            except BaseException:
+                # Observe the same original handle before Popen or caller
+                # stream/temporary-directory exception scopes can unwind.
+                escaped.append((None if child_handle is None else
+                                kernel.WaitForSingleObject(child_handle, 0),
+                                self._carr_job, self._child_created,
+                                all(not stream.closed for stream in streams),
+                                bool(stages) and stages[0].is_dir()))
+                raise
+
+    original_abort = module._OwnedWinAPI.abort
+    def refuse_first(proxy, owner):
+        if not proxies:
+            proxies.append(proxy)
+        assert proxies == [proxy] and owners == [owner]
+        if not release.is_set():
+            retained.set()
+            raise OSError('Synthetic actual native cleanup retry boundary.')
+        return original_abort(proxy, owner)
+    monkeypatch.setattr(module._OwnedWinAPI, 'abort', refuse_first)
+
+    def operation():
+        try:
+            with tempfile.TemporaryDirectory(prefix='native-owned-constructor-', dir=tmp_path) as folder:
+                stages.append(Path(folder))
+                source = stages[0] / 'input.bin'
+                source.write_bytes(b'')
+                with source.open('rb') as stdin, (stages[0] / 'stdout.bin').open('wb') as stdout, \
+                        (stages[0] / 'stderr.bin').open('wb') as stderr:
+                    streams.extend((stdin, stdout, stderr))
+                    RefusingLaunch([str(Path(sys.executable).resolve()), '-I', '-c', code, str(record)],
+                                   stdin=stdin, stdout=stdout, stderr=stderr, shell=False,
+                                   close_fds=True)
+        except BaseException as error:
+            errors.append(error)
+        finally:
+            done.set()
+
+    worker = threading.Thread(target=operation, name='actual-constructor-owner', daemon=True)
+    worker.start()
+    try:
+        assert retained.wait(10), 'The actual constructor did not reach retained cleanup.'
+        assert worker.is_alive() and not done.is_set() and errors == [] and escaped == []
+        assert len(owners) == len(proxies) == 1 and child_handle is not None
+        assert owners[0]._carr_job is proxies[0].job and proxies[0].job.handle is not None
+        assert proxies[0].process is not None and not proxies[0].cleanup_complete
+        assert all(not stream.closed for stream in streams) and stages[0].is_dir()
+        assert kernel.WaitForSingleObject(child_handle, 0) == 0x102
+        release.set()
+        worker.join(10)
+        assert not worker.is_alive() and done.is_set()
+        assert len(errors) == 1 and type(errors[0]) is RuntimeError
+        assert str(errors[0]) == 'Synthetic actual post-resume constructor refusal.'
+        assert escaped == [(0, None, False, True, True)]
+        assert identity(child_handle) == child_identity
+        assert kernel.WaitForSingleObject(child_handle, 0) == 0
+        assert proxies[0].cleanup_complete and proxies[0].process_closed and proxies[0].thread_closed
+        assert proxies[0].job.handle is None and owners[0]._carr_job is None
+        assert all(stream.closed for stream in streams) and not stages[0].exists()
+    finally:
+        release.set()
+        worker.join(10)
+        if child_handle is not None:
+            try:
+                state = kernel.WaitForSingleObject(child_handle, 0)
+                if state == 0x102:
+                    terminated = kernel.TerminateProcess(child_handle, 1)
+                    if not terminated and kernel.WaitForSingleObject(child_handle, 0) != 0:
+                        raise ctypes.WinError(ctypes.get_last_error())
+                    assert kernel.WaitForSingleObject(child_handle, 5000) == 0
+                else:
+                    assert state == 0
+            finally:
+                if not kernel.CloseHandle(child_handle):
+                    raise ctypes.WinError(ctypes.get_last_error())
+        worker.join(5)
+        assert not worker.is_alive(), 'Actual constructor cleanup must settle before fixture teardown.'
+
+
+def test_ci_private_launcher_uses_selected_cleanup_after_constructor_refusal(monkeypatch):
+    import builtins
+    import importlib.util
+
+    selected_owner = Path(module.__file__).resolve(strict=True)
+    script = Path(__file__).resolve().parents[2] / 'scripts' / 'ci_check.py'
+    spec = importlib.util.spec_from_file_location('_carr_ci_loader_origin_test', script)
+    assert spec is not None and spec.loader is not None
+    runner = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(runner)
+    monkeypatch.setattr(runner, 'WINDOWS_OWNER', selected_owner)
+    application_before = {name: value for name, value in tuple(sys.modules.items())
+                          if name == 'carr_library' or name.startswith('carr_library.')}
+    private_before = {name: value for name, value in tuple(sys.modules.items())
+                      if name.startswith('_carr_ci_windows_')}
+    original_import = builtins.__import__
+    private_name = None
+
+    def no_application_import(name, *arguments, **keywords):
+        if name == 'carr_library' or name.startswith('carr_library.'):
+            raise AssertionError('The CI private owner imported the application package.')
+        return original_import(name, *arguments, **keywords)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(builtins, '__import__', no_application_import)
+            launcher = runner._windows_launcher()
+            assert runner._windows_launcher() is launcher
+            private_name = launcher.__module__.rsplit('.', 1)[0]
+            assert private_name.startswith('_carr_ci_windows_')
+            private = sys.modules[launcher.__module__]
+            package = sys.modules[private_name]
+            assert private is not module
+            assert Path(private.__file__).resolve(strict=True) == selected_owner
+            assert package.__path__ == [str(selected_owner.parent)]
+            events = []
+            closed = set()
+            owner = SimpleNamespace(args=('owned',), _child_created=False)
+            attempts = []
+
+            def query(job, kind, pointer, size, returned):
+                assert job == 101 and returned is None
+                assert owner._carr_job.handle == 101
+                if kind == 3:
+                    header = ctypes.cast(pointer, ctypes.POINTER(ctypes.c_uint32))
+                    header[0] = header[1] = 0
+                else:
+                    assert kind == 1 and size == ctypes.sizeof(private._Accounting)
+                    ctypes.cast(pointer, ctypes.POINTER(private._Accounting)).contents.active_processes = 0
+                events.append(('query', kind))
+                return 1
+
+            def close_job(handle):
+                assert handle == 101
+                assert owner._carr_job.handle == 101 and owner._child_created
+                assert closed == {20, 21}
+                attempts.append(handle)
+                events.append(('job-close', len(attempts)))
+                return len(attempts) > 1
+
+            kernel = SimpleNamespace(
+                CreateJobObjectW=lambda security, name: 101,
+                SetInformationJobObject=lambda *arguments: 1,
+                AssignProcessToJobObject=lambda job, process: 1,
+                ResumeThread=lambda thread: 1,
+                QueryInformationJobObject=query,
+                CloseHandle=close_job,
+            )
+            patch.setattr(private, '_kernel', lambda: SimpleNamespace(
+                kernel=kernel, error=lambda: OSError('retry the same private Job close')))
+
+            class Native:
+                def CreateProcess(self, *arguments):
+                    assert arguments[1] == 'owned'
+                    assert arguments[5] == private.CREATE_SUSPENDED | private.CREATE_NO_WINDOW
+                    events.append(('created', 20, 21))
+                    return 20, 21, 22, 23
+
+                def CloseHandle(self, handle):
+                    assert handle in (20, 21) and handle not in closed
+                    closed.add(handle)
+                    events.append(('native-close', handle))
+
+                def WaitForSingleObject(self, process, timeout):
+                    assert process == 20 and 0 <= timeout <= 5000
+                    events.append(('leader-signaled', timeout))
+                    return 0
+
+                def TerminateProcess(self, process, status):
+                    raise AssertionError('The already-signaled retained leader must not be killed.')
+
+            with pytest.raises(RuntimeError, match='^after handle adoption$'):
+                private._execute_owned(owner, fixture_launcher(Native()), ('owned',),
+                                       {'fail_after': True})
+            cleanup = sys.modules[private_name + '.cleanup']
+            assert Path(cleanup.__file__).resolve(strict=True) == selected_owner.with_name('cleanup.py')
+            assert cleanup.__package__ == private_name
+            assert attempts == [101, 101] and closed == {20, 21}
+            assert events.count(('native-close', 20)) == events.count(('native-close', 21)) == 1
+            assert owner._carr_job is None and owner._child_created is False
+            assert {name: value for name, value in tuple(sys.modules.items())
+                    if name == 'carr_library' or name.startswith('carr_library.')} == application_before
+    finally:
+        runner._windows_launcher.cache_clear()
+        if private_name is not None:
+            for name in tuple(sys.modules):
+                if ((name == private_name or name.startswith(private_name + '.'))
+                        and name not in private_before):
+                    sys.modules.pop(name)
