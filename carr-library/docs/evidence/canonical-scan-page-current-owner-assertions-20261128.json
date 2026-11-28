@@ -1,0 +1,106 @@
+{
+  "schema": "carr-canonical-scan-page-assertion-closure/1",
+  "status": "SOURCE_ONLY_NOT_RUN",
+  "date_utc": "2026-11-28",
+  "base_commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
+  "incoming_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "current_owner": {
+    "path": "src/carr_library/ingest/batch_scan.py",
+    "before_blob": "6ba1e219ba7502c7ad6f25bffde34c66264f16ab",
+    "after_sha256": "3ed2bf136ad7a9105a136d9a22c32cdea15515c25bb9d1a163b08c1126d8dc37",
+    "ordinary_scan": "The complete ordinary scan_paths implementation remains byte-identical."
+  },
+  "source_changes": [
+    "Existing bounded scan_paths_page now counts serialized page-row metadata incrementally under16MiB, before retaining another row. An exceeded bound refuses the current page; the prior saved cursor is unchanged and an explicitly smaller next invocation can retry.",
+    "After a successful real source snapshot, the existing absolute deadline is checked before row acceptance. TimeoutError propagates instead of becoming a rejected row. A completed snapshot crossing its deadline cannot silently advance the saved continuation.",
+    "ScanPage adds only three defaulted per-page diagnostic counters (examined_files/scanned_entries/rejected_entries); its existing rows/roots/cursor positional arguments and saved cursor-v1 dictionary schema remain.",
+    "File5000, entry20000, cursor4MiB, recursion/link/native-order-prefix verification, cancellation, replay deadline and maximum600-second request bounds are unchanged."
+  ],
+  "retained": {
+    "cursor": "Current v1 native-enumeration prefix count/hash plus directory identity; no lexicographic marker cursor or alternative scan_pages owner is introduced.",
+    "journals": "Existing v2 batch schema with optional closed published_successor from436f; old absence remains legacy/unacknowledged. No page/timeout/file_budget field is silently persisted.",
+    "ordering": "Each displayed page remains sorted. Complete corpus assertions compare the exact sorted set/uniqueness rather than assuming a cross-page global lexical enumeration that the current owner does not promise.",
+    "metadata": "Published child acknowledgement, missing acknowledged-child refusal and restored saved-child reopening are exercised through current actual storage operations and the current pure pair validator."
+  },
+  "tests": {
+    "required_cases": 29,
+    "function_count": 24,
+    "counters": {
+      "tests/e2e/test_import_scan_pages.py": {
+        "test_actual_5003_files_form_finite_saved_successors_after_reopen": 1,
+        "test_successive_pages_reuse_real_worker_and_preserve_reviewed_exclusions": 1,
+        "test_cancelled_successor_does_not_change_parent_or_publish_child": 1,
+        "test_crash_after_child_publication_recovers_without_rescanning_or_replacing": 1,
+        "test_post_move_sync_failure_is_retried_before_child_acknowledgement": 1,
+        "test_foreign_successor_is_never_overwritten_or_adopted": 1,
+        "test_changed_folder_cannot_advance_or_change_saved_page": 1,
+        "test_ordinary_legacy_plan_remains_version_one": 1,
+        "test_current_real_batch_lock_refuses_a_second_scan_owner": 1,
+        "test_chain_relations_reject_missing_and_foreign_pages": 1,
+        "test_metadata_budget_failure_can_retry_same_cursor_with_smaller_page": 1
+      },
+      "tests/ingest/test_scan_pagination.py": {
+        "test_actual_5003_files_all_reachable_beyond_old_global_limit": 1,
+        "test_actual_directory_larger_than_twenty_thousand_entries_is_not_dropped": 1,
+        "test_nested_and_overlapping_explicit_roots_are_not_repeated": 1,
+        "test_no_recursive_scan_reports_subfolder_without_opening_it": 1,
+        "test_replaced_directory_refuses_old_position_without_opening_new_files": 1,
+        "test_cancelled_page_does_not_consume_saved_continuation": 1,
+        "test_hardlinks_and_reparse_policy_still_fail_closed": 1,
+        "test_duplicate_scope_uses_caller_lookup_and_page_local_bytes": 1,
+        "test_cursor_pure_validation_never_reads_archived_paths": 1,
+        "test_rejected_basename_remains_an_inert_cursor_position": 1,
+        "test_continuation_requires_same_explicit_roots_and_recursion": 1,
+        "test_page_guards_remain_explicit_and_before_file_reads": 6,
+        "test_expired_page_after_real_snapshot_keeps_exact_continuation_retryable": 1
+      }
+    },
+    "incoming_function_names_and_multiplicities": "Exact unchanged Counter for both incoming modules:18 scanner cases and11 saved-page cases.",
+    "new_paths": [
+      "tests/ingest/test_scan_pagination.py",
+      "tests/e2e/test_import_scan_pages.py"
+    ],
+    "existing_unchanged": [
+      "tests/ingest/test_batch_scan.py",
+      "tests/ingest/test_scan_continuation.py",
+      "tests/e2e/test_import_scan_continuation.py",
+      "tests/e2e/test_large_pdf_scan_continuation.py"
+    ]
+  },
+  "dependencies": [
+    {
+      "commit": "436f75ee984dd92ae8e992cb869ccc1e84c5d9c9",
+      "purpose": "Current saved successor acknowledgement and pure relation validator."
+    },
+    {
+      "commit": "55fce075a4c22f3ddc87ef5f26ffc78a52adabf7",
+      "purpose": "Existing current plan_page budget API."
+    },
+    {
+      "purpose": "Root application composition retains plan_import_batch_page and explicit continue_import_scan bounds forwarding."
+    }
+  ],
+  "files": [
+    {
+      "path": "src/carr_library/ingest/batch_scan.py",
+      "sha256": "3ed2bf136ad7a9105a136d9a22c32cdea15515c25bb9d1a163b08c1126d8dc37"
+    },
+    {
+      "path": "tests/ingest/test_scan_pagination.py",
+      "sha256": "a75909a4bf096323e68b561be89e92330c707cd5f833995f2fd564d5857addf6"
+    },
+    {
+      "path": "tests/e2e/test_import_scan_pages.py",
+      "sha256": "8462ce7b54bdcc2d32767fa5470767e469d684bcefb0f850fe242c80f229092e"
+    }
+  ],
+  "execution": {
+    "syntax": "NOT_RUN",
+    "portable": "NOT_RUN",
+    "native": "NOT_RUN"
+  },
+  "limits": [
+    "The5003-file and20001-entry fixtures are actual filesystem populations when executed, not currently observed runtime results.",
+    "Source fixture adaptation is not an inference that old or incoming CI qualifies the composed owner."
+  ]
+}

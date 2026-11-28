@@ -278,6 +278,7 @@ import json
 import time
 
 MAX_CURSOR_BYTES = 4 * 1024 * 1024
+MAX_PAGE_METADATA_BYTES = 16 * 1024 * 1024
 
 
 @dataclass(frozen=True)
@@ -285,6 +286,10 @@ class ScanPage:
     rows: tuple
     roots: tuple
     cursor: dict | None
+    # Per-page diagnostics do not change the saved cursor or batch schema.
+    examined_files: int = 0
+    scanned_entries: int = 0
+    rejected_entries: int = 0
 
 
 def _scan_scope(roots, recursive):
@@ -414,12 +419,23 @@ def scan_paths_page(paths, *, recursive=True, existing_assets=(), cursor=None,
     rows, seen_digests = [], {}
     attempts = entries_seen = rejections = omitted = 0
     omitted_path = None
+    metadata_bytes = 2  # The enclosing list; one bounded row is measured at a time.
+
+    def append_row(row):
+        nonlocal metadata_bytes
+        size = len(json.dumps(row, ensure_ascii=True, sort_keys=True,
+                              separators=(',', ':'), allow_nan=False).encode('ascii'))
+        following = metadata_bytes + size + bool(rows)
+        if following > MAX_PAGE_METADATA_BYTES:
+            raise OverflowError('Import scan page metadata budget exceeded; retry the unchanged continuation with a smaller page.')
+        rows.append(row)
+        metadata_bytes = following
 
     def reject(path, root, message):
         nonlocal rejections, omitted, omitted_path
         rejections += 1
         if rejections <= MAX_REJECTIONS:
-            rows.append(_row(path, root, 'rejected', message))
+            append_row(_row(path, root, 'rejected', message))
         else:
             omitted += 1
             omitted_path = omitted_path or path
@@ -496,6 +512,8 @@ def scan_paths_page(paths, *, recursive=True, existing_assets=(), cursor=None,
             manifest = asset.manifest()
             del asset
             check()
+            if time.monotonic() >= deadline:
+                raise TimeoutError('Import scan snapshot exceeded its time budget; retry the unchanged continuation.')
             after = path.lstat()
             _parents(path)
             if _linked(after) or after.st_nlink != 1 or _stamp(after) != _stamp(info):
@@ -503,12 +521,12 @@ def scan_paths_page(paths, *, recursive=True, existing_assets=(), cursor=None,
             digest = manifest['sha256']
             duplicate = ('existing:' + digest if digest in existing else seen_digests.get(digest))
             if duplicate is not None:
-                rows.append(_row(path, root, 'duplicate', 'Exact source bytes already exist in this library or page.',
+                append_row(_row(path, root, 'duplicate', 'Exact source bytes already exist in this library or page.',
                                  manifest, duplicate))
             else:
                 seen_digests[digest] = str(path)
-                rows.append(_row(path, root, 'queued', 'Ready to import.', manifest))
-        except InterruptedError:
+                append_row(_row(path, root, 'queued', 'Ready to import.', manifest))
+        except (InterruptedError, TimeoutError):
             raise
         except (ValueError, OSError) as exc:
             reject(path, root, str(exc))
@@ -551,14 +569,14 @@ def scan_paths_page(paths, *, recursive=True, existing_assets=(), cursor=None,
                 raise ValueError('A scan directory changed before its continuation was saved.')
         check()
         if omitted:
-            rows.append(_row(omitted_path, omitted_path, 'rejected',
+            append_row(_row(omitted_path, omitted_path, 'rejected',
                              f'{omitted} additional entries were rejected or skipped; '
                              f'{rejections} total rejected or skipped entries in this scan page.'))
         following = state if state['stack'] or state['root_index'] < len(roots) else None
         validate_scan_cursor(roots, recursive, following)
         # Keep each displayed page stable without retaining all directory names.
         rows.sort(key=lambda row: _key(row['source']))
-        return ScanPage(tuple(rows), roots, following)
+        return ScanPage(tuple(rows), roots, following, attempts, entries_seen, rejections)
     finally:
         for iterator, _ in opened:
             iterator.close()
