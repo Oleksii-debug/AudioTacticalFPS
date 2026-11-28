@@ -1,0 +1,2059 @@
+{
+  "schema": "carr-terminal-receiving/1",
+  "status": "ACTUAL_TERMINAL_SUCCESS",
+  "head": "47b76fb303e4c350e74df2eb2bbdea9cb568879e",
+  "run_id": 46145383489,
+  "run_attempt": 1,
+  "job": {
+    "id": 140980182573,
+    "name": "Linux / portable shared state and process boundaries",
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 46145383489,
+    "logs_url": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Check out the exact event commit",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Set up CPython",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install the actual local speech and conversion tools required by portable acceptance",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Install the existing portable dependency profile and record source identity",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Prepare the same optional code-only spelling component",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Require portable publication, recovery and resource contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Require actual local HTTP and separate reviewed CLI execution",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 8
+      },
+      {
+        "name": "Preserve portable source evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 9
+      },
+      {
+        "name": "Post Set up CPython",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 17
+      },
+      {
+        "name": "Post Check out the exact event commit",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 18
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 19
+      }
+    ]
+  },
+  "raw_log": {
+    "git_blob": "c4e9e1cbe9f35c798e8e8954467e9135c4620c73",
+    "sha256": "8d0bfd2a5f289465ff9a2ed8221d27ddf995a34575fc3ad854152ae447e308a5",
+    "bytes": 1197739
+  },
+  "strict_verdicts": [
+    {
+      "at": "2026-11-28T12:38:08.7873640Z",
+      "verdict": "PASS",
+      "selector": "tests/test_transcription_receipt.py",
+      "passed": 112,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.2
+    },
+    {
+      "at": "2026-11-28T12:38:09.1171166Z",
+      "verdict": "PASS",
+      "selector": "tests/test_transcription_cli.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.52
+    },
+    {
+      "at": "2026-11-28T12:38:10.7456339Z",
+      "verdict": "PASS",
+      "selector": "tests/test_transcription_exports.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.95
+    },
+    {
+      "at": "2026-11-28T12:38:11.5580329Z",
+      "verdict": "PASS",
+      "selector": "tests/test_transcription_service.py",
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.97
+    },
+    {
+      "at": "2026-11-28T12:38:11.8559323Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_transcription_backup.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.74
+    },
+    {
+      "at": "2026-11-28T12:38:11.9648158Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_legacy_transcription_recovery.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.4
+    },
+    {
+      "at": "2026-11-28T12:38:12.4497004Z",
+      "verdict": "PASS",
+      "selector": "tests/operations/test_portable_policy_location.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.49
+    },
+    {
+      "at": "2026-11-28T12:38:12.8376872Z",
+      "verdict": "PASS",
+      "selector": "tests/packaging/test_native_launcher_bundle.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.39
+    },
+    {
+      "at": "2026-11-28T12:38:13.9188348Z",
+      "verdict": "PASS",
+      "selector": "tests/operations/test_resources.py",
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.06
+    },
+    {
+      "at": "2026-11-28T12:38:14.7054447Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_capture_ownership.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.78
+    },
+    {
+      "at": "2026-11-28T12:38:14.7683408Z",
+      "verdict": "PASS",
+      "selector": "tests/packaging/test_standard_installer.py",
+      "passed": 98,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.93
+    },
+    {
+      "at": "2026-11-28T12:38:15.2737482Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_legacy_transcription_recovery.py",
+      "passed": 156,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 4.54
+    },
+    {
+      "at": "2026-11-28T12:38:16.7759485Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_owned_audio_processes.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.07
+    },
+    {
+      "at": "2026-11-28T12:38:17.7579864Z",
+      "verdict": "PASS",
+      "selector": "tests/ingest/test_worker_process_ownership.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.99
+    },
+    {
+      "at": "2026-11-28T12:38:17.7617004Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_recording_backup.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.99
+    },
+    {
+      "at": "2026-11-28T12:38:18.2777569Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_recording_dialog.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.52
+    },
+    {
+      "at": "2026-11-28T12:38:18.4821217Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_operation_progress.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.72
+    },
+    {
+      "at": "2026-11-28T12:38:18.7899538Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_audio_publication.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.31
+    },
+    {
+      "at": "2026-11-28T12:38:19.2462460Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_clips.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.46
+    },
+    {
+      "at": "2026-11-28T12:38:19.5078022Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_effect_editing.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.26
+    },
+    {
+      "at": "2026-11-28T12:38:22.5494276Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_master_effects.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.04
+    },
+    {
+      "at": "2026-11-28T12:38:24.6119357Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_media_overlay.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.06
+    },
+    {
+      "at": "2026-11-28T12:38:27.0392761Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_publication.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 8.76
+    },
+    {
+      "at": "2026-11-28T12:38:27.1720150Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_playback_processing.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.56
+    },
+    {
+      "at": "2026-11-28T12:38:27.2918677Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_playback_configuration.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.25
+    },
+    {
+      "at": "2026-11-28T12:38:28.0081148Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_playback_controls.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.84
+    },
+    {
+      "at": "2026-11-28T12:38:28.2161406Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_recording.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 12.94
+    },
+    {
+      "at": "2026-11-28T12:38:28.2608406Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_live_playback_controls.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.96
+    },
+    {
+      "at": "2026-11-28T12:38:28.5565830Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_recording_monitor.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.3
+    },
+    {
+      "at": "2026-11-28T12:38:28.7659352Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_playback_devices.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.21
+    },
+    {
+      "at": "2026-11-28T12:38:29.0288874Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_recorded_playback_controls.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.02
+    },
+    {
+      "at": "2026-11-28T12:38:29.5173427Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_reader_playback_controls.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.75
+    },
+    {
+      "at": "2026-11-28T12:38:34.8910604Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_media_conversion_backup.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 5.37
+    },
+    {
+      "at": "2026-11-28T12:38:35.1767165Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_media_conversion.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.28
+    },
+    {
+      "at": "2026-11-28T12:38:35.8851981Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_clip_input_ownership.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.71
+    },
+    {
+      "at": "2026-11-28T12:38:36.0573565Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_media_conversion.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 7.03
+    },
+    {
+      "at": "2026-11-28T12:38:36.5111775Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_audio_effect_editing.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.45
+    },
+    {
+      "at": "2026-11-28T12:38:38.5670135Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_clip_render.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.06
+    },
+    {
+      "at": "2026-11-28T12:38:38.8535668Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_recording_controls.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 10.64
+    },
+    {
+      "at": "2026-11-28T12:38:39.0704884Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_audio_clips.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.5
+    },
+    {
+      "at": "2026-11-28T12:38:39.5775631Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_live_reading.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.5
+    },
+    {
+      "at": "2026-11-28T12:38:39.9331463Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_media_overlay.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.36
+    },
+    {
+      "at": "2026-11-28T12:38:40.0974004Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_live_speech.py",
+      "passed": 81,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "at": "2026-11-28T12:38:40.5341855Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_publication_state.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.6
+    },
+    {
+      "at": "2026-11-28T12:38:40.6547194Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_appearance.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.59
+    },
+    {
+      "at": "2026-11-28T12:38:40.9200294Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_reader_appearance.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.39
+    },
+    {
+      "at": "2026-11-28T12:38:40.9226599Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_pacing.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.27
+    },
+    {
+      "at": "2026-11-28T12:38:41.1526038Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_clip_consolidation.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 5.27
+    },
+    {
+      "at": "2026-11-28T12:38:41.3326640Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_speech_normalization.py",
+      "passed": 67,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.4
+    },
+    {
+      "at": "2026-11-28T12:38:41.6697435Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_speech_preparation.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.51
+    },
+    {
+      "at": "2026-11-28T12:38:41.8609268Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_speech_preparation_hooks.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.54
+    },
+    {
+      "at": "2026-11-28T12:38:41.9007735Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_paced_reading.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.23
+    },
+    {
+      "at": "2026-11-28T12:38:41.9266221Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_book_source.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.01
+    },
+    {
+      "at": "2026-11-28T12:38:42.2953316Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_paced_reader_hooks.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.44
+    },
+    {
+      "at": "2026-11-28T12:38:43.4556425Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_incremental_backup_dialog.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.16
+    },
+    {
+      "at": "2026-11-28T12:38:44.5209026Z",
+      "verdict": "PASS",
+      "selector": "tests/sync/test_vault.py",
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.07
+    },
+    {
+      "at": "2026-11-28T12:38:46.2314833Z",
+      "verdict": "PASS",
+      "selector": "tests/sync/test_service_commit_boundaries.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.71
+    },
+    {
+      "at": "2026-11-28T12:38:46.5858514Z",
+      "verdict": "PASS",
+      "selector": "tests/spelling/test_component.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.35
+    },
+    {
+      "at": "2026-11-28T12:38:46.7480448Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_incremental_backup_cli.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 4.82
+    },
+    {
+      "at": "2026-11-28T12:38:47.3009638Z",
+      "verdict": "PASS",
+      "selector": "tests/spelling/test_session.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.55
+    },
+    {
+      "at": "2026-11-28T12:38:49.9173748Z",
+      "verdict": "PASS",
+      "selector": "tests/spelling/test_handlers.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.62
+    },
+    {
+      "at": "2026-11-28T12:38:50.9543258Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_incremental_backup.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 9.05
+    },
+    {
+      "at": "2026-11-28T12:38:51.2537121Z",
+      "verdict": "PASS",
+      "selector": "tests/spelling/test_reader_hook.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.34
+    },
+    {
+      "at": "2026-11-28T12:38:52.0826492Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_live_reading_backup.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.12
+    },
+    {
+      "at": "2026-11-28T12:38:52.3144354Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_audio_native_probe_policy.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.23
+    },
+    {
+      "at": "2026-11-28T12:38:52.3664828Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_optional_backup_roots.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.11
+    },
+    {
+      "at": "2026-11-28T12:38:52.4735191Z",
+      "verdict": "PASS",
+      "selector": "tests/spelling/test_spellcheck.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 5.89
+    },
+    {
+      "at": "2026-11-28T12:38:52.5669738Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_publication_fsync.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.25
+    },
+    {
+      "at": "2026-11-28T12:38:52.9780412Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_legacy_studio_import.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.5
+    },
+    {
+      "at": "2026-11-28T12:38:53.3608552Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_canonical_project_import.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.99
+    },
+    {
+      "at": "2026-11-28T12:38:53.3888798Z",
+      "verdict": "PASS",
+      "selector": "tests/conversion/test_office_selection.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.41
+    },
+    {
+      "at": "2026-11-28T12:38:53.5245690Z",
+      "verdict": "PASS",
+      "selector": "tests/conversion/test_selected_adapters.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.96
+    },
+    {
+      "at": "2026-11-28T12:38:53.8269097Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_model_inventory.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.3
+    },
+    {
+      "at": "2026-11-28T12:38:53.9970549Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_legacy_ui_preferences.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.61
+    },
+    {
+      "at": "2026-11-28T12:38:54.0784189Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_model_snapshot.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.25
+    },
+    {
+      "at": "2026-11-28T12:38:54.5626350Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_legacy_state_portability.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.56
+    },
+    {
+      "at": "2026-11-28T12:38:54.8543312Z",
+      "verdict": "PASS",
+      "selector": "tests/operations/test_state.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.3
+    },
+    {
+      "at": "2026-11-28T12:38:55.1577069Z",
+      "verdict": "PASS",
+      "selector": "tests/operations/test_transcription_admission.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.3
+    },
+    {
+      "at": "2026-11-28T12:38:55.9582874Z",
+      "verdict": "PASS",
+      "selector": "tests/operations/test_heavy_admission.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.71
+    },
+    {
+      "at": "2026-11-28T12:38:56.4566288Z",
+      "verdict": "PASS",
+      "selector": "tests/conversion/test_selected_adapters_native.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.1
+    },
+    {
+      "at": "2026-11-28T12:38:56.7098545Z",
+      "verdict": "PASS",
+      "selector": "tests/operations/test_facade.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.84
+    },
+    {
+      "at": "2026-11-28T12:38:57.1137539Z",
+      "verdict": "PASS",
+      "selector": "tests/operations/test_policy.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.65
+    },
+    {
+      "at": "2026-11-28T12:38:57.1401834Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_canonical_common_backup.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.06
+    },
+    {
+      "at": "2026-11-28T12:38:57.2139424Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_operations_dialog.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.5
+    },
+    {
+      "at": "2026-11-28T12:38:57.5320948Z",
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_operations_cli.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.42
+    },
+    {
+      "at": "2026-11-28T12:38:58.1711207Z",
+      "verdict": "PASS",
+      "selector": "tests/search/test_federated_pagination.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.96
+    },
+    {
+      "at": "2026-11-28T12:38:59.9628380Z",
+      "verdict": "PASS",
+      "selector": "tests/search/test_source_pagination.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.82
+    },
+    {
+      "at": "2026-11-28T12:39:00.9124283Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_search_paging.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.74
+    },
+    {
+      "at": "2026-11-28T12:39:01.3629822Z",
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_search_pages_cli.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.83
+    },
+    {
+      "at": "2026-11-28T12:39:03.2389621Z",
+      "verdict": "PASS",
+      "selector": "tests/ingest/test_scan_pagination.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.28
+    },
+    {
+      "at": "2026-11-28T12:39:03.4295461Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_scan_pages_backup.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.07
+    },
+    {
+      "at": "2026-11-28T12:39:03.6956946Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_import_scan_pages.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.46
+    },
+    {
+      "at": "2026-11-28T12:39:04.0650680Z",
+      "verdict": "PASS",
+      "selector": "tests/ingest/test_streamed_ingest.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.37
+    },
+    {
+      "at": "2026-11-28T12:39:04.3205416Z",
+      "verdict": "PASS",
+      "selector": "tests/citations/test_streamed_text_attestation.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.25
+    },
+    {
+      "at": "2026-11-28T12:39:04.3548012Z",
+      "verdict": "PASS",
+      "selector": "tests/ingest/test_streamed_text.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.92
+    },
+    {
+      "at": "2026-11-28T12:39:04.4956973Z",
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_import_scan_pages.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.58
+    },
+    {
+      "at": "2026-11-28T12:39:04.7586619Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_source_launch.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.4
+    },
+    {
+      "at": "2026-11-28T12:39:05.0435322Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_export_reconciliation.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.29
+    },
+    {
+      "at": "2026-11-28T12:39:05.2385061Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_source_open_handler.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.74
+    },
+    {
+      "at": "2026-11-28T12:39:05.4032690Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_export_publication_boundary.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.36
+    },
+    {
+      "at": "2026-11-28T12:39:05.6420707Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_academic_actions.py",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.41
+    },
+    {
+      "at": "2026-11-28T12:39:05.9491692Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_catalog_tools_dialog.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.31
+    },
+    {
+      "at": "2026-11-28T12:39:06.9149665Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_academic_library_dialog.py",
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.51
+    },
+    {
+      "at": "2026-11-28T12:39:07.1577985Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_reading_desk_actions.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.21
+    },
+    {
+      "at": "2026-11-28T12:39:07.2700499Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_import_center.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.35
+    },
+    {
+      "at": "2026-11-28T12:39:09.2211411Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_academic_export_handler.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.06
+    },
+    {
+      "at": "2026-11-28T12:39:09.5383265Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/probe_catalog_insights_actions.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.26
+    },
+    {
+      "at": "2026-11-28T12:39:13.2959818Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_streamed_source_view.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 8.98
+    },
+    {
+      "at": "2026-11-28T12:39:15.0174338Z",
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_streamed_import_cli.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.72
+    },
+    {
+      "at": "2026-11-28T12:39:15.8794582Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_streamed_import.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.86
+    },
+    {
+      "at": "2026-11-28T12:39:17.4449851Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_publication_migration.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.56
+    },
+    {
+      "at": "2026-11-28T12:39:19.0832066Z",
+      "verdict": "PASS",
+      "selector": "tests/ingest/test_canonical_publication_binding.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.64
+    },
+    {
+      "at": "2026-11-28T12:39:20.1418485Z",
+      "verdict": "PASS",
+      "selector": "tests/ingest/test_publication_config_compatibility.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.06
+    },
+    {
+      "at": "2026-11-28T12:39:25.7325086Z",
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_streamed_source_import.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 16.51
+    },
+    {
+      "at": "2026-11-28T12:39:29.6919282Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_streamed_source_backup.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 20.16
+    },
+    {
+      "at": "2026-11-28T12:39:30.3511584Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_engine_profiles.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.66
+    },
+    {
+      "at": "2026-11-28T12:39:30.6862144Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_job_integrity.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.33
+    },
+    {
+      "at": "2026-11-28T12:39:31.0728575Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_state_json_reader.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.38
+    },
+    {
+      "at": "2026-11-28T12:39:31.3238501Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_engine_settings.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.25
+    },
+    {
+      "at": "2026-11-28T12:39:32.4613861Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_scoped_pronunciation.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.13
+    },
+    {
+      "at": "2026-11-28T12:39:32.8627301Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_pronunciation_preview.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.4
+    },
+    {
+      "at": "2026-11-28T12:39:33.2007394Z",
+      "verdict": "PASS",
+      "selector": "tests/reader/test_legacy_reading_import.py",
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.33
+    },
+    {
+      "at": "2026-11-28T12:39:34.7050538Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_legacy_reading_backup.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.51
+    },
+    {
+      "at": "2026-11-28T12:39:35.2911987Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_reading_import.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.59
+    },
+    {
+      "at": "2026-11-28T12:39:35.7143018Z",
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_google_translation_v3.py",
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.42
+    },
+    {
+      "at": "2026-11-28T12:39:36.6178537Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_translation_advanced.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.91
+    },
+    {
+      "at": "2026-11-28T12:39:36.6209142Z",
+      "verdict": "PASS",
+      "selector": "tests/ingest/test_worker_publication_boundary.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 10.89
+    },
+    {
+      "at": "2026-11-28T12:39:37.7578599Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_translation_structure.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.14
+    },
+    {
+      "at": "2026-11-28T12:39:37.9320925Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_translation_structure.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.31
+    },
+    {
+      "at": "2026-11-28T12:39:38.4624504Z",
+      "verdict": "PASS",
+      "selector": "tests/test_translation_cli.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.7
+    },
+    {
+      "at": "2026-11-28T12:39:38.6517851Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_translation_structure_backup.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.72
+    },
+    {
+      "at": "2026-11-28T12:39:38.7296246Z",
+      "verdict": "PASS",
+      "selector": "tests/test_open_existing_library.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.27
+    },
+    {
+      "at": "2026-11-28T12:39:39.3844634Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_workflow_template_handlers.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.66
+    },
+    {
+      "at": "2026-11-28T12:39:40.8699346Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_workflow_templates.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.22
+    },
+    {
+      "at": "2026-11-28T12:39:42.2335630Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_book_cli.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.36
+    },
+    {
+      "at": "2026-11-28T12:39:45.9226755Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_managed_playback_queue.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.69
+    },
+    {
+      "at": "2026-11-28T12:39:46.8181932Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_transcription_tool.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 7.43
+    },
+    {
+      "at": "2026-11-28T12:39:47.9683213Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_managed_playback_queue.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.05
+    },
+    {
+      "at": "2026-11-28T12:39:48.5144730Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_legacy_playlist_backup.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.7
+    },
+    {
+      "at": "2026-11-28T12:39:48.8177985Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_legacy_playlist_controls.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.3
+    },
+    {
+      "at": "2026-11-28T12:39:48.8191270Z",
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_import_worker_publication.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 28.68
+    },
+    {
+      "at": "2026-11-28T12:39:49.1289289Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_legacy_playlist_acceptance.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.31
+    },
+    {
+      "at": "2026-11-28T12:39:49.4383888Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_measured_book_dialog.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.62
+    },
+    {
+      "at": "2026-11-28T12:39:51.0489203Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_legacy_playlist.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.08
+    },
+    {
+      "at": "2026-11-28T12:39:51.8358767Z",
+      "verdict": "PASS",
+      "selector": "tests/ingest/test_large_source_profiles.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.71
+    },
+    {
+      "at": "2026-11-28T12:39:52.0099604Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_large_source_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.57
+    },
+    {
+      "at": "2026-11-28T12:39:52.3696775Z",
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_large_source_fixture.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.53
+    },
+    {
+      "at": "2026-11-28T12:39:52.5756620Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_backup_capacity.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.2
+    },
+    {
+      "at": "2026-11-28T12:39:52.7089741Z",
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_large_import_cli.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.66
+    },
+    {
+      "at": "2026-11-28T12:39:53.0160736Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_large_source_import.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.01
+    },
+    {
+      "at": "2026-11-28T12:39:55.9573357Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_book_duration_cli.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.94
+    },
+    {
+      "at": "2026-11-28T12:39:56.7274858Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_book_plans.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.77
+    },
+    {
+      "at": "2026-11-28T12:39:58.7121137Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_book_audio_backup.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.98
+    },
+    {
+      "at": "2026-11-28T12:39:59.2657736Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_book_batch_dialog.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.55
+    },
+    {
+      "at": "2026-11-28T12:40:00.3785248Z",
+      "verdict": "PASS",
+      "selector": "tests/conversion/test_calibre_selection.py",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.11
+    },
+    {
+      "at": "2026-11-28T12:40:01.0479444Z",
+      "verdict": "PASS",
+      "selector": "tests/conversion/test_calibre_process_ownership.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.66
+    },
+    {
+      "at": "2026-11-28T12:40:02.5815617Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_typed_local_tools.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.54
+    },
+    {
+      "at": "2026-11-28T12:40:03.6249581Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_scheduling.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.04
+    },
+    {
+      "at": "2026-11-28T12:40:03.7871707Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_publication_cleanup.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 11.08
+    },
+    {
+      "at": "2026-11-28T12:40:04.1820818Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_scheduling_cli.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.56
+    },
+    {
+      "at": "2026-11-28T12:40:04.2585794Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_scheduling_handlers.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.47
+    },
+    {
+      "at": "2026-11-28T12:40:04.9356882Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_scoped_locator_capacity.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.75
+    },
+    {
+      "at": "2026-11-28T12:40:05.1612753Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_measured_book_audio.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 12.59
+    },
+    {
+      "at": "2026-11-28T12:40:05.6017234Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_translation_advanced.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.42
+    },
+    {
+      "at": "2026-11-28T12:40:06.0519851Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_local_llm.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.47
+    },
+    {
+      "at": "2026-11-28T12:40:06.7077830Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_planning_handlers.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.66
+    },
+    {
+      "at": "2026-11-28T12:40:07.0616175Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_planning_runtime.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.35
+    },
+    {
+      "at": "2026-11-28T12:40:09.1084475Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_canonical_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.05
+    },
+    {
+      "at": "2026-11-28T12:40:09.3424229Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_dialog_lifecycle.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.23
+    },
+    {
+      "at": "2026-11-28T12:40:10.6162131Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_local_assistant.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.27
+    },
+    {
+      "at": "2026-11-28T12:40:11.0348105Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_execution_deadline.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.42
+    },
+    {
+      "at": "2026-11-28T12:40:12.2803887Z",
+      "verdict": "PASS",
+      "selector": "tests/packaging/test_library_corpus_benchmark.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 8.02
+    },
+    {
+      "at": "2026-11-28T12:40:12.5934081Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_production_bridge.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.56
+    },
+    {
+      "at": "2026-11-28T12:40:12.5993183Z",
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_provider_gateway.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.32
+    },
+    {
+      "at": "2026-11-28T12:40:13.0814831Z",
+      "verdict": "PASS",
+      "selector": "tests/e2e/test_google_translation_gateway.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.48
+    },
+    {
+      "at": "2026-11-28T12:40:13.4397441Z",
+      "verdict": "PASS",
+      "selector": "tests/assistant/test_translation.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.84
+    },
+    {
+      "at": "2026-11-28T12:40:13.4533852Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_translation_dialog.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.37
+    },
+    {
+      "at": "2026-11-28T12:40:13.7743811Z",
+      "verdict": "PASS",
+      "selector": "tests/packaging/test_local_audio_setup.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.32
+    },
+    {
+      "at": "2026-11-28T12:40:16.1712604Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_desktop_handlers.py",
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 2.39
+    },
+    {
+      "at": "2026-11-28T12:40:17.2818408Z",
+      "verdict": "PASS",
+      "selector": "tests/extract/test_ocr_language_detection.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.11
+    },
+    {
+      "at": "2026-11-28T12:40:18.2181309Z",
+      "verdict": "PASS",
+      "selector": "tests/extract/test_ocr_language_regions.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.94
+    },
+    {
+      "at": "2026-11-28T12:40:21.1788352Z",
+      "verdict": "PASS",
+      "selector": "tests/packaging/test_ci_check.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 7.73
+    },
+    {
+      "at": "2026-11-28T12:40:22.1731788Z",
+      "verdict": "PASS",
+      "selector": "tests/ingest/test_automatic_ocr_persistence.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 3.96
+    },
+    {
+      "at": "2026-11-28T12:40:22.4263318Z",
+      "verdict": "PASS",
+      "selector": "tests/packaging/test_ocr_language_detector_inventory.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.25
+    },
+    {
+      "at": "2026-11-28T12:40:26.0287833Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_book_batch.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 21.09
+    },
+    {
+      "at": "2026-11-28T12:40:26.9671642Z",
+      "verdict": "PASS",
+      "selector": "tests/ui/test_silence_review.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 0.94
+    },
+    {
+      "at": "2026-11-28T12:40:27.1194337Z",
+      "verdict": "PASS",
+      "selector": "tests/storage/test_automatic_ocr_backup.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 5.94
+    },
+    {
+      "at": "2026-11-28T12:40:28.7068727Z",
+      "verdict": "PASS",
+      "selector": "tests/audio/test_silence_review.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 6.28
+    },
+    {
+      "at": "2026-11-28T12:40:32.7754250Z",
+      "verdict": "PASS",
+      "selector": "tests/extract/test_automatic_ocr_native.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 4.03
+    },
+    {
+      "at": "2026-11-28T12:40:37.2724496Z",
+      "verdict": "PASS",
+      "selector": "tests/conversion/test_automatic_ocr.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 4.5
+    },
+    {
+      "at": "2026-11-28T12:40:45.0154705Z",
+      "verdict": "PASS",
+      "selector": "tests/loopback/test_local_planning.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 7.7
+    },
+    {
+      "at": "2026-11-28T12:40:46.2545460Z",
+      "verdict": "PASS",
+      "selector": "tests/loopback/test_translation_local_adapter.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.24
+    }
+  ],
+  "observed_strict_totals": {
+    "selectors": 192,
+    "passed": 4290,
+    "failed": 0,
+    "skipped": 0
+  },
+  "phase_scope": {
+    "portable": {
+      "selectors": 190,
+      "passed": 4245
+    },
+    "separate_explicit_loopback": {
+      "selectors": 2,
+      "passed": 45
+    }
+  },
+  "native_stdout_payloads": [],
+  "artifact": {
+    "id": 15263567675,
+    "name": "portable-shared-47b76fb303e4c350e74df2eb2bbdea9cb568879e",
+    "size_in_bytes": 108370,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15263567675",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15263567675/zip",
+    "expired": false,
+    "created_at": "2026-11-28T12:40:47Z",
+    "expires_at": "2026-12-05T12:40:46Z",
+    "updated_at": "2026-11-28T12:40:47Z",
+    "digest": "sha256:b9cf80d2af3c7bd10580d7430774f86de1bfd10e974a50e71ebb09bbdcec0ae3",
+    "workflow_run": {
+      "id": 46145383489,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/v3-acceptance-current-20261128",
+      "head_sha": "47b76fb303e4c350e74df2eb2bbdea9cb568879e"
+    }
+  },
+  "limits": [
+    "Actual results belong only to this terminal job at this exact head.",
+    "The full raw log and complete emitted strict verdict inventory are retained.",
+    "Artifact metadata is received; original archived member bytes are not claimed received.",
+    "Native probes retain their own explicit controlled-fixture, device, credentials and manual NVDA exclusions.",
+    "This does not override the separate integrated Windows step43 preflight failure or qualify its skipped bundle/setup phases."
+  ]
+}

@@ -1,0 +1,57 @@
+2026-11-28T12:26:46.0397434Z ________ test_deadline_remains_active_through_final_source_verification ________
+2026-11-28T12:26:46.0397683Z 
+2026-11-28T12:26:46.0398363Z rendered = (<carr_library.application.LibraryApp object at 0x7fabd8a46e50>, <carr_library.ui.audio_studio.StudioController object...urceBroker object at 0x7fabd9c44c90>, <carr_library.audio.publishing.PublicationService object at 0x7fabd8a9fd10>, ...)
+2026-11-28T12:26:46.0399434Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fabd8a2f810>
+2026-11-28T12:26:46.0399780Z 
+2026-11-28T12:26:46.0400019Z     def test_deadline_remains_active_through_final_source_verification(rendered, monkeypatch):
+2026-11-28T12:26:46.0400443Z         _, _, _, result, broker, service, _ = rendered
+2026-11-28T12:26:46.0400752Z         original, offset = publishing.monotonic, [0]
+2026-11-28T12:26:46.0401129Z         monkeypatch.setattr(publishing, 'monotonic', lambda: original() + offset[0])
+2026-11-28T12:26:46.0401487Z         def progress(message):
+2026-11-28T12:26:46.0401951Z             if message.startswith('Rechecking'):
+2026-11-28T12:26:46.0402218Z                 offset[0] = 20
+2026-11-28T12:26:46.0402486Z         with pytest.raises(TimeoutError, match='time budget'):
+2026-11-28T12:26:46.0402928Z >           service.inspect_silence(result['run_key'], criteria=audio.SilenceCriteria(), progress=progress)
+2026-11-28T12:26:46.0403243Z 
+2026-11-28T12:26:46.0403356Z tests/audio/test_silence_review.py:347: 
+2026-11-28T12:26:46.0403644Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-28T12:26:46.0404060Z src/carr_library/audio/publishing.py:961: in inspect_silence
+2026-11-28T12:26:46.0404347Z     check()
+2026-11-28T12:26:46.0404569Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-28T12:26:46.0404764Z 
+2026-11-28T12:26:46.0404843Z     def check():
+2026-11-28T12:26:46.0405097Z         if cancelled() or (lease is not None and lease.cancelled()):
+2026-11-28T12:26:46.0405531Z >           raise PublicationCancelled('Silence review cancelled; completed audio is unchanged.')
+2026-11-28T12:26:46.0406161Z E           carr_library.audio.publishing.PublicationCancelled: Silence review cancelled; completed audio is unchanged.
+2026-11-28T12:26:46.0406527Z 
+2026-11-28T12:26:46.0406685Z src/carr_library/audio/publishing.py:860: PublicationCancelled
+2026-11-28T12:26:46.0407083Z ------------- generated xml file: /tmp/carr-ci-am9f8kxc/junit.xml --------------
+
+2026-11-28T12:27:39.0050205Z ________ test_deadline_remains_active_through_final_source_verification ________
+2026-11-28T12:27:39.0050434Z 
+2026-11-28T12:27:39.0051058Z rendered = (<carr_library.application.LibraryApp object at 0x7fa2829c85d0>, <carr_library.ui.audio_studio.StudioController object...urceBroker object at 0x7fa282b15f90>, <carr_library.audio.publishing.PublicationService object at 0x7fa282b17bd0>, ...)
+2026-11-28T12:27:39.0051902Z monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa2829cba50>
+2026-11-28T12:27:39.0052141Z 
+2026-11-28T12:27:39.0052348Z     def test_deadline_remains_active_through_final_source_verification(rendered, monkeypatch):
+2026-11-28T12:27:39.0052726Z         _, _, _, result, broker, service, _ = rendered
+2026-11-28T12:27:39.0053014Z         original, offset = publishing.monotonic, [0]
+2026-11-28T12:27:39.0053356Z         monkeypatch.setattr(publishing, 'monotonic', lambda: original() + offset[0])
+2026-11-28T12:27:39.0053676Z         def progress(message):
+2026-11-28T12:27:39.0053904Z             if message.startswith('Rechecking'):
+2026-11-28T12:27:39.0054142Z                 offset[0] = 20
+2026-11-28T12:27:39.0054386Z         with pytest.raises(TimeoutError, match='time budget'):
+2026-11-28T12:27:39.0054789Z >           service.inspect_silence(result['run_key'], criteria=audio.SilenceCriteria(), progress=progress)
+2026-11-28T12:27:39.0055075Z 
+2026-11-28T12:27:39.0055172Z tests/audio/test_silence_review.py:347: 
+2026-11-28T12:27:39.0055438Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-28T12:27:39.0055992Z ../../../_temp/carr-current-portable/lib/python3.11/site-packages/carr_library/audio/publishing.py:961: in inspect_silence
+2026-11-28T12:27:39.0056414Z     check()
+2026-11-28T12:27:39.0056622Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+2026-11-28T12:27:39.0056809Z 
+2026-11-28T12:27:39.0056880Z     def check():
+2026-11-28T12:27:39.0057114Z         if cancelled() or (lease is not None and lease.cancelled()):
+2026-11-28T12:27:39.0057577Z >           raise PublicationCancelled('Silence review cancelled; completed audio is unchanged.')
+2026-11-28T12:27:39.0058119Z E           carr_library.audio.publishing.PublicationCancelled: Silence review cancelled; completed audio is unchanged.
+2026-11-28T12:27:39.0058467Z 
+2026-11-28T12:27:39.0058750Z ../../../_temp/carr-current-portable/lib/python3.11/site-packages/carr_library/audio/publishing.py:860: PublicationCancelled
+2026-11-28T12:27:39.0059283Z ------------- generated xml file: /tmp/carr-ci-kkt5tinu/junit.xml --------------

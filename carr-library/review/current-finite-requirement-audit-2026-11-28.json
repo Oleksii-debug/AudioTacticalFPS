@@ -1,0 +1,403 @@
+{
+  "schema": "carr-finite-current-requirement-audit/1",
+  "status": "READ_ONLY_SOURCE_AUDIT",
+  "date_utc": "2026-11-28",
+  "canonical": {
+    "head": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "agents": "080bb9104d3224749e9317c2273d803c0ac37835",
+    "finalization": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "audio_requirements": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+  },
+  "examined_candidate": {
+    "head": "47b76fb303e4c350e74df2eb2bbdea9cb568879e",
+    "tree": "3a68b27eb4c288251eee39a176c3f90f55dd4a02",
+    "source_reviewed_earlier_head": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+    "all_listed_bindings_reverified_on_candidate": true
+  },
+  "rows": [
+    {
+      "id": "V3-01",
+      "implementation": "Current canonical source and candidate patches implement manual/automatic OCR, installed model selection, bounded detector plus regional recognition, review-preserving evidence and explicit document-format adapters.",
+      "sources": [
+        {
+          "path": "carr-library/src/carr_library/extract/page_ocr.py",
+          "blob": "1e49627cfbe521de1bc57f22986c7efddcb82437"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/language_detection.py",
+          "blob": "3efb1f5d10076c9fbbdc55d91e81c013d44a7a00"
+        },
+        {
+          "path": "carr-library/src/carr_library/extract/ocr_regions.py",
+          "blob": "550a45e8e1ef50a5f2604452b07b03ea01fbe543"
+        },
+        {
+          "path": "carr-library/src/carr_library/conversion/adapters.py",
+          "blob": "24d33372871b90bf48e2ddf569f3daf9a370bfad"
+        },
+        {
+          "path": "carr-library/docs/DOCUMENT_FORMATS_V3.md",
+          "blob": "0373f66fa6c61b8544c783e3d6ce037f2f03bc27"
+        }
+      ],
+      "code_gap": null,
+      "qualification": "Exact 47 focused Linux and Windows-semantic each completed all 35 selected suites with 891 PASS / 0 FAIL / 0 SKIP per source and isolated-installed origin, including eight serial OCR suites (87 cases per origin). Semantic native OCR passed 28 source / 26 installed checks with six matching module hashes. This does not qualify every language, mixed RTL/vertical fidelity, human NVDA or optional external converters.",
+      "dependency": "Actual language/script corpora and independent language reviewers; the selected optional converter/model runtime must be separately present and verified."
+    },
+    {
+      "id": "V3-07",
+      "implementation": "Current LargeTextProfile/PdfProfile, request v3, durable paged scans, passive restored cursors, source-bound search pagination and capacity-profile full/pending backups implement the reviewed resource expansion without deleting ordinary security caps.",
+      "sources": [
+        {
+          "path": "carr-library/src/carr_library/ingest/source_profiles.py",
+          "blob": "cb6d58de5b60d6aff80724c84b3290c81b4fd3f7"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/batches.py",
+          "blob": "592142baf447779efece27016f2e34f42823413d"
+        },
+        {
+          "path": "carr-library/src/carr_library/ingest/scan_pages.py",
+          "blob": "de16dde2fdeb4805c0a91b6ca9718ff3e9d81c05"
+        },
+        {
+          "path": "carr-library/src/carr_library/search/pagination.py",
+          "blob": "f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1"
+        },
+        {
+          "path": "carr-library/src/carr_library/backup_capacity.py",
+          "blob": "e281ab50c9c34d104367c9765d0585f5b004e68f"
+        },
+        {
+          "path": "carr-library/src/carr_library/library_backup.py",
+          "blob": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a"
+        },
+        {
+          "path": "carr-library/src/carr_library/pending_backup.py",
+          "blob": "b17e40e8f94ed9c3b0d6e46ecf147570945b49ca"
+        }
+      ],
+      "code_gap": null,
+      "qualification": "Canonical capacity audit 16d0faff separates current contracts from historical 203bee measurements. New d9ad 1k/10k and large-source receiving belong to their exact heads; 50k receiving is independently owned. Corpus workers, peak memory and scanned multi-page fidelity limits remain explicitly stated.",
+      "dependency": "Complete exact-head measurements and platform/corpus-specific acceptance, not another import/backup framework."
+    },
+    {
+      "id": "V3-08",
+      "implementation": "Existing fixed-provider acquisition, pinned CSL, source-grounded research, saved DOCX citations/regeneration, and optional verified snapshot sync are implemented.",
+      "sources": [
+        {
+          "path": "carr-library/src/carr_library/acquisition/models.py",
+          "blob": "31fdf106e9de3af17d1149a04da165d7864457e0"
+        },
+        {
+          "path": "carr-library/src/carr_library/acquisition/providers.py",
+          "blob": "18c38efeb7f2757f6733c752a330baece3fa5101"
+        },
+        {
+          "path": "carr-library/src/carr_library/acquisition/transport.py",
+          "blob": "6488f4f54d7408fbac8a875ccb1e29160d61d156"
+        },
+        {
+          "path": "carr-library/src/carr_library/acquisition/service.py",
+          "blob": "1dd2a1e885f8e900cf52e6052fd6448e86df3335"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/acquisition_dialog.py",
+          "blob": "9eadc8e613e60371fb36208135af04e80e0ac561"
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/documents.py",
+          "blob": "2b0615c354552cac13562652450f97612e86a2b2"
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/regeneration.py",
+          "blob": "cd9239f80ee3fc95326a23d3447f07f4a344c445"
+        },
+        {
+          "path": "carr-library/src/carr_library/citations/bibliography_workbench.py",
+          "blob": "912ae43318a5268cf9eb922ac511e235b5302ef3"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+          "blob": "95c283bc1b63ec6e052cc4eb895e22fbfa6787b7"
+        },
+        {
+          "path": "carr-library/src/carr_library/sync/service.py",
+          "blob": "51ac8c550594591879dc682ebcf3d6345d15ee79"
+        },
+        {
+          "path": "carr-library/docs/WORD_CITATION_REGENERATION.md",
+          "blob": "01e6d827c2db4adbfff41cb7976915101f1a8346"
+        },
+        {
+          "path": "carr-library/docs/ACADEMIC_ACQUISITION.md",
+          "blob": "063dbb142c6f5cd5e602cbc79ebf5982fe9fa4da"
+        }
+      ],
+      "code_gap": [
+        "Explicitly required OpenAlex is absent from the provider enum, request/parser map, fixed transport host set and UI choices. Parent authorized extension of those existing boundaries; no replacement gateway/cache/store is needed.",
+        "Explicit ISBN lookup is absent: the current acquisition guide excludes ISBN lookup, the request/preview path requires a DOI, and only the fixed DOI-provider map is exposed. Parent authorized a bounded exact-ISBN route with explicit provider coverage; a Crossref matching-ISBN record may be adopted only if it also has a valid DOI, with no invented identifier or universal-book-database claim.",
+        "The specified optional native Word host insertion/editing route is not provided by the current export/regeneration UI. Current documentation explicitly excludes importing visible Word edits and automatic field updates. This is distinct from the existing useful editable DOCX/snapshot workflow."
+      ],
+      "qualification": "OpenAlex controlled response/HTTP tests and Word native acceptance cannot be inferred from previous Crossref or DOCX tests.",
+      "dependency": "OpenAlex must follow current official public API/auth rules and explicit consent; no paid request or actual credential use is authorized. A Word host bridge can reuse existing CSL/source authority, but actual Office-host acceptance needs a supported installed Word environment.",
+      "implementation_progress": {
+        "openalex": {
+          "source_test_hold": "31dd02655f82be8ae90176471162f03a8716f477",
+          "status": "SOURCE_REVIEWED_NOT_RUN_NOT_YET_COMPOSED",
+          "planned_added_cases": 38
+        },
+        "isbn": "AUTHORIZED_RESEARCH_AND_IMPLEMENTATION",
+        "active_word": "AUTHORIZED_DESIGN_AND_IMPLEMENTATION"
+      }
+    },
+    {
+      "id": "V3-15",
+      "implementation": "Pinned canonical 135-entry source, ambiguity-preserving catalog, BCP47 checks, 22-capability searchable matrix and runtime voice inventory exist; registry declarations are kept separate from verification.",
+      "sources": [
+        {
+          "path": "carr-library/src/carr_library/language_qualification/catalog.py",
+          "blob": "f6c94e01d61b82959209e64b9e78bd59692c74cd"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/language_matrix.py",
+          "blob": "69429f88081aa5195db6d517727ef188e6431d15"
+        },
+        {
+          "path": "carr-library/docs/language_qualification.md",
+          "blob": "0762689c5b844dd7498da2ee70b46f72d29e7e51"
+        }
+      ],
+      "code_gap": null,
+      "qualification": "The current matrix deliberately does not manufacture qualified capabilities. Exact engine/pack/text/result records, language reviewers and real accessible playback remain missing evidence; no 135-language quality claim is supported.",
+      "dependency": "Authorized per-language packs/voice rights, unambiguous group mappings, representative texts and independent linguistic/acoustic reviewers. Current English UI and Ukrainian/Slovak boundaries must remain."
+    },
+    {
+      "id": "V3-16",
+      "implementation": "Current supported installer/launcher inventory, signed-neutral trust contracts, OS vault, strict resource/owned-process boundaries, protected data operations and pinned third-party manifests implement the public security layer.",
+      "sources": [
+        {
+          "path": "carr-library/src/carr_library/security/credentials.py",
+          "blob": "6c712c24c78b70e072fe4424c477677153338598"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/anchors.py",
+          "blob": "6986aaa5ef06c5293d9481b2a9a46b6f5fe4d0f5"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/entitlements.py",
+          "blob": "9cd523f81580c04cff85024354a68c4d9967c32a"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/updates.py",
+          "blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/managed_installation.py",
+          "blob": "65131da37888860f9027c48dac752da32c8c21e4"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/installation.py",
+          "blob": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/boundary.py",
+          "blob": "fcc03e8fd9eb754a1991925ce9711016ec14ea39"
+        }
+      ],
+      "code_gap": null,
+      "qualification": "Source guards and synthetic/native receipts are separate from release signing, private code custody, end-user least-privilege/NVDA and security review.",
+      "dependency": "Owner-authorized private release boundary, signing material and legal/license review. This audit does not authorize distribution or copy private implementation."
+    },
+    {
+      "id": "V3-17",
+      "implementation": "Perpetual/renewable/evaluation signed entitlements, protected last-valid state, explicit terms review, device/product/nonce binding, anti-replay/clock/rotation checks, operation leases and preserved read/export/backup/recovery exist.",
+      "sources": [
+        {
+          "path": "carr-library/src/carr_library/security/entitlements.py",
+          "blob": "9cd523f81580c04cff85024354a68c4d9967c32a"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/controller.py",
+          "blob": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/refresh.py",
+          "blob": "2d9343fd065b7895c269eb39ee6a05acfc790c9e"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/boundary.py",
+          "blob": "fcc03e8fd9eb754a1991925ce9711016ec14ea39"
+        },
+        {
+          "path": "carr-library/docs/TRUSTED_CLIENT.md",
+          "blob": "3a1c1e7bda94ffd1b370fe2128e547bcc36780c8"
+        }
+      ],
+      "code_gap": null,
+      "qualification": "Source tests cover tampering, outage, rotation, replay and current-operation/data preservation. They do not choose or establish a real issuer, actual private license policy, transfer terms or distribution rights.",
+      "dependency": "Actual owner-issued keyring/terms/profile/transfer-recovery policy and rights approval; no production billing/account service is selected here."
+    },
+    {
+      "id": "V3-18",
+      "implementation": "Current local signed TUF repository, bounded verified package snapshots, full-library backup, portable/standard transaction, rollback/health and explicit accessible review implement the required local-first update stage.",
+      "sources": [
+        {
+          "path": "carr-library/src/carr_library/security/updates.py",
+          "blob": "d39fc6c7979ee198c8e84041aa4d3594b00c577c"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/installation.py",
+          "blob": "68e0c5d6a7116114597d7cbf55652706d1ffa3f1"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/managed_installation.py",
+          "blob": "65131da37888860f9027c48dac752da32c8c21e4"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/controller.py",
+          "blob": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d"
+        },
+        {
+          "path": "carr-library/docs/MANAGED_UPDATES.md",
+          "blob": "a16cf118e9054244e9e76b9e0c79352372a2dc5b"
+        },
+        {
+          "path": "carr-library/docs/TRUSTED_CLIENT.md",
+          "blob": "3a1c1e7bda94ffd1b370fe2128e547bcc36780c8"
+        }
+      ],
+      "code_gap": null,
+      "qualification": "Production website transport and partial HTTP byte-range resume are not claimed by current source; verified complete downloads are reusable. Existing native A-to-B/rollback receipts do not qualify an unconfigured website, private signing authority or NVDA.",
+      "dependency": "The spec explicitly requires an exact owner endpoint/access before site setup. Compatible HTTPS/redirect/resume transport and real publisher qualification remain an owner-contract-dependent integration, not permission to invent a domain or a second updater."
+    },
+    {
+      "id": "V3-22",
+      "implementation": "Neutral issuer/delivery interfaces, one idle opt-in refresh worker, protected credential references, nonce/freshness/signature checks, atomic last-valid state, bounded backoff/jitter and changed-terms review exist.",
+      "sources": [
+        {
+          "path": "carr-library/src/carr_library/security/refresh.py",
+          "blob": "2d9343fd065b7895c269eb39ee6a05acfc790c9e"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/controller.py",
+          "blob": "baf8e492f09bb8f9ca9d37e624ac60002f3bed1d"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/boundary.py",
+          "blob": "fcc03e8fd9eb754a1991925ce9711016ec14ea39"
+        },
+        {
+          "path": "carr-library/src/carr_library/security/entitlements.py",
+          "blob": "9cd523f81580c04cff85024354a68c4d9967c32a"
+        },
+        {
+          "path": "carr-library/tests/security/test_refresh.py",
+          "blob": "46b21fa8e6955c08fe7646ae1f4f0bc9cdf4771b"
+        },
+        {
+          "path": "carr-library/tests/security/test_idle_renewal.py",
+          "blob": "848beca6763df86358e88c844bc1b66a4dca92ca"
+        },
+        {
+          "path": "carr-library/tests/security/test_entitlements.py",
+          "blob": "0868f809da41ebad0f0cbe5f5a853271e1941568"
+        }
+      ],
+      "code_gap": null,
+      "qualification": "Existing tests include configurable 7/14-day cadence and expiry separation, blocked adapters, no retry storms, stale replies, outage/clock/rotation and data preservation. No production account/authority/payment integration is established by the neutral client.",
+      "dependency": "Private authority transport, authenticated OS-vault profile, owner-approved account/activation/recovery contracts and selected hosting stack; sandbox-only payment adapter remains conditional on an explicitly selected provider."
+    }
+  ],
+  "conclusion": {
+    "confirmed_independent_source_gaps": [
+      "OpenAlex provider extension",
+      "Explicit bounded ISBN lookup through a compatible existing metadata provider",
+      "Optional active-document Word host integration beyond current snapshot export/regeneration"
+    ],
+    "parent_authorized_after_report": [
+      "Implement OpenAlex using the current acquisition gateway.",
+      "Then add exact ISBN lookup with explicit provider coverage and identifier verification.",
+      "Then design/implement a bounded optional Word bridge reusing the current citation owners."
+    ],
+    "other_rows": "No additional independent production omission was established in this finite audit. Owner-dependent network trust/entitlement integration, language qualification, Office/NVDA/hardware and rights acceptance remain explicit unfinished scope.",
+    "historical_pass_transfer": false,
+    "edits": "This audit creates only one review JSON; no product, policy or ref edits."
+  },
+  "received_evidence": [
+    {
+      "scope": "0a01 focused Linux",
+      "tree": "f0bab37cddb02ffd0d97ec24cc9cdf9b37f98376",
+      "run": 46144576490,
+      "job": 140977678176,
+      "per_origin": {
+        "passed": 890,
+        "failed": 1,
+        "skipped": 0
+      },
+      "failure": "QC final-deadline exception classification; repaired in later47, not retroactively passed."
+    },
+    {
+      "scope": "0a01 focused Windows-semantic",
+      "tree": "182d0a38699ecee7542ca94e5c0b04ef226885ac",
+      "run": 46144576490,
+      "job": 140977678270,
+      "per_origin": {
+        "passed": 890,
+        "failed": 1,
+        "skipped": 0
+      },
+      "native_ocr": {
+        "source_checks": 28,
+        "installed_checks": 26
+      },
+      "failure": "QC unit deadline and source native owned-button lookup; installed native QC NOT_RUN. Later47 receiving still separate."
+    },
+    {
+      "scope": "Canonical capacity source and historical receiving",
+      "audit_blob": "16d0faff4e5ec650c5e5134ec88ae3fb40062895",
+      "subtree": "ce685482e8cb4842767e1a86d1c98a12c0d0a127",
+      "whole_head_qualification_transfer": false
+    },
+    {
+      "scope": "47 focused Linux",
+      "tree": "b3f78cec01deca31a0be9046e6e066022840cc11",
+      "run": 46145383524,
+      "job": 140980182600,
+      "per_origin": {
+        "modules": 35,
+        "passed": 891,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "scope": "47 focused Windows-semantic",
+      "tree": "34c2560236f4cda173c063cefa58759535746110",
+      "run": 46145383524,
+      "job": 140980182277,
+      "per_origin": {
+        "modules": 35,
+        "passed": 891,
+        "failed": 0,
+        "skipped": 0
+      },
+      "native_ocr": {
+        "source_checks": 28,
+        "installed_checks": 26
+      },
+      "native_silence": {
+        "source_unique_checks": 26,
+        "installed_unique_checks": 26
+      },
+      "human_nvda": "NOT_RUN",
+      "language_quality": "NOT_CLAIMED"
+    }
+  ],
+  "external_api_note": {
+    "url": "https://help.openalex.org/api/authentication/",
+    "retrieved": "2026-11-28",
+    "fact": "Current official documentation permits basic requests without a key. The authorized first adapter can stay keyless and bounded; this session made no API query, paid call, signup or credential request."
+  },
+  "supersedes_audit_blob": "2c7320ed84779a68a723b2255a8f1cbdef8c1121"
+}

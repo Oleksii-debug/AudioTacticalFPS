@@ -1,0 +1,493 @@
+{
+  "schema": "carr-exact-focused-terminal-receipt/1",
+  "head": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+  "tree": "8afa031187bebbdd4cec923dca206a1d60c2c1c0",
+  "run_id": 46144576490,
+  "job_id": 140977678270,
+  "job_name": "windows-2022 / windows-semantic / current source and isolated installed",
+  "status": "completed",
+  "conclusion": "failure",
+  "started_at": "2026-11-28T12:25:26Z",
+  "completed_at": "2026-11-28T12:34:34Z",
+  "source": {
+    "modules": 35,
+    "module_pass": 34,
+    "passed": 890,
+    "failed": 1,
+    "skipped": 0,
+    "failures": [
+      {
+        "status": "FAIL",
+        "path": "tests/audio/test_silence_review.py",
+        "passed": 49,
+        "failed": 1,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 29.33
+      }
+    ]
+  },
+  "installed": {
+    "modules": 35,
+    "module_pass": 34,
+    "passed": 890,
+    "failed": 1,
+    "skipped": 0,
+    "failures": [
+      {
+        "status": "FAIL",
+        "path": "tests/audio/test_silence_review.py",
+        "passed": 49,
+        "failed": 1,
+        "skipped": 0,
+        "exit": 1,
+        "seconds": 29.28
+      }
+    ]
+  },
+  "suite_union": [
+    "tests/extract/test_ocr_language_detection.py",
+    "tests/extract/test_ocr_language_regions.py",
+    "tests/extract/test_automatic_ocr_native.py",
+    "tests/conversion/test_automatic_ocr.py",
+    "tests/ingest/test_automatic_ocr_persistence.py",
+    "tests/storage/test_automatic_ocr_backup.py",
+    "tests/packaging/test_ocr_language_detector_inventory.py",
+    "tests/extract/test_ocr_evidence_fidelity.py",
+    "tests/extract/test_ocr_languages.py",
+    "tests/extract/test_ocr_runtime.py",
+    "tests/ui/test_ocr_language_dialog.py",
+    "tests/ui/test_ocr_options.py",
+    "tests/ingest/test_publication_config_compatibility.py",
+    "tests/ingest/test_large_source_profiles.py",
+    "tests/conversion/test_conversion.py",
+    "tests/conversion/test_selected_adapters.py",
+    "tests/e2e/test_managed_ocr_import.py",
+    "tests/reader/test_live_speech.py",
+    "tests/ui/test_live_reading.py",
+    "tests/storage/test_live_reading_backup.py",
+    "tests/audio/test_extended_effects.py",
+    "tests/audio/test_effect_editing.py",
+    "tests/ui/test_audio_effect_editing.py",
+    "tests/reader/test_live_playback_controls.py",
+    "tests/ui/test_reader_playback_controls.py",
+    "tests/audio/test_playback_processing.py",
+    "tests/audio/test_playback_configuration.py",
+    "tests/packaging/test_windows_bundle.py",
+    "tests/packaging/test_ci_check.py",
+    "tests/extract/test_page_ocr.py",
+    "tests/extract/test_ocr_profile_union.py",
+    "tests/ui/test_ocr_selection.py",
+    "tests/storage/test_pending_backup_ocr.py",
+    "tests/audio/test_silence_review.py",
+    "tests/ui/test_silence_review.py"
+  ],
+  "scheduling": [
+    {
+      "parallel": 27,
+      "serial": 8,
+      "serial_passed": 87,
+      "serial_failed": 0,
+      "serial_seconds": 92.36999999999999
+    },
+    {
+      "parallel": 27,
+      "serial": 8,
+      "serial_passed": 87,
+      "serial_failed": 0,
+      "serial_seconds": 92.60000000000001
+    }
+  ],
+  "source_installed_identity": {
+    "human_nvda": "NOT_RUN",
+    "installed_payload_sha256": "09dc5319fd0476938d5b24e109d8eeafbff0da18257105574b9fa693b48174de",
+    "installed_python_files": 381,
+    "installed_record_verified": true,
+    "installed_wheel_files": 468,
+    "isolation": true,
+    "language_quality": "NOT_CLAIMED",
+    "package_origins": {
+      "bootstrap": "D:\\a\\_temp\\carr-current-windows-semantic\\Lib\\site-packages\\bootstrap",
+      "carr_library": "D:\\a\\_temp\\carr-current-windows-semantic\\Lib\\site-packages\\carr_library"
+    },
+    "payload_files": 452,
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "required_runtime_files": 381,
+    "source_checkout_unchanged": true,
+    "source_commit": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+    "source_tree": "8afa031187bebbdd4cec923dca206a1d60c2c1c0",
+    "status": "PASS",
+    "wheel_sha256": "ec15af6030c3ef659445a6e673e384020ecb5663a5754de6b36afc08881f44c1"
+  },
+  "runtime_profile": {
+    "inventory": {
+      "annotated-doc": "0.0.7",
+      "annotated-types": "0.8.0",
+      "anyio": "4.16.0",
+      "bibtexparser": "2.1.0",
+      "certifi": "2026.11.20",
+      "cffi": "2.1.1",
+      "charset-normalizer": "3.5.3",
+      "colorama": "0.4.6",
+      "cryptography": "50.0.2",
+      "defusedxml": "0.7.1",
+      "fastembed": "0.9.1",
+      "filelock": "3.29.0",
+      "flatbuffers": "25.12.19",
+      "fsspec": "2026.9.0",
+      "h11": "0.16.0",
+      "hf-xet": "1.8.0",
+      "httpcore": "1.0.9",
+      "httpx": "0.28.1",
+      "huggingface-hub": "1.16.1",
+      "idna": "3.20",
+      "loguru": "0.7.3",
+      "lxml": "6.1.3",
+      "markdown-it-py": "4.3.0",
+      "mdurl": "0.1.2",
+      "mmh3": "5.3.1",
+      "numpy": "2.3.5",
+      "onnxruntime": "1.32.0",
+      "packaging": "26.4",
+      "pillow": "13.0.0",
+      "platformdirs": "4.10.0",
+      "protobuf": "7.36.2",
+      "py-rust-stemmers": "0.1.8",
+      "py3langid": "0.4.0",
+      "pycparser": "3.12",
+      "pydantic": "2.14.4",
+      "pydantic-core": "2.50.5",
+      "pygments": "2.21.0",
+      "pylatexenc": "2.11",
+      "pypdf": "7.1.1",
+      "pypdfium2": "5.13.0",
+      "python-docx": "1.2.0",
+      "pyyaml": "6.0.4",
+      "quickjs-ng": "0.18.0.2",
+      "requests": "2.34.2",
+      "rich": "15.0.0",
+      "shellingham": "1.5.4",
+      "tokenizers": "0.23.3",
+      "tqdm": "4.70.1",
+      "typer": "0.29.3",
+      "typing-extensions": "4.16.0",
+      "typing-inspection": "0.4.5",
+      "urllib3": "2.8.0",
+      "win32-setctime": "1.2.1",
+      "wxpython": "4.2.4"
+    },
+    "profile": "windows-semantic",
+    "status": "PASS"
+  },
+  "font_receipt": {
+    "archive_sha256": "5c6e497a2f36552cb5ffb112c413a6af39c0f3c47653662b90b4fa6499822fd7",
+    "font_sha256": "7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954",
+    "scope": "public synthetic OCR test prerequisite only",
+    "selected_member": "dejavu-sans-ttf-2.37/ttf/DejaVuSans.ttf",
+    "size_bytes": 757076,
+    "source": "https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-sans-ttf-2.37.zip",
+    "status": "PASS"
+  },
+  "native": {
+    "live_reading": {
+      "status": "PASS",
+      "checks": [
+        "pause and live-reader modules are actually installed",
+        "named read-only native source control",
+        "all ten live reading actions are native and named",
+        "native emoji and newline selection identifies exact source",
+        "native Unicode cursor roundtrip 0",
+        "native Unicode cursor roundtrip 7",
+        "native Unicode cursor roundtrip 8",
+        "native Unicode cursor roundtrip 11",
+        "native Unicode cursor roundtrip 38",
+        "native Unicode cursor roundtrip 78",
+        "native reading range includes whole book",
+        "three native local pause controls start at the legacy zero defaults",
+        "actual installed English SAPI voice enumerated",
+        "voice enumeration requires explicit selection",
+        "unsupported SAPI pitch control stays disabled",
+        "independent playback pitch remains available for SAPI",
+        "actual native keyboard focus reaches selected voice",
+        "actual SAPI utterance became prepared PCM",
+        "measured PCM and exact spoken source digest",
+        "prepared excerpt highlights exact native source range",
+        "preparing does not start a device or advance cursor",
+        "actual SAPI PCM receives independent FFmpeg playback controls",
+        "stretched reader labels original-time mapping as estimated",
+        "preparation retains controlled PCM and keeps exact original source",
+        "stop retains only the last completed text cursor",
+        "stop releases private utterance PCM",
+        "stop releases independent playback PCM",
+        "book resume is exact source-bound",
+        "speech resource reservation is released",
+        "restored cursor uses exact native character position",
+        "where-am-I is exposed through named native status",
+        "invalid local pause is refused before a new native worker starts",
+        "actual selected SAPI completes paced preparation",
+        "actual sentence pause has exact rounded PCM frames",
+        "actual selected speech stays nonempty before exact zero PCM",
+        "pause assembly retains exact source range without playback or cursor advance",
+        "paced stop preserves typed settings and only the completed source cursor",
+        "paced stop releases actual native preparation and all shared leases",
+        "native checkpoint restore recovers pauses without activation",
+        "native modal exits only after reader owners settle",
+        "immutable source remains byte-identical after the native workflow"
+      ],
+      "actual_sapi_pcm": {
+        "frames": 59988,
+        "sample_rate": 24000,
+        "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+        "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+        "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+        "controlled_frames": 39992,
+        "pause_frames": 6000,
+        "paused_speech_frames": 59988,
+        "paused_pcm_sha256": "f05a3c8befb41ffc0925680fd24c03b28a4e11b740924b0b59558aa1aa1e9c72"
+      },
+      "native_controls": "EXECUTED",
+      "physical_playback": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "word_alignment": "NOT_CLAIMED",
+      "language_quality": "NOT_CLAIMED"
+    },
+    "effects": {
+      "cancellation": "PASS",
+      "checks": 182,
+      "master_chain": "PASS",
+      "master_mix": "PASS",
+      "native_controls": "PASS",
+      "nvda": "NOT_RUN",
+      "preset_file_roundtrip": "PASS",
+      "preset_native_picker": "NOT_RUN",
+      "role_chain": "PASS",
+      "signal_rendering": "NOT_RUN",
+      "status": "PASS",
+      "typed_parameters": "PASS",
+      "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+    },
+    "ocr_source": {
+      "result": "PASS",
+      "failed_stage": null,
+      "checks": [
+        "explicit source root matches this candidate",
+        "actual source package",
+        "exact module origin: carr_library.extract.page_ocr",
+        "exact candidate module: carr_library.extract.page_ocr",
+        "exact module origin: carr_library.extract.language_detection",
+        "exact candidate module: carr_library.extract.language_detection",
+        "exact module origin: carr_library.extract.ocr_regions",
+        "exact candidate module: carr_library.extract.ocr_regions",
+        "exact module origin: carr_library.extract.ocr_languages",
+        "exact candidate module: carr_library.extract.ocr_languages",
+        "exact module origin: carr_library.ui.ocr_options",
+        "exact candidate module: carr_library.ui.ocr_options",
+        "exact module origin: carr_library.ui.ocr_language_dialog",
+        "exact candidate module: carr_library.ui.ocr_language_dialog",
+        "packaged detector provenance: ocr-language-detector.json",
+        "packaged detector provenance: PY3LANGID_LICENSE",
+        "actual wxMSW controls",
+        "actual pinned offline detector",
+        "actual English installed OCR inventory",
+        "full ordered language and script controls remain available",
+        "named native automatic-language checkbox",
+        "explicit automatic option is restored into the next dialog",
+        "keyboard toggle changes the current setting",
+        "keyboard opt-in returns automatic config",
+        "opt-in preserves explicit selected model and limits",
+        "choosing OCR settings does not silently persist a preset",
+        "keyboard manual override preserves exact model choice",
+        "Escape discards an unaccepted automatic choice"
+      ],
+      "errors": [],
+      "source_sha256": {
+        "carr_library.extract.page_ocr": "368a0493ac46825e1e0963dec02074a392e9140ce961cc67d0f2874435d38920",
+        "carr_library.extract.language_detection": "cfd9cd8f725654df7a65683d392baa37ec4ec49052944e1e4ab0449cef9821d7",
+        "carr_library.extract.ocr_regions": "05d5709f9ac75c032b43b845ea8fabad85ce63d31760b9839e0e0d7e210484e6",
+        "carr_library.extract.ocr_languages": "67731a3e7064005e6fae3de6b6153f41cf85900f288d5b5739944d4896bea7b5",
+        "carr_library.ui.ocr_options": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a",
+        "carr_library.ui.ocr_language_dialog": "1c9ca3e402e40fafee17d909ade8726e858041179592a73362c4b08b3db0c1e4"
+      },
+      "manual_nvda": "NOT_RUN",
+      "ocr_accuracy_qualification": "NOT_RUN",
+      "check_count": 28
+    },
+    "ocr_installed": {
+      "result": "PASS",
+      "failed_stage": null,
+      "checks": [
+        "exact module origin: carr_library.extract.page_ocr",
+        "exact candidate module: carr_library.extract.page_ocr",
+        "exact module origin: carr_library.extract.language_detection",
+        "exact candidate module: carr_library.extract.language_detection",
+        "exact module origin: carr_library.extract.ocr_regions",
+        "exact candidate module: carr_library.extract.ocr_regions",
+        "exact module origin: carr_library.extract.ocr_languages",
+        "exact candidate module: carr_library.extract.ocr_languages",
+        "exact module origin: carr_library.ui.ocr_options",
+        "exact candidate module: carr_library.ui.ocr_options",
+        "exact module origin: carr_library.ui.ocr_language_dialog",
+        "exact candidate module: carr_library.ui.ocr_language_dialog",
+        "packaged detector provenance: ocr-language-detector.json",
+        "packaged detector provenance: PY3LANGID_LICENSE",
+        "actual wxMSW controls",
+        "actual pinned offline detector",
+        "actual English installed OCR inventory",
+        "full ordered language and script controls remain available",
+        "named native automatic-language checkbox",
+        "explicit automatic option is restored into the next dialog",
+        "keyboard toggle changes the current setting",
+        "keyboard opt-in returns automatic config",
+        "opt-in preserves explicit selected model and limits",
+        "choosing OCR settings does not silently persist a preset",
+        "keyboard manual override preserves exact model choice",
+        "Escape discards an unaccepted automatic choice"
+      ],
+      "errors": [],
+      "source_sha256": {
+        "carr_library.extract.page_ocr": "368a0493ac46825e1e0963dec02074a392e9140ce961cc67d0f2874435d38920",
+        "carr_library.extract.language_detection": "cfd9cd8f725654df7a65683d392baa37ec4ec49052944e1e4ab0449cef9821d7",
+        "carr_library.extract.ocr_regions": "05d5709f9ac75c032b43b845ea8fabad85ce63d31760b9839e0e0d7e210484e6",
+        "carr_library.extract.ocr_languages": "67731a3e7064005e6fae3de6b6153f41cf85900f288d5b5739944d4896bea7b5",
+        "carr_library.ui.ocr_options": "503e1ba68b9744c8a7dbd29b23452a49ab4c35dcf6f68042b1fb4a32e342640a",
+        "carr_library.ui.ocr_language_dialog": "1c9ca3e402e40fafee17d909ade8726e858041179592a73362c4b08b3db0c1e4"
+      },
+      "manual_nvda": "NOT_RUN",
+      "ocr_accuracy_qualification": "NOT_RUN",
+      "check_count": 26
+    },
+    "silence_source": {
+      "checks": [
+        "current renderer produced actual bounded PCM",
+        "actual Studio exposes both named review actions",
+        "criteria-cancel: native criteria expose two named bounded text fields",
+        "criteria-cancel: actual native criteria retain selected sample values"
+      ],
+      "errors": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_studio_silence_smoke.py\", line 117, in fill\n    press(dialog.FindWindowById(wx.ID_CANCEL if cancel else wx.ID_OK))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_studio_silence_smoke.py\", line 100, in press\n    assert isinstance(button, wx.Button) and button.IsEnabled()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_studio_silence_smoke.py\", line 186, in main\n    criteria('criteria-cancel', cancel=True)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_studio_silence_smoke.py\", line 126, in criteria\n    raise AssertionError(errors[-1])\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_studio_silence_smoke.py\", line 117, in fill\n    press(dialog.FindWindowById(wx.ID_CANCEL if cancel else wx.ID_OK))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_studio_silence_smoke.py\", line 100, in press\n    assert isinstance(button, wx.Button) and button.IsEnabled()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n\n"
+      ],
+      "metrics": {},
+      "origins": {
+        "carr_library.audio.ffmpeg": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\ffmpeg.py",
+          "sha256": "a3217c81f84e9d74bddb33e5949da04ef184a6d952e0fc234127eb8b405b82a2",
+          "size": 33646
+        },
+        "carr_library.audio.jobs": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\jobs.py",
+          "sha256": "93e331472616453fe510c7c25ebd54a1ca1239bc48c04c983cd6400107b939f9",
+          "size": 29504
+        },
+        "carr_library.audio.models": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\models.py",
+          "sha256": "436e053a7e3342c5991b42c9598255f833a5f38639f0a33e45e068d07f4e378d",
+          "size": 23314
+        },
+        "carr_library.audio.publishing": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\publishing.py",
+          "sha256": "e83e452fcbf2a7e3d6bed0158ec290536d19cc6c2cada2a030c098c36e9ccd01",
+          "size": 79318
+        },
+        "carr_library.operations.broker": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\operations\\broker.py",
+          "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb",
+          "size": 21965
+        },
+        "carr_library.research.export_file": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\research\\export_file.py",
+          "sha256": "10093ad142c37c5bea21c4681b10f3d44c6a431c22e552157d9c5799e5604b46",
+          "size": 17836
+        },
+        "carr_library.ui.audio_silence": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\audio_silence.py",
+          "sha256": "4dee2099a9348572cd80415013be6f51af24ea84577389df7d67f9d50f9647d6",
+          "size": 4822
+        },
+        "carr_library.ui.audio_studio": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\audio_studio.py",
+          "sha256": "1f42a2dd4344d276a4e88f3f5777c912d59c29ab09a004b0d79ffe02c7320de2",
+          "size": 124685
+        }
+      },
+      "origins_after": {
+        "carr_library.audio.ffmpeg": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\ffmpeg.py",
+          "sha256": "a3217c81f84e9d74bddb33e5949da04ef184a6d952e0fc234127eb8b405b82a2",
+          "size": 33646
+        },
+        "carr_library.audio.jobs": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\jobs.py",
+          "sha256": "93e331472616453fe510c7c25ebd54a1ca1239bc48c04c983cd6400107b939f9",
+          "size": 29504
+        },
+        "carr_library.audio.models": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\models.py",
+          "sha256": "436e053a7e3342c5991b42c9598255f833a5f38639f0a33e45e068d07f4e378d",
+          "size": 23314
+        },
+        "carr_library.audio.publishing": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\publishing.py",
+          "sha256": "e83e452fcbf2a7e3d6bed0158ec290536d19cc6c2cada2a030c098c36e9ccd01",
+          "size": 79318
+        },
+        "carr_library.operations.broker": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\operations\\broker.py",
+          "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb",
+          "size": 21965
+        },
+        "carr_library.research.export_file": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\research\\export_file.py",
+          "sha256": "10093ad142c37c5bea21c4681b10f3d44c6a431c22e552157d9c5799e5604b46",
+          "size": 17836
+        },
+        "carr_library.ui.audio_silence": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\audio_silence.py",
+          "sha256": "4dee2099a9348572cd80415013be6f51af24ea84577389df7d67f9d50f9647d6",
+          "size": 4822
+        },
+        "carr_library.ui.audio_studio": {
+          "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\audio_studio.py",
+          "sha256": "1f42a2dd4344d276a4e88f3f5777c912d59c29ab09a004b0d79ffe02c7320de2",
+          "size": 124685
+        }
+      },
+      "schema": "carr-native-silence-review/1",
+      "status": "FAIL"
+    },
+    "silence_installed": "NOT_RUN: source probe exited nonzero in the shared step before installed invocation",
+    "aggregate": "FAIL: required installed silence JSON was absent after source failure",
+    "scope": "Actual current native controls/PCM and module identities only; no manual NVDA, physical listening or language quality transfer."
+  },
+  "failures": {
+    "suites": "Both modes fail only the deadline classification test; all old33 suites pass.",
+    "native": "Source silence probe fails after four checks at unsuitable Cancel button from global FindWindowById. This is the original failure, not a successor result."
+  },
+  "decoded_log": {
+    "utf8_bytes": 582755,
+    "sha256": "058cbb67a51c1dd613ff146b85109b75e83bd864ff55fd8d1d133a6425221a80",
+    "provenance": "Complete decoded connector job log, UTF-8 reencoding checksum; not original archive-member bytes."
+  },
+  "artifact": {
+    "id": 15262689590,
+    "name": "carr-current-completion-windows-2022-windows-semantic-0a01f0e57e7569c6a23640dde1968d9e355ad77e-1",
+    "size_in_bytes": 63142,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15262689590",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15262689590/zip",
+    "expired": false,
+    "created_at": "2026-11-28T12:34:31Z",
+    "expires_at": "2026-12-12T12:34:30Z",
+    "updated_at": "2026-11-28T12:34:31Z",
+    "digest": "sha256:94d8dfb59557e4cb90e352a2ca68623a9faa4ede24f4d6ec4e39f4fcf09bfb38",
+    "workflow_run": {
+      "id": 46144576490,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/v3-acceptance-current-20261128",
+      "head_sha": "0a01f0e57e7569c6a23640dde1968d9e355ad77e"
+    },
+    "provenance": "Metadata digest and upload log agree; ZIP/member bytes were not downloaded."
+  },
+  "derived_files": "Parsed JSON receipts and API metadata are reserialized and labeled. No result is transferred to47b76fb3 or another head."
+}

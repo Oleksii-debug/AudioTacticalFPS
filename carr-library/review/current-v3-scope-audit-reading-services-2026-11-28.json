@@ -1,0 +1,350 @@
+{
+  "schema": "carr-current-finite-scope-audit/1",
+  "status": "READ_ONLY_SOURCE_AUDIT",
+  "head": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+  "tree": "8afa031187bebbdd4cec923dca206a1d60c2c1c0",
+  "scope": [
+    "V3-06",
+    "V3-09",
+    "V3-10",
+    "V3-11",
+    "V3-19",
+    "V3-20",
+    "current shared-contract amendments"
+  ],
+  "specification": [
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+      "git_blob": "db8adbdc483a03c262885928c7ed214ca70bbaa7"
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+      "git_blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+    }
+  ],
+  "method": "Current implementation/API and selected tests inspected. Historical finite-audit headers are navigation only, not proof of missing code or qualification. No code/ref change or test execution performed.",
+  "rows": [
+    {
+      "id": "V3-06",
+      "scenario": "Context save/drafts, full and incremental typed backup, pending source and recovery",
+      "owners": [
+        {
+          "path": "carr-library/src/carr_library/ui/save_all.py",
+          "git_blob": "b255b86315f78c17dce26928424b8fea63c18587"
+        },
+        {
+          "path": "carr-library/src/carr_library/library_backup.py",
+          "git_blob": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a"
+        },
+        {
+          "path": "carr-library/src/carr_library/incremental_backup.py",
+          "git_blob": "e16835c93efb97776b82c58d89f17a724318a93a"
+        },
+        {
+          "path": "carr-library/src/carr_library/pending_backup.py",
+          "git_blob": "b17e40e8f94ed9c3b0d6e46ecf147570945b49ca"
+        }
+      ],
+      "tests": [
+        {
+          "path": "carr-library/tests/ui/test_save_all.py",
+          "git_blob": "cc7ea54b8ee03212039674ef690af00ed6a67523"
+        },
+        {
+          "path": "carr-library/tests/ui/test_save_all_current_drafts.py",
+          "git_blob": "c3ca05388704e699ec04ad44475fe108237e9df1"
+        },
+        {
+          "path": "carr-library/tests/storage/test_pending_backup.py",
+          "git_blob": "e5a23b68f009967ab8a16c7831245d4f9953b968"
+        },
+        {
+          "path": "carr-library/tests/storage/test_incremental_backup.py",
+          "git_blob": "c4e4f7e0d988c404330895c86f1718d382c35ae5"
+        },
+        {
+          "path": "carr-library/tests/storage/test_large_source_backup.py",
+          "git_blob": "c92e1e0d2fab6978b24da48ad0b993b3dbcaec43"
+        }
+      ],
+      "finding": "Existing current owners cover the required committed/draft and typed recovery behavior. No additional mandatory implementation gap established in this finite pass.",
+      "remaining": "Exact successor full source/installed/native qualification, power-loss profiles and human recovery acceptance remain distinct. Existing large d9ad measurements do not qualify the successor."
+    },
+    {
+      "id": "V3-09",
+      "scenario": "Guided or selected-local-model typed planning with scope, approval and checkpointed service execution",
+      "owners": [
+        {
+          "path": "carr-library/src/carr_library/assistant/llm.py",
+          "git_blob": "415e108d2a50cbde920033e8f38308f2a248ce82"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/models.py",
+          "git_blob": "7f8c4994f7a894af3d5cabba8f5e279d2a30cc11"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/local_tools.py",
+          "git_blob": "a98ef4e371c3cdc457a48dd8e5a1a576995df54b"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/service.py",
+          "git_blob": "def1db1b742434ea914fc6d9f95a68afcdf7a0d8"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/templates.py",
+          "git_blob": "22f682116e5796a679acb854db37557ebf22f159"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/scheduling.py",
+          "git_blob": "b6e5dc70c421f8b59a5f2b3ba407dd5bd2a87c66"
+        }
+      ],
+      "tests": [
+        {
+          "path": "carr-library/tests/assistant/test_local_llm.py",
+          "git_blob": "e03323ad41cf924e1a141e186994d6948b39b743"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_workflow_templates.py",
+          "git_blob": "cfb72c60390ce2495f7642ddf9cacc44a2720759"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_transcription_tool.py",
+          "git_blob": "1a9e2cc6cd19c8389bd0f3dfd773de64b462f232"
+        }
+      ],
+      "finding": "The selected loopback proposal routes through the existing provider approval and returns only a validated, separately unapproved plan. Existing deterministic tools and durable templates/scheduling remain the executor. No second planner/queue is justified.",
+      "remaining": "Actual selected LLM/model, tool-choice quality, persistent-session load/throughput/memory measurement and multilingual quality are qualification dependencies; no model inference was executed by this audit."
+    },
+    {
+      "id": "V3-10",
+      "scenario": "Native keyboard registry, settings, save and reading/production workflows",
+      "owners": [
+        {
+          "path": "carr-library/src/carr_library/ui/command_registry.py",
+          "git_blob": "77f02048ba8348deea271b8b13e6b18a7d1e99cc"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/builtin_keyboard_commands.py",
+          "git_blob": "3d1e5a6c7e394a4896a9701afb77ff917a5d3e78"
+        },
+        {
+          "path": "carr-library/src/carr_library/keybindings.py",
+          "git_blob": "cdf57b3cb0466e2cd02636fb343aa33b5db9a74d"
+        },
+        {
+          "path": "carr-library/src/carr_library/keyboard_preferences.py",
+          "git_blob": "c1356f198030e5acbb68ccaa7ccd784eb3ab68a4"
+        }
+      ],
+      "tests": [
+        {
+          "path": "carr-library/tests/ui/test_command_registry.py",
+          "git_blob": "3c373b1b2ed680a6615d51ae76de1f8d15f80f6f"
+        },
+        {
+          "path": "carr-library/tests/ui/test_reader_command_dispatch.py",
+          "git_blob": "04e59448987c4b84f18bf1a62110d1120d78b041"
+        },
+        {
+          "path": "carr-library/tests/ui/native_save_all_smoke.py",
+          "git_blob": "f2d9466736b4e318a12a1a91ec7d59c7b8b18324"
+        }
+      ],
+      "finding": "Current semantic commands, conflict validation and keyboard preferences provide the existing shared route. No additional mandatory registry implementation gap established.",
+      "remaining": "Manual Windows11/NVDA, physical keyboard/audio devices and per-language localization remain separate. Optional system-wide media shortcuts are not inferred from contextual command registration."
+    },
+    {
+      "id": "V3-11",
+      "scenario": "Explicit optional accounts/providers for documented TTS/STT/LLM/music/sound effects",
+      "owners": [
+        {
+          "path": "carr-library/src/carr_library/providers.py",
+          "git_blob": "d095586c56423b5ff272a381f5db8bc793277db5"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/api_connections.py",
+          "git_blob": "13aa48dfa9d158fd249704c2236947b39e54399a"
+        }
+      ],
+      "tests": [
+        {
+          "path": "carr-library/tests/e2e/test_provider_gateway.py",
+          "git_blob": "fa97e9d11f051c20ebea0b0c8fab3145f77ec31d"
+        },
+        {
+          "path": "carr-library/tests/e2e/test_provider_transport_contract.py",
+          "git_blob": "54a84a01318988a1cd4ae5acbe08079473daaa97"
+        },
+        {
+          "path": "carr-library/tests/e2e/test_provider_transport_boundaries.py",
+          "git_blob": "1bb6498f33ef028a11b8063f596b7ef04343ee88"
+        },
+        {
+          "path": "carr-library/tests/ui/test_api_connections.py",
+          "git_blob": "0b0872fd5871c0a671be2a8652d880ac3c5d6325"
+        }
+      ],
+      "finding": "CONFIRMED_IMPLEMENTATION_GAP: CAPABILITIES and typed ProviderRequest are text-only llm/tts/music/sound_effects, with separate translation requests. There is no typed audio upload, STT route, bounded transcript decoder or corresponding reviewed-task input. Missing credentials alone does not explain this gap.",
+      "reuse": "Extend the same explicit ElevenLabs profile, ProviderGateway, DirectTransport, vault/account binding, BudgetLedger and existing reviewed result export. Parent authorized bounded PCM-WAV synchronous adapter with controlled HTTP fixtures; implementation is not yet qualified.",
+      "remaining": "Actual user-authorized external calls, service terms/retention, account/model availability, charges and recognition quality remain separate from controlled protocol tests."
+    },
+    {
+      "id": "V3-19",
+      "scenario": "One measured cancellable progress contract with optional beep/speech and media suppression",
+      "owners": [
+        {
+          "path": "carr-library/src/carr_library/progress.py",
+          "git_blob": "5d4faf5ede53bec754ea6c7c535218c000f80f0c"
+        },
+        {
+          "path": "carr-library/src/carr_library/progress_audio.py",
+          "git_blob": "293a036a332693a3b4ceedb4fbb80476e2e4dac5"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/operation_progress.py",
+          "git_blob": "c9f0f590d88ea49fb25bd12ace9dccb0693eac14"
+        }
+      ],
+      "tests": [
+        {
+          "path": "carr-library/tests/ui/test_shared_progress.py",
+          "git_blob": "42de23fb0c4d5b852574018b42bf54438817408d"
+        },
+        {
+          "path": "carr-library/tests/ui/test_operation_progress.py",
+          "git_blob": "c9209258424c446077748e987bb5fbb38ea8e587"
+        },
+        {
+          "path": "carr-library/tests/e2e/test_import_progress.py",
+          "git_blob": "bf0205c766e9172dfbd660bd372feb8a53b3e2f0"
+        }
+      ],
+      "finding": "Current ProgressEvent keeps unknown totals indeterminate, caps unverified progress below100, requires verified completion, and represents pause/resume/parent tasks. Preferences and notification schedule cover Off/Beep/Speech, throttle, volume, quiet/background and media suppression. No new progress framework is justified.",
+      "remaining": "Exact native progress events, actual spoken/pitch listening, concurrent physical media and manual NVDA remain their own acceptance. Code presence does not establish audible quality."
+    },
+    {
+      "id": "V3-20",
+      "scenario": "Supplied ASR, structured translation, synchronized publishing, templates/dashboard and review QC",
+      "owners": [
+        {
+          "path": "carr-library/src/carr_library/transcription_service.py",
+          "git_blob": "7669220955adcd4fa03c326af26f426f0f0e7908"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_receipt.py",
+          "git_blob": "12ad267c7964bbc9751aea9b7c370ad971fb7914"
+        },
+        {
+          "path": "carr-library/src/carr_library/transcription_exports.py",
+          "git_blob": "4fe3eca967d818cfc2fefb80ea52a47f8222bc70"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+          "git_blob": "867485146bcb90a60fab3ee23163d6c8f5626e8e"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_structure.py",
+          "git_blob": "57acab2e773b62d2e24573ca234212557c11d669"
+        },
+        {
+          "path": "carr-library/src/carr_library/assistant/translation_local.py",
+          "git_blob": "b9a56e2316bcb047ed630f4391536c5fad286a6a"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/publishing.py",
+          "git_blob": "08ea9ccc667bf92e74bc107f1dd14b746fcb0a57"
+        },
+        {
+          "path": "carr-library/src/carr_library/reader/media_overlay.py",
+          "git_blob": "6c280a9022a5f00bc1a58b2934c5602b3fd9afe8"
+        }
+      ],
+      "tests": [
+        {
+          "path": "carr-library/tests/test_transcription_service.py",
+          "git_blob": "42c62033ba8a807a8966de6a892fa6023e4ee7a5"
+        },
+        {
+          "path": "carr-library/tests/test_transcription_exports.py",
+          "git_blob": "90d934afce8c2b261a14b4598b051e826aa97c2b"
+        },
+        {
+          "path": "carr-library/tests/assistant/test_translation_structure.py",
+          "git_blob": "f04d575656d57b45dbcbe51bb3317c9704ef7124"
+        },
+        {
+          "path": "carr-library/tests/loopback/test_translation_local_adapter.py",
+          "git_blob": "27f94425c4a97485fb7a00fd0230ccacb03b83e6"
+        },
+        {
+          "path": "carr-library/tests/audio/test_silence_review.py",
+          "git_blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4"
+        },
+        {
+          "path": "carr-library/tests/ui/test_silence_review.py",
+          "git_blob": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61"
+        }
+      ],
+      "finding": "Supplied-worker ASR and immutable results, separate editable narration, structured bilingual derivatives, explicit local translator transport and synchronized publishing already have owners. The newly composed current-owner long-silence review closes the source gap without changing rendered audio; its first native run exposed a modal Cancel lookup fixture issue being corrected independently.",
+      "remaining": "Current QC source/installed/native results still required. Actual supplied ASR inference, external translator model, full DAISY rules/external reader interoperability, optional Braille and ASR acoustic-QA are separate scopes; no synthetic receipt implies speech accuracy."
+    },
+    {
+      "id": "Current shared contracts",
+      "scenario": "Unified read-only operation identity and capability/resource/session projection",
+      "owners": [
+        {
+          "path": "carr-library/src/carr_library/operations/facade.py",
+          "git_blob": "e8ba79d2b93340823d2b4687a2060efd0fc6e33f"
+        },
+        {
+          "path": "carr-library/src/carr_library/operations/admission.py",
+          "git_blob": "934cbdd5bc02b824155d53a658061a70b938b010"
+        },
+        {
+          "path": "carr-library/src/carr_library/operations/broker.py",
+          "git_blob": "7a472bcc07a8f0de289e0f278fd9f7747728a3da"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/model_manifest.py",
+          "git_blob": "9e2cb3346ff5439e35427bb1ba46236d093fe53d"
+        },
+        {
+          "path": "carr-library/src/carr_library/audio/engines.py",
+          "git_blob": "b2d86c5235f3169a859d93780f3e43e589a4816c"
+        }
+      ],
+      "tests": [
+        {
+          "path": "carr-library/tests/operations/test_facade.py",
+          "git_blob": "2846ac31fa3784c961388a944753a6bc33ab2376"
+        },
+        {
+          "path": "carr-library/tests/operations/test_resources.py",
+          "git_blob": "a975835e8e4f28cbbe997a28be532973b0eae445"
+        },
+        {
+          "path": "carr-library/tests/operations/test_heavy_admission.py",
+          "git_blob": "dadbf7a51e5ad40b8f1dafe15c8a35ed365023fd"
+        },
+        {
+          "path": "carr-library/tests/audio/test_model_manifest.py",
+          "git_blob": "fbd16e0d6157d387f4fcd8686ea66e93b299b5fc"
+        }
+      ],
+      "finding": "CONFIRMED_IMPLEMENTATION_GAP: OperationView exposes kind/id/workspace/status/counts/phase/time/checkpoint/live but not the amended source/adapter/model/settings/resource/artifact identities. Existing typed journals contain data suitable for a bounded explicit detail projection. Parent owns this addition; preserve old list outputs and avoid new persistence/authority.",
+      "remaining": "Capability/model assets and exact engine-session throughput/VRAM remain qualification requirements. Resource reservations are cooperating declared policy, not OS RAM/GPU measurement."
+    }
+  ],
+  "confirmed_feasible_gaps": [
+    "Remote STT typed-audio adapter, assigned to voice_reading",
+    "Explicit read-only operation record/detail projection, assigned to root"
+  ],
+  "external_reference": {
+    "purpose": "Current documented remote-STT route contract, not account/model qualification",
+    "url": "https://elevenlabs.io/docs/api-reference/speech-to-text/convert",
+    "retrieved_date": "2026-11-28",
+    "notes": "Official multipart synchronous Create transcript route; exact input/model/language/word-time response, explicit provider retention constraints. No live provider request made."
+  },
+  "receiving_boundary": "d9ad 2GiB jobs and 1k/10k corpus runs are separate exact-head evidence. 0a01 successor has independent required jobs; no PASS is transferred."
+}

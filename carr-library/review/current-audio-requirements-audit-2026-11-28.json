@@ -1,0 +1,480 @@
+{
+  "schema": "carr-finite-audio-requirements-audit/1",
+  "status": "SOURCE_REVIEWED",
+  "execution_claim": "NONE_FROM_AUDIT",
+  "head": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+  "tree": "8afa031187bebbdd4cec923dca206a1d60c2c1c0",
+  "specs": [
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
+      "blob": "db8adbdc483a03c262885928c7ed214ca70bbaa7"
+    },
+    {
+      "path": "carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+      "blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+    }
+  ],
+  "issue1": {
+    "updated_at": "2026-11-27T16:44:15Z",
+    "body_sha256": "22f227a37837334801ed1788c4231f1189be9b3dca16e30bc0c9c3590eac5f84"
+  },
+  "scope": [
+    "V3-02",
+    "V3-03",
+    "V3-04",
+    "V3-05",
+    "V3-12",
+    "V3-13",
+    "V3-14",
+    "V3-21"
+  ],
+  "rows": [
+    {
+      "id": "V3-02",
+      "implemented": "Immutable original plus versioned narration/reading derivative, source-span mapping, undo/redo, explicit normalization preview, scoped bounded pronunciation substitutions, dictionary interchange and existing spell-check owner.",
+      "sources": [
+        "reader/narration.py",
+        "reader/narration_text.py",
+        "reader/speech_normalization.py",
+        "reader/spellcheck.py",
+        "ui/narration_editor.py"
+      ],
+      "tests": [
+        "tests/reader/test_narration.py",
+        "tests/reader/test_narration_text.py",
+        "tests/reader/test_scoped_pronunciation.py",
+        "tests/reader/test_speech_normalization.py"
+      ],
+      "gap": "No new immediate engine/architecture gap is asserted by this finite pass. Deterministic normalization supports uk-UA/en-US; this is not Slovak or 135-language speech quality qualification.",
+      "qualification": "Per-language stress/prosody/dictionary packs and native listening remain distinct. No universal language quality claim."
+    },
+    {
+      "id": "V3-03",
+      "implemented": "Current VoiceRegistry SAPI5 32/64 discovery, explicit local profiles including dordiai, live range selection and completed-source cursor, independent synthesis/playback controls, source-bound saved pauses and controlled native read/prepare/stop.",
+      "sources": [
+        "audio/engines.py",
+        "runtime_settings.py",
+        "reader/live_speech.py",
+        "ui/live_reading.py",
+        "reader/reading_state.py",
+        "ui/reading_shortcuts.py"
+      ],
+      "tests": [
+        "tests/reader/test_live_speech.py",
+        "tests/ui/test_live_reading.py",
+        "tests/audio/test_dordiai_discovery.py",
+        "tests/audio/test_engine_profiles.py"
+      ],
+      "gap": "Confirmed: live chooser has no saved favorites or per-language defaults. Engine profile registrations and per-book checkpoints are separate. Authorized follow-up will add explicit opt-in preferences through current owners, preserving no automatic fallback or autoplay.",
+      "qualification": "Legacy SAPI4 is explicitly unavailable without a separately verified helper. Clipboard watching/global hotkeys/tray were not established by these reader paths and are not promoted to implemented. Actual external voice inference, physical output and NVDA remain separate."
+    },
+    {
+      "id": "V3-04",
+      "implemented": "Existing BookPlan/BookAudioService batch/checkpoint/source approval, deterministic source split rules, typed narration/script mode, hashed cached segments, chapters/timeline/subtitles/stems and selected local output formats. Recording and clip owners already exist. Exact duration splitting is already provided after real synthesis through measured_audio with native preview/publish/verify and isolated book_cli duration commands.",
+      "sources": [
+        "audio/book_plan.py",
+        "audio/book_audio.py",
+        "audio/book_batch.py",
+        "audio/production.py",
+        "audio/recording.py",
+        "audio/clips.py",
+        "audio/measured_audio.py",
+        "audio/book_cli.py",
+        "ui/book_batch_dialog.py"
+      ],
+      "tests": [
+        "tests/audio/test_narration_plan.py",
+        "tests/audio/test_production.py",
+        "tests/storage/test_book_audio_backup.py",
+        "tests/audio/test_measured_book_audio.py",
+        "tests/audio/test_book_duration_cli.py",
+        "tests/ui/test_measured_book_dialog.py"
+      ],
+      "gap": "No Book duration gap: pre-render SplitOptions intentionally refuses an estimate; the adjacent measured-PCM owner supports exact maximum-ms partitions of completed audio. Detailed conversion controls remain a separate existing workflow, not a missing converter.",
+      "qualification": "Per-speaker/scene source identity is testable independently of intelligibility. Physical recording/monitoring, retakes on hardware and listening are not inferred from synthetic controls."
+    },
+    {
+      "id": "V3-05",
+      "implemented": "Existing current typed FFmpeg effect chain, now graphic EQ in addition to parametric/shelf/notch/dynamics/denoise/reverb/chorus/tempo/pitch/width/loudness, role/master editing, player/clip/range owners, presets and reversible output. Current QC uses actual PCM and explicit thresholds.",
+      "sources": [
+        "audio/models.py",
+        "audio/ffmpeg.py",
+        "audio/effect_editing.py",
+        "audio/mastering.py",
+        "audio/clip_audio.py",
+        "ui/audio_effects.py",
+        "ui/audio_studio.py"
+      ],
+      "tests": [
+        "tests/audio/test_extended_effects.py",
+        "tests/audio/test_effect_editing.py",
+        "tests/ui/test_audio_effect_editing.py",
+        "tests/audio/test_silence_review.py"
+      ],
+      "gap": "No duplicate DSP engine is needed. Scene-level chain and explicit role routing are the V3-13 follow-up below. The known QC deadline classification and modal probe selector are isolated corrections, not relaxed acceptance.",
+      "qualification": "Current effects native receipt is control execution, not acoustic quality. Physical device, human NVDA, optional plugin/IR and unsupported control parameters remain explicit capabilities rather than promises."
+    },
+    {
+      "id": "V3-12",
+      "implemented": "Procedural/MIDI generation, separately reviewed FluidSynth, ACE-Step and MusicGen adapters, exact local manifest/profile identities, real-duration scene integration, chunk checkpoints, no automatic acquisition or remote fallback.",
+      "sources": [
+        "audio/models.py",
+        "audio/music.py",
+        "audio/model_manifest.py",
+        "runtime_settings.py",
+        "audio/production.py"
+      ],
+      "tests": [
+        "tests/audio/test_music.py",
+        "tests/audio/test_music_adapters.py"
+      ],
+      "gap": "Confirmed: MusicCue only carries mood/tempo/gain/seed/engine/profile. Current notes use mood-derived major/minor and four beats, and neural prompt/ACE key/meter are fixed. Authorized follow-up adds optional typed musical directions through these exact owners.",
+      "qualification": "Actual installed FluidSynth tests require its reviewed runtime/SoundFont; ACE transport doubles are not inference. Model weights, hardware throughput, rights and listening are separately qualified."
+    },
+    {
+      "id": "V3-13",
+      "implemented": "Typed approved script/narration plan, role synthesis, measured timeline, local score/assets, per-role effects/master processing, durable content cache, explicit source and output identities, independent stems and chapter partitions.",
+      "sources": [
+        "audio/models.py",
+        "audio/production.py",
+        "audio/effect_editing.py",
+        "audio/mastering.py",
+        "ui/audio_studio.py"
+      ],
+      "tests": [
+        "tests/audio/test_production.py",
+        "tests/audio/test_production_integrity.py",
+        "tests/audio/test_effect_editing.py"
+      ],
+      "gap": "Confirmed: Scene has no typed scene chain; Role has pan but no explicit channel-route or mono/stereo stem declaration. Authorized follow-up adds these as opt-in schema 4, preserving versions 1–3, raw speech identity and unchanged scene reuse.",
+      "qualification": "Pan is not labelled channel routing. Existing deterministic parser is not proof of local LLM planning. Actual weights, three-role listening and NVDA remain distinct."
+    },
+    {
+      "id": "V3-14",
+      "implemented": "No ten-minute total music ceiling; bounded continuation/chunk scheduling with hashes/checkpoints/corruption recovery, RF64/streaming assembly and selected resource budgets. MusicGen uses actual continuation API in its isolated selected runtime.",
+      "sources": [
+        "audio/music.py",
+        "audio/ffmpeg.py",
+        "audio/model_manifest.py",
+        "audio/production.py"
+      ],
+      "tests": [
+        "tests/audio/test_music.py",
+        "tests/audio/test_long_streaming_integrity.py"
+      ],
+      "gap": "No additional immediate long-duration engine implementation gap is established by this pass. New optional musical directions must join checkpoint identity without changing legacy identities.",
+      "qualification": "The 1/3/10-hour suite is opt-in actual repeated synthetic PCM assembly; it does not establish many hours of original neural generation or neural continuity. Current acceptance remains engine/profile specific."
+    },
+    {
+      "id": "V3-21",
+      "implemented": "Exact local dordiai inventory/discovery, enabled compatible profile validation, immutable reviewed manifest and reference-profile synthesis through the owned JSON-lines worker.",
+      "sources": [
+        "audio/engines.py",
+        "audio/dordiai_discovery.py",
+        "runtime_settings.py",
+        "ui/engine_settings.py"
+      ],
+      "tests": [
+        "tests/audio/test_dordiai_discovery.py",
+        "tests/audio/test_engine_profiles.py"
+      ],
+      "gap": "Existing registration is not voice cloning. The reviewed interface exposes reference-profile synthesis, not an authorized create/train/update/revoke cloning contract. No substitute trainer or new engine is proposed without the owner's actual interface.",
+      "qualification": "Reference rights/consent, real samples, owner runtime/profile lifecycle, multilingual identity quality, hardware and native accessibility remain unqualified by transport fixtures."
+    }
+  ],
+  "inventory": [
+    {
+      "path": "carr-library/src/carr_library/reader/narration.py",
+      "blob": "e9dcd5f7eb06120ca24e543133983980b1ded9ae",
+      "bytes": 40953
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration_text.py",
+      "blob": "989922d0495ffa07ad3e6404a6496d2fc7ecd87f",
+      "bytes": 16778
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+      "blob": "dc3606898c399b433b4064570186118920c94262",
+      "bytes": 33555
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spellcheck.py",
+      "blob": "acbf7fd69c4ca2ba0e63b48bf774607d92338f6a",
+      "bytes": 15340
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/narration_editor.py",
+      "blob": "740bcb5c69e1f02d893fa52a363aadde6a1746e0",
+      "bytes": 40336
+    },
+    {
+      "path": "carr-library/tests/reader/test_narration.py",
+      "blob": "0aac2a70353f891031e0a6ff5a79b753a75462ea",
+      "bytes": 16708
+    },
+    {
+      "path": "carr-library/tests/reader/test_narration_text.py",
+      "blob": "9f41e3453b0776d95a2f4913860f5478acabaa69",
+      "bytes": 6553
+    },
+    {
+      "path": "carr-library/tests/reader/test_scoped_pronunciation.py",
+      "blob": "03277144be1a704eb134922618a89bcf837da7a0",
+      "bytes": 13919
+    },
+    {
+      "path": "carr-library/tests/reader/test_speech_normalization.py",
+      "blob": "f634c7beeadb37ed1ac6cc9a3f61d319cfb8cae2",
+      "bytes": 13806
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "blob": "b2d86c5235f3169a859d93780f3e43e589a4816c",
+      "bytes": 46509
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "blob": "7203b6cf0e0a55253ce2259e9fb2db8579d2b3b7",
+      "bytes": 18605
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "blob": "d662c558f7f446c82310dd3472211d8a5427b0bf",
+      "bytes": 31907
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "blob": "2722b4046894da24cb967ae167903d7ea9b44e86",
+      "bytes": 34043
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_state.py",
+      "blob": "45264b0e8367a8cd36c0fc5bee0bf6562e26c749",
+      "bytes": 18589
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+      "blob": "93ae6d9bfa88c1faef6740b72aa357041b143be1",
+      "bytes": 3482
+    },
+    {
+      "path": "carr-library/tests/reader/test_live_speech.py",
+      "blob": "b51f4405fe7d20ce40e29606d79ce8ccb8f5c7ff",
+      "bytes": 29717
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "blob": "6b2e953305c87c99206ab1a3c5688b7c6b61f9c7",
+      "bytes": 15725
+    },
+    {
+      "path": "carr-library/tests/audio/test_dordiai_discovery.py",
+      "blob": "2b579fc2486cc39d64c914d9bf3f6d06fd0f5599",
+      "bytes": 11969
+    },
+    {
+      "path": "carr-library/tests/audio/test_engine_profiles.py",
+      "blob": "778b3d443e441b94d1cb6d035690609facc24e3c",
+      "bytes": 20509
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_plan.py",
+      "blob": "c7514f1d717b3e4423b71be23ab4ee7b0236116a",
+      "bytes": 21927
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "blob": "4c9cb21001e58cf779f5fe10187d9b06b5a50ebe",
+      "bytes": 16852
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "blob": "b432acddb33f73a0c38f25b40b5e18b79f05e1e7",
+      "bytes": 11337
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "blob": "5a4257866523115d0eca765fabead80c97eeb29d",
+      "bytes": 61022
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording.py",
+      "blob": "5245aafe775cbcffb26efdfe73d1d7b8d9fd7061",
+      "bytes": 50452
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clips.py",
+      "blob": "26b5634d6c2f886a41b06968ddddfc2f4d554ee6",
+      "bytes": 23934
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/measured_audio.py",
+      "blob": "940ffb3cb7dc1b2682a7876252176ae35f3ec3dc",
+      "bytes": 28866
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_cli.py",
+      "blob": "4feef05b42ba6434d9cd3b12e51213584df36d83",
+      "bytes": 17325
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "blob": "3e56b9b89103b144f7a53cecfb50c91ab93a6e42",
+      "bytes": 38819
+    },
+    {
+      "path": "carr-library/tests/audio/test_narration_plan.py",
+      "blob": "71eee21db253a11201cfde5601f011db99171fbe",
+      "bytes": 6178
+    },
+    {
+      "path": "carr-library/tests/audio/test_production.py",
+      "blob": "d4db2b25773e6b6202d7c035fbe695df3ea8da38",
+      "bytes": 12442
+    },
+    {
+      "path": "carr-library/tests/storage/test_book_audio_backup.py",
+      "blob": "b0fb0c782c7bf27c6a505fd09e191d0464bca410",
+      "bytes": 6123
+    },
+    {
+      "path": "carr-library/tests/audio/test_measured_book_audio.py",
+      "blob": "e895651d24d2a82c84990c195a50d4b744fcb904",
+      "bytes": 14131
+    },
+    {
+      "path": "carr-library/tests/audio/test_book_duration_cli.py",
+      "blob": "0f7583d194af701beb3dfeb76baa23027e4fa1f3",
+      "bytes": 2535
+    },
+    {
+      "path": "carr-library/tests/ui/test_measured_book_dialog.py",
+      "blob": "62413802b19d8c049cd54141a18a32d73db5fe3b",
+      "bytes": 5374
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "blob": "fb426da25e304293cb129071cdacdf79c7a41e83",
+      "bytes": 23314
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "blob": "4b8838d8d7a4f2b4d52672569d67c6a5f38e4ac7",
+      "bytes": 33646
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/effect_editing.py",
+      "blob": "2697282ccd4beb36414c52202d51c795af2fbdb4",
+      "bytes": 12406
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/mastering.py",
+      "blob": "b9fc49a299cb85616f255d7bd5fbbc30558a5fc5",
+      "bytes": 6121
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clip_audio.py",
+      "blob": "9003388064ad32a42496760ceb41cb1fb22525a6",
+      "bytes": 10354
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_effects.py",
+      "blob": "26679424ee9e43794f947d153f1905f7a42424fb",
+      "bytes": 16903
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "blob": "71710607c3ce7b8717bace7cdc5766e7a42d4501",
+      "bytes": 124685
+    },
+    {
+      "path": "carr-library/tests/audio/test_extended_effects.py",
+      "blob": "a9ab70cd2e9b1b72ae7a6c641b6fcc4cd30a4a48",
+      "bytes": 17859
+    },
+    {
+      "path": "carr-library/tests/audio/test_effect_editing.py",
+      "blob": "da0bf8cec218a3b35f4d58c58a2a68b968498e53",
+      "bytes": 12241
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "blob": "63c6f01855a262468d0538b6294de7e1ce33a6ea",
+      "bytes": 9515
+    },
+    {
+      "path": "carr-library/tests/audio/test_silence_review.py",
+      "blob": "b4856abd73960e6b8d697e4cf9e9f531a89bbbc4",
+      "bytes": 21062
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "blob": "38af31266ea2c01dff6f7b8b7526472663847b67",
+      "bytes": 49175
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "blob": "9e2cb3346ff5439e35427bb1ba46236d093fe53d",
+      "bytes": 16398
+    },
+    {
+      "path": "carr-library/tests/audio/test_music.py",
+      "blob": "6c1e43b32311a171cfd64092a6915e223504af43",
+      "bytes": 8492
+    },
+    {
+      "path": "carr-library/tests/audio/test_music_adapters.py",
+      "blob": "1ee2d065d9b861cba1ab45eaf45e30c99761556b",
+      "bytes": 11290
+    },
+    {
+      "path": "carr-library/tests/audio/test_production_integrity.py",
+      "blob": "0ad0c2427db86840ea99f3d1591aacc958c17506",
+      "bytes": 7739
+    },
+    {
+      "path": "carr-library/tests/audio/test_long_streaming_integrity.py",
+      "blob": "c45748da2f72ebbabba90b670f4c9baf06f0d489",
+      "bytes": 3422
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/dordiai_discovery.py",
+      "blob": "950cb851039120f4b2051154dfd0a837db74eac3",
+      "bytes": 9620
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "blob": "0d6c2466ee07e73c42809b56b68277aa3953f1db",
+      "bytes": 10618
+    }
+  ],
+  "current_receipts": [
+    {
+      "tree": "966b6d09789fd121fee5e3b83ffcf286b0036b33",
+      "scope": "0a01 audio actual failure"
+    },
+    {
+      "tree": "207e620951637cf7972c80fc2ee5343f6808e476",
+      "scope": "0a01 desktop, both 35-selector modes 890 PASS/1 known QC deadline FAIL; no overall PASS"
+    }
+  ],
+  "follow_up": {
+    "authorized": [
+      "music directions",
+      "scene FX",
+      "explicit role routing and mono/stereo stems",
+      "voice favorites/per-language defaults"
+    ],
+    "not_implicitly_authorized": [
+      "new cloning API or trainer",
+      "model acquisition",
+      "consent/device/policy changes"
+    ]
+  },
+  "limits": "Finite source/API audit, not a claim that every sub-item or external runtime is qualified. Historical unchecked lists were not used to infer missing code.",
+  "correction": {
+    "superseded_unpublished_draft_tree": "d9065865480124868f3cba785ffa33d83dec6fe6",
+    "finding": "Adjacent exact completed-PCM duration owner exists; removed the preliminary Book duration gap. No code change needed."
+  }
+}

@@ -1,0 +1,65 @@
+{
+  "schema": "carr-receiving-evidence/1",
+  "classification": "ACTUAL_TERMINAL_FAILURE",
+  "source_commit": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+  "source_tree": "8afa031187bebbdd4cec923dca206a1d60c2c1c0",
+  "branch": "carr/v3-acceptance-current-20261128",
+  "run": 46144576487,
+  "job": 140977678077,
+  "attempt": 1,
+  "started_at": "2026-11-28T12:25:25Z",
+  "completed_at": "2026-11-28T12:27:21Z",
+  "raw_log": {
+    "file": "job-full.log",
+    "bytes": 86945,
+    "characters": 86939,
+    "sha256": "54b264355bdc4a6225e51f4069bc8d46992e443e238cbe34c2a826f05f0c2fc4",
+    "representation": "Exact decoded GitHub job-log tool content; UTF-8, BOM and CRLF retained."
+  },
+  "failure": {
+    "step": 7,
+    "name": "Inspect completed audio through the installed native Studio",
+    "native_report_status": "FAIL",
+    "completed_native_check_count": 4,
+    "boundary": "The first criteria-cancel action resolves a button using unscoped static FindWindowById and fails the unchanged enabled wx.Button predicate.",
+    "historical_returned_control_identity": "NOT_LOGGED",
+    "source_analysis": "Official wx Window documentation defines FindWindowById as static and global when parent=None. The instance-style call does not bind the modal hierarchy.",
+    "primary_api_url": "https://docs.wxpython.org/wx.Window.html#wx.Window.FindWindowById"
+  },
+  "executed": {
+    "previous_sapi_native_checks": 17,
+    "physical_playback": "UNAVAILABLE: Windows reports no audio output device",
+    "new_qc_completed_checks": [
+      "current renderer produced actual bounded PCM",
+      "actual Studio exposes both named review actions",
+      "criteria-cancel: native criteria expose two named bounded text fields",
+      "criteria-cancel: actual native criteria retain selected sample values"
+    ],
+    "loopback": {
+      "selector": "tests/loopback/test_translation_local_adapter.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "installed_python_files": 381
+    },
+    "other_native_receipts": "Recorded separately, including book51/schedule/queue12/playlist12/structured translation9."
+  },
+  "not_executed": {
+    "source_83_suite_gate": "SKIPPED after step7 failure",
+    "subsequent_effects_recording_reader_native_gate": "SKIPPED",
+    "backup_integrity_gate": "SKIPPED",
+    "broad_audio_regressions": "SKIPPED"
+  },
+  "artifact": {
+    "id": 15261959773,
+    "name": "carr-audio-0a01f0e57e7569c6a23640dde1968d9e355ad77e-1",
+    "size": 15592,
+    "digest": "sha256:2a6c589a9513aa390978d6751d610510509d84d64330dccaa6b369054b6b7da8",
+    "downloaded": false
+  },
+  "limits": [
+    "No successful silence inspection, report export, physical listening, NVDA or acoustic quality is claimed.",
+    "Four successful preliminary checks do not qualify the26-check native scenario.",
+    "The isolated source correction is SOURCE_REVIEWED/NOT_RUN and does not change this historical failure."
+  ]
+}

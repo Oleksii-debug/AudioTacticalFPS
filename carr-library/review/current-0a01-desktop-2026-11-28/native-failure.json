@@ -1,0 +1,103 @@
+{
+  "line": 4105,
+  "timestamp": "2026-11-28T12:36:28.6333288Z",
+  "value": {
+    "checks": [
+      "current renderer produced actual bounded PCM",
+      "actual Studio exposes both named review actions",
+      "criteria-cancel: native criteria expose two named bounded text fields",
+      "criteria-cancel: actual native criteria retain selected sample values"
+    ],
+    "errors": [
+      "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_studio_silence_smoke.py\", line 117, in fill\n    press(dialog.FindWindowById(wx.ID_CANCEL if cancel else wx.ID_OK))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_studio_silence_smoke.py\", line 100, in press\n    assert isinstance(button, wx.Button) and button.IsEnabled()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+      "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_studio_silence_smoke.py\", line 186, in main\n    criteria('criteria-cancel', cancel=True)\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_studio_silence_smoke.py\", line 126, in criteria\n    raise AssertionError(errors[-1])\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_studio_silence_smoke.py\", line 117, in fill\n    press(dialog.FindWindowById(wx.ID_CANCEL if cancel else wx.ID_OK))\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_studio_silence_smoke.py\", line 100, in press\n    assert isinstance(button, wx.Button) and button.IsEnabled()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n\n"
+    ],
+    "metrics": {},
+    "origins": {
+      "carr_library.audio.ffmpeg": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\ffmpeg.py",
+        "sha256": "a3217c81f84e9d74bddb33e5949da04ef184a6d952e0fc234127eb8b405b82a2",
+        "size": 33646
+      },
+      "carr_library.audio.jobs": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\jobs.py",
+        "sha256": "93e331472616453fe510c7c25ebd54a1ca1239bc48c04c983cd6400107b939f9",
+        "size": 29504
+      },
+      "carr_library.audio.models": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\models.py",
+        "sha256": "436e053a7e3342c5991b42c9598255f833a5f38639f0a33e45e068d07f4e378d",
+        "size": 23314
+      },
+      "carr_library.audio.publishing": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\publishing.py",
+        "sha256": "e83e452fcbf2a7e3d6bed0158ec290536d19cc6c2cada2a030c098c36e9ccd01",
+        "size": 79318
+      },
+      "carr_library.operations.broker": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\operations\\broker.py",
+        "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb",
+        "size": 21965
+      },
+      "carr_library.research.export_file": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\research\\export_file.py",
+        "sha256": "10093ad142c37c5bea21c4681b10f3d44c6a431c22e552157d9c5799e5604b46",
+        "size": 17836
+      },
+      "carr_library.ui.audio_silence": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\audio_silence.py",
+        "sha256": "4dee2099a9348572cd80415013be6f51af24ea84577389df7d67f9d50f9647d6",
+        "size": 4822
+      },
+      "carr_library.ui.audio_studio": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\audio_studio.py",
+        "sha256": "1f42a2dd4344d276a4e88f3f5777c912d59c29ab09a004b0d79ffe02c7320de2",
+        "size": 124685
+      }
+    },
+    "origins_after": {
+      "carr_library.audio.ffmpeg": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\ffmpeg.py",
+        "sha256": "a3217c81f84e9d74bddb33e5949da04ef184a6d952e0fc234127eb8b405b82a2",
+        "size": 33646
+      },
+      "carr_library.audio.jobs": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\jobs.py",
+        "sha256": "93e331472616453fe510c7c25ebd54a1ca1239bc48c04c983cd6400107b939f9",
+        "size": 29504
+      },
+      "carr_library.audio.models": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\models.py",
+        "sha256": "436e053a7e3342c5991b42c9598255f833a5f38639f0a33e45e068d07f4e378d",
+        "size": 23314
+      },
+      "carr_library.audio.publishing": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\audio\\publishing.py",
+        "sha256": "e83e452fcbf2a7e3d6bed0158ec290536d19cc6c2cada2a030c098c36e9ccd01",
+        "size": 79318
+      },
+      "carr_library.operations.broker": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\operations\\broker.py",
+        "sha256": "e99b147191c12f8fe1cf3d1f5fb46afc4aea4d6cc28b6caddfd42161aec2fdfb",
+        "size": 21965
+      },
+      "carr_library.research.export_file": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\research\\export_file.py",
+        "sha256": "10093ad142c37c5bea21c4681b10f3d44c6a431c22e552157d9c5799e5604b46",
+        "size": 17836
+      },
+      "carr_library.ui.audio_silence": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\audio_silence.py",
+        "sha256": "4dee2099a9348572cd80415013be6f51af24ea84577389df7d67f9d50f9647d6",
+        "size": 4822
+      },
+      "carr_library.ui.audio_studio": {
+        "path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\audio_studio.py",
+        "sha256": "1f42a2dd4344d276a4e88f3f5777c912d59c29ab09a004b0d79ffe02c7320de2",
+        "size": 124685
+      }
+    },
+    "schema": "carr-native-silence-review/1",
+    "status": "FAIL"
+  }
+}

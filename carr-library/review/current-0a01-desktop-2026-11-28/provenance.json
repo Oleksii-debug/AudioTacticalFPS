@@ -1,0 +1,245 @@
+{
+  "schema": "carr-terminal-ci-receipt/1",
+  "status": "OBSERVED_FAILURE",
+  "head": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+  "tree": "8afa031187bebbdd4cec923dca206a1d60c2c1c0",
+  "run_id": 46144576490,
+  "run_attempt": 1,
+  "job_id": 140977677951,
+  "job_name": "windows-2022 / windows / current source and isolated installed",
+  "terminal_job_conclusion": "failure",
+  "started_at": "2026-11-28T12:25:25Z",
+  "completed_at": "2026-11-28T12:36:47Z",
+  "raw_log": {
+    "path": "job.log",
+    "utf8_bytes": 569610,
+    "sha256": "c159727f5682fd3050e77d515c4ea29b6848046cadf9dc8bb675ac9911efe856",
+    "retained_complete": true
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-current-completion.yml",
+    "blob": "2f6105d188f6d58c978787eac49e073d9f023fde"
+  },
+  "selectors": {
+    "path": "carr-library/scripts/current_completion_suites.json",
+    "mode": "100644",
+    "type": "blob",
+    "sha": "074cd0e3046fa5e4ecee2249ba58935e87ceaf92",
+    "size": 1553,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/git/blobs/074cd0e3046fa5e4ecee2249ba58935e87ceaf92",
+    "count": 35
+  },
+  "modes": [
+    {
+      "mode": "source",
+      "modules": 35,
+      "passed": 890,
+      "failed": 1,
+      "skipped": 0,
+      "failure": [
+        {
+          "status": "FAIL",
+          "selector": "tests/audio/test_silence_review.py",
+          "passed": 49,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 41.83,
+          "line": 1887,
+          "timestamp": "2026-11-28T12:30:06.1640918Z"
+        }
+      ],
+      "elapsed_sum": 407.41999999999996,
+      "selectors": [
+        "tests/extract/test_ocr_language_regions.py",
+        "tests/extract/test_ocr_language_detection.py",
+        "tests/packaging/test_ocr_language_detector_inventory.py",
+        "tests/extract/test_ocr_languages.py",
+        "tests/ui/test_ocr_language_dialog.py",
+        "tests/ui/test_ocr_options.py",
+        "tests/ingest/test_publication_config_compatibility.py",
+        "tests/ingest/test_large_source_profiles.py",
+        "tests/ingest/test_automatic_ocr_persistence.py",
+        "tests/conversion/test_selected_adapters.py",
+        "tests/conversion/test_conversion.py",
+        "tests/ui/test_live_reading.py",
+        "tests/storage/test_automatic_ocr_backup.py",
+        "tests/reader/test_live_speech.py",
+        "tests/audio/test_effect_editing.py",
+        "tests/ui/test_audio_effect_editing.py",
+        "tests/storage/test_live_reading_backup.py",
+        "tests/audio/test_extended_effects.py",
+        "tests/reader/test_live_playback_controls.py",
+        "tests/audio/test_playback_configuration.py",
+        "tests/ui/test_reader_playback_controls.py",
+        "tests/packaging/test_windows_bundle.py",
+        "tests/ui/test_ocr_selection.py",
+        "tests/packaging/test_ci_check.py",
+        "tests/audio/test_playback_processing.py",
+        "tests/ui/test_silence_review.py",
+        "tests/audio/test_silence_review.py",
+        "tests/extract/test_automatic_ocr_native.py",
+        "tests/conversion/test_automatic_ocr.py",
+        "tests/extract/test_ocr_evidence_fidelity.py",
+        "tests/extract/test_ocr_runtime.py",
+        "tests/e2e/test_managed_ocr_import.py",
+        "tests/extract/test_page_ocr.py",
+        "tests/extract/test_ocr_profile_union.py",
+        "tests/storage/test_pending_backup_ocr.py"
+      ],
+      "selector_multiset_exact": true,
+      "completion_order_is_not_selector_order": true
+    },
+    {
+      "mode": "installed",
+      "modules": 35,
+      "passed": 890,
+      "failed": 1,
+      "skipped": 0,
+      "failure": [
+        {
+          "status": "FAIL",
+          "selector": "tests/audio/test_silence_review.py",
+          "passed": 49,
+          "failed": 1,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 47.19,
+          "line": 3513,
+          "timestamp": "2026-11-28T12:34:06.2401870Z"
+        }
+      ],
+      "elapsed_sum": 416.17999999999995,
+      "selectors": [
+        "tests/extract/test_ocr_language_regions.py",
+        "tests/extract/test_ocr_language_detection.py",
+        "tests/packaging/test_ocr_language_detector_inventory.py",
+        "tests/extract/test_ocr_languages.py",
+        "tests/ui/test_ocr_language_dialog.py",
+        "tests/ui/test_ocr_options.py",
+        "tests/ingest/test_publication_config_compatibility.py",
+        "tests/ingest/test_automatic_ocr_persistence.py",
+        "tests/ingest/test_large_source_profiles.py",
+        "tests/conversion/test_selected_adapters.py",
+        "tests/conversion/test_conversion.py",
+        "tests/ui/test_live_reading.py",
+        "tests/storage/test_automatic_ocr_backup.py",
+        "tests/reader/test_live_speech.py",
+        "tests/audio/test_effect_editing.py",
+        "tests/ui/test_audio_effect_editing.py",
+        "tests/storage/test_live_reading_backup.py",
+        "tests/audio/test_extended_effects.py",
+        "tests/reader/test_live_playback_controls.py",
+        "tests/audio/test_playback_configuration.py",
+        "tests/ui/test_reader_playback_controls.py",
+        "tests/packaging/test_windows_bundle.py",
+        "tests/ui/test_ocr_selection.py",
+        "tests/packaging/test_ci_check.py",
+        "tests/audio/test_playback_processing.py",
+        "tests/ui/test_silence_review.py",
+        "tests/audio/test_silence_review.py",
+        "tests/extract/test_automatic_ocr_native.py",
+        "tests/conversion/test_automatic_ocr.py",
+        "tests/extract/test_ocr_evidence_fidelity.py",
+        "tests/extract/test_ocr_runtime.py",
+        "tests/e2e/test_managed_ocr_import.py",
+        "tests/extract/test_page_ocr.py",
+        "tests/extract/test_ocr_profile_union.py",
+        "tests/storage/test_pending_backup_ocr.py"
+      ],
+      "selector_multiset_exact": true,
+      "completion_order_is_not_selector_order": true
+    }
+  ],
+  "identity": {
+    "before": {
+      "human_nvda": "NOT_RUN",
+      "installed_payload_sha256": "09dc5319fd0476938d5b24e109d8eeafbff0da18257105574b9fa693b48174de",
+      "installed_python_files": 381,
+      "installed_record_verified": true,
+      "installed_wheel_files": 468,
+      "isolation": true,
+      "language_quality": "NOT_CLAIMED",
+      "package_origins": {
+        "bootstrap": "D:\\a\\_temp\\carr-current-windows\\Lib\\site-packages\\bootstrap",
+        "carr_library": "D:\\a\\_temp\\carr-current-windows\\Lib\\site-packages\\carr_library"
+      },
+      "payload_files": 452,
+      "phase": "before",
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev3",
+      "required_runtime_files": 381,
+      "source_checkout_unchanged": true,
+      "source_commit": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+      "source_tree": "8afa031187bebbdd4cec923dca206a1d60c2c1c0",
+      "status": "PASS",
+      "wheel_sha256": "cd9346749fb658105962952efbdac731c068fe9868b613fa8dee59717696cf55"
+    },
+    "after": {
+      "human_nvda": "NOT_RUN",
+      "installed_payload_sha256": "09dc5319fd0476938d5b24e109d8eeafbff0da18257105574b9fa693b48174de",
+      "installed_python_files": 381,
+      "installed_record_verified": true,
+      "installed_wheel_files": 468,
+      "isolation": true,
+      "language_quality": "NOT_CLAIMED",
+      "package_origins": {
+        "bootstrap": "D:\\a\\_temp\\carr-current-windows\\Lib\\site-packages\\bootstrap",
+        "carr_library": "D:\\a\\_temp\\carr-current-windows\\Lib\\site-packages\\carr_library"
+      },
+      "payload_files": 452,
+      "phase": "after",
+      "project_name": "universal-research-library",
+      "project_version": "0.2.0.dev3",
+      "required_runtime_files": 381,
+      "source_checkout_unchanged": true,
+      "source_commit": "0a01f0e57e7569c6a23640dde1968d9e355ad77e",
+      "source_tree": "8afa031187bebbdd4cec923dca206a1d60c2c1c0",
+      "status": "PASS",
+      "wheel_sha256": "cd9346749fb658105962952efbdac731c068fe9868b613fa8dee59717696cf55"
+    }
+  },
+  "native": {
+    "reader": {
+      "checks": 41,
+      "status": "PASS",
+      "actual_sapi_pcm": true,
+      "physical_playback": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "language_quality": "NOT_CLAIMED"
+    },
+    "effects": {
+      "checks": 182,
+      "status": "PASS",
+      "signal_rendering": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    },
+    "ocr": {
+      "source_checks": 28,
+      "installed_checks": 26,
+      "status": "PASS",
+      "accuracy": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    },
+    "silence_review": {
+      "status": "FAIL",
+      "completed_checks": 4,
+      "failed_stage": "criteria-cancel button selection",
+      "installed_scope": "NOT_REACHED",
+      "inspection_result_and_export": "NOT_REACHED",
+      "wrong_control_identity": "NOT_LOGGED"
+    }
+  },
+  "known_failure_mapping": {
+    "portable": "Deadline included in lease callback masks the original TimeoutError as PublicationCancelled; reviewed successor 8a43ce08 is not tested by this receipt.",
+    "native": "Global static FindWindowById permits a control outside the current modal; the observed assertion does not identify which control was returned. Reviewed successor bd050c08 is not tested by this receipt."
+  },
+  "artifact": {
+    "id": 15263676349,
+    "name": "carr-current-completion-windows-2022-windows-0a01f0e57e7569c6a23640dde1968d9e355ad77e-1",
+    "size_in_bytes": 62562,
+    "digest": "sha256:67e5078eb2236b2647df92936ea753f92cb7959ed50d129d9b9a895ad38030dc",
+    "downloaded": false
+  },
+  "no_verdict_transfer": true
+}

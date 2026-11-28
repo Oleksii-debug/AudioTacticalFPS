@@ -1,0 +1,171 @@
+{
+  "schema": "carr-terminal-job-receipt/1",
+  "head": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935",
+  "tree": "8ea90a685268c00c89615b9fb8a8f07a4a3a055b",
+  "run_id": 46140970640,
+  "job": {
+    "id": 140966593533,
+    "name": "windows-2022 actual 2048 MiB TXT and 2048 MiB PDF",
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 46140970640,
+    "logs_url": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install exact portable package without model payloads",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Require profile, backup, parser and real fixture contracts",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Execute actual retained bytes and current owned import recovery",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15
+      }
+    ]
+  },
+  "raw_log": {
+    "git_blob": "140b219a8625742d2444bf7566691de3fd25550a",
+    "sha256": "9d1169fc35d56b67de1ded324a1b7838be3ec4d2f33b64fb06ad577cc7c2ad65",
+    "bytes": 69628
+  },
+  "suite_verdicts": [
+    {
+      "status": "PASS",
+      "path": "tests/ingest/test_large_source_profiles.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 9.41
+    },
+    {
+      "status": "PASS",
+      "path": "tests/e2e/test_large_source_fixture.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 1.59
+    },
+    {
+      "status": "PASS",
+      "path": "tests/storage/test_large_source_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 17.3
+    },
+    {
+      "status": "PASS",
+      "path": "tests/storage/test_pending_backup.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "seconds": 38.25
+    }
+  ],
+  "totals": {
+    "suites": 4,
+    "passed": 96,
+    "failed": 0,
+    "skipped": 0
+  },
+  "installed_identity": {
+    "actual_emitted_checks": 4,
+    "declared_python_files_each": 380,
+    "scope": "The existing strict isolated-installed guard emitted the exact-checkout byte match before each selected suite; no emitted full path/hash inventory is inferred."
+  },
+  "actual_size": {
+    "txt_mib": 2048,
+    "pdf_mib": 2048,
+    "step_status": "SUCCESS",
+    "script": {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "git_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e"
+    },
+    "workflow": {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "git_blob": "c084ea9d8c0c42732a9e57f843d589d7124752b0"
+    },
+    "timeout_seconds": 7200,
+    "result_member": "large-source-results/actual-size.json",
+    "result_bytes": "NOT_RECEIVED"
+  },
+  "artifact": {
+    "id": 15262332551,
+    "name": "carr-large-windows-2022-2048-2048-d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935-1",
+    "size_in_bytes": 5572,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15262332551",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15262332551/zip",
+    "expired": false,
+    "created_at": "2026-11-28T12:14:22Z",
+    "expires_at": "2026-12-05T12:14:21Z",
+    "updated_at": "2026-11-28T12:14:22Z",
+    "digest": "sha256:8829e25f4ee36a7bdb49affd1154b5e6e991723d52857c0222b4f92e44aee6dc",
+    "workflow_run": {
+      "id": 46140970640,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/v3-acceptance-current-20261128",
+      "head_sha": "d9ad7f60cd1cff0fc5eb11f2757182cfcbaa6935"
+    }
+  },
+  "stdout_json_documents": [],
+  "limits": [
+    "Exact d9ad terminal evidence only; no PASS transfer to later QC or fixture successors.",
+    "The actual-size command and successful workflow step are observed. Original artifact member bytes, per-phase measures and internal receipt fields have not been received; no numbers are invented.",
+    "Native screen reader, real corpus quality, semantic inference, private models and distribution rights are outside this measurement."
+  ]
+}
