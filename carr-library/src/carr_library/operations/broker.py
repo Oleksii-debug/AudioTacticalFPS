@@ -168,8 +168,8 @@ class ResourceBroker:
             raise ResourceStateError('Saved resource limits are invalid.') from exc
 
     @contextmanager
-    def _gate(self, deadline, cancelled):
-        lock = NativeLock(self.root / '.admission.lock')
+    def _gate(self, deadline, cancelled, *, maintenance=False):
+        lock = NativeLock(self.root / ('.maintenance.lock' if maintenance else '.admission.lock'))
         attempted = False
         while True:
             if cancelled():
@@ -294,11 +294,28 @@ class ResourceBroker:
                 return 'actual free disk reserve'
         return None
 
+    @contextmanager
+    def idle(self, *, timeout=0, cancelled=lambda: False):
+        """Refuse live work and prevent new admission without holding the snapshot gate.
+
+        The existing native lock, not a PID or saved status, owns this guard.
+        Backup may still read its policy under the ordinary short gate. Reserve
+        and configure acquire this same maintenance lock before that gate.
+        """
+        if not callable(cancelled):
+            raise TypeError('Maintenance requires a cancellation callback.')
+        deadline = time.monotonic() + _seconds(timeout, 'Maintenance wait timeout')
+        with self._gate(deadline, cancelled, maintenance=True):
+            with self._gate(deadline, cancelled):
+                if self._active():
+                    raise ResourceUnavailable('Finish the active operations before managed maintenance.')
+            yield
+
     def configure(self, limits, *, timeout=5):
         if not isinstance(limits, ResourceLimits):
             raise TypeError('A typed resource policy is required.')
         deadline = time.monotonic() + _seconds(timeout, 'Policy wait timeout')
-        with self._gate(deadline, lambda: False):
+        with self._gate(deadline, lambda: False, maintenance=True), self._gate(deadline, lambda: False):
             active = self._active()
             if len(active) > limits.max_leases or any(self._usage(active)[name] > getattr(limits, name)
                                                      for name in ('cpu_slots', 'memory_bytes', 'disk_bytes')):
@@ -337,7 +354,7 @@ class ResourceBroker:
             if attempted and time.monotonic() >= deadline:
                 raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
             attempted = True
-            with self._gate(deadline, cancelled):
+            with self._gate(deadline, cancelled, maintenance=True), self._gate(deadline, cancelled):
                 limits, active = self.limits, self._active()
                 if any(item['operation_id'] == operation_id for item in active):
                     raise ResourceConflict('This operation already holds a resource reservation.')
