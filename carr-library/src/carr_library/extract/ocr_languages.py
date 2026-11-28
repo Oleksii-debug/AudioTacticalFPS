@@ -288,7 +288,7 @@ def validate_presets_bytes(raw):
     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise OcrLanguageError('The saved OCR presets are invalid.') from exc
     if (type(data) is not dict or set(data) != {'version', 'presets'}
-            or type(data['version']) is not int or data['version'] not in (1, 2, 3)
+            or type(data['version']) is not int or data['version'] not in (1, 2, 3, 4)
             or type(data['presets']) is not list or len(data['presets']) > MAX_PRESETS):
         raise OcrLanguageError('The saved OCR preset format is unsupported.')
     names = set()
@@ -296,9 +296,12 @@ def validate_presets_bytes(raw):
         fields = {'name', 'languages', 'model_policy', 'orientation'}
         pack_fields = {'model_pack_path', 'model_pack_sha256'}
         allowed = (fields, fields | pack_fields, fields | {'model_profile'})
+        if data['version'] == 4:
+            allowed += tuple(shape | {'automatic_languages'} for shape in allowed)
         if (type(item) is not dict or set(item) not in allowed
                 or data['version'] == 1 and set(item) != fields
-                or data['version'] < 3 and 'model_profile' in item):
+                or data['version'] < 3 and 'model_profile' in item
+                or 'automatic_languages' in item and type(item['automatic_languages']) is not bool):
             raise OcrLanguageError('The saved OCR preset fields are invalid.')
         name = _name(item['name']).casefold()
         if name in names:
@@ -349,6 +352,8 @@ def store_preset(root, name, config, *, replace=False):
         item.update(model_pack_path=config.model_pack_path, model_pack_sha256=config.model_pack_sha256)
     if getattr(config, 'model_profile', 'installed') != 'installed':
         item['model_profile'] = config.model_profile
+    if getattr(config, 'automatic_languages', False):
+        item['automatic_languages'] = True
     with exclusive_writer(root) as base:
         presets = list(load_presets(base))
         existing = next((i for i, old in enumerate(presets)
@@ -374,7 +379,9 @@ def delete_preset(root, name):
 
 
 def _write_presets(root, presets):
-    version = 3 if any('model_profile' in row for row in presets) else 2 if any('model_pack_path' in row for row in presets) else 1
+    version = (4 if any('automatic_languages' in row for row in presets) else
+               3 if any('model_profile' in row for row in presets) else
+               2 if any('model_pack_path' in row for row in presets) else 1)
     raw = (json.dumps({'version': version, 'presets': presets}, ensure_ascii=False,
                       sort_keys=True, separators=(',', ':')) + '\n').encode('utf-8')
     validate_presets_bytes(raw)

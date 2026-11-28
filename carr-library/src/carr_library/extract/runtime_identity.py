@@ -67,6 +67,17 @@ def runtime_identity(config):
             raise IdentityError('OCR fingerprint timed out')
         return seconds
 
+    if getattr(config, 'automatic_languages', False):
+        from .language_detection import detector_identity, DetectorUnavailable
+        identity['source_sha256'].update({
+            name: _hash(Path(__file__).parent / name, remaining=remaining)
+            for name in ('language_detection.py', 'ocr_regions.py')})
+        try:
+            identity['language_detector'] = detector_identity(remaining)
+        except DetectorUnavailable as exc:
+            identity['language_detector'] = {'state': 'unavailable', 'detail': str(exc)[:500]}
+
+
     try:
         ocr_languages.model_ids(config.languages)
         pack_path = getattr(config, 'model_pack_path', None)

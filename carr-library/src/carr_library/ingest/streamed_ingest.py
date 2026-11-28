@@ -19,11 +19,19 @@ def checkpoint(fragment, asset):
                 provenance=fragment.provenance(asset))
 
 
-def checked_checkpoint(row, asset, identity, ordinal):
+def checkpoint_limit(profile=None):
+    from .source_profiles import OriginalTextProfile, profile_from_value
+    if profile is None:
+        return MAX_RECORD_BYTES
+    profile = profile_from_value(profile)
+    return profile.maximum_checkpoint_bytes if isinstance(profile, OriginalTextProfile) else MAX_RECORD_BYTES
+
+
+def checked_checkpoint(row, asset, identity, ordinal, *, profile=None):
     """Validate one bounded record against independently scanned source hashes."""
     raw = row['payload']
     if (row['ordinal'] != ordinal or not isinstance(raw, str)
-            or len(raw.encode('utf-8')) > MAX_RECORD_BYTES or digest(raw) != row['digest']):
+            or len(raw.encode('utf-8')) > checkpoint_limit(profile) or digest(raw) != row['digest']):
         raise IngestError('streamed checkpoint integrity failure')
     value = json.loads(raw)
     if not isinstance(value, dict) or not isinstance(value.get('raw_text'), str):
@@ -83,13 +91,14 @@ class StreamedTextIngest(Ingest):
         # Reject a malicious over-budget SQLite value before materializing it.
         return self.db.execute('SELECT ordinal, CASE WHEN length(CAST(payload AS BLOB))<=? '
             'THEN payload ELSE NULL END AS payload, digest FROM checkpoint '
-            'WHERE job=? AND ordinal<=? ORDER BY ordinal', (MAX_RECORD_BYTES, job, maximum))
+            'WHERE job=? AND ordinal<=? ORDER BY ordinal', (checkpoint_limit(self.profile), job, maximum))
 
     def _pages(self, row, plan, cancelled):
         count = 0
         for count, saved in enumerate(self._rows(row['id'], row['count']), 1):
             check_cancelled(cancelled)
-            value = checked_checkpoint(saved, row['asset'], plan.fragments[count - 1], count)
+            value = checked_checkpoint(saved, row['asset'], plan.fragments[count - 1], count,
+                                       profile=self.profile)
             yield Page(value['raw_text'])
         if count != row['count'] or self.db.execute('SELECT count(*) FROM checkpoint WHERE job=?',
                                                    (row['id'],)).fetchone()[0] != count:
@@ -147,12 +156,13 @@ class StreamedTextIngest(Ingest):
                         saved = next(previous, None)
                         if saved is None:
                             raise IngestError('streamed checkpoint sequence changed')
-                        checked_checkpoint(saved, row['asset'], plan.fragments[ordinal - 1], ordinal)
+                        checked_checkpoint(saved, row['asset'], plan.fragments[ordinal - 1], ordinal,
+                                           profile=self.profile)
                         continue
                     if performed >= max_steps:
                         return self.inspect(workspace, job)
                     payload = canonical(checkpoint(fragment, plan.digest))
-                    if len(payload.encode('utf-8')) > MAX_RECORD_BYTES:
+                    if len(payload.encode('utf-8')) > checkpoint_limit(self.profile):
                         raise IngestError('streamed checkpoint byte budget exceeded')
                     with self.transaction():
                         self.db.execute('INSERT INTO checkpoint VALUES(?,?,?,?)',

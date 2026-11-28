@@ -313,9 +313,9 @@ class RuntimeBoundIngest(Ingest):
     def _validated(self, row):
         settings = json.loads(row['config'])
         if settings.get('kind') == 'physical_page':
-            from ..extract.page_ocr import Config
+            from ..extract.page_ocr import Config, config_from_dict
             from ..extract.runtime_identity import runtime_identity
-            if settings.get('runtime_identity') != runtime_identity(Config(**settings['config'])):
+            if settings.get('runtime_identity') != runtime_identity(config_from_dict(settings['config'])):
                 raise ValueError('Extraction runtime changed; this import cannot resume with mixed results.')
         # Existing run calls this after extraction inside its checkpoint write
         # transaction. A changed runtime rolls that checkpoint back atomically.
@@ -918,7 +918,7 @@ def main():
                 sha256(identity.encode('utf-8')).hexdigest() != message['request_sha256']):
             raise ValueError('Import request changed before this worker attempt.')
         from ..application import LibraryApp
-        from ..extract.page_ocr import Config
+        from ..extract.page_ocr import Config, config_from_dict
         metadata = dict(record['metadata'])
         if not isinstance(metadata['authors'], list) or not isinstance(metadata['collections'], list):
             raise ValueError('Invalid import metadata sequences.')
@@ -931,7 +931,7 @@ def main():
                 source = (app.assets.resolve(record['asset_sha256'], profile=record['source_profile'])
                           if record['version'] >= 2 else app.assets.resolve(record['asset_sha256']))
             result = app._import_file(record['workspace'], source, **metadata,
-                                      config=Config(**record['config']),
+                                      config=config_from_dict(record['config']),
                                       _request_id=record['request_id'], _resume_job=record.get('job'),
                                       _expected_manifest=record.get('expected_manifest'),
                                       _publication_attempt=attempt,

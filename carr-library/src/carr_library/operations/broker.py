@@ -81,8 +81,14 @@ class ResourceLease:
                         value = _read(path)
                         if value != self.record:
                             raise ResourceStateError('Reservation identity changed before release.')
-                        path.unlink()
-                        sync_directory(path.parent)
+                        try:
+                            path.unlink()
+                            sync_directory(path.parent)
+                        except OSError:
+                            # Only disposable metadata cleanup is deferred.
+                            # The validated reservation is released below; a
+                            # later admission reaps any remaining stale record.
+                            self.cleanup_pending = True
                     # Other callers must not observe a live lock after its
                     # corresponding record has been removed.
                     self._lock.release()

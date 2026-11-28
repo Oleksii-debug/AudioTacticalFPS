@@ -43,6 +43,7 @@ def dialog(monkeypatch, tmp_path):
     view.result = None
     view.filter, view.available, view.chosen = Control(), Control(), Control()
     view.profile, view.orientation, view.presets = Control(selection=0), Control(False), Control()
+    view.automatic = Control(False)
     view.status, view.ok, view.rescan_button = Control(), Control(), Control()
     view.preset_root = tmp_path
     view.EndModal = Mock()
@@ -387,3 +388,38 @@ def test_manager_entrypoint_uses_the_shared_official_model_manager(dialog, monke
     dialog.manage_models()
     manager.assert_called_once_with(dialog)
     assert dialog.busy and dialog.executor.submit.call_count == 1
+
+
+def test_explicit_automatic_pool_keeps_current_resources_and_saved_preset(dialog):
+    from carr_library.extract.page_ocr import ExtendedConfig
+    from carr_library.extract.ocr_languages import load_presets, validate_presets_bytes, PRESET_FILE
+    dialog.selected_codes = ['ukr', 'eng']
+    dialog.automatic.SetValue(True)
+    selected = dialog.current_config()
+    assert selected == ExtendedConfig(languages='ukr+eng', dpi=200, timeout=45)
+    store_preset(dialog.preset_root, 'Reviewed automatic pool', selected)
+    raw = (dialog.preset_root / PRESET_FILE).read_bytes()
+    assert validate_presets_bytes(raw)['version'] == 4
+    assert load_presets(dialog.preset_root)[0]['automatic_languages'] is True
+    dialog.automatic.SetValue(False)
+    dialog._presets()
+    dialog.presets.SetSelection(next(i for i, row in enumerate(dialog.preset_items)
+                                    if row[2] == 'Reviewed automatic pool'))
+    dialog.apply_preset()
+    assert dialog.automatic.GetValue() is True
+    assert dialog.current_config() == selected
+    dialog.presets.SetSelection(next(i for i, row in enumerate(dialog.preset_items)
+                                    if row[0] == 'English'))
+    dialog.apply_preset()
+    assert dialog.automatic.GetValue() is False
+    assert dialog.current_config() == Config(dpi=200, timeout=45)
+
+
+def test_automatic_choice_preserves_exact_verified_pack_binding(pack_dialog):
+    view = pack_dialog
+    view.active_pack = (view.pack_installed.value, 'a' * 64)
+    view.automatic.SetValue(True)
+    config = view.current_config()
+    assert config.automatic_languages is True
+    assert (config.model_pack_path, config.model_pack_sha256) == view.active_pack
+    assert config.model_profile == 'installed' and config.model_policy == 'default'

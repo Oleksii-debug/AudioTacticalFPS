@@ -439,6 +439,9 @@ def _journal(path, catalog, cancelled, *, limits=None):
     if not 0 < regular(path).st_size <= limits['journal']:
         raise ValueError('Pending import journal exceeds its byte budget.')
     db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, isolation_level=None)
+    # Bound actual SQLite record delivery independently of the selected whole
+    # journal profile. Decoder limits and finite row/key overhead stay fixed.
+    db.setlimit(sqlite3.SQLITE_LIMIT_LENGTH, MAX_PAYLOAD + 1024*1024)
     deadline = time.monotonic() + (3600 if limits['journal'] > MAX_JOURNAL else 60)
     db.set_progress_handler(lambda: int(cancelled() or time.monotonic() > deadline), 10_000)
     try:
@@ -449,6 +452,13 @@ def _journal(path, catalog, cancelled, *, limits=None):
         if (db.execute('SELECT count(*) FROM job').fetchone()[0] > MAX_JOBS
                 or db.execute('SELECT count(*) FROM checkpoint').fetchone()[0] > limits['checkpoints']):
             raise ValueError('Pending import journal exceeds its row budget.')
+        if db.execute('SELECT 1 FROM job WHERE length(CAST(config AS BLOB)) > ? '
+                'OR length(CAST(error AS BLOB)) > ? LIMIT 1',
+                (4*128_000, 4*4000)).fetchone() is not None:
+            raise ValueError('Pending job text exceeds its fixed record allowance.')
+        if db.execute('SELECT 1 FROM checkpoint WHERE length(CAST(payload AS BLOB)) > ? LIMIT 1',
+                (MAX_PAYLOAD,)).fetchone() is not None:
+            raise ValueError('Pending checkpoint exceeds its fixed payload allowance.')
         db.row_factory = sqlite3.Row
         jobs = {}
         for item in db.execute('SELECT * FROM job ORDER BY id'):
@@ -682,17 +692,17 @@ def _source_checkpoints(asset, original, jobs, journal, cancelled):
         if kind == 'logical_segment':
             profile = profile_from_config(job['config'])
             if profile is not None:
-                from .ingest.streamed_ingest import checked_checkpoint, MAX_RECORD_BYTES
+                from .ingest.streamed_ingest import checked_checkpoint, checkpoint_limit
                 plan = inspect_source(original, profile, expected_digest=asset['sha256'],
                                     expected_size=asset['size_bytes'], cancelled=cancelled)
                 if len(plan.fragments) != job['count']:
                     raise ValueError('Pending streamed source count differs from its journal.')
                 for checkpoint in journal.execute('SELECT ordinal,CASE WHEN length(CAST(payload AS BLOB))<=? '
                         'THEN payload ELSE NULL END AS payload,digest FROM checkpoint WHERE job=? ORDER BY ordinal',
-                        (MAX_RECORD_BYTES, job['id'])):
+                        (checkpoint_limit(profile), job['id'])):
                     _check(cancelled)
                     checked_checkpoint(checkpoint, job['asset'], plan.fragments[checkpoint['ordinal'] - 1],
-                                       checkpoint['ordinal'])
+                                       checkpoint['ordinal'], profile=profile)
                 continue
             raw = _read(original, MAX_BYTES)
             segments = raw.decode('utf-8-sig').split('\f')

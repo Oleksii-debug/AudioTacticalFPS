@@ -281,7 +281,12 @@ class Storage:
             self.db.execute('INSERT INTO sealed VALUES(?)',(revision,))
             self.db.execute('DELETE FROM indexed WHERE id IN (SELECT id FROM active_page WHERE workspace=? AND edition=?)',(workspace,edition))
             self.db.execute('INSERT INTO active VALUES(?,?,?) ON CONFLICT(workspace,edition) DO UPDATE SET revision=excluded.revision',(workspace,edition,revision))
-            self.db.execute('INSERT INTO indexed SELECT id,raw FROM page WHERE revision=?',(revision,))
+            # Keep raw payloads out of SQLite's INSERT SELECT staging table.
+            # The held publication transaction owns this unchanged page set.
+            with closing(self.db.execute('SELECT id FROM page WHERE revision=?', (revision,))) as selected:
+                for (page_id,) in selected:
+                    self.db.execute('INSERT INTO indexed(id,raw) VALUES(?,(SELECT raw FROM page WHERE id=?))',
+                                    (page_id, page_id))
         except BaseException:
             if self.db.in_transaction:
                 self.db.execute('ROLLBACK TO stage_revision')
@@ -358,7 +363,32 @@ class Storage:
         for row in self.db.execute('SELECT raw,digest FROM page'):
             if sha256(row[0].encode()).hexdigest()!=row[1]:
                 raise ValueError('raw digest mismatch')
-        if self.db.execute('SELECT id,raw FROM active_page EXCEPT SELECT id,raw FROM indexed').fetchone() or self.db.execute('SELECT id,raw FROM indexed EXCEPT SELECT id,raw FROM active_page').fetchone():
+        # Probe unique IDs without materializing a second raw-text index.
+        # Unary + preserves EXCEPT's no-affinity comparison; IS handles NULL.
+        if self.db.execute("""
+            SELECT 1 FROM active a
+            CROSS JOIN revision r
+            CROSS JOIN page p
+            WHERE r.id=a.revision
+              AND r.workspace=a.workspace AND r.edition=a.edition
+              AND p.revision=r.id
+              AND NOT EXISTS (
+                  SELECT 1 FROM indexed i WHERE i.id=p.id
+                    AND (+i.raw COLLATE BINARY) IS (+p.raw COLLATE BINARY)
+              )
+            LIMIT 1
+        """).fetchone() or self.db.execute("""
+            SELECT 1 FROM indexed i WHERE NOT EXISTS (
+                SELECT 1 FROM page p
+                CROSS JOIN revision r
+                CROSS JOIN active a
+                WHERE p.id=i.id AND r.id=p.revision
+                  AND a.workspace=r.workspace AND a.edition=r.edition
+                  AND a.revision=r.id
+                  AND (+p.raw COLLATE BINARY) IS (+i.raw COLLATE BINARY)
+            )
+            LIMIT 1
+        """).fetchone():
             raise ValueError('active index content mismatch')
         self.db.execute("INSERT INTO page_fts(page_fts,rank) VALUES('integrity-check',1)")
         if self.schema_version >= 3:
@@ -455,7 +485,11 @@ class Storage:
             self._check_schema()
             self.db.execute("INSERT INTO page_fts(page_fts) VALUES('rebuild')")
             self.db.execute('DELETE FROM indexed')
-            self.db.execute('INSERT INTO indexed SELECT id,raw FROM active_page')
+            # The active source view does not read indexed or its FTS triggers.
+            with closing(self.db.execute('SELECT id FROM active_page')) as selected:
+                for (page_id,) in selected:
+                    self.db.execute('INSERT INTO indexed(id,raw) VALUES(?,(SELECT raw FROM page WHERE id=?))',
+                                    (page_id, page_id))
             self._check()
 
     def backup(self, path, *, cancelled=lambda: False, maximum_bytes=None):

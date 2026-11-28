@@ -22,7 +22,7 @@ from filelock import FileLock, Timeout
 
 from ..catalog.intake import MAX_BYTES
 from ..catalog.membership import Catalog
-from ..extract.page_ocr import Config
+from ..extract.page_ocr import Config, config_from_dict
 from ..extract.document_formats import MIME_SUFFIXES
 from .pipeline import canonical
 from .worker import load_request, prepare_request
@@ -118,7 +118,7 @@ class ImportBatchStore:
                 or not isinstance(record['config'], dict)
                 or not isinstance(record['rows'], list) or len(record['rows']) > MAX_ROWS):
             raise ValueError('Invalid import batch schema or data-directory binding.')
-        Config(**record['config'])
+        config_from_dict(record['config'])
         if record['version'] == 2:
             from .scan_pages import validate_batch_scan
             validate_batch_scan(record['scan'], batch_id=batch_id, recursive=record['recursive'])
@@ -232,7 +232,7 @@ class ImportBatchStore:
         collections = tuple(dict.fromkeys(collections))
         config = config or Config()
         settings = asdict(config)
-        Config(**settings)
+        config_from_dict(settings)
         self._authorize(workspace, collections)
         with self.app.read(workspace) as db:
             existing = tuple(row[0] for row in db.execute(
@@ -306,7 +306,7 @@ class ImportBatchStore:
         roots = selected_paths(paths, recursive, check)
         collections = tuple(dict.fromkeys(collections))
         settings = asdict(config or Config())
-        Config(**settings)
+        config_from_dict(settings)
         with exclusive_writer(self.root):
             self._authorize(workspace, collections)
             self._scan_slot()
@@ -510,7 +510,7 @@ class ImportBatchStore:
         with self._lock(batch_id):
             record = self.get(workspace, batch_id)
             self._authorize(workspace, record['collections'])
-            config = Config(**record['config'])
+            config = config_from_dict(record['config'])
             for row in record['rows']:
                 if stop():
                     break

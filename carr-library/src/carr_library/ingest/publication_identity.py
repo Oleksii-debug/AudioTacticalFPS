@@ -3,7 +3,7 @@
 This module stores no receipts and defines no schema. The canonical
 import_publication row remains the sole committed publication authority.
 """
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 import json
 import re
 
@@ -58,23 +58,10 @@ def _registration(value):
 
 
 
-# Exact persisted configuration before and after verified offline pack support.
-# Reading the earlier form does not rewrite its immutable journal/receipt hash.
-_LEGACY_CONFIG_FIELDS = frozenset((
-    'languages', 'dpi', 'timeout', 'max_pixels', 'orientation', 'model_policy',
-    'model_profile'))
-
-
 def validate_configuration(value):
-    """Read either released config shape; reject partial or unknown settings."""
-    from ..extract.page_ocr import Config
-    current = set(asdict(Config()))
-    if (not isinstance(value, dict)
-            or set(value) not in (current, _LEGACY_CONFIG_FIELDS)):
-        raise ValueError('Invalid publication configuration fields.')
-    if any(type(value[key]) is not int for key in ('dpi', 'timeout', 'max_pixels')):
-        raise ValueError('Invalid publication configuration resource limits.')
-    return Config(**value)
+    """Read exact released/current shapes without rewriting their frozen fields."""
+    from ..extract.page_ocr import config_from_dict
+    return config_from_dict(value)
 
 
 def _request(value):

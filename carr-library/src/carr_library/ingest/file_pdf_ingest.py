@@ -180,7 +180,8 @@ class FilePdfIngest(RuntimeBoundIngest):
                         check_cancelled(cancelled)
                         if performed >= max_steps:
                             return self.inspect(workspace, job)
-                        value = _extract_page_document(reader, document, ordinal, config, snapshot.digest)
+                        value = _extract_page_document(reader, document, ordinal, config, snapshot.digest,
+                                                       cancelled=cancelled)
                         payload = canonical(value)
                         length = len(payload.encode('utf-8'))
                         if length > MAX_RECORD_BYTES or size + length > self.profile.maximum_checkpoint_bytes:
