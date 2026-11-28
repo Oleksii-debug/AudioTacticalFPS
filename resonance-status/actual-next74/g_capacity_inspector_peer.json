@@ -1,0 +1,177 @@
+{
+  "schema": "carr-G-corpus-inspector-data-only-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "locate_project",
+  "workflow": {
+    "path": ".github/workflows/carr-c3-capacity-evidence.yml",
+    "before": "f551f2906d4df2689825ad41d7915ad1fd641f82",
+    "after": "595fbe370bfcf58be43fdcaf263f0ac0a7f6fe79",
+    "full_inverse": true,
+    "logical_replacements": 8,
+    "changed_hunks": 6,
+    "old_line_count": 277,
+    "new_line_count": 277,
+    "utf8": {
+      "bytes": 26019,
+      "sha256": "382b780e5379eeb679f5362ad9270f9a9a4ce8189e428aaf5eb377deaf55b316"
+    }
+  },
+  "inputs": "72370ae5b98ca25cbdbc07eb6f50919ef291d98f",
+  "head": "fc84f903dfe068b4eb816e5395cdbd3bf7aa7ad2",
+  "tree": "b5155e3ee1efb09097a1b6759cb9d5374bffbd9a",
+  "run": 46131622048,
+  "bindings": [
+    {
+      "profile": "1000x20",
+      "receipt": "ee0faed60dd906688a49094c9eff71c59ef52efa",
+      "job": 140938961256,
+      "artifact": 15259125301,
+      "status": "PASS",
+      "phases": [
+        {
+          "phase": "build",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "measure",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "restart",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "operations",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "backup",
+          "reason": null,
+          "status": "PASS"
+        }
+      ],
+      "members": 17,
+      "archive_api_matches": true,
+      "retained_map_matches": true,
+      "head_tree_run_matches": true
+    },
+    {
+      "profile": "10000x20",
+      "receipt": "b3fb5fab6176ee93e53fc1b4872a576bb21762c8",
+      "job": 140938961261,
+      "artifact": 15258982859,
+      "status": "PASS",
+      "phases": [
+        {
+          "phase": "build",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "measure",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "restart",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "operations",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "backup",
+          "reason": null,
+          "status": "PASS"
+        }
+      ],
+      "members": 17,
+      "archive_api_matches": true,
+      "retained_map_matches": true,
+      "head_tree_run_matches": true
+    },
+    {
+      "profile": "50000x20",
+      "receipt": "f8581b4fac990a24c0d8e084535939ff516b75f9",
+      "job": 140938961238,
+      "artifact": 15259993325,
+      "status": "PASS",
+      "phases": [
+        {
+          "phase": "build",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "measure",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "restart",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "operations",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "backup",
+          "reason": null,
+          "status": "PASS"
+        }
+      ],
+      "members": 17,
+      "archive_api_matches": true,
+      "retained_map_matches": true,
+      "head_tree_run_matches": true
+    },
+    {
+      "profile": "50000x40",
+      "receipt": "c25851394852d682346aeb97599ed6fc543b6bde",
+      "job": 140938961243,
+      "artifact": 15261440159,
+      "status": "PARTIAL",
+      "phases": [
+        {
+          "phase": "build",
+          "reason": null,
+          "status": "PASS"
+        },
+        {
+          "phase": "measure",
+          "reason": "BudgetExceeded",
+          "status": "PARTIAL"
+        }
+      ],
+      "members": 8,
+      "archive_api_matches": true,
+      "retained_map_matches": true,
+      "head_tree_run_matches": true
+    }
+  ],
+  "checks": [
+    "Embedded four ARTIFACTS objects equal the frozen input by value.",
+    "Independently fetched all four closed receipts and current artifact API; exact archive IDs/names/sizes/SHA256, job/head/tree/run/geometry and all17+17+17+8 retained-member maps match.",
+    "The complete workflow inverse has only display/branch/step, run/head/tree, ARTIFACTS and final scope replacements. All token handling, NoRedirect, closed ZIP/member inventory, hashing, JSON parsing, output and six-minute bound remain byte-identical.",
+    "Three profile PASS scopes and the2M buildPASS/measurePARTIAL BudgetExceeded/laterNOT_RUN wording agree with the closed receipts. No metric value is inferred."
+  ],
+  "execution": {
+    "inspector": "NOT_RUN_BY_REVIEWER",
+    "archive_contents": "NOT_DOWNLOADED_BY_REVIEWER",
+    "numeric_metrics": "PENDING_INSPECTOR",
+    "full_2M": "NOT_PASS",
+    "other_head_transfer": false
+  },
+  "edits_by_reviewer": 0,
+  "refs_changed": false
+}

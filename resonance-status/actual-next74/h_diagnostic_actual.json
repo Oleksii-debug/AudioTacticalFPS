@@ -1,0 +1,1052 @@
+{
+  "schema": "carr-focused-installed-failures-actual/1",
+  "status": "FAIL",
+  "observed_utc": "2026-11-28 11:12:10 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "becba92dbb68df16654112847d29ec7af0c905d0",
+    "tree": "cd339ad7cdfb97d2b60065b02f1fce42b9dddc92",
+    "actual_checkout": "DIRECT_HEAD_NOT_SYNTHETIC_MERGE",
+    "checkout_ref_line": 37,
+    "git_log_command_line": 132,
+    "git_log_output_line": 133,
+    "passed": 108,
+    "failed": 4,
+    "skipped": 0,
+    "whole_modules": 4
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-installed-failure-contracts.yml",
+    "blob": "40b349eddaab341e56802674942f8b2dc9d2e6d3"
+  },
+  "helper": {
+    "path": "carr-library/scripts/ci_installed_failure_contracts.py",
+    "blob": "4bd9331163cc3c342674aef37ee2ea8d5c74099f",
+    "pins": 60,
+    "origin_modules": [
+      "bootstrap",
+      "carr_library.application",
+      "carr_library.durable_state",
+      "carr_library.library_backup",
+      "carr_library.backup_producers",
+      "carr_library.state_backup",
+      "carr_library.runtime_settings",
+      "carr_library.speech.runtime",
+      "carr_library.speech.reading",
+      "carr_library.speech.source",
+      "carr_library.speech.marks",
+      "carr_library.catalog.intake",
+      "carr_library.operations.broker",
+      "carr_library.operations._locks",
+      "carr_library.audio.models",
+      "carr_library.audio.process",
+      "carr_library.audio.windows_job",
+      "carr_library.audio.cleanup",
+      "carr_library.assistant.models",
+      "carr_library.assistant.profiles",
+      "carr_library.assistant.providers",
+      "carr_library.assistant.translation",
+      "carr_library.assistant.translation_local",
+      "carr_library.assistant.translation_documents",
+      "carr_library.assistant.translation_cli",
+      "carr_library.transcription",
+      "carr_library.integrations.transcription_protocol",
+      "carr_library.integrations.transcription_runtime",
+      "carr_library.integrations.transcription_scope",
+      "carr_library.integrations.transcription_values",
+      "carr_library.integrations.transcription_exports",
+      "carr_library.integrations.transcription_backup",
+      "carr_library.ingest.restore",
+      "carr_library.studio.book_batch",
+      "carr_library.studio.book_audio",
+      "carr_library.studio.project",
+      "carr_library.studio.render",
+      "carr_library.studio.publishing",
+      "carr_library.studio.managed_inputs",
+      "carr_library.audio.dsp",
+      "carr_library.reader.ebook",
+      "carr_library.reader.reading_desk"
+    ],
+    "fixture_companions": [
+      "tests/assistant/test_translation_local.py",
+      "tests/transcription/fixture_runtime.py",
+      "tests/transcription/fixtures/protocol_worker.py",
+      "tests/studio/test_book_audio.py",
+      "tests/reader/test_ebook_reader.py"
+    ]
+  },
+  "run": {
+    "id": 46135435932,
+    "event": "push",
+    "head_sha": "becba92dbb68df16654112847d29ec7af0c905d0",
+    "head_branch": "carr/ci-installed-failures-h-20261128-5a9e",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "job": {
+    "id": 140949588364,
+    "name": "Windows Book29 alone, then83 source and112 isolated installed",
+    "status": "completed",
+    "conclusion": "failure",
+    "started_at": "2026-11-28T10:34:28Z",
+    "completed_at": "2026-11-28T11:08:19Z",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46135435932/job/140949588364",
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1,
+        "started_at": "2026-11-28T10:34:29Z",
+        "completed_at": "2026-11-28T10:34:30Z"
+      },
+      {
+        "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2,
+        "started_at": "2026-11-28T10:34:30Z",
+        "completed_at": "2026-11-28T10:34:38Z"
+      },
+      {
+        "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3,
+        "started_at": "2026-11-28T10:34:38Z",
+        "completed_at": "2026-11-28T10:34:38Z"
+      },
+      {
+        "name": "Verify source and acquire the existing hashed test and codec inputs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4,
+        "started_at": "2026-11-28T10:34:38Z",
+        "completed_at": "2026-11-28T10:35:07Z"
+      },
+      {
+        "name": "Require112 source and112 isolated installed whole cases",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 5,
+        "started_at": "2026-11-28T10:35:07Z",
+        "completed_at": "2026-11-28T11:08:14Z"
+      },
+      {
+        "name": "Admit only bounded diagnostic text and JSON evidence",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6,
+        "started_at": "2026-11-28T11:08:14Z",
+        "completed_at": "2026-11-28T11:08:14Z"
+      },
+      {
+        "name": "Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 7,
+        "started_at": "2026-11-28T11:08:14Z",
+        "completed_at": "2026-11-28T11:08:16Z"
+      },
+      {
+        "name": "Post Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        "status": "completed",
+        "conclusion": "skipped",
+        "number": 13,
+        "started_at": "2026-11-28T11:08:16Z",
+        "completed_at": "2026-11-28T11:08:16Z"
+      },
+      {
+        "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 14,
+        "started_at": "2026-11-28T11:08:16Z",
+        "completed_at": "2026-11-28T11:08:17Z"
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 15,
+        "started_at": "2026-11-28T11:08:17Z",
+        "completed_at": "2026-11-28T11:08:17Z"
+      }
+    ]
+  },
+  "whole_contracts": {
+    "suites": {
+      "tests/studio/test_book_batch.py": 29,
+      "tests/assistant/test_translation_documents.py": 20,
+      "tests/transcription/test_admission_boundaries.py": 40,
+      "tests/speech/test_voice_preferences.py": 23
+    },
+    "functions": {
+      "tests/studio/test_book_batch.py": [
+        "test_batch_preview_prepare_and_reopen_reuse_existing_jobs_without_speech",
+        "test_actual_two_book_render_and_reopened_resume_verify_original_outputs",
+        "test_changed_review_cannot_reuse_preparation_approval",
+        "test_scope_duplicate_and_missing_plan_bindings_are_rejected",
+        "test_source_change_in_later_book_keeps_first_outputs_and_stops_before_second",
+        "test_active_control_stops_current_item_and_never_starts_later_books",
+        "test_pause_between_books_retains_verified_first_book_and_resume_does_not_duplicate",
+        "test_old_invocation_signal_cannot_stop_a_new_explicit_run",
+        "test_observer_failure_does_not_relabel_or_repeat_completed_books",
+        "test_backup_restore_preserves_order_and_requires_new_explicit_destination_review",
+        "test_passive_backup_refuses_unbound_batch_membership",
+        "test_plan_save_then_prepare_uses_one_lock_at_a_time",
+        "test_stop_between_books_does_not_signal_a_foreign_locked_job",
+        "test_failure_in_second_part_preserves_actual_first_part_receipt_and_resume",
+        "test_postcommit_control_cleanup_failure_retains_results_and_does_not_repeat_audio",
+        "test_primary_failure_is_not_masked_by_control_cleanup_failure",
+        "test_selection_postcommit_sync_warning_requires_real_confirmation_before_jobs",
+        "test_competing_same_bytes_selection_is_not_adopted_as_our_commit",
+        "test_same_path_library_replacement_invalidates_existing_batch_service_before_writes",
+        "test_saved_batch_inventory_never_silently_omits_unreadable_directory",
+        "test_active_invocation_tamper_after_real_pcm_refuses_publication_and_later_books"
+      ],
+      "tests/assistant/test_translation_documents.py": [
+        "test_paragraph_chunks_preserve_exact_unicode_and_all_source_separators",
+        "test_paragraph_limit_is_inclusive_and_rejects_more_before_job_creation",
+        "test_batch_review_and_prepare_never_contact_provider_or_mutate_originals",
+        "test_old_batch_review_never_authorizes_different_selection_or_profile",
+        "test_duplicate_and_modified_reading_copies_are_not_batch_sources",
+        "test_actual_job_resume_and_structured_export_keep_original_lineage",
+        "test_source_revocation_during_preparation_returns_already_saved_jobs",
+        "test_cancel_after_first_document_preserves_completion_and_resumes_remaining_once",
+        "test_changed_current_profile_blocks_new_calls_but_completed_work_stays_offline",
+        "test_partial_batch_export_returns_real_committed_directories_and_never_deletes_them",
+        "test_local_structured_state_uses_passive_complete_backup_and_restores_without_server",
+        "test_restored_pending_batch_needs_fresh_source_approval_before_any_provider_call",
+        "test_cli_document_capture_enforces_remaining_batch_budget_during_reads",
+        "test_direct_local_resume_rereads_current_catalog_before_any_request"
+      ],
+      "tests/transcription/test_admission_boundaries.py": [
+        "test_export_rejects_changed_payload_before_external_publication",
+        "test_export_receipt_verification_observes_cancellation",
+        "test_export_payload_is_bounded_and_interruptible",
+        "test_saved_receipt_decodes_only_verified_bytes",
+        "test_saved_receipt_corruption_blocks_external_export",
+        "test_verified_json_preserves_strict_state_parsing",
+        "test_edited_copy_decodes_only_the_bytes_it_verifies",
+        "test_edited_copy_export_uses_the_captured_revision",
+        "test_edited_copy_rejects_changed_bytes_and_observes_cancel",
+        "test_stop_interrupts_admission_hash_and_reaches_child_cleanup",
+        "test_runtime_change_rejects_attempt_without_resurrecting_cache",
+        "test_failed_archive_keeps_durable_cache_rejection_until_retry",
+        "test_idle_inventory_is_cancellable_without_rehashing_runtime",
+        "test_actual_child_import_never_writes_or_replaces_python_bytecode",
+        "test_known_runtime_rejection_takes_precedence_over_simultaneous_stop",
+        "test_cancelled_post_admission_check_preserves_committed_valid_receipt",
+        "test_stop_during_historical_receipt_hash_preserves_durable_results",
+        "test_terminal_only_status_policy_keeps_real_child_checkpoint_progress",
+        "test_terminal_status_retains_strict_schema_and_exact_budget"
+      ],
+      "tests/speech/test_voice_preferences.py": [
+        "test_legacy_load_does_not_rewrite_bytes_or_probe_optional_engines",
+        "test_reload_persists_exact_ids_profiles_and_external_declarations",
+        "test_two_windows_refuse_stale_preference_save_without_overwriting",
+        "test_engine_window_cannot_overwrite_a_later_voice_preference_change",
+        "test_shared_settings_lock_refuses_overlapping_changes",
+        "test_explicit_voice_beats_default_but_not_exact_language_guard",
+        "test_profile_controls_are_not_applied_to_a_different_voice_or_language",
+        "test_no_region_or_script_fallback_to_similarly_named_voice",
+        "test_adapter_underscore_tag_and_request_case_use_one_exact_language",
+        "test_removed_voice_and_unsupported_controls_do_not_pick_another_voice",
+        "test_invalid_preferences_keep_prior_bytes_and_do_not_echo_values",
+        "test_owner_guard_is_rechecked_after_latest_settings_read_before_commit"
+      ]
+    },
+    "total_cases_per_mode": 112,
+    "functions_per_mode": 66,
+    "counts_unchanged": true
+  },
+  "actual_whole_results": [
+    {
+      "line": 518,
+      "value": {
+        "cases": 29,
+        "elapsed_seconds": 408.172,
+        "exit": 0,
+        "failed": 0,
+        "failure_names": [],
+        "mode": "source",
+        "passed": 29,
+        "skipped": 0,
+        "status": "PASS",
+        "suite": "tests/studio/test_book_batch.py"
+      }
+    },
+    {
+      "line": 623,
+      "value": {
+        "cases": 23,
+        "elapsed_seconds": 1.406,
+        "exit": 0,
+        "failed": 0,
+        "failure_names": [],
+        "mode": "source",
+        "passed": 23,
+        "skipped": 0,
+        "status": "PASS",
+        "suite": "tests/speech/test_voice_preferences.py"
+      }
+    },
+    {
+      "line": 716,
+      "value": {
+        "cases": 20,
+        "elapsed_seconds": 8.735,
+        "exit": 0,
+        "failed": 0,
+        "failure_names": [],
+        "mode": "source",
+        "passed": 20,
+        "skipped": 0,
+        "status": "PASS",
+        "suite": "tests/assistant/test_translation_documents.py"
+      }
+    },
+    {
+      "line": 1167,
+      "value": {
+        "cases": 40,
+        "elapsed_seconds": 562.078,
+        "exit": 1,
+        "failed": 4,
+        "failure_names": [
+          "test_runtime_change_rejects_attempt_without_resurrecting_cache[False-before_commit]",
+          "test_runtime_change_rejects_attempt_without_resurrecting_cache[False-after_commit]",
+          "test_runtime_change_rejects_attempt_without_resurrecting_cache[True-before_commit]",
+          "test_runtime_change_rejects_attempt_without_resurrecting_cache[True-after_commit]"
+        ],
+        "mode": "source",
+        "passed": 36,
+        "skipped": 0,
+        "status": "FAIL",
+        "suite": "tests/transcription/test_admission_boundaries.py"
+      }
+    },
+    {
+      "line": 1476,
+      "value": {
+        "cases": 29,
+        "elapsed_seconds": 422.594,
+        "exit": 0,
+        "failed": 0,
+        "failure_names": [],
+        "mode": "installed",
+        "passed": 29,
+        "skipped": 0,
+        "status": "PASS",
+        "suite": "tests/studio/test_book_batch.py"
+      }
+    },
+    {
+      "line": 1569,
+      "value": {
+        "cases": 20,
+        "elapsed_seconds": 7.891,
+        "exit": 0,
+        "failed": 0,
+        "failure_names": [],
+        "mode": "installed",
+        "passed": 20,
+        "skipped": 0,
+        "status": "PASS",
+        "suite": "tests/assistant/test_translation_documents.py"
+      }
+    },
+    {
+      "line": 2020,
+      "value": {
+        "cases": 40,
+        "elapsed_seconds": 555.703,
+        "exit": 1,
+        "failed": 4,
+        "failure_names": [
+          "test_runtime_change_rejects_attempt_without_resurrecting_cache[False-before_commit]",
+          "test_runtime_change_rejects_attempt_without_resurrecting_cache[False-after_commit]",
+          "test_runtime_change_rejects_attempt_without_resurrecting_cache[True-before_commit]",
+          "test_runtime_change_rejects_attempt_without_resurrecting_cache[True-after_commit]"
+        ],
+        "mode": "installed",
+        "passed": 36,
+        "skipped": 0,
+        "status": "FAIL",
+        "suite": "tests/transcription/test_admission_boundaries.py"
+      }
+    },
+    {
+      "line": 2125,
+      "value": {
+        "cases": 23,
+        "elapsed_seconds": 0.968,
+        "exit": 0,
+        "failed": 0,
+        "failure_names": [],
+        "mode": "installed",
+        "passed": 23,
+        "skipped": 0,
+        "status": "PASS",
+        "suite": "tests/speech/test_voice_preferences.py"
+      }
+    }
+  ],
+  "actual_final_summary": {
+    "line": 2126,
+    "value": {
+      "inputs_unchanged": true,
+      "installed_passed": 108,
+      "source_commit": "becba92dbb68df16654112847d29ec7af0c905d0",
+      "source_passed": 108,
+      "source_tree": "cd339ad7cdfb97d2b60065b02f1fce42b9dddc92",
+      "status": "FAIL"
+    }
+  },
+  "installed": {
+    "passed": 108,
+    "failed": 4,
+    "skipped": 0,
+    "whole_modules": 4,
+    "isolated_per_whole": true
+  },
+  "ordering": {
+    "source": "Real Book29 alone first; the remaining83 cases in three whole modules use the existing jobs3 group.",
+    "installed": "Each of the four whole modules runs in a separate installed child, in the fixed contract order."
+  },
+  "bounds": {
+    "ordinary_whole_seconds": 600,
+    "admission_whole_seconds": 900,
+    "helper_minutes": 100,
+    "job_minutes": 145,
+    "product_and_test_fixture_budgets": "H retains ordinary600/admission900 outer bounds and shared product/negative5-second controls. Six positive per-call30 changes are present, but the clean resume call incorrectly supplies timeout to resume; I corrects that API mismatch separately."
+  },
+  "identity_proof": {
+    "inputs_unchanged": true,
+    "source_and_installed_before_after_guard": "All eight printed whole rows follow the unchanged helper's required source-origin or installed-payload/origin receipt guards. Ordinary pytest failures are retained, while a provenance failure aborts; the final inputs_unchanged check passed.",
+    "module_count": 42,
+    "companion_count": 5,
+    "complete_source_wheel_mapping_required": true,
+    "archive_receipt_files_independently_inspected": false,
+    "installed_source_injection": false
+  },
+  "decoded_log": {
+    "sha256": "e993f1a0fd5811a5d79146b82a7ecfa8aca0cd74ff741dd6454d74d3eb5739e8",
+    "bytes": 275697,
+    "lines": 2252
+  },
+  "artifact": {
+    "id": 15259909490,
+    "name": "focused-installed-windows-becba92dbb68df16654112847d29ec7af0c905d0-1",
+    "bytes": 115587,
+    "digest": "sha256:f7c8219e4e2d481c723b184fd0ed7cd369923669f5a378e4cfbc2b49abae7b4b",
+    "expired": false,
+    "head": "becba92dbb68df16654112847d29ec7af0c905d0",
+    "archive_inspected": false
+  },
+  "excerpts": {
+    "checkout": {
+      "start_line": 132,
+      "end_line": 133,
+      "lines": [
+        {
+          "line": 132,
+          "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" log -1 --format=%H",
+          "truncated": false,
+          "original_characters": 62
+        },
+        {
+          "line": 133,
+          "text": "becba92dbb68df16654112847d29ec7af0c905d0",
+          "truncated": false,
+          "original_characters": 40
+        }
+      ]
+    },
+    "source_book": {
+      "start_line": 518,
+      "end_line": 518,
+      "lines": [
+        {
+          "line": 518,
+          "text": "FOCUSED_WHOLE {\"cases\": 29, \"elapsed_seconds\": 408.172, \"exit\": 0, \"failed\": 0, \"failure_names\": [], \"mode\": \"source\", \"passed\": 29, \"skipped\": 0, \"status\": \"PASS\", \"suite\": \"tests/studio/test_book_batch.py\"}",
+          "truncated": false,
+          "original_characters": 208
+        }
+      ]
+    },
+    "source_admission_first_error": {
+      "start_line": 770,
+      "end_line": 833,
+      "lines": [
+        {
+          "line": 770,
+          "text": "timing = 'before_commit', historical = False",
+          "truncated": false,
+          "original_characters": 44
+        },
+        {
+          "line": 771,
+          "text": "",
+          "truncated": false,
+          "original_characters": 0
+        },
+        {
+          "line": 772,
+          "text": "    @pytest.mark.parametrize('timing', ['before_commit', 'after_commit'])",
+          "truncated": false,
+          "original_characters": 73
+        },
+        {
+          "line": 773,
+          "text": "    @pytest.mark.parametrize('historical', [False, True])",
+          "truncated": false,
+          "original_characters": 57
+        },
+        {
+          "line": 774,
+          "text": "    def test_runtime_change_rejects_attempt_without_resurrecting_cache(setup, monkeypatch, timing, historical):",
+          "truncated": false,
+          "original_characters": 111
+        },
+        {
+          "line": 775,
+          "text": "        service, runtime, profile, sources = setup",
+          "truncated": false,
+          "original_characters": 50
+        },
+        {
+          "line": 776,
+          "text": "        state = historical_job(setup) if historical else service.create_job(profile['id'], sources[:1])",
+          "truncated": false,
+          "original_characters": 103
+        },
+        {
+          "line": 777,
+          "text": "        previous = list(state['results'])",
+          "truncated": false,
+          "original_characters": 41
+        },
+        {
+          "line": 778,
+          "text": "        before_starts = starts(runtime)",
+          "truncated": false,
+          "original_characters": 39
+        },
+        {
+          "line": 779,
+          "text": "        model = runtime.model / 'model.bin'",
+          "truncated": false,
+          "original_characters": 43
+        },
+        {
+          "line": 780,
+          "text": "        original_model = model.read_bytes()",
+          "truncated": false,
+          "original_characters": 43
+        },
+        {
+          "line": 781,
+          "text": "        publish, process = service._publish_result, module.run_process",
+          "truncated": false,
+          "original_characters": 70
+        },
+        {
+          "line": 782,
+          "text": "        archive = getattr(service, '_archive_worker', None)",
+          "truncated": false,
+          "original_characters": 59
+        },
+        {
+          "line": 783,
+          "text": "        active, mutated, archived, committed = [False], [False], [], []",
+          "truncated": false,
+          "original_characters": 71
+        },
+        {
+          "line": 784,
+          "text": "    ",
+          "truncated": false,
+          "original_characters": 4
+        },
+        {
+          "line": 785,
+          "text": "        def actual_child(*args, **kwargs):",
+          "truncated": false,
+          "original_characters": 42
+        },
+        {
+          "line": 786,
+          "text": "            active[0] = True",
+          "truncated": false,
+          "original_characters": 28
+        },
+        {
+          "line": 787,
+          "text": "            try:",
+          "truncated": false,
+          "original_characters": 16
+        },
+        {
+          "line": 788,
+          "text": "                return process(*args, **kwargs)",
+          "truncated": false,
+          "original_characters": 47
+        },
+        {
+          "line": 789,
+          "text": "            finally:",
+          "truncated": false,
+          "original_characters": 20
+        },
+        {
+          "line": 790,
+          "text": "                active[0] = False  # Underlying runner already closed child/readers.",
+          "truncated": false,
+          "original_characters": 84
+        },
+        {
+          "line": 791,
+          "text": "    ",
+          "truncated": false,
+          "original_characters": 4
+        },
+        {
+          "line": 792,
+          "text": "        def mutate():",
+          "truncated": false,
+          "original_characters": 21
+        },
+        {
+          "line": 793,
+          "text": "            model.write_bytes(original_model + b' changed during current attempt')",
+          "truncated": false,
+          "original_characters": 82
+        },
+        {
+          "line": 794,
+          "text": "            mutated[0] = True",
+          "truncated": false,
+          "original_characters": 29
+        },
+        {
+          "line": 795,
+          "text": "    ",
+          "truncated": false,
+          "original_characters": 4
+        },
+        {
+          "line": 796,
+          "text": "        def publication(state, source, result, provenance, **kwargs):",
+          "truncated": false,
+          "original_characters": 69
+        },
+        {
+          "line": 797,
+          "text": "            if not mutated[0] and timing == 'before_commit':",
+          "truncated": false,
+          "original_characters": 60
+        },
+        {
+          "line": 798,
+          "text": "                mutate()",
+          "truncated": false,
+          "original_characters": 24
+        },
+        {
+          "line": 799,
+          "text": "            publish(state, source, result, provenance, **kwargs)",
+          "truncated": false,
+          "original_characters": 64
+        },
+        {
+          "line": 800,
+          "text": "            committed.append(source['id'])",
+          "truncated": false,
+          "original_characters": 42
+        },
+        {
+          "line": 801,
+          "text": "            if not mutated[0]:",
+          "truncated": false,
+          "original_characters": 30
+        },
+        {
+          "line": 802,
+          "text": "                mutate()",
+          "truncated": false,
+          "original_characters": 24
+        },
+        {
+          "line": 803,
+          "text": "    ",
+          "truncated": false,
+          "original_characters": 4
+        },
+        {
+          "line": 804,
+          "text": "        def inactive_archive(state, profile_id):",
+          "truncated": false,
+          "original_characters": 48
+        },
+        {
+          "line": 805,
+          "text": "            assert not active[0], 'A live worker workspace was moved.'",
+          "truncated": false,
+          "original_characters": 70
+        },
+        {
+          "line": 806,
+          "text": "            assert not ResourceBroker.for_app(service.library_root).snapshot()['leases']",
+          "truncated": false,
+          "original_characters": 88
+        },
+        {
+          "line": 807,
+          "text": "            archived.append(True)",
+          "truncated": false,
+          "original_characters": 33
+        },
+        {
+          "line": 808,
+          "text": "            return archive(state, profile_id)",
+          "truncated": false,
+          "original_characters": 45
+        },
+        {
+          "line": 809,
+          "text": "    ",
+          "truncated": false,
+          "original_characters": 4
+        },
+        {
+          "line": 810,
+          "text": "        monkeypatch.setattr(module, 'run_process', actual_child)",
+          "truncated": false,
+          "original_characters": 64
+        },
+        {
+          "line": 811,
+          "text": "        monkeypatch.setattr(service, '_publish_result', publication)",
+          "truncated": false,
+          "original_characters": 68
+        },
+        {
+          "line": 812,
+          "text": "        monkeypatch.setattr(service, '_archive_worker', inactive_archive, raising=False)",
+          "truncated": false,
+          "original_characters": 88
+        },
+        {
+          "line": 813,
+          "text": "        rejected = service.resume(state['id'])",
+          "truncated": false,
+          "original_characters": 46
+        },
+        {
+          "line": 814,
+          "text": "        assert rejected['status'] == ('partial' if historical else 'failed'), rejected",
+          "truncated": false,
+          "original_characters": 86
+        },
+        {
+          "line": 815,
+          "text": "        assert rejected['results'] == previous and rejected['done'] == len(previous)",
+          "truncated": false,
+          "original_characters": 84
+        },
+        {
+          "line": 816,
+          "text": "        assert mutated[0] and archived == [True]",
+          "truncated": false,
+          "original_characters": 48
+        },
+        {
+          "line": 817,
+          "text": "        assert bool(committed) is (timing == 'after_commit')",
+          "truncated": false,
+          "original_characters": 60
+        },
+        {
+          "line": 818,
+          "text": "        assert 'New results from this attempt were rejected' in rejected['error']",
+          "truncated": false,
+          "original_characters": 81
+        },
+        {
+          "line": 819,
+          "text": "        root = service._job_root(state['id'])",
+          "truncated": false,
+          "original_characters": 45
+        },
+        {
+          "line": 820,
+          "text": "        assert list((root / 'worker-history').glob('*/logs/cache/**/*.cache.json'))",
+          "truncated": false,
+          "original_characters": 83
+        },
+        {
+          "line": 821,
+          "text": "        assert list((root / 'artifacts').glob('*/*/receipt.json')), 'Physical result evidence was removed.'",
+          "truncated": false,
+          "original_characters": 107
+        },
+        {
+          "line": 822,
+          "text": "        if previous:",
+          "truncated": false,
+          "original_characters": 20
+        },
+        {
+          "line": 823,
+          "text": "            assert service.read_transcript(state['id'], previous[0]['source_id'])['text']",
+          "truncated": false,
+          "original_characters": 89
+        },
+        {
+          "line": 824,
+          "text": "        else:",
+          "truncated": false,
+          "original_characters": 13
+        },
+        {
+          "line": 825,
+          "text": "            destination = runtime.root / 'rejected-export'; destination.mkdir()",
+          "truncated": false,
+          "original_characters": 79
+        },
+        {
+          "line": 826,
+          "text": "            with pytest.raises(ValueError, match='No verified'):",
+          "truncated": false,
+          "original_characters": 64
+        },
+        {
+          "line": 827,
+          "text": "                service.export(state['id'], destination)",
+          "truncated": false,
+          "original_characters": 56
+        },
+        {
+          "line": 828,
+          "text": "        model.write_bytes(original_model)",
+          "truncated": false,
+          "original_characters": 41
+        },
+        {
+          "line": 829,
+          "text": ">       resumed = service.resume(state['id'], timeout=30)",
+          "truncated": false,
+          "original_characters": 57
+        },
+        {
+          "line": 830,
+          "text": "                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "truncated": false,
+          "original_characters": 57
+        },
+        {
+          "line": 831,
+          "text": "E       TypeError: LocalFileJobProtocol.resume() got an unexpected keyword argument 'timeout'",
+          "truncated": false,
+          "original_characters": 93
+        },
+        {
+          "line": 832,
+          "text": "",
+          "truncated": false,
+          "original_characters": 0
+        },
+        {
+          "line": 833,
+          "text": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\transcription\\test_admission_boundaries.py:393: TypeError",
+          "truncated": false,
+          "original_characters": 115
+        }
+      ]
+    },
+    "source_admission": {
+      "start_line": 1161,
+      "end_line": 1167,
+      "lines": [
+        {
+          "line": 1161,
+          "text": "FAILED ..\\..\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\transcription\\test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[False-before_commit] - TypeError: LocalFileJobProtocol.resume() got an unexpected keyword argument 'timeout'",
+          "truncated": false,
+          "original_characters": 281
+        },
+        {
+          "line": 1162,
+          "text": "FAILED ..\\..\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\transcription\\test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[False-after_commit] - TypeError: LocalFileJobProtocol.resume() got an unexpected keyword argument 'timeout'",
+          "truncated": false,
+          "original_characters": 280
+        },
+        {
+          "line": 1163,
+          "text": "FAILED ..\\..\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\transcription\\test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[True-before_commit] - TypeError: LocalFileJobProtocol.resume() got an unexpected keyword argument 'timeout'",
+          "truncated": false,
+          "original_characters": 280
+        },
+        {
+          "line": 1164,
+          "text": "FAILED ..\\..\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\transcription\\test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[True-after_commit] - TypeError: LocalFileJobProtocol.resume() got an unexpected keyword argument 'timeout'",
+          "truncated": false,
+          "original_characters": 279
+        },
+        {
+          "line": 1165,
+          "text": "================== 4 failed, 36 passed in 560.81s (0:09:20) ===================",
+          "truncated": false,
+          "original_characters": 79
+        },
+        {
+          "line": 1166,
+          "text": "",
+          "truncated": false,
+          "original_characters": 0
+        },
+        {
+          "line": 1167,
+          "text": "FOCUSED_WHOLE {\"cases\": 40, \"elapsed_seconds\": 562.078, \"exit\": 1, \"failed\": 4, \"failure_names\": [\"test_runtime_change_rejects_attempt_without_resurrecting_cache[False-before_commit]\", \"test_runtime_change_rejects_attempt_without_resurrecting_cache[False-after_commit]\", \"test_runtime_change_rejects_attempt_without_resurrecting_cache[True-before_commit]\", \"test_runtime_change_rejects_attempt_without_resurrecting_cache[True-after_commit]\"], \"mode\": \"source\", \"passed\": 36, \"skipped\": 0, \"status\": \"FAIL\", \"suite\": \"tests/transcription/test_admission_boundaries.py\"}",
+          "truncated": false,
+          "original_characters": 567
+        }
+      ]
+    },
+    "installed_book": {
+      "start_line": 1476,
+      "end_line": 1476,
+      "lines": [
+        {
+          "line": 1476,
+          "text": "FOCUSED_WHOLE {\"cases\": 29, \"elapsed_seconds\": 422.594, \"exit\": 0, \"failed\": 0, \"failure_names\": [], \"mode\": \"installed\", \"passed\": 29, \"skipped\": 0, \"status\": \"PASS\", \"suite\": \"tests/studio/test_book_batch.py\"}",
+          "truncated": false,
+          "original_characters": 211
+        }
+      ]
+    },
+    "installed_admission": {
+      "start_line": 2014,
+      "end_line": 2020,
+      "lines": [
+        {
+          "line": 2014,
+          "text": "FAILED tests/transcription/test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[False-before_commit] - TypeError: LocalFileJobProtocol.resume() got an unexpected keyword argument 'timeout'",
+          "truncated": false,
+          "original_characters": 228
+        },
+        {
+          "line": 2015,
+          "text": "FAILED tests/transcription/test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[False-after_commit] - TypeError: LocalFileJobProtocol.resume() got an unexpected keyword argument 'timeout'",
+          "truncated": false,
+          "original_characters": 227
+        },
+        {
+          "line": 2016,
+          "text": "FAILED tests/transcription/test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[True-before_commit] - TypeError: LocalFileJobProtocol.resume() got an unexpected keyword argument 'timeout'",
+          "truncated": false,
+          "original_characters": 227
+        },
+        {
+          "line": 2017,
+          "text": "FAILED tests/transcription/test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[True-after_commit] - TypeError: LocalFileJobProtocol.resume() got an unexpected keyword argument 'timeout'",
+          "truncated": false,
+          "original_characters": 226
+        },
+        {
+          "line": 2018,
+          "text": "================== 4 failed, 36 passed in 554.95s (0:09:14) ===================",
+          "truncated": false,
+          "original_characters": 79
+        },
+        {
+          "line": 2019,
+          "text": "",
+          "truncated": false,
+          "original_characters": 0
+        },
+        {
+          "line": 2020,
+          "text": "FOCUSED_WHOLE {\"cases\": 40, \"elapsed_seconds\": 555.703, \"exit\": 1, \"failed\": 4, \"failure_names\": [\"test_runtime_change_rejects_attempt_without_resurrecting_cache[False-before_commit]\", \"test_runtime_change_rejects_attempt_without_resurrecting_cache[False-after_commit]\", \"test_runtime_change_rejects_attempt_without_resurrecting_cache[True-before_commit]\", \"test_runtime_change_rejects_attempt_without_resurrecting_cache[True-after_commit]\"], \"mode\": \"installed\", \"passed\": 36, \"skipped\": 0, \"status\": \"FAIL\", \"suite\": \"tests/transcription/test_admission_boundaries.py\"}",
+          "truncated": false,
+          "original_characters": 570
+        }
+      ]
+    },
+    "final_summary": {
+      "start_line": 2125,
+      "end_line": 2131,
+      "lines": [
+        {
+          "line": 2125,
+          "text": "FOCUSED_WHOLE {\"cases\": 23, \"elapsed_seconds\": 0.968, \"exit\": 0, \"failed\": 0, \"failure_names\": [], \"mode\": \"installed\", \"passed\": 23, \"skipped\": 0, \"status\": \"PASS\", \"suite\": \"tests/speech/test_voice_preferences.py\"}",
+          "truncated": false,
+          "original_characters": 216
+        },
+        {
+          "line": 2126,
+          "text": "{\"inputs_unchanged\": true, \"installed_passed\": 108, \"source_commit\": \"becba92dbb68df16654112847d29ec7af0c905d0\", \"source_passed\": 108, \"source_tree\": \"cd339ad7cdfb97d2b60065b02f1fce42b9dddc92\", \"status\": \"FAIL\"}",
+          "truncated": false,
+          "original_characters": 211
+        },
+        {
+          "line": 2127,
+          "text": "Traceback (most recent call last):",
+          "truncated": false,
+          "original_characters": 34
+        },
+        {
+          "line": 2128,
+          "text": "  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\ci_installed_failure_contracts.py\", line 565, in <module>",
+          "truncated": false,
+          "original_characters": 125
+        },
+        {
+          "line": 2129,
+          "text": "    main()",
+          "truncated": false,
+          "original_characters": 10
+        },
+        {
+          "line": 2130,
+          "text": "  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\ci_installed_failure_contracts.py\", line 561, in main",
+          "truncated": false,
+          "original_characters": 121
+        },
+        {
+          "line": 2131,
+          "text": "    require(all_passed, 'Every unchanged source and installed whole must pass without skip or expected failure.')",
+          "truncated": false,
+          "original_characters": 113
+        }
+      ]
+    }
+  },
+  "qualification": "Four exact whole modules only. H completed112 source and112 isolated-installed cases, each108PASS/4FAIL/0SKIP. The six successful Book/translation/preferences whole rows remain valid in their exact scope; both admission wholes remain FAIL. Elapsed values include wrapper/verification and are not throughput. This does not replace the mandatory complete installed gate, qualify I or another head, or establish actual ASR inference, native desktop, listening, model quality or NVDA.",
+  "observed_failure": {
+    "suite": "tests/transcription/test_admission_boundaries.py",
+    "test_blob": "aa4e03e782fbb34c19344e2b1911af38c9fac65e",
+    "type": "TypeError",
+    "message": "LocalFileJobProtocol.resume() got an unexpected keyword argument 'timeout'",
+    "failed_cases": [
+      "test_runtime_change_rejects_attempt_without_resurrecting_cache[False-before_commit]",
+      "test_runtime_change_rejects_attempt_without_resurrecting_cache[False-after_commit]",
+      "test_runtime_change_rejects_attempt_without_resurrecting_cache[True-before_commit]",
+      "test_runtime_change_rejects_attempt_without_resurrecting_cache[True-after_commit]"
+    ],
+    "source_pytest_seconds": 560.81,
+    "installed_pytest_seconds": 554.95,
+    "cause": "The four parametrized clean-recovery fixture calls use an unsupported keyword on the existing resume API. Both source and isolated installed children reach the same mismatch after the preceding real rejection assertions.",
+    "related_closed_local_workflow_receipts": [
+      "79a3606b12983da206d1f24e48942ab8d0537959",
+      "13f22e08b7fd2fa456050cb1dc2c33b88c25b371"
+    ],
+    "published_separate_correction": {
+      "head": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+      "component": "38dda8044771c37712f438a1ab3fa633aae1e7dd",
+      "test_blob": "3768984773a1ae4bc8e1814e996e828f8647529c",
+      "status": "I diagnostic still running; no result transfer."
+    }
+  }
+}

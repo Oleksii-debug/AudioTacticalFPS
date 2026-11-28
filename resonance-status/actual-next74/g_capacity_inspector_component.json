@@ -1,0 +1,124 @@
+{
+  "schema": "carr-G-fixed-corpus-inspector-component/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "One existing read-only evidence workflow rebound to the four exact closed G capacity artifacts; no product, source test, benchmark, budget or ref change.",
+  "suggested_evidence_parent": "7a7a3e9de3bd71f4b0fd7c8581e72239e84af0a4",
+  "provenance": {
+    "measured_head": "fc84f903dfe068b4eb816e5395cdbd3bf7aa7ad2",
+    "measured_tree": "b5155e3ee1efb09097a1b6759cb9d5374bffbd9a",
+    "run": 46131622048,
+    "closed_receipts": {
+      "1000x20": "ee0faed60dd906688a49094c9eff71c59ef52efa",
+      "10000x20": "b3fb5fab6176ee93e53fc1b4872a576bb21762c8",
+      "50000x20": "f8581b4fac990a24c0d8e084535939ff516b75f9",
+      "50000x40": "c25851394852d682346aeb97599ed6fc543b6bde"
+    },
+    "input_bindings": "72370ae5b98ca25cbdbc07eb6f50919ef291d98f",
+    "independent_peer": "8548a95c191a8769628a4a61e3227c433a53f424"
+  },
+  "files": [
+    {
+      "path": ".github/workflows/carr-c3-capacity-evidence.yml",
+      "preimage": "f551f2906d4df2689825ad41d7915ad1fd641f82",
+      "sha": "595fbe370bfcf58be43fdcaf263f0ac0a7f6fe79",
+      "mode": "100644",
+      "utf8": {
+        "sha256": "382b780e5379eeb679f5362ad9270f9a9a4ce8189e428aaf5eb377deaf55b316",
+        "bytes": 26019
+      },
+      "line_count": 277,
+      "inverse_exact": true,
+      "readback_exact": true
+    }
+  ],
+  "inverse_operations": [
+    {
+      "before": "name: Inspect exact A3 four-profile corpus evidence",
+      "after": "name: Inspect exact G four-profile corpus evidence",
+      "occurrences": 1
+    },
+    {
+      "before": "    branches: ['carr/ci-c3-capacity-evidence-a3-*']",
+      "after": "    branches: ['carr/ci-c3-capacity-evidence-g-*']",
+      "occurrences": 1
+    },
+    {
+      "before": "      - name: Verify four exact completed A3 corpus reports and print measured outcomes",
+      "after": "      - name: Verify four exact completed G corpus reports and print measured outcomes",
+      "occurrences": 1
+    },
+    {
+      "before": "          RUN = 46121242674",
+      "after": "          RUN = 46131622048",
+      "occurrences": 1
+    },
+    {
+      "before": "          HEAD = '7bfdbe2ce454bfa83bb2309ee897aaf131d3411f'",
+      "after": "          HEAD = 'fc84f903dfe068b4eb816e5395cdbd3bf7aa7ad2'",
+      "occurrences": 1
+    },
+    {
+      "before": "          TREE = '900774226367870b3bf1c2afd34b5e3fcc1e16ea'",
+      "after": "          TREE = 'b5155e3ee1efb09097a1b6759cb9d5374bffbd9a'",
+      "occurrences": 1
+    },
+    {
+      "before": "          ARTIFACTS = json.loads(r'''[{\"artifact\":15253578936,\"job\":140909164680,\"books\":1000,\"segments_per_book\":20,\"zip_bytes\":27325,\"zip_sha256\":\"68354746247499efb61e4fe8cf775e7323aa40fc805c7334399791573c09aa28\",\"name\":\"retained-capacity-large-source-v1-1000x20-7bfdbe2ce454bfa83bb2309ee897aaf131d3411f-1\",\"status\":\"PASS\",\"phases\":[{\"phase\":\"build\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"measure\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"restart\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"operations\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"backup\",\"reason\":null,\"status\":\"PASS\"}],\"retained\":{\"1000/backup.json\":{\"bytes\":6940,\"sha256\":\"e03cd408d5bd11ab4081617b9f2d7f2e5e2bd7f7502da9cdc4e6cf5105780fc6\"},\"1000/backup.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/backup.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/build.json\":{\"bytes\":5978,\"sha256\":\"d2a8a1478167d15ed03b1d4aa19c202e1fe7df5509b6aa036657555d7c88b812\"},\"1000/build.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/build.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/measure.json\":{\"bytes\":6998,\"sha256\":\"9fc93f1518fa4c49576c468e5660031308dc96a36b725440501ccfaa1d716450\"},\"1000/measure.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/measure.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/operations.json\":{\"bytes\":10153,\"sha256\":\"ef53e5c8b04a198cfbcd5cdfd38ae8b23ae7e248f87fc184bacd273bcbaac74d\"},\"1000/operations.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/operations.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/restart.json\":{\"bytes\":6733,\"sha256\":\"a4e1aefc1f690a96b67bddd7d4468859b5d9ee48222bbc452a7a1d2d1ad657f8\"},\"1000/restart.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/restart.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"configuration.json\":{\"bytes\":5460,\"sha256\":\"e1c05dbbc00392e797d4fd5800365b7fca2fce4207f89c17434bb296c8e46f2d\"},\"library-corpus-scale.json\":{\"bytes\":44691,\"sha256\":\"cd351f7470b61c353e9882b602245a1f8e848823c5055d21b8abf500a9428af6\"}}},{\"artifact\":15254900810,\"job\":140909164614,\"books\":10000,\"segments_per_book\":20,\"zip_bytes\":27300,\"zip_sha256\":\"dfd8033551fb7652f565070425bd5a1835790feb186f8d62a9f6d557419e7f88\",\"name\":\"retained-capacity-large-source-v1-10000x20-7bfdbe2ce454bfa83bb2309ee897aaf131d3411f-1\",\"status\":\"PASS\",\"phases\":[{\"phase\":\"build\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"measure\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"restart\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"operations\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"backup\",\"reason\":null,\"status\":\"PASS\"}],\"retained\":{\"10000/backup.json\":{\"bytes\":6962,\"sha256\":\"466ceb4569fabe4648cfea1941c0b1bed1c1e2bd077e4981df3f3eac395093f0\"},\"10000/backup.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/backup.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/build.json\":{\"bytes\":5981,\"sha256\":\"c81352d7ee92bd1f71368ab057b2e0961b21586f54696d5128cec41803538a7c\"},\"10000/build.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/build.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/measure.json\":{\"bytes\":7012,\"sha256\":\"9e2f6aa97dbaa929ba16c47e6534e89b42426d142b9c65e6b47008aa1ead465b\"},\"10000/measure.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/measure.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/operations.json\":{\"bytes\":10143,\"sha256\":\"4f21f831e043900de086209f4480c64e3d5b0b1f49365d0c1ef55e040b59f57d\"},\"10000/operations.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/operations.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/restart.json\":{\"bytes\":6748,\"sha256\":\"5fd87515527a73e4afa1f48f1d344eb198a7d3f4d652ac6b74d5183703f2473a\"},\"10000/restart.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/restart.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"configuration.json\":{\"bytes\":5462,\"sha256\":\"a506a46e912c0efa24a51349bad58104dac8d100d048ad3e2d53f6060633134a\"},\"library-corpus-scale.json\":{\"bytes\":44743,\"sha256\":\"0039d791f829c03ec730a28bcbac24a4425ab83993d7be8ba69e1f48cc6c17d5\"}}},{\"artifact\":15255574442,\"job\":140909164761,\"books\":50000,\"segments_per_book\":20,\"zip_bytes\":27397,\"zip_sha256\":\"5ce16f967f05cfdee3a43f33f608c6efd52cad2656dc1fa5a39051d68b47c22a\",\"name\":\"retained-capacity-large-source-v1-50000x20-7bfdbe2ce454bfa83bb2309ee897aaf131d3411f-1\",\"status\":\"PASS\",\"phases\":[{\"phase\":\"build\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"measure\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"restart\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"operations\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"backup\",\"reason\":null,\"status\":\"PASS\"}],\"retained\":{\"50000/backup.json\":{\"bytes\":6980,\"sha256\":\"49e8d449d85caef6ec74b05c8fe285cf399bb96e35b4e383838ecad8cd1a4745\"},\"50000/backup.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/backup.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/build.json\":{\"bytes\":5981,\"sha256\":\"b78d8803fb966c5394f9dc564f9ad07ec66a20d3a4a3e64a420f9c906b7de902\"},\"50000/build.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/build.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/measure.json\":{\"bytes\":7023,\"sha256\":\"51a153d1ea098e35303fc5633d95d3d88e67553111633958f07970b238568238\"},\"50000/measure.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/measure.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/operations.json\":{\"bytes\":10144,\"sha256\":\"f6585f2938ba1816a874bd6fa998edfd6bfc28cf87b680456c4636abb5d5c12b\"},\"50000/operations.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/operations.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/restart.json\":{\"bytes\":6763,\"sha256\":\"dd0139e6eba772d77ac5efdab05143990cd85fec9ef58e94f341172ebdbc9203\"},\"50000/restart.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/restart.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"configuration.json\":{\"bytes\":5462,\"sha256\":\"cf2888b9a0e6557f46c71e37e84742fb04a0f19ea43ecd31e7dfae20e15cf79d\"},\"library-corpus-scale.json\":{\"bytes\":44770,\"sha256\":\"267d46c62511737559101f77217ab6c308a1107e96026185930e2ff0bca7daa6\"}}},{\"artifact\":15256606056,\"job\":140909164644,\"books\":50000,\"segments_per_book\":40,\"zip_bytes\":13479,\"zip_sha256\":\"7aa34a6b9891908fc8bec7488bb2428a604e7135be4701d45026d2079a96488f\",\"name\":\"retained-capacity-large-source-v1-50000x40-7bfdbe2ce454bfa83bb2309ee897aaf131d3411f-1\",\"status\":\"PARTIAL\",\"phases\":[{\"phase\":\"build\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"measure\",\"reason\":\"BudgetExceeded\",\"status\":\"PARTIAL\"}],\"retained\":{\"50000/build.json\":{\"bytes\":5979,\"sha256\":\"5cabeead59ad09f3432ac758b60b33dd6f74f59c14e28c8fb8f16a45c863aa0a\"},\"50000/build.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/build.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/measure.json\":{\"bytes\":5596,\"sha256\":\"b9a19dbf5afc85bed611952e6946a6f1eb9f02d827a87a57659e883c71b69f26\"},\"50000/measure.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/measure.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"configuration.json\":{\"bytes\":5462,\"sha256\":\"509d7eb6fdaebdb1a9d4b3b31daf41f7b6b3c19baad5c6059eaa89660f787c7b\"},\"library-corpus-scale.json\":{\"bytes\":19236,\"sha256\":\"a8fdab234505c52045aba8d25a70c2c62d52ad809aa1697a3cdfcaaf054fa177\"}}}]''')",
+      "after": "          ARTIFACTS = json.loads(r'''[{\"artifact\":15259125301,\"job\":140938961256,\"books\":1000,\"segments_per_book\":20,\"zip_bytes\":27213,\"zip_sha256\":\"5c9831d29ddc85b5cfc0ce10dc6bef86e9cb52a203f0fd9f87f6e8643b69bde4\",\"name\":\"retained-capacity-large-source-v1-1000x20-fc84f903dfe068b4eb816e5395cdbd3bf7aa7ad2-1\",\"status\":\"PASS\",\"phases\":[{\"phase\":\"build\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"measure\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"restart\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"operations\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"backup\",\"reason\":null,\"status\":\"PASS\"}],\"retained\":{\"1000/backup.json\":{\"bytes\":6942,\"sha256\":\"714a04ab944410bc24099e508f3200690949dbe2f0629bcb9492cc971596100b\"},\"1000/backup.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/backup.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/build.json\":{\"bytes\":5976,\"sha256\":\"06bf0307fff455bccf35e285652ee4b4b105981d776dd8fdba09bbe700420761\"},\"1000/build.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/build.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/measure.json\":{\"bytes\":6997,\"sha256\":\"d01d7646ecd73ffa5a76fda852ab1a195731cbbff4de6ebd990946e082a5337f\"},\"1000/measure.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/measure.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/operations.json\":{\"bytes\":10149,\"sha256\":\"ea63110f9596282d54cdcac1f34d262d0852672f4cd0ea142c67605762e9043f\"},\"1000/operations.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/operations.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/restart.json\":{\"bytes\":6734,\"sha256\":\"eb800d998f5a94b617804cd21b91a7a6b19c1abdb2f83ec83f87ab7821c0e445\"},\"1000/restart.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"1000/restart.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"configuration.json\":{\"bytes\":5460,\"sha256\":\"86075b3718b37c4953dc931aae747bb6dca40d8ba2e8c35ba8ccf2b6e890a091\"},\"library-corpus-scale.json\":{\"bytes\":44690,\"sha256\":\"b0abd6e8c189f133ee8c9761a31ed47c62cb55d9dffbba0a02eb8bcf6104517f\"}}},{\"artifact\":15258982859,\"job\":140938961261,\"books\":10000,\"segments_per_book\":20,\"zip_bytes\":27323,\"zip_sha256\":\"1152f66d3f56950d135fc9d8309519bdd1ba22ddb8dc2ab8c35ebf06b026309a\",\"name\":\"retained-capacity-large-source-v1-10000x20-fc84f903dfe068b4eb816e5395cdbd3bf7aa7ad2-1\",\"status\":\"PASS\",\"phases\":[{\"phase\":\"build\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"measure\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"restart\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"operations\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"backup\",\"reason\":null,\"status\":\"PASS\"}],\"retained\":{\"10000/backup.json\":{\"bytes\":6957,\"sha256\":\"76a57d5cb184454c0d9af294c6a05ca9c59be04c52cf506a37871bae8e0be520\"},\"10000/backup.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/backup.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/build.json\":{\"bytes\":5975,\"sha256\":\"43a1a754f4d129db9cdde87bf74c8c894d52b4aaacdcb828a428061066ac15f6\"},\"10000/build.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/build.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/measure.json\":{\"bytes\":7010,\"sha256\":\"6172440f9d20f380cbc40e319973f3636c52303fef1c0ee22b2104bcafe6ae25\"},\"10000/measure.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/measure.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/operations.json\":{\"bytes\":10138,\"sha256\":\"818375ff22593f6f69cf069e9f91fb541b1c293d5efe1f9940713dae555cf598\"},\"10000/operations.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/operations.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/restart.json\":{\"bytes\":6732,\"sha256\":\"9f8b96435de746718f7d759fa16b77af22d94f0572f0fab27cf7b84c1d1c8448\"},\"10000/restart.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"10000/restart.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"configuration.json\":{\"bytes\":5462,\"sha256\":\"48c89a9d69aa080c964010e793c6ccc66314e4d922e9e655dfa5d2f5ad760c92\"},\"library-corpus-scale.json\":{\"bytes\":44710,\"sha256\":\"deb254616a143c87f6b4169214459467ebac46504b546f4eb507511b66fd1c3a\"}}},{\"artifact\":15259993325,\"job\":140938961238,\"books\":50000,\"segments_per_book\":20,\"zip_bytes\":27414,\"zip_sha256\":\"cad17191a0df573a55f2d9c3a1062273577cccb59a71cf7956cce5e4a1c128f2\",\"name\":\"retained-capacity-large-source-v1-50000x20-fc84f903dfe068b4eb816e5395cdbd3bf7aa7ad2-1\",\"status\":\"PASS\",\"phases\":[{\"phase\":\"build\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"measure\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"restart\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"operations\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"backup\",\"reason\":null,\"status\":\"PASS\"}],\"retained\":{\"50000/backup.json\":{\"bytes\":6981,\"sha256\":\"419ba57b20da1ae5a7fd1a5dfc60fafdd44a3b378cb8f1bf823ae87e052c5637\"},\"50000/backup.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/backup.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/build.json\":{\"bytes\":5981,\"sha256\":\"d5dcd9aa9a3f23dd458af9ec18d6d54674f0c79fef395bf090783cc4a3cc0b92\"},\"50000/build.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/build.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/measure.json\":{\"bytes\":7036,\"sha256\":\"c3e0c5e3481be88487f2d5b35ac0b1c9083fc97a49f36841fe79745ac39092bf\"},\"50000/measure.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/measure.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/operations.json\":{\"bytes\":10149,\"sha256\":\"d3775503a8b23f171f77c7fee519c27d3303808093246d5717f0706529ee6478\"},\"50000/operations.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/operations.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/restart.json\":{\"bytes\":6765,\"sha256\":\"7ba142126db7245228217b34a76438fbc95e935232566d490ce58504d018046d\"},\"50000/restart.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/restart.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"configuration.json\":{\"bytes\":5462,\"sha256\":\"6b365664e80a232ede0074cbb7d47e49d9ee0cbd972bd37005b3922f3dd2f2f9\"},\"library-corpus-scale.json\":{\"bytes\":44796,\"sha256\":\"c6f946ac94bfb548404b3b4393e50841ddd5eeef9d34cb3e77741e6499a3173a\"}}},{\"artifact\":15261440159,\"job\":140938961243,\"books\":50000,\"segments_per_book\":40,\"zip_bytes\":13467,\"zip_sha256\":\"c3451111a95d1eaaf2f77d2b9b02abf5a1f91e4a9766007df4ee931713d9cd5a\",\"name\":\"retained-capacity-large-source-v1-50000x40-fc84f903dfe068b4eb816e5395cdbd3bf7aa7ad2-1\",\"status\":\"PARTIAL\",\"phases\":[{\"phase\":\"build\",\"reason\":null,\"status\":\"PASS\"},{\"phase\":\"measure\",\"reason\":\"BudgetExceeded\",\"status\":\"PARTIAL\"}],\"retained\":{\"50000/build.json\":{\"bytes\":5976,\"sha256\":\"7fda17e91e9c34570ca0ed5f5252d712cb74ac63ea97acc617ab84a0fe11b09e\"},\"50000/build.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/build.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/measure.json\":{\"bytes\":5596,\"sha256\":\"9361714f6b745f989fb4ae20a9dc35bdb497272ca666cd94e97ba041203623da\"},\"50000/measure.stderr.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"50000/measure.stdout.txt\":{\"bytes\":0,\"sha256\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\"},\"configuration.json\":{\"bytes\":5462,\"sha256\":\"838f0fb43be05f2b5f25d854e9548a5fdb39d6ea6c65e1d807252e42cfbd6a57\"},\"library-corpus-scale.json\":{\"bytes\":19235,\"sha256\":\"ee85783e4f2b69f41df13b4531517e520a64b227776ad386e35892c539cfc7dc\"}}}]''')",
+      "occurrences": 1
+    },
+    {
+      "before": "                  'profile_scope': 'Four exact A3 reports: 1000x20, 10000x20 and 50000x20 all phases PASS; 50000x40 build PASS and measure PARTIAL, later phases NOT_RUN; no other-head transfer'})",
+      "after": "                  'profile_scope': 'Four exact G reports: 1000x20, 10000x20 and 50000x20 all phases PASS; 50000x40 build PASS and measure PARTIAL, later phases NOT_RUN; no other-head transfer'})",
+      "occurrences": 1
+    }
+  ],
+  "preserved": {
+    "job_runner": "ubuntu-24.04",
+    "python": "3.11",
+    "job_minutes": 6,
+    "checkout": false,
+    "product_execution": false,
+    "artifact_count": 4,
+    "retained_members": [
+      17,
+      17,
+      17,
+      8
+    ],
+    "token_and_redirect_body": "byte-identical",
+    "zip_json_identity_bounds": "byte-identical",
+    "numeric_output_bounds": "byte-identical",
+    "source_origin_count": 21
+  },
+  "publication_contract": {
+    "dedicated_branch_prefix": "carr/ci-c3-capacity-evidence-g-*",
+    "changed_workflow_path": ".github/workflows/carr-c3-capacity-evidence.yml",
+    "workflow_paths_filter_preserved": true,
+    "refs_changed_by_agent": false,
+    "pr_head_must_not_advance_for_evidence_only": true
+  },
+  "measurement_scope": {
+    "complete_geometries": [
+      "1000x20",
+      "10000x20",
+      "50000x20"
+    ],
+    "partial_geometry": "50000x40",
+    "partial_phases": [
+      "build:PASS",
+      "measure:PARTIAL:BudgetExceeded"
+    ],
+    "later_phases": "NOT_RUN",
+    "numeric_metrics": "PENDING_ACTUAL_INSPECTOR",
+    "two_million_result_qualification": "NOT_PASS",
+    "current_canonical_or_H_or_I_transfer": false
+  },
+  "review_boundaries": [
+    "The complete eight-operation inverse reconstructs the predecessor bytes exactly.",
+    "Both archive API and closed upload/retention receipts agree; numeric member contents have not yet been read by the inspector.",
+    "The current canonical7e8 architecture is being compared separately; these artifacts remain exact historical G evidence.",
+    "No runtime or parser claim from static review; no phase deadline, result requirement or benchmark code is changed."
+  ]
+}

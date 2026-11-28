@@ -1,0 +1,572 @@
+{
+  "schema": "carr-focused-installed-diagnostic-actual/1",
+  "status": "PASS",
+  "observed_utc": "2026-11-28 11:26:18 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+    "tree": "7650b652dcc56c27d400fcee8e9edc935e5a13e6",
+    "branch": "carr/ci-installed-failures-i-20261128-5a9e",
+    "event": "push",
+    "checkout": "EXACT_DIRECT_COMMIT",
+    "pull_request_merge_checkout": false
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-installed-failure-contracts.yml",
+    "blob": "cae8a73f18ab2595a72688ea330d8b810430b6ca"
+  },
+  "helper": {
+    "path": "carr-library/scripts/ci_installed_failure_contracts.py",
+    "blob": "078230c418f246a5157335bc664dc2826d1c0312"
+  },
+  "run": {
+    "id": 46136559446,
+    "status": "completed",
+    "conclusion": "success",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46136559446"
+  },
+  "job": {
+    "id": 140953055792,
+    "name": "Windows Book29 alone, then83 source and112 isolated installed",
+    "status": "completed",
+    "conclusion": "success",
+    "started_at": "2026-11-28T10:54:44Z",
+    "completed_at": "2026-11-28T11:22:25Z"
+  },
+  "whole_contracts": {
+    "suites": {
+      "tests/studio/test_book_batch.py": 29,
+      "tests/assistant/test_translation_documents.py": 20,
+      "tests/transcription/test_admission_boundaries.py": 40,
+      "tests/speech/test_voice_preferences.py": 23
+    },
+    "functions": {
+      "tests/studio/test_book_batch.py": [
+        "test_batch_preview_prepare_and_reopen_reuse_existing_jobs_without_speech",
+        "test_actual_two_book_render_and_reopened_resume_verify_original_outputs",
+        "test_changed_review_cannot_reuse_preparation_approval",
+        "test_scope_duplicate_and_missing_plan_bindings_are_rejected",
+        "test_source_change_in_later_book_keeps_first_outputs_and_stops_before_second",
+        "test_active_control_stops_current_item_and_never_starts_later_books",
+        "test_pause_between_books_retains_verified_first_book_and_resume_does_not_duplicate",
+        "test_old_invocation_signal_cannot_stop_a_new_explicit_run",
+        "test_observer_failure_does_not_relabel_or_repeat_completed_books",
+        "test_backup_restore_preserves_order_and_requires_new_explicit_destination_review",
+        "test_passive_backup_refuses_unbound_batch_membership",
+        "test_plan_save_then_prepare_uses_one_lock_at_a_time",
+        "test_stop_between_books_does_not_signal_a_foreign_locked_job",
+        "test_failure_in_second_part_preserves_actual_first_part_receipt_and_resume",
+        "test_postcommit_control_cleanup_failure_retains_results_and_does_not_repeat_audio",
+        "test_primary_failure_is_not_masked_by_control_cleanup_failure",
+        "test_selection_postcommit_sync_warning_requires_real_confirmation_before_jobs",
+        "test_competing_same_bytes_selection_is_not_adopted_as_our_commit",
+        "test_same_path_library_replacement_invalidates_existing_batch_service_before_writes",
+        "test_saved_batch_inventory_never_silently_omits_unreadable_directory",
+        "test_active_invocation_tamper_after_real_pcm_refuses_publication_and_later_books"
+      ],
+      "tests/assistant/test_translation_documents.py": [
+        "test_paragraph_chunks_preserve_exact_unicode_and_all_source_separators",
+        "test_paragraph_limit_is_inclusive_and_rejects_more_before_job_creation",
+        "test_batch_review_and_prepare_never_contact_provider_or_mutate_originals",
+        "test_old_batch_review_never_authorizes_different_selection_or_profile",
+        "test_duplicate_and_modified_reading_copies_are_not_batch_sources",
+        "test_actual_job_resume_and_structured_export_keep_original_lineage",
+        "test_source_revocation_during_preparation_returns_already_saved_jobs",
+        "test_cancel_after_first_document_preserves_completion_and_resumes_remaining_once",
+        "test_changed_current_profile_blocks_new_calls_but_completed_work_stays_offline",
+        "test_partial_batch_export_returns_real_committed_directories_and_never_deletes_them",
+        "test_local_structured_state_uses_passive_complete_backup_and_restores_without_server",
+        "test_restored_pending_batch_needs_fresh_source_approval_before_any_provider_call",
+        "test_cli_document_capture_enforces_remaining_batch_budget_during_reads",
+        "test_direct_local_resume_rereads_current_catalog_before_any_request"
+      ],
+      "tests/transcription/test_admission_boundaries.py": [
+        "test_export_rejects_changed_payload_before_external_publication",
+        "test_export_receipt_verification_observes_cancellation",
+        "test_export_payload_is_bounded_and_interruptible",
+        "test_saved_receipt_decodes_only_verified_bytes",
+        "test_saved_receipt_corruption_blocks_external_export",
+        "test_verified_json_preserves_strict_state_parsing",
+        "test_edited_copy_decodes_only_the_bytes_it_verifies",
+        "test_edited_copy_export_uses_the_captured_revision",
+        "test_edited_copy_rejects_changed_bytes_and_observes_cancel",
+        "test_stop_interrupts_admission_hash_and_reaches_child_cleanup",
+        "test_runtime_change_rejects_attempt_without_resurrecting_cache",
+        "test_failed_archive_keeps_durable_cache_rejection_until_retry",
+        "test_idle_inventory_is_cancellable_without_rehashing_runtime",
+        "test_actual_child_import_never_writes_or_replaces_python_bytecode",
+        "test_known_runtime_rejection_takes_precedence_over_simultaneous_stop",
+        "test_cancelled_post_admission_check_preserves_committed_valid_receipt",
+        "test_stop_during_historical_receipt_hash_preserves_durable_results",
+        "test_terminal_only_status_policy_keeps_real_child_checkpoint_progress",
+        "test_terminal_status_retains_strict_schema_and_exact_budget"
+      ],
+      "tests/speech/test_voice_preferences.py": [
+        "test_legacy_load_does_not_rewrite_bytes_or_probe_optional_engines",
+        "test_reload_persists_exact_ids_profiles_and_external_declarations",
+        "test_two_windows_refuse_stale_preference_save_without_overwriting",
+        "test_engine_window_cannot_overwrite_a_later_voice_preference_change",
+        "test_shared_settings_lock_refuses_overlapping_changes",
+        "test_explicit_voice_beats_default_but_not_exact_language_guard",
+        "test_profile_controls_are_not_applied_to_a_different_voice_or_language",
+        "test_no_region_or_script_fallback_to_similarly_named_voice",
+        "test_adapter_underscore_tag_and_request_case_use_one_exact_language",
+        "test_removed_voice_and_unsupported_controls_do_not_pick_another_voice",
+        "test_invalid_preferences_keep_prior_bytes_and_do_not_echo_values",
+        "test_owner_guard_is_rechecked_after_latest_settings_read_before_commit"
+      ]
+    },
+    "total_cases_per_mode": 112,
+    "functions_per_mode": 66,
+    "counts_unchanged": true
+  },
+  "actual_whole_results": [
+    {
+      "line": 518,
+      "cases": 29,
+      "elapsed_seconds": 306.079,
+      "exit": 0,
+      "failed": 0,
+      "failure_names": [],
+      "mode": "source",
+      "passed": 29,
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/studio/test_book_batch.py"
+    },
+    {
+      "line": 623,
+      "cases": 23,
+      "elapsed_seconds": 1.093,
+      "exit": 0,
+      "failed": 0,
+      "failure_names": [],
+      "mode": "source",
+      "passed": 23,
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/speech/test_voice_preferences.py"
+    },
+    {
+      "line": 716,
+      "cases": 20,
+      "elapsed_seconds": 7.937,
+      "exit": 0,
+      "failed": 0,
+      "failure_names": [],
+      "mode": "source",
+      "passed": 20,
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/assistant/test_translation_documents.py"
+    },
+    {
+      "line": 889,
+      "cases": 40,
+      "elapsed_seconds": 489.39,
+      "exit": 0,
+      "failed": 0,
+      "failure_names": [],
+      "mode": "source",
+      "passed": 40,
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/transcription/test_admission_boundaries.py"
+    },
+    {
+      "line": 1198,
+      "cases": 29,
+      "elapsed_seconds": 303.422,
+      "exit": 0,
+      "failed": 0,
+      "failure_names": [],
+      "mode": "installed",
+      "passed": 29,
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/studio/test_book_batch.py"
+    },
+    {
+      "line": 1291,
+      "cases": 20,
+      "elapsed_seconds": 8.906,
+      "exit": 0,
+      "failed": 0,
+      "failure_names": [],
+      "mode": "installed",
+      "passed": 20,
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/assistant/test_translation_documents.py"
+    },
+    {
+      "line": 1464,
+      "cases": 40,
+      "elapsed_seconds": 481.516,
+      "exit": 0,
+      "failed": 0,
+      "failure_names": [],
+      "mode": "installed",
+      "passed": 40,
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/transcription/test_admission_boundaries.py"
+    },
+    {
+      "line": 1569,
+      "cases": 23,
+      "elapsed_seconds": 0.718,
+      "exit": 0,
+      "failed": 0,
+      "failure_names": [],
+      "mode": "installed",
+      "passed": 23,
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/speech/test_voice_preferences.py"
+    }
+  ],
+  "actual_final_summary": {
+    "line": 1570,
+    "value": {
+      "inputs_unchanged": true,
+      "installed_passed": 112,
+      "source_commit": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+      "source_passed": 112,
+      "source_tree": "7650b652dcc56c27d400fcee8e9edc935e5a13e6",
+      "status": "PASS"
+    }
+  },
+  "source_mode": {
+    "passed": 112,
+    "failed": 0,
+    "skipped": 0,
+    "whole_modules": 4
+  },
+  "installed": {
+    "passed": 112,
+    "failed": 0,
+    "skipped": 0,
+    "whole_modules": 4,
+    "isolated_per_whole": true
+  },
+  "test_blobs": {
+    "carr-library/tests/studio/test_book_batch.py": "860b5e112e803527add77983733b0f1833b465e5",
+    "carr-library/tests/speech/test_voice_preferences.py": "a5037b0d64dfc1e1c97f939bc1edffa7d6f846af",
+    "carr-library/tests/assistant/test_translation_documents.py": "ed45b92ed96f43ed6fc0a8af14c13e2ff46cbfa2",
+    "carr-library/tests/transcription/test_admission_boundaries.py": "3768984773a1ae4bc8e1814e996e828f8647529c"
+  },
+  "ordering": {
+    "source": "Real Book29 alone first; the remaining83 cases in three whole modules use the existing jobs3 group.",
+    "installed": "Each of the four whole modules runs in a separate installed child, in the fixed contract order."
+  },
+  "bounds": {
+    "ordinary_whole_seconds": 600,
+    "admission_whole_seconds": 900,
+    "helper_minutes": 100,
+    "job_minutes": 145,
+    "product_and_test_fixture_budgets": "Unchanged product/shared negative5-second controls and whole600/900 bounds. The six authorized positive per-call30 controls remain; I calls the actual continue_job then run(timeout=30), preserving resume's real control transition."
+  },
+  "identity_proof": {
+    "inputs_unchanged": true,
+    "source_and_installed_before_after_guard": "The pinned helper completed its required before/after source, installed origin and complete application-wheel proofs.",
+    "module_count": 42,
+    "companion_count": 5,
+    "complete_source_wheel_mapping_required": true,
+    "archive_receipt_files_independently_inspected": false,
+    "installed_source_injection": false
+  },
+  "decoded_log": {
+    "sha256": "c96b5a45ac21bc94352ad821390ba933d897b6dffb7b1fcd302a46fd72f5d1da",
+    "bytes": 224055,
+    "normalized_lines": 1683,
+    "normalization": "Remove ANSI color sequences and timestamp prefix only; original decoded log bytes are hashed."
+  },
+  "artifact": {
+    "id": 15261371659,
+    "name": "focused-installed-windows-6d5c07032c7a98952c04544a98f4fe087843d88e-1",
+    "size_bytes": 108886,
+    "digest": "sha256:51a41940bebde7739024b4ac3df0d753bd0a21c32e935ed3210bc44499989df3",
+    "workflow_run": {
+      "id": 46136559446,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "carr/ci-installed-failures-i-20261128-5a9e",
+      "head_sha": "6d5c07032c7a98952c04544a98f4fe087843d88e"
+    }
+  },
+  "excerpts": {
+    "checkout": {
+      "start_line": 127,
+      "end_line": 134,
+      "lines": [
+        {
+          "line": 127,
+          "text": "",
+          "truncated": false,
+          "original_characters": 0
+        },
+        {
+          "line": 128,
+          "text": "Turn off this advice by setting config variable advice.detachedHead to false",
+          "truncated": false,
+          "original_characters": 76
+        },
+        {
+          "line": 129,
+          "text": "",
+          "truncated": false,
+          "original_characters": 0
+        },
+        {
+          "line": 130,
+          "text": "HEAD is now at 6d5c070 Repair observed durable-import and ASR continuation regression fixtures",
+          "truncated": false,
+          "original_characters": 94
+        },
+        {
+          "line": 131,
+          "text": "##[endgroup]",
+          "truncated": false,
+          "original_characters": 12
+        },
+        {
+          "line": 132,
+          "text": "[command]\"C:\\Program Files\\Git\\bin\\git.exe\" log -1 --format=%H",
+          "truncated": false,
+          "original_characters": 62
+        },
+        {
+          "line": 133,
+          "text": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+          "truncated": false,
+          "original_characters": 40
+        },
+        {
+          "line": 134,
+          "text": "##[group]Removing auth",
+          "truncated": false,
+          "original_characters": 22
+        }
+      ]
+    },
+    "strict_whole_rows": [
+      {
+        "line": 518,
+        "text": "FOCUSED_WHOLE {\"cases\": 29, \"elapsed_seconds\": 306.079, \"exit\": 0, \"failed\": 0, \"failure_names\": [], \"mode\": \"source\", \"passed\": 29, \"skipped\": 0, \"status\": \"PASS\", \"suite\": \"tests/studio/test_book_batch.py\"}"
+      },
+      {
+        "line": 623,
+        "text": "FOCUSED_WHOLE {\"cases\": 23, \"elapsed_seconds\": 1.093, \"exit\": 0, \"failed\": 0, \"failure_names\": [], \"mode\": \"source\", \"passed\": 23, \"skipped\": 0, \"status\": \"PASS\", \"suite\": \"tests/speech/test_voice_preferences.py\"}"
+      },
+      {
+        "line": 716,
+        "text": "FOCUSED_WHOLE {\"cases\": 20, \"elapsed_seconds\": 7.937, \"exit\": 0, \"failed\": 0, \"failure_names\": [], \"mode\": \"source\", \"passed\": 20, \"skipped\": 0, \"status\": \"PASS\", \"suite\": \"tests/assistant/test_translation_documents.py\"}"
+      },
+      {
+        "line": 889,
+        "text": "FOCUSED_WHOLE {\"cases\": 40, \"elapsed_seconds\": 489.39, \"exit\": 0, \"failed\": 0, \"failure_names\": [], \"mode\": \"source\", \"passed\": 40, \"skipped\": 0, \"status\": \"PASS\", \"suite\": \"tests/transcription/test_admission_boundaries.py\"}"
+      },
+      {
+        "line": 1198,
+        "text": "FOCUSED_WHOLE {\"cases\": 29, \"elapsed_seconds\": 303.422, \"exit\": 0, \"failed\": 0, \"failure_names\": [], \"mode\": \"installed\", \"passed\": 29, \"skipped\": 0, \"status\": \"PASS\", \"suite\": \"tests/studio/test_book_batch.py\"}"
+      },
+      {
+        "line": 1291,
+        "text": "FOCUSED_WHOLE {\"cases\": 20, \"elapsed_seconds\": 8.906, \"exit\": 0, \"failed\": 0, \"failure_names\": [], \"mode\": \"installed\", \"passed\": 20, \"skipped\": 0, \"status\": \"PASS\", \"suite\": \"tests/assistant/test_translation_documents.py\"}"
+      },
+      {
+        "line": 1464,
+        "text": "FOCUSED_WHOLE {\"cases\": 40, \"elapsed_seconds\": 481.516, \"exit\": 0, \"failed\": 0, \"failure_names\": [], \"mode\": \"installed\", \"passed\": 40, \"skipped\": 0, \"status\": \"PASS\", \"suite\": \"tests/transcription/test_admission_boundaries.py\"}"
+      },
+      {
+        "line": 1569,
+        "text": "FOCUSED_WHOLE {\"cases\": 23, \"elapsed_seconds\": 0.718, \"exit\": 0, \"failed\": 0, \"failure_names\": [], \"mode\": \"installed\", \"passed\": 23, \"skipped\": 0, \"status\": \"PASS\", \"suite\": \"tests/speech/test_voice_preferences.py\"}"
+      }
+    ],
+    "pytest_summaries": [
+      {
+        "line": 516,
+        "text": "======================= 29 passed in 305.12s (0:05:05) ========================"
+      },
+      {
+        "line": 621,
+        "text": "============================= 23 passed in 0.23s =============================="
+      },
+      {
+        "line": 714,
+        "text": "============================= 20 passed in 6.96s =============================="
+      },
+      {
+        "line": 887,
+        "text": "======================= 40 passed in 488.36s (0:08:08) ========================"
+      },
+      {
+        "line": 1196,
+        "text": "======================= 29 passed in 302.83s (0:05:02) ========================"
+      },
+      {
+        "line": 1289,
+        "text": "============================= 20 passed in 8.31s =============================="
+      },
+      {
+        "line": 1462,
+        "text": "======================= 40 passed in 480.94s (0:08:00) ========================"
+      },
+      {
+        "line": 1567,
+        "text": "============================= 23 passed in 0.17s =============================="
+      }
+    ],
+    "formerly_failing_recovery_cases": [
+      {
+        "line": 742,
+        "text": "..\\..\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\transcription\\test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[False-before_commit] PASSED [ 47%]"
+      },
+      {
+        "line": 743,
+        "text": "..\\..\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\transcription\\test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[False-after_commit] PASSED [ 50%]"
+      },
+      {
+        "line": 744,
+        "text": "..\\..\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\transcription\\test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[True-before_commit] PASSED [ 52%]"
+      },
+      {
+        "line": 745,
+        "text": "..\\..\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\transcription\\test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[True-after_commit] PASSED [ 55%]"
+      },
+      {
+        "line": 1317,
+        "text": "tests/transcription/test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[False-before_commit] PASSED [ 47%]"
+      },
+      {
+        "line": 1318,
+        "text": "tests/transcription/test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[False-after_commit] PASSED [ 50%]"
+      },
+      {
+        "line": 1319,
+        "text": "tests/transcription/test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[True-before_commit] PASSED [ 52%]"
+      },
+      {
+        "line": 1320,
+        "text": "tests/transcription/test_admission_boundaries.py::test_runtime_change_rejects_attempt_without_resurrecting_cache[True-after_commit] PASSED [ 55%]"
+      }
+    ],
+    "final_summary": {
+      "line": 1570,
+      "value": {
+        "inputs_unchanged": true,
+        "installed_passed": 112,
+        "source_commit": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+        "source_passed": 112,
+        "source_tree": "7650b652dcc56c27d400fcee8e9edc935e5a13e6",
+        "status": "PASS"
+      }
+    },
+    "retention": {
+      "start_line": 1653,
+      "end_line": 1666,
+      "lines": [
+        {
+          "line": 1653,
+          "text": "##[endgroup]",
+          "truncated": false,
+          "original_characters": 12
+        },
+        {
+          "line": 1654,
+          "text": "With the provided path, there will be 44 files uploaded",
+          "truncated": false,
+          "original_characters": 55
+        },
+        {
+          "line": 1655,
+          "text": "Artifact name is valid!",
+          "truncated": false,
+          "original_characters": 23
+        },
+        {
+          "line": 1656,
+          "text": "Root directory input is valid!",
+          "truncated": false,
+          "original_characters": 30
+        },
+        {
+          "line": 1657,
+          "text": "Uploading artifact: focused-installed-windows-6d5c07032c7a98952c04544a98f4fe087843d88e-1.zip",
+          "truncated": false,
+          "original_characters": 92
+        },
+        {
+          "line": 1658,
+          "text": "Beginning upload of artifact content to blob storage",
+          "truncated": false,
+          "original_characters": 52
+        },
+        {
+          "line": 1659,
+          "text": "Uploaded bytes 108886",
+          "truncated": false,
+          "original_characters": 21
+        },
+        {
+          "line": 1660,
+          "text": "Finished uploading artifact content to blob storage!",
+          "truncated": false,
+          "original_characters": 52
+        },
+        {
+          "line": 1661,
+          "text": "SHA256 digest of uploaded artifact is 51a41940bebde7739024b4ac3df0d753bd0a21c32e935ed3210bc44499989df3",
+          "truncated": false,
+          "original_characters": 102
+        },
+        {
+          "line": 1662,
+          "text": "Finalizing artifact upload",
+          "truncated": false,
+          "original_characters": 26
+        },
+        {
+          "line": 1663,
+          "text": "Artifact focused-installed-windows-6d5c07032c7a98952c04544a98f4fe087843d88e-1 successfully finalized. Artifact ID 15261371659",
+          "truncated": false,
+          "original_characters": 125
+        },
+        {
+          "line": 1664,
+          "text": "Artifact focused-installed-windows-6d5c07032c7a98952c04544a98f4fe087843d88e-1 has been successfully uploaded! Final size is 108886 bytes. Artifact ID is 15261371659",
+          "truncated": false,
+          "original_characters": 164
+        },
+        {
+          "line": 1665,
+          "text": "Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46136559446/artifacts/15261371659",
+          "truncated": false,
+          "original_characters": 119
+        },
+        {
+          "line": 1666,
+          "text": "Post job cleanup.",
+          "truncated": false,
+          "original_characters": 17
+        }
+      ]
+    }
+  },
+  "historical_failures_preserved": {
+    "H": "a0cde261dc58f8174767be8f138b6e521cccf365",
+    "H_linux": "79a3606b12983da206d1f24e48942ab8d0537959",
+    "H_windows": "13f22e08b7fd2fa456050cb1dc2c33b88c25b371",
+    "I_repair": "38dda8044771c37712f438a1ab3fa633aae1e7dd"
+  },
+  "qualification": {
+    "exact_I_source_and_isolated_installed_contract": "PASS",
+    "historical_four_recovery_cases_per_mode": "PASS; the real recovery assertions were reached after the corrected API call.",
+    "complete_main_installed_or_cross_suite_interaction": "NOT_ESTABLISHED",
+    "real_model_or_physical_audio_or_NVDA": "NOT_QUALIFIED",
+    "current_canonical_7e8_transcription_API": "NO_RESULT_TRANSFER; that authoritative API and fixture inventory differ.",
+    "native_configured_update": "SEPARATE_ACTIVE_JOB",
+    "measured_seconds": "FOCUSED_WHOLE elapsed includes wrapper work; pytest's own elapsed is retained separately. No speedup or contention cause inferred."
+  }
+}

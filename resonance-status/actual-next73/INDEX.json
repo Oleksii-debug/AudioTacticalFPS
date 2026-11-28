@@ -1,6 +1,6 @@
 {
   "schema": "carr-durable-actual-results-index/1",
-  "updated_utc": "2026-11-28 11:00 UTC",
+  "updated_utc": "2026-11-28 11:27:55 UTC",
   "source_baseline": {
     "commit": "6d5c07032c7a98952c04544a98f4fe087843d88e",
     "tree": "7650b652dcc56c27d400fcee8e9edc935e5a13e6",
@@ -17,18 +17,22 @@
     "full_tree_equal": true,
     "commit_ref_readback": true,
     "pr_head": "becba92dbb68df16654112847d29ec7af0c905d0",
-    "execution": "BOTH_OS_CURSOR_CAUSAL_CONTROL_PASS_DIAGNOSTIC_PENDING",
+    "execution": "BOTH_OS_CURSOR_CAUSAL_CONTROL_AND_112_SOURCE_PLUS_112_INSTALLED_PASS",
     "pr_promoted": false,
     "cursor_run": 46136555038,
     "diagnostic_run": 46136559446,
-    "cursor_receipt": "bac1db26c7604c14e64bea7c5a15987ba060ed9c"
+    "cursor_receipt": "bac1db26c7604c14e64bea7c5a15987ba060ed9c",
+    "diagnostic_receipt": "904d69d07b5902927c719cfd7e2fcdd8fcbb495e"
   },
   "pr": {
     "number": 173,
     "head": "becba92dbb68df16654112847d29ec7af0c905d0",
     "base": "e5c64a5245583f8f8b404a0f042f6ca438c24d7f",
     "merged": false,
-    "released": false
+    "released": false,
+    "observed_api_base": "e5c64a5245583f8f8b404a0f042f6ca438c24d7f",
+    "authoritative_current_canonical": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+    "mergeable": false
   },
   "purpose": "Preserve closed source-bound actual receipts without changing the tested candidate or cancelling active verification.",
   "records": [
@@ -121,29 +125,103 @@
       "name": "i_cursor_two_os_actual",
       "path": "resonance-status/actual-next73/i_cursor_two_os_actual.json",
       "blob": "bac1db26c7604c14e64bea7c5a15987ba060ed9c"
+    },
+    {
+      "name": "h_composed_actual",
+      "path": "resonance-status/actual-next74/h_composed_actual.json",
+      "blob": "5512a7481660fe93d21a16390325009df8808733"
+    },
+    {
+      "name": "h_main_syntax_actual",
+      "path": "resonance-status/actual-next74/h_main_syntax_actual.json",
+      "blob": "e19473e469174b02e4b58442ce1f796ea9e97ae1"
+    },
+    {
+      "name": "h_asr_windows_actual",
+      "path": "resonance-status/actual-next74/h_asr_windows_actual.json",
+      "blob": "13f22e08b7fd2fa456050cb1dc2c33b88c25b371"
+    },
+    {
+      "name": "h_diagnostic_actual",
+      "path": "resonance-status/actual-next74/h_diagnostic_actual.json",
+      "blob": "a0cde261dc58f8174767be8f138b6e521cccf365"
+    },
+    {
+      "name": "g_capacity_2m_actual",
+      "path": "resonance-status/actual-next74/g_capacity_2m_actual.json",
+      "blob": "c25851394852d682346aeb97599ed6fc543b6bde"
+    },
+    {
+      "name": "h_language_main_actual",
+      "path": "resonance-status/actual-next74/h_language_main_actual.json",
+      "blob": "a63f5a9149bd4b7ff3dd5109a5e9cb2220b0387d"
+    },
+    {
+      "name": "i_diagnostic_actual",
+      "path": "resonance-status/actual-next74/i_diagnostic_actual.json",
+      "blob": "904d69d07b5902927c719cfd7e2fcdd8fcbb495e"
+    },
+    {
+      "name": "g_capacity_inspector_component",
+      "path": "resonance-status/actual-next74/g_capacity_inspector_component.json",
+      "blob": "62ca53ee417d7493613f57673bd01359029e6efe"
+    },
+    {
+      "name": "g_capacity_inspector_inputs",
+      "path": "resonance-status/actual-next74/g_capacity_inspector_inputs.json",
+      "blob": "72370ae5b98ca25cbdbc07eb6f50919ef291d98f"
+    },
+    {
+      "name": "g_capacity_inspector_peer",
+      "path": "resonance-status/actual-next74/g_capacity_inspector_peer.json",
+      "blob": "8548a95c191a8769628a4a61e3227c433a53f424"
     }
   ],
   "current_status": {
     "aggregate": "NO_AGGREGATE_ACCEPTANCE",
-    "i_cursor_linux": "Observed old SQLite writer.commit failure and fixed PASS; exact receipt retained.",
-    "i_cursor_windows": "Observed old SQLite writer.commit failure and fixed PASS; exact closed Windows and combined receipts retained.",
-    "current_J": "Not published. Six reviewed live paths over I: catalog UTF8 fixture with dependent pins and two documentation corrections; converter metadata diagnosis remains active.",
-    "current_J_paths": [
-      "carr-library/tests/language_qualification/test_catalog.py",
-      "carr-library/scripts/ci_language_evidence_contracts.py",
-      ".github/workflows/carr-language-evidence.yml",
-      "carr-library/docs/assistant_runtime.md",
-      "carr-library/docs/REMOTE_TRANSCRIPTION.md",
-      ".github/workflows/carr-windows.yml"
-    ],
-    "language_surface": "Initial English UI exists. Explicit Ukrainian/Slovak implementation plan is being prepared.135-language matrix is not UI translation plumbing or reviewed resources.",
-    "g_2m": "Still running; no result inferred.",
+    "i_cursor_two_os": "Exact old SQLite commit failure and fixed PASS on Linux and Windows; receipts retained.",
+    "i_diagnostic": "112 source plus112 installed PASS, zero failure or skip, direct6d5 source.",
+    "current_J": {
+      "commit": "cd9908dd117338f9c77b44dae6d993c84937a1b4",
+      "tree": "73f0af5c52b4333c9b9d58c7a6017f23171b4e7e",
+      "parent": "6d5c07032c7a98952c04544a98f4fe087843d88e",
+      "anchor": "carr/integration-j-20261128-5a9e",
+      "files": 2107,
+      "changes": 32,
+      "live_changes": 17,
+      "evidence_records": 15,
+      "manifest": "3556428bf12f6da81f6100ded75c6535c54f4ef3",
+      "independent_peer": "c64b88b01ef2842e677f494f018886d997a34810",
+      "pins": 957,
+      "gates": 63,
+      "full_tree_equal": true,
+      "commit_ref_readback": true,
+      "execution": "NOT_RUN",
+      "current_canonical": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+      "canonical_reconciliation": "PENDING",
+      "pr_promoted": false
+    },
+    "canonical": "New7e8 is160 commits ahead of prior e5. One-owner semantic reconciliation is required; old APIs are not blindly restored. Current Office port is in preparation; canonical catalog already declares UTF8.",
+    "g_2m": "Build PASS; measure PARTIAL BudgetExceeded; restart/operations/backup NOT_RUN. Numeric artifact inspector pending.",
+    "h_composed": "137 whole modulesPASS/oneFAIL from the known original H inline-cursor fixture;3437PASS cases/oneFAIL/zeroSKIP.",
+    "h_language": "147sourcePASS; first installed catalog30PASS/oneUTF8FAIL. Both main and V3 retain separate exact receipts.",
     "full_installed_windows": "Current final candidate not qualified.",
-    "external": "Manual NVDA/physical audio, private owner engines, language/acoustic quality, signing/publisher and production services remain separately qualified boundaries."
+    "localization": "J contains the explicit English/Ukrainian/Slovak plan only. Resource authoring and app-wide integration remain open software work.",
+    "external": "Physical audio/NVDA, private engines, per-language quality, publisher signing and production service qualification remain separate."
   },
   "rules": [
     "Each receipt retains its own exact source SHA/tree and actual checkout. Results are not transferred to other source trees.",
     "Partial or cancelled runs and observed failures stay explicit.",
-    "This evidence branch neither changes a tested source nor grants merge/release approval."
-  ]
+    "This branch preserves the exact I application/test source; only the existing data-only artifact-inspector workflow and evidence records change. It grants no canonical integration, merge or release verdict."
+  ],
+  "evidence_workflow": {
+    "path": ".github/workflows/carr-c3-capacity-evidence.yml",
+    "preimage": "f551f2906d4df2689825ad41d7915ad1fd641f82",
+    "blob": "595fbe370bfcf58be43fdcaf263f0ac0a7f6fe79",
+    "component": "62ca53ee417d7493613f57673bd01359029e6efe",
+    "execution": "NOT_RUN",
+    "measured_head": "fc84f903dfe068b4eb816e5395cdbd3bf7aa7ad2",
+    "product_source_unchanged": true,
+    "independent_peer": "8548a95c191a8769628a4a61e3227c433a53f424"
+  }
 }
