@@ -1,0 +1,179 @@
+{
+  "schema": "carr-current-search-gate-root-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "workflow": {
+    "path": ".github/workflows/carr-canonical-search.yml",
+    "sha": "8d6babd4ef0bfae12da35faba6499a50f896e4fd",
+    "utf8": {
+      "bytes": 60060,
+      "sha256": "a57ff75b30b68fbc8a7f127d67fe19727eb164790c7117447ecb283e00e66b91"
+    }
+  },
+  "source_component": "60f0523f4300a0ea1359edc461dba5389bdc89be",
+  "independent_peers": {
+    "inventory": "25032cfae865d2c549864874f5f4613a16427f67",
+    "model": "f65dcb95afce56aaa8712ef7cc5c9dc34bd7d1dd",
+    "snapshot": "e42c1b87a0d0e3d59a1d852e0d9521e4ae6dd48a"
+  },
+  "review": {
+    "complete_workflow_lines": 669,
+    "template": {
+      "path": ".github/workflows/carr-canonical-language.yml",
+      "blob": "6dba4695e38aa674cad15ea3b327ed4686b000ad"
+    },
+    "portable_operations": 32,
+    "model_append_bytes": 30651,
+    "full_forward_inverse": true,
+    "corrected_trigger": "carr/ci-canonical-search-*",
+    "pins": [
+      {
+        "src/carr_library/semantic_cache.py": "7fb913f53ae378d6b6527193e5d5fddba0a3a7a1",
+        "src/carr_library/search/pagination.py": "f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1",
+        "src/carr_library/search/thematic.py": "5a526259eb764b2f2a940d491802c4f903344487",
+        "src/carr_library/search/semantic_windows.py": "124d8132ad5a63d2b28c40400c03d0e08cc27488",
+        "src/carr_library/search/presentation.py": "215bec49315c8ef83254f3258f3deb8163bdbcda",
+        "src/carr_library/search/literal.py": "9e773a9159e86dc4695b8677d7eb7ee6c269fe2c",
+        "src/carr_library/search/_vendor/rifflux/rrf.py": "61d9e6444a5e778120c92a7b9d9cb8394989fd20",
+        "src/carr_library/catalog/membership.py": "ddffa3b2bcd23fc23dbca5c8f1104031a4887908",
+        "src/carr_library/catalog/read_views.py": "ea78c56db8ad5ace49167e55789419e227b53943",
+        "src/carr_library/catalog/registration.py": "337a2573b1483aeef87a1e3fc1fcd1b6f52fb0a9",
+        "src/carr_library/storage/revisions.py": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+        "src/carr_library/citations/anchors.py": "4f98faed9fab652b12d0c6f0d7085ed7433a3057",
+        "src/carr_library/citations/text_attestation.py": "bcd966d4fdb0fc1eca4935e00559620cd3538a09",
+        "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+        "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+        "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+        "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+        "src/carr_library/incremental_backup.py": "e16835c93efb97776b82c58d89f17a724318a93a",
+        "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+        "src/carr_library/offline_policy.py": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+        "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+        "tests/search/test_semantic_cache.py": "b06a86e2cf62dfd4c30f121811be5530a3e07aaf",
+        "tests/search/test_source_pagination.py": "8981c651fd34fca2a5fd0a56ab7d9bcc1a5d8be8",
+        "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+        "src/carr_library/semantic.py": "7141b0df0173b61ceb4346e2fc65c8104a05f33b",
+        "src/carr_library/search/scope_index.py": "c9de330893e0d8b11034bfd271c230222df586c2",
+        "src/carr_library/search/vector_index.py": "3cda63489ae899625f00995d2e3d442ce5f62686",
+        "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+        "src/carr_library/__main__.py": "d8db83376901f82b05354124f8cd1f1d90adbf19",
+        "src/carr_library/search_index_cli.py": "dc3aecdba563e381dd0be59df36de03e49fe494c",
+        "pyproject.toml": "45be7cff4484f50bf999f56b3e244416d3311236",
+        "packaging/semantic-index-cp311.lock": "9bd8a081bc8066ed38327aa92366b7658f58fbb0",
+        "tests/test_search_scope_index.py": "ff478475252bd144764fd7c95109952b94288740",
+        "tests/test_search_scope_native.py": "37899f82e8b517142c7472a43b31e4c6e7089e1f",
+        "scripts/benchmark_search_scope_native.py": "db5c94db95b4ed968035eb991b1741a026764ad0",
+        "tests/e2e/test_search_scope_model.py": "452aac1d93a13b06c5c246e7767e314304602ecb",
+        "tests/ui/test_indexed_search.py": "1b943a5c951c2f0afa2dd1dba99aab9ffebae17e",
+        "tests/test_search_index_cli.py": "d9e24aef65919d0696952ce5d5e13cee4402de47"
+      },
+      {
+        "src/carr_library/semantic_cache.py": "7fb913f53ae378d6b6527193e5d5fddba0a3a7a1",
+        "src/carr_library/search/pagination.py": "f11ca1e01ef95130474d8c1d9a4a125d6a0ae9f1",
+        "src/carr_library/search/thematic.py": "5a526259eb764b2f2a940d491802c4f903344487",
+        "src/carr_library/search/semantic_windows.py": "124d8132ad5a63d2b28c40400c03d0e08cc27488",
+        "src/carr_library/search/presentation.py": "215bec49315c8ef83254f3258f3deb8163bdbcda",
+        "src/carr_library/search/literal.py": "9e773a9159e86dc4695b8677d7eb7ee6c269fe2c",
+        "src/carr_library/search/_vendor/rifflux/rrf.py": "61d9e6444a5e778120c92a7b9d9cb8394989fd20",
+        "src/carr_library/catalog/membership.py": "ddffa3b2bcd23fc23dbca5c8f1104031a4887908",
+        "src/carr_library/catalog/read_views.py": "ea78c56db8ad5ace49167e55789419e227b53943",
+        "src/carr_library/catalog/registration.py": "337a2573b1483aeef87a1e3fc1fcd1b6f52fb0a9",
+        "src/carr_library/storage/revisions.py": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+        "src/carr_library/citations/anchors.py": "4f98faed9fab652b12d0c6f0d7085ed7433a3057",
+        "src/carr_library/citations/text_attestation.py": "bcd966d4fdb0fc1eca4935e00559620cd3538a09",
+        "src/carr_library/audio/jobs.py": "5aa752490ed875aaba4eda1d875d52cb26e3d7b8",
+        "src/carr_library/audio/capture_process.py": "ddd61338d2c4fa7b3423bf4e7bc05a556483dc78",
+        "src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+        "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+        "src/carr_library/ingest/writer_guard.py": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+        "src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a",
+        "src/carr_library/library_backup.py": "acc61b61d195a3894bf1cc7e67a17694c65bf899",
+        "src/carr_library/incremental_backup.py": "e16835c93efb97776b82c58d89f17a724318a93a",
+        "src/carr_library/backup_files.py": "0073abbd4b6b7bb85421d6e6a4a79cd59f0ce972",
+        "src/carr_library/offline_policy.py": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+        "scripts/ci_check.py": "a384145f94331dc4571c3c7c59c625618f91e62c",
+        "tests/search/test_semantic_cache.py": "b06a86e2cf62dfd4c30f121811be5530a3e07aaf",
+        "tests/search/test_source_pagination.py": "8981c651fd34fca2a5fd0a56ab7d9bcc1a5d8be8",
+        "src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+        "src/carr_library/semantic.py": "7141b0df0173b61ceb4346e2fc65c8104a05f33b",
+        "src/carr_library/search/scope_index.py": "c9de330893e0d8b11034bfd271c230222df586c2",
+        "src/carr_library/search/vector_index.py": "3cda63489ae899625f00995d2e3d442ce5f62686",
+        "src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+        "src/carr_library/__main__.py": "d8db83376901f82b05354124f8cd1f1d90adbf19",
+        "src/carr_library/search_index_cli.py": "dc3aecdba563e381dd0be59df36de03e49fe494c",
+        "pyproject.toml": "45be7cff4484f50bf999f56b3e244416d3311236",
+        "packaging/semantic-index-cp311.lock": "9bd8a081bc8066ed38327aa92366b7658f58fbb0",
+        "tests/test_search_scope_index.py": "ff478475252bd144764fd7c95109952b94288740",
+        "tests/test_search_scope_native.py": "37899f82e8b517142c7472a43b31e4c6e7089e1f",
+        "scripts/benchmark_search_scope_native.py": "db5c94db95b4ed968035eb991b1741a026764ad0",
+        "tests/e2e/test_search_scope_model.py": "452aac1d93a13b06c5c246e7767e314304602ecb",
+        "tests/ui/test_indexed_search.py": "1b943a5c951c2f0afa2dd1dba99aab9ffebae17e",
+        "tests/test_search_index_cli.py": "d9e24aef65919d0696952ce5d5e13cee4402de47",
+        "packaging/model_bundle.py": "5533046bd42cd10af74cd3ea028553c59ead832d",
+        "packaging/windows-semantic-cp311.lock": "3d2103dff105fd1acbfba5459aaa87225c2c53e1",
+        "packaging/prepare_native_runtime.py": "ecb65fdbadf8ef8528df4532a01afc3c9e970047",
+        "packaging/native-runtime/source-lock.json": "f6452ed7bd1c13da81b04835edf546038e4ee1b6",
+        "packaging/native-runtime/pe-compatibility.json": "62ba1121ae932c7fb7b24e0f853bf3f15dfa7f32",
+        "packaging/native-runtime/README.txt": "3c1a278382b212452c98d6faf80b1eddaff15800",
+        "scripts/prepare_current_office_runtime.py": "564ef966574c941058d995623a3fcc07f5e0f00f",
+        "src/carr_library/native_runtime.py": "50ca93914325753f7d9cb91f1bc4f48fc9ae230f"
+      }
+    ],
+    "declared_python": 399,
+    "portable": {
+      "wholes": 6,
+      "cases": 187,
+      "functions": 93,
+      "os": [
+        "ubuntu-24.04",
+        "windows-2022"
+      ],
+      "modes": [
+        "source",
+        "installed"
+      ],
+      "whole_seconds": 600,
+      "step_minutes_each_mode": 65,
+      "declared_minutes": 185,
+      "job_minutes": 190
+    },
+    "numeric": {
+      "cases": [
+        1024,
+        8192,
+        32768,
+        4097
+      ],
+      "dimensions": 384,
+      "k": 32,
+      "oracle": "Independent scalar float32 cosine; full recall/order and <=2e-6 maximum distance deviation required.",
+      "memory": "Case process and separate actual native-query process RSS, not whole family.",
+      "stage_minutes": 20
+    },
+    "model": {
+      "test": "452aac1d93a13b06c5c246e7767e314304602ecb",
+      "wholes": 1,
+      "cases": 1,
+      "modes": [
+        "source",
+        "installed"
+      ],
+      "whole_seconds": 600,
+      "step_minutes_each_mode": 15,
+      "declared_minutes": 85,
+      "job_minutes": 90,
+      "review": "Root read the complete actual approved-model test. It performs current model inference, selected collection prepare/partial refusal/reopen/resume, actual stored 384-f32 vectors, native subprocess vs independent scalar oracle, bounded two-page materialization, fresh Copy refusal after revocation and unchanged approved model/original bytes.",
+      "runtime": "53 unchanged hash-locked semantic versions; 9 approved model files; exact sqlite-vec wheel plus installed member checks; standalone private native supplement prepared/verified by unchanged owners.",
+      "wrapper": "Root read current native verifier, preparer and model seal APIs. Two identical private-DLL leases execute canonical NETWORK_POLICY then the exact original remaining PYTEST_CHILD, with original owner/JUnit/installed identity/600-second limits. Private loaded module paths and finally handle closure are required."
+    }
+  },
+  "qualification": {
+    "execution": "NOT_RUN; current Actions run required after composition.",
+    "relevance_language_quality": "NOT_RUN",
+    "whole_library_index_capacity": "NOT_ASSESSED",
+    "native_wx_nvda": "NOT_RUN_BY_THIS_GATE",
+    "bundle_installation": "NOT_RUN_BY_MODEL_GATE"
+  }
+}

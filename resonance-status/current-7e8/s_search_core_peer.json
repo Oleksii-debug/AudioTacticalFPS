@@ -1,0 +1,71 @@
+{
+  "schema": "carr-current-selected-scope-independent-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "canonical_regression",
+  "reviewed": {
+    "carr-library/src/carr_library/search/scope_index.py": "772ce4922075ed357892c4854e339ef637d5def0",
+    "carr-library/src/carr_library/application.py": "cc3613544435ec3964ccc92e3b8378a4e226ede0",
+    "carr-library/src/carr_library/search/vector_index.py": "3cda63489ae899625f00995d2e3d442ce5f62686",
+    "carr-library/src/carr_library/semantic.py": "7141b0df0173b61ceb4346e2fc65c8104a05f33b",
+    "carr-library/src/carr_library/native_file_metadata.py": "3f18a718bc05fb0d1c0f148d0fbcde585a9e2d8a"
+  },
+  "source_component_comparison": "1dbbdb8eff75d0dddc1e3db66640b235b311420b",
+  "separate_native_and_factoring_peer": "3625e7ef6a6fe47f87be60310e38dd7dd5754591",
+  "inverse_checks": {
+    "application": {
+      "before": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+      "after": "cc3613544435ec3964ccc92e3b8378a4e226ede0",
+      "exact_inverse": true,
+      "operation_count": 1
+    },
+    "bounded_metadata": {
+      "before": "5f49539735112c08df2a3196cd374bc24a9c2191",
+      "after": "772ce4922075ed357892c4854e339ef637d5def0",
+      "exact_inverse": true,
+      "operations": [
+        {
+          "before": "'SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name'))",
+          "after": "'SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name LIMIT 64'))"
+        },
+        {
+          "before": "        return _schema_rows(db)\n",
+          "after": "        rows = _schema_rows(db)\n        if len(rows) >= 64:\n            raise ValueError('The expected index schema exceeds its metadata admission budget.')\n        return rows\n"
+        },
+        {
+          "before": "rows = db.execute('SELECT * FROM index_state').fetchall()",
+          "after": "rows = db.execute('SELECT * FROM index_state LIMIT 2').fetchall()"
+        }
+      ]
+    }
+  },
+  "conclusions": [
+    "One derived index binds the actual library/database, exact current catalog-filter scope and source revision snapshot, tokenizer/Unicode/SQLite contracts, optional approved model and actual selected native runtime. Existing Storage publication and ordinary source traversal remain authoritative and unchanged.",
+    "Pure scoped BM25 pagination has no top-K match ceiling; its stable score/source-id continuation covers every matching row. Semantic retrieval explicitly exhausts bounded lexical/native candidate pools, with generation/options/pool digest bound into the cursor. No exact global hybrid ranking or semantic quality claim is implied.",
+    "The independent checkpoint binds committed position, coverage and ordered source/vector hash chain. First/new/replaced partial admissions stream the complete chain and real FTS integrity check. Exact one-successor recovery also proves the prior sealed prefix and freshly rereads the newly committed raw original tail. Missing nonempty seals, changed seals and unknown schema are refused rather than adopted or repaired.",
+    "Root's later explicit authorization retains the bounded partial-checkpoint memo to avoid quadratic repeated-prefix validation. Reuse requires the separately read checkpoint plus current no-follow single-link held/named full identity and actual Windows FileBasicInfo.ChangeTime or POSIX ctime/mtime before and after admission. Verified own commits refresh the memo after current source validation; errors clear it. The memo does not authorize workspace, source, retained original, quotation or Copy.",
+    "Complete generations additionally bind full held-file SHA256 and byte count. First/new/replaced reads rehash; fresh identity/change-time checks remain on every reuse and after native operations. The memo is bounded to16 entries.",
+    "Every checkpoint commits its rows, FTS, optional vectors, cursor and chain together. A failed independent seal publication leaves one explicit recoverable committed successor. Progress observers run after commit; original observer failures survive cleanup and do not erase committed work. Returning observers are followed by fresh source checks.",
+    "Native queries remain actual isolated current-owned children with original bounded deadlines. Runtime/source identity, complete coverage counts, row ordering, float32 payload checks and fresh current source materialization remain strict; no native failure fallback is introduced.",
+    "Pre-seal schema/state admission now reads at most64 schema rows and2 state rows, while independently generated expected schema must contain fewer than64. Actual foreign objects or extra states therefore cannot be accepted as truncation.",
+    "Current owned namespace writer, SQLite rollback/close and held-file context cleanup retain original failures. Application adapters only add the two explicit APIs, preserve current selections on errors, and clear integrity memo on failed operations."
+  ],
+  "meaningful_tests": {
+    "portable_candidate": "77caf3ce8de49ec128db8a6ec874feedc2f9d1a3",
+    "cases": 56,
+    "functions": 26,
+    "portable_peer": "pending Progress independent fixture review",
+    "native": "37899f82e8b517142c7472a43b31e4c6e7089e1f",
+    "native_cases": 19,
+    "native_functions": 9,
+    "backup_append": "4433714ae5696a2e56aecdd5b527bd291153cecf",
+    "backup_integration": "Exactly one root-approved edit specifies mode='thematic' for restored source traversal so the complete raw quotation is compared; both partial and complete backup cases are retained.",
+    "metadata_damage": "Actual CHECK-bypassing257 state rows and64 foreign schema objects under both partial and complete checkpoints, with unchanged DB/seal and refusal assertions."
+  },
+  "excluded": [
+    "forthcoming explicit reset API/UI/CLI successor",
+    "portable/native execution",
+    "measured latency or memory results",
+    "actual MiniLM quality",
+    "whole-library2M capacity qualification"
+  ]
+}

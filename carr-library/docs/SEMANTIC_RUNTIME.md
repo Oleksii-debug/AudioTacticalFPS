@@ -48,8 +48,8 @@ actual non-padding IDs. The final portion of a long page is therefore included,
 or a clear budget error triggers lexical fallback. Attention-mask length alone
 is never treated as proof of full source coverage.
 
-Each query admits at most 500 authorized source pages/windows and 10 million
-expanded source characters under the existing adapters. Budgets and cancellation
+Each query through the original source-order adapters admits at most 500
+authorized source pages/windows and 10 million expanded source characters. Budgets and cancellation
 are checked between bounded native inference batches. An in-progress native CPU
 batch is cooperative and can finish before cancellation is observed. No partial
 results are returned after cancellation. Similarity `0.25` is a filtering
@@ -80,3 +80,16 @@ held-out relevance evaluation or a general quality claim.
 
 Native Windows inference and NVDA interaction require separate execution on
 Windows. Linux results do not establish those acceptance gates.
+
+## Explicit selected-scope index
+
+[Selected-scope indexed search](SELECTED_SCOPE_SEARCH.md) reuses this approved
+local model and exact revision/model/span cache to prepare a persistent scope
+in committed bounded checkpoints. Its optional `semantic-index` extra selects
+`sqlite-vec==0.1.9`; it does not download a model or replace the existing semantic
+extra. Indexed keyword pagination visits all matching sources, while indexed
+semantic completion explicitly exhausts a bounded keyword/vector candidate
+union. Preparation, incomplete-index refusal, native query deadlines and
+current raw-source checks are documented separately. A missing runtime or
+native query failure does not silently qualify an indexed semantic search as
+successful keyword fallback.

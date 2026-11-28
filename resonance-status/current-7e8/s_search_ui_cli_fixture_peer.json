@@ -1,0 +1,86 @@
+{
+  "schema": "carr-current-indexed-search-interface-fixture-peer/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "reviewer": "locate_project",
+  "component": "a4f71d1b3cf3a04f90109145587d7da846bc88e2",
+  "source_bindings": {
+    "carr-library/src/carr_library/ui/desktop_app.py": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+    "carr-library/src/carr_library/search_index_cli.py": "dc3aecdba563e381dd0be59df36de03e49fe494c",
+    "carr-library/src/carr_library/__main__.py": "d8db83376901f82b05354124f8cd1f1d90adbf19",
+    "carr-library/src/carr_library/application.py": "2473a3be26faec5f85e307d5920d396d0953db16",
+    "carr-library/src/carr_library/search/scope_index.py": "c9de330893e0d8b11034bfd271c230222df586c2",
+    "carr-library/src/carr_library/progress.py": "5d4faf5ede53bec754ea6c7c535218c000f80f0c",
+    "carr-library/src/carr_library/ui/operation_progress.py": "c9f0f590d88ea49fb25bd12ace9dccb0693eac14"
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/ui/test_indexed_search.py",
+      "sha": "1b943a5c951c2f0afa2dd1dba99aab9ffebae17e",
+      "cases": 34,
+      "functions": {
+        "test_prepare_uses_shared_worker_captured_filters_and_bound_real_checkpoints": 1,
+        "test_queued_prepare_revokes_before_any_real_index_admission": 5,
+        "test_real_committed_checkpoint_survives_stop_and_displays_its_count": 2,
+        "test_completed_worker_cannot_deliver_to_revoked_presentation": 3,
+        "test_prepare_admission_refusals_submit_no_work": 4,
+        "test_real_indexed_search_pages_and_back_navigation_keep_exact_quotes": 1,
+        "test_all_six_existing_modes_keep_the_original_current_search_owner": 6,
+        "test_indexed_semantic_without_model_reports_refusal_without_lexical_fallback": 1,
+        "test_typed_candidate_pool_completion_is_not_presented_as_exhaustive_semantic_matching": 2,
+        "test_reset_defaults_to_no_and_preserves_every_real_index_file": 1,
+        "test_reset_rechecks_the_actual_reviewed_scope_after_the_modal": 5,
+        "test_confirmed_reset_uses_real_worker_and_preserves_sources_catalog_and_cache": 1,
+        "test_reset_unknown_content_is_preserved_and_not_reported_as_cleared": 1,
+        "test_reset_cancel_after_confirmation_before_worker_preserves_real_generation": 1
+      },
+      "companions": [],
+      "small_followup_inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/test_search_index_cli.py",
+      "sha": "d9e24aef65919d0696952ce5d5e13cee4402de47",
+      "cases": 20,
+      "functions": {
+        "test_actual_cli_checkpoints_reopen_and_query_every_selected_source": 1,
+        "test_actual_cli_preserves_decoded_ukrainian_on_cp1252_redirected_stdout": 1,
+        "test_actual_cli_cursor_refuses_rebound_contract_without_partial_output": 5,
+        "test_actual_cli_generation_binding_preserves_old_checkpoint_after_catalog_edit": 1,
+        "test_actual_cli_invalid_preparation_bounds_publish_no_index": 4,
+        "test_cli_refusals_never_create_an_implicit_library": 2,
+        "test_actual_cli_semantic_prepare_requires_explicit_model_without_lexical_substitution": 1,
+        "test_cli_reset_requires_unambiguous_explicit_whole_folder_confirmation": 3,
+        "test_actual_cli_reset_removes_only_known_derived_generations_then_rebuilds": 1,
+        "test_actual_cli_reset_preserves_unknown_content_and_original_generation": 1
+      },
+      "companions": [],
+      "small_followup_inverse_exact": true
+    }
+  ],
+  "findings": [
+    "Read complete interface fixtures and actual current DesktopFrame.run_job/finish, DesktopSearchPanel handlers, LibraryApp indexed APIs, CLI dispatch, OperationProgress and progress owner APIs. No scoped fixture/API blocker.",
+    "Actual single ThreadPoolExecutor and Futures execute the unmodified shared run_job body; a same-executor barrier waits for original done callbacks before the inert wx delivery queue is drained. Controlled widgets assert UI-thread reads; scope, cancellation and late presentation controls preserve real worker settlement.",
+    "Real LibraryApp/SQLite/originals exercise durable 32/35-page checkpoints, generation binding, exact 220-source pagination/Copy, six unchanged legacy routes, no-model refusal, default-No reset and actual reset/refusal/cancellation.",
+    "Typed candidate-pool presentation uses an actual lexical result adapted only for display semantics; it makes no native semantic retrieval claim.",
+    "Actual isolated children use -I/-B/-X utf8 and the real __main__ installed-entrypoint path. Product, bootstrap and CLI origins are checked against the parent imported package. Separate processes reopen real checkpoints/cursors; cp1252 strict stdout proves ASCII-safe JSON preserves the exact decoded Ukrainian text.",
+    "Final sentinel-only wording uses the actual semantic-cache namespace without pretending the inert bytes are embeddings. Both tiny successors independently reverse byte-for-byte to the prior reviewed complete fixtures; no cases or assertions were removed."
+  ],
+  "bounds": {
+    "ui_action_seconds": 600,
+    "ui_checkpoint_max_seconds": 60,
+    "reset_max_seconds": 60,
+    "fixture_cli_process_seconds": 45,
+    "ui_worker_wait_seconds": 30,
+    "ui_same_executor_barrier_seconds": 10,
+    "statement": "No product or CI deadline changed; these tests are static review only."
+  },
+  "qualification": {
+    "execution": "NOT_RUN",
+    "python_parse": "NOT_RUN",
+    "native_wx": "NOT_RUN",
+    "minilm_quality": "NOT_RUN",
+    "native_vector": "Separate required suite",
+    "physical_nvda": "NOT_RUN",
+    "refs_changed": false
+  },
+  "remaining": "Current source UI/CLI peer and core/reset/native peers remain separate records. Actual source/isolated-installed/native gates are still required."
+}

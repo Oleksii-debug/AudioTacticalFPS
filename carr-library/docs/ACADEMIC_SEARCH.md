@@ -3,8 +3,11 @@
 This slice adds a Research Search Center for explicitly selected local libraries,
 a manager for saved topic-search criteria, and JSON search commands for headless
 use. It composes the existing `LibraryApp`, retrieval engines and source
-verification services. It introduces no database migration, persistent search
-index, network operation or Zotero dependency.
+verification services. The original source-search paths introduce no database
+migration, network operation or Zotero dependency. The separate, explicit
+[selected-scope indexed workflow](SELECTED_SCOPE_SEARCH.md) adds resumable derived
+indexes in the current library's Search tab; the Search Center below keeps its
+existing behavior.
 
 The complete version 0.2 desktop uses the host's version-four storage, including
 the [Academic Library](ACADEMIC_LIBRARY.md). These search services reuse that

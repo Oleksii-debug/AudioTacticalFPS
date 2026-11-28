@@ -89,6 +89,9 @@ def main(argv=None):
     if arguments and arguments[0] == 'assistant':
         from .assistant.cli import main as assistant_main
         return assistant_main(arguments[1:])
+    if arguments and arguments[0] == 'search-index':
+        from .search_index_cli import main as search_index_main
+        return search_index_main(arguments[1:])
     if arguments and arguments[0] == 'import-large':
         from .large_import_cli import main as large_main
         return large_main(arguments[1:])

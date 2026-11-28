@@ -1,0 +1,38 @@
+{
+  "schema": "carr-current-s-native-baseline-binding/1",
+  "status": "STATIC_TEMPLATE_PENDING_SUCCESSOR_EXECUTION",
+  "path": ".github/workflows/carr-canonical-apply-native.yml",
+  "preimage": "551c7da88dd5172b00f9fa5cccd91bc8106b3c04",
+  "sha": "9cb136b5c4edeb1c391a881f1826a1c0b7639b6c",
+  "operations": [
+    {
+      "before": "CARR_CONFIGURED_SOURCE_A: '3fa73c2260de8278ab7bc42e3dea2446adc096d2'",
+      "after": "CARR_CONFIGURED_SOURCE_A: '41feafd87b8fcb5325436c1914b8774efc47d471'",
+      "count": 1
+    },
+    {
+      "before": "baseline_policy='immutable current-owner N; new actual native proof required'",
+      "after": "baseline_policy='immutable trusted-profile-compatible R1; distinct current B; new actual native proof required'",
+      "count": 1
+    }
+  ],
+  "full_inverse": true,
+  "utf8": {
+    "bytes": 62886,
+    "sha256": "a6dd8e1f4e602e171d015fb743ab84621bb05834cedf0faff6704bbc892c3a28"
+  },
+  "baseline": {
+    "branch": "carr/current-apply-trusted-baseline-20261128-5a9e",
+    "commit": "41feafd87b8fcb5325436c1914b8774efc47d471",
+    "tree": "839eefb0ca01c58a4558dea2163e0106e7de026e",
+    "old_branch": "carr/current-apply-baseline-20261128-5a9e",
+    "old_commit": "3fa73c2260de8278ab7bc42e3dea2446adc096d2",
+    "readback": true
+  },
+  "qualification": [
+    "The immutable R1 baseline includes the reviewed trusted-client packaging declaration and native diagnostic compatibility.",
+    "Current source pins are R1 and must be refreshed for the final S composition before execution.",
+    "Original N anchor is retained unchanged. A future distinct source B must provide the actual source-bound wheel; this template alone is not A-to-B acceptance.",
+    "No native deadlines, product authority or dependency checks were relaxed."
+  ]
+}

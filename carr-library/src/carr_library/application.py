@@ -1077,6 +1077,75 @@ class LibraryApp:
                     else 'Source windows in edition/segment order; relevance is local to each window.')
         return SearchPage(tuple(results), next_cursor, scanned, count, ordering)
 
+    def index_search_scope(self, workspace, *, semantic=False, collection=None,
+                           title=None, author=None, language=None, edition=None,
+                           page_budget=32, character_budget=5_000_000, timeout=60.0,
+                           cancelled=lambda: False, on_progress=None, limits=None,
+                           expected_generation=None):
+        """Prepare or resume one explicitly selected derived search generation.
+
+        The returned position covers only fully committed source pages.
+        Progress is delivered after durable commit; a later callback failure
+        or stop does not undo that checkpoint. Existing source search is
+        available independently, including when an index exceeds its budget.
+        """
+        from .search.scope_index import prepare
+        budget = _SearchBudget(timeout, cancelled)
+        filters = dict(collection=collection, title=title, author=author,
+                       language=language, edition=edition)
+        try:
+            return prepare(self, workspace, semantic=semantic, filters=filters,
+                page_budget=page_budget, character_budget=character_budget, budget=budget,
+                on_progress=on_progress, limits=limits, expected_generation=expected_generation)
+        except BaseException:
+            self._search_index_integrity = {}
+            raise
+
+    def reset_search_indexes(self, *, timeout=60.0, cancelled=lambda: False,
+                             expected_root=None):
+        """Explicitly clear known derived indexes across this data folder only.
+
+        Originals, catalog, research data and embedding cache are not targets.
+        Unknown/linked content refuses reset before deletion. Cancellation may
+        leave a partial reset, which reports failure and can be explicitly retried.
+        """
+        from .search.scope_index import reset
+        budget = _SearchBudget(timeout, cancelled)
+        try:
+            return reset(self, budget=budget, expected_root=expected_root)
+        finally:
+            self._search_index_integrity = {}
+
+    def search_indexed_page(self, workspace, query, *, mode='thematic', collection=None,
+                            title=None, author=None, language=None, edition=None,
+                            limit=100, candidate_limit=2048, cursor=None, timeout=60.0,
+                            cancelled=lambda: False, authorized_topic=None, on_status=None,
+                            result_mode=None, limits=None):
+        """Retrieve a page from a complete freshly authorized scope index.
+
+        Keyword continuation visits every matching source. Semantic pages
+        declare candidate-pool exhaustion separately from full source traversal.
+        Returned quotations and Copy still pass the existing retained-source
+        and attestation boundaries in this LibraryApp.
+        """
+        from .search.scope_index import search
+        budget = _SearchBudget(timeout, cancelled)
+        filters = dict(collection=collection, title=title, author=author,
+                       language=language, edition=edition)
+        try:
+            page, selections = search(self, workspace, query, mode=mode, filters=filters,
+                cursor=cursor, limit=limit, candidate_limit=candidate_limit, budget=budget,
+                result_mode=result_mode, authorized_topic=authorized_topic,
+                on_status=on_status, limits=limits)
+            budget.check()
+        except BaseException:
+            self._search_index_integrity = {}
+            raise
+        self._selections.update(selections)
+        while len(self._selections) > 2000:
+            del self._selections[next(iter(self._selections))]
+        return page
+
     def _materialize_search(self, db, workspace, hits, budget, *, query, mode,
                             collection, result_mode, previous_display=None):
         # Catalog selection, active source selection, and metadata materialization

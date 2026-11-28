@@ -1,0 +1,377 @@
+{
+  "schema": "carr-current-search-source-checkpoint/1",
+  "status": "ACCEPTED_STATIC_NOT_RUN",
+  "base_commit": "41feafd87b8fcb5325436c1914b8774efc47d471",
+  "base_tree": "839eefb0ca01c58a4558dea2163e0106e7de026e",
+  "paths": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "before": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+      "after": "2473a3be26faec5f85e307d5920d396d0953db16",
+      "characters": 85692,
+      "operations": [
+        {
+          "before": "    def _materialize_search",
+          "after": "    def index_search_scope(self, workspace, *, semantic=False, collection=None,\n                           title=None, author=None, language=None, edition=None,\n                           page_budget=32, character_budget=5_000_000, timeout=60.0,\n                           cancelled=lambda: False, on_progress=None, limits=None,\n                           expected_generation=None):\n        \"\"\"Prepare or resume one explicitly selected derived search generation.\n\n        The returned position covers only fully committed source pages.\n        Progress is delivered after durable commit; a later callback failure\n        or stop does not undo that checkpoint. Existing source search is\n        available independently, including when an index exceeds its budget.\n        \"\"\"\n        from .search.scope_index import prepare\n        budget = _SearchBudget(timeout, cancelled)\n        filters = dict(collection=collection, title=title, author=author,\n                       language=language, edition=edition)\n        try:\n            return prepare(self, workspace, semantic=semantic, filters=filters,\n                page_budget=page_budget, character_budget=character_budget, budget=budget,\n                on_progress=on_progress, limits=limits, expected_generation=expected_generation)\n        except BaseException:\n            self._search_index_integrity = {}\n            raise\n\n    def reset_search_indexes(self, *, timeout=60.0, cancelled=lambda: False,\n                             expected_root=None):\n        \"\"\"Explicitly clear known derived indexes across this data folder only.\n\n        Originals, catalog, research data and embedding cache are not targets.\n        Unknown/linked content refuses reset before deletion. Cancellation may\n        leave a partial reset, which reports failure and can be explicitly retried.\n        \"\"\"\n        from .search.scope_index import reset\n        budget = _SearchBudget(timeout, cancelled)\n        try:\n            return reset(self, budget=budget, expected_root=expected_root)\n        finally:\n            self._search_index_integrity = {}\n\n    def search_indexed_page(self, workspace, query, *, mode='thematic', collection=None,\n                            title=None, author=None, language=None, edition=None,\n                            limit=100, candidate_limit=2048, cursor=None, timeout=60.0,\n                            cancelled=lambda: False, authorized_topic=None, on_status=None,\n                            result_mode=None, limits=None):\n        \"\"\"Retrieve a page from a complete freshly authorized scope index.\n\n        Keyword continuation visits every matching source. Semantic pages\n        declare candidate-pool exhaustion separately from full source traversal.\n        Returned quotations and Copy still pass the existing retained-source\n        and attestation boundaries in this LibraryApp.\n        \"\"\"\n        from .search.scope_index import search\n        budget = _SearchBudget(timeout, cancelled)\n        filters = dict(collection=collection, title=title, author=author,\n                       language=language, edition=edition)\n        try:\n            page, selections = search(self, workspace, query, mode=mode, filters=filters,\n                cursor=cursor, limit=limit, candidate_limit=candidate_limit, budget=budget,\n                result_mode=result_mode, authorized_topic=authorized_topic,\n                on_status=on_status, limits=limits)\n            budget.check()\n        except BaseException:\n            self._search_index_integrity = {}\n            raise\n        self._selections.update(selections)\n        while len(self._selections) > 2000:\n            del self._selections[next(iter(self._selections))]\n        return page\n\n    def _materialize_search"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic.py",
+      "before": "7e582dbfbbdc1bd6e670503785fcc798989fb70f",
+      "after": "7141b0df0173b61ceb4346e2fc65c8104a05f33b",
+      "characters": 18004,
+      "operations": [
+        {
+          "before": "        texts = [query, *(text for _, text in candidates)]\n        runtime_tokenizer = self.engine.model.tokenizer\n        for text in texts:\n            check()\n            if not isinstance(text, str) or not text or len(text) > 200_000:\n                raise ValueError('Invalid semantic source text.')\n            if self.tokenizer.truncation is not None or self.tokenizer.padding is not None:\n                raise ValueError('Untruncated semantic coverage tokenizer required.')\n            complete = self.tokenizer.encode(text, add_special_tokens=True)\n            if len(complete.ids) > TOKEN_LIMIT or complete.overflowing:\n                raise ValueError('Semantic text exceeds complete token budget.')\n            actual = runtime_tokenizer.encode(text, add_special_tokens=True)\n            ids = [token for token, active in zip(actual.ids, actual.attention_mask) if active]\n            if actual.overflowing or ids != complete.ids:\n                raise ValueError('Runtime tokenizer changed or truncated source text.')\n        # Cache keys include the exact model/preprocessor, current source text\n        # and workspace/revision/window. Authorization and complete token checks\n        # above are never replaced by cache membership.\n        cache = cache if cache is not None else getattr(self, 'cache', None)\n        identities = []\n        cached = {}\n        if cache is not None:\n            from .semantic_cache import content_identity\n            identities = [content_identity(cache.model, query)]\n            identities.extend(content_identity(cache.model, text, key) for key, text in candidates)\n            check()\n            cached = cache.get_many(identities)\n            check()\n        embeddings = [cached.get(identity) for identity in identities] if identities else [None] * len(texts)\n        missing = [i for i, vector in enumerate(embeddings) if vector is None]\n        self.cache_statistics = {'hits': len(texts) - len(missing), 'misses': len(missing),\n                                 'embedded_texts': 0, 'available': bool(cache and cache.available)}\n        # Native embedding batches remain bounded. Cancellation is checked on\n        # both sides of each native batch; an in-flight CPU call is cooperative.\n        for start in range(0, len(missing), 16):\n            indices = missing[start:start + 16]\n            check()\n            batch = tuple(self.engine.embed([texts[i] for i in indices], batch_size=16))\n            check()\n            if len(batch) != len(indices):\n                raise ValueError('Semantic embedding count mismatch.')\n            normalized = tuple(_unit(vector) for vector in batch)\n            for i, vector in zip(indices, normalized):\n                embeddings[i] = vector\n            self.cache_statistics['embedded_texts'] += len(indices)\n            if cache is not None:\n                cache.put_many({identities[i]: vector for i, vector in zip(indices, normalized)})\n                check()\n                self.cache_statistics['available'] = cache.available\n        query_vector, *document_vectors = embeddings\n        scored = [(key, math.fsum(a * b for a, b in zip(query_vector, vector)))\n                  for key, vector in zip(keys, document_vectors)]\n        check()\n        # Similarity is a retrieval heuristic, never a probability or source\n        # verification. Existing BM25/RRF supplies the lexical fallback.\n        return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))\n                if score >= self.minimum_similarity]\n",
+          "after": "        if query is None:\n            raise ValueError('Invalid semantic source text.')\n        embeddings = self._embedding_vectors(query, candidates, check, cache)\n        query_vector, *document_vectors = embeddings\n        scored = [(key, math.fsum(a * b for a, b in zip(query_vector, vector)))\n                  for key, vector in zip(keys, document_vectors)]\n        check()\n        # Similarity is a retrieval heuristic, never a probability or source\n        # verification. Existing BM25/RRF supplies the lexical fallback.\n        return [key for key, score in sorted(scored, key=lambda pair: (-pair[1], pair[0]))\n                if score >= self.minimum_similarity]\n\n    def embed_current(self, candidates=(), *, query=None, cancelled=lambda: False,\n                      timeout=60.0, cache=None):\n        \"\"\"Return checked unit vectors for an explicitly authorized bounded batch.\n\n        Sources use exact workspace/edition/revision/window locators. A query\n        is optional, so resumable indexing does not invent a dummy query or\n        mistake cache presence for source coverage. No downloads occur here.\n        \"\"\"\n        if not callable(cancelled) or type(timeout) not in (int, float) or not 0 < timeout <= 60:\n            raise ValueError('Invalid semantic runtime budget.')\n        deadline = monotonic() + timeout\n        latched = False\n\n        def check():\n            nonlocal latched\n            latched = latched or cancelled() or monotonic() >= deadline\n            if latched:\n                raise TimeoutError('Semantic search cancelled or timed out.')\n\n        check()\n        candidates = tuple(candidates)\n        if len(candidates) > 500:\n            raise ValueError('Semantic candidate budget exceeded.')\n        keys = [key for key, _ in candidates]\n        if (len(set(keys)) != len(keys) or any(not isinstance(key, tuple) or len(key) != 4\n                or any(not isinstance(value, str) or not value or len(value) > 512\n                       or '\\x00' in value for value in key) for key in keys)):\n            raise ValueError('An exact unique semantic source locator is required.')\n        if query is None and not candidates:\n            return ()\n        embeddings = tuple(self._embedding_vectors(query, candidates, check, cache))\n        check()\n        return embeddings\n\n    def _embedding_vectors(self, query, candidates, check, cache):\n        texts = ([query] if query is not None else []) + [text for _, text in candidates]\n        runtime_tokenizer = self.engine.model.tokenizer\n        for text in texts:\n            check()\n            if not isinstance(text, str) or not text or len(text) > 200_000:\n                raise ValueError('Invalid semantic source text.')\n            if self.tokenizer.truncation is not None or self.tokenizer.padding is not None:\n                raise ValueError('Untruncated semantic coverage tokenizer required.')\n            complete = self.tokenizer.encode(text, add_special_tokens=True)\n            if len(complete.ids) > TOKEN_LIMIT or complete.overflowing:\n                raise ValueError('Semantic text exceeds complete token budget.')\n            actual = runtime_tokenizer.encode(text, add_special_tokens=True)\n            ids = [token for token, active in zip(actual.ids, actual.attention_mask) if active]\n            if actual.overflowing or ids != complete.ids:\n                raise ValueError('Runtime tokenizer changed or truncated source text.')\n        # Cache keys include the exact model/preprocessor, current source text\n        # and workspace/revision/window. Authorization and complete token checks\n        # above are never replaced by cache membership.\n        cache = cache if cache is not None else getattr(self, 'cache', None)\n        identities = []\n        cached = {}\n        if cache is not None:\n            from .semantic_cache import content_identity\n            identities = ([content_identity(cache.model, query)] if query is not None else [])\n            identities.extend(content_identity(cache.model, text, key) for key, text in candidates)\n            check()\n            cached = cache.get_many(identities)\n            check()\n        embeddings = [cached.get(identity) for identity in identities] if identities else [None] * len(texts)\n        missing = [i for i, vector in enumerate(embeddings) if vector is None]\n        self.cache_statistics = {'hits': len(texts) - len(missing), 'misses': len(missing),\n                                 'embedded_texts': 0, 'available': bool(cache and cache.available)}\n        # Native embedding batches remain bounded. Cancellation is checked on\n        # both sides of each native batch; an in-flight CPU call is cooperative.\n        for start in range(0, len(missing), 16):\n            indices = missing[start:start + 16]\n            check()\n            batch = tuple(self.engine.embed([texts[i] for i in indices], batch_size=16))\n            check()\n            if len(batch) != len(indices):\n                raise ValueError('Semantic embedding count mismatch.')\n            normalized = tuple(_unit(vector) for vector in batch)\n            for i, vector in zip(indices, normalized):\n                embeddings[i] = vector\n            self.cache_statistics['embedded_texts'] += len(indices)\n            if cache is not None:\n                cache.put_many({identities[i]: vector for i, vector in zip(indices, normalized)})\n                check()\n                self.cache_statistics['available'] = cache.available\n        return embeddings\n"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/search/scope_index.py",
+      "before": null,
+      "after": "c9de330893e0d8b11034bfd271c230222df586c2",
+      "characters": 66433,
+      "operations": null
+    },
+    {
+      "path": "carr-library/src/carr_library/search/vector_index.py",
+      "before": null,
+      "after": "3cda63489ae899625f00995d2e3d442ce5f62686",
+      "characters": 15985,
+      "operations": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "before": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+      "after": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+      "characters": 87935,
+      "operations": [
+        {
+          "before": "    MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic', 'advanced')",
+          "after": "    MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic', 'advanced',\n             'indexed_thematic', 'indexed_semantic')"
+        },
+        {
+          "before": "                                 'Advanced (AND, OR, NOT, NEAR)'])",
+          "after": "                                 'Advanced (AND, OR, NOT, NEAR)',\n                                 'Indexed keywords (whole selected scope)',\n                                 'Indexed semantic (bounded candidate fusion)'])"
+        },
+        {
+          "before": "        self.retrieval.MoveAfterInTabOrder(self.advanced_builder)\n",
+          "after": "        self.retrieval.MoveAfterInTabOrder(self.advanced_builder)\n        self.prepare_index = wx.Button(self, label='Prepare or resume selected-scope index')\n        self.prepare_index.SetName('Prepare or resume selected-scope index')\n        self.prepare_index.Bind(wx.EVT_BUTTON, self.on_prepare_index)\n        self.GetSizer().Insert(4, self.prepare_index, 0, wx.ALL, 4)\n        self.prepare_index.MoveAfterInTabOrder(self.retrieval)\n"
+        },
+        {
+          "before": "    def on_options_changed(self, event=None):",
+          "after": "    def on_prepare_index(self, event=None):\n        \"\"\"Run committed bounded checkpoints on the current shared worker.\"\"\"\n        if self.frame.working:\n            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')\n            return\n        workspace = self.model.workspace\n        if (not workspace or workspace != self.bound_workspace\n                or self.frame.library is not self.bound_library):\n            self.status.ChangeValue('Open the current library before preparing its search index.')\n            self.status.SetFocus()\n            return\n        selected = self.retrieval.GetSelection()\n        if not 0 <= selected < len(self.MODES) or self.MODES[selected] not in (\n                'indexed_thematic', 'indexed_semantic'):\n            self.status.ChangeValue('Choose Indexed keywords or Indexed semantic, then prepare that selected scope.')\n            self.retrieval.SetFocus()\n            return\n        semantic = self.MODES[selected] == 'indexed_semantic'\n        index = self.collection.GetSelection()\n        if not 0 <= index < len(self.collection_ids):\n            self.status.ChangeValue('Choose a search collection first.')\n            self.collection.SetFocus()\n            return\n        options = {key: control.GetValue().strip() or None for key, control in self.filters.items()}\n        options['collection'] = self.collection_ids[index]\n        self.on_options_changed()\n        epoch, library, frame = self._context_epoch, self.bound_library, self.frame\n        committed = []\n\n        def current():\n            # These are captured Python owner fields, never native control reads.\n            return (not getattr(frame, '_closing', False) and frame.library is library\n                    and self._context_epoch == epoch and self.model.workspace == workspace)\n\n        def stopped():\n            return frame.cancel_event.is_set() or not current()\n\n        def progress(status):\n            committed[:] = [status]\n            from carr_library.progress import report_progress\n            try:\n                report_progress(phase='Preparing selected-scope search index',\n                    message=f'{status.indexed_pages} of {status.total_pages} sources durably indexed.',\n                    completed=status.indexed_pages, total=status.total_pages,\n                    total_changed_reason='The exact selected catalog scope.')\n            except Exception:\n                # Progress presentation cannot revoke a durable checkpoint.\n                pass\n\n        def run():\n            from time import monotonic\n            deadline, generation = monotonic() + 600.0, None\n            while True:\n                if stopped():\n                    raise InterruptedError('Selected-scope index preparation was cancelled.')\n                remaining = deadline - monotonic()\n                if remaining <= 0:\n                    if committed:\n                        return committed[-1]\n                    raise TimeoutError('The index preparation action reached its deadline.')\n                status = library.index_search_scope(workspace, semantic=semantic, **options,\n                    timeout=min(60.0, remaining), cancelled=stopped, on_progress=progress,\n                    expected_generation=generation)\n                generation = status.generation\n                if status.complete:\n                    return status\n\n        def done(status):\n            if not current():\n                return\n            message = (f'{status.indexed_pages} of {status.total_pages} sources and '\n                       f'{status.indexed_windows} semantic windows durably indexed. ')\n            message += ('The selected generation is complete; choose Search.'\n                        if status.complete else\n                        'Preparation is partial; choose Prepare or resume to continue the same scope.')\n            if semantic:\n                message += ' Semantic search ranks a bounded candidate union, not every possible semantic match.'\n            self.status.ChangeValue(message)\n            self.status.SetInsertionPoint(0)\n            self.status.SetFocus()\n\n        def failed(error):\n            if not current():\n                return\n            message = f'Index preparation stopped: {error}'\n            if committed:\n                status = committed[-1]\n                message += (f' The last committed checkpoint retains {status.indexed_pages} of '\n                            f'{status.total_pages} sources. Choose Prepare or resume for the current scope.')\n            self.status.ChangeValue(message)\n            self.status.SetInsertionPoint(0)\n            self.status.SetFocus()\n\n        frame.run_job('Preparing the selected search scope', run, done, failed=failed)\n\n    def on_options_changed(self, event=None):"
+        },
+        {
+          "before": "            info += ('More sources may remain; choose Next search page.' if page.next_cursor is not None\n                     else 'The selected source search is complete.')",
+          "after": "            if mode.startswith('indexed_'):\n                if page.next_cursor is not None:\n                    info += 'More ranked candidates remain; choose Next search page.'\n                elif page.exhaustion == 'candidate_pool':\n                    info += 'This bounded semantic candidate union is exhausted; this is not every possible semantic match.'\n                else:\n                    info += 'All matching sources in this selected index have been visited.'\n                info += ' ' + page.ordering\n            else:\n                info += ('More sources may remain; choose Next search page.' if page.next_cursor is not None\n                         else 'The selected source search is complete.')"
+        },
+        {
+          "before": "                info += ' ' + page.ordering\n            if notes:",
+          "after": "                if not mode.startswith('indexed_'):\n                    info += ' ' + page.ordering\n            if notes:"
+        },
+        {
+          "before": "        self.frame.run_job('Searching the selected library', lambda: self.bound_library.search_page(\n            workspace, query, mode=mode, result_mode=result_mode, cancelled=self.frame.cancel_event.is_set,\n",
+          "after": "        search = (self.bound_library.search_indexed_page if mode.startswith('indexed_')\n                  else self.bound_library.search_page)\n        retrieval_mode = mode.removeprefix('indexed_')\n        self.frame.run_job('Searching the selected library', lambda: search(\n            workspace, query, mode=retrieval_mode, result_mode=result_mode, cancelled=self.frame.cancel_event.is_set,\n"
+        },
+        {
+          "before": "                ('Build advanced query\\tCtrl+Alt+Q', self.build_advanced_query),",
+          "after": "                ('Build advanced query\\tCtrl+Alt+Q', self.build_advanced_query),\n                ('Prepare or resume selected-scope index', self.prepare_search_index),"
+        },
+        {
+          "before": "                self.Bind(wx.EVT_MENU, handler, item)\n            self.menu_bar.Append(menu, label)",
+          "after": "                self.Bind(wx.EVT_MENU, handler, item)\n                if handler == self.prepare_search_index:\n                    from .command_registry import CommandSpec\n                    from .keyboard_settings import register_menu_command\n                    register_menu_command(self, CommandSpec('research.prepare_index',\n                        'Prepare or resume selected-scope index'), item)\n            self.menu_bar.Append(menu, label)"
+        },
+        {
+          "before": "    def make_evidence_panel(self,parent,services):",
+          "after": "    def prepare_search_index(self, event=None):\n        if self.working:\n            self.report('An operation is already running. Wait or choose Cancel current operation.')\n            return\n        if self.book is not None and self.active is not None:\n            for index in range(self.book.GetPageCount()):\n                panel = self.book.GetPage(index)\n                if isinstance(panel, DesktopSearchPanel):\n                    self.book.ChangeSelection(index)\n                    panel.on_prepare_index(event)\n                    return\n        self.report('Open a library before preparing its selected search scope.')\n\n    def make_evidence_panel(self,parent,services):"
+        },
+        {
+          "before": "            show_text(self, 'Keyboard guide', self.keyboard_commands.help_text())",
+          "after": "            show_text(self, 'Keyboard guide',\n            'In the Search tab, choose Indexed keywords or Indexed semantic and Prepare or resume selected-scope index. '\n            'Keyword pages visit all matching sources; semantic completion exhausts only its bounded candidate union. '\n            'Preparation uses the current collection and metadata filters, can be cancelled, and resumes committed work. '\n            'The local semantic model and optional native vector runtime must already be installed.\\n\\n'\n                + self.keyboard_commands.help_text())"
+        },
+        {
+          "before": "            'Ctrl+Alt+Q opens the advanced query builder with All, Any, Exclude and Nearby conditions.\\n'",
+          "after": "            'Ctrl+Alt+Q opens the advanced query builder with All, Any, Exclude and Nearby conditions.\\n'\n            'In the Search tab, choose Indexed keywords or Indexed semantic and Prepare or resume selected-scope index. '\n            'Keyword pages visit all matching sources; semantic completion exhausts only its bounded candidate union. '\n            'Preparation uses the current collection and metadata filters, can be cancelled, and resumes committed work. '\n            'The local semantic model and optional native vector runtime must already be installed.\\n\\n'"
+        },
+        {
+          "before": "        self.prepare_index.MoveAfterInTabOrder(self.retrieval)\n",
+          "after": "        self.prepare_index.MoveAfterInTabOrder(self.retrieval)\n        self.reset_index = wx.Button(self, label='Clear derived search indexes...')\n        self.reset_index.SetName('Clear derived search indexes')\n        self.reset_index.Bind(wx.EVT_BUTTON, self.on_reset_index)\n        self.GetSizer().Insert(5, self.reset_index, 0, wx.ALL, 4)\n        self.reset_index.MoveAfterInTabOrder(self.prepare_index)\n"
+        },
+        {
+          "before": "    def on_options_changed(self, event=None):",
+          "after": "    def on_reset_index(self, event=None):\n        if self.frame.working:\n            self.frame.report('An operation is already running. Wait or choose Cancel current operation.')\n            return\n        frame, library, workspace = self.frame, self.bound_library, self.model.workspace\n        if (not workspace or workspace != self.bound_workspace\n                or frame.library is not library or getattr(frame, '_closing', False)):\n            return\n        from carr_library.audio.jobs import checked_directory\n        try:\n            root = checked_directory(library.root)\n            info = root.stat()\n            binding = str(root), info.st_dev, info.st_ino\n        except (OSError, ValueError) as error:\n            frame.report(str(error))\n            return\n        before_epoch = self._context_epoch\n\n        def current():\n            return (not getattr(frame, '_closing', False) and frame.library is library\n                    and library.root == root and self.model.workspace == workspace)\n\n        answer = wx.MessageBox(\n            'Clear every derived search-index generation for all libraries in this data folder?\\\\n\\\\n'\n            + str(root) + '\\\\n\\\\nOriginals, catalog, research evidence and the embedding cache are preserved. '\n            'Indexes must be prepared again. Unknown or linked content will be preserved and reported.',\n            'Clear derived search indexes', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self)\n        if answer != wx.YES:\n            return\n        try:\n            after = checked_directory(library.root).stat()\n            same = ((str(library.root), after.st_dev, after.st_ino) == binding)\n        except (OSError, ValueError):\n            same = False\n        if not current() or self._context_epoch != before_epoch or not same:\n            if not getattr(frame, '_closing', False):\n                frame.report('The reviewed data folder or search selection changed. Review reset again.')\n            return\n        self.on_options_changed()\n        epoch = self._context_epoch\n\n        def stopped():\n            return frame.cancel_event.is_set() or not current() or self._context_epoch != epoch\n\n        def done(result):\n            if not current() or self._context_epoch != epoch:\n                return\n            self.status.ChangeValue(f'Cleared {result.deleted_generations} derived index generations '\n                f'({result.deleted_files} files). Original sources and research data were preserved. '\n                'Choose an indexed mode and Prepare or resume to rebuild the selected scope.')\n            self.status.SetFocus()\n\n        def failed(error):\n            if not current() or self._context_epoch != epoch:\n                return\n            self.status.ChangeValue(f'Index reset stopped: {error} '\n                'Some known index files may already have been removed; remaining content was not declared cleared. '\n                'After resolving the reported condition, review Clear derived search indexes again.')\n            self.status.SetFocus()\n\n        frame.run_job('Clearing explicitly reviewed derived search indexes',\n            lambda: library.reset_search_indexes(timeout=60.0, cancelled=stopped,\n                                                  expected_root=binding),\n            done, failed=failed)\n\n    def on_options_changed(self, event=None):"
+        },
+        {
+          "before": "                ('Prepare or resume selected-scope index', self.prepare_search_index),",
+          "after": "                ('Prepare or resume selected-scope index', self.prepare_search_index),\n                ('Clear derived search indexes...', self.reset_search_index),"
+        },
+        {
+          "before": "                        'Prepare or resume selected-scope index'), item)\n",
+          "after": "                        'Prepare or resume selected-scope index'), item)\n                if handler == self.reset_search_index:\n                    from .command_registry import CommandSpec\n                    from .keyboard_settings import register_menu_command\n                    register_menu_command(self, CommandSpec('research.reset_index',\n                        'Clear derived search indexes'), item)\n"
+        },
+        {
+          "before": "    def make_evidence_panel(self,parent,services):",
+          "after": "    def reset_search_index(self, event=None):\n        if self.working:\n            self.report('An operation is already running. Wait or choose Cancel current operation.')\n            return\n        if self.book is not None and self.active is not None:\n            for index in range(self.book.GetPageCount()):\n                panel = self.book.GetPage(index)\n                if isinstance(panel, DesktopSearchPanel):\n                    self.book.ChangeSelection(index)\n                    panel.on_reset_index(event)\n                    return\n        self.report('Open a library before reviewing the derived-index reset.')\n\n    def make_evidence_panel(self,parent,services):"
+        },
+        {
+          "before": "            'The local semantic model and optional native vector runtime must already be installed.\\n\\n'",
+          "after": "            'The local semantic model and optional native vector runtime must already be installed. '\n            'Clear derived search indexes requires confirmation and retires indexes for all libraries in this data folder; '\n            'original sources and research data remain.\\n\\n'",
+          "occurrences": 2
+        },
+        {
+          "before": "            'Clear every derived search-index generation for all libraries in this data folder?\\\\n\\\\n'\n            + str(root) + '\\\\n\\\\nOriginals, catalog, research evidence and the embedding cache are preserved. '",
+          "after": "            'Clear every derived search-index generation for all libraries in this data folder?\\n\\n'\n            + str(root) + '\\n\\nOriginals, catalog, research evidence and the embedding cache are preserved. '"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/__main__.py",
+      "before": "7ad3f9faecfe14df53933e6a5c05e534934510ab",
+      "after": "d8db83376901f82b05354124f8cd1f1d90adbf19",
+      "characters": 21303,
+      "operations": [
+        {
+          "before": "    if arguments and arguments[0] == 'import-large':",
+          "after": "    if arguments and arguments[0] == 'search-index':\n        from .search_index_cli import main as search_index_main\n        return search_index_main(arguments[1:])\n    if arguments and arguments[0] == 'import-large':"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/search_index_cli.py",
+      "before": null,
+      "after": "dc3aecdba563e381dd0be59df36de03e49fe494c",
+      "characters": 6308,
+      "operations": null
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "before": "ab97d29ae81bb486d1f9f4f511bd624d51960934",
+      "after": "45be7cff4484f50bf999f56b3e244416d3311236",
+      "characters": 3831,
+      "operations": [
+        {
+          "before": "sync = [\"cryptography==50.0.2\"]",
+          "after": "sync = [\"cryptography==50.0.2\"]\nsemantic-index = [\"sqlite-vec==0.1.9\"]"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/packaging/semantic-index-cp311.lock",
+      "before": null,
+      "after": "9bd8a081bc8066ed38327aa92366b7658f58fbb0",
+      "characters": 342,
+      "operations": null
+    },
+    {
+      "path": "carr-library/docs/SELECTED_SCOPE_SEARCH.md",
+      "before": null,
+      "after": "f8cbc6ceb5eb7843147e5fa4a4f9291746b5b858",
+      "characters": 14087,
+      "operations": null
+    },
+    {
+      "path": "carr-library/docs/ACADEMIC_SEARCH.md",
+      "before": "edc902edaf42433e432292e299e9cedab6ad3bf0",
+      "after": "15630b336456282b46df38209f3347be977ebe5b",
+      "characters": 16238,
+      "operations": [
+        {
+          "before": "verification services. It introduces no database migration, persistent search\nindex, network operation or Zotero dependency.",
+          "after": "verification services. The original source-search paths introduce no database\nmigration, network operation or Zotero dependency. The separate, explicit\n[selected-scope indexed workflow](SELECTED_SCOPE_SEARCH.md) adds resumable derived\nindexes in the current library's Search tab; the Search Center below keeps its\nexisting behavior."
+        }
+      ]
+    },
+    {
+      "path": "carr-library/docs/SEMANTIC_RUNTIME.md",
+      "before": "7ea057a9d312bac378fa05579dabb783ebff2d5b",
+      "after": "adde397e0fc04259817ec6e027952a825845af5c",
+      "characters": 5327,
+      "operations": [
+        {
+          "before": "Each query admits at most 500 authorized source pages/windows and 10 million\nexpanded source characters under the existing adapters.",
+          "after": "Each query through the original source-order adapters admits at most 500\nauthorized source pages/windows and 10 million expanded source characters."
+        },
+        {
+          "before": " 1.0 and reciprocal\nrank of 1.0 on that small synthetic fixture. This is an integration check, not a\nheld-out relevance evaluation or a general quality claim.\n\nNative Windows inference and NVDA interaction require separate execution on\nWindows. Linux results do not establish those acceptance gates.\n",
+          "after": " 1.0 and reciprocal\nrank of 1.0 on that small synthetic fixture. This is an integration check, not a\nheld-out relevance evaluation or a general quality claim.\n\nNative Windows inference and NVDA interaction require separate execution on\nWindows. Linux results do not establish those acceptance gates.\n\n## Explicit selected-scope index\n\n[Selected-scope indexed search](SELECTED_SCOPE_SEARCH.md) reuses this approved\nlocal model and exact revision/model/span cache to prepare a persistent scope\nin committed bounded checkpoints. Its optional `semantic-index` extra selects\n`sqlite-vec==0.1.9`; it does not download a model or replace the existing semantic\nextra. Indexed keyword pagination visits all matching sources, while indexed\nsemantic completion explicitly exhausts a bounded keyword/vector candidate\nunion. Preparation, incomplete-index refusal, native query deadlines and\ncurrent raw-source checks are documented separately. A missing runtime or\nnative query failure does not silently qualify an indexed semantic search as\nsuccessful keyword fallback.\n"
+        }
+      ]
+    }
+  ],
+  "dependency_record": "53fd5508451f3a74640edf814470aa06a60c7d06",
+  "qualification": "No source/installed/native/parser execution is claimed. Canonical owns domain/native tests and focused gate; Progress owns UI/CLI tests. Root owns backup/restore regression and publication.",
+  "new_product_modules": 3,
+  "supersedes": "4cf13a8ee66f5eb09e87752927555aa0fe4175c5",
+  "peer_records": {
+    "core": "863210c784de5b6d4fb056df0f8ecc6e594e93a6",
+    "reset": "3e15b2c24c782c87f0c2be22fb6064563b378539",
+    "ui_cli": "c8e4d4e0a43c8ab3a03f5cb766c6a11f8fbdd9fa",
+    "interface_fixtures": "22b15ec20c01d8bb7928f5346957dd6b58b2ceb9",
+    "semantic_native": "3625e7ef6a6fe47f87be60310e38dd7dd5754591",
+    "native_benchmark": "a0edf0116377ee0e3c6e1a61d37edee0c7066872",
+    "portable56": "6a581305e8dfa1268237a7787bba18231266de81",
+    "snapshot": "e42c1b87a0d0e3d59a1d852e0d9521e4ae6dd48a",
+    "workflow_inventory": "25032cfae865d2c549864874f5f4613a16427f67",
+    "workflow_model": "f65dcb95afce56aaa8712ef7cc5c9dc34bd7d1dd"
+  },
+  "followup": "Final reset callback ordering and ASCII-safe CLI JSON are closed. Root explicitly retained existing coherent passive read-snapshot semantics; no query callback-freeze or product boundary change.",
+  "reset_followup": {
+    "predecessor": "c64439f763f7fa11a4b10996deaecd2d5251d354",
+    "after": "c9de330893e0d8b11034bfd271c230222df586c2",
+    "operation": {
+      "before": "                    current_root()\n                    checked_directory(directory)\n                    now = directory.stat()\n                    if (now.st_dev, now.st_ino) != identity:\n                        raise ValueError('A selected index directory changed.')\n                    path = directory / name\n                    if file_signature(path) != files[name]:\n                        raise ValueError('A selected derived-index file changed.')\n                    budget.check()\n                    path.unlink()\n",
+      "after": "                    budget.check()\n                    current_root()\n                    checked_directory(directory)\n                    now = directory.stat()\n                    if (now.st_dev, now.st_ino) != identity:\n                        raise ValueError('A selected index directory changed.')\n                    path = directory / name\n                    if file_signature(path) != files[name]:\n                        raise ValueError('A selected derived-index file changed.')\n                    path.unlink()\n"
+    },
+    "complete_inverse_exact": true,
+    "reason": "No caller callback remains between final fresh root/namespace/file signature and unlink."
+  },
+  "snapshot_contract": {
+    "decision": "Root explicitly approved retaining current passive read-snapshot behavior. A returning final cancellation observer can mutate current scope after the validated read without making passive snapshot rows authority. Copy/context/saved-evidence remain freshly authorized.",
+    "source_unchanged": true,
+    "doc_predecessor": "80f66535c1193c6663872fcb25d2db2a7a84a0e2",
+    "doc_successor": "f8cbc6ceb5eb7843147e5fa4a4f9291746b5b858",
+    "operation": {
+      "before": "Every returned source is checked against its current authorized catalog\nidentity and original content. Result materialization, extraction-review\nstatus, exact raw slices, context, Copy and saved evidence use the current\nLibraryApp services. A status/progress callback does not receive an exception\nto current-source checks. Stale cursors, archived scope, removed collection\nmembership, replaced originals or changed query/ranking options are refused.",
+      "after": "Each returned row describes a validated read snapshot of its authorized\ncatalog identity and original content. Result materialization, extraction-review\nstatus and exact raw slices use the current LibraryApp services. Status/progress\ncallbacks do not bypass those checks. Stale cursors, archived scope, removed\ncollection membership, replaced originals or changed query/ranking options\ndetected during the indexed read are refused. A change after the final read can\nleave passive rows from that snapshot visible. Copy, context and saved-evidence\nactions always recheck the current catalog and original source; they refuse a\nrevoked or replaced source instead of treating an earlier result as authority."
+    },
+    "inverse_exact": true,
+    "tests": "Final two actual returning-observer tests are included in ff478's 76 cases / 35 functions and independently accepted in e42c1b."
+  },
+  "verification": {
+    "existing_paths": 7,
+    "new_paths": 5,
+    "new_product_modules": 3,
+    "forward_and_inverse": [
+      {
+        "path": "carr-library/src/carr_library/application.py",
+        "before": "2c709aec25e5e31a58735eb8ce82608dfe2243c2",
+        "after": "2473a3be26faec5f85e307d5920d396d0953db16",
+        "operations": 1,
+        "forward_exact": true,
+        "inverse_exact": true
+      },
+      {
+        "path": "carr-library/src/carr_library/semantic.py",
+        "before": "7e582dbfbbdc1bd6e670503785fcc798989fb70f",
+        "after": "7141b0df0173b61ceb4346e2fc65c8104a05f33b",
+        "operations": 1,
+        "forward_exact": true,
+        "inverse_exact": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "before": "536446635dfe3c94e719cac0441b64ac46d1eb4e",
+        "after": "8da6f1dbe7e80a964f5cfaaec7b8c43523ff680e",
+        "operations": 19,
+        "forward_exact": true,
+        "inverse_exact": true
+      },
+      {
+        "path": "carr-library/src/carr_library/__main__.py",
+        "before": "7ad3f9faecfe14df53933e6a5c05e534934510ab",
+        "after": "d8db83376901f82b05354124f8cd1f1d90adbf19",
+        "operations": 1,
+        "forward_exact": true,
+        "inverse_exact": true
+      },
+      {
+        "path": "carr-library/pyproject.toml",
+        "before": "ab97d29ae81bb486d1f9f4f511bd624d51960934",
+        "after": "45be7cff4484f50bf999f56b3e244416d3311236",
+        "operations": 1,
+        "forward_exact": true,
+        "inverse_exact": true
+      },
+      {
+        "path": "carr-library/docs/ACADEMIC_SEARCH.md",
+        "before": "edc902edaf42433e432292e299e9cedab6ad3bf0",
+        "after": "15630b336456282b46df38209f3347be977ebe5b",
+        "operations": 1,
+        "forward_exact": true,
+        "inverse_exact": true
+      },
+      {
+        "path": "carr-library/docs/SEMANTIC_RUNTIME.md",
+        "before": "7ea057a9d312bac378fa05579dabb783ebff2d5b",
+        "after": "adde397e0fc04259817ec6e027952a825845af5c",
+        "operations": 2,
+        "forward_exact": true,
+        "inverse_exact": true
+      }
+    ],
+    "reset_addition_removes_to_accepted_core": "772ce4922075ed357892c4854e339ef637d5def0",
+    "runtime": "NOT_RUN",
+    "local_parser": "NOT_RUN",
+    "refs_changed": false
+  },
+  "tests_components": {
+    "interfaces": {
+      "component": "d262317fe941d08c71560ece5b97bfd58f29e7c2",
+      "cases": 54,
+      "functions": 24,
+      "ui": "1b943a5c951c2f0afa2dd1dba99aab9ffebae17e",
+      "cli": "d9e24aef65919d0696952ce5d5e13cee4402de47"
+    },
+    "domain_checkpoint": {
+      "sha": "ff478475252bd144764fd7c95109952b94288740",
+      "cases": 76,
+      "functions": 35,
+      "peers": [
+        "6a581305e8dfa1268237a7787bba18231266de81",
+        "3e15b2c24c782c87f0c2be22fb6064563b378539",
+        "e42c1b87a0d0e3d59a1d852e0d9521e4ae6dd48a"
+      ]
+    },
+    "native": {
+      "sha": "37899f82e8b517142c7472a43b31e4c6e7089e1f",
+      "cases": 19,
+      "functions": 9
+    },
+    "actual_model": {
+      "sha": "452aac1d93a13b06c5c246e7767e314304602ecb",
+      "cases": 1,
+      "functions": 1,
+      "peer": "Root separate review"
+    },
+    "benchmark": "db5c94db95b4ed968035eb991b1741a026764ad0",
+    "workflow": {
+      "path": ".github/workflows/carr-canonical-search.yml",
+      "sha": "8d6babd4ef0bfae12da35faba6499a50f896e4fd",
+      "manifest": "2b7ad168139312751c773fa82ec46dcc5042e51b",
+      "portable": {
+        "wholes": 6,
+        "cases": 187,
+        "functions": 93,
+        "os": [
+          "ubuntu-24.04",
+          "windows-2022"
+        ],
+        "modes": [
+          "source",
+          "installed"
+        ]
+      },
+      "actual_model": {
+        "wholes": 1,
+        "cases": 1,
+        "functions": 1,
+        "os": [
+          "windows-2022"
+        ],
+        "modes": [
+          "source",
+          "installed"
+        ]
+      },
+      "peers": [
+        "25032cfae865d2c549864874f5f4613a16427f67",
+        "f65dcb95afce56aaa8712ef7cc5c9dc34bd7d1dd"
+      ],
+      "execution": "NOT_RUN"
+    }
+  },
+  "metadata_only_followup": "No source bytes changed from 4cf13; records now bind final reviewed 76-case domain inventory and complete 187+1 focused gate."
+}
