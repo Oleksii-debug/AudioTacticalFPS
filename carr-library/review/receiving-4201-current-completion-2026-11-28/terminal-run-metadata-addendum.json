@@ -1,0 +1,79 @@
+{
+  "schema": "carr-terminal-run-metadata-addendum/1",
+  "status": "TERMINAL_CANCELLED_ACTUAL_COUNTS_UNRECEIVED",
+  "recorded_at_utc": "2026-11-28 16:44:28 UTC",
+  "head": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+  "run_id": 46155817527,
+  "run_attempt": 1,
+  "actual_run": {
+    "status": "completed",
+    "conclusion": "cancelled",
+    "updated_at": "2026-11-28T16:42:43Z"
+  },
+  "jobs": [
+    {
+      "id": 141012124340,
+      "name": "windows-2022 / windows-semantic / current source and isolated installed",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-28T15:16:16Z",
+      "completed_at": "2026-11-28T16:31:16Z",
+      "observed_elapsed_seconds": 4500,
+      "source_step": {
+        "name": "Require every current source suite without skips or expected failures",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 10,
+        "started_at": "2026-11-28T15:19:26Z",
+        "completed_at": null
+      }
+    },
+    {
+      "id": 141012124477,
+      "name": "ubuntu-24.04 / portable / current source and isolated installed",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-28T15:13:08Z",
+      "completed_at": "2026-11-28T16:28:08Z",
+      "observed_elapsed_seconds": 4500,
+      "source_step": {
+        "name": "Require every current source suite without skips or expected failures",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 10,
+        "started_at": "2026-11-28T15:14:11Z",
+        "completed_at": null
+      }
+    },
+    {
+      "id": 141012124502,
+      "name": "windows-2022 / windows / current source and isolated installed",
+      "status": "completed",
+      "conclusion": "cancelled",
+      "started_at": "2026-11-28T15:27:42Z",
+      "completed_at": "2026-11-28T16:42:42Z",
+      "observed_elapsed_seconds": 4500,
+      "source_step": {
+        "name": "Require every current source suite without skips or expected failures",
+        "status": "in_progress",
+        "conclusion": null,
+        "number": 10,
+        "started_at": "2026-11-28T15:30:37Z",
+        "completed_at": null
+      }
+    }
+  ],
+  "workflow": {
+    "git_blob": "5b06534e26884290fd5281113a91dea9dc2f39f7",
+    "configured_job_timeout_minutes": 70,
+    "configured_source_step_timeout_minutes": 20,
+    "interpretation": "Each job's metadata observes 75 minutes elapsed. This is not the configured allowance. Cancellation initiator, any stalled child and the five-minute difference are unestablished."
+  },
+  "artifacts_reported": 0,
+  "qualification": [
+    "Linux and semantic Windows terminal-only log requests returned HTTP 404 BlobNotFound, preserved in their separate exact receipts. No later log request is implied by this metadata addendum.",
+    "Actual source/installed test counts and per-file runtime identity are unreceived for these two jobs; stale in_progress source-step metadata is not a diagnosis.",
+    "The Windows desktop receipt is independently owned by audio_render; this addendum does not claim its log or test contents.",
+    "No PASS, timeout cause, skipped-test count or performance conclusion transfers from another head."
+  ]
+}

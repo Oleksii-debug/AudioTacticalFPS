@@ -1,0 +1,82 @@
+{
+  "status": "PASS",
+  "installed_package_verified": true,
+  "peak_ram": "NOT_MEASURED",
+  "peak_vram": "NOT_MEASURED",
+  "physical_audio": "NOT_APPLICABLE",
+  "selected_txt_mib": 257,
+  "selected_pdf_mib": 129,
+  "required_free_bytes": 5381292032,
+  "observed_initial_free_bytes": 90573250560,
+  "resource_profile": "Explicit per-fixture disk allowance; production defaults unchanged",
+  "txt": {
+    "fixture_seconds": 1.741942549000015,
+    "resource_policy": {
+      "cpu_slots": 3,
+      "memory_bytes": 4294967296,
+      "disk_bytes": 17179869184,
+      "min_free_disk_bytes": 268435456,
+      "gpu_devices": [],
+      "max_leases": 64
+    },
+    "owned_cancel_seconds": 14.564609805999993,
+    "pending_backup_seconds": 5.8993449519999785,
+    "pending_verify_seconds": 3.9931690989999993,
+    "pending_restore_seconds": 7.271557700000017,
+    "owned_resume_seconds": 29.678482326999983,
+    "complete_backup_seconds": 34.221395352,
+    "complete_verify_seconds": 23.186498133999976,
+    "complete_restore_seconds": 30.42907638600002,
+    "status": "PASS",
+    "original_bytes": 269504114,
+    "original_sha256": "85cb32a50241fd4270bba48af95d3360141b9d6ebeb91e85d11b755b539ca18d",
+    "database_bytes": 547643392,
+    "journal_bytes": 547192832,
+    "actual_fragments": 14115,
+    "final_ordinal": 14115,
+    "backup_sha256": "8c1a3c159cccdb5d9af86ea88af8618249766b73f8cd9a4d61a59f39bd2d0d7b",
+    "checks": [
+      "real source above 128 MiB",
+      "real journal and catalog above 512 MiB",
+      "owned running-child cancellation",
+      "retained input after external source deletion",
+      "pending v4 / complete v6 restore",
+      "fresh isolated resume",
+      "late reader and source anchor",
+      "independent exact TXT quotation",
+      "reopened restored reader"
+    ],
+    "scale_claim": "Only these measured bytes/fragments and this runtime; the 4 GiB code cap is not a measured claim."
+  },
+  "pdf": {
+    "fixture_seconds": 0.847774888999993,
+    "resource_policy": {
+      "cpu_slots": 3,
+      "memory_bytes": 4294967296,
+      "disk_bytes": 17179869184,
+      "min_free_disk_bytes": 268435456,
+      "gpu_devices": [],
+      "max_leases": 64
+    },
+    "owned_import_seconds": 1.4907461809999631,
+    "explicit_page_review_seconds": 0.7923311629999716,
+    "backup_seconds": 2.15443430199997,
+    "verify_seconds": 0.344587875000002,
+    "restore_seconds": 2.1979221089999896,
+    "status": "PASS",
+    "original_bytes": 135267157,
+    "original_sha256": "f484a29da8c48c08da7b660acd14dc2a5634dbf6f7cf553e780308475288079b",
+    "actual_physical_pages": 1,
+    "backup_sha256": "b6634ce0d2123d359378b6b9b6c4ea46540e45bb4f1e6224d9ff84009cc88520",
+    "checks": [
+      "real PDF original above 128 MiB",
+      "current isolated pypdf/PDFium page extraction",
+      "explicit independent approval boundary",
+      "complete original checksum",
+      "external original removed",
+      "typed complete restore and reviewed quotation"
+    ],
+    "ocr_quality": "NOT_MEASURED",
+    "multi_page_complex_pdf_performance": "NOT_MEASURED"
+  }
+}

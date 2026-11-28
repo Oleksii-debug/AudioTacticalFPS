@@ -1,0 +1,332 @@
+{
+  "schema": "carr-current-large-reader-and-open-assembly/1",
+  "status": "SOURCE_REVIEWED_EXECUTION_PENDING",
+  "parent_commit": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "parent_tree": "e2def8b03364fac7df6c94bc0a79f866bc6dc138",
+  "canonical_commit": "7e8f9d2ef6922bbd7a3fcf02996860ebc57e273f",
+  "governing_inputs": {
+    "instructions": "080bb9104d3224749e9317c2273d803c0ac37835",
+    "finalization_project": "db8adbdc483a03c262885928c7ed214ca70bbaa7",
+    "audio_agent_project": "d0b2761dd22b33233b311d4800230fb47f5d3d8b"
+  },
+  "issue1_body": {
+    "sha256": "22f227a37837334801ed1788c4231f1189be9b3dca16e30bc0c9c3590eac5f84",
+    "bytes": 5003,
+    "updated_at": "2026-11-27T16:44:15Z"
+  },
+  "observed_receipts": {
+    "source_commit": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+    "windows_2g": {
+      "run": 46155817577,
+      "job": 141012124868,
+      "receipt_tree": "aeb6324f0ba71d6de86d12ac4fb1b98e98ed6f15",
+      "raw_blob": "3020e35f09d28eb35250887d7434f10a97196421",
+      "raw_sha256": "02dbf5ce5c22c0fd1d92fb44f5864cb222abb7f46f30213cbbe7f63ba012aac0",
+      "raw_bytes": 72445,
+      "installed_suites": 4,
+      "installed_cases_passed": 96,
+      "result": "FAIL",
+      "finding": "Restored ReadingDesk descriptor metadata SELECT is interrupted and converted to the current Search timeout. It does not call LENGTH(raw). Final scenario JSON was not produced; PDF was not reached."
+    },
+    "linux_2g": {
+      "run": 46155817577,
+      "job": 141012124891,
+      "receipt_tree": "6c53e86c22ff522d608c8f0ad1a9eb9098208028",
+      "result": "PASS",
+      "actual_txt_bytes": 2147503730,
+      "actual_pdf_bytes": 2147484503,
+      "scope": "Historical Linux result only; it does not qualify Windows or this successor."
+    },
+    "cause_limit": "The earlier schema has no covering index for the exact descriptor query, which must reference page rows containing large raw text. The new covering index is a bounded improvement; the exclusive cause of the historical deadline is not established before the same actual scenario executes on this successor."
+  },
+  "storage": {
+    "component_tree": "21f559b6925a49ab5cb137912ef9a18fc7c50ba7",
+    "source_peer_tree": "433857a8eae4a21f897d5a354c22ee1adfa17e72",
+    "test_peer_tree": "95018bc3a3c44a2c3a51205d612332d6db376698",
+    "schema": 6,
+    "only_new_schema_object": "CREATE INDEX page_descriptor_inventory ON page(revision,ordinal,physical,printed,verified,digest)",
+    "legacy_schemas_1_through_5": "Original definitions/fingerprints retained",
+    "migration": "Existing exclusive writer and one existing transaction across the requested migration chain; exception/native process exit must preserve an accepted prior state.",
+    "passive_snapshots": "Verification/restore retains the manifest's exact declared schema and byte identity. None requests current-version promotion.",
+    "reader": "Production Reader query, locator/codepoint/empty/sparse-page checks, exact page digest and retained-original authority are unchanged.",
+    "planned_new_cases": 27,
+    "planned_test_totals": {
+      "publication_migration": 49,
+      "reading_desk": 35
+    },
+    "execution": "NOT_RUN"
+  },
+  "live_open": {
+    "component_tree": "e87e86673c064d8a39fcf61f0d2273c4a8e21c9c",
+    "peer_tree": "75f58b345cb692527b17fbedf876d4dbab492071",
+    "changed_method": "DesktopFrame._open_data_root",
+    "behavior": "Use the existing DesktopExecutor/run_job to construct and migrate the candidate. Capture the same current library/root/ranker/cancel Event, recheck existing catalog before construction, and adopt only on current-owner UI completion. Keep remember-before-drop behavior and reject cancelled/stale/dead delivery.",
+    "cancellation": "Prevents adoption before or after validation settles; does not claim interruption or rollback of a committed SQLite migration.",
+    "startup": "Initial application construction remains before the wx event loop.",
+    "planned_new_cases": 17,
+    "planned_desktop_handler_cases": 101,
+    "old_test_functions_retained": 53,
+    "old_assertion_and_raises_lines_retained": 152,
+    "execution": "NOT_RUN"
+  },
+  "focused_acceptance": {
+    "component_tree": "2b0e90a04f41e8cd4c964d7a969dcb053cd9f244",
+    "peer_tree": "e93bd02e5fbf8335cb4671512d62ff9fa7f76193",
+    "prior_selectors_exact_prefix": 65,
+    "total_unique_selectors": 68,
+    "ocr_serial": 8,
+    "concurrent": 60,
+    "source_and_isolated_installed": true,
+    "profiles": [
+      "Linux portable",
+      "Windows desktop",
+      "Windows semantic"
+    ],
+    "unchanged_job_minutes": 70,
+    "unchanged_suite_stage_minutes": [
+      20,
+      20
+    ],
+    "unchanged_workers": [
+      3,
+      1
+    ],
+    "changed_guard_statements": 4,
+    "changed_numeric_operands": 8,
+    "all_native_guards_unchanged": true
+  },
+  "bounded_audits": {
+    "academic_sibling_paths": 183,
+    "helper_native_packaging_paths": 191,
+    "additional_corrections_found": false,
+    "runner_cleanup": "No deterministic source defect was found. Historical cancelled75-minute jobs lack terminal logs; configured70-minute job and20-minute suite stages are distinct from observed elapsed. Retained cleanup is not bypassed."
+  },
+  "documentation": {
+    "tree": "beef67bd234125a8d8908815452656eddd107e2a",
+    "scope": "Two existing packaged guides gain additive opening/cancellation/upgrade text; prior guide bytes and16-guide bundle list are retained."
+  },
+  "primary_references": [
+    {
+      "url": "https://www.sqlite.org/queryplanner.html#covidx",
+      "scope": "A covering index supplies the referenced columns without consulting the original table; whether the selected engine plan uses it is a required test assertion, not an execution result here."
+    },
+    {
+      "url": "https://www.sqlite.org/fileformat.html#overflow_pages",
+      "scope": "Large records can occupy linked overflow pages; this supports the data-layout analysis, not an exclusive historical-cause verdict."
+    }
+  ],
+  "preserved": {
+    "application_python_modules": 376,
+    "declared_python_modules": 391,
+    "no_new_runtime_module_or_dependency": true,
+    "changed_existing_paths": 13,
+    "unselected_parent_paths": 1542,
+    "all_parent_paths_retained": true,
+    "all_large_source_sizes_and_resource_time_limits": true,
+    "all_retained_capacity_profiles": true,
+    "all_old_native_counts_and_deadlines": true
+  },
+  "execution": {
+    "this_successor": "NOT_RUN",
+    "required": "Fresh exact-source focused68 and all existing main/audio/contracts/trust/sync/bibliography/publication/installer and retained/large matrices.",
+    "historical_results": "No prior PASS is transferred.",
+    "manual_nvda": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "real_office": "NOT_RUN",
+    "supplied_private_asr_inference": "NOT_RUN"
+  },
+  "components": [
+    {
+      "key": "r87_v6_final",
+      "tree": "21f559b6925a49ab5cb137912ef9a18fc7c50ba7"
+    },
+    {
+      "key": "r87_async_final",
+      "tree": "e87e86673c064d8a39fcf61f0d2273c4a8e21c9c"
+    },
+    {
+      "key": "r87_async_peer",
+      "tree": "75f58b345cb692527b17fbedf876d4dbab492071"
+    },
+    {
+      "key": "r87_focus_final",
+      "tree": "2b0e90a04f41e8cd4c964d7a969dcb053cd9f244"
+    },
+    {
+      "key": "r87_focus_peer",
+      "tree": "e93bd02e5fbf8335cb4671512d62ff9fa7f76193"
+    },
+    {
+      "key": "r87_guides",
+      "tree": "beef67bd234125a8d8908815452656eddd107e2a"
+    },
+    {
+      "key": "r87_menu_audit",
+      "tree": "45d4fdcf3194b441652ab43072e6f5973456d1e7"
+    },
+    {
+      "key": "r87_aux_audit",
+      "tree": "2446608495c80fe42fbe1438f8bc7f8a102c255d"
+    },
+    {
+      "key": "r87_native_aux_audit",
+      "tree": "3924ee10aff96c4d4b764d7ef31208416a818d53"
+    },
+    {
+      "key": "r87_runner_audit",
+      "tree": "b06c9f39da49c2816b58479b0174125203c46a34"
+    }
+  ],
+  "selected": [
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "before": "5b06534e26884290fd5281113a91dea9dc2f39f7",
+      "after": "f08963b8b3a987a3e88499b1bab4e2fa9c965031"
+    },
+    {
+      "path": "carr-library/docs/CURRENT_COMPLETION_20261128.md",
+      "before": "dc9be33b66fcb7913a9e1bf6c48d717f8371eda9",
+      "after": "81b2af9579de38beffa5402e7bd6fe64114b5182"
+    },
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "before": "df654a6816e58c24557996f38e960465d0e3b2b6",
+      "after": "516a2c188e339c5fd80fc9757735cfc3db755b27"
+    },
+    {
+      "path": "carr-library/review/current-academic-menu-sibling-audit-2026-11-28.json",
+      "before": null,
+      "after": "a1744731de37db50cddff522ce93c865de7e3d3b"
+    },
+    {
+      "path": "carr-library/review/current-async-library-open-independent-peer-2026-11-28.json",
+      "before": null,
+      "after": "d4fd70f095b6fe63a8dfdf11937ac8171e7f0378"
+    },
+    {
+      "path": "carr-library/review/current-desktop-library-open-worker-2026-11-28.json",
+      "before": null,
+      "after": "2939edba42201cc5ca404f6972784b810671ab70"
+    },
+    {
+      "path": "carr-library/review/current-desktop-library-open-worker-inverse-2026-11-28.json",
+      "before": null,
+      "after": "268309976ad2842121918f6c8a042c6becf106bf"
+    },
+    {
+      "path": "carr-library/review/current-focused-runner-bounded-diagnosis-2026-11-28.json",
+      "before": null,
+      "after": "c17c972b5a075789a3eee55ca1c2b26f669440e7"
+    },
+    {
+      "path": "carr-library/review/current-readingdesk-v6-component-2026-11-28.json",
+      "before": null,
+      "after": "d1d7b7370decf5acb4e7b7dbf3a0836f4e63810f"
+    },
+    {
+      "path": "carr-library/review/current-readingdesk-v6-inverse-2026-11-28.json",
+      "before": null,
+      "after": "6983ca4033361e94dcf42b9fb34fa83a69f4056a"
+    },
+    {
+      "path": "carr-library/review/current-readingdesk-v6-source-peer-2026-11-28.json",
+      "before": null,
+      "after": "966c1715c5da1533fe07b2ce4da9d5df975cef84"
+    },
+    {
+      "path": "carr-library/review/current-v6-focused-admission-independent-peer-2026-11-28.json",
+      "before": null,
+      "after": "49d4c70c01e1d6e0697ba33a33db39a309098b97"
+    },
+    {
+      "path": "carr-library/review/current-v6-focused-admission-inverse-2026-11-28.json",
+      "before": null,
+      "after": "cd5b9de02de3f2f677f580ba76e60bc018dfbd5c"
+    },
+    {
+      "path": "carr-library/review/current-v6-focused-admission-review-2026-11-28.json",
+      "before": null,
+      "after": "15e66bb08b5b3bbd50b073354fd26d411148f11a"
+    },
+    {
+      "path": "carr-library/review/current-v6-helper-admission-audit-2026-11-28.json",
+      "before": null,
+      "after": "9e5689973660f0a48129fe3b404c22d025f400e1"
+    },
+    {
+      "path": "carr-library/review/current-v6-native-consumer-audit-2026-11-28.json",
+      "before": null,
+      "after": "1d4480aa04e14de8c1165e2b34b8759672392f03"
+    },
+    {
+      "path": "carr-library/review/current-v6-opening-guide-inverse-2026-11-28.json",
+      "before": null,
+      "after": "712c28d7afcc460857b8c43f816ebc1ec4d1ceda"
+    },
+    {
+      "path": "carr-library/review/current-v6-opening-guide-review-2026-11-28.json",
+      "before": null,
+      "after": "98c1942c5478b1b79d6ac9a433d8a147b3b2babd"
+    },
+    {
+      "path": "carr-library/review/current-v6-test-compatibility-audit-2026-11-28.json",
+      "before": null,
+      "after": "aa3308c0f0bfebcfdcfc2fad66534e1914898ef5"
+    },
+    {
+      "path": "carr-library/review/current-v6-tests-independent-peer-2026-11-28.json",
+      "before": null,
+      "after": "84ca0dcd05f171080da93ad71198413e91ee7a85"
+    },
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "before": "50d16ef14cc1b349c340b7d2027cd8e8757bc40e",
+      "after": "324297de5a5fa6965ffcf10e7ffdfb89a8ecf1ad"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_historical.py",
+      "before": "dca07e8496c54c26ea29508242b4c4d2d73d1d88",
+      "after": "7eea047e9ee8bb258b2188ea569d9fe32e7fc8df"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "before": "6e26a6f4255d34ffc2a48bae107b1a0ab9f3d76a",
+      "after": "d858f0a9d65dd333f26e8c5d2f5bea0d8cc6f482"
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "before": "b17e40e8f94ed9c3b0d6e46ecf147570945b49ca",
+      "after": "25840ceab01be1e1140ba232e95cf96647772fab"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "before": "a24851a456b9625ad6e36bce5580ed36c2a6e1ea",
+      "after": "bad5fe12c6e60bfe22173aa0b8f0030cafd3a6ac"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "before": "b82148f75d5a2f2336d200c98364e349696a0a8e",
+      "after": "9de63a4d266246658f07d3ae3d52fce8d4728a58"
+    },
+    {
+      "path": "carr-library/tests/reader/test_reading_desk.py",
+      "before": "3c7a66bec4a6f790ef535c2aba3c8e85150ea178",
+      "after": "31b0fe693ddbeff962bfda34e63f943a74dedeb1"
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+      "before": "6cbce099df2ab71b88255660758188a963fe9e6c",
+      "after": "b55232c8f9ddf4c4f3646def566c8a6d167d38b0"
+    },
+    {
+      "path": "carr-library/tests/storage/test_publication_migration.py",
+      "before": "36d8d80d7a90b94a08e2fbfc45f3230aa89f8a53",
+      "after": "f2f3758881b8ef0386a7937dfb81af559956e151"
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "before": "3fd3ecaf41b723d6f48480369f94660fc00c845a",
+      "after": "afd47a5d252089b27877451c1f3e74f03429c2c4"
+    }
+  ]
+}

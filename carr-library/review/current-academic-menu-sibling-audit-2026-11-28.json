@@ -1,0 +1,1440 @@
+{
+  "schema": "carr-current-academic-menu-drift-audit/1",
+  "recorded_at_utc": "2026-11-28 16:18:19 UTC",
+  "source_commit": "bb97fb542e22569a18c19c637a9a62b39fe6993a",
+  "source_tree": "e2def8b03364fac7df6c94bc0a79f866bc6dc138",
+  "status": "SOURCE_REVIEWED_NO_ADDITIONAL_SAME_DRIFT_FIX",
+  "execution": "NOT_RUN",
+  "scope": {
+    "native_and_script_files": 87,
+    "additional_ui_fixture_files": 96,
+    "unique_files": 183,
+    "method": "Read exact current Git blobs. Cached 707 files were reused only after current blob equality; both changed native files were fetched at their current bb97 blobs. Searched Academic/menu inventories, menu lengths, GetMenuBar/count/items, and actual DesktopFrame._menus callers, then read matching contexts."
+  },
+  "findings": [
+    {
+      "path": "carr-library/tests/ui/native_academic_comparison_smoke.py",
+      "git_blob": "a3f53569d1616313652fcc5470ae18a6b38b3da4",
+      "finding": "The only exact full native Academic item inventory now requires all eight current actions, including Review citations in open Word. This is the already committed r86 correction."
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "git_blob": "3fd3ecaf41b723d6f48480369f94660fc00c845a",
+      "finding": "Both actual _menus fixture calls expose GetMenuBar tied to the live modeled menu_bar. Word item uniqueness, dispatch and command binding assertions are retained. This is the already committed r86 correction."
+    },
+    {
+      "path": "carr-library/scripts/windows_academic_smoke.py",
+      "git_blob": "5c15a13059193578a785ab977918a90626d1b5e0",
+      "finding": "Checks Academic menu availability and the existing academic-library shortcut by membership; no fixed old Academic item count."
+    },
+    {
+      "path": "carr-library/scripts/windows_v3_reading_smoke.py",
+      "git_blob": "ae09d4b2c3d4c3480ee601d292c736c225fcc254",
+      "finding": "Required command mappings are subset checks, followed by whole-menu shortcut uniqueness. The added shortcut-free Word command does not invalidate the old required mappings."
+    },
+    {
+      "finding": "Other named-menu fixtures exercise their own isolated installer or inspect item membership; their local menu counts do not call the full DesktopFrame._menus or the Word installer and are not stale full-Academic inventory assertions."
+    }
+  ],
+  "native_inventory": [
+    {
+      "path": "carr-library/scripts/benchmark_library_corpus.py",
+      "git_blob": "435ede4d8dc37ac543cf24e7b886b2d8af543c9a",
+      "bytes": 33932,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/benchmark_semantic_cache.py",
+      "git_blob": "898b05e37b5a50c018567e35c44ef71f1393535d",
+      "bytes": 13390,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/calibre_conversion_acceptance.py",
+      "git_blob": "497549f2aead724fc42231594578a6476e69a180",
+      "bytes": 7505,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/ci_audio_check.py",
+      "git_blob": "3ef73f2932b3d4df0294117a09aae38e0584e04f",
+      "bytes": 1023,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "git_blob": "76dde418ecfcc4a019fce4a480371dec88703ed7",
+      "bytes": 17171,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/daisy_schema_acceptance.py",
+      "git_blob": "7afba062aa2c3aebdafc257e60cfe5ff5d977d5e",
+      "bytes": 9223,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/epubcheck_acceptance.py",
+      "git_blob": "b80af61269d6c4ca6229ce9ea7a13a8973717db0",
+      "bytes": 14933,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/installed_sync_probe.py",
+      "git_blob": "65f5a2d0f1dbfbf613ea03a50c9298b721fe3987",
+      "bytes": 2614,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/large_source_acceptance.py",
+      "git_blob": "087e0bb24d6de6c1034a1aef3fd411ae823cad4e",
+      "bytes": 16257,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "git_blob": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "bytes": 11210,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/long_audio_benchmark.py",
+      "git_blob": "46db08e036f089cb3727999249ab5375b5b99c8f",
+      "bytes": 5413,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/ocr_catalog_smoke.py",
+      "git_blob": "b97a945bf5121c9155e22e5a7371b6f7ffdb17d2",
+      "bytes": 3608,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/prepare_supplied_asr.py",
+      "git_blob": "d22d172ee6904097b2ffc1cebeed03fc5bda580e",
+      "bytes": 7739,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/repack_spellcheck.py",
+      "git_blob": "bef41d77b934540e37ad64624f69279d15a3c802",
+      "bytes": 4525,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/verify_current_install.py",
+      "git_blob": "6392a8d4e603cea5c2dafc05f6b83da980e9174f",
+      "bytes": 5077,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/verify_offline.py",
+      "git_blob": "d84f633f904f80edd63650c3b692280487732bf6",
+      "bytes": 5529,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_academic_smoke.py",
+      "git_blob": "5c15a13059193578a785ab977918a90626d1b5e0",
+      "bytes": 20010,
+      "matched_lines": [
+        {
+          "line": 27,
+          "text": "    from carr_library.research.academic_library import AcademicLibrary"
+        },
+        {
+          "line": 124,
+          "text": "            check('real desktop exposes the Academic menu', frame.menu_bar.FindMenu('Academic') >= 0)"
+        },
+        {
+          "line": 125,
+          "text": "            menu = frame.menu_bar.GetMenu(frame.menu_bar.FindMenu('Academic'))"
+        },
+        {
+          "line": 127,
+          "text": "                  any('Ctrl+Shift+B' in item.GetItemLabel() for item in menu.GetMenuItems()))"
+        },
+        {
+          "line": 135,
+          "text": "            controller = ui.AcademicController(library, workspace)"
+        },
+        {
+          "line": 144,
+          "text": "                          and academic.references.GetName() == 'Academic references')"
+        },
+        {
+          "line": 279,
+          "text": "                        service = AcademicLibrary(db, workspace)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_assistant_schedule_smoke.py",
+      "git_blob": "e84d9a4233b841b8e13c7f9cdf83b3715f320d3e",
+      "bytes": 10926,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_assistant_templates_smoke.py",
+      "git_blob": "e7edf8460e4e32779cce95f5203a4ff1abe0d2e1",
+      "bytes": 12006,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+      "git_blob": "3228b029a658ccbdd3487df1301824de83da0751",
+      "bytes": 41559,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_audio_smoke.py",
+      "git_blob": "ac993204aec57a2c14b0bde76a401671ec03f1a0",
+      "bytes": 19760,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_automatic_ocr_smoke.py",
+      "git_blob": "ad3829008213f9dc11b26a24ca3f76c33a874b7f",
+      "bytes": 14847,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_book_batch_smoke.py",
+      "git_blob": "9b65f142caf509675fa3c8e858fa6f9770ddc92f",
+      "bytes": 13521,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_citation_styles_smoke.py",
+      "git_blob": "68f5da607f059542ac020edc9cc6037491f10728",
+      "bytes": 50336,
+      "matched_lines": [
+        {
+          "line": 314,
+          "text": "                controller = academic_library_dialog.AcademicController(library, workspace)"
+        },
+        {
+          "line": 315,
+          "text": "                other = academic_library_dialog.AcademicController(library, other_workspace)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_clip_editor_smoke.py",
+      "git_blob": "80b43301bd8fea7a0023eb3a5acb055d3df5f7fc",
+      "bytes": 8005,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_incremental_backup_smoke.py",
+      "git_blob": "608ee143c243eb3d129b3980678df1cead6ae041",
+      "bytes": 11453,
+      "matched_lines": [
+        {
+          "line": 62,
+          "text": "            items = [item for index in range(frame.menu_bar.GetMenuCount())"
+        },
+        {
+          "line": 63,
+          "text": "                     for item in frame.menu_bar.GetMenu(index).GetMenuItems()]"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+      "git_blob": "c0b4706a6ad788580aa8f05c7658afb760144188",
+      "bytes": 5553,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_language_matrix_smoke.py",
+      "git_blob": "77a34d7b94386f6c262a917a648442adaaf94e41",
+      "bytes": 4842,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_playlist_smoke.py",
+      "git_blob": "dda88855dcea41ecdadba65602b88c7c4cc2e4d8",
+      "bytes": 14001,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_reading_smoke.py",
+      "git_blob": "d225f5a786cbb8523c9e5a748ee62d1cc5c9b4c1",
+      "bytes": 8413,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_legacy_transcription_smoke.py",
+      "git_blob": "9c31064dbb562c510a51977b950fe2b674ad36d7",
+      "bytes": 12876,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_live_desktop_controls_smoke.py",
+      "git_blob": "19b6b2f075b4a4ff49b3d4320c97a9e5cb624b7d",
+      "bytes": 24374,
+      "matched_lines": [
+        {
+          "line": 172,
+          "text": "        item, = [item for index in range(frame.menu_bar.GetMenuCount())"
+        },
+        {
+          "line": 173,
+          "text": "                 for item in frame.menu_bar.GetMenu(index).GetMenuItems()"
+        },
+        {
+          "line": 257,
+          "text": "                    labels = [entry.GetItemLabelText() for entry in menu.GetMenuItems()]"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_live_reading_smoke.py",
+      "git_blob": "b08a110f2b68fa8d271b3a44922650eb6359ced8",
+      "bytes": 22065,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_queue_smoke.py",
+      "git_blob": "43f3bf6bb8a808772d9bad308be7654e5e63b9b0",
+      "bytes": 8886,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_managed_update_smoke.py",
+      "git_blob": "76f89c293248411365cfa468011db10d9822502f",
+      "bytes": 17382,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_media_conversion_smoke.py",
+      "git_blob": "ca8a337e1cb7c8579474e2c1f366d54b2cf9d335",
+      "bytes": 13362,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_media_overlay_smoke.py",
+      "git_blob": "3346863a11b1a2e0ebcef187021067892992fe44",
+      "bytes": 14397,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_ocr_languages_smoke.py",
+      "git_blob": "d71618bdc69568e06444a9a1030cfac0cdf7c0a7",
+      "bytes": 16593,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_ocr_models_smoke.py",
+      "git_blob": "32e5b608fc29b88b267bff63b9d7da2d4f1e1921",
+      "bytes": 19258,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_playback_controls_smoke.py",
+      "git_blob": "e0939e2878aad22e30924020b37f610462f6db60",
+      "bytes": 9624,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_progress_smoke.py",
+      "git_blob": "3c232864ecec69e6777b0e746527c7a410b1d672",
+      "bytes": 10393,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_provider_transcription_smoke.py",
+      "git_blob": "8dc18d2bc72ba9b14449825f8db9947acbb97329",
+      "bytes": 21968,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_publication_smoke.py",
+      "git_blob": "d38cbe899a9556745d1c588999f699d65db7d2fd",
+      "bytes": 6236,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_reader_appearance_smoke.py",
+      "git_blob": "5bcbb76a03c0ce700312592f300cce77d59b788c",
+      "bytes": 15436,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_recording_smoke.py",
+      "git_blob": "f2e11d71e5b421711a96a53e4c21adcab5a36036",
+      "bytes": 17035,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_speech_preparation_smoke.py",
+      "git_blob": "473d989a3af4a2c0fc81a44a49791355f05ebd11",
+      "bytes": 15895,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_spellcheck_smoke.py",
+      "git_blob": "bf0f4993ff1bf4263fe710ebcb8c57a58149259c",
+      "bytes": 15070,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+      "git_blob": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+      "bytes": 20747,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_studio_silence_smoke.py",
+      "git_blob": "bd050c081dd1a0a8fca0b9161f067230dbc841c2",
+      "bytes": 16752,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_transcription_smoke.py",
+      "git_blob": "bd60d200bd38dfd80d5c5ea7d232f47ebdac6b9b",
+      "bytes": 11868,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_translation_smoke.py",
+      "git_blob": "4be2d478226f892d78c4ea515867d85aa63f6dd6",
+      "bytes": 18455,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_translation_v3_smoke.py",
+      "git_blob": "e89f8cd8f3bb961529fa14568fe55e040ca3b7b8",
+      "bytes": 16689,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/scripts/windows_v3_reading_smoke.py",
+      "git_blob": "ae09d4b2c3d4c3480ee601d292c736c225fcc254",
+      "bytes": 13166,
+      "matched_lines": [
+        {
+          "line": 115,
+          "text": "                'Academic/Compare sources in active topic': 'Ctrl+Alt+M',"
+        },
+        {
+          "line": 116,
+          "text": "                'Academic/Academic library': 'Ctrl+Shift+B',"
+        },
+        {
+          "line": 120,
+          "text": "            check('native academic, search, reader and save menus compose',"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/windows_word_citations_smoke.py",
+      "git_blob": "0dea9e4adfc302ebd5e67a610c48c15990c231a1",
+      "bytes": 31158,
+      "matched_lines": [
+        {
+          "line": 337,
+          "text": "                    choices = find_control(\"Academic references for this Word citation or bibliography\")"
+        },
+        {
+          "line": 378,
+          "text": "                    choices = find_control(\"Academic references for this Word citation or bibliography\")"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/native_academic_comparison_smoke.py",
+      "git_blob": "a3f53569d1616313652fcc5470ae18a6b38b3da4",
+      "bytes": 22425,
+      "matched_lines": [
+        {
+          "line": 145,
+          "text": "            check('academic menu is available for ' + label, ready())"
+        },
+        {
+          "line": 146,
+          "text": "            index = frame.menu_bar.FindMenu('Academic')"
+        },
+        {
+          "line": 147,
+          "text": "            check('native Academic menu exists', index >= 0)"
+        },
+        {
+          "line": 149,
+          "text": "            item = next((item for item in menu.GetMenuItems()"
+        },
+        {
+          "line": 161,
+          "text": "            menus = [frame.menu_bar.GetMenu(i) for i in range(frame.menu_bar.GetMenuCount())]"
+        },
+        {
+          "line": 163,
+          "text": "                         for menu in menus for item in menu.GetMenuItems()"
+        },
+        {
+          "line": 167,
+          "text": "            labels = [frame.menu_bar.GetMenuLabel(i) for i in range(frame.menu_bar.GetMenuCount())]"
+        },
+        {
+          "line": 170,
+          "text": "            index = frame.menu_bar.FindMenu('Academic')"
+        },
+        {
+          "line": 172,
+          "text": "                for item in frame.menu_bar.GetMenu(index).GetMenuItems()])"
+        },
+        {
+          "line": 173,
+          "text": "            check('Academic menu contains all eight integrated actions',"
+        },
+        {
+          "line": 175,
+          "text": "                      'Academic library...',"
+        },
+        {
+          "line": 361,
+          "text": "            check('academic worker restores scope controls and menus', ready() and frame.choice.IsEnabled()"
+        },
+        {
+          "line": 363,
+          "text": "                                                   for i in range(frame.menu_bar.GetMenuCount())))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/native_academic_smoke.py",
+      "git_blob": "36a5eedab29b80a8c59ceaa93709c1802ef7288f",
+      "bytes": 12387,
+      "matched_lines": [
+        {
+          "line": 113,
+          "text": "        frame = wx.Frame(None, title='Academic workflow smoke', size=(900, 800))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/native_catalog_tools_smoke.py",
+      "git_blob": "53d29f8b4816238456c1c6375b79f193840d7063",
+      "bytes": 12852,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/native_document_formats_smoke.py",
+      "git_blob": "bea82feb59a19138b5d946a5a9950476c5928b46",
+      "bytes": 13958,
+      "matched_lines": [
+        {
+          "line": 105,
+          "text": "            for index in range(frame.GetMenuBar().GetMenuCount()):"
+        },
+        {
+          "line": 106,
+          "text": "                menu = frame.GetMenuBar().GetMenu(index)"
+        },
+        {
+          "line": 107,
+          "text": "                for item in menu.GetMenuItems():"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/native_ebook_reader_smoke.py",
+      "git_blob": "bfd9ac8f900ee6ce939600d689546797d0e6433e",
+      "bytes": 10743,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/native_evidence_drafts_smoke.py",
+      "git_blob": "a7ef69727a916a29028f6b7ecf0a4355674bbe46",
+      "bytes": 11050,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/native_evidence_pages_smoke.py",
+      "git_blob": "b27e9998350a053f56a7dd19e5c43c855bb78240",
+      "bytes": 14311,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/native_import_center_smoke.py",
+      "git_blob": "8de547dc77be5e190101dfbfeb7c47d697d2f8ea",
+      "bytes": 10952,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/native_keyboard_settings_smoke.py",
+      "git_blob": "a14da51e452274ad5fda7a5c0b16e2ec16396231",
+      "bytes": 20087,
+      "matched_lines": [
+        {
+          "line": 177,
+          "text": "            frame.GetMenuBar().Append(menu, '&Probe')"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/native_notebook_search_smoke.py",
+      "git_blob": "8a8830046719410492a88813f720a3673dd7bac8",
+      "bytes": 14050,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/native_operations_smoke.py",
+      "git_blob": "4323a83bad828c82f4eabe11d73835285147c90d",
+      "bytes": 12883,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/native_reader_keymap_smoke.py",
+      "git_blob": "45bcb63a6bc82767010678ec8033d677131c3b5a",
+      "bytes": 13940,
+      "matched_lines": [
+        {
+          "line": 121,
+          "text": "        host_command = menu.Append(wx.ID_ANY, 'Main academic context\\tCtrl+Shift+B')"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/native_reading_desk_smoke.py",
+      "git_blob": "91dcc1b3cb8660349618c5e4162e407332e7f3b5",
+      "bytes": 8164,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/native_save_all_smoke.py",
+      "git_blob": "f2d9466736b4e318a12a1a91ec7d59c7b8b18324",
+      "bytes": 11738,
+      "matched_lines": [
+        {
+          "line": 194,
+          "text": "            item = next(item for item in file_menu.GetMenuItems()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/native_trust_status_smoke.py",
+      "git_blob": "466bf8cb7876ff72784b42ca919695eef43914df",
+      "bytes": 7006,
+      "matched_lines": [
+        {
+          "line": 56,
+          "text": "            bar = frame.GetMenuBar()"
+        },
+        {
+          "line": 57,
+          "text": "            help_menu = next(bar.GetMenu(index) for index in range(bar.GetMenuCount())"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/probe_advanced_query_builder.py",
+      "git_blob": "e7325194added5c23a522e053dfac56e5b19e467",
+      "bytes": 13207,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_advanced_search_native.py",
+      "git_blob": "c8609fc5cda1d95ac82c2c13e2a0a99a40833b01",
+      "bytes": 19271,
+      "matched_lines": [
+        {
+          "line": 60,
+          "text": "        workspace = library.create_workspace('Academic native probe')"
+        },
+        {
+          "line": 116,
+          "text": "            assert all(frame.menu_bar.IsEnabledTop(i) for i in range(frame.menu_bar.GetMenuCount()))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_insights_actions.py",
+      "git_blob": "2f1f6e2f9468e9fcec376538211c15efcaa5f98c",
+      "bytes": 26012,
+      "matched_lines": [
+        {
+          "line": 537,
+          "text": "            def GetMenuItems(self): return tuple(self.items)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_insights_native.py",
+      "git_blob": "c96bfacf9f5d3bf161acb13a204c56daf3c58cfd",
+      "bytes": 13577,
+      "matched_lines": [
+        {
+          "line": 117,
+          "text": "            assert all(frame.menu_bar.IsEnabledTop(i) for i in range(frame.menu_bar.GetMenuCount()))"
+        },
+        {
+          "line": 122,
+          "text": "            items = [item for item in research.GetMenuItems()"
+        },
+        {
+          "line": 181,
+          "text": "                                       for item in research.GetMenuItems()) for label in labels}"
+        },
+        {
+          "line": 187,
+          "text": "                          for item in research.GetMenuItems()) == 1 for label in labels))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/probe_catalog_panel.py",
+      "git_blob": "12dac155920eb2749d93dc073032568035142d52",
+      "bytes": 8235,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_ebook_native.py",
+      "git_blob": "86ee349e64a0693fe63475246ca18bdded01d659",
+      "bytes": 9402,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_evidence_panel.py",
+      "git_blob": "c43eb3d0ced7617f16b558016cc916cbad5dc3cb",
+      "bytes": 12401,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_large_source_import_native.py",
+      "git_blob": "d1b79d9e72462de17e5addde9d0cfd7139f9acb9",
+      "bytes": 8364,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_native_topic_reordering.py",
+      "git_blob": "dc23a6925a9e3ed988295750a2eb5784faef06ed",
+      "bytes": 1823,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_page_context_dialog.py",
+      "git_blob": "779bd9cc7a3467ea733887ef199a31ded2634410",
+      "bytes": 4508,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_paged_search_panel.py",
+      "git_blob": "adbe94ede217bb51b53644ea51851992293810b0",
+      "bytes": 3784,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_portable_sync_native.py",
+      "git_blob": "0ca1b2dfdc4fd62fe8b2e5e713d3287ee1728885",
+      "bytes": 38917,
+      "matched_lines": [
+        {
+          "line": 645,
+          "text": "            library_menu = next(frame.menu_bar.GetMenu(index) for index in range(frame.menu_bar.GetMenuCount())"
+        },
+        {
+          "line": 647,
+          "text": "            item = next(item for item in library_menu.GetMenuItems()"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/probe_search_pages_native.py",
+      "git_blob": "e19265eadfa1dc24b324a714a18ae24228f2493b",
+      "bytes": 11920,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_source_open_native.py",
+      "git_blob": "f3cdd8272b478911e7e549dd99a93ff61695c2bd",
+      "bytes": 8635,
+      "matched_lines": [
+        {
+          "line": 92,
+          "text": "            assert all(frame.menu_bar.IsEnabledTop(i) for i in range(frame.menu_bar.GetMenuCount()))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/probe_streamed_import_native.py",
+      "git_blob": "f9d6ffe9f6603a5e41d7b7b2c54a28c51ebf3981",
+      "bytes": 7842,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_topic_panel.py",
+      "git_blob": "eb9bd1e29d243d3093bb8d5e52a3b9c10f93fb21",
+      "bytes": 4972,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_verified_clipboard.py",
+      "git_blob": "3d385d6299b6271f3f1e476885b6f1db3c806f86",
+      "bytes": 4002,
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/probe_workspace_shell.py",
+      "git_blob": "783b69b3d34e4cd5a9d78a816c1407efff14c795",
+      "bytes": 8809,
+      "matched_lines": []
+    }
+  ],
+  "ui_inventory": [
+    {
+      "path": "carr-library/tests/ui/federated_native_smoke.py",
+      "git_blob": "4240ebe61fa763de0fbbdd1648643833e3054bf6",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_actions.py",
+      "git_blob": "5fa90888d27e9ebf135db83c4271c4cfb6605206",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_export_handler.py",
+      "git_blob": "0c92e25d3b8c57529fe10a581cab4128059573bb",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_library_dialog.py",
+      "git_blob": "0df527624964b19a7cf27b0e91c8a7ef7e23c169",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_tools.py",
+      "git_blob": "3770cfa725a70e87390644ad78b838ac0a97a1cb",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_api_connections.py",
+      "git_blob": "0b0872fd5871c0a671be2a8652d880ac3c5d6325",
+      "matched_lines": [
+        {
+          "line": 96,
+          "text": "            FindMenu=lambda title: next((index for index, (caption, _) in enumerate(menus)"
+        },
+        {
+          "line": 101,
+          "text": "        frame = SimpleNamespace(menu_bar=bar, GetMenuBar=lambda: bar,"
+        },
+        {
+          "line": 118,
+          "text": "            settings = bar.GetMenu(bar.FindMenu('Settings'))"
+        },
+        {
+          "line": 119,
+          "text": "            tools = bar.GetMenu(bar.FindMenu('Tools'))"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_async_page_context.py",
+      "git_blob": "24a11f300eeb8c83b15eaaecfa63e3f8f65258e8",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_clips.py",
+      "git_blob": "713d0bc24e7b6dd1a074dca5e14ffcac4e162399",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_effect_editing.py",
+      "git_blob": "44fb3b049c221dfc50047deee04462ef350620a7",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_native_probe_policy.py",
+      "git_blob": "1abd049ae0dfa1b694b932aeccdda51972324741",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_playback_controls.py",
+      "git_blob": "f402b07861a760cf8c5144bb0fd37088efc1e0f9",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_publication.py",
+      "git_blob": "ae838c6c6cef5df132f274fe4803ee200a717264",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_audio_studio.py",
+      "git_blob": "f73c6544ecd91b4d92f9bb3d067f69bf38289af9",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_backup_capacity.py",
+      "git_blob": "eeb90b7d68eee80126a8f405c40a83546a9368c1",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_bibliography_import.py",
+      "git_blob": "788a92339610289992e995395d487fbab442a40e",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_book_batch_dialog.py",
+      "git_blob": "5a274bfd3d61f0d6e444f76e017cb59ed851adb8",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_catalog_quality.py",
+      "git_blob": "381b3f71adef59ac9306f665958bb397ec1024d0",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_catalog_tools_dialog.py",
+      "git_blob": "90196bc3de3aee79c5d018f2f6163a5fea069bc5",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_citation_styles_jobs.py",
+      "git_blob": "8dc471df58255378d2edb5be1d677c034c2255db",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_command_registry.py",
+      "git_blob": "3c373b1b2ed680a6615d51ae76de1f8d15f80f6f",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_evidence_jobs.py",
+      "git_blob": "61ca56eae89d962a6ff339179bf5c725c0f601d7",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_handlers.py",
+      "git_blob": "3fd3ecaf41b723d6f48480369f94660fc00c845a",
+      "matched_lines": [
+        {
+          "line": 65,
+          "text": "    value.menu_bar.GetMenuCount.return_value = 3"
+        },
+        {
+          "line": 110,
+          "text": "    value.GetMenuBar = lambda: value.menu_bar"
+        },
+        {
+          "line": 125,
+          "text": "        FindMenu=lambda title: next((index for index, label in enumerate(menus)"
+        },
+        {
+          "line": 132,
+          "text": "        'install_research_actions', 'install_source_review_actions', 'install_academic_actions',"
+        },
+        {
+          "line": 135,
+          "text": "        'install_academic_comparison_actions', 'install_assistant_actions',"
+        },
+        {
+          "line": 163,
+          "text": "    assert [item.title for item in menus['&Academic'].items].count('Review citations in open Word...') == 1"
+        },
+        {
+          "line": 235,
+          "text": "        def GetMenuItems(self):"
+        },
+        {
+          "line": 251,
+          "text": "        def GetMenuCount(self):"
+        },
+        {
+          "line": 253,
+          "text": "        def FindMenu(self, title):"
+        },
+        {
+          "line": 271,
+          "text": "            original = 'install_academic_actions' if name == 'academic_tools' else 'install_' + name"
+        },
+        {
+          "line": 272,
+          "text": "            alias = 'install_academic_comparison_actions' if name == 'academic_tools' else original"
+        },
+        {
+          "line": 309,
+          "text": "        value.GetMenuBar = lambda: value.menu_bar"
+        },
+        {
+          "line": 354,
+          "text": "                   for i in range(value.menu_bar.GetMenuCount())) == 1"
+        },
+        {
+          "line": 1035,
+          "text": "    value.menu_bar.FindMenu.return_value = 1"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_query_jobs.py",
+      "git_blob": "4d6baa4271946b492739f55f47b16cbd11bdc804",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_desktop_result_modes.py",
+      "git_blob": "14e875614e019aeaa8322457aefa831296eb6e9c",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_ebook_dialog.py",
+      "git_blob": "5b5df3e15f94a330965647eb77b33e283b307f72",
+      "matched_lines": [
+        {
+          "line": 578,
+          "text": "    frame = SimpleNamespace(menu_bar=SimpleNamespace(FindMenu=lambda label: 0,"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_ebook_reader.py",
+      "git_blob": "b901f849e8a88d0272ddba7cf4c5b6a53d538e59",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_engine_settings.py",
+      "git_blob": "31c9069b81c086088b2059429fbf264416cea7c0",
+      "matched_lines": [
+        {
+          "line": 99,
+          "text": "    frame = SimpleNamespace(menu_bar=SimpleNamespace(GetMenuCount=lambda: 1,"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_evidence_draft_recovery.py",
+      "git_blob": "79edf0cfb20ecff4a1b1322bf7dc6d30c774a096",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_export_destination_approval.py",
+      "git_blob": "0e047df3557f0374797b97bdde843f865923a1ed",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_federated_labels.py",
+      "git_blob": "2ce01e58a045c02d27c30fd8d40188fad6d8875b",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_federated_search.py",
+      "git_blob": "b5ed49151d2b87d8089f74e1e2ebb3212f33b2f4",
+      "matched_lines": [
+        {
+          "line": 448,
+          "text": "        menu_bar=SimpleNamespace(FindMenu=lambda title: 1 if title == 'Research' else -1,"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_import_center.py",
+      "git_blob": "e1891e6b773e1e4e80e77d601944b97ebc32e6d7",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_import_scan_pages.py",
+      "git_blob": "446046deae47f01a7f8c50afa2abab3631b4bc6f",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_incremental_backup_dialog.py",
+      "git_blob": "2ee1c55d8eff36605b9426857fd5c01e541696ab",
+      "matched_lines": [
+        {
+          "line": 178,
+          "text": "    frame.menu_bar = SimpleNamespace(FindMenu=lambda label: 0, GetMenu=lambda index: menu)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_keyboard_manager.py",
+      "git_blob": "25e0dca02fa1a7d91b6039c2e54be71a13c9ec30",
+      "matched_lines": [
+        {
+          "line": 54,
+          "text": "    def GetMenuItems(self):"
+        },
+        {
+          "line": 70,
+          "text": "    def GetMenuCount(self):"
+        },
+        {
+          "line": 91,
+          "text": "    def GetMenuCount(self):"
+        },
+        {
+          "line": 115,
+          "text": "    def GetMenuBar(self):"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_large_source_import.py",
+      "git_blob": "7cb72164a7de539a5896b90108dc45ad3532b98b",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_legacy_playlist_controls.py",
+      "git_blob": "aa327811e2c4ec3dcd0fcdb760e9aa608a4af49e",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_legacy_studio_import.py",
+      "git_blob": "87930313b4ec80136b4a1bb458e047ce2eec0b2f",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_legacy_transcription_recovery.py",
+      "git_blob": "398559be4b4ed8f6595a7a368e8d41bac92668fd",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_literature_matrix.py",
+      "git_blob": "563416c5c5364af8d687465ce38bdb02f2160e68",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_desktop_controls.py",
+      "git_blob": "8cbb6d592ced99331211fa711c1bfc2e034d9c37",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "git_blob": "320c2a2b38cccf07836ebf8dc0e49cd70ef5deb1",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_managed_playback_queue.py",
+      "git_blob": "84b4141199ef7bafe331b7dfcbcf4e45e92e9f9e",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_measured_book_dialog.py",
+      "git_blob": "62413802b19d8c049cd54141a18a32d73db5fe3b",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_media_conversion.py",
+      "git_blob": "9b1ad76fe27107f215782b7f43c73ebca9640f11",
+      "matched_lines": [
+        {
+          "line": 358,
+          "text": "    frame = SimpleNamespace(menu_bar=SimpleNamespace(GetMenuCount=lambda: 1,"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_media_overlay.py",
+      "git_blob": "0c395fc44e19d39dbe5f57f96da5f26905101744",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_narration_editor.py",
+      "git_blob": "2241e497909dd9af974039bdf3db3575ec0b2c1a",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_native_acquisition.py",
+      "git_blob": "cba7e0f087226fc5d43f5326fc261bce785b9296",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_notebook_search_actions.py",
+      "git_blob": "593368df6bd0f1c9290794683feec56fc945c895",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_language_dialog.py",
+      "git_blob": "56717379972dd624a6c93fa0048e569957154305",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_model_manager.py",
+      "git_blob": "522aa34b08bc57fa2bb57454444cdfdba4c3916b",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_options.py",
+      "git_blob": "65d7f9b66acc14746a9ce595e7096572c3e3e6bb",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_profile_options.py",
+      "git_blob": "0fe087da52253e58a3e8d04e9445f315d9c550e7",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_selection.py",
+      "git_blob": "87de06d5885a2ed0be79cbe340b897475d216177",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_operation_progress.py",
+      "git_blob": "c9209258424c446077748e987bb5fbb38ea8e587",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_operations_dialog.py",
+      "git_blob": "d685dd0ab753cf7b7e38b3fc6fed1c6217833e69",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_paced_reader_hooks.py",
+      "git_blob": "05db5b1aa04d9e429b1f2d170cfff46f11339183",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_paced_reading.py",
+      "git_blob": "bf7534c850d605a41eb77095cf27c91d4aff84bd",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_panel_handler_probes.py",
+      "git_blob": "84ee6f4c027b1d639c8fc2dea6b77b2a2d15bd64",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_playback_controls.py",
+      "git_blob": "f96fe2080a377649941355570f71c0d738d04629",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_portable_sync.py",
+      "git_blob": "83ae78cf4c3eba7f58dab5ec4923d086ec17e289",
+      "matched_lines": [
+        {
+          "line": 516,
+          "text": "    frame = SimpleNamespace(menu_bar=SimpleNamespace(GetMenuCount=lambda: 2,"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_productivity.py",
+      "git_blob": "f1cac2da53b77271cf662e4ce6737ebcfcda7c69",
+      "matched_lines": [
+        {
+          "line": 106,
+          "text": "    menu = SimpleNamespace(GetMenuItems=lambda: [Item('&Save\\tCtrl+S'), Item(None),"
+        },
+        {
+          "line": 107,
+          "text": "        Item('More', SimpleNamespace(GetMenuItems=lambda: [Item('&Exit\\tAlt+F4')]))])"
+        },
+        {
+          "line": 108,
+          "text": "    bar = SimpleNamespace(GetMenuCount=lambda: 1, GetMenu=lambda _: menu, GetMenuLabel=lambda _: '&File')"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_pronunciation_preview.py",
+      "git_blob": "bb00a982f91b3dd8b9ba2e4a71e049909341052c",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_provider_transcription.py",
+      "git_blob": "4e9ddb6b3f9bc97c30eb5935ec85c6482938fbd9",
+      "matched_lines": [
+        {
+          "line": 190,
+          "text": "            self.menu_bar = SimpleNamespace(GetMenuCount=lambda: 0)"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_query_manager_actions.py",
+      "git_blob": "6520457dd8245e02782e4d85dcf14b903a450416",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_appearance.py",
+      "git_blob": "ef4906b4e37bc801b712e1cf5e9f20bb249ca98e",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_command_dispatch.py",
+      "git_blob": "04e59448987c4b84f18bf1a62110d1120d78b041",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_keymap_context.py",
+      "git_blob": "ccc6d520b449113a9c63f8b586cac917682f6280",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_playback_controls.py",
+      "git_blob": "26149a66174aa3159f713d0a6ccacac6be9ba36a",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_desk_actions.py",
+      "git_blob": "b29508f098bbfff250372ed2d0763f64d61d9e02",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_import.py",
+      "git_blob": "32b726b41f90368422eb1ba234e8392a97a3f08b",
+      "matched_lines": [
+        {
+          "line": 245,
+          "text": "    bar = SimpleNamespace(GetMenuCount=lambda: 1, GetMenuLabel=lambda index: '&Tools',"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_reading_input.py",
+      "git_blob": "d1c00f483e3f17bca8d1d499edde86778f09e83b",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_recording_dialog.py",
+      "git_blob": "03fceff6122996ee01f6ddf3154a2cee174f9dea",
+      "matched_lines": [
+        {
+          "line": 331,
+          "text": "    bar = SimpleNamespace(GetMenuCount=lambda: 1, GetMenuLabel=lambda index: 'A&udio',"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_research_actions.py",
+      "git_blob": "8a86bf1c891036d7bd9d73b07cc53b43ca3899a8",
+      "matched_lines": [
+        {
+          "line": 515,
+          "text": "        def GetMenuItems(self):"
+        },
+        {
+          "line": 531,
+          "text": "        FindMenu=lambda title: ('Library', 'Research').index(title),"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_save_all.py",
+      "git_blob": "cc7ea54b8ee03212039674ef690af00ed6a67523",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_save_all_current_drafts.py",
+      "git_blob": "c3ca05388704e699ec04ad44475fe108237e9df1",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_scope_bindings.py",
+      "git_blob": "2a737381b8c84485f2704bc60d73a974867614b8",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_scope_labels.py",
+      "git_blob": "0c6410ef54a7635473894b258d3b3b20b4f6e217",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_search_model.py",
+      "git_blob": "ecdb568549d90d41f19d320e1c779d112ecbbf7a",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_search_paging.py",
+      "git_blob": "283c892b7fadd1a3d34c5ef48b6c5a90c752c175",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_search_panel_accessibility.py",
+      "git_blob": "d84167f5731ad81076b0d9a29eaea7fad8295a4b",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_shared_progress.py",
+      "git_blob": "42de23fb0c4d5b852574018b42bf54438817408d",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_silence_review.py",
+      "git_blob": "9e0b8f6d747d4a081da1f2c8e7c4ce58de208d61",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_launch.py",
+      "git_blob": "14ca60fa836ef9761485727e5a1837b290e4227f",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_open_handler.py",
+      "git_blob": "a6883c6c16ec27044f2431d74dd16cc72781461d",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_source_review.py",
+      "git_blob": "bfa870256a687f9a7df7e23ff2a5aa3b0fdad019",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_speech_preparation.py",
+      "git_blob": "506c212aac5a9ee82fd06a020598761b41cc812c",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_speech_preparation_hooks.py",
+      "git_blob": "524f77a974b87cee35c345b8a9cf22f8b5a9b52c",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_streamed_import.py",
+      "git_blob": "f0eb1b83eba31b1b1757966109d7b6115d787e2f",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_topic_reordering.py",
+      "git_blob": "2152b0ee145f0cbb257086791c9168c5275f5974",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_transcription_dialog.py",
+      "git_blob": "d1768c20a857e8a52dea05ce6b6daa382805cf73",
+      "matched_lines": [
+        {
+          "line": 311,
+          "text": "    frame = SimpleNamespace(menu_bar=SimpleNamespace(GetMenuCount=lambda: 1,"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_advanced.py",
+      "git_blob": "99e25c382cf69bb9589251d861a5bfd34ff74753",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_dialog.py",
+      "git_blob": "11e65f4f9ee6ad3cf18b1aba2bebe68b15764252",
+      "matched_lines": [
+        {
+          "line": 179,
+          "text": "        GetMenuCount=lambda: 2, GetMenuLabel=lambda index: ('&Research', '&Tools')[index],"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_structure.py",
+      "git_blob": "4b5be36af7f2b461aaa1f595cfb03c3654bd37ad",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_word_citations.py",
+      "git_blob": "b0898ba78f8688b832fff4bb78361b1a20d8205c",
+      "matched_lines": []
+    },
+    {
+      "path": "carr-library/tests/ui/test_worker_lifetime.py",
+      "git_blob": "50ec27f9ba2b1b8e861e8d57d68c57ca84ca7a2c",
+      "matched_lines": []
+    }
+  ],
+  "limits": [
+    "Read-only source audit; no new product/test change and no execution qualification.",
+    "This bounded audit targets only the added Word action's Academic menu/fake GetMenuBar drift, not all possible UI fixture risks.",
+    "The actual Windows 2 GiB Reader failure is a separate active correction and is not explained by this menu audit."
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "carr-terminal-receiving/1",
+  "head_sha": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+  "run_id": 46155817527,
+  "run_attempt": 1,
+  "run_event": "push",
+  "head_branch": "carr/v3-acceptance-current-20261128",
+  "job_id": 141012124502,
+  "job_name": "windows-2022 / windows / current source and isolated installed",
+  "run_status": "completed",
+  "run_conclusion": "cancelled",
+  "job_status": "completed",
+  "job_conclusion": "cancelled",
+  "job_started_at": "2026-11-28T15:27:42Z",
+  "job_completed_at": "2026-11-28T16:42:42Z",
+  "observed_job_duration_seconds": 4500,
+  "observed_duration_is_not_a_cancellation_cause": true,
+  "log": {
+    "status": "UNAVAILABLE",
+    "http_error": 404,
+    "upstream_code": "BlobNotFound",
+    "after_terminal_confirmation": true,
+    "receipt": "windows-desktop-log-unavailable.json"
+  },
+  "artifact_list": {
+    "status": "RECEIVED",
+    "artifacts": [],
+    "count": 0
+  },
+  "expected_source_selectors": {
+    "count": 65,
+    "basis": "Committed exact-head selected suite list only; not an executed count."
+  },
+  "execution": {
+    "source_suite_verdicts": null,
+    "source_test_counts": null,
+    "installed_suite_verdicts": null,
+    "installed_test_counts": null,
+    "native_check_counts": null,
+    "origin_verification_rows": null,
+    "raw_log_sha256": null
+  },
+  "source_metadata": {
+    "step": 10,
+    "name": "Require every current source suite without skips or expected failures",
+    "status": "in_progress",
+    "conclusion": null,
+    "started_at": "2026-11-28T15:30:37Z",
+    "consistency": "The job is terminal; this unfinished step metadata is retained as returned."
+  },
+  "scope_status": {
+    "source": "NOT_ESTABLISHED",
+    "isolated_installed": "NOT_ESTABLISHED",
+    "native_controls": "NOT_ESTABLISHED",
+    "physical_devices": "NOT_ESTABLISHED",
+    "nvda": "NOT_ESTABLISHED"
+  },
+  "findings": [
+    "The exact 4201 desktop job is completed/cancelled according to the terminal API.",
+    "The terminal log request returned GitHub404 with upstream BlobNotFound; no raw job output was available to hash, parse or preserve.",
+    "The run artifact list returned an empty array.",
+    "Setup and pre-test identity steps have success metadata, but no emitted inventory or test/native receipt is available to verify from this job.",
+    "Source step10 still says in_progress; later steps say pending. These are retained observations, not executed case totals.",
+    "No cancellation actor, timeout classification, source failure or product failure can be established from the available record.",
+    "No earlier or later head result is transferred into this receiving scope."
+  ],
+  "shared_final_run_metadata_tree": "8f90b084f108430ab8f8ef41b50df89dc76d2ec7",
+  "refs_changed": false,
+  "ci_cancelled_by_reviewer": false
+}

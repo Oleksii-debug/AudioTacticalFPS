@@ -1,0 +1,78 @@
+{
+  "schema": "carr-terminal-receiving/1",
+  "status": "CANCELLED_LOG_UNAVAILABLE_NOT_QUALIFIED",
+  "received_at_utc": "2026-11-28T16:33:18Z",
+  "source_head": "4201e3d1111d3992e27f178d9a5146b9d55683f1",
+  "source_tree": "73f89b55d6e84e335feb26b633fb00dc9780acec",
+  "run_id": 46155817527,
+  "run_attempt": 1,
+  "job_id": 141012124340,
+  "job_name": "windows-2022 / windows-semantic / current source and isolated installed",
+  "origin": "windows semantic source; installed phase not reached",
+  "job_status": "completed",
+  "conclusion": "cancelled",
+  "started_at": "2026-11-28T15:16:16Z",
+  "completed_at": "2026-11-28T16:31:16Z",
+  "elapsed_seconds": 4500,
+  "raw_log": {
+    "received": false,
+    "sha256": null,
+    "bytes": null,
+    "terminal_request_utc": "2026-11-28T16:33:17Z",
+    "response": "HTTP404 BlobNotFound",
+    "error_evidence": "windows-semantic-log-unavailable.json"
+  },
+  "actual_counts": {
+    "source_passed": null,
+    "source_failed": null,
+    "source_skipped": null,
+    "installed_passed": null,
+    "installed_failed": null,
+    "installed_skipped": null
+  },
+  "phases": {
+    "setup": "SUCCESS_IN_STEP_METADATA",
+    "before_identity": "SUCCESS_IN_STEP_METADATA_NO_REPORT_BYTES_RECEIVED",
+    "source": "JOB_CANCELLED_WHILE_STEP_METADATA_STILL_IN_PROGRESS; SUITE_VERDICTS_UNRECEIVED",
+    "installed": "NOT_REACHED_IN_STEP_METADATA",
+    "loopback": "NOT_REACHED_IN_STEP_METADATA",
+    "native": "NOT_REACHED_IN_STEP_METADATA",
+    "after_identity": "NOT_REACHED_IN_STEP_METADATA",
+    "artifact_upload": "NOT_REACHED_IN_STEP_METADATA"
+  },
+  "artifacts": {
+    "listed_count": 0,
+    "observed_at_utc": "2026-11-28T16:33:17Z",
+    "archive_bytes_received": false
+  },
+  "source_reference": {
+    "tree": "86adfaea9fb17093315457abd3b4ce760e0c2990",
+    "files": [
+      {
+        "path": "carr-library/review/receiving-4201-current-completion-2026-11-28/committed-python-inventory.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "9301400fc9a8d2c1b7b5d78c30dd986217442d2f"
+      },
+      {
+        "path": "carr-library/review/receiving-4201-current-completion-2026-11-28/selected-test-inventory.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e119c2927b0c30d313234e987e531990a0bf0741"
+      },
+      {
+        "path": "carr-library/review/receiving-4201-current-completion-2026-11-28/workflow-inputs.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4fd22d325dae5bb0efc1f04c6ad1593cdbdbafcf"
+      }
+    ],
+    "status": "COMMITTED_SOURCE_REFERENCE_NOT_RUNTIME_PROOF"
+  },
+  "limits": [
+    "Observed elapsed job time is 75 minutes. Exact workflow 5b06534e configures 70 minutes for the job and 20 minutes for its source step. Metadata does not establish the cancellation initiator, delay mechanism or stalled child.",
+    "The first terminal-only log request returned HTTP 404 BlobNotFound and no artifact was listed. Actual counts remain unknown rather than zero.",
+    "No historical or other-head test result is transferred.",
+    "No product/test/workflow/ref mutation was performed for this receiving record."
+  ]
+}

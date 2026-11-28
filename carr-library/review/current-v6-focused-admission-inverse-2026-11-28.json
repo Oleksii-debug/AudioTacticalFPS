@@ -1,0 +1,81 @@
+{
+  "schema": "carr-exact-source-inverse/1",
+  "files": [
+    {
+      "path": "carr-library/scripts/current_completion_suites.json",
+      "before_blob": "50d16ef14cc1b349c340b7d2027cd8e8757bc40e",
+      "before": {
+        "sha256": "aac73a3589c72d392c1ef76398a378aaf7c22d6d5c01341ee8141594d71a5bd3",
+        "bytes": 3320
+      },
+      "after": {
+        "sha256": "92d639891172886ac64522de2c9ec0841aeef6c0ed2c95560c826e757b803a6c",
+        "bytes": 3462
+      },
+      "inverse": [
+        {
+          "start": 65,
+          "removed": [
+            "  \"tests/ui/test_productivity.py\",",
+            "  \"tests/storage/test_publication_migration.py\",",
+            "  \"tests/reader/test_reading_desk.py\",",
+            "  \"tests/storage/test_backup_pending_integration.py\""
+          ],
+          "added": [
+            "  \"tests/ui/test_productivity.py\""
+          ]
+        }
+      ]
+    },
+    {
+      "path": ".github/workflows/carr-current-completion.yml",
+      "before_blob": "5b06534e26884290fd5281113a91dea9dc2f39f7",
+      "before": {
+        "sha256": "6c7df67af971b8ed92bce1d7b63c261250815b7aa47b9ea5d2d257a50609d804",
+        "bytes": 25215
+      },
+      "after": {
+        "sha256": "acb76d01770dedc913612ebed96544e19455391e60563497b26b99a48d119fcd",
+        "bytes": 25215
+      },
+      "inverse": [
+        {
+          "start": 156,
+          "removed": [
+            "          if ($suites.Count -ne 68 -or @($suites | Select-Object -Unique).Count -ne 68) { throw 'Required suite inventory differs.' }"
+          ],
+          "added": [
+            "          if ($suites.Count -ne 65 -or @($suites | Select-Object -Unique).Count -ne 65) { throw 'Required suite inventory differs.' }"
+          ]
+        },
+        {
+          "start": 161,
+          "removed": [
+            "          if ($suites.Count -ne 68 -or @($suites | Select-Object -Unique).Count -ne 68 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }"
+          ],
+          "added": [
+            "          if ($suites.Count -ne 65 -or @($suites | Select-Object -Unique).Count -ne 65 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }"
+          ]
+        },
+        {
+          "start": 172,
+          "removed": [
+            "          if ($suites.Count -ne 68 -or @($suites | Select-Object -Unique).Count -ne 68) { throw 'Required suite inventory differs.' }"
+          ],
+          "added": [
+            "          if ($suites.Count -ne 65 -or @($suites | Select-Object -Unique).Count -ne 65) { throw 'Required suite inventory differs.' }"
+          ]
+        },
+        {
+          "start": 177,
+          "removed": [
+            "          if ($suites.Count -ne 68 -or @($suites | Select-Object -Unique).Count -ne 68 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }"
+          ],
+          "added": [
+            "          if ($suites.Count -ne 65 -or @($suites | Select-Object -Unique).Count -ne 65 -or $serialSuites.Count -ne 8 -or ($serialSuites.Count + $parallelSuites.Count) -ne $suites.Count) { throw 'Required suite partition differs.' }"
+          ]
+        }
+      ]
+    }
+  ]
+}

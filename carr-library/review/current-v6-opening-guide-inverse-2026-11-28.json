@@ -1,0 +1,72 @@
+{
+  "schema": "carr-exact-source-inverse/1",
+  "files": [
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "before_blob": "df654a6816e58c24557996f38e960465d0e3b2b6",
+      "before": {
+        "sha256": "0413c8097c26066bca5edc766d065733f04d322b5f5876043d11d7ac0b9dd258",
+        "bytes": 24288
+      },
+      "after": {
+        "sha256": "4e17d352380159f52a268af7213c8e29b4854653e21bc435c5718cf7ceca697d",
+        "bytes": 24917
+      },
+      "inverse": [
+        {
+          "start": 22,
+          "removed": [
+            "Під час відкриття іншої бібліотеки через меню, зокрема після відновлення,",
+            "перевірка й потрібне оновлення бази виконуються у фоні. До успішного",
+            "завершення активною лишається поточна бібліотека. Cancel current operation",
+            "скасовує перемикання; уже завершене оновлення бази не відкочується.",
+            "Перевірка та відновлення резервної копії не змінюють саму копію.",
+            ""
+          ],
+          "added": []
+        }
+      ]
+    },
+    {
+      "path": "carr-library/docs/CURRENT_COMPLETION_20261128.md",
+      "before_blob": "dc9be33b66fcb7913a9e1bf6c48d717f8371eda9",
+      "before": {
+        "sha256": "05db36a7813fba24307e58ac4f8219c16774c72033f21ce9f27eb34cf3a9e56b",
+        "bytes": 10425
+      },
+      "after": {
+        "sha256": "12501624727dbf4f4971810f04a31856308d1b1dfc1b88716c428ce3de074bee",
+        "bytes": 11698
+      },
+      "inverse": [
+        {
+          "start": 45,
+          "removed": [
+            "## Large-source navigation and existing-library opening",
+            "",
+            "The current storage owner adds schema six with one covering index for the exact",
+            "page descriptor columns. The Reader's query, page coordinates, text/hash checks",
+            "and retained-original validation remain unchanged. Existing schemas one through",
+            "five retain their exact definitions. Upgrade occurs only through the existing",
+            "exclusive writer; passive backup verification and restoration preserve the",
+            "snapshot's recorded schema and bytes.",
+            "",
+            "Opening another data folder from the live desktop, including a restored folder,",
+            "now prepares the candidate through the existing desktop worker. The same current",
+            "host adopts it only after validation succeeds. Cancellation prevents adoption",
+            "before or after the worker settles; it does not undo an already committed schema",
+            "upgrade. Initial application startup remains a separate pre-window path.",
+            "",
+            "The observed earlier Windows 2 GiB descriptor-query timeout and the Linux",
+            "success remain tied to their original commit. New migration, rollback, passive",
+            "snapshot, query-plan, Unicode and asynchronous-opening cases require execution",
+            "on the composed candidate. Their source review is not a measured performance",
+            "result. The original large-file sizes and time/resource limits remain required.",
+            ""
+          ],
+          "added": []
+        }
+      ]
+    }
+  ]
+}
