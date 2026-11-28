@@ -86,7 +86,10 @@ def main(argv=None, *, trust_controller=None):
     if arguments and arguments[0] == 'import-text':
         from .streamed_import_cli import main as streamed_import_main
         return streamed_import_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))
-    if arguments and arguments[0] in ('transcribe', 'transcription'):
+    if arguments and arguments[0] == 'transcription':
+        from .supplied_transcription_cli import main as supplied_transcription_main
+        return supplied_transcription_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))
+    if arguments and arguments[0] == 'transcribe':
         from .transcription_cli import main as transcription_main
         return transcription_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))
     if arguments and arguments[0] == 'snapshots':

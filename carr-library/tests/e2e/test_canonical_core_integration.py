@@ -82,7 +82,7 @@ def test_aliases_continue_same_authorized_libraries_and_bind_explicit_policy(tmp
     ("books", "carr_library.audio.book_cli"),
     ("import-large", "carr_library.large_import_cli"),
     ("translation", "carr_library.translation_cli"),
-    ("transcription", "carr_library.transcription_cli"),
+    ("transcription", "carr_library.supplied_transcription_cli"),
     ("transcribe", "carr_library.transcription_cli"),
     ("import-text", "carr_library.streamed_import_cli"),
     ("assistant", "carr_library.assistant.cli"),

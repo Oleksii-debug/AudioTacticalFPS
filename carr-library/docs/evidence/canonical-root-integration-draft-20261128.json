@@ -1,6 +1,6 @@
 {
   "schema": "carr.canonical-root-integration-draft.v2",
-  "status": "SOURCE_DRAFT_NOT_INTEGRATABLE_DEPENDENCIES_PENDING",
+  "status": "DRAFT_NOT_INTEGRATABLE_DEPENDENCIES_PENDING",
   "base": {
     "commit": "87d1ec6a05963531c5c1907f74884faddac2093e",
     "tree": "f28841240a6d5163e6d8e1bdea4e8117b30650e2"
@@ -123,8 +123,8 @@
       "path": "carr-library/src/carr_library/__main__.py",
       "current_blob": "df0c144258141fb7768dabf3e9d05e4db9e28974",
       "incoming_blob": "f5c7da411569cfabed560530997f77a2f0580740",
-      "merged_sha256": "3cbec4acb1be0b77aba0e1264583a595abf17d9d2959c8f0814df4116a2495a3",
-      "utf8_bytes": 21998,
+      "merged_sha256": "fc70031f603c82146940235e646ff8834848c5276daddf881b080111ceba37a8",
+      "utf8_bytes": 22259,
       "hunks": [
         {
           "before": "    arguments = list(sys.argv[1:] if argv is None else argv)\n",
@@ -165,6 +165,11 @@
           "before": "            checksum = app.backup(args.backup)",
           "after": "            checksum = app.backup(args.backup, capacity_profile=args.backup_capacity_profile)",
           "reason": "Back up under the explicitly selected capacity profile."
+        },
+        {
+          "before": "    if arguments and arguments[0] in ('transcribe', 'transcription'):",
+          "after": "    if arguments and arguments[0] == 'transcription':\n        from .supplied_transcription_cli import main as supplied_transcription_main\n        return supplied_transcription_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))\n    if arguments and arguments[0] == 'transcribe':",
+          "reason": "Preserve the old parser contract; advanced supplied transcription is an explicit distinct entrypoint."
         }
       ]
     },
@@ -339,10 +344,10 @@
   ],
   "runtime": "NOT_RUN",
   "full_platform_status": "NOT_QUALIFIED",
-  "previous_checkpoint": "1f26f00e79674309fbad63bdf5dc91b8d86d85dc",
+  "previous_checkpoint": "5a3b4d2c4606bc0d307824cd5181b5a34fc0d84b",
   "tests": {
     "path": "carr-library/tests/e2e/test_canonical_core_integration.py",
-    "sha256": "cda833d33ff1cca2b85e597814f0310b59b428d6cac2f76774f4578811ae3813",
+    "sha256": "4f9d757389aa5418d6b5fbb9fb264fe10162d8b8a06c50d06e3e68620115b29f",
     "logical_test_functions": 5,
     "declared_parameterized_case_count": 23,
     "execution": "NOT_RUN",
@@ -350,8 +355,141 @@
       "Actual CLI invalid policy admission before data creation",
       "Actual two-library continuation through old/new aliases with source20k and library1 policies",
       "Changed-budget cursor rejection without partial stdout",
-      "Exact authority forwarding through seven old/new dispatch routes",
+      "Exact authority forwarding through seven old/new dispatch routes, including separate transcribe/transcription owners",
       "Non-creating existing-library binding retaining caller authority and unchanged database/file names"
+    ]
+  },
+  "checkpoint_changes": {
+    "reason": "Keep the historical transcribe parser unchanged and expose supplied advanced transcription through its own explicit command.",
+    "main": [
+      {
+        "oldStart": 86,
+        "newStart": 86,
+        "lines": [
+          {
+            "op": " ",
+            "old": 86,
+            "new": 86,
+            "text": "    if arguments and arguments[0] == 'import-text':"
+          },
+          {
+            "op": " ",
+            "old": 87,
+            "new": 87,
+            "text": "        from .streamed_import_cli import main as streamed_import_main"
+          },
+          {
+            "op": " ",
+            "old": 88,
+            "new": 88,
+            "text": "        return streamed_import_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))"
+          },
+          {
+            "op": "+",
+            "old": 89,
+            "new": 89,
+            "text": "    if arguments and arguments[0] == 'transcription':"
+          },
+          {
+            "op": "+",
+            "old": 89,
+            "new": 90,
+            "text": "        from .supplied_transcription_cli import main as supplied_transcription_main"
+          },
+          {
+            "op": "+",
+            "old": 89,
+            "new": 91,
+            "text": "        return supplied_transcription_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))"
+          },
+          {
+            "op": "+",
+            "old": 89,
+            "new": 92,
+            "text": "    if arguments and arguments[0] == 'transcribe':"
+          },
+          {
+            "op": "-",
+            "old": 89,
+            "new": 93,
+            "text": "    if arguments and arguments[0] in ('transcribe', 'transcription'):"
+          },
+          {
+            "op": " ",
+            "old": 90,
+            "new": 93,
+            "text": "        from .transcription_cli import main as transcription_main"
+          },
+          {
+            "op": " ",
+            "old": 91,
+            "new": 94,
+            "text": "        return transcription_main(arguments[1:], **({'trust_controller': trust_controller} if trust_controller is not None else {}))"
+          },
+          {
+            "op": " ",
+            "old": 92,
+            "new": 95,
+            "text": "    if arguments and arguments[0] == 'snapshots':"
+          }
+        ]
+      }
+    ],
+    "tests": [
+      {
+        "oldStart": 82,
+        "newStart": 82,
+        "lines": [
+          {
+            "op": " ",
+            "old": 82,
+            "new": 82,
+            "text": "    (\"books\", \"carr_library.audio.book_cli\"),"
+          },
+          {
+            "op": " ",
+            "old": 83,
+            "new": 83,
+            "text": "    (\"import-large\", \"carr_library.large_import_cli\"),"
+          },
+          {
+            "op": " ",
+            "old": 84,
+            "new": 84,
+            "text": "    (\"translation\", \"carr_library.translation_cli\"),"
+          },
+          {
+            "op": "+",
+            "old": 85,
+            "new": 85,
+            "text": "    (\"transcription\", \"carr_library.supplied_transcription_cli\"),"
+          },
+          {
+            "op": "-",
+            "old": 85,
+            "new": 86,
+            "text": "    (\"transcription\", \"carr_library.transcription_cli\"),"
+          },
+          {
+            "op": " ",
+            "old": 86,
+            "new": 86,
+            "text": "    (\"transcribe\", \"carr_library.transcription_cli\"),"
+          },
+          {
+            "op": " ",
+            "old": 87,
+            "new": 87,
+            "text": "    (\"import-text\", \"carr_library.streamed_import_cli\"),"
+          },
+          {
+            "op": " ",
+            "old": 88,
+            "new": 88,
+            "text": "    (\"assistant\", \"carr_library.assistant.cli\"),"
+          }
+        ]
+      }
     ]
   }
 }
