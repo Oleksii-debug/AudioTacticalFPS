@@ -263,7 +263,7 @@ def test_actual_other_process_canonical_lock_refuses_backup_without_copying(tmp_
     ready = tmp_path / 'ready'
     script = ("from filelock import FileLock;from pathlib import Path;import sys,time;"
               "lock=FileLock(sys.argv[1]);lock.acquire();Path(sys.argv[2]).write_bytes(b'ready');time.sleep(20)")
-    child = subprocess.Popen([sys.executable, '-c', script, str(saved.job_root / '.run.lock'), str(ready)],
+    child = subprocess.Popen([sys.executable, '-B', '-c', script, str(saved.job_root / '.run.lock'), str(ready)],
                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     try:
         deadline = time.monotonic() + 8
@@ -364,3 +364,133 @@ def test_stale_running_label_is_retained_but_never_becomes_a_current_job(tmp_pat
     assert row['historical'] and row['recorded_status'] == 'running'
     assert not (restored / 'state/transcription').exists()
     assert TranscriptionService(restored).jobs() == ()
+
+
+def test_opaque_archived_source_still_requires_its_inner_receipt_hash(tmp_path):
+    app, _ = app_at(tmp_path)
+    saved = canonical_data(app.root)
+    backup = tmp_path / 'backup'
+    create_backup(app, backup)
+    manifest = json.loads((backup / 'manifest.json').read_bytes())
+    row, = [row for row in manifest['sidecars']
+            if recovery.is_state_path(row['path']) and row['path'].endswith('.wav')]
+    source = backup / 'sidecars' / row['path']
+    assert source.read_bytes() == saved.raw
+    assert not saved.raw.startswith((b'RIFF', b'RF64'))
+    # Re-signing only the outer inventory must not authenticate changed input
+    # against the original historical job and its retained archive manifest.
+    changed = b'x' * len(saved.raw)
+    source.write_bytes(changed)
+    row['sha256'] = digest(changed)
+    raw = put(backup / 'manifest.json', manifest)
+    with pytest.raises(ValueError, match='Historical transcription checksum'):
+        verify_backup(backup, digest(raw))
+    target = tmp_path / 'refused'
+    with pytest.raises(ValueError, match='Historical transcription checksum'):
+        restore_backup(backup, target, digest(raw))
+    assert not target.exists()
+    assert saved.source_path.read_bytes() == saved.raw
+
+
+def test_archived_asr_exception_does_not_admit_non_pcm_managed_audio(tmp_path):
+    from carr_library import library_backup
+    from carr_library.ingest.restore import RestoreError
+    app, _ = app_at(tmp_path)
+    relative = 'audio-projects/' + '1' * 32 + '/audio/assets/original.wav'
+    source = app.root / relative
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b'Original retained synthetic audio; never decoded.')
+    identity = library_backup._identity(library_backup._sidecar_info(app.root, relative))
+    with pytest.raises(RestoreError, match='WAV or RF64'):
+        library_backup._copy_sidecar(app.root, relative, None, identity, lambda: False)
+
+
+
+@pytest.mark.parametrize('worker', ['worker', 'worker-history/' + '1' * 32 + '-' + '2' * 32])
+@pytest.mark.parametrize('suffix', ['cache.json', 'receipt.json', 'json', 'txt'])
+@pytest.mark.parametrize('cache_layout', ['', '33/', 'verified-v1/', 'verified-v1/33/'])
+@pytest.mark.parametrize('shape', ['state-v3', 'state-v4', 'root-v4', 'state-v5'])
+def test_historical_asr_cache_requires_explicit_inclusion_in_every_supported_envelope(
+        worker, suffix, cache_layout, shape):
+    job, source, key = '1' * 32, '2' * 32, '3' * 64
+    root = f'state/transcription/jobs/{job}/'
+    cache = root + f'{worker}/logs/cache/{cache_layout}{key}.{suffix}'
+    retained = root + f'inputs/{source}/source.wav'
+    accepted = root + f'artifacts/{source}/{job}/transcript.txt'
+    worker_result = root + f'{worker}/results/{source}/source.txt'
+    names = [retained, accepted, worker_result, cache]
+    state_list = shape.startswith('state-')
+    field = 'state' if state_list else 'sidecars'
+    entries = [dict(filename=name[6:] if state_list else name,
+                    size_bytes=0 if name == cache and suffix == 'txt' else 1,
+                    sha256='4' * 64) for name in names]
+    version = int(shape[-1])
+    manifest = dict(version=version, kind='carr-library', schema_version=5,
+                    schema_fingerprint='5' * 64, database={}, assets=[],
+                    generated_audio_included=True)
+    manifest[field] = entries
+    extra_names = set()
+    if shape in ('state-v4', 'state-v5'):
+        # This pure envelope check does not attest a pending component; the
+        # complete-library parser retains its existing independent validator.
+        manifest['pending'] = {} if shape == 'state-v4' else None
+    if shape == 'state-v5':
+        manifest['reading_state'] = dict(filename='reading-state.json',
+                                         size_bytes=1, sha256='4' * 64)
+        extra_names.add('reading-state.json')
+    assert schema.is_cache_file(cache)
+    assert not any(schema.is_cache_file(name) for name in names[:-1])
+    backup_historical.validate_manifest(manifest)
+    assert {row['filename'] for row in backup_historical.root_entries(manifest)} == set(names) | extra_names
+    manifest['generated_audio_included'] = False
+    with pytest.raises(ValueError, match='Transcription cache requires explicit manifest inclusion'):
+        backup_historical.validate_manifest(manifest)
+    # The current exact historical envelopes require this field. Removing it
+    # cannot turn a cache exclusion into permission or select another format.
+    manifest.pop('generated_audio_included')
+    with pytest.raises(ValueError, match='Unsupported historical'):
+        backup_historical.validate_manifest(manifest)
+    manifest['generated_audio_included'] = False
+    manifest[field] = entries[:-1]
+    backup_historical.validate_manifest(manifest)
+    assert {row['filename'] for row in backup_historical.root_entries(manifest)} == set(names[:-1]) | extra_names
+
+
+@pytest.mark.parametrize('worker', ['worker', 'worker-history/' + '1' * 32 + '-' + '2' * 32])
+def test_recomputed_outer_manifest_cannot_override_optional_historical_cache_exclusion(tmp_path, worker):
+    app, _ = app_at(tmp_path)
+    old = canonical_data(tmp_path / 'old', complete=True)
+    cache = old.job_root / worker / 'logs/cache/verified-v1/33' / ('3' * 64 + '.txt')
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_bytes(b'Optional historical recognition cache; not accepted output.')
+    backup = tmp_path / 'historical-with-cache'
+    _, manifest = common_backup(app, backup, old)
+    assert any(schema.is_cache_file(row['filename']) for row in manifest['sidecars'])
+
+    def reseal():
+        raw = (json.dumps(manifest, ensure_ascii=False, sort_keys=True,
+                          separators=(',', ':')) + '\n').encode('utf-8')
+        (backup / 'manifest.json').write_bytes(raw)
+        return digest(raw)
+
+    manifest['generated_audio_included'] = True
+    accepted = reseal()
+    verify_backup(backup, accepted)
+    restored = restore_backup(backup, tmp_path / 'accepted-inert-history', accepted)
+    assert not (restored / 'state/transcription').exists()
+    saved, = recovery.jobs(restored)
+    assert recovery.read_transcript(restored, saved['reference'], old.source['id'])['text'] == old.text
+    # The retained original manifest keeps the explicit inclusion through the
+    # current typed producer and another complete backup.
+    again = tmp_path / 'accepted-rebackup'
+    verify_backup(again, create_backup(LibraryApp(restored), again))
+
+    manifest['generated_audio_included'] = False
+    rejected = reseal()
+    before = tree(backup)
+    with pytest.raises(ValueError, match='Transcription cache requires explicit manifest inclusion'):
+        verify_backup(backup, rejected)
+    destination = tmp_path / 'never-published'
+    with pytest.raises(ValueError, match='Transcription cache requires explicit manifest inclusion'):
+        restore_backup(backup, destination, rejected)
+    assert not destination.exists() and tree(backup) == before

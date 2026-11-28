@@ -26,11 +26,14 @@ from .backup_files import local_path, regular, sync_directory, optional_present
 from .extract.page_ocr import Config
 from .ingest.batch_scan import planned_snapshot
 from .ingest.batches import (MAX_BATCH, MAX_BATCHES, MAX_ROWS, STATES, _ROW_KEYS,
-                             batch_schema, validate_batch_scan)
+                             batch_schema, validate_batch_scan, validate_saved_scan_successor)
 from .ingest.pipeline import canonical, digest
 from .ingest.retained_assets import SUFFIXES
-from .ingest.streamed_text import (profile_from_value, profile_from_config,
-                                   inspect_text, MAX_FRAGMENTS)
+from .ingest.source_profiles import (profile_from_value, profile_from_config,
+                                    inspect_source, is_large, PdfProfile, MAX_TEXT_FRAGMENTS)
+from .ingest.streamed_text import MAX_FRAGMENTS
+from .backup_capacity import capacity, pending_capacity, LARGE_SOURCE_PROFILE
+from .audio.jobs import verified_reader, file_identity
 from .ingest.worker import FIELDS, MAX_REQUEST, MAX_REVIEWS
 from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
 
@@ -154,7 +157,7 @@ def _copy(source, target, entry, cancelled):
         original.copy_to(target, cancelled=cancelled)
         return
     hashed, size = sha256(), 0
-    with source.open('rb') as read, target.open('xb') as write:
+    with verified_reader(source, expected_identity=file_identity(before)) as read, target.open('xb') as write:
         if _stamp(os.fstat(read.fileno())) != _stamp(before):
             raise ValueError('Pending import backup changed during read.')
         while block := read.read(1024 * 1024):
@@ -180,7 +183,7 @@ def _entry(path, name, cancelled):
         original = FileAsset.capture(path, cancelled=cancelled, expected_identity=file_identity(before))
         return dict(filename=name, size_bytes=original.size, sha256=original.digest)
     hashed, size = sha256(), 0
-    with Path(path).open('rb') as stream:
+    with verified_reader(path, expected_identity=file_identity(before)) as stream:
         if _stamp(os.fstat(stream.fileno())) != _stamp(before):
             raise ValueError('Pending import file changed during hashing.')
         while block := stream.read(1024 * 1024):
@@ -196,7 +199,7 @@ def _entry(path, name, cancelled):
 
 def _source_size(mime, size, profile=None, *, pdf_max_bytes=MAX_PDF_BYTES):
     if profile is not None:
-        return (mime == 'text/plain' and type(size) is int
+        return (mime == profile.mime and type(size) is int
                 and 0 < size <= profile.maximum_bytes)
     return valid_original_size(mime, size, pdf_max_bytes=pdf_max_bytes)
 
@@ -215,9 +218,10 @@ def _config(value):
     validate_configuration(value)
 
 
-def _catalog(path):
+def _catalog(path, *, limits=None):
+    limits = limits or capacity()
     path = local_path(path, exists=True)
-    if not 0 < regular(path).st_size <= MAX_JOURNAL:
+    if not 0 < regular(path).st_size <= limits['database']:
         raise ValueError('Invalid catalog for pending import recovery.')
     db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, isolation_level=None)
     try:
@@ -288,8 +292,8 @@ def _result(value, workspace, edition, db, *, complete=False, asset=None):
 def _request(record, request_id, data_dir, db):
     if (not isinstance(record, dict) or not _REQUEST_REQUIRED <= set(record)
             or set(record) - _REQUEST_REQUIRED - _REQUEST_OPTIONAL
-            or type(record['version']) is not int or record['version'] not in (1, 2)
-            or ('source_profile' in record) != (record['version'] == 2)
+            or type(record['version']) is not int or record['version'] not in (1, 2, 3)
+            or ('source_profile' in record) != (record['version'] >= 2)
             or record['request_id'] != request_id or not _id(request_id)
             or record['data_dir'] != data_dir or record['state'] not in _REQUEST_STATES):
         raise ValueError('Invalid pending request schema or data-directory binding.')
@@ -297,7 +301,9 @@ def _request(record, request_id, data_dir, db):
     _workspace(db, record['workspace'])
     _metadata(record['metadata'], db, record['workspace'])
     _config(record['config'])
-    profile = profile_from_value(record['source_profile']) if record['version'] == 2 else None
+    profile = profile_from_value(record['source_profile']) if record['version'] >= 2 else None
+    if profile is not None and is_large(profile) != (record['version'] == 3):
+        raise ValueError('Pending source profile differs from its request version.')
     if 'pdf_max_bytes' in record:
         if profile is not None:
             raise ValueError('A streamed TXT request cannot also carry a PDF allowance.')
@@ -408,13 +414,50 @@ def _journal_schema(db):
         raise ValueError('Pending import journal integrity failed.')
 
 
-def _journal(path, catalog, cancelled):
-    """Read-only validation; never CREATE tables in an imported database."""
+def _recover_live_journal(path, cancelled, *, limits):
+    """Let SQLite recover only the live journal under all snapshot guards.
+
+    A forcibly stopped worker can leave a hot rollback journal, or a WAL that
+    needs recovery before even SELECT can run.  mode=rw opens only the
+    existing application-owned database; query_only still refuses SQL writes.
+    The enclosing snapshot owns the application writer and every existing
+    request/batch guard.  Archive verification never calls this helper and
+    remains strictly read-only in _journal.
+    """
+    _check(cancelled)
     path = local_path(path, exists=True)
-    if not 0 < regular(path).st_size <= MAX_JOURNAL:
+    if not 0 < regular(path).st_size <= limits['journal']:
+        raise ValueError('Pending import journal exceeds its byte budget.')
+    for suffix in ('-wal', '-shm', '-journal'):
+        sidecar = Path(str(path) + suffix)
+        if optional_present(sidecar):
+            local_path(sidecar, exists=True)
+    deadline = time.monotonic() + (3600 if limits['journal'] > MAX_JOURNAL else 60)
+    try:
+        with closing(sqlite3.connect(path.as_uri() + '?mode=rw', uri=True,
+                                     isolation_level=None, timeout=0)) as db:
+            db.set_progress_handler(
+                lambda: int(cancelled() or time.monotonic() >= deadline), 10_000)
+            db.execute('PRAGMA trusted_schema=OFF')
+            db.execute('PRAGMA query_only=ON')
+            _check(cancelled)
+            # SQLite itself rolls back only the interrupted transaction, or
+            # reads the last committed WAL frame. Never discard its sidecars.
+            db.execute('SELECT name FROM sqlite_master LIMIT 1').fetchone()
+    except sqlite3.Error:
+        _check(cancelled)
+        raise
+    _check(cancelled)
+
+
+def _journal(path, catalog, cancelled, *, limits=None):
+    """Read-only validation; never CREATE tables in an imported database."""
+    limits = limits or capacity()
+    path = local_path(path, exists=True)
+    if not 0 < regular(path).st_size <= limits['journal']:
         raise ValueError('Pending import journal exceeds its byte budget.')
     db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, isolation_level=None)
-    deadline = time.monotonic() + 60
+    deadline = time.monotonic() + (3600 if limits['journal'] > MAX_JOURNAL else 60)
     db.set_progress_handler(lambda: int(cancelled() or time.monotonic() > deadline), 10_000)
     try:
         db.execute('PRAGMA trusted_schema=OFF')
@@ -422,7 +465,7 @@ def _journal(path, catalog, cancelled):
         db.execute('BEGIN')
         _journal_schema(db)
         if (db.execute('SELECT count(*) FROM job').fetchone()[0] > MAX_JOBS
-                or db.execute('SELECT count(*) FROM checkpoint').fetchone()[0] > MAX_CHECKPOINTS):
+                or db.execute('SELECT count(*) FROM checkpoint').fetchone()[0] > limits['checkpoints']):
             raise ValueError('Pending import journal exceeds its row budget.')
         db.row_factory = sqlite3.Row
         jobs = {}
@@ -431,15 +474,19 @@ def _journal(path, catalog, cancelled):
             row = dict(item)
             if (not _hash(row['id']) or not _hash(row['asset']) or not _text(row['edition'], 200)
                     or not _text(row['config'], 128_000) or type(row['count']) is not int
-                    or not 1 <= row['count'] <= MAX_FRAGMENTS or row['state'] not in _JOB_STATES
+                    or not 1 <= row['count'] <= MAX_TEXT_FRAGMENTS or row['state'] not in _JOB_STATES
                     or (row['error'] is not None and not _text(row['error'], 4000, empty=True))):
                 raise ValueError('Invalid pending journal job.')
             _workspace(catalog, row['workspace'])
             settings = _decode(row['config'].encode('utf-8'), newline=False)
             if not isinstance(settings, dict) or settings.get('kind') not in ('logical_segment', 'physical_page'):
                 raise ValueError('Invalid pending journal extraction identity.')
+            profile = profile_from_config(settings)
+            if is_large(profile) and limits['journal'] == MAX_JOURNAL:
+                raise ValueError('Large-source journals need the explicit backup capacity profile.')
+            if row['count'] > (profile.maximum_records if profile is not None else MAX_FRAGMENTS):
+                raise ValueError('The saved source exceeds its selected record allowance.')
             if settings['kind'] == 'logical_segment':
-                profile = profile_from_config(settings)
                 if profile is None and settings != {'adapter': 'strict-utf8-v1', 'kind': 'logical_segment'}:
                     raise ValueError('Unsupported pending text extraction identity.')
                 if profile is None and row['count'] > 1000:
@@ -447,14 +494,18 @@ def _journal(path, catalog, cancelled):
             else:
                 if row['count'] > 1000:
                     raise ValueError('Pending PDF exceeds its page limit.')
-                required = {'adapter', 'kind', 'config', 'pypdf', 'pdfium'}
-                if (set(settings) not in (required, required | {'runtime_identity'})
-                        or settings['adapter'] != 'page_ocr-v1'
-                        or not _text(settings['pypdf'], 128) or not _text(settings['pdfium'], 128)):
-                    raise ValueError('Unsupported pending PDF extraction identity.')
-                _config(settings['config'])
-                if 'runtime_identity' in settings and not isinstance(settings['runtime_identity'], dict):
-                    raise ValueError('Invalid pending PDF runtime identity.')
+                if profile is not None:
+                    if not isinstance(profile, PdfProfile):
+                        raise ValueError('A PDF journal cannot use a text source profile.')
+                else:
+                    required = {'adapter', 'kind', 'config', 'pypdf', 'pdfium'}
+                    if (set(settings) not in (required, required | {'runtime_identity'})
+                            or settings['adapter'] != 'page_ocr-v1'
+                            or not _text(settings['pypdf'], 128) or not _text(settings['pdfium'], 128)):
+                        raise ValueError('Unsupported pending PDF extraction identity.')
+                    _config(settings['config'])
+                    if 'runtime_identity' in settings and not isinstance(settings['runtime_identity'], dict):
+                        raise ValueError('Invalid pending PDF runtime identity.')
             if row['id'] != digest(canonical([row['workspace'], row['edition'], row['asset'], row['config']])):
                 raise ValueError('Pending journal job identity mismatch.')
             if row['expected_active'] is not None and (not _hash(row['expected_active']) or catalog.execute(
@@ -465,9 +516,15 @@ def _journal(path, catalog, cancelled):
             if publication is not None and (publication['workspace'], publication['edition'], publication['asset'], publication['config']) != (
                     row['workspace'], row['edition'], row['asset'], row['config']):
                 raise ValueError('Pending job differs from its published identity.')
-            completed = 0
-            for completed, checkpoint in enumerate(db.execute('SELECT * FROM checkpoint WHERE job=? ORDER BY ordinal', (row['id'],)), 1):
+            completed, payload_bytes = 0, 0
+            for completed, checkpoint in enumerate(db.execute('SELECT job,ordinal,CASE WHEN '
+                    'length(CAST(payload AS BLOB))<=? THEN payload ELSE NULL END AS payload,digest '
+                    'FROM checkpoint WHERE job=? ORDER BY ordinal', (MAX_PAYLOAD, row['id'])), 1):
+                _check(cancelled)
                 _checkpoint(checkpoint, row, completed, settings['kind'])
+                payload_bytes += len(checkpoint['payload'].encode('utf-8'))
+                if isinstance(profile, PdfProfile) and payload_bytes > profile.maximum_checkpoint_bytes:
+                    raise ValueError('PDF checkpoints exceed the aggregate selected profile.')
                 if publication is not None:
                     payload = _decode(checkpoint['payload'].encode('utf-8'), newline=False)
                     stored = catalog.execute('SELECT * FROM page WHERE revision=? AND ordinal=?', (row['id'], completed)).fetchone()
@@ -569,6 +626,24 @@ def _records(root, data_dir, db, names):
 
 
 def _relations(requests, batches, reviews, jobs, journal):
+    # A preallocated next ID alone never proves publication. Every saved
+    # predecessor and extant or explicitly acknowledged child still has to
+    # belong to this exact retained scan, without visiting its external roots.
+    for batch in batches.values():
+        if batch['version'] != 2:
+            continue
+        scan = batch['scan']
+        previous = scan['previous_batch_id']
+        if previous is not None:
+            parent = batches.get(previous)
+            if parent is None:
+                raise ValueError('Saved import scan predecessor is missing.')
+            validate_saved_scan_successor(parent, batch)
+        child = batches.get(scan['next_batch_id'])
+        if child is not None:
+            validate_saved_scan_successor(batch, child)
+        elif 'published_successor' in scan:
+            raise ValueError('Saved import scan successor is missing.')
     for request in requests.values():
         if 'job' in request:
             job = jobs.get(request['job'])
@@ -576,7 +651,7 @@ def _relations(requests, batches, reviews, jobs, journal):
                     request['workspace'], request['metadata']['edition_id'], request.get('asset_sha256')):
                 raise ValueError('Pending request has a foreign journal job.')
             profile = profile_from_config(job['config'])
-            expected = profile_from_value(request['source_profile']) if request['version'] == 2 else None
+            expected = profile_from_value(request['source_profile']) if request['version'] >= 2 else None
             if profile != expected:
                 raise ValueError('Pending request source profile differs from its exact journal.')
     for batch in batches.values():
@@ -623,7 +698,7 @@ def _relations(requests, batches, reviews, jobs, journal):
 def _references(requests, batches):
     for identity, request in sorted(requests.items()):
         yield ('import-requests/' + identity + '.json', None, request['source'], request.get('expected_manifest'),
-               request.get('asset_sha256'), profile_from_value(request['source_profile']) if request['version'] == 2 else None)
+               request.get('asset_sha256'), profile_from_value(request['source_profile']) if request['version'] >= 2 else None)
     for identity, batch in sorted(batches.items()):
         for row in batch['rows']:
             if row['manifest'] is not None:
@@ -631,7 +706,7 @@ def _references(requests, batches):
 
 
 def _request_original_budget(request, asset):
-    profile = profile_from_value(request['source_profile']) if request['version'] == 2 else None
+    profile = profile_from_value(request['source_profile']) if request['version'] >= 2 else None
     if not _source_size(asset['mime'], asset['size_bytes'], profile,
                         pdf_max_bytes=request.get('pdf_max_bytes', MAX_PDF_BYTES)):
         raise ValueError('Pending source exceeds its immutable request byte budget.')
@@ -642,7 +717,7 @@ def _original_payload(path, asset, cancelled, profile=None):
     if profile is not None:
         if not _source_size(asset['mime'], asset['size_bytes'], profile):
             raise ValueError('Pending source exceeds its selected streamed profile.')
-        inspect_text(path, profile, expected_digest=asset['sha256'],
+        inspect_source(path, profile, expected_digest=asset['sha256'],
                      expected_size=asset['size_bytes'], cancelled=cancelled)
         return None
     if asset['mime'] == 'application/pdf' and asset['size_bytes'] > MAX_BYTES:
@@ -668,7 +743,7 @@ def _source_checkpoints(asset, original, jobs, journal, cancelled):
             profile = profile_from_config(job['config'])
             if profile is not None:
                 from .ingest.streamed_ingest import checked_checkpoint, MAX_RECORD_BYTES
-                plan = inspect_text(original, profile, expected_digest=asset['sha256'],
+                plan = inspect_source(original, profile, expected_digest=asset['sha256'],
                                     expected_size=asset['size_bytes'], cancelled=cancelled)
                 if len(plan.fragments) != job['count']:
                     raise ValueError('Pending streamed source count differs from its journal.')
@@ -728,15 +803,16 @@ def _pending_guards(app, cancelled):
         yield
 
 
-def snapshot_pending(app, target, *, cancelled=lambda: False):
+def snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: False):
     """Snapshot under the caller's root guard and the existing import guards."""
     _check(cancelled)
     with _pending_guards(app, cancelled):
-        return _snapshot_pending(app, target, cancelled=cancelled)
+        return _snapshot_pending(app, target, capacity_profile=capacity_profile, cancelled=cancelled)
 
 
-def _snapshot_pending(app, target, *, cancelled=lambda: False):
+def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: False):
     """Create a self-contained component under the caller's root writer guard."""
+    limits = capacity(capacity_profile)
     _check(cancelled)
     root = local_path(app.root, exists=True)
     target = local_path(target)
@@ -748,19 +824,17 @@ def _snapshot_pending(app, target, *, cancelled=lambda: False):
     journal = None
     files, assets, bindings, profiles = [], {}, [], {}
     try:
-        with closing(_catalog(catalog_path)) as catalog:
+        with closing(_catalog(catalog_path, limits=limits)) as catalog:
             jobs = {}
             journal_path = root / 'imports.sqlite'
             if optional_present(journal_path):
-                for suffix in ('-wal', '-shm', '-journal'):
-                    if optional_present(Path(str(journal_path) + suffix)):
-                        local_path(Path(str(journal_path) + suffix), exists=True)
-                source_db, _ = _journal(journal_path, catalog, cancelled)
+                _recover_live_journal(journal_path, cancelled, limits=limits)
+                source_db, _ = _journal(journal_path, catalog, cancelled, limits=limits)
                 page_size = source_db.execute('PRAGMA page_size').fetchone()[0]
                 with closing(source_db), closing(sqlite3.connect(target / 'imports.sqlite')) as backup:
                     def progress(status, remaining, total):
                         _check(cancelled)
-                        if total * page_size > MAX_JOURNAL:
+                        if total * page_size > limits['journal']:
                             raise ValueError('Pending journal exceeds its backup budget.')
                     source_db.backup(backup, pages=256, progress=progress)
                     # Online backup copies the source header's WAL flag. Make
@@ -768,7 +842,7 @@ def _snapshot_pending(app, target, *, cancelled=lambda: False):
                     # validation, so it cannot create unlisted WAL/SHM files.
                     if backup.execute('PRAGMA journal_mode=DELETE').fetchone()[0] != 'delete':
                         raise ValueError('Pending journal snapshot is not self-contained.')
-                journal, jobs = _journal(target / 'imports.sqlite', catalog, cancelled)
+                journal, jobs = _journal(target / 'imports.sqlite', catalog, cancelled, limits=limits)
                 files.append(_entry(target / 'imports.sqlite', 'imports.sqlite', cancelled))
             for name, stamp in sorted(before.items()):
                 _check(cancelled)
@@ -790,7 +864,7 @@ def _snapshot_pending(app, target, *, cancelled=lambda: False):
                             expected['sha256'], expected['mime'], expected['size']):
                         raise ValueError('Pending source manifests disagree.')
                     if profile is not None:
-                        if entry['mime'] != 'text/plain' or entry['size_bytes'] > profile.maximum_bytes:
+                        if entry['mime'] != profile.mime or entry['size_bytes'] > profile.maximum_bytes:
                             raise ValueError('Pending streamed source exceeds its selected profile.')
                         _remember_profile(profiles, wanted, profile)
                     return wanted
@@ -801,7 +875,7 @@ def _snapshot_pending(app, target, *, cancelled=lambda: False):
                         retained = app.assets.resolve(wanted, profile=profile, cancelled=cancelled)
                 try:
                     selected = local_path(retained or source, exists=True) if retained or source else None
-                    incoming = (inspect_text(selected, profile, cancelled=cancelled) if profile is not None else
+                    incoming = (inspect_source(selected, profile, cancelled=cancelled) if profile is not None else
                                 planned_snapshot(selected, cancelled=cancelled)) if selected is not None else None
                 except FileNotFoundError as exc:
                     raise ValueError('Pending import source bytes are missing; restore the selected original before a complete backup.') from exc
@@ -810,7 +884,7 @@ def _snapshot_pending(app, target, *, cancelled=lambda: False):
                 if wanted is not None and incoming.digest != wanted or expected is not None and incoming.manifest() != expected:
                     raise ValueError('Pending import source changed after planning; original pinned bytes are required.')
                 name = incoming.digest + SUFFIXES[incoming.mime]
-                if sum(item['size_bytes'] for item in files) + incoming.size > MAX_TOTAL:
+                if sum(item['size_bytes'] for item in files) + incoming.size > limits['pending']:
                     raise ValueError('Pending import backup exceeds its total byte budget.')
                 if profile is not None:
                     entry = dict(filename=name, size_bytes=incoming.size, sha256=incoming.digest)
@@ -827,7 +901,7 @@ def _snapshot_pending(app, target, *, cancelled=lambda: False):
                 entry['mime'] = incoming.mime
                 assets[incoming.digest] = entry
                 files.append({key: value for key, value in dict(entry, filename='originals/' + name).items() if key != 'mime'})
-                if sum(item['size_bytes'] for item in files) > MAX_TOTAL:
+                if sum(item['size_bytes'] for item in files) > limits['pending']:
                     raise ValueError('Pending import backup exceeds its total byte budget.')
                 return incoming.digest
 
@@ -862,6 +936,9 @@ def _snapshot_pending(app, target, *, cancelled=lambda: False):
         result.update(version=2, scan_pages=scan_pages)
     if profiles:
         result.update(version=3, scan_pages=scan_pages, source_profiles=_profile_manifest(profiles))
+    if capacity_profile is not None:
+        result.update(version=4, capacity_profile=capacity_profile, scan_pages=scan_pages,
+                      source_profiles=_profile_manifest(profiles))
     validate_pending(result)
     sync_directory(target)
     return result
@@ -919,15 +996,18 @@ def validate_pending(metadata):
     """Validate enclosing manifest fields before touching component paths."""
     base_keys = {'version', 'data_dir', 'files', 'assets', 'sources'}
     if (not isinstance(metadata, dict)
-            or type(metadata.get('version')) is not int or metadata['version'] not in (1, 2, 3)
+            or type(metadata.get('version')) is not int or metadata['version'] not in (1, 2, 3, 4)
             or set(metadata) != (base_keys if metadata['version'] == 1 else base_keys | {'scan_pages'}
-                                if metadata['version'] == 2 else base_keys | {'scan_pages', 'source_profiles'})
+                                if metadata['version'] == 2 else base_keys | {'scan_pages', 'source_profiles'}
+                                if metadata['version'] == 3 else base_keys | {'scan_pages', 'source_profiles', 'capacity_profile'})
             or any(not isinstance(metadata[key], list) for key in ('files', 'assets', 'sources'))
             or any(len(metadata[key]) > MAX_FILES for key in ('files', 'assets', 'sources'))):
         raise ValueError('Invalid pending import backup manifest.')
     _source(metadata['data_dir'])
+    limits = pending_capacity(metadata)
     profiles = _manifest_profiles(metadata)
-    if bool(profiles) != (metadata['version'] == 3):
+    if ((metadata['version'] != 4 and bool(profiles) != (metadata['version'] == 3))
+            or any(is_large(profile) for profile in profiles.values()) and metadata['version'] != 4):
         raise ValueError('Streamed pending-source profiles require their versioned manifest.')
     if metadata['version'] >= 2:
         summaries = metadata['scan_pages']
@@ -959,13 +1039,13 @@ def validate_pending(metadata):
         profile = profiles.get(Path(name).stem) if name.startswith('originals/') else None
         original_limit = profile.maximum_bytes if profile is not None else (
             MAX_PDF_BYTES if name.endswith('.pdf') else MAX_BYTES)
-        limit = MAX_JOURNAL if name == 'imports.sqlite' else original_limit if name.startswith('originals/') else (
+        limit = limits['journal'] if name == 'imports.sqlite' else original_limit if name.startswith('originals/') else (
             MAX_BATCH if name.startswith('import-batches/') else MAX_REVIEWS if '/reviews/' in name else MAX_REQUEST)
         if item['size_bytes'] > limit:
             raise ValueError('Pending import file exceeds its byte budget.')
         files[name] = item
         total += item['size_bytes']
-    if total > MAX_TOTAL:
+    if total > limits['pending']:
         raise ValueError('Pending import backup exceeds its total byte budget.')
     assets = {}
     for item in metadata['assets']:
@@ -1025,13 +1105,14 @@ def _component_inventory(source):
 
 def _validated_contents(source, catalog_path, metadata, *, journal_path, cancelled):
     """One relational/source validator for restore and read-only verification."""
+    limits = pending_capacity(metadata)
     names = {entry['filename'] for entry in metadata['files']}
     journal = None
     try:
-        with closing(_catalog(catalog_path)) as catalog:
+        with closing(_catalog(catalog_path, limits=limits)) as catalog:
             jobs = {}
             if 'imports.sqlite' in names:
-                journal, jobs = _journal(journal_path, catalog, cancelled)
+                journal, jobs = _journal(journal_path, catalog, cancelled, limits=limits)
             requests, batches, reviews = _records(source, metadata['data_dir'], catalog, names)
             _relations(requests, batches, reviews, jobs, journal)
             summaries = _scan_manifest(batches)
@@ -1058,7 +1139,7 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
                 if row_id is None:
                     _request_original_budget(requests[Path(name).stem], asset)
                 if profile is not None:
-                    if asset['mime'] != 'text/plain' or asset['size_bytes'] > profile.maximum_bytes:
+                    if asset['mime'] != profile.mime or asset['size_bytes'] > profile.maximum_bytes:
                         raise ValueError('Pending source exceeds its archived streamed profile.')
                     _remember_profile(required_profiles, asset['sha256'], profile)
                 if (known is not None and asset['sha256'] != known or expected is not None and

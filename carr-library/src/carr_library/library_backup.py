@@ -38,6 +38,8 @@ from .ingest.restore import RestoreError
 from .ingest.writer_guard import exclusive_writer, _regular_if_present
 from .data_paths import guard_data_directory
 from .backup_files import local_path, portable_relative, publish_tree, optional_present
+from .backup_capacity import capacity, manifest_capacity, LARGE_SOURCE_PROFILE
+from .audio.jobs import sha256_file, file_identity, verified_reader
 from .backup_historical import (
     DIRECTORY as HISTORICAL_DIRECTORY, is_state_path as _historical_path,
     state_paths as _historical_files, validate_state_tree as _validate_historical,
@@ -61,6 +63,18 @@ from .operations.policy_backup import (
     MAX_BYTES as MAX_RESOURCE_POLICY,
     is_state_path as _resource_policy_path, state_paths as _resource_policy_files,
     validate_state_tree as _validate_resource_policy, snapshot_guard as _resource_policy_guard,
+)
+from .audio.media_backup import (
+    MAX_FILES as MAX_MEDIA_FILES, MAX_JOBS as MAX_MEDIA_JOBS,
+    MAX_SNAPSHOT_BYTES as MAX_MEDIA_BYTES, is_state_path as _media_path,
+    state_limit as _media_limit, state_paths as _media_files,
+    validate_state_tree as _validate_media, snapshot_guard as _media_guard,
+)
+from .audio.book_store import (
+    MAX_FILES as MAX_BOOK_FILES, MAX_SNAPSHOT_BYTES as MAX_BOOK_BYTES,
+    is_state_path as _book_path, state_limit as _book_limit,
+    state_paths as _book_files, snapshot_guard as _book_guard,
+    validate_state_tree as _validate_books,
 )
 from .storage.revisions import Storage, CURRENT_SCHEMA_VERSION
 from .storage.schema_identity import expected_schema_fingerprint, schema_fingerprint
@@ -90,9 +104,12 @@ from .reader.legacy_reading import (
     MAX_SNAPSHOT_BYTES as MAX_READING_IMPORT_BYTES, snapshot_import_files,
     is_archive_path, validate_archive_payload, origin_archive, decode_origin,
     validate_anchor_database, LegacyReadingStore,
+    MAX_SESSION_SNAPSHOT_BYTES, MAX_SESSIONS, is_session_path, validate_session_payload,
+    snapshot_session_files, session_paths, session_snapshot_guard,
 )
 from .keybindings import FILENAME as KEYBINDINGS, MAX_BYTES as MAX_KEYBINDINGS, decode_preferences
 from .keyboard_preferences import MAX_BYTES as MAX_KEYMAP_BYTES, validate_keymap
+from .legacy_ui_preferences import VALIDATORS as LEGACY_UI_PREFERENCES, snapshot_guard as _legacy_ui_guard
 from .evidence_drafts import (
     FILENAME as EVIDENCE_DRAFTS, MAX_BYTES as MAX_EVIDENCE_DRAFTS, validate_evidence_drafts,
 )
@@ -138,8 +155,9 @@ _SIMPLE_SIDECARS = {
     EVIDENCE_DRAFTS: (MAX_EVIDENCE_DRAFTS, validate_evidence_drafts),
     PROGRESS_PREFERENCES: (MAX_PROGRESS_PREFERENCES, decode_progress_preferences),
     OCR_PRESETS: (MAX_PRESET_BYTES, validate_presets_bytes),
+    **LEGACY_UI_PREFERENCES,
 }
-MAX_READER_BYTES = (MAX_READING_STATE + MAX_NARRATION_BYTES + MAX_READING_IMPORT_BYTES
+MAX_READER_BYTES = (MAX_READING_STATE + MAX_NARRATION_BYTES + MAX_READING_IMPORT_BYTES + MAX_SESSION_SNAPSHOT_BYTES
                     + sum(row[0] for row in _SIMPLE_SIDECARS.values()))
 
 
@@ -151,7 +169,7 @@ def _reader_limit(name):
         return MAX_READING_STATE
     if name in _SIMPLE_SIDECARS:
         return _SIMPLE_SIDECARS[name][0]
-    if is_archive_path(name):
+    if is_archive_path(name) or is_session_path(name):
         return MAX_ARCHIVE_BYTES
     if re.fullmatch(re.escape(NARRATION_DIRECTORY) + r'/[0-9a-f]{32}(?:\.draft)?\.json', name):
         return MAX_PROJECT_BYTES
@@ -159,7 +177,7 @@ def _reader_limit(name):
 
 
 def _reader_path(name):
-    return (name == READING_STATE or name in _SIMPLE_SIDECARS or is_archive_path(name)
+    return (name == READING_STATE or name in _SIMPLE_SIDECARS or is_archive_path(name) or is_session_path(name)
             or re.fullmatch(re.escape(NARRATION_DIRECTORY) + r'/[0-9a-f]{32}(?:\.draft)?\.json', name))
 
 def _optional_sidecar(path, maximum):
@@ -187,6 +205,7 @@ def _snapshot_readers(root, *, cancelled=lambda: False):
     sidecars = {} if raw is None else {READING_STATE: raw}
     sidecars.update(snapshot_narration_files(root))
     sidecars.update(snapshot_import_files(root, cancelled=cancelled))
+    sidecars.update(snapshot_session_files(root, cancelled=cancelled))
     for name, (maximum, validate) in _SIMPLE_SIDECARS.items():
         raw = _optional_sidecar(local_path(Path(root) / name, root=root), maximum)
         if raw is not None:
@@ -234,6 +253,10 @@ def _validate_readers(db, sidecars, *, cancelled=lambda: False):
                 locations = set()
             elif is_archive_path(name):
                 snapshot = validate_archive_payload(name, raw, cancelled=cancelled)
+                validate_anchor_database(db, snapshot.source_anchor, cancelled=cancelled)
+                locations = set()
+            elif is_session_path(name):
+                snapshot = validate_session_payload(name, raw, cancelled=cancelled)
                 validate_anchor_database(db, snapshot.source_anchor, cancelled=cancelled)
                 locations = set()
             else:
@@ -404,7 +427,7 @@ def _sidecar_allowed(value):
     if (_reader_path(value) or _assistant_path(value) or _historical_path(value) or _legacy_asr_path(value)
             or _translation_path(value) or _transcription_path(value) or _resource_policy_path(value)
             or _recording_path(value) or _audio_batch_path(value) or _playback_queue_path(value)
-            or _provider_recovery_path(value)):
+            or _provider_recovery_path(value) or _media_path(value) or _book_path(value)):
         return True
     if (len(parts) < 3 or parts[0] != 'audio-projects'
             or not _PROJECT_ID.fullmatch(parts[1])):
@@ -489,6 +512,8 @@ def _sidecar_info(root, relative):
              _playback_queue_adapter().state_limit(relative) if _playback_queue_path(relative) else
              _provider_recovery_limit(relative) if _provider_recovery_path(relative) else
              _legacy_asr_limit(relative) if _legacy_asr_path(relative) else
+             _media_limit(relative) if _media_path(relative) else
+             _book_limit(relative) if _book_path(relative) else
              MAX_RESOURCE_POLICY if _resource_policy_path(relative) else
              MAX_SIDECAR_JSON_BYTES if relative.lower().endswith('.json') else MAX_SIDECAR_FILE_BYTES)
     minimum = 0 if (_historical_path(relative) or _legacy_asr_path(relative) or _transcription_allows_empty(relative)
@@ -553,7 +578,14 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
     translation = _translation_files(root)
     transcription = ()
     resource_policy = _resource_policy_files(root, cancelled=cancelled)
+    media = _media_files(root, cancelled=cancelled)
+    books = _book_files(root, cancelled=cancelled)
+    sessions = session_paths(root, cancelled=cancelled)
     with ExitStack() as stack:
+        stack.enter_context(session_snapshot_guard(root, cancelled=cancelled))
+        if session_paths(root, cancelled=cancelled) != sessions:
+            raise RestoreError('Canonical reading drafts changed before backup. Retry when idle.')
+        stack.enter_context(_legacy_ui_guard(root))
         stack.enter_context(_legacy_asr_guard(root))
         # The producer takes the outer writer before this namespace lock.
         # Snapshot its complete retained media and cursor only while idle.
@@ -576,6 +608,12 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
             except RuntimeError as exc:
                 raise RestoreError('A microphone recording or cleanup is active; retry the backup after it stops.') from exc
         recordings = _recording_files(root, cancelled=cancelled)
+        stack.enter_context(_media_guard(root, cancelled=cancelled))
+        if _media_files(root, cancelled=cancelled) != media:
+            raise RestoreError('Media jobs changed before backup; retry when conversion is idle.')
+        stack.enter_context(_book_guard(root, cancelled=cancelled))
+        if _book_files(root, cancelled=cancelled) != books:
+            raise RestoreError('Book reviews changed before backup; retry when preparation is idle.')
         directory = root / 'state' / 'assistant'
         if optional_present(directory):
             _plain(directory, directory=True)
@@ -638,8 +676,11 @@ def _locked_sidecars(root, max_files=MAX_SIDECAR_FILES, *, cancelled=lambda: Fal
                     or _transcription_files(root) != transcription
                     or _resource_policy_files(root, cancelled=cancelled) != resource_policy
                     or _recording_files(root, cancelled=cancelled) != recordings
+                    or _media_files(root, cancelled=cancelled) != media
+                    or _book_files(root, cancelled=cancelled) != books
                     or _audio_batch_files(root, cancelled=cancelled) != audio_batches
-                    or _playback_queue_files(root, cancelled=cancelled) != playback_queue):
+                    or _playback_queue_files(root, cancelled=cancelled) != playback_queue
+                    or session_paths(root, cancelled=cancelled) != sessions):
                 raise RestoreError('Saved projects or assistant checkpoints changed during backup. Retry when they are idle.')
         yield verify
 
@@ -790,6 +831,10 @@ def _sidecar_inventory(root, max_files, max_bytes, cancelled):
         add(path)
     for path in _recording_files(root, cancelled=cancelled):
         add(path)
+    for path in _media_files(root, cancelled=cancelled):
+        add(path)
+    for path in _book_files(root, cancelled=cancelled):
+        add(path)
     for path in _audio_batch_files(root, cancelled=cancelled):
         add(path)
     for path in _playback_queue_files(root, cancelled=cancelled):
@@ -932,8 +977,16 @@ def _sync_directory(path):
             os.close(fd)
 
 
+def _database_digest(path, cancelled):
+    def stopping():
+        if cancelled():
+            raise InterruptedError('Database backup hashing cancelled.')
+        return False
+    return sha256_file(path, cancelled=stopping)
+
+
 def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
-                  max_sidecar_bytes=MAX_SIDECAR_BYTES, cancelled=lambda: False):
+                  max_sidecar_bytes=MAX_SIDECAR_BYTES, capacity_profile=None, cancelled=lambda: False):
     """Back up every library to a fresh folder and return its manifest SHA256.
 
     The host's explicit Backup action authorizes all-workspace inclusion. The
@@ -941,10 +994,12 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
     publication interrupted before manifest.json is incomplete and not restorable.
     Without import journals, reader sidecars use v3 and managed state uses v4.
     A complete import component selects v5, preserving all current sidecars.
+    An explicit large-source capacity profile selects the bounded v6 envelope.
     Active audio jobs and other assistant executions are refused. The assistant
     can snapshot its own durable checkpoint using its actual native job guard.
     File and total-byte budgets are caller-controlled; audio is copied in chunks.
     """
+    limits = capacity(capacity_profile)
     _sidecar_budget(max_sidecar_files, max_sidecar_bytes, cancelled)
     destination = _destination(destination, app.root)
     with exclusive_writer(app.root), _locked_sidecars(app.root, max_sidecar_files, cancelled=cancelled) as check_projects:
@@ -956,13 +1011,24 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             inventory = _sidecar_inventory(app.root, max_sidecar_files, max_sidecar_bytes, cancelled)
             snapshot = stage / DATABASE
             with closing(Storage(app.database, schema_version=CURRENT_SCHEMA_VERSION)) as storage:
-                storage.backup(snapshot)
+                if capacity_profile is not None:
+                    import shutil
+                    asset_total = storage.db.execute('SELECT coalesce(sum(size),0) FROM catalog_asset').fetchone()[0]
+                    journal_path = app.root / 'imports.sqlite'
+                    journal_size = _plain(journal_path).st_size if optional_present(journal_path) else 0
+                    required_space = (2 * _plain(app.database).st_size + 2 * asset_total + journal_size
+                                      + sum(identity[4] for identity in inventory.values()) + 128 * 1024**2)
+                    if shutil.disk_usage(destination.parent).free < required_space:
+                        raise RestoreError('Not enough free disk space for the selected complete-backup profile.')
+                    storage.backup(snapshot, cancelled=cancelled, maximum_bytes=limits['database'])
+                else:
+                    storage.backup(snapshot)
             size = _plain(snapshot).st_size
-            if not 0 < size <= MAX_DATABASE:
+            if not 0 < size <= limits['database']:
                 raise RestoreError('database exceeds backup size limit')
             with closing(Storage(snapshot, schema_version=CURRENT_SCHEMA_VERSION)) as snapshot_storage:
                 entries = copy_catalog_assets(snapshot_storage.db, app.assets, stage / ORIGINALS,
-                    include_all_workspaces=True, max_assets=MAX_ASSETS, max_bytes=MAX_ASSET_BYTES,
+                    include_all_workspaces=True, max_assets=limits['asset_count'], max_bytes=limits['assets'],
                     cancelled=cancelled)
                 fingerprint = schema_fingerprint(snapshot_storage.db)
                 _validate_readers(snapshot_storage.db, _snapshot_readers(app.root, cancelled=cancelled),
@@ -975,6 +1041,8 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                 _validate_resource_policy(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_transcriptions(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_recordings(app.root, cancelled=cancelled)
+                _validate_media(snapshot_storage.db, app.root, cancelled=cancelled)
+                _validate_books(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_audio_batches(snapshot_storage.db, app.root, cancelled=cancelled)
                 _validate_playback_queue(app.root, cancelled=cancelled)
                 _validate_provider_recovery(app.root, cancelled=cancelled)
@@ -1004,6 +1072,10 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
                     _validate_transcriptions(snapshot_storage.db, stage / SIDECARS, cancelled=cancelled)
             if any(_recording_path(entry['path']) for entry in sidecars):
                 _validate_recordings(stage / SIDECARS, cancelled=cancelled)
+            if any(_media_path(entry['path']) or _book_path(entry['path']) for entry in sidecars):
+                with closing(Storage(snapshot, schema_version=CURRENT_SCHEMA_VERSION)) as snapshot_storage:
+                    _validate_media(snapshot_storage.db, stage / SIDECARS, cancelled=cancelled)
+                    _validate_books(snapshot_storage.db, stage / SIDECARS, cancelled=cancelled)
             if any(_audio_batch_path(entry['path']) for entry in sidecars):
                 with closing(Storage(snapshot, schema_version=CURRENT_SCHEMA_VERSION)) as snapshot_storage:
                     _validate_audio_batches(snapshot_storage.db, stage / SIDECARS, cancelled=cancelled)
@@ -1028,7 +1100,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             if any(optional_present(app.root / name) for name in
                    ('imports.sqlite', 'import-requests', 'import-batches', HISTORICAL_DIRECTORY)):
                 from .pending_backup import snapshot_pending
-                pending = snapshot_pending(app, stage / PENDING, cancelled=cancelled)
+                pending = snapshot_pending(app, stage / PENDING, capacity_profile=capacity_profile, cancelled=cancelled)
             # Metadata is not a content identity. In particular, Windows file
             # creation time can survive an equal-size edit with restored mtime.
             # Reuse the bounded streaming reader after all other components
@@ -1048,20 +1120,22 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             check_projects()
             _check_legacy_asr(app.root, legacy_asr, cancelled=cancelled)
             _check_provider_recovery(app.root, provider_recovery, cancelled=cancelled)
-            managed = pending is not None or any(not _reader_path(entry['path']) for entry in sidecars)
-            manifest = dict(version=5 if pending is not None else 4 if managed else 3 if sidecars else 2, kind='carr-library', schema_version=CURRENT_SCHEMA_VERSION,
+            managed = capacity_profile is not None or pending is not None or any(not _reader_path(entry['path']) for entry in sidecars)
+            manifest = dict(version=6 if capacity_profile is not None else 5 if pending is not None else 4 if managed else 3 if sidecars else 2, kind='carr-library', schema_version=CURRENT_SCHEMA_VERSION,
                 schema_fingerprint=fingerprint,
-                database=dict(filename=DATABASE, size_bytes=size, sha256=hash_file(snapshot)),
+                database=dict(filename=DATABASE, size_bytes=size, sha256=_database_digest(snapshot, cancelled)),
                 assets=_asset_manifest(entries))
-            if sidecars or pending is not None:
+            if sidecars or pending is not None or capacity_profile is not None:
                 manifest['sidecars'] = sidecars if managed else [
                     dict(filename=entry['path'], size_bytes=entry['size_bytes'], sha256=entry['sha256'])
                     for entry in sidecars]
             if pending is not None:
                 manifest['pending'] = pending
+            if capacity_profile is not None:
+                manifest.update(capacity_profile=capacity_profile, pending=pending)
             raw = (json.dumps(manifest, ensure_ascii=False, sort_keys=True,
                               separators=(',', ':')) + '\n').encode('utf-8')
-            if len(raw) > MAX_MANIFEST:
+            if len(raw) > limits['manifest']:
                 raise RestoreError('manifest size limit')
             _sync_file(stage / MANIFEST, raw)
             if cancelled():
@@ -1075,7 +1149,7 @@ def create_backup(app, destination, *, max_sidecar_files=MAX_SIDECAR_FILES,
             for entry in entries:
                 os.link(stage / ORIGINALS / entry.filename, destination / ORIGINALS / entry.filename)
             _sync_directory(destination / ORIGINALS)
-            if sidecars or pending is not None:
+            if sidecars or pending is not None or capacity_profile is not None:
                 sidecar_destination = destination / SIDECARS if managed else destination
                 if managed:
                     sidecar_destination.mkdir(mode=0o700)
@@ -1098,13 +1172,17 @@ def _legacy_state_layout(manifest):
 
 def _sidecar_layout(manifest):
     """Reading v3 keeps filename/root; typed v4/v5 uses path/sidecars."""
+    if _legacy_state_layout(manifest):
+        return 'filename', ''
     return ('path', SIDECARS) if manifest['version'] >= 4 else ('filename', '')
 
 
 def _declared_sidecars(manifest):
     """Keep the historical one-reading-file v3 shape as an exact read schema."""
     if _legacy_state_layout(manifest):
-        return []
+        # Only already registered reading formats become live. Original engine,
+        # assistant, provider and alternate Studio bytes stay in inert history.
+        return [entry for entry in _historical_entries(manifest) if _reader_path(entry['filename'])]
     if 'reading_state' not in manifest:
         return manifest.get('sidecars', [])
     reading = manifest['reading_state']
@@ -1132,16 +1210,46 @@ def _backup_sidecar_allowed(value):
         return False
 
 
+def _historical_reader_budget(entries):
+    groups = (
+        (lambda name: True, MAX_READER_BYTES,
+         1 + len(_SIMPLE_SIDECARS) + MAX_PROJECTS * 2 + MAX_ARCHIVES + MAX_SESSIONS),
+        (lambda name: name.startswith(NARRATION_DIRECTORY + '/'), MAX_NARRATION_BYTES, MAX_PROJECTS * 2),
+        (is_archive_path, MAX_READING_IMPORT_BYTES, MAX_ARCHIVES),
+        (is_session_path, MAX_SESSION_SNAPSHOT_BYTES, MAX_SESSIONS),
+    )
+    for item in entries:
+        if not 0 < item['size_bytes'] <= _reader_limit(item['filename']):
+            raise RestoreError('historical reader sidecar byte limit')
+    for selected, maximum, count in groups:
+        rows = [item for item in entries if selected(item['filename'])]
+        if len(rows) > count or sum(item['size_bytes'] for item in rows) > maximum:
+            raise RestoreError('historical reader sidecar count or byte limit')
+
+
+def _historical_reader_bytes(root, entries):
+    """Read only declared current-compatible formats, never scan foreign state."""
+    result = {}
+    for item in entries:
+        name = item['path']
+        raw = _optional_sidecar(local_path(root / name, root=root), _reader_limit(name))
+        if (raw is None or len(raw) != item['size_bytes']
+                or sha256(raw).hexdigest() != item['sha256']):
+            raise RestoreError('historical reader sidecar checksum mismatch')
+        result[name] = raw
+    return result
+
+
 def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX_SIDECAR_FILES,
                    max_sidecar_bytes=MAX_SIDECAR_BYTES):
     if not isinstance(expected_manifest_sha256, str) or not re.fullmatch(
             r'[0-9a-f]{64}', expected_manifest_sha256):
         raise RestoreError('independently saved manifest SHA256 required')
     size = _plain(directory / MANIFEST).st_size
-    if not 0 < size <= MAX_MANIFEST:
+    if not 0 < size <= capacity(LARGE_SOURCE_PROFILE)['manifest']:
         raise RestoreError('manifest size limit')
     with (directory / MANIFEST).open('rb') as stream:
-        raw = stream.read(MAX_MANIFEST + 1)
+        raw = stream.read(capacity(LARGE_SOURCE_PROFILE)['manifest'] + 1)
     if len(raw) != size or sha256(raw).hexdigest() != expected_manifest_sha256:
         raise RestoreError('manifest digest mismatch')
     try:
@@ -1149,9 +1257,14 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         raise RestoreError('invalid manifest') from exc
     if (type(manifest) is not dict or type(manifest.get('version')) is not int
-            or manifest['version'] not in (1, 2, 3, 4, 5)):
+            or manifest['version'] not in (1, 2, 3, 4, 5, 6)):
         raise RestoreError('unsupported library manifest')
+    limits = manifest_capacity(manifest)
+    if size > limits['manifest']:
+        raise RestoreError('manifest exceeds its selected capacity profile')
     fields = {'version','kind','schema_version','database','assets'}
+    if manifest['version'] == 6:
+        fields.add('capacity_profile')
     if manifest['version'] >= 2:
         fields.add('schema_fingerprint')
     legacy_state = _legacy_state_layout(manifest)
@@ -1168,12 +1281,12 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
         fields.add('reading_state' if 'reading_state' in manifest else 'sidecars')
     elif manifest['version'] >= 4:
         fields.add('sidecars')
-        if manifest['version'] == 5:
+        if manifest['version'] >= 5:
             fields.add('pending')
     if (set(manifest) != fields
             or manifest['kind'] != 'carr-library'
             or type(manifest['schema_version']) is not int or manifest['schema_version'] not in (3, 4, 5)
-            or type(manifest['assets']) is not list or len(manifest['assets']) > MAX_ASSETS):
+            or type(manifest['assets']) is not list or len(manifest['assets']) > limits['asset_count']):
         raise RestoreError('unsupported library manifest')
     if manifest['version'] >= 2:
         fingerprint = manifest['schema_fingerprint']
@@ -1183,7 +1296,7 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
     database = manifest['database']
     if (type(database) is not dict or set(database) != {'filename','size_bytes','sha256'}
             or database['filename'] != DATABASE or type(database['size_bytes']) is not int
-            or not 0 < database['size_bytes'] <= MAX_DATABASE
+            or not 0 < database['size_bytes'] <= limits['database']
             or not isinstance(database['sha256'],str)
             or not re.fullmatch(r'[0-9a-f]{64}',database['sha256'])):
         raise RestoreError('invalid database manifest')
@@ -1196,25 +1309,33 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                 or asset['filename'] != asset['sha256'] + SUFFIXES[asset['mime']]
                 or not (valid_original_size(asset['mime'], asset['size_bytes'])
                     or manifest['version'] == 5 and asset['mime'] == 'text/plain'
-                    and type(asset['size_bytes']) is int and 0 < asset['size_bytes'] <= 128 * 1024**2)):
+                    and type(asset['size_bytes']) is int and 0 < asset['size_bytes'] <= 128 * 1024**2
+                    or manifest['version'] == 6 and asset['mime'] in ('text/plain', 'application/pdf')
+                    and type(asset['size_bytes']) is int and 0 < asset['size_bytes'] <= 4 * 1024**3)):
             raise RestoreError('invalid asset manifest')
         if asset['filename'] in filenames or asset['sha256'] in digests:
             raise RestoreError('duplicate asset manifest')
         filenames.add(asset['filename'])
         digests.add(asset['sha256'])
         total += asset['size_bytes']
-        if total > MAX_ASSET_BYTES:
+        if total > limits['assets']:
             raise RestoreError('asset manifest byte limit')
     if 'pending' in manifest:
-        if manifest['pending'] is not None or _historical_layout(manifest) != 'state-reading':
+        if manifest['version'] == 6 and manifest['pending'] is not None:
+            if (type(manifest['pending']) is not dict or manifest['pending'].get('version') != 4
+                    or manifest['pending'].get('capacity_profile') != manifest['capacity_profile']):
+                raise RestoreError('Pending component capacity differs from the complete backup.')
+        if manifest['pending'] is not None or (manifest['version'] != 6 and _historical_layout(manifest) != 'state-reading'):
             from .pending_backup import validate_pending
             validate_pending(manifest['pending'])
     if legacy_state:
-        # Retain all original bytes as inert history, including the original
-        # authenticated manifest. Do not activate foreign reader/provider state.
+        # Retain every original byte as inert history. Only declared registered
+        # reader formats receive independently validated current copies.
         _validate_historical_manifest(manifest)
-        _validate_historical_manifest(manifest, max_files=max_sidecar_files - 1,
-                                      max_bytes=max_sidecar_bytes - size)
+        readers = _declared_sidecars(manifest)
+        _historical_reader_budget(readers)
+        _validate_historical_manifest(manifest, max_files=max_sidecar_files - 1 - len(readers),
+            max_bytes=max_sidecar_bytes - size - sum(item['size_bytes'] for item in readers))
         expected_names = {DATABASE, ORIGINALS, MANIFEST}
         if layout in ('state', 'state-reading'):
             expected_names.add('state')
@@ -1234,11 +1355,15 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
             raise RestoreError('invalid sidecar manifest count')
         names, total, reader_total, narration_total, reader_count = {}, 0, 0, 0, 0
         reading_import_total, reading_import_count = 0, 0
+        reader_session_total, reader_session_count = 0, 0
         assistant_total, assistant_jobs, assistant_controls = 0, 0, 0
         assistant_job_bytes, assistant_template_bytes, assistant_templates = 0, 0, 0
         translation_total, translation_jobs, translation_caches = 0, 0, 0
         supplied_total, supplied_files, supplied_jobs = 0, 0, set()
         playback_total = playback_files = 0
+        recording_total, recording_files, recording_ids = 0, 0, set()
+        media_total, media_files, media_jobs = 0, 0, set()
+        book_total = book_files = 0
         for entry in entries:
             if (type(entry) is not dict or set(entry) != {field, 'size_bytes', 'sha256'}
                     or not _backup_sidecar_allowed(entry[field])
@@ -1255,9 +1380,31 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
             total += entry['size_bytes']
             if total > max_sidecar_bytes:
                 raise RestoreError('sidecar manifest byte limit')
-            if (_recording_path(entry[field])
-                    and entry['size_bytes'] > _recording_adapter().state_limit(entry[field])):
-                raise RestoreError('recording sidecar byte limit')
+            if _recording_path(entry[field]):
+                adapter = _recording_adapter()
+                recording_total += entry['size_bytes']
+                recording_files += 1
+                parts = PurePosixPath(entry[field]).parts
+                recording_ids.add(parts[3].rsplit('.', 1)[0] if len(parts) == 4 else parts[3])
+                if (entry['size_bytes'] > adapter.state_limit(entry[field])
+                        or recording_total > adapter.MAX_SNAPSHOT_BYTES
+                        or recording_files > adapter.MAX_FILES or len(recording_ids) > adapter.MAX_RECORDINGS):
+                    raise RestoreError('Recording sidecar count or byte limit')
+            if _media_path(entry[field]):
+                media_total += entry['size_bytes']
+                media_files += 1
+                parts = PurePosixPath(entry[field]).parts
+                if len(parts) > 2:
+                    media_jobs.add(parts[1])
+                if (entry['size_bytes'] > _media_limit(entry[field]) or media_total > MAX_MEDIA_BYTES
+                        or media_files > MAX_MEDIA_FILES or len(media_jobs) > MAX_MEDIA_JOBS):
+                    raise RestoreError('Media conversion sidecar count or byte limit')
+            if _book_path(entry[field]):
+                book_total += entry['size_bytes']
+                book_files += 1
+                if (entry['size_bytes'] > _book_limit(entry[field])
+                        or book_total > MAX_BOOK_BYTES or book_files > MAX_BOOK_FILES):
+                    raise RestoreError('Book review sidecar count or byte limit')
             if _playback_queue_path(entry[field]):
                 adapter = _playback_queue_adapter()
                 playback_total += entry['size_bytes']
@@ -1280,8 +1427,13 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                     reading_import_count += 1
                     if reading_import_total > MAX_READING_IMPORT_BYTES or reading_import_count > MAX_ARCHIVES:
                         raise RestoreError('Retained reading-history count or byte limit')
+                if is_session_path(entry[field]):
+                    reader_session_total += entry['size_bytes']
+                    reader_session_count += 1
+                    if reader_session_total > MAX_SESSION_SNAPSHOT_BYTES or reader_session_count > MAX_SESSIONS:
+                        raise RestoreError('Canonical reader-session count or byte limit')
             if (reader_total > MAX_READER_BYTES or narration_total > MAX_NARRATION_BYTES
-                    or reader_count > 1 + len(_SIMPLE_SIDECARS) + MAX_PROJECTS * 2 + MAX_ARCHIVES):
+                    or reader_count > 1 + len(_SIMPLE_SIDECARS) + MAX_PROJECTS * 2 + MAX_ARCHIVES + MAX_SESSIONS):
                 raise RestoreError('reader sidecar count or byte limit')
             if _assistant_path(entry[field]):
                 assistant_total += entry['size_bytes']
@@ -1322,7 +1474,7 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
                         raise RestoreError('transcription sidecar count or byte limit')
     normalized = _manifest_sidecars(manifest)
     expected_names = {DATABASE, ORIGINALS, MANIFEST}
-    if 'pending' in manifest:
+    if manifest.get('pending') is not None:
         expected_names.add(PENDING)
     expected_names.update({SIDECARS} if subdirectory else {entry['path'].split('/')[0] for entry in normalized})
     if set(p.name for p in directory.iterdir()) != expected_names:
@@ -1332,14 +1484,16 @@ def _read_manifest(directory, expected_manifest_sha256, *, max_sidecar_files=MAX
     return manifest
 
 
-def _copy_database(source, target, library_manifest):
+def _copy_database(source, target, library_manifest, *, cancelled=lambda: False):
     manifest = library_manifest['database']
     if _plain(source).st_size != manifest['size_bytes']:
         raise RestoreError('database size mismatch')
     count = 0
     digest = sha256()
-    with source.open('rb') as incoming, target.open('xb') as output:
+    with verified_reader(source, expected_identity=file_identity(_plain(source))) as incoming, target.open('xb') as output:
         while block := incoming.read(min(1024 * 1024, manifest['size_bytes'] + 1 - count)):
+            if cancelled():
+                raise InterruptedError('Database restoration cancelled before publication.')
             count += len(block)
             if count > manifest['size_bytes']:
                 raise RestoreError('database grew during restore')
@@ -1363,6 +1517,7 @@ def _copy_database(source, target, library_manifest):
 def _verify_contents(source, stage, manifest, *, copy_files=False,
                      expected_manifest_sha256=None, cancelled=lambda: False):
     """One byte/schema/source verifier for restoration and read-only inspection."""
+    limits = manifest_capacity(manifest)
     _plain(source / ORIGINALS, directory=True)
     sidecars = _manifest_sidecars(manifest)
     _, subdirectory = _sidecar_layout(manifest)
@@ -1376,41 +1531,58 @@ def _verify_contents(source, stage, manifest, *, copy_files=False,
         if actual != entry:
             raise RestoreError('sidecar size or digest mismatch')
     snapshot = stage / DATABASE
-    _copy_database(source / DATABASE, snapshot, manifest)
+    if manifest['version'] == 6:
+        _copy_database(source / DATABASE, snapshot, manifest, cancelled=cancelled)
+    else:
+        _copy_database(source / DATABASE, snapshot, manifest)
     with closing(Storage(snapshot, schema_version=manifest['schema_version'])) as storage:
-        storage.check()
+        storage.db.set_progress_handler(lambda: int(bool(cancelled())), 10000)
+        try:
+            storage.check()
+        except sqlite3.Error:
+            if cancelled():
+                raise InterruptedError('Database verification cancelled before publication.')
+            raise
+        finally:
+            storage.db.set_progress_handler(None, 0)
         if sidecars:
             checked_root = stage / SIDECARS if copy_files else sidecar_source
-            _validate_readers(storage.db, _snapshot_readers(checked_root, cancelled=cancelled),
-                              cancelled=cancelled)
-            _validate_studios(storage.db, checked_root, strict_assets=True)
-            _validate_assistants(storage.db, checked_root, cancelled=cancelled)
-            _validate_historical(checked_root, cancelled=cancelled)
-            _validate_legacy_asr(storage.db, checked_root, cancelled=cancelled)
-            _validate_translations(storage.db, checked_root, cancelled=cancelled)
-            _validate_resource_policy(storage.db, checked_root, cancelled=cancelled)
-            _validate_transcriptions(storage.db, checked_root, cancelled=cancelled)
-            _validate_recordings(checked_root, cancelled=cancelled)
-            _validate_audio_batches(storage.db, checked_root, cancelled=cancelled)
-            _validate_playback_queue(checked_root, cancelled=cancelled)
-            _validate_provider_recovery(checked_root, cancelled=cancelled)
+            if _legacy_state_layout(manifest):
+                _validate_readers(storage.db, _historical_reader_bytes(checked_root, sidecars),
+                                  cancelled=cancelled)
+            else:
+                _validate_readers(storage.db, _snapshot_readers(checked_root, cancelled=cancelled),
+                                  cancelled=cancelled)
+                _validate_studios(storage.db, checked_root, strict_assets=True)
+                _validate_assistants(storage.db, checked_root, cancelled=cancelled)
+                _validate_historical(checked_root, cancelled=cancelled)
+                _validate_legacy_asr(storage.db, checked_root, cancelled=cancelled)
+                _validate_translations(storage.db, checked_root, cancelled=cancelled)
+                _validate_resource_policy(storage.db, checked_root, cancelled=cancelled)
+                _validate_transcriptions(storage.db, checked_root, cancelled=cancelled)
+                _validate_recordings(checked_root, cancelled=cancelled)
+                _validate_media(storage.db, checked_root, cancelled=cancelled)
+                _validate_books(storage.db, checked_root, cancelled=cancelled)
+                _validate_audio_batches(storage.db, checked_root, cancelled=cancelled)
+                _validate_playback_queue(checked_root, cancelled=cancelled)
+                _validate_provider_recovery(checked_root, cancelled=cancelled)
         original_store = RetainedAssets(source / ORIGINALS)
         entries = verify_catalog_assets(storage.db, original_store,
-            include_all_workspaces=True, max_assets=MAX_ASSETS, max_bytes=MAX_ASSET_BYTES,
+            include_all_workspaces=True, max_assets=limits['asset_count'], max_bytes=limits['assets'],
             cancelled=cancelled)
         if _asset_manifest(entries) != manifest['assets']:
             raise RestoreError('asset manifest disagrees with the database')
         if copy_files:
             copy_catalog_assets(storage.db, original_store, stage / ORIGINALS,
-                include_all_workspaces=True, max_assets=MAX_ASSETS, max_bytes=MAX_ASSET_BYTES,
+                include_all_workspaces=True, max_assets=limits['asset_count'], max_bytes=limits['assets'],
                 cancelled=cancelled)
     if any(_identity(_sidecar_info(sidecar_source, name)) != identity
            for name, identity in identities.items()):
         raise RestoreError('sidecar changed during verification')
     if _legacy_state_layout(manifest):
         if copy_files:
-            sidecars = _retain_historical(source, stage / SIDECARS, manifest,
-                                         expected_manifest_sha256, cancelled=cancelled)
+            sidecars.extend(_retain_historical(source, stage / SIDECARS, manifest,
+                                              expected_manifest_sha256, cancelled=cancelled))
             _validate_historical(stage / SIDECARS, cancelled=cancelled)
         else:
             _verify_historical_source(source, manifest, cancelled=cancelled)

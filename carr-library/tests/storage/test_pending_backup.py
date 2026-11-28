@@ -244,7 +244,7 @@ def test_journal_tampering_rejected_before_restore_publication(app, tmp_path, ki
     workspace, source, request, result = _partial(app, tmp_path)
     backup, metadata = _snapshot(app, tmp_path)
     journal = backup / 'pending' / 'imports.sqlite'
-    with sqlite3.connect(journal) as db:
+    with closing(sqlite3.connect(journal)) as db, db:
         if kind == 'schema':
             db.execute('CREATE TRIGGER altered AFTER INSERT ON job BEGIN DELETE FROM checkpoint; END')
         elif kind == 'checkpoint_hash':
@@ -351,7 +351,7 @@ def test_manifest_limits_and_exact_source_bindings(app, tmp_path):
 
 def test_journal_online_backup_includes_committed_wal(app, tmp_path):
     _partial(app, tmp_path)
-    with sqlite3.connect(app.root / 'imports.sqlite') as writer:
+    with closing(sqlite3.connect(app.root / 'imports.sqlite')) as writer, writer:
         assert writer.execute('PRAGMA journal_mode=WAL').fetchone()[0] == 'wal'
         writer.execute("UPDATE job SET error='committed_wal_evidence'")
         writer.commit()
@@ -359,7 +359,297 @@ def test_journal_online_backup_includes_committed_wal(app, tmp_path):
         backup, metadata = _snapshot(app, tmp_path)
     assert not any(item['filename'].endswith(('-wal', '-shm')) for item in metadata['files'])
     restored, _ = _restore(backup, metadata, tmp_path)
-    with sqlite3.connect(restored.root / 'imports.sqlite') as journal:
+    with closing(sqlite3.connect(restored.root / 'imports.sqlite')) as journal, journal:
         assert journal.execute('SELECT error FROM job').fetchone()[0] == 'committed_wal_evidence'
 
 
+
+
+@pytest.mark.parametrize('change', ['source', 'result', 'missing-source'])
+def test_completed_docx_request_cannot_rebind_its_published_source(app, tmp_path, change):
+    """A complete receipt must refer to the same original as its saved request."""
+    from docx import Document
+    from carr_library.ingest import worker
+    from carr_library.library_backup import create_backup, restore_backup
+
+    workspace = app.create_workspace('Complete request source binding')
+    original = tmp_path / 'published.docx'
+    document = Document()
+    document.add_paragraph('Original authorized publication.')
+    document.save(original)
+    completed = app.import_file(workspace, original)
+    assert completed['state'] == 'complete'
+    request = load_request(app.root, completed['request_id'])
+    assert 'job' not in request and 'expected_manifest' not in request
+    original_digest = request['asset_sha256']
+    retained = app.assets.resolve(original_digest)
+    original_bytes = retained.read_bytes()
+    # Old completed DOCX requests legitimately have neither a planned manifest
+    # nor a journal job. Preserve their exact source and cached receipt.
+    valid_backup = tmp_path / 'valid-backup'
+    checksum = create_backup(app, valid_backup)
+    restored = LibraryApp(restore_backup(valid_backup, tmp_path / 'valid-restore', checksum))
+    restored_request = load_request(restored.root, request['request_id'])
+    assert Path(restored_request['source']).read_bytes() == original_bytes
+    assert restored.resume_import(workspace, request['request_id']) == completed
+
+    replacement = tmp_path / 'different.docx'
+    document = Document()
+    document.add_paragraph('Different source must not back the completed publication.')
+    document.save(replacement)
+    changed_bytes = replacement.read_bytes()
+    other_digest = sha256(changed_bytes).hexdigest()
+    assert other_digest != original_digest
+    app.assets.retain(changed_bytes,
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document', other_digest)
+    if change == 'source':
+        request['asset_sha256'] = other_digest
+    elif change == 'result':
+        request['result']['asset'] = other_digest
+    else:
+        del request['asset_sha256']
+    worker._store(app.root, request['request_id'], request)
+
+    destination = tmp_path / 'invalid-backup'
+    with pytest.raises(ValueError, match='source|publication'):
+        create_backup(app, destination)
+    assert not destination.exists()
+    assert retained.read_bytes() == original_bytes
+    with app.read(workspace) as db:
+        assert db.execute('SELECT asset FROM revision WHERE id=?',
+                          (completed['id'],)).fetchone()[0] == original_digest
+
+
+def test_pending_sidecar_rewrite_with_unchanged_timestamps_invalidates_snapshot(app, tmp_path, monkeypatch):
+    from carr_library import pending_backup
+    from carr_library.library_backup import create_backup
+    _, _, request, _ = _partial(app, tmp_path)
+    original = app.root / 'import-requests' / (request['request_id'] + '.json')
+    before = original.read_bytes()
+    assert b'Pending quotation' in before
+    monkeypatch.setattr(pending_backup, '_stamp',
+                        lambda info: (info.st_dev, info.st_ino, info.st_mode, info.st_nlink, info.st_size, 0, 0))
+    write = pending_backup._write
+    changed = False
+    def mutate_after_copied_sidecar(path, raw):
+        nonlocal changed
+        result = write(path, raw)
+        if not changed and path.parent.name == 'originals':
+            original.write_bytes(before.replace(b'Pending quotation', b'Changed quotation'))
+            changed = True
+        return result
+    monkeypatch.setattr(pending_backup, '_write', mutate_after_copied_sidecar)
+    destination = tmp_path / 'racing-backup'
+    with pytest.raises(ValueError, match='changed'):
+        create_backup(app, destination)
+    assert changed and len(original.read_bytes()) == len(before)
+    assert original.read_bytes() != before and not destination.exists()
+
+
+def _crash_import_journal(journal, mode):
+    """A real child commits one marker, spills another transaction, then dies."""
+    import sys
+    from tempfile import TemporaryFile
+    from carr_library.audio.capture_process import start_owned_process, stop_owned_process
+
+    child = r'''
+import os
+from pathlib import Path
+import sqlite3
+import sys
+
+path, mode = Path(sys.argv[1]), sys.argv[2]
+db = sqlite3.connect(path, isolation_level=None, timeout=5)
+assert db.execute("PRAGMA journal_mode=" + mode).fetchone()[0] == mode.lower()
+db.execute("PRAGMA synchronous=FULL")
+db.execute("PRAGMA wal_autocheckpoint=0")
+db.execute("PRAGMA cache_size=5")
+db.execute("PRAGMA cache_spill=ON")
+db.execute("UPDATE job SET error='committed_before_crash'")
+db.execute("BEGIN IMMEDIATE")
+db.execute("UPDATE job SET error='uncommitted_crash_marker'")
+db.execute("UPDATE checkpoint SET payload=?", ("uncommitted-" * (256 * 1024),))
+sidecar = Path(str(path) + ("-journal" if mode == "DELETE" else "-wal"))
+assert sidecar.is_file() and sidecar.stat().st_size > 512
+# Do not call Connection.close(), rollback(), or Python context-manager exit.
+os._exit(73)
+'''
+    with TemporaryFile() as output, TemporaryFile() as errors:
+        process = start_owned_process(
+            [sys.executable, '-I', '-B', '-c', child, str(journal), mode],
+            stdout=output, stderr=errors)
+        try:
+            result = process.wait(timeout=30)
+        finally:
+            stop_owned_process(process)
+        errors.seek(0)
+        assert result == 73, errors.read(8192).decode('utf-8', errors='replace')
+    if mode == 'DELETE':
+        # This is the observed failure, not a fabricated "-journal" filename.
+        with closing(sqlite3.connect(journal.as_uri() + '?mode=ro', uri=True)) as readonly:
+            with pytest.raises(sqlite3.OperationalError) as failure:
+                readonly.execute('SELECT name FROM sqlite_master').fetchall()
+        assert failure.value.sqlite_errorcode == sqlite3.SQLITE_READONLY_ROLLBACK
+    else:
+        assert Path(str(journal) + '-wal').stat().st_size > 512
+
+
+def _journal_family_bytes(journal):
+    return {path.name: path.read_bytes()
+            for path in (journal, *(Path(str(journal) + suffix)
+                         for suffix in ('-wal', '-shm', '-journal')))
+            if path.exists()}
+
+
+@pytest.mark.parametrize('mode', ['DELETE', 'WAL'], ids=['hot-rollback', 'dirty-wal'])
+def test_complete_backup_recovers_only_committed_crashed_import_state(app, tmp_path, mode):
+    from carr_library.library_backup import create_backup, restore_backup, verify_backup
+
+    workspace, source, request, initial = _partial(app, tmp_path)
+    journal = app.root / 'imports.sqlite'
+    with closing(sqlite3.connect(journal)) as before:
+        checkpoints = before.execute('SELECT * FROM checkpoint ORDER BY ordinal').fetchall()
+    _crash_import_journal(journal, mode)
+
+    destination = tmp_path / 'complete-crash-backup'
+    checksum = create_backup(app, destination)
+    manifest = verify_backup(destination, checksum)
+    assert not any(item['filename'].endswith(('-wal', '-shm', '-journal'))
+                   for item in manifest['pending']['files'])
+    for path in (journal, destination / 'pending/imports.sqlite'):
+        with closing(sqlite3.connect(path.as_uri() + '?mode=ro', uri=True)) as checked:
+            assert checked.execute('SELECT error FROM job').fetchall() == [('committed_before_crash',)]
+            assert checked.execute('SELECT * FROM checkpoint ORDER BY ordinal').fetchall() == checkpoints
+    expected_page = source.read_text(encoding='utf-8').split('\f')[1]
+    source.unlink()
+    restored = LibraryApp(restore_backup(destination, tmp_path / 'crash-restored', checksum))
+    with closing(sqlite3.connect(restored.root / 'imports.sqlite')) as checked:
+        assert checked.execute('SELECT error FROM job').fetchall() == [('committed_before_crash',)]
+        assert checked.execute('SELECT * FROM checkpoint ORDER BY ordinal').fetchall() == checkpoints
+    completed = restored.resume_import(workspace, request['request_id'])
+    assert completed['state'] == 'complete' and completed['id'] == initial['id']
+    assert restored.search(workspace, expected_page)[0].quote == expected_page
+
+
+def test_archive_journal_verifier_does_not_recover_or_modify_hot_database(app, tmp_path):
+    from carr_library import pending_backup
+
+    _partial(app, tmp_path)
+    journal = app.root / 'imports.sqlite'
+    _crash_import_journal(journal, 'DELETE')
+    archived = tmp_path / 'untrusted-archive'
+    archived.mkdir()
+    for name, raw in _journal_family_bytes(journal).items():
+        (archived / name).write_bytes(raw)
+    copy = archived / journal.name
+    before = _journal_family_bytes(copy)
+    with closing(pending_backup._catalog(app.database)) as catalog:
+        with pytest.raises(sqlite3.OperationalError) as failure:
+            pending_backup._journal(copy, catalog, lambda: False)
+    assert failure.value.sqlite_errorcode == sqlite3.SQLITE_READONLY_ROLLBACK
+    assert _journal_family_bytes(copy) == before
+
+
+def test_live_journal_recovery_holds_actual_root_request_and_batch_guards(app, tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from filelock import FileLock, Timeout
+    from carr_library import pending_backup
+    from carr_library.ingest.worker import request_lock
+    from carr_library.ingest.writer_guard import WriterBusy
+    from carr_library.library_backup import create_backup
+
+    workspace, source, request, _ = _partial(app, tmp_path)
+    batch = app.plan_import_batch(workspace, [source])
+    _crash_import_journal(app.root / 'imports.sqlite', 'DELETE')
+    recover, observed = pending_backup._recover_live_journal, []
+
+    def contend():
+        with pytest.raises(WriterBusy):
+            with exclusive_writer(app.root):
+                pytest.fail('Recovery released the application writer.')
+        with pytest.raises(ValueError, match='already running'):
+            with request_lock(app.root, request['request_id']):
+                pytest.fail('Recovery released the pending request guard.')
+        lock = app.root / 'import-batches' / (batch['batch_id'] + '.lock')
+        with pytest.raises(Timeout):
+            with FileLock(lock).acquire(timeout=0):
+                pytest.fail('Recovery released the pending batch guard.')
+
+    def guarded(path, cancelled, *, limits):
+        with ThreadPoolExecutor(max_workers=1) as executor:
+            executor.submit(contend).result(timeout=5)
+        observed.append(path)
+        return recover(path, cancelled, limits=limits)
+
+    monkeypatch.setattr(pending_backup, '_recover_live_journal', guarded)
+    create_backup(app, tmp_path / 'guarded-crash-backup')
+    assert observed == [app.root / 'imports.sqlite']
+
+
+@pytest.mark.parametrize('phase', ['before', 'after'])
+def test_live_recovery_cancellation_never_publishes_a_partial_backup(app, tmp_path, monkeypatch, phase):
+    from threading import Event
+    from carr_library import pending_backup
+    from carr_library.library_backup import create_backup
+
+    _partial(app, tmp_path)
+    journal = app.root / 'imports.sqlite'
+    _crash_import_journal(journal, 'DELETE')
+    before = _journal_family_bytes(journal)
+    stopped = Event()
+    recover = pending_backup._recover_live_journal
+
+    def cancel_at_recovery(path, cancelled, *, limits):
+        if phase == 'before':
+            stopped.set()
+        result = recover(path, cancelled, limits=limits)
+        stopped.set()
+        return result
+
+    monkeypatch.setattr(pending_backup, '_recover_live_journal', cancel_at_recovery)
+    destination = tmp_path / 'cancelled-crash-backup'
+    with pytest.raises(InterruptedError):
+        create_backup(app, destination, cancelled=stopped.is_set)
+    assert not destination.exists()
+    if phase == 'before':
+        assert _journal_family_bytes(journal) == before
+    else:
+        with closing(sqlite3.connect(journal.as_uri() + '?mode=ro', uri=True)) as checked:
+            assert checked.execute('SELECT error FROM job').fetchall() == [('committed_before_crash',)]
+            assert checked.execute('SELECT count(*) FROM checkpoint').fetchone()[0] == 1
+
+
+def test_live_recovery_admits_selected_journal_byte_limit_before_writable_open(app, tmp_path, monkeypatch):
+    from carr_library import pending_backup
+    from carr_library.library_backup import create_backup
+
+    _partial(app, tmp_path)
+    journal = app.root / 'imports.sqlite'
+    _crash_import_journal(journal, 'DELETE')
+    before = _journal_family_bytes(journal)
+    limits = pending_backup.capacity()
+    limits['journal'] = journal.stat().st_size - 1
+    monkeypatch.setattr(pending_backup, 'capacity', lambda value=None: dict(limits))
+    destination = tmp_path / 'oversized-crash-backup'
+    with pytest.raises(ValueError, match='byte budget'):
+        create_backup(app, destination)
+    assert not destination.exists()
+    assert _journal_family_bytes(journal) == before
+
+
+def test_live_recovery_does_not_admit_an_unknown_committed_schema(app, tmp_path):
+    from carr_library.library_backup import create_backup
+
+    _partial(app, tmp_path)
+    journal = app.root / 'imports.sqlite'
+    with closing(sqlite3.connect(journal)) as altered:
+        altered.execute('CREATE TABLE foreign_state(value TEXT)')
+        altered.commit()
+    _crash_import_journal(journal, 'DELETE')
+    destination = tmp_path / 'foreign-schema-backup'
+    with pytest.raises(ValueError, match='unsupported schema'):
+        create_backup(app, destination)
+    assert not destination.exists()
+    with closing(sqlite3.connect(journal.as_uri() + '?mode=ro', uri=True)) as checked:
+        assert checked.execute("SELECT name FROM sqlite_master WHERE name='foreign_state'").fetchone()
+        assert checked.execute('SELECT error FROM job').fetchall() == [('committed_before_crash',)]
