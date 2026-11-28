@@ -52,6 +52,7 @@ def create_templates_dialog(parent, service, *, executor, is_current,
             buttons[identity] = button
             line.Add(button, 0, wx.ALL, 4)
         layout.Add(line)
+    dialog.SetName('Assistant workflow templates')
     dialog.SetSizer(layout)
 
     def current():

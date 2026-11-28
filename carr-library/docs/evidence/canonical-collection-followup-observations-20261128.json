@@ -1,0 +1,374 @@
+{
+  "schema": "carr.collection-followup-observations/1",
+  "runtime_acceptance": "NOT_RUN",
+  "observations": [
+    {
+      "rows": [
+        {
+          "case_count": 6,
+          "collection_exit": 0,
+          "collection_failures": [],
+          "functions": {
+            "bootstrap.semantic_compat.test_probe": {
+              "test_bad_vector": 1,
+              "test_incomplete": 1,
+              "test_manifest": 1,
+              "test_rank": 1,
+              "test_runtime_policy_precedes_optional_model_import": 1,
+              "test_unexpected": 1
+            }
+          },
+          "process_exit": 0,
+          "qualified_functions": {
+            "bootstrap.semantic_compat.test_probe.ProbeTests": {
+              "test_bad_vector": 1,
+              "test_incomplete": 1,
+              "test_manifest": 1,
+              "test_rank": 1,
+              "test_runtime_policy_precedes_optional_model_import": 1,
+              "test_unexpected": 1
+            }
+          },
+          "required": true,
+          "schema": "carr.integration-collection/1",
+          "selector": "bootstrap/semantic_compat/test_probe.py",
+          "status": "COLLECTED_NOT_EXECUTED",
+          "test_bodies_executed": false
+        },
+        {
+          "case_count": 23,
+          "collection_exit": 0,
+          "collection_failures": [],
+          "functions": {
+            "tests.assistant.test_transcription_boundaries": {
+              "test_actual_cli_commit_and_completed_reopen_emit_lossless_ascii_json": 1,
+              "test_cli_help_keeps_profile_authority_explicit_and_starts_no_runtime": 1,
+              "test_cli_progress_failure_cannot_relabel_an_actual_committed_transcription": 2,
+              "test_cli_progress_is_bounded_ascii_and_missing_stderr_never_pollutes_json": 1,
+              "test_complete_export_budget_is_checked_before_publication_intent": 1,
+              "test_completed_export_damage_is_visible_without_another_inference": 3,
+              "test_damaged_accepted_completion_never_becomes_an_implicit_run": 1,
+              "test_direct_prepare_copy_cancellation_uses_the_public_asr_exception": 1,
+              "test_initial_intent_second_review_keeps_the_same_validation_signal": 1,
+              "test_invalid_validation_callback_does_not_create_assistant_state": 1,
+              "test_mid_input_cancel_pauses_without_a_job_and_reuses_only_its_reserved_identity": 2,
+              "test_passive_checkpoint_rejects_forged_current_bindings": 5,
+              "test_postcommit_parent_flush_warning_preserves_exact_owned_publication": 1,
+              "test_validation_signal_reaches_actual_held_source_and_runtime_review": 2
+            }
+          },
+          "process_exit": 0,
+          "qualified_functions": {
+            "tests.assistant.test_transcription_boundaries": {
+              "test_actual_cli_commit_and_completed_reopen_emit_lossless_ascii_json": 1,
+              "test_cli_help_keeps_profile_authority_explicit_and_starts_no_runtime": 1,
+              "test_cli_progress_failure_cannot_relabel_an_actual_committed_transcription": 2,
+              "test_cli_progress_is_bounded_ascii_and_missing_stderr_never_pollutes_json": 1,
+              "test_complete_export_budget_is_checked_before_publication_intent": 1,
+              "test_completed_export_damage_is_visible_without_another_inference": 3,
+              "test_damaged_accepted_completion_never_becomes_an_implicit_run": 1,
+              "test_direct_prepare_copy_cancellation_uses_the_public_asr_exception": 1,
+              "test_initial_intent_second_review_keeps_the_same_validation_signal": 1,
+              "test_invalid_validation_callback_does_not_create_assistant_state": 1,
+              "test_mid_input_cancel_pauses_without_a_job_and_reuses_only_its_reserved_identity": 2,
+              "test_passive_checkpoint_rejects_forged_current_bindings": 5,
+              "test_postcommit_parent_flush_warning_preserves_exact_owned_publication": 1,
+              "test_validation_signal_reaches_actual_held_source_and_runtime_review": 2
+            }
+          },
+          "required": true,
+          "schema": "carr.integration-collection/1",
+          "selector": "tests/assistant/test_transcription_boundaries.py",
+          "status": "COLLECTED_NOT_EXECUTED",
+          "test_bodies_executed": false
+        },
+        {
+          "case_count": 35,
+          "collection_exit": 0,
+          "collection_failures": [],
+          "functions": {
+            "tests.assistant.test_transcription_tools": {
+              "test_actual_empty_transcripts_are_legitimate_silence_and_never_rerun": 1,
+              "test_actual_protocol_child_exports_all_formats_and_retains_independent_owned_inputs": 1,
+              "test_actual_unaccepted_child_outputs_are_not_published_or_replayed": 3,
+              "test_all_seventeen_tools_are_explicit_with_no_dynamic_runtime_names": 1,
+              "test_changed_pinned_runtime_bytes_after_submit_refuse_before_preparation": 3,
+              "test_export_budget_includes_all_formats_and_provenance": 1,
+              "test_guided_transcription_shows_all_effective_settings_without_creating_jobs": 2,
+              "test_invalid_settings_and_output_names_refuse_before_dispatch": 6,
+              "test_new_output_directory_after_preview_preserves_foreign_data": 1,
+              "test_overlapping_transcription_directories_refuse_whole_plan_before_preparation": 2,
+              "test_preview_requires_current_explicit_profile_without_activating_settings": 3,
+              "test_profile_disabled_after_submission_blocks_before_owned_preparation": 1,
+              "test_pure_pending_checkpoint_validation_does_not_open_saved_paths_or_profiles": 1,
+              "test_same_size_and_mtime_source_change_refuses_before_inference": 2,
+              "test_selected_owner_revocation_cancels_actual_domain_child_and_releases_lease": 1,
+              "test_source_outside_selected_folder_and_private_library_are_refused": 1,
+              "test_typed_arguments_cannot_choose_runtime_or_grant_profile_authority": 5
+            }
+          },
+          "process_exit": 0,
+          "qualified_functions": {
+            "tests.assistant.test_transcription_tools": {
+              "test_actual_empty_transcripts_are_legitimate_silence_and_never_rerun": 1,
+              "test_actual_protocol_child_exports_all_formats_and_retains_independent_owned_inputs": 1,
+              "test_actual_unaccepted_child_outputs_are_not_published_or_replayed": 3,
+              "test_all_seventeen_tools_are_explicit_with_no_dynamic_runtime_names": 1,
+              "test_changed_pinned_runtime_bytes_after_submit_refuse_before_preparation": 3,
+              "test_export_budget_includes_all_formats_and_provenance": 1,
+              "test_guided_transcription_shows_all_effective_settings_without_creating_jobs": 2,
+              "test_invalid_settings_and_output_names_refuse_before_dispatch": 6,
+              "test_new_output_directory_after_preview_preserves_foreign_data": 1,
+              "test_overlapping_transcription_directories_refuse_whole_plan_before_preparation": 2,
+              "test_preview_requires_current_explicit_profile_without_activating_settings": 3,
+              "test_profile_disabled_after_submission_blocks_before_owned_preparation": 1,
+              "test_pure_pending_checkpoint_validation_does_not_open_saved_paths_or_profiles": 1,
+              "test_same_size_and_mtime_source_change_refuses_before_inference": 2,
+              "test_selected_owner_revocation_cancels_actual_domain_child_and_releases_lease": 1,
+              "test_source_outside_selected_folder_and_private_library_are_refused": 1,
+              "test_typed_arguments_cannot_choose_runtime_or_grant_profile_authority": 5
+            }
+          },
+          "required": true,
+          "schema": "carr.integration-collection/1",
+          "selector": "tests/assistant/test_transcription_tools.py",
+          "status": "COLLECTED_NOT_EXECUTED",
+          "test_bodies_executed": false
+        }
+      ],
+      "summary": {
+        "all_selectors": 3,
+        "plan_sha256": "8b764942060acf923d483a8485fd4ea63cbf659be824bb9687cd71875d3a6cb4",
+        "required_collected_cases": 64,
+        "required_failed": [],
+        "required_selectors": 3,
+        "run_attempt": 1,
+        "run_id": 46152338368,
+        "runtime_acceptance": "NOT_RUN",
+        "schema": "carr.integration-collection-summary/1",
+        "source_commit": "43b821b5f23fa595f0a33953bf1de5a1016fd2be",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false,
+        "test_files": 662
+      },
+      "receipt": {
+        "bytes": 6461,
+        "runtime_acceptance": "NOT_RUN",
+        "schema": "carr.integration-collection-payload/1",
+        "sha256": "c1729f1acf7eb700526d6d73eb8e439b1d45996beded1024ce70668ed6569df5"
+      },
+      "log": {
+        "bytes": 269637,
+        "sha256": "3436263148be06cb603b95b1fb46171055ad3ad16827a95b2d4431600b92f5b6"
+      },
+      "artifact": {
+        "id": 15267156697,
+        "node_id": "MDg6QXJ0aWZhY3QxNTI2NzE1NjY5Nw==",
+        "name": "carr-integration-collection-43b821b5f23fa595f0a33953bf1de5a1016fd2be-1",
+        "size_in_bytes": 436336,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15267156697",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15267156697/zip",
+        "expired": false,
+        "digest": "sha256:44dc1c36e9281f1ee4aa0ba77d8334919ae08af5b958b40547d6882077fe746b",
+        "created_at": "2026-11-28T14:24:53Z",
+        "updated_at": "2026-11-28T14:24:53Z",
+        "expires_at": "2026-12-05T14:24:52Z",
+        "workflow_run": {
+          "id": 46152338368,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/integration-collection-20261128-d3d",
+          "head_sha": "43b821b5f23fa595f0a33953bf1de5a1016fd2be"
+        }
+      }
+    },
+    {
+      "rows": [
+        {
+          "case_count": 7,
+          "collection_exit": 0,
+          "collection_failures": [],
+          "functions": {
+            "tests.e2e.test_export_destination": {
+              "test_declined_desktop_overwrite_preserves_existing_output": 1,
+              "test_desktop_document_export_uses_the_selected_format": 2,
+              "test_desktop_export_cannot_overwrite_private_library": 2,
+              "test_desktop_export_to_external_file_keeps_source_and_notes_separate": 1,
+              "test_failed_export_preserves_existing_output_and_library": 1
+            }
+          },
+          "process_exit": 0,
+          "qualified_functions": {
+            "tests.e2e.test_export_destination": {
+              "test_declined_desktop_overwrite_preserves_existing_output": 1,
+              "test_desktop_document_export_uses_the_selected_format": 2,
+              "test_desktop_export_cannot_overwrite_private_library": 2,
+              "test_desktop_export_to_external_file_keeps_source_and_notes_separate": 1,
+              "test_failed_export_preserves_existing_output_and_library": 1
+            }
+          },
+          "required": true,
+          "schema": "carr.integration-collection/1",
+          "selector": "tests/e2e/test_export_destination.py",
+          "status": "COLLECTED_NOT_EXECUTED",
+          "test_bodies_executed": false
+        },
+        {
+          "case_count": 45,
+          "collection_exit": 0,
+          "collection_failures": [],
+          "functions": {
+            "tests.security.test_managed_installation": {
+              "test_app_slot_health_rechecks_its_own_authority_after_health_commands": 3,
+              "test_app_slot_health_refuses_changed_source_or_completion_before_execution": 3,
+              "test_app_slot_health_uses_current_payload_verifier_and_fixed_owned_commands": 4,
+              "test_app_slot_update_requires_current_publisher_verified_receipt_before_ownership": 2,
+              "test_changed_program_or_uninstall_snapshot_is_not_silently_overwritten": 1,
+              "test_committed_anchor_never_rolls_back_after_final_marker_or_journal_failure": 2,
+              "test_core_update_target_contains_exact_compiled_bytes_without_publisher_claim": 1,
+              "test_failed_managed_activation_restores_all_of_a_without_retargeting_data": 5,
+              "test_modified_authenticated_setup_is_refused_before_standard_installer": 1,
+              "test_recovery_reopens_missing_app_gap_and_restores_original_wrapper": 1,
+              "test_running_application_prevents_managed_update_before_any_app_changes": 1,
+              "test_same_process_lease_borrow_requires_live_pid_thread_root_and_exclusivity": 1,
+              "test_shared_application_handle_cannot_be_relabelled_as_exclusive_maintenance": 1,
+              "test_signed_managed_a_to_b_preserves_full_wrapper_and_usable_repair_uninstall": 1,
+              "test_standard_update_accepts_exact_legacy_seven_helper_inventory": 1,
+              "test_update_target_last_publication_boundary_preserves_other_bytes": 3,
+              "test_update_target_refuses_changed_compiler_inputs_or_result": 4,
+              "test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup": 4,
+              "test_upgrade_proof_rejects_retargeted_or_ambiguous_fields": 6
+            }
+          },
+          "process_exit": 0,
+          "qualified_functions": {
+            "tests.security.test_managed_installation": {
+              "test_app_slot_health_rechecks_its_own_authority_after_health_commands": 3,
+              "test_app_slot_health_refuses_changed_source_or_completion_before_execution": 3,
+              "test_app_slot_health_uses_current_payload_verifier_and_fixed_owned_commands": 4,
+              "test_app_slot_update_requires_current_publisher_verified_receipt_before_ownership": 2,
+              "test_changed_program_or_uninstall_snapshot_is_not_silently_overwritten": 1,
+              "test_committed_anchor_never_rolls_back_after_final_marker_or_journal_failure": 2,
+              "test_core_update_target_contains_exact_compiled_bytes_without_publisher_claim": 1,
+              "test_failed_managed_activation_restores_all_of_a_without_retargeting_data": 5,
+              "test_modified_authenticated_setup_is_refused_before_standard_installer": 1,
+              "test_recovery_reopens_missing_app_gap_and_restores_original_wrapper": 1,
+              "test_running_application_prevents_managed_update_before_any_app_changes": 1,
+              "test_same_process_lease_borrow_requires_live_pid_thread_root_and_exclusivity": 1,
+              "test_shared_application_handle_cannot_be_relabelled_as_exclusive_maintenance": 1,
+              "test_signed_managed_a_to_b_preserves_full_wrapper_and_usable_repair_uninstall": 1,
+              "test_standard_update_accepts_exact_legacy_seven_helper_inventory": 1,
+              "test_update_target_last_publication_boundary_preserves_other_bytes": 3,
+              "test_update_target_refuses_changed_compiler_inputs_or_result": 4,
+              "test_update_target_reuses_audio_transfer_refusal_even_for_opaque_setup": 4,
+              "test_upgrade_proof_rejects_retargeted_or_ambiguous_fields": 6
+            }
+          },
+          "required": true,
+          "schema": "carr.integration-collection/1",
+          "selector": "tests/security/test_managed_installation.py",
+          "status": "COLLECTED_NOT_EXECUTED",
+          "test_bodies_executed": false
+        },
+        {
+          "case_count": 19,
+          "collection_exit": 0,
+          "collection_failures": [],
+          "functions": {
+            "tests.ui.test_media_conversion": {
+              "test_ambiguous_native_stream_choice_is_empty_until_explicit_selection": 1,
+              "test_changed_library_settlement_closes_even_when_shared_frame_suppresses_callback": 1,
+              "test_folder_selection_is_direct_bounded_and_does_not_follow_playlist_references": 1,
+              "test_folder_selection_refuses_hardlinked_original": 1,
+              "test_installer_registers_one_shared_command_with_no_default_collision": 2,
+              "test_missing_native_selection_cannot_reuse_an_implicit_audio_format": 1,
+              "test_modal_close_waits_for_settled_operation_and_discards_late_callbacks": 1,
+              "test_multitrack_inputs_require_explicit_audio_index_and_single_track_batch_is_separate": 1,
+              "test_native_invalid_values_are_rejected_by_same_profile_contract": 2,
+              "test_native_output_fields_reuse_typed_profile_and_preserve_unicode_tags": 1,
+              "test_new_job_reenables_controls_without_mutating_frozen_preparation": 1,
+              "test_pause_and_stop_target_only_current_running_media_job": 1,
+              "test_preparation_is_separate_from_start_and_freezes_source_and_output_settings": 1,
+              "test_readonly_output_verification_never_requires_runtime_selection": 1,
+              "test_reinspection_drops_old_stream_choices_instead_of_reusing_changed_metadata": 1,
+              "test_saved_job_refresh_preserves_exact_identity_or_clears_it_without_neighbor_control": 1,
+              "test_stale_progress_cannot_touch_settled_or_replaced_operation": 1
+            }
+          },
+          "process_exit": 0,
+          "qualified_functions": {
+            "tests.ui.test_media_conversion": {
+              "test_ambiguous_native_stream_choice_is_empty_until_explicit_selection": 1,
+              "test_changed_library_settlement_closes_even_when_shared_frame_suppresses_callback": 1,
+              "test_folder_selection_is_direct_bounded_and_does_not_follow_playlist_references": 1,
+              "test_folder_selection_refuses_hardlinked_original": 1,
+              "test_installer_registers_one_shared_command_with_no_default_collision": 2,
+              "test_missing_native_selection_cannot_reuse_an_implicit_audio_format": 1,
+              "test_modal_close_waits_for_settled_operation_and_discards_late_callbacks": 1,
+              "test_multitrack_inputs_require_explicit_audio_index_and_single_track_batch_is_separate": 1,
+              "test_native_invalid_values_are_rejected_by_same_profile_contract": 2,
+              "test_native_output_fields_reuse_typed_profile_and_preserve_unicode_tags": 1,
+              "test_new_job_reenables_controls_without_mutating_frozen_preparation": 1,
+              "test_pause_and_stop_target_only_current_running_media_job": 1,
+              "test_preparation_is_separate_from_start_and_freezes_source_and_output_settings": 1,
+              "test_readonly_output_verification_never_requires_runtime_selection": 1,
+              "test_reinspection_drops_old_stream_choices_instead_of_reusing_changed_metadata": 1,
+              "test_saved_job_refresh_preserves_exact_identity_or_clears_it_without_neighbor_control": 1,
+              "test_stale_progress_cannot_touch_settled_or_replaced_operation": 1
+            }
+          },
+          "required": true,
+          "schema": "carr.integration-collection/1",
+          "selector": "tests/ui/test_media_conversion.py",
+          "status": "COLLECTED_NOT_EXECUTED",
+          "test_bodies_executed": false
+        }
+      ],
+      "summary": {
+        "all_selectors": 3,
+        "plan_sha256": "6d4b477dd3d62b81138229539b02ca63dcace69a18a1120a91a8aa026f1a2f0c",
+        "required_collected_cases": 71,
+        "required_failed": [],
+        "required_selectors": 3,
+        "run_attempt": 1,
+        "run_id": 46153998184,
+        "runtime_acceptance": "NOT_RUN",
+        "schema": "carr.integration-collection-summary/1",
+        "source_commit": "5a53a9f4f2e472e5d2a86be2f03e511527721604",
+        "status": "COLLECTED_NOT_EXECUTED",
+        "test_bodies_executed": false,
+        "test_files": 662
+      },
+      "receipt": {
+        "bytes": 7614,
+        "runtime_acceptance": "NOT_RUN",
+        "schema": "carr.integration-collection-payload/1",
+        "sha256": "d68ba649736355923eb7f341263d16783c1cb4f7967cb55a079f7d5b6cf5e3c4"
+      },
+      "log": {
+        "bytes": 270745,
+        "sha256": "646281711c542bb8d5dae2c404b9f9278b3d7d4240f100cedfa11b4f410cb4fd"
+      },
+      "artifact": {
+        "id": 15266988497,
+        "node_id": "MDg6QXJ0aWZhY3QxNTI2Njk4ODQ5Nw==",
+        "name": "carr-integration-collection-5a53a9f4f2e472e5d2a86be2f03e511527721604-1",
+        "size_in_bytes": 437725,
+        "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15266988497",
+        "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15266988497/zip",
+        "expired": false,
+        "digest": "sha256:213f9ac8241761ef03b25482d88dfdce65c6c1fb0f00f10db3819b56970d7f36",
+        "created_at": "2026-11-28T14:26:44Z",
+        "updated_at": "2026-11-28T14:26:44Z",
+        "expires_at": "2026-12-05T14:26:43Z",
+        "workflow_run": {
+          "id": 46153998184,
+          "repository_id": 1341777614,
+          "head_repository_id": 1341777614,
+          "head_branch": "carr/integration-collection-20261128-d3e",
+          "head_sha": "5a53a9f4f2e472e5d2a86be2f03e511527721604"
+        }
+      }
+    }
+  ]
+}

@@ -60,6 +60,7 @@ def checked_test_inventory(expected):
 
 CHILD = r'''
 import json
+import re
 from collections import Counter
 from pathlib import Path
 import sys
@@ -91,8 +92,11 @@ class CollectionOnly:
             relative = path.relative_to(root).as_posix()
             if not (relative == selector or relative.startswith(selector.rstrip("/") + "/")):
                 raise RuntimeError("Pytest collected outside the explicit selector.")
-            function = str(item.nodeid).split("::")[-1].partition("[")[0]
-            if not function or len(function) > 1000:
+            function = getattr(item, "originalname", None)
+            if function is None:
+                function = str(item.nodeid).partition("[")[0].split("::")[-1]
+            if (type(function) is not str
+                    or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,999}", function)):
                 raise RuntimeError("Invalid collected function identity.")
             module = relative[:-3].replace("/", ".")
             counts.setdefault(module, Counter())[function] += 1
@@ -187,7 +191,8 @@ def main():
                             or type(functions) is not dict or not functions):
                         raise ValueError("Invalid collected module identity.")
                     for function, count in functions.items():
-                        if type(function) is not str or type(count) is not int or count <= 0:
+                        if (type(function) is not str or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,999}", function)
+                                or type(count) is not int or count <= 0):
                             raise ValueError("Invalid collected function counter.")
                         total += count
                 qualified_aggregate = {}
@@ -198,7 +203,8 @@ def main():
                         raise ValueError("Invalid class-qualified inventory identity.")
                     owner = owners[0]
                     for function, count in functions.items():
-                        if type(function) is not str or type(count) is not int or count <= 0:
+                        if (type(function) is not str or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,999}", function)
+                                or type(count) is not int or count <= 0):
                             raise ValueError("Invalid class-qualified function counter.")
                         target = qualified_aggregate.setdefault(owner, Counter())
                         target[function] += count
