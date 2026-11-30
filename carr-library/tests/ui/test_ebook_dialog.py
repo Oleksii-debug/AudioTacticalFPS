@@ -680,12 +680,15 @@ def test_res13_background_navigation_is_single_settlement(monkeypatch):
         assert not wx.button('&Next chapter').enabled
         wx.click('&Next chapter')  # simulated stale event even while disabled
         assert len(queue.jobs) == 1
-        queue.finish()
-        assert reader.GetValue() == original[0]
         old_work, old_done, old_failed = queue.jobs[0]
+        old_result = old_work()
+        old_done(old_result)
+        assert reader.GetValue() == original[0]
         wx.click('&Next chapter')
         assert not reader.GetValue() and len(queue.jobs) == 2
-        old_done(old_work())
+        with pytest.raises(InterruptedError, match='cancelled'):
+            old_work()
+        old_done(old_result)
         old_failed(RuntimeError('stale failure'))
         assert not reader.GetValue() and wx.button('C&ancel loading').enabled
         queue.finish()
