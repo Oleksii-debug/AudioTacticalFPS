@@ -476,3 +476,39 @@ def test_real_adapter_refuses_manifest_replacement_inside_verifier(tmp_path):
     adapter = installation.WindowsBundleAdapter(verify)
     with pytest.raises(TrustError, match='manifest changed'):
         adapter.verify(root)
+
+
+def test_legacy_adapter_without_manifest_result_remains_supported(tmp_path, monkeypatch):
+    s = Scenario(tmp_path, monkeypatch, 'portable')
+    original = s.adapter.verify
+    def legacy(root):
+        original(root)
+    monkeypatch.setattr(s.adapter, 'verify', legacy)
+    s.apply()
+    record = read_record(s.transaction)
+    assert record['version'] == 1
+    assert 'previous_manifest_sha256' not in record and 'candidate_manifest_sha256' not in record
+    assert s.transaction.recover() == 'complete'
+    s.assert_b()
+
+
+@pytest.mark.parametrize('evidence', ['stage', 'failed', 'previous'])
+def test_internal_legacy_rollback_contract_remains_compatible(tmp_path, evidence):
+    # The #336 isolated rollback tests supply only a phase; external journal
+    # reads still require an exact versioned schema in _record().
+    tx = object.__new__(installation.UpdateTransaction)
+    tx.installed = tmp_path / 'installed'
+    tx.adapter = PortableAdapter(lambda event: None)
+    stage, previous, failed = (tmp_path / name for name in ('stage', 'previous', 'failed'))
+    tx._paths = lambda record: (stage, previous, failed)
+    tx._write = lambda record, phase: record.update(phase=phase)
+    record = {'phase': 'prepared' if evidence == 'stage' else 'new-active'}
+    if evidence == 'previous':
+        write_program(previous, 'A')
+        write_program(tx.installed, 'B')
+    else:
+        write_program(tx.installed, 'A')
+        (stage if evidence == 'stage' else failed).mkdir()
+    tx._rollback(record)
+    assert record['phase'] == 'rolled-back'
+    assert (tx.installed / 'version.txt').read_text() == 'A'
