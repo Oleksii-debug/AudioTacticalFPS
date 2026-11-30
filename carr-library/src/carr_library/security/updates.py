@@ -274,6 +274,7 @@ class LocalRepositoryClient:
         with locked(self.cache):
             _cancel(cancelled)
             updater = self._updater(repository, cancelled)
+            _cancel(cancelled)
             updater.refresh()
             _cancel(cancelled)
             info = updater.get_targetinfo(target)
@@ -290,6 +291,7 @@ class LocalRepositoryClient:
         with locked(self.cache):
             _cancel(cancelled)
             updater = self._updater(repository, cancelled)
+            _cancel(cancelled)
             updater.refresh()
             _cancel(cancelled)
             info = updater.get_targetinfo(target)
