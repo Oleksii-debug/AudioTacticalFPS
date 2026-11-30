@@ -544,33 +544,53 @@ def _write_text_new(path, value):
         os.fsync(stream.fileno())
 
 
-def _verified_output(directory, run_key, cancelled):
+def _verified_output(directory, run_key, cancelled, *, plan):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
     try:
         result = _read_json(marker)
-        if result.get('schema_version') != 1 or result.get('run_key') != run_key or result.get('status') != 'complete':
+        if (not isinstance(result, dict) or type(result.get('schema_version')) is not int
+                or result['schema_version'] != 1 or result.get('run_key') != run_key
+                or result.get('status') != 'complete'):
             return None
+        expected_output = 'master.' + plan.output_format
+        if result.get('output_name') != expected_output:
+            return None
+        frames = result.get('frames')
+        duration = result.get('duration_seconds')
+        if (type(frames) is not int or frames < 0 or type(result.get('sample_rate')) is not int
+                or result['sample_rate'] != plan.sample_rate or type(duration) not in (int, float)
+                or duration != frames / plan.sample_rate):
+            return None
+        stems = result.get('stem_names')
+        records = result.get('files')
+        if (not isinstance(stems, list) or not isinstance(records, list)
+                or (not plan.export_stems and stems)
+                or stems != [f'stem-{index:03d}.wav' for index in range(1, len(stems) + 1)]):
+            return None
+        required = {expected_output, 'master.wav', 'timeline.json', 'subtitles.srt', 'chapters.ffmeta', *stems}
+        required.update(f'chapter-{index:06d}.wav' for index in range(1, len(plan.scenes) + 1))
         names = set()
-        for record in result['files']:
-            name = record['name']
-            if not isinstance(name, str) or Path(name).name != name or name in ('.', '..'):
+        for record in records:
+            if not isinstance(record, dict):
                 return None
-            path = directory / name
-            if regular_file(path).st_size != record['size'] or sha256_file(path, cancelled=cancelled) != record['sha256']:
-                return None
-            if name in names:
+            name, size, checksum = record.get('name'), record.get('size'), record.get('sha256')
+            if (not isinstance(name, str) or not name or Path(name).name != name or name in ('.', '..')
+                    or any(char in name for char in ('/', '\\', ':', '\x00')) or name in names
+                    or type(size) is not int or size < 0 or not isinstance(checksum, str)
+                    or len(checksum) != 64 or any(char not in '0123456789abcdef' for char in checksum)):
                 return None
             names.add(name)
-        if result.get('output_name') not in names or not isinstance(result.get('stem_names'), list):
+        if (not required.issubset(names)
+                or set(stems) != {name for name in names if name.startswith('stem-') and name.endswith('.wav')}):
             return None
-        if any(not isinstance(name, str) or name not in names for name in result['stem_names']):
-            return None
-        if 'subtitles.srt' not in names:
-            return None
+        for record in records:
+            path = directory / record['name']
+            if regular_file(path).st_size != record['size'] or sha256_file(path, cancelled=cancelled) != record['sha256']:
+                return None
         return result
-    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
 
 
@@ -745,7 +765,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if output_dir.exists():
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
-        previous = _verified_output(output_dir, run_key, cancelled)
+        previous = _verified_output(output_dir, run_key, cancelled, plan=plan)
         if previous:
             source_guard()
             check_cancelled(cancelled)
