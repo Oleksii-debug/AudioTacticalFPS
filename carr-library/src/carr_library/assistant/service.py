@@ -70,17 +70,17 @@ class AssistantService:
                     or getattr(self, 'validation_cancelled', lambda: False)())
 
         if stopped():
-            raise InterruptedError('Assistant plan review stopped; no job was approved.')
+            raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
         self.validate(plan)
         if stopped():
-            raise InterruptedError('Assistant plan review stopped; no job was approved.')
+            raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
         bind = getattr(getattr(self, 'production', None), 'review_audio_choices', None)
         if not callable(bind):
             return plan
         steps = []
         for step in plan.steps:
             if stopped():
-                raise InterruptedError('Assistant plan review stopped; no job was approved.')
+                raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
             if step.tool in ('audio.plan', 'audio.produce'):
                 args = bind(step.arguments, max_bytes=plan.scope.max_bytes,
                             render=step.tool == 'audio.produce', cancelled=stopped)
@@ -88,12 +88,12 @@ class AssistantService:
                     step = Step(step.tool, args)
             steps.append(step)
         if stopped():
-            raise InterruptedError('Assistant plan review stopped; no job was approved.')
+            raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
         if tuple(steps) != plan.steps:
             plan = Plan(plan.scope, tuple(steps), plan.summary, plan.schema)
             self.validate(plan)
         if stopped():
-            raise InterruptedError('Assistant plan review stopped; no job was approved.')
+            raise InterruptedError('Assistant plan review stopped; no assistant plan was approved.')
         return plan
 
     def validate(self, plan):
