@@ -305,7 +305,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $env:CARR_PYTHON -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $env:CARR_PYTHON -I -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==53 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object 'ci-results/full-lock-source-inventory.json'
+          & $env:CARR_PYTHON -I -B -c "import importlib.metadata as m,json,pathlib,re; pins=dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)',pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(),re.M)); actual={n:m.version(n) for n in pins}; assert len(pins)==54 and actual==pins; print(json.dumps(actual,sort_keys=True))" | Tee-Object 'ci-results/full-lock-source-inventory.json'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Prepare the verified OCR engine before its required source regression
@@ -859,7 +859,7 @@ jobs:
           pins = builder.read_lock(project / 'packaging/windows-semantic-cp311.lock')
           actual = {(builder.canonicalize_name(row['name']), row['version']) for row in base['components']}
           assert base['bomFormat'] == 'CycloneDX' and base['specVersion'] == '1.5'
-          assert len(pins) == len(base['components']) == len(actual) == 53
+          assert len(pins) == len(base['components']) == len(actual) == 54
           assert actual == {(name, version) for name, (version, _hashes) in pins.items()}
           spelling = builder.spellcheck_snapshot(pathlib.Path(sys.argv[1]))
           expected = builder.spellcheck_sbom_bytes(base, spelling)
