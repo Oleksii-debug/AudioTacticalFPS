@@ -23,6 +23,7 @@
 - [Канонічна гілка](https://github.com/Oleksii-debug/AudioTacticalFPS/tree/carr-library/carr-library), [координаційне питання](https://github.com/Oleksii-debug/AudioTacticalFPS/issues/1). Для голосів, аудіо та відновлення звір PR №99, №152, №173, №199–202. №31 замінено №71, №21 закрито без злиття. Поточний статус усіх PR зчитуй із GitHub.
 - [Виробничий сценарій студії](AUDIO_STUDIO_V3.md), [голоси й музичні рушії](LOCAL_VOICES_AND_MUSIC.md), [голосова кваліфікація](VOICE_CLONING_QUALIFICATION_UK.md), [контракт наданого Whisper Transcribe](SUPPLIED_TRANSCRIPTION_INTEGRATION.md).
 - [Вихідний репозиторій KX-47](https://github.com/Oleksii-debug/kx-47), [прототип OmniVoice ONNX](https://github.com/Oleksii-debug/kx-47/blob/main/clone_demo.py), [вихідний завантажувач OmniVoice GGUF і контрольні SHA](reference/kx47/README.md). Поточний dordiai-voices в інтеграції використовує реєстр голосів, контракти виявлення встановлених голосів і службовий процес. Дивись `src/carr_library/audio/dordiai_discovery.py`, `audio/engines.py`, `runtime_settings.py` і відповідні тести.
+- [Знімок вихідного коду dordiai-voices і VoiceWorkshop у приватній гілці](https://github.com/Oleksii-debug/kx-47/tree/resonance-handoff/handoff/resonance) доступний після окремого надання доступу до KX-47 у GitHub. [Публічний контрольний проєкт студії](reference/kx47/studio-fixture/README.md) містить сценарій, редагований проєкт, синтетичний кліп, WAV/MP3, таймлайн і докази вибіркового повторного рендеру.
 
 ## Стан 18 напрямів
 
