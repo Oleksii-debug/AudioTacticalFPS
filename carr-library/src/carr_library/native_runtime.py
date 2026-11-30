@@ -149,7 +149,7 @@ def _verify_native_runtime(runtime_dir):
     for name, digest in value['files'].items():
         _entry(name, digest)
     actual, total = set(), 0
-    source_bytes, dll_bytes = None, {}
+    source_bytes, dll_bytes, observed = None, {}, {}
     for path in root.rglob('*'):
         info = path.lstat()
         if stat.S_ISDIR(info.st_mode):
@@ -164,8 +164,10 @@ def _verify_native_runtime(runtime_dir):
         raw = _read_bytes(path, MAX_BYTES - total)
         total += len(raw)
         actual.add(name)
-        if hashlib.sha256(raw).hexdigest() != value['files'][name]:
+        checksum = hashlib.sha256(raw).hexdigest()
+        if checksum != value['files'][name]:
             raise ValueError('Native runtime checksum failed: ' + name)
+        observed[name] = (len(raw), checksum)
         if name == 'provenance/source-lock.json':
             source_bytes = raw
         elif name.startswith('bin/'):
@@ -177,15 +179,25 @@ def _verify_native_runtime(runtime_dir):
     if source_bytes is None or hashlib.sha256(source_bytes).hexdigest() != SOURCE_LOCK_SHA256:
         raise ValueError('Native runtime source lock changed.')
     source = json.loads(source_bytes.decode('utf-8'), object_pairs_hook=_unique)
+    selected = source.get('selected_original_files') if type(source) is dict else None
+    # The pinned upstream lock covers the original license files as well as
+    # DLLs. A regenerated inner/outer manifest is not authority to replace
+    # the Microsoft notices or to change which archive members were selected.
+    originals = {'Library/bin/' + name: 'bin/' + name for name in DLLS}
+    originals.update({'info/' + name: name for name in FILES if name.startswith('licenses/')})
+    if type(selected) is not dict or set(selected) != set(originals):
+        raise ValueError('Native runtime package/file identity differs.')
     for name, (size, digest) in DLLS.items():
         raw = dll_bytes[name]
         if len(raw) != size or hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError('Native runtime DLL differs from the reviewed source package: ' + name)
-        record = source['selected_original_files']['Library/bin/' + name]
-        if (record['destination'] != 'bin/' + name or record['sha256'] != digest
-                or type(record['size']) is not int or record['size'] != size):
-            raise ValueError('Native runtime package/file identity differs.')
         _pe_x64_bytes(raw)
+    for original, destination in originals.items():
+        record = selected[original]
+        if (type(record) is not dict or set(record) != {'destination', 'size', 'sha256'}
+                or record['destination'] != destination or type(record['size']) is not int
+                or (record['size'], record['sha256']) != observed[destination]):
+            raise ValueError('Native runtime package/file identity differs: ' + destination)
     if hashlib.sha256(_read_bytes(root / MANIFEST, MAX_MANIFEST)).hexdigest() != manifest_digest:
         raise ValueError('Native runtime manifest changed during verification.')
     report = {'target': value['target'], 'use_scope': value['use_scope'],
