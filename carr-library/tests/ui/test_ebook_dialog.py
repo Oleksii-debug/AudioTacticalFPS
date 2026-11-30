@@ -57,6 +57,7 @@ class Control:
         owner.controls.append(self)
 
     def SetName(self, name): self.name = name
+    def GetLabel(self): return self.label
     def SetMinSize(self, size): pass
     def Bind(self, event, callback, *args): self.handlers[event] = callback
     def ChangeValue(self, value): self.value = value
@@ -102,7 +103,7 @@ class WxDouble(SimpleNamespace):
                                      'TE_READONLY', 'TE_MULTILINE', 'TE_DONTWRAP', 'TE_PROCESS_ENTER',
                                      'LEFT', 'RIGHT', 'TOP', 'BOTTOM', 'ALL', 'EXPAND', 'ALIGN_RIGHT')):
             setattr(self, value, 1 << name)
-        for name in ('EVT_CHOICE', 'EVT_BUTTON', 'EVT_TEXT_ENTER', 'EVT_CHAR_HOOK', 'EVT_MENU'):
+        for name in ('EVT_CHOICE', 'EVT_BUTTON', 'EVT_TEXT_ENTER', 'EVT_CHAR_HOOK', 'EVT_MENU', 'EVT_CLOSE'):
             setattr(self, name, object())
         self.ID_CANCEL = 5101
         self.ID_ANY = -1
@@ -112,26 +113,27 @@ class WxDouble(SimpleNamespace):
         self.StaticText = lambda *args, **kwargs: Control(self, **kwargs)
         self.TextCtrl = lambda *args, **kwargs: Control(self, **kwargs)
         self.Choice = lambda *args, **kwargs: Control(self, **kwargs)
-        self.Button = lambda *args, **kwargs: Control(self, **kwargs)
+        self.Button = lambda owner, *args, **kwargs: Control(
+            self, label=args[1] if len(args) > 1 else kwargs.pop('label', ''), **kwargs)
         self.BoxSizer = lambda *args, **kwargs: SimpleNamespace(Add=lambda *a, **kw: None)
 
     def named(self, name):
         return next(control for control in self.controls if control.name == name)
 
     def button(self, label):
-        return next(control for control in self.controls if control.label == label and not control.name)
+        return next(control for control in self.controls if control.label == label)
 
     def click(self, label):
         self.button(label).handlers[self.EVT_BUTTON](None)
 
 
 def run_dialog(monkeypatch, interaction, *, current=lambda: True, initial_ordinal=1,
-               custom_contents=None, custom_chapter=None):
+               custom_contents=None, custom_chapter=None, parent=None, **options):
     contents, chapter, loads = callbacks()
     wx = WxDouble(interaction)
     monkeypatch.setitem(sys.modules, 'wx', wx)
-    show_ebook(None, custom_contents or contents, custom_chapter or chapter,
-               still_current=current, initial_ordinal=initial_ordinal)
+    show_ebook(parent, custom_contents or contents, custom_chapter or chapter,
+               still_current=current, initial_ordinal=initial_ordinal, **options)
     assert wx.controls[0].destroyed
     return loads, wx
 
