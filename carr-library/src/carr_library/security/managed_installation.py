@@ -148,7 +148,7 @@ class WindowsManagedSetupAdapter:
         sync_directory(destination)
         return _sha(raw)
 
-    def _read_wrapper(self, root, source, expected):
+    def _read_wrapper(self, root, source, expected, *, retained=None):
         raw = read_bytes(source / 'wrapper.json', MAX_WRAPPER)
         if _sha(raw) != protocol.digest(expected):
             raise TrustError('The retained installer wrapper snapshot changed.')
@@ -163,6 +163,8 @@ class WindowsManagedSetupAdapter:
             if item is None:
                 if os.path.lexists(source / name):
                     raise TrustError('An undeclared uninstall snapshot was added.')
+                if retained is not None:
+                    retained[name] = None
                 continue
             if (type(item) is not dict or set(item) != {'bytes', 'sha256'}
                     or type(item['bytes']) is not int or not 0 <= item['bytes'] <= MAX_UNINSTALL_FILE):
@@ -170,6 +172,8 @@ class WindowsManagedSetupAdapter:
             raw = read_bytes(source / name, MAX_UNINSTALL_FILE)
             if len(raw) != item['bytes'] or _sha(raw) != protocol.digest(item['sha256']):
                 raise TrustError('A retained uninstall file changed.')
+            if retained is not None:
+                retained[name] = raw
         return value
 
     def capture(self, root, stage, previous, release, token):
@@ -237,7 +241,7 @@ class WindowsManagedSetupAdapter:
     def restore(self, root, proof_file, proof_sha256, wrapper_sha256, owner):
         proof = protocol.decode_proof(read_bytes(proof_file, protocol.MAX_PROOF), proof_sha256)
         previous, failed = protocol.previous_path(proof), protocol.failed_path(proof)
-        old = self._read_wrapper(root, previous / 'wrapper', wrapper_sha256)
+        self._read_wrapper(root, previous / 'wrapper', wrapper_sha256)
 
         def restore_wrapper():
             # Preserve B's partial or complete wrapper too before replacing its
@@ -252,10 +256,14 @@ class WindowsManagedSetupAdapter:
                 current_hash = self._wrapper(root, target, allow_partial=True)
                 atomic_write(capture, current_hash.encode('ascii'))
                 changed = self._read_wrapper(root, target, current_hash)
+            # Revalidate A after capturing B, before any wrapper mutation.
+            # Publish only the bounded bytes checked against A's retained hashes.
+            retained = {}
+            old = self._read_wrapper(root, previous / 'wrapper', wrapper_sha256, retained=retained)
             for name in UNINSTALL_FILES:
                 path = root / name
-                old_file, changed_file = old['files'][name], changed['files'][name]
-                desired = None if old_file is None else read_bytes(previous / 'wrapper' / name, MAX_UNINSTALL_FILE)
+                changed_file = changed['files'][name]
+                desired = retained[name]
                 if desired is not None and _same_file(path, desired):
                     continue
                 if os.path.lexists(path):
