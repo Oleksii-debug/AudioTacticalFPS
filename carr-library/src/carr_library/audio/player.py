@@ -122,10 +122,7 @@ class WavePlayer:
         selected = local_path(path)
         # Validate all bounds before interrupting an existing valid recording.
         info = wav_info(selected)
-        start = PCMPlayer._frame(start_seconds, info.rate, info.frames)
-        end = info.frames if end_seconds is None else PCMPlayer._frame(end_seconds, info.rate, info.frames)
-        if end < start:
-            raise ValueError('The playback end must not precede the starting position.')
+        start, end = PCMPlayer._bounds(start_seconds, end_seconds, info.rate, info.frames)
         selected_device = self._device_id if device_id is _DEVICE_UNSET else device_id
         if self.native is not None:
             self.native.play(selected, start_seconds=start_seconds, end_seconds=end_seconds,
