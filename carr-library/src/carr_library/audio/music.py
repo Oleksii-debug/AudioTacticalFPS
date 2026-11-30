@@ -680,6 +680,10 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         if (not isinstance(receipt, dict) or receipt != expected or
                 any(type(receipt[key]) is not int for key in ('frames', 'sample_rate', 'channels'))):
             raise ValueError(error)
+        # Short scene tails still request the upstream ten-second minimum.
+        # Apply the same 50 ms tolerance as the shared conversion boundary.
+        if info.seconds + .05 < request['duration']:
+            raise ValueError('ACE-Step worker returned less audio than its requested generation duration.')
         _convert_music_chunk(raw, path, frame_count=frame_count, sample_rate=sample_rate,
                              gain=gain, ffmpeg=ffmpeg, cancelled=cancelled)
 
