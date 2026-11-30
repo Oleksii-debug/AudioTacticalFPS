@@ -203,24 +203,42 @@ class AssistantService:
         return self.run(identity, **kwargs)
 
     def _artifacts(self, result, scope, cancelled):
-        from ..audio.jobs import regular_file
-        raw = result.get('artifacts', []) if isinstance(result, dict) else []
+        from ..audio.jobs import file_identity, regular_file, sha256_file
+
+        def check_stopped():
+            if cancelled():
+                raise InterruptedError('Assistant artifact verification was stopped.')
+            return False
+
+        check_stopped()
+        if not isinstance(result, dict):
+            raise ValueError('Tool artifact manifest is invalid.')
+        raw = result.get('artifacts', [])
         if not isinstance(raw, (list, tuple)) or len(raw) > scope.max_files:
             raise ValueError('Tool artifact manifest is invalid.')
-        records = []
+        records, seen = [], set()
         total = 0
         for item in raw:
+            check_stopped()
             value = item.get('path') if isinstance(item, dict) else item
+            if not isinstance(value, (str, Path)) or not str(value).strip():
+                raise ValueError('A tool returned an invalid artifact path.')
             path = local_path(value)
-            if scope.output_root is None or not path.is_relative_to(local_path(scope.output_root)):
-                raise PermissionError('A tool returned an artifact outside the selected output folder.')
-            # Read-only render/cache artifacts may be intentional hard links.
-            # Private assistant checkpoint files retain their stricter rule.
-            size = regular_file(path).st_size
-            total += size
+            if (scope.output_root is None or not path.is_relative_to(local_path(scope.output_root))
+                    or path.is_relative_to(local_path(self.app.root))):
+                raise PermissionError('A tool returned an artifact outside the selected output folder or inside the private library.')
+            if path in seen:
+                raise ValueError('A tool repeated an artifact path.')
+            seen.add(path)
+            # Distinct read-only render/cache artifacts may be intentional hard links.
+            # Bind the byte budget to the same file identity that is hashed.
+            info = regular_file(path)
+            total += info.st_size
             if total > scope.max_bytes:
                 raise ValueError('Produced artifacts exceed the approved byte budget.')
-            records.append({'path': str(path), 'size': size, 'sha256': _hash_file(path, cancelled)})
+            checksum = sha256_file(path, cancelled=check_stopped, expected_identity=file_identity(info))
+            records.append({'path': str(path), 'size': info.st_size, 'sha256': checksum})
+        check_stopped()
         return records
 
     def _verify_completed(self, result, scope, cancelled, *, checkpoint=None):
@@ -280,13 +298,28 @@ class AssistantService:
                     if record['workspace']:
                         with self.app.read(record['workspace']):
                             pass
-                    if checkpoint['status'] == 'complete':
+                    if checkpoint['status'] == 'complete' or (checkpoint['status'] == 'failed'
+                            and checkpoint['result'] is not None):
+                        # Older versions marked a completed step failed when receipt
+                        # verification stopped. Such retained results are verification-
+                        # only: never dispatch them again, even after repeated Resume.
                         try:
                             self._verify_completed(checkpoint['result'], plan.scope, stopped, checkpoint=checkpoint)
-                        except Exception:
-                            checkpoint['status'] = 'failed'
+                        except InterruptedError:
                             raise
+                        except Exception as exc:
+                            if stopped():
+                                raise InterruptedError('Completed verification stopped; its receipt is retained.') from exc
+                            raise PermissionError('A previously completed step could not be verified; '
+                                'its receipt is retained. Restore the original output before resuming. '
+                                + str(exc)) from exc
+                        if checkpoint['status'] != 'complete':
+                            checkpoint['status'] = 'complete'
+                            checkpoint['message'] = ''
+                            persist()
                         continue
+                    if checkpoint['result'] is not None:
+                        raise PermissionError('An unfinished step already has a result. Review the saved job.')
                     checkpoint['status'] = 'running'
                     checkpoint['message'] = ''
                     persist()
@@ -314,7 +347,7 @@ class AssistantService:
                 # No credentials enter local tools or exceptions; remote adapters redact separately.
                 record['message'] = str(exc)[:2000]
                 for checkpoint in record['steps']:
-                    if checkpoint['status'] == 'running':
+                    if checkpoint['status'] == 'running' and checkpoint['result'] is None:
                         checkpoint['status'] = 'failed'
                         checkpoint['message'] = record['message']
             settle_run(record, _schedule_ticket)
