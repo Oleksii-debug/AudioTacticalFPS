@@ -12,6 +12,9 @@ Start with the [current technical specification and architecture](docs/UNIVERSAL
 launch filenames are retained for compatibility. Carr is an optional collection.
 The canonical product branch is carr-library; preserve main and unrelated projects.
 
+The [Ukrainian cloud handoff](docs/CLOUD_HANDOFF_UK.md) contains the worker prompt,
+architecture pointers, current status of all 18 areas and the local acceptance boundary.
+
 The library workflows below describe the canonical implementation at the time
 of this review. Audio/agent and other additions in open integrated candidates
 require their own exact-head installed-build acceptance before being called released.
@@ -35,6 +38,10 @@ python -m carr_library
 Use `python -m carr_library --help` for explicit data-folder, backup, restore and
 model options. See [the running guide](docs/RUNNING.md) for installer and keyboard
 instructions.
+
+The main-window menu language can be changed in **Options → Interface
+language** for the current session. Use `--ui-language uk` for Ukrainian
+menus at startup. Menu language and voice synthesis language are independent.
 
 ## Implementation and acceptance
 
