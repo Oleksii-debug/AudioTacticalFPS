@@ -280,3 +280,77 @@ def test_cancel_during_reference_peak_measurement(tmp_path, local_runtime, monke
     with pytest.raises(InterruptedError):
         _prepare(tmp_path, local_runtime)
     assert not (tmp_path / 'profile').exists()
+
+
+def test_runtime_asset_changed_during_reference_preparation(tmp_path, local_runtime, monkeypatch):
+    original = omni.atomic_json
+    weights = local_runtime[0].parent / 'models/omnivoice-base-Q4_K_M.gguf'
+
+    def mutate(path, value):
+        original(path, value)
+        weights.write_bytes(b'changed after private stage preparation')
+
+    monkeypatch.setattr(omni, 'atomic_json', mutate)
+    with pytest.raises(ModelManifestError, match='Checksum mismatch'):
+        _prepare(tmp_path, local_runtime)
+    assert not (tmp_path / 'profile').exists()
+    assert not list(tmp_path.glob('.kx47-omnivoice-profile-*'))
+
+
+def test_cancel_at_private_profile_publication(tmp_path, local_runtime, monkeypatch):
+    original = omni.publish_noreplace
+
+    def stop(source, destination, *, cancelled):
+        return original(source, destination, cancelled=lambda: True)
+
+    monkeypatch.setattr(omni, 'publish_noreplace', stop)
+    with pytest.raises(InterruptedError):
+        _prepare(tmp_path, local_runtime)
+    assert not (tmp_path / 'profile').exists()
+    assert not list(tmp_path.glob('.kx47-omnivoice-profile-*'))
+
+
+def _replace_output_parent(parent):
+    import shutil
+    moved = parent.with_name(parent.name + '-old')
+    parent.rename(moved)
+    shutil.copytree(moved, parent)
+
+
+def test_profile_destination_directory_replaced(tmp_path, local_runtime, monkeypatch):
+    manifest, _, library, reference, transcript = local_runtime
+    parent = tmp_path / 'output'
+    parent.mkdir()
+    original = omni.atomic_json
+
+    def mutate(path, value):
+        original(path, value)
+        _replace_output_parent(parent)
+
+    monkeypatch.setattr(omni, 'atomic_json', mutate)
+    with pytest.raises(ModelManifestError, match='profile directory changed'):
+        omni.prepare_omnivoice_profile(manifest, reference, transcript, parent / 'profile',
+            library_root=library, name='Synthetic profile', authorized=True,
+            accepted_warnings=('quiet_reference', 'short_reference'))
+    assert not (parent / 'profile').exists()
+    assert not (tmp_path / 'output-old' / 'profile').exists()
+
+
+def test_synthesis_destination_directory_replaced(tmp_path, local_runtime, monkeypatch):
+    manifest = _prepare(tmp_path, local_runtime)
+    library = local_runtime[2]
+    row = EngineProfileStore(library).register(manifest)
+    identity = 'local-' + row.id + ':voice'
+    engine = configured_voice_registry(library)._engine(identity)
+    parent = tmp_path / 'output'
+    parent.mkdir()
+
+    def worker(command, *, output, **kwargs):
+        _wav(output, frames=2400)
+        _replace_output_parent(parent)
+
+    monkeypatch.setattr(omni, '_run', worker)
+    with pytest.raises(ModelManifestError, match='output directory changed'):
+        engine.synthesize('Test', parent / 'out.wav', voice=identity, language='ja')
+    assert not (parent / 'out.wav').exists()
+    assert not (tmp_path / 'output-old' / 'out.wav').exists()
