@@ -193,15 +193,24 @@ class EbookSession:
         self.query = self.match = None
         return self
 
-    def visit(self, ordinal, *, offset=0):
+    def validate_visit(self, ordinal, *, offset=0):
+        """Validate the requested destination on the owning UI thread."""
         self.check_current()
         if type(ordinal) is not int or not 1 <= ordinal <= len(self.chapters):
             raise ValueError('Choose a chapter from the chapter list.')
         expected = self.chapters[ordinal - 1]
         if type(offset) is not int or not 0 <= offset <= expected.characters:
             raise ValueError('The contents destination is outside this chapter.')
+        return expected
+
+    def visit(self, ordinal, *, offset=0):
+        self.validate_visit(ordinal, offset=offset)
         data = self.load_chapter(ordinal)
-        self.check_current()
+        return self.accept_chapter(data, ordinal, offset=offset)
+
+    def accept_chapter(self, data, ordinal, *, offset=0):
+        """Revalidate captured destination and worker result before publication."""
+        expected = self.validate_visit(ordinal, offset=offset)
         chapter = self._chapter(data, ordinal)
         if (chapter != expected or data.get('revision', self.revision) != self.revision):
             raise ValueError('The electronic-book chapter or revision changed. Open its contents again.')
