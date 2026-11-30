@@ -192,13 +192,23 @@ class WavePlayer:
     def seek(self, seconds):
         if self.path is None:
             raise ValueError('Open a recording before seeking.')
-        if type(seconds) not in (int, float) or not math.isfinite(seconds) or not 0 <= seconds <= self.duration_seconds:
+        if type(seconds) not in (int, float) or not 0 <= seconds <= self.duration_seconds:
             raise ValueError('Choose a playback position within the recording.')
         if self.native is None:
             raise ValueError('Timeline seeking uses the native Windows player.')
+        # Seeking must not silently widen an explicitly bounded playback.
+        # A restored selection is stopped and has no active one-shot endpoint.
+        end = None
+        if self._ab is not None:
+            start, end = self._ab
+            if not start <= seconds <= end:
+                raise ValueError('Choose a position within A–B, or clear the repeat range first.')
+        elif not self._selection_cleared and self._end_seconds < self.duration_seconds:
+            end = self._end_seconds
+            if seconds > end:
+                raise ValueError('Choose a position within the active playback endpoint.')
         self._check_current_recording()
         paused = self.state == 'paused'
-        end = self._ab[1] if self._ab is not None and seconds < self._ab[1] else None
         self._start(self.path, start_seconds=seconds, end_seconds=end)
         if paused:
             self.pause()
