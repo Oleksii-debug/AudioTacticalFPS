@@ -109,7 +109,7 @@ def test_reference_geometry(tmp_path, local_runtime, frames, rate, channels):
 @pytest.mark.parametrize('transcript', ['', ' \n ', 'test\x00bad'])
 def test_reference_transcript(tmp_path, local_runtime, transcript):
     local_runtime[4].write_text(transcript, encoding='utf-8')
-    with pytest.raises(ModelManifestError):
+    with pytest.raises(ValueError):
         _prepare(tmp_path, local_runtime)
 
 
