@@ -303,21 +303,20 @@ class WavePlayer:
                     type(saved.sleep_deadline) not in (int, float)
                     or not math.isfinite(saved.sleep_deadline))):
             raise ValueError('Invalid saved playback navigation.')
-        previous = -1
-        for row in saved.segments:
-            if (type(row) is not tuple or len(row) != 2
-                    or type(row[0]) not in (int, float) or not math.isfinite(row[0])
-                    or not previous < row[0] < duration or row[0] < 0
-                    or type(row[1]) is not str or not row[1].strip()
-                    or len(row[1]) > 500 or '\0' in row[1]):
+        if current is None:
+            if saved.segments:
                 raise ValueError('Invalid saved playback segment.')
-            previous = row[0]
+            segments = ()
+        else:
+            segments = self._checked_segments(saved.segments, wav_info(current[0].path))
+            if segments != saved.segments:
+                raise ValueError('Invalid saved playback segment frame mapping.')
         if saved.device is not None and (type(saved.device) is not int or not 0 <= saved.device <= 4095):
             raise ValueError('Invalid saved playback output.')
         self.stop()
         self._queue, self.playlist_index = tuple(row[0] for row in checked), saved.index
         self._path, self._duration = (None, 0) if current is None else (current[0].path, duration)
-        self._ab, self.segments, self._device_id = saved.loop, saved.segments, saved.device
+        self._ab, self.segments, self._device_id = saved.loop, segments, saved.device
         self._sleep_deadline = (saved.sleep_deadline if saved.sleep_deadline is not None
                                and saved.sleep_deadline > self._clock() else None)
         self._auto_advance, self._ended, self._selection_cleared = False, False, True
@@ -395,9 +394,11 @@ class WavePlayer:
     def sleep_remaining_seconds(self):
         return None if self._sleep_deadline is None else max(0, self._sleep_deadline - self._clock())
 
-    def set_segments(self, segments):
-        if self.path is None or not isinstance(segments, (list, tuple)) or len(segments) > self.MAX_SEGMENTS:
-            raise ValueError('Open a recording and supply a bounded segment list.')
+    @classmethod
+    def _checked_segments(cls, segments, info):
+        from .playback import PCMPlayer
+        if not isinstance(segments, (list, tuple)) or len(segments) > cls.MAX_SEGMENTS:
+            raise ValueError('Supply a bounded segment list.')
         checked = []
         previous = -1
         for row in segments:
@@ -405,12 +406,21 @@ class WavePlayer:
                 raise ValueError('Each segment needs a start time and readable title.')
             start, title = row
             if (type(start) not in (int, float) or not math.isfinite(start)
-                    or not previous < start < self.duration_seconds or start < 0
+                    or not 0 <= start < info.seconds
                     or not isinstance(title, str) or not title.strip() or len(title) > 500 or '\x00' in title):
                 raise ValueError('Segments need strictly ordered in-range times and bounded titles.')
-            checked.append((float(start), title))
-            previous = start
-        self.segments = tuple(checked)
+            frame = PCMPlayer._frame(start, info.rate, info.frames)
+            if not previous < frame < info.frames:
+                raise ValueError('Segments must identify distinct ordered playable PCM frames.')
+            checked.append((frame / info.rate, title))
+            previous = frame
+        return tuple(checked)
+
+    def set_segments(self, segments):
+        if self.path is None:
+            raise ValueError('Open a recording and supply a bounded segment list.')
+        self._check_current_recording()
+        self.segments = self._checked_segments(segments, wav_info(self.path))
 
     def seek_segment(self, index):
         if type(index) is not int or not 0 <= index < len(self.segments):
@@ -419,11 +429,11 @@ class WavePlayer:
         return self.segments[index][1]
 
     def next_segment(self):
-        index = bisect_right([row[0] for row in self.segments], self.position_seconds + .01)
+        index = bisect_right([row[0] for row in self.segments], self.position_seconds)
         return self.seek_segment(index) if index < len(self.segments) else None
 
     def previous_segment(self):
-        index = bisect_left([row[0] for row in self.segments], self.position_seconds - .01) - 1
+        index = bisect_left([row[0] for row in self.segments], self.position_seconds) - 1
         return self.seek_segment(index) if index >= 0 else None
 
     def poll(self):
