@@ -73,3 +73,20 @@ Actual MP4 audio decoding checked. Ukrainian generation NOT_RUN because this
 eSpeak installation lacks Ukrainian. Real Whisper inference, four-format
 product export, diarization, listening, Windows/NVDA and OS-level network
 isolation NOT_RUN. These results qualify the test inputs only, not the product.
+
+## Python audit boundary probe
+
+From this folder, run:
+
+    python -m pytest -q test_python_boundary.py
+
+Fifteen isolated Python processes probe the existing bridge's local boundary:
+six loopback/localhost socket and URL operations, two child-command routes,
+four forbidden writes, and three permitted reads/writes. All 15 passed on the
+exact extracted attach_local_boundary fragment (1,505 characters, FNV-1a32
+b8ef0279), matching both the handoff base and assembled candidate
+4c14b958e4b90e5700d061822ba108d0c77c23d0. The fragment was replayed because
+direct Git checkout could not resolve github.com; full module/worker execution
+was not performed. The tests default to the full repository bridge when run
+from this folder. This is Python audit-hook coverage, not a native sandbox;
+an OS network namespace probe was denied by the executor.
