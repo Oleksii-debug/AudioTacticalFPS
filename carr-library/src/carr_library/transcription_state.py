@@ -9,7 +9,7 @@ from pathlib import PurePosixPath
 import re
 import unicodedata
 
-from .audio.jobs import checked_directory, regular_file
+from .audio.jobs import checked_directory, regular_file, file_identity
 from .audio.model_manifest import _read_json_snapshot, digest_file, local_path
 from .audio.paths import filename_component
 from .transcription_receipt import validate_settings
@@ -135,18 +135,39 @@ def read_definition(job, *, cancelled=lambda: False):
     check_cancelled(cancelled)
     job = checked_directory(job)
     check_cancelled(cancelled)
-    value, checksum = _read_json_snapshot(job / 'job.json', max_bytes=MAX_JSON_BYTES)
+    definition_path = job / 'job.json'
+    definition_identity = file_identity(regular(definition_path))
     check_cancelled(cancelled)
-    regular(job / 'job.json')
+    value, checksum = _read_json_snapshot(definition_path, max_bytes=MAX_JSON_BYTES)
+    check_cancelled(cancelled)
+    if file_identity(regular(definition_path)) != definition_identity:
+        raise ValueError('The transcription definition changed during verification.')
     validate_definition(value, identity=job.name, cancelled=cancelled)
+    observed = []
     for row in value['inputs']:
         check_cancelled(cancelled)
         path = job.joinpath(*relative_path(row['path']).parts)
-        if (regular(path).st_size != row['bytes']
+        info = regular(path)
+        identity = file_identity(info)
+        check_cancelled(cancelled)
+        if (info.st_size != row['bytes']
                 or digest_file(path, cancelled=cancelled, max_bytes=row['bytes']) != row['sha256']):
             raise ValueError('A retained transcription input failed its content check.')
+        check_cancelled(cancelled)
+        if file_identity(regular(path)) != identity:
+            raise ValueError('A retained transcription input changed during verification.')
+        observed.append((path, identity))
     check_cancelled(cancelled)
-    if digest_file(job / 'job.json', cancelled=cancelled, max_bytes=MAX_JSON_BYTES) != checksum:
+    if digest_file(definition_path, cancelled=cancelled, max_bytes=MAX_JSON_BYTES) != checksum:
+        raise ValueError('The transcription definition changed during verification.')
+    check_cancelled(cancelled)
+    # Detect persistent replacements of an earlier input while later inputs
+    # or the definition were being checked. This is not a filesystem lock.
+    for path, identity in observed:
+        check_cancelled(cancelled)
+        if file_identity(regular(path)) != identity:
+            raise ValueError('A retained transcription input changed during verification.')
+    if file_identity(regular(definition_path)) != definition_identity:
         raise ValueError('The transcription definition changed during verification.')
     check_cancelled(cancelled)
     return value
