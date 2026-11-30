@@ -64,3 +64,26 @@ def test_ukrainian_main_menu_switch_preserves_commands_and_saved_shortcuts(tmp_p
     finally:
         frame.Close()
         wx.YieldIfNeeded()
+
+
+@pytest.mark.parametrize(('english', 'ukrainian'), [
+    ('&Save current changes', 'Зберегти поточні зміни (&S)'),
+    ('Save &all changes', 'Зберегти всі зміни (&A)'),
+    ('&New reading copy...', 'Нова копія для читання... (&N)'),
+    ('&Import text as a reading copy...', 'Імпортувати текст як копію для читання... (&I)'),
+    ('&Open saved reading copy...', 'Відкрити збережену копію для читання... (&O)'),
+    ('&Read selected book...', 'Читати вибрану книжку... (&R)'),
+    ('&Export reading positions and bookmarks...', 'Експортувати позиції читання й закладки... (&E)'),
+    ('&Import reading positions and bookmarks...', 'Імпортувати позиції читання й закладки... (&I)'),
+    ('Tasks and &resources...', 'Завдання й ресурси... (&R)'),
+    ('&Find a command...', 'Знайти команду... (&F)'),
+    ('&Keyboard shortcuts...', 'Клавіатурні скорочення... (&K)'),
+    ('&Interface language...', 'Мова інтерфейсу... (&I)'),
+    ('New library', 'Нова бібліотека'),
+    ('Unknown &command', 'Unknown &command'),
+    ('A && B', 'A && B'),
+])
+def test_ukrainian_action_access_keys(english, ukrainian):
+    from carr_library.ui.menu_localization import localized_action_caption
+
+    assert localized_action_caption(english) == ukrainian
