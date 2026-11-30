@@ -85,7 +85,9 @@ class LocalProduction:
             options['music_manifest_resolver'] = music_profile
             options['broker'] = ResourceBroker.for_app(self.private_root, cancelled=cancelled)
             options['operation_id'] = 'assistant:' + identity
-        result = self.renderer(plan, project, engine=self._registry(), ffmpeg=binary,
+        # A retained-take, clip or pause-only project needs no speech runtime.
+        engine = self._registry() if plan.synthesis_roles else None
+        result = self.renderer(plan, project, engine=engine, ffmpeg=binary,
                                cancelled=cancelled, on_status=progress, **options)
         if not isinstance(result, dict) or result.get('status') != 'complete':
             raise RuntimeError('The audio renderer did not complete its verified output.')
@@ -95,20 +97,24 @@ class LocalProduction:
         records = result.get('files')
         if not isinstance(records, list) or not records:
             raise ValueError('The audio renderer returned no artifact inventory.')
-        artifacts, total = [], 0
+        artifacts, seen, total = [], set(), 0
         for record in records:
             name = record.get('name') if isinstance(record, dict) else None
             if not isinstance(name, str) or Path(name).name != name or '/' in name or '\\' in name:
                 raise ValueError('The audio renderer returned an invalid artifact name.')
             path = local_path(output.parent / name)
+            if path in seen:
+                raise ValueError('The audio renderer repeated an artifact path.')
+            seen.add(path)
             size = regular_file(path).st_size
             total += size
             if total > budget:
                 raise ValueError('Rendered artifacts exceed the approved byte budget.')
-            if size != record.get('size') or sha256_file(path, cancelled=cancelled) != record.get('sha256'):
+            if (type(record.get('size')) is not int or size != record['size']
+                    or sha256_file(path, cancelled=cancelled) != record.get('sha256')):
                 raise ValueError('A completed audio artifact failed its renderer checksum.')
             artifacts.append(str(path))
-        if str(output) not in artifacts:
+        if output not in seen:
             raise ValueError('The audio inventory omits the selected master.')
         return {'artifacts': artifacts, 'output': str(output), 'operation_id': identity,
                 'source_sha256': plan.source_sha256, 'input_kind': plan.input_kind,
