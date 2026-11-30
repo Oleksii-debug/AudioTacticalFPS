@@ -2,6 +2,8 @@
 from copy import deepcopy
 import errno
 import os
+from pathlib import Path
+import sqlite3
 
 import pytest
 
@@ -62,24 +64,43 @@ def test_unsafe_shortcut_blocks_all_wrapper_mutations(registration, tmp_path, na
 def test_disk_failure_during_shortcut_replay_can_retry(registration, tmp_path, monkeypatch, name):
     native, root, saved = registration
     data = tmp_path / 'synthetic library.sqlite'
-    data.write_bytes(b'unchanged user data')
+    with sqlite3.connect(data) as connection:
+        connection.execute('CREATE TABLE user_data(kind TEXT PRIMARY KEY, content TEXT)')
+        expected = [(kind, 'synthetic ' + kind) for kind in
+                    ('library', 'voice', 'bookmark', 'project', 'queue')]
+        connection.executemany('INSERT INTO user_data VALUES (?, ?)', expected)
+    connection.close()
+    initial = data.read_bytes()
+
+    def verify_data():
+        assert data.read_bytes() == initial
+        with sqlite3.connect(data.as_uri() + '?mode=ro', uri=True) as db:
+            assert db.execute('PRAGMA integrity_check').fetchone() == ('ok',)
+            assert db.execute('SELECT * FROM user_data ORDER BY kind').fetchall() == sorted(expected)
+        db.close()
+
     native.winreg.values['DisplayVersion'] = ('new build', 1)
     for item in wrapper.LINKS:
         (native.menu_root / item).write_bytes(b'new shortcut')
-    original = wrapper.atomic_write
+    original = os.replace
+    observed = []
 
-    def fail(path, raw):
-        if path.name == name:
+    def fail(source, destination, *args, **kwargs):
+        if Path(destination) == native.menu_root / name:
+            assert Path(source).is_file()
+            observed.append(Path(source))
             raise OSError(errno.ENOSPC, 'synthetic disk full')
-        return original(path, raw)
+        return original(source, destination, *args, **kwargs)
 
-    monkeypatch.setattr(wrapper, 'atomic_write', fail)
+    monkeypatch.setattr(os, 'replace', fail)
     with pytest.raises(OSError) as exc:
         native.restore(root, saved)
     assert exc.value.errno == errno.ENOSPC
+    assert len(observed) == 1 and not observed[0].exists()
+    assert not list(native.menu_root.glob('.trust-*'))
     assert (native.menu_root / name).read_bytes() == b'new shortcut'
-    assert data.read_bytes() == b'unchanged user data'
-    monkeypatch.setattr(wrapper, 'atomic_write', original)
+    verify_data()
+    monkeypatch.setattr(os, 'replace', original)
     native.restore(root, saved)
     assert native.snapshot(root) == saved
-    assert data.read_bytes() == b'unchanged user data'
+    verify_data()
