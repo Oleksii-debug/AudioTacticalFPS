@@ -65,9 +65,14 @@ class Identity:
     revision: str
 
     def __post_init__(self):
-        if not all(isinstance(v, str) and v.strip() for v in (self.workspace, self.edition_id, self.revision)):
-            raise ValueError('missing source identity')
-        if not re.fullmatch('[0-9a-f]{64}', self.asset_sha256):
+        for value in (self.workspace, self.edition_id, self.revision):
+            if not isinstance(value, str) or not value.strip() or '\x00' in value:
+                raise ValueError('missing or invalid source identity')
+            try:
+                value.encode('utf-8', errors='strict')
+            except UnicodeError as exc:
+                raise ValueError('invalid source identity') from exc
+        if not isinstance(self.asset_sha256, str) or not re.fullmatch('[0-9a-f]{64}', self.asset_sha256):
             raise ValueError('invalid asset digest')
 
 
@@ -99,8 +104,19 @@ def make_anchor(identity, locator, raw, start, end, metadata, *, text_verified):
     return Anchor(identity, locator, digest(raw), len(raw), start, end, raw[start:end], metadata)
 
 
+def _validate_anchor_offsets(anchor):
+    # Python equality treats True and 1, or 1.0 and 1, as identical. A
+    # persisted anchor must nevertheless carry exact integer source offsets.
+    if (not isinstance(anchor, Anchor)
+            or type(anchor.raw_length) is not int
+            or type(anchor.start) is not int or type(anchor.end) is not int
+            or not 0 <= anchor.start < anchor.end <= anchor.raw_length):
+        raise ValueError('invalid source offsets')
+
+
 def resolve(anchor, identity, locator, raw):
     """Caller loads the authorized exact sealed revision, not the current page."""
+    _validate_anchor_offsets(anchor)
     if anchor.identity != identity or anchor.locator != locator:
         raise ValueError('source identity or locator mismatch')
     rebuilt = make_anchor(identity, locator, raw, anchor.start, anchor.end,
@@ -115,6 +131,8 @@ def validate_span(anchors):
     anchors = tuple(anchors)
     if not anchors:
         raise ValueError('empty span')
+    for anchor in anchors:
+        _validate_anchor_offsets(anchor)
     for a, b in zip(anchors, anchors[1:]):
         if (a.identity != b.identity or a.metadata != b.metadata or
                 a.locator.kind != b.locator.kind or b.locator.index != a.locator.index + 1 or
