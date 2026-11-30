@@ -26,15 +26,15 @@ _OPTIMIZED = 'offline-optimized'
 _WORKER = r'''
 from hashlib import sha256
 from pathlib import Path
-import runpy
 import sys
+from types import ModuleType
 import wave
 
 script, expected, action, output, models, *sources = sys.argv[1:]
 script, output, models = map(Path, (script, output, models))
 with script.open('rb') as stream:
     source = stream.read(512 * 1024 + 1)
-if sha256(source).hexdigest() != expected:
+if len(source) > 512 * 1024 or sha256(source).hexdigest() != expected:
     raise RuntimeError('The reviewed KX-47 script changed before launch.')
 
 def offline(event, args):
@@ -42,7 +42,19 @@ def offline(event, args):
         raise PermissionError('KX-47 enrollment and transfer use local files only.')
 
 sys.addaudithook(offline)
-toolkit = runpy.run_path(str(script))
+# Execute exactly the bytes that passed verification, not a second path read.
+module = ModuleType('<run_path>')
+module.__file__ = str(script)
+module.__package__ = ''
+module.__cached__ = None
+sys.modules[module.__name__] = module
+original_argv0 = sys.argv[0]
+try:
+    sys.argv[0] = str(script)
+    exec(compile(source, str(script), 'exec', dont_inherit=True), module.__dict__)
+finally:
+    sys.argv[0] = original_argv0
+toolkit = module.__dict__
 engine = toolkit['CrossLanguageVoice'](threads=1)
 engine.engine.models = models
 if action == 'enroll':
