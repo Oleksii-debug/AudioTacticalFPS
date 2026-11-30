@@ -623,7 +623,7 @@ class ManagedVoiceEngine:
         self.store, self.registry = store, registry
 
     @contextmanager
-    def _admitted(self, voice_id, cancelled):
+    def _admitted(self, voice_id, cancelled, *, publish=None):
         from .engines import EngineUnavailable
         pieces = voice_id.split(':') if type(voice_id) is str else ()
         if (len(pieces) != 3 or pieces[0] != self.id or not _ID.fullmatch(pieces[1])
@@ -648,8 +648,16 @@ class ManagedVoiceEngine:
             with verified_reader(review.path, expected_identity=review.identity):
                 _cancel(cancelled)
                 yield profile, row, binding, installed, identity
-                if self.store.snapshot().sha256 != snapshot.sha256:
-                    raise EngineUnavailable('The managed voice authority changed during use.')
+                if publish is not None and _identity(self.registry.cache_identity(
+                        binding['voice_id'], cancelled=cancelled)) != binding['engine_sha256']:
+                    raise EngineUnavailable('The installed voice changed during synthesis.')
+            _cancel(cancelled)
+            if (self.store.snapshot().sha256 != snapshot.sha256
+                    or self.store._bindings().get(profile['id']) != binding):
+                raise EngineUnavailable('The managed voice authority changed during use.')
+            _cancel(cancelled)
+            if publish is not None:
+                publish()
 
     def voices(self, *, cancelled=lambda: False):
         result = []
@@ -661,9 +669,10 @@ class ManagedVoiceEngine:
             voice_id = f'{self.id}:{profile["id"]}:{profile["last_version"]}'
             try:
                 with self._admitted(voice_id, cancelled) as (_, row, binding, voice, _):
-                    result.append(replace(voice, id=voice_id, engine=self.id,
+                    candidate = replace(voice, id=voice_id, engine=self.id,
                         name=row['name'] + ' v' + str(row['version']) + ' — installed ' + voice.name,
-                        languages=tuple(binding['languages']), revision=binding['record_sha256']))
+                        languages=tuple(binding['languages']), revision=binding['record_sha256'])
+                result.append(candidate)
             except InterruptedError:
                 raise
             except (OSError, ValueError, RuntimeError):
@@ -679,8 +688,33 @@ class ManagedVoiceEngine:
                 review_sha256=binding['record_sha256'], mode='explicit-installed-voice-binding')
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
-        with self._admitted(voice, cancelled) as (_, _, binding, _, _):
-            if language.lower().replace('_', '-') not in binding['languages']:
-                raise ValueError('This profile has no reviewed binding for that language; no fallback was used.')
-            return self.registry.synthesize(text, output, voice=binding['voice_id'],
-                language=language, cancelled=cancelled, **settings)
+        from .engines import _output, _publish, _wave_info
+        from tempfile import TemporaryDirectory
+
+        _cancel(cancelled)
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        stage = TemporaryDirectory(prefix='.managed-voice-', dir=output.parent)
+        retained = False
+        try:
+            ready = Path(stage.name) / 'speech.wav'
+
+            def publish():
+                if not os.path.samestat(parent, checked_directory(output.parent).stat()):
+                    raise RuntimeError('The selected voice output directory changed during synthesis.')
+                _publish(ready, output, cancelled=cancelled)
+
+            with self._admitted(voice, cancelled, publish=publish) as (_, _, binding, _, _):
+                if language.lower().replace('_', '-') not in binding['languages']:
+                    raise ValueError('This profile has no reviewed binding for that language; no fallback was used.')
+                self.registry.synthesize(text, ready, voice=binding['voice_id'],
+                    language=language, cancelled=cancelled, **settings)
+                _wave_info(ready, cancelled=cancelled)
+            return output
+        except AudioCleanupPending as exc:
+            retained = True
+            exc.cleanup_owner.add_quiescent_callback(stage.cleanup)
+            raise
+        finally:
+            if not retained:
+                stage.cleanup()
