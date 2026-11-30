@@ -32,7 +32,13 @@ def output_name(plan, index):
     title = plan.project(index).title
     safe = ''.join('_' if c in '/\\:*?"<>|' or ord(c) < 32 or 127 <= ord(c) < 160 else c for c in title)
     safe = safe.strip(' .')[:110].rstrip(' .') or 'Book part'
-    return safe + '-' + plan.job_id(index)[:12]
+    from .paths import filename_component
+    name = safe + '-' + plan.job_id(index)[:12]
+    try:
+        return filename_component(name)
+    except ValueError:
+        # A dotted title can still start with a reserved Windows device.
+        return filename_component('_' + name)
 
 
 def _source(plan, index, result, root, cancelled):
