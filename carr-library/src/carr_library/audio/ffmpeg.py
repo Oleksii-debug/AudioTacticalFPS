@@ -6,6 +6,7 @@ concatenation only writes a standard RIFF/RF64 container; DSP stays in FFmpeg.
 from __future__ import annotations
 
 from array import array
+from contextlib import ExitStack
 from dataclasses import dataclass
 import json
 import math
@@ -320,37 +321,53 @@ def _wav_arguments(output, rate):
 
 def process_voice(source, output, *, ffmpeg, sample_rate=48000, pan=0.0, gain=1.0,
                   effects=(), cancelled=lambda: False, expected_identity=None):
-    source, output = Path(source).absolute(), _destination(output)
-    identity = file_identity(regular_file(source))
-    if expected_identity is not None and identity != expected_identity:
-        raise RuntimeError('An audio input changed after it was validated. Restart the production.')
-    source_info = wav_info(source)
-    if sample_rate not in SAMPLE_RATES:
+    check_cancelled(cancelled)
+    if type(sample_rate) is not int or sample_rate not in SAMPLE_RATES:
         raise ValueError('Unsupported sample rate.')
     number(pan, -1, 1, 'Pan')
     number(gain, 0, 2, 'Gain')
     effects = tuple(effects)
-    selected_filters = effect_filters(effects, sample_rate=source_info.rate)
-    left, right = math.sqrt((1 - pan) / 2), math.sqrt((1 + pan) / 2)
-    placement = f'pan=stereo|c0={left:.9f}*c0|c1={right:.9f}*c0'
-    graph = ['aformat=sample_fmts=fltp:channel_layouts=mono', f'volume={gain:.9f}']
-    if any(effect.kind == 'width' and effect.enabled for effect in effects):
-        # A stereo width control needs the actual stereo placement. Preserve
-        # the declared chain order after placement when this new control is used.
-        graph.extend((placement, *selected_filters))
-    else:
-        # Existing projects keep their previous mono-effects-then-pan graph.
-        graph.extend((*selected_filters, placement))
-    graph.append('alimiter=limit=0.95:level=0:latency=1')
-    with tempfile.TemporaryDirectory(prefix='.process-', dir=output.parent) as temp:
-        target = Path(temp) / 'chunk.wav'
-        run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
-                           '-vn', '-af', ','.join(graph), *_wav_arguments(target, sample_rate)], cancelled=cancelled)
-        result = wav_info(target)
-        if result.channels != 2 or result.rate != sample_rate or result.frames <= 0:
-            raise RuntimeError('The voice processor returned an invalid waveform.')
-        if file_identity(regular_file(source)) != identity:
-            raise RuntimeError('An audio input changed during processing. Restart the production.')
+    check_cancelled(cancelled)
+    source = Path(source).absolute()
+    identity = file_identity(regular_file(source))
+    check_cancelled(cancelled)
+    if expected_identity is not None and identity != expected_identity:
+        raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+    # Hold the same immutable read lease as positioned clip processing. Its
+    # final validation must succeed before publishing the rendered derivative.
+    with ExitStack() as stage:
+        with verified_reader(source, expected_identity=identity):
+            check_cancelled(cancelled)
+            source_info = wav_info(source)
+            check_cancelled(cancelled)
+            selected_filters = effect_filters(effects, sample_rate=source_info.rate)
+            left, right = math.sqrt((1 - pan) / 2), math.sqrt((1 + pan) / 2)
+            placement = f'pan=stereo|c0={left:.9f}*c0|c1={right:.9f}*c0'
+            graph = ['aformat=sample_fmts=fltp:channel_layouts=mono', f'volume={gain:.9f}']
+            if any(effect.kind == 'width' and effect.enabled for effect in effects):
+                # A stereo width control needs the actual stereo placement. Preserve
+                # the declared chain order after placement when this new control is used.
+                graph.extend((placement, *selected_filters))
+            else:
+                # Existing projects keep their previous mono-effects-then-pan graph.
+                graph.extend((*selected_filters, placement))
+            graph.append('alimiter=limit=0.95:level=0:latency=1')
+            check_cancelled(cancelled)
+            output = _destination(output)
+            check_cancelled(cancelled)
+            # Keep the stage alive across source-lease final validation.
+            temp = stage.enter_context(tempfile.TemporaryDirectory(prefix='.process-', dir=output.parent))
+            target = Path(temp) / 'chunk.wav'
+            run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
+                               '-vn', '-af', ','.join(graph), *_wav_arguments(target, sample_rate)], cancelled=cancelled)
+            check_cancelled(cancelled)
+            result = wav_info(target)
+            check_cancelled(cancelled)
+            if result.channels != 2 or result.rate != sample_rate or result.frames <= 0:
+                raise RuntimeError('The voice processor returned an invalid waveform.')
+            if file_identity(regular_file(source)) != identity:
+                raise RuntimeError('An audio input changed during processing. Restart the production.')
+            check_cancelled(cancelled)
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output
