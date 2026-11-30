@@ -99,11 +99,17 @@ class TranslationSourcesDialog:
             return False
         self.guard()
         self.busy = True
+        settled = Event()
         self.enable()
-        def complete(result):
-            if not self.alive:
-                return
+        def settle():
+            if settled.is_set() or not self.alive:
+                return False
+            settled.set()
             self.busy = False
+            return True
+        def complete(result):
+            if not settle():
+                return
             try:
                 self.guard()
                 done(result)
@@ -112,28 +118,35 @@ class TranslationSourcesDialog:
             finally:
                 self.enable()
         def failed(error):
-            if self.alive:
-                self.busy = False
+            if settle():
                 self.say(error)
                 self.enable()
+        def guarded_action():
+            if settled.is_set() or not self.alive:
+                raise InterruptedError('Translation source selection is no longer active.')
+            self.guard()
+            result = action()
+            if settled.is_set() or not self.alive:
+                raise InterruptedError('Translation source selection is no longer active.')
+            self.guard()
+            return result
         try:
-            accepted = self.frame.run_job(label, action, done=complete, failed=failed)
-        except Exception:
-            self.busy = False
-            self.enable()
-            raise
+            accepted = self.frame.run_job(label, guarded_action, done=complete, failed=failed)
+        except Exception as exc:
+            failed(exc)
+            return False
         if accepted is False:
-            self.busy = False
-            self.enable()
-            self.say('The current shared operation did not accept source selection.')
+            if settle():
+                self.enable()
+                self.say('The current shared operation did not accept source selection.')
             return False
         return True
 
-    def load(self, after, history):
+    def load(self, after, history, *, paging=False):
         try:
             self.guard()
             title = self.filter.GetValue().strip() or None
-            if after is not None and title != self.query_value:
+            if (paging or after is not None) and title != self.query_value:
                 raise ValueError('Search the changed title filter before continuing its pages.')
             def read():
                 self.guard()
@@ -156,11 +169,11 @@ class TranslationSourcesDialog:
 
     def previous(self, event=None):
         if self.history and not self.busy:
-            self.load(self.history[-1], self.history[:-1])
+            self.load(self.history[-1], self.history[:-1], paging=True)
 
     def next(self, event=None):
         if self.rows and self.has_next and not self.busy:
-            self.load(self.rows[-1].edition_id, self.history + [self.after])
+            self.load(self.rows[-1].edition_id, self.history + [self.after], paging=True)
 
     def refresh_selected(self, index=None):
         self.selected.SetItems([f"{i + 1}. {row['title']} — {row['kind']} — "
