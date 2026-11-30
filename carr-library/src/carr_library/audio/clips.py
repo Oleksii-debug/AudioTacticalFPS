@@ -99,6 +99,14 @@ def _retain_pcm_asset(source, root, *, cancelled, expected_sha256=None, disk_bud
     return target.name, pcm
 
 
+def _line_ending(line):
+    if line.endswith('\r\n'):
+        return '\r\n'
+    if line and line[-1] in '\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029':
+        return line[-1]
+    return ''
+
+
 class ClipEditor:
     def __init__(self, script, project_dir, *, title='Audio project', voice='sapi5:default',
                  language='en', input_kind='script'):
@@ -115,7 +123,7 @@ class ClipEditor:
         self.plan = parse_script(self.script, title=title, voice=voice, language=language,
                                  _ranges=self.ranges)
         self.lines = self.script.splitlines(keepends=True)
-        self.newline = '\r\n' if '\r\n' in self.script else '\n'
+        self.newline = next((_line_ending(line) for line in self.lines if _line_ending(line)), '\n')
 
     def _scene(self, identity):
         for index, scene in enumerate(self.plan.scenes):
@@ -158,8 +166,9 @@ class ClipEditor:
 
     def _append(self, scene_index, directive):
         end = self.ranges[scene_index][1]
-        text = directive + self.newline
-        if end > 0 and not self.lines[end - 1].endswith(('\n', '\r')):
+        ending = _line_ending(self.lines[end - 1]) if end > 0 else ''
+        text = directive + (ending or self.newline)
+        if end > 0 and not ending:
             text = self.newline + text
         return end, end, [text]
 
@@ -331,9 +340,9 @@ class ClipEditor:
                     raise ValueError('A chapter supports at most thirty-two clips.')
                 first, second = self._split(original, request.get('split_at'), cancelled=cancelled)
                 line = self._clip_line(original.id)
-                ending = '\r\n' if self.lines[line].endswith('\r\n') else ('\n' if self.lines[line].endswith('\n') else '')
+                ending = _line_ending(self.lines[line])
                 updated = self._replace([(line, line + 1,
-                    [clip_directive(first) + self.newline, clip_directive(second) + ending])])
+                    [clip_directive(first) + (ending or self.newline), clip_directive(second) + ending])])
                 selected = second.id
             elif action == 'join':
                 index, _, original = self._clip(request['clip_id'])
@@ -342,7 +351,7 @@ class ClipEditor:
                     raise ValueError('Choose both clips from the same chapter.')
                 first, second, combined = self._joined(original, other, cancelled=cancelled)
                 first_line, second_line = self._clip_line(first.id), self._clip_line(second.id)
-                ending = '\r\n' if self.lines[first_line].endswith('\r\n') else ('\n' if self.lines[first_line].endswith('\n') else '')
+                ending = _line_ending(self.lines[first_line])
                 updated = self._replace([(first_line, first_line + 1, [clip_directive(combined) + ending]),
                                          (second_line, second_line + 1, [])])
                 selected = combined.id
@@ -359,14 +368,14 @@ class ClipEditor:
                     edits = []
                     for saved, changed in ((first, left), (second, right)):
                         line = self._clip_line(saved.id)
-                        ending = '\r\n' if self.lines[line].endswith('\r\n') else ('\n' if self.lines[line].endswith('\n') else '')
+                        ending = _line_ending(self.lines[line])
                         edits.append((line, line + 1, [clip_directive(changed) + ending]))
                     if scene.minimum_duration < extent:
                         start, end = self.ranges[index]
                         line = next((row for row in range(start, end)
                                      if self.lines[row].strip().startswith('[duration ')), None)
                         directive = '[duration ' + str(extent) + ']'
-                        edits.append((line, line + 1, [directive + self.newline])
+                        edits.append((line, line + 1, [directive + _line_ending(self.lines[line])])
                                      if line is not None else self._append(index, directive))
                     updated = self._replace(edits)
                     check_cancelled(cancelled)
@@ -377,7 +386,7 @@ class ClipEditor:
                 if action == 'edit':
                     candidate = replace(original, **values)
                     self._retained(candidate, cancelled=cancelled)
-                    ending = '\r\n' if self.lines[line].endswith('\r\n') else ('\n' if self.lines[line].endswith('\n') else '')
+                    ending = _line_ending(self.lines[line])
                     updated = self._replace([(line, line + 1, [clip_directive(candidate) + ending])])
                     selected = candidate.id
                 else:
@@ -385,7 +394,7 @@ class ClipEditor:
                         copied = self._copy(original, cancelled=cancelled)
                     replacement = []
                     if len(scene.clips) == 1 and not scene.events and not scene.minimum_duration:
-                        replacement = ['[duration 1]' + self.newline]
+                        replacement = ['[duration 1]' + _line_ending(self.lines[line])]
                     edits = [(line, line + 1, replacement)]
                     if action == 'move':
                         destination, target = self._scene(request['scene_id'])
@@ -405,7 +414,7 @@ class ClipEditor:
                 line = next((row for row in range(start, end)
                              if self.lines[row].strip().startswith('[duration ')), None)
                 directive = '[duration ' + str(seconds) + ']'
-                edit = (line, line + 1, [directive + self.newline]) if line is not None else self._append(index, directive)
+                edit = (line, line + 1, [directive + _line_ending(self.lines[line])]) if line is not None else self._append(index, directive)
                 updated, selected = self._replace([edit]), None
             else:
                 raise ValueError('Choose add, edit, remove, move, copy, cut, paste, split, join, crossfade or chapter duration.')
@@ -430,8 +439,7 @@ class ClipEditor:
         combined = value['clip']
         removed = second if combined.id == first.id else first
         first_line, second_line = self._clip_line(combined.id), self._clip_line(removed.id)
-        ending = ('\r\n' if self.lines[first_line].endswith('\r\n')
-                  else '\n' if self.lines[first_line].endswith('\n') else '')
+        ending = _line_ending(self.lines[first_line])
         updated = self._replace([
             (first_line, first_line + 1, [clip_directive(combined) + ending]),
             (second_line, second_line + 1, [])])
