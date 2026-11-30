@@ -131,3 +131,39 @@ DNS github.com у локальному контейнері не працює. �
 існуючі tests/e2e, tests/research, tests/audio та новий #227 probe на точному SHA.
 Windows/NVDA/фізичні пристрої/акустика/фінальна збірка/інсталяція/підпис/відкат
 NOT_RUN; фінальне встановлення заборонене до приймання.
+
+## Повторне звірення наприкінці запуску
+Робочий HEAD незмінний. На повторному запиті 22 відкриті PR до cloud-handoff
+(21 суміжний #214–234 та #235 цього напряму). Для нових #228–234: draft=true,
+окремо mergeable=true, Actions runs exact SHA = 0. Дані нижче — нові
+свідчення кандидатів, не перенесений PASS.
+
+| PR | Напрям | Head SHA | Доказ за описом PR / незакрита дія |
+|---|---|---|---|
+| [228](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/228) | RES-04 | 0060fb1379ddf244d8d8801a2078b01b337c9bf7 | 441 реальна FFmpeg граф-проба, 260 тихих старих виходів, 0 нових; повний audio suite NOT_RUN |
+| [229](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/229) | RES-12 | 99d713eb4dd6afb9556b4257e330bf05b6867125 | Save All receipt/observers: exact isolated module 12 PASS; Windows/native NOT_RUN |
+| [230](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/230) | RES-10 | 07cb3717f8dbd519c28e7294df02a5a68b9a5c24 | 17 actual isolated DOCX cases, 16 old failures; full import/Word/native NOT_RUN |
+| [231](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/231) | RES-06 | 1381d3cafb2ef4d800e2adcf2b8224db462dad46 | 30 isolated response envelope tests; real local model/Studio NOT_RUN |
+| [232](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/232) | RES-05 | 4a7604f894dcf2f25dfcecbbe5ffbbd3792af8bd | 14 isolated checkpoint safety probes; exact source suite NOT_RUN |
+| [233](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/233) | RES-08 | c0a56dd9b43cc17e8c0866d4d1db6cdd442012c7 | actual FFmpeg truncated input reproduced, strict decode rejects; service/native NOT_RUN |
+| [234](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/234) | RES-13 | ff0833fafbd68abb67f78d0de2d52be865000a85 | 20 isolated keyboard label checks; native Windows dialog NOT_RUN |
+
+Суміжні #214–234 мають 49 входжень шляхів у списках змін, 48 різних шляхів.
+Єдиний точний попарний перетин у цій групі: #222/#232 —
+`carr-library/src/carr_library/audio/music.py`. Це не конфлікт hunks.
+Виконано точне текстове складання через GitHub-вміст (без Git merge):
+базовий blob 8c13b4175a8ef4644e509cd48b605ff14c718db0; #222 blob
+95cafd7a3aa9e87ceb7051772d75b9b6ee58afc9, 2 hunks; #232 blob
+96eb68fff7252018bd1c0fcbe2467ed886073c50, 6 hunks. Кожен hunk знайдено
+за єдиним повним старим контекстом і замінено новим. Окреме застосування
+кожного patch точно дорівнює GitHub-вмісту відповідного кандидата.
+Обидва порядки складання дають ідентичний текст (1017 рядків із фінальним
+порожнім рядком, 59192 символи JS). TEXT_COMPOSITION_PASS, не runtime PASS:
+повний combined music checkpoint/cancellation/render suite залишається NOT_RUN.
+#228 та #227 мають семантичний зв'язок production/render identity;
+#233 та #214 — медіа/відтворення; #229 та #218 — Save All/state publication;
+#234 та #223 — localization; #231 та #221 — local plan/production.
+Потрібні спільні регресії, а не автоматичне злиття. #235 власні 5 файлів
+не мають точного перетину з 21 суміжним PR; #235 draft, GitHub REST
+mergeable=true, mergeable_state=clean на початковому candidate
+81c39ea8c1909f2a91cb408bb0c3b6857976b3ab.
