@@ -47,12 +47,28 @@ def sync_directory(path):
     return jobs._sync_directory(jobs.checked_directory(path))
 
 
+def _record_identity(path):
+    """Bind retries to the original record, including its absence."""
+    try:
+        info = regular(path)
+    except FileNotFoundError:
+        return None
+    return (*jobs.file_identity(info), info.st_mode, info.st_nlink)
+
+
 def _replace_state(stage, destination):
-    """Reuse the donor's bounded Windows sharing-error retry; never unlink."""
+    """Use the canonical JSON publisher and retry only unchanged records."""
+    initial_stage = _record_identity(stage)
+    initial_target = _record_identity(destination)
+    if initial_stage is None:
+        raise FileNotFoundError(stage)
     delays = iter((0.01, 0.02, 0.04, 0.08, 0.16, 0.32))
     while True:
+        if (_record_identity(stage) != initial_stage
+                or _record_identity(destination) != initial_target):
+            raise ValueError('Resource record changed before publication retry.')
         try:
-            os.replace(stage, destination)
+            jobs.replace_json_file(stage, destination)
             return
         except PermissionError as exc:
             delay = next(delays, None)
