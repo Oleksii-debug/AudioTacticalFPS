@@ -1,0 +1,155 @@
+"""Receipt identity at the normal book export and saved-completion boundaries."""
+from contextlib import contextmanager
+from dataclasses import replace
+from hashlib import sha256
+import copy
+import json
+from pathlib import Path
+import shutil
+from types import SimpleNamespace
+import wave
+
+import pytest
+
+from carr_library.audio import book_export
+from carr_library.audio.book_audio import BookAudioService
+from carr_library.audio.book_plan import encode
+from carr_library.audio.models import digest
+from carr_library.audio.production import plan_narration
+
+
+RUN = 'a' * 64
+
+
+class Book:
+    def __init__(self, project):
+        self._project = project
+
+    def project(self, index):
+        assert index == 1
+        return self._project
+
+    def job_id(self, index):
+        return 'b' * 32
+
+    def reference(self, index):
+        return {'index': index, 'title': 'Розділ'}
+
+    def provenance(self, index):
+        return {'part': {'index': index}}
+
+
+class Broker:
+    @contextmanager
+    def reserve(self, request, *, operation_id, cancelled, timeout):
+        yield SimpleNamespace(cancelled=cancelled)
+
+
+def fixture(tmp_path, chapters=2, fmt='wav'):
+    project = replace(plan_narration('\f'.join(['Текст.'] * chapters), title='Book'),
+                      export_stems=False, output_format=fmt)
+    plan = Book(project)
+    root = tmp_path / 'managed'
+    source = root / 'renders' / RUN
+    source.mkdir(parents=True)
+    names = ['master.wav', 'timeline.json', 'subtitles.srt', 'chapters.ffmeta']
+    names += [f'chapter-{i:06d}.wav' for i in range(1, chapters + 1)]
+    if fmt != 'wav':
+        names.append('master.' + fmt)
+    files = []
+    frames = project.sample_rate // 10
+    for name in names:
+        path = source / name
+        if name.endswith('.wav'):
+            with wave.open(str(path), 'wb') as stream:
+                stream.setparams((1, 2, project.sample_rate, 0, 'NONE', 'not compressed'))
+                stream.writeframes(b'\x00\x00' * frames)
+        else:
+            # Receipt-level fixture only; codec and subtitle quality are not asserted.
+            path.write_bytes(('synthetic ' + name).encode())
+        files.append({'name': name, 'size': path.stat().st_size,
+                      'sha256': sha256(path.read_bytes()).hexdigest()})
+    receipt = {'schema_version': 1, 'run_key': RUN, 'status': 'complete',
+               'output_name': 'master.' + fmt, 'frames': frames,
+               'sample_rate': project.sample_rate, 'duration_seconds': frames / project.sample_rate,
+               'stem_names': [], 'files': files, 'plan_sha256': digest(project.to_dict()),
+               'source_sha256': project.source_sha256, 'input_kind': project.input_kind,
+               'extra': {'count': 1}}
+    (source / 'complete.json').write_bytes(encode(receipt))
+    (root / 'render-journal.json').write_bytes(encode({'schema_version': 1, 'state': 'complete',
+        'run_key': RUN, 'source_sha256': project.source_sha256}))
+    (root / ('plan-' + RUN + '.json')).write_bytes(encode(project.to_dict()))
+    parent = tmp_path / 'export'
+    parent.mkdir()
+    parent, identity = book_export.output_parent(parent, root)
+    target = parent / book_export.output_name(plan, 1)
+    shutil.copytree(source, target)
+    provenance = book_export._provenance(plan, 1, receipt)
+    (target / 'book-source.json').write_bytes(encode(provenance))
+    return plan, root, source, parent, identity, target, receipt, provenance
+
+
+def reuse(f, cancelled=lambda: False):
+    plan, root, _, parent, identity, _, _, _ = f
+    return book_export.export_part(plan, 1, {'run_key': RUN}, root, parent, identity,
+                                   broker=Broker(), cancelled=cancelled)
+
+
+@pytest.mark.parametrize('chapters,fmt', [(1, 'wav'), (3, 'wav'), (2, 'mp3')])
+def test_source_reuse_and_saved_completion(tmp_path, chapters, fmt):
+    f = fixture(tmp_path, chapters, fmt)
+    plan, root, source, _, _, target, receipt, _ = f
+    assert book_export._source(plan, 1, {'run_key': RUN}, root, lambda: False) == (source, receipt)
+    assert reuse(f)['reused'] is True
+    out = BookAudioService._saved_completion(None, plan, 1, root, broker=Broker(),
+                                              cancelled=lambda: False, source_guard=lambda: None)
+    assert out['run_key'] == RUN
+    assert Path(out['output']) == source / receipt['output_name']
+    assert (target / 'complete.json').read_bytes() == encode(receipt)
+
+
+@pytest.mark.parametrize('field,value', [('quotation_authority', 0), ('quotation_authority', 0.0),
+    ('index', True), ('index', 1.0), ('count', True), ('count', 1.0)])
+def test_changed_json_types_are_not_receipt_identity(tmp_path, field, value):
+    f = fixture(tmp_path)
+    target, receipt, provenance = f[-3:]
+    if field == 'count':
+        changed = copy.deepcopy(receipt)
+        changed['extra'][field] = value
+        assert changed == receipt
+        path = target / 'complete.json'
+    else:
+        changed = copy.deepcopy(provenance)
+        if field == 'index':
+            changed['reference'][field] = value
+        else:
+            changed[field] = value
+        assert changed == provenance
+        path = target / 'book-source.json'
+    path.write_bytes(encode(changed))
+    with pytest.raises(ValueError):
+        reuse(f)
+    assert path.read_bytes() == encode(changed)
+
+
+def test_formatting_does_not_change_identity(tmp_path):
+    f = fixture(tmp_path)
+    (f[-3] / 'book-source.json').write_text(json.dumps(f[-1], indent=2, ensure_ascii=True), encoding='utf-8')
+    assert reuse(f)['reused'] is True
+
+
+def test_stop_after_verification_does_not_sync_export(tmp_path, monkeypatch):
+    f = fixture(tmp_path)
+    flag = [False]
+    synced = []
+    original = book_export._verified_output
+    def verify(path, *args, **kwargs):
+        result = original(path, *args, **kwargs)
+        if path == f[-3]:
+            flag[0] = True
+        return result
+    monkeypatch.setattr(book_export, '_verified_output', verify)
+    monkeypatch.setattr(book_export, '_sync_directory', synced.append)
+    with pytest.raises(InterruptedError):
+        reuse(f, lambda: flag[0])
+    assert not synced
