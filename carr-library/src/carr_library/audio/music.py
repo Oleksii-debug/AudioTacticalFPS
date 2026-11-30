@@ -1076,6 +1076,7 @@ def _publish_wave_and_receipts(source, target, companions, *, cancelled):
 def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: False):
     """Create one procedural PCM sound cue with its own source receipt."""
     from .ffmpeg import wav_info
+    from .jobs import file_identity, sha256_file
 
     if cue not in SOUND_CUES or type(seed) is not int or not 0 <= seed <= 2**31 - 1:
         raise ValueError('Choose a supported sound cue and a seed from 0 to 2147483647.')
@@ -1097,6 +1098,13 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
     metadata = local_path(target.with_suffix('.sfx.json'), must_exist=False)
     if metadata.exists():
         raise FileExistsError(metadata)
+    if cancelled():
+        raise InterruptedError('Sound cue generation cancelled.')
+    # This is only a necessary lower bound, not a reservation of disk space.
+    if shutil.disk_usage(target.parent).free < frames * 2 + 44:
+        raise OSError('Insufficient free disk for the sound cue WAV.')
+    binary_identity = file_identity(regular_file(binary))
+    binary_digest = sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity)
     with tempfile.TemporaryDirectory(prefix='.carr-sound-cue-', dir=target.parent) as temporary:
         root = Path(temporary)
         rendered, receipt = root / 'cue.wav', root / 'provenance.json'
@@ -1107,10 +1115,14 @@ def render_sound_cue(output, *, cue, duration, seed, ffmpeg, cancelled=lambda: F
         info = wav_info(rendered)
         if (info.frames, info.rate, info.channels) != (frames, 24000, 1):
             raise ValueError('The generated cue does not match its expected mono PCM geometry.')
+        # Bind the receipt to the admitted executable, not a replacement found
+        # only after the worker has exited. This is not a process-launch pin.
+        if sha256_file(binary, cancelled=cancelled, expected_identity=binary_identity) != binary_digest:
+            raise RuntimeError('The local FFmpeg executable changed during sound cue generation.')
         provenance = {'schema_version': 1, 'engine': 'procedural-sfx', 'cue': cue,
                       'frames': frames, 'sample_rate': 24000, 'seed': seed,
                       'sha256': digest_file(rendered, cancelled=cancelled),
-                      'ffmpeg_sha256': digest_file(binary, cancelled=cancelled),
+                      'ffmpeg_sha256': binary_digest,
                       'rights': 'Original procedural cue synthesized from numeric settings.'}
         _atomic_json(receipt, provenance)
         _publish_wave_and_receipts(rendered, target, [(receipt, metadata)], cancelled=cancelled)
