@@ -737,6 +737,11 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
+    # A completed master must not bypass a newer clip DSP recipe. Keep the
+    # legacy identity of clip-free renders and leave historical outputs intact.
+    if any(scene.clips for scene in plan.scenes):
+        from .clip_audio import CLIP_MIX_REVISION
+        run_settings['clip_revision'] = CLIP_MIX_REVISION
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
