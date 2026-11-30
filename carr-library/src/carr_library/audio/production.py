@@ -666,6 +666,18 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
             raise InterruptedError('Audio production stopped while waiting for shared resources.') from exc
 
 
+def _auxiliary_stem_labels(role_names):
+    """Allocate stable non-dialogue labels once for the complete programme."""
+    used = set(role_names)
+    labels = []
+    for label in ('Sound effects', 'Music (dry)'):
+        while label in used:
+            label = 'Auxiliary / ' + label
+        used.add(label)
+        labels.append(label)
+    return tuple(labels)
+
+
 def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver=None,
                    source_guard=lambda: None, pause_requested=None):
     check_cancelled(cancelled)
@@ -689,6 +701,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     roles = {role.name: role for role in plan.roles}
     identities = {}
     used_roles = {event.role for scene in plan.scenes for event in scene.events if isinstance(event, Line)}
+    role_names = [r.name for r in plan.roles if r.name in used_roles]
+    sound_stem, music_stem = _auxiliary_stem_labels(role_names)
     synthesized_roles = plan.synthesis_roles
     for role in plan.roles:
         if role.name not in synthesized_roles:
@@ -734,6 +748,10 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
+    # Old completed exports with collided labels are not reusable. Individual
+    # audio chunks retain their existing content-addressed recipe identities.
+    if plan.export_stems and (sound_stem, music_stem) != ('Sound effects', 'Music (dry)'):
+        run_settings['stem_routing_revision'] = 1
     if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
@@ -775,7 +793,6 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     completed = 0
     scene_audio, scene_stems, chapters, subtitles, timeline, music_companions = [], [], [], [], [], []
     position = 0
-    role_names = [r.name for r in plan.roles if r.name in used_roles]
 
     def wait_for_production():
         check_cancelled(cancelled)
@@ -847,7 +864,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             for scene_index, scene in enumerate(plan.scenes):
                 wait_for_production()
                 on_status(f'Rendering chapter {scene_index+1} of {len(plan.scenes)}: {scene.title}')
-                segments, timed, stem_parts = [], [], {name: [] for name in [*role_names, 'Sound effects']}
+                segments, timed, stem_parts = [], [], {name: [] for name in [*role_names, sound_stem]}
                 local_position = 0
                 for event in scene.events:
                     check_cancelled(cancelled)
@@ -943,7 +960,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                         if sha256_file(asset, cancelled=cancelled,
                             expected_identity=asset_identities[event.asset]) != source_hash:
                             raise RuntimeError('A sound asset changed while it was being rendered. Restart the production.')
-                        role_name = 'Sound effects'
+                        role_name = sound_stem
                     segments.append((chunk, info))
                     timed.append({'event_id': event.id, 'kind': type(event).__name__.lower(),
                                   'start_frame': local_position, 'frames': info['frames'], 'sha256': info['sha256']})
@@ -1097,7 +1114,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 stems = {}
                 if plan.export_stems:
                     for name, parts in stem_parts.items():
-                        if name == 'Sound effects' and not any(isinstance(e, Sound) for e in scene.events):
+                        if name == sound_stem and not any(isinstance(e, Sound) for e in scene.events):
                             continue
                         stem, metadata = cached({'kind': 'scene_stem', 'parts': [i['sha256'] for _, i in parts]},
                             lambda path, p=parts: audio.concatenate([f for f, _ in p], path, cancelled=cancelled),
@@ -1110,7 +1127,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             lambda path: audio.process_voice(music_file, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
                                 gain=scene.music.gain, cancelled=cancelled), estimate=scene_frames * 4 + 80,
                             dependencies=((music_file, music_info),))
-                        stems['Music (dry)'] = (stem, metadata)
+                        stems[music_stem] = (stem, metadata)
                     if positioned:
                         from .clip_audio import mix_tracks, CLIP_MIX_REVISION
                         empty, empty_info = quiet(scene_frames)
