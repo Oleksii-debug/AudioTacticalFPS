@@ -15,6 +15,8 @@ import stat
 import struct
 import sys
 
+from .native_file_metadata import identity_timestamp_ns, stream_change_time
+
 
 DIRECTORY = 'native-runtime'
 MANIFEST = 'native-manifest.json'
@@ -67,15 +69,39 @@ def _directory(path):
         _plain(component, directory=True)
 
 
-def _read(path, limit=MAX_MANIFEST):
+def _stamp(info):
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+            identity_timestamp_ns(info))
+
+
+def _read_bytes(path, limit):
     info = _plain(path)
-    if not 0 < info.st_size <= limit:
-        raise ValueError('Native runtime metadata exceeds its size limit.')
-    with path.open('rb') as stream:
-        raw = stream.read(limit + 1)
-    if len(raw) != info.st_size:
-        raise ValueError('Native runtime metadata changed while being read.')
-    return json.loads(raw.decode('utf-8'), object_pairs_hook=_unique)
+    if not 0 <= info.st_size <= limit:
+        raise ValueError('Native runtime input exceeds its size limit.')
+    before = _stamp(info)
+    flags = (os.O_RDONLY | getattr(os, 'O_BINARY', 0) | getattr(os, 'O_NOFOLLOW', 0)
+             | getattr(os, 'O_NONBLOCK', 0))
+    with os.fdopen(os.open(path, flags), 'rb') as stream:
+        opened = os.fstat(stream.fileno())
+        if not stat.S_ISREG(opened.st_mode) or _stamp(opened) != before:
+            raise ValueError('Native runtime input changed before reading.')
+        change_time = stream_change_time(stream)
+        raw = stream.read(info.st_size + 1)
+        if (len(raw) != info.st_size or _stamp(os.fstat(stream.fileno())) != before
+                or stream_change_time(stream) != change_time or _stamp(_plain(path)) != before):
+            raise ValueError('Native runtime input changed while being read.')
+    return raw
+
+
+def _read_snapshot(path, limit=MAX_MANIFEST):
+    raw = _read_bytes(path, limit)
+    if not raw:
+        raise ValueError('Native runtime metadata is empty.')
+    return json.loads(raw.decode('utf-8'), object_pairs_hook=_unique), hashlib.sha256(raw).hexdigest()
+
+
+def _read(path, limit=MAX_MANIFEST):
+    return _read_snapshot(path, limit)[0]
 
 
 def _sha(path):
@@ -94,25 +120,24 @@ def _entry(name, digest):
         raise ValueError('Invalid native runtime inventory entry.')
 
 
-def _pe_x64(path):
-    with path.open('rb') as stream:
-        header = stream.read(64)
-        if len(header) != 64 or header[:2] != b'MZ':
-            raise ValueError('Native runtime DLL is not a Windows executable.')
-        offset = struct.unpack_from('<I', header, 60)[0]
-        if not 64 <= offset <= 1024 * 1024:
-            raise ValueError('Invalid native runtime PE header.')
-        stream.seek(offset)
-        signature = stream.read(6)
-    if signature != b'PE\0\0\x64\x86':
+def _pe_x64_bytes(raw):
+    if len(raw) < 64 or raw[:2] != b'MZ':
+        raise ValueError('Native runtime DLL is not a Windows executable.')
+    offset = struct.unpack_from('<I', raw, 60)[0]
+    if not 64 <= offset <= 1024 * 1024:
+        raise ValueError('Invalid native runtime PE header.')
+    if raw[offset:offset + 6] != b'PE\0\0\x64\x86':
         raise ValueError('Native runtime DLLs must target Windows x64.')
 
 
-def verify_native_runtime(runtime_dir):
-    """Verify the standalone supplement; does not register or execute any DLL."""
+def _pe_x64(path):
+    _pe_x64_bytes(_read_bytes(path, MAX_BYTES))
+
+
+def _verify_native_runtime(runtime_dir):
     root = _absolute(runtime_dir)
     _directory(root)
-    value = _read(root / MANIFEST)
+    value, manifest_digest = _read_snapshot(root / MANIFEST)
     required = {'schema', 'target', 'use_scope', 'source_lock_sha256', 'files'}
     if (type(value) is not dict or set(value) != required
             or type(value['schema']) is not int or value['schema'] != 1
@@ -124,6 +149,7 @@ def verify_native_runtime(runtime_dir):
     for name, digest in value['files'].items():
         _entry(name, digest)
     actual, total = set(), 0
+    source_bytes, dll_bytes, observed = None, {}, {}
     for path in root.rglob('*'):
         info = path.lstat()
         if stat.S_ISDIR(info.st_mode):
@@ -133,30 +159,58 @@ def verify_native_runtime(runtime_dir):
         name = path.relative_to(root).as_posix()
         if name == MANIFEST:
             continue
-        total += info.st_size
-        if total > MAX_BYTES or name not in value['files']:
+        if info.st_size > MAX_BYTES - total or name not in value['files']:
             raise ValueError('Unexpected native runtime file or size.')
+        raw = _read_bytes(path, MAX_BYTES - total)
+        total += len(raw)
         actual.add(name)
-        if _sha(path) != value['files'][name]:
+        checksum = hashlib.sha256(raw).hexdigest()
+        if checksum != value['files'][name]:
             raise ValueError('Native runtime checksum failed: ' + name)
+        observed[name] = (len(raw), checksum)
+        if name == 'provenance/source-lock.json':
+            source_bytes = raw
+        elif name.startswith('bin/'):
+            dll_bytes[name.removeprefix('bin/')] = raw
     if actual != FILES:
         raise ValueError('Native runtime files are missing.')
-    lock_path = root / 'provenance' / 'source-lock.json'
-    if _sha(lock_path) != SOURCE_LOCK_SHA256:
+    # Interpret precisely the bytes hashed by the inventory, never a later
+    # version of the provenance record or a separately reopened PE header.
+    if source_bytes is None or hashlib.sha256(source_bytes).hexdigest() != SOURCE_LOCK_SHA256:
         raise ValueError('Native runtime source lock changed.')
-    source = _read(lock_path)
+    source = json.loads(source_bytes.decode('utf-8'), object_pairs_hook=_unique)
+    selected = source.get('selected_original_files') if type(source) is dict else None
+    # The pinned upstream lock covers the original license files as well as
+    # DLLs. A regenerated inner/outer manifest is not authority to replace
+    # the Microsoft notices or to change which archive members were selected.
+    originals = {'Library/bin/' + name: 'bin/' + name for name in DLLS}
+    originals.update({'info/' + name: name for name in FILES if name.startswith('licenses/')})
+    if type(selected) is not dict or set(selected) != set(originals):
+        raise ValueError('Native runtime package/file identity differs.')
     for name, (size, digest) in DLLS.items():
-        path = root / 'bin' / name
-        if path.stat().st_size != size or _sha(path) != digest:
+        raw = dll_bytes[name]
+        if len(raw) != size or hashlib.sha256(raw).hexdigest() != digest:
             raise ValueError('Native runtime DLL differs from the reviewed source package: ' + name)
-        record = source['selected_original_files']['Library/bin/' + name]
-        if record['destination'] != 'bin/' + name or record['sha256'] != digest or record['size'] != size:
-            raise ValueError('Native runtime package/file identity differs.')
-        _pe_x64(path)
-    return {'target': value['target'], 'use_scope': value['use_scope'],
-            'dlls': sorted(DLLS), 'files': len(FILES), 'bytes': total,
-            'manifest_sha256': _sha(root / MANIFEST),
-            'source_lock_sha256': SOURCE_LOCK_SHA256, 'native_execution': 'NOT_RUN'}
+        _pe_x64_bytes(raw)
+    for original, destination in originals.items():
+        record = selected[original]
+        if (type(record) is not dict or set(record) != {'destination', 'size', 'sha256'}
+                or record['destination'] != destination or type(record['size']) is not int
+                or (record['size'], record['sha256']) != observed[destination]):
+            raise ValueError('Native runtime package/file identity differs: ' + destination)
+    if hashlib.sha256(_read_bytes(root / MANIFEST, MAX_MANIFEST)).hexdigest() != manifest_digest:
+        raise ValueError('Native runtime manifest changed during verification.')
+    report = {'target': value['target'], 'use_scope': value['use_scope'],
+              'dlls': sorted(DLLS), 'files': len(FILES), 'bytes': total,
+              'manifest_sha256': manifest_digest,
+              'source_lock_sha256': SOURCE_LOCK_SHA256, 'native_execution': 'NOT_RUN'}
+    return report, dict(value['files'])
+
+
+def verify_native_runtime(runtime_dir):
+    """Verify the standalone supplement; does not register or execute any DLL."""
+    report, _ = _verify_native_runtime(runtime_dir)
+    return report
 
 
 def _bundle(root):
@@ -169,7 +223,7 @@ def _bundle(root):
         if has_runtime:
             raise ValueError('Native runtime has no enclosing installation manifest.')
         return None
-    outer = _read(manifest_path)
+    outer, outer_digest = _read_snapshot(manifest_path)
     if (type(outer) is not dict or type(outer.get('schema')) is not int
             or outer.get('schema') != 1
             or outer.get('target') != 'Windows x64 / CPython 3.11'
@@ -192,11 +246,12 @@ def _bundle(root):
         return None
     if not has_runtime:
         raise ValueError('The declared native runtime supplement is missing.')
-    report = verify_native_runtime(runtime)
-    inner = _read(runtime / MANIFEST)
-    expected = dict(inner['files'], **{MANIFEST: report['manifest_sha256']})
+    report, inner_files = _verify_native_runtime(runtime)
+    expected = dict(inner_files, **{MANIFEST: report['manifest_sha256']})
     if inventory != expected:
         raise ValueError('Native runtime inventory differs from the enclosing installation.')
+    if hashlib.sha256(_read_bytes(manifest_path, MAX_MANIFEST)).hexdigest() != outer_digest:
+        raise ValueError('Enclosing installation manifest changed during verification.')
     return runtime
 
 

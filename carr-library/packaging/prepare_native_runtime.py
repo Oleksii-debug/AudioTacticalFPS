@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
-import shutil
 import sys
 import tarfile
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 import zstandard
@@ -30,19 +31,37 @@ def prepare(package, output):
     package, output = Path(package).absolute(), Path(output).absolute()
     if output.exists() or output.is_symlink():
         raise FileExistsError('Use a new output directory.')
+    if any('..' in path.parts for path in (package, output)):
+        raise ValueError('Parent traversal is not supported.')
     sys.path.insert(0, str(HERE.parent / 'src'))
-    from carr_library.native_runtime import MANIFEST, SOURCE_LOCK_SHA256, verify_native_runtime
-    lock_path = HERE / 'native-runtime' / 'source-lock.json'
-    if digest(lock_path) != SOURCE_LOCK_SHA256:
+    from carr_library.file_publication import publish_directory_no_replace
+    from carr_library.native_runtime import (MANIFEST, SOURCE_LOCK_SHA256, MAX_MANIFEST,
+                                             MAX_BYTES, _directory, _read_bytes, _unique,
+                                             verify_native_runtime)
+    _directory(package.parent)
+    ancestor = output.parent
+    while not ancestor.exists() and not ancestor.is_symlink():
+        if ancestor.parent == ancestor:
+            raise ValueError('The output must have an existing local ancestor.')
+        ancestor = ancestor.parent
+    _directory(ancestor)
+    source_dir = HERE / 'native-runtime'
+    _directory(source_dir)
+    lock_raw = _read_bytes(source_dir / 'source-lock.json', MAX_MANIFEST)
+    if hashlib.sha256(lock_raw).hexdigest() != SOURCE_LOCK_SHA256:
         raise ValueError('The reviewed source lock changed.')
-    lock = json.loads(lock_path.read_text(encoding='utf-8'))
-    if (package.is_symlink() or not package.is_file()
-            or package.stat().st_size != lock['package']['size']
-            or digest(package) != lock['package']['sha256']):
+    lock = json.loads(lock_raw.decode('utf-8'), object_pairs_hook=_unique)
+    size = lock['package']['size']
+    if type(size) is not int or not 0 < size <= MAX_BYTES:
+        raise ValueError('The reviewed package size is invalid.')
+    # The archive is small and pinned. Decode precisely the bytes whose hash
+    # was admitted, not a second open of a mutable download path.
+    package_raw = _read_bytes(package, size)
+    if len(package_raw) != size or hashlib.sha256(package_raw).hexdigest() != lock['package']['sha256']:
         raise ValueError('The downloaded package does not match the reviewed publisher checksum.')
     wanted = lock['selected_original_files']
     contents = {}
-    with ZipFile(package) as archive:
+    with ZipFile(BytesIO(package_raw)) as archive:
         for name in archive.namelist():
             if not name.endswith('.tar.zst'):
                 continue
@@ -67,21 +86,28 @@ def prepare(package, output):
                             contents[member.name] = data
     if set(contents) != set(wanted):
         raise ValueError('The runtime archive is incomplete.')
-    output.mkdir(parents=True, exist_ok=False)
-    for name, data in contents.items():
-        target = output / wanted[name]['destination']
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(data)
-    (output / 'provenance').mkdir()
-    for name in ('source-lock.json', 'pe-compatibility.json'):
-        shutil.copyfile(HERE / 'native-runtime' / name, output / 'provenance' / name)
-    shutil.copyfile(HERE / 'native-runtime' / 'README.txt', output / 'README.txt')
-    manifest = dict(schema=1, target='Windows x64', use_scope='private-local-installation',
-                    source_lock_sha256=SOURCE_LOCK_SHA256,
-                    files={p.relative_to(output).as_posix(): digest(p)
-                           for p in output.rglob('*') if p.is_file()})
-    (output / MANIFEST).write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n', encoding='utf-8')
-    return verify_native_runtime(output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    _directory(output.parent)
+    with TemporaryDirectory(prefix='carr-native-prepare-', dir=output.parent) as scratch:
+        stage = Path(scratch) / 'runtime'
+        stage.mkdir()
+        for name, data in contents.items():
+            target = stage / wanted[name]['destination']
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        (stage / 'provenance').mkdir()
+        (stage / 'provenance/source-lock.json').write_bytes(lock_raw)
+        (stage / 'provenance/pe-compatibility.json').write_bytes(
+            _read_bytes(source_dir / 'pe-compatibility.json', MAX_BYTES))
+        (stage / 'README.txt').write_bytes(_read_bytes(source_dir / 'README.txt', MAX_BYTES))
+        manifest = dict(schema=1, target='Windows x64', use_scope='private-local-installation',
+                        source_lock_sha256=SOURCE_LOCK_SHA256,
+                        files={p.relative_to(stage).as_posix(): digest(p)
+                               for p in stage.rglob('*') if p.is_file()})
+        (stage / MANIFEST).write_text(json.dumps(manifest, indent=2, sort_keys=True) + '\n', encoding='utf-8')
+        report = verify_native_runtime(stage)
+        publish_directory_no_replace(stage, output)
+    return report
 
 
 def main(argv=None):
