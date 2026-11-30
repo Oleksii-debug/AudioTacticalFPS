@@ -173,6 +173,13 @@ def verify_pcm(path, item, *, cancelled=lambda: False):
                         raise ValueError('Historical PCM contains an incomplete audio frame.')
         except (wave.Error, EOFError) as error:
             raise ValueError('The historical queue input is not complete PCM WAV.') from error
+        # wave rounds down the declared frame count even if the incomplete
+        # tail is physically absent. Check the original data chunk header too.
+        stream.seek(start - 8)
+        header = stream.read(8)
+        if (len(header) != 8 or header[:4] != b'data'
+                or int.from_bytes(header[4:], 'little') != dimensions[0] * dimensions[2] * dimensions[3]):
+            raise ValueError('Historical PCM contains an incomplete audio frame.')
         expected = tuple(item[key] for key in ('frames', 'sample_rate', 'channels', 'sample_width'))
         if (dimensions != expected or dimensions[0] * dimensions[2] * dimensions[3]
                 > before.st_size - start):
