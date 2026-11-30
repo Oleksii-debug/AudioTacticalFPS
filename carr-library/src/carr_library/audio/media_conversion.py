@@ -182,6 +182,7 @@ class MediaConversionService:
                         self._current()
                         lease.checkpoint()
                         return cancelled()
+                    media_worker.preflight_vorbis_choices(choices, self.ffmpeg, cancelled=check)
                     stage = Path(tempfile.mkdtemp(prefix='.prepare-', dir=self.root))
                     try:
                         (stage / 'inputs').mkdir()
