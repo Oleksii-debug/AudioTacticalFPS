@@ -244,3 +244,66 @@ production дали однаковий результат. Це TEXT_COMPOSITION
 інтеграційні маршрути, реальний інференс, Windows/NVDA, фінальна компіляція,
 підпис та відкат залишаються NOT_RUN. Не переносити PASS із ізольованих
 попередніх PR на складене дерево. Не зливати кандидат до спільних регресій.
+
+### Перевірка складеного дерева й фактично виконані ізольовані регресії
+Source candidate commit `3d559ee12a915c8475ecf426d0c50ad298f44d50`, tree `4743fafb6a1db8fa80a8b37559fb190ea67a5265`.
+GitHub recursive tree comparison (both responses not truncated): 81 changed
+file paths, 29 added, 52 modified, 0 deleted, 0 mode changes; all root entries
+outside carr-library unchanged. Two composed blobs:
+- music.py: e28edebc1fde13280a120c83245bcf4fa578ce0d
+- production.py: 74543995564ca21e1118f03330e1814c8b90a958
+PR #251 draft; API mergeable=true, mergeable_state=clean; PR workflow runs
+for this exact head returned 0. No green CI verdict.
+
+Locally on Linux Python 3.13.5, copied function excerpts from this candidate,
+verified their lengths and FNV-1a fingerprints against the GitHub source
+(also recorded SHA-256 of local copies). Not an exact full-package execution:
+filesystem helpers/process/engine dependencies are test doubles; FFmpeg is real
+in the MusicGen tests. Reused previous isolated test harnesses with candidate
+functions, not their old logs. Added six isolated checkpoint/cancellation tests.
+| Function or class/function excerpt | Length | FNV-1a |
+|---|---:|---|
+| production._verified_output | 2699 | 660e9176 |
+| music._render_musicgen_chunk | 3641 | fd809462 |
+| music._stage_budget | 661 | c6b01642 |
+| music._wave_frames | 367 | 7073a155 |
+| ffmpeg.WaveInfo + wav_info | 4462 | dfcb2807 |
+
+Executed:
+```sh
+cd /mnt/data/res15-assembled/receipt
+python -m pytest -q test_receipt.py
+# 21 passed in 0.19s
+cd /mnt/data/res15-assembled/music
+python -m pytest -q test_musicgen_receipt.py test_combined_checkpoint.py
+# 25 passed in 0.91s
+```
+46 PASS total, distinct cases. Six new checks: exact checkpoint PCM geometry,
+stereo rejection, truncated checkpoint rejection, cancellation during and after
+stage enumeration, byte-budget rejection. This is not a full render, recovery,
+or cache regression on the actual installed application.
+Local archive res15-assembled-evidence.zip SHA-256:
+1c3a479652e283306eee60b44a311265760cad0c9d5ddc84b0ec4f9c0aac018e.
+
+### Нові паралельні зміни після замороженого знімка
+Live query showed 42 open PRs targeting cloud-handoff, including #251;
+nine additional PRs not in the snapshot:
+| PR | Head SHA | Exact path intersection with #251 |
+|---|---|---|
+| #246 | 0a3eaa10d119c2d9590b368d2ba326fb4b6af1bf | none |
+| #247 | e6dd2afd46d526af0cf7b8dfb1f02e3bc4a6a5c4 | none |
+| #248 | 5f7088880d5fdc8d80cd28991ca8d4d6b66011ae | audio/music.py |
+| #249 | d4c52709ecae3765e6c408b8021b50f2ece358c9 | none |
+| #250 | ff7b4250173621d69229b612d65e3493e8634d45 | none |
+| #252 | 6f8bfa5249576fba464dd4f0d5b5f79d09599b68 | none |
+| #253 | cf4accafd4d7fe792d5d96765773640366c09b5a | none |
+| #254 | ebdc6bbc97783bd25ae6067578b49827064872ee | audio/production.py |
+| #255 | a42a5dd431ef0a530179ad13c654c7c29aa751ee | none |
+#239 also advanced again to b507326bf3be97d48ffe2409da4039097a207ec1;
+the assembled source intentionally pins its earlier 10512d75 snapshot.
+Compare this delta and the nine later PRs before the next composition.
+#99 remains merged; #152/#173/#199–202 remain open to carr-library and reported
+non-mergeable individually. Do not bring entire older trees into this candidate.
+All final acceptance gates remain OPEN; next: compose new exact heads,
+execute both end-to-end routes on a full checkout, qualify native Windows,
+real models and rights. No final compile/install.
