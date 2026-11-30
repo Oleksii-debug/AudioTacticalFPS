@@ -25,7 +25,7 @@ from ..backup_files import optional_present
 from ..ingest.writer_guard import exclusive_writer
 from ..operations import ResourceBroker
 from ..operations.admission import production_request
-from .language_routing import detect_language, language_base
+from .language_routing import language_base, resolve_language
 from .reading_state import ReadingLocation, ReadingState, _location, _now, _timestamp, _unique
 
 
@@ -312,7 +312,8 @@ class SpeechSession:
             value = self.text[selected.start:selected.end]
             settings = self.settings
             if self.language_voices:
-                settings = self.language_voices.get(detect_language(value), settings)
+                route = resolve_language(value, settings.language, self.language_voices)
+                settings = self.language_voices.get(route, settings)
             voices = self.registry.voices(cancelled=self._check)
             voice = next((voice for voice in voices if voice.id == settings.voice), None)
             settings.check_voice(voice)
