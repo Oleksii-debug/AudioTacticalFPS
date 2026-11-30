@@ -376,7 +376,8 @@ class SAPI5Engine:
 
     def voices(self, *, cancelled=lambda: False):
         _cancelled(cancelled)
-        if self._use_native:
+        use_native = self._use_native
+        if use_native:
             result = self._native_voices(cancelled=cancelled)
         else:
             try:
@@ -385,11 +386,11 @@ class SAPI5Engine:
                 if not self._native_fallback or find_spec('comtypes') is None:
                     raise
                 result = self._native_voices(cancelled=cancelled)
-                self._use_native = True
+                use_native = True
             else:
                 if result == [] and self._native_fallback and find_spec('comtypes') is not None:
                     result = self._native_voices(cancelled=cancelled)
-                    self._use_native = True
+                    use_native = True
         if not isinstance(result, list) or len(result) > 4096:
             raise EngineUnavailable('SAPI 5 returned an invalid voice catalogue.')
         voices = []
@@ -421,7 +422,8 @@ class SAPI5Engine:
                 default = key
             voices.append(Voice(key, row['name'], (row['language'],), self.id,
                                 revision=row['version']))
-        self._records, self._default = records, default
+        _cancelled(cancelled)
+        self._records, self._default, self._use_native = records, default, use_native
         return tuple(voices)
 
     def _record(self, voice, *, cancelled=lambda: False):
@@ -970,21 +972,28 @@ class VoiceRegistry:
                 raise ValueError('An engine identifier is already registered.')
             self.engines[engine.id] = engine
         self.notices = list(notices)
+        self._enumeration_notices = []
         self._voices = None
 
     def voices(self, *, refresh=False, cancelled=lambda: False):
         _cancelled(cancelled)
         if self._voices is not None and not refresh:
             return self._voices
-        result = []
+        result, failures = [], []
         for engine in self.engines.values():
             try:
                 result.extend(_invoke(engine.voices, cancelled=cancelled))
             except InterruptedError:
                 raise
             except (OSError, ValueError, RuntimeError, TimeoutError):
-                self.notices.append({'engine': engine.id, 'available': False,
-                                     'reason': 'The configured local engine could not enumerate usable voices.'})
+                failures.append({'engine': engine.id, 'available': False,
+                                 'reason': 'The configured local engine could not enumerate usable voices.'})
+        _cancelled(cancelled)
+        # Commit one complete refresh; retain configuration notices, not stale
+        # enumeration failures from earlier attempts.
+        previous = {id(notice) for notice in self._enumeration_notices}
+        self.notices[:] = [notice for notice in self.notices if id(notice) not in previous] + failures
+        self._enumeration_notices = failures
         self._voices = tuple(result)
         return self._voices
 
