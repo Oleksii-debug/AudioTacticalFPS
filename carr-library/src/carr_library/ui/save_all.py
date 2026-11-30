@@ -83,7 +83,12 @@ class SaveCoordinator:
 
         Validation failures propagate so callers keep the window open.
         """
-        return any(participant.dirty() for participant in tuple(self.participants.values()))
+        snapshot = tuple(self.participants.items())
+        if any(participant.dirty() for _, participant in snapshot):
+            return True
+        # A dirty callback can pump UI events and change the registrations.
+        # Do not authorize closing on the basis of an obsolete snapshot.
+        return snapshot != tuple(self.participants.items())
 
     def after_current(self, completed):
         """Observe the active save once; do not start or repeat any write."""
@@ -114,7 +119,8 @@ class SaveCoordinator:
                 return
             finished = True
             # Recheck every live draft, including newly registered documents.
-            for key, participant in tuple(self.participants.items()):
+            snapshot = tuple(self.participants.items())
+            for key, participant in snapshot:
                 try:
                     dirty = participant.dirty()
                 except Exception as exc:
@@ -122,6 +128,8 @@ class SaveCoordinator:
                     continue
                 if dirty and (key, participant) not in failures:
                     failures[(key, participant)] = (participant.label, 'newer or unsaved edits are retained')
+            if snapshot != tuple(self.participants.items()):
+                failures.setdefault((None, None), ('Save All', 'open documents changed during final save verification'))
             observers, self._completion_observers = self._completion_observers, []
             self.busy = False
             # A late stop cannot undo already confirmed durable writes.
@@ -179,25 +187,26 @@ class SaveCoordinator:
             except Exception as exc:
                 receive(SaveResult(False, str(exc)))
 
+        def stop_requested():
+            nonlocal stopped
+            try:
+                stopped = bool(cancelled())
+            except Exception as exc:
+                stopped = True
+                failures[(None, None)] = ('Save All', f'Cancellation status could not be read: {exc}')
+            return stopped
+
         def advance():
             # A save handler may complete synchronously or asynchronously. The
             # trampoline keeps both paths on one queue without nesting Python
             # calls once per document, including already-clean documents.
-            nonlocal stopped, draining
+            nonlocal draining
             if draining or finished:
                 return
             draining = True
             try:
                 while not waiting and not finished:
-                    try:
-                        stop = cancelled()
-                    except Exception as exc:
-                        stopped = True
-                        failures[(None, None)] = ('Save All', f'Cancellation status could not be read: {exc}')
-                        finish()
-                        break
-                    if stop:
-                        stopped = True
+                    if stop_requested():
                         finish()
                         break
                     if not pending:
@@ -213,6 +222,15 @@ class SaveCoordinator:
                         failures[(key, participant)] = (participant.label, str(exc))
                         continue
                     if dirty:
+                        # Recheck Stop and ownership immediately before handing
+                        # control to the writer, after potentially reentrant UI
+                        # callbacks. Neither callback may authorize a stale write.
+                        if stop_requested():
+                            finish()
+                            break
+                        if self.participants.get(key) is not participant:
+                            failures[(key, participant)] = (participant.label, 'the open document changed during saving')
+                            continue
                         dispatch(key, participant)
             finally:
                 draining = False
@@ -254,13 +272,15 @@ def defer_close(owner, coordinator, *, close, report, alive, post, event=None):
             if not alive():
                 return
             try:
-                if coordinator.busy or coordinator.has_unsaved():
+                # The dirty checks can reenter the UI and start another save.
+                if coordinator.busy or coordinator.has_unsaved() or coordinator.busy:
                     report('The window remains open because newer unsaved changes are retained.')
                     return
             except Exception as exc:
                 report('The window remains open because saving could not be verified: ' + str(exc))
                 return
-            close()
+            if alive():
+                close()
 
         post(retry)
 
