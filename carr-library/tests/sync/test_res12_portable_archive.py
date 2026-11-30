@@ -285,3 +285,33 @@ def test_archive_replacement_during_unpack_rejected(tmp_path):
         module.unpack_archive(path, tmp_path / 'private-unpacked', on_status=progress)
     assert path.read_bytes() == b'foreign bytes'
     assert (source / 'z.txt').read_bytes() == b'old'
+
+
+@pytest.mark.skipif(not hasattr(os, 'mkfifo'), reason='POSIX FIFO test')
+def test_fifo_replacement_between_admission_and_open_does_not_hang(tmp_path):
+    import subprocess
+    import sys
+
+    path = tmp_path / 'source'
+    path.write_bytes(b'old')
+    script = r'''
+import os, sys
+from pathlib import Path
+from carr_library.sync import archive
+path = Path(sys.argv[1])
+real_open = os.open
+def opening(value, flags, *args, **kwargs):
+    if Path(value) == path:
+        path.unlink()
+        os.mkfifo(path)
+    return real_open(value, flags, *args, **kwargs)
+archive.os.open = opening
+try:
+    archive.hash_file(path)
+except ValueError:
+    sys.exit(0)
+sys.exit(1)
+'''
+    result = subprocess.run([sys.executable, '-c', script, str(path)],
+                            capture_output=True, timeout=5)
+    assert result.returncode == 0, result.stderr
