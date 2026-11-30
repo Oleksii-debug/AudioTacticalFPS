@@ -1,7 +1,7 @@
 """Deterministic guided commands; no claims of general-language understanding."""
 import json
 import re
-from .models import Plan, Step, text
+from .models import Plan, Scope, Step, text
 
 
 HELP = '''Enter one command per line (English or Ukrainian), or a versioned JSON plan.
@@ -26,9 +26,22 @@ Paths must be inside your selected input/output folders. No delete, shell or rem
 
 
 def preview(value, scope):
+    if not isinstance(scope, Scope):
+        raise TypeError('A caller-selected assistant scope is required.')
     text(value, 'assistant instruction', maximum=4 * 1024 * 1024)
     if value.lstrip().startswith('{'):
-        return Plan.from_json(value, scope=scope)
+        # Reuse the strict decoder used for saved assistant state. Edited
+        # model proposals must not acquire a different meaning through
+        # duplicate keys or non-finite numbers on the manual review path.
+        from .validation import decode_state_json
+        try:
+            document = decode_state_json(value)
+        except ValueError as exc:
+            raise ValueError('The assistant instruction is not an unambiguous JSON plan.') from exc
+        raw_steps = document.get('steps') if type(document) is dict else None
+        if type(raw_steps) is list and len(raw_steps) > scope.max_steps:
+            raise ValueError('The plan exceeds the selected step budget.')
+        return Plan.from_dict(document, scope=scope)
     steps = []
     lines = value.strip().splitlines()
     index = 0
@@ -37,6 +50,8 @@ def preview(value, scope):
         index += 1
         if not line:
             continue
+        if len(steps) >= scope.max_steps:
+            raise ValueError('The plan exceeds the selected step budget.')
         # The quoted payload is data. In particular, it is never re-parsed as commands.
         patterns = (
             (r'(?:create\s+(?:a\s+)?library|створи\s+бібліотеку)\s+"([^"]+)"\.?', 'library.create', 'name'),
