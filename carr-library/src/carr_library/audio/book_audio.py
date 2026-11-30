@@ -183,7 +183,7 @@ class BookAudioService:
         review = self.review(plan, destination, cancelled=cancelled, guard=guard)
         if not review.prepared or approval != review.fingerprint:
             raise ValueError('Prepare and review the current book destinations before Run.')
-        from ..operations import ResourceBroker
+        from ..operations import ResourceBroker, ResourceCancelled
         from .production import render_project
         renderer = self.renderer or render_project
         broker = ResourceBroker.for_app(self.library.root, cancelled=cancelled)
@@ -230,7 +230,7 @@ class BookAudioService:
                         exported = export_part(plan, index, result, audio,
                             Path(review.output_parent), review.parent_identity, broker=broker,
                             cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
-            except InterruptedError:
+            except (InterruptedError, ResourceCancelled):
                 if not self._stopping(cancelled):
                     raise
                 # Preserve earlier durable exports when a later part stops.
