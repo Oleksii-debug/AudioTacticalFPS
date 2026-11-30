@@ -220,15 +220,26 @@ def execute(service, step, scope, *, workspace, cancelled):
         from ..audio.ffmpeg import wav_info
         from ..audio.jobs import regular_file, file_identity, verified_reader
         path = scope.input(args['path'])
+        _check(cancelled)
         info = regular_file(path)
+        _check(cancelled)
         if info.st_nlink != 1 or not 0 < info.st_size <= scope.max_bytes:
             raise ValueError('The selected PCM source exceeds its approved input budget.')
+        identity = file_identity(info)
         digest = sha256()
-        with verified_reader(path, expected_identity=file_identity(info)) as stream:
-            audio = wav_info(path)
-            while block := stream.read(1024 * 1024):
+        with verified_reader(path, expected_identity=identity) as stream:
+            _check(cancelled)
+            audio = wav_info(path, expected_identity=identity)
+            _check(cancelled)
+            remaining = info.st_size
+            while remaining:
                 _check(cancelled)
+                block = stream.read(min(1024 * 1024, remaining))
+                if not block:
+                    raise RuntimeError('The selected PCM source was truncated during inspection.')
                 digest.update(block)
+                remaining -= len(block)
+            _check(cancelled)
         result = dict(path=str(path), sha256=digest.hexdigest(), size=info.st_size,
                       audio=_plain(audio), seconds=audio.seconds, playback_started=False)
     else:

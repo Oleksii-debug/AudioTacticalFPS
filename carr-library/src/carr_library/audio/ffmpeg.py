@@ -43,13 +43,13 @@ class WaveInfo:
         return self.frames / self.rate
 
 
-def wav_info(path):
+def wav_info(path, *, expected_identity=None):
     """Validate a complete PCM16 RIFF/RF64 container with bounded header reads.
 
     Inspect trailing chunks too: FFmpeg can select a later data/fmt chunk,
     which must never disagree with the duration accepted during preflight.
     """
-    with verified_reader(path) as stream:
+    with verified_reader(path, expected_identity=expected_identity) as stream:
         total = os.fstat(stream.fileno()).st_size
         head = stream.read(12)
         if len(head) != 12 or head[:4] not in (b'RIFF', b'RF64') or head[8:] != b'WAVE':
