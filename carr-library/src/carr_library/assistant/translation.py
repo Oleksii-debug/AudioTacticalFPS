@@ -26,7 +26,7 @@ from ..providers import (
     GOOGLE_TRANSLATION_PROVIDERS, TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
     decode_translation_response, translation_request)
 from ..reader.narration_text import NarrationDraft
-from ..research.export_file import _destination, _filename, write_export
+from ..research.export_file import ExportDestination, _destination, _filename, write_export
 
 ENDPOINT = GOOGLE_TRANSLATION_ENDPOINT
 
@@ -398,9 +398,9 @@ class TranslationService:
                 raise InterruptedError('Translation export cancelled.')
             target = local_path(output, must_exist=False)
             _filename(target.name)
-            parent = local_path(target.parent)
-            _destination(parent / ('.translation-location-check-' + uuid4().hex), self.root)
-            target.mkdir(mode=0o700)  # Exclusive, never reuse an original/prior export folder.
+            local_path(target.parent)
+            conflict = FileExistsError('Choose a new translation export folder.')
+            destination = _destination(target, self.root, reject_existing=conflict)
             translated = ''.join(row['text'] for row in job['receipts'])
             draft = NarrationDraft(job['source_text'], source_id='translation-source:' + job['source_sha256'])
             draft.replace_range(0, len(draft.text), translated,
@@ -414,8 +414,8 @@ class TranslationService:
                 payloads.update(export_structure(job['structure'], job['receipts']))
             hashes = {}
             for name, value in payloads.items():
-                write_export(target / name, value, private_root=self.root,
-                             cancelled=cancelled, require_absent=True)
+                if cancelled():
+                    raise InterruptedError('Translation export cancelled.')
                 hashes[name] = sha256(value.encode('utf-8')).hexdigest()
             report = {'schema': 'carr-translation-export/1', 'job_id': identity,
                 'source_sha256': job['source_sha256'], 'source_language': job['source_language'],
@@ -437,8 +437,20 @@ class TranslationService:
                     local_protocol='LibreTranslate selected loopback origin; credentials forbidden',
                     billed_cost='zero remote reservation; runtime operating costs not measured')
             # A provenance manifest is the final complete-export marker.
-            write_export(target / 'translation-provenance.json', canonical(report) + '\n',
-                         private_root=self.root, cancelled=cancelled, require_absent=True)
+            payloads['translation-provenance.json'] = canonical(report) + '\n'
+            if cancelled():
+                raise InterruptedError('Translation export cancelled.')
+            _destination(target, self.root, reject_existing=conflict, expected=destination)
+            target.mkdir(mode=0o700)  # Exclusive, never reuse an original/prior export folder.
+            folder = target.stat()
+            folder_identity = (folder.st_dev, folder.st_ino)
+            for name, value in payloads.items():
+                path = target / name
+                # Bind all create-only writes to the same newly created folder.
+                # The shared writer verifies this snapshot before reading or publishing.
+                approval = ExportDestination(path, self.root, path, folder_identity, None)
+                write_export(path, value, private_root=self.root,
+                             cancelled=cancelled, require_absent=True, approval=approval)
             return {'status': 'complete', 'path': str(target), 'files': hashes}
 
     def list(self):
