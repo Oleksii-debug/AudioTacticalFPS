@@ -1,4 +1,6 @@
 """Fixed captions for the native clip editor; source values stay canonical."""
+import re
+
 from .studio_dialog_language import dialog_translator, accessible_caption
 
 _UK = {
@@ -48,6 +50,22 @@ _UK = {
     "Consolidate into &new audio": "Консолідувати в нове аудіо (&N)",
     "Cross&fade adjacent clips": "Перехресний перехід суміжних кліпів (&F)",
     "Close clip editor": "Закрити редактор кліпів",
+    "Clip start": "Початок кліпу",
+    "Clip trim start": "Початок в оригінальному аудіо",
+    "Clip duration": "Тривалість кліпу",
+    "Clip gain in dB": "Підсилення кліпу в децибелах",
+    "Clip pan": "Стереобаланс кліпу",
+    "Clip fade in": "Плавний початок кліпу",
+    "Clip fade out": "Плавне завершення кліпу",
+    "Crossfade duration": "Тривалість перехресного переходу",
+    "Pasted clip start": "Початок вставленого кліпу",
+    "Split position": "Позиція поділу",
+    "Chapter minimum duration": "Мінімальна тривалість глави",
+    "{field} must be a finite number between {low} and {high}.": "Поле «{field}» має містити скінченне число від {low} до {high}.",
+    "Clip fades cannot overlap or exceed the selected duration.": "Плавні переходи кліпу не можуть перекриватися або перевищувати вибрану тривалість.",
+    "Choose a sound-effects, ambience, music or microphone track.": "Виберіть доріжку звукових ефектів, фону, музики або мікрофона.",
+    "Clip title must be text of at most 500 characters.": "Назва кліпу має бути текстом завдовжки до 500 символів.",
+    "Clip title contains a control character.": "Назва кліпу містить керівний символ.",
     "sfx": "Звукові ефекти",
     "ambience": "Фон",
     "music": "Музика",
@@ -66,3 +84,20 @@ def clip_number(text, value, field):
         return float(value)
     except (ValueError, TypeError, OverflowError) as exc:
         raise ValueError(text("Enter a number for {field}, using a decimal point.", field=text(field))) from exc
+
+
+_NUMERIC_FIELDS = {
+    "Clip start", "Clip trim start", "Clip duration", "Clip gain in dB",
+    "Clip pan", "Clip fade in", "Clip fade out", "Crossfade duration",
+    "Pasted clip start", "Split position", "Chapter minimum duration",
+}
+
+
+def clip_error(text, error):
+    """Translate only known validation messages; preserve unexpected diagnostics."""
+    message = str(error)
+    match = re.fullmatch(r"(.+) must be a finite number between ([-+.0-9eE]+) and ([-+.0-9eE]+)\.", message)
+    if match and match[1] in _NUMERIC_FIELDS:
+        return text("{field} must be a finite number between {low} and {high}.",
+                    field=text(match[1]), low=match[2], high=match[3])
+    return text(message)
