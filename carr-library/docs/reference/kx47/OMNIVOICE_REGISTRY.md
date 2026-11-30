@@ -139,3 +139,33 @@ The full registered-engine tests and native dialog remain NOT_RUN.
 The local source excerpts reference_parameters through _check_reference_review
 (1931 characters, FNV-1a 6d5b7eba) and profile_parameters (1958 characters,
 FNV-1a c3f5b575) were checked against the candidate readback.
+
+
+## Publication identity and cancellation — follow-up
+
+Base handoff 355d8f893db21cbb4202af4ca9ed7bdccbc32b90; prior
+RES-01 candidate b507326bf3be97d48ffe2409da4039097a207ec1.
+Profile creation now verifies the complete shared runtime after preparing
+the private reference stage instead of verifying only before it, then checks
+the runtime manifest again. The full hash scan still runs once per preparation.
+A weight changed after the old early check is no longer accepted in this
+controlled window. The profile and synthesis publication both compare the
+selected destination parent identity immediately before atomic no-replace
+publication, as in the existing OpenVoice worker. This rejects a replaced
+parent observed at the check; it is not a race-free directory-handle sandbox.
+An externally moved original stage may remain in the moved directory and
+must not be automatically removed by traversing unknown replacement paths.
+Cancellation at private profile publication now raises InterruptedError,
+matching the existing speech operation contract.
+
+The exact extracted prepare_omnivoice_profile and NamedOmniVoiceEngine.synthesize
+bodies were executed in Linux with real temporary directories and synthetic
+WAV and mocked runtime verification/worker/publication dependencies.
+Before: 4 failed, 4 passed. After: 8 passed in 0.05s.
+Commands in the isolated evidence directory: RES01_MODE=before python -m
+pytest -q; python -m pytest -q. FNV-1a (UTF-8) before/after:
+prepare dc9ac317/b1fce541; synthesize 0e7f02b5/4c046d3e.
+Four package-level regression tests were also added to
+tests/audio/test_kx47_omnivoice.py; execution NOT_RUN here (GitHub DNS).
+No inference, actual model hash verification, native Windows/NVDA or
+acoustic qualification is implied by the isolated result.
