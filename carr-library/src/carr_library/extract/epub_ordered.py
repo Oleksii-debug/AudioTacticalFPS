@@ -159,7 +159,7 @@ def _resource(base, href):
             or _BAD_PERCENT.search(href) or _ENCODED_SEPARATOR.search(href)):
         raise EpubError('EPUB resource reference is invalid.')
     uri = urlsplit(href)
-    if uri.scheme or uri.netloc or uri.query or uri.fragment or not uri.path:
+    if uri.scheme or uri.netloc or '?' in href or '#' in href or not uri.path:
         raise EpubError('EPUB primary resources must be local files without fragments.')
     try:
         path = unquote(uri.path, encoding='utf-8', errors='strict')
@@ -168,9 +168,14 @@ def _resource(base, href):
     if (path.startswith('/') or '\\' in path or ':' in path
             or any(ord(c) < 32 or ord(c) == 127 for c in path)):
         raise EpubError('EPUB resource reference escapes the archive.')
+    # Archive members cannot contain empty path components. A final dot
+    # segment denotes a directory, not the similarly named regular member.
+    components = path.split('/')
+    if '' in components or components[-1] in ('.', '..'):
+        raise EpubError('EPUB resource reference is not a file.')
     parts = base.split('/')[:-1] if base else []
-    for part in path.split('/'):
-        if part in ('', '.'):
+    for part in components:
+        if part == '.':
             continue
         if part == '..':
             if not parts:
@@ -178,7 +183,7 @@ def _resource(base, href):
             parts.pop()
         else:
             parts.append(part)
-    if not parts or path.endswith('/'):
+    if not parts:
         raise EpubError('EPUB resource reference is not a file.')
     return '/'.join(parts)
 
