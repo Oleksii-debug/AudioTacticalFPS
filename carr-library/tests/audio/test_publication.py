@@ -66,6 +66,25 @@ def _export(service, result, path, kind='epub', **kwargs):
             else service.export_daisy(result['run_key'], path, publisher='Test publisher', **options))
 
 
+def test_export_dialogue_line_preserves_exact_measured_mix_frames(rendered, tmp_path):
+    _, studio, _, service, result = rendered
+    service.expected_plan_sha256 = digest(studio.plan().to_dict())
+    master = Path(result['output'])
+    document = json.loads(master.with_name('timeline.json').read_text(encoding='utf-8'))
+    row = document['lines'][1]
+    target = tmp_path / 'selected line.wav'
+    receipt = service.export_dialogue_line(result['run_key'], row['event_id'], target)
+    with wave.open(str(master), 'rb') as original, wave.open(str(target), 'rb') as exported:
+        original.setpos(row['start_frame'])
+        length = row['end_frame'] - row['start_frame']
+        assert receipt['frames'] == exported.getnframes() == length
+        assert exported.getframerate() == original.getframerate() and exported.getnchannels() == 2
+        assert exported.readframes(length) == original.readframes(length)
+    assert receipt['source_sha256'] == sha256_file(master)
+    with pytest.raises(ValueError, match='outside'):
+        service.export_dialogue_line(result['run_key'], row['event_id'], master)
+
+
 @pytest.mark.parametrize('kind', ['epub', 'daisy'], ids=['epub3', 'daisy202'])
 def test_completed_plan_pcm_and_measured_lines_become_a_verified_portable_book(rendered, tmp_path, kind):
     _, studio, tone, service, result = rendered

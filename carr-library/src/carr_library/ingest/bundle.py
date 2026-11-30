@@ -43,6 +43,8 @@ def create_revision_bundle(storage, directory, *, include_all_workspaces=False,
     incomplete directory; never overwrite or automatically remove it. The size
     limit applies to published snapshots, not temporary backup disk usage.
     """
+    from ..audio.jobs import publish_noreplace
+
     if include_all_workspaces is not True:
         raise RestoreError('explicit all-workspaces backup consent required')
     if type(max_bytes) is not int or max_bytes < 1:
@@ -65,8 +67,8 @@ def create_revision_bundle(storage, directory, *, include_all_workspaces=False,
             stream.flush()
             os.fsync(stream.fileno())
         directory.mkdir(mode=0o700)
-        os.link(snapshot, directory / SNAPSHOT)
-        os.link(stage / MANIFEST, directory / MANIFEST)
+        publish_noreplace(snapshot, directory / SNAPSHOT)
+        publish_noreplace(stage / MANIFEST, directory / MANIFEST)
         return sha256(raw).hexdigest()
 
 

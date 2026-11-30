@@ -70,7 +70,6 @@ def prepare(raw: bytes) -> bytes:
     for first, last, replacement in sorted(edits, reverse=True):
         lines[first - 1:last] = [replacement]
     result = "".join(lines)
-    compile(result, "<prepared-worker>", "exec")
     return result.encode("utf-8")
 
 
@@ -91,9 +90,10 @@ def _publish_private(candidate, destination):
             stream.write(candidate)
             stream.flush()
             os.fsync(stream.fileno())
-        # A hard link is an atomic no-overwrite publication. If the selected
-        # filesystem cannot provide it, fail without a permissive overwrite.
-        os.link(staged, destination)
+        if os.name == "nt":
+            os.rename(staged, destination)
+        else:
+            os.link(staged, destination)
     finally:
         staged.unlink(missing_ok=True)
 

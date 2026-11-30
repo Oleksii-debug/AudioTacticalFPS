@@ -17,6 +17,8 @@ import time
 import uuid
 
 from .. import managed_installation as protocol
+from ..audio.jobs import file_identity
+from ..native_file_metadata import stream_change_time
 from ._files import (TrustError, atomic_write, component, directory, file_info, json_bytes,
                      json_value, locked, read_bytes, sync_directory)
 from .anchors import Anchor
@@ -84,15 +86,17 @@ def validate_setup_receipt(setup, raw, *, source_commit, version):
     before = file_info(setup)
     if before.st_size != value['setup_bytes']:
         raise TrustError('The authenticated setup length changed after extraction.')
+    expected_identity = file_identity(before)
     with setup.open('rb') as stream:
         opened = os.fstat(stream.fileno())
-        if (opened.st_dev, opened.st_ino, opened.st_size) != (before.st_dev, before.st_ino, before.st_size):
+        if file_identity(opened) != expected_identity:
             raise TrustError('The authenticated setup changed while opening.')
+        native_before = stream_change_time(stream)
         digest = hashlib.file_digest(stream, 'sha256').hexdigest()
-        after = os.fstat(stream.fileno())
-    current = file_info(setup)
-    identity = lambda item: (item.st_dev, item.st_ino, item.st_size, item.st_mtime_ns, item.st_ctime_ns)
-    if digest != value['setup_sha256'] or any(identity(item) != identity(before) for item in (after, current)):
+        if (stream_change_time(stream) != native_before
+                or file_identity(os.fstat(stream.fileno())) != expected_identity):
+            raise TrustError('The authenticated setup bytes changed during verification.')
+    if digest != value['setup_sha256'] or file_identity(file_info(setup)) != expected_identity:
         raise TrustError('The authenticated setup bytes changed after extraction.')
     return value
 

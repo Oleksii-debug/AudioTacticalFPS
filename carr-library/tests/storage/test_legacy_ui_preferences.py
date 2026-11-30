@@ -40,6 +40,8 @@ def saved(root, name, raw):
 @pytest.mark.parametrize('mode', ['off', 'beep', 'speech', 'both'])
 def test_progress_migrates_full_interval_and_flags_but_never_selects_a_voice(tmp_path, mode):
     path = saved(tmp_path, legacy.PROGRESS, progress_raw(mode=mode))
+    timestamp = 1_660_000_000_000_000_000
+    os.utime(path, ns=(timestamp, timestamp))
     before = path.read_bytes()
     message = legacy.migrate_progress(tmp_path)
     current = load_preferences(tmp_path)

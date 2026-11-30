@@ -15,7 +15,10 @@ from carr_library.extract.page_ocr import extract_page
 
 def scanned_page(tmp_path, text, *, color="black"):
     image = Image.new("RGB", (1200, 300), "white")
-    font = ImageFont.truetype("DejaVuSans.ttf", 72)
+    try:
+        font = ImageFont.truetype("DejaVuSans.ttf", 72)
+    except OSError:
+        font = ImageFont.load_default(size=72)
     ImageDraw.Draw(image).text((30, 70), text, font=font, fill=color)
     path = tmp_path / "scan.pdf"
     canvas = Canvas(str(path), pagesize=(612, 792))

@@ -46,6 +46,16 @@ maintenance = builder.maintenance
 target_builder = _load('managed_upgrade_target_builder', ROOT / 'packaging/windows_installer/create_update_target.py')
 
 
+def test_verify_payload_with_retained_modification_time(tmp_path):
+    path = tmp_path / 'fixture.txt'
+    payload = b'Synthetic payload bytes'
+    path.write_bytes(payload)
+    timestamp = 1_660_000_000_000_000_000
+    os.utime(path, ns=(timestamp, timestamp))
+    assert maintenance.read(path) == payload
+    assert maintenance.sha(path) == sha256(payload).hexdigest()
+
+
 def _payload(root, version, commit):
     root.mkdir()
     for name in ('install.lock', 'Install.cmd', 'ResearchLibrary.cmd', 'CheckInstallation.cmd',

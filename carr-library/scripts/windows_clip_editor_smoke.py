@@ -41,7 +41,9 @@ def drive_editor(wx, show_editor, frame, plan, action, record):
             if state['phase'] == 'waiting-for-modal':
                 assert controls['scene'].GetName() == 'Chapter'
                 assert controls['track'].GetName() == 'Track role'
-                assert controls['clip'].GetSelection() == 0
+                assert controls['clip'].GetSelection() == 0, (
+                    action, controls['scene'].GetSelection(), controls['clip'].GetSelection(),
+                    controls['clip'].GetCount())
                 assert buttons['edit'].IsEnabled()
                 record(f'{action}: named controls in shown owned modal')
                 controls['title'].SetValue('Мікрофон 🙂')
@@ -59,8 +61,15 @@ def drive_editor(wx, show_editor, frame, plan, action, record):
                     controls['start'].SetValue('1.25')
                 elif action == 'split':
                     controls['split_at'].SetValue('.25')
-                elif action in ('join', 'consolidate'):
+                elif action in ('join', 'consolidate', 'crossfade'):
                     controls['join'].SetSelection(1)
+                    if action == 'crossfade':
+                        assert controls['crossfade_seconds'].GetName() == 'Crossfade duration, seconds'
+                        controls['crossfade_seconds'].SetValue('0')
+                        press(buttons['crossfade'])
+                        state['phase'] = 'invalid-crossfade'
+                        schedule()
+                        return
             elif state['phase'] == 'invalid-duration':
                 assert dialog.IsShown() and 'duration' in status.GetValue().lower()
                 record('invalid duration retains owned modal')
@@ -74,6 +83,10 @@ def drive_editor(wx, show_editor, frame, plan, action, record):
                 state['phase'] = 'numeric-focus'
                 schedule()
                 return
+            elif state['phase'] == 'invalid-crossfade':
+                assert dialog.IsShown() and 'crossfade duration' in status.GetValue().lower()
+                record('invalid crossfade duration retains owned modal')
+                controls['crossfade_seconds'].SetValue('0.125')
             elif state['phase'] == 'numeric-focus':
                 assert wx.Window.FindFocus() is controls['gain_db'], 'Numeric edit did not receive native focus.'
                 record('numeric field retains native focus on the next event turn')
@@ -121,8 +134,10 @@ def drive_editor(wx, show_editor, frame, plan, action, record):
                 assert result['position'] == 1.25 and 'clipboard' not in result
             elif action == 'split':
                 assert result['split_at'] == .25 and result['clip_id'] == 'clip-one'
-            elif action in ('join', 'consolidate'):
+            elif action in ('join', 'consolidate', 'crossfade'):
                 assert result['other_id'] == 'clip-two' and result['clip_id'] == 'clip-one'
+                if action == 'crossfade':
+                    assert result['crossfade_seconds'] == .125
         assert plan.scenes[0].clips[0].title == 'Голос'
         return result
     finally:
@@ -157,7 +172,7 @@ def main():
 
     try:
         for action in ('edit', 'move', 'duration', 'remove', 'preview',
-                       'copy', 'cut', 'paste', 'split', 'join', 'consolidate', 'cancel'):
+                       'copy', 'cut', 'paste', 'split', 'join', 'consolidate', 'crossfade', 'cancel'):
             drive_editor(wx, show_clip_editor, frame, plan, action, record)
         print(json.dumps({'status': 'PASS', 'checks': checks,
                           'actual_pcm_processing': 'SEPARATE_STRICT_SUITE',

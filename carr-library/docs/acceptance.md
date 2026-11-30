@@ -27,10 +27,10 @@ U1–U5 remain: independent libraries/collections; topic hierarchy/notes; immuta
 | V3-I/J | Typed local agent execution vs actual LLM planning; native accessible UI/commands and real NVDA |
 | V3-K | Provider credentials, allowed egress, transfer consent, task budgets, cancellation/retry without duplicate charges |
 | V3-L/M/N | Genuine local music inference, lawful assets, script-to-audio execution and quality; long streaming assembly/resume separately from full-duration neural generation |
-| V3-O | Canonical 135-language catalog with per-engine/per-feature evidence; unsupported/partial/untested remain explicit |
+| V3-O | Ukrainian and English release interface; multilingual speech selections independent of interface locale; canonical 135-language qualification catalog with per-engine/per-feature evidence |
 | V3-P/Q/R | Security, exact component/model/voice rights, signed installer/update, migration/rollback and user-data recovery |
 | V3-S/T | Real progress events/audio without contaminating recordings; explicitly included publishing/interchange/other complementary workflows |
-| V3-U/V | Owner-engine multilingual cloning with authorized samples; neutral offline entitlements/refresh/account recovery and qualified Google/local translation |
+| V3-U/V | One authorized local reference profile used across synthesis languages, including a language absent from that recording; visible declared and verified coverage; neutral offline entitlements/refresh/account recovery and qualified Google/local translation |
 | ASR | Supplied transcription worker integrated after its review; content-bound cache, language correctness, actual timestamps/exports, truthful completion, bounded cancellation and concurrency |
 
 These group labels preserve prior traceability; record the precise requirement/scenario, not merely a group letter. Professional multitrack editing, microphone recording, reverb/chorus/de-esser or diarization is not passed by the presence of a generic audio or ASR module.

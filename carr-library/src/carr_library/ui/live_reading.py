@@ -1,5 +1,6 @@
 """Native live reading using current voices, resource admission and WavePlayer."""
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
 from pathlib import Path
 import threading
 
@@ -8,6 +9,7 @@ from ..audio.capture_types import AudioBudget
 from ..audio.playback_processing import PlaybackControls
 from ..audio.playback import output_devices
 from ..audio.jobs import checked_directory
+from ..reader.language_routing import language_base
 from ..reader.live_speech import (MODES, SpeechPositionStore, SpeechSelection, SpeechSession,
                                  SpeechSettings, select_range, text_hash, MAX_TEXT_CHARACTERS)
 from ..reader.reading_state import ReadingLocation
@@ -121,6 +123,7 @@ class LiveReadingDialog:
         self.cleanup_pending = False
         self.warning = ''
         self.voice_rows, self.device_ids = [], [None]
+        self.language_voices = ()
         self.player = WavePlayer()
         from .operation_progress import operation_progress_for
         self.progress = operation_progress_for(parent)
@@ -181,6 +184,7 @@ class LiveReadingDialog:
         row = wx.WrapSizer(wx.HORIZONTAL)
         for name, label, action in (
                 ('voices', '&Refresh voices and output devices', self.reload),
+                ('language_voices', 'Automatic language voices...', self.choose_language_voices),
                 ('read', '&Read aloud', self.read),
                 ('prepare', 'Prepare first &excerpt', lambda event: self.read(event, play=False)),
                 ('play', 'Play prepared excerpt', self.play),
@@ -306,7 +310,7 @@ class LiveReadingDialog:
                         self.playback_speed, self.playback_pitch, self.playback_volume,
                         self.playback_pan, self.playback_mib, self.playback_timeout):
             control.Enable(idle)
-        for key in ('voices', 'read', 'prepare', 'resume'):
+        for key in ('voices', 'language_voices', 'read', 'prepare', 'resume'):
             self.controls[key].Enable(idle)
         ready = self.session is not None and self.session.current is not None and self.future is None
         self.controls['play'].Enable(ready and not self.playing and not self.close_pending)
@@ -383,6 +387,33 @@ class LiveReadingDialog:
         result.check_voice(self.voice_rows[index])
         return result
 
+    def choose_language_voices(self, event=None):
+        if self.future is not None or self.session is not None or self.close_pending:
+            return
+        rows = [(voice.id, locale, f'{locale} — {voice.name} — {voice.id}')
+                for voice in self.voice_rows if voice.available for locale in voice.languages]
+        if not rows:
+            self._error(ValueError('Refresh installed voices before choosing automatic language voices.'))
+            return
+        wx = self.wx
+        dialog = wx.MultiChoiceDialog(self.dialog,
+            'Choose one voice per additional language. Short, uncertain and unassigned excerpts use the default voice.',
+            'Automatic language voices', [label for _, _, label in rows])
+        dialog.SetSelections([index for index, (voice, locale, _) in enumerate(rows)
+                              if (voice, locale) in self.language_voices])
+        try:
+            if dialog.ShowModal() != wx.ID_OK:
+                return
+            choices = tuple(rows[index][:2] for index in dialog.GetSelections())
+        finally:
+            dialog.Destroy()
+        if len({language_base(locale) for _, locale in choices}) != len(choices):
+            self._error(ValueError('Choose only one automatic voice for each language.'))
+            return
+        self.language_voices = choices
+        self._say(f'Automatic language switching has {len(choices)} additional voices for this reading window.'
+                  if choices else 'Automatic language switching is off.')
+
     def _playback_settings(self):
         controls = PlaybackControls(float(self.playback_speed.GetValue()),
             float(self.playback_pitch.GetValue()), float(self.playback_volume.GetValue()),
@@ -416,10 +447,15 @@ class LiveReadingDialog:
 
     def _new_session(self, settings, selected, play):
         controls, budget = self._playback_settings()
+        default_language = language_base(settings.language)
+        language_voices = tuple(replace(settings, voice=voice, language=locale)
+                                for voice, locale in self.language_voices
+                                if language_base(locale) != default_language)
         self.session = SpeechSession(self.root, self.source, settings, selected,
                                      registry=self.registry, guard=self.guard, location=self.location,
                                      validate_source=self._source_guard,
-                                     playback_controls=controls, playback_budget=budget)
+                                     playback_controls=controls, playback_budget=budget,
+                                     language_voices=language_voices)
         self.auto_advance = play
         self._prepare(play)
 
@@ -450,9 +486,10 @@ class LiveReadingDialog:
                 self._finish_source(settings, following)
                 return
             self._select((result.selection.start, result.selection.end))
-            self._say(f'Prepared characters {result.selection.start}–{result.selection.end}; '
+            language = f'Local voice language {result.language}. ' if session.language_voices else ''
+            self._say(f'Prepared characters {result.selection.start}–{result.selection.end}. '
                       f'{result.frames / result.sample_rate:.2f} measured seconds. '
-                      'Highlight covers this utterance; word timings are unavailable.')
+                      + language + 'Highlight covers this utterance; word timings are unavailable.')
             if play:
                 self.play()
         self._work(session.render_next, prepared)

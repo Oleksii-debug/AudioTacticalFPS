@@ -22,6 +22,15 @@ utterance. No word timing is inferred from elapsed time. Native control offsets
 are verified against their actual text prefixes, including supplementary
 Unicode characters and Windows line endings.
 
+With the local `language-identification` component available, choose a default
+voice, then open **Automatic language voices** and select one installed voice
+per additional language for this reader window. At each utterance boundary,
+the reader uses the locally identified language if that language has an
+explicit voice assignment. Short, uncertain and unassigned excerpts use the
+default voice. The prepared excerpt status shows the language sent to the
+voice engine. This works across consecutive utterances. Individual words
+within an utterance use the selected utterance voice. [LangID](https://github.com/saffsd/langid.py)
+
 The existing shared player supplies pause/resume, seek and device selection.
 Pause and precise seeking require its native Windows backend. **Where am I?**
 shows the source location, utterance range, measured duration and the player's

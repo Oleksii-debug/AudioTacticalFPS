@@ -23,6 +23,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import stat
 from tempfile import TemporaryDirectory, NamedTemporaryFile
+from ..native_file_metadata import identity_timestamp_ns
 import unicodedata
 
 from ..ingest.writer_guard import exclusive_writer, WriterBusy
@@ -134,7 +135,7 @@ def _relative(value):
 
 
 def _identity(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, identity_timestamp_ns(info))
 
 
 def _plain(path, *, directory=False):

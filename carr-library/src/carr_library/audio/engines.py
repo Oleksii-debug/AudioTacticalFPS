@@ -6,11 +6,14 @@ engines are selected explicitly by the user during local installation.
 """
 from __future__ import annotations
 
+from array import array
 import base64
 from dataclasses import dataclass
 import hashlib
+from importlib.util import find_spec
 import inspect
 import json
+import locale
 import math
 import os
 from pathlib import Path
@@ -18,7 +21,9 @@ import queue
 import re
 import shutil
 import stat
+import struct
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -28,6 +33,7 @@ from .model_manifest import (LocalModelManifest, ModelManifestError, digest_file
                              local_path, offline_environment, read_json)
 from .dordiai_discovery import DISCOVERY_PROTOCOL, REQUIRED_HELPERS, parse_discovery
 from .capture_process import start_owned_process, stop_owned_process
+from .models import speech_language
 
 
 ADAPTER_VERSION = 'local-speech-2'
@@ -108,8 +114,7 @@ def _sapi_json(data):
 def _request(text, language, rate, pitch, volume):
     if not isinstance(text, str) or not text.strip() or len(text) > MAX_TEXT or '\x00' in text:
         raise ValueError(f'Provide between 1 and {MAX_TEXT} characters per speech segment.')
-    if not isinstance(language, str) or not re.fullmatch('[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})*', language):
-        raise ValueError('Use a language code such as en, uk, or sk-SK.')
+    speech_language(language)
     _number(rate, -10, 10, 'Speech rate')
     _number(pitch, -12, 12, 'Speech pitch')
     _number(volume, 0, 1, 'Speech volume')
@@ -162,6 +167,28 @@ def _wave_info(path, *, cancelled=lambda: False):
         _cancelled(cancelled)
         return {'frames': frames, 'sample_rate': audio.getframerate(),
                 'channels': audio.getnchannels(), 'sample_width': 2}
+
+
+def _apply_pcm16_gain(source, target, volume, cancelled):
+    from .jobs import verified_reader
+    with (verified_reader(source) as stream, wave.open(stream, 'rb') as reader,
+          target.open('xb') as output, wave.open(output, 'wb') as writer):
+        if reader.getsampwidth() != 2 or reader.getcomptype() != 'NONE':
+            raise ValueError('Speech gain requires an uncompressed PCM16 WAV.')
+        writer.setparams(reader.getparams())
+        for remaining in range(reader.getnframes(), 0, -32768):
+            _cancelled(cancelled)
+            count = min(remaining, 32768)
+            data = reader.readframes(count)
+            if len(data) != count * reader.getnchannels() * 2:
+                raise ValueError('A speech WAV changed during gain adjustment.')
+            samples = array('h', data)
+            if sys.byteorder != 'little':
+                samples.byteswap()
+            scaled = array('h', (round(value * volume) for value in samples))
+            if sys.byteorder != 'little':
+                scaled.byteswap()
+            writer.writeframesraw(scaled.tobytes())
 
 
 def _publish(source, target, *, cancelled=lambda: False):
@@ -271,7 +298,10 @@ try {
 
 
 class SAPI5Engine:
-    def __init__(self, powershell=None, *, engine_id='sapi5', timeout=300):
+    def __init__(self, powershell=None, *, engine_id='sapi5', timeout=300, native_fallback=None):
+        if native_fallback is None:
+            native_fallback = (powershell is None and os.name == 'nt' and engine_id == 'sapi5'
+                               and struct.calcsize('P') == 8)
         if powershell is None:
             if os.name != 'nt':
                 raise EngineUnavailable('SAPI 5 requires Windows and installed local voices.')
@@ -279,6 +309,8 @@ class SAPI5Engine:
         self.binary = _binary(powershell)
         self.id = engine_id
         self.timeout = _timeout(timeout)
+        self._native_fallback = native_fallback
+        self._use_native = False
         self._records = {}
         self._default = None
 
@@ -289,9 +321,75 @@ class SAPI5Engine:
                     cancelled=cancelled, timeout=self.timeout, env=offline_environment(),
                     output=request.get('output'))
 
+    def _native_request(self, request, *, output=None, cancelled=lambda: False):
+        worker = Path(__file__).with_name('sapi_native_worker.py')
+        executable = _binary(sys.executable)
+        with tempfile.TemporaryDirectory(prefix='carr-sapi-native-', dir=Path(output).parent if output else None) as name:
+            stage = Path(name)
+            incoming, reply, rendered = stage / 'request.json', stage / 'reply.json', stage / 'speech.wav'
+            request = {'version': 1, **request}
+            if output is not None:
+                request['output'] = str(rendered)
+            incoming.write_bytes(json.dumps(request, ensure_ascii=False).encode('utf-8'))
+            _run([executable, '-I', '-B', '-X', 'utf8', worker, incoming, reply], cancelled=cancelled,
+                 timeout=self.timeout, env=offline_environment(), output=rendered if output else reply)
+            with reply.open('rb') as stream:
+                raw = stream.read(MAX_LOG_BYTES + 1)
+            if len(raw) > MAX_LOG_BYTES:
+                raise EngineUnavailable('Native SAPI returned an oversized reply.')
+            value = _sapi_json(raw)
+            if (not isinstance(value, dict) or value.get('version') != 1
+                    or value.get('adapter') != 'native-comtypes'
+                    or value.get('architecture') != str(struct.calcsize('P') * 8)):
+                raise EngineUnavailable('Native SAPI returned an invalid reply.')
+            if output is not None:
+                if value.get('status') != 'rendered':
+                    raise EngineUnavailable('Native SAPI did not confirm a completed render.')
+                _wave_info(rendered, cancelled=cancelled)
+                _publish(rendered, output, cancelled=cancelled)
+            return value
+
+    def _native_voices(self, *, cancelled):
+        result = self._native_request({'operation': 'voices'}, cancelled=cancelled)
+        inventory = result.get('voices')
+        if not isinstance(inventory, list) or len(inventory) > 1000:
+            raise EngineUnavailable('Native SAPI returned an invalid voice inventory.')
+        voices = []
+        for item in inventory:
+            _cancelled(cancelled)
+            if not isinstance(item, dict) or any(not isinstance(item.get(field), str)
+                                                for field in ('token', 'name', 'language')):
+                raise EngineUnavailable('Native SAPI returned an invalid voice record.')
+            if re.search(r'\bonline\b', item['name'], re.IGNORECASE):
+                continue
+            token = item['token']
+            try:
+                language = locale.windows_locale[int(item['language'].split(';')[0], 16)].replace('_', '-')
+            except (KeyError, ValueError):
+                continue
+            voices.append({'id': token.rsplit('\\', 1)[-1], 'native_token': token, 'name': item['name'],
+                           'language': language, 'version': 'native-comtypes/1',
+                           'default': token.casefold() == str(result.get('default_token', '')).casefold()})
+        if len(voices) == 1:
+            voices[0]['default'] = True
+        return voices
+
     def voices(self, *, cancelled=lambda: False):
         _cancelled(cancelled)
-        result = _sapi_json(self._call({'operation': 'voices'}, cancelled=cancelled))
+        if self._use_native:
+            result = self._native_voices(cancelled=cancelled)
+        else:
+            try:
+                result = _sapi_json(self._call({'operation': 'voices'}, cancelled=cancelled))
+            except (EngineUnavailable, TimeoutError, OSError):
+                if not self._native_fallback or find_spec('comtypes') is None:
+                    raise
+                result = self._native_voices(cancelled=cancelled)
+                self._use_native = True
+            else:
+                if result == [] and self._native_fallback and find_spec('comtypes') is not None:
+                    result = self._native_voices(cancelled=cancelled)
+                    self._use_native = True
         if not isinstance(result, list) or len(result) > 4096:
             raise EngineUnavailable('SAPI 5 returned an invalid voice catalogue.')
         voices = []
@@ -338,9 +436,14 @@ class SAPI5Engine:
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         row = self._record(voice, cancelled=cancelled)
-        return {'adapter': ADAPTER_VERSION, 'engine': self.id,
+        native = 'native_token' in row
+        result = {'adapter': ADAPTER_VERSION, 'engine': self.id,
                 'voice': hashlib.sha256(row['id'].encode('utf-8')).hexdigest(),
-                'version': row['version'], 'binary_sha256': digest_file(self.binary, cancelled=cancelled)}
+                'version': row['version'], 'binary_sha256': digest_file(sys.executable if native else self.binary,
+                                                                         cancelled=cancelled)}
+        if native:
+            result['worker_sha256'] = digest_file(Path(__file__).with_name('sapi_native_worker.py'), cancelled=cancelled)
+        return result
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):
@@ -354,13 +457,18 @@ class SAPI5Engine:
             raise EngineUnavailable('The selected SAPI 5 voice does not advertise this language; select a matching voice.')
         with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:
             temporary = Path(staging) / 'speech.wav'
-            result = self._call({'operation': 'speak', 'voice': row['name'], 'voice_id': row['id'], 'text': text,
-                                 'output': str(temporary), 'rate': int(rate),
-                                 'volume': round(volume * 100)}, cancelled=cancelled)
-            response = _sapi_json(result)
-            if (not isinstance(response, dict) or set(response) != {'complete', 'voice_id'}
-                    or response.get('complete') is not True or response.get('voice_id') != row['id']):
-                raise EngineUnavailable('SAPI 5 did not confirm a completed render.')
+            if 'native_token' in row:
+                self._native_request({'operation': 'render', 'token': row['native_token'], 'text': text,
+                                      'rate': int(rate), 'volume': round(volume * 100), 'punctuation': False},
+                                     output=temporary, cancelled=cancelled)
+            else:
+                result = self._call({'operation': 'speak', 'voice': row['name'], 'voice_id': row['id'], 'text': text,
+                                     'output': str(temporary), 'rate': int(rate),
+                                     'volume': round(volume * 100)}, cancelled=cancelled)
+                response = _sapi_json(result)
+                if (not isinstance(response, dict) or set(response) != {'complete', 'voice_id'}
+                        or response.get('complete') is not True or response.get('voice_id') != row['id']):
+                    raise EngineUnavailable('SAPI 5 did not confirm a completed render.')
             _wave_info(temporary, cancelled=cancelled)
             if cancelled():
                 raise InterruptedError('Speech operation cancelled.')
@@ -495,14 +603,23 @@ class PiperEngine:
     """Explicit local Piper CLI/model profile, with a reviewed asset manifest."""
     id = 'piper'
 
-    def __init__(self, executable, manifest, *, timeout=300):
+    def __init__(self, executable, manifest, *, timeout=300, verify_assets=None):
         self.binary = _binary(executable)
         self.manifest = LocalModelManifest.load(manifest, engine='piper')
+        self._verify_assets = self.manifest.verify if verify_assets is None else verify_assets
         self.timeout = _timeout(timeout)
         self.model = self.manifest.settings.get('model')
         self.config = self.manifest.settings.get('config')
         self.language = self.manifest.settings.get('language', 'en')
         self.name = self.manifest.settings.get('name', self.manifest.model_id)
+        self.cli = self.manifest.settings.get('cli', 'standalone')
+        self.module_worker = Path(__file__).with_name('piper_module_worker.py') if self.cli == 'python-module' else None
+        if self.cli not in ('standalone', 'python-module'):
+            raise ModelManifestError('Choose the supported standalone or Python-module Piper interface.')
+        if self.cli == 'python-module':
+            interpreter = self.manifest.settings.get('executable')
+            if not isinstance(interpreter, str) or self.manifest.asset(interpreter) != self.binary:
+                raise ModelManifestError('Python-module Piper needs the reviewed local interpreter in its manifest.')
         if not isinstance(self.model, str) or not self.model.endswith('.onnx'):
             raise ModelManifestError('Choose the manifest-listed Piper ONNX model.')
         if not isinstance(self.config, str) or not self.config.endswith('.json'):
@@ -511,19 +628,30 @@ class PiperEngine:
         self.manifest.asset(self.config)
         self.voice_id = 'piper:' + self.manifest.manifest_sha256[:24]
 
+    def _description(self):
+        return Voice(self.voice_id, self.name, (self.language,), self.id,
+                     license=self.manifest.license, revision=self.manifest.revision)
+
     def voices(self, *, cancelled=lambda: False):
         _cancelled(cancelled)
-        self.manifest.verify(cancelled=cancelled)
-        return (Voice(self.voice_id, self.name, (self.language,), self.id,
-                      license=self.manifest.license, revision=self.manifest.revision),)
+        self._verify_assets(cancelled=cancelled)
+        return (self._description(),)
+
+    def review_voice(self, voice, *, cancelled=lambda: False):
+        identity = self.cache_identity(voice, cancelled=cancelled)
+        return self._description(), identity
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         _cancelled(cancelled)
         if voice != self.voice_id:
             raise EngineUnavailable('Choose the configured local Piper voice.')
-        self.manifest.verify(cancelled=cancelled)
-        return {**self.manifest.cache_identity(), 'adapter': ADAPTER_VERSION,
-                'binary_sha256': digest_file(self.binary, cancelled=cancelled)}
+        self._verify_assets(cancelled=cancelled)
+        identity = {**self.manifest.cache_identity(), 'adapter': 'piper-pcm-gain-1',
+                    'binary_sha256': digest_file(self.binary, cancelled=cancelled)}
+        if self.module_worker is not None:
+            identity.update(adapter='piper-module-pcm-gain-2',
+                            worker_sha256=digest_file(self.module_worker, cancelled=cancelled))
+        return identity
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):
@@ -533,18 +661,29 @@ class PiperEngine:
             raise EngineUnavailable('Piper native pitch is not exposed; use a separate audio effect.')
         if language.lower().replace('_', '-').split('-')[0] != self.language.lower().replace('_', '-').split('-')[0]:
             raise EngineUnavailable('The selected Piper model does not advertise this language.')
-        self.manifest.verify(cancelled=cancelled)
         target = _output(output)
+        model = self.manifest.asset(self.model)
+        config = self.manifest.asset(self.config)
         with tempfile.TemporaryDirectory(prefix='.speech-', dir=target.parent) as staging:
             temporary = Path(staging) / 'speech.wav'
-            command = [self.binary, '--model', self.manifest.asset(self.model),
-                       '--config', self.manifest.asset(self.config), '--output_file', temporary,
-                       '--length_scale', format(2 ** (-rate / 10), '.8g'), '--volume', format(volume, '.8g')]
+            # The original Windows CLI passes absolute model paths through a
+            # narrow native API. The exact verified root is already the child cwd.
+            command = [self.binary]
+            environment = offline_environment()
+            if self.module_worker is not None:
+                command.extend(('-I', '-S', '-B', '-X', 'utf8', self.module_worker, self.language))
+                environment.update(OMP_NUM_THREADS='1', OMP_THREAD_LIMIT='1', ORT_DISABLE_TELEMETRY='1',
+                                   OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
+            command.extend(('--model', model.relative_to(self.manifest.root).as_posix(),
+                            '--config', config.relative_to(self.manifest.root).as_posix(), '--output_file', temporary,
+                            '--length_scale', format(2 ** (-rate / 10), '.8g')))
             _run(command, data=text.encode('utf-8'), timeout=self.timeout, cancelled=cancelled,
-                 env=offline_environment(), cwd=self.manifest.root, output=temporary)
+                 env=environment, cwd=self.manifest.root, output=temporary)
             _wave_info(temporary, cancelled=cancelled)
-            if cancelled():
-                raise InterruptedError('Speech operation cancelled.')
+            if volume < 1:
+                adjusted = temporary.with_name('gain.wav')
+                _apply_pcm16_gain(temporary, adjusted, volume, cancelled)
+                temporary = adjusted
             _publish(temporary, target, cancelled=cancelled)
         return target
 
@@ -641,7 +780,6 @@ class DordiaiVoicesEngine:
         if code not in self._voice_languages[voice]:
             raise EngineUnavailable('This dordiai-voices profile has no compatible installed resources '
                                     'for the selected language.')
-        self.manifest.verify(cancelled=cancelled, require_complete=True)
         target = _output(output)
         # Arguments are the versioned installed worker's fixed interface, not a
         # command supplied by a script, book, scene or model response.
@@ -881,7 +1019,8 @@ def default_registry(*, dordiai_manifest=None, piper_executable=None, piper_mani
         for identity, directory in (('sapi5', 'System32'), ('sapi5-32', 'SysWOW64')):
             binary = root / directory / 'WindowsPowerShell/v1.0/powershell.exe'
             if binary.is_file():
-                engines.append(SAPI5Engine(binary, engine_id=identity))
+                engines.append(SAPI5Engine(binary, engine_id=identity,
+                                           native_fallback=identity == 'sapi5' and struct.calcsize('P') == 8))
     else:
         notices.append({'engine': 'sapi5', 'available': False, 'reason': 'SAPI 5 requires Windows.'})
     espeak = shutil.which('espeak-ng')

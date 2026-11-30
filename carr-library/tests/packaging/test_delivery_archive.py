@@ -63,6 +63,15 @@ def create(bundle, tmp_path, **kwargs):
     return delivery.create_delivery(bundle, COMMIT, tmp_path / "delivery", **kwargs)
 
 
+def test_stable_file_can_retain_its_source_modification_time(tmp_path):
+    path = tmp_path / "retained.txt"
+    path.write_bytes(b"Exact delivery input")
+    timestamp = 1_660_000_000_000_000_000
+    os.utime(path, ns=(timestamp, timestamp))
+    with delivery._file(path) as stream:
+        assert stream.read() == b"Exact delivery input"
+
+
 def paths(report):
     output = Path(report["output"])
     return tuple(output / report["archives"][kind]["path"] for kind in ("application", "sources"))

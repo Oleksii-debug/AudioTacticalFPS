@@ -124,6 +124,10 @@ class NarrationDraft:
     def text(self):
         return ''.join(piece.text for piece in self._pieces)
 
+    def previous_texts(self):
+        for state in reversed(self._states[:-1]):
+            yield ''.join(piece.text for piece in state)
+
     @property
     def edits(self):
         return tuple(self._edits)

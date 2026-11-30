@@ -16,6 +16,8 @@ import subprocess
 import sys
 import tempfile
 
+from ..audio.jobs import file_identity
+from ..native_file_metadata import stream_change_time
 from .ocr_languages import model_ids
 from .ocr_runtime import OcrRuntimeError, PackOcrRuntime
 
@@ -25,10 +27,6 @@ _MAX_IMAGE = 128 * 1024 * 1024
 _MAX_OUTPUT = 16 * 1024 * 1024
 _INFORMATIONAL = frozenset(('--version', '--list-langs', '--help', '--help-extra',
                             '--help-psm', '--help-oem', '--print-parameters'))
-
-
-def _stamp(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
 def _regular(path):
@@ -53,6 +51,7 @@ def _copy(source, target, limit, remaining, expected=None):
     """Stream stable bytes, then read back the private copy before native use."""
     _directory(source.parent)
     before = _regular(source)
+    identity = file_identity(before)
     if before.st_size > limit:
         raise OcrRuntimeError('OCR staging file exceeds its size limit.')
     created = False
@@ -61,8 +60,9 @@ def _copy(source, target, limit, remaining, expected=None):
         count = 0
         with source.open('rb') as inp, target.open('xb') as out:
             created = True
-            if _stamp(os.fstat(inp.fileno())) != _stamp(before):
+            if file_identity(os.fstat(inp.fileno())) != identity:
                 raise OcrRuntimeError('OCR staging input changed while opening.')
+            native_before = stream_change_time(inp)
             while chunk := inp.read(1024 * 1024):
                 remaining()
                 count += len(chunk)
@@ -70,9 +70,10 @@ def _copy(source, target, limit, remaining, expected=None):
                     raise OcrRuntimeError('OCR staging input grew past its size limit.')
                 digest.update(chunk)
                 out.write(chunk)
-            if _stamp(os.fstat(inp.fileno())) != _stamp(before):
+            if (stream_change_time(inp) != native_before
+                    or file_identity(os.fstat(inp.fileno())) != identity):
                 raise OcrRuntimeError('OCR staging input changed while copying.')
-        if count != before.st_size or _stamp(_regular(source)) != _stamp(before):
+        if count != before.st_size or file_identity(_regular(source)) != identity:
             raise OcrRuntimeError('OCR staging input changed during copying.')
         value = digest.hexdigest()
         if expected is not None and value != expected:

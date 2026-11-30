@@ -742,6 +742,26 @@ _BRIDGE = r'''
     CSL.debug = function (message) {
         if (messages.length < 100) messages.push(String(message).slice(0, 1000));
     };
+    // Independent CSL defines named macros at the root. Retain its original
+    // node objects and order, so citeproc still owns expansion and formatting.
+    // Its static macro lookup otherwise walks the entire style on each use.
+    var getNodesByName = CSL.XmlJSON.prototype.getNodesByName;
+    var macros;
+    CSL.XmlJSON.prototype.getNodesByName = function (root, name, key, result) {
+        if (root !== payload.style || name !== 'macro' || !key || result) {
+            return getNodesByName.call(this, root, name, key, result);
+        }
+        if (!macros) {
+            macros = new Map();
+            root.children.forEach(function (node) {
+                if (node.name !== 'macro') return;
+                var macroName = node.attrs.name;
+                if (!macros.has(macroName)) macros.set(macroName, []);
+                macros.get(macroName).push(node);
+            });
+        }
+        return macros.get(key) || [];
+    };
     var sys = {
         retrieveItem: function (id) {
             if (!Object.prototype.hasOwnProperty.call(records, id)) throw new Error('Unknown reference');

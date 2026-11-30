@@ -18,6 +18,8 @@ def test_real_tuf_metadata_and_download_are_bound_to_independent_root_and_exact_
     target = repository.publish(package_bytes)
     client = LocalRepositoryClient(tmp_path / 'cache', repository.policy())
     review = client.check(repository.root, repository.target_path)
+    assert not os.path.lexists(client.metadata / 'root.json')
+    assert (client.metadata / 'root_history/1.root.json').read_bytes() == repository.bootstrap
     assert review.sha256 == target.hashes['sha256']
     assert review.build == 2 and review.source_commit == '2' * 40
     assert review.data_schema == max(SCHEMAS)

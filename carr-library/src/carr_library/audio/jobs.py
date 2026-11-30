@@ -13,6 +13,7 @@ import sys
 import tempfile
 import uuid
 
+from ..native_file_metadata import identity_timestamp_ns
 from .paths import filename_component
 
 
@@ -67,7 +68,7 @@ def regular_file(path):
 
 def file_identity(info):
     """Bind validation to the bytes inspected, including same-size replacements."""
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, identity_timestamp_ns(info))
 
 
 @contextmanager

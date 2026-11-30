@@ -36,8 +36,24 @@ prosody. The studio's separate audio effects can change rendered audio, which
 does not constitute native pronunciation or expressive speech synthesis.
 
 Legacy SAPI 4 is explicitly unavailable pending a tested compatible helper.
+The Balabolka command-line utility supports SAPI 4. Its publisher requires
+permission for commercial use or distribution. [Vendor manual and license](https://www.cross-plus-a.com/bconsole.htm)
 Native SAPI 5 has a Windows-only real-speech regression. Linux tests of its fixed
 command/data boundary are not Windows speech or NVDA acceptance.
+
+Piper manifests use the standalone executable interface by default. For the
+Python Piper CLI, set `settings.cli` to `python-module` and list the reviewed
+interpreter, runtime, Piper module and its local dependencies in the same
+inventory. The adapter calls the fixed `piper` module with a local model and
+configuration and writes a PCM file through the existing speech worker.
+The Python Piper runtime and individual model assets have independent license
+and distribution requirements. [Python Piper](https://github.com/OHF-Voice/piper1-gpl)
+
+For Ukrainian with the Python Piper interface, put a combining acute accent
+directly after the intended vowel in the performance copy. The worker moves
+the stress marker in the installed eSpeak phoneme sequence before synthesis.
+The project retains the spelling and the marked vowel. If the worker cannot
+map the chosen vowel unambiguously, it reports that word preparation failed.
 
 ## dordiai-voices
 

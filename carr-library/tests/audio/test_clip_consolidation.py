@@ -223,17 +223,18 @@ def test_current_controller_uses_existing_undo_and_rejects_late_acceptance(tmp_p
     assert {path: path.read_bytes() for path in originals} == originals
 
 
-def test_actual_full_render_preserves_adjacent_timeline_without_speech(tmp_path, ffmpeg):
+def test_actual_full_render_preserves_adjacent_timeline_without_speech(tmp_path, ffmpeg, monkeypatch):
     root, first, second, script, _ = fixture(tmp_path)
-    class NoSpeech:
-        def synthesize(self, *args, **kwargs):
-            pytest.fail('Clip-only consolidation cannot invent a speech request.')
-        def cache_identity(self, voice):
-            return {'synthetic': 'unused'}
-    before = render_project(parse_script(script), root, ffmpeg=ffmpeg, engine=NoSpeech())
+    controller = StudioController(private_root=tmp_path / 'private', ffmpeg=ffmpeg)
+    controller.new(script, input_kind='script')
+    controller.configure(output_dir=root)
+    def unexpected_registry():
+        pytest.fail('Clip-only production must not require speech engine discovery.')
+    monkeypatch.setattr(controller, '_registry', unexpected_registry)
+    before = controller.render()
     editor = ClipEditor(script, root)
     result = editor.consolidate(first.id, second.id, ffmpeg=ffmpeg)
-    after = render_project(parse_script(result['script']), root, ffmpeg=ffmpeg, engine=NoSpeech())
+    after = render_project(parse_script(result['script']), root, ffmpeg=ffmpeg, engine=None)
     a, b = array('h', samples(before['output'])), array('h', samples(after['output']))
     assert len(a) == len(b) and before['frames'] == after['frames'] == 3600
     assert max(abs(x - y) for x, y in zip(a, b)) <= 2

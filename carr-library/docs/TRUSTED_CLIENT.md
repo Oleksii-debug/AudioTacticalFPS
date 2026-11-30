@@ -151,6 +151,10 @@ status still works without optional TUF/crypto imports.
 Bootstrap root bytes and their SHA256 must come from independent trusted
 installation material, never both from the repository under examination.
 `Updater` always receives explicit bootstrap bytes, never `bootstrap=None`.
+The pinned TUF adapter keeps versioned root history without requiring the OS
+to create an unversioned symlink or hardlink. Earlier internal root aliases
+remain readable for validation. Authority always comes from the independently
+reviewed bootstrap and TUF's signed root rotation.
 Its internal root-history symlink or unprivileged Windows hardlink is checked
 and never becomes the bootstrap authority.
 

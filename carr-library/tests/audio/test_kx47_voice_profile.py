@@ -1,0 +1,250 @@
+"""Actual child and publication tests with a synthetic KX-47 protocol peer."""
+
+from hashlib import sha256
+import shutil
+import sys
+from threading import Event
+import wave
+from zipfile import ZipFile
+
+import pytest
+
+from carr_library.audio import kx47_voice_profile as module
+
+
+TOOLKIT = """
+from zipfile import ZipFile
+import os
+from types import SimpleNamespace
+
+RATE = 22050
+assert os.environ['OMP_NUM_THREADS'] == os.environ['OMP_THREAD_LIMIT'] == '1'
+
+class Signal:
+    def __mul__(self, value):
+        return self
+    def round(self):
+        return self
+    def astype(self, dtype):
+        assert dtype == '<i2'
+        return self
+    def tobytes(self):
+        return b'\\x10\\x01' * 44100
+
+class CrossLanguageVoice:
+    def __init__(self, threads):
+        assert threads == 1
+        self.engine = SimpleNamespace(models=None)
+    def enroll(self, recordings):
+        assert all(path.read_bytes().startswith(b'RIFF') for path in recordings)
+        assert (self.engine.models / 'OpenVoiceV2/tone_ref_encoder_q8.onnx').read_bytes() == b'test encoder'
+        return b'synthetic non-personal embedding'
+    def convert(self, clips, profile):
+        assert clips == (b'RIFF',) and profile == b'synthetic non-personal embedding'
+        app = self.engine.models / 'OpenVoiceV2'
+        assert (app / 'tone_converter.deterministic.onnx').read_bytes() == b'test converter'
+        assert not (app / 'tone_converter.fp32.onnx').exists()
+        return Signal()
+
+def decode_audio(path, seconds):
+    assert seconds == 600
+    return path.read_bytes()[:4]
+
+def save_profile(path, embedding):
+    with ZipFile(path, 'w') as archive:
+        archive.writestr('version.npy', b'synthetic version')
+        archive.writestr('speaker.npy', embedding)
+
+def load_profile(path):
+    with ZipFile(path) as archive:
+        return archive.read('speaker.npy')
+"""
+
+
+@pytest.fixture
+def input_data(tmp_path, monkeypatch):
+    root = tmp_path / 'Ізольований KX-47'
+    script = root / 'Інструменти' / 'перенести_голос.py'
+    script.parent.mkdir(parents=True)
+    script.write_text(TOOLKIT, encoding='utf-8')
+    monkeypatch.setattr(module, 'SCRIPT_SHA256', sha256(script.read_bytes()).hexdigest())
+    models = root / 'Моделі' / 'OpenVoiceV2'
+    models.mkdir(parents=True)
+    (models / module._ENCODER).write_bytes(b'test encoder')
+    (models / module._CONVERTERS[0]).write_bytes(b'test converter')
+    (models / module._CONVERTERS[1]).write_bytes(b'lower-priority converter')
+    recording = tmp_path / 'Власний зразок.wav'
+    with wave.open(str(recording), 'wb') as stream:
+        stream.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\x10\x01' * 32000)
+    return root, recording, tmp_path / 'Голос.npz'
+
+
+def test_local_child_enrolls_and_applies_exact_saved_profile(input_data):
+    root, recording, profile = input_data
+    input_before = recording.read_bytes()
+    phases = []
+    enrolled = module.create_voice_profile(root, [recording], profile, python=sys.executable,
+                                           progress=phases.append)
+    assert enrolled['inputs_sha256'] == [sha256(input_before).hexdigest()]
+    assert enrolled['sha256'] == sha256(profile.read_bytes()).hexdigest()
+    assert len(phases) == 2 and 'OpenVoice' in phases[-1]
+    output = profile.with_suffix('.wav')
+    transferred = module.transfer_voice_profile(root, recording, profile, output, python=sys.executable)
+    assert transferred['inputs_sha256'] == [enrolled['inputs_sha256'][0], enrolled['sha256']]
+    assert transferred['sha256'] == sha256(output.read_bytes()).hexdigest()
+    assert transferred['runtime_model']['weights'] == {
+        module._ENCODER: sha256(b'test encoder').hexdigest(),
+        module._CONVERTERS[0]: sha256(b'test converter').hexdigest(),
+    }
+    with wave.open(str(output), 'rb') as media:
+        assert (media.getnchannels(), media.getsampwidth(), media.getframerate(), media.getnframes()) == (
+            1, 2, 22050, 44100)
+    assert input_before == recording.read_bytes()
+    assert not list(profile.parent.glob('.kx47-*'))
+
+
+@pytest.mark.parametrize('extra_languages', [(), ('uk',), tuple('ar bg ca cs da de el es fi fr hi it ja ko nl pl uk'.split())])
+def test_named_voice_uses_existing_registry_and_refuses_a_disabled_profile(input_data, monkeypatch, extra_languages):
+    from carr_library.audio import engines
+    from carr_library.audio.kx47_named_voice import prepare_named_voice
+    from carr_library.audio.model_manifest import LocalModelManifest, ModelManifestError
+    from carr_library.runtime_settings import EngineProfileStore, configured_voice_registry
+
+    root, recording, embedding = input_data
+    from_recordings = len(extra_languages) > 16
+    if not from_recordings:
+        module.create_voice_profile(root, [recording], embedding, python=sys.executable)
+    original_paths = module._runtime_files
+    monkeypatch.setattr(module, '_runtime_files',
+                        lambda selected, python, cancelled: original_paths(selected, sys.executable, cancelled))
+
+    spoken = []
+
+    class Carrier:
+        id = 'fixture'
+
+        def voices(self, **_):
+            return (engines.Voice('fixture:voice', 'English carrier', ('en-US',), self.id),
+                    engines.Voice('fixture:multi', 'Multilingual carrier', extra_languages, self.id))
+
+        def cache_identity(self, voice, **_):
+            return {'fixture': voice}
+
+        def synthesize(self, text, output, *, voice, language, volume, **_):
+            assert volume == 1
+            spoken.append((voice, language))
+            shutil.copyfile(recording, output)
+
+    registry = engines.VoiceRegistry((Carrier(),))
+    monkeypatch.setattr(engines, 'default_registry', lambda **_: registry)
+    library = embedding.parent / 'library'
+    library.mkdir()
+    store = EngineProfileStore(library)
+    settings = (dict(carriers={'en': 'fixture:voice', **dict.fromkeys(extra_languages, 'fixture:multi')}) if extra_languages
+                else dict(carrier='fixture:voice', language='en'))
+    destination = embedding.parent / 'named-profile'
+    source = None if from_recordings else embedding
+    recordings = (recording,) if from_recordings else None
+    if from_recordings:
+        with pytest.raises(PermissionError, match='authorized'):
+            prepare_named_voice(source, root, destination, name='Unauthorized', registry=registry,
+                                authorized=False, recordings=recordings, **settings)
+        assert not destination.exists()
+    phases = []
+    manifest = prepare_named_voice(source, root, destination, name='Test clone', registry=registry,
+                                   authorized=True, recordings=recordings, progress=phases.append, **settings)
+    if from_recordings:
+        assert len(phases) == 2 and 'timbre profile' in phases[-1]
+        assert {path.name for path in destination.iterdir()} == {'manifest.json', 'profile.npz'}
+        assert set(dict(LocalModelManifest.load(manifest).files)) == {'profile.npz'}
+        assert recording.is_file() and not embedding.exists()
+    profile = store.register(manifest)
+    restored_library = embedding.parent / 'restored-library'
+    restored_library.mkdir()
+    restored = EngineProfileStore(restored_library).register(manifest)
+    assert restored.id == profile.id
+    assert restored.manifest_sha256 == profile.manifest_sha256
+    selected = configured_voice_registry(library)
+    actual = next(item for item in selected.voices() if item.name == 'Test clone')
+    assert actual.languages == tuple(sorted(('en', *extra_languages)))
+    assert selected.cache_identity(actual.id)['local_profile_id'] == profile.id
+    output = embedding.parent / 'named-voice.wav'
+    selected.synthesize('Words for the named profile.', output, voice=actual.id, language='en')
+    assert output.is_file() and spoken == [('fixture:voice', 'en')]
+    if extra_languages:
+        second = output.with_name('ukrainian.wav')
+        selected.synthesize('Слова тим самим голосом.', second, voice=actual.id, language='uk-UA', volume=0)
+        assert second.is_file() and spoken[-1] == ('fixture:multi', 'uk')
+        with wave.open(str(second), 'rb') as muted:
+            assert muted.getnframes() > 0 and not any(muted.readframes(muted.getnframes()))
+        unavailable = output.with_name('unavailable.wav')
+        with pytest.raises(engines.EngineUnavailable, match='explicit language'):
+            selected.synthesize('Uma prova.', unavailable, voice=actual.id, language='pt')
+        assert not unavailable.exists()
+    store.set_enabled(profile.id, False)
+    refused = output.with_name('refused.wav')
+    with pytest.raises(ModelManifestError, match='disabled'):
+        selected.synthesize('Words for a disabled profile.', refused, voice=actual.id, language='en')
+    assert not refused.exists()
+
+
+def test_modified_toolkit_cannot_start(input_data, monkeypatch):
+    root, recording, profile = input_data
+    (root / 'Інструменти' / 'перенести_голос.py').write_text('invalid replacement')
+    monkeypatch.setattr(module, 'run_engine', lambda *args, **kwargs: pytest.fail('Unreviewed launch'))
+    with pytest.raises(ValueError, match='reviewed OpenVoice script'):
+        module.create_voice_profile(root, [recording], profile, python=sys.executable)
+    assert not profile.exists()
+
+
+def test_enrollment_rejects_an_encoder_changed_since_review(input_data, monkeypatch):
+    root, recording, profile = input_data
+    expected = module.openvoice_transfer_identity(root, python=sys.executable)
+    expected['weights'] = {module._ENCODER: expected['weights'][module._ENCODER]}
+    (root / 'Моделі' / 'OpenVoiceV2' / module._ENCODER).write_bytes(b'changed encoder')
+    monkeypatch.setattr(module, 'run_engine', lambda *args, **kwargs: pytest.fail('Unreviewed enrollment'))
+    with pytest.raises(ValueError, match='runtime changed'):
+        module.create_voice_profile(root, [recording], profile, python=sys.executable, expected_runtime=expected)
+    assert not profile.exists()
+
+
+def test_rejects_a_reference_the_toolkit_would_truncate_and_unbounded_profile(input_data, monkeypatch):
+    root, recording, profile = input_data
+    monkeypatch.setattr(module, 'run_engine', lambda *args, **kwargs: pytest.fail('Unauthorised processing'))
+    with wave.open(str(recording), 'wb') as stream:
+        stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\x10\x01' * (8000 * 61))
+    with pytest.raises(ValueError, match='up to 60 seconds'):
+        module.create_voice_profile(root, [recording], profile, python=sys.executable)
+    with ZipFile(profile, 'w') as archive:
+        archive.writestr('version.npy', b'version')
+        archive.writestr('speaker.npy', b'X' * 4097)
+    with pytest.raises(ValueError, match='bounded KX-47'):
+        module.transfer_voice_profile(root, recording, profile, recording.with_name('output.wav'),
+                                      python=sys.executable)
+
+
+@pytest.mark.parametrize('stop', [False, True])
+def test_stop_and_competing_publication_preserve_selected_files(input_data, monkeypatch, stop):
+    root, recording, profile = input_data
+    stopped = Event()
+    actual = module.run_engine
+
+    def run_then_change(*args, **kwargs):
+        reply = actual(*args, **kwargs)
+        if stop:
+            stopped.set()
+        else:
+            profile.write_bytes(b'Competing private file')
+        return reply
+
+    monkeypatch.setattr(module, 'run_engine', run_then_change)
+    with pytest.raises(InterruptedError if stop else FileExistsError):
+        module.create_voice_profile(root, [recording], profile, python=sys.executable,
+                                    cancelled=stopped.is_set)
+    if stop:
+        assert not profile.exists()
+    else:
+        assert profile.read_bytes() == b'Competing private file'
+    assert not list(profile.parent.glob('.kx47-*'))

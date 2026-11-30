@@ -230,6 +230,8 @@ class RetainedAssets:
 
     def retain(self, data, mime, digest):
         """Preserve source bytes; recover only proven abandoned staging links."""
+        from ..audio.jobs import publish_noreplace, _sync_directory
+
         paths = self._paths(digest)
         if mime not in SUFFIXES or not isinstance(data, bytes) or not 0 < len(data) <= MAX_BYTES:
             raise RetentionError('unsupported or oversized asset')
@@ -243,7 +245,9 @@ class RetainedAssets:
             if existing[0] != target:
                 raise RetentionError('retained asset type mismatch')
             self._recover_staged_publication(target, digest)
-            return self.resolve(digest)
+            result = self.resolve(digest)
+            _sync_directory(self.root)
+            return result
         with TemporaryDirectory(prefix='.carr-original-', dir=self.root) as tmp:
             stage = Path(tmp) / 'original'
             with stage.open('xb') as stream:
@@ -252,9 +256,7 @@ class RetainedAssets:
                 os.fsync(stream.fileno())
             if hash_file(stage) != digest:
                 raise RetentionError('staged asset digest mismatch')
-            # Same-filesystem atomic publication, never replace. A crashed
-            # publication is recoverable by retain after exact link accounting.
-            os.link(stage, target)
+            publish_noreplace(stage, target)
         return self.resolve(digest)
 
     def start(self, ingest, workspace, edition, source_root, relative, **kwargs):

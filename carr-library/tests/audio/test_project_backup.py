@@ -53,6 +53,8 @@ def test_snapshot_roundtrip_relocates_settings_and_recovery_with_exact_source(pr
     (root / 'secret-key.txt').write_text('PRIVATE TEST KEY', encoding='utf-8')
     (root / 'helper.py').write_text('raise RuntimeError()', encoding='utf-8')
     original_project = file.read_bytes()
+    timestamp = 1_660_000_000_000_000_000
+    os.utime(file, ns=(timestamp, timestamp))
     snapshot = tmp_path / 'проект.zip'
     result = backup_project(file, snapshot, project_dir=root)
     with zipfile.ZipFile(snapshot) as archive:

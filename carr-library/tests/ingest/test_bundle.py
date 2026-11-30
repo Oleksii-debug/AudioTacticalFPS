@@ -66,13 +66,15 @@ def test_tampering(storage, tmp_path, name):
 
 
 def test_manifest_last_on_interruption(storage, tmp_path, monkeypatch):
+    from carr_library.audio import jobs
+
     root, target = tmp_path / 'backup', tmp_path / 'fresh'
-    real_link = bundle.os.link
-    def fail_manifest(src, dst):
+    publish = jobs.publish_noreplace
+    def fail_manifest(src, dst, **kwargs):
         if dst == root / bundle.MANIFEST:
             raise OSError('synthetic interruption')
-        return real_link(src, dst)
-    monkeypatch.setattr(bundle.os, 'link', fail_manifest)
+        return publish(src, dst, **kwargs)
+    monkeypatch.setattr(jobs, 'publish_noreplace', fail_manifest)
     with pytest.raises(OSError):
         bundle.create_revision_bundle(storage, root, include_all_workspaces=True)
     assert (root / bundle.SNAPSHOT).is_file()

@@ -13,6 +13,7 @@ import re
 import unicodedata
 
 from .backup_files import local_path, regular, sync_directory
+from .native_file_metadata import identity_timestamp_ns, stream_change_time
 
 MAX_STATE_FILES = 100_000
 # The common canonical v4 format separates 32 GiB generated media from a
@@ -77,7 +78,7 @@ def validate_state(entries, *, max_files=MAX_STATE_FILES, max_bytes=MAX_STATE_BY
 
 def _stamp(value):
     return (value.st_dev, value.st_ino, value.st_mode, value.st_nlink,
-            value.st_size, value.st_mtime_ns, value.st_ctime_ns)
+            value.st_size, value.st_mtime_ns, identity_timestamp_ns(value))
 
 
 def _inventory(source, entries, cancelled, *, ignored=()):
@@ -146,6 +147,7 @@ def verify_state(source, target, entries, *, cancelled=lambda: False, destinatio
         with incoming.open('rb') as read, (destination.open('xb') if destination is not None else nullcontext()) as write:
             if _stamp(os.fstat(read.fileno())) != before[name]:
                 raise ValueError('Legacy application state changed during read.')
+            native_before = stream_change_time(read)
             while block := read.read(min(1024 * 1024, item['size_bytes'] + 1 - size)):
                 if cancelled():
                     raise InterruptedError('Library backup or restore cancelled.')
@@ -158,7 +160,8 @@ def verify_state(source, target, entries, *, cancelled=lambda: False, destinatio
             if write is not None:
                 write.flush()
                 os.fsync(write.fileno())
-            if _stamp(os.fstat(read.fileno())) != before[name]:
+            if (stream_change_time(read) != native_before
+                    or _stamp(os.fstat(read.fileno())) != before[name]):
                 raise ValueError('Legacy application state changed during read.')
         if size != item['size_bytes'] or digest.hexdigest() != item['sha256']:
             raise ValueError('Legacy application state checksum mismatch.')
@@ -172,6 +175,7 @@ def verify_state(source, target, entries, *, cancelled=lambda: False, destinatio
         with path.open('rb') as stream:
             if _stamp(os.fstat(stream.fileno())) != before[item['filename']]:
                 raise ValueError('Legacy application state changed during verification.')
+            native_before = stream_change_time(stream)
             while block := stream.read(min(1024 * 1024, item['size_bytes'] + 1 - size)):
                 if cancelled():
                     raise InterruptedError('Library backup or restore cancelled.')
@@ -179,7 +183,8 @@ def verify_state(source, target, entries, *, cancelled=lambda: False, destinatio
                 digest.update(block)
                 if size > item['size_bytes']:
                     raise ValueError('Legacy application state grew during verification.')
-            if (_stamp(os.fstat(stream.fileno())) != before[item['filename']]
+            if (stream_change_time(stream) != native_before
+                    or _stamp(os.fstat(stream.fileno())) != before[item['filename']]
                     or _stamp(regular(path)) != before[item['filename']]):
                 raise ValueError('Legacy application state changed during verification.')
         if size != item['size_bytes'] or digest.hexdigest() != item['sha256']:

@@ -1,8 +1,10 @@
 import base64
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
 import shutil
+import struct
 import sys
 import time
 from types import SimpleNamespace
@@ -12,13 +14,82 @@ import wave
 import pytest
 
 from carr_library.audio.engines import (DordiaiVoicesEngine, EngineUnavailable, FliteEngine, ESpeakEngine,
-    SAPI5Engine, Voice, VoiceRegistry, _DORDIAI_OFFLINE_BOOTSTRAP, _SAPI_SCRIPT, _run, default_registry)
+    PiperEngine, SAPI5Engine, Voice, VoiceRegistry, _DORDIAI_OFFLINE_BOOTSTRAP, _SAPI_SCRIPT, _run, default_registry)
 
 
 def wav(path, data=b'\x01\x00' * 240):
     with wave.open(str(path), 'wb') as stream:
         stream.setnchannels(1); stream.setsampwidth(2); stream.setframerate(24000)
         stream.writeframes(data)
+
+
+@pytest.mark.parametrize('cli', ['standalone', 'python-module'])
+def test_piper_local_cli_applies_pcm_volume(tmp_path, monkeypatch, cli):
+    assets = {'voice.onnx': b'model fixture', 'voice.json': b'{}'}
+    settings = dict(model='voice.onnx', config='voice.json', language='uk')
+    executable = Path(sys.executable).resolve()
+    if cli == 'python-module':
+        executable = tmp_path / 'python.exe'
+        assets[executable.name] = b'python runtime fixture'
+        settings.update(cli=cli, executable=executable.name)
+    for name, content in assets.items():
+        (tmp_path / name).write_bytes(content)
+    manifest = tmp_path / 'manifest.json'
+    manifest.write_text(json.dumps(dict(schema_version=1, engine='piper', model_id='Fixture',
+        revision='a' * 40, license='Fixture only', license_accepted=True, trusted_weights=True,
+        files={name: sha256(content).hexdigest() for name, content in assets.items()},
+        settings=settings)), encoding='utf-8')
+    engine = PiperEngine(executable, manifest)
+    from carr_library.audio.kx47_named_voice import _carrier
+    from carr_library.audio.models import digest
+    registry = VoiceRegistry((engine,))
+    expected_voice = engine.voices()[0]
+    expected_identity = digest(engine.cache_identity(engine.voice_id))
+    with patch.object(engine, '_verify_assets', wraps=engine._verify_assets) as verify:
+        assert _carrier(registry, engine.voice_id, 'uk', lambda: False) == (expected_voice, expected_identity)
+        assert verify.call_count == 1
+
+    def local_cli(command, *, data, output, cwd, env, **kwargs):
+        assert '--volume' not in command and '--output_file' in command
+        start = command.index('--model')
+        assert cwd == tmp_path and command[start:start + 4] == ['--model', 'voice.onnx', '--config', 'voice.json']
+        if cli == 'python-module':
+            assert command[1:6] == ['-I', '-S', '-B', '-X', 'utf8']
+            target_worker = Path(command[6])
+            assert target_worker.name == 'piper_module_worker.py' and target_worker.is_file()
+            assert command[7] == 'uk'
+            assert env['OMP_THREAD_LIMIT'] == '1'
+        else:
+            assert start == 1
+        assert data.decode('utf-8') == 'Тест.'
+        wav(output, struct.pack('<4h', -32768, -1000, 1000, 32766))
+        return b''
+
+    monkeypatch.setattr('carr_library.audio.engines._run', local_cli)
+    target = tmp_path / 'result.wav'
+    engine.synthesize('Тест.', target, voice=engine.voice_id, language='uk', volume=.5)
+    with wave.open(str(target), 'rb') as reader:
+        assert reader.getnframes() == 4 and reader.getframerate() == 24000
+        assert struct.unpack('<4h', reader.readframes(4)) == (-16384, -500, 500, 16383)
+
+
+def test_piper_moves_explicit_ukrainian_stress_without_changing_other_phonemes():
+    from carr_library.audio.piper_module_worker import apply_ukrainian_stress
+
+    calls = []
+
+    def phonemize(language, text):
+        calls.append((language, text))
+        return [list('zamˈok')]
+
+    assert apply_ukrainian_stress('За́мок. замо́к, замок. José [[fɔː]]', phonemize) == (
+        '[[zˈamok]]. [[zamˈok]], замок. José [[fɔː]]')
+    assert calls == [('uk', 'Замок'), ('uk', 'замок')]
+    for text in ('з́амок', 'за́мо́к'):
+        with pytest.raises(ValueError, match='stress mark'):
+            apply_ukrainian_stress(text, phonemize)
+    with pytest.raises(ValueError, match='map the marked Ukrainian vowel'):
+        apply_ukrainian_stress('за́', phonemize)
 
 
 def test_registry_never_silently_substitutes_missing_engine(tmp_path):
@@ -65,6 +136,38 @@ def test_sapi_unavailable_pitch_and_language_fail_closed(tmp_path):
         engine.synthesize('Test', tmp_path / 'v.wav', voice='sapi5:test', pitch=2)
     with pytest.raises(EngineUnavailable, match='language'):
         engine.synthesize('Test', tmp_path / 'v.wav', voice='sapi5:test', language='uk')
+
+
+def test_native_sapi_fallback_keeps_normal_token_identity_and_renders_exact_voice(tmp_path, monkeypatch):
+    from carr_library.audio import engines
+
+    engine = SAPI5Engine(Path(sys.executable).resolve(), native_fallback=True)
+    token = r'HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Speech\Voices\Tokens\DESKTOP_EN'
+    desktop = {'token': token, 'name': 'Fixture desktop', 'language': '409'}
+    online = dict(desktop, token=token + '_ONLINE', name='Fixture Online')
+    calls = []
+    monkeypatch.setattr(engines, 'find_spec', lambda name: object() if name == 'comtypes' else None)
+
+    def unavailable(*args, **kwargs):
+        raise EngineUnavailable('Unavailable Windows system speech wrapper.')
+
+    def native(request, *, output=None, **kwargs):
+        calls.append(request)
+        if request['operation'] == 'voices':
+            return {'voices': [desktop, online], 'default_token': token}
+        wav(output)
+        return {'status': 'rendered'}
+
+    monkeypatch.setattr(engine, '_call', unavailable)
+    monkeypatch.setattr(engine, '_native_request', native)
+    voice, = engine.voices()
+    assert voice.id == 'sapi5:' + sha256(b'DESKTOP_EN').hexdigest()[:24]
+    assert voice.languages == ('en-US',)
+    identity = engine.cache_identity('sapi5:default')
+    assert identity['version'] == 'native-comtypes/1' and len(identity['worker_sha256']) == 64
+    assert engine.synthesize('Literal text.', tmp_path / 'native.wav', voice='sapi5:default').is_file()
+    assert calls[-1] == {'operation': 'render', 'token': token, 'text': 'Literal text.',
+                         'rate': 0, 'volume': 100, 'punctuation': False}
 
 
 def test_espeak_does_not_substitute_another_language(tmp_path):

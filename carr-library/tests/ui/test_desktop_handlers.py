@@ -769,15 +769,22 @@ def test_no_pending_review_starts_no_approval(classes):
 
 def test_failed_open_retains_current_library_and_draft(classes,tmp_path):
     f = frame(classes)
-    old = SimpleNamespace(semantic_ranker=None)
+    old = SimpleNamespace(root=tmp_path / 'old', semantic_ranker=None)
     f.library = old
     f._confirm = Mock(return_value=True)
     f._drop = Mock()
     f.remember_data_dir = Mock()
     (tmp_path / 'library.sqlite').write_bytes(b'fixture')
-    classes[0]['LibraryApp'].side_effect = ValueError('corrupt library')
-    with pytest.raises(ValueError,match='corrupt'):
-        f._open_data_root(tmp_path)
+    error = ValueError('corrupt library')
+    classes[0]['LibraryApp'].side_effect = error
+    future = Future()
+    f.executor.submit.return_value = future
+    assert f._open_data_root(tmp_path)
+    classes[0]['LibraryApp'].assert_not_called()
+    with pytest.raises(ValueError, match='corrupt'):
+        f.executor.submit.call_args.args[0]()
+    future.set_exception(error)
+    classes[1].pop(0)()
     assert f.library is old
     f._drop.assert_not_called()
     f.remember_data_dir.assert_not_called()
@@ -785,7 +792,7 @@ def test_failed_open_retains_current_library_and_draft(classes,tmp_path):
 
 def test_folder_switch_remembers_only_valid_opened_library(classes,tmp_path):
     f = frame(classes)
-    f.library = SimpleNamespace(semantic_ranker=None)
+    previous = f.library = SimpleNamespace(root=tmp_path / 'old', semantic_ranker=None)
     f._confirm = Mock(return_value=True)
     f._drop,f.refresh_scopes = Mock(),Mock()
     f.scopes = []
@@ -793,7 +800,13 @@ def test_folder_switch_remembers_only_valid_opened_library(classes,tmp_path):
     (tmp_path / 'library.sqlite').write_bytes(b'fixture')
     candidate = SimpleNamespace(root=tmp_path,list_scopes=Mock(return_value=()))
     classes[0]['LibraryApp'].return_value = candidate
+    future = Future()
+    f.executor.submit.return_value = future
     assert f._open_data_root(tmp_path)
+    future.set_result(f.executor.submit.call_args.args[0]())
+    assert f.library is previous
+    f.remember_data_dir.assert_not_called()
+    classes[1].pop(0)()
     assert f.library is candidate
     f.remember_data_dir.assert_called_once_with(tmp_path)
     f._drop.assert_called_once()

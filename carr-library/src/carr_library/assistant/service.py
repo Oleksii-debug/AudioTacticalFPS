@@ -199,7 +199,7 @@ class AssistantService:
 
     def resume(self, identity, **kwargs):
         self._load(identity)
-        self.store.control(identity, 'run')
+        self.store.clear_control(identity)
         return self.run(identity, **kwargs)
 
     def _artifacts(self, result, scope, cancelled):
@@ -251,8 +251,8 @@ class AssistantService:
             numerator, denominator = plan.scope.max_seconds.as_integer_ratio()
             deadline = perf_counter_ns() + numerator * 1_000_000_000 // denominator
             def stopped():
-                return (bool(cancelled()) or self.store.control(identity) != 'run'
-                        or perf_counter_ns() >= deadline)
+                return (bool(cancelled()) or perf_counter_ns() >= deadline
+                        or self.store.control(identity) != 'run')
             def persist():
                 self.store.save(record)
             if record['status'] == 'complete' and record.get('schedule', {}).get('state') == 'complete':
@@ -307,7 +307,8 @@ class AssistantService:
             except InterruptedError as exc:
                 command = self.store.control(identity)
                 record['status'] = 'cancelled' if command == 'cancel' else 'paused'
-                record['message'] = str(exc)
+                record['message'] = ('The selected time allowance expired. Completed steps and retained inputs are available for resume.'
+                    if command == 'run' and perf_counter_ns() >= deadline and not cancelled() else str(exc))
             except Exception as exc:
                 record['status'] = 'attention' if isinstance(exc, (FileExistsError, PermissionError)) else 'failed'
                 # No credentials enter local tools or exceptions; remote adapters redact separately.
@@ -464,7 +465,8 @@ class AssistantService:
                     temporary.unlink(missing_ok=True)
                     raise
             try:
-                os.link(temporary, target)
+                from ..audio.jobs import publish_noreplace
+                publish_noreplace(temporary, target, cancelled=cancelled)
             finally:
                 temporary.unlink(missing_ok=True)
             return {'artifacts': [str(target)], 'source_revision': desk.revision,

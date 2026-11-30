@@ -83,12 +83,14 @@ def test_same_digest_other_mime_rejected(tmp_path):
 
 
 def test_no_clobber_on_publication_race(tmp_path, monkeypatch):
+    from carr_library.audio import jobs
+
     store = RetainedAssets(tmp_path)
-    original_link = os.link
-    def raced(stage, target):
+    publish = jobs.publish_noreplace
+    def raced(stage, target, **kwargs):
         Path(target).write_bytes(b'concurrent')
-        original_link(stage, target)
-    monkeypatch.setattr(os, 'link', raced)
+        publish(stage, target, **kwargs)
+    monkeypatch.setattr(jobs, 'publish_noreplace', raced)
     with pytest.raises(FileExistsError):
         retain(store)
     assert len(list(tmp_path.iterdir())) == 1

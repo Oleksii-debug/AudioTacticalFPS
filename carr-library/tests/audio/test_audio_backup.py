@@ -38,7 +38,7 @@ def test_canonical_managed_studio_restores_into_new_output_root_and_resumes(tmp_
     studio = StudioController(private_root=app.root, registry=engine, ffmpeg=FFMPEG)
     script = '[output sample_rate=8000]\n# One\nNarrator: First.\n# Two\nNarrator: Second.'
     studio.new(script, title='Managed production', input_kind='script')
-    studio.configure(voice='fixture:local')
+    studio.configure(voice='fixture:local', output_options={'export_stems': False})
     source = studio.save_in_library()
     source_bytes = source.read_bytes()
     stopped = False
@@ -61,10 +61,12 @@ def test_canonical_managed_studio_restores_into_new_output_root_and_resumes(tmp_
     reopened = StudioController(private_root=restored, registry=engine, ffmpeg=FFMPEG)
     reopened.open(new_source)
     assert reopened.output_dir.is_relative_to(restored)
+    assert reopened.output_settings == {'export_stems': False}
     result = reopened.render()
     assert engine.calls == 2
     assert Path(result['output']).is_relative_to(restored)
     assert result['frames'] == 1600
+    assert not result['stems']
     if completed:
         assert sha256(Path(result['output']).read_bytes()).hexdigest() == before_digest
     assert new_source.read_bytes() == source_bytes == source.read_bytes()

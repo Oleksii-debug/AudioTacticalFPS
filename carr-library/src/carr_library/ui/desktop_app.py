@@ -563,7 +563,7 @@ class DesktopSearchPanel(PagedSearchPanel):
 
 
 class DesktopFrame(WorkspaceFrame):
-    def __init__(self, library, remember_data_dir=None, *, trust_controller=None):
+    def __init__(self, library, remember_data_dir=None, *, trust_controller=None, ui_language='en'):
         if trust_controller is not None:
             from ..security.controller import TrustController
             if not isinstance(trust_controller, TrustController):
@@ -576,22 +576,50 @@ class DesktopFrame(WorkspaceFrame):
         self.working = False
         self._closing = False
         super().__init__(None, library.list_scopes, self._bind)
-        self.SetTitle('Resonance')
         self.SetMinSize((760, 650))
         self._menus()
         from .operation_progress import install_operation_progress
         install_operation_progress(self)
         from .productivity import install_productivity_actions
         keyboard = install_productivity_actions(self)
+        from .menu_localization import capture_menu_labels
+        self._help_menu_index = self.menu_bar.FindMenu('Help')
+        self._canonical_menu_labels = capture_menu_labels(self.menu_bar)
+        self.set_interface_language(ui_language)
         if self.scopes:
             self.choice.SetSelection(0)
             self.open_selected()
         else:
-            self.status.SetValue('Welcome. Choose Library, New library to begin. All books stay on this computer.')
+            self.status.SetValue('Вітаємо! Щоб почати, виберіть «Бібліотека», потім «Нова бібліотека». '
+                                 'Ваші книжки залишаються на цьому комп’ютері.' if ui_language == 'uk' else
+                                 'Welcome. Choose Library, New library to begin. All books stay on this computer.')
         if getattr(library,'semantic_notice',None):
             self.report(library.semantic_notice)
         if keyboard.load_notice:
             self.report(keyboard.load_notice)
+
+    def set_interface_language(self, language):
+        from .menu_localization import apply_menu_language
+        apply_menu_language(self.menu_bar, self.keyboard_commands, self._canonical_menu_labels, language)
+        self.ui_language = language
+        self.SetTitle('Резонанс' if language == 'uk' else 'Resonance')
+        label = 'Скасувати поточну операцію' if language == 'uk' else 'Cancel current operation'
+        self.cancel_button.SetLabel(label)
+        self.cancel_button.SetName(label)
+
+    def choose_interface_language(self, event=None):
+        from .menu_localization import UI_LANGUAGES
+        dialog = wx.SingleChoiceDialog(self, 'English or Ukrainian', 'Interface language / Мова інтерфейсу',
+                                       ('English', 'Українська'))
+        try:
+            dialog.SetSelection(UI_LANGUAGES.index(self.ui_language))
+            if dialog.ShowModal() != wx.ID_OK or dialog.GetSelection() not in range(len(UI_LANGUAGES)):
+                return
+            self.set_interface_language(UI_LANGUAGES[dialog.GetSelection()])
+        finally:
+            dialog.Destroy()
+        self.report('Українські меню активні для цього сеансу.' if self.ui_language == 'uk' else
+                    'English menus are active for this session.')
 
     def ocr_language_models(self, event):
         if self.working:
@@ -806,10 +834,12 @@ class DesktopFrame(WorkspaceFrame):
         self.choice.Disable()
         if self.book is not None:
             self.book.Disable()
+        help_index = (self._help_menu_index if hasattr(self, '_help_menu_index')
+                      else self.menu_bar.FindMenu('Help'))
         for i in range(self.menu_bar.GetMenuCount()):
             # Read-only help and the explicit progress query stay available
             # while write commands and scoped navigation are disabled.
-            keep_help = progress is not None and i == self.menu_bar.FindMenu('Help')
+            keep_help = progress is not None and i == help_index
             self.menu_bar.EnableTop(i, keep_help)
         self.report(title + '…')
         try:
@@ -888,6 +918,7 @@ class DesktopFrame(WorkspaceFrame):
                         failed(exc)
             wx.CallAfter(apply)
         future.add_done_callback(finish)
+        return future
 
     def _finish_job_controls(self):
         self.working = self.busy = False
@@ -904,31 +935,85 @@ class DesktopFrame(WorkspaceFrame):
             self.choice.SetSelection(self.scopes.index((workspace, topic)))
             self.open_selected()
 
-    def _open_data_root(self,path):
-        path = Path(path)
+    def _open_data_root(self, path):
+        if self._closing:
+            return False
+        if self.working:
+            self.report('An operation is already running. Wait or choose Cancel current operation.')
+            return False
+        from ..ingest.writer_guard import _private_root, _regular_if_present
+
+        path = Path(path).absolute()
         if not (path / 'library.sqlite').is_file():
             raise ValueError('Choose an existing research-library data folder containing library.sqlite.')
+
+        def selected_identity():
+            # Retain the selected objects through validation and the UI handoff.
+            root = _private_root(path)
+            catalog = root / 'library.sqlite'
+            _regular_if_present(catalog)
+            folder_info, catalog_info = root.lstat(), catalog.lstat()
+            return root, folder_info.st_dev, folder_info.st_ino, catalog_info.st_dev, catalog_info.st_ino
+
+        selected = selected_identity()
+        library = self.library
+        library_root, ranker = library.root, library.semantic_ranker
         if not self._confirm():
             return False
-        candidate = LibraryApp(path,semantic_ranker=self.library.semantic_ranker)
-        if self.remember_data_dir is not None:
-            self.remember_data_dir(candidate.root)
-        self._drop()
-        self.library = candidate
-        progress = getattr(self, 'operation_progress', None)
-        if progress is not None:
-            progress.change_root()
-        if getattr(self, 'keyboard_commands', None) is not None:
-            self.keyboard_commands.change_root(candidate.root)
-        self.list_scopes = candidate.list_scopes
-        keyboard = getattr(self, 'keyboard_commands', None)
-        keyboard_notice = keyboard.load_notice if keyboard is not None else ''
-        self.refresh_scopes()
-        if self.scopes:
-            self.choice.SetSelection(0)
-            self.open_selected()
-        self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
-        return True
+        if self._closing or self.working:
+            return False
+        if self.library is not library or library.root != library_root:
+            raise ValueError('The current library folder changed. Choose the folder again.')
+
+        def require_selected():
+            if selected_identity() != selected:
+                raise ValueError('The selected library folder or catalog changed. Choose the folder again.')
+
+        require_selected()
+        cancel_event = self.cancel_event
+
+        def stopped():
+            return (cancel_event.is_set() or self._closing or self.library is not library
+                    or library.root != library_root)
+
+        cancelled_after_validation = ('Library validation finished; opening was cancelled. '
+                                      'Any completed schema upgrade was retained.')
+
+        def prepare():
+            # SQLite validation and any schema upgrade belong to the worker.
+            if stopped():
+                raise InterruptedError('Opening the library folder was cancelled before validation.')
+            require_selected()
+            candidate = LibraryApp(path, semantic_ranker=ranker)
+            if stopped():
+                raise InterruptedError(cancelled_after_validation)
+            require_selected()
+            return candidate
+
+        def opened(candidate):
+            if stopped():
+                self.report(cancelled_after_validation)
+                return
+            require_selected()
+            if self.remember_data_dir is not None:
+                self.remember_data_dir(candidate.root)
+            self._drop()
+            self.library = candidate
+            progress = getattr(self, 'operation_progress', None)
+            if progress is not None:
+                progress.change_root()
+            keyboard = getattr(self, 'keyboard_commands', None)
+            if keyboard is not None:
+                keyboard.change_root(candidate.root)
+            self.list_scopes = candidate.list_scopes
+            keyboard_notice = keyboard.load_notice if keyboard is not None else ''
+            self.refresh_scopes()
+            if self.scopes:
+                self.choice.SetSelection(0)
+                self.open_selected()
+            self.report(f'Opened library folder: {candidate.root}' + ('\n' + keyboard_notice if keyboard_notice else ''))
+
+        return self.run_job('Checking library folder before opening', prepare, opened) is not None
 
     def open_library_folder(self,event):
         dialog = wx.DirDialog(self,'Choose an existing research-library data folder')

@@ -15,7 +15,7 @@ import stat
 from tempfile import NamedTemporaryFile
 from time import monotonic
 
-from ..native_file_metadata import _WindowsFileBasicInfo, _windows_file_api
+from ..native_file_metadata import _WindowsFileBasicInfo, _windows_file_api, identity_timestamp_ns
 
 
 @dataclass(frozen=True)
@@ -66,7 +66,7 @@ def _identity(info):
 
 def _file_state(info):
     return (_identity(info), info.st_mode, info.st_nlink, info.st_size,
-            info.st_mtime_ns, info.st_ctime_ns)
+            info.st_mtime_ns, identity_timestamp_ns(info))
 
 
 def _content_fingerprint(path, expected, check_cancelled):
@@ -215,6 +215,10 @@ class ExportDestination:
     @property
     def require_absent(self):
         return self.state is None
+
+    @property
+    def content_sha256(self):
+        return None if self.state is None else self.state[-1].hex()
 
 
 def _export_paths(path, private_root):

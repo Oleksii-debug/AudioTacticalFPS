@@ -53,7 +53,8 @@ def _identity(info):
 
 
 def _stamp(info):
-    return (*_identity(info), info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+    birth = getattr(info, "st_birthtime_ns", info.st_ctime_ns) if os.name == "nt" else info.st_ctime_ns
+    return (*_identity(info), info.st_size, info.st_mtime_ns, birth)
 
 
 def _plain(path, *, directory=False):
@@ -84,14 +85,16 @@ def _unchanged_directories(records):
 @contextmanager
 def _file(path):
     parents = _directories(path.parent)
-    before = _plain(path)
+    before = _stamp(_plain(path))
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NOFOLLOW", 0)
     with os.fdopen(os.open(path, flags), "rb") as stream:
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
+        opened = os.fstat(stream.fileno())
+        if _stamp(opened) != before:
             raise ValueError("Input file changed before reading.")
         yield stream
-        if (_stamp(os.fstat(stream.fileno())) != _stamp(before)
-                or _stamp(_plain(path)) != _stamp(before)):
+        after = os.fstat(stream.fileno())
+        if (_stamp(after) != before or after.st_ctime_ns != opened.st_ctime_ns
+                or _stamp(_plain(path)) != before):
             raise ValueError("Input file changed during reading.")
         _unchanged_directories(parents)
 

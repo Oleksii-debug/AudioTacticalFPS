@@ -295,6 +295,16 @@ def test_json_read_stays_bounded_when_file_grows_after_stat(tmp_path, monkeypatc
     assert observed == [129]
 
 
+def test_stable_file_with_different_creation_and_write_times_is_readable(tmp_path):
+    source = tmp_path / 'stable.bin'
+    source.write_bytes(b'verified input')
+    current = source.stat()
+    os.utime(source, ns=(current.st_atime_ns, current.st_mtime_ns - 2_000_000_000))
+    identity = jobs.file_identity(jobs.regular_file(source))
+    with jobs.verified_reader(source, expected_identity=identity) as stream:
+        assert stream.read() == b'verified input'
+
+
 @pytest.mark.parametrize('content', ['{"key":1,"key":2}', '{"key":NaN}', '{"key":Infinity}'])
 def test_ambiguous_json_is_rejected(tmp_path, content):
     path = tmp_path / 'checkpoint.json'

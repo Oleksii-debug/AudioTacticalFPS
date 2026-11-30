@@ -43,6 +43,11 @@ def bundle(tmp_path):
 
 
 def test_complete_inventory_and_path_free_fingerprint(bundle):
+    # Portable tools and models may retain the publisher's modification time.
+    timestamp = 1_660_000_000_000_000_000
+    for path in bundle.rglob('*'):
+        if path.is_file():
+            os.utime(path, ns=(timestamp, timestamp))
     checked = runtime.verify_ocr_bundle(bundle)
     assert checked.executable == str(bundle / 'tesseract.exe')
     assert checked.tessdata == bundle / 'tessdata'

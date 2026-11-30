@@ -100,7 +100,6 @@ def restore_revision_snapshot(source, destination, manifest, *, max_bytes=512 * 
             raise RestoreError('validation changed snapshot bytes')
         if _sidecars(destination):
             raise RestoreError('destination has sidecars')
-        # Atomic no-clobber publication on filesystems supporting hard links.
-        # Fail closed rather than falling back to a potentially partial copy.
-        os.link(staged, destination)
+        from ..audio.jobs import publish_noreplace
+        publish_noreplace(staged, destination)
     return destination

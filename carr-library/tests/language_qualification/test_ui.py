@@ -38,18 +38,42 @@ def test_initial_view_and_filters_never_discover_voices(monkeypatch):
     assert "Not enumerated" in summary
 
 
-def test_all_22_capabilities_full_source_labels_and_geography_are_readable():
+def test_all_24_capabilities_full_source_labels_and_geography_are_readable():
     controller = LanguageMatrixController()
     selected, = controller.filter("Китайська — стандартна мандаринська")
     detail = controller.details(selected)
     assert selected.language.label_uk in detail
-    assert len(selected.capabilities) == len(CAPABILITY_LABELS) == 22
+    assert len(selected.capabilities) == len(CAPABILITY_LABELS) == 24
     assert all(label in detail for label in CAPABILITY_LABELS.values())
     assert "Canonical locale: not supplied" in detail
     assert "Canonical voice ID: not supplied" in detail
     assert controller.catalog.source.url in detail
     assert all(association.source_text in detail for association in selected.language.associations)
     assert all(country in detail for country in selected.language.countries)
+
+
+def test_execution_records_keep_asr_and_cloning_separate_without_qualifying_the_language():
+    from carr_library.language_qualification import parse_run_evidence
+
+    controller = LanguageMatrixController()
+    row, = controller.filter("Українська")
+    record = dict(language_id=row.language.id, capability='asr', locale='uk', engine='Fixture local engine',
+                  runtime_identity='Pinned fixture', source_commit='a' * 40, proof_sha256='b' * 64,
+                  result='failed', detail='The test voice was recognized in a different language.')
+    bundle = {'schema': 'carr.language-run-evidence/1', 'catalog_sha256': controller.catalog.source.sha256,
+              'observations': [record, {**record, 'result': 'passed', 'proof_sha256': 'c' * 64,
+                                       'detail': 'A separate run recognized the selected words.'}]}
+    controller.set_evidence(parse_run_evidence(bundle, controller.catalog))
+    controller.set_inventory(synthetic_inventory())
+    found, = controller.filter(capability='asr', status='executed')
+    assert found.language.id == row.language.id
+    assert [value.result for value in found.capability('asr').observations] == ['failed', 'passed']
+    assert found.capability('voice_cloning').status == 'untested'
+    assert 'Evidence SHA-256 ' + 'c' * 64 in controller.details(found)
+    assert controller.matrix.summary()['qualified_entries'] == 0
+    assert controller.matrix.summary()['execution_observations'] == 2
+    with pytest.raises(ValueError, match='canonical language catalog'):
+        parse_run_evidence({**bundle, 'catalog_sha256': '0' * 64}, controller.catalog)
 
 
 def test_filter_preserves_canonical_order_and_preferred_selection_when_hidden():

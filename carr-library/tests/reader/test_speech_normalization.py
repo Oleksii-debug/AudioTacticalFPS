@@ -13,6 +13,15 @@ def spoken(locale='en-US', **kwargs):
     return SpeechOptions(mode='speech', locale=locale, **kwargs)
 
 
+@pytest.mark.parametrize('replacement', ['Привіт!', 'Пр́ивіт?', 'Привіт?́', 'Приві́́т?'])
+def test_stress_proposal_cannot_change_source_characters_even_with_valid_hashes(replacement, monkeypatch):
+    from carr_library.reader import ukrainian_stress
+
+    monkeypatch.setattr(ukrainian_stress, 'suggest_ukrainian_stress', lambda *a, **k: replacement)
+    with pytest.raises(ValueError, match='changed original characters'):
+        module.prepare_ukrainian_stress('Привіт?', root=None)
+
+
 @pytest.mark.parametrize('text', [
     '  001\r\n2026-11-27 e.g. 1.25 kg 😀 e\u0301 最後。\r\n',
     '# Title 2\n| Name | Count |\n| --- | --- |\n| A | 12 |\n',

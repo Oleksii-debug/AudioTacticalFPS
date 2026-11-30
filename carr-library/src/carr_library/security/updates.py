@@ -17,7 +17,7 @@ import tempfile
 from urllib.parse import unquote, urlsplit
 
 from ..storage.revisions import SCHEMAS
-from ._files import TrustError, component, directory, file_info, locked, read_bytes, sync_directory
+from ._files import TrustError, component, directory, file_info, locked, read_bytes
 
 
 class UpdateCancelled(TrustError):
@@ -139,10 +139,10 @@ def _release(info, policy):
 
 
 def _metadata_cache(root):
-    """Permit only TUF top-level cache and its exact internal root alias.
+    """Permit TUF top-level cache and a legacy internal root alias.
 
-    TUF 7 uses a symlink on POSIX or a same-inode hardlink on unprivileged
-    Windows for root.json. It is never trusted as bootstrap by this client.
+    Earlier runs may have created an upstream symlink or same-inode hardlink.
+    The current client always bootstraps from the independently reviewed root.
     """
     root = directory(root, create=True)
     history = root / 'root_history'
@@ -235,19 +235,27 @@ class LocalRepositoryClient:
         self.downloads = directory(self.cache / 'downloads', create=True)
 
     def _updater(self, repository, cancelled):
+        from tuf import __version__
         from tuf.ngclient import Updater
         from tuf.ngclient.config import UpdaterConfig
+        if __version__ != '7.0.1':
+            raise TrustError('The trusted update client requires the reviewed TUF 7.0.1 implementation.')
+
+        class BootstrapBoundUpdater(Updater):
+            def _update_root_symlink(self):
+                """The explicit bootstrap and versioned history need no unversioned alias."""
+
         repository = directory(repository)
         directory(repository / 'metadata')
         directory(repository / 'targets')
         if self.cache.is_relative_to(repository) or repository.is_relative_to(self.cache):
             raise TrustError('Update cache and offline repository must be separate.')
         _metadata_cache(self.metadata)
-        return Updater(str(self.metadata), 'file:///metadata/', str(self.downloads), 'file:///targets/',
-                       fetcher=_local_fetcher(repository, cancelled, max_target_bytes=self.policy.max_package_bytes),
-                       config=UpdaterConfig(max_root_rotations=32, max_delegations=0,
-                                            snapshot_max_length=2_000_000, targets_max_length=5_000_000),
-                       bootstrap=self.policy.bootstrap)
+        return BootstrapBoundUpdater(str(self.metadata), 'file:///metadata/', str(self.downloads), 'file:///targets/',
+            fetcher=_local_fetcher(repository, cancelled, max_target_bytes=self.policy.max_package_bytes),
+            config=UpdaterConfig(max_root_rotations=32, max_delegations=0,
+                                 snapshot_max_length=2_000_000, targets_max_length=5_000_000),
+            bootstrap=self.policy.bootstrap)
 
     def check(self, repository, target, *, cancelled=lambda: False):
         relative_path(target)
@@ -286,6 +294,7 @@ class LocalRepositoryClient:
                 with candidate.open('r+b') as stream:
                     info.verify_length_and_hashes(stream)
                     os.fsync(stream.fileno())
-                os.link(candidate, destination)
-                sync_directory(self.downloads)
+                from ..audio.jobs import publish_noreplace
+                _cancel(cancelled)
+                publish_noreplace(candidate, destination, cancelled=lambda: _cancel(cancelled))
             return _verified_package(release, destination)

@@ -16,10 +16,12 @@ import stat
 import tempfile
 import zipfile
 
+from ..native_file_metadata import stream_change_time
 from ..reader.narration_text import NarrationDraft, decode_json
 from ..research.export_file import _filename
-from .jobs import (check_cancelled, checked_directory, project_lock,
+from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
                    publish_noreplace, _sync_directory)
+from .studio_document import document_output_settings
 
 
 DEFAULT_BYTE_BUDGET = 1024 ** 4
@@ -27,8 +29,6 @@ DEFAULT_FILE_BUDGET = 1000000
 MANIFEST_BUDGET = 64 * 1024 ** 2
 BLOCK = 1024 * 1024
 _HEX = r'[0-9a-f]{64}'
-_STUDIO_KEYS = {'kind', 'version', 'mode', 'project_id', 'title', 'voice', 'language',
-                'output_dir', 'source_reference', 'draft'}
 
 
 def _json(value):
@@ -66,10 +66,6 @@ def _safe(path, *, directory=False):
     return info
 
 
-def _identity(info):
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
-
-
 def _allowed(name):
     if name in ('studio/project.json', 'studio/project.json.recovery.json'):
         return True
@@ -98,15 +94,11 @@ def _member(name):
 
 
 def _studio(payload):
-    keys = _STUDIO_KEYS | ({'input_kind'} if isinstance(payload, dict) and payload.get('version') == 2 else set())
-    if (type(payload) is not dict or set(payload) != keys
-            or payload['kind'] != 'research-audio-studio' or type(payload['version']) is not int
-            or payload['version'] not in (1, 2) or payload['mode'] != 'LOCAL ONLY'
-            or not isinstance(payload['project_id'], str)
+    invalid = 'A saved local Audio Studio project is required for this snapshot.'
+    document_output_settings(payload, invalid_message=invalid)
+    if (not isinstance(payload['project_id'], str)
             or not re.fullmatch('[0-9a-f]{32}', payload['project_id'])):
-        raise ValueError('A saved local Audio Studio project is required for this snapshot.')
-    if payload['version'] == 2 and payload['input_kind'] not in ('narration', 'script'):
-        raise ValueError('The saved narration or script mode is invalid.')
+        raise ValueError(invalid)
     for name in ('title', 'voice', 'language'):
         if not isinstance(payload[name], str) or not payload[name].strip():
             raise ValueError('The saved Audio Studio settings are invalid.')
@@ -348,7 +340,7 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                            file_budget=file_budget, cancelled=cancelled)
         if len(paths) > file_budget:
             raise ValueError('The project exceeds the configured snapshot file budget.')
-        before = {name: _identity(_safe(path)) for name, path in paths.items()}
+        before = {name: file_identity(_safe(path)) for name, path in paths.items()}
         total = sum(info[2] for info in before.values())
         if total > byte_budget:
             raise ValueError('The project exceeds the configured snapshot byte budget.')
@@ -356,7 +348,7 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
         # already compressed audio. Its space requirement is predictable.
         if shutil.disk_usage(target.parent).free < total + len(paths) * 1024 + 1024 * 1024:
             raise OSError('There is not enough free space for this project snapshot.')
-        parent_identity = _identity(_safe(target.parent, directory=True))[:2]
+        parent_identity = file_identity(_safe(target.parent, directory=True))[:2]
         fd, temporary = tempfile.mkstemp(prefix='.audio-snapshot-', dir=target.parent)
         os.close(fd)
         stage = Path(temporary)
@@ -367,8 +359,9 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                     check_cancelled(cancelled)
                     checksum, size = hashlib.sha256(), 0
                     with path.open('rb') as original, archive.open(name, 'w', force_zip64=True) as output:
-                        if _identity(os.fstat(original.fileno())) != before[name]:
+                        if file_identity(os.fstat(original.fileno())) != before[name]:
                             raise ValueError('A source file changed before the snapshot was read.')
+                        native_before = stream_change_time(original)
                         while block := original.read(BLOCK):
                             check_cancelled(cancelled)
                             size += len(block)
@@ -376,13 +369,16 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                                 raise ValueError('A source file grew while the snapshot was being made.')
                             checksum.update(block)
                             output.write(block)
-                    if size != before[name][2] or _identity(_safe(path)) != before[name]:
+                        if (stream_change_time(original) != native_before
+                                or file_identity(os.fstat(original.fileno())) != before[name]):
+                            raise ValueError('A source file changed while the snapshot was being made.')
+                    if size != before[name][2] or file_identity(_safe(path)) != before[name]:
                         raise ValueError('A source file changed while the snapshot was being made.')
                     records.append({'path': name, 'size': size, 'sha256': checksum.hexdigest()})
                     on_status(f'Snapshot: saved {number} of {len(paths)} files.')
                 current = _inventory(source, root, include_cache=include_cache, include_audio=include_audio,
                                      file_budget=file_budget, cancelled=cancelled)
-                if set(current) != set(paths) or any(_identity(_safe(current[name])) != before[name] for name in paths):
+                if set(current) != set(paths) or any(file_identity(_safe(current[name])) != before[name] for name in paths):
                     raise ValueError('The project changed during its snapshot. Try again while it is idle.')
                 manifest = {'kind': 'audio-studio-snapshot', 'version': 1, 'project_id': project['project_id'],
                             'files': records, 'total_bytes': total, 'include_cache': include_cache,
@@ -395,7 +391,7 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                     raise ValueError('Snapshot manifest exceeds its metadata budget.')
                 archive.writestr('manifest.json', raw_manifest)
             check_cancelled(cancelled)
-            if _identity(_safe(target.parent, directory=True))[:2] != parent_identity:
+            if file_identity(_safe(target.parent, directory=True))[:2] != parent_identity:
                 raise ValueError('The snapshot destination folder changed.')
             publish_noreplace(stage, target)
             return {'snapshot': str(target), 'files': len(records), 'bytes': total,
@@ -466,7 +462,7 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
         raise FileExistsError('Restore requires a new destination folder.')
     if source.is_relative_to(target):
         raise ValueError('The restore destination cannot contain its source snapshot.')
-    parent_id = _identity(_safe(target.parent, directory=True))[:2]
+    parent_id = file_identity(_safe(target.parent, directory=True))[:2]
     check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.audio-restore-', dir=target.parent) as temporary:
         stage = Path(temporary) / 'project'
@@ -543,7 +539,7 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
             check_cancelled(cancelled)
             _sync_directory(Path(directory))
         check_cancelled(cancelled)
-        if _identity(_safe(target.parent, directory=True))[:2] != parent_id:
+        if file_identity(_safe(target.parent, directory=True))[:2] != parent_id:
             raise ValueError('The restore destination parent changed.')
         # The private temporary directory already contains the complete
         # project tree. Publish it in one no-replace move, avoiding an empty

@@ -214,12 +214,13 @@ def test_interrupted_pending_publication_keeps_restore_incomplete(tmp_path, monk
     backup = tmp_path / 'backup'
     digest = create_backup(app, backup)
     target = tmp_path / 'restored'
-    original = os.link
+    from carr_library.audio import jobs
+    original = jobs.publish_noreplace
     def interrupted(source, destination, *args, **kwargs):
         if Path(destination).is_relative_to(target / 'import-batches'):
             raise OSError('Synthetic pending publication interruption')
         return original(source, destination, *args, **kwargs)
-    monkeypatch.setattr(os, 'link', interrupted)
+    monkeypatch.setattr(jobs, 'publish_noreplace', interrupted)
     with pytest.raises(OSError, match='Synthetic'):
         restore_backup(backup, target, digest)
     assert (target / INCOMPLETE).exists()

@@ -15,6 +15,8 @@ import shutil
 import stat
 import sys
 
+from ..audio.jobs import file_identity
+from ..native_file_metadata import stream_change_time
 from .ocr_languages import valid_model_code, model_ids, parse_language_report
 
 MANIFEST = 'ocr-manifest.json'
@@ -55,18 +57,16 @@ def _stat(path, *, directory=False):
     return info
 
 
-def _stamp(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
-
-
 def _read(path, limit, remaining, *, retain=False):
     before = _stat(path)
+    identity = file_identity(before)
     if before.st_size > limit:
         raise OcrRuntimeError('Portable OCR file exceeds its size limit.')
     digest, content, count = sha256(), [], 0
     with path.open('rb') as stream:
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
+        if file_identity(os.fstat(stream.fileno())) != identity:
             raise OcrRuntimeError('Portable OCR file changed during validation.')
+        native_before = stream_change_time(stream)
         while chunk := stream.read(1024 * 1024):
             remaining()
             count += len(chunk)
@@ -75,9 +75,10 @@ def _read(path, limit, remaining, *, retain=False):
             digest.update(chunk)
             if retain:
                 content.append(chunk)
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
+        if (stream_change_time(stream) != native_before
+                or file_identity(os.fstat(stream.fileno())) != identity):
             raise OcrRuntimeError('Portable OCR file changed during validation.')
-    if count != before.st_size or _stamp(_stat(path)) != _stamp(before):
+    if count != before.st_size or file_identity(_stat(path)) != identity:
         raise OcrRuntimeError('Portable OCR file changed during validation.')
     return count, digest.hexdigest(), b''.join(content)
 

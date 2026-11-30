@@ -4,6 +4,7 @@ The nine hashes below were sealed by packaging/model_bundle.py against the
 publisher's exact Hugging Face revision. Loading never downloads anything.
 Model scores rank source slices; they do not verify quotations or citations.
 """
+from contextlib import ExitStack, contextmanager
 import hashlib
 import importlib.metadata
 import json
@@ -44,6 +45,14 @@ def verify_model_bundle(directory, manifest=None):
     this application's independently sealed publisher revision. As with the
     build-time helper, the bundle must live in a private quiescent directory.
     """
+    with _verified_model_bundle(directory, manifest) as root:
+        return root
+
+
+@contextmanager
+def _verified_model_bundle(directory, manifest):
+    from .audio.jobs import file_identity, verified_reader
+
     if manifest is not None:
         if isinstance(manifest, (str, Path)):
             path = Path(manifest)
@@ -60,19 +69,23 @@ def verify_model_bundle(directory, manifest=None):
         if (not stat.S_ISDIR(info.st_mode) or stat.S_ISLNK(info.st_mode)
                 or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
             raise ValueError('Model directories must be local and unlinked.')
-    if {path.name for path in root.iterdir()} != set(APPROVED_MANIFEST['hashes']):
+    hashes = APPROVED_MANIFEST['hashes']
+    if {path.name for path in root.iterdir()} != set(hashes):
         raise ValueError('Missing or unexpected model files.')
-    for name, expected in APPROVED_MANIFEST['hashes'].items():
-        path = root / name
-        info = path.lstat()
-        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
-                or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
-            raise ValueError('Model files must be regular files without links.')
-        with path.open('rb') as stream:
+    with ExitStack() as readers:
+        for name, expected in hashes.items():
+            path = root / name
+            info = path.lstat()
+            if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+                    or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+                raise ValueError('Model files must be regular files without links.')
+            stream = readers.enter_context(verified_reader(path, expected_identity=file_identity(info)))
             actual = hashlib.file_digest(stream, 'sha256').hexdigest()
-        if actual != expected:
-            raise ValueError('Model file SHA256 mismatch: ' + name)
-    return root
+            if actual != expected:
+                raise ValueError('Model file SHA256 mismatch: ' + name)
+        yield root
+        if {path.name for path in root.iterdir()} != set(hashes):
+            raise ValueError('The model inventory changed during initialization.')
 
 
 def _unit(vector):
@@ -91,20 +104,19 @@ class OfflineSemanticRanker:
         if (type(minimum_similarity) not in (int, float)
                 or not math.isfinite(minimum_similarity) or not 0 <= minimum_similarity <= 1):
             raise ValueError('Invalid similarity threshold.')
-        root = verify_model_bundle(directory, manifest)
-        if importlib.metadata.version('fastembed') != '0.9.1':
-            raise ValueError('This model runtime requires the pinned FastEmbed 0.9.1.')
-        from .offline_policy import disable_native_telemetry
-        disable_native_telemetry()
-        from fastembed import TextEmbedding
-        from fastembed.common.preprocessor_utils import load_tokenizer
-        self.tokenizer, _ = load_tokenizer(root)
-        self.tokenizer.no_truncation()
-        self.tokenizer.no_padding()
-        self.engine = TextEmbedding(model_name=MODEL_NAME, specific_model_path=str(root),
-                                    local_files_only=True, providers=['CPUExecutionProvider'],
-                                    threads=2)
-        verify_model_bundle(root, manifest)
+        with _verified_model_bundle(directory, manifest) as root:
+            if importlib.metadata.version('fastembed') != '0.9.1':
+                raise ValueError('This model runtime requires the pinned FastEmbed 0.9.1.')
+            from .offline_policy import disable_native_telemetry
+            disable_native_telemetry()
+            from fastembed import TextEmbedding
+            from fastembed.common.preprocessor_utils import load_tokenizer
+            self.tokenizer, _ = load_tokenizer(root)
+            self.tokenizer.no_truncation()
+            self.tokenizer.no_padding()
+            self.engine = TextEmbedding(model_name=MODEL_NAME, specific_model_path=str(root),
+                                        local_files_only=True, providers=['CPUExecutionProvider'],
+                                        threads=2)
         self.minimum_similarity = float(minimum_similarity)
         self.directory = root
         self.cache = None

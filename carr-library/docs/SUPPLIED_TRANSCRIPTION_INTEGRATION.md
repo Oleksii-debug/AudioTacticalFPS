@@ -16,6 +16,19 @@ Preparing and starting are separate actions. Preparation captures an exact
 selection into independently owned input files and freezes settings; later files
 appearing in a selected folder are not silently adopted.
 
+## Connect the original V4.3 delivery
+
+For the reviewed 37,974-byte original source, use `scripts/prepare_supplied_asr.py`
+to write a private `supplied_v43.py` next to a private copy of
+`scripts/supplied_asr_v43_bridge.py`. The prepared file has SHA-256
+`992f88f3442512afb08be9154210a71d0a3200561e6ae46c1c17b9829ad62a08`.
+Select the bridge as the worker in the existing local runtime manifest, with
+the original-model inventory, interpreter and both files pinned. This path
+reuses the supplied inference implementation and its formats. The bridge
+binds results to the retained input selection and writes the current completion
+receipt. Interrupted individual inputs can restart from the captured audio.
+The worker source and model/runtime assets belong in the private installation.
+
 Admission verifies the entire runtime inventory, required model files, accepted
 rights/trust flags and declared language/device/task capabilities. Execution uses
 the reviewed interpreter with `-B -I` and explicit job arguments. The existing
@@ -37,6 +50,15 @@ fresh admitted manifest and derives a new configuration from the relative
 definition. Previous execution records are retained in history. Opening a result
 for editing creates an existing narration reading copy and preserves the verified
 transcript as its source.
+
+## Review spoken words
+
+In **Local speech transcription**, choose a verified TXT output without source
+headings and open **Compare expected words**. Paste the exact words planned for
+the recording. The report shows likely omissions, substitutions and insertions
+in reading order. Case, punctuation and explicit Ukrainian stress marks are
+ignored for this comparison. Diacritics such as Slovak accents are preserved.
+Listen to the recording to confirm words, pronunciation and stress.
 
 ## Recovery and backup
 
@@ -73,3 +95,15 @@ reviewed runtime/weights, authorized audio, Windows offline execution and qualit
 assessment remain required for engine qualification. A Python audit boundary is
 not a sandbox for native decoder/model code; system-level egress testing remains
 part of qualification.
+
+## Work with completed outputs on Windows
+
+In **Tools → Local speech transcription**, review a saved job and choose
+**Verify outputs**. **Export verified outputs** copies selected TXT, SRT, VTT
+and JSON files to a new folder with a receipt. The export copies the accepted
+bytes and uses the stored job and output hashes.
+
+Select a verified output and choose **Edit reading copy** to make corrections
+in the existing reading editor. Ctrl+F searches the current text, F3 selects
+the next match, and Ctrl+S saves the edited reading project. The accepted
+transcript remains available for verification and direct export.

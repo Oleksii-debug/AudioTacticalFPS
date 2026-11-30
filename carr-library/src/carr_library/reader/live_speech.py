@@ -25,6 +25,7 @@ from ..backup_files import optional_present
 from ..ingest.writer_guard import exclusive_writer
 from ..operations import ResourceBroker
 from ..operations.admission import production_request
+from .language_routing import detect_language, language_base
 from .reading_state import ReadingLocation, ReadingState, _location, _now, _timestamp, _unique
 
 
@@ -237,6 +238,7 @@ class RenderedUtterance:
     sample_rate: int
     text_sha256: str
     identity: tuple
+    language: str = ''
 
 
 class SpeechSession:
@@ -248,13 +250,22 @@ class SpeechSession:
     """
     def __init__(self, root, text, settings, selection, *, registry=None, guard=lambda: None,
                  location=None, broker=None, temporary_parent=None, validate_source=lambda: None,
-                 playback_controls=None, playback_budget=None, ffmpeg=None):
+                 playback_controls=None, playback_budget=None, ffmpeg=None, language_voices=()):
         self.root, self.text = checked_directory(root), _text(text)
         if type(settings) is not SpeechSettings or type(selection) is not SpeechSelection:
             raise ValueError('A selected source range and speech settings are required.')
         if not 0 <= selection.start < selection.end <= len(text):
             raise ValueError('The speech range is outside its source.')
         self.settings, self.selection, self.guard, self.location = settings, selection, guard, location
+        self.language_voices = {}
+        default_language = language_base(settings.language)
+        for route in language_voices:
+            if type(route) is not SpeechSettings:
+                raise ValueError('Choose a local voice and language for each automatic route.')
+            code = language_base(route.language)
+            if code == default_language or code in self.language_voices:
+                raise ValueError('Choose only one voice for each language, including the default.')
+            self.language_voices[code] = route
         self.validate_source = validate_source
         if location is not None and (type(location) is not ReadingLocation or location.text_sha256 != text_hash(text)):
             raise ValueError('The selected speech text does not match its immutable source location.')
@@ -271,7 +282,7 @@ class SpeechSession:
         self.directory = Path(self._temporary.name).resolve()
         self.cursor, self.current, self.closed = selection.start, None, False
         self.identity = uuid4().hex
-        self._voice_identity = None
+        self._voice_identities = {}
         self._playback_reader = None
         self._prepared_playback = None
         self.invalid_audio = False
@@ -298,17 +309,21 @@ class SpeechSession:
             if self.registry is None:
                 from ..runtime_settings import configured_voice_registry
                 self.registry = configured_voice_registry(self.root)
+            value = self.text[selected.start:selected.end]
+            settings = self.settings
+            if self.language_voices:
+                settings = self.language_voices.get(detect_language(value), settings)
             voices = self.registry.voices(cancelled=self._check)
-            voice = next((voice for voice in voices if voice.id == self.settings.voice), None)
-            self.settings.check_voice(voice)
-            identity = self.registry.cache_identity(self.settings.voice, cancelled=self._check)
-            if self._voice_identity is not None and self._voice_identity != identity:
+            voice = next((voice for voice in voices if voice.id == settings.voice), None)
+            settings.check_voice(voice)
+            if settings is not self.settings and settings.language not in voice.languages:
+                raise ValueError('The automatic voice no longer declares its selected language.')
+            identity = self.registry.cache_identity(settings.voice, cancelled=self._check)
+            if self._voice_identities.setdefault(settings.voice, identity) != identity:
                 raise ValueError('The selected voice/runtime changed. Start a new reviewed reading session.')
-            self._voice_identity = identity
             if self.broker is None:
                 self.broker = ResourceBroker.for_app(self.root, cancelled=self._check)
-            value = self.text[selected.start:selected.end]
-            plan = plan_narration(value, voice=self.settings.voice, language=self.settings.language)
+            plan = plan_narration(value, voice=settings.voice, language=settings.language)
             request = production_request(plan, self.directory, self.broker.limits)
             path = self.directory / (uuid4().hex + '.wav')
             try:
@@ -318,12 +333,12 @@ class SpeechSession:
                         self._check()
                         lease.checkpoint()
                         return False
-                    self.registry.synthesize(value, path, **asdict(self.settings), cancelled=stopped)
+                    self.registry.synthesize(value, path, **asdict(settings), cancelled=stopped)
                     stopped()
                     payload_identity = file_identity(regular_file(path))
                     info = wav_info(path)
                     digest = sha256_file(path, cancelled=stopped, expected_identity=payload_identity)
-                    if self.registry.cache_identity(self.settings.voice, cancelled=stopped) != identity:
+                    if self.registry.cache_identity(settings.voice, cancelled=stopped) != identity:
                         raise ValueError('The selected voice/runtime changed while rendering.')
                     self.validate_source()
                     stopped()
@@ -336,7 +351,7 @@ class SpeechSession:
                 self.validate_source()
                 self._check()
                 self.current = RenderedUtterance(selected, path, digest, info.frames, info.rate,
-                                                 text_hash(value), payload_identity)
+                                                 text_hash(value), payload_identity, settings.language)
                 return self.current
             except BaseException:
                 # This worker never opened a device; all processor children have

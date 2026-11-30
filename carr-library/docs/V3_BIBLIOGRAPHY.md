@@ -34,6 +34,16 @@ accepted. The targeted Windows smoke exercises actual installed wx controls,
 focus, keyboard navigation, async completion, clipboard and error paths;
 manual screen-reader acceptance remains distinct.
 
+### Review citations in an open Word document
+
+With the intended document active in Microsoft Word, return to the formatted
+bibliography preview and press **Alt+W** to open **Already-open Word**. Choose
+**Inspect active Word document**, select a citation or bibliography operation
+and review its proposed text. Confirm **Apply reviewed change** only after
+checking the document name and proposal. Use **Stop** to end a pending review.
+The dialog can copy the document's managed references as CSL JSON for Zotero.
+Save accepted document changes from Word.
+
 ## Styles and names
 
 The application embeds the reviewed citeproc-js processor and pinned official

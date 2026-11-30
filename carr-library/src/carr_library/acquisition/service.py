@@ -6,7 +6,6 @@ physical pages, a version match, or the right to redistribute a document.
 """
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
-import errno
 from hashlib import sha256
 import json
 import os
@@ -20,6 +19,7 @@ from urllib.parse import quote, urlsplit
 from uuid import uuid4
 
 from ..catalog.membership import Catalog
+from ..audio.jobs import RenderCancelled, publish_noreplace
 from ..data_paths import guard_data_directory
 from ..research.academic_library import AcademicLibrary, normalize_doi, normalize_isbn
 from . import providers as provider_api
@@ -83,38 +83,11 @@ def _sync_directory(path):
 
 
 def _publish_file(source, target, cancelled):
-    """Exclusive publication, also on local filesystems without hard links."""
+    """Move a verified staging file without replacing an existing file."""
     try:
-        os.link(source, target)
-        return
-    except OSError as exc:
-        if isinstance(exc, FileExistsError) or not (
-            exc.errno in {errno.EPERM, errno.EXDEV, errno.ENOSYS,
-                          getattr(errno, 'EOPNOTSUPP', errno.ENOSYS)}
-            or getattr(exc, 'winerror', None) in (1, 50, 1314)
-        ):
-            raise
-    # FAT/exFAT does not provide hard links. The new destination folder remains
-    # marked incomplete until every exclusive file is fully flushed. No rename
-    # or replace can overwrite a pre-existing name in this fallback.
-    created = False
-    try:
-        with target.open('xb') as output:
-            created = True
-            with source.open('rb') as stream:
-                while True:
-                    _cancel(cancelled)
-                    chunk = stream.read(65536)
-                    if not chunk:
-                        break
-                    output.write(chunk)
-            _cancel(cancelled)
-            output.flush()
-            os.fsync(output.fileno())
-    except BaseException:
-        if created:
-            target.unlink(missing_ok=True)
-        raise
+        publish_noreplace(source, target, cancelled=cancelled)
+    except RenderCancelled as exc:
+        raise InterruptedError('Acquisition cancelled.') from exc
 
 
 def _destination(value, library_root):
@@ -341,17 +314,15 @@ class AcquisitionService:
                 owned.append(marker)
                 for name in ('document.pdf', 'provenance.json'):
                     _cancel(cancelled)
-                    output = target / name
-                    # Hard-link publication fails if anyone created this name.
-                    _publish_file(staging / name, output, cancelled)
-                    owned.append(output)
+                    output, staged = target / name, staging / name
+                    try:
+                        _publish_file(staged, output, cancelled)
+                    finally:
+                        # A directory flush can fail after the exclusive move.
+                        if not staged.exists():
+                            owned.append(output)
                 self._scope(workspace, cancelled, collection)
                 _sync_directory(target)
-                # Completion must not be published while staging aliases can
-                # still modify the visible files after a crash/restart.
-                for name in ('document.pdf', 'provenance.json'):
-                    (staging / name).unlink()
-                _sync_directory(staging)
                 marker.unlink()
                 owned.remove(marker)
                 _sync_directory(target)

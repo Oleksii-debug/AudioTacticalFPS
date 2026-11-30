@@ -34,6 +34,7 @@ import stat
 import struct
 
 from ..research.export_file import _filename, _linked
+from ..native_file_metadata import identity_timestamp_ns
 
 
 FORMAT_VERSION = 1
@@ -149,7 +150,7 @@ def _identity(info):
 
 def _state(info):
     return (_identity(info), info.st_mode, info.st_nlink, info.st_size,
-            info.st_mtime_ns, info.st_ctime_ns, getattr(info, 'st_file_attributes', 0))
+            info.st_mtime_ns, identity_timestamp_ns(info), getattr(info, 'st_file_attributes', 0))
 
 
 def _parents(path):

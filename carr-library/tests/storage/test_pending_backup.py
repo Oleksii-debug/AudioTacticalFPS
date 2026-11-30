@@ -7,11 +7,13 @@ import os
 from pathlib import Path
 import shutil
 import sqlite3
+import subprocess
 from uuid import uuid4
 
 import pytest
 
 from carr_library.application import LibraryApp
+from carr_library import pending_backup
 from carr_library.catalog.intake import snapshot
 from carr_library.extract.page_ocr import Config
 from carr_library.ingest.pipeline import canonical
@@ -24,6 +26,45 @@ from carr_library.storage.revisions import Storage, CURRENT_SCHEMA_VERSION
 @pytest.fixture
 def app(tmp_path):
     return LibraryApp(tmp_path / 'source-library')
+
+
+def test_pending_scan_budget_counts_skipped_entries_across_roots(tmp_path, monkeypatch):
+    reviews = tmp_path / 'import-requests' / 'reviews'
+    batches = tmp_path / 'import-batches'
+    reviews.mkdir(parents=True)
+    batches.mkdir()
+    (reviews / ('a' * 32 + '.tmp')).touch()
+    (batches / ('b' * 32 + '.lock')).touch()
+    monkeypatch.setattr(pending_backup, 'MAX_SCAN_ENTRIES', 2)
+    with pytest.raises(ValueError, match='Too many pending import directory entries'):
+        pending_backup._inventory(tmp_path)
+    monkeypatch.setattr(pending_backup, 'MAX_SCAN_ENTRIES', 3)
+    assert pending_backup._inventory(tmp_path) == {}
+
+
+def test_pending_roots_checks_later_lookup_after_finding_journal(tmp_path, monkeypatch):
+    (tmp_path / 'imports.sqlite').touch()
+    denied = tmp_path / 'import-batches'
+    original = Path.lstat
+
+    def lookup(path, *args, **kwargs):
+        if path == denied:
+            raise PermissionError('denied pending batch directory')
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, 'lstat', lookup)
+    with pytest.raises(PermissionError, match='pending batch directory'):
+        pending_backup.pending_roots(tmp_path)
+
+
+def test_pending_inventory_cancels_before_reading_transient_names(tmp_path):
+    requests = tmp_path / 'import-requests'
+    requests.mkdir()
+    for index in range(4):
+        (requests / (f'{index:032x}' + '.tmp')).touch()
+    calls = iter((False, False, True))
+    with pytest.raises(InterruptedError, match='cancelled'):
+        pending_backup._inventory(tmp_path, cancelled=lambda: next(calls))
 
 
 def _source(tmp_path, name='original.txt', text='Original first page.\fOriginal second page.\fOriginal third page.'):
@@ -256,12 +297,16 @@ def test_component_tampering_and_source_retargeting_rejected(app, tmp_path, kind
     assert not (tmp_path / 'restored').exists()
 
 
-def test_backup_never_follows_symlinked_journal_ancestor(app, tmp_path):
+def test_backup_never_follows_linked_journal_ancestor(app, tmp_path):
     _partial(app, tmp_path)
     directory = app.root / 'import-requests'
     moved = tmp_path / 'outside-requests'
     directory.rename(moved)
-    directory.symlink_to(moved, target_is_directory=True)
+    if os.name == 'nt':
+        subprocess.run(['cmd', '/c', 'mklink', '/J', str(directory), str(moved)],
+                       check=True, capture_output=True)
+    else:
+        directory.symlink_to(moved, target_is_directory=True)
     with pytest.raises(ValueError, match='links'):
         _snapshot(app, tmp_path)
 

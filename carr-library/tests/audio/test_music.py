@@ -11,7 +11,7 @@ import pytest
 from carr_library.audio.engines import EngineUnavailable
 from carr_library.audio.runtime import resolve_ffmpeg
 from carr_library.audio.music import (_wave_frames, generate_music, music_capabilities,
-                                      render_music)
+                                      render_music, render_sound_cue)
 
 
 @pytest.fixture
@@ -24,6 +24,22 @@ def ffmpeg():
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize('cue', ['door', 'click', 'chime', 'noise'])
+def test_actual_procedural_cues_publish_exact_frames_and_local_receipts(tmp_path, ffmpeg, cue):
+    target = tmp_path / 'Звук.wav'
+    result = render_sound_cue(target, cue=cue, duration=.25, seed=19, ffmpeg=ffmpeg)
+    receipt = result['provenance']
+    assert receipt['cue'] == cue and receipt['engine'] == 'procedural-sfx'
+    assert receipt['sha256'] == digest(target)
+    assert json.loads(result['manifest'].read_text(encoding='utf-8')) == receipt
+    with wave.open(str(target)) as audio:
+        assert (audio.getnframes(), audio.getframerate(), audio.getnchannels()) == (6000, 24000, 1)
+        assert any(audio.readframes(6000))
+    with pytest.raises(FileExistsError):
+        render_sound_cue(target, cue=cue, duration=.25, seed=19, ffmpeg=ffmpeg)
+    assert not list(tmp_path.glob('.carr-sound-cue-*'))
 
 
 def test_actual_procedural_score_is_exact_reproducible_audio_with_midi(tmp_path, ffmpeg):

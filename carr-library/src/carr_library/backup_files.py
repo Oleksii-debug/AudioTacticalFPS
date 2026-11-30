@@ -69,6 +69,8 @@ def sync_directory(path):
 
 def publish_tree(source, target, *, cancelled=lambda: False):
     """Publish a caller-owned, already verified staging tree without replacing."""
+    from .audio.jobs import publish_noreplace
+
     source, target = Path(source), Path(target)
     regular(source, directory=True)
     def unreadable(error):
@@ -92,6 +94,6 @@ def publish_tree(source, target, *, cancelled=lambda: False):
                 raise InterruptedError('Library backup or restore cancelled.')
             incoming = Path(directory) / name
             regular(incoming)
-            os.link(incoming, target / relative / name)
+            publish_noreplace(incoming, target / relative / name, cancelled=cancelled)
     for directory in reversed(directories):
         sync_directory(directory)

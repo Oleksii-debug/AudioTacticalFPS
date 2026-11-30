@@ -109,12 +109,14 @@ def test_corrupt_digest_with_updated_manifest(snapshot, tmp_path):
 
 
 def test_race_no_clobber(snapshot, tmp_path, monkeypatch):
+    from carr_library.audio import jobs
+
     target = tmp_path / 'restored'
-    real = os.link
-    def race(src, dst):
+    publish = jobs.publish_noreplace
+    def race(src, dst, **kwargs):
         target.write_bytes(b'concurrent owner')
-        return real(src, dst)
-    monkeypatch.setattr(os, 'link', race)
+        return publish(src, dst, **kwargs)
+    monkeypatch.setattr(jobs, 'publish_noreplace', race)
     with pytest.raises(FileExistsError):
         restore_revision_snapshot(snapshot, target, manifest(snapshot))
     assert target.read_bytes() == b'concurrent owner'

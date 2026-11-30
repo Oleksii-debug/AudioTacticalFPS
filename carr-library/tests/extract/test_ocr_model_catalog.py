@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from carr_library.extract import ocr_model_catalog as catalog
+from carr_library.extract import language_manager, ocr_model_catalog as catalog
 
 
 @pytest.fixture
@@ -151,12 +151,12 @@ def test_cancel_after_verification_before_publication(model_files, tmp_path, mon
 def test_cancel_during_publication_removes_only_new_output(model_files, tmp_path, monkeypatch):
     root, _, _ = model_files
     cancelled = False
-    original = os.link
-    def linking(source, target):
+    original = language_manager._publish
+    def publish_then_cancel(source, target, checkpoint):
         nonlocal cancelled
-        original(source, target)
+        original(source, target, checkpoint)
         cancelled = True
-    monkeypatch.setattr(catalog.os, 'link', linking)
+    monkeypatch.setattr(language_manager, '_publish', publish_then_cancel)
     with pytest.raises(InterruptedError):
         catalog.prepare_offline_pack(root, tmp_path / 'pack', ['eng'], cancelled=lambda: cancelled)
     assert not (tmp_path / 'pack').exists()
@@ -167,7 +167,7 @@ def test_publication_failure_has_no_ready_manifest(model_files, tmp_path, monkey
     root, _, _ = model_files
     def unavailable(*args):
         raise OSError('Synthetic publication failure')
-    monkeypatch.setattr(catalog.os, 'link', unavailable)
+    monkeypatch.setattr(language_manager, '_publish', unavailable)
     with pytest.raises(OSError, match='publication'):
         catalog.prepare_offline_pack(root, tmp_path / 'pack', ['eng'])
     assert not (tmp_path / 'pack' / 'models.json').exists()
@@ -176,14 +176,14 @@ def test_publication_failure_has_no_ready_manifest(model_files, tmp_path, monkey
 
 def test_failed_script_publication_removes_empty_directory_and_allows_retry(model_files, tmp_path, monkeypatch):
     root, _, _ = model_files
-    original = os.link
-    def linking(source, target):
+    original = language_manager._publish
+    def publish_except_script(source, target, checkpoint):
         if str(target).endswith('Latin.traineddata'):
             raise OSError('Synthetic script publication failure')
-        return original(source, target)
+        return original(source, target, checkpoint)
     destination = tmp_path / 'pack'
     with monkeypatch.context() as patched:
-        patched.setattr(catalog.os, 'link', linking)
+        patched.setattr(language_manager, '_publish', publish_except_script)
         with pytest.raises(OSError, match='publication'):
             catalog.prepare_offline_pack(root, destination, ['script/Latin'])
     assert not destination.exists()

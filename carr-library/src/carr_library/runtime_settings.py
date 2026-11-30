@@ -24,8 +24,9 @@ from .audio.model_manifest import LocalModelManifest, ModelManifestError, _read_
 
 MAX_SETTINGS_BYTES = 512 * 1024
 MAX_PROFILES = 100
-ENGINES = frozenset(('piper', 'dordiai-voices', 'musicgen', 'ace-step', 'fluidsynth', 'supplied-whisper'))
-SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices'))
+ENGINES = frozenset(('piper', 'dordiai-voices', 'musicgen', 'ace-step', 'fluidsynth',
+                     'supplied-whisper', 'kx47-openvoice'))
+SPEECH_ENGINES = frozenset(('piper', 'dordiai-voices', 'kx47-openvoice'))
 MUSIC_ENGINES = frozenset(('musicgen', 'ace-step', 'fluidsynth'))
 PROFILE_ID = re.compile(r'[0-9a-f]{32}')
 SHA256 = re.compile(r'[0-9a-f]{64}')
@@ -221,6 +222,9 @@ class EngineProfileStore:
             adapter = PiperEngine(manifest.asset(executable), manifest.path)
             if adapter.manifest.manifest_sha256 != manifest.manifest_sha256:
                 raise ModelManifestError('The local engine manifest changed during admission.')
+        if manifest.engine == 'kx47-openvoice':
+            from .audio.kx47_named_voice import profile_parameters
+            profile_parameters(manifest)
         _cancel(cancelled)
         self._root()
         return ReviewedEngine(manifest, report['files'], report['bytes'])
@@ -237,7 +241,20 @@ class EngineProfileStore:
             same = next((row for row in snapshot.profiles
                          if row.engine == manifest.engine and row.manifest_path == str(manifest.path)
                          and row.manifest_sha256 == manifest.manifest_sha256), None)
-            identity = same.id if same is not None else uuid4().hex
+            if same is not None:
+                identity = same.id
+            elif manifest.engine in SPEECH_ENGINES:
+                # A restored scene keeps its voice links after the exact local
+                # speech profile and any carrier profiles are registered again.
+                binding = ('kx47-openvoice-profile:' + manifest.revision if manifest.engine == 'kx47-openvoice'
+                           else manifest.engine + '-profile:' + manifest.manifest_sha256)
+                identity = hashlib.sha256(binding.encode('ascii')).hexdigest()[:32]
+                same = next((row for row in snapshot.profiles if row.id == identity), None)
+                if same is not None and (same.engine != manifest.engine or (manifest.engine != 'kx47-openvoice'
+                        and same.manifest_sha256 != manifest.manifest_sha256)):
+                    raise ValueError('The restored voice identity conflicts with another local engine.')
+            else:
+                identity = uuid4().hex
             if any(row.id != identity and row.name.casefold() == chosen_name.casefold() for row in snapshot.profiles):
                 raise ValueError('Choose a distinct local profile name.')
             if same is None and len(snapshot.profiles) >= MAX_PROFILES:
@@ -311,27 +328,48 @@ class _ProfileSpeechEngine:
         self._adapter = None
 
     def _admit(self, cancelled):
+        if self.engine == 'piper' and self._adapter is not None:
+            # Piper's operation validates this registration and its assets once.
+            return self._adapter
         reviewed = self.store.admit(self.profile_id, engine=self.engine, cancelled=cancelled)
         if self._adapter is None:
             from .audio.engines import DordiaiVoicesEngine, PiperEngine
             manifest = reviewed.manifest
-            self._adapter = (PiperEngine(manifest.asset(manifest.settings['executable']), manifest.path)
+            self._adapter = (PiperEngine(manifest.asset(manifest.settings['executable']), manifest.path,
+                                        verify_assets=self._verify_registered_piper)
                              if self.engine == 'piper' else DordiaiVoicesEngine(manifest.path))
         if self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256:
             raise ModelManifestError('The local speech profile changed; refresh the voice catalogue.')
         return self._adapter
+
+    def _verify_registered_piper(self, *, cancelled):
+        reviewed = self.store.admit(self.profile_id, engine='piper', cancelled=cancelled)
+        if self._adapter.manifest.manifest_sha256 != reviewed.manifest.manifest_sha256:
+            raise ModelManifestError('The local speech profile changed; refresh the voice catalogue.')
 
     def _original_voice(self, voice):
         if type(voice) is not str or not voice.startswith(self.id + ':'):
             raise ValueError('Choose a voice from this registered local engine.')
         return self.engine + ':' + voice[len(self.id) + 1:]
 
+    def _describe(self, voice, profile):
+        return replace(voice, id=self.id + ':' + voice.id.split(':', 1)[1], engine=self.id,
+                       name=profile.name + ' — ' + voice.name)
+
     def voices(self, *, cancelled=lambda: False):
         adapter = self._admit(cancelled)
         profile = self.store.snapshot().profile(self.profile_id)
-        return tuple(replace(row, id=self.id + ':' + row.id.split(':', 1)[1], engine=self.id,
-                             name=profile.name + ' — ' + row.name)
-                     for row in adapter.voices(cancelled=cancelled))
+        return tuple(self._describe(row, profile) for row in adapter.voices(cancelled=cancelled))
+
+    def review_voice(self, voice, *, cancelled=lambda: False):
+        if self.engine != 'piper':
+            return None
+        adapter = self._admit(cancelled)
+        reviewed, identity = adapter.review_voice(self._original_voice(voice), cancelled=cancelled)
+        profile = self.store.snapshot().profile(self.profile_id)
+        if not profile.enabled or profile.manifest_sha256 != identity['manifest_sha256']:
+            raise ModelManifestError('The local speech profile changed during its voice review.')
+        return self._describe(reviewed, profile), {**identity, 'local_profile_id': self.profile_id}
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
         adapter = self._admit(cancelled)
@@ -357,12 +395,33 @@ def configured_voice_registry(library_root, *, ffmpeg=None):
         base.notices.append({'engine': 'local-profiles', 'available': False,
                              'reason': 'Local engine registrations need review. Installed system voices remain available.'})
         return base
+    selected = [row for row in snapshot.profiles if row.enabled and row.engine in SPEECH_ENGINES]
+    configured = {row.engine for row in selected}
     engines = list(base.engines.values())
-    engines.extend(_ProfileSpeechEngine(store, row) for row in snapshot.profiles
-                   if row.enabled and row.engine in SPEECH_ENGINES)
-    configured = {row.engine for row in snapshot.profiles if row.enabled and row.engine in SPEECH_ENGINES}
+    engines.extend(_ProfileSpeechEngine(store, row) for row in selected if row.engine != 'kx47-openvoice')
+    if 'kx47-openvoice' in configured:
+        from .audio.kx47_named_voice import NamedOpenVoiceEngine
+        carriers = VoiceRegistry(engines)
+        engines.extend(NamedOpenVoiceEngine(store, row, carriers) for row in selected
+                       if row.engine == 'kx47-openvoice')
     notices = [row for row in base.notices if row.get('engine') not in configured]
     if snapshot.legacy:
         notices.append({'engine': 'local-profiles', 'available': False,
                         'reason': 'Legacy executable settings are preserved but inactive. Register reviewed manifests locally.'})
-    return VoiceRegistry(engines, notices=notices)
+    return _managed_reference_registry(VoiceRegistry(engines, notices=notices), library_root)
+
+
+def _managed_reference_registry(base, library_root):
+    from .audio.engines import VoiceRegistry
+    from .audio.voice_profiles import ManagedVoiceEngine, VoiceProfileStore
+
+    try:
+        store = VoiceProfileStore(library_root)
+        store.snapshot()
+    except (OSError, ValueError, RuntimeError):
+        base.notices.append({'engine': 'managed-profile', 'available': False,
+            'reason': 'Managed voice references need review before they can be bound or used.'})
+        return base
+    return VoiceRegistry([*base.engines.values(), ManagedVoiceEngine(store, base)],
+        notices=[*base.notices, {'engine': 'managed-voice-training', 'available': False,
+            'reason': store.cloning_capability()['reason']}])

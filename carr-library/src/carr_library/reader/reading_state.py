@@ -19,6 +19,7 @@ import unicodedata
 from uuid import uuid4
 
 from ..ingest.writer_guard import _private_root, _regular_if_present, exclusive_writer
+from ..native_file_metadata import identity_timestamp_ns, stream_change_time
 
 
 FILENAME = 'reading-state.json'
@@ -203,7 +204,7 @@ def snapshot_locations(raw):
 
 def _file_identity(info):
     return (info.st_dev, info.st_ino, info.st_mode, info.st_nlink,
-            info.st_size, info.st_mtime_ns, info.st_ctime_ns)
+            info.st_size, info.st_mtime_ns, identity_timestamp_ns(info))
 
 
 class ReadingState:
@@ -233,7 +234,11 @@ class ReadingState:
             if (not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1
                     or _file_identity(opened) != _file_identity(before)):
                 raise ValueError('Reading-state file changed while opening.')
+            native_before = stream_change_time(stream)
             raw = stream.read(MAX_BYTES + 1)
+            if (stream_change_time(stream) != native_before
+                    or _file_identity(os.fstat(stream.fileno())) != _file_identity(before)):
+                raise ValueError('Reading-state file changed while reading.')
         if len(raw) != before.st_size or _file_identity(self.path.lstat()) != _file_identity(before):
             raise ValueError('Reading-state file changed while reading.')
         return raw, _file_identity(before)

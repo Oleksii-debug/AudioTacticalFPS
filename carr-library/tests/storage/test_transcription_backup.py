@@ -68,7 +68,7 @@ def prepared(tmp_path):
 
 
 def artifacts(job, definition, model_files, *, staged=False, linked=False, empty=False, complete=False,
-              output='group/Synthetic.txt'):
+              output='group/Synthetic.txt', run_scoped=False):
     engine = dict(identity=dict(model_sha256=definition['model_sha256'],
         runtime_sha256=definition['runtime_manifest_sha256'],
         evidence=dict(manifest_sha256=definition['runtime_manifest_sha256'], model_files=model_files,
@@ -122,6 +122,11 @@ def artifacts(job, definition, model_files, *, staged=False, linked=False, empty
                    envelope('outputs', dict(request=request, outputs=[entry])))
     if complete:
         assert not staged
+        if run_scoped:
+            output_root = job / 'results' / RUN_ID
+            target = output_root / output
+            target.parent.mkdir(parents=True)
+            target.write_bytes(raw)
         config = dict(run_id=RUN_ID, job_name=definition['title'],
             folders=[str(job / row['root'])],
             inputs=[dict(row, path=str(job / row['path']), root=str(job / row['root']))],
@@ -173,9 +178,10 @@ def test_prepared_job_survives_lost_original_restore_and_rebackup(tmp_path, monk
 
 
 @pytest.mark.parametrize('empty', [False, True], ids=['text-output', 'empty-no-speech-output'])
-def test_complete_output_is_readable_after_relocation_without_runtime_or_original(tmp_path, empty):
+@pytest.mark.parametrize('run_scoped', [False, True], ids=['original-owner-root', 'private-worker-run-root'])
+def test_complete_output_is_readable_after_relocation_without_runtime_or_original(tmp_path, empty, run_scoped):
     app, job, definition, original, models = prepared(tmp_path)
-    records = artifacts(job, definition, models, empty=empty, complete=True)
+    records = artifacts(job, definition, models, empty=empty, complete=True, run_scoped=run_scoped)
     original.unlink()
     assert not (tmp_path / 'absent-runtime').exists()
     assert not (tmp_path / 'absent-models').exists()
@@ -196,9 +202,33 @@ def test_complete_output_is_readable_after_relocation_without_runtime_or_origina
     assert not (tmp_path / 'absent-models').exists()
 
 
-def test_current_and_historical_execution_bytes_are_preserved_without_reactivation(tmp_path):
+def test_unregistered_output_cannot_enter_a_completed_worker_run(tmp_path):
     app, job, definition, _, models = prepared(tmp_path)
-    artifacts(job, definition, models, complete=True)
+    records = artifacts(job, definition, models, complete=True, run_scoped=True)
+    (records['root'] / 'undeclared.txt').write_text('Unregistered result.', encoding='utf-8')
+    with pytest.raises(ValueError, match='no retained completion declaration'):
+        state_paths(app.root)
+
+
+def test_partial_unsealed_results_do_not_prevent_preserving_the_owned_source(tmp_path):
+    app, job, definition, _, _ = prepared(tmp_path)
+    partial = job / 'results' / RUN_ID / 'group' / 'Synthetic.txt'
+    partial.parent.mkdir(parents=True)
+    partial.write_text('Partial recognition result.', encoding='utf-8')
+    write_json(job / 'execution.json', dict(schema=SCHEMA, state='cancelled',
+        run_id=RUN_ID, updated='2026-11-27T00:00:00+00:00', exit_code=None))
+    archive = tmp_path / 'backup'
+    digest = create_backup(app, archive)
+    restored = restore_backup(archive, tmp_path / 'restored', digest)
+    moved = restored / 'transcription-jobs' / IDENTITY
+    assert read_definition(moved) == definition
+    assert not (moved / partial.relative_to(job)).exists()
+
+
+@pytest.mark.parametrize('run_scoped', [False, True])
+def test_current_and_historical_execution_bytes_are_preserved_without_reactivation(tmp_path, run_scoped):
+    app, job, definition, _, models = prepared(tmp_path)
+    artifacts(job, definition, models, complete=True, run_scoped=run_scoped)
     history = job / 'history' / ('4' * 32)
     history.mkdir(parents=True)
     for name in ('job_config.json', 'job_status.json', 'execution.json'):

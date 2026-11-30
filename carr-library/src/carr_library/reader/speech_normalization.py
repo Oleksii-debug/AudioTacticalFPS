@@ -40,8 +40,9 @@ class SpeechOptions:
         if any(type(getattr(self, name)) is not str for name in ('mode', 'locale', 'date_format',
                 'decimal_mark', 'number_style', 'headings', 'tables', 'footnotes', 'code')):
             raise ValueError('Speech profile names and choices must be plain text.')
-        if (self.mode not in ('verbatim', 'speech') or self.locale not in ('', *LOCALES)
+        if (self.mode not in ('verbatim', 'speech', 'stress') or self.locale not in ('', *LOCALES)
                 or self.mode == 'speech' and self.locale not in LOCALES
+                or self.mode == 'stress' and self.locale != 'uk-UA'
                 or self.date_format not in ('iso', 'locale')
                 or self.decimal_mark not in ('locale', '.', ',')
                 or self.number_style not in ('cardinal', 'digits')):
@@ -51,10 +52,12 @@ class SpeechOptions:
                 raise ValueError('Speech expansion choices must be booleans.')
         if any(getattr(self, name) not in ACTIONS for name in ('headings', 'tables', 'footnotes', 'code')):
             raise ValueError('Choose keep, read or skip for each supported structure.')
-        if self.mode == 'verbatim' and (any(getattr(self, name) for name in
+        if self.mode != 'speech' and (any(getattr(self, name) for name in
                 ('numbers', 'dates', 'units', 'abbreviations', 'math', 'symbols'))
                 or any(getattr(self, name) != 'keep' for name in ('headings', 'tables', 'footnotes', 'code'))):
-            raise ValueError('Verbatim mode keeps all source text and structure exactly.')
+            if self.mode == 'verbatim':
+                raise ValueError('Verbatim mode keeps all source text and structure exactly.')
+            raise ValueError('Use the explicit speech rules mode for expansions and structure changes.')
 
 
 @dataclass(frozen=True)
@@ -103,7 +106,8 @@ def validate_preview(preview):
         if (not isinstance(edit, SpeechEdit) or type(edit.start) is not int or type(edit.end) is not int
                 or not offset <= edit.start < edit.end <= len(preview.source)
                 or edit.kind not in ('number', 'date', 'unit', 'abbreviation', 'math', 'symbol',
-                                     'heading', 'table', 'footnote', 'code')
+                                     'heading', 'table', 'footnote', 'code', 'stress')
+                or (edit.kind == 'stress') != (preview.options.mode == 'stress')
                 or preview.source[edit.start:edit.end] != edit.before
                 or type(edit.after) is not str or edit.before == edit.after):
             raise ValueError('The reviewed speech spans no longer match their source.')
@@ -111,6 +115,9 @@ def validate_preview(preview):
         if reconstructed_length > MAX_OUTPUT_CHARACTERS:
             raise ValueError('The reviewed speech exceeds its output allowance.')
         _text(edit.after, MAX_OUTPUT_CHARACTERS)
+        if edit.kind == 'stress':
+            from .ukrainian_stress import validate_stress_result
+            validate_stress_result(edit.before, edit.after)
         pieces.extend((preview.source[offset:edit.start], edit.after))
         offset = edit.end
     if reconstructed_length + len(preview.source) - offset > MAX_OUTPUT_CHARACTERS:
@@ -122,6 +129,17 @@ def validate_preview(preview):
             or preview.options.mode == 'verbatim' and (preview.edits or preview.changed)):
         raise ValueError('The speech proposal is not bound to these exact source and output bytes.')
     return preview
+
+
+def prepare_ukrainian_stress(text, root, *, cancelled=lambda: False):
+    from .ukrainian_stress import suggest_ukrainian_stress
+
+    _text(text, 24000)
+    proposed = suggest_ukrainian_stress(root, text, cancelled=cancelled)
+    edits = () if proposed == text else (SpeechEdit(0, len(text), text, proposed, 'stress'),)
+    return validate_preview(SpeechPreview(sha256(text.encode('utf-8')).hexdigest(),
+        sha256(proposed.encode('utf-8')).hexdigest(), text, proposed, SpeechOptions(mode='stress', locale='uk-UA'),
+        edits, ('Unambiguous dictionary stress suggestions. Review before applying.',)))
 
 
 _EN_SMALL = ('zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen '
@@ -336,6 +354,8 @@ def prepare_speech(text, options=SpeechOptions(), *, cancelled=lambda: False, ti
     _text(text, MAX_TEXT_CHARACTERS)
     if not isinstance(options, SpeechOptions):
         raise TypeError('Use explicit SpeechOptions.')
+    if options.mode == 'stress':
+        raise ValueError('Choose the existing local KX-47 dictionary for stress suggestions.')
     if (isinstance(timeout, bool) or not isinstance(timeout, (int, float))
             or not math.isfinite(timeout) or not .001 <= timeout <= 10):
         raise ValueError('Choose a speech-preview deadline between 0.001 and 10 seconds.')

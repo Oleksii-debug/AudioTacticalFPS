@@ -16,6 +16,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
     executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='local-assistant')
     alive, busy, plan, job_id = True, False, None, None
     busy_kind, revision, approved_inputs = None, 0, None
+    studio_results = ()
     progress = getattr(frame, 'operation_progress', None)
     progress_token = None
     bound_library = frame.library
@@ -76,7 +77,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
     for identity, label in (('schedule', 'Schedule reviewed plan...'),
                             ('schedules', 'Local schedules...'),
                             ('disarm', 'Disarm this window'),
-                            ('templates', 'Workflow templates...')):
+                            ('templates', 'Workflow templates...'),
+                            ('studio', 'Open result in Audio Studio...')):
         button = wx.Button(dialog, label=label)
         button.SetName(label)
         buttons[identity] = button
@@ -84,6 +86,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
     layout.Add(schedule_row)
     buttons['schedule'].Disable()
     buttons['disarm'].Disable()
+    buttons['studio'].Disable()
     dialog.SetSizer(layout)
     buttons['run'].Disable()
     buttons['pause'].Disable()
@@ -117,13 +120,15 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 file_budget.GetValue(), deadline.GetValue())
 
     def invalidate(event=None):
-        nonlocal plan, job_id, approved_inputs, revision
+        nonlocal plan, job_id, approved_inputs, revision, studio_results
         revision += 1
         plan, job_id, approved_inputs = None, None, None
+        studio_results = ()
         if busy_kind in ('preview', 'model'):
             cancel.set()
         buttons['run'].Disable()
         buttons['schedule'].Disable()
+        buttons['studio'].Disable()
         if event is not None:
             event.Skip()
 
@@ -134,6 +139,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
             buttons[key].Enable(not busy)
         buttons['run'].Enable(not busy and (plan is not None or job_id is not None))
         buttons['schedule'].Enable(not busy and (plan is not None or job_id is not None))
+        buttons['studio'].Enable(not busy and bool(studio_results))
         buttons['disarm'].Enable(bool(schedule_session.armed) or kind == 'scheduled')
         buttons['pause'].Enable(busy)
         label = ('Cancel &proposal' if kind == 'model' else
@@ -143,6 +149,39 @@ def show_assistant(frame, *, production=None, on_ready=None):
         for control in (scope_choice, instruction, input_folder, output_folder, full_backup,
                         budget, file_budget, deadline, *folder_buttons):
             control.Enable(not busy)
+
+    def offer_studio_results(result):
+        nonlocal studio_results
+        studio_results = tuple((index, row['production_plan']) for index, row in enumerate(result.results, 1)
+                               if type(row) is dict and 'production_plan' in row) if result.status == 'complete' else ()
+        buttons['studio'].Enable(not busy and bool(studio_results))
+
+    def open_studio_result(event=None):
+        if busy or not library_current() or not studio_results:
+            return
+        captured = studio_results
+        try:
+            selected = 0
+            if len(captured) > 1:
+                picker = wx.SingleChoiceDialog(dialog, 'Choose a completed audio plan.',
+                    'Open result in Audio Studio', [f'Plan from result {index}' for index, _ in captured])
+                try:
+                    if picker.ShowModal() != wx.ID_OK:
+                        return
+                    selected = picker.GetSelection()
+                finally:
+                    picker.Destroy()
+            if not 0 <= selected < len(captured) or studio_results is not captured or not library_current():
+                raise ValueError('The reviewed result or library changed. Select the current plan again.')
+            from ..audio.models import ProductionPlan
+            from .audio_studio import AudioStudioActions
+            actions = getattr(frame, 'audio_studio_actions', None) or AudioStudioActions(frame)
+            actions.open_plan(ProductionPlan.from_dict(captured[selected][1]))
+        except (OSError, ValueError, RuntimeError) as exc:
+            report('The plan could not be opened in Audio Studio. ' + str(exc))
+        finally:
+            if alive:
+                review.SetFocus()
 
     def post(callback):
         try:
@@ -372,7 +411,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
         future.add_done_callback(finish)
 
     def run(event=None, *, scheduled=False):
-        nonlocal busy, job_id, progress_token
+        nonlocal busy, job_id, progress_token, studio_results
         if busy or (not scheduled and plan is None and job_id is None):
             return
         try:
@@ -383,6 +422,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 invalidate()
                 raise ValueError('The reviewed goal or scope changed. Preview the current inputs again.')
             selected_plan, selected_identity = plan, job_id
+            studio_results = ()
             cancel.clear()
             if not scheduled and selected_identity is not None:
                 schedule_session.disarm((selected_identity,))
@@ -441,6 +481,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 change_busy(None)
                 try:
                     result = done.result()
+                    offer_studio_results(result)
                     report(f'{result.status}: {result.completed} of {result.total} verified operations.\n' +
                            json.dumps(result.results, ensure_ascii=False, indent=2) + '\n' + result.message)
                 except Exception as exc:
@@ -613,7 +654,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                'inspect its saved checkpoint before ordinary Resume.')
 
     def jobs(event=None):
-        nonlocal job_id, plan, approved_inputs
+        nonlocal job_id, plan, approved_inputs, studio_results
         if busy:
             return
         try:
@@ -631,6 +672,8 @@ def show_assistant(frame, *, production=None, on_ready=None):
             [f'{row.id}; {row.status}; {row.completed}/{row.total}' for row in rows])
         try:
             if choice.ShowModal() == wx.ID_OK and 0 <= choice.GetSelection() < len(rows):
+                studio_results = ()
+                buttons['studio'].Disable()
                 row = rows[choice.GetSelection()]
                 try:
                     record = service.store.load(row.id)
@@ -654,6 +697,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                     review.SetFocus()
                     return
                 job_id, plan, approved_inputs = row.id, None, None
+                offer_studio_results(row)
                 report(f'{row.status}: {row.completed}/{row.total}. {row.message}\nResume uses the original reviewed scope.')
                 change_busy(None)
         finally:
@@ -733,7 +777,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
     for identity, callback in {'preview': preview, 'model': propose, 'run': run, 'pause': pause,
                                'jobs': jobs, 'help': help_text, 'close': close,
                                'schedule': schedule_current, 'schedules': schedules, 'disarm': disarm,
-                               'templates': templates}.items():
+                               'templates': templates, 'studio': open_studio_result}.items():
         buttons[identity].Bind(wx.EVT_BUTTON, callback)
     for control in (input_folder, output_folder, instruction, budget, file_budget, deadline):
         control.Bind(wx.EVT_TEXT, invalidate)
@@ -749,7 +793,7 @@ def show_assistant(frame, *, production=None, on_ready=None):
                 'file_budget': file_budget, 'pause': buttons['pause'], 'jobs': buttons['jobs'],
                 'folder_buttons': tuple(folder_buttons),
                 'schedule': buttons['schedule'], 'schedules': buttons['schedules'],
-                'disarm': buttons['disarm'], 'templates': buttons['templates']})
+                'disarm': buttons['disarm'], 'templates': buttons['templates'], 'studio': buttons['studio']})
         dialog.ShowModal()
     finally:
         if alive:

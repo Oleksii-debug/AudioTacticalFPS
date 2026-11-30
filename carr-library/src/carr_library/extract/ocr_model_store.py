@@ -16,6 +16,8 @@ import shutil
 import stat
 from uuid import uuid4
 
+from ..audio.jobs import file_identity, publish_noreplace
+from ..native_file_metadata import stream_change_time
 from .model_catalog import (REVISIONS, catalogue_sha256, license_bytes, models,
                             profile_provenance, unique_object)
 from .ocr_languages import model_ids
@@ -42,10 +44,6 @@ def default_model_root():
         return Path(override)
     from platformdirs import user_data_path
     return user_data_path('Universal Research Library', appauthor=False, roaming=False) / 'ocr-models'
-
-
-def _stamp(info):
-    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
 def _regular(path, *, allow_links=False):
@@ -75,15 +73,19 @@ def _directory(path, *, create=False):
 
 def _small_read(path, limit, *, allow_links=False):
     before = _regular(path, allow_links=allow_links)
+    identity = file_identity(before)
     if before.st_size > limit:
         raise ModelStoreError('OCR manifest exceeds its size limit.')
     with path.open('rb') as stream:
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
+        if file_identity(os.fstat(stream.fileno())) != identity:
             raise ModelStoreError('OCR manifest changed while opening.')
+        native_before = stream_change_time(stream)
         raw = stream.read(limit + 1)
-        after = os.fstat(stream.fileno())
-    if (len(raw) != before.st_size or len(raw) > limit or _stamp(after) != _stamp(before)
-            or _stamp(_regular(path, allow_links=allow_links)) != _stamp(before)):
+        if (stream_change_time(stream) != native_before
+                or file_identity(os.fstat(stream.fileno())) != identity):
+            raise ModelStoreError('OCR manifest changed during reading.')
+    if (len(raw) != before.st_size or len(raw) > limit
+            or file_identity(_regular(path, allow_links=allow_links)) != identity):
         raise ModelStoreError('OCR manifest changed during reading.')
     return raw
 
@@ -118,14 +120,16 @@ def _model_digest(path, model, *, output=None, remaining=lambda: None, progress=
     """Stream a stable, exact-size official blob; never load whole packs in RAM."""
     _directory(path.parent)
     before = _regular(path, allow_links=allow_links)
+    identity = file_identity(before)
     if before.st_size != model.size:
         raise ModelStoreError(f'OCR model size differs from the catalogue: {model.identifier}.')
     git = sha1(b'blob ' + str(model.size).encode('ascii') + b'\0')
     digest = sha256()
     count = 0
     with path.open('rb') as stream:
-        if _stamp(os.fstat(stream.fileno())) != _stamp(before):
+        if file_identity(os.fstat(stream.fileno())) != identity:
             raise ModelStoreError('OCR model changed while opening.')
+        native_before = stream_change_time(stream)
         while chunk := stream.read(1024 * 1024):
             remaining()
             count += len(chunk)
@@ -137,9 +141,10 @@ def _model_digest(path, model, *, output=None, remaining=lambda: None, progress=
                 output.write(chunk)
             if progress is not None:
                 progress(len(chunk))
-        after = os.fstat(stream.fileno())
-    if (count != model.size or _stamp(after) != _stamp(before)
-            or _stamp(_regular(path, allow_links=allow_links)) != _stamp(before)):
+        if (stream_change_time(stream) != native_before
+                or file_identity(os.fstat(stream.fileno())) != identity):
+            raise ModelStoreError('OCR model changed during validation.')
+    if count != model.size or file_identity(_regular(path, allow_links=allow_links)) != identity:
         raise ModelStoreError('OCR model changed during validation.')
     if git.hexdigest() != model.blob_sha1:
         raise ModelStoreError(f'OCR model differs from the pinned official bytes: {model.identifier}.')
@@ -171,8 +176,8 @@ def _recover_publication(target, verify):
     verify()
     current = _regular(target, allow_links=True)
     other = _regular(twins[0][0], allow_links=True)
-    if (_stamp(before) != _stamp(current) or current.st_nlink != 2
-            or _stamp(twins[0][1]) != _stamp(other) or not os.path.samestat(current, other)):
+    if (file_identity(before) != file_identity(current) or current.st_nlink != 2
+            or file_identity(twins[0][1]) != file_identity(other) or not os.path.samestat(current, other)):
         raise ModelStoreError('OCR staging changed during recovery.')
     twins[0][0].unlink()
     _regular(target)
@@ -199,7 +204,7 @@ def _license(directory, profile):
             os.fsync(stream.fileno())
         if _small_read(temporary, 32 * 1024) != expected:
             raise ModelStoreError('The OCR license could not be saved completely.')
-        os.link(temporary, target)
+        publish_noreplace(temporary, target)
     finally:
         temporary.unlink(missing_ok=True)
     _sync_directory(directory)
@@ -374,7 +379,7 @@ class OcrModelStore:
                         if _model_digest(temporary, model, remaining=remaining) != value:
                             raise ModelStoreError('The OCR model could not be saved completely.')
                         # Atomic no-replace publication on the same filesystem.
-                        os.link(temporary, target)
+                        publish_noreplace(temporary, target, cancelled=remaining)
                         copied += model.size
                     finally:
                         temporary.unlink(missing_ok=True)

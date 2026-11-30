@@ -14,6 +14,7 @@ import stat
 import struct
 import unicodedata
 from zipfile import ZIP_STORED, BadZipFile, ZipFile, ZipInfo
+from ..native_file_metadata import identity_timestamp_ns
 
 
 CHUNK = 1024 * 1024
@@ -68,7 +69,7 @@ def _name(value):
 
 
 def _identity(info):
-    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+    return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, identity_timestamp_ns(info)
 
 
 def _open_regular(path):

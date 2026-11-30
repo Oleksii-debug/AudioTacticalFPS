@@ -69,15 +69,13 @@ def review_runtime(path, settings, *, expected_sha256=None, cancelled=lambda: Fa
                 or len(set(choices)) != len(choices)
                 or ((chosen != 'auto' or field != 'languages') and chosen not in choices)):
             raise ValueError('The reviewed transcription runtime does not support the selected ' + field + '.')
-    manifest.verify(cancelled=cancelled, require_complete=True)
+    manifest.verify(cancelled=cancelled, require_complete=True, require_unlinked=True)
     interpreter, worker = manifest.asset(declared['interpreter']), manifest.asset(declared['worker'])
     models = manifest.directory(declared['models_dir'])
     prefix = declared['models_dir'] + '/' + settings['model'] + '/'
     inventory = {name[len(prefix):]: checksum for name, checksum in manifest.files if name.startswith(prefix)}
     if not {'model.bin', 'config.json', 'tokenizer.json'} <= set(inventory):
         raise ValueError('The selected local Whisper model is incomplete.')
-    for name, _ in manifest.files:
-        regular(manifest.asset(name))
     model_sha256 = hashlib.sha256(canonical(inventory).encode('utf-8')).hexdigest()
     return ReviewedRuntime(manifest, interpreter, worker, models, model_sha256, settings)
 

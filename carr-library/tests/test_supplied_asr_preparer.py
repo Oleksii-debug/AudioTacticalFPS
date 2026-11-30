@@ -158,11 +158,12 @@ def test_failed_durable_write_does_not_publish_or_leave_partial_source(preparer,
 
 def test_unsupported_exclusive_publication_never_falls_back_to_overwrite(preparer, monkeypatch, tmp_path):
     def fail(*args, **kwargs):
-        raise OSError("Synthetic hard-link rejection")
+        raise OSError("Synthetic exclusive-publication rejection")
 
-    monkeypatch.setattr(preparer.os, "link", fail)
+    primitive = "rename" if preparer.os.name == "nt" else "link"
+    monkeypatch.setattr(preparer.os, primitive, fail)
     destination = tmp_path / "prepared.py"
-    with pytest.raises(OSError, match="hard-link rejection"):
+    with pytest.raises(OSError, match="exclusive-publication rejection"):
         preparer._publish_private(b"independent candidate", destination)
     assert not destination.exists()
     assert list(tmp_path.iterdir()) == []

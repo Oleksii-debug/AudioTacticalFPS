@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 import configparser
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 import hashlib
 import importlib
 import importlib.util
@@ -159,34 +159,61 @@ def relative(value):
     return path
 
 
+def _snapshot_identity(info):
+    birth = getattr(info, 'st_birthtime_ns', info.st_ctime_ns) if os.name == 'nt' else info.st_ctime_ns
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, birth,
+            info.st_nlink, getattr(info, 'st_file_attributes', 0))
+
+
+@contextmanager
+def _snapshot_reader(path, before):
+    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0)
+    if os.name == 'nt':
+        import ctypes
+        import msvcrt
+
+        api, _ = lease_module._windows()
+        # Share reads only. Hold the authenticated bytes against writes and
+        # replacements while Windows reports creation time consistently.
+        handle = api.CreateFileW(str(path), 0x80000000, 0x1, None, 3, 0x00200000, None)
+        if handle == ctypes.c_void_p(-1).value:
+            raise ctypes.WinError(ctypes.get_last_error())
+        try:
+            descriptor = msvcrt.open_osfhandle(handle, flags)
+        except BaseException:
+            api.CloseHandle(handle)
+            raise
+    else:
+        descriptor = os.open(path, flags)
+    try:
+        stream = os.fdopen(descriptor, 'rb')
+    except BaseException:
+        os.close(descriptor)
+        raise
+    expected = _snapshot_identity(before)
+    with stream:
+        if _snapshot_identity(os.fstat(stream.fileno())) != expected:
+            raise ValueError('Installation file changed before verification.')
+        yield stream
+        if (_snapshot_identity(os.fstat(stream.fileno())) != expected
+                or _snapshot_identity(plain(path)) != expected):
+            raise ValueError('Installation file changed during verification.')
+
+
 def read(path, limit=MAX_MANIFEST):
     before = plain(path)
     if before.st_size > limit:
         raise ValueError('Installation metadata exceeds its budget.')
-    flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0)
-    with os.fdopen(os.open(path, flags), 'rb') as stream:
-        opened = os.fstat(stream.fileno())
-        if (opened.st_dev, opened.st_ino, opened.st_size, opened.st_mtime_ns) != (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns):
-            raise ValueError('Installation file changed before reading.')
+    with _snapshot_reader(path, before) as stream:
         raw = stream.read(limit + 1)
-        after = os.fstat(stream.fileno())
-    current = plain(path)
-    if len(raw) != before.st_size or any((i.st_dev, i.st_ino, i.st_size, i.st_mtime_ns, i.st_ctime_ns) != (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) for i in (after, current)):
+    if len(raw) != before.st_size:
         raise ValueError('Installation file changed during reading.')
     return raw
 
 
 def sha(path):
-    before = plain(path)
-    with path.open('rb') as stream:
-        if (os.fstat(stream.fileno()).st_dev, os.fstat(stream.fileno()).st_ino) != (before.st_dev, before.st_ino):
-            raise ValueError('Installation payload changed before hashing.')
-        result = hashlib.file_digest(stream, 'sha256').hexdigest()
-        after = os.fstat(stream.fileno())
-    current = plain(path)
-    if any((i.st_dev, i.st_ino, i.st_size, i.st_mtime_ns, i.st_ctime_ns) != (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns) for i in (after, current)):
-        raise ValueError('Installation payload changed during hashing.')
-    return result
+    with _snapshot_reader(path, plain(path)) as stream:
+        return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
 def write(path, raw):

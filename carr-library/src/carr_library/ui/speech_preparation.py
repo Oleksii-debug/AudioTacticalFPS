@@ -4,7 +4,7 @@ from pathlib import Path
 
 from ..reader.narration import NarrationProject
 from ..reader.speech_normalization import (
-    SpeechOptions, SpeechPreview, prepare_speech, validate_preview,
+    SpeechOptions, SpeechPreview, prepare_speech, prepare_ukrainian_stress, validate_preview,
 )
 
 
@@ -54,6 +54,14 @@ def prepare_selection(snapshot, bounds, options, *, cancelled=lambda: False, tim
     _bounds(snapshot, bounds)
     return SpeechProposal(snapshot, bounds, prepare_speech(
         snapshot.text[bounds[0]:bounds[1]], options, cancelled=cancelled, timeout=timeout))
+
+
+def choose_kx47_installation(parent, wx):
+    picker = wx.DirDialog(parent, 'Choose the existing local KX-47 installation', style=wx.DD_DIR_MUST_EXIST)
+    try:
+        return Path(picker.GetPath()) if picker.ShowModal() == wx.ID_OK else None
+    finally:
+        picker.Destroy()
 
 
 def _current(controller, snapshot, current):
@@ -169,6 +177,7 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                 row = wx.BoxSizer(wx.HORIZONTAL)
                 self.buttons = {}
                 for key, label, callback in (('preview', '&Preview', self.on_preview),
+                        ('stress', 'Suggest Ukrainian stress...', self.on_stress),
                         ('apply', '&Apply reviewed text', self.on_apply), ('undo', '&Undo last preparation', self.on_undo),
                         ('cancel', 'Cancel preview', self.on_cancel), ('close', 'Close', self.on_close)):
                     control = wx.Button(self, label=label)
@@ -292,15 +301,25 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
             except Exception as exc:
                 failed(exc)
 
-        def on_preview(self, event=None):
+        def on_preview(self, event=None, *, stress=False):
             if self.busy or not self.alive:
                 return
             try:
                 guard()
                 snapshot, form = capture(), self.form()
-                options = self.options(form)
                 bounds = (0, len(snapshot.text)) if form[2] == 0 else snapshot.selection
                 _bounds(snapshot, bounds)
+                if stress:
+                    root = choose_kx47_installation(self, wx)
+                    if root is None:
+                        return
+                    def work():
+                        return SpeechProposal(snapshot, bounds, prepare_ukrainian_stress(
+                            snapshot.text[bounds[0]:bounds[1]], root, cancelled=self.stopping))
+                else:
+                    options = self.options(form)
+                    def work():
+                        return prepare_selection(snapshot, bounds, options, cancelled=self.stopping)
                 self.invalidate()
                 self.before.ChangeValue(snapshot.text[bounds[0]:bounds[1]])
                 self.report('Preparing an explicit text proposal. Nothing is applied yet.')
@@ -313,10 +332,13 @@ def create_speech_preparation(parent, *, capture, apply, undo, guard, run, cance
                         'Apply changes only the reading copy; the original remains exact. '
                         if proposal.result.changed else 'The proposed passage is unchanged. ') +
                         '\n'.join(proposal.result.notices))
-                self.begin(lambda: prepare_selection(snapshot, bounds, options, cancelled=self.stopping), accepted)
+                self.begin(work, accepted)
             except Exception as exc:
                 self.report(exc)
                 self.controls()
+
+        def on_stress(self, event=None):
+            self.on_preview(event, stress=True)
 
         def on_apply(self, event=None):
             if self.busy or not self.alive or self.proposal is None:

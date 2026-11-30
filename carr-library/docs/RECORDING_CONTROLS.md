@@ -5,9 +5,9 @@ segmented recording and explicit output identity semantics. It keeps this
 application's RecordingService, private native process owner, resource broker,
 typed complete backup and existing WinMM buffer backend.
 
-Start requires a refreshed, explicitly selected DirectShow alternative identity.
-Pause requests FFmpeg's fixed graceful quit. The UI may acknowledge Paused only
-after the complete owned input process family and any monitoring output have
+Start requires a refreshed, explicitly selected microphone interface.
+Pause requests graceful stop of the current DirectShow or WinMM input. The UI
+may acknowledge Paused only after the owned input and any monitoring output have
 confirmed release. The retained sample count then stays unchanged. Resume opens
 that same microphone identity; a missing input or changed runtime fails without
 selecting another. Stop while paused finalizes existing frames without reopening
@@ -18,19 +18,19 @@ quiet holds until the same actual owner confirms quiescence.
 Paused wall time is omitted. The take permits at most 128 capture segments and
 one hour of total paused time in addition to its explicit recorded-time limit.
 Joining copies unchanged PCM frames under immutable native input readers. A
-version-2 recording receipt includes contiguous final-frame ranges and each
+version-2 DirectShow or version-3 WinMM receipt includes contiguous final-frame ranges and each
 range's PCM SHA-256. It does not imply sample-accurate synchronization across
 hardware reopen boundaries; review the joins before editing or publishing.
 
 Version-1 receipt bytes and passive reading remain compatible. Typed backup
-validates version-2 ranges, retains exact final originals and preserves bounded
+validates version-2 and version-3 ranges, retains exact final originals and preserves bounded
 opaque segment crash stages. Restoring a recording grants no device or runtime
 authority. Managed Studio copies preserve and recheck the same range receipts.
 
 Monitoring is off by default. The user must both enable it and choose an output
 from a fresh stable interface inventory. Use headphones to reduce acoustic
-feedback. The recorder taps only the same private WAV being written by its owned
-FFmpeg child. It never opens a second microphone. The existing WinMM backend
+feedback. The recorder taps the same private WAV being written by the selected
+capture backend. The existing WinMM playback backend
 holds at most four 50 ms buffers; stale monitoring frames are dropped rather
 than delaying recording or growing memory. This is a queue bound, not a promise
 of measured end-to-end latency. Counts distinguish submitted and dropped frames;

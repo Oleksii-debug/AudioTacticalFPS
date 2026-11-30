@@ -275,7 +275,7 @@ class OperationFacade:
                     or type(data.get('run_key')) is not str or not _HASH.fullmatch(data['run_key'])
                     or type(data.get('source_sha256')) is not str or not _HASH.fullmatch(data['source_sha256'])
                     or type(data.get('state')) is not str
-                    or data['state'] not in ('running', 'complete', 'cancelled', 'failed')):
+                    or data['state'] not in ('running', 'paused', 'complete', 'cancelled', 'failed')):
                 raise ValueError('Invalid managed render checkpoint.')
             status = data['state']
             if 'completed_steps' in data:

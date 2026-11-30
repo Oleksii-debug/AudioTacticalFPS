@@ -97,10 +97,11 @@ is inferred from structural validity.
 
 ## Qualification states
 
-Every entry has 22 named capability rows: UI/menu/help translation, Unicode
-text, RTL and vertical layout, OCR, TTS, phonemization, stress, tone, punctuation,
-segmentation, lexical and semantic retrieval, translation, accessible reading,
-keyboard input, number/date rules, model availability and voice availability.
+Every entry has 24 capability rows covering UI/menu/help translation, Unicode
+text, RTL and vertical layout, OCR, TTS, voice cloning, speech transcription,
+phonemization, stress, tone, punctuation, segmentation, lexical and semantic
+retrieval, translation, accessible reading, keyboard input, number/date rules,
+model availability and voice availability.
 
 Initially TTS/voice availability have no confirmed local binding, and other
 capabilities are untested. An exact declared local voice match becomes a
@@ -127,6 +128,17 @@ the frame's background-job mechanism. Refresh does not assign voice tags to
 selected languages or claim acoustic acceptance. Existing explicitly enabled
 local voice adapters may run their normal bounded enumeration probes; no new
 upstream runtime is fetched or executed and no text is synthesized.
+
+**Open local execution evidence** accepts a bounded JSON report for this exact
+catalog. It uses schema `carr.language-run-evidence/1`, the canonical snapshot
+SHA-256 in `catalog_sha256` and an `observations` array. Each record has the
+selected `language_id`, `capability`, precise `locale`, `engine`,
+`runtime_identity`, exact `source_commit`, `proof_sha256`, execution
+`result` (`passed` or `failed`) and concise `detail`.
+
+The **Execution recorded** filter shows both outcomes under the tested
+capability. Refreshing installed voices preserves loaded observations.
+Independent language qualification and distribution decisions remain separate.
 
 Package `carr_library.language_qualification` with `data/*.md`. Repository
 `.gitattributes` preserves exact bytes across Windows/Linux checkout. Tests

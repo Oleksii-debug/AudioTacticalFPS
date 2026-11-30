@@ -38,6 +38,32 @@
   "components": [
     {
       "type": "library",
+      "bom-ref": "comtypes@1.5.0",
+      "name": "comtypes",
+      "version": "1.5.0",
+      "purl": "pkg:pypi/comtypes@1.5.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "c648ed3b243b1eb3b7cb893a873d1b35104ca1c8922061f4b1efafeb255bacb5"
+        }
+      ],
+      "properties": [
+        {
+          "name": "uv:package:marker",
+          "value": "sys_platform == 'win32'"
+        }
+      ]
+    },
+    {
+      "type": "library",
       "bom-ref": "annotated-doc-2@0.0.7",
       "name": "annotated-doc",
       "version": "0.0.7",
@@ -816,6 +842,9 @@
     }
   ],
   "dependencies": [
+    {
+      "ref": "comtypes@1.5.0"
+    },
     {
       "ref": "annotated-doc-2@0.0.7"
     },

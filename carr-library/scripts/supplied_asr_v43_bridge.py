@@ -1,0 +1,347 @@
+"""Bind outputs of the owner's reviewed V4.3 worker to the current job receipt.
+
+This entry point is selected through the existing complete local runtime
+manifest. Its sibling supplied_v43.py is prepared privately from the reviewed
+source. The worker owns recognition and output formatting.
+"""
+from argparse import ArgumentParser
+from hashlib import sha256
+import json
+import math
+import os
+from pathlib import Path
+import re
+import runpy
+import stat
+import sys
+from tempfile import NamedTemporaryFile, TemporaryDirectory
+from time import sleep
+
+
+PROTOCOL = 'supplied-whisper-v43-hardened-1'
+PREPARED_SHA256 = '992f88f3442512afb08be9154210a71d0a3200561e6ae46c1c17b9829ad62a08'
+FORMATS = ('txt', 'srt', 'vtt', 'json')
+OUTPUT_FIELDS = ('output_mode', 'include_headers', *('output_' + name for name in FORMATS))
+MAX_RESULT_BYTES = 16 * 1024**2
+
+
+def canonical(value):
+    return json.dumps(value, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
+
+
+def regular(path):
+    info = path.lstat()
+    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1
+            or getattr(info, 'st_file_attributes', 0) & 0x400):
+        raise ValueError('Expected an independent regular file in the local transcription job.')
+    return info
+
+
+def file_identity(info):
+    return (info.st_dev, info.st_ino, info.st_mode, info.st_size, info.st_mtime_ns, info.st_nlink)
+
+
+def unchanged(path, before, stream, opened):
+    # On Windows, lstat and fstat can expose different ctime values. Compare
+    # ctime only within the same API while matching file identity across both.
+    current, after = os.fstat(stream.fileno()), regular(path)
+    return (file_identity(before) == file_identity(opened) == file_identity(current) == file_identity(after)
+            and before.st_ctime_ns == after.st_ctime_ns and opened.st_ctime_ns == current.st_ctime_ns)
+
+
+def bounded_bytes(path, maximum):
+    before = regular(path)
+    if before.st_size > maximum:
+        raise ValueError('A transcription record exceeds its byte allowance.')
+    with path.open('rb') as stream:
+        opened = os.fstat(stream.fileno())
+        raw = stream.read(maximum + 1)
+        if len(raw) != before.st_size or not unchanged(path, before, stream, opened):
+            raise ValueError('A transcription record changed while being read.')
+    return raw
+
+
+def publish_json(path, value):
+    encoded = canonical(value)
+    with NamedTemporaryFile(dir=path.parent, prefix='.checkpoint-', delete=False) as stream:
+        stage = Path(stream.name)
+        try:
+            stream.write(encoded)
+            stream.flush()
+            os.fsync(stream.fileno())
+        except BaseException:
+            stream.close()
+            stage.unlink()
+            raise
+    try:
+        # A concurrent Windows progress reader can briefly hold the old file.
+        # Keep its snapshot intact and retry the same atomic replacement.
+        delays = iter((0.01, 0.02, 0.04, 0.08, 0.16, 0.32))
+        while True:
+            try:
+                os.replace(stage, path)
+                break
+            except PermissionError as exc:
+                delay = next(delays, None)
+                if getattr(exc, 'winerror', None) not in (5, 32, 33) or delay is None:
+                    raise
+                sleep(delay)
+    finally:
+        stage.unlink(missing_ok=True)
+    return sha256(encoded).hexdigest()
+
+
+def stop_requested(job):
+    try:
+        marker = regular(job / 'stop.flag')
+    except FileNotFoundError:
+        return False
+    if marker.st_size != 0:
+        raise ValueError('The transcription stop marker must be empty.')
+    return True
+
+
+def ensure_active(job):
+    if stop_requested(job):
+        raise InterruptedError('Transcription stopped.')
+
+
+def verify_input(row, job):
+    target, root = Path(row['path']), Path(row['root'])
+    relative = Path(row['relative'])
+    if (relative.is_absolute() or '..' in relative.parts or target != root / relative
+            or not root.is_relative_to(job / 'inputs') or target.resolve(strict=True) != target):
+        raise ValueError('A selected input is outside its retained job.')
+    before = regular(target)
+    if before.st_size != row['bytes'] or not 0 < before.st_size <= 32 * 1024**3:
+        raise ValueError('A retained input differs from its selection.')
+    checksum, count = sha256(), 0
+    with target.open('rb') as stream:
+        opened = os.fstat(stream.fileno())
+        while block := stream.read(1024**2):
+            ensure_active(job)
+            count += len(block)
+            if count > before.st_size:
+                raise ValueError('A retained input grew during verification.')
+            checksum.update(block)
+        if count != before.st_size or not unchanged(target, before, stream, opened):
+            raise ValueError('A retained input changed while being checked.')
+    if checksum.hexdigest() != row['sha256']:
+        raise ValueError('A retained input does not match its selected bytes.')
+
+
+def attach_local_boundary(job, stage):
+    os.environ.update(TEMP=str(stage), TMP=str(stage), TMPDIR=str(stage),
+        HF_HOME=str(stage / 'hf-cache'), HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1',
+        HF_HUB_DISABLE_TELEMETRY='1', DO_NOT_TRACK='1', OMP_NUM_THREADS='1',
+        OMP_THREAD_LIMIT='1', OPENBLAS_NUM_THREADS='1', MKL_NUM_THREADS='1')
+
+    def audit(event, args):
+        if event in ('socket.connect', 'socket.connect_ex', 'socket.getaddrinfo', 'socket.bind',
+                     'socket.sendto', 'urllib.Request', 'subprocess.Popen', 'os.system', 'os.posix_spawn'):
+            raise PermissionError('Local transcription denies network and child commands.')
+        if event == 'open' and args and isinstance(args[0], (str, bytes)):
+            mode, flags = args[1:3]
+            writing = (isinstance(mode, str) and any(c in mode for c in 'wax+')) or (
+                isinstance(flags, int) and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC))
+            if writing:
+                path = Path(os.fsdecode(args[0])).resolve()
+                if not path.is_relative_to(stage) and not path.is_relative_to(job):
+                    raise PermissionError('Local transcription writes only to its private job.')
+                if path.is_relative_to(job / 'inputs') or path in (job / 'job.json', job / 'job_config.json'):
+                    raise PermissionError('A transcription worker cannot change a retained source or job definition.')
+    sys.addaudithook(audit)
+
+
+def verified_segments(meta, settings):
+    detected, duration = meta.get('detected_language'), meta.get('duration')
+    language = settings['language']
+    if (not isinstance(detected, str) or not re.fullmatch('[a-z]{2,3}', detected)
+            or (language != 'auto' and language != detected)
+            or type(duration) not in (int, float) or not math.isfinite(duration) or duration < 0):
+        raise ValueError('The supplied worker did not report a usable language and duration.')
+    segments = meta['segments']
+    if len(segments) > 100000:
+        raise ValueError('The supplied transcript has too many time segments.')
+    last = 0
+    for segment in segments:
+        if not isinstance(segment, dict):
+            raise ValueError('Invalid supplied transcript segment.')
+        start, end, text = segment.get('start'), segment.get('end'), segment.get('text')
+        if (any(type(value) not in (int, float) or not math.isfinite(value) for value in (start, end))
+                or not last <= start <= end <= duration + 1 or not isinstance(text, str)):
+            raise ValueError('Invalid supplied transcript timing.')
+        last = start
+    return segments
+
+
+def selected_outputs(worker, supplied, items, settings, groups, job):
+    selected, texts = {}, []
+    for index, item in enumerate(items):
+        ensure_active(job)
+        path = worker.meta_path(item)
+        meta = json.loads(bounded_bytes(path, MAX_RESULT_BYTES))
+        if (meta.get('source') != item['path'] or meta.get('relative') != item['relative']
+                or meta.get('group') != item['group'] or meta.get('settings') != settings
+                or meta.get('selected_language') != settings['language']
+                or meta.get('v43_attempt') != 'original' or meta.get('v43_attempt_no') != 1
+                or not isinstance(meta.get('segments'), list) or not isinstance(meta.get('text'), str)):
+            raise ValueError('The supplied transcript does not match its original input and selected settings.')
+        segments = verified_segments(meta, settings)
+        text = supplied['normalize_text'](meta['text'])
+        texts.append(text)
+        base = worker.output_base(item)
+        for format in FORMATS:
+            if settings['output_' + format] and (format != 'txt' or settings['output_mode'] == 'separate'):
+                target = base.with_suffix('.' + format)
+                if target in selected:
+                    raise ValueError('Two audio inputs resolved to the same transcript filename.')
+                if format == 'txt':
+                    if not text and not target.exists():
+                        target.touch(exist_ok=False)
+                    expected = text + ('\n' if text else '')
+                elif format == 'json':
+                    if json.loads(bounded_bytes(target, MAX_RESULT_BYTES)) != meta:
+                        raise ValueError('A supplied JSON export differs from its checked transcript.')
+                    expected = None
+                else:
+                    expected = supplied['segments_to_' + format](segments)
+                if expected is not None and read_text(target) != expected:
+                    raise ValueError('A supplied transcript export differs from its checked segments.')
+                selected[target] = [index]
+    if settings['output_txt'] and settings['output_mode'] == 'one_per_folder':
+        for name, indices in groups.items():
+            target = worker.results_dir / (name + '.txt')
+            verify_group_text(target, indices, items, texts, settings, whole=False)
+            selected[target] = indices
+    if settings['output_txt'] and settings['output_mode'] == 'one_whole_job':
+        target, indices = worker.results_dir / 'ALL_TRANSCRIPTS.txt', list(range(len(items)))
+        verify_group_text(target, indices, items, texts, settings, whole=True)
+        selected[target] = indices
+    return selected
+
+
+def read_text(path):
+    return bounded_bytes(path, MAX_RESULT_BYTES).decode('utf-8').replace('\r\n', '\n')
+
+
+def verify_group_text(path, indices, items, texts, settings, *, whole):
+    parts = []
+    for index in indices:
+        text = texts[index]
+        if not text:
+            continue
+        item = items[index]
+        if settings['include_headers']:
+            title = (item['group'] + ' / ' if whole else '') + item['relative']
+            text = '### ' + title + '\n' + text
+        parts.append(text)
+    if read_text(path) != '\n\n'.join(parts).strip() + ('\n' if parts else ''):
+        raise ValueError('The grouped transcript differs from its checked inputs.')
+
+
+def run(job):
+    config_path = job / 'job_config.json'
+    raw = bounded_bytes(config_path, MAX_RESULT_BYTES)
+    config = json.loads(raw)
+    run_id = config['run_id']
+    if not re.fullmatch('[0-9a-f]{32}', run_id):
+        raise ValueError('The transcription run ID is invalid.')
+    source = Path(__file__).resolve().with_name('supplied_v43.py')
+    if sha256(bounded_bytes(source, 512 * 1024)).hexdigest() != PREPARED_SHA256:
+        raise ValueError('The private V4.3 source is not the exact reviewed preparation.')
+    settings, inputs = config['settings'], config['inputs']
+    if not 1 <= len(inputs) <= 1000:
+        raise ValueError('The transcription selection is empty or too large.')
+    result_root = Path(config['results_root'])
+    if result_root != job / 'results' or result_root.resolve(strict=True) != result_root:
+        raise ValueError('Choose the results folder owned by the current job.')
+    manifest_bytes = bounded_bytes(Path(config['runtime_manifest']), 16 * 1024**2)
+    if sha256(manifest_bytes).hexdigest() != config['runtime_manifest_sha256']:
+        raise ValueError('The reviewed transcription runtime changed.')
+    manifest = json.loads(manifest_bytes)
+    prefix = manifest['settings']['models_dir'] + '/' + settings['model'] + '/'
+    model_files = {name[len(prefix):]: value for name, value in manifest['files'].items() if name.startswith(prefix)}
+    model_digest = sha256(canonical(model_files)).hexdigest()
+
+    group_labels, groups, items = {}, {}, []
+    for index, row in enumerate(inputs):
+        verify_input(row, job)
+        label = group_labels.setdefault(row['root'], f'input-{len(group_labels) + 1:04d}')
+        groups.setdefault(label, []).append(index)
+        items.append(dict(path=row['path'], root=row['root'], group=label, relative=row['relative']))
+
+    with TemporaryDirectory(prefix='resonance-v43-') as directory:
+        stage = Path(directory).resolve()
+        attach_local_boundary(job, stage)
+        supplied = runpy.run_path(str(source), run_name='resonance_private_v43')
+        publish_json(stage / 'job_config.json', dict(config, results_root=str(stage / 'results')))
+        worker = supplied['Worker'](stage)
+        worker.get_settings = lambda: dict(settings)
+        worker.discover = lambda: list(items)
+        worker.pause_flag, worker.stop_flag = job / 'pause.flag', job / 'stop.flag'
+        original_status = worker.status
+
+        def status(state):
+            original_status(state)
+            publish_json(job / 'job_status.json', {
+                'protocol': PROTOCOL, 'run_id': run_id, 'state': 'paused' if state == 'paused' else 'running',
+                'done': worker.done, 'total': len(items),
+            })
+        worker.status = status
+        worker.run()
+        ensure_active(job)
+        final = json.loads(bounded_bytes(worker.status_file, 1024**2))
+        if (final.get('state') != 'завершено' or final.get('done') != len(items)
+                or final.get('total') != len(items) or final.get('failed') != 0 or final.get('active_count') != 0):
+            raise RuntimeError('The supplied worker did not complete every requested input.')
+        selected = selected_outputs(worker, supplied, items, settings, groups, job)
+        for row in inputs:
+            verify_input(row, job)
+        if bounded_bytes(config_path, MAX_RESULT_BYTES) != raw:
+            raise ValueError('The transcription selection changed during the current run.')
+
+        published = result_root / run_id
+        published.mkdir(mode=0o700)
+        records = []
+        for path, indices in sorted(selected.items()):
+            ensure_active(job)
+            relative = path.relative_to(worker.results_dir)
+            data = bounded_bytes(path, MAX_RESULT_BYTES)
+            target = published / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open('xb') as stream:
+                stream.write(data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            records.append(dict(path=relative.as_posix(), format=target.suffix[1:],
+                                source_indexes=indices, bytes=len(data), sha256=sha256(data).hexdigest()))
+        payload = dict(run_id=run_id, job_root=str(job), job_config_sha256=sha256(raw).hexdigest(),
+            results_root=str(published), output_settings={name: settings[name] for name in OUTPUT_FIELDS},
+            inputs=[dict(row, effective_settings=settings, model_sha256=model_digest,
+                         runtime_sha256=config['runtime_manifest_sha256']) for row in inputs],
+            outputs=records)
+        ensure_active(job)
+        checksum = publish_json(job / 'logs/completion-v1.json', {
+            'schema': PROTOCOL, 'payload': payload, 'sha256': sha256(canonical(payload)).hexdigest()})
+        publish_json(job / 'job_status.json', {
+            'protocol': PROTOCOL, 'run_id': run_id, 'state': 'completed',
+            'done': len(items), 'total': len(items), 'completion_sha256': checksum})
+
+
+def main():
+    parser = ArgumentParser(description='Reviewed private V4.3 worker receipt bridge')
+    parser.add_argument('--job-dir', type=Path, required=True)
+    args = parser.parse_args()
+    job = args.job_dir.resolve(strict=True)
+    try:
+        run(job)
+    except InterruptedError:
+        if not stop_requested(job):
+            raise
+        return 130
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

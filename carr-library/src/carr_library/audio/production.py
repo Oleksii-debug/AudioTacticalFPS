@@ -17,7 +17,8 @@ from . import ffmpeg as audio
 from .jobs import (ChunkCache, RenderCancelled, atomic_json, checked_directory,
                    check_cancelled, file_identity, project_lock, publish_new,
                    publish_noreplace, read_json, regular_file, sha256_file)
-from .models import (Clip, Effect, Line, MusicCue, Pause, ProductionPlan, Role, Scene,
+from .models import (Clip, Delivery, DELIVERY_BOUNDS, Effect, Line, Marker, MAX_MARKERS,
+                     MusicCue, MusicDirection, Pause, ProductionPlan, Role, Scene,
                      Sound, canonical, digest, text)
 
 
@@ -37,6 +38,9 @@ Narrator: This exact text will be spoken.
 Alice: Hello.
 [pause 2]
 Bob: Hello again.
+[take alternate.wav]
+[delivery profile=dry tempo=1.02 pitch=-0.55 gain=0.9 pause_after=0.23]
+Alice: This line uses a selected local recording.
 [sound door.wav gain=0.5 pan=right]
 [clip rain.wav id=rain-bed start=0 trim_start=1 duration=20 gain_db=-18 track=ambience fade_in=1 fade_out=2]
 [duration 25]
@@ -50,6 +54,8 @@ Plain lines use Narrator. Put local PCM WAV effects in the project's assets
 folder. Use [music off] for a dry scene. Supported role settings: voice,
 language, pan (-1 to 1, left/center/right), rate (-10 to 10), pitch (-10 to
 10), volume (0 to 1). Unsupported voice controls fail explicitly.
+Use [language uk] before a spoken line to keep the role's voice and override
+the synthesis language on that line.
 [effect Narrator highpass frequency=80]
 [effect Narrator compressor threshold_db=-20 ratio=3 attack_ms=20 release_ms=250]
 [output format=wav sample_rate=48000 stems=true disk_budget_mb=32768]
@@ -107,7 +113,8 @@ def _effect_options(kind, tokens):
                   enabled=enabled == 'true')
 
 
-def parse_script(script, *, title='Audio project', voice='sapi5:default', language='en', _ranges=None):
+def parse_script(script, *, title='Audio project', voice='sapi5:default', language='en', _ranges=None,
+                 _line_sources=None, _role_sources=None):
     """Parse explicit, bounded instructions; preserve the original script verbatim."""
     text(script, 'Script', 16 * 1024 * 1024)
     roles = {'Narrator': Role('Narrator', voice=voice, language=language)}
@@ -117,6 +124,9 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
     settings = {}
     used_roles = set()
     master_effects, master_configured = [], False
+    markers = []
+    selected_take = take_line = delivery = delivery_line = None
+    line_language = language_line = None
 
     def event_id():
         nonlocal serial
@@ -138,7 +148,10 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
         if not line:
             continue
         try:
+            pending = take_line or delivery_line or language_line
             if line.startswith('# '):
+                if pending is not None:
+                    raise ValueError(f'The directive on line {pending} must precede a spoken line.')
                 finish(lineno - 1)
                 scene_start = lineno
                 scene_title, music = line[2:].strip(), None
@@ -151,8 +164,28 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                 if not parts:
                     raise ValueError('Empty production directive.')
                 kind = parts[0]
+                if pending is not None and kind not in ('take', 'delivery', 'language'):
+                    raise ValueError(f'The directive on line {pending} must precede a spoken line.')
                 if kind == 'pause' and len(parts) == 2:
                     events.append(Pause(event_id(), float(parts[1])))
+                elif kind == 'take' and len(parts) == 2:
+                    if take_line is not None:
+                        raise ValueError('Set one selected take per line.')
+                    selected_take, take_line = parts[1], lineno
+                    version = 3
+                elif kind == 'delivery':
+                    if delivery_line is not None:
+                        raise ValueError('Set one delivery per spoken line.')
+                    options = _options(parts[1:], ('profile', *DELIVERY_BOUNDS))
+                    for name in DELIVERY_BOUNDS.keys() & options.keys():
+                        options[name] = float(options[name])
+                    delivery, delivery_line = Delivery(**options), lineno
+                    version = 3
+                elif kind == 'language' and len(parts) == 2:
+                    if language_line is not None:
+                        raise ValueError('Set one synthesis language per spoken line.')
+                    line_language, language_line = parts[1], lineno
+                    version = 3
                 elif kind == 'role' and len(parts) >= 2:
                     name = parts[1]
                     if name in used_roles:
@@ -167,13 +200,24 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                     if 'pan' in p:
                         p['pan'] = _pan(p['pan'])
                     roles[name] = replace(roles.get(name, Role(name, voice=voice, language=language)), **p)
+                    if _role_sources is not None:
+                        _role_sources[name] = (lineno, parts)
                 elif kind == 'music':
                     if events:
                         raise ValueError('Set scene music before its first event. Start a new chapter to change the music later.')
                     if parts[1:] == ['off']:
                         music = None
                     else:
-                        p = _options(parts[1:], ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest'))
+                        fields = ('genre', 'instrumentation', 'key', 'mode', 'meter',
+                                  'intensity', 'fade_in', 'fade_out')
+                        p = _options(parts[1:], ('mood', 'tempo', 'gain', 'seed', 'engine',
+                                                 'model_manifest', *fields))
+                        direction = {key: p.pop(key) for key in fields if key in p}
+                        if direction:
+                            for key in ('intensity', 'fade_in', 'fade_out'):
+                                if key in direction:
+                                    direction[key] = float(direction[key])
+                            p['direction'] = MusicDirection(**direction)
                         for key in ('tempo', 'seed'):
                             if key in p:
                                 p[key] = int(p[key])
@@ -187,6 +231,14 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                     if 'pan' in p:
                         p['pan'] = _pan(p['pan'])
                     events.append(Sound(event_id(), parts[1], **p))
+                elif kind == 'marker':
+                    if len(markers) >= MAX_MARKERS:
+                        raise ValueError('Choose at most 1024 scene markers.')
+                    options = _options(parts[1:], ('id', 'scene', 'position', 'label'))
+                    if len(options) != 4:
+                        raise ValueError('A marker requires id, scene, position and label.')
+                    markers.append(Marker(options['id'], options['scene'],
+                                          float(options['position']), options['label']))
                 elif kind == 'clip' and len(parts) >= 2:
                     p = _options(parts[2:], ('id', 'start', 'gain_db', 'pan', 'track', 'trim_start',
                                             'duration', 'fade_in', 'fade_out', 'title'))
@@ -246,21 +298,131 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                 else:
                     raise ValueError(f'Unsupported production directive: {kind}')
                 continue
+            name, content = 'Narrator', original
             if ':' in line:
-                name, content = line.split(':', 1)
-                if name in roles or (len(name) <= 80 and not any(c in name for c in '/\\[]')):
-                    roles.setdefault(name, Role(name, voice=voice, language=language))
-                    events.append(Line(event_id(), name, content[1:] if content.startswith(' ') else content))
-                    used_roles.add(name)
-                    continue
-            events.append(Line(event_id(), 'Narrator', original))
-            used_roles.add('Narrator')
+                prefix, spoken = line.split(':', 1)
+                if prefix in roles or (len(prefix) <= 80 and not any(c in prefix for c in '/\\[]')):
+                    name, content = prefix, spoken.removeprefix(' ')
+            roles.setdefault(name, Role(name, voice=voice, language=language))
+            event = Line(event_id(), name, content, selected_take=selected_take, delivery=delivery,
+                         language=line_language)
+            events.append(event)
+            if _line_sources is not None:
+                _line_sources[lineno] = (event, take_line, delivery_line, language_line)
+            used_roles.add(name)
+            selected_take = take_line = delivery = delivery_line = None
+            line_language = language_line = None
         except (ValueError, TypeError, KeyError) as exc:
             raise ValueError(f'Script line {lineno}: {exc}') from exc
+    pending = take_line or delivery_line or language_line
+    if pending is not None:
+        raise ValueError(f'Script line {pending}: The directive must precede a spoken line.')
     finish(len(script_lines))
     if version == 3:
         settings['master_effects'] = tuple(master_effects)
-    return ProductionPlan(title, script, tuple(roles.values()), tuple(scenes), schema_version=version, **settings)
+    versioned = bool(markers) or any(scene.music and scene.music.direction for scene in scenes)
+    if versioned:
+        settings.update(markers=tuple(markers), audio_schema_version=version)
+    return ProductionPlan(title, script, tuple(roles.values()), tuple(scenes),
+                          schema_version=4 if versioned else version, **settings)
+
+
+def replace_line_take(script, lineno, asset, *, voice='sapi5:default', language='en'):
+    """Insert or replace a take directive without rewriting the spoken text."""
+    sources = {}
+    parse_script(script, voice=voice, language=language, _line_sources=sources)
+    if lineno not in sources:
+        raise ValueError('Place the cursor in one spoken line.')
+    event, directive_line, _, _ = sources[lineno]
+    if asset is None and directive_line is None:
+        raise ValueError('This line already uses voice synthesis.')
+    replace(event, selected_take=asset)
+    directive = None if asset is None else '[take ' + shlex.quote(asset) + ']'
+    return _edit_line_directive(script, lineno, directive_line, directive)
+
+
+def replace_line_delivery(script, lineno, delivery, *, voice='sapi5:default', language='en'):
+    """Set or clear a line's delivery using the existing source-preserving script."""
+    if delivery is not None and type(delivery) is not Delivery:
+        raise ValueError('Use a validated line delivery.')
+    sources = {}
+    parse_script(script, voice=voice, language=language, _line_sources=sources)
+    if lineno not in sources:
+        raise ValueError('Place the cursor in one spoken line.')
+    _, _, existing, _ = sources[lineno]
+    if delivery is None and existing is None:
+        return script
+    directive = None
+    if delivery is not None:
+        fields = [f'profile={delivery.profile}']
+        for name in DELIVERY_BOUNDS:
+            value = getattr(delivery, name)
+            if value is not None:
+                fields.append(f'{name}={value}')
+        directive = '[delivery ' + ' '.join(fields) + ']'
+    return _edit_line_directive(script, lineno, existing, directive)
+
+
+def replace_line_language(script, lineno, selected_language, *, voice='sapi5:default', language='en'):
+    """Set or clear only the synthesis language of one spoken line."""
+    sources = {}
+    parse_script(script, voice=voice, language=language, _line_sources=sources)
+    if lineno not in sources:
+        raise ValueError('Place the cursor in one spoken line.')
+    event, _, _, existing = sources[lineno]
+    if selected_language == event.language:
+        return script
+    replace(event, language=selected_language)
+    directive = None if selected_language is None else '[language ' + selected_language + ']'
+    return _edit_line_directive(script, lineno, existing, directive)
+
+
+def _edit_line_directive(script, lineno, existing, directive):
+    lines = script.splitlines(keepends=True)
+    index = (existing or lineno) - 1
+    if directive is None:
+        del lines[index]
+    else:
+        line = lines[index]
+        ending = line[len(line.rstrip('\r\n')):] or '\n'
+        new_line = directive + ending
+        if existing is not None:
+            lines[index] = new_line
+        else:
+            lines.insert(index, new_line)
+    return ''.join(lines)
+
+
+def replace_role_voice(script, role_name, selected_voice, selected_language, *,
+                       voice='sapi5:default', language='en'):
+    """Set one role's voice and locale without rewriting the dialogue or effects."""
+    line_sources, role_sources = {}, {}
+    plan = parse_script(script, voice=voice, language=language,
+                        _line_sources=line_sources, _role_sources=role_sources)
+    role = next((item for item in plan.roles if item.name == role_name), None)
+    if role is None:
+        raise ValueError('Choose a role from the current production plan.')
+    candidate = replace(role, voice=selected_voice, language=selected_language)
+    if candidate == role:
+        return script
+    if any(mark in selected_voice or mark in selected_language for mark in ('\r', '\n', '\t')):
+        raise ValueError('A voice or language must fit in one script directive.')
+    existing, tokens = role_sources.get(role_name, (None, ['role', role_name]))
+    if existing is None:
+        for number, (line, *directives) in line_sources.items():
+            if line.role == role_name:
+                first = min(value for value in (number, *directives) if value is not None)
+                break
+        else:
+            raise ValueError('Place the cursor on a spoken line of that role.')
+    else:
+        first = existing
+    settings = [token for token in tokens[2:] if not token.startswith(('voice=', 'language='))]
+    directive = '[' + shlex.join([*tokens[:2], *settings,
+                                 'voice=' + candidate.voice, 'language=' + candidate.language]) + ']'
+    result = _edit_line_directive(script, first, existing, directive)
+    parse_script(result, voice=voice, language=language)
+    return result
 
 
 def add_role_effect(script, role_name, effect, *, voice='sapi5:default', language='en'):
@@ -434,7 +596,7 @@ def _production_music_manifest(root, reference, engine_name, *, resolver, cancel
 
 def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False,
                    on_status=lambda message: None, music_manifest_resolver=None,
-                   broker=None, operation_id=None, source_guard=None):
+                   broker=None, operation_id=None, source_guard=None, pause_requested=None):
     """Render actual local audio and checkpoints; successful chunks survive errors.
 
     The desktop supplies its shared library broker. Standalone callers can pass
@@ -442,10 +604,12 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
     """
     if not isinstance(plan, ProductionPlan):
         raise ValueError('Expected a validated production plan.')
-    if not callable(getattr(engine, 'synthesize', None)):
+    if plan.synthesis_roles and not callable(getattr(engine, 'synthesize', None)):
         raise ValueError('Choose a configured local speech engine.')
     if source_guard is not None and not callable(source_guard):
         raise ValueError('Use an explicit callable source guard.')
+    if pause_requested is not None and not callable(pause_requested):
+        raise ValueError('Use an explicit callable production pause control.')
     source_guard = source_guard or (lambda: None)
     check_cancelled(cancelled)
     source_guard()
@@ -455,7 +619,7 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
         if broker is None:
             return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg, cancelled=cancelled,
                                   on_status=on_status, music_manifest_resolver=music_manifest_resolver,
-                                  source_guard=source_guard)
+                                  source_guard=source_guard, pause_requested=pause_requested)
         from ..operations import ResourceBroker, ResourceCancelled, ResourceConflict
         from ..operations.admission import production_request
         if not isinstance(broker, ResourceBroker):
@@ -472,10 +636,11 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
                     if cue.engine in ('musicgen', 'ace-step'):
                         devices.append(model.settings.get('device', 'cpu'))
             for event in (*scene.events, *scene.clips):
-                if isinstance(event, (Sound, Clip)) and event.asset not in sounds:
-                    asset = checked_directory(root / 'assets') / event.asset
+                name = event.selected_take if isinstance(event, Line) else getattr(event, 'asset', None)
+                if name is not None and name not in sounds:
+                    asset = checked_directory(root / 'assets') / name
                     regular_file(asset)
-                    sounds[event.asset] = audio.wav_info(asset).seconds
+                    sounds[name] = audio.wav_info(asset).seconds
 
         def admitted_music(reference, engine_name, *, cancelled):
             model = _production_music_manifest(root, reference, engine_name,
@@ -496,13 +661,13 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
                         raise ResourceConflict('A selected sound changed while waiting for resources.')
                 return _render_locked(plan, root, engine=engine, ffmpeg=ffmpeg,
                     cancelled=lease.cancelled, on_status=on_status,
-                    music_manifest_resolver=admitted_music, source_guard=source_guard)
+                    music_manifest_resolver=admitted_music, source_guard=source_guard, pause_requested=pause_requested)
         except ResourceCancelled as exc:
             raise InterruptedError('Audio production stopped while waiting for shared resources.') from exc
 
 
 def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver=None,
-                   source_guard=lambda: None):
+                   source_guard=lambda: None, pause_requested=None):
     check_cancelled(cancelled)
     source_guard()
     cache = ChunkCache(root / 'cache', cancelled=cancelled, disk_budget_bytes=plan.disk_budget_bytes,
@@ -524,8 +689,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     roles = {role.name: role for role in plan.roles}
     identities = {}
     used_roles = {event.role for scene in plan.scenes for event in scene.events if isinstance(event, Line)}
+    synthesized_roles = plan.synthesis_roles
     for role in plan.roles:
-        if role.name not in used_roles:
+        if role.name not in synthesized_roles:
             continue
         identify = getattr(engine, 'cache_identity', None)
         # Unknown engines cannot reuse prior speech across process invocations.
@@ -559,16 +725,16 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 music_models[scene.music.model_manifest] = model
                 music_identities[scene.music.model_manifest] = model.cache_identity()
         for event in (*scene.events, *scene.clips):
-            if isinstance(event, (Sound, Clip)) and event.asset not in assets:
-                asset = checked_directory(root / 'assets') / event.asset
-                asset_identities[event.asset] = file_identity(regular_file(asset))
+            name = event.selected_take if isinstance(event, Line) else getattr(event, 'asset', None)
+            if name is not None and name not in assets:
+                asset = checked_directory(root / 'assets') / name
+                asset_identities[name] = file_identity(regular_file(asset))
                 audio.wav_info(asset)
-                assets[event.asset] = sha256_file(asset, cancelled=cancelled,
-                    expected_identity=asset_identities[event.asset])
+                assets[name] = sha256_file(asset, cancelled=cancelled, expected_identity=asset_identities[name])
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
-    if plan.schema_version >= 3:
+    if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
     run_key = digest(run_settings)
@@ -611,13 +777,30 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     position = 0
     role_names = [r.name for r in plan.roles if r.name in used_roles]
 
+    def wait_for_production():
+        check_cancelled(cancelled)
+        if pause_requested is None or not pause_requested():
+            return
+        message = 'Production paused at a safe checkpoint. Completed audio is saved.'
+        state.update(state='paused', message=message)
+        atomic_json(journal, state)
+        on_status(message)
+        while pause_requested():
+            check_cancelled(requested_cancelled)
+            time.sleep(.1)
+        check_cancelled(cancelled)
+        message = 'Production resumed from the saved checkpoint.'
+        state.update(state='running', message=message)
+        atomic_json(journal, state)
+        on_status(message)
+
     def checkpoint(message):
         nonlocal completed
         completed += 1
         state.update(completed_steps=completed, message=message)
         atomic_json(journal, state)
         on_status(message)
-        check_cancelled(cancelled)
+        wait_for_production()
 
     try:
         with tempfile.TemporaryDirectory(prefix='.work-', dir=root) as temporary:
@@ -631,6 +814,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 return identities
 
             def cached(settings, create, *, provenance=None, estimate=0, companions=(), dependencies=()):
+                wait_for_production()
                 key = digest({'pipeline_version': PIPELINE_VERSION, **settings})
                 ready = cache.get(key)
                 if ready is not None:
@@ -661,31 +845,68 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     estimate=frames * 4 + 80)
 
             for scene_index, scene in enumerate(plan.scenes):
-                check_cancelled(cancelled)
+                wait_for_production()
                 on_status(f'Rendering chapter {scene_index+1} of {len(plan.scenes)}: {scene.title}')
                 segments, timed, stem_parts = [], [], {name: [] for name in [*role_names, 'Sound effects']}
                 local_position = 0
                 for event in scene.events:
                     check_cancelled(cancelled)
                     role_name = None
+                    pause_after = 0
                     if isinstance(event, Line):
                         role = roles[event.role]
+                        spoken_language = event.language or role.language
+                        effects, gain = role.effects, 1.0
+                        if event.delivery is not None:
+                            tempo, pitch, gain, pause_after = event.delivery.settings()
+                            if tempo != 1:
+                                effects += (Effect('tempo', (('factor', tempo),)),)
+                            if pitch:
+                                effects += (Effect('pitch', (('semitones', pitch),)),)
+                            pause_after = round(pause_after * plan.sample_rate)
                         spoken_parts = []
-                        for piece in speech_segments(event.text) or ('',):
+                        if event.selected_take is None:
+                            pieces = speech_segments(event.text) or ('',)
+                        else:
+                            pieces = ()
+                            name = event.selected_take
+                            asset = checked_directory(root / 'assets') / name
+                            identity = asset_identities[name]
+                            source_hash = assets[name]
+                            if sha256_file(asset, cancelled=cancelled, expected_identity=identity) != source_hash:
+                                raise RuntimeError('A selected dialogue recording changed during production.')
+                            raw_info = audio.wav_info(asset)
+                            take_settings = {'kind': 'selected_dialogue_take', 'source_sha256': source_hash,
+                                'sample_rate': plan.sample_rate, 'pan': role.pan, 'gain': role.volume * gain,
+                                'effects': [asdict(e) for e in effects], 'processor': processor}
+                            spoken_parts.append(cached(take_settings,
+                                lambda path: audio.process_voice(asset, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
+                                    pan=role.pan, gain=role.volume * gain, effects=effects, cancelled=cancelled,
+                                    expected_identity=identity),
+                                estimate=round(raw_info.seconds * plan.sample_rate * 4) + 80,
+                                dependencies=((asset, {'sha256': source_hash}),),
+                                provenance={'kind': 'selected_dialogue_take', 'source_sha256': source_hash}))
+                        for piece in pieces:
                             if not piece.strip():
                                 spoken_parts.append(quiet(1))
                                 continue
                             speech_settings = {'kind': 'speech', 'text': piece, 'voice': role.voice,
-                                               'language': role.language, 'rate': role.rate, 'pitch': role.pitch,
+                                               'language': spoken_language, 'rate': role.rate, 'pitch': role.pitch,
                                                'volume': role.volume, 'engine': identities[role.name]}
                             raw, raw_info = cached(speech_settings,
-                                lambda path, content=piece, r=role: engine.synthesize(content, path, voice=r.voice,
-                                    language=r.language, rate=r.rate, pitch=r.pitch, volume=r.volume, cancelled=cancelled),
+                                lambda path, content=piece, r=role, locale=spoken_language: engine.synthesize(
+                                    content, path, voice=r.voice, language=locale, rate=r.rate,
+                                    pitch=r.pitch, volume=r.volume, cancelled=cancelled),
                                 provenance={'kind': 'speech', 'engine': identities[role.name], 'text_sha256': hashlib.sha256(piece.encode('utf-8')).hexdigest()})
-                            processed = cached({'kind': 'voice_processing', 'raw_sha256': raw_info['sha256'],
-                                'sample_rate': plan.sample_rate, 'pan': role.pan, 'effects': [asdict(e) for e in role.effects], 'processor': processor},
-                                lambda path, source=raw, r=role: audio.process_voice(source, path, ffmpeg=ffmpeg,
-                                    sample_rate=plan.sample_rate, pan=r.pan, effects=r.effects, cancelled=cancelled),
+                            processing = {'kind': 'voice_processing', 'raw_sha256': raw_info['sha256'],
+                                'sample_rate': plan.sample_rate, 'pan': role.pan, 'effects': [asdict(e) for e in effects],
+                                'processor': processor}
+                            if gain != 1:
+                                processing['gain'] = gain
+                            processed = cached(processing,
+                                lambda path: audio.process_voice(raw, path, ffmpeg=ffmpeg,
+                                    sample_rate=plan.sample_rate, pan=role.pan, gain=gain, effects=effects,
+                                    cancelled=cancelled),
                                 estimate=round(raw_info['frames'] / raw_info['sample_rate'] * plan.sample_rate * 4) + 80,
                                 dependencies=((raw, raw_info),))
                             spoken_parts.append(processed)
@@ -726,6 +947,14 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                     segments.append((chunk, info))
                     timed.append({'event_id': event.id, 'kind': type(event).__name__.lower(),
                                   'start_frame': local_position, 'frames': info['frames'], 'sha256': info['sha256']})
+                    if isinstance(event, Line) and event.selected_take is not None:
+                        timed[-1]['selected_take'] = {'asset': event.selected_take,
+                                                     'source_sha256': assets[event.selected_take]}
+                    if isinstance(event, Line) and event.delivery is not None:
+                        timed[-1]['delivery'] = asdict(event.delivery)
+                        timed[-1]['pause_after_frames'] = pause_after
+                    if isinstance(event, Line) and event.language is not None:
+                        timed[-1]['language'] = event.language
                     if plan.export_stems:
                         silent = None
                         for name in stem_parts:
@@ -735,6 +964,13 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 silent = silent or quiet(info['frames'])
                                 stem_parts[name].append(silent)
                     local_position += info['frames']
+                    if pause_after:
+                        silence = quiet(pause_after)
+                        segments.append(silence)
+                        if plan.export_stems:
+                            for parts in stem_parts.values():
+                                parts.append(silence)
+                        local_position += pause_after
                 positioned, clip_timeline = [], []
                 scene_frames = max(local_position, round(scene.minimum_duration * plan.sample_rate))
                 if scene.clips:
@@ -781,7 +1017,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 if scene.music is not None:
                     from .music import generate_music
                     cue = scene.music
-                    settings = {'kind': 'music', 'cue': asdict(cue), 'rate': plan.sample_rate,
+                    cue_value = cue.to_dict()
+                    direction_options = {'direction': cue.direction} if cue.direction is not None else {}
+                    settings = {'kind': 'music', 'cue': cue_value, 'rate': plan.sample_rate,
                         'frames': scene_frames, 'processor': processor, 'composer': composer_identity,
                         'model': music_identities.get(cue.model_manifest)}
                     music_key = digest({'pipeline_version': PIPELINE_VERSION, **settings})
@@ -801,6 +1039,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                     and current.frames == scene_frames and current.rate == plan.sample_rate
                                     and record.get('engine') == cue.engine and record.get('mood') == cue.mood
                                     and record.get('tempo') == cue.tempo and record.get('seed') == cue.seed
+                                    and record.get('direction') == cue_value.get('direction')
                                     and all(generated.with_suffix(suffix).is_file() for suffix in companions))
                             except (ValueError, OSError, KeyError, TypeError):
                                 valid = False
@@ -819,13 +1058,14 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                                 mood=cue.mood, tempo=cue.tempo, seed=cue.seed, engine=cue.engine,
                                 gain=0.35, sample_rate=plan.sample_rate, cancelled=cancelled,
                                 manifest=selected_model, on_status=on_status,
-                                max_output_bytes=max(1, plan.disk_budget_bytes - cache.used))
+                                max_output_bytes=max(1, plan.disk_budget_bytes - cache.used),
+                                **direction_options)
                         publish_new(generated, path, cancelled=cancelled)
                         for suffix in companions:
                             publish_new(generated.with_suffix(suffix), path.with_suffix(suffix), cancelled=cancelled)
 
                     music_file, music_info = cached(settings, create_music,
-                        provenance={'kind': 'generated_music', 'method': cue.engine, 'cue': asdict(cue),
+                        provenance={'kind': 'generated_music', 'method': cue.engine, 'cue': cue_value,
                                     'model': music_identities.get(cue.model_manifest)},
                         estimate=scene_frames * 6 + 80, companions=companions)
                     music_companions.append((scene_index + 1, music_info))
@@ -896,20 +1136,20 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 chapters.append({'id': scene.id, 'title': scene.title, 'start_frame': position,
                                  'end_frame': position + mixed_info['frames'], 'sample_rate': plan.sample_rate})
                 row = {'scene_id': scene.id, 'events': timed}
-                if plan.schema_version >= 2:
+                if plan.render_schema_version >= 2:
                     row['clips'] = clip_timeline
                     row['minimum_duration'] = scene.minimum_duration
                 timeline.append(row)
                 position += mixed_info['frames']
                 checkpoint(f'Chapter {scene_index+1} is complete and saved.')
 
-            cache.reserve(position * 4 * (2 + (4 if plan.schema_version >= 3 else 0) + (plan.output_format != 'wav')
+            cache.reserve(position * 4 * (2 + (4 if plan.render_schema_version >= 3 else 0) + (plan.output_format != 'wav')
                 + (len(role_names) + 2 + (4 if any(s.clips for s in plan.scenes) else 0) if plan.export_stems else 0)) + 1024 ** 2)
             scene_identities = verify_dependencies(scene_audio)
             staged_output = checked_directory(temp / 'finished', create=True)
             master = staged_output / 'master.wav'
             master_report = None
-            if plan.schema_version >= 3:
+            if plan.render_schema_version >= 3:
                 from .mastering import MASTER_REVISION, process_master, split_master
                 assembled, assembled_info = cached({'kind': 'master_assembly',
                     'parts': [info['sha256'] for _, info in scene_audio], 'rate': plan.sample_rate},
@@ -966,8 +1206,12 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 srt.extend([str(index), f"{_timestamp(item['start_frame'], plan.sample_rate, srt=True)} --> {_timestamp(item['end_frame'], plan.sample_rate, srt=True)}",
                             item['role'] + ': ' + item['text'], ''])
             _write_text_new(staged_output / 'subtitles.srt', '\n'.join(srt))
-            atomic_json(staged_output / 'timeline.json', {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,
-                'source_sha256': plan.source_sha256, 'chapters': chapters, 'lines': subtitles, 'scenes': timeline})
+            measured_timeline = {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,
+                'source_sha256': plan.source_sha256, 'chapters': chapters, 'lines': subtitles, 'scenes': timeline}
+            if plan.schema_version == 4:
+                measured_timeline.update(audio_schema_version=plan.render_schema_version,
+                                         markers=[asdict(marker) for marker in plan.markers])
+            atomic_json(staged_output / 'timeline.json', measured_timeline)
             metadata = [';FFMETADATA1', 'title=' + _metadata_escape(plan.title)]
             for chapter in chapters:
                 metadata += ['[CHAPTER]', f'TIMEBASE=1/{plan.sample_rate}',
@@ -995,7 +1239,17 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                           'Output measurements do not replace listening or Windows/NVDA acceptance.']}
             if master_report is not None:
                 result['master_processing'] = master_report
+            if plan.markers:
+                boundaries = {row['id']: (row['start_frame'], row['end_frame']) for row in chapters}
+                playback_markers = []
+                for marker in plan.markers:
+                    start, end = boundaries[marker.scene_id]
+                    frame = start + round(marker.position * plan.sample_rate)
+                    if frame < end:
+                        playback_markers.append({'frame': frame, 'label': marker.label})
+                result['playback_markers'] = playback_markers
             atomic_json(staged_output / 'complete.json', result)
+            wait_for_production()
             check_cancelled(cancelled)
             cache.reserve(0)
             def publication_guard():

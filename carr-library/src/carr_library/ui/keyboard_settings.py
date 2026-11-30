@@ -633,6 +633,10 @@ def install_keyboard_settings(frame):
     menu = wx.Menu()
     commands = menu.Append(wx.ID_ANY, '&Find a command...\tCtrl+Shift+P')
     settings = menu.Append(wx.ID_ANY, '&Keyboard shortcuts...\tCtrl+Alt+K')
+    language_action = getattr(frame, 'choose_interface_language', None)
+    if callable(language_action):
+        language_item = menu.Append(wx.ID_ANY, '&Interface language...')
+        frame.Bind(wx.EVT_MENU, language_action, language_item)
     frame.GetMenuBar().Append(menu, '&Options')
     pending = getattr(frame, '_pending_keyboard_commands', [])
     registry = CommandRegistry((*builtin_commands(), *(spec for spec, _ in pending)))

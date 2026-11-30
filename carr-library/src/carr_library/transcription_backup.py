@@ -121,6 +121,30 @@ def _result_parts(tail):
     return '/'.join(parts[:3]), PurePosixPath(*parts[3:])
 
 
+def _run_output(tail):
+    parts = tail.parts
+    if len(parts) >= 3 and parts[0] == 'results' and JOB_ID.fullmatch(parts[1]):
+        return _output_path('/'.join(parts[2:]))
+    return None
+
+
+def _completion_location(value, definition):
+    _fields(value, ('schema', 'payload', 'sha256'), 'completion envelope')
+    payload = _fields(value['payload'], ('run_id', 'job_root', 'job_config_sha256', 'results_root',
+        'output_settings', 'inputs', 'outputs'), 'completion payload')
+    if value['schema'] != PROTOCOL or canonical_digest(payload) != content_hash(value['sha256']):
+        _error('The historical completion envelope is invalid.')
+    run_id = payload['run_id']
+    if type(run_id) is not str or not JOB_ID.fullmatch(run_id):
+        _error('The historical completion run identity is invalid.')
+    owner = _owner(dict(job_dir=payload['job_root'], protocol=PROTOCOL), definition)
+    root = _relative_to(payload['results_root'], payload['job_root'])
+    if root not in (PurePosixPath('results', run_id),
+                    PurePosixPath('results/verified-v43', canonical_digest(owner)[:24])):
+        _error('The historical completion result directory is not its owned namespace.')
+    return payload, root
+
+
 def _output_path(value):
     path = relative_path(value)
     if (not path.parts or path.parts[0].startswith('.')
@@ -153,6 +177,11 @@ def is_state_path(value):
                         and parts[3] == tail.stem[:2])
             return False
         return all(not part.startswith('.') for part in parts[1:]) and tail.suffix.lower() in ('.json', '.log', '.txt')
+    try:
+        if _run_output(tail) is not None:
+            return True
+    except ValueError:
+        return False
     result = _result_parts(tail)
     if result is None:
         return False
@@ -179,6 +208,8 @@ def state_limit(value):
     if tail.parts[:2] == ('logs', 'integrity-v1'):
         return MAX_RECORD_BYTES
     result = _result_parts(tail)
+    if _run_output(tail) is not None:
+        return MAX_OUTPUT_BYTES
     if result is not None:
         _, relative = result
         return MAX_RECORD_BYTES if relative.as_posix() == 'owner.json' or relative.parts[0] == '.receipts' or (
@@ -191,6 +222,8 @@ def allows_empty(value):
     if split is None:
         return False
     _, tail = split
+    if _run_output(tail) is not None:
+        return True
     result = _result_parts(tail)
     if result is not None:
         _, relative = result
@@ -367,8 +400,29 @@ def _inventory(job, *, cancelled):
     definition = _definition(job)
     files = _walk(job, cancelled=cancelled)
     intents, stages, declared_outputs = {}, set(), set()
+    unfinished_runs, sealed_runs = set(), set()
     for relative, (path, _) in files.items():
-        result = _result_parts(PurePosixPath(relative))
+        check_cancelled(cancelled)
+        tail = PurePosixPath(relative)
+        archived = len(tail.parts) == 3 and tail.parts[0] == 'history' and JOB_ID.fullmatch(tail.parts[1])
+        if relative == 'execution.json' or archived and tail.name == 'execution.json':
+            execution = _read(path, maximum=65536)
+            _execution(execution)
+            if execution['state'] != 'complete':
+                unfinished_runs.add(execution['run_id'])
+        if relative == 'logs/completion-v1.json' or archived and tail.name == 'completion-v1.json':
+            payload, root = _completion_location(_read(path, maximum=MAX_JSON_BYTES), definition)
+            if len(root.parts) == 2:
+                sealed_runs.add(root.name)
+                rows = payload['outputs']
+                if type(rows) is not list or not 1 <= len(rows) <= 4000:
+                    _error('The historical completion output count is invalid.')
+                for row in rows:
+                    check_cancelled(cancelled)
+                    if type(row) is not dict:
+                        _error('A historical completion output is invalid.')
+                    declared_outputs.add((root / _output_path(row.get('path'))).as_posix())
+        result = _result_parts(tail)
         if result is None:
             continue
         prefix, tail = result
@@ -386,6 +440,7 @@ def _inventory(job, *, cancelled):
     inputs = {row['path'] for row in definition['inputs']}
     if not inputs <= files.keys():
         _error('A retained input is missing.')
+    unfinished_runs.difference_update(sealed_runs)
     selected = {}
     for relative, (path, info) in files.items():
         check_cancelled(cancelled)
@@ -393,11 +448,13 @@ def _inventory(job, *, cancelled):
         full = DIRECTORY + '/' + job.name + '/' + relative
         result = _result_parts(tail)
         stage = result is not None and bool(_STAGE.fullmatch(result[1].as_posix()))
+        run_output = _run_output(tail)
         transient = (
             relative in _ROOT_TRANSIENT
             or relative == 'logs/.worker-v5.lock'
             or result is not None and result[1].as_posix() == '.publication.lock'
             or tail.parts[0] != 'inputs' and relative not in declared_outputs and bool(_TEMPORARY.fullmatch(tail.name))
+            or run_output is not None and tail.parts[1] in unfinished_runs
             or len(tail.parts) == 4 and tail.parts[:3] == ('logs', 'integrity-v1', 'inputs')
                 and re.fullmatch(r'input-[A-Za-z0-9_-]+', tail.stem) is not None and tail.suffix.lower() in EXTENSIONS
             or stage and relative not in stages)
@@ -409,6 +466,8 @@ def _inventory(job, *, cancelled):
             _error('An unregistered source remains in the owned-input directory.')
         if not is_state_path(full):
             _error('An unknown durable file remains in a managed job.')
+        if run_output is not None and relative not in declared_outputs:
+            _error('A run output has no retained completion declaration.')
         if not (0 if allows_empty(full) else 1) <= info.st_size <= state_limit(full):
             _error('A snapshot member exceeds its type-specific byte limit.')
         selected[relative] = path, info
@@ -606,19 +665,8 @@ def _inference(value, definition, name, engines, cancelled):
 
 def _completion(value, definition, files, cancelled):
     # Completion is a different public envelope than internal integrity records.
-    _fields(value, ('schema', 'payload', 'sha256'), 'completion envelope')
-    if value['schema'] != PROTOCOL or canonical_digest(value['payload']) != content_hash(value['sha256']):
-        _error('The historical completion envelope is invalid.')
-    payload = _fields(value['payload'], ('run_id', 'job_root', 'job_config_sha256', 'results_root',
-        'output_settings', 'inputs', 'outputs'), 'completion payload')
-    if type(payload['run_id']) is not str or not JOB_ID.fullmatch(payload['run_id']):
-        _error('The historical completion run identity is invalid.')
+    payload, expected_root = _completion_location(value, definition)
     content_hash(payload['job_config_sha256'])
-    owner = dict(job_dir=payload['job_root'], protocol=PROTOCOL)
-    _owner(owner, definition)
-    expected_root = PurePosixPath('results/verified-v43') / canonical_digest(owner)[:24]
-    if _relative_to(payload['results_root'], payload['job_root']) != expected_root:
-        _error('The historical completion result directory is not its owned namespace.')
     exports = _exports(payload['output_settings'], definition)
     if exports != {key: definition['settings'][key] for key in OUTPUT_SETTINGS_KEYS}:
         _error('The historical completion output settings differ from its immutable job.')

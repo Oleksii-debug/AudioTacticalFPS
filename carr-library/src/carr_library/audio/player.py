@@ -111,11 +111,11 @@ class WavePlayer:
     def position_is_approximate(self):
         return self.native is None
 
-    def play(self, path, *, start_seconds=0, device_id=None):
+    def play(self, path, *, start_seconds=0, end_seconds=None, device_id=None):
         item = _queue_item(path)
-        self._start(item.path, start_seconds=start_seconds, device_id=device_id)
+        self._start(item.path, start_seconds=start_seconds, end_seconds=end_seconds, device_id=device_id)
         self._queue, self.playlist_index = (item,), 0
-        self._ab, self.segments, self._auto_advance = None, (), True
+        self._ab, self.segments, self._auto_advance = None, (), end_seconds is None
 
     def _start(self, path, *, start_seconds=0, end_seconds=None, device_id=_DEVICE_UNSET):
         from .playback import PCMPlayer

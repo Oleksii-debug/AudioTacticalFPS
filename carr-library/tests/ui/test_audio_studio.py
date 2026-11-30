@@ -41,6 +41,16 @@ def controller(tmp_path):
     return StudioController(private_root=tmp_path / 'private', registry=Registry(), parser=parser, ffmpeg=ffmpeg)
 
 
+def test_untouched_new_studio_project_has_no_unsaved_changes(controller):
+    assert not controller.dirty
+    controller.edit_script('A new line.')
+    assert controller.dirty
+    controller.new()
+    assert not controller.dirty
+    controller.new('Imported source.')
+    assert controller.dirty
+
+
 def test_save_open_preserves_immutable_source_and_derivative_and_dirty_state(controller, tmp_path):
     source = 'Привіт.\r\nDobrý deň!'
     controller.new(source, title='Дві мови')
@@ -228,6 +238,44 @@ def test_saved_interpretation_and_legacy_projects_are_unambiguous(controller, tm
     with pytest.raises(ValueError, match='mode'):
         controller.open(path)
     assert controller.to_dict() == before
+
+
+@pytest.mark.parametrize('input_kind', ('narration', 'script'))
+def test_output_options_preserve_the_script_and_recover_on_reopen(tmp_path, input_kind):
+    from carr_library.audio.backup import _studio
+
+    studio = StudioController(private_root=tmp_path / 'library')
+    source = '[output format=flac sample_rate=24000 stems=true]\nNarrator: Exact words.'
+    studio.new(source, input_kind=input_kind)
+    initial = studio.plan()
+    saved = studio.save(tmp_path / 'project.json')
+    studio.result = object()
+    studio.configure(output_options={'output_format': 'mp3', 'export_stems': False})
+    changed = studio.plan()
+    assert studio.dirty and studio.result is None
+    assert changed.output_format == 'mp3' and changed.export_stems is False
+    assert changed.original_script == initial.original_script == studio.draft.source_text
+    assert changed.roles == initial.roles and changed.scenes == initial.scenes
+    assert changed.sample_rate == initial.sample_rate
+    assert _studio(studio.to_dict())['version'] == 3
+    before = studio.to_dict()
+    with pytest.raises(ValueError, match='supported audio format'):
+        studio.configure(title='Invalid edit', output_options={'output_format': 'external'})
+    assert studio.to_dict() == before
+    with pytest.raises(ValueError, match='stem setting'):
+        _studio({**before, 'output_settings': {'export_stems': 0}})
+    with pytest.raises(ValueError, match='new book plan'):
+        _studio({**before, 'source_reference': {'kind': 'book-audio-part'}})
+    studio.save_recovery()
+    studio.open(saved)
+    assert studio.plan() == initial
+    studio.recover()
+    assert studio.plan() == changed
+    studio.save()
+    studio.open(saved)
+    assert studio.plan() == changed and not studio.dirty
+    studio.configure(output_options={})
+    assert studio.plan() == initial and studio.to_dict()['version'] == 2
 
 
 def test_original_imported_file_cannot_be_replaced_by_project_or_reading_export(controller, tmp_path):
@@ -606,3 +654,24 @@ def test_studio_picker_only_selects_path_before_separate_replacement_question(
     dialog = SimpleNamespace(wx=wx, dialog=object())
     assert AudioStudioDialog._file(dialog, 'Choose destination', save=save, text=text) == selected
     assert seen[0]['style'] == expected_style and destroyed == [True]
+def test_assistant_plan_opens_as_an_exact_editable_studio_project(tmp_path):
+    from dataclasses import replace
+    from carr_library.audio.production import parse_script
+
+    script = '[output sample_rate=24000]\n[role Guest voice=local:guest language=uk]\nGuest: Привіт!'
+    plan = replace(parse_script(script), output_format='mp3', export_stems=False, disk_budget_bytes=64 * 1024 ** 2)
+    root = tmp_path / 'library'
+    root.mkdir()
+    editable = StudioController.from_production_plan(root, plan)
+    assert editable.plan() == plan and editable.dirty
+    assert editable.draft.source_text == script
+    assert editable.project_path is None and editable.output_dir is None
+    saved = editable.save(tmp_path / 'draft.json')
+    reopened = StudioController(private_root=root)
+    reopened.open(saved)
+    assert reopened.plan() == plan
+    reopened.edit_script(script.replace('Привіт!', 'Вітаю!'))
+    assert reopened.draft.source_text == plan.original_script == script
+    with pytest.raises(ValueError, match='does not reconstruct'):
+        StudioController.from_production_plan(root, replace(plan, roles=(
+            plan.roles[0], replace(plan.roles[1], voice='another:voice'))))

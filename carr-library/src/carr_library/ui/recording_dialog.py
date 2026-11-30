@@ -204,7 +204,7 @@ def show_recording(frame, *, on_selected=None):
             details.SetValue(f"{value['title']}\n{audio['duration_seconds']:.2f} seconds; "
                 f"{audio['sample_rate']} Hz; {audio['channels']} channel(s).\n{value['path']}\n"
                 'Playback and selection verify the retained bytes before use.')
-            if value.get('schema') == 'carr-recording/2':
+            if value.get('schema') in ('carr-recording/2', 'carr-recording/3'):
                 monitoring = value['monitoring']
                 details.AppendText('\n' + value['timeline'] + '\n'
                     + str(len(value['segments'])) + ' retained segment(s). Monitoring '
