@@ -206,14 +206,20 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report('Another operation is active. Finish or cancel it before starting translation.')
             return False
         busy = True
+        settled = False
         cancel.clear()
         controls()
-        def finish(result):
-            nonlocal busy
-            if not alive:
-                return
+        def settle():
+            nonlocal busy, settled
+            if settled or not alive:
+                return False
+            settled = True
             busy = False
             controls()
+            return True
+        def finish(result):
+            if not settle():
+                return
             try:
                 complete(result)
             except Exception as error:
@@ -222,19 +228,23 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 else:
                     report(str(error))
         def failed(error):
-            nonlocal busy
-            if not alive:
+            if not settle():
                 return
-            busy = False
-            controls()
             if on_error is not None:
                 on_error(error)
             else:
                 report(str(error))
-        started = frame.run_job(label, operation, done=finish, failed=failed)
-        if started is False or (not getattr(frame, 'working', False) and busy):
-            busy = False
-            controls()
+        def guarded_operation():
+            if settled or not alive or cancel.is_set():
+                raise InterruptedError('Translation operation cancelled before execution.')
+            return operation()
+        try:
+            started = frame.run_job(label, guarded_operation, done=finish, failed=failed)
+        except Exception as error:
+            failed(error)
+            return False
+        if started is False or (not getattr(frame, 'working', False) and not settled):
+            settle()
             return False
         return True
 
@@ -412,7 +422,11 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
 
     def jobs(event):
         nonlocal current_job, source_codes, target_codes, structured_source
+        if busy or not alive:
+            return
         try:
+            if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
+                raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
             rows = service.list()
             if not rows:
                 report('No saved translation jobs.')
@@ -423,8 +437,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 if chooser.ShowModal() != wx.ID_OK or not 0 <= chooser.GetSelection() < len(rows):
                     return
                 result = rows[chooser.GetSelection()]
-                current_job = result['id']
-                job = service.jobs.load(current_job)
+                if frame.library is not scoped_library or Path(frame.library.root).absolute() != service.root:
+                    raise ValueError('The selected library changed. Reopen translation before selecting saved jobs.')
+                job = service.jobs.load(result['id'])
                 structured_source = job.get('structure')
                 source_codes, target_codes = [job['source_language']], [job['target_language']]
                 source.SetItems(source_codes)
@@ -438,6 +453,9 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 selected.ChangeValue(job['source_text'])
                 result_view.ChangeValue(''.join(row['text'] for row in job['receipts']))
                 budget.ChangeValue(str(Decimal(job['approval']['budget_micros']) / 1000000))
+                rate.ChangeValue('')
+                current_job = result['id']
+                controller.reviewed = None
                 report(json.dumps(result, ensure_ascii=False, indent=2) +
                        f'\nApproved account: {job["profile"]["name"]}; {job["profile"]["endpoint"]}.\nSaved inputs are read-only. Resume uses the original account, pair and reservation. '
                        'Moved libraries, changed profiles and unresolved charges cannot borrow old permission.')
