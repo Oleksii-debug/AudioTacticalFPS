@@ -100,6 +100,10 @@ class StudioQueue:
     def observe(self):
         if self.review is None:
             return
+        try:
+            self._bound(self.store, self.key)
+        except InterruptedError:
+            return
         player = self.owner.playback
         index, status = player.playlist_index, player.status()
         paths = tuple(self.store.audio / 'assets' / item.asset for item in self.review.state.items)
@@ -107,7 +111,15 @@ class StudioQueue:
                 or not 0 <= index < len(paths) or player.path != paths[index]
                 or status.state not in ('playing', 'starting', 'paused', 'completed')):
             return
+        item = self.review.state.items[index]
+        if (status.path != str(paths[index])
+                or type(status.total_frames) is not int or status.total_frames != item.frames
+                or type(status.sample_rate) is not int or status.sample_rate != item.sample_rate
+                or type(status.channels) is not int or status.channels != item.channels):
+            return
         if status.position_accuracy in ('driver_reported', 'completed_buffers'):
+            if type(status.position_frames) is not int or not 0 <= status.position_frames <= item.frames:
+                return
             self.cursor = (index, status.position_frames, status.position_accuracy)
         elif status.position_accuracy == 'external_player':
             self.cursor = (index, None, 'external_player')
@@ -140,19 +152,36 @@ class StudioQueue:
                 self.owner.playlist_choice.SetSelection(review.state.index)
 
     def append(self, paths):
+        if self.owner.busy or self.owner.closed:
+            return
         try:
             store = self._managed()
+            key = self.key
+            self._bound(store, key)
+            if type(paths) in (tuple, list):
+                paths = tuple(paths)
             self.observe()
-            self.save_now()
+            if not self.save_now():
+                return
+            self._bound(store, key)
             review = self.review
+            def cancelled():
+                return self._bound_cancelled(store, key)
+            def append():
+                if cancelled():
+                    raise InterruptedError('Retaining playback recordings was cancelled.')
+                return store.append(paths, review=review, cancelled=cancelled)
             def saved(value):
+                self._bound(store, key)
                 self._apply(value, install=True)
                 self.owner._message(
                     f'Saved {len(value.state.items)} retained recordings. '
                     'Choose Play selected recording or Resume saved position.', focus=True)
-            self.owner._run('Retaining verified playlist recordings',
-                lambda: store.append(paths, review=review, cancelled=self._cancelled), saved,
-                failed=lambda error: self._accept_committed(error, reset=True))
+            def failed(error):
+                if self.key == key and self.store is store:
+                    return self._accept_committed(error, reset=True)
+                return False
+            self.owner._run('Retaining verified playlist recordings', append, saved, failed=failed)
         except Exception as error:
             self.owner._error(error)
 
@@ -218,15 +247,29 @@ class StudioQueue:
             self.owner._error(error)
 
     def clear(self, event=None):
+        if self.owner.busy or self.owner.closed:
+            return
         try:
             store = self._managed()
-            review = self.review
+            key, review = self.key, self.review
+            self._bound(store, key)
+            def cancelled():
+                return self._bound_cancelled(store, key)
             def clear():
-                current = review or store.review(cancelled=self._cancelled)
-                return store.checkpoint(current, clear=True, cancelled=self._cancelled)
-            self.owner._run('Saving an empty playback queue', clear,
-                            lambda value: self._apply(value, install=True),
-                            failed=lambda error: self._accept_committed(error, reset=True))
+                if cancelled():
+                    raise InterruptedError('Clearing the playback queue was cancelled.')
+                current = review or store.review(cancelled=cancelled)
+                if cancelled():
+                    raise InterruptedError('Clearing the playback queue was cancelled.')
+                return store.checkpoint(current, clear=True, cancelled=cancelled)
+            def saved(value):
+                self._bound(store, key)
+                self._apply(value, install=True)
+            def failed(error):
+                if self.key == key and self.store is store:
+                    return self._accept_committed(error, reset=True)
+                return False
+            self.owner._run('Saving an empty playback queue', clear, saved, failed=failed)
         except Exception as error:
             self.owner._error(error)
 
@@ -301,12 +344,13 @@ class StudioQueue:
         self.observe()
         if not self.dirty():
             return True
+        store, key = self.store, self.key
         try:
-            self._current()
+            self._bound(store, key)
         except InterruptedError:
             if not closing:
                 raise
-            message = ('The library changed. The last saved queue remains intact; '
+            message = ('The library or project changed. The last saved queue remains intact; '
                        'the unsaved playback position was not written.')
             report = getattr(getattr(self.owner, 'parent', None), 'report', None)
             if callable(report):
@@ -323,11 +367,16 @@ class StudioQueue:
                     self.owner._message(str(self._save_warning))
                 return False
             raise self._save_warning
+        if self.owner.busy:
+            raise RuntimeError('The playback queue has a running operation; wait before saving.')
+        self._bound(store, key)
         self.owner.cancelled.clear()
         try:
-            self.review = self.store.checkpoint(self.review, index=self.cursor[0],
+            value = store.checkpoint(self.review, index=self.cursor[0],
                 frame=self.cursor[1], accuracy=self.cursor[2], controls=self.controls,
-                cancelled=self._cancelled)
+                cancelled=lambda: self._bound_cancelled(store, key))
+            self._bound(store, key)
+            self._apply(value)
         except QueueChangeCommittedError as error:
             self._accept_committed(error)
             raise
