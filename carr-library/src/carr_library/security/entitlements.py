@@ -299,6 +299,8 @@ class EntitlementStore:
                 raise ReplayError('An automatic renewal must advance the signed sequence.')
             if old and grant.entitlement_id != old.entitlement_id:
                 raise ReviewRequired('Changing entitlement identity requires separate owner recovery.')
+            if old and grant.key_generation < old.key_generation:
+                raise ReplayError('Renewal cannot return to an older signing-key generation.')
             if automatic:
                 if old is None:
                     raise ReviewRequired('An initial entitlement requires explicit import and terms review.')
@@ -307,8 +309,6 @@ class EntitlementStore:
                     raise ReviewRequired('Renewal changed the terms or profile. The last verified grant is retained for review.')
                 if not grant.revoked and not old.features <= grant.features:
                     raise ReviewRequired('Renewal removes features. Explicit review is required.')
-                if grant.key_generation < old.key_generation:
-                    raise ReplayError('Renewal cannot return to an older signing-key generation.')
             elif (old is None or grant.terms_sha256 != old.terms_sha256) and accepted_terms != grant.terms_sha256:
                 raise ReviewRequired('Explicitly accept the reviewed terms identity before importing.')
             guard()
