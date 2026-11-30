@@ -65,3 +65,37 @@ def task_text(language, text):
 def task_accessible_name(caption):
     """Remove wx mnemonic syntax, not literal ampersands."""
     return re.sub(r'(?<!&)\(&[A-Za-z]\)$', '', caption).rstrip().replace('&&', '\0').replace('&', '').replace('\0', '&')
+
+
+_KIND_UK = {'assistant': 'помічник', 'asr': 'транскрипція', 'document': 'документ',
+            'import': 'імпорт', 'studio': 'студія', 'translation': 'переклад',
+            'recording': 'запис', 'media': 'конвертація'}
+_STATE_UK = {'complete': 'завершено', 'cancelled': 'скасовано', 'failed': 'помилка',
+             'attention': 'потрібна увага', 'superseded': 'замінено',
+             'quarantined': 'у карантині', 'conflict': 'конфлікт',
+             'timed_out': 'час вичерпано', 'queued': 'у черзі', 'running': 'виконується',
+             'paused': 'призупинено', 'verifying': 'перевірка', 'prepared': 'підготовлено',
+             'pending': 'очікує'}
+_UNIT_UK = {'steps': 'кроки', 'chunks': 'частини', 'PCM frames': 'кадри PCM',
+            'files': 'файли', 'records': 'записи', 'checkpoints': 'контрольні точки'}
+
+
+def operation_row(language, row):
+    """Format an observation only; never infer a total or alter the row key."""
+    if language != 'uk':
+        return (f'{row.kind}: {row.id}; {row.status}; '
+                + (f'{row.completed} of {row.total} {row.unit}' if row.total is not None and row.completed is not None
+                   else f'{row.completed} {row.unit}; total unknown' if row.completed is not None
+                   else f'progress unknown ({row.unit})')
+                + ('; live reservation' if row.live is True else '; live state unknown'))
+    kind = _KIND_UK.get(row.kind, row.kind)
+    state = _STATE_UK.get(row.status, row.status)
+    unit = _UNIT_UK.get(row.unit, row.unit)
+    if row.completed is None:
+        progress = f'перебіг невідомий ({unit})'
+    elif row.total is None:
+        progress = f'виконано: {row.completed} ({unit}); загальна кількість невідома'
+    else:
+        progress = f'виконано: {row.completed} з {row.total} ({unit})'
+    live = 'активне резервування' if row.live is True else 'поточний стан невідомий'
+    return f'{kind}: {row.id}; {state}; {progress}; {live}'
