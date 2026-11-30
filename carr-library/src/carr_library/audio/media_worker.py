@@ -202,6 +202,9 @@ def encoding_options(preset):
     if preset.format == 'aac' and any((preset.title, preset.artist, preset.album)):
         # Raw ADTS has no ordinary container tags; FFmpeg writes ID3v2 explicitly.
         options += ['-write_id3v2', '1']
+    if preset.format in ('m4a', 'm4b'):
+        # Avoid millisecond edit-list rounding of the AAC presentation duration.
+        options += ['-movie_timescale', str(preset.sample_rate)]
     muxer = {'m4a': 'ipod', 'm4b': 'ipod', 'opus': 'opus', 'aac': 'adts', 'wma': 'asf'}.get(preset.format, preset.format)
     return options + ['-f', muxer]
 

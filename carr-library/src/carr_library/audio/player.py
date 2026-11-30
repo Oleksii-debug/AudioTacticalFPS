@@ -14,6 +14,7 @@ import subprocess
 import time
 
 from .ffmpeg import wav_info
+from .jobs import check_cancelled
 from .model_manifest import local_path
 from .playback import PlaybackStatus
 
@@ -251,6 +252,7 @@ class WavePlayer:
         Run on an operation worker: every saved recording is byte-hashed under
         its native reader. Cancellation stays active during each bounded read.
         """
+        check_cancelled(cancelled)
         queue, path, index = self._queue, self.path, self.playlist_index
         loop, segments = self._ab, tuple(self.segments)
         device, sleep_deadline = self._device_id, self._sleep_deadline
@@ -262,6 +264,7 @@ class WavePlayer:
         if index is not None and (not 0 <= index < len(states)
                 or current is None or states[index][0] != current[0]):
             raise ValueError('The current playback selection changed.')
+        check_cancelled(cancelled)
         return PlaybackConfiguration(self, states, current, index, loop, segments, device, sleep_deadline)
 
     def restore_configuration(self, saved, *, cancelled=lambda: False):
@@ -270,6 +273,7 @@ class WavePlayer:
         The original sleep deadline continues to elapse while another playback
         view borrows the player. An expired timer is not renewed on return.
         """
+        check_cancelled(cancelled)
         if type(saved) is not PlaybackConfiguration or saved.owner is not self:
             raise ValueError('Playback settings belong to another player.')
         if (type(saved.queue) is not tuple or len(saved.queue) > self.MAX_PLAYLIST
@@ -310,6 +314,7 @@ class WavePlayer:
                 raise ValueError('Invalid saved playback segment frame mapping.')
         if saved.device is not None and (type(saved.device) is not int or not 0 <= saved.device <= 4095):
             raise ValueError('Invalid saved playback output.')
+        check_cancelled(cancelled)
         self.stop()
         self._queue, self.playlist_index = tuple(row[0] for row in checked), saved.index
         self._path, self._duration = (None, 0) if current is None else (current[0].path, duration)
@@ -351,21 +356,21 @@ class WavePlayer:
             raise ValueError('Choose A and B inside the opened recording, at least 0.05 seconds apart.')
         self._check_current_recording()
         state, position = self.state, self.position_seconds
-        self._ab = float(start), float(end)
         if state in ('starting', 'playing', 'paused'):
             self._start(self.path, start_seconds=position if start <= position < end else start, end_seconds=end)
-            if state == 'paused':
-                self.pause()
+        self._ab = float(start), float(end)
+        if state == 'paused':
+            self.pause()
 
     def clear_ab_loop(self):
         if self.path is not None:
             self._check_current_recording()
         state, position = self.state, self.position_seconds
-        self._ab = None
         if state in ('starting', 'playing', 'paused'):
             self._start(self.path, start_seconds=position)
-            if state == 'paused':
-                self.pause()
+        self._ab = None
+        if state == 'paused':
+            self.pause()
 
     @property
     def ab_loop(self):
