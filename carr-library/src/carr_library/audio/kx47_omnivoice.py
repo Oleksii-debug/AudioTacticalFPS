@@ -4,6 +4,7 @@ The runtime is separately reviewed and shared by small private profiles. No
 network fallback, model download, or language inference from the reference.
 """
 from pathlib import Path
+import hashlib
 import json
 import re
 from tempfile import TemporaryDirectory
@@ -11,13 +12,16 @@ from tempfile import TemporaryDirectory
 from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _output,
                       _publish, _request, _run, _wave_info)
 from .kx47_voice_profile import _copy_input
-from .model_manifest import LocalModelManifest, ModelManifestError, offline_environment
+from .jobs import atomic_json, checked_directory, publish_noreplace
+from .model_manifest import LocalModelManifest, ModelManifestError, local_path, offline_environment
+from .models import digest, text
 
 ENGINE = 'kx47-omnivoice'
 PROTOCOL = 'kx47-omnivoice-gguf-a5bd24f-v1'
 # Exact identities from docs/reference/kx47/README.md, not redistributable assets.
 PINS = {
     'unified_model.py': 'cbb8c5bcaab838b5a53c6a2662e81e19be71b93149e2302d83bb24a40fe311dc',
+    'omnivoice_languages.tsv': '0dd1fe85553a32c7b303740065186e64941ea7571ad49c2708ca8c0aaa603a27',
     'native/libomnivoice.dll': '2af9aac5a9047904ca2917724133917e75739dfcfdea5cb7d6a908f8b338abc9',
     'native/libc++.dll': 'a0f7544c848fd671657423163220de50c2cd3ade55344a30846679759a795d0e',
     'native/libunwind.dll': '609c7eec28fb7e53c49b6d9affd5c0332c2997824a1eb8ba064dbaf2013140c4',
@@ -50,6 +54,16 @@ def runtime_parameters(manifest):
             or any(type(code) is not str or not _LANGUAGE.fullmatch(code) for code in languages)
             or len(set(languages)) != len(languages)):
         raise ModelManifestError('List distinct declared OmniVoice language IDs explicitly.')
+    with manifest.asset('omnivoice_languages.tsv').open('rb') as stream:
+        catalog = stream.read(65536 + 1)
+    if len(catalog) > 65536 or hashlib.sha256(catalog).hexdigest() != PINS['omnivoice_languages.tsv']:
+        raise ModelManifestError('The OmniVoice language catalogue differs from the reviewed source.')
+    rows = [line.split('\t') for line in catalog.decode('utf-8').splitlines() if line.strip()]
+    if not rows or rows[0] != ['language_id', 'language_name', 'iso_639_3_id', 'train_data_duration']:
+        raise ModelManifestError('Invalid OmniVoice language catalogue.')
+    declared = {row[0] for row in rows[1:] if len(row) == 4}
+    if len(declared) != len(rows) - 1 or not set(languages) <= declared:
+        raise ModelManifestError('The selected languages are not in the reviewed OmniVoice catalogue.')
     return manifest.asset(python), device, tuple(languages)
 
 
@@ -93,6 +107,44 @@ def profile_parameters(manifest, *, library_root, cancelled=lambda: False, verif
     if verify_runtime:
         runtime.verify(require_complete=True, cancelled=cancelled)
     return runtime, python, device, languages, wav, transcript
+
+
+def prepare_omnivoice_profile(runtime_manifest, recording, transcript, destination, *,
+                              library_root, name, authorized, cancelled=lambda: False):
+    """Create a private reviewed reference; do not copy the shared model assets."""
+    if authorized is not True:
+        raise PermissionError('Confirm authorization for the local voice reference.')
+    runtime = LocalModelManifest.load(runtime_manifest, engine=ENGINE)
+    runtime_parameters(runtime)
+    runtime.verify(require_complete=True, cancelled=cancelled)
+    name = text(name, 'local profile name', maximum=128).strip()
+    destination = local_path(destination, must_exist=False)
+    library_root = Path(library_root).resolve()
+    for root in (runtime.root, library_root):
+        if destination.is_relative_to(root) or root.is_relative_to(destination):
+            raise ModelManifestError('Keep the shared runtime, private reference and library separate.')
+    checked_directory(destination.parent)
+    if destination.exists():
+        raise FileExistsError('Choose a new private voice profile directory.')
+    with TemporaryDirectory(prefix='.kx47-omnivoice-profile-', dir=destination.parent) as folder:
+        pending = Path(folder) / 'profile'
+        pending.mkdir()
+        files = {}
+        for source, filename, maximum in ((recording, 'reference.wav', MAX_REFERENCE_BYTES),
+                                          (transcript, 'reference.txt', MAX_TRANSCRIPT_BYTES)):
+            _, files[filename] = _copy_input(local_path(source), pending / filename,
+                                             maximum=maximum, cancelled=cancelled)
+        reference_parameters(pending / 'reference.wav', pending / 'reference.txt', cancelled=cancelled)
+        settings = dict(runtime_manifest=str(runtime.path), runtime_sha256=runtime.manifest_sha256,
+                        owner_authorized=True)
+        atomic_json(pending / 'manifest.json', dict(schema_version=1, engine=ENGINE, model_id=name,
+            revision=digest({'files': files, 'settings': settings}),
+            license='Authorized local reference; separate runtime, model and reference rights apply',
+            license_accepted=True, trusted_weights=True, personal_noncommercial=True,
+            files=files, settings=settings))
+        LocalModelManifest.load(runtime.path, engine=ENGINE, expected_sha256=runtime.manifest_sha256)
+        publish_noreplace(pending, destination, cancelled=cancelled)
+    return destination / 'manifest.json'
 
 
 _WORKER = r'''
