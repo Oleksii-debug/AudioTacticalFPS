@@ -4,6 +4,8 @@ The modal owns no source files, notes, clipboard approval or saved evidence.
 Its callbacks must freshly authorize the captured library, topic and revision.
 """
 from .ebook_model import EbookSession, NOTICE, native_position
+from .ebook_locale import ebook_translator
+from .studio_dialog_language import accessible_caption
 
 
 def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: True,
@@ -11,8 +13,9 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
     """Read extracted chapters; the caller restores its own focus on return."""
     import wx
 
+    t = ebook_translator(parent)
     session = EbookSession(load_contents, load_chapter, still_current)
-    dialog = wx.Dialog(parent, title='Electronic book — extracted text', size=(900, 760),
+    dialog = wx.Dialog(parent, title=t('Electronic book — extracted text'), size=(900, 760),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     alive = True
     available = False
@@ -21,9 +24,10 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
 
         def labelled(label, factory, *, proportion=0, height=None, **kwargs):
             # Native mnemonic association follows child creation order.
+            label = t(label)
             layout.Add(wx.StaticText(dialog, label=label), 0, wx.LEFT | wx.RIGHT | wx.TOP, 6)
             control = factory(dialog, **kwargs)
-            control.SetName(label.replace('&', ''))
+            control.SetName(accessible_caption(label))
             if height is not None:
                 control.SetMinSize((-1, height))
             layout.Add(control, proportion, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)
@@ -34,22 +38,25 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
         chapters = labelled('&Chapter (unpaginated)', wx.Choice)
         contents = labelled('Book c&ontents (levels and chapter destinations)', wx.Choice)
         navigation = wx.BoxSizer(wx.HORIZONTAL)
-        previous = wx.Button(dialog, label='&Previous chapter')
-        following = wx.Button(dialog, label='&Next chapter')
+        previous = wx.Button(dialog, label=t('&Previous chapter'))
+        following = wx.Button(dialog, label=t('&Next chapter'))
         for button in (previous, following):
+            button.SetName(accessible_caption(button.GetLabel()))
             navigation.Add(button, 0, wx.ALL, 6)
         layout.Add(navigation, 0, wx.EXPAND)
         query = labelled('&Find in this chapter (literal text, ignores case)',
                          wx.TextCtrl, style=wx.TE_PROCESS_ENTER)
         find_buttons = wx.BoxSizer(wx.HORIZONTAL)
-        find_start = wx.Button(dialog, label='Find from &start')
-        find_next = wx.Button(dialog, label='Find ne&xt (F3)')
+        find_start = wx.Button(dialog, label=t('Find from &start'))
+        find_next = wx.Button(dialog, label=t('Find ne&xt (F3)'))
         for button in (find_start, find_next):
+            button.SetName(accessible_caption(button.GetLabel()))
             find_buttons.Add(button, 0, wx.ALL, 6)
         layout.Add(find_buttons, 0, wx.EXPAND)
         status = labelled('Chapter and navigation status', wx.TextCtrl, style=readonly, height=90)
         reader = labelled(NOTICE, wx.TextCtrl, style=readonly | wx.TE_DONTWRAP, proportion=1)
-        close = wx.Button(dialog, wx.ID_CANCEL, 'C&lose')
+        close = wx.Button(dialog, wx.ID_CANCEL, t('C&lose'))
+        close.SetName(accessible_caption(close.GetLabel()))
         layout.Add(close, 0, wx.ALL | wx.ALIGN_RIGHT, 6)
         dialog.SetSizer(layout)
         dialog.SetEscapeId(wx.ID_CANCEL)
@@ -74,7 +81,8 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
             contents.Clear()
             for control in (chapters, contents, previous, following, query, find_start, find_next):
                 control.Enable(False)
-            say(f'Electronic-book text unavailable. {error}\nClose this reader and open the selected EPUB again.')
+            say(t('Electronic-book text unavailable. {error}\nClose this reader and open the selected EPUB again.',
+                  error=t(str(error))))
 
         def guard():
             if not alive or not available:
@@ -95,7 +103,7 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                 if not guard():
                     return
                 session.visit(ordinal, offset=offset)
-                information = session.chapter_status()
+                information = session.chapter_status(t)
                 session.check_current()
                 # ChangeValue does not emit text-edit events or touch a note.
                 reader.ChangeValue(session.raw_text)
@@ -116,13 +124,13 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                     # The complete chapter stays readable even if a native
                     # control cannot map a navigation offset exactly.
                     reader.SetInsertionPoint(0)
-                    information += f'\nDestination positioning unavailable: {exc}'
+                    information += '\n' + t('Destination positioning unavailable: {error}', error=t(str(exc)))
                     positioned = False
                     session.check_current()
                 if entry_label is not None:
-                    information += f'\nContents destination: {entry_label}. '
-                    information += ('Tab to read at this destination.' if positioned else
-                                    'The complete chapter is available from its beginning.')
+                    information += '\n' + t('Contents destination: {label}. ', label=entry_label)
+                    information += t('Tab to read at this destination.' if positioned else
+                                     'The complete chapter is available from its beginning.')
                 say(information)
             except Exception as exc:
                 unavailable(exc)
@@ -141,8 +149,8 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                     return
                 entry = session.entry(contents.GetSelection())
                 if entry.heading_only:
-                    say(session.chapter_status() + f'\nContents section heading: {entry.title}. '
-                        'This heading has no destination; choose a linked entry below it.')
+                    say(session.chapter_status(t) + '\n' + t('Contents section heading: {title}. '
+                        'This heading has no destination; choose a linked entry below it.', title=entry.title))
                     return
                 render(entry.ordinal, offset=entry.offset, entry_label=entry.title)
             except Exception as exc:
@@ -154,24 +162,24 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                     return
                 value = query.GetValue()
                 if not value:
-                    say(session.chapter_status() + '\nEnter text to find in this chapter.', focus=False)
+                    say(session.chapter_status(t) + '\n' + t('Enter text to find in this chapter.'), focus=False)
                     query.SetFocus()
                     return
                 match = session.find(value, next_match=again)
                 if match is None:
-                    say(session.chapter_status() + '\nText not found in this chapter. '
-                        'Find searches literal text and ignores case.')
+                    say(session.chapter_status(t) + '\n' + t('Text not found in this chapter. '
+                        'Find searches literal text and ignores case.'))
                     return
-                information = (session.chapter_status() +
-                    f'\nFound at extracted character {match.start + 1}. '
-                    'This is a text position, not a printed-page reference.')
+                information = (session.chapter_status(t) + '\n' +
+                    t('Found at extracted character {position}. '
+                      'This is a text position, not a printed-page reference.', position=match.start + 1))
                 if match.wrapped:
-                    information += '\nSearch wrapped to the beginning of this chapter.'
+                    information += '\n' + t('Search wrapped to the beginning of this chapter.')
                 try:
                     position(match.start, match.end)
                 except ValueError as exc:
                     session.check_current()
-                    say(information + f'\nSelection positioning unavailable: {exc}')
+                    say(information + '\n' + t('Selection positioning unavailable: {error}', error=t(str(exc))))
                     return
                 say(information, focus=False)
                 reader.SetFocus()
@@ -202,11 +210,11 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
         dialog.Bind(wx.EVT_CHAR_HOOK, keyboard)
         try:
             session.open()
-            extraction_report = session.report()
+            extraction_report = session.report(t)
             session.check_current()
             report.ChangeValue(extraction_report)
-            chapters.SetItems([chapter.label for chapter in session.chapters])
-            contents.SetItems([entry.label for entry in session.toc])
+            chapters.SetItems([chapter.label_for(t) for chapter in session.chapters])
+            contents.SetItems([entry.label_for(t) for entry in session.toc])
             contents.Enable(bool(session.toc))
             available = True
             render(initial_ordinal)
