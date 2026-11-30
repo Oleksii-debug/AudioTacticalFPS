@@ -243,3 +243,97 @@ def test_large_mixed_scope_preflight_and_cancel_retry(tmp_path, monkeypatch):
     verify(roots[0], retry, existing_a, 750)
     print('2008 source files; A 750 queued/250 duplicate/4 rejected; '
           'B 740 queued/260 duplicate/4 rejected; stop after 50 admissions; exact retry')
+
+
+def test_legacy_invalid_selected_path(tmp_path):
+    from carr_library.ingest.batch_scan import scan_paths
+    with pytest.raises(ValueError, match='UTF-8'):
+        scan_paths([tmp_path / 'bad\udcff.txt'])
+
+
+@pytest.mark.skipif(os.name == 'nt', reason='POSIX undecodable filename bytes')
+@pytest.mark.parametrize('bad_name', [b'\xff.txt', b'\xff.bin', b'dir-\xff'])
+@pytest.mark.parametrize('mode', ['legacy', 'paged'])
+def test_unrepresentable_folder_entry_has_explicit_boundary(tmp_path, bad_name, mode):
+    from carr_library.ingest import batch_scan, scan_pages
+    import json
+    root = tmp_path / 'корпус'; root.mkdir()
+    other = tmp_path / 'інший'; other.mkdir()
+    good = other / 'Книга-😀.txt'; good.write_text('Історія', encoding='utf-8')
+    raw = os.fsencode(root) + b'/' + bad_name
+    if bad_name.startswith(b'dir'):
+        os.mkdir(raw)
+    else:
+        with open(raw, 'wb') as stream:
+            stream.write(b'synthetic')
+    if mode == 'legacy':
+        rows = batch_scan.scan_paths([root, other])
+        assert len(rows) == 2
+        rejected, = [r for r in rows if r['state']=='rejected']
+        assert rejected['source'] == str(root) and 'UTF-8' in rejected['message']
+        json.dumps(rows, ensure_ascii=False).encode('utf-8')
+        assert any(r['state']=='queued' and r['source']==str(good) for r in rows)
+    else:
+        with pytest.raises(ValueError, match='filename that cannot be represented in UTF-8'):
+            scan_pages.scan_page([root], file_budget=1, entry_budget=1)
+    if bad_name.startswith(b'dir'):
+        os.rmdir(raw)
+    else:
+        os.unlink(raw)
+    (root/'Книга-😀.txt').write_text('Історія', encoding='utf-8')
+    page = scan_pages.scan_page([root], file_budget=2, entry_budget=2)
+    assert page.complete and len(page.rows)==1 and page.rows[0]['state']=='queued'
+
+
+@pytest.mark.parametrize('relative', [False, True])
+def test_unrepresentable_archived_cursor_refused(relative):
+    from carr_library.ingest import scan_pages
+    import json
+    from base64 import urlsafe_b64encode
+    stack = [dict(relative='', after='bad\udcff', identity=[0]*7)]
+    if relative:
+        stack.append(dict(relative='bad\udcff', after=None, identity=[0]*7))
+    raw = json.dumps(dict(schema=scan_pages.SCHEMA, binding='a'*64, root=0, stack=stack))
+    with pytest.raises(ValueError, match='Invalid import scan continuation'):
+        scan_pages.validate_cursor(urlsafe_b64encode(raw.encode('ascii')).decode('ascii'))
+
+
+def test_paged_scan_cancel_and_exact_continuation(tmp_path, monkeypatch):
+    from carr_library.ingest import batch_scan, scan_pages
+    root=tmp_path/'джерела'; root.mkdir()
+    expected={}
+    for i in range(317):
+        parent=root/f'тема-{i%7}'; parent.mkdir(exist_ok=True)
+        path=parent/f'книга-{i:04d}.txt'; data=f'Текст {i} — cafe\u0301\r\n'.encode()
+        path.write_bytes(data); expected[str(path)]=sha256(data).hexdigest()
+    args=dict(file_budget=19, entry_budget=23)
+    first=scan_pages.scan_page([root], **args)
+    assert first.next_cursor and first.rows
+    cursor=first.next_cursor
+    original=batch_scan.planned_snapshot; count=0
+    def counted(path):
+        nonlocal count
+        result=original(path); count+=1
+        return result
+    monkeypatch.setattr(batch_scan,'planned_snapshot',counted)
+    with pytest.raises(InterruptedError,match='previous saved page remains usable'):
+        scan_pages.scan_page([root],cursor=cursor,cancelled=lambda:count>=3,**args)
+    assert count==3
+    monkeypatch.setattr(batch_scan,'planned_snapshot',original)
+    rows=list(first.rows); cursors={cursor}; pages=1
+    while cursor is not None:
+        page=scan_pages.scan_page([root],cursor=cursor,**args)
+        assert page.examined_files<=19 and page.scanned_entries<=23
+        pages+=1; rows.extend(page.rows); cursor=page.next_cursor
+        if cursor is not None:
+            assert cursor not in cursors
+            cursors.add(cursor)
+    assert len(rows)==len(expected)==317
+    assert {row['source']:row['manifest']['sha256'] for row in rows}==expected
+    assert all(row['state']=='queued' for row in rows)
+    assert {str(p):sha256(p.read_bytes()).hexdigest() for p in root.rglob('*.txt')}==expected
+    active=scan_pages.validate_cursor(first.next_cursor)['stack'][-1]['relative']
+    changed=root/active/'new.txt'; changed.write_bytes(b'changed')
+    with pytest.raises(ValueError,match='source folder changed'):
+        scan_pages.scan_page([root],cursor=first.next_cursor,**args)
+    print(f'317 unique files, {pages} pages; cancellation after 3 admissions; exact continuation; changed folder rejected')
