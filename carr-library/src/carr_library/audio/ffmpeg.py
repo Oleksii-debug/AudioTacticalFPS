@@ -90,7 +90,7 @@ def wav_info(path):
                 if encoding == 65534 and size >= 40:
                     extended = stream.read(24)
                     extension_size, valid_bits = struct.unpack('<HH', extended[:4])
-                    if extension_size < 22 or valid_bits not in (0, 16) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):
+                    if not 22 <= extension_size <= size - 18 or valid_bits not in (0, 16) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):
                         raise ValueError('Expected uncompressed integer PCM.')
                     encoding = 1
                 if encoding != 1 or channels not in (1, 2) or bits != 16 or not 8000 <= rate <= 192000 or align != channels * 2 or byte_rate != rate * align:
