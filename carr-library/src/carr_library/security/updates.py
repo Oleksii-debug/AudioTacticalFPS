@@ -17,7 +17,7 @@ import tempfile
 from urllib.parse import unquote, urlsplit
 
 from ..storage.revisions import SCHEMAS
-from ._files import TrustError, component, directory, file_info, locked, read_bytes
+from ._files import TrustError, _identity, component, directory, file_info, locked, read_bytes
 
 
 class UpdateCancelled(TrustError):
@@ -191,10 +191,16 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3):
 
     class LocalOnlyFetcher(FetcherInterface):
         def _fetch(self, url):
-            parsed = urlsplit(url)
+            _cancel(cancelled)
+            if not isinstance(url, str) or any(ord(c) < 32 or ord(c) == 127 for c in url):
+                raise TrustError('Invalid offline repository URL.')
+            try:
+                parsed = urlsplit(url)
+                path = unquote(parsed.path, errors='strict')
+            except ValueError:
+                raise TrustError('Invalid offline repository URL.') from None
             if parsed.scheme != 'file' or parsed.netloc or parsed.query or parsed.fragment:
                 raise TrustError('Only the explicitly selected offline repository is allowed.')
-            path = unquote(parsed.path, errors='strict')
             if not path.startswith(('/metadata/', '/targets/')):
                 raise TrustError('Unknown offline repository path.')
             parts = relative_path(path[1:])
@@ -213,7 +219,7 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3):
                 raise TrustError('Offline repository object exceeds its resource budget.')
             fd = os.open(source, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
             with os.fdopen(fd, 'rb') as stream:
-                if (os.fstat(stream.fileno()).st_ino, os.fstat(stream.fileno()).st_dev) != (before.st_ino, before.st_dev):
+                if _identity(os.fstat(stream.fileno())) != _identity(before):
                     raise TrustError('Offline repository file changed while opening.')
                 used = 0
                 while block := stream.read(65536):
@@ -222,8 +228,13 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3):
                     if used > maximum:
                         raise TrustError('Offline repository object exceeded its resource budget.')
                     yield block
-                after = os.fstat(stream.fileno())
-                if (after.st_size, after.st_mtime_ns) != (before.st_size, before.st_mtime_ns):
+                _cancel(cancelled)
+                try:
+                    unchanged = (_identity(os.fstat(stream.fileno())) == _identity(before)
+                                 and _identity(file_info(source)) == _identity(before))
+                except FileNotFoundError:
+                    unchanged = False
+                if not unchanged:
                     raise TrustError('Offline repository file changed while reading.')
     return LocalOnlyFetcher()
 
@@ -259,20 +270,32 @@ class LocalRepositoryClient:
 
     def check(self, repository, target, *, cancelled=lambda: False):
         relative_path(target)
+        _cancel(cancelled)
         with locked(self.cache):
+            _cancel(cancelled)
             updater = self._updater(repository, cancelled)
+            _cancel(cancelled)
             updater.refresh()
+            _cancel(cancelled)
             info = updater.get_targetinfo(target)
+            _cancel(cancelled)
             if info is None:
                 raise TrustError('No trusted release exists at the requested target.')
-            return _release(info, self.policy)
+            release = _release(info, self.policy)
+            _cancel(cancelled)
+            return release
 
     def download(self, repository, target, *, reviewed_sha256, cancelled=lambda: False):
         relative_path(target)
+        _cancel(cancelled)
         with locked(self.cache):
+            _cancel(cancelled)
             updater = self._updater(repository, cancelled)
+            _cancel(cancelled)
             updater.refresh()
+            _cancel(cancelled)
             info = updater.get_targetinfo(target)
+            _cancel(cancelled)
             if info is None:
                 raise TrustError('No trusted release exists at the requested target.')
             release = _release(info, self.policy)
@@ -283,6 +306,7 @@ class LocalRepositoryClient:
             if os.path.lexists(destination):
                 file_info(destination)
                 if updater.find_cached_target(info, str(destination)):
+                    _cancel(cancelled)
                     return _verified_package(release, destination)
                 raise TrustError('Cached package is corrupt. Remove it explicitly before retrying.')
             if shutil.disk_usage(self.cache).free < release.length + 16 * 1024**2:
