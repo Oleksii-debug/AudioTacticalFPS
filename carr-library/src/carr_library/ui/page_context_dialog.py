@@ -5,6 +5,27 @@ No text extraction, source resolution, citation formatting or clipboard logic he
 """
 
 
+from .studio_dialog_language import accessible_caption, dialog_translator
+
+
+_TRANSLATIONS = {
+    'Original source context': 'Контекст першоджерела',
+    'Page information': 'Відомості про сторінку',
+    'Original page text': 'Оригінальний текст сторінки',
+    '&Previous page': 'Попередня сторінка (&P)',
+    '&Next page': 'Наступна сторінка (&N)',
+    '&Back': 'Назад (&B)',
+    'Context unavailable or changed. Return to search and try again.':
+        'Контекст недоступний або змінений. Поверніться до пошуку та повторіть спробу.',
+    'Context page {number} of {count}': 'Сторінка контексту {number} з {count}',
+    'Verifying original page…': 'Перевірка оригінальної сторінки…',
+    'Verifying original page': 'Перевірка оригінальної сторінки',
+    'Page verification did not start. Return to search and try again.':
+        'Перевірка сторінки не розпочалася. Поверніться до пошуку та повторіть спробу.',
+}
+_UNLOADED = object()
+
+
 class PageSession:
     def __init__(self, selection, current_selection, load_context):
         self.selection = selection
@@ -44,53 +65,55 @@ def show_page_context(parent, selection, current_selection, load_context, *,
     """Return after modal dismissal; host restores focus only if selection is unchanged."""
     import wx
 
+    tr = dialog_translator(parent, _TRANSLATIONS)
     session = PageSession(selection, current_selection, load_context)
-    dialog = wx.Dialog(parent, title='Original source context', size=(760, 550))
+    dialog = wx.Dialog(parent, title=tr('Original source context'), size=(760, 550))
     alive = True
-    loading = False
+    pending = None
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
-        label = wx.StaticText(dialog, label='Page information')
+        label = wx.StaticText(dialog, label=tr('Page information'))
         layout.Add(label, 0, wx.ALL, 4)
         status = wx.TextCtrl(dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        status.SetName('Page information')
+        status.SetName(tr('Page information'))
         layout.Add(status, 0, wx.EXPAND | wx.ALL, 4)
-        layout.Add(wx.StaticText(dialog, label='Original page text'), 0, wx.ALL, 4)
+        layout.Add(wx.StaticText(dialog, label=tr('Original page text')), 0, wx.ALL, 4)
         reader = wx.TextCtrl(dialog, style=wx.TE_READONLY | wx.TE_MULTILINE)
-        reader.SetName('Original page text')
+        reader.SetName(tr('Original page text'))
         layout.Add(reader, 1, wx.EXPAND | wx.ALL, 4)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        previous = wx.Button(dialog, label='&Previous page')
-        following = wx.Button(dialog, label='&Next page')
-        back = wx.Button(dialog, wx.ID_CANCEL, '&Back')
-        for button in (previous, following, back):
+        previous = wx.Button(dialog, label=tr('&Previous page'))
+        following = wx.Button(dialog, label=tr('&Next page'))
+        back = wx.Button(dialog, wx.ID_CANCEL, tr('&Back'))
+        for button, label in ((previous, '&Previous page'), (following, '&Next page'),
+                              (back, '&Back')):
+            button.SetName(accessible_caption(tr(label)))
             buttons.Add(button, 0, wx.ALL, 4)
         layout.Add(buttons, 0, wx.EXPAND)
         dialog.SetSizer(layout)
+        dialog.SetEscapeId(wx.ID_CANCEL)
 
-        def unavailable(error=None):
-            nonlocal loading
+        def unavailable(message='Context unavailable or changed. Return to search and try again.'):
             if not alive:
                 return
-            loading = False
             reader.ChangeValue('')
-            status.ChangeValue('Context unavailable or changed. Return to search and try again.')
+            status.ChangeValue(tr(message))
             previous.Enable(False)
             following.Enable(False)
             status.SetInsertionPoint(0)
             status.SetFocus()
 
-        def display(position, context=None):
-            nonlocal loading
+        def display(position, context=_UNLOADED):
             if not alive:
                 return
-            loading = False
             try:
-                page, count = session.accept(context, position) if context is not None else session.visit(position)
+                page, count = (session.visit(position) if context is _UNLOADED
+                               else session.accept(context, position))
             except Exception:
                 unavailable()
                 return
-            status.ChangeValue(f'Context page {position + 1} of {count}\n{page.citation}')
+            status.ChangeValue(tr('Context page {number} of {count}',
+                                  number=position + 1, count=count) + '\n' + page.citation)
             reader.ChangeValue(page.raw_text)
             reader.SetInsertionPoint(0)
             previous.Enable(position > 0)
@@ -101,23 +124,54 @@ def show_page_context(parent, selection, current_selection, load_context, *,
             status.SetFocus()
 
         def render(position):
-            nonlocal loading
-            if not alive or loading:
+            nonlocal pending
+            if not alive or pending is not None:
                 return
             if run_job is None:
                 display(position)
                 return
-            if current_selection() != selection:
+            try:
+                if current_selection() != selection:
+                    unavailable()
+                    return
+            except Exception:
                 unavailable()
                 return
-            loading = True
+            ticket = object()
+            pending = ticket
             previous.Enable(False)
             following.Enable(False)
             reader.ChangeValue('')
-            status.ChangeValue('Verifying original page…')
+            status.ChangeValue(tr('Verifying original page…'))
+            status.SetInsertionPoint(0)
             status.SetFocus()
-            run_job('Verifying original page',lambda: load_context(*selection),
-                    lambda context: display(position, context),unavailable)
+
+            def settle():
+                nonlocal pending
+                if not alive or pending is not ticket:
+                    return False
+                pending = None
+                return True
+
+            def completed(context):
+                if settle():
+                    display(position, context)
+
+            def failed(error):
+                if settle():
+                    unavailable()
+
+            try:
+                accepted = run_job(tr('Verifying original page'),
+                                   lambda: load_context(*selection), completed, failed)
+            except Exception as exc:
+                failed(exc)
+                return
+            # DesktopFrame.run_job returns a Future, or None when it refuses
+            # dispatch (or reports a synchronous failure). Do not leave an
+            # orphaned progress state, or overwrite an already settled result.
+            if accepted is None and settle():
+                unavailable('Page verification did not start. Return to search and try again.')
 
         previous.Bind(wx.EVT_BUTTON, lambda event: render(session.position - 1))
         following.Bind(wx.EVT_BUTTON, lambda event: render(session.position + 1))
