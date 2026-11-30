@@ -36,13 +36,20 @@ def source_text(document):
                        for item in document['documents'])
 
 
-def validate_structure(document, value=None):
+def _structure_stop(cancelled):
+    if cancelled():
+        raise InterruptedError('Translation document validation cancelled.')
+
+
+def validate_structure(document, value=None, *, cancelled=lambda: False):
+    _structure_stop(cancelled)
     if (type(document) is not dict or set(document) != {'schema', 'documents'}
             or document['schema'] != SCHEMA or type(document['documents']) is not list
             or not 1 <= len(document['documents']) <= MAX_DOCUMENTS):
         raise ValueError('Choose a bounded ordered translation document selection.')
     count = characters = 0
     for item in document['documents']:
+        _structure_stop(cancelled)
         if (type(item) is not dict or set(item) != {'title', 'kind', 'sections', 'context'}
                 or item['kind'] not in ('selected-text', 'document', 'range', 'chapter')
                 or type(item['sections']) is not list or not item['sections']):
@@ -53,6 +60,7 @@ def validate_structure(document, value=None):
         if count > MAX_SECTIONS:
             raise ValueError('The translation selection exceeds its section allowance.')
         for section in item['sections']:
+            _structure_stop(cancelled)
             if (type(section) is not dict or set(section) != {'kind', 'level', 'text', 'origin'}
                     or section['kind'] not in ('heading', 'paragraph', 'literal')
                     or type(section['level']) is not int
@@ -65,20 +73,25 @@ def validate_structure(document, value=None):
             if characters > MAX_CHARACTERS:
                 raise ValueError('The complete translation selection exceeds two million characters.')
             _origin(section['origin'], fragment)
-        _validate_context(item)
+        _structure_stop(cancelled)
+        _validate_context(item, cancelled=cancelled)
+    _structure_stop(cancelled)
     result = source_text(document)
     text(result, 'selected translation document', maximum=MAX_CHARACTERS)
     if value is not None and result != value:
         raise ValueError('Translation structure does not match the immutable selected text.')
+    _structure_stop(cancelled)
     return document
 
 
-def _validate_context(item):
+def _validate_context(item, *, cancelled=lambda: False):
+    _structure_stop(cancelled)
     context = item['context']
     if context is None:
         if (item['kind'] != 'selected-text'
                 or any(section['origin'] is not None for section in item['sections'])):
             raise ValueError('Source fragments require their exact retained document context.')
+        _structure_stop(cancelled)
         return
     if item['kind'] == 'selected-text':
         raise ValueError('A retained document cannot claim the independent selected-text profile.')
@@ -86,14 +99,18 @@ def _validate_context(item):
         raise ValueError('Invalid retained document context.')
     from ..reader.book_source import source_pages, source_context
     value = ''.join(section['text'] for section in item['sections'])
+    _structure_stop(cancelled)
     checked = source_context(value, context['source_anchor'], context['source_metadata'], context['source_topic'])
+    _structure_stop(cancelled)
     if item['title'] != (checked['source_metadata']['title'] or 'Unknown title'):
         raise ValueError('The retained translation document title differs from its exact source metadata.')
     pages = source_pages(dict(text=value, title=item['title'], warnings=[], **checked))
+    _structure_stop(cancelled)
     by_ordinal = {row['ordinal']: row for row in pages}
     separators = {row['source_start'] - 2 for row in pages[1:]}
     offset = 0
     for section in item['sections']:
+        _structure_stop(cancelled)
         origin = section['origin']
         if origin is None:
             if not (section['kind'] == 'literal' and section['text'] == '\n\n' and offset in separators):
@@ -106,6 +123,7 @@ def _validate_context(item):
                     or row['raw_text'][origin['start']:origin['end']] != section['text']):
                 raise ValueError('The translation fragment does not match its retained page context.')
         offset += len(section['text'])
+    _structure_stop(cancelled)
 
 
 def structure_hash(document):
@@ -195,9 +213,10 @@ def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lam
 
 
 def capture_text(value, *, title='Selected text', markdown=False, cancelled=lambda: False):
+    _structure_stop(cancelled)
     document = {'schema': SCHEMA, 'documents': [{'title': title, 'kind': 'selected-text',
         'sections': blocks(value, markdown=markdown, cancelled=cancelled), 'context': None}]}
-    return validate_structure(document, value)
+    return validate_structure(document, value, cancelled=cancelled)
 
 
 def capture_library(library, selections, *, markdown=False, cancelled=lambda: False, timeout=60):
@@ -241,7 +260,6 @@ def validate_current_sources(library, document, *, cancelled=lambda: False, time
     from ..reader.book_source import validate_source
     from ..audio.models import number
     number(timeout, .001, 3600, 'Translation source-validation time allowance')
-    validate_structure(document)
     deadline = monotonic() + timeout
     def stopped():
         if cancelled():
@@ -249,6 +267,9 @@ def validate_current_sources(library, document, *, cancelled=lambda: False, time
         if monotonic() >= deadline:
             raise TimeoutError('Translation source validation reached its selected allowance.')
         return False
+    stopped()
+    validate_structure(document, cancelled=stopped)
+    stopped()
     for item in document['documents']:
         stopped()
         context = item['context']

@@ -181,12 +181,27 @@ class _PositionCounter:
     def update(self, kind, raw):
         if kind not in (1, 2, 4):
             return None
-        if kind != self.kind:
-            self.kind, self.last, self.wraps = kind, raw, 0
-        if raw < self.last and self.last - raw > 2**31:
-            self.wraps += 2**32
-        self.last = raw
-        total = self.wraps + raw
+        if self.kind is None:
+            total = raw
+        else:
+            # WinMM can return a different unit on each position request.
+            # Re-anchor a changed unit to the last observed frame position;
+            # for the same unit retain its exact sub-frame counter remainder.
+            if kind == self.kind:
+                reference = self.wraps + self.last
+            elif kind == 2:
+                reference = self.frames
+            elif kind == 4:
+                reference = self.frames * self.align
+            else:
+                reference = self.frames * 1000 // self.rate
+            # Select the nearest non-ambiguous epoch, including a delayed
+            # sample from before a wrap. Polling must be more frequent than
+            # half a DWORD period; a longer gap cannot be inferred reliably.
+            total = raw + ((reference - raw + 2**31) // 2**32) * 2**32
+            if total < 0 or (kind == self.kind and total < reference):
+                return self.frames
+        self.kind, self.last, self.wraps = kind, raw, total - raw
         value = total if kind == 2 else total // self.align if kind == 4 else total * self.rate // 1000
         self.frames = max(self.frames, value)
         return self.frames

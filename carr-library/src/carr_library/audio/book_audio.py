@@ -173,7 +173,7 @@ class BookAudioService:
         with broker.reserve(request, operation_id='studio-verify:' + plan.job_id(index),
                             cancelled=cancelled, timeout=60) as lease:
             _check(lease.cancelled, source_guard)
-            receipt = _verified_output(directory, run_key, lease.cancelled)
+            receipt = _verified_output(directory, run_key, lease.cancelled, plan=expected)
             _check(lease.cancelled, source_guard)
             if receipt is None:
                 raise ValueError('The recorded completed book audio no longer verifies.')

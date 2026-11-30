@@ -13,7 +13,6 @@ from .export_destination import approve_export_destination
 
 
 PAGE_SIZE = 200
-MAX_IMPORT_BYTES = 8 * 1024 * 1024
 ITEM_TYPES = (('book', 'Book'), ('article', 'Journal article'), ('thesis', 'Thesis'),
               ('report', 'Report'), ('webpage', 'Web page'), ('other', 'Other'))
 READING_STATUSES = (('unread', 'Unread'), ('reading', 'Reading'), ('read', 'Read'),
@@ -922,10 +921,8 @@ def create_academic_dialog(parent, controller, *, executor=None):
                 format = {'.ris': 'ris', '.bib': 'bibtex', '.json': 'csl-json'}.get(path.suffix.lower())
                 if format is None:
                     raise ValueError('Choose a .ris, .bib or .json bibliography file.')
-                with path.open('rb') as stream:
-                    data = stream.read(MAX_IMPORT_BYTES + 1)
-                if len(data) > MAX_IMPORT_BYTES:
-                    raise ValueError('Import files must be at most 8 MiB. Split this bibliography into smaller files.')
+                from ..research.bibliography_file import read_bibliography_file
+                data = read_bibliography_file(path)
                 preview = self.controller.preview(data, format)
                 dialog = ImportPreviewDialog(self, self.controller, preview)
                 try:

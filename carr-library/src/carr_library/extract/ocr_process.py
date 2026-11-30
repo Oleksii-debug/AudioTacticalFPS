@@ -49,27 +49,34 @@ def _directory(path):
 
 def _copy(source, target, limit, remaining, expected=None):
     """Stream stable bytes, then read back the private copy before native use."""
+    remaining()
     _directory(source.parent)
     before = _regular(source)
     identity = file_identity(before)
     if before.st_size > limit:
         raise OcrRuntimeError('OCR staging file exceeds its size limit.')
-    created = False
+    created_key = None
     try:
         digest = sha256()
         count = 0
-        with source.open('rb') as inp, target.open('xb') as out:
-            created = True
+        remaining()
+        with source.open('rb') as inp:
             if file_identity(os.fstat(inp.fileno())) != identity:
                 raise OcrRuntimeError('OCR staging input changed while opening.')
             native_before = stream_change_time(inp)
-            while chunk := inp.read(1024 * 1024):
+            remaining()
+            with target.open('xb') as out:
+                created_key = file_identity(os.fstat(out.fileno()))[:2]
+                while count < before.st_size:
+                    remaining()
+                    chunk = inp.read(min(1024 * 1024, before.st_size - count))
+                    if not chunk:
+                        raise OcrRuntimeError('OCR staging input ended before its admitted size.')
+                    count += len(chunk)
+                    digest.update(chunk)
+                    out.write(chunk)
                 remaining()
-                count += len(chunk)
-                if count > limit:
-                    raise OcrRuntimeError('OCR staging input grew past its size limit.')
-                digest.update(chunk)
-                out.write(chunk)
+                out.flush()
             if (stream_change_time(inp) != native_before
                     or file_identity(os.fstat(inp.fileno())) != identity):
                 raise OcrRuntimeError('OCR staging input changed while copying.')
@@ -78,19 +85,39 @@ def _copy(source, target, limit, remaining, expected=None):
         value = digest.hexdigest()
         if expected is not None and value != expected:
             raise OcrRuntimeError('OCR staging model differs from the selected bytes.')
-        saved = sha256()
-        with target.open('rb') as stream:
-            while chunk := stream.read(1024 * 1024):
-                remaining()
-                saved.update(chunk)
-        if _regular(target).st_size != count or saved.hexdigest() != value:
-            raise OcrRuntimeError('OCR staging copy could not be verified.')
         remaining()
+        target_identity = file_identity(_regular(target))
+        if target_identity[:2] != created_key or target_identity[2] != count:
+            raise OcrRuntimeError('OCR staging copy changed before verification.')
+        saved = sha256()
+        verified = 0
+        with target.open('rb') as stream:
+            if file_identity(os.fstat(stream.fileno())) != target_identity:
+                raise OcrRuntimeError('OCR staging copy changed while opening.')
+            target_native = stream_change_time(stream)
+            while verified < count:
+                remaining()
+                chunk = stream.read(min(1024 * 1024, count - verified))
+                if not chunk:
+                    raise OcrRuntimeError('OCR staging copy ended before its admitted size.')
+                verified += len(chunk)
+                saved.update(chunk)
+            remaining()
+            if (file_identity(os.fstat(stream.fileno())) != target_identity
+                    or stream_change_time(stream) != target_native
+                    or file_identity(_regular(target)) != target_identity
+                    or saved.hexdigest() != value):
+                raise OcrRuntimeError('OCR staging copy could not be verified.')
         return count
 
     except BaseException:
-        if created:
-            target.unlink(missing_ok=True)
+        # Do not intentionally remove a different object installed at this path.
+        if created_key is not None:
+            try:
+                if file_identity(target.lstat())[:2] == created_key:
+                    target.unlink(missing_ok=True)
+            except OSError:
+                pass
         raise
 
 

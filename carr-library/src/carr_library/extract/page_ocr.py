@@ -245,6 +245,8 @@ def _extract_page_document(reader, doc, physical_index, config, asset_digest, *,
                             report = run([exe, '--list-langs']).stdout.decode('utf-8')
                             model_args, model_provenance = stage_pinned_models(
                                 report, config.languages, Path(tmp) / 'verified-models', remaining)
+                        except InterruptedError:
+                            raise
                         except (ValueError, OSError, subprocess.SubprocessError):
                             result['status'] = 'review_required'
                             result['warnings'].append('pinned_ocr_model_unavailable_or_invalid')

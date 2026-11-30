@@ -612,7 +612,10 @@ class PiperEngine:
         self.timeout = _timeout(timeout)
         self.model = self.manifest.settings.get('model')
         self.config = self.manifest.settings.get('config')
-        self.language = self.manifest.settings.get('language', 'en')
+        try:
+            self.language = speech_language(self.manifest.settings.get('language', 'en'))
+        except ValueError as exc:
+            raise ModelManifestError('The Piper manifest must declare a valid speech language.') from exc
         self.name = self.manifest.settings.get('name', self.manifest.model_id)
         self.cli = self.manifest.settings.get('cli', 'standalone')
         self.module_worker = Path(__file__).with_name('piper_module_worker.py') if self.cli == 'python-module' else None
@@ -637,6 +640,7 @@ class PiperEngine:
     def voices(self, *, cancelled=lambda: False):
         _cancelled(cancelled)
         self._verify_assets(cancelled=cancelled)
+        _cancelled(cancelled)
         return (self._description(),)
 
     def review_voice(self, voice, *, cancelled=lambda: False):
@@ -653,12 +657,13 @@ class PiperEngine:
         if self.module_worker is not None:
             identity.update(adapter='piper-module-pcm-gain-2',
                             worker_sha256=digest_file(self.module_worker, cancelled=cancelled))
+        _cancelled(cancelled)
         return identity
 
     def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1,
                    cancelled=lambda: False):
         _request(text, language, rate, pitch, volume)
-        self.cache_identity(voice, cancelled=cancelled)
+        identity = self.cache_identity(voice, cancelled=cancelled)
         if pitch:
             raise EngineUnavailable('Piper native pitch is not exposed; use a separate audio effect.')
         if language.lower().replace('_', '-').split('-')[0] != self.language.lower().replace('_', '-').split('-')[0]:
@@ -686,6 +691,8 @@ class PiperEngine:
                 adjusted = temporary.with_name('gain.wav')
                 _apply_pcm16_gain(temporary, adjusted, volume, cancelled)
                 temporary = adjusted
+            if self.cache_identity(voice, cancelled=cancelled) != identity:
+                raise EngineUnavailable('The reviewed Piper runtime changed during synthesis.')
             _publish(temporary, target, cancelled=cancelled)
         return target
 

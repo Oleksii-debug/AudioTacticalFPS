@@ -4,7 +4,10 @@ import re
 import unicodedata
 
 
-_WORD = re.compile(r"\d+(?:[.,]\d+)?|[^\W\d_]+(?:['-][^\W\d_]+)*")
+_NUMBER = re.compile(r"\d+(?:[.,]\d+)?")
+_LETTER = re.compile(r"[^\W\d_]")
+# These are orthographic variants, not sentence dashes or minus signs.
+_WORD_PUNCTUATION = str.maketrans({'’': "'", '‘': "'", 'ʼ': "'", '‐': '-', '‑': '-'})
 _UKRAINIAN_STRESS = re.compile(r'(?<=[А-Яа-яІіЇїЄєҐґ])\u0301')
 _SCRIPT_LIMIT = 24_000
 _WORD_LIMIT = 2_000
@@ -13,11 +16,36 @@ _WORD_LIMIT = 2_000
 def _words(text):
     if type(text) is not str or len(text) > _SCRIPT_LIMIT:
         raise ValueError('Choose an excerpt of at most 24,000 characters for word review.')
-    normalized = _UKRAINIAN_STRESS.sub('', unicodedata.normalize('NFC', text)).translate(str.maketrans('’ʼ', "''"))
-    words = tuple(_WORD.findall(normalized))
-    if len(words) > _WORD_LIMIT:
-        raise ValueError('Choose an excerpt of at most 2,000 words for review.')
-    return words
+    try:
+        text.encode('utf-8')
+    except UnicodeError:
+        raise ValueError('Word review requires valid Unicode text.') from None
+    normalized = _UKRAINIAN_STRESS.sub('', unicodedata.normalize('NFC', text)).translate(_WORD_PUNCTUATION)
+    words = []
+    pos = 0
+    while pos < len(normalized):
+        number = _NUMBER.match(normalized, pos)
+        if number:
+            words.append(number.group())
+            pos = number.end()
+        elif _LETTER.match(normalized, pos):
+            start = pos
+            pos += 1
+            while pos < len(normalized):
+                char = normalized[pos]
+                if _LETTER.match(normalized, pos) or unicodedata.category(char).startswith('M'):
+                    pos += 1
+                elif (char in "'-" and pos + 1 < len(normalized)
+                      and _LETTER.match(normalized, pos + 1)):
+                    pos += 2
+                else:
+                    break
+            words.append(normalized[start:pos])
+        else:
+            pos += 1
+        if len(words) > _WORD_LIMIT:
+            raise ValueError('Choose an excerpt of at most 2,000 words for review.')
+    return tuple(words)
 
 
 def _word_error_counts(reference, transcript):
