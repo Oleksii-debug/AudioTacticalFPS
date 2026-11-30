@@ -169,3 +169,26 @@ Four package-level regression tests were also added to
 tests/audio/test_kx47_omnivoice.py; execution NOT_RUN here (GitHub DNS).
 No inference, actual model hash verification, native Windows/NVDA or
 acoustic qualification is implied by the isolated result.
+
+
+### Actual source identity (not installed assets)
+
+Decoded the exact GitHub base64 source bytes, without newline normalization,
+and independently calculated SHA-256 (implementation checked against the
+standard SHA-256 of 'abc'):
+
+- AudioTacticalFPS handoff 355d8f893db21cbb4202af4ca9ed7bdccbc32b90,
+  docs/reference/kx47/unified_model.py, Git blob
+  97a040169071fa5c84440853df65c98785e57338, 5763 bytes:
+  cbb8c5bcaab838b5a53c6a2662e81e19be71b93149e2302d83bb24a40fe311dc.
+- Owner KX-47 resonance-handoff 00010261552b7868d61de503fd56a00a26b69d3b,
+  handoff/resonance/source/multilingual-core/omnivoice_languages.tsv,
+  Git blob 08c21639a6fba927c7116e6fdd9af4570adb1bd7, 16966 bytes:
+  0dd1fe85553a32c7b303740065186e64941ea7571ad49c2708ca8c0aaa603a27.
+
+Both match PINS. The catalogue has 646 distinct declared 2–3 lowercase
+ASCII language IDs, all rows have four fields; uk, en, ja and pl occur.
+This verifies the reviewed source, not the local installed runtime, GGUF
+or DLL bytes. Historical Windows source evidence reports uk-reference
+ja/pl WAV production, but this candidate has no real inference evidence.
+No private reference or model files were copied or published.
