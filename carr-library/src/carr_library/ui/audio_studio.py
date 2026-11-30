@@ -1903,17 +1903,18 @@ class AudioStudioDialog:
                 picker.Destroy()
 
         try:
-            mode = wx.SingleChoiceDialog(self.dialog, 'Choose a local voice operation.', 'KX-47 OpenVoice',
+            mode = wx.SingleChoiceDialog(self.dialog, 'Choose a local voice operation.', 'KX-47 voices',
                 ['Create a profile from same-speaker PCM WAV references', 'Transfer a profile to recorded speech',
                  'Register an OpenVoice profile as a local speaking voice',
-                 'Create and register a local speaking voice from WAV recordings'])
+                 'Create and register a local speaking voice from WAV recordings',
+                 'Register a multilingual OmniVoice GGUF voice from a WAV and transcript'])
             try:
                 if mode.ShowModal() != wx.ID_OK:
                     return
                 selected = mode.GetSelection()
             finally:
                 mode.Destroy()
-            if selected not in (0, 1, 2, 3):
+            if selected not in (0, 1, 2, 3, 4):
                 return
             enroll = selected == 0
             root = choose_kx47_installation(self.dialog, wx)
@@ -1921,6 +1922,12 @@ class AudioStudioDialog:
                 return
             wav, npz = 'PCM WAV (*.wav)|*.wav', 'OpenVoice profile (*.npz)|*.npz'
             load = wx.FD_OPEN | wx.FD_FILE_MUST_EXIST
+            if selected == 4:
+                recording = choose_file('Select the authorized mono 24 kHz PCM16 voice WAV', wav, load)
+                if recording:
+                    from .kx47_omnivoice_dialog import show_omnivoice
+                    show_omnivoice(self, root, recording[0])
+                return
             if selected == 2:
                 profile = choose_file('Select the authorized local OpenVoice profile', npz, load)
                 if profile:

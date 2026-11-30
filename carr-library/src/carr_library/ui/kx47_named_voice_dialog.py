@@ -3,6 +3,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from ..audio.kx47_named_voice import NamedOpenVoiceEngine, prepare_named_voice
+from ..audio.kx47_omnivoice import OmniVoiceEngine
 from ..audio.paths import filename_component
 from ..operations import ResourceRequest
 from ..progress import report_progress
@@ -17,7 +18,7 @@ def show_named_voice(studio, toolkit, embedding=None, *, recordings=None):
         registry = studio.controller._registry()
         voices = tuple(row for row in registry.voices(cancelled=studio.cancelled.is_set)
                        if row.available and row.languages
-                       and not isinstance(registry.engines[row.engine], NamedOpenVoiceEngine))
+                       and not isinstance(registry.engines[row.engine], (NamedOpenVoiceEngine, OmniVoiceEngine)))
         return registry, voices
 
     def choose(result):

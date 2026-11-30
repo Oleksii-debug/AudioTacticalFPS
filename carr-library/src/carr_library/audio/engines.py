@@ -1001,6 +1001,9 @@ class VoiceRegistry:
             raise EngineUnavailable(f'The local {key} engine is not installed or configured. No substitute was used.')
         return self.engines[key]
 
+    def segment_limit(self, voice):
+        return getattr(self._engine(voice), 'max_segment_chars', None)
+
     def cache_identity(self, voice, *, cancelled=lambda: False):
         return _invoke(self._engine(voice).cache_identity, voice, cancelled=cancelled)
 

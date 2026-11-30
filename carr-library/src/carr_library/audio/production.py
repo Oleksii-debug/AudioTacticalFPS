@@ -687,12 +687,15 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
 
     cancelled = guarded_cancelled
     roles = {role.name: role for role in plan.roles}
-    identities = {}
+    identities, segment_limits = {}, {}
+    segment_limit = getattr(engine, 'segment_limit', None)
     used_roles = {event.role for scene in plan.scenes for event in scene.events if isinstance(event, Line)}
     synthesized_roles = plan.synthesis_roles
     for role in plan.roles:
         if role.name not in synthesized_roles:
             continue
+        if callable(segment_limit):
+            segment_limits[role.name] = segment_limit(role.voice) or 7000
         identify = getattr(engine, 'cache_identity', None)
         # Unknown engines cannot reuse prior speech across process invocations.
         check_cancelled(cancelled)
@@ -866,7 +869,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             pause_after = round(pause_after * plan.sample_rate)
                         spoken_parts = []
                         if event.selected_take is None:
-                            pieces = speech_segments(event.text) or ('',)
+                            pieces = speech_segments(event.text, segment_limits.get(role.name, 7000)) or ('',)
                         else:
                             pieces = ()
                             name = event.selected_take

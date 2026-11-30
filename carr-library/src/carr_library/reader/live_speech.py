@@ -318,6 +318,11 @@ class SpeechSession:
             settings.check_voice(voice)
             if settings is not self.settings and settings.language not in voice.languages:
                 raise ValueError('The automatic voice no longer declares its selected language.')
+            segment_limit = getattr(self.registry, 'segment_limit', None)
+            maximum = segment_limit(settings.voice) if callable(segment_limit) else None
+            if maximum and len(value) > maximum:
+                selected = next_utterance(self.text, self.cursor, self.selection.end, maximum=maximum)
+                value = self.text[selected.start:selected.end]
             identity = self.registry.cache_identity(settings.voice, cancelled=self._check)
             if self._voice_identities.setdefault(settings.voice, identity) != identity:
                 raise ValueError('The selected voice/runtime changed. Start a new reviewed reading session.')
