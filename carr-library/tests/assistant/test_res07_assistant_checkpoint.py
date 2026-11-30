@@ -127,3 +127,22 @@ def test_all_four_formats_and_exact_artifact_budget(windows):
     scope['max_files'] -= 1
     with pytest.raises(ValueError, match='budget'):
         validate((record, args, checkpoint))
+
+
+@pytest.mark.parametrize('paths', [
+    ('report.TXT', 'report.SRT'), ('Книга/голос.Txt', 'Книга/голос.SrT'),
+])
+@pytest.mark.parametrize('windows', [False, True])
+def test_uppercase_suffixes_match_completion_receipt_contract(paths, windows):
+    validate(fixture(windows=windows, paths=paths))
+
+
+@pytest.mark.parametrize('paths', [
+    ('Book/a.txt', 'book/b.srt'), ('É/a.txt', 'E\u0301/b.srt'),
+    ('Книга/Teil/a.txt', 'Книга/TEIL/b.srt'),
+    ('Straße/a.txt', 'STRASSE/b.srt'),
+])
+@pytest.mark.parametrize('windows', [False, True])
+def test_directory_alias_spellings_are_rejected(paths, windows):
+    with pytest.raises(ValueError, match='ambiguous spellings'):
+        validate(fixture(windows=windows, paths=paths))
