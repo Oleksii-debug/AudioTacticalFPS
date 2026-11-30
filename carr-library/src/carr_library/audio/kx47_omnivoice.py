@@ -14,7 +14,7 @@ from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _output,
 from .kx47_voice_profile import _copy_input
 from .ffmpeg import measure_peak
 from .voice_profiles import quality_warnings
-from .jobs import atomic_json, checked_directory, publish_noreplace
+from .jobs import RenderCancelled, atomic_json, checked_directory, publish_noreplace
 from .model_manifest import LocalModelManifest, ModelManifestError, local_path, offline_environment
 from .models import digest, text
 
@@ -84,7 +84,10 @@ def reference_parameters(wav, transcript, *, cancelled=lambda: False):
     text = data.decode('utf-8').strip()
     if not text or '\x00' in text:
         raise ModelManifestError('Provide the exact nonempty reference transcript.')
-    measured = measure_peak(wav, cancelled=cancelled)
+    try:
+        measured = measure_peak(wav, cancelled=cancelled)
+    except RenderCancelled as exc:
+        raise InterruptedError('OmniVoice reference review cancelled.') from exc
     if (measured['frames'], measured['sample_rate'], measured['channels']) != (
             info['frames'], info['sample_rate'], info['channels']):
         raise ModelManifestError('The OmniVoice reference geometry changed during review.')
