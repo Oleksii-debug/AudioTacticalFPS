@@ -81,7 +81,14 @@ def validate_plans(batch, plans):
 
 
 def select_books(plans, *, title='Book audio batch'):
-    plans = tuple(plans)
+    from itertools import islice
+    try:
+        iterator = iter(plans)
+    except TypeError as exc:
+        raise ValueError('Choose existing typed book plans.') from exc
+    plans = tuple(islice(iterator, MAX_BOOKS + 1))
+    if len(plans) > MAX_BOOKS:
+        raise ValueError('Choose between 1 and 32 distinct reviewed book plans.')
     if not plans or not all(isinstance(plan, BookPlan) for plan in plans):
         raise ValueError('Choose existing typed book plans.')
     source = plans[0].source
