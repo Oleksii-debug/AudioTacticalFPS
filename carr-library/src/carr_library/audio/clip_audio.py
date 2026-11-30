@@ -135,14 +135,18 @@ def mix_tracks(core, clips, output, *, ffmpeg, music=None, music_gain=0.15,
         rows.append((Path(path).absolute(), start, track))
     check_cancelled(cancelled)
     core, output = Path(core).absolute(), audio._destination(output)
+    check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.clip-mix-', dir=output.parent) as temporary:
         target = Path(temporary) / 'scene.wav'
         # Keep every independently validated input alive until all native reads
         # finish. ExitStack still closes the rest if one final check refuses.
         with ExitStack() as readers:
             core_identity = file_identity(regular_file(core))
+            check_cancelled(cancelled)
             readers.enter_context(verified_reader(core, expected_identity=core_identity))
+            check_cancelled(cancelled)
             info = audio.wav_info(core)
+            check_cancelled(cancelled)
             if info.channels != 2 or info.frames <= 0:
                 raise ValueError('A clip mix needs a nonempty stereo chapter timeline.')
             inputs = [(core, core_identity)]
@@ -163,8 +167,11 @@ def mix_tracks(core, clips, output, *, ffmpeg, music=None, music_gain=0.15,
             for index, (path, start, track) in enumerate(rows, 1):
                 check_cancelled(cancelled)
                 identity = file_identity(regular_file(path))
+                check_cancelled(cancelled)
                 readers.enter_context(verified_reader(path, expected_identity=identity))
+                check_cancelled(cancelled)
                 item = audio.wav_info(path)
+                check_cancelled(cancelled)
                 if item.rate != info.rate or item.channels != 2 or start + item.frames > info.frames:
                     raise ValueError('Every clip must fit the fixed stereo chapter timeline.')
                 inputs.append((path, identity))
@@ -176,8 +183,11 @@ def mix_tracks(core, clips, output, *, ffmpeg, music=None, music_gain=0.15,
                 check_cancelled(cancelled)
                 music = Path(music).absolute()
                 identity = file_identity(regular_file(music))
+                check_cancelled(cancelled)
                 readers.enter_context(verified_reader(music, expected_identity=identity))
+                check_cancelled(cancelled)
                 item = audio.wav_info(music)
+                check_cancelled(cancelled)
                 if item.frames != info.frames or item.rate != info.rate:
                     raise ValueError('Generated music must match the chapter sample timeline.')
                 inputs.append((music, identity))
@@ -208,11 +218,17 @@ def mix_tracks(core, clips, output, *, ffmpeg, music=None, music_gain=0.15,
             check_cancelled(cancelled)
             audio.run_ffmpeg(ffmpeg, [*args, '-filter_complex', ';'.join(graphs), '-map', '[out]',
                 *audio._wav_arguments(target, info.rate)], cancelled=cancelled)
+            check_cancelled(cancelled)
             actual = audio.wav_info(target)
+            check_cancelled(cancelled)
             if (actual.frames, actual.rate, actual.channels) != (info.frames, info.rate, 2):
                 raise RuntimeError('Clip mixing changed the measured chapter sample timeline.')
-            if any(file_identity(regular_file(path)) != stamp for path, stamp in inputs):
-                raise RuntimeError('An audio input changed during clip mixing.')
+            for path, stamp in inputs:
+                current = file_identity(regular_file(path))
+                check_cancelled(cancelled)
+                if current != stamp:
+                    raise RuntimeError('An audio input changed during clip mixing.')
             check_cancelled(cancelled)
+        check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output
