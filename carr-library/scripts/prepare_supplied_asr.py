@@ -93,12 +93,15 @@ def _read_source(path):
                  | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0))
         descriptor = os.open(path, flags)
         try:
-            if _source_stamp(os.fstat(descriptor), "Reviewed worker source changed before reading.") != before:
+            opened = _source_stamp(os.fstat(descriptor), "Reviewed worker source changed before reading.")
+            # Match file identity across APIs, but compare ctime only within
+            # one API: Windows lstat and fstat may report different values.
+            if opened[:-1] != before[:-1]:
                 raise ValueError("Reviewed worker source changed before reading.")
             with os.fdopen(descriptor, "rb", closefd=False) as stream:
                 data = stream.read(SOURCE_BYTES + 1)
             if (len(data) != min(before[4], SOURCE_BYTES + 1)
-                    or _source_stamp(os.fstat(descriptor), "Reviewed worker source changed during reading.") != before
+                    or _source_stamp(os.fstat(descriptor), "Reviewed worker source changed during reading.") != opened
                     or _source_stamp(path.lstat(), "Reviewed worker source changed during reading.") != before):
                 raise ValueError("Reviewed worker source changed during reading.")
             return data
