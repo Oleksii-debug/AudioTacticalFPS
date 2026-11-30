@@ -20,7 +20,7 @@ from ..native_file_metadata import stream_change_time
 from ..reader.narration_text import NarrationDraft, decode_json
 from ..research.export_file import _filename
 from .jobs import (check_cancelled, checked_directory, file_identity, project_lock,
-                   publish_noreplace, _sync_directory)
+                   publish_noreplace, _sync_directory, verified_reader)
 from .studio_document import document_output_settings
 
 
@@ -133,13 +133,19 @@ def _studio(payload):
     return payload
 
 
-def _read_json(path, *, budget=MANIFEST_BUDGET):
-    if _safe(path).st_size > budget:
+def _read_json(path, *, budget=MANIFEST_BUDGET, expected_identity=None):
+    info = _safe(path)
+    identity = file_identity(info)
+    if expected_identity is not None and identity != expected_identity:
+        raise ValueError('Project metadata changed after snapshot admission.')
+    if info.st_size > budget:
         raise ValueError('Project metadata exceeds the configured metadata budget.')
-    with path.open('rb') as stream:
-        raw = stream.read(budget + 1)
-    if len(raw) > budget:
-        raise ValueError('Project metadata exceeds the configured metadata budget.')
+    with verified_reader(path, expected_identity=identity) as stream:
+        raw = stream.read(info.st_size + 1)
+        if len(raw) != info.st_size:
+            raise ValueError('Project metadata changed during snapshot reading.')
+    if file_identity(_safe(path)) != identity:
+        raise ValueError('Project metadata changed during snapshot reading.')
     return decode_json(raw.decode('utf-8'))
 
 
@@ -332,7 +338,8 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
         raise ValueError('The snapshot cannot replace its project source.')
     with _snapshot_lock(root):
         check_cancelled(cancelled)
-        project = _studio(_read_json(source))
+        project_identity = file_identity(_safe(source))
+        project = _studio(_read_json(source, expected_identity=project_identity))
         if (isinstance(project.get('source_reference'), dict)
                 and project['source_reference'].get('kind') == 'book-audio-part'):
             raise ValueError('Use complete library backup for a source-bound book batch; its retained plan and original belong together.')
@@ -341,6 +348,8 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
         if len(paths) > file_budget:
             raise ValueError('The project exceeds the configured snapshot file budget.')
         before = {name: file_identity(_safe(path)) for name, path in paths.items()}
+        if before['studio/project.json'] != project_identity:
+            raise ValueError('The project metadata changed during snapshot admission.')
         total = sum(info[2] for info in before.values())
         if total > byte_budget:
             raise ValueError('The project exceeds the configured snapshot byte budget.')
@@ -358,7 +367,8 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
                 for number, (name, path) in enumerate(sorted(paths.items()), 1):
                     check_cancelled(cancelled)
                     checksum, size = hashlib.sha256(), 0
-                    with path.open('rb') as original, archive.open(name, 'w', force_zip64=True) as output:
+                    with verified_reader(path, expected_identity=before[name]) as original, \
+                            archive.open(name, 'w', force_zip64=True) as output:
                         if file_identity(os.fstat(original.fileno())) != before[name]:
                             raise ValueError('A source file changed before the snapshot was read.')
                         native_before = stream_change_time(original)
