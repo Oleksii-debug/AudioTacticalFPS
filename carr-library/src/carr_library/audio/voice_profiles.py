@@ -529,7 +529,14 @@ class VoiceProfileStore:
         if len(matches) != 1:
             raise ValueError('The selected installed voice is no longer available.')
         voice = matches[0]
-        advertised = {value.lower().replace('_', '-') for value in voice.languages}
+        if type(voice.languages) not in (tuple, list) or not 1 <= len(voice.languages) <= 1024:
+            raise ValueError('Invalid installed voice language catalogue.')
+        advertised = set()
+        for value in voice.languages:
+            _cancel(cancelled)
+            if type(value) is not str or len(value) > 64 or not value.isascii():
+                raise ValueError('Invalid installed voice language declaration.')
+            advertised.update(_languages([value], output=True))
         if not set(languages).issubset(advertised):
             raise ValueError('The installed voice does not advertise every selected language; no substitute was used.')
         return voice
@@ -653,7 +660,11 @@ class ManagedVoiceEngine:
 
     def voices(self, *, cancelled=lambda: False):
         result = []
-        snapshot, bindings = self.store.snapshot(), self.store._bindings()
+        _cancel(cancelled)
+        snapshot = self.store.snapshot()
+        _cancel(cancelled)
+        bindings = self.store._bindings()
+        _cancel(cancelled)
         for profile in snapshot.profiles:
             _cancel(cancelled)
             if profile['state'] != 'prepared' or profile['id'] not in bindings:
@@ -670,6 +681,7 @@ class ManagedVoiceEngine:
                 # Invalid profiles are never advertised as usable. Direct old
                 # identifiers still run the same fresh admission and refuse.
                 continue
+        _cancel(cancelled)
         return tuple(result)
 
     def cache_identity(self, voice, *, cancelled=lambda: False):
@@ -679,8 +691,13 @@ class ManagedVoiceEngine:
                 review_sha256=binding['record_sha256'], mode='explicit-installed-voice-binding')
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
+        _cancel(cancelled)
+        if type(language) is not str or len(language) > 64 or not language.isascii():
+            raise ValueError('Use an explicit language code such as uk or en-US.')
+        normalized = _languages([language], output=True)[0]
         with self._admitted(voice, cancelled) as (_, _, binding, _, _):
-            if language.lower().replace('_', '-') not in binding['languages']:
+            _cancel(cancelled)
+            if normalized not in binding['languages']:
                 raise ValueError('This profile has no reviewed binding for that language; no fallback was used.')
             return self.registry.synthesize(text, output, voice=binding['voice_id'],
                 language=language, cancelled=cancelled, **settings)

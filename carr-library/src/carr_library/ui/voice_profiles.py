@@ -144,6 +144,14 @@ class VoiceProfilesDialog:
             raise ValueError('Choose a saved managed voice profile.')
         return self.rows[index]
 
+    def _review_matches(self, profile):
+        if self.review is None or profile['state'] != 'prepared' or not profile['versions']:
+            return False
+        row = profile['versions'][-1]
+        return (self.review.sha256 == row['reference']['sha256']
+                and self.review.size_bytes == row['reference']['size_bytes']
+                and self.review.audio == row['audio'])
+
     def controls(self):
         if not self._alive or self.session.closed:
             return
@@ -159,6 +167,7 @@ class VoiceProfilesDialog:
         self.buttons['version'].Enable(idle and prepared and self.review is not None)
         self.buttons['preview'].Enable(idle and self.review is not None)
         self.buttons['bind'].Enable(idle and prepared and self.registry is not None
+                                   and self._review_matches(self.rows[self.list.GetSelection()])
                                    and 0 <= self.voice_choice.GetSelection() < len(self.voices))
         self.buttons['revoke'].Enable(idle and prepared)
         self.buttons['export'].Enable(idle and prepared)
@@ -341,6 +350,8 @@ class VoiceProfilesDialog:
             return
         try:
             profile = self._selected()
+            if not self._review_matches(profile):
+                raise ValueError('Select and review the exact saved voice reference before binding.')
             index = self.voice_choice.GetSelection()
             if self.registry is None or not 0 <= index < len(self.voices):
                 raise ValueError('Choose a currently installed voice.')
