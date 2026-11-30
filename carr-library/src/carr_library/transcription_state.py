@@ -57,7 +57,8 @@ def regular(path):
     return info
 
 
-def validate_definition(value, *, identity=None):
+def validate_definition(value, *, identity=None, cancelled=lambda: False):
+    check_cancelled(cancelled)
     keys = {'schema', 'id', 'title', 'created', 'settings', 'runtime_manifest_sha256',
             'model_sha256', 'inputs', 'source_provenance'}
     if (type(value) is not dict or set(value) != keys or value['schema'] != SCHEMA
@@ -82,8 +83,9 @@ def validate_definition(value, *, identity=None):
     if (type(inputs) is not list or not 1 <= len(inputs) <= MAX_INPUTS
             or type(provenance) is not list or len(provenance) != len(inputs)):
         raise ValueError('Invalid transcription input inventory.')
-    aliases, total = set(), 0
+    aliases, directories, total = set(), {}, 0
     for row, origin in zip(inputs, provenance):
+        check_cancelled(cancelled)
         if type(row) is not dict or set(row) != {'path', 'root', 'relative', 'bytes', 'sha256'}:
             raise ValueError('Invalid transcription input entry.')
         path, root, relative = relative_path(row['path']), relative_path(row['root']), relative_path(row['relative'])
@@ -91,9 +93,17 @@ def validate_definition(value, *, identity=None):
                 or not re.fullmatch('root-[0-9]{1,4}', root.parts[1]) or path != root / relative
                 or path.suffix.lower() not in EXTENSIONS):
             raise ValueError('A transcription input is outside its owned source folder.')
-        alias = unicodedata.normalize('NFC', str(path)).casefold()
+        alias = tuple(unicodedata.normalize('NFC', part).casefold() for part in path.parts)
         if alias in aliases:
             raise ValueError('Duplicate transcription input path.')
+        if alias in directories:
+            raise ValueError('Transcription input paths collide as files and directories.')
+        for depth in range(1, len(alias)):
+            prefix, spelling = alias[:depth], path.parts[:depth]
+            if prefix in aliases:
+                raise ValueError('Transcription input paths collide as files and directories.')
+            if directories.setdefault(prefix, spelling) != spelling:
+                raise ValueError('Transcription input directory paths have ambiguous spellings.')
         aliases.add(alias)
         if type(row['bytes']) is not int or not 0 < row['bytes'] <= MAX_JOB_BYTES:
             raise ValueError('Invalid transcription input size.')
@@ -112,20 +122,26 @@ def validate_definition(value, *, identity=None):
             _original_path(origin[name])
     if total > MAX_JOB_BYTES:
         raise ValueError('Transcription inputs exceed the retained byte budget.')
+    check_cancelled(cancelled)
     return value
 
 
 def read_definition(job, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
     job = checked_directory(job)
+    check_cancelled(cancelled)
     value, checksum = _read_json_snapshot(job / 'job.json', max_bytes=MAX_JSON_BYTES)
+    check_cancelled(cancelled)
     regular(job / 'job.json')
-    validate_definition(value, identity=job.name)
+    validate_definition(value, identity=job.name, cancelled=cancelled)
     for row in value['inputs']:
         check_cancelled(cancelled)
         path = job.joinpath(*relative_path(row['path']).parts)
         if (regular(path).st_size != row['bytes']
                 or digest_file(path, cancelled=cancelled, max_bytes=row['bytes']) != row['sha256']):
             raise ValueError('A retained transcription input failed its content check.')
+    check_cancelled(cancelled)
     if digest_file(job / 'job.json', cancelled=cancelled, max_bytes=MAX_JSON_BYTES) != checksum:
         raise ValueError('The transcription definition changed during verification.')
+    check_cancelled(cancelled)
     return value
