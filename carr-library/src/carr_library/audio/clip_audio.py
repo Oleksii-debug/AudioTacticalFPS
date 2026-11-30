@@ -24,10 +24,15 @@ class ClipWindow:
     fade_out: int
 
 
+def _validate_clip_request(clip, sample_rate):
+    if (not isinstance(clip, Clip) or type(sample_rate) is not int
+            or sample_rate not in SAMPLE_RATES):
+        raise ValueError('Choose a validated clip and supported project sample rate.')
+
+
 def clip_window(clip, info, sample_rate):
     """Resolve seconds once into exact source and output sample intervals."""
-    if not isinstance(clip, Clip) or sample_rate not in SAMPLE_RATES:
-        raise ValueError('Choose a validated clip and supported project sample rate.')
+    _validate_clip_request(clip, sample_rate)
     if info.frames <= 0:
         raise ValueError('A clip needs a nonempty local PCM source.')
     start = round(clip.trim_start * info.rate)
@@ -43,17 +48,26 @@ def clip_window(clip, info, sample_rate):
 
 def process_clip(source, output, clip, *, ffmpeg, sample_rate, cancelled=lambda: False,
                  expected_identity=None):
-    source, output = Path(source).absolute(), audio._destination(output)
+    check_cancelled(cancelled)
+    _validate_clip_request(clip, sample_rate)
+    source = Path(source).absolute()
     identity = file_identity(regular_file(source))
+    check_cancelled(cancelled)
     if expected_identity is not None and identity != expected_identity:
         raise ValueError('The retained clip source changed before processing.')
+    output = audio._destination(output)
+    check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.clip-', dir=output.parent) as temporary:
         target = Path(temporary) / 'clip.wav'
         # Retain the native no-write lease through header reads, FFmpeg and
         # final validation. A failed reader exit cannot publish a derivative.
+        check_cancelled(cancelled)
         with verified_reader(source, expected_identity=identity):
+            check_cancelled(cancelled)
             info = audio.wav_info(source)
+            check_cancelled(cancelled)
             window = clip_window(clip, info, sample_rate)
+            check_cancelled(cancelled)
             filters = [f'atrim=start_sample={window.source_start}:end_sample={window.source_end}',
                        'asetpts=PTS-STARTPTS', f'aresample={sample_rate}',
                        f'apad=whole_len={window.frames}', f'atrim=end_sample={window.frames}']
@@ -76,12 +90,16 @@ def process_clip(source, output, clip, *, ffmpeg, sample_rate, cancelled=lambda:
             check_cancelled(cancelled)
             audio.run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
                 '-af', ','.join(filters), *audio._wav_arguments(target, sample_rate)], cancelled=cancelled)
+            check_cancelled(cancelled)
             actual = audio.wav_info(target)
+            check_cancelled(cancelled)
             if (actual.frames, actual.rate, actual.channels) != (window.frames, sample_rate, 2):
                 raise RuntimeError('Clip DSP changed the selected sample interval or PCM format.')
-            if file_identity(regular_file(source)) != identity:
-                raise RuntimeError('The retained clip source changed during processing.')
+            current = file_identity(regular_file(source))
             check_cancelled(cancelled)
+            if current != identity:
+                raise RuntimeError('The retained clip source changed during processing.')
+        check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output
 
