@@ -237,7 +237,20 @@ class TranslationService:
     def _binding(self, job):
         if job['library_root'] != str(self.root) or job['ledger_identity'] != self._ledger_identity():
             raise PermissionError('The library or provider ledger was moved/restored. Review a new job; saved remote permission was not rebound.')
-        return self._current_profile(ProviderProfile.from_dict(job['profile']))
+        profile = self._current_profile(ProviderProfile.from_dict(job['profile']))
+        if profile.provider in GOOGLE_TRANSLATION_PROVIDERS:
+            # Like the local adapter, remote jobs must not silently use a
+            # changed or missing reviewed language inventory on continuation.
+            # This reads the existing cache only; no discovery request is sent.
+            rows = self.languages(profile)
+            if not rows or text_hash(canonical(list(rows))) != job['language_catalog_sha256']:
+                raise ValueError('The remote language inventory changed. Review a new translation job.')
+            sources = {row['language'] for row in rows if row.get('source', True)}
+            targets = {row['language'] for row in rows if row.get('target', True)}
+            if (job['target_language'] not in targets or
+                    job['source_language'] != 'auto' and job['source_language'] not in sources):
+                raise ValueError('The remote language inventory no longer declares this source/target pair.')
+        return profile
 
     def _operations(self, job):
         return {row['id']: row for row in self.gateway.ledger.report(job['id'])}
@@ -258,7 +271,9 @@ class TranslationService:
         return {'id': job['id'], 'title': job['title'], 'status': job['status'],
                 'completed': len(job['receipts']), 'total': len(job_parts(job)[0]),
                 'source': job['source_language'], 'target': job['target_language'],
-                'billed_cost': 'unknown; local amounts are reservations only'}
+                'billed_cost': ('zero remote reservation; runtime operating costs not measured'
+                                if job['profile']['provider'] == LOCAL_TRANSLATION_PROVIDER else
+                                'unknown; local amounts are reservations only')}
 
     def resume(self, identity, *, cancelled=lambda: False, progress=lambda *args: None,
                expected_job_sha256=None):
@@ -370,7 +385,9 @@ class TranslationService:
         if job['library_root'] != str(self.root) or job['ledger_identity'] != self._ledger_identity():
             raise ValueError('The original provider ledger is unavailable; saved receipts remain inspectable offline.')
         return {'job': self._summary(job), 'operations': self.gateway.ledger.report(job['id']),
-                'qualification': 'local reservations and response hashes, not independently verified provider bills'}
+                'qualification': ('zero remote reservation; local runtime operating costs not measured'
+                                  if job['profile']['provider'] == LOCAL_TRANSLATION_PROVIDER else
+                                  'local reservations and response hashes, not independently verified provider bills')}
 
     def export(self, identity, output, *, cancelled=lambda: False):
         with self.jobs.lock(identity):

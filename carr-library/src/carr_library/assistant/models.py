@@ -160,7 +160,8 @@ class Step:
         object.__setattr__(self, 'arguments', decoded)
 
     def to_dict(self):
-        return {'tool': self.tool, 'arguments': self.arguments}
+        # Review/edit callers receive detached JSON, never aliases into a plan.
+        return {'tool': self.tool, 'arguments': json.loads(canonical(self.arguments))}
 
 
 @dataclass(frozen=True)
