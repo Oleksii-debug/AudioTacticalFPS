@@ -92,3 +92,37 @@ acoustic similarity/intelligibility, noise/clipping quality, multi-record
 selection, long scene, actual offline native behavior, resource broker
 integration, native UI/NVDA, and optional LoRA training: NOT_RUN.
 No final compilation or installation has been requested or executed.
+
+
+## Reference review hardening — follow-up
+
+The 1–30 s geometry gate alone admitted silence and ambiguous RIFF files
+(e.g. duplicate data/fmt chunks and inconsistent byte rate/alignment).
+The adapter now reuses the existing strict WAV container/peak measurement
+and managed-reference warning policy. Silence is refused. Quiet (peak < 0.01),
+clipped (absolute PCM16 peak >= 32767), and short (< 3 seconds) references
+require acknowledgement of the exact ordered warning codes. These are
+deterministic signal/geometry checks, not speech detection, noise/SNR,
+speaker identity, or acoustic quality measurements.
+
+For the local source route, inspect reference_parameters(recording,
+transcript), listen locally, then pass accepted_warnings=info['warnings']
+to prepare_omnivoice_profile only after explicit review. Clean references
+need no warnings argument. The warnings are recalculated on the private
+staged copy, persisted in the revision-bound profile manifest and checked
+again at registration/reopening and synthesis. An earlier experimental
+manifest missing accepted_warnings must be prepared again after review;
+it is not silently migrated or inferred to have been reviewed.
+No private WAV, transcript, path, or warning acceptance is sent anywhere.
+
+Isolated Linux Python tests using exact candidate reference functions and
+existing wav_info, measure_peak, quality_warnings source excerpts, with
+simplified verified_reader/local_path/file identity/cancellation helpers:
+23 cases, before 21 failed/2 passed, after 23 passed (0.14 s). Cases include
+eight malformed/silent references, eight valid geometry/peak combinations,
+six invalid acknowledgements and cancellation. The before run includes
+missing review/measurement contract assertions, not 21 separate defects.
+The repository integration scenarios additionally exercise preparation,
+reopening and manifest tampering; they are NOT_RUN here. Real native
+inference, noise/clipping perceptual effects, SNR, Windows/NVDA and listening
+remain NOT_RUN. The dedicated native import dialog remains open.
