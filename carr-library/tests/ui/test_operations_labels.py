@@ -41,3 +41,37 @@ def test_dynamic_counts(prefix):
 def test_unknown_is_not_rewritten(raw):
     assert task_text('uk', raw) == raw
     assert task_text('xx', raw) == raw
+
+@pytest.mark.parametrize('completed,total,live,uk,en', [
+    (0, 5, True, 'виконано: 0 з 5 (файли); активне резервування', '0 of 5 files; live reservation'),
+    (5, 5, False, 'виконано: 5 з 5 (файли); поточний стан невідомий', '5 of 5 files; live state unknown'),
+    (2, None, None, 'виконано: 2 (файли); загальна кількість невідома; поточний стан невідомий', '2 files; total unknown; live state unknown'),
+    (None, 5, None, 'перебіг невідомий (файли); поточний стан невідомий', 'progress unknown (files); live state unknown'),
+])
+def test_operation_row(completed, total, live, uk, en):
+    from types import SimpleNamespace
+    try:
+        from carr_library.ui.operations_labels import operation_row
+    except ModuleNotFoundError as exc:
+        if exc.name != 'carr_library':
+            raise
+        from operations_labels import operation_row
+    row = SimpleNamespace(kind='asr', id='1234', status='running', unit='files',
+                          completed=completed, total=total, live=live)
+    before = vars(row).copy()
+    assert operation_row('uk', row) == 'транскрипція: 1234; виконується; ' + uk
+    assert operation_row('en', row) == 'asr: 1234; running; ' + en
+    assert vars(row) == before
+
+
+def test_future_operation_codes_are_visible():
+    from types import SimpleNamespace
+    try:
+        from carr_library.ui.operations_labels import operation_row
+    except ModuleNotFoundError as exc:
+        if exc.name != 'carr_library':
+            raise
+        from operations_labels import operation_row
+    row = SimpleNamespace(kind='future_kind', id='abcdef', status='future_state',
+                          unit='future_unit', completed=None, total=None, live=None)
+    assert 'future_kind: abcdef; future_state; перебіг невідомий (future_unit)' in operation_row('uk', row)
