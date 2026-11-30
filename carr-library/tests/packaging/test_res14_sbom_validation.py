@@ -73,3 +73,21 @@ def test_contradictory_inventory_is_refused(case):
     elif case == 'duplicate_component': bom['components'].append(deepcopy(component))
     with pytest.raises(ValueError):
         builder.validate_runtime_sbom(bom, PINS)
+
+
+@pytest.mark.parametrize('raw', [
+    b'{"components":[],"components":[]}',
+    b'{"components":[{"name":"wrong","name":"fixture"}]}',
+    b'{"components":[{"hashes":[{"alg":"SHA-256","content":"wrong","content":"right"}]}]}',
+    b'{"dependencies":[{"ref":"wrong","ref":"fixture"}]}',
+    b'{"version":NaN}', b'{"version":Infinity}', b'{"version":-Infinity}',
+])
+def test_ambiguous_raw_sbom_is_refused(raw):
+    with pytest.raises(ValueError):
+        builder.load_runtime_sbom(raw)
+
+
+def test_unique_unicode_json_is_preserved():
+    assert builder.load_runtime_sbom('{"назва":"Доказ","version":1}'.encode()) == {
+        'назва': 'Доказ', 'version': 1,
+    }
