@@ -306,6 +306,23 @@ def validate_runtime_sbom(bom, pins):
         seen.add(origin)
 
 
+def load_runtime_sbom(raw):
+    """Reject ambiguous JSON before any consumer can choose different values."""
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate runtime SBOM JSON key")
+            result[key] = value
+        return result
+
+    def invalid_constant(value):
+        raise ValueError("non-finite runtime SBOM JSON number")
+
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                      parse_constant=invalid_constant)
+
+
 def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                  model_dir=None, model_manifest=None, sbom=None, source_commit=None, ocr_dir=None,
                  ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None):
@@ -332,7 +349,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         # Seal the very bytes whose dependency inventory was validated.
         # Do not re-open a mutable input later in the build.
         sbom_bytes = sbom.read_bytes()
-        bom = json.loads(sbom_bytes.decode("utf-8"))
+        bom = load_runtime_sbom(sbom_bytes)
         validate_runtime_sbom(bom, pins)
         if spelling is not None:
             sbom_bytes = spellcheck_sbom_bytes(bom, spelling)
