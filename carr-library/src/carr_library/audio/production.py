@@ -11,6 +11,7 @@ import shlex
 import shutil
 import tempfile
 import time
+import unicodedata
 import uuid
 
 from . import ffmpeg as audio
@@ -565,6 +566,13 @@ def speech_segments(value, maximum=7000):
             boundary = max(stops)
             if boundary >= lower:
                 end = boundary + 1
+        # Do not detach stress marks or other combining marks from the base
+        # character at a forced engine boundary. Keep the hard length limit.
+        if end < len(value) and unicodedata.category(value[end]).startswith('M'):
+            while end > start and unicodedata.category(value[end]).startswith('M'):
+                end -= 1
+            if end == start:
+                raise ValueError('A combined character exceeds the speech segment limit.')
         pieces.append(value[start:end])
         start = end
     return tuple(pieces)
@@ -818,6 +826,12 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     # engine's own identity is unchanged. Keep old keys for default geometry.
     if any(limit != 7000 for limit in segment_limits.values()):
         run_settings['speech_segment_limits'] = segment_limits
+    # Revisit long synthesized lines under the combining-mark-safe splitter.
+    # Preserve short-line and selected-take completed identities.
+    if any(isinstance(event, Line) and event.selected_take is None
+           and len(event.text) > segment_limits.get(event.role, 7000)
+           for scene in plan.scenes for event in scene.events):
+        run_settings['speech_segment_revision'] = 1
     # Old completed exports with collided labels are not reusable. Individual
     # audio chunks retain their existing content-addressed recipe identities.
     if plan.export_stems and (sound_stem, music_stem) != ('Sound effects', 'Music (dry)'):
