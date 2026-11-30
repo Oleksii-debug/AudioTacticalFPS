@@ -149,6 +149,8 @@ def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
     direction_options = _direction_options(direction)
     bar_count = math.ceil(end_frame / (sample_rate * _bar_beats(direction) * 60 / tempo))
     last_tick = 0
+    if cancelled():
+        raise InterruptedError('Music generation cancelled.')
     with Path(path).open('xb') as stream:
         stream.write(b'MThd' + struct.pack('>IHHH', 6, 0, 1, ticks))
         stream.write(b'MTrk\x00\x00\x00\x00')
@@ -169,6 +171,8 @@ def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
                 raise InterruptedError('Music generation cancelled.')
             notes = _notes_for_bars(first, min(4, bar_count-first), sample_rate=sample_rate,
                                     tempo=tempo, mood=mood, seed=seed, total_frames=end_frame, **direction_options)
+            if cancelled():
+                raise InterruptedError('Music generation cancelled.')
             events = []
             for note in notes:
                 begin = max(0, round((note.start - start_frame) / sample_rate * tempo / 60 * ticks))
@@ -178,6 +182,8 @@ def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
             for tick, _, message in sorted(events):
                 stream.write(_vlq(tick - last_tick) + message)
                 last_tick = tick
+        if cancelled():
+            raise InterruptedError('Music generation cancelled.')
         end_tick = max(last_tick, round(frames / sample_rate * tempo / 60 * ticks))
         stream.write(_vlq(end_tick - last_tick) + b'\xff\x2f\x00')
         size = stream.tell() - 22
@@ -187,6 +193,8 @@ def _write_midi(path, *, frames, sample_rate, mood, tempo, seed, cancelled,
         stream.write(struct.pack('>I', size))
         stream.flush()
         os.fsync(stream.fileno())
+        if cancelled():
+            raise InterruptedError('Music generation cancelled.')
 
 
 def _wave_frames(path):
