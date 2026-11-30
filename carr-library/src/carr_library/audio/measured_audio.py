@@ -54,7 +54,8 @@ def bind_book(project, book, index):
             'part': book.provenance(index)['part']}
 
 
-def source_proof(value):
+def source_proof(value, check=lambda: None):
+    check()
     required = {'job_id', 'job_sha256', 'project_sha256', 'plan_file_sha256',
                 'source_script_sha256', 'artifacts', 'book'}
     if type(value) is not dict or set(value) != required:
@@ -65,8 +66,9 @@ def source_proof(value):
     artifacts = value['artifacts']
     if type(artifacts) is not list or not 3 <= len(artifacts) <= 100000:
         raise ValueError('Invalid bounded completed-production inventory.')
-    names, total = set(), 0
+    names, exact_names, total = set(), set(), 0
     for row in artifacts:
+        check()
         if (type(row) is not dict or set(row) != {'name', 'size', 'sha256'}
                 or type(row['name']) is not str or type(row['size']) is not int
                 or not 0 <= row['size'] <= 2 * 1024**4
@@ -76,10 +78,11 @@ def source_proof(value):
         if name.casefold() in names:
             raise ValueError('Duplicate measured-publication artifact name.')
         names.add(name.casefold())
+        exact_names.add(row['name'])
         total += row['size']
         if total > 2 * 1024**4:
             raise ValueError('The source graph exceeds the publication byte limit.')
-    if not {'master.wav', 'timeline.json', 'subtitles.srt'} <= {row['name'] for row in artifacts}:
+    if not {'master.wav', 'timeline.json', 'subtitles.srt'} <= exact_names:
         raise ValueError('Measured publication needs the original master and timeline.')
     book = value['book']
     if (type(book) is not dict or set(book) != {'plan', 'plan_sha256', 'part'}
@@ -93,6 +96,7 @@ def source_proof(value):
             or not 0 <= part['start'] < part['end'] <= 2_000_000
             or type(part['text_sha256']) is not str or not _HASH.fullmatch(part['text_sha256'])):
         raise ValueError('Invalid exact Book part source range.')
+    check()
     return value
 
 
@@ -134,7 +138,7 @@ def _pcm(value):
 
 def content_review(project, timeline, source, pcm, maximum_ms, name_template, check=lambda: None):
     maximum_ms, selected = options(maximum_ms, name_template)
-    source_proof(source)
+    source_proof(source, check)
     _pcm(pcm)
     _, segments, duration = _segments(project, timeline, check)
     if (pcm['sample_rate'] != project.sample_rate
@@ -214,7 +218,7 @@ def metadata(project_raw, timeline_raw, book):
 
 
 def validate_metadata(documents, source, check=lambda: None):
-    source_proof(source)
+    source_proof(source, check)
     if type(documents) is not dict or set(documents) != set(_METADATA):
         raise ValueError('Measured publication requires its exact three source documents.')
     for raw in documents.values():
@@ -340,6 +344,23 @@ def _bounded_directory(stream, total):
         directory_end = position
     if not 5 <= count <= MAX_PARTS + 4 or not 0 < size <= 256 * 1024 or offset + size != directory_end:
         raise ValueError('Measured archive central directory exceeds its bounded graph.')
+    # EOCD counts are untrusted. ZipFile enumerates the bytes rather than the
+    # advertised count; walk the bounded central records before it allocates
+    # ZipInfo objects, and require the exact measured archive graph.
+    stream.seek(offset)
+    raw = stream.read(size)
+    if len(raw) != size:
+        raise ValueError('Truncated measured archive central directory.')
+    position = 0
+    for _ in range(count):
+        if position + 46 > size or raw[position:position + 4] != b'PK\x01\x02':
+            raise ValueError('Invalid measured archive central record.')
+        lengths = struct.unpack_from('<3H', raw, position + 28)
+        position += 46 + sum(lengths)
+        if position > size:
+            raise ValueError('Truncated measured archive central record.')
+    if position != size:
+        raise ValueError('Measured archive central record count differs from its receipt.')
     stream.seek(0)
 
 
