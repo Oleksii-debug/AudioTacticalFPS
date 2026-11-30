@@ -292,6 +292,8 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
     def stopped():
         try:
             value = cancelled()
+        except InterruptedError:
+            raise
         except Exception:
             _reject('The completion cancellation state is unavailable.')
         if type(value) is not bool:
@@ -314,7 +316,9 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         _reject('Choose a local transcription job directory.')
     job = _directory(selected_job, 'job directory', directories)
     config_path, receipt_path = job / 'job_config.json', job / 'logs/completion-v1.json'
+    check_cancelled()
     disk_config, config_sha = _json_snapshot(config_path, 'job configuration', files)
+    check_cancelled()
     required = {'run_id', 'runtime_manifest', 'runtime_manifest_sha256', 'settings',
                 'folders', 'results_root', 'inputs'}
     if type(disk_config) is not dict or not required <= set(disk_config) or type(config) is not dict:
@@ -352,11 +356,13 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         _reject('The selected folder inventory is invalid.')
     folder_paths, folder_aliases = {}, set()
     for value in folders:
+        check_cancelled()
         path = _directory(value, 'selected input root', directories)
         if _alias(path) in folder_aliases:
             _reject('The selected input roots contain duplicate paths.')
         folder_aliases.add(_alias(path))
         folder_paths[value] = path
+    check_cancelled()
     inputs = config['inputs']
     if type(inputs) is not list or not 1 <= len(inputs) <= MAX_INPUTS:
         _reject('The selected input inventory is invalid.')
@@ -378,7 +384,9 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         size = _byte_count(row['bytes'], label)
         checksum = _hex(row['sha256'], 64, label + ' digest')
         source_inodes.add(_verify_file(path, size, checksum, label, files, stopped))
+    check_cancelled()
     envelope, actual_receipt_sha = _json_snapshot(receipt_path, 'completion receipt', files)
+    check_cancelled()
     _fields(envelope, ('schema', 'payload', 'sha256'), 'completion envelope')
     if envelope['schema'] != PROTOCOL or actual_receipt_sha != completion_sha:
         _reject('The completion receipt does not match the final status.')
@@ -388,6 +396,7 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         matches = digest(payload) == payload_sha
     except (TypeError, ValueError, UnicodeError, RecursionError):
         _reject('The completion payload is invalid.')
+    check_cancelled()
     if not matches or payload['run_id'] != run_id or payload['job_config_sha256'] != config_sha:
         _reject('The completion payload does not match this captured run.')
     if _directory(payload['job_root'], 'receipt job directory', directories) != job:
@@ -402,6 +411,7 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
     if type(received_inputs) is not list or len(received_inputs) != len(inputs):
         _reject('The completion input inventory differs from the selected inputs.')
     for index, (row, expected) in enumerate(zip(received_inputs, inputs)):
+        check_cancelled()
         _fields(row, _RECEIPT_INPUT_KEYS, f'receipt input {index + 1}')
         _fields(row['effective_settings'], DEFAULT_SETTINGS, 'effective input settings')
         if (canonical({name: row[name] for name in _INPUT_KEYS}) != canonical(expected)
@@ -446,6 +456,7 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         coverage[format, tuple(indices)] += 1
         validated.append(dict(path=row['path'], format=format, source_indexes=list(indices),
                               bytes=size, sha256=checksum))
+    check_cancelled()
     expected_coverage = Counter()
     for format in ('txt', 'srt', 'vtt', 'json'):
         if not settings['output_' + format]:
