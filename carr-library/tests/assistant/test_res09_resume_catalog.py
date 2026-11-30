@@ -158,3 +158,20 @@ def test_ledger_disagreement_still_blocks_before_catalog_admission(tmp_path,monk
         obj.resume(ID)
     assert_unchanged(obj,state,job,operations)
     assert state.reads==0
+
+
+def test_unresolved_request_retains_priority_over_changed_catalog(tmp_path,monkeypatch):
+    obj,state=fixture(tmp_path,monkeypatch,'uk','en',None)
+    job=obj.jobs.load(ID)
+    prior=job['receipts'].pop()
+    # Model a crash after a durable provider receipt but before saving output.
+    job['pending']=dict(index=0,operation_id=prior['operation_id'])
+    obj.jobs.save(job)
+    monkeypatch.setattr(mod,'translation_request',lambda *a,**k:
+                        SimpleNamespace(fingerprint=lambda p:prior['request_hash']))
+    state.rows=[]
+    operations=obj.gateway.ledger.report(ID)
+    with pytest.raises(mod.ProviderError,match='not retried'):
+        obj.resume(ID)
+    assert_unchanged(obj,state,job,operations)
+    assert state.reads==0
