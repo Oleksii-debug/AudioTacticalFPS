@@ -153,25 +153,60 @@ def attach_local_boundary(job, stage):
     sys.addaudithook(audit)
 
 
-def verified_segments(meta, settings):
+def strict_worker_json(data):
+    """Admit only unambiguous UTF-8 JSON objects from the supplied worker."""
+    def unique_pairs(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError('Duplicate key in a supplied transcription record.')
+            result[key] = value
+        return result
+
+    value = json.loads(data.decode('utf-8'), object_pairs_hook=unique_pairs)
+    if not isinstance(value, dict):
+        raise ValueError('Expected a supplied transcription object.')
+    # Reject non-finite numbers and lone surrogates, including unused fields.
+    canonical(value)
+    return value
+
+
+def finite_number(value):
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
+def verified_segments(meta, settings, *, check_active=None):
+    if check_active is not None:
+        check_active()
     detected, duration = meta.get('detected_language'), meta.get('duration')
     language = settings['language']
     if (not isinstance(detected, str) or not re.fullmatch('[a-z]{2,3}', detected)
             or (language != 'auto' and language != detected)
-            or type(duration) not in (int, float) or not math.isfinite(duration) or duration < 0):
+            or not finite_number(duration) or duration < 0):
         raise ValueError('The supplied worker did not report a usable language and duration.')
-    segments = meta['segments']
+    segments = meta.get('segments')
+    if not isinstance(segments, list):
+        raise ValueError('Invalid supplied transcript segment list.')
     if len(segments) > 100000:
         raise ValueError('The supplied transcript has too many time segments.')
     last = 0
-    for segment in segments:
+    for index, segment in enumerate(segments):
+        if check_active is not None and index % 64 == 0:
+            check_active()
         if not isinstance(segment, dict):
             raise ValueError('Invalid supplied transcript segment.')
         start, end, text = segment.get('start'), segment.get('end'), segment.get('text')
-        if (any(type(value) not in (int, float) or not math.isfinite(value) for value in (start, end))
+        if (any(not finite_number(value) for value in (start, end))
                 or not last <= start <= end <= duration + 1 or not isinstance(text, str)):
             raise ValueError('Invalid supplied transcript timing.')
         last = start
+    if check_active is not None:
+        check_active()
     return segments
 
 
@@ -210,14 +245,15 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
     for index, item in enumerate(items):
         ensure_active(job)
         path = worker.meta_path(item)
-        meta = json.loads(bounded_bytes(path, MAX_RESULT_BYTES))
+        meta = strict_worker_json(bounded_bytes(path, MAX_RESULT_BYTES))
         if (meta.get('source') != item['path'] or meta.get('relative') != item['relative']
-                or meta.get('group') != item['group'] or meta.get('settings') != settings
+                or meta.get('group') != item['group'] or canonical(meta.get('settings')) != canonical(settings)
                 or meta.get('selected_language') != settings['language']
-                or meta.get('v43_attempt') != 'original' or meta.get('v43_attempt_no') != 1
+                or meta.get('v43_attempt') != 'original'
+                or type(meta.get('v43_attempt_no')) is not int or meta.get('v43_attempt_no') != 1
                 or not isinstance(meta.get('segments'), list) or not isinstance(meta.get('text'), str)):
             raise ValueError('The supplied transcript does not match its original input and selected settings.')
-        segments = verified_segments(meta, settings)
+        segments = verified_segments(meta, settings, check_active=lambda: ensure_active(job))
         text = supplied['normalize_text'](meta['text'])
         texts.append(text)
         base = worker.output_base(item)
@@ -235,7 +271,7 @@ def selected_outputs(worker, supplied, items, settings, groups, job):
                 else:
                     expected = supplied['segments_to_' + format](segments)
                 data = bounded_bytes(target, MAX_RESULT_BYTES)
-                if format == 'json' and json.loads(data) != meta:
+                if format == 'json' and canonical(strict_worker_json(data)) != canonical(meta):
                     raise ValueError('A supplied JSON export differs from its checked transcript.')
                 if expected is not None and decode_text(data) != expected:
                     raise ValueError('A supplied transcript export differs from its checked segments.')

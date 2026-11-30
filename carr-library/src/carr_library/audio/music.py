@@ -854,6 +854,19 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     # last boundary can already cover the entire requested output.
     if chunk_count > 1 and round((chunk_count - 1) * chunk_size) >= frames:
         chunk_count -= 1
+    def verify_accepted_chunk(number):
+        # Status callbacks and other local activity can change a checkpoint
+        # after its initial validation. Never consume a different PCM input.
+        try:
+            chunk = local_path(work / f'part-{number:08d}.wav')
+            actual = digest_file(chunk, cancelled=cancelled)
+        except InterruptedError:
+            raise
+        except (OSError, ValueError) as exc:
+            raise ValueError(f'Accepted music chunk {number + 1} is no longer readable; retry to resume.') from exc
+        if actual != state['chunks'][str(number)]['sha256']:
+            raise ValueError(f'Accepted music chunk {number + 1} changed; retry to resume.')
+
     previous = None
     previous_digest = None
     reused = 0
@@ -906,6 +919,8 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                         tempo=tempo, mood=mood, seed=(seed + number) % (2**63), gain=gain,
                         ffmpeg=binary, manifest=model, cancelled=cancelled, **prompt_arguments, **direction_options)
                 else:
+                    if previous is not None:
+                        verify_accepted_chunk(number - 1)
                     _render_musicgen_chunk(partial, frame_count=count, sample_rate=sample_rate,
                         mood=mood, tempo=tempo, seed=(seed + number) % (2**63), gain=gain, ffmpeg=binary,
                         manifest=model, previous=previous, cancelled=cancelled, **prompt_arguments, **direction_options)
@@ -926,6 +941,8 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
         previous = chunk
         previous_digest = state['chunks'][str(number)]['sha256']
         on_status(f'Music chunk {number + 1} of {chunk_count} verified; {stop/sample_rate:.2f} seconds ready.')
+    for number in range(chunk_count):
+        verify_accepted_chunk(number)
     # The concat file contains only fixed internal names, never text supplied by
     # a scene or document. safe=1 and file-only protocols block network inputs.
     assembled = work / 'assembled.partial.wav'
@@ -933,6 +950,10 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     assembled.unlink(missing_ok=True)
     try:
         _assemble_music_chunks(binary, work, chunk_count, assembled, frames, sample_rate, cancelled)
+        # Geometry alone cannot detect a same-length PCM substitution. Check
+        # the accepted inputs again before accepting the concatenated output.
+        for number in range(chunk_count):
+            verify_accepted_chunk(number)
         info = _wave_frames(assembled)
         if info['frames'] != frames or info['sample_rate'] != sample_rate:
             raise ValueError('Final music duration does not match the requested sample count.')
