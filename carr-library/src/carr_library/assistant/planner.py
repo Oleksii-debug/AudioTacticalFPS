@@ -20,7 +20,9 @@ proposal), player.inspect (scoped PCM metadata only; never starts an audio devic
 audio.transcribe requires path, a new directory name, runtime_manifest, its exact
 runtime_manifest_sha256 and all 17 explicit settings from the local transcription dialog.
 It uses the existing supplied-worker job, retained originals and verified export receipt.
-Audio prose is literal narration. Only an explicit JSON audio.produce step with input_kind="script"
+Audio prose is literal narration. After the command colon, spaces/tabs and one initial ordinary line ending
+are command separators; remaining text, including trailing whitespace and form-feeds, is preserved.
+Only an explicit JSON audio.produce step with input_kind="script"
 or a typed script object interprets role/music/pause directions.
 Paths must be inside your selected input/output folders. No delete, shell or remote tools are available.'''
 
@@ -30,10 +32,11 @@ def preview(value, scope):
     if value.lstrip().startswith('{'):
         return Plan.from_json(value, scope=scope)
     steps = []
-    lines = value.strip().splitlines()
+    lines = value.splitlines(keepends=True)
     index = 0
     while index < len(lines):
-        line = lines[index].strip()
+        raw_line = lines[index]
+        line = raw_line.strip()
         index += 1
         if not line:
             continue
@@ -64,9 +67,18 @@ def preview(value, scope):
         if match:
             steps.append(Step('library.extract', {'edition': match.group(1), 'name': match.group(2)}))
             continue
-        match = re.match(r'(?:produce\s+audio|озвуч|створи\s+аудіо)\s*:\s*(.*)', line, re.IGNORECASE)
+        # Match only the command prefix. Literal narration retains its internal
+        # separators (including form-feed source boundaries) and whitespace.
+        payload_line = raw_line.lstrip()
+        match = re.match(r'(?:produce\s+audio|озвуч|створи\s+аудіо)\s*:', payload_line, re.IGNORECASE)
         if match:
-            script = '\n'.join([match.group(1), *lines[index:]]).strip()
+            script = (payload_line[match.end():] + ''.join(lines[index:])).lstrip(' \t')
+            # A command on its own line consumes one ordinary line ending.
+            # Further whitespace and form-feeds belong to the narration.
+            if script.startswith('\r\n'):
+                script = script[2:]
+            elif script.startswith(('\r', '\n')):
+                script = script[1:]
             text(script, 'audio script', maximum=4 * 1024 * 1024)
             steps.append(Step('audio.produce', {'text': script}))
             break
