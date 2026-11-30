@@ -37,10 +37,12 @@ def regular(path, *, directory=False):
     return info
 
 
-def read_json(path):
+def read_json(path, *, limit=MAX_JSON_BYTES):
+    if type(limit) is not int or not 1 <= limit <= MAX_JSON_BYTES:
+        raise ValueError('Invalid resource record size limit.')
     path = local_path(path, exists=True)
     regular(path)
-    return jobs.read_json(path, limit=MAX_JSON_BYTES)
+    return jobs.read_json(path, limit=limit)
 
 
 def sync_directory(path):
