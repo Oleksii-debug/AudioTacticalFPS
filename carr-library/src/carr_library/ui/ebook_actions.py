@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from ..reader.ebook_contents import open_ebook, read_chapter
 from .ebook_dialog import show_ebook
+from .ebook_locale import ebook_translator
 from .ebook_reader import _authorized_scope
 
 
@@ -80,6 +81,7 @@ class EbookActions:
             self.frame.status.SetFocus()
 
     def open(self, event=None):
+        t = ebook_translator(self.frame)
         try:
             selected = self._selected()
             cancelled = self.frame.cancel_event.is_set
@@ -113,9 +115,9 @@ class EbookActions:
                 finally:
                     self._restore_focus(selected)
 
-            self.frame.run_job('Loading electronic-book contents', load, ready)
+            self.frame.run_job(t('Loading electronic-book contents'), load, ready)
         except Exception as exc:
-            self.frame.report(f'Electronic-book reader not opened: {exc}')
+            self.frame.report(t('Electronic-book reader not opened: {error}', error=t(str(exc))))
 
 
 def install_ebook_actions(frame):
