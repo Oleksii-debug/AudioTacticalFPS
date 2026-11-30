@@ -449,6 +449,8 @@ class VoiceProfileStore:
         """Bound actual owned bytes, including inert crash or pending-delete copies."""
         if type(size) is not int or not 0 < size <= MAX_REFERENCE_BYTES:
             raise ValueError('The reference exceeds its byte allowance.')
+        _cancel(cancelled)
+        self._root()
         total = 0
         with os.scandir(self.root) as entries:
             for count, entry in enumerate(entries, 1):
@@ -458,6 +460,8 @@ class VoiceProfileStore:
                 total += _regular(self.root / entry.name).st_size
                 if total + size + MAX_STATE_BYTES > MAX_SNAPSHOT_BYTES:
                     raise ValueError('Reference storage exceeds its total byte allowance.')
+        _cancel(cancelled)
+        self._root()
         if shutil.disk_usage(self.root).free < size + MAX_STATE_BYTES:
             raise ValueError('There is not enough free disk for this reference and its metadata.')
         _cancel(cancelled)
@@ -509,12 +513,20 @@ class VoiceProfileStore:
             _hash(row['record_sha256']); _hash(row['engine_sha256']); _time(row['reviewed_utc'])
         return deepcopy(value['bindings'])
 
-    def _save_bindings(self, bindings):
+    def _save_bindings(self, bindings, *, cancelled=lambda: False):
+        _cancel(cancelled)
+        self._root()
+        value = dict(schema=1, library_root=str(self.library_root),
+                     library_identity=list(self.root_identity), bindings=bindings)
+        if len(bindings) > MAX_PROFILES or len(_json_bytes(value)) > MAX_STATE_BYTES:
+            raise ValueError('Local voice bindings exceed their metadata allowance.')
+        _cancel(cancelled)
         checked_directory(self.activation_path.parent, create=True)
         if optional_present(self.activation_path):
             _regular(self.activation_path)
-        atomic_json(self.activation_path, dict(schema=1, library_root=str(self.library_root),
-            library_identity=list(self.root_identity), bindings=bindings))
+        self._root()
+        _cancel(cancelled)
+        atomic_json(self.activation_path, value)
 
     @staticmethod
     def _voice(registry, voice_id, languages, cancelled):
@@ -566,7 +578,7 @@ class VoiceProfileStore:
             if self.snapshot().sha256 != before.sha256:
                 raise ValueError('The voice reference changed during installed-voice review.')
             _cancel(cancelled)
-            self._save_bindings(bindings)
+            self._save_bindings(bindings, cancelled=cancelled)
             return dict(profile=profile, revision=before.revision, state='bound',
                         voice_id=f'{ENGINE_ID}:{identity}:{row["version"]}', cloning='NOT_CONFIGURED')
 
