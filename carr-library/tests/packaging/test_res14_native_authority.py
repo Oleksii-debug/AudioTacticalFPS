@@ -52,6 +52,11 @@ def runtime(tmp_path, monkeypatch):
     source = {'selected_original_files': {'Library/bin/' + name: {
         'destination': 'bin/' + name, 'size': size, 'sha256': checksum}
         for name, (size, checksum) in pins.items()}}
+    for name in native.FILES:
+        if name.startswith('licenses/'):
+            raw = (root / name).read_bytes()
+            source['selected_original_files']['info/' + name] = {
+                'destination': name, 'size': len(raw), 'sha256': digest(raw)}
     lock = root / 'provenance/source-lock.json'
     lock.write_bytes(raw_json(source))
     lock_hash = digest(lock.read_bytes())
@@ -195,3 +200,36 @@ def test_valid_receipt_retains_schema_and_exact_inventory(runtime):
                           manifest_sha256=digest((runtime / native.MANIFEST).read_bytes()),
                           source_lock_sha256=native.SOURCE_LOCK_SHA256, native_execution='NOT_RUN')
     assert native._bundle(runtime.parent) == runtime
+
+
+@pytest.mark.parametrize('name', ['LICENSE.TXT', 'LICENSE.RTF', 'LICENSE.DOCX'])
+def test_original_license_pins_cannot_be_replaced_by_regenerated_manifests(runtime, name):
+    (runtime / 'licenses' / name).write_bytes(b'changed synthetic license')
+    inner = write_manifest(runtime, native.SOURCE_LOCK_SHA256)
+    enclosing(runtime.parent, inner)
+    with pytest.raises(ValueError, match='package/file identity'):
+        native._bundle(runtime.parent)
+
+
+@pytest.mark.parametrize('change', ['missing', 'destination', 'hash', 'size', 'extra'])
+def test_selected_license_source_record_is_exact(runtime, monkeypatch, change):
+    lock = runtime / 'provenance/source-lock.json'
+    source = json.loads(lock.read_bytes())
+    records = source['selected_original_files']
+    key = 'info/licenses/LICENSE.TXT'
+    if change == 'missing':
+        del records[key]
+    elif change == 'destination':
+        records[key]['destination'] = 'licenses/LICENSE.DOCX'
+    elif change == 'hash':
+        records[key]['sha256'] = 'a' * 64
+    elif change == 'size':
+        records[key]['size'] = float(records[key]['size'])
+    else:
+        records['info/licenses/unreviewed.txt'] = dict(records[key])
+    lock.write_bytes(raw_json(source))
+    checksum = digest(lock.read_bytes())
+    monkeypatch.setattr(native, 'SOURCE_LOCK_SHA256', checksum)
+    write_manifest(runtime, checksum)
+    with pytest.raises(ValueError, match='package/file identity'):
+        native.verify_native_runtime(runtime)
