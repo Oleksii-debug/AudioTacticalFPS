@@ -23,9 +23,10 @@ class _BookSelection:
 
 
 class EbookActions:
-    def __init__(self, frame, *, reader=show_ebook):
+    def __init__(self, frame, *, reader=None):
         self.frame = frame
-        self.reader = reader
+        self.reader = show_ebook if reader is None else reader
+        self._background_chapters = reader is None
 
     def _selected(self):
         frame = self.frame
@@ -104,14 +105,20 @@ class EbookActions:
                     return contents
 
                 def load_chapter(ordinal):
-                    self._guard(selected)
+                    if not self._background_chapters:
+                        # Injected synchronous readers retain their original contract.
+                        self._guard(selected)
+                    elif not _authorized_scope(selected.library, selected.workspace, selected.topic):
+                        raise ValueError('The selected book, library or topic changed. Open the reader again.')
                     return read_chapter(selected.library, selected.workspace, selected.edition,
                                         revision, ordinal, authorized_topic=selected.topic,
                                         cancelled=cancelled)
 
                 try:
+                    background = (dict(run_job=self.frame.run_job, cancel_event=self.frame.cancel_event)
+                                  if self._background_chapters else {})
                     self.reader(self.frame, load_contents, load_chapter,
-                                still_current=lambda: self._current(selected))
+                                still_current=lambda: self._current(selected), **background)
                 finally:
                     self._restore_focus(selected)
 
