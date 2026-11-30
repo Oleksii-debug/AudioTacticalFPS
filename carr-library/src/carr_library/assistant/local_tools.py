@@ -128,12 +128,16 @@ def _conversion(scope):
     return ConversionService(local_path(scope.output_root), input_roots=scope.input_roots, budget=budget)
 
 
-def plan_production(service, arguments, scope, *, cancelled):
+def plan_production(service, arguments, scope, *, cancelled, studio=False):
     """Use the same bounded planner for preview and execution, including older adapters."""
     from functools import partial
     from ..audio.engines import _invoke
-    return _invoke(partial(service.production.plan, max_bytes=scope.max_bytes),
+    planner = getattr(service.production, 'plan_for_studio', None) if studio else None
+    if callable(planner):
+        return _invoke(partial(planner, max_bytes=scope.max_bytes), arguments, cancelled=cancelled)
+    plan = _invoke(partial(service.production.plan, max_bytes=scope.max_bytes),
                    arguments, cancelled=cancelled)
+    return (plan, None) if studio else plan
 
 
 def validate_admission(service, step, scope, *, cancelled=lambda: False):
@@ -211,8 +215,11 @@ def execute(service, step, scope, *, workspace, cancelled):
         result = dict(voices=rows, truncated=truncated,
                       notice='Availability is descriptive; each render revalidates its selected local runtime.')
     elif tool == 'audio.plan':
-        plan = plan_production(service, args, scope, cancelled=cancelled)
+        plan, defaults = plan_production(service, args, scope, cancelled=cancelled, studio=True)
+        _check(cancelled)
         result = dict(production_plan=plan.to_dict(), rendered=False)
+        if defaults is not None:
+            result['studio_defaults'] = defaults
     elif tool == 'audio.effects':
         from ..audio.production import parse_script
         script = _edit_effects(args)

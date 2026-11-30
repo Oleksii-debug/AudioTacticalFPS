@@ -33,6 +33,12 @@ class LocalProduction:
         return _invoke(self._registry().voices, cancelled=cancelled)
 
     def plan(self, arguments, *, max_bytes, cancelled=None):
+        plan, _ = self.plan_for_studio(arguments, max_bytes=max_bytes, cancelled=cancelled)
+        return plan
+
+    def plan_for_studio(self, arguments, *, max_bytes, cancelled=None):
+        """Return the ordinary plan and exact parser defaults when they are known."""
+        defaults = None
         cancelled = self.cancelled if cancelled is None else cancelled
         _cancelled(cancelled)
         if type(max_bytes) is not int or max_bytes < 1024 ** 2:
@@ -50,6 +56,7 @@ class LocalProduction:
             if language is None:
                 selected = next((item for item in self.voices(cancelled=cancelled) if item.id == voice), None)
                 language = selected.languages[0] if selected and selected.languages else 'en'
+            defaults = dict(voice=voice, language=language)
             kind = arguments.get('input_kind', 'narration')
             if kind not in ('narration', 'script'):
                 raise ValueError('Choose literal narration or an explicit structured script.')
@@ -68,7 +75,7 @@ class LocalProduction:
             overrides['title'] = arguments['title']
         plan = replace(plan, **overrides)
         _cancelled(cancelled)
-        return plan
+        return plan, defaults
 
     def __call__(self, arguments, output_directory, cancelled, progress):
         identity = arguments.get('operation_id')
