@@ -9,7 +9,7 @@ from .studio_dialog_language import accessible_caption
 
 
 def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: True,
-               initial_ordinal=1):
+               initial_ordinal=1, run_job=None, cancel_event=None):
     """Read extracted chapters; the caller restores its own focus on return."""
     import wx
 
@@ -19,6 +19,9 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     alive = True
     available = False
+    pending = None
+    if run_job is not None and cancel_event is None:
+        raise ValueError('Background chapter loading requires the existing cancellation event.')
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
 
@@ -55,6 +58,10 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
         layout.Add(find_buttons, 0, wx.EXPAND)
         status = labelled('Chapter and navigation status', wx.TextCtrl, style=readonly, height=90)
         reader = labelled(NOTICE, wx.TextCtrl, style=readonly | wx.TE_DONTWRAP, proportion=1)
+        cancel = wx.Button(dialog, label=t('C&ancel loading'))
+        cancel.SetName(accessible_caption(t('C&ancel loading')))
+        cancel.Enable(False)
+        layout.Add(cancel, 0, wx.ALL, 6)
         close = wx.Button(dialog, wx.ID_CANCEL, t('C&lose'))
         close.SetName(accessible_caption(close.GetLabel()))
         layout.Add(close, 0, wx.ALL | wx.ALIGN_RIGHT, 6)
@@ -74,6 +81,7 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
             if not alive:
                 return
             available = False
+            cancel.Enable(False)
             session.raw_text = None
             reader.ChangeValue('')
             report.ChangeValue('')
@@ -85,7 +93,7 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                   error=t(str(error))))
 
         def guard():
-            if not alive or not available:
+            if not alive or not available or pending is not None:
                 return False
             session.check_current()
             return True
@@ -98,11 +106,11 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
             reader.SetSelection(start_position, end_position)
             reader.ShowPosition(start_position)
 
-        def render(ordinal, *, offset=0, entry_label=None):
+        def display(data, ordinal, *, offset=0, entry_label=None):
             try:
                 if not guard():
                     return
-                session.visit(ordinal, offset=offset)
+                session.accept_chapter(data, ordinal, offset=offset)
                 information = session.chapter_status(t)
                 session.check_current()
                 # ChangeValue does not emit text-edit events or touch a note.
@@ -110,6 +118,8 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                 if reader.GetValue() != session.raw_text:
                     raise ValueError('The native text control could not display the complete extracted '
                                      'chapter without changing it. Its text has been cleared.')
+                chapters.Enable(True)
+                contents.Enable(bool(session.toc))
                 chapters.SetSelection(ordinal - 1)
                 if entry_label is None:
                     contents.SetSelection(wx.NOT_FOUND)
@@ -133,6 +143,72 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                                      'The complete chapter is available from its beginning.')
                 say(information)
             except Exception as exc:
+                unavailable(exc)
+
+        def request_cancel(event=None):
+            if pending is None:
+                return
+            cancel_event.set()
+            cancel.Enable(False)
+            say(t('Cancellation requested. Wait for chapter loading to stop.'))
+
+        def close_requested(event):
+            if pending is None:
+                event.Skip()
+                return
+            request_cancel()
+            # Keep the modal alive until its callback settles; the host
+            # restores focus only after the existing job controls are released.
+            if hasattr(event, 'CanVeto'):
+                if event.CanVeto():
+                    event.Veto()
+                else:
+                    event.Skip()
+
+        def render(ordinal, *, offset=0, entry_label=None):
+            nonlocal pending
+            try:
+                if not guard():
+                    return
+                session.validate_visit(ordinal, offset=offset)
+                if run_job is None:
+                    display(load_chapter(ordinal), ordinal, offset=offset, entry_label=entry_label)
+                    return
+                ticket = object()
+                pending = ticket
+                for control in (chapters, contents, previous, following, query, find_start, find_next):
+                    control.Enable(False)
+                reader.ChangeValue('')
+                cancel.Enable(True)
+                say(t('Loading chapter {ordinal}…', ordinal=ordinal))
+
+                def work():
+                    if not alive or cancel_event.is_set():
+                        raise InterruptedError('Chapter loading was cancelled.')
+                    return load_chapter(ordinal)
+
+                def settle(data=None, error=None):
+                    nonlocal pending
+                    if not alive or pending is not ticket:
+                        return
+                    pending = None
+                    cancel.Enable(False)
+                    if cancel_event.is_set() or isinstance(error, InterruptedError):
+                        unavailable('Chapter loading was cancelled.')
+                    elif error is not None:
+                        unavailable(error)
+                    else:
+                        display(data, ordinal, offset=offset, entry_label=entry_label)
+
+                try:
+                    future = run_job(t('Loading electronic-book chapter'), work,
+                                     lambda value: settle(value), lambda error: settle(error=error))
+                    if future is None and pending is ticket:
+                        settle(error=ValueError('The chapter loading operation could not start.'))
+                except Exception as exc:
+                    settle(error=exc)
+            except Exception as exc:
+                pending = None
                 unavailable(exc)
 
         def choose_chapter(event):
@@ -208,6 +284,10 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
         find_next.Bind(wx.EVT_BUTTON, lambda event: find(again=True))
         query.Bind(wx.EVT_TEXT_ENTER, lambda event: find())
         dialog.Bind(wx.EVT_CHAR_HOOK, keyboard)
+        cancel.Bind(wx.EVT_BUTTON, request_cancel)
+        if run_job is not None:
+            close.Bind(wx.EVT_BUTTON, close_requested)
+            dialog.Bind(wx.EVT_CLOSE, close_requested)
         try:
             session.open()
             extraction_report = session.report(t)
@@ -223,4 +303,6 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
         dialog.ShowModal()
     finally:
         alive = False
+        if pending is not None:
+            cancel_event.set()
         dialog.Destroy()
