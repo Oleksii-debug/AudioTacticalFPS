@@ -127,9 +127,20 @@ class BookBatchService:
         with self.books.library.read(batch.workspace):
             pass
 
-    def plans(self, batch):
+    def plans(self, batch, *, cancelled=lambda: False):
+        def check():
+            if cancelled():
+                raise InterruptedError('Book plan loading cancelled.')
+        check()
         self._scope(batch)
-        return validate_plans(batch, tuple(self.books.load(item.plan_id) for item in batch.items))
+        plans = []
+        for item in batch.items:
+            check()
+            plans.append(self.books.load(item.plan_id))
+            check()
+        result = validate_plans(batch, tuple(plans))
+        check()
+        return result
 
     def saved(self, *, cancelled=lambda: False):
         with self.books.library.read(self.books.workspace):
@@ -169,22 +180,39 @@ class BookBatchService:
     def status(self, identity, *, cancelled=lambda: False):
         from ..backup_files import optional_present
         from .jobs import read_json
+
+        def check():
+            if cancelled():
+                raise InterruptedError('Book status read cancelled.')
+
+        check()
         batch = self.load(identity)
+        check()
         rows = []
-        for plan in self.plans(batch):
+        for plan in self.plans(batch, cancelled=cancelled):
+            check()
             parts = []
             for index in range(1, len(plan.parts) + 1):
-                if cancelled():
-                    raise InterruptedError('Book status read cancelled.')
+                check()
                 present = self.books._document(plan, index) is not None
+                check()
                 _, document, audio = self.books.managed.paths(plan.job_id(index))
                 journal = audio / 'render-journal.json'
-                stored = read_json(journal, limit=1024**2) if optional_present(journal) else None
-                state = stored.get('state', 'unknown') if type(stored) is dict else 'prepared' if present else 'not-prepared'
-                if state not in ('prepared', 'not-prepared', 'complete', 'running', 'cancelled', 'failed', 'unknown'):
+                check()
+                has_journal = optional_present(journal)
+                check()
+                if has_journal:
+                    stored = read_json(journal, limit=1024**2)
+                    check()
+                    state = stored.get('state', 'unknown') if type(stored) is dict and present else 'unknown'
+                else:
+                    state = 'prepared' if present else 'not-prepared'
+                if type(state) is not str or state not in ('prepared', 'not-prepared', 'complete', 'running', 'cancelled', 'failed', 'unknown'):
                     state = 'unknown'
                 parts.append({'index': index, 'project': plan.job_id(index), 'recorded_state': state})
             rows.append({'plan': plan.id, 'title': plan.source['title'], 'parts': parts})
+            check()
+        check()
         return {'batch': batch.id, 'books': rows, 'verified_outputs': False,
                 'notice': 'Recorded managed render state only. Run rechecks all accepted audio and requires a fresh output review.'}
 
