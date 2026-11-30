@@ -1,9 +1,11 @@
 """Present an approved OpenVoice profile as a local speech-registry voice."""
 from pathlib import Path
+import os
 import re
 from tempfile import TemporaryDirectory
 
-from .engines import EngineUnavailable, Voice, _apply_pcm16_gain, _invoke, _number, _output
+from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
+                      _invoke, _number, _output, _publish, _wave_info)
 from .jobs import atomic_json, checked_directory, publish_noreplace
 from .kx47_voice_profile import (
     MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input,
@@ -187,6 +189,7 @@ class NamedOpenVoiceEngine:
                 'adapter': 'kx47-registered-voice-2'}
 
     def synthesize(self, text, output, *, voice, language='en', cancelled=lambda: False, **settings):
+        _cancelled(cancelled)
         manifest, toolkit, carriers, embedding = self._selected(voice, cancelled)
         requested = _locale(language)
         root = requested.split('-')[0]
@@ -201,20 +204,28 @@ class NamedOpenVoiceEngine:
             selected_language = same_family[0]
         carrier = self._verified_carrier(carriers[selected_language], selected_language, cancelled)
         volume = _number(settings.pop('volume', 1), 0, 1, 'Speech volume')
+        _cancelled(cancelled)
         output = _output(output)
+        parent = checked_directory(output.parent).stat()
         with TemporaryDirectory(prefix='.kx47-voice-', dir=output.parent) as folder:
             carrier_audio, ready = (Path(folder) / name for name in ('carrier.wav', 'voice.wav'))
             self.carriers.synthesize(text, carrier_audio, voice=carrier.id, language=selected_language,
                                      cancelled=cancelled, volume=1, **settings)
             transfer_voice_profile(toolkit, carrier_audio, embedding, ready, cancelled=cancelled,
                 expected_runtime=manifest.settings['runtime'], expected_profile_sha256=dict(manifest.files)[_PROFILE])
+            _wave_info(ready, cancelled=cancelled)
             if volume < 1:
                 adjusted = ready.with_name('gain.wav')
                 _apply_pcm16_gain(ready, adjusted, volume, cancelled)
                 ready = adjusted
+                _wave_info(ready, cancelled=cancelled)
             current, _, _, _ = self._selected(voice, cancelled)
             if current.manifest_sha256 != manifest.manifest_sha256:
                 raise EngineUnavailable('The local voice registration changed during synthesis.')
             self._verified_carrier(carriers[selected_language], selected_language, cancelled)
-            publish_noreplace(ready, output, cancelled=cancelled)
+            if openvoice_transfer_identity(toolkit, cancelled=cancelled) != manifest.settings['runtime']:
+                raise EngineUnavailable('The OpenVoice model changed during synthesis.')
+            if not os.path.samestat(parent, checked_directory(output.parent).stat()):
+                raise ValueError('The selected voice output directory changed during synthesis.')
+            _publish(ready, output, cancelled=cancelled)
         return output
