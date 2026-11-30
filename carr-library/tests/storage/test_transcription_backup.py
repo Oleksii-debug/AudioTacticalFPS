@@ -492,3 +492,34 @@ def test_nested_owner_named_json_output_is_retained_as_data(tmp_path):
     assert saved['outputs'][0]['format'] == 'json'
     target = Path(saved['results_root']) / saved['outputs'][0]['path']
     assert json.loads(target.read_text()) == json.loads(records['target'].read_text())
+
+
+@pytest.mark.parametrize('field,value', [
+    (field, invalid)
+    for field, expected in [('done', 1), ('total', 1), ('failed', 0), ('active_count', 0)]
+    for invalid in (expected + 1, -1, str(expected), float(expected), False, None)
+])
+def test_saved_completion_rejects_contradictory_worker_telemetry(tmp_path, field, value):
+    _, job, definition, _, models = prepared(tmp_path)
+    artifacts(job, definition, models, complete=True)
+    path = job / 'job_status.json'
+    status = json.loads(path.read_text())
+    status[field] = value
+    write_json(path, status)
+    with pytest.raises(ValueError, match='saved status'):
+        verify_saved_completion(job, definition)
+
+
+@pytest.mark.parametrize('include_counters', [True, False])
+def test_saved_completion_preserves_optional_telemetry_compatibility(tmp_path, include_counters):
+    _, job, definition, _, models = prepared(tmp_path)
+    artifacts(job, definition, models, complete=True)
+    path = job / 'job_status.json'
+    status = json.loads(path.read_text())
+    if include_counters:
+        status.update(failed=0, active_count=0)
+    else:
+        for key in ('done', 'total', 'failed', 'active_count'):
+            status.pop(key, None)
+    write_json(path, status)
+    assert verify_saved_completion(job, definition)['historical'] is True
