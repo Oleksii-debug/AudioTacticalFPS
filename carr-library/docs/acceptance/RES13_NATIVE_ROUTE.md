@@ -75,12 +75,12 @@ Independently open the generated multi-chapter EPUB and DAISY in an external
 reader, not just the internal synchronized reader: navigate chapters and
 intervals, pause/resume, seek, reopen and compare text/audio alignment with the
 known fixture. Record each reader/version and each format separately.
-In Resonance, Reading / Read synchronized EPUB or DAISY, use the same fixture:
+In Resonance, Library / Read synchronized EPUB or DAISY, use the same fixture:
 test keyboard navigation, stopped/cancelled load, focus return and saved
 position. No external reader interoperability is certified by schema checks.
 
-For Braille export, use Tools / Export UTF-8 text to Braille (locate the exact
-command in the current menu if its placement changed). Use a synthetic English
+For Braille export, use Documents or Tools / Export UTF-8 text to Braille
+(the existing installer reuses either menu, or creates Documents). Use a synthetic English
 and Ukrainian text containing punctuation and numbers. Record exact Liblouis
 version/table hash, chosen table, output format and compare with an independent
 reference. Test on an available Braille display with the isolated NVDA profile;
