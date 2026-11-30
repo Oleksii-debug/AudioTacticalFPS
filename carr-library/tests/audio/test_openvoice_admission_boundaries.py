@@ -83,3 +83,31 @@ def test_nonstandard_npz_compression_refused_before_decompression(tmp_path,compr
         archive.writestr('speaker.npy',b'fixture')
     with pytest.raises(ValueError,match='bounded (KX-47 )?OpenVoice'):
         profile._check_profile(file)
+
+
+@pytest.mark.parametrize('compressed',[False,True])
+@pytest.mark.parametrize('generated',[False,True])
+def test_numpy_npz_roundtrip(tmp_path, compressed, generated):
+    np = pytest.importorskip('numpy')
+    file = tmp_path/'Голос-NumPy.npz'
+    expected = np.linspace(-1,1,256,dtype=np.float32)
+    save = np.savez_compressed if compressed else np.savez
+    save(file,version=np.array(1,dtype=np.int32),speaker=expected)
+    profile._check_profile(file,generated=generated)
+    with np.load(file,allow_pickle=False) as archive:
+        np.testing.assert_array_equal(archive['speaker'],expected)
+        assert archive['version'].item() == 1
+
+
+@pytest.mark.parametrize('generated',[False,True])
+def test_legacy_extra_entries_policy_unchanged(tmp_path,generated):
+    file=tmp_path/'legacy.npz'
+    with ZipFile(file,'w') as archive:
+        archive.writestr('version.npy',b'v1')
+        archive.writestr('speaker.npy',b'fixture')
+        archive.writestr('legacy-metadata.txt',b'metadata')
+    if generated:
+        with pytest.raises(ValueError,match='bounded KX-47'):
+            profile._check_profile(file,generated=True)
+    else:
+        profile._check_profile(file)
