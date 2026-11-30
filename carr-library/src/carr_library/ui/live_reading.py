@@ -34,12 +34,29 @@ def source_offset(source, displayed_prefix):
     return offset
 
 
+def _native_prefix(control, position):
+    """Reject a native position between the two units of a CRLF newline."""
+    last = control.GetLastPosition()
+    if type(position) is not int or not 0 <= position <= last:
+        raise ValueError('The native cursor is outside the visible text.')
+    prefix = control.GetRange(0, position)
+    if prefix.endswith(('\r', '\n')) and position < last:
+        try:
+            following = control.GetRange(0, position + 1)
+        except UnicodeError:
+            # The next unit may be the first half of a supplementary character.
+            following = None
+        if following is not None and _normalized(prefix) == _normalized(following):
+            raise ValueError('The native cursor splits a newline; choose an exact source offset.')
+    return prefix
+
+
 def selected_source_offsets(control, source):
     if _normalized(control.GetValue()) != _normalized(source):
         raise ValueError('The visible reader text changed; reopen the selected source.')
     start, end = control.GetSelection()
-    return (source_offset(source, control.GetRange(0, start)),
-            source_offset(source, control.GetRange(0, end)))
+    return (source_offset(source, _native_prefix(control, start)),
+            source_offset(source, _native_prefix(control, end)))
 
 
 def native_offset(control, source, offset):
@@ -62,10 +79,10 @@ def native_offset(control, source, offset):
         if not 0 <= position <= last:
             continue
         try:
-            actual = control.GetRange(0, position)
+            actual = _native_prefix(control, position)
             if (_normalized(actual) == expected and source_offset(source, actual) == offset):
                 return position
-        except UnicodeError:
+        except (UnicodeError, ValueError):
             continue
     raise ValueError('This native text control cannot identify the exact source offset.')
 
@@ -440,7 +457,7 @@ class LiveReadingDialog:
                 raise ValueError('Choose a reading range.')
             mode = self.modes[index]
             first, last = selected_source_offsets(self.text, self.source)
-            cursor = source_offset(self.source, self.text.GetRange(0, self.text.GetInsertionPoint()))
+            cursor = source_offset(self.source, _native_prefix(self.text, self.text.GetInsertionPoint()))
             self.cancelled.clear()
             self.through_book = mode == 'book' and play
             if mode == 'book':
