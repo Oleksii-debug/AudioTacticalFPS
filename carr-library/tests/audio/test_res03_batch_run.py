@@ -200,3 +200,32 @@ def test_unapproved_run_never_allocates_output(scenario):
     with pytest.raises(ValueError, match='review'):
         s.service.run(s.batch.id, s.outputs, approval='wrong')
     assert 'directory' not in s.events and 'run-0' not in s.events
+
+
+@pytest.mark.parametrize('kind', [ValueError, OSError, PermissionError])
+def test_failed_passive_status_scan_retains_accepted_receipts(scenario, kind):
+    s = scenario
+    approval = s.approval()
+    def failed(*args, **kwargs):
+        raise kind('injected recorded-state read failure')
+    s.service.status = failed
+    result = s.service.run(s.batch.id, s.outputs, approval=approval)
+    assert result['status'] == 'complete' and len(result['books']) == 2
+    assert all(row['items'][0]['status'] == 'complete' for row in result['books'])
+    assert result['stored']['scan_completed'] is False
+    assert result['stored']['verified_outputs'] is False
+    assert result['stored']['scan_error'] == kind.__name__
+    assert 'injected recorded-state read failure' in result['stored']['notice']
+    # The explicitly requested passive scan still fails closed.
+    with pytest.raises(kind):
+        s.service.status(s.batch.id)
+
+
+def test_unexpected_status_programming_error_is_not_suppressed(scenario):
+    s = scenario
+    approval = s.approval()
+    def failed(*args, **kwargs):
+        raise AssertionError('unexpected implementation failure')
+    s.service.status = failed
+    with pytest.raises(AssertionError, match='implementation failure'):
+        s.service.run(s.batch.id, s.outputs, approval=approval)
