@@ -41,6 +41,16 @@ def _canonical(value):
                       separators=(',', ':'), allow_nan=False).encode('utf-8')
 
 
+def _validate_root(root):
+    if (not isinstance(root, str) or not 0 < len(root) <= 32768
+            or root.startswith(('//', '\\\\')) or any(ord(c) < 32 for c in root)
+            or any(0xD800 <= ord(c) <= 0xDFFF for c in root)):
+        raise ValueError('Invalid saved import scan root.')
+    path = PureWindowsPath(root) if PureWindowsPath(root).drive else PurePosixPath(root)
+    if not path.is_absolute() or '..' in path.parts:
+        raise ValueError('Invalid saved import scan root.')
+
+
 def selected_paths(paths, recursive, check=lambda: None):
     if type(recursive) is not bool or isinstance(paths, (str, bytes, os.PathLike)):
         raise ValueError('Choose source files/folders and an explicit recursion setting.')
@@ -50,12 +60,14 @@ def selected_paths(paths, recursive, check=lambda: None):
         if count > base.MAX_ROOTS:
             raise ValueError('Too many explicitly selected source roots.')
         path = Path(value).absolute()
-        if '..' in path.parts or '\x00' in str(path) or len(str(path)) > 32768:
-            raise ValueError('Choose a direct source path within the metadata budget.')
+        _validate_root(str(path))
         selected.setdefault(os.path.normcase(str(path)), path)
     if not selected:
         raise ValueError('Choose at least one source file or folder.')
-    return tuple(sorted(selected.values(), key=base._key))
+    roots = tuple(sorted(selected.values(), key=base._key))
+    if len(_canonical(list(map(str, roots)))) > 512 * 1024:
+        raise ValueError('Saved import scan selection exceeds its metadata budget.')
+    return roots
 
 
 def _child_name(value):
@@ -98,6 +110,7 @@ def validate_cursor(value, *, root_count=None, binding=None):
                 or type(row['stack']) is not list or len(row['stack']) > base.MAX_DEPTH):
             raise ValueError('shape or scope')
         previous = None
+        previous_after = None
         for frame in row['stack']:
             if (type(frame) is not dict or set(frame) != {'relative', 'after', 'identity'}
                     or not isinstance(frame['relative'], str) or len(frame['relative']) > 32768
@@ -114,7 +127,9 @@ def validate_cursor(value, *, root_count=None, binding=None):
                     raise ValueError('root frame')
             elif len(parts) != len(previous) + 1 or parts[:-1] != previous:
                 raise ValueError('noncontiguous traversal')
-            previous = parts
+            if previous is not None and previous_after != parts[-1]:
+                raise ValueError('parent position differs from active child')
+            previous, previous_after = parts, frame['after']
         return row
     except (ValueError, TypeError, UnicodeError, RecursionError) as exc:
         raise ValueError('Invalid import scan continuation or changed source selection.') from exc
@@ -164,7 +179,7 @@ def scan_page(paths, *, recursive=True, cursor=None, existing_assets=(),
     """
     if (type(file_budget) is not int or not 1 <= file_budget <= base.MAX_FILES
             or type(entry_budget) is not int or not 1 <= entry_budget <= base.MAX_SCAN_ENTRIES
-            or type(timeout) not in (int, float) or not math.isfinite(timeout) or not 0 < timeout <= 3600
+            or type(timeout) not in (int, float) or not 0 < timeout <= 3600 or not math.isfinite(timeout)
             or not callable(cancelled) or (existing_contains is not None and not callable(existing_contains))):
         raise ValueError('Choose bounded file, entry and scan-time budgets.')
     deadline = monotonic() + timeout
@@ -360,16 +375,11 @@ def validate_batch_scan(value, *, batch_id, recursive):
             or type(value['resumable']) is not bool
             or type(value['file_budget']) is not int or not 1 <= value['file_budget'] <= base.MAX_FILES
             or type(value['entry_budget']) is not int or not 1 <= value['entry_budget'] <= base.MAX_SCAN_ENTRIES
-            or type(value['timeout']) not in (int, float) or not math.isfinite(value['timeout'])
-            or not 0 < value['timeout'] <= 3600):
+            or type(value['timeout']) not in (int, float)
+            or not 0 < value['timeout'] <= 3600 or not math.isfinite(value['timeout'])):
         raise ValueError('Invalid saved import scan bounds.')
     for root in roots:
-        if (not isinstance(root, str) or not 0 < len(root) <= 32768
-                or root.startswith(('//', '\\\\')) or any(ord(c) < 32 for c in root)):
-            raise ValueError('Invalid saved import scan root.')
-        path = PureWindowsPath(root) if PureWindowsPath(root).drive else PurePosixPath(root)
-        if not path.is_absolute() or '..' in path.parts:
-            raise ValueError('Invalid saved import scan root.')
+        _validate_root(root)
     if len(set(roots)) != len(roots) or len(_canonical(roots)) > 512 * 1024:
         raise ValueError('Saved import scan selection exceeds its metadata budget.')
     for name, maximum in (('examined_files', value['file_budget']),

@@ -184,6 +184,31 @@ def test_strict_cursor_shape_and_current_authorization(app):
         app.search_page(workspace, 'Railway', cursor=first.next_cursor)
 
 
+@pytest.mark.parametrize('invalid', ['ordinal', 'page-id', 'edition-surrogate'])
+def test_native_incompatible_cursor_preserves_verified_previous_selection(app, invalid):
+    from base64 import urlsafe_b64encode
+    import json
+
+    workspace = app.create_workspace('Native continuation bounds')
+    seed(app, workspace, 1, text=lambda _: 'Railway Railway')
+    first = app.search_page(workspace, 'Railway', limit=1)
+    assert first.next_cursor
+    before = dict(app._selections)
+    value = decode_cursor(first.next_cursor)
+    if invalid == 'edition-surrogate':
+        value['position'][0] = '\ud800'
+    else:
+        value['position'][1 if invalid == 'ordinal' else 2] = 2**63
+    token = urlsafe_b64encode(json.dumps(value, ensure_ascii=True).encode('ascii')).decode('ascii')
+    with pytest.raises(ValueError, match='continuation'):
+        app.search_page(workspace, 'Railway', cursor=token, limit=1)
+    assert app._selections == before
+    assert app.copy(workspace, first.results[0].ref, first.results[0].revision, 'quote') == 'Railway'
+    resumed = app.search_page(workspace, 'Railway', cursor=first.next_cursor, limit=1)
+    assert len(resumed.results) == 1
+    assert resumed.results[0].quote == 'Railway'
+
+
 def test_presentation_deduplicates_adjacent_page_boundary(app):
     workspace = app.create_workspace('Presented sentence')
     seed(app, workspace, 1, text=lambda _: 'Railway and Railway and Railway.\nNext Railway sentence.')

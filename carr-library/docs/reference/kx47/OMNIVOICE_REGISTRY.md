@@ -139,3 +139,56 @@ The full registered-engine tests and native dialog remain NOT_RUN.
 The local source excerpts reference_parameters through _check_reference_review
 (1931 characters, FNV-1a 6d5b7eba) and profile_parameters (1958 characters,
 FNV-1a c3f5b575) were checked against the candidate readback.
+
+
+## Publication identity and cancellation — follow-up
+
+Base handoff 355d8f893db21cbb4202af4ca9ed7bdccbc32b90; prior
+RES-01 candidate b507326bf3be97d48ffe2409da4039097a207ec1.
+Profile creation now verifies the complete shared runtime after preparing
+the private reference stage instead of verifying only before it, then checks
+the runtime manifest again. The full hash scan still runs once per preparation.
+A weight changed after the old early check is no longer accepted in this
+controlled window. The profile and synthesis publication both compare the
+selected destination parent identity immediately before atomic no-replace
+publication, as in the existing OpenVoice worker. This rejects a replaced
+parent observed at the check; it is not a race-free directory-handle sandbox.
+An externally moved original stage may remain in the moved directory and
+must not be automatically removed by traversing unknown replacement paths.
+Cancellation at private profile publication now raises InterruptedError,
+matching the existing speech operation contract.
+
+The exact extracted prepare_omnivoice_profile and NamedOmniVoiceEngine.synthesize
+bodies were executed in Linux with real temporary directories and synthetic
+WAV and mocked runtime verification/worker/publication dependencies.
+Before: 4 failed, 4 passed. After: 8 passed in 0.05s.
+Commands in the isolated evidence directory: RES01_MODE=before python -m
+pytest -q; python -m pytest -q. FNV-1a (UTF-8) before/after:
+prepare dc9ac317/b1fce541; synthesize 0e7f02b5/4c046d3e.
+Four package-level regression tests were also added to
+tests/audio/test_kx47_omnivoice.py; execution NOT_RUN here (GitHub DNS).
+No inference, actual model hash verification, native Windows/NVDA or
+acoustic qualification is implied by the isolated result.
+
+
+### Actual source identity (not installed assets)
+
+Decoded the exact GitHub base64 source bytes, without newline normalization,
+and independently calculated SHA-256 (implementation checked against the
+standard SHA-256 of 'abc'):
+
+- AudioTacticalFPS handoff 355d8f893db21cbb4202af4ca9ed7bdccbc32b90,
+  docs/reference/kx47/unified_model.py, Git blob
+  97a040169071fa5c84440853df65c98785e57338, 5763 bytes:
+  cbb8c5bcaab838b5a53c6a2662e81e19be71b93149e2302d83bb24a40fe311dc.
+- Owner KX-47 resonance-handoff 00010261552b7868d61de503fd56a00a26b69d3b,
+  handoff/resonance/source/multilingual-core/omnivoice_languages.tsv,
+  Git blob 08c21639a6fba927c7116e6fdd9af4570adb1bd7, 16966 bytes:
+  0dd1fe85553a32c7b303740065186e64941ea7571ad49c2708ca8c0aaa603a27.
+
+Both match PINS. The catalogue has 646 distinct declared 2–3 lowercase
+ASCII language IDs, all rows have four fields; uk, en, ja and pl occur.
+This verifies the reviewed source, not the local installed runtime, GGUF
+or DLL bytes. Historical Windows source evidence reports uk-reference
+ja/pl WAV production, but this candidate has no real inference evidence.
+No private reference or model files were copied or published.

@@ -115,6 +115,14 @@ def structure_hash(document):
 
 def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lambda: False):
     """Preserve paragraphs, ATX heading levels/markers and fenced code literally."""
+    rows, _ = _blocks(value, location=location, ordinal=ordinal, markdown=markdown,
+                      cancelled=cancelled)
+    return rows
+
+
+def _blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lambda: False,
+            initial_fence=None):
+    """Return page-local source spans and the outgoing Markdown fence state."""
     text(value, 'selected translation text', maximum=MAX_CHARACTERS, empty=True)
     if not value:
         raise ValueError('Choose a nonempty source text section.')
@@ -125,7 +133,7 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
         if type(ordinal) is not int or not 1 <= ordinal <= MAX_SOURCE_ORDINAL:
             raise ValueError('A retained source ordinal is required.')
     rows, offset, paragraph_start, paragraph = [], 0, 0, []
-    fence = None
+    fence = initial_fence
 
     def emit(kind, fragment, start, level=0):
         if not fragment:
@@ -183,7 +191,7 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
     flush()
     if ''.join(row['text'] for row in rows) != value:
         raise ValueError('The structure profile did not retain the exact original text.')
-    return rows
+    return rows, fence
 
 
 def capture_text(value, *, title='Selected text', markdown=False, cancelled=lambda: False):
@@ -208,14 +216,17 @@ def capture_library(library, selections, *, markdown=False, cancelled=lambda: Fa
     documents, count = [], 0
     for selected, source in zip(selections, sources):
         sections = []
+        fence = None  # A new selected document starts an independent Markdown stream.
         for index, page in enumerate(source_pages(source)):
             if cancelled():
                 raise InterruptedError('Translation source capture cancelled.')
             if index:
                 sections.append({'kind': 'literal', 'level': 0, 'text': '\n\n', 'origin': None})
             if page['raw_text']:
-                sections.extend(blocks(page['raw_text'], location=_location(page['location']),
-                    ordinal=page['ordinal'], markdown=markdown, cancelled=cancelled))
+                rows, fence = _blocks(page['raw_text'], location=_location(page['location']),
+                    ordinal=page['ordinal'], markdown=markdown, cancelled=cancelled,
+                    initial_fence=fence)
+                sections.extend(rows)
             if count + len(sections) > MAX_SECTIONS:
                 raise ValueError('Choose a smaller explicit batch within the section allowance.')
         count += len(sections)
