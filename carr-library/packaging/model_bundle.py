@@ -2,7 +2,9 @@
 import argparse
 import hashlib
 import json
+import os
 import stat
+import tempfile
 from pathlib import Path
 
 REPO = 'Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q'
@@ -22,26 +24,69 @@ def _unaliased(info):
             and not getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT)
 
 
+def _directory_identity(root):
+    identities = []
+    for directory in (*reversed(root.parents), root):
+        info = directory.lstat()
+        if not _unaliased(info) or not stat.S_ISDIR(info.st_mode):
+            raise ValueError('expected a dedicated local directory without linked ancestors')
+        identities.append((info.st_dev, info.st_ino))
+    return tuple(identities)
+
+
+def _inventory(root):
+    # Reject the first unexpected entry instead of collecting an unbounded list.
+    found = set()
+    with os.scandir(root) as entries:
+        for entry in entries:
+            if entry.name not in FILES or entry.name in found:
+                raise ValueError('unexpected or missing model files')
+            found.add(entry.name)
+    if found != FILES:
+        raise ValueError('unexpected or missing model files')
+
+
+def _file_identity(info):
+    if not _unaliased(info) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise ValueError('linked or non-regular model file')
+    timestamp = (getattr(info, 'st_birthtime_ns', info.st_ctime_ns)
+                 if os.name == 'nt' else info.st_ctime_ns)
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, timestamp)
+
+
+def _hash_file(path, expected):
+    flags = os.O_RDONLY | getattr(os, 'O_BINARY', 0)
+    flags |= getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0)
+    with os.fdopen(os.open(path, flags), 'rb') as stream:
+        if _file_identity(os.fstat(stream.fileno())) != expected:
+            raise ValueError('model file changed before hashing')
+        digest = hashlib.sha256()
+        remaining = expected[2]
+        while remaining:
+            block = stream.read(min(remaining, 1024 * 1024))
+            if not block:
+                raise ValueError('model file shortened during hashing')
+            digest.update(block)
+            remaining -= len(block)
+        if stream.read(1) or _file_identity(os.fstat(stream.fileno())) != expected:
+            raise ValueError('model file changed during hashing')
+    return digest.hexdigest()
+
+
 def hashes(root):
     # Do not resolve() before inspecting the original path: it hides linked ancestors.
     root = Path(root).absolute()
     if '..' in root.parts:
         raise ValueError('model directory must not contain parent traversal')
-    for directory in (*reversed(root.parents), root):
-        info = directory.lstat()
-        if not _unaliased(info) or not stat.S_ISDIR(info.st_mode):
-            raise ValueError('expected a dedicated local directory without linked ancestors')
-    children = list(root.iterdir())
-    if {p.name for p in children} != FILES:
-        raise ValueError('unexpected or missing model files')
-    for p in children:
-        info = p.lstat()
-        if not _unaliased(info) or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-            raise ValueError('linked or non-regular model file')
-    result = {}
-    for p in sorted(children):
-        with p.open('rb') as f:
-            result[p.name] = hashlib.file_digest(f, 'sha256').hexdigest()
+    directories = _directory_identity(root)
+    _inventory(root)
+    admitted = {name: _file_identity((root / name).lstat()) for name in sorted(FILES)}
+    result = {name: _hash_file(root / name, identity) for name, identity in admitted.items()}
+    if (_directory_identity(root) != directories
+            or any(_file_identity((root / name).lstat()) != identity
+                   for name, identity in admitted.items())):
+        raise ValueError('model files changed during hashing')
+    _inventory(root)
     return result
 
 
@@ -61,6 +106,26 @@ def seal(root):
     return {'repo': REPO, 'revision': REVISION, 'license': 'Apache-2.0', 'hashes': before}
 
 
+def _publish_manifest(destination, result):
+    """Publish complete bytes without overwriting an existing manifest.
+
+    Requires a local filesystem supporting hard links (including NTFS).
+    Keep the destination parent trusted; this is not a filesystem sandbox.
+    """
+    destination = Path(destination).absolute()
+    fd, name = tempfile.mkstemp(prefix='.model-manifest-', dir=destination.parent)
+    stage = Path(name)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8', newline='\n') as stream:
+            json.dump(result, stream, indent=2, sort_keys=True)
+            stream.write('\n')
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.link(stage, destination)
+    finally:
+        stage.unlink(missing_ok=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('directory', type=Path)
@@ -69,9 +134,7 @@ def main():
     if args.manifest.resolve().is_relative_to(args.directory.resolve()):
         parser.error('manifest must be outside model directory')
     result = seal(args.directory)
-    with args.manifest.open('x', encoding='utf-8') as f:
-        json.dump(result, f, indent=2, sort_keys=True)
-        f.write('\n')
+    _publish_manifest(args.manifest, result)
 
 
 if __name__ == '__main__':
