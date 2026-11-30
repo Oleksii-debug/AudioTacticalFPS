@@ -406,13 +406,13 @@ class UpdateTransaction:
     def _verify_previous(self, root, record):
         directory(root)
         actual = self.adapter.verify(root)
-        if record['version'] == 2 and actual != record['previous_manifest_sha256']:
+        if record.get('version') == 2 and actual != record['previous_manifest_sha256']:
             raise TrustError('The retained previous bundle manifest changed. Reviewed recovery is required.')
 
     def _verify_candidate(self, root, record):
         directory(root)
         actual = self.adapter.verify(root)
-        if record['version'] == 2 and actual != record['candidate_manifest_sha256']:
+        if record.get('version') == 2 and actual != record['candidate_manifest_sha256']:
             raise TrustError('The verified update bundle manifest changed. Reviewed recovery is required.')
 
     def _verify_terminal_program(self, record, release):
