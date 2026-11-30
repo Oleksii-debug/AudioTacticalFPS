@@ -54,6 +54,7 @@ def _hash(path, expected, cancelled):
 
 
 def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=True):
+    media_worker.check(cancelled)
     job = local_path(job, exists=True)
     results = job / 'results'
     expected = {f"{row['index']:06d}" for row in definition['inputs']}
@@ -67,12 +68,15 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
                     raise ValueError('A media result directory contains an unregistered item.')
                 regular(Path(entry.path), directory=True)
                 names.add(entry.name)
-    answer, missing, used = [], False, metadata_reserve(definition)
+    # Every retained input occupies disk, even when its result is pending.
+    answer, missing = [], False
+    used = metadata_reserve(definition) + sum(row['bytes'] for row in definition['inputs'])
+    if used >= definition['allowance']['disk_bytes']:
+        raise ValueError('Saved media exceeds its reviewed job disk allowance.')
     for row in definition['inputs']:
         media_worker.check(cancelled)
         if verify_inputs:
             _hash(job / row['retained'], row, cancelled)
-        used += row['bytes']
         directory = results / f"{row['index']:06d}"
         if directory.name not in names:
             missing = True
@@ -83,18 +87,21 @@ def verified_results(job, definition, *, cancelled=lambda: False, verify_inputs=
         with os.scandir(directory) as entries:
             found = set()
             for count, entry in enumerate(entries, 1):
+                media_worker.check(cancelled)
                 if count > 2 or entry.name not in expected_files:
                     raise ValueError('A completed media item contains an unregistered file.')
                 regular(Path(entry.path))
                 found.add(entry.name)
         if found != expected_files:
             raise ValueError('A completed media item is missing its audio or receipt.')
+        media_worker.check(cancelled)
         receipt = validate_receipt(read_json(directory / 'receipt.json', limit=MAX_RECEIPT_BYTES), definition, row)
         _hash(directory / output_name(row), receipt['output'], cancelled)
         used += receipt['output']['bytes']
         if used >= definition['allowance']['disk_bytes']:
             raise ValueError('Saved media exceeds its reviewed job disk allowance.')
         answer.append(receipt)
+    media_worker.check(cancelled)
     return tuple(answer)
 
 
