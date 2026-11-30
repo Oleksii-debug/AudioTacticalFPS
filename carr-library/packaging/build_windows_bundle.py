@@ -244,6 +244,68 @@ def spellcheck_sbom_bytes(bom, spelling):
     return (json.dumps(result, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
 
+def validate_runtime_sbom(bom, pins):
+    """Check the inventory and any supplied digest/graph evidence before sealing."""
+    expected = {(name, version) for name, (version, _hashes) in pins.items()}
+    if (not isinstance(bom, dict) or bom.get("bomFormat") != "CycloneDX"
+            or bom.get("specVersion") != "1.5" or type(bom.get("components")) is not list):
+        raise ValueError("runtime SBOM does not match the dependency lock")
+    components = bom["components"]
+    actual, refs = set(), set()
+    for item in components:
+        if (type(item) is not dict or type(item.get("name")) is not str
+                or type(item.get("version")) is not str):
+            raise ValueError("runtime SBOM does not match the dependency lock")
+        name = canonicalize_name(item["name"])
+        identity = (name, item["version"])
+        if identity in actual:
+            raise ValueError("duplicate runtime SBOM component or reference")
+        actual.add(identity)
+        if identity not in expected:
+            raise ValueError("runtime SBOM does not match the dependency lock")
+        if "bom-ref" in item:
+            ref = item["bom-ref"]
+            if type(ref) is not str or not ref.strip() or ref in refs:
+                raise ValueError("duplicate or invalid runtime SBOM component reference")
+            refs.add(ref)
+        if "hashes" in item:
+            hashes = item["hashes"]
+            if type(hashes) is not list:
+                raise ValueError("invalid runtime SBOM hashes")
+            for row in hashes:
+                if (type(row) is not dict or type(row.get("alg")) is not str
+                        or type(row.get("content")) is not str):
+                    raise ValueError("invalid runtime SBOM hashes")
+                if row["alg"] == "SHA-256" and row["content"] not in pins[name][1]:
+                    raise ValueError("runtime SBOM hash is not admitted by the dependency lock")
+    if actual != expected:
+        raise ValueError("runtime SBOM does not match the dependency lock")
+    metadata = bom.get("metadata", {})
+    if type(metadata) is not dict or type(metadata.get("component", {})) is not dict:
+        raise ValueError("invalid runtime SBOM root metadata")
+    root = metadata.get("component", {}).get("bom-ref")
+    if "bom-ref" in metadata.get("component", {}):
+        if type(root) is not str or not root.strip() or root in refs:
+            raise ValueError("invalid runtime SBOM root reference")
+    graph = bom.get("dependencies", [])
+    if type(graph) is not list:
+        raise ValueError("invalid runtime SBOM dependency graph")
+    if graph and len(refs) != len(components):
+        raise ValueError("runtime SBOM graph requires component references")
+    origins = refs | ({root} if root is not None else set())
+    seen = set()
+    for row in graph:
+        if type(row) is not dict or type(row.get("ref")) is not str:
+            raise ValueError("invalid runtime SBOM dependency graph")
+        origin = row["ref"]
+        targets = row.get("dependsOn", [])
+        if (origin not in origins or origin in seen or type(targets) is not list
+                or any(type(target) is not str or target not in refs for target in targets)
+                or len(targets) != len(set(targets))):
+            raise ValueError("invalid runtime SBOM dependency graph")
+        seen.add(origin)
+
+
 def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                  model_dir=None, model_manifest=None, sbom=None, source_commit=None, ocr_dir=None,
                  ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None):
@@ -271,16 +333,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         # Do not re-open a mutable input later in the build.
         sbom_bytes = sbom.read_bytes()
         bom = json.loads(sbom_bytes.decode("utf-8"))
-        expected = {(name, version) for name, (version, _hashes) in pins.items()}
-        actual = {(canonicalize_name(item["name"]), item["version"])
-                  for item in bom.get("components", [])}
-        if (bom.get("bomFormat") != "CycloneDX" or bom.get("specVersion") != "1.5"
-                or actual != expected):
-            raise ValueError("runtime SBOM does not match the dependency lock")
-        components = bom["components"]
-        refs = [item["bom-ref"] for item in components if "bom-ref" in item]
-        if len(components) != len(expected) or len(refs) != len(set(refs)):
-            raise ValueError("duplicate runtime SBOM component or reference")
+        validate_runtime_sbom(bom, pins)
         if spelling is not None:
             sbom_bytes = spellcheck_sbom_bytes(bom, spelling)
     selected = {}
