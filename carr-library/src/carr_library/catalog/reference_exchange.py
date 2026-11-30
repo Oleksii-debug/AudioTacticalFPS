@@ -56,7 +56,7 @@ class ReferenceHint:
 def _text(value, *, limit, field):
     if not isinstance(value, str):
         raise ValueError(f'{field} must be text')
-    if len(value) > limit or any(ord(c) < 32 or ord(c) == 127 or c in '\x85\u2028\u2029' or
+    if len(value) > limit or any(ord(c) < 32 or 127 <= ord(c) <= 159 or c in '\u2028\u2029' or
                                  0xD800 <= ord(c) <= 0xDFFF for c in value):
         raise ValueError(f'{field} is too long or contains unsupported characters')
     return value.strip()
@@ -121,7 +121,7 @@ def _check_tree(value):
             pending.extend(item)
         elif isinstance(item, str):
             if len(item) > MAX_STRING or any(
-                    (ord(c) < 32 and c not in '\t\r\n') or ord(c) == 127 or
+                    (ord(c) < 32 and c not in '\t\r\n') or 127 <= ord(c) <= 159 or
                     0xD800 <= ord(c) <= 0xDFFF for c in item):
                 raise ValueError('CSL-JSON text is too long or contains unsupported characters')
         elif isinstance(item, float) and not math.isfinite(item):
