@@ -183,7 +183,7 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
                 say(t('Loading chapter {ordinal}…', ordinal=ordinal))
 
                 def work():
-                    if not alive or cancel_event.is_set():
+                    if not alive or pending is not ticket or cancel_event.is_set():
                         raise InterruptedError('Chapter loading was cancelled.')
                     return load_chapter(ordinal)
 
