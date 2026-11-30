@@ -231,8 +231,15 @@ def _extended_effect(effect, sample_rate):
         return [f'deesser=i={v["intensity"]:.8f}:m={v["max_reduction"]:.8f}:f={v["frequency"]:.8f}']
     if kind == 'reverb':
         # Four bounded reflections, not convolution or an RT60 simulation.
-        delays = '|'.join(f'{v["room_ms"] * factor:.8f}' for factor in (1, 1.73, 2.39, 3.11))
-        decays = '|'.join(f'{v["mix"] * v["decay"] ** i:.8f}' for i in (1, 2, 3, 4))
+        # FFmpeg aecho rejects zero decay, including values rounded to zero.
+        # Preserve the delay/decay pairing when an inaudible reflection drops out.
+        reflections = [(f'{v["room_ms"] * factor:.8f}',
+                        f'{v["mix"] * v["decay"] ** i:.8f}')
+                       for i, factor in enumerate((1, 1.73, 2.39, 3.11), 1)]
+        reflections = [(delay, decay) for delay, decay in reflections if float(decay) > 0]
+        if not reflections:
+            return []
+        delays, decays = ('|'.join(values) for values in zip(*reflections))
         return [f'aecho=1:{1 / (1 + v["mix"]):.8f}:{delays}:{decays}']
     if kind == 'chorus':
         if v['mix'] == 0:
@@ -266,12 +273,18 @@ def effect_filters(effects, *, sample_rate=48000):
         p = dict(effect.parameters)
         if effect.kind in ('highpass', 'lowpass'):
             default = 80 if effect.kind == 'highpass' else 12000
-            selected = f"{effect.kind}=f={p.get('frequency', default):.8f}"
+            frequency = p.get('frequency', default)
+            if frequency >= sample_rate / 2:
+                raise ValueError('Filter frequency must be below half the input sample rate.')
+            selected = f"{effect.kind}=f={frequency:.8f}"
             if 'q' in p:
                 selected += f":t=q:w={p['q']:.8f}"
             filters.append(selected)
         elif effect.kind == 'equalizer':
-            filters.append(f"equalizer=f={p.get('frequency', 1000):.8f}:t=q:w={p.get('q', 1):.8f}:g={p.get('gain_db', 0):.8f}")
+            frequency = p.get('frequency', 1000)
+            if frequency >= sample_rate / 2:
+                raise ValueError('Filter frequency must be below half the input sample rate.')
+            filters.append(f"equalizer=f={frequency:.8f}:t=q:w={p.get('q', 1):.8f}:g={p.get('gain_db', 0):.8f}")
         elif effect.kind == 'gate':
             threshold = 10 ** (p.get('threshold_db', -45) / 20)
             selected = f"agate=threshold={threshold:.10f}:attack={p.get('attack_ms', 10):.8f}:release={p.get('release_ms', 200):.8f}"
@@ -291,10 +304,15 @@ def effect_filters(effects, *, sample_rate=48000):
                 selected += f":mix={p['mix']:.8f}"
             filters.append(selected)
         elif effect.kind == 'delay':
+            decay = p.get('decay', 0.25)
+            effective_decay = f"{decay * p.get('mix', 1):.8f}"
+            # A zero wet contribution is a dry no-op, not an invalid aecho.
+            if float(effective_decay) == 0:
+                continue
             if 'mix' in p:
-                filters.append(f"aecho=1:{1 / (1 + p['mix']):.8f}:{p.get('delay_ms', 250):.8f}:{p.get('decay', 0.25) * p['mix']:.8f}")
+                filters.append(f"aecho=1:{1 / (1 + p['mix']):.8f}:{p.get('delay_ms', 250):.8f}:{effective_decay}")
             else:
-                filters.append(f"aecho=0.8:0.9:{p.get('delay_ms', 250):.8f}:{p.get('decay', 0.25):.8f}")
+                filters.append(f"aecho=0.8:0.9:{p.get('delay_ms', 250):.8f}:{effective_decay}")
         elif effect.kind == 'denoise':
             selected = f"afftdn=nr={p.get('reduction_db', 10):.8f}"
             if 'floor_db' in p:

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -27,7 +28,8 @@ def component(value: str) -> str:
     if (not isinstance(value, str) or not value or len(value) > 240
             or value in ('.', '..') or value[-1] in ' .'
             or any(ord(c) < 32 or c in '/\\:<>"|?*' for c in value)
-            or re.match(r'^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)', value, re.I)):
+            or re.fullmatch(r'CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9¹²³]',
+                            value.partition('.')[0].rstrip(' '), re.I)):
         raise TrustError('Unsafe local filename.')
     return value
 
@@ -131,10 +133,18 @@ def json_value(raw: bytes, *, maximum=65536):
                 raise TrustError('Duplicate JSON field.')
             result[key] = value
         return result
+    def finite_float(value):
+        number = float(value)
+        if not math.isfinite(number):
+            raise TrustError('Non-finite JSON.')
+        return number
     try:
         return json.loads(raw.decode('utf-8'), object_pairs_hook=pairs,
+                          parse_float=finite_float,
                           parse_constant=lambda value: (_ for _ in ()).throw(TrustError('Non-finite JSON.')))
-    except (UnicodeError, json.JSONDecodeError, RecursionError):
+    except TrustError:
+        raise
+    except (ValueError, RecursionError):
         raise TrustError('Invalid UTF-8 JSON document.') from None
 
 

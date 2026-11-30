@@ -141,34 +141,40 @@ def blocks(value, *, location=None, ordinal=None, markdown=False, cancelled=lamb
             emit('paragraph', ''.join(paragraph), paragraph_start)
             paragraph.clear()
 
-    for line in value.splitlines(keepends=True):
+    # Markdown physical lines end only at LF, CRLF or CR. Unicode line
+    # separators inside code must not create a synthetic fence boundary.
+    lines = (match[0] for match in re.finditer(r'[^\r\n]*(?:\r\n|\r|\n|$)', value) if match[0]) if markdown else value.splitlines(keepends=True)
+    for line in lines:
         if cancelled():
             raise InterruptedError('Translation document capture cancelled.')
-        if markdown and (match := re.match(r'^[ ]{0,3}(`{3,}|~{3,})', line)):
+        match = re.match(r'^[ ]{0,3}(`{3,}|~{3,})', line) if markdown else None
+        if match and (fence is not None or match[1][0] == '~' or '`' not in line[match.end():]):
             marker = match[1]
             flush()
             emit('literal', line, offset)
             if fence is None:
                 fence = marker
             elif (marker[0] == fence[0] and len(marker) >= len(fence)
-                  and not line[match.end():].strip()):
+                  and not line[match.end():].rstrip('\r\n').strip(' \t')):
                 fence = None
         elif fence is not None:
             emit('literal', line, offset)
         elif not line.strip():
             flush()
             emit('literal', line, offset)
-        elif markdown and (match := re.match(r'^(#{1,6})([ \t]+)([^\r\n]*)(\r\n|\r|\n)?$', line)):
+        elif markdown and (match := re.match(r'^([ ]{0,3})(#{1,6})([ \t]+|(?=\r\n|\r|\n|$))([^\r\n]*)(\r\n|\r|\n)?$', line)):
             flush()
-            prefix = match[1] + match[2]
+            prefix = match[1] + match[2] + match[3]
             emit('literal', prefix, offset)
-            heading, closing = match[3], ''
+            heading, closing = match[4], ''
             closing_match = re.match(r'^(.*?)([ \t]+#+[ \t]*)$', heading)
-            if closing_match:
+            if re.fullmatch(r'#+[ \t]*', heading):
+                heading, closing = '', heading
+            elif closing_match:
                 heading, closing = closing_match.groups()
-            emit('heading', heading, offset + len(prefix), len(match[1]))
+            emit('heading', heading, offset + len(prefix), len(match[2]))
             emit('literal', closing, offset + len(prefix) + len(heading))
-            emit('literal', match[4] or '', offset + len(line) - len(match[4] or ''))
+            emit('literal', match[5] or '', offset + len(line) - len(match[5] or ''))
         else:
             if not paragraph:
                 paragraph_start = offset

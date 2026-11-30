@@ -277,3 +277,47 @@ def test_exact_sleep_deadline_and_borrowed_configuration_are_not_shifted(native_
     state['clock'] = 117
     player.restore_configuration(saved)
     assert player._sleep_deadline == 160 and player.sleep_remaining_seconds == 43
+
+
+def test_dense_segments_navigate_without_skipping_and_preserve_pause(tmp_path, native_player):
+    player, state = native_player
+    player.play(recording(tmp_path / 'dense.wav'))
+    player.set_segments([(0, 'A'), (.005, 'B'), (.010, 'C'), (.015, 'D')])
+    player.pause()
+    assert player.next_segment() == 'B'
+    assert player.next_segment() == 'C'
+    assert player.next_segment() == 'D'
+    assert player.next_segment() is None
+    assert player.previous_segment() == 'C'
+    assert player.previous_segment() == 'B'
+    assert player.previous_segment() == 'A'
+    assert player.previous_segment() is None
+    assert player.state == 'paused'
+
+
+@pytest.mark.parametrize('segments', [
+    [(0, 'A'), (.00001, 'Same frame')],
+    [(.99999, 'Rounds to EOF')],
+    [(.1, 'A'), (.09999, 'Backwards')],
+])
+def test_segment_frame_rejection_is_atomic(tmp_path, native_player, segments):
+    player, state = native_player
+    player.play(recording(tmp_path / 'frames.wav'))
+    player.set_segments([(0, 'A'), (.5, 'B')])
+    before = player.segments
+    with pytest.raises(ValueError):
+        player.set_segments(segments)
+    assert player.segments == before
+
+
+def test_segment_canonical_frame_mapping_survives_borrowed_player(tmp_path, native_player):
+    player, state = native_player
+    player.play(recording(tmp_path / 'mapping.wav'))
+    player.set_segments([(.00013, 'First'), (.50001, 'Second')])
+    assert player.segments == ((1 / 8000, 'First'), (.5, 'Second'))
+    saved = player.capture_configuration()
+    player.restore_configuration(saved)
+    assert player.segments == saved.segments
+    with pytest.raises(ValueError):
+        player.restore_configuration(replace(saved, segments=((.00013, 'First'),)))
+    assert player.segments == saved.segments

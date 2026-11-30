@@ -75,7 +75,10 @@ def test_bridge_accepts_empty_recognition_but_rejects_inconsistent_requested_exp
     meta_path.write_text(raw, encoding='utf-8')
     base.with_suffix('.json').write_text(raw, encoding='utf-8')
     outputs = bridge.selected_outputs(worker, supplied, [item], settings, {target.name: [0]}, tmp_path)
-    assert outputs == {base.with_suffix('.txt'): [0], base.with_suffix('.json'): [0]}
+    assert outputs == {
+        base.with_suffix('.txt'): ([0], sha256(b'').hexdigest()),
+        base.with_suffix('.json'): ([0], sha256(raw.encode('utf-8')).hexdigest()),
+    }
     assert base.with_suffix('.txt').read_bytes() == b''
     base.with_suffix('.json').write_text('{}', encoding='utf-8')
     with pytest.raises(ValueError, match='JSON export'):

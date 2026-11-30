@@ -21,7 +21,7 @@ import tempfile
 import wave
 
 from .engines import EngineUnavailable, _binary, _number, _output, _publish, _run
-from .jobs import publish_noreplace, regular_file
+from .jobs import atomic_json, publish_noreplace, regular_file
 from .models import MUSIC_KEYS, MusicDirection
 from .model_manifest import LocalModelManifest, ModelManifestError, digest_file, local_path, offline_environment, read_json
 
@@ -200,18 +200,7 @@ def _wave_frames(path):
 
 
 def _atomic_json(path, data):
-    path = local_path(path, must_exist=False)
-    with tempfile.NamedTemporaryFile(mode='w', dir=path.parent, prefix='.music-state-',
-                                     suffix='.json', encoding='utf-8', delete=False) as stream:
-        temporary = Path(stream.name)
-        json.dump(data, stream, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False)
-        stream.write('\n')
-        stream.flush()
-        os.fsync(stream.fileno())
-    try:
-        os.replace(temporary, path)
-    finally:
-        temporary.unlink(missing_ok=True)
+    atomic_json(local_path(path, must_exist=False), data)
 
 
 def _render_procedural_chunk(path, *, first_bar, start_frame, frame_count, total_frames, sample_rate,
@@ -310,7 +299,6 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     if not isinstance(python_path, str):
         raise ModelManifestError('Select the manifest-listed Python executable for local MusicGen.')
     executable = _binary(manifest.asset(python_path))
-    raw = Path(path).with_suffix('.neural.wav')
     cache = manifest.root / 'hf-cache'
     if not cache.is_dir():
         raise ModelManifestError('Install the required local text-encoder cache before using MusicGen.')
@@ -324,25 +312,35 @@ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed,
     prompt = _prompt(mood, tempo, direction)
     if description:
         prompt += ' ' + description
-    request = {'root': str(manifest.root), 'device': device, 'seed': seed % (2**31),
-               'duration': frame_count / sample_rate, 'previous': str(previous) if previous else None,
-               'prompt': prompt, 'output': str(raw)}
-    try:
-        _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
-             data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
-             timeout=options.get('timeout_seconds', 3600), cancelled=cancelled,
-             env=environment, cwd=manifest.root)
-        with wave.open(str(raw), 'rb') as source:
-            actual = source.getnframes() / source.getframerate()
-            if actual + .04 < frame_count / sample_rate:
-                raise ValueError('MusicGen returned a truncated chunk.')
-        _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-nostdin', '-protocol_whitelist', 'file',
+    # Never reuse or remove a pre-existing sibling file as neural scratch data.
+    with tempfile.TemporaryDirectory(prefix='.musicgen-', dir=Path(path).parent) as temporary:
+        stage = Path(temporary)
+        raw = stage / 'raw.wav'
+        request = {'root': str(manifest.root), 'device': device, 'seed': seed % (2**31),
+                   'duration': frame_count / sample_rate, 'previous': str(previous) if previous else None,
+                   'prompt': prompt, 'output': str(raw)}
+        check = lambda: _stage_budget(stage, cancelled)
+        result = _run([executable, '-I', '-B', '-u', '-c', _MUSICGEN_WORKER],
+                      data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
+                      timeout=options.get('timeout_seconds', 3600), cancelled=check,
+                      env=environment, cwd=manifest.root, output=raw)
+        if check():
+            raise InterruptedError('Music generation cancelled before chunk validation.')
+        from .ffmpeg import wav_info
+        info = wav_info(raw)
+        receipt = json.loads(result)
+        expected = {'engine': 'musicgen', 'frames': info.frames,
+                    'sample_rate': info.rate, 'channels': info.channels}
+        if (not isinstance(receipt, dict) or receipt != expected or
+                any(type(receipt[key]) is not int for key in ('frames', 'sample_rate', 'channels'))):
+            raise ValueError('MusicGen worker receipt does not match its actual PCM output.')
+        if info.seconds + .04 < frame_count / sample_rate:
+            raise ValueError('MusicGen returned a truncated chunk.')
+        _run([ffmpeg, '-hide_banner', '-loglevel', 'error', '-xerror', '-nostdin', '-protocol_whitelist', 'file',
               '-f', 'wav', '-i', raw, '-af', f'volume={gain:.8f},aresample={sample_rate},'
               f'apad=whole_len={frame_count},atrim=end_sample={frame_count}', '-ar', str(sample_rate),
               '-ac', '1', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', path],
              cancelled=cancelled, timeout=120, env=offline_environment())
-    finally:
-        raw.unlink(missing_ok=True)
 
 
 # Reused public interfaces from PR103, adapted to this renderer's manifest,
@@ -502,6 +500,8 @@ def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2):
         return True
     total = 0
     for count, path in enumerate(Path(stage).rglob('*'), 1):
+        if cancelled():
+            return True
         if count > 4096:
             raise ValueError('The music worker exceeded its generated file budget.')
         path = local_path(path)
@@ -509,7 +509,7 @@ def _stage_budget(stage, cancelled, *, maximum=256 * 1024**2):
             total += path.stat().st_size
         if total > maximum:
             raise ValueError('The music worker exceeded its generated byte budget.')
-    return False
+    return bool(cancelled())
 
 
 def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sample_rate,
@@ -550,7 +550,8 @@ def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sampl
                 env=offline_environment(), cwd=stage)
             if json.loads(result) != {'engine': 'fluidsynth', 'runtime_version': options['runtime_version']}:
                 raise ValueError('Invalid FluidSynth worker receipt.')
-        check()
+        if check():
+            raise InterruptedError('Music generation cancelled before chunk conversion.')
         _convert_music_chunk(raw, path, frame_count=frame_count, sample_rate=sample_rate,
                              gain=gain, ffmpeg=ffmpeg, cancelled=cancelled, skip_frames=preroll)
 
@@ -663,7 +664,8 @@ def _render_acestep_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, 
         result = _run([_binary(manifest.asset(options['python'])), '-I', '-S', '-B', '-u', '-c', _ACESTEP_WORKER],
                       data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
                       timeout=options.get('timeout_seconds', 3600), cancelled=check, env=environment, cwd=stage)
-        check()
+        if check():
+            raise InterruptedError('Music generation cancelled before chunk validation.')
         receipt = json.loads(result)
         from .ffmpeg import wav_info
         info = wav_info(raw)
@@ -733,6 +735,9 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                 'ffmpeg_sha256': digest_file(binary),
                 'build_sha256': hashlib.sha256(_run([binary, '-version'], timeout=15)).hexdigest(),
                 'model': model.cache_identity() if model else None}
+    # Old MusicGen chunks lacked strict worker PCM/receipt validation.
+    if engine == 'musicgen':
+        settings['musicgen_receipt_revision'] = 1
     if description:
         settings['description'] = description
     if direction is not None:
@@ -761,6 +766,10 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
     else:
         chunk_size = sample_rate * 25  # five seconds of context fits a thirty-second model window
     chunk_count = math.ceil(frames / chunk_size)
+    # The actual boundaries are rounded PCM frame indices. A fractional
+    # last boundary can already cover the entire requested output.
+    if chunk_count > 1 and round((chunk_count - 1) * chunk_size) >= frames:
+        chunk_count -= 1
     previous = None
     previous_digest = None
     reused = 0
@@ -781,6 +790,9 @@ def _render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pr
                 info = _wave_frames(chunk)
                 valid = (info['frames'] == count and info['sample_rate'] == sample_rate and
                          digest_file(chunk, cancelled=cancelled) == record.get('sha256'))
+            except InterruptedError:
+                # Cancellation is not evidence of a corrupt checkpoint.
+                raise
             except (OSError, ValueError, wave.Error):
                 valid = False
         if valid:
@@ -927,7 +939,8 @@ def render_music(output, *, duration, mood='calm', tempo=90, seed=0, engine='pro
     """Serialize writes to one cue while allowing independent cues to render."""
     from filelock import FileLock, Timeout
     target = _output(output)
-    lock_path = local_path(target.with_name(target.name + '.music.lock'), must_exist=False)
+    # Both WAV extension spellings share the same stem-based work and receipts.
+    lock_path = local_path(target.with_name(target.stem + '.wav.music.lock'), must_exist=False)
     lock = FileLock(lock_path)
     try:
         lock.acquire(timeout=0)

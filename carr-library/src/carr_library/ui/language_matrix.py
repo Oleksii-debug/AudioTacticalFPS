@@ -130,6 +130,9 @@ class LanguageMatrixController:
         for capability in qualification.capabilities:
             lines.extend(("", CAPABILITY_LABELS.get(capability.name, capability.name.replace("_", " ")) + ": "
                           + STATUS_LABELS[capability.status], capability.detail))
+            if capability.observations and capability.declaration_status is not None:
+                lines.extend(("Declaration: " + STATUS_LABELS[capability.declaration_status],
+                              capability.declaration_detail))
             for report in capability.observations:
                 lines.extend((f"{report.locale} · {report.engine} · {report.result}. {report.detail}",
                               "Runtime " + report.runtime_identity, "Source " + report.source_commit,
