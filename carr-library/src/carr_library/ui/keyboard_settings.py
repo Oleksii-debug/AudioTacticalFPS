@@ -321,7 +321,7 @@ class KeyboardSettingsDialog:
         self.status.SetMinSize((-1, 75))
         layout.Add(self.status, 0, wx.ALL | wx.EXPAND, 8)
         footer = wx.BoxSizer(wx.HORIZONTAL)
-        save = wx.Button(self.dialog, wx.ID_OK, '&Save')
+        save = wx.Button(self.dialog, wx.ID_OK, self.tr('&Save'))
         save.Bind(wx.EVT_BUTTON, self.save)
         footer.Add(save, 0, wx.ALL, 4)
         footer.Add(wx.Button(self.dialog, wx.ID_CANCEL, self.tr('Cancel')), 0, wx.ALL, 4)
