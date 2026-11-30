@@ -152,31 +152,38 @@ def show_assistant(frame, *, production=None, on_ready=None):
 
     def offer_studio_results(result):
         nonlocal studio_results
-        studio_results = tuple((index, row['production_plan']) for index, row in enumerate(result.results, 1)
+        studio_results = tuple((index, row['production_plan'], row.get('studio_defaults'))
+                               for index, row in enumerate(result.results, 1)
                                if type(row) is dict and 'production_plan' in row) if result.status == 'complete' else ()
         buttons['studio'].Enable(not busy and bool(studio_results))
 
     def open_studio_result(event=None):
-        if busy or not library_current() or not studio_results:
+        if not alive or busy or not library_current() or not studio_results:
             return
         captured = studio_results
         try:
             selected = 0
             if len(captured) > 1:
                 picker = wx.SingleChoiceDialog(dialog, 'Choose a completed audio plan.',
-                    'Open result in Audio Studio', [f'Plan from result {index}' for index, _ in captured])
+                    'Open result in Audio Studio', [f'Plan from result {index}' for index, _, _ in captured])
                 try:
                     if picker.ShowModal() != wx.ID_OK:
                         return
                     selected = picker.GetSelection()
                 finally:
                     picker.Destroy()
-            if not 0 <= selected < len(captured) or studio_results is not captured or not library_current():
+            if (not alive or busy or not 0 <= selected < len(captured)
+                    or studio_results is not captured or not library_current()):
                 raise ValueError('The reviewed result or library changed. Select the current plan again.')
             from ..audio.models import ProductionPlan
             from .audio_studio import AudioStudioActions
             actions = getattr(frame, 'audio_studio_actions', None) or AudioStudioActions(frame)
-            actions.open_plan(ProductionPlan.from_dict(captured[selected][1]))
+            plan = ProductionPlan.from_dict(captured[selected][1])
+            defaults = captured[selected][2]
+            if defaults is None:
+                actions.open_plan(plan)
+            else:
+                actions.open_plan(plan, studio_defaults=defaults)
         except (OSError, ValueError, RuntimeError) as exc:
             report('The plan could not be opened in Audio Studio. ' + str(exc))
         finally:

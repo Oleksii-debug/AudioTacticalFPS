@@ -214,7 +214,18 @@ def execute(service, step, scope, *, workspace, cancelled):
         plan = plan_production(service, args, scope, cancelled=cancelled)
         result = dict(production_plan=plan.to_dict(), rendered=False)
     elif tool == 'audio.effects':
-        result = dict(script=_edit_effects(args), original_sha256=sha256(args['script'].encode('utf-8')).hexdigest(),
+        from ..audio.production import parse_script
+        script = _edit_effects(args)
+        _check(cancelled)
+        # The Studio opens a detached, reconstructable ProductionPlan. Keep the
+        # old script result and its source checksum, and carry the exact selected
+        # defaults into the same parser used by the manual effect editor.
+        defaults = dict(voice=args.get('voice', 'sapi5:default'),
+                        language=args.get('language', 'en'))
+        plan = parse_script(script, **defaults)
+        _check(cancelled)
+        result = dict(script=script, production_plan=plan.to_dict(), studio_defaults=defaults,
+                      original_sha256=sha256(args['script'].encode('utf-8')).hexdigest(),
                       target=args['target'], draft_modified=False, rendered=False)
     elif tool == 'player.inspect':
         from ..audio.ffmpeg import wav_info
