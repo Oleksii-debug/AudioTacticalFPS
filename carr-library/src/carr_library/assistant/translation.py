@@ -116,7 +116,9 @@ class TranslationService:
         value = validate_language_cache(read_json(path, maximum=MAX_CACHE_BYTES), profile_id=profile.id)
         expected_schema = _cache_schema(profile)
         if (value['profile_fingerprint'] != profile.fingerprint or value['schema'] != expected_schema
-                or value['endpoint'] != profile.endpoint or value['model'] != profile.model):
+                or value['endpoint'] != profile.endpoint or value['model'] != profile.model
+                or value['request_hash'] != translation_request(
+                    profile, operation='languages').fingerprint(profile)):
             raise ValueError('Explicitly refresh languages for this exact account and model.')
         return tuple(value['languages'])
 
@@ -306,6 +308,8 @@ class TranslationService:
                             require_pair(list(local_pairs), job['source_language'], job['target_language'])
                         request = translation_request(profile, chunk, job['source_language'],
                                                       job['target_language'], glossary=job.get('glossary', ''))
+                        if cancelled():
+                            raise InterruptedError('Translation cancelled before request intent.')
                         operation = identity + '_' + str(index)
                         job['pending'] = {'index': index, 'operation_id': operation}
                         self.jobs.save(job)  # Durable intent before reservation, credentials or HTTP.
@@ -349,9 +353,14 @@ class TranslationService:
                     unsent = row is None or row['state'] == 'cancelled_before_send'
                     if row is None:
                         job['pending'] = None
-                job['status'] = 'paused' if cancelled() and unsent else 'attention'
+                # A concurrent stop signal must not hide a changed source,
+                # invalid inventory or failed checkpoint write. The gateway
+                # reports known-unsent cancellation as ProviderError.
+                stopped = (isinstance(exc, InterruptedError)
+                           or pending is not None and isinstance(exc, ProviderError))
+                job['status'] = 'paused' if stopped and cancelled() and unsent else 'attention'
                 self.jobs.save(job)
-                if job['status'] == 'paused' and not isinstance(exc, (KeyboardInterrupt, SystemExit)):
+                if job['status'] == 'paused':
                     return self._summary(job)
                 raise
             return self._summary(job)
