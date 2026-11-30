@@ -152,9 +152,14 @@ class OfflineSemanticRanker:
                 raise TimeoutError('Semantic search cancelled or timed out.')
 
         check()
-        candidates = tuple(candidates)
-        if len(candidates) > 500:
-            raise ValueError('Semantic candidate budget exceeded.')
+        bounded = []
+        for candidate in candidates:
+            check()
+            if len(bounded) >= 500:
+                raise ValueError('Semantic candidate budget exceeded.')
+            bounded.append(candidate)
+        candidates = tuple(bounded)
+        check()
         keys = [key for key, _ in candidates]
         if len(set(keys)) != len(keys):
             raise ValueError('Duplicate semantic locator.')
@@ -278,7 +283,10 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
             page_id, ws, edition, revision, asset, ordinal, physical, printed, verified, raw, raw_hash = row
             if (ws != workspace or edition not in allowed or type(page_id) is not int or page_id < 1
                     or type(ordinal) is not int or ordinal < 1 or type(verified) is not int
-                    or verified not in (0, 1) or (physical is None and (printed is not None or verified))
+                    or verified not in (0, 1)
+                    or (physical is not None and (type(physical) is not int or physical < 1))
+                    or (physical is None and (printed is not None or verified))
+                    or (verified and (not isinstance(printed, str) or not printed.strip()))
                     or not isinstance(asset, str) or not re.fullmatch('[0-9a-f]{64}', asset)
                     or not isinstance(raw, str) or '\x00' in raw
                     or hashlib.sha256(raw.encode('utf-8')).hexdigest() != raw_hash):
@@ -288,6 +296,8 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
             if len(passages) >= 500:
                 return fallback('More than 500 active source pages.')
             key = str(page_id)
+            if key in metadata:
+                raise ValueError('Duplicate active semantic page identity.')
             metadata[key] = page_id, asset, printed if verified else None, bool(verified)
             passages.append(Passage(ws, allowed[edition], edition, revision, key, physical,
                                     0, len(raw), raw, raw_hash, ordinal if physical is None else None))
