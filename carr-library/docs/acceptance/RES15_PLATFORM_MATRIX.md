@@ -1,7 +1,7 @@
 # RES-15 — єдина матриця приймання 18 напрямів
 Дата звірення: 2026-11-30. Робочий HEAD: `355d8f893db21cbb4202af4ca9ed7bdccbc32b90`.
 Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
-Поточний складений source SHA: `f43f0da52e1d8e0f996750354c3aa3e6d407a73c`, 99 компонентних PR. Кожен рядок нижче прив'язаний до цього робочого HEAD як бази огляду; результати
+Поточний складений source SHA: `61021fc520f775ee26c87996424cbda186c30826`, 107 компонентних PR. Кожен рядок нижче прив'язаний до цього робочого HEAD як бази огляду; результати
 кандидатів прив'язані до їхніх окремих SHA у реєстрі PR. Джерело вимог —
 [авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
 [актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
@@ -699,3 +699,23 @@ Linux, synthetic data, commands executed from extracted prior evidence archives 
 336 selected replay PASS, **not 336 exact full-package tests**, no new physical audio, no new model-language acceptance. #303/#304/#305/#313 regression suites NOT_RUN (their local harness archives not available in this run). Source-identity checks: exact #306 file_pdf fe75615e59b72130b22d2072ad6ccfec2816dba2; #308 registration 0bc14013a8c689534f39ede564578245f9271440 and _files 08b0c93fe3145a964837d1545dc161e0403f8c6b; #309 reading_state 31af1d0f789fb7bd561833264301465cec17553a; #310 backup_files fa2508198d9fcba91f410a909fa7f6f0cc9fcada and backup_legacy_state bccfd06e34e159c9bb683d3a500874c6aa2b9a89; #302 local_tools 1efdf07c572ee8d77ca3c99346f4e8a1959fb6e1. Other excerpts must not be presented as complete source matches. Local archive res15-cycle5-evidence.zip, SHA256 406a27675dd622c7f9577968a70740a22b1ed422d4738d3dd4ef8bb310e01826; sh replay.sh and fresh replay.log included. Direct git ls-remote still DNS failure.
 
 All 18 final acceptance rows OPEN. Full integration suite, both required complete end-to-end routes, real models, listening, Windows/NVDA, rights/signatures/rollback NOT_RUN. No final compilation/installation. Next: reconcile #314–322 and subsequent frozen inputs; run complete source suite and both routes; native and rights qualification.
+
+
+## Інтеграційний цикл 30.11.2026 — 107 компонентних PR
+
+Frozen base `355d8f893db21cbb4202af4ca9ed7bdccbc32b90`; preceding composition `7879b8de1b53305e41f8f1c88c9bb57ee5e72259`; source `61021fc520f775ee26c87996424cbda186c30826`, tree `72eebbfdc968a5179cef7188be2e05d60858a31c`. Eight disjoint PRs; exact blobs; comparison against preceding candidate shows 23 paths (13 modified, 10 added), no deletion. 284 paths against base. No runtime gate transferred.
+
+| PR | Frozen SHA | Paths |
+|---|---|---:|
+| #315 | `5ad6d74d426de216d28c4811c5ae0d42a2518360` | 4 |
+| #316 | `10c5ad8f9289c43e6c3960b3438b3d7a4b713602` | 4 |
+| #317 | `dac6b4998a5f9f2f8324314106fc666e8495375a` | 3 |
+| #323 | `e062b7735408a5ec6ac9cb8eac992e1f3694c287` | 3 |
+| #324 | `f1cf53cbfb921cee3d7a8348e9a12fad22c132dc` | 2 |
+| #325 | `7bb503bd53669d18284bfc50bfdd8d2519c9799e` | 3 |
+| #327 | `5be93d03bd29eccb6e1a5d4970acd0ce0ea364f9` | 2 |
+| #328 | `9599615805341113841e9b759188747960b878d5` | 2 |
+
+Nine remaining frozen candidates have actual path overlap (not proven line conflicts): #314 studio_dialog_language.py (added independently); #318 updates.py; #319 kx47_named_voice.py; #320 translation_state.py/translation_structure.py; #321 live_reading.py; #322 media_worker.py/player.py; #326 production.py; #329 federated_search.py; #330 kx47_voice_profile.py. Do not copy entire overlapping files over prior changes. 
+
+Fresh local replay from /mnt/data/res15-cycle6, Linux Python 3.13.5, pytest 9.0.2, sh replay.sh: #323 22 PASS, exact book_store and two published tests (controlled dependencies); #316 110+7 PASS (excerpt harness, not published test files); #317 16 PASS (exact test, excerpts); #324 28 PASS (exact test, adapted module); #325 31 PASS (exact policy_backup and test; facade adapted). Total 214 selected isolated checks, NOT full-package tests. #315/#327/#328 runtime NOT_RUN. Direct git ls-remote DNS error. All 18 final gates OPEN; full test suite, both end-to-end routes, actual models, Windows/NVDA, rights/signatures/rollback NOT_RUN. No final compilation/installation or merge to base.
