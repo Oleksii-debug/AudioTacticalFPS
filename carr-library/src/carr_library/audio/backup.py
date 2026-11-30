@@ -400,32 +400,52 @@ def backup_project(project_file, destination, *, project_dir=None, include_cache
             stage.unlink(missing_ok=True)
 
 
-def _archive_manifest(archive, *, byte_budget, file_budget):
+def _archive_manifest(archive, *, byte_budget, file_budget, cancelled=lambda: False):
+    check_cancelled(cancelled)
     infos = archive.infolist()
     if len(infos) > file_budget + 1:
         raise ValueError('The snapshot exceeds the configured file budget.')
-    names = [info.filename for info in infos]
-    if len(names) != len(set(name.casefold() for name in names)) or names.count('manifest.json') != 1:
-        raise ValueError('The snapshot contains duplicate or ambiguous paths.')
+    names, folded_names = set(), set()
     for info in infos:
+        check_cancelled(cancelled)
+        name = info.filename
+        folded_name = name.casefold()
+        if info.orig_filename != name or '\x00' in name or folded_name in folded_names:
+            raise ValueError('The snapshot contains duplicate or ambiguous paths.')
+        names.add(name)
+        folded_names.add(folded_name)
         mode = (info.external_attr >> 16) & 0xFFFF
         if (info.is_dir() or info.flag_bits & 1 or (stat.S_IFMT(mode) not in (0, stat.S_IFREG))
                 or info.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)):
             raise ValueError('Linked, encrypted or unsupported snapshot entries are not accepted.')
+    if 'manifest.json' not in names:
+        raise ValueError('The snapshot contains duplicate or ambiguous paths.')
+    check_cancelled(cancelled)
     manifest_info = archive.getinfo('manifest.json')
     if manifest_info.file_size > MANIFEST_BUDGET:
         raise ValueError('Snapshot manifest exceeds its metadata budget.')
     raw = archive.read(manifest_info)
+    check_cancelled(cancelled)
     value = decode_json(raw.decode('utf-8'))
+    check_cancelled(cancelled)
     keys = {'kind', 'version', 'project_id', 'files', 'total_bytes', 'include_cache', 'include_audio', 'limitations'}
     if (type(value) is not dict or set(value) != keys or value['kind'] != 'audio-studio-snapshot'
             or type(value['version']) is not int or value['version'] != 1 or type(value['files']) is not list
             or type(value['total_bytes']) is not int or value['total_bytes'] < 0
             or type(value['include_cache']) is not bool or type(value['include_audio']) is not bool
+            or not isinstance(value['project_id'], str) or not re.fullmatch('[0-9a-f]{32}', value['project_id'])
+            or type(value['limitations']) is not list
             or len(value['files']) > file_budget):
         raise ValueError('Unsupported Audio Studio snapshot manifest.')
+    for limitation in value['limitations']:
+        check_cancelled(cancelled)
+        if not isinstance(limitation, str):
+            raise ValueError('Unsupported Audio Studio snapshot manifest.')
+    if value['total_bytes'] > byte_budget:
+        raise ValueError('Snapshot contents, byte budget or manifest do not agree.')
     expected, folded, total = {}, set(), 0
     for record in value['files']:
+        check_cancelled(cancelled)
         if (type(record) is not dict or set(record) != {'path', 'size', 'sha256'}
                 or type(record['size']) is not int or record['size'] < 0
                 or not isinstance(record['sha256'], str) or not re.fullmatch(_HEX, record['sha256'])):
@@ -436,12 +456,16 @@ def _archive_manifest(archive, *, byte_budget, file_budget):
         folded.add(name.casefold())
         expected[name] = record
         total += record['size']
-    if (set(names) != set(expected) | {'manifest.json'} or 'studio/project.json' not in expected
-            or total != value['total_bytes'] or total > byte_budget):
+        if total > byte_budget or total > value['total_bytes']:
+            raise ValueError('Snapshot contents, byte budget or manifest do not agree.')
+    if (names != set(expected) | {'manifest.json'} or 'studio/project.json' not in expected
+            or total != value['total_bytes']):
         raise ValueError('Snapshot contents, byte budget or manifest do not agree.')
     for name, record in expected.items():
+        check_cancelled(cancelled)
         if archive.getinfo(name).file_size != record['size']:
             raise ValueError('Snapshot member size does not match its manifest.')
+    check_cancelled(cancelled)
     return value, expected
 
 
@@ -468,7 +492,8 @@ def restore_project(snapshot, destination, *, byte_budget=DEFAULT_BYTE_BUDGET,
         stage = Path(temporary) / 'project'
         stage.mkdir(mode=0o700)
         with zipfile.ZipFile(source, 'r') as archive:
-            manifest, records = _archive_manifest(archive, byte_budget=byte_budget, file_budget=file_budget)
+            manifest, records = _archive_manifest(archive, byte_budget=byte_budget, file_budget=file_budget,
+                                                  cancelled=cancelled)
             if shutil.disk_usage(target.parent).free < manifest['total_bytes'] + 1024 * 1024:
                 raise OSError('There is not enough free space to restore the project.')
             for number, (name, record) in enumerate(sorted(records.items()), 1):
