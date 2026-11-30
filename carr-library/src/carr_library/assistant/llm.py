@@ -57,6 +57,36 @@ def _constant(value):
     raise ValueError('The local model returned non-finite JSON values.')
 
 
+def _proposal_text(output):
+    """Read exactly one completed, text-only local chat response."""
+    try:
+        response = json.loads(output, object_pairs_hook=_object, parse_constant=_constant)
+        if type(response) is not dict or response.get('error') is not None:
+            raise ValueError
+        choices = response.get('choices')
+        if type(choices) is not list or len(choices) != 1:
+            raise ValueError
+        choice = choices[0]
+        if type(choice) is not dict:
+            raise ValueError
+        if 'index' in choice and (type(choice['index']) is not int or choice['index'] != 0):
+            raise ValueError
+        if 'finish_reason' in choice and choice['finish_reason'] != 'stop':
+            raise ValueError
+        message = choice.get('message')
+        if type(message) is not dict or message.get('role', 'assistant') != 'assistant':
+            raise ValueError
+        calls = message.get('tool_calls')
+        if (calls is not None and (type(calls) is not list or calls)
+                or message.get('function_call') is not None
+                or message.get('refusal') not in (None, '')
+                or not isinstance(message.get('content'), str)):
+            raise ValueError
+        return message['content']
+    except (ValueError, TypeError, RecursionError):
+        raise ValueError('The local service did not return a supported text proposal.') from None
+
+
 def parse_local_proposal(value, scope):
     if not isinstance(scope, Scope):
         raise TypeError('A caller-selected assistant scope is required.')
@@ -129,14 +159,7 @@ def propose_local_plan(service, gateway, profile, instruction, scope, *,
     current_profile()
     if cancelled():
         raise InterruptedError('Local proposal cancelled; no assistant plan was approved.')
-    try:
-        response = json.loads(output, object_pairs_hook=_object, parse_constant=_constant)
-        message = response['choices'][0]['message']
-        if message.get('tool_calls') or not isinstance(message['content'], str):
-            raise ValueError
-        value = message['content']
-    except (ValueError, TypeError, KeyError, IndexError, RecursionError):
-        raise ValueError('The local service did not return a supported text proposal.') from None
+    value = _proposal_text(output)
     plan = parse_local_proposal(value, scope)
     service.validate(plan)
     current_profile()
