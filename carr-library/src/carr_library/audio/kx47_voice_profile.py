@@ -10,7 +10,7 @@ from zipfile import BadZipFile, ZipFile
 from .engines import _run as run_engine
 from .jobs import (RenderCancelled, checked_directory, file_identity, publish_noreplace,
                    regular_file, verified_reader)
-from .model_manifest import digest_file, local_path
+from .model_manifest import _digest_snapshot, digest_file, local_path
 
 
 SCRIPT_SHA256 = '5361c999a885995d56ac49725a7ae3f81a8785ead0e4a65db0821c0ded96fd55'
@@ -82,18 +82,22 @@ def _read_wav(path, *, minimum=0, maximum=None):
 
 
 def _copy_input(source, destination, *, maximum, cancelled):
+    _stopped(cancelled)
     before = regular_file(source)
     if not 0 < before.st_size <= maximum:
         raise ValueError('The selected KX-47 input exceeds its byte allowance.')
     size, checksum = 0, sha256()
-    with verified_reader(source, expected_identity=file_identity(before)) as incoming, destination.open('xb') as outgoing:
-        while block := incoming.read(1024**2):
-            _stopped(cancelled)
-            size += len(block)
-            if size > maximum:
-                raise ValueError('The selected KX-47 input exceeds its byte allowance.')
-            checksum.update(block)
-            outgoing.write(block)
+    with verified_reader(source, expected_identity=file_identity(before)) as incoming:
+        _stopped(cancelled)
+        with destination.open('xb') as outgoing:
+            while block := incoming.read(1024**2):
+                _stopped(cancelled)
+                size += len(block)
+                if size > maximum:
+                    raise ValueError('The selected KX-47 input exceeds its byte allowance.')
+                checksum.update(block)
+                outgoing.write(block)
+    _stopped(cancelled)
     if size != before.st_size:
         raise ValueError('A selected recording or profile changed during preparation.')
     return size, checksum.hexdigest()
@@ -141,8 +145,14 @@ def openvoice_transfer_identity(root, *, python=None, cancelled=lambda: False):
     """Review the local script, interpreter and selected converter for future reuse."""
     root, _, _, interpreter = _runtime_files(root, python, cancelled)
     directory, names, optimized = _model_selection(root, 'transfer')
-    weights = {name: digest_file(directory / name, max_bytes=MAX_MODEL_BYTES, cancelled=cancelled)
-               for name in names}
+    weights, total = {}, 0
+    for name in names:
+        checksum, size = _digest_snapshot(directory / name, max_bytes=MAX_MODEL_BYTES - total,
+                                          cancelled=cancelled)
+        if size == 0:
+            raise ValueError('The selected KX-47 model is empty.')
+        weights[name] = checksum
+        total += size
     return {'script_sha256': SCRIPT_SHA256, 'interpreter_sha256': interpreter,
             'weights': weights, 'offline_optimized': optimized}
 
@@ -193,6 +203,8 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
             else:
                 _read_wav(candidate, minimum=1.5 if action == 'enroll' else .5,
                           maximum=60 if action == 'enroll' else 600)
+                if action == 'enroll' and identity in identities:
+                    raise ValueError('Select each distinct WAV reference once; duplicate recording bytes add no evidence.')
             ready.append(candidate)
             identities.append(identity)
         models, model_identity = _capture_models(root, stage, action, cancelled)
