@@ -19,6 +19,8 @@ LOCAL_TOOLS = frozenset({
 INDEPENDENT_TOOLS = LOCAL_TOOLS - {'reader.page', 'evidence.search'}
 MAX_RESULT_BYTES = 8 * 1024 * 1024
 MAX_SCRIPT_CHARACTERS = 200_000
+# Match the existing shared/named voice-profile output language boundary.
+MAX_VOICE_LANGUAGES = 1024
 
 _KEYS = {
     'reader.page': ({'edition', 'revision', 'page'}, {'topic'}),
@@ -60,8 +62,8 @@ def validate_arguments(tool, arguments):
                     raise ValueError('Effects need their exact existing kind/parameters/enabled schema.')
                 Effect.from_dict(item)
         elif key == 'master_mix':
-            if (type(value) not in (int, float) or not math.isfinite(value)
-                    or not 0 <= value <= 1 or arguments.get('target') is not None):
+            if (type(value) not in (int, float) or not 0 <= value <= 1
+                    or not math.isfinite(value) or arguments.get('target') is not None):
                 raise ValueError('Dry/wet mix belongs only to the selected master, from zero to one.')
         else:
             text(value, key, maximum=MAX_SCRIPT_CHARACTERS if key == 'script' else
@@ -189,8 +191,10 @@ def execute(service, step, scope, *, workspace, cancelled):
             if identity in seen:
                 raise ValueError('The configured local registry repeated a voice identity.')
             seen.add(identity)
-            languages = tuple(voice.languages)
-            if len(languages) > 256:
+            languages = voice.languages
+            if not isinstance(languages, (tuple, list)):
+                raise ValueError('The configured voice must provide a bounded language sequence.')
+            if len(languages) > MAX_VOICE_LANGUAGES:
                 raise ValueError('The configured voice exceeds its language metadata budget.')
             for language in languages:
                 text(language, 'voice language', maximum=128)
