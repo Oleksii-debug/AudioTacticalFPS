@@ -11,7 +11,7 @@ from .jobs import (check_cancelled, file_identity, publish_noreplace,
 from .models import SAMPLE_RATES, master_chain, number
 
 
-MASTER_REVISION = 1
+MASTER_REVISION = 2
 
 
 def process_master(source, output, *, ffmpeg, effects=(), mix=1.0,
