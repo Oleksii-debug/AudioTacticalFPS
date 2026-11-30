@@ -199,8 +199,16 @@ def execute(service, step, scope, *, workspace, cancelled):
         result = dict(voices=rows, truncated=truncated,
                       notice='Availability is descriptive; each render revalidates its selected local runtime.')
     elif tool == 'audio.plan':
-        plan = service.production.plan(args, max_bytes=scope.max_bytes, cancelled=cancelled)
+        planner = getattr(service.production, 'plan_for_studio', None)
+        if callable(planner):
+            plan, defaults = planner(args, max_bytes=scope.max_bytes, cancelled=cancelled)
+        else:
+            plan = service.production.plan(args, max_bytes=scope.max_bytes, cancelled=cancelled)
+            defaults = None
+        _check(cancelled)
         result = dict(production_plan=plan.to_dict(), rendered=False)
+        if defaults is not None:
+            result['studio_defaults'] = defaults
     elif tool == 'audio.effects':
         result = dict(script=_edit_effects(args), original_sha256=sha256(args['script'].encode('utf-8')).hexdigest(),
                       target=args['target'], draft_modified=False, rendered=False)
