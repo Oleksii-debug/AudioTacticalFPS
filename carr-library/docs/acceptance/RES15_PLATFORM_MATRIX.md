@@ -336,3 +336,54 @@ real models and rights. No final compile/install.
 #239: 30 ізольованих перевірок reference review за звітом PR; #246: локалізація progress/error; #247: 25 ізольованих перевірок голосового інвентарю/master mix; #248: scratch ownership; #249: 19 timing/DER тестів, не ASR; #250: 23 ізольовані перевірки, 15 інтеграційних NOT_RUN; #252: 21 ізольована перевірка кешу; #253: 34 ізольовані перевірки MP3 та реальні FFmpeg проби, не штатна черга; #254: 24 ізольовані перевірки script boundaries; #255: 18 ізольованих перевірок translation receipts; #256: 19 HTML parser checks і повідомлений локальний OCR. Це докази окремих кандидатів, не результати нового складання.
 
 Пряме git ls-remote повторно повернуло Could not resolve host: github.com (128). Повний source suite та обидва наскрізні маршрути NOT_RUN. Windows/NVDA, реальні моделі, підпис, rollback і фінальна компіляція NOT_RUN. Жоден із 18 напрямів не закритий. Оновлення лише гілки #251 з перевіркою очікуваного HEAD; main, carr-library, cloud-handoff не змінювати.
+
+
+### Незалежні регресії розширеного складання
+
+Тестований source SHA `74d6676042b428ad533da634b9459fdeb87f7269`, tree `1e62d97c726fd7c6931e353ba5ad9120cd3e5dc4`.
+GitHub compare: 109 changed paths від робочого HEAD (46 added, 63 modified).
+Дельта від попереднього кандидата: 34 (17 added, 17 modified), recursive
+tree snapshots обох ревізій не truncated; нуль видалень, змін mode та
+шляхів поза carr-library. PR #251 draft, mergeable=true, PR workflow runs=0.
+
+Linux Python 3.13.5, FFmpeg 7.1.5. Джерельні фрагменти звірено з exact SHA
+за довжиною і FNV-1a, повні файли transcription_timing.py та
+test_transcription_timing.py, local_tools.py та test_res06_voice_inventory.py
+— за Git blob SHA. Не повний package suite; інші залежності у відповідних
+ізольованих harnesses є заглушками. Повторно виконано (не перенесено логи):
+
+| Команда (від /mnt/data/res15-cycle2) | Фактичний результат |
+|---|---|
+| (cd old/receipt; python -m pytest -q test_receipt.py) | 21 PASS |
+| (cd old/music; python -m pytest -q test_musicgen_receipt.py test_combined_checkpoint.py test_res15_scratch_composition.py) | 30 PASS |
+| (cd script; PYTHONPATH=after python -m pytest -q test_res03_script_boundaries.py -k 'not public_edit') | 24 PASS, 7 deselected |
+| (cd cache; RES12_ISOLATED=after python -m pytest -q test_res12_chunk_recovery.py) | 21 PASS |
+| (cd voice; python -m pytest -q test_reference_review.py test_admission.py) | 30 PASS |
+| (cd timing; PYTHONPATH=src python -m pytest -q tests/test_transcription_timing.py) | 19 PASS |
+| (cd tools; PYTHONPATH=after python -m pytest -q test_res06_voice_inventory.py) | 25 PASS |
+
+170 PASS, 5 нових ізольованих випадків у спільному music harness:
+два реальні FFmpeg concat із різними сигналами (800+400 кадрів, 8000 Hz,
+PCM16 mono, точні байти та штатний _wave_frames), ASCII/Unicode paths,
+вкладені унікальні scratch, cleanup на помилці ASCII, скасування до запуску
+через stub runner. Старі сторонні файли не змінені. Додано чотири
+відповідні source-test випадки до існуючого test_music_scratch_ownership.py;
+їхній повний package run NOT_RUN. Ізольований сценарій cancellation не
+дубльовано у source suite, бо він уже там є.
+
+Звірені FNV-1a: production._verified_output 660e9176,
+_edit_line_directive 4f8bf0b0; music._render_musicgen_chunk fd809462,
+_stage_budget c6b01642, _wave_frames 7073a155, _temporary_music_text
+3a3b1bf8, _assemble_music_chunks c884778c; ffmpeg.WaveInfo+wav_info
+dfcb2807; jobs.ChunkCache.get 75318ab1; OmniVoice reference/check
+6d5b7eba, profile_parameters c3f5b575. Git blobs: timing
+00f5cdbff23d131ae3f94c684a8fbbb693cbfe37 / test cb3ccff7e2166f3dd6dff3b53cba511d49ff0492;
+local_tools 17a1922fb416fd1788faac29c8eeaeaa89b6f059 / test 2288cfd94a9cc467be08991af66d9d5e123a7e59.
+Локальний архів res15-cycle2-evidence.zip SHA256
+2f6b1ca9e1d83423600c6ea5fa8ad015798b57bf037077a37fd222437f27c030.
+
+Реальні моделі, слухова оцінка, повний source pytest, обидва звичайні
+маршрути, фізична клавіатура, NVDA, підпис, відкат NOT_RUN. DNS для git
+не працює; Actions runs exact tested SHA = 0. Окремі моделі й дозволи
+не були доступні. Документація і чотири додаткові тести не змінюють
+перевірених runtime blobs. Фінальна збірка й інсталяція не виконувались.

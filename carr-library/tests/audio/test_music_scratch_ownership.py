@@ -102,3 +102,50 @@ def test_render_preserves_preexisting_scratch_names(tmp_path):
     assert result['frames'] == 8000
     assert all(path.read_bytes() == b'independent file' for path in legacy)
     assert not list(work.glob('.music-*'))
+
+
+# RES-15: exercise composition with the shared RIFF validator and distinguish
+# two actual input signals (not merely a nonzero output).
+@pytest.mark.parametrize('name', ['ASCII', 'Українська папка'])
+def test_composed_concat_exact_pcm(tmp_path, name):
+    ffmpeg = resolve_ffmpeg()
+    if not ffmpeg:
+        pytest.skip('Actual local PCM test requires FFmpeg.')
+    work = tmp_path / name
+    work.mkdir()
+    legacy = work / 'segments.txt'
+    legacy.write_bytes(b'unrelated')
+    samples = [(123, 800), (-456, 400)]
+    expected = b''
+    for index, (value, frames) in enumerate(samples):
+        data = value.to_bytes(2, 'little', signed=True) * frames
+        expected += data
+        with wave.open(str(work / f'part-{index:08d}.wav'), 'wb') as stream:
+            stream.setparams((1, 2, 8000, 0, 'NONE', 'not compressed'))
+            stream.writeframes(data)
+    output = work / 'result.wav'
+    music._assemble_music_chunks(ffmpeg, work, 2, output, 1200, 8000, lambda: False)
+    assert music._wave_frames(output) == dict(
+        frames=1200, sample_rate=8000, channels=1, sample_width=2)
+    with wave.open(str(output), 'rb') as stream:
+        assert stream.readframes(1200) == expected
+    assert legacy.read_bytes() == b'unrelated'
+    assert not list(work.glob('.music-*'))
+
+
+def test_nested_scratch_contexts_own_distinct_files(tmp_path):
+    with music._temporary_music_text(tmp_path, suffix='.concat', text='one') as first:
+        with music._temporary_music_text(tmp_path, suffix='.concat', text='two') as second:
+            assert first != second
+            assert first.read_text() == 'one'
+            assert second.read_text() == 'two'
+        assert not second.exists()
+        assert first.exists()
+    assert not first.exists()
+
+
+def test_scratch_ascii_failure_cleans_up(tmp_path):
+    with pytest.raises(UnicodeEncodeError):
+        with music._temporary_music_text(tmp_path, suffix='.filters', text='українська'):
+            pytest.fail('Invalid ASCII must not be yielded.')
+    assert not list(tmp_path.iterdir())
