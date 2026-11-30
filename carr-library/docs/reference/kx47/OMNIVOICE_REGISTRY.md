@@ -126,3 +126,16 @@ The repository integration scenarios additionally exercise preparation,
 reopening and manifest tampering; they are NOT_RUN here. Real native
 inference, noise/clipping perceptual effects, SNR, Windows/NVDA and listening
 remain NOT_RUN. The dedicated native import dialog remains open.
+
+
+Additional isolated profile_parameters checks (synthetic manifest and runtime
+loader, exact canonical digest, real synthetic reference files) exercise
+current revision, missing/false/wrong-type/reordered acknowledgements and
+valid re-admission. The peak scanner's RenderCancelled is translated to the
+existing speech InterruptedError contract. The combined final isolated
+selection reports 30 passed in 0.15 s:
+python -m pytest -q test_reference_review.py test_admission.py
+The full registered-engine tests and native dialog remain NOT_RUN.
+The local source excerpts reference_parameters through _check_reference_review
+(1931 characters, FNV-1a 6d5b7eba) and profile_parameters (1958 characters,
+FNV-1a c3f5b575) were checked against the candidate readback.
