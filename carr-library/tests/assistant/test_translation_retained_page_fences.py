@@ -90,3 +90,11 @@ def test_cancel_between_pages(capture):
         return calls >= 4
     with pytest.raises(InterruptedError):
         capture([['Translate before.\n```text', 'DO_NOT_SEND(42)']], cancelled=cancelled)
+
+
+@pytest.mark.parametrize('marker', ['```', '~~~'])
+def test_long_fenced_unicode_chunks_stay_out_of_request_inventory(capture, marker):
+    code = 'DO_NOT_SEND_Олена_42_«цитата»_' * 350
+    pages = ['Translate before.\n' + marker + 'text', code,
+             code + '\n' + marker + '\nTranslate after.']
+    assert capture([pages]) == ['Translate before.\n', 'Translate after.']
