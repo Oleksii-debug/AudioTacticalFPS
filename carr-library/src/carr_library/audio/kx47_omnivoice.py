@@ -10,12 +10,12 @@ import os
 import re
 from tempfile import TemporaryDirectory
 
-from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _output,
+from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled, _output,
                       _publish, _request, _run, _wave_info)
 from .kx47_voice_profile import _copy_input
 from .ffmpeg import measure_peak
 from .voice_profiles import quality_warnings
-from .jobs import RenderCancelled, atomic_json, checked_directory, publish_noreplace
+from .jobs import RenderCancelled, _json_bytes, atomic_json, checked_directory, publish_noreplace
 from .model_manifest import LocalModelManifest, ModelManifestError, local_path, offline_environment
 from .models import digest, text
 
@@ -132,11 +132,25 @@ def profile_parameters(manifest, *, library_root, cancelled=lambda: False, verif
 
 
 def prepare_omnivoice_profile(runtime_manifest, recording, transcript, destination, *,
-                              library_root, name, authorized, accepted_warnings=(), cancelled=lambda: False):
+                              library_root, name, authorized, accepted_warnings=(),
+                              expected_runtime_sha256=None, expected_reference_sha256=None,
+                              cancelled=lambda: False):
     """Create a private reviewed reference; do not copy the shared model assets."""
     if authorized is not True:
         raise PermissionError('Confirm authorization for the local voice reference.')
-    runtime = LocalModelManifest.load(runtime_manifest, engine=ENGINE)
+    _cancelled(cancelled)
+    if expected_runtime_sha256 is not None and (type(expected_runtime_sha256) is not str
+            or not _SHA.fullmatch(expected_runtime_sha256)):
+        raise ModelManifestError('Choose an exact reviewed runtime digest.')
+    if expected_reference_sha256 is not None:
+        if (type(expected_reference_sha256) is not dict
+                or set(expected_reference_sha256) != {'reference.wav', 'reference.txt'}
+                or any(type(value) is not str or not _SHA.fullmatch(value)
+                       for value in expected_reference_sha256.values())):
+            raise ModelManifestError('Choose exact reviewed reference and transcript digests.')
+        expected_reference_sha256 = dict(expected_reference_sha256)
+    runtime = LocalModelManifest.load(runtime_manifest, engine=ENGINE,
+                                      expected_sha256=expected_runtime_sha256)
     runtime_parameters(runtime)
     name = text(name, 'local profile name', maximum=128).strip()
     destination = local_path(destination, must_exist=False)
@@ -155,19 +169,29 @@ def prepare_omnivoice_profile(runtime_manifest, recording, transcript, destinati
                                           (transcript, 'reference.txt', MAX_TRANSCRIPT_BYTES)):
             _, files[filename] = _copy_input(local_path(source), pending / filename,
                                              maximum=maximum, cancelled=cancelled)
+        if expected_reference_sha256 is not None and files != expected_reference_sha256:
+            raise ModelManifestError('The selected reference or transcript changed after review.')
         info = reference_parameters(pending / 'reference.wav', pending / 'reference.txt', cancelled=cancelled)
         _check_reference_review(info, accepted_warnings)
         settings = dict(runtime_manifest=str(runtime.path), runtime_sha256=runtime.manifest_sha256,
                         owner_authorized=True, accepted_warnings=list(info['warnings']))
-        atomic_json(pending / 'manifest.json', dict(schema_version=1, engine=ENGINE, model_id=name,
+        payload = dict(schema_version=1, engine=ENGINE, model_id=name,
             revision=digest({'files': files, 'settings': settings}),
             license='Authorized local reference; separate runtime, model and reference rights apply',
             license_accepted=True, trusted_weights=True, personal_noncommercial=True,
-            files=files, settings=settings))
+            files=files, settings=settings)
+        expected = hashlib.sha256(_json_bytes(payload)).hexdigest()
+        atomic_json(pending / 'manifest.json', payload)
         # Verify the actual runtime after reference preparation, not just the
         # manifest bytes. No native model has run during preparation.
         runtime.verify(require_complete=True, cancelled=cancelled)
+        prepared = LocalModelManifest.load(pending / 'manifest.json', engine=ENGINE,
+                                           expected_sha256=expected)
+        prepared.verify(require_complete=True, require_unlinked=True,
+                        max_asset_bytes=MAX_REFERENCE_BYTES + MAX_TRANSCRIPT_BYTES,
+                        cancelled=cancelled)
         LocalModelManifest.load(runtime.path, engine=ENGINE, expected_sha256=runtime.manifest_sha256)
+        _cancelled(cancelled)
         if not os.path.samestat(parent, checked_directory(destination.parent).stat()):
             raise ModelManifestError('The selected profile directory changed during preparation.')
         try:
