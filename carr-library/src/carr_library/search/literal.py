@@ -156,6 +156,11 @@ def _spans(folded, starts, ends, needle, check=lambda: None):
         yield starts[i], ends[j]
 
 
+def _identity(value):
+    return (isinstance(value, str) and 0 < len(value) <= 256
+            and '\x00' not in value and not any(ud.category(c) == 'Cs' for c in value))
+
+
 def search(db, workspace, query, *, mode='phrase', edition_ids=None,
            limit=50, offset=0, timeout=5.0, cancelled=lambda: False):
     """One active workspace only; edition_ids is the catalog-resolved filter.
@@ -169,7 +174,7 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
     Only active_page rows from PR #21 are accepted; no persistent second index.
     Scope/offset caps fail explicitly, not silently with incomplete results.
     """
-    if not isinstance(workspace, str) or not workspace:
+    if not _identity(workspace):
         raise ValueError('explicit workspace required')
     if mode not in ('word', 'phrase', 'terms', 'advanced'):
         raise ValueError('invalid literal mode')
@@ -179,16 +184,8 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
         raise ValueError('invalid query')
     if not (type(limit) is int and type(offset) is int and type(timeout) in (int, float)
             and 1 <= limit <= 100
-            and 0 <= offset <= 10000 and 0 < timeout <= 60):
+            and 0 <= offset <= 10000 and 0 < timeout <= 60 and callable(cancelled)):
         raise ValueError('invalid search budget')
-    q = _fold(query).strip()
-    if not q:
-        return []
-    if mode == 'word' and ' ' in q:
-        raise ValueError('word mode requires one term')
-    needles = tuple(dict.fromkeys(q.split(' ') if mode == 'terms' else [q]))
-    if len(needles) > 32:
-        raise ValueError('too many terms')
     deadline = monotonic() + timeout
     latched = False
 
@@ -202,6 +199,17 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
             raise TimeoutError('literal search cancelled or timed out')
 
     check()
+    q = _fold(query).strip()
+    check()
+    if not q:
+        if mode == 'advanced':
+            raise ValueError('advanced query is empty')
+        return []
+    if mode == 'word' and ' ' in q:
+        raise ValueError('word mode requires one term')
+    needles = tuple(dict.fromkeys(q.split(' ') if mode == 'terms' else [q]))
+    if len(needles) > 32:
+        raise ValueError('too many terms')
     advanced = None
     if mode == 'advanced':
         # Lazy import keeps the parser reusable with the exact normalization and
@@ -217,7 +225,7 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
         ids = []
         for item in islice(edition_ids, 501):
             check()
-            if len(ids) == 500 or not isinstance(item, str) or not item:
+            if len(ids) == 500 or not _identity(item):
                 raise ValueError('invalid edition filter')
             ids.append(item)
         check()
@@ -246,7 +254,11 @@ def search(db, workspace, query, *, mode='phrase', edition_ids=None,
             if sha256(raw.encode('utf-8')).hexdigest() != row[10]:
                 raise ValueError('raw page digest mismatch')
             rows.append(tuple(row))
-            index.execute('INSERT INTO scoped(rowid,text) VALUES(?,?)', (len(rows), _fold(raw)))
+            # FTS5 trigram stops tokenizing at NUL. Replace it only in the
+            # disposable candidate index; exact matching still uses raw text.
+            # This can add candidates but cannot invent an accepted quotation.
+            index.execute('INSERT INTO scoped(rowid,text) VALUES(?,?)',
+                          (len(rows), _fold(raw).replace('\x00', ' ')))
         check()
         # Trigram cannot match strings shorter than three code points. Fall back
         # to the scoped row list, then verify all literal needles against raw.
@@ -334,7 +346,7 @@ def _search_file(path, workspace, query, timeout, cancelled, options, *,
     """
     from pathlib import Path
 
-    if type(timeout) not in (int, float) or not 0 < timeout <= 60:
+    if type(timeout) not in (int, float) or not 0 < timeout <= 60 or not callable(cancelled):
         raise ValueError('invalid search budget')
     deadline = monotonic() + timeout
     latched = False

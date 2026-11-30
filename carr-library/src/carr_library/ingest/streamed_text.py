@@ -84,7 +84,8 @@ def profile_from_config(value):
     if not isinstance(value, dict) or value.get('adapter') != ADAPTER:
         return None
     profile = TextProfile(value.get('maximum_bytes'))
-    if value != profile.configuration():
+    if (value != profile.configuration()
+            or any(type(value[key]) is not int for key in ('fragment_chars', 'maximum_fragments'))):
         raise ValueError('Invalid streamed UTF-8 extraction configuration.')
     return profile
 

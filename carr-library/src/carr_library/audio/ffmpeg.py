@@ -6,6 +6,7 @@ concatenation only writes a standard RIFF/RF64 container; DSP stays in FFmpeg.
 from __future__ import annotations
 
 from array import array
+from contextlib import ExitStack
 from dataclasses import dataclass
 import json
 import math
@@ -43,13 +44,13 @@ class WaveInfo:
         return self.frames / self.rate
 
 
-def wav_info(path):
+def wav_info(path, *, expected_identity=None):
     """Validate a complete PCM16 RIFF/RF64 container with bounded header reads.
 
     Inspect trailing chunks too: FFmpeg can select a later data/fmt chunk,
     which must never disagree with the duration accepted during preflight.
     """
-    with verified_reader(path) as stream:
+    with verified_reader(path, expected_identity=expected_identity) as stream:
         total = os.fstat(stream.fileno()).st_size
         head = stream.read(12)
         if len(head) != 12 or head[:4] not in (b'RIFF', b'RF64') or head[8:] != b'WAVE':
@@ -90,7 +91,7 @@ def wav_info(path):
                 if encoding == 65534 and size >= 40:
                     extended = stream.read(24)
                     extension_size, valid_bits = struct.unpack('<HH', extended[:4])
-                    if extension_size < 22 or valid_bits not in (0, 16) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):
+                    if not 22 <= extension_size <= size - 18 or valid_bits not in (0, 16) or extended[8:] != bytes.fromhex('0100000000001000800000aa00389b71'):
                         raise ValueError('Expected uncompressed integer PCM.')
                     encoding = 1
                 if encoding != 1 or channels not in (1, 2) or bits != 16 or not 8000 <= rate <= 192000 or align != channels * 2 or byte_rate != rate * align:
@@ -231,8 +232,15 @@ def _extended_effect(effect, sample_rate):
         return [f'deesser=i={v["intensity"]:.8f}:m={v["max_reduction"]:.8f}:f={v["frequency"]:.8f}']
     if kind == 'reverb':
         # Four bounded reflections, not convolution or an RT60 simulation.
-        delays = '|'.join(f'{v["room_ms"] * factor:.8f}' for factor in (1, 1.73, 2.39, 3.11))
-        decays = '|'.join(f'{v["mix"] * v["decay"] ** i:.8f}' for i in (1, 2, 3, 4))
+        # FFmpeg aecho rejects zero decay, including values rounded to zero.
+        # Preserve the delay/decay pairing when an inaudible reflection drops out.
+        reflections = [(f'{v["room_ms"] * factor:.8f}',
+                        f'{v["mix"] * v["decay"] ** i:.8f}')
+                       for i, factor in enumerate((1, 1.73, 2.39, 3.11), 1)]
+        reflections = [(delay, decay) for delay, decay in reflections if float(decay) > 0]
+        if not reflections:
+            return []
+        delays, decays = ('|'.join(values) for values in zip(*reflections))
         return [f'aecho=1:{1 / (1 + v["mix"]):.8f}:{delays}:{decays}']
     if kind == 'chorus':
         if v['mix'] == 0:
@@ -266,12 +274,18 @@ def effect_filters(effects, *, sample_rate=48000):
         p = dict(effect.parameters)
         if effect.kind in ('highpass', 'lowpass'):
             default = 80 if effect.kind == 'highpass' else 12000
-            selected = f"{effect.kind}=f={p.get('frequency', default):.8f}"
+            frequency = p.get('frequency', default)
+            if frequency >= sample_rate / 2:
+                raise ValueError('Filter frequency must be below half the input sample rate.')
+            selected = f"{effect.kind}=f={frequency:.8f}"
             if 'q' in p:
                 selected += f":t=q:w={p['q']:.8f}"
             filters.append(selected)
         elif effect.kind == 'equalizer':
-            filters.append(f"equalizer=f={p.get('frequency', 1000):.8f}:t=q:w={p.get('q', 1):.8f}:g={p.get('gain_db', 0):.8f}")
+            frequency = p.get('frequency', 1000)
+            if frequency >= sample_rate / 2:
+                raise ValueError('Filter frequency must be below half the input sample rate.')
+            filters.append(f"equalizer=f={frequency:.8f}:t=q:w={p.get('q', 1):.8f}:g={p.get('gain_db', 0):.8f}")
         elif effect.kind == 'gate':
             threshold = 10 ** (p.get('threshold_db', -45) / 20)
             selected = f"agate=threshold={threshold:.10f}:attack={p.get('attack_ms', 10):.8f}:release={p.get('release_ms', 200):.8f}"
@@ -291,10 +305,15 @@ def effect_filters(effects, *, sample_rate=48000):
                 selected += f":mix={p['mix']:.8f}"
             filters.append(selected)
         elif effect.kind == 'delay':
+            decay = p.get('decay', 0.25)
+            effective_decay = f"{decay * p.get('mix', 1):.8f}"
+            # A zero wet contribution is a dry no-op, not an invalid aecho.
+            if float(effective_decay) == 0:
+                continue
             if 'mix' in p:
-                filters.append(f"aecho=1:{1 / (1 + p['mix']):.8f}:{p.get('delay_ms', 250):.8f}:{p.get('decay', 0.25) * p['mix']:.8f}")
+                filters.append(f"aecho=1:{1 / (1 + p['mix']):.8f}:{p.get('delay_ms', 250):.8f}:{effective_decay}")
             else:
-                filters.append(f"aecho=0.8:0.9:{p.get('delay_ms', 250):.8f}:{p.get('decay', 0.25):.8f}")
+                filters.append(f"aecho=0.8:0.9:{p.get('delay_ms', 250):.8f}:{effective_decay}")
         elif effect.kind == 'denoise':
             selected = f"afftdn=nr={p.get('reduction_db', 10):.8f}"
             if 'floor_db' in p:
@@ -320,37 +339,53 @@ def _wav_arguments(output, rate):
 
 def process_voice(source, output, *, ffmpeg, sample_rate=48000, pan=0.0, gain=1.0,
                   effects=(), cancelled=lambda: False, expected_identity=None):
-    source, output = Path(source).absolute(), _destination(output)
-    identity = file_identity(regular_file(source))
-    if expected_identity is not None and identity != expected_identity:
-        raise RuntimeError('An audio input changed after it was validated. Restart the production.')
-    source_info = wav_info(source)
-    if sample_rate not in SAMPLE_RATES:
+    check_cancelled(cancelled)
+    if type(sample_rate) is not int or sample_rate not in SAMPLE_RATES:
         raise ValueError('Unsupported sample rate.')
     number(pan, -1, 1, 'Pan')
     number(gain, 0, 2, 'Gain')
     effects = tuple(effects)
-    selected_filters = effect_filters(effects, sample_rate=source_info.rate)
-    left, right = math.sqrt((1 - pan) / 2), math.sqrt((1 + pan) / 2)
-    placement = f'pan=stereo|c0={left:.9f}*c0|c1={right:.9f}*c0'
-    graph = ['aformat=sample_fmts=fltp:channel_layouts=mono', f'volume={gain:.9f}']
-    if any(effect.kind == 'width' and effect.enabled for effect in effects):
-        # A stereo width control needs the actual stereo placement. Preserve
-        # the declared chain order after placement when this new control is used.
-        graph.extend((placement, *selected_filters))
-    else:
-        # Existing projects keep their previous mono-effects-then-pan graph.
-        graph.extend((*selected_filters, placement))
-    graph.append('alimiter=limit=0.95:level=0:latency=1')
-    with tempfile.TemporaryDirectory(prefix='.process-', dir=output.parent) as temp:
-        target = Path(temp) / 'chunk.wav'
-        run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
-                           '-vn', '-af', ','.join(graph), *_wav_arguments(target, sample_rate)], cancelled=cancelled)
-        result = wav_info(target)
-        if result.channels != 2 or result.rate != sample_rate or result.frames <= 0:
-            raise RuntimeError('The voice processor returned an invalid waveform.')
-        if file_identity(regular_file(source)) != identity:
-            raise RuntimeError('An audio input changed during processing. Restart the production.')
+    check_cancelled(cancelled)
+    source = Path(source).absolute()
+    identity = file_identity(regular_file(source))
+    check_cancelled(cancelled)
+    if expected_identity is not None and identity != expected_identity:
+        raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+    # Hold the same immutable read lease as positioned clip processing. Its
+    # final validation must succeed before publishing the rendered derivative.
+    with ExitStack() as stage:
+        with verified_reader(source, expected_identity=identity):
+            check_cancelled(cancelled)
+            source_info = wav_info(source)
+            check_cancelled(cancelled)
+            selected_filters = effect_filters(effects, sample_rate=source_info.rate)
+            left, right = math.sqrt((1 - pan) / 2), math.sqrt((1 + pan) / 2)
+            placement = f'pan=stereo|c0={left:.9f}*c0|c1={right:.9f}*c0'
+            graph = ['aformat=sample_fmts=fltp:channel_layouts=mono', f'volume={gain:.9f}']
+            if any(effect.kind == 'width' and effect.enabled for effect in effects):
+                # A stereo width control needs the actual stereo placement. Preserve
+                # the declared chain order after placement when this new control is used.
+                graph.extend((placement, *selected_filters))
+            else:
+                # Existing projects keep their previous mono-effects-then-pan graph.
+                graph.extend((*selected_filters, placement))
+            graph.append('alimiter=limit=0.95:level=0:latency=1')
+            check_cancelled(cancelled)
+            output = _destination(output)
+            check_cancelled(cancelled)
+            # Keep the stage alive across source-lease final validation.
+            temp = stage.enter_context(tempfile.TemporaryDirectory(prefix='.process-', dir=output.parent))
+            target = Path(temp) / 'chunk.wav'
+            run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
+                               '-vn', '-af', ','.join(graph), *_wav_arguments(target, sample_rate)], cancelled=cancelled)
+            check_cancelled(cancelled)
+            result = wav_info(target)
+            check_cancelled(cancelled)
+            if result.channels != 2 or result.rate != sample_rate or result.frames <= 0:
+                raise RuntimeError('The voice processor returned an invalid waveform.')
+            if file_identity(regular_file(source)) != identity:
+                raise RuntimeError('An audio input changed during processing. Restart the production.')
+            check_cancelled(cancelled)
         check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output

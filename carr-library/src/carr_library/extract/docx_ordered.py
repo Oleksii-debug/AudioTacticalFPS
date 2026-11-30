@@ -33,6 +33,10 @@ def extract_docx(data: bytes):
         'w:webHidden', 'w:specVanish',
         'w:commentRangeStart', 'w:customXml', 'w:smartTag', 'w:ruby', 'w:sym',
         'w:softHyphen', 'w:dir', 'w:bdo',
+        # Legacy dynamic page/date content and linked body content are not
+        # represented by python-docx's paragraph/run text API.
+        'w:pgNum', 'w:dayShort', 'w:dayLong', 'w:monthShort', 'w:monthLong',
+        'w:yearShort', 'w:yearLong', 'w:contentPart', 'w:subDoc',
         'm:oMath', 'm:oMathPara',
     )}
     # python-docx does not select an mc:Choice or mc:Fallback for us.

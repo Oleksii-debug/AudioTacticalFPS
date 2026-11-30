@@ -6,6 +6,7 @@ import threading
 
 from ..operations import OperationFacade, ResourceBroker, ResourceLimits
 from ..operations.models import ResourceCancelled, ResourceTimeout, ResourceConflict
+from .operations_labels import task_text, task_accessible_name, operation_row
 
 MIB = 1024**2
 GIB = 1024**3
@@ -277,9 +278,13 @@ class OperationsController:
 def create_operations_dialog(frame, *, controller_factory=OperationsController):
     import wx
 
+    language = getattr(frame, 'ui_language', 'en')
+    def text(label):
+        return task_text(language, label)
+
     class OperationsDialog(wx.Dialog):
         def __init__(self):
-            super().__init__(frame, title='Tasks and resources', size=(900, 740),
+            super().__init__(frame, title=text('Tasks and resources'), size=(900, 740),
                              style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
             # Native indices belong to the rows actually displayed, never the
             # controller's newly arrived replacement inventory.
@@ -289,6 +294,7 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             self._window_id = self.GetId()
             self.controller = controller_factory(frame, changed=self.render, dispatch=wx.CallAfter)
             self._shown_policy = None
+            self._language = language
             outer = wx.BoxSizer(wx.VERTICAL)
             self.pages = wx.Notebook(self)
             jobs_page = wx.Panel(self.pages)
@@ -299,9 +305,10 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             policy_page.SetSizer(policy_layout)
 
             def field(parent, layout, label, factory=wx.TextCtrl, proportion=0, **kwargs):
-                layout.Add(wx.StaticText(parent, label=label), 0, wx.ALL, 4)
+                caption = text(label)
+                layout.Add(wx.StaticText(parent, label=caption), 0, wx.ALL, 4)
                 control = factory(parent, **kwargs)
-                control.SetName(label.replace('&', ''))
+                control.SetName(task_accessible_name(caption))
                 layout.Add(control, proportion, wx.ALL | wx.EXPAND, 4)
                 return control
 
@@ -324,13 +331,13 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             self.reservations = field(policy_page, policy_layout, 'Current resource reservations',
                 style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 95))
             self.gpu.SetMaxLength(16384)
-            notice = wx.StaticText(policy_page, label=
+            notice = wx.StaticText(policy_page, label=text(
                 'Allowances apply to cooperating local operations; they do not measure hardware. '
-                'Empty GPU settings disable GPU admission. Existing results remain available.')
+                'Empty GPU settings disable GPU admission. Existing results remain available.'))
             notice.Wrap(780)
             policy_layout.Add(notice, 0, wx.ALL | wx.EXPAND, 4)
-            self.pages.AddPage(jobs_page, 'Saved operations')
-            self.pages.AddPage(policy_page, 'Resource allowances')
+            self.pages.AddPage(jobs_page, text('Saved operations'))
+            self.pages.AddPage(policy_page, text('Resource allowances'))
             outer.Add(self.pages, 1, wx.ALL | wx.EXPAND, 5)
             self.status = field(self, outer, 'Tasks and resources status',
                                 style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 90))
@@ -339,8 +346,9 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             for key, label in (('refresh', '&Refresh'), ('pause', '&Pause selected'),
                                ('cancel', 'Cance&l selected'),
                                ('save', '&Save allowances'), ('close', 'Cl&ose')):
-                button = wx.Button(self, wx.ID_CLOSE if key == 'close' else wx.ID_ANY, label)
-                button.SetName(label.replace('&', ''))
+                caption = text(label)
+                button = wx.Button(self, wx.ID_CLOSE if key == 'close' else wx.ID_ANY, caption)
+                button.SetName(task_accessible_name(caption))
                 self.buttons[key] = button
                 row.Add(button, 0, wx.ALL, 3)
             outer.Add(row, 0, wx.ALL | wx.EXPAND, 3)
@@ -382,12 +390,7 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
             current = self.selection()
             selected = current.key if current else None
             rows = tuple(self.controller.jobs)
-            self.listing.Set([f'{row.kind}: {row.id}; {row.status}; '
-                + (f'{row.completed} of {row.total} {row.unit}' if row.total is not None and row.completed is not None
-                   else f'{row.completed} {row.unit}; total unknown' if row.completed is not None
-                   else f'progress unknown ({row.unit})')
-                + ('; live reservation' if row.live is True else '; live state unknown')
-                for row in rows])
+            self.listing.Set([operation_row(self._language, row) for row in rows])
             self._displayed_jobs = rows
             # A vanished selection does not grant control of its former neighbor.
             self.listing.SetSelection(next((i for i, row in enumerate(rows) if row.key == selected), wx.NOT_FOUND))
@@ -403,7 +406,7 @@ def create_operations_dialog(frame, *, controller_factory=OperationsController):
                 self.maximum.SetValue(values['max_leases'])
             self.reservations.ChangeValue(json.dumps(self.controller.snapshot, ensure_ascii=False, indent=2)
                                           if self.controller.snapshot is not None else '')
-            self.status.ChangeValue(self.controller.status)
+            self.status.ChangeValue(task_text(self._language, self.controller.status))
             self.selected()
             if focus:
                 self.status.SetFocus()

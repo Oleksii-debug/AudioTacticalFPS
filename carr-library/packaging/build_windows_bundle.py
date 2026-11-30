@@ -48,7 +48,12 @@ def regular(path):
 
 def read_lock(path):
     """Accept named exact pins and SHA256 only, without executable pip options."""
-    text = regular(path).read_text(encoding="utf-8")
+    maximum = 1024 * 1024
+    with regular(path).open("rb") as stream:
+        raw_lock = stream.read(maximum + 1)
+    if len(raw_lock) > maximum:
+        raise ValueError("dependency lock exceeds its byte bound")
+    text = raw_lock.decode("utf-8")
     logical = []
     pending = ""
     for raw in text.splitlines():
@@ -89,12 +94,18 @@ def wheel_metadata(path, *, raw=None):
     name, version, _build, tags = parse_wheel_filename(path.name)
     if not tags.intersection(TAGS):
         raise ValueError(f"wheel does not target {TARGET}: {path.name}")
+    expected = "-".join(path.name.split("-")[:2]) + ".dist-info/METADATA"
     with ZipFile(BytesIO(raw) if raw is not None else path) as archive:
         metadata = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
-        if len(metadata) != 1 or archive.getinfo(metadata[0]).file_size > 4 * 1024 * 1024:
+        if metadata != [expected] or archive.getinfo(expected).file_size > 4 * 1024 * 1024:
             raise ValueError("invalid wheel metadata")
-        parsed = BytesParser().parsebytes(archive.read(metadata[0]))
-    if canonicalize_name(parsed["Name"]) != name or parsed["Version"] != str(version):
+        parsed = BytesParser().parsebytes(archive.read(expected))
+    if parsed.defects or any(len(parsed.get_all(field, [])) > 1 for field in (
+            "Name", "Version", "Metadata-Version", "Requires-Python", "License",
+            "License-Expression")):
+        raise ValueError("ambiguous wheel metadata headers")
+    if (not isinstance(parsed["Name"], str) or not isinstance(parsed["Version"], str)
+            or canonicalize_name(parsed["Name"]) != name or parsed["Version"] != str(version)):
         raise ValueError("wheel name and metadata differ")
     return name, version, parsed
 
@@ -244,6 +255,117 @@ def spellcheck_sbom_bytes(bom, spelling):
     return (json.dumps(result, sort_keys=True, indent=2) + "\n").encode("utf-8")
 
 
+def validate_runtime_sbom(bom, pins):
+    """Check the inventory and any supplied digest/graph evidence before sealing."""
+    expected = {(name, version) for name, (version, _hashes) in pins.items()}
+    if (not isinstance(bom, dict) or bom.get("bomFormat") != "CycloneDX"
+            or bom.get("specVersion") != "1.5" or type(bom.get("components")) is not list):
+        raise ValueError("runtime SBOM does not match the dependency lock")
+    components = bom["components"]
+    actual, refs = set(), set()
+    for item in components:
+        if (type(item) is not dict or type(item.get("name")) is not str
+                or type(item.get("version")) is not str):
+            raise ValueError("runtime SBOM does not match the dependency lock")
+        name = canonicalize_name(item["name"])
+        identity = (name, item["version"])
+        if identity in actual:
+            raise ValueError("duplicate runtime SBOM component or reference")
+        actual.add(identity)
+        if identity not in expected:
+            raise ValueError("runtime SBOM does not match the dependency lock")
+        if "bom-ref" in item:
+            ref = item["bom-ref"]
+            if type(ref) is not str or not ref.strip() or ref in refs:
+                raise ValueError("duplicate or invalid runtime SBOM component reference")
+            refs.add(ref)
+        if "hashes" in item:
+            hashes = item["hashes"]
+            if type(hashes) is not list:
+                raise ValueError("invalid runtime SBOM hashes")
+            for row in hashes:
+                if (type(row) is not dict or type(row.get("alg")) is not str
+                        or type(row.get("content")) is not str):
+                    raise ValueError("invalid runtime SBOM hashes")
+                if row["alg"] == "SHA-256" and row["content"] not in pins[name][1]:
+                    raise ValueError("runtime SBOM hash is not admitted by the dependency lock")
+    if actual != expected:
+        raise ValueError("runtime SBOM does not match the dependency lock")
+    metadata = bom.get("metadata", {})
+    if type(metadata) is not dict or type(metadata.get("component", {})) is not dict:
+        raise ValueError("invalid runtime SBOM root metadata")
+    root = metadata.get("component", {}).get("bom-ref")
+    if "bom-ref" in metadata.get("component", {}):
+        if type(root) is not str or not root.strip() or root in refs:
+            raise ValueError("invalid runtime SBOM root reference")
+    graph = bom.get("dependencies", [])
+    if type(graph) is not list:
+        raise ValueError("invalid runtime SBOM dependency graph")
+    if graph and len(refs) != len(components):
+        raise ValueError("runtime SBOM graph requires component references")
+    origins = refs | ({root} if root is not None else set())
+    seen = set()
+    for row in graph:
+        if type(row) is not dict or type(row.get("ref")) is not str:
+            raise ValueError("invalid runtime SBOM dependency graph")
+        origin = row["ref"]
+        targets = row.get("dependsOn", [])
+        if (origin not in origins or origin in seen or type(targets) is not list
+                or any(type(target) is not str or target not in refs for target in targets)
+                or len(targets) != len(set(targets))):
+            raise ValueError("invalid runtime SBOM dependency graph")
+        seen.add(origin)
+
+
+def load_runtime_sbom(raw):
+    """Reject ambiguous JSON before any consumer can choose different values."""
+    def unique_object(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("duplicate runtime SBOM JSON key")
+            result[key] = value
+        return result
+
+    def invalid_constant(value):
+        raise ValueError("non-finite runtime SBOM JSON number")
+
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique_object,
+                      parse_constant=invalid_constant)
+
+
+def copy_wheel_notices(notices_root, selected, staged):
+    """Seal only wheel notice bytes matching the reviewed source inventory."""
+    with regular(notices_root / "SOURCES.json").open("rb") as stream:
+        raw = stream.read(1024 * 1024 + 1)
+    if len(raw) > 1024 * 1024:
+        raise ValueError("wheel notice inventory exceeds its byte bound")
+    notices = json.loads(raw.decode("utf-8"))
+    if type(notices) is not list:
+        raise ValueError("invalid wheel notice inventory")
+    included, filenames = [], set()
+    for record in notices:
+        if (type(record) is not dict or type(record.get("component")) is not str
+                or type(record.get("file")) is not str or type(record.get("sha256")) is not str
+                or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,127}-LICENSE\.txt", record["file"])
+                or not re.fullmatch(r"[0-9a-f]{64}", record["sha256"])
+                or record["file"].lower() in filenames):
+            raise ValueError("invalid or duplicate wheel notice identity")
+        filenames.add(record["file"].lower())
+        if record["component"] in selected:
+            included.append(record)
+    if included:
+        notices_destination = staged / "notices" / "wheels"
+        notices_destination.mkdir(parents=True, exist_ok=True)
+        for record in included:
+            target = notices_destination / record["file"]
+            shutil.copyfile(regular(notices_root / record["file"]), target)
+            if sha256(target) != record["sha256"]:
+                raise ValueError("wheel notice differs from its reviewed source checksum")
+        (notices_destination / "SOURCES.json").write_text(
+            json.dumps(included, indent=2) + "\n", encoding="utf-8")
+
+
 def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
                  model_dir=None, model_manifest=None, sbom=None, source_commit=None, ocr_dir=None,
                  ocr_source_archive=None, audio_dir=None, launcher_dir=None, *, spellcheck_wheel=None):
@@ -270,17 +392,8 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
         # Seal the very bytes whose dependency inventory was validated.
         # Do not re-open a mutable input later in the build.
         sbom_bytes = sbom.read_bytes()
-        bom = json.loads(sbom_bytes.decode("utf-8"))
-        expected = {(name, version) for name, (version, _hashes) in pins.items()}
-        actual = {(canonicalize_name(item["name"]), item["version"])
-                  for item in bom.get("components", [])}
-        if (bom.get("bomFormat") != "CycloneDX" or bom.get("specVersion") != "1.5"
-                or actual != expected):
-            raise ValueError("runtime SBOM does not match the dependency lock")
-        components = bom["components"]
-        refs = [item["bom-ref"] for item in components if "bom-ref" in item]
-        if len(components) != len(expected) or len(refs) != len(set(refs)):
-            raise ValueError("duplicate runtime SBOM component or reference")
+        bom = load_runtime_sbom(sbom_bytes)
+        validate_runtime_sbom(bom, pins)
         if spelling is not None:
             sbom_bytes = spellcheck_sbom_bytes(bom, spelling)
     selected = {}
@@ -429,16 +542,7 @@ def build_bundle(wheel, wheelhouse, lock, output, python_archive=None,
             shutil.copyfile(model_manifest, manifest_path)
             verify_model_bundle(destination, manifest_path)
             shutil.copyfile(HERE / "MODEL_LICENSE.txt", destination.parent / "MODEL_LICENSE.txt")
-        notices_root = HERE / "wheel-notices"
-        notices = json.loads((notices_root / "SOURCES.json").read_text(encoding="utf-8"))
-        included = [record for record in notices if record["component"] in selected]
-        if included:
-            notices_destination = staged / "notices" / "wheels"
-            notices_destination.mkdir(parents=True, exist_ok=True)
-            for record in included:
-                shutil.copyfile(regular(notices_root / record["file"]), notices_destination / record["file"])
-            (notices_destination / "SOURCES.json").write_text(
-                json.dumps(included, indent=2) + "\n", encoding="utf-8")
+        copy_wheel_notices(HERE / "wheel-notices", selected, staged)
         if ocr_dir is not None:
             # The runtime verifier validates every payload file and rejects
             # links and unlisted additions. Copy only its admitted inventory.

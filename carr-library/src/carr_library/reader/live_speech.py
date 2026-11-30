@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import tempfile
 import threading
+import unicodedata
 from uuid import uuid4
 
 from ..audio.engines import Voice, _request
@@ -25,7 +26,7 @@ from ..backup_files import optional_present
 from ..ingest.writer_guard import exclusive_writer
 from ..operations import ResourceBroker
 from ..operations.admission import production_request
-from .language_routing import detect_language, language_base
+from .language_routing import language_base, resolve_language
 from .reading_state import ReadingLocation, ReadingState, _location, _now, _timestamp, _unique
 
 
@@ -110,6 +111,14 @@ def next_utterance(text, start, end, *, maximum=MAX_UTTERANCE_CHARACTERS):
         spaces = list(re.finditer(r'\s+', text[start:stop]))
         if spaces and spaces[-1].start() > 0:
             stop = start + spaces[-1].start()
+    # An automatic split must not separate an explicit stress/combining
+    # mark from its preceding character. Do not extend an explicit range
+    # or exceed the engine's hard utterance budget.
+    if stop < end and unicodedata.category(text[stop]).startswith('M'):
+        while stop > start and unicodedata.category(text[stop]).startswith('M'):
+            stop -= 1
+        if stop == start:
+            raise ValueError('A combined character exceeds the bounded speech range.')
     while stop > start and text[stop - 1].isspace():
         stop -= 1
     return SpeechSelection(start, stop)
@@ -204,6 +213,8 @@ class SpeechPositionStore:
         row = self._read().get(_key(digest, location))
         expected = asdict(location) if location is not None else None
         if row is not None and row['text_sha256'] == digest and row['location'] == expected:
+            if row['characters'] != len(text):
+                raise ValueError('The saved live reading character count does not match its exact source.')
             return row
         return None
 
@@ -312,7 +323,8 @@ class SpeechSession:
             value = self.text[selected.start:selected.end]
             settings = self.settings
             if self.language_voices:
-                settings = self.language_voices.get(detect_language(value), settings)
+                route = resolve_language(value, settings.language, self.language_voices)
+                settings = self.language_voices.get(route, settings)
             voices = self.registry.voices(cancelled=self._check)
             voice = next((voice for voice in voices if voice.id == settings.voice), None)
             settings.check_voice(voice)

@@ -60,7 +60,9 @@ def decode_receipt(value, *, name=None):
     """Pure strict schema/timeline validation, safe for restored inert bytes."""
     if (type(value) is not dict or set(value) != _RECIPE | {'output'}
             or value['schema'] != SCHEMA or type(value['clip_revision']) is not int
-            or value['clip_revision'] != CLIP_MIX_REVISION
+            # Revision 1 receipts remain valid historical provenance, but new
+            # consolidation recipes use the current DSP revision in their identity.
+            or value['clip_revision'] not in (1, 2)
             or type(value['sample_rate']) is not int or value['sample_rate'] not in SAMPLE_RATES):
         raise ValueError('Unsupported clip consolidation receipt.')
     processor = value['processor']

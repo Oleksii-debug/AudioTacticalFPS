@@ -101,14 +101,17 @@ def _runtime_report(reviewed):
         settings=dict(manifest.settings), executed=False, quality='NOT_QUALIFIED')
 
 
-def _status(service, identity):
+def _status(service, identity, *, cancelled=lambda: False):
     from .transcription_backup import _execution
-    definition = service.definition(identity, verify_inputs=False)
+    check_cancelled(cancelled)
+    definition = service.definition(identity, verify_inputs=False, cancelled=cancelled)
+    check_cancelled(cancelled)
     path = service._job(identity) / 'execution.json'
     execution = None
     if optional_present(path):
         execution = read_json(path, limit=65536)
         _execution(execution)
+    check_cancelled(cancelled)
     return dict(id=identity, title=definition['title'], inputs=len(definition['inputs']),
         settings=definition['settings'], runtime_manifest_sha256=definition['runtime_manifest_sha256'],
         recorded_state='prepared' if execution is None else execution['state'],
@@ -117,7 +120,9 @@ def _status(service, identity):
 
 
 def _selected_output(service, identity, relative, cancelled):
+    check_cancelled(cancelled)
     summary = service.completed(identity, cancelled=cancelled)
+    check_cancelled(cancelled)
     if relative is None:
         rows = [row for row in summary['outputs'] if row['format'] == 'txt']
         if len(rows) != 1:
@@ -125,6 +130,7 @@ def _selected_output(service, identity, relative, cancelled):
         relative = rows[0]['path']
     if relative not in {row['path'] for row in summary['outputs']}:
         raise ValueError('The selected output is not in the verified completion.')
+    check_cancelled(cancelled)
     return relative
 
 
@@ -273,7 +279,7 @@ def main(argv=None):
                     result = service.run(job_id, manifest.path, timeout=args.timeout,
                                          cancelled=cancelled, progress=progress)
             elif args.command == 'status':
-                result = _status(service, job_id)
+                result = _status(service, job_id, cancelled=cancelled)
             elif args.command in ('verify', 'outputs'):
                 summary = service.completed(job_id, cancelled=cancelled)
                 result = summary if args.command == 'verify' else dict(id=job_id, outputs=summary['outputs'],

@@ -337,7 +337,7 @@ class ImportBatchStore:
             if value is not None and (type(value) is not int or not 1 <= value <= maximum):
                 raise ValueError('Choose bounded file and entry budgets for the next scan page.')
         if timeout is not None and (type(timeout) not in (int, float)
-                or not math.isfinite(timeout) or not 0 < timeout <= 3600):
+                or not 0 < timeout <= 3600 or not math.isfinite(timeout)):
             raise ValueError('Choose a scan time budget between zero and 3600 seconds.')
         def check():
             if cancelled():
@@ -493,7 +493,7 @@ class ImportBatchStore:
     def run(self, workspace, batch_id, *, cancelled=lambda: False, timeout=120.0,
             retry_failed=False, progress=None):
         if (not callable(cancelled) or type(timeout) not in (int, float)
-                or not math.isfinite(timeout) or not 0.1 <= timeout <= 600
+                or not 0.1 <= timeout <= 600 or not math.isfinite(timeout)
                 or type(retry_failed) is not bool or (progress is not None and not callable(progress))):
             raise ValueError('Invalid import batch execution options.')
         self._authorize(workspace)

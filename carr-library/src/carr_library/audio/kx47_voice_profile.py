@@ -5,12 +5,13 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import wave
-from zipfile import BadZipFile, ZipFile
+from zipfile import BadZipFile, ZipFile, ZIP_STORED, ZIP_DEFLATED
+from zlib import error as ZlibError
 
 from .engines import _run as run_engine
 from .jobs import (RenderCancelled, checked_directory, file_identity, publish_noreplace,
                    regular_file, verified_reader)
-from .model_manifest import digest_file, local_path
+from .model_manifest import _digest_snapshot, digest_file, local_path
 
 
 SCRIPT_SHA256 = '5361c999a885995d56ac49725a7ae3f81a8785ead0e4a65db0821c0ded96fd55'
@@ -26,15 +27,15 @@ _OPTIMIZED = 'offline-optimized'
 _WORKER = r'''
 from hashlib import sha256
 from pathlib import Path
-import runpy
 import sys
+from types import ModuleType
 import wave
 
 script, expected, action, output, models, *sources = sys.argv[1:]
 script, output, models = map(Path, (script, output, models))
 with script.open('rb') as stream:
     source = stream.read(512 * 1024 + 1)
-if sha256(source).hexdigest() != expected:
+if len(source) > 512 * 1024 or sha256(source).hexdigest() != expected:
     raise RuntimeError('The reviewed KX-47 script changed before launch.')
 
 def offline(event, args):
@@ -42,7 +43,19 @@ def offline(event, args):
         raise PermissionError('KX-47 enrollment and transfer use local files only.')
 
 sys.addaudithook(offline)
-toolkit = runpy.run_path(str(script))
+# Execute exactly the bytes that passed verification, not a second path read.
+module = ModuleType('<run_path>')
+module.__file__ = str(script)
+module.__package__ = ''
+module.__cached__ = None
+sys.modules[module.__name__] = module
+original_argv0 = sys.argv[0]
+try:
+    sys.argv[0] = str(script)
+    exec(compile(source, str(script), 'exec', dont_inherit=True), module.__dict__)
+finally:
+    sys.argv[0] = original_argv0
+toolkit = module.__dict__
 engine = toolkit['CrossLanguageVoice'](threads=1)
 engine.engine.models = models
 if action == 'enroll':
@@ -82,35 +95,46 @@ def _read_wav(path, *, minimum=0, maximum=None):
 
 
 def _copy_input(source, destination, *, maximum, cancelled):
+    _stopped(cancelled)
     before = regular_file(source)
     if not 0 < before.st_size <= maximum:
         raise ValueError('The selected KX-47 input exceeds its byte allowance.')
     size, checksum = 0, sha256()
-    with verified_reader(source, expected_identity=file_identity(before)) as incoming, destination.open('xb') as outgoing:
-        while block := incoming.read(1024**2):
-            _stopped(cancelled)
-            size += len(block)
-            if size > maximum:
-                raise ValueError('The selected KX-47 input exceeds its byte allowance.')
-            checksum.update(block)
-            outgoing.write(block)
+    with verified_reader(source, expected_identity=file_identity(before)) as incoming:
+        _stopped(cancelled)
+        with destination.open('xb') as outgoing:
+            while block := incoming.read(1024**2):
+                _stopped(cancelled)
+                size += len(block)
+                if size > maximum:
+                    raise ValueError('The selected KX-47 input exceeds its byte allowance.')
+                checksum.update(block)
+                outgoing.write(block)
+    _stopped(cancelled)
     if size != before.st_size:
         raise ValueError('A selected recording or profile changed during preparation.')
     return size, checksum.hexdigest()
 
 
 def _check_profile(path, *, generated=False):
-    if generated and not 0 < regular_file(path).st_size <= 8192:
-        raise ValueError('KX-47 did not produce a bounded OpenVoice profile.')
+    limit = 8192 if generated else MAX_PROFILE_BYTES
+    if not 0 < regular_file(path).st_size <= limit:
+        raise ValueError('KX-47 did not produce a bounded OpenVoice profile.' if generated else
+                         'Use a valid, bounded KX-47 OpenVoice profile.')
     try:
         with ZipFile(path) as archive:
             needed = {'version.npy', 'speaker.npy'}
             members = [item for item in archive.infolist() if item.filename in needed]
             if (len(members) != 2 or {item.filename for item in members} != needed
-                    or any(not 0 < item.file_size <= 4096 or item.flag_bits & 1 for item in members)
-                    or (generated and (len(archive.infolist()) != 2 or archive.testzip() is not None))):
+                    or any(not 0 < item.file_size <= 4096 or item.flag_bits & 1
+                           or item.compress_type not in (ZIP_STORED, ZIP_DEFLATED) for item in members)
+                    or (generated and len(archive.infolist()) != 2)):
                 raise ValueError('Use a valid, bounded KX-47 OpenVoice profile.')
-    except BadZipFile as exc:
+            for item in members:
+                with archive.open(item) as stream:
+                    if len(stream.read(4097)) != item.file_size:
+                        raise ValueError('Use a valid, bounded KX-47 OpenVoice profile.')
+    except (BadZipFile, EOFError, NotImplementedError, RuntimeError, ZlibError) as exc:
         raise ValueError('Use a valid, bounded KX-47 OpenVoice profile.') from exc
 
 
@@ -141,8 +165,14 @@ def openvoice_transfer_identity(root, *, python=None, cancelled=lambda: False):
     """Review the local script, interpreter and selected converter for future reuse."""
     root, _, _, interpreter = _runtime_files(root, python, cancelled)
     directory, names, optimized = _model_selection(root, 'transfer')
-    weights = {name: digest_file(directory / name, max_bytes=MAX_MODEL_BYTES, cancelled=cancelled)
-               for name in names}
+    weights, total = {}, 0
+    for name in names:
+        checksum, size = _digest_snapshot(directory / name, max_bytes=MAX_MODEL_BYTES - total,
+                                          cancelled=cancelled)
+        if size == 0:
+            raise ValueError('The selected KX-47 model is empty.')
+        weights[name] = checksum
+        total += size
     return {'script_sha256': SCRIPT_SHA256, 'interpreter_sha256': interpreter,
             'weights': weights, 'offline_optimized': optimized}
 
@@ -193,6 +223,8 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
             else:
                 _read_wav(candidate, minimum=1.5 if action == 'enroll' else .5,
                           maximum=60 if action == 'enroll' else 600)
+                if action == 'enroll' and identity in identities:
+                    raise ValueError('Select each distinct WAV reference once; duplicate recording bytes add no evidence.')
             ready.append(candidate)
             identities.append(identity)
         models, model_identity = _capture_models(root, stage, action, cancelled)

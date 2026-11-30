@@ -46,13 +46,36 @@ def _path(root, request_id):
     return _directory(root) / (request_id + '.json')
 
 
+def _read_sidecar(path, limit, kind):
+    """Use the shared bounded snapshot reader for private import state."""
+    from ..audio.jobs import read_json
+    try:
+        value = read_json(path, limit=limit)
+        # Import/review state has no recursive document content. Reject values
+        # that cannot be persisted as strict UTF-8 JSON or safely revisited.
+        pending = [(value, 0)]
+        while pending:
+            item, depth = pending.pop()
+            if depth > 64:
+                raise ValueError('Import state is nested too deeply.')
+            if isinstance(item, dict):
+                for key, child in item.items():
+                    key.encode('utf-8', errors='strict')
+                    pending.append((child, depth + 1))
+            elif isinstance(item, list):
+                pending.extend((child, depth + 1) for child in item)
+            elif isinstance(item, str):
+                item.encode('utf-8', errors='strict')
+            elif isinstance(item, float) and not math.isfinite(item):
+                raise ValueError('Nonfinite import state value.')
+        return value
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(f'Invalid import {kind} file.') from exc
+
+
 def load_request(root, request_id):
     path = _path(root, request_id)
-    info = path.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_REQUEST
-            or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
-        raise ValueError('Invalid import request file.')
-    record = json.loads(path.read_text(encoding='utf-8'))
+    record = _read_sidecar(path, MAX_REQUEST, 'request')
     if (not isinstance(record, dict) or type(record.get('version')) is not int or record['version'] not in (1, 2, 3)
             or record.get('request_id') != request_id
             or record.get('data_dir') != str(Path(root).resolve())):
@@ -397,11 +420,7 @@ def load_reviews(root, request_id):
     path = _review_path(root, request_id)
     if not os.path.lexists(path):
         return {}
-    info = path.lstat()
-    if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_REVIEWS
-            or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
-        raise ValueError('Invalid import review file.')
-    result = json.loads(path.read_text(encoding='utf-8'))
+    result = _read_sidecar(path, MAX_REVIEWS, 'review')
     if not isinstance(result, dict) or len(result) > 1000:
         raise ValueError('Invalid import review records.')
     return result

@@ -152,31 +152,38 @@ def show_assistant(frame, *, production=None, on_ready=None):
 
     def offer_studio_results(result):
         nonlocal studio_results
-        studio_results = tuple((index, row['production_plan']) for index, row in enumerate(result.results, 1)
+        studio_results = tuple((index, row['production_plan'], row.get('studio_defaults'))
+                               for index, row in enumerate(result.results, 1)
                                if type(row) is dict and 'production_plan' in row) if result.status == 'complete' else ()
         buttons['studio'].Enable(not busy and bool(studio_results))
 
     def open_studio_result(event=None):
-        if busy or not library_current() or not studio_results:
+        if not alive or busy or not library_current() or not studio_results:
             return
         captured = studio_results
         try:
             selected = 0
             if len(captured) > 1:
                 picker = wx.SingleChoiceDialog(dialog, 'Choose a completed audio plan.',
-                    'Open result in Audio Studio', [f'Plan from result {index}' for index, _ in captured])
+                    'Open result in Audio Studio', [f'Plan from result {index}' for index, _, _ in captured])
                 try:
                     if picker.ShowModal() != wx.ID_OK:
                         return
                     selected = picker.GetSelection()
                 finally:
                     picker.Destroy()
-            if not 0 <= selected < len(captured) or studio_results is not captured or not library_current():
+            if (not alive or busy or not 0 <= selected < len(captured)
+                    or studio_results is not captured or not library_current()):
                 raise ValueError('The reviewed result or library changed. Select the current plan again.')
             from ..audio.models import ProductionPlan
             from .audio_studio import AudioStudioActions
             actions = getattr(frame, 'audio_studio_actions', None) or AudioStudioActions(frame)
-            actions.open_plan(ProductionPlan.from_dict(captured[selected][1]))
+            plan = ProductionPlan.from_dict(captured[selected][1])
+            defaults = captured[selected][2]
+            if defaults is None:
+                actions.open_plan(plan)
+            else:
+                actions.open_plan(plan, studio_defaults=defaults)
         except (OSError, ValueError, RuntimeError) as exc:
             report('The plan could not be opened in Audio Studio. ' + str(exc))
         finally:
@@ -655,46 +662,69 @@ def show_assistant(frame, *, production=None, on_ready=None):
 
     def jobs(event=None):
         nonlocal job_id, plan, approved_inputs, studio_results
-        if busy:
+        if busy or not alive:
             return
         try:
             if not library_current():
                 raise ValueError('The library location changed. Reopen the assistant.')
             rows = service.jobs()
         except (ValueError, OSError) as exc:
-            job_id, plan = None, None
-            buttons['run'].Disable()
-            buttons['schedule'].Disable()
-            report(str(exc)[:1000])
-            review.SetFocus()
+            if alive and not busy:
+                invalidate()
+                report(str(exc)[:1000])
+                review.SetFocus()
+            return
+        if not alive or busy:
             return
         choice = wx.SingleChoiceDialog(dialog, 'Choose a saved local plan.', 'Assistant jobs',
             [f'{row.id}; {row.status}; {row.completed}/{row.total}' for row in rows])
         try:
-            if choice.ShowModal() == wx.ID_OK and 0 <= choice.GetSelection() < len(rows):
-                studio_results = ()
-                buttons['studio'].Disable()
-                row = rows[choice.GetSelection()]
+            answer = choice.ShowModal()
+            if not alive or busy:
+                return
+            if not library_current():
+                invalidate()
+                report('The library location changed. Reopen the assistant.')
+                review.SetFocus()
+                return
+            selected = choice.GetSelection() if answer == wx.ID_OK else -1
+            if 0 <= selected < len(rows):
+                # Selection is not authority: the modal event loop and other
+                # local workers may have changed the owner or saved job.
+                invalidate()
+                row = rows[selected]
                 try:
                     record = service.store.load(row.id)
+                    if not alive:
+                        return
+                    if not library_current():
+                        raise ValueError('The library location changed. Reopen the assistant.')
+                    if record.get('requires_reapproval') or record.get('data_dir') != str(frame.library.root):
+                        draft = service.review_instruction(row.id)
+                        if not alive:
+                            return
+                        if not library_current():
+                            raise ValueError('The library location changed. Reopen the assistant.')
+                        instruction.ChangeValue(draft)
+                        report(row.message + '\nOriginal approved scope and steps:\n' +
+                               json.dumps(record['plan'], ensure_ascii=False, indent=2) +
+                               '\n\nThe goal field contains an unapproved copy of the original steps. '
+                               'Choose the current library and input/output folders, edit path arguments '
+                               'if necessary, then choose Preview and Run to approve a new job. '
+                               'The saved job and its original permissions remain unchanged.')
+                        review.SetFocus()
+                        return
+                    # Do not expose a completed Studio result from the list
+                    # snapshot if the current checkpoint now needs attention.
+                    row = service.get(row.id)
+                    if not alive:
+                        return
+                    if not library_current():
+                        raise ValueError('The library location changed. Reopen the assistant.')
                 except (ValueError, OSError) as exc:
-                    job_id, plan = None, None
-                    buttons['run'].Disable()
-                    report(row.message + '\n' + str(exc)[:1000])
-                    review.SetFocus()
-                    return
-                if record.get('requires_reapproval') or record.get('data_dir') != str(frame.library.root):
-                    job_id, plan = None, None
-                    instruction.ChangeValue(service.review_instruction(row.id))
-                    report(row.message + '\nOriginal approved scope and steps:\n' +
-                           json.dumps(record['plan'], ensure_ascii=False, indent=2) +
-                           '\n\nThe goal field contains an unapproved copy of the original steps. '
-                           'Choose the current library and input/output folders, edit path arguments '
-                           'if necessary, then choose Preview and Run to approve a new job. '
-                           'The saved job and its original permissions remain unchanged.')
-                    buttons['run'].Disable()
-                    buttons['schedule'].Disable()
-                    review.SetFocus()
+                    if alive:
+                        report(row.message + '\n' + str(exc)[:1000])
+                        review.SetFocus()
                     return
                 job_id, plan, approved_inputs = row.id, None, None
                 offer_studio_results(row)

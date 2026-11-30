@@ -38,8 +38,15 @@ def _constant(_):
 def decode_policy(raw):
     if not isinstance(raw, (str, bytes)):
         raise ValueError('Resource policy must be JSON text.')
+    # UTF-8 needs at least one byte per code point. Reject oversized text
+    # before allocating its encoded copy, then enforce the actual byte limit.
+    if not 0 < len(raw) <= MAX_BYTES:
+        raise ValueError('Resource policy exceeds its byte budget.')
     if isinstance(raw, str):
-        raw = raw.encode('utf-8')
+        try:
+            raw = raw.encode('utf-8')
+        except UnicodeError as exc:
+            raise ValueError('Invalid resource policy JSON.') from exc
     if not 0 < len(raw) <= MAX_BYTES:
         raise ValueError('Resource policy exceeds its byte budget.')
     try:
@@ -62,10 +69,12 @@ def state_limit(value):
 
 
 def state_paths(root, *, cancelled=lambda: False):
+    _check(cancelled)
     root = local_path(root, exists=True)
     directory = root / 'state' / 'operations'
     _check(cancelled)
     if not optional_present(directory):
+        _check(cancelled)
         return ()
     local_path(directory, root=root, exists=True)
     regular(directory, directory=True)
@@ -83,6 +92,7 @@ def state_paths(root, *, cancelled=lambda: False):
                 paths.append(path)
             elif not _TRANSIENT.fullmatch(entry.name):
                 raise ValueError('Unregistered durable state in the resource policy directory.')
+    _check(cancelled)
     return tuple(paths)
 
 
@@ -90,17 +100,21 @@ def validate_state_tree(db, root, *, cancelled=lambda: False):
     """Pure data validation: no coordinator, model, provider or native lock."""
     from ..audio.jobs import verified_reader
     for path in state_paths(root, cancelled=cancelled):
+        _check(cancelled)
         with verified_reader(path) as stream:
             raw = stream.read(MAX_BYTES + 1)
-        decode_policy(raw)
         _check(cancelled)
+        decode_policy(raw)
+    _check(cancelled)
 
 
 @contextmanager
 def snapshot_guard(root, *, cancelled=lambda: False):
     """The caller holds the library writer; reuse the broker's short gate."""
+    _check(cancelled)
     root = local_path(root, exists=True)
     paths = state_paths(root, cancelled=cancelled)
+    _check(cancelled)
     if not paths:
         yield
         return
@@ -111,4 +125,5 @@ def snapshot_guard(root, *, cancelled=lambda: False):
     with broker._gate(time.monotonic(), cancelled):
         if state_paths(root, cancelled=cancelled) != paths:
             raise ResourceStateError('Resource allowances changed before snapshot.')
+        _check(cancelled)
         yield

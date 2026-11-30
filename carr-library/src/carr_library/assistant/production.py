@@ -3,8 +3,8 @@ from dataclasses import replace
 from pathlib import Path
 import re
 
-from ..audio.engines import _invoke
-from ..audio.jobs import regular_file, sha256_file
+from ..audio.engines import _cancelled, _invoke
+from ..audio.jobs import check_cancelled, file_identity, regular_file, sha256_file
 from ..audio.models import ProductionPlan
 from ..audio.production import parse_script, plan_narration, render_project
 from ..audio.runtime import resolve_ffmpeg
@@ -28,9 +28,19 @@ class LocalProduction:
         return self.registry
 
     def voices(self, *, cancelled=None):
-        return _invoke(self._registry().voices, cancelled=self.cancelled if cancelled is None else cancelled)
+        cancelled = self.cancelled if cancelled is None else cancelled
+        _cancelled(cancelled)
+        return _invoke(self._registry().voices, cancelled=cancelled)
 
     def plan(self, arguments, *, max_bytes, cancelled=None):
+        plan, _ = self.plan_for_studio(arguments, max_bytes=max_bytes, cancelled=cancelled)
+        return plan
+
+    def plan_for_studio(self, arguments, *, max_bytes, cancelled=None):
+        """Return the ordinary plan and exact parser defaults when they are known."""
+        defaults = None
+        cancelled = self.cancelled if cancelled is None else cancelled
+        _cancelled(cancelled)
         if type(max_bytes) is not int or max_bytes < 1024 ** 2:
             raise ValueError('Audio production needs an explicit disk budget of at least one MiB.')
         if 'script' in arguments:
@@ -46,12 +56,15 @@ class LocalProduction:
             if language is None:
                 selected = next((item for item in self.voices(cancelled=cancelled) if item.id == voice), None)
                 language = selected.languages[0] if selected and selected.languages else 'en'
+            defaults = dict(voice=voice, language=language)
             kind = arguments.get('input_kind', 'narration')
             if kind not in ('narration', 'script'):
                 raise ValueError('Choose literal narration or an explicit structured script.')
             parser = plan_narration if kind == 'narration' else parse_script
+            _cancelled(cancelled)
             plan = parser(arguments['text'], title=arguments.get('title', 'Assistant narration'),
                           voice=voice, language=language)
+        _cancelled(cancelled)
         overrides = {'disk_budget_bytes': min(plan.disk_budget_bytes, max_bytes)
                      if 'script' in arguments else max_bytes}
         if 'format' in arguments:
@@ -60,7 +73,9 @@ class LocalProduction:
             overrides['export_stems'] = arguments['stems']
         if 'title' in arguments:
             overrides['title'] = arguments['title']
-        return replace(plan, **overrides)
+        plan = replace(plan, **overrides)
+        _cancelled(cancelled)
+        return plan, defaults
 
     def __call__(self, arguments, output_directory, cancelled, progress):
         identity = arguments.get('operation_id')
@@ -85,7 +100,9 @@ class LocalProduction:
             options['music_manifest_resolver'] = music_profile
             options['broker'] = ResourceBroker.for_app(self.private_root, cancelled=cancelled)
             options['operation_id'] = 'assistant:' + identity
-        result = self.renderer(plan, project, engine=self._registry(), ffmpeg=binary,
+        # A retained-take, clip or pause-only project needs no speech runtime.
+        engine = self._registry() if plan.synthesis_roles else None
+        result = self.renderer(plan, project, engine=engine, ffmpeg=binary,
                                cancelled=cancelled, on_status=progress, **options)
         if not isinstance(result, dict) or result.get('status') != 'complete':
             raise RuntimeError('The audio renderer did not complete its verified output.')
@@ -95,21 +112,38 @@ class LocalProduction:
         records = result.get('files')
         if not isinstance(records, list) or not records:
             raise ValueError('The audio renderer returned no artifact inventory.')
-        artifacts, total = [], 0
+        artifacts, seen, identities, total = [], set(), {}, 0
+        renderer_receipts = []
         for record in records:
             name = record.get('name') if isinstance(record, dict) else None
             if not isinstance(name, str) or Path(name).name != name or '/' in name or '\\' in name:
                 raise ValueError('The audio renderer returned an invalid artifact name.')
             path = local_path(output.parent / name)
-            size = regular_file(path).st_size
+            if path in seen:
+                raise ValueError('The audio renderer repeated an artifact path.')
+            seen.add(path)
+            info = regular_file(path)
+            verified_identity = file_identity(info)
+            size = info.st_size
             total += size
             if total > budget:
                 raise ValueError('Rendered artifacts exceed the approved byte budget.')
-            if size != record.get('size') or sha256_file(path, cancelled=cancelled) != record.get('sha256'):
+            if (type(record.get('size')) is not int or size != record['size']
+                    or sha256_file(path, cancelled=cancelled,
+                                   expected_identity=verified_identity) != record.get('sha256')):
                 raise ValueError('A completed audio artifact failed its renderer checksum.')
+            identities[path] = verified_identity
             artifacts.append(str(path))
-        if str(output) not in artifacts:
+            renderer_receipts.append({'path': str(path), 'size': size, 'sha256': record['sha256']})
+        if output not in seen:
             raise ValueError('The audio inventory omits the selected master.')
+        # Boundary recheck, not an atomic multi-file snapshot.
+        for path, verified_identity in identities.items():
+            check_cancelled(cancelled)
+            if file_identity(regular_file(path)) != verified_identity:
+                raise RuntimeError('A verified renderer artifact changed before acceptance.')
+        check_cancelled(cancelled)
         return {'artifacts': artifacts, 'output': str(output), 'operation_id': identity,
+                '_renderer_receipts': renderer_receipts,
                 'source_sha256': plan.source_sha256, 'input_kind': plan.input_kind,
                 'duration_seconds': result.get('duration_seconds'), 'run_key': result.get('run_key')}

@@ -11,7 +11,7 @@ from .jobs import (check_cancelled, file_identity, publish_noreplace,
 from .models import Clip, MAX_SCENE_CLIPS, SAMPLE_RATES, number
 
 
-CLIP_MIX_REVISION = 1
+CLIP_MIX_REVISION = 2
 
 
 @dataclass(frozen=True)
@@ -24,10 +24,15 @@ class ClipWindow:
     fade_out: int
 
 
+def _validate_clip_request(clip, sample_rate):
+    if (not isinstance(clip, Clip) or type(sample_rate) is not int
+            or sample_rate not in SAMPLE_RATES):
+        raise ValueError('Choose a validated clip and supported project sample rate.')
+
+
 def clip_window(clip, info, sample_rate):
     """Resolve seconds once into exact source and output sample intervals."""
-    if not isinstance(clip, Clip) or sample_rate not in SAMPLE_RATES:
-        raise ValueError('Choose a validated clip and supported project sample rate.')
+    _validate_clip_request(clip, sample_rate)
     if info.frames <= 0:
         raise ValueError('A clip needs a nonempty local PCM source.')
     start = round(clip.trim_start * info.rate)
@@ -43,20 +48,38 @@ def clip_window(clip, info, sample_rate):
 
 def process_clip(source, output, clip, *, ffmpeg, sample_rate, cancelled=lambda: False,
                  expected_identity=None):
-    source, output = Path(source).absolute(), audio._destination(output)
+    check_cancelled(cancelled)
+    _validate_clip_request(clip, sample_rate)
+    source = Path(source).absolute()
     identity = file_identity(regular_file(source))
+    check_cancelled(cancelled)
     if expected_identity is not None and identity != expected_identity:
         raise ValueError('The retained clip source changed before processing.')
+    output = audio._destination(output)
+    check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.clip-', dir=output.parent) as temporary:
         target = Path(temporary) / 'clip.wav'
         # Retain the native no-write lease through header reads, FFmpeg and
         # final validation. A failed reader exit cannot publish a derivative.
+        check_cancelled(cancelled)
         with verified_reader(source, expected_identity=identity):
+            check_cancelled(cancelled)
             info = audio.wav_info(source)
+            check_cancelled(cancelled)
             window = clip_window(clip, info, sample_rate)
+            check_cancelled(cancelled)
             filters = [f'atrim=start_sample={window.source_start}:end_sample={window.source_end}',
-                       'asetpts=PTS-STARTPTS', f'aresample={sample_rate}',
-                       f'apad=whole_len={window.frames}', f'atrim=end_sample={window.frames}']
+                       'asetpts=PTS-STARTPTS']
+            # swresample may emit no samples at EOF for a very short input.
+            # Pad only the already selected interval with silence before resampling,
+            # not with adjacent source material. The final output remains bounded
+            # by the original ClipWindow, including a one-frame selection.
+            if info.rate != sample_rate:
+                minimum = 64 * ((info.rate + sample_rate - 1) // sample_rate)
+                if window.source_end - window.source_start < minimum:
+                    filters.append(f'apad=whole_len={minimum}')
+            filters.extend((f'aresample={sample_rate}',
+                            f'apad=whole_len={window.frames}', f'atrim=end_sample={window.frames}'))
             if info.channels == 1:
                 angle = (clip.pan + 1) * math.pi / 4
                 filters.append(f'pan=stereo|c0={math.cos(angle):.12f}*c0|c1={math.sin(angle):.12f}*c0')
@@ -76,12 +99,16 @@ def process_clip(source, output, clip, *, ffmpeg, sample_rate, cancelled=lambda:
             check_cancelled(cancelled)
             audio.run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
                 '-af', ','.join(filters), *audio._wav_arguments(target, sample_rate)], cancelled=cancelled)
+            check_cancelled(cancelled)
             actual = audio.wav_info(target)
+            check_cancelled(cancelled)
             if (actual.frames, actual.rate, actual.channels) != (window.frames, sample_rate, 2):
                 raise RuntimeError('Clip DSP changed the selected sample interval or PCM format.')
-            if file_identity(regular_file(source)) != identity:
-                raise RuntimeError('The retained clip source changed during processing.')
+            current = file_identity(regular_file(source))
             check_cancelled(cancelled)
+            if current != identity:
+                raise RuntimeError('The retained clip source changed during processing.')
+        check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output
 
@@ -89,18 +116,37 @@ def process_clip(source, output, clip, *, ffmpeg, sample_rate, cancelled=lambda:
 def mix_tracks(core, clips, output, *, ffmpeg, music=None, music_gain=0.15,
                duck=True, cancelled=lambda: False):
     """Mix bounded (PCM path, start sample, track) rows on one fixed timeline."""
+    check_cancelled(cancelled)
+    if type(duck) is not bool:
+        raise ValueError('Choose an explicit boolean for background ducking.')
+    if music is not None:
+        number(music_gain, 0, .8, 'Music gain')
+    rows = []
+    for row in clips:
+        check_cancelled(cancelled)
+        if len(rows) >= MAX_SCENE_CLIPS:
+            raise ValueError('A chapter supports at most thirty-two overlaid clips.')
+        if not isinstance(row, (tuple, list)) or len(row) != 3:
+            raise ValueError('A positioned clip needs its PCM, sample start and track.')
+        path, start, track = row
+        if type(start) is not int or start < 0 or track not in ('sfx', 'ambience', 'music', 'microphone'):
+            raise ValueError('Invalid clip sample start or track.')
+        # Snapshot mutable producer rows before advancing the iterator.
+        rows.append((Path(path).absolute(), start, track))
+    check_cancelled(cancelled)
     core, output = Path(core).absolute(), audio._destination(output)
-    rows = tuple(clips)
-    if len(rows) > MAX_SCENE_CLIPS:
-        raise ValueError('A chapter supports at most thirty-two overlaid clips.')
+    check_cancelled(cancelled)
     with tempfile.TemporaryDirectory(prefix='.clip-mix-', dir=output.parent) as temporary:
         target = Path(temporary) / 'scene.wav'
         # Keep every independently validated input alive until all native reads
         # finish. ExitStack still closes the rest if one final check refuses.
         with ExitStack() as readers:
             core_identity = file_identity(regular_file(core))
+            check_cancelled(cancelled)
             readers.enter_context(verified_reader(core, expected_identity=core_identity))
+            check_cancelled(cancelled)
             info = audio.wav_info(core)
+            check_cancelled(cancelled)
             if info.channels != 2 or info.frames <= 0:
                 raise ValueError('A clip mix needs a nonempty stereo chapter timeline.')
             inputs = [(core, core_identity)]
@@ -118,16 +164,14 @@ def mix_tracks(core, clips, output, *, ffmpeg, music=None, music_gain=0.15,
                 graphs.append(chain + '[' + label + ']')
 
             normalized(0, foreground[0])
-            for index, row in enumerate(rows, 1):
-                if not isinstance(row, (tuple, list)) or len(row) != 3:
-                    raise ValueError('A positioned clip needs its PCM, sample start and track.')
-                path, start, track = row
-                path = Path(path).absolute()
-                if type(start) is not int or start < 0 or track not in ('sfx', 'ambience', 'music', 'microphone'):
-                    raise ValueError('Invalid clip sample start or track.')
+            for index, (path, start, track) in enumerate(rows, 1):
+                check_cancelled(cancelled)
                 identity = file_identity(regular_file(path))
+                check_cancelled(cancelled)
                 readers.enter_context(verified_reader(path, expected_identity=identity))
+                check_cancelled(cancelled)
                 item = audio.wav_info(path)
+                check_cancelled(cancelled)
                 if item.rate != info.rate or item.channels != 2 or start + item.frames > info.frames:
                     raise ValueError('Every clip must fit the fixed stereo chapter timeline.')
                 inputs.append((path, identity))
@@ -136,11 +180,14 @@ def mix_tracks(core, clips, output, *, ffmpeg, music=None, music_gain=0.15,
                 normalized(index, label, start=start)
                 (backgrounds if track in ('ambience', 'music') else foreground).append(label)
             if music is not None:
+                check_cancelled(cancelled)
                 music = Path(music).absolute()
                 identity = file_identity(regular_file(music))
+                check_cancelled(cancelled)
                 readers.enter_context(verified_reader(music, expected_identity=identity))
+                check_cancelled(cancelled)
                 item = audio.wav_info(music)
-                number(music_gain, 0, .8, 'Music gain')
+                check_cancelled(cancelled)
                 if item.frames != info.frames or item.rate != info.rate:
                     raise ValueError('Generated music must match the chapter sample timeline.')
                 inputs.append((music, identity))
@@ -168,13 +215,20 @@ def mix_tracks(core, clips, output, *, ffmpeg, music=None, music_gain=0.15,
                 graphs.append('[foreground]anull[mixed]')
             graphs.append(f'[mixed]alimiter=limit=0.95:level=0:latency=1,apad=whole_len={info.frames},'
                           f'atrim=end_sample={info.frames}[out]')
+            check_cancelled(cancelled)
             audio.run_ffmpeg(ffmpeg, [*args, '-filter_complex', ';'.join(graphs), '-map', '[out]',
                 *audio._wav_arguments(target, info.rate)], cancelled=cancelled)
+            check_cancelled(cancelled)
             actual = audio.wav_info(target)
+            check_cancelled(cancelled)
             if (actual.frames, actual.rate, actual.channels) != (info.frames, info.rate, 2):
                 raise RuntimeError('Clip mixing changed the measured chapter sample timeline.')
-            if any(file_identity(regular_file(path)) != stamp for path, stamp in inputs):
-                raise RuntimeError('An audio input changed during clip mixing.')
+            for path, stamp in inputs:
+                current = file_identity(regular_file(path))
+                check_cancelled(cancelled)
+                if current != stamp:
+                    raise RuntimeError('An audio input changed during clip mixing.')
             check_cancelled(cancelled)
+        check_cancelled(cancelled)
         publish_noreplace(target, output, cancelled=cancelled)
     return output

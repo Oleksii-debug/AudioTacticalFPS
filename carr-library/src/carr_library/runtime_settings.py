@@ -103,13 +103,20 @@ class ReviewedEngine:
     manifest: LocalModelManifest
     files: int
     bytes: int
+    shared_runtime: LocalModelManifest | None = None
 
     def description(self):
         value = self.manifest
+        runtime = self.shared_runtime
+        details = (f'Shared runtime: {runtime.model_id}\nRuntime revision: {runtime.revision}\n'
+                   f'Runtime license: {runtime.license}\nRuntime manifest SHA-256: {runtime.manifest_sha256}\n'
+                   f'Runtime inventory files: {len(runtime.files)}\n'
+                   f'Declared speech languages: {len(runtime.settings["languages"])}\n'
+                   if runtime is not None else '')
         return (f'Engine: {value.engine}\nModel: {value.model_id}\nRevision: {value.revision}\n'
                 f'License: {value.license}\nManifest SHA-256: {value.manifest_sha256}\n'
                 f'Verified local files: {self.files}; bytes: {self.bytes}\n'
-                'Registration verifies identity and declared acceptance; it does not qualify inference quality.')
+                + details + 'Registration verifies identity and declared acceptance; it does not qualify inference quality.')
 
 
 class EngineProfileStore:
@@ -226,8 +233,16 @@ class EngineProfileStore:
             from .audio.kx47_named_voice import profile_parameters
             profile_parameters(manifest)
         if manifest.engine == 'kx47-omnivoice':
-            from .audio.kx47_omnivoice import profile_parameters
-            profile_parameters(manifest)
+            from .audio.kx47_omnivoice import profile_parameters, _runtime, _languages
+            from .audio.model_manifest import local_path
+            languages = profile_parameters(manifest)
+            cfg = manifest.settings
+            toolkit = local_path(cfg['toolkit_root'])
+            if (toolkit.is_relative_to(self.library_root)
+                    or self.library_root.is_relative_to(toolkit)):
+                raise ModelManifestError('Choose an engine installation separate from the library and its portable projects.')
+            with _runtime(toolkit, cancelled, interpreter_sha=cfg['interpreter_sha256']) as (_, _, _, codes):
+                _languages(languages, codes)
         _cancel(cancelled)
         self._root()
         return ReviewedEngine(manifest, report['files'], report['bytes'])

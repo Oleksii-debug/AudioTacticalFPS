@@ -59,9 +59,11 @@ def allows_empty(relative):
 
 
 def state_paths(root, *, cancelled=lambda: False):
+    _cancel(cancelled)
     root = local_path(root, exists=True)
     directory = root / DIRECTORY
     if not optional_present(directory):
+        _cancel(cancelled)
         return ()
     local_path(directory, root=root, exists=True)
     regular(directory, directory=True)
@@ -89,6 +91,8 @@ def state_paths(root, *, cancelled=lambda: False):
                             raise ValueError('An unfinished recording exceeds its byte allowance.')
                         total += info.st_size
                         result.append(candidate)
+                        if len(result) > MAX_FILES or total > MAX_SNAPSHOT_BYTES:
+                            raise ValueError('Saved recordings exceed the snapshot count or byte allowance.')
                 identities.add(entry.name)
             else:
                 info = regular(path)
@@ -141,6 +145,7 @@ def snapshot_guard(root, *, cancelled=lambda: False):
     directory = root / DIRECTORY
     _cancel(cancelled)
     if not optional_present(directory):
+        _cancel(cancelled)
         yield
         return
     local_path(directory, root=root, exists=True)
@@ -149,6 +154,7 @@ def snapshot_guard(root, *, cancelled=lambda: False):
     if optional_present(path):
         if regular(path).st_size > 1:
             raise ValueError('The recording lock is not a bounded lock file.')
+    _cancel(cancelled)
     lock = FileLock(path, timeout=0, mode=0o600, thread_local=False)
     try:
         lock.acquire()

@@ -552,20 +552,36 @@ def export_voiceworkshop_corpus(review, audio_root, speaker, installation, desti
 
 
 def _comparison_inputs(audio, transcript, cancelled):
+    if cancelled():
+        raise InterruptedError('VoiceWorkshop measurement cancelled.')
     audio = local_path(audio)
     if audio.suffix.casefold() != '.wav':
         raise ValueError('Choose a local PCM WAV for each voice sample.')
-    with jobs.verified_reader(audio) as stream, wave.open(stream) as header:
-        seconds = header.getnframes() / header.getframerate()
-        if not 1 <= seconds <= 120:
-            raise ValueError('Choose speech samples between one and 120 seconds.')
-    audio_sha = digest_file(audio, max_bytes=128 * 1024**2, cancelled=cancelled)
+    with jobs.verified_reader(audio) as stream:
+        if os.fstat(stream.fileno()).st_size > 128 * 1024**2:
+            raise ValueError('Voice samples exceed the selected verification budget.')
+        try:
+            with wave.open(stream) as header:
+                seconds = header.getnframes() / header.getframerate()
+                if not 1 <= seconds <= 120:
+                    raise ValueError('Choose speech samples between one and 120 seconds.')
+                header.setpos(header.getnframes() - 1)
+                if len(header.readframes(1)) != header.getnchannels() * header.getsampwidth():
+                    raise ValueError('The selected voice sample contains truncated PCM.')
+        except (wave.Error, EOFError) as exc:
+            raise ValueError('The selected voice samples must be supported PCM WAV files.') from exc
+        # Keep the header reader's identity fence active through digest admission.
+        audio_sha = digest_file(audio, max_bytes=128 * 1024**2, cancelled=cancelled)
+    if cancelled():
+        raise InterruptedError('VoiceWorkshop measurement cancelled.')
     if transcript is None:
         return audio, seconds, audio_sha, None, None
     transcript = local_path(transcript)
     if transcript.suffix.casefold() != '.json':
         raise ValueError('Choose an optional VoiceWorkshop timed transcript in JSON format.')
     text_sha = digest_file(transcript, max_bytes=2 * 1024**2, cancelled=cancelled)
+    if cancelled():
+        raise InterruptedError('VoiceWorkshop measurement cancelled.')
     return audio, seconds, audio_sha, transcript, text_sha
 
 
@@ -584,6 +600,15 @@ def _valid_transcript_comparison(value):
                 or not abs(reference - candidate) <= value[edits] <= max(reference, candidate)):
             return False
     return True
+
+
+def _valid_measurement_number(value):
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value) and value >= 0
+    except OverflowError:
+        return False
 
 
 def compare_voiceworkshop_delivery(reference, candidate, installation, destination, *, ffmpeg,
@@ -613,13 +638,15 @@ def compare_voiceworkshop_delivery(reference, candidate, installation, destinati
 
         for label, (audio, seconds, checksum, transcript, text_sha) in inputs.items():
             profile = jobs.read_json(exported / label / 'profile.json', limit=16 * 1024**2)
-            observed = profile.get('quality', {}).get('duration_s') if isinstance(profile, dict) else None
-            if (type(observed) not in (int, float) or not math.isclose(seconds, observed, abs_tol=.01)
+            quality = profile.get('quality') if type(profile) is dict else None
+            observed = quality.get('duration_s') if type(quality) is dict else None
+            if (not _valid_measurement_number(observed) or not math.isclose(seconds, observed, abs_tol=.01)
                     or profile.get('sha256') != checksum
                     or _comparison_inputs(audio, transcript, cancelled) != (audio, seconds, checksum, transcript, text_sha)):
                 raise ValueError('A VoiceWorkshop measurement differs from the selected source bytes.')
         result = jobs.read_json(exported / 'comparison.json', limit=65536)
-        if (type(result) is not dict or result.get('schema_version') != 1
+        if (type(result) is not dict or type(result.get('schema_version')) is not int
+                or result['schema_version'] != 1
                 or result.get('reference') != 'reference/profile.json'
                 or result.get('candidate') != 'candidate/profile.json'
                 or 'transcript_comparison' not in result
@@ -627,7 +654,7 @@ def compare_voiceworkshop_delivery(reference, candidate, installation, destinati
                 or (result['transcript_comparison'] is not None
                     and (reference_transcript is None or candidate_transcript is None))
                 or any(key not in result or result[key] is not None
-                       and (type(result[key]) not in (int, float) or not math.isfinite(result[key]) or result[key] < 0)
+                       and not _valid_measurement_number(result[key])
                        for key in ('observed_speed_ratio', 'median_pitch_ratio',
                                    'reference_pause_median_s', 'candidate_pause_median_s'))
                 or _workshop_fingerprint(assets, _WORKSHOP_MEASUREMENT_FILES, cancelled) != fingerprints):

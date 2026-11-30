@@ -116,6 +116,39 @@ def capture_menu_labels(bar):
                  for index in range(bar.GetMenuCount()))
 
 
+def localized_action_caption(original):
+    """Translate a known caption while retaining its native access key.
+
+    wx uses a single ampersand for an access key and a doubled ampersand
+    for a literal one. Keep unknown captions unchanged; their original
+    mnemonic and spelling are still the authority.
+    """
+    plain = []
+    mnemonic = None
+    index = 0
+    while index < len(original):
+        char = original[index]
+        if char == '&' and index + 1 < len(original):
+            following = original[index + 1]
+            if following == '&':
+                plain.append('&')
+                index += 2
+                continue
+            if mnemonic is None:
+                mnemonic = following
+            index += 1
+            continue
+        plain.append(char)
+        index += 1
+    key = ''.join(plain)
+    translated = _ACTION_UK.get(key)
+    if translated is None:
+        return original
+    if mnemonic is not None:
+        translated += f' (&{mnemonic.upper()})'
+    return translated
+
+
 def apply_menu_language(bar, keyboard, labels, language):
     if language not in UI_LANGUAGES:
         raise ValueError('Choose English or Ukrainian for the desktop interface.')
@@ -125,7 +158,7 @@ def apply_menu_language(bar, keyboard, labels, language):
         if bar.GetMenuLabel(index) != caption:
             bar.SetMenuLabel(index, caption)
         for item, original in items:
-            caption = _ACTION_UK.get(original.replace('&', ''), original) if language == 'uk' else original
+            caption = localized_action_caption(original) if language == 'uk' else original
             old_caption, marker, shortcut = item.GetItemLabel().partition('\t')
             if old_caption != caption:
                 item.SetItemLabel(caption + marker + shortcut)

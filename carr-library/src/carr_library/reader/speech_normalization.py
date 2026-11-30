@@ -91,6 +91,25 @@ def _text(value, maximum):
     return value
 
 
+def _edit_enabled(edit, options):
+    """Reject edits whose category was not selected in the reviewed profile."""
+    if options.mode == 'stress':
+        return edit.kind == 'stress'
+    if options.mode != 'speech':
+        return False
+    if edit.kind == 'unit':
+        match = _QUANTITY.fullmatch(edit.before)
+        return bool(match and (options.numbers or options.units
+                               or options.symbols and match.group(3) == '%'))
+    structural = {'heading': options.headings, 'table': options.tables,
+                  'footnote': options.footnotes, 'code': options.code}
+    if edit.kind in structural:
+        return structural[edit.kind] != 'keep'
+    return {'number': options.numbers, 'date': options.dates,
+            'abbreviation': options.abbreviations, 'math': options.math,
+            'symbol': options.symbols}.get(edit.kind, False)
+
+
 def validate_preview(preview):
     """Rebuild the exact source-bound proposal before the controller accepts it."""
     if not isinstance(preview, SpeechPreview) or not isinstance(preview.options, SpeechOptions):
@@ -111,6 +130,8 @@ def validate_preview(preview):
                 or preview.source[edit.start:edit.end] != edit.before
                 or type(edit.after) is not str or edit.before == edit.after):
             raise ValueError('The reviewed speech spans no longer match their source.')
+        if not _edit_enabled(edit, preview.options):
+            raise ValueError('The reviewed speech edit was not enabled in the selected profile.')
         reconstructed_length += edit.start - offset + len(edit.after)
         if reconstructed_length > MAX_OUTPUT_CHARACTERS:
             raise ValueError('The reviewed speech exceeds its output allowance.')

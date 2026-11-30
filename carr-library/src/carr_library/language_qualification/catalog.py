@@ -7,7 +7,7 @@ language, national accent, script or acoustic quality from similar names.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from hashlib import sha1, sha256
 from pathlib import Path
 import re
@@ -396,6 +396,8 @@ class Capability:
     detail: str
     voice_ids: tuple[str, ...] = ()
     observations: tuple[RunEvidence, ...] = ()
+    declaration_status: str | None = None
+    declaration_detail: str | None = None
 
 
 @dataclass(frozen=True)
@@ -494,7 +496,9 @@ def build_capability_matrix(*, catalog: LanguageCatalog | None = None,
                 or voice.id in seen_voices):
             raise CatalogError('Use distinct bounded voice records from the installed voice registry.')
         seen_voices.add(voice.id)
-        if (not isinstance(voice.languages, tuple) or len(voice.languages) > 256
+        # KX47 named voice profiles admit up to 1024 explicit carrier languages.
+        # Catalog admission must not reject valid registry metadata at a lower bound.
+        if (not isinstance(voice.languages, tuple) or len(voice.languages) > 1024
                 or not isinstance(voice.controls, tuple) or len(voice.controls) > 64
                 or any(not isinstance(value, str) or len(value) > 4000
                        for value in (voice.name, voice.engine, voice.license, *voice.controls))
@@ -541,11 +545,12 @@ def build_capability_matrix(*, catalog: LanguageCatalog | None = None,
                 if supported:
                     value = Capability(name, 'candidate',
                         'The matched adapter declares this control; language-specific output is untested.', supported)
+            value = replace(value, declaration_status=value.status, declaration_detail=value.detail)
             observations = tuple(observed.get((entry.id, name), ()))
             if observations:
-                value = Capability(name, 'executed',
-                    'Local execution records are available for the identified test and configuration.',
-                    value.voice_ids, observations)
+                value = replace(value, status='executed',
+                    detail='Local execution records are available for the identified test and configuration.',
+                    observations=observations)
             capabilities.append(value)
         records.append(LanguageQualification(entry, tuple(capabilities), matches))
     warnings.append('The upstream 125-resource inventory is separate from this installation and proves zero Windows/NVDA acoustic tests.')

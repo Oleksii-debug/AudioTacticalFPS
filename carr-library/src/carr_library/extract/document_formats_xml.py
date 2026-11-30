@@ -132,7 +132,8 @@ def _member(archive, name, budget):
         info = archive.getinfo(name)
     except KeyError:
         raise ValueError('A document resource is missing.') from None
-    if info.is_dir() or not 0 < info.file_size <= MAX_XML_BYTES:
+    if (info.is_dir() or not 0 < info.file_size <= MAX_XML_BYTES
+            or info.file_size > MAX_XML_TOTAL - budget.xml_bytes):
         raise ValueError('Document XML size budget exceeded.')
     with archive.open(info) as stream:
         chunks, count = [], 0
@@ -176,6 +177,8 @@ def _positive(value, maximum=MAX_REPEAT):
 def _target(base, target):
     if (not isinstance(target, str) or not 0 < len(target) <= 4096
             or _BAD_PERCENT.search(target) or '\\' in target
+            or target.startswith((' ', '//')) or '?' in target or '#' in target
+            or re.search(r'%2f', target, re.IGNORECASE)
             or any(ord(c) < 32 or ord(c) == 127 for c in target)):
         raise ValueError('Document resource reference is invalid.')
     parsed = urlsplit(target)
@@ -185,12 +188,15 @@ def _target(base, target):
         path = unquote(parsed.path, encoding='utf-8', errors='strict')
     except UnicodeError:
         raise ValueError('Document resource reference is invalid.') from None
-    if '\\' in path or ':' in path or any(ord(c) < 32 for c in path):
+    if '\\' in path or ':' in path or any(ord(c) < 32 or ord(c) == 127 for c in path):
+        raise ValueError('Document resource reference is invalid.')
+    segments = path.removeprefix('/').split('/')
+    if '' in segments or segments[-1] in ('.', '..'):
         raise ValueError('Document resource reference is invalid.')
     parts = [] if path.startswith('/') else posixpath.dirname(base).split('/')
     parts = [part for part in parts if part]
-    for part in path.split('/'):
-        if part in ('', '.'):
+    for part in segments:
+        if part == '.':
             continue
         if part == '..':
             if not parts:

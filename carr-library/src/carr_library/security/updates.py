@@ -17,7 +17,7 @@ import tempfile
 from urllib.parse import unquote, urlsplit
 
 from ..storage.revisions import SCHEMAS
-from ._files import TrustError, component, directory, file_info, locked, read_bytes
+from ._files import TrustError, _identity, component, directory, file_info, locked, read_bytes
 
 
 class UpdateCancelled(TrustError):
@@ -29,8 +29,11 @@ def _cancel(cancelled):
         raise UpdateCancelled('Update preparation cancelled. The installed program and library are unchanged.')
 
 
+_METADATA_LIMITS = {'root': 512000, 'timestamp': 16384, 'snapshot': 2_000_000, 'targets': 5_000_000}
+
+
 def relative_path(value):
-    if not isinstance(value, str) or not value or len(value) > 1024 or value.startswith('/'):
+    if not isinstance(value, str) or not value or len(value) > 1024 or value.startswith('/') or any(0xD800 <= ord(c) <= 0xDFFF for c in value):
         raise TrustError('Invalid signed target path.')
     parts = value.split('/')
     for part in parts:
@@ -126,7 +129,8 @@ def _release(info, policy):
     if not isinstance(value['source_commit'], str) or not re.fullmatch('[0-9a-f]{40}', value['source_commit']):
         raise TrustError('Signed release provenance must identify an exact source commit.')
     if (not isinstance(value['notes'], str) or len(value['notes']) > 4096
-            or any(ord(c) < 32 and c not in '\n\t' for c in value['notes'])):
+            or any((ord(c) < 32 and c not in '\n\t') or 0x7F <= ord(c) <= 0x9F
+                   or 0xD800 <= ord(c) <= 0xDFFF for c in value['notes'])):
         raise TrustError('Invalid signed release notes.')
     relative_path(info.path)
     digest = info.hashes.get('sha256')
@@ -157,7 +161,8 @@ def _metadata_cache(root):
         file_info(alias_target)
     elif os.path.lexists(alias):
         info = alias.lstat()
-        if not stat.S_ISREG(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
+        if (not stat.S_ISREG(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400
+                or info.st_size > _METADATA_LIMITS['root']):
             raise TrustError('Unsafe TUF root alias.')
     count = 0
     for entry in history.iterdir():
@@ -166,7 +171,7 @@ def _metadata_cache(root):
             raise TrustError('Unexpected or excessive TUF root history.')
         info = entry.lstat()
         if (not stat.S_ISREG(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400
-                or info.st_size > 512000):
+                or info.st_size > _METADATA_LIMITS['root']):
             raise TrustError('Unsafe TUF root history.')
         if info.st_nlink != 1:
             if not (info.st_nlink == 2 and alias.exists() and not alias.is_symlink()
@@ -178,7 +183,7 @@ def _metadata_cache(root):
             continue
         if entry.name not in ('timestamp.json', 'snapshot.json', 'targets.json'):
             raise TrustError('Unexpected TUF metadata cache entry.')
-        if file_info(entry).st_size > 5_000_000:
+        if file_info(entry).st_size > _METADATA_LIMITS[entry.stem]:
             raise TrustError('Oversized TUF metadata cache.')
     if os.path.lexists(alias) and not alias.is_symlink() and alias.lstat().st_nlink != 1 and alias_target is None:
         raise TrustError('Unbound TUF root alias.')
@@ -191,10 +196,16 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3):
 
     class LocalOnlyFetcher(FetcherInterface):
         def _fetch(self, url):
-            parsed = urlsplit(url)
+            _cancel(cancelled)
+            if not isinstance(url, str) or any(ord(c) < 32 or ord(c) == 127 for c in url):
+                raise TrustError('Invalid offline repository URL.')
+            try:
+                parsed = urlsplit(url)
+                path = unquote(parsed.path, errors='strict')
+            except ValueError:
+                raise TrustError('Invalid offline repository URL.') from None
             if parsed.scheme != 'file' or parsed.netloc or parsed.query or parsed.fragment:
                 raise TrustError('Only the explicitly selected offline repository is allowed.')
-            path = unquote(parsed.path, errors='strict')
             if not path.startswith(('/metadata/', '/targets/')):
                 raise TrustError('Unknown offline repository path.')
             parts = relative_path(path[1:])
@@ -203,7 +214,7 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3):
                 match = re.fullmatch(r'(?:[1-9][0-9]*\.)?(root|timestamp|snapshot|targets)\.json', parts[-1])
                 if len(parts) != 2 or match is None:
                     raise TrustError('Unsupported offline metadata role.')
-                maximum = {'root': 512000, 'timestamp': 16384, 'snapshot': 2_000_000, 'targets': 5_000_000}[match[1]]
+                maximum = _METADATA_LIMITS[match[1]]
             source = repository.joinpath(*parts)
             try:
                 before = file_info(source)
@@ -213,7 +224,7 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3):
                 raise TrustError('Offline repository object exceeds its resource budget.')
             fd = os.open(source, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0))
             with os.fdopen(fd, 'rb') as stream:
-                if (os.fstat(stream.fileno()).st_ino, os.fstat(stream.fileno()).st_dev) != (before.st_ino, before.st_dev):
+                if _identity(os.fstat(stream.fileno())) != _identity(before):
                     raise TrustError('Offline repository file changed while opening.')
                 used = 0
                 while block := stream.read(65536):
@@ -222,8 +233,13 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3):
                     if used > maximum:
                         raise TrustError('Offline repository object exceeded its resource budget.')
                     yield block
-                after = os.fstat(stream.fileno())
-                if (after.st_size, after.st_mtime_ns) != (before.st_size, before.st_mtime_ns):
+                _cancel(cancelled)
+                try:
+                    unchanged = (_identity(os.fstat(stream.fileno())) == _identity(before)
+                                 and _identity(file_info(source)) == _identity(before))
+                except FileNotFoundError:
+                    unchanged = False
+                if not unchanged:
                     raise TrustError('Offline repository file changed while reading.')
     return LocalOnlyFetcher()
 
@@ -259,20 +275,32 @@ class LocalRepositoryClient:
 
     def check(self, repository, target, *, cancelled=lambda: False):
         relative_path(target)
+        _cancel(cancelled)
         with locked(self.cache):
+            _cancel(cancelled)
             updater = self._updater(repository, cancelled)
+            _cancel(cancelled)
             updater.refresh()
+            _cancel(cancelled)
             info = updater.get_targetinfo(target)
+            _cancel(cancelled)
             if info is None:
                 raise TrustError('No trusted release exists at the requested target.')
-            return _release(info, self.policy)
+            release = _release(info, self.policy)
+            _cancel(cancelled)
+            return release
 
     def download(self, repository, target, *, reviewed_sha256, cancelled=lambda: False):
         relative_path(target)
+        _cancel(cancelled)
         with locked(self.cache):
+            _cancel(cancelled)
             updater = self._updater(repository, cancelled)
+            _cancel(cancelled)
             updater.refresh()
+            _cancel(cancelled)
             info = updater.get_targetinfo(target)
+            _cancel(cancelled)
             if info is None:
                 raise TrustError('No trusted release exists at the requested target.')
             release = _release(info, self.policy)
@@ -283,6 +311,7 @@ class LocalRepositoryClient:
             if os.path.lexists(destination):
                 file_info(destination)
                 if updater.find_cached_target(info, str(destination)):
+                    _cancel(cancelled)
                     return _verified_package(release, destination)
                 raise TrustError('Cached package is corrupt. Remove it explicitly before retrying.')
             if shutil.disk_usage(self.cache).free < release.length + 16 * 1024**2:

@@ -19,7 +19,7 @@ import unicodedata
 from .audio.jobs import checked_directory, project_lock, read_json, regular_file
 from .audio.model_manifest import _read_json_snapshot, digest_file, local_path
 from .transcription_receipt import (PROTOCOL, OUTPUT_SETTINGS_KEYS, DEFAULT_SETTINGS,
-    canonical_digest, validate_record, validate_settings)
+    canonical_digest, completion_counts_match, validate_record, validate_settings)
 from .transcription_state import (DIRECTORY, SCHEMA, MAX_INPUTS, MAX_ENTRIES,
     MAX_JOB_BYTES, MAX_JSON_BYTES, MAX_LOG_BYTES, EXTENSIONS, JOB_ID,
     check_cancelled, content_hash, relative_path, regular, read_definition,
@@ -767,8 +767,7 @@ def verify_saved_completion(job, definition, *, cancelled=lambda: False):
             or status.get('run_id') != execution['run_id']
             or status.get('state') not in ('completed', 'завершено')
             or status.get('completion_sha256') != completion_sha
-            or any(name in status and (type(status[name]) is not int or status[name] != len(definition['inputs']))
-                   for name in ('done', 'total'))):
+            or not completion_counts_match(status, len(definition['inputs']))):
         _error('The saved status does not confirm the exact retained completion receipt.')
     _fields(completion, ('schema', 'payload', 'sha256'), 'completion envelope')
     payload = completion['payload']

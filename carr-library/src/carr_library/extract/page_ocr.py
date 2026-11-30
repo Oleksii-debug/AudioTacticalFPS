@@ -121,7 +121,9 @@ class Config:
             if len(set(selected)) != len(selected) or any(lang not in MODELS for lang in selected):
                 raise ValueError('unsupported pinned OCR language')
         split_languages(self.languages)
-        if not 72 <= self.dpi <= 400 or not 1 <= self.timeout <= 120 or not 1 <= self.max_pixels <= 20_000_000:
+        if (any(type(value) is not int for value in (self.dpi, self.timeout, self.max_pixels))
+                or not 72 <= self.dpi <= 400 or not 1 <= self.timeout <= 120
+                or not 1 <= self.max_pixels <= 20_000_000):
             raise ValueError('invalid resource limit')
 
 
@@ -137,6 +139,8 @@ def config_dict(config):
 
 def extract_page(asset, physical_index, config=Config()):
     """Keep the original bounded byte API and its exact extraction semantics."""
+    if type(physical_index) is not int or physical_index < 1:
+        raise ValueError('invalid physical index')
     deadline = time.monotonic() + config.timeout
     from pypdf import PdfReader
     import pypdfium2 as pdfium
@@ -145,6 +149,11 @@ def extract_page(asset, physical_index, config=Config()):
     if len(data) > 64 * 1024 * 1024:
         raise ValueError('source too large')
     reader = PdfReader(BytesIO(data))
+    # Reject known unsupported inputs before opening a second native parser.
+    if reader.is_encrypted or not 1 <= len(reader.pages) <= 1000:
+        raise ValueError('encrypted or oversized PDF')
+    if physical_index > len(reader.pages):
+        raise ValueError('invalid physical index')
     with pdfium.PdfDocument(data) as doc:
         return _extract_page_document(reader, doc, physical_index, config, sha256(data).hexdigest(), deadline=deadline)
 
@@ -236,6 +245,8 @@ def _extract_page_document(reader, doc, physical_index, config, asset_digest, *,
                             report = run([exe, '--list-langs']).stdout.decode('utf-8')
                             model_args, model_provenance = stage_pinned_models(
                                 report, config.languages, Path(tmp) / 'verified-models', remaining)
+                        except InterruptedError:
+                            raise
                         except (ValueError, OSError, subprocess.SubprocessError):
                             result['status'] = 'review_required'
                             result['warnings'].append('pinned_ocr_model_unavailable_or_invalid')

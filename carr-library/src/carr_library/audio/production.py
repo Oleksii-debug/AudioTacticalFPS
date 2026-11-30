@@ -383,8 +383,16 @@ def _edit_line_directive(script, lineno, existing, directive):
     if directive is None:
         del lines[index]
     else:
+        if directive.splitlines() != [directive]:
+            raise ValueError('A production directive must fit on one script line.')
         line = lines[index]
-        ending = line[len(line.rstrip('\r\n')):] or '\n'
+        # Match the same Unicode line boundaries as parse_script. For an
+        # unterminated final line, inherit its preceding line ending.
+        ending = line[len(line.splitlines()[0]):]
+        if not ending and index:
+            previous = lines[index - 1]
+            ending = previous[len(previous.splitlines()[0]):]
+        ending = ending or '\n'
         new_line = directive + ending
         if existing is not None:
             lines[index] = new_line
@@ -510,6 +518,36 @@ def _timestamp(frames, rate, *, srt=False):
     return f'{hours:02}:{minutes:02}:{seconds:02}{"," if srt else "."}{ms:03}'
 
 
+def _srt_payload(role, text):
+    # SRT payload is a display derivative. Physical line breaks in literal
+    # source text can otherwise become new subtitle headers. The timeline
+    # retains the exact original role, text and code-point offsets.
+    return ' '.join((role + ': ' + text).splitlines())
+
+
+def _srt_document(subtitles, rate, *, cancelled=lambda: False):
+    srt = []
+    for index, item in enumerate(subtitles, 1):
+        check_cancelled(cancelled)
+        srt.extend([str(index), f"{_timestamp(item['start_frame'], rate, srt=True)} --> {_timestamp(item['end_frame'], rate, srt=True)}",
+                    _srt_payload(item['role'], item['text']), ''])
+    check_cancelled(cancelled)
+    return '\n'.join(srt)
+
+
+def _subtitle_run_revision(plan, *, cancelled=lambda: False):
+    # Only invalidate completed exports whose serialized payload changes.
+    # Audio cache keys and ordinary single-line export identities stay intact.
+    for scene in plan.scenes:
+        check_cancelled(cancelled)
+        for event in scene.events:
+            check_cancelled(cancelled)
+            if isinstance(event, Line) and _srt_payload(event.role, event.text) != event.role + ': ' + event.text:
+                return 1
+    check_cancelled(cancelled)
+    return None
+
+
 def speech_segments(value, maximum=7000):
     """Bound requests at sentence/word boundaries without dropping a character.
 
@@ -544,33 +582,53 @@ def _write_text_new(path, value):
         os.fsync(stream.fileno())
 
 
-def _verified_output(directory, run_key, cancelled):
+def _verified_output(directory, run_key, cancelled, *, plan):
     marker = directory / 'complete.json'
     if not marker.exists():
         return None
     try:
         result = _read_json(marker)
-        if result.get('schema_version') != 1 or result.get('run_key') != run_key or result.get('status') != 'complete':
+        if (not isinstance(result, dict) or type(result.get('schema_version')) is not int
+                or result['schema_version'] != 1 or result.get('run_key') != run_key
+                or result.get('status') != 'complete'):
             return None
+        expected_output = 'master.' + plan.output_format
+        if result.get('output_name') != expected_output:
+            return None
+        frames = result.get('frames')
+        duration = result.get('duration_seconds')
+        if (type(frames) is not int or frames < 0 or type(result.get('sample_rate')) is not int
+                or result['sample_rate'] != plan.sample_rate or type(duration) not in (int, float)
+                or duration != frames / plan.sample_rate):
+            return None
+        stems = result.get('stem_names')
+        records = result.get('files')
+        if (not isinstance(stems, list) or not isinstance(records, list)
+                or (not plan.export_stems and stems)
+                or stems != [f'stem-{index:03d}.wav' for index in range(1, len(stems) + 1)]):
+            return None
+        required = {expected_output, 'master.wav', 'timeline.json', 'subtitles.srt', 'chapters.ffmeta', *stems}
+        required.update(f'chapter-{index:06d}.wav' for index in range(1, len(plan.scenes) + 1))
         names = set()
-        for record in result['files']:
-            name = record['name']
-            if not isinstance(name, str) or Path(name).name != name or name in ('.', '..'):
+        for record in records:
+            if not isinstance(record, dict):
                 return None
-            path = directory / name
-            if regular_file(path).st_size != record['size'] or sha256_file(path, cancelled=cancelled) != record['sha256']:
-                return None
-            if name in names:
+            name, size, checksum = record.get('name'), record.get('size'), record.get('sha256')
+            if (not isinstance(name, str) or not name or Path(name).name != name or name in ('.', '..')
+                    or any(char in name for char in ('/', '\\', ':', '\x00')) or name in names
+                    or type(size) is not int or size < 0 or not isinstance(checksum, str)
+                    or len(checksum) != 64 or any(char not in '0123456789abcdef' for char in checksum)):
                 return None
             names.add(name)
-        if result.get('output_name') not in names or not isinstance(result.get('stem_names'), list):
+        if (not required.issubset(names)
+                or set(stems) != {name for name in names if name.startswith('stem-') and name.endswith('.wav')}):
             return None
-        if any(not isinstance(name, str) or name not in names for name in result['stem_names']):
-            return None
-        if 'subtitles.srt' not in names:
-            return None
+        for record in records:
+            path = directory / record['name']
+            if regular_file(path).st_size != record['size'] or sha256_file(path, cancelled=cancelled) != record['sha256']:
+                return None
         return result
-    except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError):
+    except (OSError, ValueError, KeyError, TypeError, OverflowError, json.JSONDecodeError):
         return None
 
 
@@ -666,6 +724,18 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
             raise InterruptedError('Audio production stopped while waiting for shared resources.') from exc
 
 
+def _auxiliary_stem_labels(role_names):
+    """Allocate stable non-dialogue labels once for the complete programme."""
+    used = set(role_names)
+    labels = []
+    for label in ('Sound effects', 'Music (dry)'):
+        while label in used:
+            label = 'Auxiliary / ' + label
+        used.add(label)
+        labels.append(label)
+    return tuple(labels)
+
+
 def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_manifest_resolver=None,
                    source_guard=lambda: None, pause_requested=None):
     check_cancelled(cancelled)
@@ -690,12 +760,19 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     identities, segment_limits = {}, {}
     segment_limit = getattr(engine, 'segment_limit', None)
     used_roles = {event.role for scene in plan.scenes for event in scene.events if isinstance(event, Line)}
+    role_names = [r.name for r in plan.roles if r.name in used_roles]
+    sound_stem, music_stem = _auxiliary_stem_labels(role_names)
     synthesized_roles = plan.synthesis_roles
     for role in plan.roles:
         if role.name not in synthesized_roles:
             continue
+        check_cancelled(cancelled)
         if callable(segment_limit):
-            segment_limits[role.name] = segment_limit(role.voice) or 7000
+            maximum = segment_limit(role.voice)
+            if maximum is not None:
+                if type(maximum) is not int or maximum < 1:
+                    raise ValueError('Invalid speech segment limit.')
+                segment_limits[role.name] = min(maximum, 7000)
         identify = getattr(engine, 'cache_identity', None)
         # Unknown engines cannot reuse prior speech across process invocations.
         check_cancelled(cancelled)
@@ -737,9 +814,25 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     run_settings = {'pipeline_version': PIPELINE_VERSION, 'plan': plan.to_dict(), 'engines': identities,
                       'processor': processor, 'assets': assets, 'music_models': music_identities,
                       'composer': composer_identity, 'mix_revision': audio.MIX_REVISION}
+    # A changed segment boundary changes the produced speech, even when the
+    # engine's own identity is unchanged. Keep old keys for default geometry.
+    if any(limit != 7000 for limit in segment_limits.values()):
+        run_settings['speech_segment_limits'] = segment_limits
+    # Old completed exports with collided labels are not reusable. Individual
+    # audio chunks retain their existing content-addressed recipe identities.
+    if plan.export_stems and (sound_stem, music_stem) != ('Sound effects', 'Music (dry)'):
+        run_settings['stem_routing_revision'] = 1
     if plan.render_schema_version >= 3:
         from .mastering import MASTER_REVISION
         run_settings['master_revision'] = MASTER_REVISION
+    # A completed master must not bypass a newer clip DSP recipe. Keep the
+    # legacy identity of clip-free renders and leave historical outputs intact.
+    if any(scene.clips for scene in plan.scenes):
+        from .clip_audio import CLIP_MIX_REVISION
+        run_settings['clip_revision'] = CLIP_MIX_REVISION
+    subtitle_revision = _subtitle_run_revision(plan, cancelled=cancelled)
+    if subtitle_revision is not None:
+        run_settings['subtitle_revision'] = subtitle_revision
     run_key = digest(run_settings)
     renders = checked_directory(root / 'renders', create=True)
     output_dir = renders / run_key
@@ -748,7 +841,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     if output_dir.exists():
         if not output_dir.is_dir():
             raise ValueError('The output destination is not a directory.')
-        previous = _verified_output(output_dir, run_key, cancelled)
+        previous = _verified_output(output_dir, run_key, cancelled, plan=plan)
         if previous:
             source_guard()
             check_cancelled(cancelled)
@@ -778,7 +871,6 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
     completed = 0
     scene_audio, scene_stems, chapters, subtitles, timeline, music_companions = [], [], [], [], [], []
     position = 0
-    role_names = [r.name for r in plan.roles if r.name in used_roles]
 
     def wait_for_production():
         check_cancelled(cancelled)
@@ -850,7 +942,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             for scene_index, scene in enumerate(plan.scenes):
                 wait_for_production()
                 on_status(f'Rendering chapter {scene_index+1} of {len(plan.scenes)}: {scene.title}')
-                segments, timed, stem_parts = [], [], {name: [] for name in [*role_names, 'Sound effects']}
+                segments, timed, stem_parts = [], [], {name: [] for name in [*role_names, sound_stem]}
                 local_position = 0
                 for event in scene.events:
                     check_cancelled(cancelled)
@@ -946,7 +1038,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                         if sha256_file(asset, cancelled=cancelled,
                             expected_identity=asset_identities[event.asset]) != source_hash:
                             raise RuntimeError('A sound asset changed while it was being rendered. Restart the production.')
-                        role_name = 'Sound effects'
+                        role_name = sound_stem
                     segments.append((chunk, info))
                     timed.append({'event_id': event.id, 'kind': type(event).__name__.lower(),
                                   'start_frame': local_position, 'frames': info['frames'], 'sha256': info['sha256']})
@@ -1100,7 +1192,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 stems = {}
                 if plan.export_stems:
                     for name, parts in stem_parts.items():
-                        if name == 'Sound effects' and not any(isinstance(e, Sound) for e in scene.events):
+                        if name == sound_stem and not any(isinstance(e, Sound) for e in scene.events):
                             continue
                         stem, metadata = cached({'kind': 'scene_stem', 'parts': [i['sha256'] for _, i in parts]},
                             lambda path, p=parts: audio.concatenate([f for f, _ in p], path, cancelled=cancelled),
@@ -1113,7 +1205,7 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                             lambda path: audio.process_voice(music_file, path, ffmpeg=ffmpeg, sample_rate=plan.sample_rate,
                                 gain=scene.music.gain, cancelled=cancelled), estimate=scene_frames * 4 + 80,
                             dependencies=((music_file, music_info),))
-                        stems['Music (dry)'] = (stem, metadata)
+                        stems[music_stem] = (stem, metadata)
                     if positioned:
                         from .clip_audio import mix_tracks, CLIP_MIX_REVISION
                         empty, empty_info = quiet(scene_frames)
@@ -1204,11 +1296,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 for item in music_info.get('companions', ()):
                     suffix = '.mid' if item['name'].endswith('.mid') else '.music.json'
                     publish_new(cache.root / item['name'], staged_output / f'music-{scene_number:06d}{suffix}', cancelled=cancelled)
-            srt = []
-            for index, item in enumerate(subtitles, 1):
-                srt.extend([str(index), f"{_timestamp(item['start_frame'], plan.sample_rate, srt=True)} --> {_timestamp(item['end_frame'], plan.sample_rate, srt=True)}",
-                            item['role'] + ': ' + item['text'], ''])
-            _write_text_new(staged_output / 'subtitles.srt', '\n'.join(srt))
+            _write_text_new(staged_output / 'subtitles.srt',
+                            _srt_document(subtitles, plan.sample_rate, cancelled=cancelled))
             measured_timeline = {'schema_version': plan.schema_version, 'sample_rate': plan.sample_rate,
                 'source_sha256': plan.source_sha256, 'chapters': chapters, 'lines': subtitles, 'scenes': timeline}
             if plan.schema_version == 4:

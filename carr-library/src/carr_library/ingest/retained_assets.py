@@ -51,15 +51,21 @@ class RetainedAssets:
                 not 0 < info.st_size <= maximum or
                 profile is not None and path.suffix != profile.suffix):
             raise RetentionError('invalid retained asset file')
-        if profile is None:
-            actual = hash_file(path)
-        else:
-            from ..audio.jobs import sha256_file
-            from .streamed_text import check_cancelled
-            def stopping():
-                check_cancelled(cancelled)
-                return False
-            actual = sha256_file(path, cancelled=stopping)
+        from ..audio.jobs import file_identity, sha256_file
+        from .streamed_text import check_cancelled
+
+        def stopping():
+            check_cancelled(cancelled)
+            return False
+
+        identity = file_identity(info)
+        try:
+            actual = sha256_file(path, cancelled=stopping, expected_identity=identity)
+        except RuntimeError as exc:
+            raise RetentionError('retained asset changed during verification') from exc
+        after = path.lstat()
+        if after.st_nlink != 1 or file_identity(after) != identity:
+            raise RetentionError('retained asset changed during verification')
         if actual != digest:
             raise RetentionError('retained asset digest mismatch')
         return path

@@ -26,7 +26,7 @@ from ..providers import (
     GOOGLE_TRANSLATION_PROVIDERS, TRANSLATION_PROVIDERS, LOCAL_TRANSLATION_PROVIDER,
     decode_translation_response, translation_request)
 from ..reader.narration_text import NarrationDraft
-from ..research.export_file import _destination, _filename, write_export
+from ..research.export_file import ExportDestination, _destination, _filename, write_export
 
 ENDPOINT = GOOGLE_TRANSLATION_ENDPOINT
 
@@ -116,7 +116,9 @@ class TranslationService:
         value = validate_language_cache(read_json(path, maximum=MAX_CACHE_BYTES), profile_id=profile.id)
         expected_schema = _cache_schema(profile)
         if (value['profile_fingerprint'] != profile.fingerprint or value['schema'] != expected_schema
-                or value['endpoint'] != profile.endpoint or value['model'] != profile.model):
+                or value['endpoint'] != profile.endpoint or value['model'] != profile.model
+                or value['request_hash'] != translation_request(
+                    profile, operation='languages').fingerprint(profile)):
             raise ValueError('Explicitly refresh languages for this exact account and model.')
         return tuple(value['languages'])
 
@@ -235,7 +237,20 @@ class TranslationService:
     def _binding(self, job):
         if job['library_root'] != str(self.root) or job['ledger_identity'] != self._ledger_identity():
             raise PermissionError('The library or provider ledger was moved/restored. Review a new job; saved remote permission was not rebound.')
-        return self._current_profile(ProviderProfile.from_dict(job['profile']))
+        profile = self._current_profile(ProviderProfile.from_dict(job['profile']))
+        if profile.provider in GOOGLE_TRANSLATION_PROVIDERS:
+            # Like the local adapter, remote jobs must not silently use a
+            # changed or missing reviewed language inventory on continuation.
+            # This reads the existing cache only; no discovery request is sent.
+            rows = self.languages(profile)
+            if not rows or text_hash(canonical(list(rows))) != job['language_catalog_sha256']:
+                raise ValueError('The remote language inventory changed. Review a new translation job.')
+            sources = {row['language'] for row in rows if row.get('source', True)}
+            targets = {row['language'] for row in rows if row.get('target', True)}
+            if (job['target_language'] not in targets or
+                    job['source_language'] != 'auto' and job['source_language'] not in sources):
+                raise ValueError('The remote language inventory no longer declares this source/target pair.')
+        return profile
 
     def _operations(self, job):
         return {row['id']: row for row in self.gateway.ledger.report(job['id'])}
@@ -256,7 +271,9 @@ class TranslationService:
         return {'id': job['id'], 'title': job['title'], 'status': job['status'],
                 'completed': len(job['receipts']), 'total': len(job_parts(job)[0]),
                 'source': job['source_language'], 'target': job['target_language'],
-                'billed_cost': 'unknown; local amounts are reservations only'}
+                'billed_cost': ('zero remote reservation; runtime operating costs not measured'
+                                if job['profile']['provider'] == LOCAL_TRANSLATION_PROVIDER else
+                                'unknown; local amounts are reservations only')}
 
     def resume(self, identity, *, cancelled=lambda: False, progress=lambda *args: None,
                expected_job_sha256=None):
@@ -306,6 +323,8 @@ class TranslationService:
                             require_pair(list(local_pairs), job['source_language'], job['target_language'])
                         request = translation_request(profile, chunk, job['source_language'],
                                                       job['target_language'], glossary=job.get('glossary', ''))
+                        if cancelled():
+                            raise InterruptedError('Translation cancelled before request intent.')
                         operation = identity + '_' + str(index)
                         job['pending'] = {'index': index, 'operation_id': operation}
                         self.jobs.save(job)  # Durable intent before reservation, credentials or HTTP.
@@ -349,9 +368,14 @@ class TranslationService:
                     unsent = row is None or row['state'] == 'cancelled_before_send'
                     if row is None:
                         job['pending'] = None
-                job['status'] = 'paused' if cancelled() and unsent else 'attention'
+                # A concurrent stop signal must not hide a changed source,
+                # invalid inventory or failed checkpoint write. The gateway
+                # reports known-unsent cancellation as ProviderError.
+                stopped = (isinstance(exc, InterruptedError)
+                           or pending is not None and isinstance(exc, ProviderError))
+                job['status'] = 'paused' if stopped and cancelled() and unsent else 'attention'
                 self.jobs.save(job)
-                if job['status'] == 'paused' and not isinstance(exc, (KeyboardInterrupt, SystemExit)):
+                if job['status'] == 'paused':
                     return self._summary(job)
                 raise
             return self._summary(job)
@@ -361,7 +385,9 @@ class TranslationService:
         if job['library_root'] != str(self.root) or job['ledger_identity'] != self._ledger_identity():
             raise ValueError('The original provider ledger is unavailable; saved receipts remain inspectable offline.')
         return {'job': self._summary(job), 'operations': self.gateway.ledger.report(job['id']),
-                'qualification': 'local reservations and response hashes, not independently verified provider bills'}
+                'qualification': ('zero remote reservation; local runtime operating costs not measured'
+                                  if job['profile']['provider'] == LOCAL_TRANSLATION_PROVIDER else
+                                  'local reservations and response hashes, not independently verified provider bills')}
 
     def export(self, identity, output, *, cancelled=lambda: False):
         with self.jobs.lock(identity):
@@ -372,9 +398,9 @@ class TranslationService:
                 raise InterruptedError('Translation export cancelled.')
             target = local_path(output, must_exist=False)
             _filename(target.name)
-            parent = local_path(target.parent)
-            _destination(parent / ('.translation-location-check-' + uuid4().hex), self.root)
-            target.mkdir(mode=0o700)  # Exclusive, never reuse an original/prior export folder.
+            local_path(target.parent)
+            conflict = FileExistsError('Choose a new translation export folder.')
+            destination = _destination(target, self.root, reject_existing=conflict)
             translated = ''.join(row['text'] for row in job['receipts'])
             draft = NarrationDraft(job['source_text'], source_id='translation-source:' + job['source_sha256'])
             draft.replace_range(0, len(draft.text), translated,
@@ -388,8 +414,8 @@ class TranslationService:
                 payloads.update(export_structure(job['structure'], job['receipts']))
             hashes = {}
             for name, value in payloads.items():
-                write_export(target / name, value, private_root=self.root,
-                             cancelled=cancelled, require_absent=True)
+                if cancelled():
+                    raise InterruptedError('Translation export cancelled.')
                 hashes[name] = sha256(value.encode('utf-8')).hexdigest()
             report = {'schema': 'carr-translation-export/1', 'job_id': identity,
                 'source_sha256': job['source_sha256'], 'source_language': job['source_language'],
@@ -411,8 +437,20 @@ class TranslationService:
                     local_protocol='LibreTranslate selected loopback origin; credentials forbidden',
                     billed_cost='zero remote reservation; runtime operating costs not measured')
             # A provenance manifest is the final complete-export marker.
-            write_export(target / 'translation-provenance.json', canonical(report) + '\n',
-                         private_root=self.root, cancelled=cancelled, require_absent=True)
+            payloads['translation-provenance.json'] = canonical(report) + '\n'
+            if cancelled():
+                raise InterruptedError('Translation export cancelled.')
+            _destination(target, self.root, reject_existing=conflict, expected=destination)
+            target.mkdir(mode=0o700)  # Exclusive, never reuse an original/prior export folder.
+            folder = target.stat()
+            folder_identity = (folder.st_dev, folder.st_ino)
+            for name, value in payloads.items():
+                path = target / name
+                # Bind all create-only writes to the same newly created folder.
+                # The shared writer verifies this snapshot before reading or publishing.
+                approval = ExportDestination(path, self.root, path, folder_identity, None)
+                write_export(path, value, private_root=self.root,
+                             cancelled=cancelled, require_absent=True, approval=approval)
             return {'status': 'complete', 'path': str(target), 'files': hashes}
 
     def list(self):

@@ -257,3 +257,51 @@ def test_script_bypass_and_order_change_reach_actual_signal_path(tmp_path, ffmpe
     dry = process_voice(source, tmp_path / 'dry.wav', ffmpeg=ffmpeg)
     assert samples(bypassed) == samples(dry)
     assert hashlib.sha256(source.read_bytes()).digest() == before
+
+
+@pytest.mark.parametrize('kind', ['highpass', 'lowpass', 'equalizer'])
+@pytest.mark.parametrize('frequency', [4000, 8000])
+def test_legacy_frequency_controls_refuse_nyquist_and_above(kind, frequency):
+    effect = Effect(kind, (('frequency', frequency),))
+    with pytest.raises(ValueError, match='half'):
+        effect_filters((effect,), sample_rate=8000)
+    assert effect_filters((Effect(kind, effect.parameters, enabled=False),),
+                          sample_rate=8000) == []
+
+
+@pytest.mark.parametrize('kind', ['highpass', 'lowpass', 'equalizer'])
+def test_legacy_frequency_controls_accept_below_nyquist(kind):
+    assert effect_filters((Effect(kind, (('frequency', 3999),)),),
+                          sample_rate=8000)
+
+
+@pytest.mark.parametrize('effect', [
+    Effect('reverb', (('mix', 0),)),
+    Effect('reverb', (('mix', 1e-12),)),
+    Effect('delay', (('mix', 0),)),
+    Effect('delay', (('decay', 0),)),
+    Effect('delay', (('decay', 0), ('mix', .5))),
+    Effect('delay', (('decay', 1e-12),)),
+])
+def test_zero_wet_effects_are_dry_noops(tmp_path, ffmpeg, effect):
+    assert effect_filters((effect,)) == []
+    source = tone(tmp_path / 'source.wav', rate=48000)
+    dry = process_voice(source, tmp_path / 'dry.wav', ffmpeg=ffmpeg)
+    wet = process_voice(source, tmp_path / 'wet.wav', ffmpeg=ffmpeg,
+                        effects=(effect,))
+    assert wav_info(wet).frames == wav_info(dry).frames
+    for channel in (0, 1):
+        assert samples(wet, channel) == samples(dry, channel)
+
+
+def test_reverb_drops_only_rounded_zero_reflections(tmp_path, ffmpeg):
+    effect = Effect('reverb', (('mix', .001), ('decay', .01)))
+    graph = effect_filters((effect,))
+    assert len(graph) == 1
+    _, _, delays, decays = graph[0].split(':')
+    assert len(delays.split('|')) == len(decays.split('|')) == 2
+    assert all(float(value) > 0 for value in decays.split('|'))
+    source = tone(tmp_path / 'source.wav', rate=48000)
+    output = process_voice(source, tmp_path / 'reverb.wav', ffmpeg=ffmpeg,
+                           effects=(effect,))
+    assert wav_info(output).frames > wav_info(source).frames

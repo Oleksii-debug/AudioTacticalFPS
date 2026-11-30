@@ -7,7 +7,7 @@ from pathlib import PurePosixPath, PureWindowsPath
 import re
 from uuid import NAMESPACE_URL, uuid5
 
-from .models import Step, canonical, text
+from .models import Step, canonical, text, valid_time_budget
 from .backup_receipt import BackupReceipt
 from .local_tools import LOCAL_TOOLS, INDEPENDENT_TOOLS, validate_arguments as validate_local_arguments
 from .schedule_model import validate_schedule
@@ -171,7 +171,7 @@ def validate_job(value, *, identity=None):
     _integer(scope['max_steps'], 'step budget', maximum=10000)
     _integer(scope['max_files'], 'file budget', maximum=1000000)
     _integer(scope['max_bytes'], 'byte budget')
-    if type(scope['max_seconds']) not in (int, float) or not math.isfinite(scope['max_seconds']) or scope['max_seconds'] <= 0:
+    if not valid_time_budget(scope['max_seconds']):
         raise ValueError('Invalid checkpoint time budget.')
     if type(scope['input_roots']) is not list or len(scope['input_roots']) > scope['max_files']:
         raise ValueError('Invalid checkpoint input roots.')

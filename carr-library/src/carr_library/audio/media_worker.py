@@ -13,7 +13,7 @@ import time
 
 from ..backup_files import local_path, regular
 from .capture_process import run_process, wait_for_cleanup
-from .capture_types import AudioBudget, AudioCleanupPending
+from .capture_types import AudioBudget, AudioCleanupPending, AudioError
 from .ffmpeg import wav_info
 from .jobs import file_identity, verified_reader
 from .media_types import (AudioStream, CONTAINERS, ConversionPreset, MediaInspection,
@@ -105,6 +105,7 @@ def _integer(value, label):
 
 
 def probe_media(probe, source, *, cancelled, budget):
+    check(cancelled)
     # The MOV options forbid reading an external data reference. Other admitted
     # demuxers contain their audio bytes; playlist/concat/network demuxers and
     # protocols are absent. FFprobe accepts these explicit demuxer options.
@@ -114,7 +115,9 @@ def probe_media(probe, source, *, cancelled, budget):
         '-probesize', str(16 * 1024**2), '-analyzeduration', '10000000',
         '-show_entries', 'format=format_name,duration:stream=index,codec_type,codec_name,sample_rate,channels,duration,bits_per_sample,bits_per_raw_sample:stream_tags=language,title',
         '-of', 'json', source]
-    value = _decode(_run(command, cancelled=cancelled, budget=budget).stdout)
+    raw = _run(command, cancelled=cancelled, budget=budget).stdout
+    check(cancelled)
+    value = _decode(raw)
     if (type(value) is not dict or type(value.get('format')) is not dict
             or type(value.get('streams')) is not list or not 1 <= len(value['streams']) <= 64):
         raise ValueError('Choose a local media file with a bounded stream inventory.')
@@ -127,6 +130,7 @@ def probe_media(probe, source, *, cancelled, budget):
         raise ValueError('This local container is not supported by the media converter.')
     streams, has_video, indexes = [], False, set()
     for row in value['streams']:
+        check(cancelled)
         if type(row) is not dict:
             raise ValueError('Invalid reported media stream.')
         index = _integer(row.get('index'), 'stream index')
@@ -140,13 +144,18 @@ def probe_media(probe, source, *, cancelled, budget):
         tags = row.get('tags', {})
         if type(tags) is not dict:
             raise ValueError('Invalid bounded audio tags.')
+        # Container duration is not stream duration (different track lengths,
+        # offsets, video, or subtitles). Missing per-stream evidence stays unknown.
         duration = row.get('duration')
         if duration is None or duration == 'N/A':
-            duration = value['format'].get('duration')
-        try:
-            duration = None if duration is None or duration == 'N/A' else float(duration)
-        except (ValueError, OverflowError) as error:
-            raise ValueError('Invalid reported audio duration.') from error
+            duration = None
+        else:
+            if type(duration) not in (str, int, float):
+                raise ValueError('Invalid reported audio duration.')
+            try:
+                duration = float(duration)
+            except (ValueError, OverflowError) as error:
+                raise ValueError('Invalid reported audio duration.') from error
         bits = row.get('bits_per_raw_sample', row.get('bits_per_sample', 0))
         if bits in (None, 'N/A'):
             bits = 0
@@ -155,6 +164,7 @@ def probe_media(probe, source, *, cancelled, budget):
             duration, tags.get('language', ''), tags.get('title', ''), _integer(bits, 'bit depth')))
     if not streams:
         raise ValueError('The selected file has no supported audio stream to convert.')
+    check(cancelled)
     return container, has_video, tuple(streams)
 
 
@@ -184,6 +194,7 @@ def input_options(container):
 def encoding_options(preset):
     if type(preset) is not ConversionPreset:
         raise ValueError('A typed media encoding preset is required.')
+    preset.validate_encoder()
     codecs = {'wav': 'pcm_s%dle' % preset.pcm_bits, 'aiff': 'pcm_s%dbe' % preset.pcm_bits,
               'flac': 'flac', 'mp3': 'libmp3lame', 'ogg': 'libvorbis', 'opus': 'libopus',
               'm4a': 'aac', 'm4b': 'aac', 'aac': 'aac', 'wma': 'wmav2'}
@@ -198,8 +209,61 @@ def encoding_options(preset):
             options += ['-metadata', name + '=' + getattr(preset, name)]
     if preset.format == 'wav':
         options += ['-rf64', 'auto']
+    if preset.format == 'aac' and any((preset.title, preset.artist, preset.album)):
+        # Raw ADTS has no ordinary container tags; FFmpeg writes ID3v2 explicitly.
+        options += ['-write_id3v2', '1']
+    if preset.format in ('m4a', 'm4b'):
+        # Avoid millisecond edit-list rounding of the AAC presentation duration.
+        options += ['-movie_timescale', str(preset.sample_rate)]
     muxer = {'m4a': 'ipod', 'm4b': 'ipod', 'opus': 'opus', 'aac': 'adts', 'wma': 'asf'}.get(preset.format, preset.format)
     return options + ['-f', muxer]
+
+
+def preflight_vorbis(binary, preset, *, cancelled, budget):
+    """Ask the selected encoder, not a guessed cross-build bitrate table."""
+    if type(preset) is not ConversionPreset:
+        raise ValueError('A typed media encoding preset is required.')
+    check(cancelled)
+    if preset.format != 'ogg':
+        return
+    layout = 'mono' if preset.channels == 1 else 'stereo'
+    # Fixed internal silence only: no user expression, source path or output file.
+    command = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-xerror',
+               '-max_alloc', str(budget.max_alloc_bytes), '-threads', '1',
+               '-filter_threads', '1', '-protocol_whitelist', 'file',
+               '-f', 'lavfi', '-i', f'anullsrc=r={preset.sample_rate}:cl={layout}',
+               '-t', '0.1', '-map', '0:a:0', '-threads', '1',
+               *encoding_options(preset), 'pipe:1']
+    try:
+        result = _run(command, cancelled=cancelled, budget=budget)
+    except AudioError as error:
+        if type(error) is not AudioError:
+            raise
+        raise AudioError(f'Vorbis preflight failed for {preset.sample_rate} Hz, '
+                         f'{preset.channels} channel(s), {preset.bitrate_kbps} kbit/s: {error}') from error
+    check(cancelled)
+    if not result.stdout.startswith(b'OggS'):
+        raise AudioError('Vorbis preflight produced no Ogg stream.')
+
+
+def preflight_vorbis_choices(choices, selected=None, *, cancelled):
+    """Check distinct encoder geometries before retaining any source media."""
+    check(cancelled)
+    presets = {}
+    for choice in choices:
+        check(cancelled)
+        preset = choice.preset
+        if preset.format == 'ogg':
+            key = (preset.sample_rate, preset.channels, preset.bitrate_kbps)
+            presets.setdefault(key, preset)
+    if not presets:
+        return
+    budget = AudioBudget(timeout=30, max_log_bytes=1024**2, max_output_bytes=4096,
+                         threads=1, max_alloc_bytes=64 * 1024**2)
+    with processors(selected, expected=choices[0].source.processor, cancelled=cancelled) as (binary, _, __):
+        for preset in presets.values():
+            preflight_vorbis(binary, preset, cancelled=cancelled, budget=budget)
+    check(cancelled)
 
 
 def convert_item(job, definition, row, stage, selected=None, *, cancelled, budget, progress=None):
@@ -221,10 +285,15 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
     target = stage / output_name(row)
     verified = stage / 'verification.wav'
     with processors(selected, expected=expected, cancelled=cancelled) as (binary, probe, _):
+        if preset.format == 'ogg':
+            preflight_vorbis(binary, preset, cancelled=cancelled, budget=budget)
         with verified_reader(source, expected_identity=file_identity(before)) as incoming:
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
-            common = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-n',
+            # FFmpeg can otherwise return success after reporting corrupt packets,
+            # publishing a shortened output as a verified complete conversion.
+            # Apply fail-fast decoding to both the source and the verification PCM.
+            common = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-n', '-xerror',
                       '-max_alloc', str(budget.max_alloc_bytes), '-threads', str(budget.threads)]
             command = [*common, *input_options(row['container']), '-i', source,
                 '-map', '0:' + str(row['stream_index']), '-vn', '-sn', '-dn',

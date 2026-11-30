@@ -32,7 +32,13 @@ def output_name(plan, index):
     title = plan.project(index).title
     safe = ''.join('_' if c in '/\\:*?"<>|' or ord(c) < 32 or 127 <= ord(c) < 160 else c for c in title)
     safe = safe.strip(' .')[:110].rstrip(' .') or 'Book part'
-    return safe + '-' + plan.job_id(index)[:12]
+    from .paths import filename_component
+    name = safe + '-' + plan.job_id(index)[:12]
+    try:
+        return filename_component(name)
+    except ValueError:
+        # A dotted title can still start with a reserved Windows device.
+        return filename_component('_' + name)
 
 
 def _source(plan, index, result, root, cancelled):
@@ -41,9 +47,10 @@ def _source(plan, index, result, root, cancelled):
     if type(run_key) is not str or len(run_key) != 64 or any(c not in '0123456789abcdef' for c in run_key):
         raise ValueError('The managed production returned no accepted run identity.')
     directory = checked_directory(root / 'renders' / run_key)
-    receipt = _verified_output(directory, run_key, cancelled)
-    if (receipt is None or receipt.get('plan_sha256') != digest(plan.project(index).to_dict())
-            or receipt.get('source_sha256') != plan.project(index).source_sha256):
+    project = plan.project(index)
+    receipt = _verified_output(directory, run_key, cancelled, plan=project)
+    if (receipt is None or receipt.get('plan_sha256') != digest(project.to_dict())
+            or receipt.get('source_sha256') != project.source_sha256):
         raise ValueError('The completed managed audio differs from this reviewed part.')
     return directory, receipt
 
@@ -55,7 +62,9 @@ def _provenance(plan, index, receipt):
             'source': plan.provenance(index), 'quotation_authority': False}
 
 
-def _existing(path, receipt, provenance, cancelled):
+def _existing(path, receipt, provenance, cancelled, *, project):
+    if cancelled():
+        raise InterruptedError('Book export verification cancelled.')
     checked_directory(path)
     names = {row['name'] for row in receipt['files']} | {'complete.json', 'book-source.json'}
     actual = set()
@@ -67,11 +76,15 @@ def _existing(path, receipt, provenance, cancelled):
                 raise ValueError('The existing part export contains changed or unrelated files.')
             actual.add(entry.name)
             regular_file(path / entry.name)
-    if (actual != names or read_json(path / 'complete.json', limit=16 * 1024**2) != receipt
-            or read_json(path / 'book-source.json', limit=4 * 1024**2) != provenance
-            or _verified_output(path, receipt['run_key'], cancelled) != receipt):
+    if (actual != names or encode(read_json(path / 'complete.json', limit=16 * 1024**2)) != encode(receipt)
+            or encode(read_json(path / 'book-source.json', limit=4 * 1024**2)) != encode(provenance)
+            or encode(_verified_output(path, receipt['run_key'], cancelled, plan=project)) != encode(receipt)):
         raise ValueError('The existing part export differs from the accepted completed production.')
+    if cancelled():
+        raise InterruptedError('Book export verification cancelled.')
     _sync_directory(path.parent)
+    if cancelled():
+        raise InterruptedError('Book export verification cancelled.')
 
 
 def export_part(plan, index, result, root, parent, parent_identity, *,
@@ -107,7 +120,7 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
     source, receipt = _source(plan, index, result, root, stopping)
     provenance = _provenance(plan, index, receipt)
     if optional_present(target):
-        _existing(target, receipt, provenance, stopping)
+        _existing(target, receipt, provenance, stopping, project=plan.project(index))
         if final_guard():
             raise InterruptedError('Book export reuse cancelled before acknowledgement.')
         return {'status': 'complete', 'destination': str(target), 'reused': True,
@@ -134,7 +147,7 @@ def export_part(plan, index, result, root, parent, parent_identity, *,
                 atomic_json(stage / 'book-source.json', provenance)
                 if _source(plan, index, result, root, stopping)[1] != receipt:
                     raise ValueError('The accepted production changed during export.')
-                _existing(stage, receipt, provenance, stopping)
+                _existing(stage, receipt, provenance, stopping, project=plan.project(index))
                 try:
                     publish_noreplace(stage, target, cancelled=final_guard)
                     committed = True

@@ -323,3 +323,58 @@ def test_export_carries_the_parent_selected_before_a_later_native_confirmation(e
         service.export(job_id, parent / 'new-export', parent_identity=approved)
     assert not list(parent.iterdir())
     assert service.verify(job_id)['status'] == 'complete'
+
+
+def test_truncated_source_is_not_published_and_verified_prefix_is_reusable(environment, tmp_path, monkeypatch):
+    _, service, source, broker = environment
+    damaged = wav(tmp_path / 'Truncated Україна.wav', seconds=1)
+    data = damaged.read_bytes()
+    damaged.write_bytes(data[:len(data) // 2])
+    # The header can be inspected despite a truncated PCM payload.
+    job_id = prepared(environment, sources=[source, damaged])
+    with pytest.raises(RuntimeError, match='Local audio worker failed'):
+        service.run(job_id)
+    summary = service.verify(job_id)
+    assert summary['completed'] == 1 and summary['status'] == 'failed'
+    root = service.root / job_id
+    output = root / 'results/000001' / summary['outputs'][0]['path']
+    before = output.read_bytes()
+    assert not (root / 'results/000002').exists()
+    assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+    called = []
+    actual = worker.convert_item
+
+    def observed(job, definition, row, *args, **kwargs):
+        called.append(row['index'])
+        return actual(job, definition, row, *args, **kwargs)
+
+    monkeypatch.setattr(worker, 'convert_item', observed)
+    with pytest.raises(RuntimeError, match='Local audio worker failed'):
+        service.run(job_id)
+    assert called == [2] and output.read_bytes() == before
+    assert service.verify(job_id)['completed'] == 1
+    assert not (root / 'results/000002').exists()
+    assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []
+
+
+def test_corrupt_encoded_pcm_is_rejected_during_full_decode(environment, monkeypatch):
+    _, service, _, broker = environment
+    job_id = prepared(environment)
+    actual = worker._run
+
+    def corrupt_after_encode(command, **options):
+        result = actual(command, **options)
+        if '-progress' in command:
+            output = Path(command[-1])
+            data = output.read_bytes()
+            output.write_bytes(data[:len(data) // 2])
+        return result
+
+    monkeypatch.setattr(worker, '_run', corrupt_after_encode)
+    with pytest.raises(RuntimeError, match='Local audio worker failed'):
+        service.run(job_id)
+    summary = service.verify(job_id)
+    assert summary['completed'] == 0 and summary['status'] == 'failed'
+    root = service.root / job_id
+    assert not list((root / 'results').iterdir())
+    assert not list(root.glob('.work-*')) and broker.snapshot()['leases'] == []

@@ -89,6 +89,31 @@ class ConversionPreset:
         return cls(**value)
 
 
+    def validate_opus_bitrate(self):
+        """Check new encoding, leaving legacy saved preset/receipt reads intact."""
+        if self.format == 'opus' and self.channels == 1 and self.bitrate_kbps > 256:
+            raise ValueError('Mono Opus supports at most 256 kbit/s; choose a lower bitrate or stereo.')
+        return self
+
+
+    def validate_encoder(self):
+        """Check new/pending encoding, without invalidating legacy receipts."""
+        self.validate_opus_bitrate()
+        if self.format == 'mp3':
+            if self.sample_rate == 96000:
+                raise ValueError('MP3 does not support 96000 Hz; choose a lower sample rate.')
+            if self.sample_rate == 8000:
+                allowed = (32, 40, 48, 56, 64)
+            elif self.sample_rate <= 24000:
+                allowed = (32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160)
+            else:
+                allowed = (32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)
+            if self.bitrate_kbps not in allowed:
+                raise ValueError('Choose an MP3 bitrate supported at this sample rate (kbit/s): '
+                                 + ', '.join(map(str, allowed)) + '.')
+        return self
+
+
 @dataclass(frozen=True)
 class ConversionAllowance:
     disk_bytes: int = 4 * 1024**3
@@ -184,6 +209,7 @@ class MediaChoice:
     def __post_init__(self):
         if type(self.source) is not MediaInspection or type(self.preset) is not ConversionPreset:
             raise ValueError('Inspect media and choose a typed output preset before preparing it.')
+        self.preset.validate_encoder()
         integer(self.stream_index, 'Selected audio stream', 0, 65535)
         if self.stream_index not in {stream.index for stream in self.source.streams}:
             raise ValueError('Explicitly choose an inspected audio stream; video/data streams are not audio.')

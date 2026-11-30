@@ -89,6 +89,7 @@ def verified_reader(path, *, expected_identity=None):
 
 
 def sha256_file(path, *, cancelled=lambda: False, expected_identity=None):
+    check_cancelled(cancelled)
     result = hashlib.sha256()
     with verified_reader(path, expected_identity=expected_identity) as stream:
         remaining = os.fstat(stream.fileno()).st_size
@@ -100,6 +101,7 @@ def sha256_file(path, *, cancelled=lambda: False, expected_identity=None):
             result.update(block)
             remaining -= len(block)
         check_cancelled(cancelled)
+    check_cancelled(cancelled)
     return result.hexdigest()
 
 
@@ -440,14 +442,17 @@ def publish_new(source, destination, *, cancelled=lambda: False, expected_identi
     Copy in bounded blocks to a private writable stage. Exporting a cache chunk
     must not leave a shared inode that an editor can modify through the export.
     """
+    check_cancelled(cancelled)
     source, destination = Path(source), Path(destination)
     parent = checked_directory(destination.parent)
     if destination.exists() or destination.is_symlink():
         raise FileExistsError(f'Audio output already exists: {destination.name}')
+    check_cancelled(cancelled)
     descriptor, name = tempfile.mkstemp(prefix='.publish-', dir=parent)
     stage = Path(name)
     try:
         with os.fdopen(descriptor, 'wb') as target:
+            check_cancelled(cancelled)
             with verified_reader(source, expected_identity=expected_identity) as stream:
                 remaining = os.fstat(stream.fileno()).st_size
                 while remaining:
@@ -470,12 +475,26 @@ def storage_bytes(root, *, cancelled=lambda: False):
 
     Links are counted themselves, never followed outside the selected root.
     Counting each hardlink is conservative for projects from older versions.
+    A selected or queued directory that becomes a link is rejected rather
+    than traversed; ordinary link entries are still counted without following.
     """
     pending, total = [Path(root)], 0
     while pending:
         check_cancelled(cancelled)
+        directory = pending.pop()
         try:
-            entries = os.scandir(pending.pop())
+            directory.lstat()
+            # Reuse the local-path guard at traversal time, not only when the
+            # cache was opened or the entry was first discovered.
+            try:
+                checked_directory(directory)
+            except ValueError:
+                # Preserve the existing tolerance for a disappearing stage,
+                # but never suppress a guard failure for a retained entry.
+                directory.lstat()
+                raise
+            check_cancelled(cancelled)
+            entries = os.scandir(directory)
         except FileNotFoundError:
             continue  # A subprocess may have just removed its private stage.
         with entries:
@@ -489,6 +508,7 @@ def storage_bytes(root, *, cancelled=lambda: False):
                     pending.append(Path(entry.path))
                 else:
                     total += info.st_size
+    check_cancelled(cancelled)
     return total
 
 
@@ -557,29 +577,47 @@ class ChunkCache:
     def get(self, key):
         key = self._key(key)
         audio, meta = self.root / (key + '.wav'), self.root / (key + '.json')
-        if not audio.exists() and not meta.exists():
+        paths = (audio, meta, self.root / (key + '.mid'), self.root / (key + '.music.json'))
+        check_cancelled(self.cancelled)
+        if not any(path.exists() or path.is_symlink() for path in paths):
             return None
         try:
             info = read_json(meta, limit=65536)
-            if not isinstance(info, dict) or info.get('schema_version') != 1 or info.get('key') != key:
+            if (not isinstance(info, dict) or type(info.get('schema_version')) is not int
+                    or info['schema_version'] != 1 or info.get('key') != key):
                 raise ValueError('Invalid chunk checkpoint.')
+            if any(type(info.get(field)) is not int or info[field] <= 0
+                   for field in ('size', 'frames', 'sample_rate', 'channels')):
+                raise ValueError('Invalid chunk checkpoint dimensions.')
             if regular_file(audio).st_size != info['size'] or sha256_file(audio, cancelled=self.cancelled) != info['sha256']:
                 raise ValueError('Audio chunk checksum mismatch.')
             from .ffmpeg import wav_info
             current = wav_info(audio)
             if (current.frames, current.rate, current.channels) != (info['frames'], info['sample_rate'], info['channels']):
                 raise ValueError('Audio chunk format mismatch.')
-            for companion in info.get('companions', []):
+            companions = info.get('companions', [])
+            if not isinstance(companions, list):
+                raise ValueError('Invalid audio companion inventory.')
+            seen = set()
+            for companion in companions:
+                if not isinstance(companion, dict):
+                    raise ValueError('Invalid audio companion record.')
                 name = companion['name']
-                if name not in (key + '.mid', key + '.music.json'):
+                if name not in (key + '.mid', key + '.music.json') or name in seen:
                     raise ValueError('Invalid audio companion path.')
+                seen.add(name)
+                if type(companion.get('size')) is not int or companion['size'] < 0:
+                    raise ValueError('Invalid audio companion size.')
                 path = self.root / name
                 if regular_file(path).st_size != companion['size'] or sha256_file(path, cancelled=self.cancelled) != companion['sha256']:
                     raise ValueError('Audio companion checksum mismatch.')
+            if any((path.exists() or path.is_symlink()) and path.name not in seen
+                   for path in paths[2:]):
+                raise ValueError('Uncommitted audio companion.')
             return audio, info
         except (ValueError, OSError, KeyError, TypeError, json.JSONDecodeError):
             quarantine = checked_directory(self.root / 'quarantine', create=True)
-            for path in (audio, meta, self.root / (key + '.mid'), self.root / (key + '.music.json')):
+            for path in paths:
                 if path.exists() or path.is_symlink():
                     # Move a bad link itself; never read or erase its target.
                     path.rename(quarantine / (path.name + '.' + uuid.uuid4().hex))
@@ -620,6 +658,8 @@ class ChunkCache:
         # exposing any new payload; quarantine never releases storage allowance.
         self.reserve(payload_size + metadata_size)
         published = []
+        receipt = self.root / (key + '.json')
+        receipt_started = False
         try:
             for path, name, identity in prepared:
                 check_cancelled(self.cancelled)
@@ -629,12 +669,26 @@ class ChunkCache:
             publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)
             published.append(target)
             check_cancelled(self.cancelled)
-            atomic_json(self.root / (key + '.json'), metadata)
+            receipt_started = True
+            atomic_json(receipt, metadata)
         except Exception:
-            for path in published:
-                path.unlink()
-            # A checkpoint may exist after a durability failure. Accounting must
-            # finish even if the original failure was a cancellation request.
+            # A directory-sync or identity error can follow the receipt rename.
+            # Never destroy the payload of a possibly published receipt. The
+            # next get() verifies all bytes; this call still reports failure.
+            retain = False
+            if receipt_started:
+                try:
+                    receipt.lstat()
+                except FileNotFoundError:
+                    pass
+                except OSError:
+                    retain = True
+                else:
+                    retain = True
+            if not retain:
+                for path in published:
+                    path.unlink()
+            # Accounting must finish even when the original error was Stop.
             self.used = storage_bytes(self.budget_root)
             raise
         self.used = storage_bytes(self.budget_root)
