@@ -195,40 +195,46 @@ class BookAudioService:
                 except Exception:
                     pass
         for index in range(1, len(plan.parts) + 1):
-            def source_guard():
-                self._validate(plan, cancelled, guard)
-                if self.load(plan.id).fingerprint != plan.fingerprint or self._document(plan, index) is None:
-                    raise ValueError('The retained book review changed during production.')
-            source_guard()
-            _, _, audio = self.managed.paths(plan.job_id(index))
-            notify('Part %d/%d: checking the current managed production.' % (index, len(plan.parts)))
-            # A completed retained production is data: verify it under the
-            # same native guard before considering any live engine discovery.
-            # This keeps a restored accepted book exportable offline.
-            with project_lock(audio):
+            try:
+                def source_guard():
+                    self._validate(plan, cancelled, guard)
+                    if self.load(plan.id).fingerprint != plan.fingerprint or self._document(plan, index) is None:
+                        raise ValueError('The retained book review changed during production.')
                 source_guard()
-                result = self._saved_completion(plan, index, audio, broker=broker,
-                    cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
-                retained_completion = result is not None
-                if retained_completion:
-                    notify('Retained completion reused; no new synthesis or engine qualification.')
-                    exported = export_part(plan, index, result, audio,
-                        Path(review.output_parent), review.parent_identity, broker=broker,
-                        cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
-            if result is None:
-                ffmpeg = resolve_ffmpeg(self.ffmpeg)
-                if ffmpeg is None:
-                    raise ValueError('Configure the reviewed local FFmpeg runtime before rendering an incomplete part.')
-                result = renderer(plan.project(index), audio, engine=self._engine(), ffmpeg=ffmpeg,
-                    cancelled=lambda: self._stopping(cancelled), on_status=notify,
-                    broker=broker, operation_id='studio:' + plan.job_id(index), source_guard=source_guard)
-                # Reacquire the renderer's exact native guard for receipt
-                # validation and copy after the live renderer has settled.
+                _, _, audio = self.managed.paths(plan.job_id(index))
+                notify('Part %d/%d: checking the current managed production.' % (index, len(plan.parts)))
+                # A completed retained production is data: verify it under the
+                # same native guard before considering any live engine discovery.
+                # This keeps a restored accepted book exportable offline.
                 with project_lock(audio):
                     source_guard()
-                    exported = export_part(plan, index, result, audio,
-                        Path(review.output_parent), review.parent_identity, broker=broker,
+                    result = self._saved_completion(plan, index, audio, broker=broker,
                         cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
+                    retained_completion = result is not None
+                    if retained_completion:
+                        notify('Retained completion reused; no new synthesis or engine qualification.')
+                        exported = export_part(plan, index, result, audio,
+                            Path(review.output_parent), review.parent_identity, broker=broker,
+                            cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
+                if result is None:
+                    ffmpeg = resolve_ffmpeg(self.ffmpeg)
+                    if ffmpeg is None:
+                        raise ValueError('Configure the reviewed local FFmpeg runtime before rendering an incomplete part.')
+                    result = renderer(plan.project(index), audio, engine=self._engine(), ffmpeg=ffmpeg,
+                        cancelled=lambda: self._stopping(cancelled), on_status=notify,
+                        broker=broker, operation_id='studio:' + plan.job_id(index), source_guard=source_guard)
+                    # Reacquire the renderer's exact native guard for receipt
+                    # validation and copy after the live renderer has settled.
+                    with project_lock(audio):
+                        source_guard()
+                        exported = export_part(plan, index, result, audio,
+                            Path(review.output_parent), review.parent_identity, broker=broker,
+                            cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
+            except InterruptedError:
+                if not self._stopping(cancelled):
+                    raise
+                # Preserve earlier durable exports when a later part stops.
+                break
             rows.append({'index': index, 'job': plan.job_id(index),
                          'retained_completion': retained_completion, **exported})
             # A completed publication remains acknowledged even if a stop
