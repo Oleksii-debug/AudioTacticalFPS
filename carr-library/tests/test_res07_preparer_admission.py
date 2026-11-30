@@ -146,3 +146,25 @@ def test_mutation_after_admitted_read_is_rejected(preparer, monkeypatch, tmp_pat
     with pytest.raises(ValueError, match='changed during reading'):
         preparer._read_source(path)
     assert changed
+
+
+def test_different_api_ctime_is_not_itself_a_source_mutation(preparer, monkeypatch, tmp_path):
+    from types import SimpleNamespace
+
+    path = tmp_path / 'source.py'
+    path.write_bytes(b'AAAA')
+    original_fstat = os.fstat
+    identity = path.stat()
+
+    def fstat(descriptor):
+        info = original_fstat(descriptor)
+        if (info.st_dev, info.st_ino) != (identity.st_dev, identity.st_ino):
+            return info
+        result = {key: getattr(info, key) for key in (
+            'st_mode', 'st_nlink', 'st_dev', 'st_ino', 'st_size', 'st_mtime_ns', 'st_ctime_ns')}
+        result['st_ctime_ns'] += 1000000
+        result['st_file_attributes'] = getattr(info, 'st_file_attributes', 0)
+        return SimpleNamespace(**result)
+
+    monkeypatch.setattr(os, 'fstat', fstat)
+    assert preparer._read_source(path) == b'AAAA'
