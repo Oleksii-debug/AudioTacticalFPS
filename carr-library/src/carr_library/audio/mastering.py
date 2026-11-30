@@ -78,20 +78,22 @@ def split_master(source, boundaries, directory, *, cancelled=lambda: False):
         raise ValueError('Chapter exports require the stereo master.')
     if not isinstance(boundaries, (list, tuple)) or not 1 <= len(boundaries) <= 100000:
         raise ValueError('Choose a bounded, complete list of master chapter boundaries.')
-    cursor, outputs = 0, []
+    cursor, outputs, partitions = 0, [], []
     for index, pair in enumerate(boundaries, 1):
         if (not isinstance(pair, (tuple, list)) or len(pair) != 2
                 or any(type(value) is not int for value in pair)
                 or pair[0] != cursor or not cursor < pair[1] <= info.frames):
             raise ValueError('Chapter partitions must cover consecutive master frames exactly.')
-        cursor = pair[1]
+        start, end = pair
+        partitions.append((start, end))
+        cursor = end
         outputs.append(audio._destination(Path(directory) / f'chapter-{index:06d}.wav'))
     if cursor != info.frames:
         raise ValueError('Chapter partitions must reach the end of the master.')
     with verified_reader(source, expected_identity=identity) as stream:
         with tempfile.TemporaryDirectory(prefix='.master-chapters-', dir=directory) as folder:
             stage = Path(folder) / 'chapter.wav'
-            for output, (start, end) in zip(outputs, boundaries):
+            for output, (start, end) in zip(outputs, partitions):
                 check_cancelled(cancelled)
                 stream.seek(info.data_offset + start * 4)
                 with stage.open('xb') as destination:

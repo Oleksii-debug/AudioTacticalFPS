@@ -139,7 +139,7 @@ def _capture_header(stream, sample_rate, channels):
             encoding, actual_channels, rate, byte_rate, align, bits = struct.unpack_from('<HHIIHH', data, offset)
             if encoding == 65534 and size >= 40:
                 extra, valid_bits = struct.unpack_from('<HH', data, offset + 16)
-                if extra < 22 or valid_bits not in (0, 16) or data[offset + 24:offset + 40] != bytes.fromhex('0100000000001000800000aa00389b71'):
+                if not 22 <= extra <= size - 18 or valid_bits not in (0, 16) or data[offset + 24:offset + 40] != bytes.fromhex('0100000000001000800000aa00389b71'):
                     raise AudioError('The monitoring capture is not integer PCM.')
                 encoding = 1
             if (encoding != 1 or actual_channels != channels or rate != sample_rate
