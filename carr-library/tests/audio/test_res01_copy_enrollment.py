@@ -83,11 +83,11 @@ def test_review_and_staging_share_aggregate_budget(model_pair, tmp_path, monkeyp
     stage.mkdir()
     if 0 in sizes or sum(sizes) > 16:
         with pytest.raises(ValueError):
-            module.openvoice_transfer_identity(root, python=sys.executable)
+            module.openvoice_transfer_identity(root, python=os.path.realpath(sys.executable))
         with pytest.raises(ValueError):
             module._capture_models(root, stage, 'transfer', lambda: False)
     else:
-        identity = module.openvoice_transfer_identity(root, python=sys.executable)
+        identity = module.openvoice_transfer_identity(root, python=os.path.realpath(sys.executable))
         _, captured = module._capture_models(root, stage, 'transfer', lambda: False)
         assert captured['weights'] == identity['weights'] == {
             name: sha256((models / name).read_bytes()).hexdigest() for name in names}
@@ -128,10 +128,10 @@ def test_enrollment_counts_distinct_reference_bytes(model_pair, tmp_path, monkey
     monkeypatch.setattr(module, 'run_engine', fake_child)
     if kind != 'distinct':
         with pytest.raises(ValueError, match='duplicate recording'):
-            module.create_voice_profile(root, [a, b], output, python=sys.executable)
+            module.create_voice_profile(root, [a, b], output, python=os.path.realpath(sys.executable))
         assert not calls and not output.exists()
     else:
-        result = module.create_voice_profile(root, [a, b], output, python=sys.executable)
+        result = module.create_voice_profile(root, [a, b], output, python=os.path.realpath(sys.executable))
         assert len(calls) == 1 and output.is_file()
         assert result['inputs_sha256'] == [sha256(data).hexdigest() for data in original]
     assert [p.read_bytes() for p in (a, b)] == original
