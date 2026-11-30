@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from ..search.federated import FederatedSearch
 from .research_actions import NativeDialogs
 from .scope_bindings import scope_labels
+from .search_labels import search_caption, search_accessible_name
 
 
 MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic')
@@ -429,21 +430,28 @@ class NativeSearchCenter:
     def __init__(self, frame, libraries):
         import wx
         self.wx = wx
-        self.window = self.parent = wx.Dialog(frame, title='Research Search Center', size=(980, 850))
+        self._language = getattr(frame, 'ui_language', 'en')
+
+        def caption(text):
+            return search_caption(text, self._language)
+
+        self.window = self.parent = wx.Dialog(frame, title=caption('Research Search Center'), size=(980, 850))
+        self.window.SetName(caption('Research Search Center'))
         self._window_alive = True
         self._deferred_destroy = False
         self.window.SetMinSize((800, 700))
         self.libraries = tuple(libraries)
         layout = wx.BoxSizer(wx.VERTICAL)
-        explanation = wx.StaticText(self.window, label=
+        explanation = wx.StaticText(self.window, label=caption(
             'Check the libraries to search. Space checks or unchecks a focused library. '
-            'Results retain their source library; quotations can be saved only to its topics.')
+            'Results retain their source library; quotations can be saved only to its topics.'))
         explanation.Wrap(920)
         layout.Add(explanation, 0, wx.EXPAND | wx.ALL, 8)
         form = wx.FlexGridSizer(cols=2, hgap=8, vgap=5)
         form.AddGrowableCol(1)
 
         def field(label, control):
+            label = caption(label)
             control.SetName(label)
             form.Add(wx.StaticText(self.window, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
             form.Add(control, 0, wx.EXPAND)
@@ -458,10 +466,10 @@ class NativeSearchCenter:
         self.query = field('Search query (Enter starts search)',
                            wx.TextCtrl(self.window, style=wx.TE_PROCESS_ENTER))
         self.retrieval = field('Retrieval method', wx.Choice(self.window, choices=[
-            'Exact phrase', 'Whole word', 'All words on one page',
-            'Thematic (local keywords)', 'Semantic (local model)']))
+            caption('Exact phrase'), caption('Whole word'), caption('All words on one page'),
+            caption('Thematic (local keywords)'), caption('Semantic (local model)')]))
         self.presentation = field('Result presentation', wx.Choice(self.window,
-            choices=['Short quotations', 'Thematic excerpts']))
+            choices=[caption('Short quotations'), caption('Thematic excerpts')]))
         self.limit = field('Maximum results per library', wx.Choice(self.window,
             choices=[str(value) for value in LIMITS]))
         self.retrieval.SetSelection(0)
@@ -471,38 +479,44 @@ class NativeSearchCenter:
             ('author', 'Author contains'), ('title', 'Title contains'),
             ('language', 'Language code (exact)'), ('edition', 'Edition (exact)'))}
         layout.Add(form, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        def make_button(text):
+            label = caption(text)
+            button = wx.Button(self.window, label=label)
+            button.SetName(search_accessible_name(label))
+            return button
+
         commands = wx.BoxSizer(wx.HORIZONTAL)
-        self.search_button = wx.Button(self.window, label='&Search')
-        self.next_button = wx.Button(self.window, label='Next source &page')
-        self.next_button.SetName('Next source search page')
+        self.search_button = make_button('&Search')
+        self.next_button = make_button('Next source &page')
+        self.next_button.SetName(caption('Next source search page'))
         self.next_button.Disable()
-        self.cancel_button = wx.Button(self.window, label='Cancel &operation')
+        self.cancel_button = make_button('Cancel &operation')
         commands.Add(self.search_button, 0, wx.ALL, 5)
         commands.Add(self.next_button, 0, wx.ALL, 5)
         commands.Add(self.cancel_button, 0, wx.ALL, 5)
         layout.Add(commands, 0, wx.EXPAND)
-        layout.Add(wx.StaticText(self.window, label='Results — grouped by source library'),
+        layout.Add(wx.StaticText(self.window, label=caption('Results — grouped by source library')),
                    0, wx.LEFT | wx.RIGHT, 8)
         self.results = wx.ListBox(self.window, style=wx.LB_SINGLE, size=(-1, 130))
-        self.results.SetName('Search results with library and verification status')
+        self.results.SetName(caption('Search results with library and verification status'))
         layout.Add(self.results, 1, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self.window, label='Selected source details'), 0, wx.LEFT | wx.RIGHT, 8)
+        layout.Add(wx.StaticText(self.window, label=caption('Selected source details')), 0, wx.LEFT | wx.RIGHT, 8)
         self.details = wx.TextCtrl(self.window, style=wx.TE_READONLY | wx.TE_MULTILINE,
                                    size=(-1, 115))
-        self.details.SetName('Selected source details, excerpt and verification status')
+        self.details.SetName(caption('Selected source details, excerpt and verification status'))
         layout.Add(self.details, 1, wx.EXPAND | wx.ALL, 8)
         actions = wx.BoxSizer(wx.HORIZONTAL)
-        self.context_button = wx.Button(self.window, label='View source conte&xt')
-        self.quote_button = wx.Button(self.window, label='Copy &quotation')
-        self.citation_button = wx.Button(self.window, label='Copy ci&tation')
-        self.save_button = wx.Button(self.window, label='Save quotation to a to&pic')
+        self.context_button = make_button('View source conte&xt')
+        self.quote_button = make_button('Copy &quotation')
+        self.citation_button = make_button('Copy ci&tation')
+        self.save_button = make_button('Sa&ve quotation to a topic')
         for button in (self.context_button, self.quote_button, self.citation_button, self.save_button):
             actions.Add(button, 0, wx.ALL, 5)
         layout.Add(actions, 0, wx.EXPAND)
         self.status = wx.TextCtrl(self.window, style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 65))
-        self.status.SetName('Search Center status')
+        self.status.SetName(caption('Search Center status'))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
-        self.close_button = wx.Button(self.window, label='&Close')
+        self.close_button = make_button('&Close')
         layout.Add(self.close_button, 0, wx.ALIGN_RIGHT | wx.ALL, 8)
         self.window.SetSizer(layout)
         self.window.SetEscapeId(self.close_button.GetId())
@@ -592,7 +606,7 @@ class NativeSearchCenter:
         self.next_button.Enable(bool(available) and not self.controller.running)
 
     def report(self, text, *, focus=False):
-        self.status.ChangeValue(text)
+        self.status.ChangeValue(search_caption(text, getattr(self, '_language', 'en')))
         self.status.SetInsertionPoint(0)
         if focus:
             self.status.SetFocus()
