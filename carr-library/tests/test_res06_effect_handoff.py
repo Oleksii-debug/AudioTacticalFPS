@@ -38,6 +38,7 @@ def test_exact_studio_plan(route, voice, language):
     source, edited, calls, _ = route
     result = run(source, voice=voice, language=language)
     assert result['production_plan'] == {'original_script': edited, 'voice': voice, 'language': language}
+    assert result['studio_defaults'] == {'voice': voice, 'language': language}
     assert calls == [('edit', source), ('parse', edited, voice, language)]
     assert result['script'] == edited
     assert result['original_sha256'] == sha256(source.encode()).hexdigest()
