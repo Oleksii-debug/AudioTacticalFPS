@@ -88,6 +88,11 @@ def setup(tmp_path, monkeypatch):
     lock = {'selected_original_files': {'Library/bin/' + name: {
         'destination': 'bin/' + name, 'size': size, 'sha256': digest}
         for name, (size, digest) in dlls.items()}}
+    for name in native.FILES:
+        if name.startswith('licenses/'):
+            path = runtime / name
+            lock['selected_original_files']['info/' + name] = {
+                'destination': name, 'size': path.stat().st_size, 'sha256': sha(path)}
     lock_path = runtime / 'provenance/source-lock.json'
     lock_path.write_text(json.dumps(lock), encoding='utf-8')
     lock_hash = sha(lock_path)
