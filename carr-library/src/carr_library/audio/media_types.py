@@ -89,8 +89,16 @@ class ConversionPreset:
         return cls(**value)
 
 
+    def validate_opus_bitrate(self):
+        """Check new encoding, leaving legacy saved preset/receipt reads intact."""
+        if self.format == 'opus' and self.channels == 1 and self.bitrate_kbps > 256:
+            raise ValueError('Mono Opus supports at most 256 kbit/s; choose a lower bitrate or stereo.')
+        return self
+
+
     def validate_encoder(self):
         """Check new/pending encoding, without invalidating legacy receipts."""
+        self.validate_opus_bitrate()
         if self.format == 'mp3':
             if self.sample_rate == 96000:
                 raise ValueError('MP3 does not support 96000 Hz; choose a lower sample rate.')
