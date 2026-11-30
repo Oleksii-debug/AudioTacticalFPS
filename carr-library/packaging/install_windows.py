@@ -11,6 +11,11 @@ if __name__ == "__main__":
 import hashlib
 import json
 import os
+from contextlib import contextmanager
+from os import close as _close_fd, fdopen as _fdopen, fstat as _fstat, open as _open_fd
+import math
+import re
+import unicodedata
 from pathlib import Path, PurePosixPath
 import platform
 import stat
@@ -21,6 +26,186 @@ import venv
 
 SPELLCHECK_WHEEL = "spylls-0.1.7+carr.1-py2.py3-none-any.whl"
 SPELLCHECK_SHA256 = "10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66"
+
+
+# Match the installed native-check inventory limits. The bootstrap has no
+# application dependencies yet, so the file admission uses stdlib primitives.
+MAX_MANIFEST = 8 * 1024 * 1024
+MAX_FILES = 50000
+MAX_PATHS = 2 * MAX_FILES
+MAX_DEPTH = 64
+_OPEN_FLAGS = (os.O_RDONLY | getattr(os, "O_BINARY", 0)
+               | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0))
+_OPTIONAL_FLAGS = ("bundled_python", "bundled_model", "bundled_ocr",
+                   "bundled_native_runtime", "bundled_launcher", "bundled_audio_runtime")
+_DEVICE = re.compile(r"(?:CON|PRN|AUX|NUL|CONIN\$|CONOUT\$|COM[1-9¹²³]|LPT[1-9¹²³])", re.I)
+
+
+def _unique_object(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError("duplicate installation manifest key")
+        value[key] = item
+    return value
+
+
+def _finite_number(raw):
+    value = float(raw)
+    if not math.isfinite(value):
+        raise ValueError("nonfinite installation metadata number")
+    return value
+
+
+def _decode_metadata(raw):
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object,
+                      parse_constant=_finite_number, parse_float=_finite_number)
+
+
+def _relative_path(name):
+    if (type(name) is not str or not name or len(name) > 1024
+            or any(c in name for c in '\\:<>"|?*')
+            or any(unicodedata.category(c) in ("Cc", "Cs") for c in name)):
+        raise ValueError("invalid manifest path")
+    path = PurePosixPath(name)
+    if (path.is_absolute() or path.as_posix() != name or not path.parts or len(path.parts) > MAX_DEPTH
+            or any(part in (".", "..") or len(part) > 240 or part.endswith((" ", "."))
+                   or _DEVICE.fullmatch(part.split(".", 1)[0].rstrip(" ")) for part in path.parts)):
+        raise ValueError("invalid manifest path")
+    return path
+
+
+def _inventory_paths(files):
+    # Detect aliases at every prefix, not merely complete file names. Windows
+    # may collapse different case spellings into one directory or file.
+    seen = {}
+    for name, digest in files.items():
+        path = _relative_path(name)
+        if (name.casefold() == "bundle-manifest.json" or type(digest) is not str
+                or not re.fullmatch("[0-9a-f]{64}", digest)):
+            raise ValueError("invalid manifest path or checksum")
+        for index in range(1, len(path.parts) + 1):
+            prefix = "/".join(path.parts[:index])
+            entry = (prefix, index == len(path.parts))
+            folded = prefix.casefold()
+            if folded not in seen and len(seen) >= MAX_PATHS:
+                raise ValueError("installation inventory exceeds its path budget")
+            if seen.setdefault(folded, entry) != entry:
+                raise ValueError("ambiguous manifest path or file/directory collision")
+    return files
+
+
+def _plain(path, *, directory=False):
+    info = path.lstat()
+    if (getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+            or not (stat.S_ISDIR(info.st_mode) if directory else
+                    stat.S_ISREG(info.st_mode) and info.st_nlink == 1)):
+        raise ValueError("linked bundle paths or nonordinary files are not supported")
+    return info
+
+
+def _file_info(root, path):
+    # Parents must be stable local directories; check the selected bundle root
+    # and every intervening component before opening a leaf.
+    _plain(root, directory=True)
+    for parent in reversed(path.relative_to(root).parents):
+        if parent.parts:
+            _plain(root / parent, directory=True)
+    return _plain(path)
+
+
+def _identity(info):
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns,
+            getattr(info, "st_birthtime_ns", info.st_ctime_ns), info.st_nlink,
+            getattr(info, "st_file_attributes", 0))
+
+
+@contextmanager
+def _snapshot_reader(root, path, before):
+    descriptor = _open_fd(path, _OPEN_FLAGS)
+    try:
+        stream = _fdopen(descriptor, "rb")
+    except BaseException:
+        _close_fd(descriptor)
+        raise
+    expected = _identity(before)
+    with stream:
+        if _identity(_fstat(stream.fileno())) != expected:
+            raise ValueError("bundle file changed before verification")
+        yield stream
+        if (_identity(_fstat(stream.fileno())) != expected
+                or _identity(_file_info(root, path)) != expected):
+            raise ValueError("bundle file changed during verification")
+
+
+def _read_metadata(root, path, maximum, *, expected=None):
+    before = _file_info(root, path)
+    if not 0 < before.st_size <= maximum:
+        raise ValueError("installation metadata exceeds its size budget or is empty")
+    with _snapshot_reader(root, path, before) as stream:
+        raw = stream.read(before.st_size + 1)
+    if len(raw) != before.st_size:
+        raise ValueError("installation metadata changed while reading")
+    if expected is not None and hashlib.sha256(raw).hexdigest() != expected:
+        raise ValueError("installation metadata checksum changed")
+    return raw
+
+
+def _manifest(root, raw=None):
+    if raw is None:
+        raw = _read_metadata(root, root / "bundle-manifest.json", MAX_MANIFEST)
+    if type(raw) is not bytes or not 0 < len(raw) <= MAX_MANIFEST:
+        raise ValueError("invalid or oversized bundle manifest snapshot")
+    manifest = _decode_metadata(raw)
+    if (type(manifest) is not dict or type(manifest.get("schema")) is not int
+            or manifest["schema"] != 1 or type(manifest.get("files")) is not dict
+            or not 1 <= len(manifest["files"]) <= MAX_FILES
+            or any(name in manifest and type(manifest[name]) is not bool for name in _OPTIONAL_FLAGS)):
+        raise ValueError("invalid bundle manifest or optional component flags")
+    if "target" in manifest and manifest["target"] != "Windows x64 / CPython 3.11":
+        raise ValueError("invalid installation target")
+    for name in ("source_commit", "source_tree"):
+        if name in manifest and (type(manifest[name]) is not str
+                                 or not re.fullmatch("[0-9a-f]{40}", manifest[name])):
+            raise ValueError("invalid installation source identity")
+    _inventory_paths(manifest["files"])
+    return manifest
+
+
+def _file_digest(root, path):
+    before = _file_info(root, path)
+    digest = hashlib.sha256()
+    # A growing file may never keep the verifier reading indefinitely.
+    with _snapshot_reader(root, path, before) as stream:
+        remaining = before.st_size
+        while remaining:
+            chunk = stream.read(min(remaining, 1024 * 1024))
+            if not chunk:
+                raise ValueError("bundle file shortened during verification")
+            remaining -= len(chunk)
+            digest.update(chunk)
+        if stream.read(1):
+            raise ValueError("bundle file grew during verification")
+    return digest.hexdigest()
+
+
+def _tree_files(root, tree):
+    _plain(tree, directory=True)
+    seen, files = set(), set()
+    def failed(error):
+        raise error
+    for directory, dirs, names in os.walk(tree, followlinks=False, onerror=failed):
+        for name, is_dir in [(name, True) for name in dirs] + [(name, False) for name in names]:
+            path = Path(directory) / name
+            relative = path.relative_to(root).as_posix()
+            _relative_path(relative)
+            if len(seen) >= MAX_FILES or relative.casefold() in seen:
+                raise ValueError("ambiguous or oversized runtime inventory")
+            seen.add(relative.casefold())
+            _plain(path, directory=is_dir)
+            if not is_dir:
+                files.add(relative)
+    return files
 
 
 def _verify_spelling(root, files):
@@ -34,12 +219,8 @@ def _verify_spelling(root, files):
     expected = "wheelhouse/" + SPELLCHECK_WHEEL
     if wheels != [expected] or files[expected] != SPELLCHECK_SHA256:
         raise ValueError("optional spelling requires the exact code-only wheel")
-    path = root / declaration
-    with path.open("rb") as stream:
-        raw = stream.read(65537)
-    if not 0 < len(raw) <= 65536:
-        raise ValueError("optional spelling declaration exceeds its bound")
-    value = json.loads(raw)
+    raw = _read_metadata(root, root / declaration, 65536, expected=files[declaration])
+    value = _decode_metadata(raw)
     if (type(value) is not dict or set(value) != {"wheel", "size", "sha256", "provenance"}
             or value["wheel"] != SPELLCHECK_WHEEL or value["size"] != 224323
             or type(value["size"]) is not int or value["sha256"] != SPELLCHECK_SHA256
@@ -52,7 +233,8 @@ def _verify_spelling(root, files):
             or "runtime-sbom.cdx.json" not in files):
         raise ValueError("optional spelling component declaration is invalid")
     line = "spylls==0.1.7+carr.1 --hash=sha256:" + SPELLCHECK_SHA256
-    selected_lines = [row.strip() for row in (root / "install.lock").read_text(encoding="utf-8").splitlines()
+    lock = _read_metadata(root, root / "install.lock", 1024 * 1024, expected=files["install.lock"])
+    selected_lines = [row.strip() for row in lock.decode("utf-8").splitlines()
                       if row.strip().casefold().startswith("spylls")]
     if selected_lines != [line]:
         raise ValueError("optional spelling differs from the sealed install lock")
@@ -61,11 +243,9 @@ def _verify_spelling(root, files):
 def verify(root, *, manifest_bytes=None):
     # Packaging callers can bind verification to the exact snapshot they seal,
     # without reopening a manifest that another operation might replace.
-    manifest = json.loads(manifest_bytes if manifest_bytes is not None else
-                          (root / "bundle-manifest.json").read_text(encoding="utf-8"))
-    files = manifest.get("files")
-    if manifest.get("schema") != 1 or not isinstance(files, dict) or not files:
-        raise ValueError("invalid bundle manifest")
+    root = Path(root).absolute()
+    manifest = _manifest(root, manifest_bytes)
+    files = manifest["files"]
     expected = {"install.lock", "install_windows.py", "Install.cmd", "ResearchLibrary.cmd",
                 "CheckInstallation.cmd", "README.txt"}
     if not expected.issubset(files) or not any(p.startswith("wheelhouse/") for p in files):
@@ -82,51 +262,48 @@ def verify(root, *, manifest_bytes=None):
             raise ValueError("incomplete native launcher installation inventory")
     elif launcher_files.intersection(files) or any(os.path.lexists(root / name) for name in launcher_files):
         raise ValueError("unannounced native launcher files")
-    if any(path.name.casefold() in {name.casefold() for name in launcher_files}
-           and path.name not in launcher_files for path in root.iterdir()):
-        raise ValueError("ambiguous native launcher paths")
+    fixed_names = launcher_files | {"wheelhouse", "runtime", "models", "ocr", "native-runtime", "audio-runtime"}
+    if any(path.name.casefold() in {name.casefold() for name in fixed_names}
+           and path.name not in fixed_names for path in root.iterdir()):
+        raise ValueError("ambiguous native launcher or runtime paths")
     for name, digest in files.items():
-        relative = PurePosixPath(name)
-        if (relative.is_absolute() or ".." in relative.parts or "\\" in name
-                or ":" in name or not relative.parts or "." in relative.parts):
-            raise ValueError("invalid manifest path")
-        path = root.joinpath(*relative.parts)
-        for component in (path, *path.parents):
-            info = component.lstat()
-            if (stat.S_ISLNK(info.st_mode) or getattr(info, "st_file_attributes", 0)
-                    & stat.FILE_ATTRIBUTE_REPARSE_POINT):
-                raise ValueError("linked bundle paths are not supported")
-            if component == root:
-                break
-        if not path.is_file():
-            raise ValueError("missing bundle file")
-        with path.open("rb") as stream:
-            actual = hashlib.file_digest(stream, "sha256").hexdigest()
+        path = root.joinpath(*PurePosixPath(name).parts)
+        actual = _file_digest(root, path)
         if actual != digest:
             raise ValueError(f"bundle checksum failed: {name}")
     _verify_spelling(root, files)
-    actual_wheels = {"wheelhouse/" + p.name for p in (root / "wheelhouse").iterdir()}
+    actual_wheels = _tree_files(root, root / "wheelhouse")
+    if (any(p.is_dir() for p in (root / "wheelhouse").iterdir())
+            or any(len(PurePosixPath(name).parts) != 2 for name in actual_wheels)):
+        raise ValueError("unexpected or missing wheelhouse file")
     if actual_wheels != {p for p in files if p.startswith("wheelhouse/")}:
         raise ValueError("unexpected or missing wheelhouse file")
     if manifest.get("bundled_python"):
         runtime = root / "runtime"
-        actual = {p.relative_to(root).as_posix() for p in runtime.rglob("*") if p.is_file()}
+        actual = _tree_files(root, runtime)
         if ("runtime/python.exe" not in actual
                 or actual != {p for p in files if p.startswith("runtime/")}):
             raise ValueError("unexpected or missing Python runtime file")
+    elif os.path.lexists(root / "runtime") or any(p.startswith("runtime/") for p in files):
+        raise ValueError("unannounced Python runtime files")
+    models = root / "models"
+    expected_models = {p for p in files if p.startswith("models/")}
+    if manifest.get("bundled_model"):
+        required_models = {"models/minilm-manifest.json", "models/MODEL_LICENSE.txt",
+                           "models/minilm/model_optimized.onnx"}
+        if _tree_files(root, models) != expected_models or not required_models.issubset(expected_models):
+            raise ValueError("unexpected or missing bundled model file")
+    elif os.path.lexists(models) or expected_models:
+        raise ValueError("unannounced bundled model files")
     if manifest.get("bundled_ocr"):
         ocr = root / "ocr"
-        for directory, dirs, _names in os.walk(ocr, followlinks=False):
-            for name in dirs:
-                info = (Path(directory) / name).lstat()
-                if (not stat.S_ISDIR(info.st_mode)
-                        or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
-                    raise ValueError("linked OCR runtime directories are not supported")
-        actual = {p.relative_to(root).as_posix() for p in ocr.rglob("*") if p.is_file()}
+        actual = _tree_files(root, ocr)
         if ("ocr/ocr-manifest.json" not in actual or "ocr/tesseract.exe" not in actual
                 or "ocr/tessdata/eng.traineddata" not in actual
                 or actual != {p for p in files if p.startswith("ocr/")}):
             raise ValueError("unexpected or missing OCR runtime file")
+    elif os.path.lexists(root / "ocr") or any(p.startswith("ocr/") for p in files):
+        raise ValueError("unannounced OCR runtime files")
     native = root / "native-runtime"
     included = manifest.get("bundled_native_runtime", False)
     expected_native = {p for p in files if p.startswith("native-runtime/")}
@@ -135,13 +312,7 @@ def verify(root, *, manifest_bytes=None):
     if included:
         if not manifest.get("bundled_python"):
             raise ValueError("native runtime requires bundled Python")
-        for directory, dirs, _names in os.walk(native, followlinks=False):
-            for name in dirs:
-                info = (Path(directory) / name).lstat()
-                if (not stat.S_ISDIR(info.st_mode)
-                        or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
-                    raise ValueError("linked native runtime directories are not supported")
-        actual = {p.relative_to(root).as_posix() for p in native.rglob("*") if p.is_file()}
+        actual = _tree_files(root, native)
         required_native = {"native-runtime/native-manifest.json",
                            "native-runtime/bin/msvcp140.dll", "native-runtime/bin/msvcp140_1.dll"}
         if not required_native.issubset(actual) or actual != expected_native:
@@ -157,9 +328,7 @@ def verify(root, *, manifest_bytes=None):
         required_audio = {"audio-runtime/ffmpeg.exe", "audio-runtime/ffplay.exe", "audio-runtime/ffprobe.exe",
                           "audio-runtime/ffmpeg-runtime.json",
                           "audio-runtime/FFmpeg-LICENSE.txt", "audio-runtime/FFmpeg-README.txt"}
-        if not audio.is_dir() or audio.is_symlink():
-            raise ValueError("missing or redirected audio runtime directory")
-        actual = {p.relative_to(root).as_posix() for p in audio.rglob('*') if p.is_file()}
+        actual = _tree_files(root, audio)
         if actual != expected_audio or not required_audio.issubset(actual):
             raise ValueError("unexpected or missing audio runtime file")
     elif os.path.lexists(audio) or expected_audio:
@@ -170,7 +339,7 @@ def main():
     if os.name != "nt" or sys.version_info[:2] != (3, 11) or platform.architecture()[0] != "64bit":
         raise RuntimeError("Use Windows x64 with CPython 3.11 (py -3.11 install_windows.py).")
     root = Path(__file__).absolute().parent
-    manifest_bytes = (root / "bundle-manifest.json").read_bytes()
+    manifest_bytes = _read_metadata(root, root / "bundle-manifest.json", MAX_MANIFEST)
     verify(root, manifest_bytes=manifest_bytes)
     spelling_selected = "spelling-component.json" in json.loads(manifest_bytes)["files"]
     local = os.environ.get("LOCALAPPDATA")
