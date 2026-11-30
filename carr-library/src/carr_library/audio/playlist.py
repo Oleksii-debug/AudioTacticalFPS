@@ -171,7 +171,7 @@ def parse_queue(value, project_id):
     rows = value['items']
     if type(rows) is not list or len(rows) > MAX_ITEMS:
         raise ValueError('A saved queue supports at most 256 recordings.')
-    items, total = [], 0
+    items, total, identities = [], 0, {}
     for row in rows:
         if (type(row) is not dict or set(row) != set(QueueItem.__dataclass_fields__)
                 or type(row['sha256']) is not str or not HEX.fullmatch(row['sha256'])
@@ -180,10 +180,13 @@ def parse_queue(value, project_id):
                 or any(ord(c) < 32 or ord(c) == 127 or 0xD800 <= ord(c) <= 0xDFFF for c in row['label'])
                 or type(row['bytes']) is not int or not 44 <= row['bytes'] <= MAX_FILE_BYTES
                 or type(row['frames']) is not int or not 1 <= row['frames'] <= MAX_FILE_BYTES // 2
-                or type(row['sample_rate']) is not int or not 1 <= row['sample_rate'] <= 384000
+                or type(row['sample_rate']) is not int or not 8000 <= row['sample_rate'] <= 192000
                 or type(row['channels']) is not int or row['channels'] not in (1, 2)
-                or row['frames'] * row['channels'] * 2 > row['bytes']):
+                or row['frames'] * row['channels'] * 2 > row['bytes'] - 44):
             raise ValueError('Invalid retained PCM playback item.')
+        identity = (row['bytes'], row['frames'], row['sample_rate'], row['channels'])
+        if identities.setdefault(row['asset'], identity) != identity:
+            raise ValueError('Repeated retained PCM identities disagree.')
         total += row['bytes']
         items.append(QueueItem(**row))
     if total > MAX_TOTAL_BYTES:
@@ -208,6 +211,7 @@ def parse_queue(value, project_id):
 
 def verify_items(audio, state, *, cancelled=lambda: False):
     """Used by the existing project/full backup validators and explicit review."""
+    check_cancelled(cancelled)
     audio = checked_directory(audio)
     pins = []
     for item in state.items:
@@ -228,11 +232,14 @@ def verify_items(audio, state, *, cancelled=lambda: False):
                    (item.frames, item.sample_rate, item.channels)):
             raise ValueError('A retained playlist recording failed its PCM receipt.')
         pins.append((item.asset, stamp))
+    check_cancelled(cancelled)
     return tuple(pins)
 
 
 def inspect_queue(audio, project_id, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
     value, digest = _read(Path(audio) / NAME)
+    check_cancelled(cancelled)
     if value is None:
         return None
     state = parse_queue(value, project_id)

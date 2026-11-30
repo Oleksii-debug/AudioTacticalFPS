@@ -82,9 +82,18 @@ def review_runtime(path, settings, *, expected_sha256=None, cancelled=lambda: Fa
 
 def selected_inputs(sources, *, cancelled=lambda: False):
     """Capture explicit local selections without links, aliases or unbounded scans."""
-    sources = tuple(sources)
-    if not sources or len(sources) > MAX_INPUTS:
+    check_cancelled(cancelled)
+    if isinstance(sources, (str, bytes, os.PathLike)):
+        raise ValueError('Choose a sequence of local files or folders.')
+    bounded = []
+    for source in sources:
+        check_cancelled(cancelled)
+        if len(bounded) >= MAX_INPUTS:
+            raise ValueError('Choose one to 1,000 local files or folders.')
+        bounded.append(source)
+    if not bounded:
         raise ValueError('Choose one to 1,000 local files or folders.')
+    sources = bounded
     selected, aliases, total, entries = [], set(), 0, 0
     for source in sources:
         check_cancelled(cancelled)
@@ -101,6 +110,7 @@ def selected_inputs(sources, *, cancelled=lambda: False):
                 # Count while enumerating rather than allocating an unlimited list.
                 children = []
                 for child in path.iterdir():
+                    check_cancelled(cancelled)
                     if entries + len(candidates) + len(children) >= MAX_ENTRIES:
                         raise ValueError('The transcription selection exceeds its directory-entry budget.')
                     children.append(child)
@@ -175,12 +185,15 @@ class TranscriptionService:
         return checked_directory(self.root / identity)
 
     def definition(self, identity, *, verify_inputs=True, cancelled=lambda: False):
+        check_cancelled(cancelled)
         job = self._job(identity)
         if verify_inputs:
             return read_definition(job, cancelled=cancelled)
         regular(job / 'job.json')
         value, _ = _read_json_snapshot(job / 'job.json', max_bytes=MAX_JSON_BYTES)
-        return validate_definition(value, identity=identity)
+        result = validate_definition(value, identity=identity)
+        check_cancelled(cancelled)
+        return result
 
     def prepare(self, sources, runtime_manifest, settings, *, title='Local transcription',
                 expected_manifest_sha256=None, cancelled=lambda: False, job_id=None):
@@ -228,6 +241,7 @@ class TranscriptionService:
         return identity
 
     def jobs(self, *, cancelled=lambda: False):
+        check_cancelled(cancelled)
         if not self.root.exists():
             return ()
         result = []
@@ -236,8 +250,9 @@ class TranscriptionService:
             if count > MAX_INPUTS + 2:
                 raise ValueError('The transcription job count exceeds its budget.')
             if JOB_ID.fullmatch(path.name):
-                value = self.definition(path.name, verify_inputs=False)
+                value = self.definition(path.name, verify_inputs=False, cancelled=cancelled)
                 result.append(dict(id=value['id'], title=value['title'], inputs=len(value['inputs'])))
+        check_cancelled(cancelled)
         return tuple(sorted(result, key=lambda value: value['id']))
 
     def control(self, identity, action):
@@ -245,8 +260,8 @@ class TranscriptionService:
         if action not in ('pause', 'resume', 'stop'):
             raise ValueError('Unknown transcription control.')
         flag = job / ('stop.flag' if action == 'stop' else 'pause.flag')
-        if flag.exists() or flag.is_symlink():
-            regular(flag)
+        if os.path.lexists(flag) and regular(flag).st_size != 0:
+            raise ValueError('A transcription control must be an empty owned file.')
         if action == 'resume':
             flag.unlink(missing_ok=True)
         elif not flag.exists():

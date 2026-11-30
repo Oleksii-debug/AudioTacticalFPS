@@ -611,9 +611,10 @@ def _inventory(root, *, cancelled=lambda: False):
     return found
 
 
-def _records(root, data_dir, db, names):
+def _records(root, data_dir, db, names, *, cancelled=lambda: False):
     requests, batches, reviews = {}, {}, {}
     for name in sorted(names):
+        _check(cancelled)
         if name == 'imports.sqlite' or name.startswith('originals/'):
             continue
         path = root / name
@@ -627,6 +628,7 @@ def _records(root, data_dir, db, names):
             value = _decode(_read(path, MAX_REQUEST))
             _request(value, path.stem, data_dir, db)
             requests[path.stem] = value
+    _check(cancelled)
     if len(batches) > MAX_BATCHES:
         raise ValueError('Too many pending import batches.')
     return requests, batches, reviews
@@ -787,8 +789,18 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
     _check(cancelled)
     root = local_path(app.root, exists=True)
     target = local_path(target)
-    target.mkdir(mode=0o700)
     before = _inventory(root, cancelled=cancelled)
+    sidecar_bytes = 0
+    for name, stamp in before.items():
+        _check(cancelled)
+        maximum = MAX_BATCH if name.startswith('import-batches/') else MAX_REVIEWS if '/reviews/' in name else MAX_REQUEST
+        size = stamp[4]
+        if not 0 < size <= maximum:
+            raise ValueError('Pending import file exceeds its size budget.')
+        sidecar_bytes += size
+        if sidecar_bytes > limits['pending']:
+            raise ValueError('Pending import backup exceeds its total byte budget.')
+    target.mkdir(mode=0o700)
     catalog_path = target.parent / 'library.sqlite'
     if not catalog_path.exists():
         catalog_path = app.database
@@ -805,8 +817,11 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                 with closing(source_db), closing(sqlite3.connect(target / 'imports.sqlite')) as backup:
                     def progress(status, remaining, total):
                         _check(cancelled)
+                        if total * page_size > limits['pending'] - sidecar_bytes:
+                            raise ValueError('Pending import backup exceeds its total byte budget.')
                         if total * page_size > limits['journal']:
                             raise ValueError('Pending journal exceeds its backup budget.')
+                    progress(sqlite3.SQLITE_OK, 0, source_db.execute('PRAGMA page_count').fetchone()[0])
                     source_db.backup(backup, pages=256, progress=progress)
                     # Online backup copies the source header's WAL flag. Make
                     # the independent snapshot self-contained before read-only
@@ -814,7 +829,10 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                     if backup.execute('PRAGMA journal_mode=DELETE').fetchone()[0] != 'delete':
                         raise ValueError('Pending journal snapshot is not self-contained.')
                 journal, jobs = _journal(target / 'imports.sqlite', catalog, cancelled, limits=limits)
-                files.append(_entry(target / 'imports.sqlite', 'imports.sqlite', cancelled))
+                entry = _entry(target / 'imports.sqlite', 'imports.sqlite', cancelled)
+                if entry['size_bytes'] + sidecar_bytes > limits['pending']:
+                    raise ValueError('Pending import backup exceeds its total byte budget.')
+                files.append(entry)
             for name, stamp in sorted(before.items()):
                 _check(cancelled)
                 maximum = MAX_BATCH if name.startswith('import-batches/') else MAX_REVIEWS if '/reviews/' in name else MAX_REQUEST
@@ -824,7 +842,7 @@ def _snapshot_pending(app, target, *, capacity_profile=None, cancelled=lambda: F
                 entry = _write(target / name, raw)
                 entry['filename'] = name
                 files.append(entry)
-            requests, batches, reviews = _records(target, str(root), catalog, before)
+            requests, batches, reviews = _records(target, str(root), catalog, before, cancelled=cancelled)
             _relations(requests, batches, reviews, jobs, journal)
 
             def retain(expected=None, known=None, source=None, profile=None):
@@ -1078,7 +1096,7 @@ def _validated_contents(source, catalog_path, metadata, *, journal_path, cancell
             jobs = {}
             if 'imports.sqlite' in names:
                 journal, jobs = _journal(journal_path, catalog, cancelled, limits=limits)
-            requests, batches, reviews = _records(source, metadata['data_dir'], catalog, names)
+            requests, batches, reviews = _records(source, metadata['data_dir'], catalog, names, cancelled=cancelled)
             _relations(requests, batches, reviews, jobs, journal)
             summaries = _scan_manifest(batches)
             if (metadata.get('scan_pages', []) != summaries

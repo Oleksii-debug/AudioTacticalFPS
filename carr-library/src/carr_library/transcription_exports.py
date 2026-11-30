@@ -14,7 +14,7 @@ from .audio.model_manifest import digest_file, local_path
 from .audio.paths import filename_component
 from .backup_files import optional_present
 from .operations import ResourceBroker, ResourceRequest
-from .transcription_state import DIRECTORY, check_cancelled, relative_path, regular
+from .transcription_state import DIRECTORY, MAX_JSON_BYTES, check_cancelled, relative_path, regular
 
 FORMATS = ('txt', 'srt', 'vtt', 'json')
 SCHEMA = 'carr-transcription-export/1'
@@ -35,10 +35,19 @@ def _directory_identity(path):
 
 def export_results(service, identity, destination, *, formats=None, cancelled=lambda: False):
     """Copy exact accepted formats under current job/worker guards, in bounded blocks."""
-    chosen = None if formats is None else tuple(formats)
-    if chosen is not None and (not chosen or any(type(value) is not str or value not in FORMATS for value in chosen)
-            or len(set(chosen)) != len(chosen)):
-        raise ValueError('Choose distinct saved TXT, SRT, VTT or JSON formats.')
+    check_cancelled(cancelled)
+    chosen = None
+    if formats is not None:
+        selected = []
+        for value in formats:
+            check_cancelled(cancelled)
+            if type(value) is not str or value not in FORMATS or value in selected:
+                raise ValueError('Choose distinct saved TXT, SRT, VTT or JSON formats.')
+            selected.append(value)
+        check_cancelled(cancelled)
+        if not selected:
+            raise ValueError('Choose distinct saved TXT, SRT, VTT or JSON formats.')
+        chosen = tuple(selected)
     destination = local_path(destination, must_exist=False)
     filename_component(destination.name)
     parent = jobs.checked_directory(destination.parent)
@@ -105,8 +114,21 @@ def export_results(service, identity, destination, *, formats=None, cancelled=la
                     # Recheck source receipt/owned bytes while holding the same native guards.
                     after = service.completed(identity, cancelled=stopping)
                     if any(after.get(key) != summary.get(key) for key in
-                           ('run_id', 'completion_sha256', 'job_config_sha256', 'outputs')):
+                           ('run_id', 'completion_sha256', 'job_config_sha256', 'protocol',
+                            'runtime_manifest_sha256', 'model_sha256', 'results_root', 'outputs')):
                         raise ValueError('The accepted transcription changed during export.')
+                    # A source recheck may be long. Revalidate the actual stage,
+                    # not just the retained originals, before committing it.
+                    for row in rows:
+                        stopping()
+                        target = stage.joinpath('files', *relative_path(row['path']).parts)
+                        jobs.checked_directory(target.parent)
+                        if (regular(target).st_size != row['bytes']
+                                or digest_file(target, max_bytes=row['bytes'], cancelled=stopping) != row['sha256']):
+                            raise ValueError('A staged transcript changed before publication.')
+                    stopping()
+                    if jobs.read_json(stage / 'transcription-export.json', limit=MAX_JSON_BYTES) != receipt:
+                        raise ValueError('The staged transcription receipt changed before publication.')
                     if _directory_identity(parent) != parent_identity:
                         raise ValueError('The selected export directory changed during copying.')
                     stopping()
