@@ -640,6 +640,8 @@ class ChunkCache:
         # exposing any new payload; quarantine never releases storage allowance.
         self.reserve(payload_size + metadata_size)
         published = []
+        receipt = self.root / (key + '.json')
+        receipt_started = False
         try:
             for path, name, identity in prepared:
                 check_cancelled(self.cancelled)
@@ -649,12 +651,26 @@ class ChunkCache:
             publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)
             published.append(target)
             check_cancelled(self.cancelled)
-            atomic_json(self.root / (key + '.json'), metadata)
+            receipt_started = True
+            atomic_json(receipt, metadata)
         except Exception:
-            for path in published:
-                path.unlink()
-            # A checkpoint may exist after a durability failure. Accounting must
-            # finish even if the original failure was a cancellation request.
+            # A directory-sync or identity error can follow the receipt rename.
+            # Never destroy the payload of a possibly published receipt. The
+            # next get() verifies all bytes; this call still reports failure.
+            retain = False
+            if receipt_started:
+                try:
+                    receipt.lstat()
+                except FileNotFoundError:
+                    pass
+                except OSError:
+                    retain = True
+                else:
+                    retain = True
+            if not retain:
+                for path in published:
+                    path.unlink()
+            # Accounting must finish even when the original error was Stop.
             self.used = storage_bytes(self.budget_root)
             raise
         self.used = storage_bytes(self.budget_root)
