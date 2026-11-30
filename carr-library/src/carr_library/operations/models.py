@@ -49,7 +49,7 @@ def _token(value, name):
 def _seconds(value, name, *, allow_none=False):
     if allow_none and value is None:
         return None
-    if type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 86400:
+    if type(value) not in (int, float) or not 0 <= value <= 86400 or not math.isfinite(value):
         raise ValueError(f'{name} must be a finite number of seconds between zero and 86400.')
     return float(value)
 
