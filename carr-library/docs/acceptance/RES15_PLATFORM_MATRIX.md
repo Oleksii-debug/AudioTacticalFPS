@@ -12,24 +12,24 @@ PR чи історичний лог не переносить PASS на інши
 
 | № | Модуль / звичайний вхід (під carr-library/src/carr_library) | Критерій приймання | Доказ і стан | Незакрита дія |
 |---|---|---|---|---|
-| 1 | audio/kx47_voice_profile.py, kx47_named_voice.py; ui/voice_profiles.py | Дозволений WAV, один профіль, дві мови, редагована репліка, стійкість | #226: захист перевірених байтів, ізольовані 5 тестів за описом PR; історичний OmniVoice не є актуальною інтеграцією | OmniVoice GGUF, DLL/ваги SHA, реальний інференс, акустична оцінка, права |
-| 2 | reader/speech_normalization.py; ui/reading_desk.py, speech_preparation.py | Точний оригінал, вимова, SAPI/Piper, багатомовна навігація | #216: 14 регресійних випадків, повний прогін NOT_RUN | Реальні голоси, SAPI4 сумісність, NVDA, змішані уривки |
-| 3 | audio/production.py, book_audio.py; ui/audio_studio.py, book_batch_dialog.py | Ролі, дублі, глави, таймінг, WAV/MP3, вибірковий перерендер | #227: 6 різних синтетичних сигналів, MP3 проба; повний сценарій NOT_RUN | Виконати багатоглавний маршрут, реальні голоси й відновлення |
-| 4 | audio/ffmpeg.py, recording.py; ui/audio_studio.py, audio_effects.py, recording_dialog.py | Фізичний запис, фейди/ефекти, кадри, LUFS/true peak, доріжки | #217: FFmpeg 7.1.5 синтетична DSP-проба; 16 регресійних випадків не запущено у повному дереві | Реальний Windows-пристрій, слухова оцінка, повні ефекти |
-| 5 | audio/music.py; ui/audio_generation.py | Локальні процедурні, MIDI й нейронні маршрути, кеш, відновлення | #222: межі кадрів, скасування; повний pytest NOT_RUN | Точний SoundFont, ACE-Step/інша модель, реальний довгий нейронний вихід, права |
-| 6 | assistant/production.py, llm.py; ui/assistant_dialog.py | Типізований план, ручна згода, спільний сервіс і відновлення | #221: 7/7 ізольованих контрактів за описом PR | Реальна локальна модель, редагування/відмова, наскрізний рендер |
-| 7 | transcription_service.py, transcription_quality.py; ui/transcription_dialog.py | Наданий Whisper, таймкоди, TXT/SRT/VTT/JSON, WER, мови/мовці | #215: 19 ізольованих тестів, 930 пар WER; без реального ASR | Точні ваги, змішана мова, реальні таймкоди, діаризація |
-| 8 | audio/player.py, media_conversion.py; ui/playback_controls.py, media_conversion.py | Навігація точними кадрами, швидкість, закладки, відеопотік | #214: виправлення щільних сегментів; повний pytest NOT_RUN | Пристрої, нативний плеєр, конвертації різних форматів |
-| 9 | assistant/translation_local.py; ui/translation_dialog.py | UA↔EN, оригінал, похідна, терміни, довга черга | #225: 18/18 ізольованих протоколів; модель/якість NOT_RUN | Хеш/ліцензія моделі, реальний переклад, наскрізний resume |
-| 10 | extract/, ingest/; ui/import_center.py, ocr_options.py | Змішані PDF/OCR, формати, точність і незмінні оригінали | #219: 12 реальних ізольованих OCR-кейсів, 3 мови, 2 dpi; не інтегрований маршрут | Відмінності Ґ→Г та ľ→I’, різнорідні формати, точний Windows |
-| 11 | catalog/, storage/, ingest/; ui/catalog_panel.py, import_center.py | Ізольовані бібліотеки, дублікати, масштаб і відновлення | Історичний V3 finite audit: 1k/10k/50k retained-book probes на 431ac087; не цей SHA | Різнорідний імпорт, масштаб та повне відновлення на цьому HEAD |
-| 12 | search/, semantic.py, semantic_cache.py; ui/search_panel.py, advanced_search.py | Дослівний, логічний, тематичний, семантичний і міжмовний пошук | #194/#208 окремі старі кандидати; #220 не тестує MiniLM | Перевірити точні ваги, ізольовані holdout labels, ранжування |
-| 13 | research/saved_evidence.py, citations/; ui/research_actions.py, word_citations_dialog.py | Точне джерело/ревізія/сторінка, нотатки, Word/CSL/RIS/Zotero | #220: 5 SQLite assertions, 8 сценаріїв NOT_RUN | Документ→бібліотека→пошук→цитата→експорт, повторне відкриття |
-| 14 | providers.py, assistant/translation_local.py; ui/api_connections.py | Згода, ключі, еgress, бюджет і без подвійних витрат | #225 синтетичний loopback у патчі, full NOT_RUN; історичний vault не переносити | Нативний vault, нульові витрати й retries, контрольовані зовнішні відповіді |
-| 15 | library_backup.py, pending_backup.py, audio/backup.py, operations/; ui/save_all.py | Ctrl+S/Save All, збої, черги, відновлення без replay | #218: атомарний JSON publisher; full NOT_RUN; #200 старий recovery candidate | Повний граф бібліотеки/аудіо/ASR, диск/підміна/збій та інертні дозволи |
-| 16 | ui/menu_localization.py, command_registry.py, language_matrix.py; audio/daisy.py | UA/EN, усі меню, Alt, фокус, UIA/MSAA/NVDA, DAISY/EPUB/BRF | #223: 17 ізольованих контрактів; історичний EPUBCheck/DTD не нативне приймання | Усі діалоги, фізична клавіатура/NVDA, зовнішній читач, дисплей Брайля |
-| 17 | security/, managed_installation.py, delivery_contract.py; ui/trust_status.py | Підпис, метадані, ключі, оновлення/відкат, SBOM і права | #224: 6/6 ізольованих тестів renewal; історичний відкат на іншому SHA | Підміна/прострочення, точна поставка, права; інсталяція лише після дозволу |
-| 18 | language_qualification/catalog.py; ui/language_matrix.py | 135 ідентичностей; окремі декларації/виконання для кожної можливості | RES-15: два дефекти межі та представлення; синтетичний ізольований доказ нижче | Реальні моделі/мови, незалежне приймання, узгодження з #173/#211/#213 |
+| 1 | audio/kx47_voice_profile.py, kx47_named_voice.py; ui/voice_profiles.py | Дозволений WAV, один профіль, дві мови, редагована репліка, стійкість | #239 c301aa93: publication identity/cancellation integrated; runtime/quality NOT_RUN | Реальні GGUF/DLL, акустична багатомовна кваліфікація, права |
+| 2 | reader/speech_normalization.py; ui/reading_desk.py, speech_preparation.py | Точний оригінал, вимова, SAPI/Piper, багатомовна навігація | #267: 23 isolated PASS including existing cases (2 deselected), exact narration_text module | SAPI 4/5, Piper, вимова, Windows/NVDA |
+| 3 | audio/production.py, book_audio.py; ui/audio_studio.py, book_batch_dialog.py | Ролі, дублі, глави, таймінг, WAV/MP3, вибірковий перерендер | #257: stem labels composed with #228/#236/#254; source composition PASS, render NOT_RUN | Сценарій→дублі→сцена→експорт→відновлення |
+| 4 | audio/ffmpeg.py, recording.py; ui/audio_studio.py, audio_effects.py, recording_dialog.py | Фізичний запис, фейди/ефекти, кадри, LUFS/true peak, доріжки | #260: typed DSP and effect editing integrated; native and combined DSP NOT_RUN | #260/#244 real device, effects and listening |
+| 5 | audio/music.py; ui/audio_generation.py | Локальні процедурні, MIDI й нейронні маршрути, кеш, відновлення | #258: mono PCM geometry composed with prior music changes; full cue suite NOT_RUN | SoundFont, neural inference, long music, rights |
+| 6 | assistant/production.py, llm.py; ui/assistant_dialog.py | Типізований план, ручна згода, спільний сервіс і відновлення | #269 + #247: 46 isolated PASS on three exact modules, 8 new cross-contract cases | Real local model, editable studio and explicit render |
+| 7 | transcription_service.py, transcription_quality.py; ui/transcription_dialog.py | Наданий Whisper, таймкоди, TXT/SRT/VTT/JSON, WER, мови/мовці | #259: receipt counters integrated; combined ASR NOT_RUN | Whisper weights, mixed language, timing, diarization |
+| 8 | audio/player.py, media_conversion.py; ui/playback_controls.py, media_conversion.py | Навігація точними кадрами, швидкість, закладки, відеопотік | #261 + #214: 18 isolated PASS on matching method excerpts, simulated backend | Native player/device, speed, queue, all formats |
+| 9 | assistant/translation_local.py; ui/translation_dialog.py | UA↔EN, оригінал, похідна, терміни, довга черга | #263 + #237: 39 isolated PASS on matching combined Markdown excerpt | Real local translation, selection inside fenced block, resume |
+| 10 | extract/, ingest/; ui/import_center.py, ocr_options.py | Змішані PDF/OCR, формати, точність і незмінні оригінали | #262: 27 harness replay PASS (adapted dependencies, not exact whole tree); #230/#256 format changes | Mixed real OCR/import/extraction, citation |
+| 11 | catalog/, storage/, ingest/; ui/catalog_panel.py, import_center.py | Ізольовані бібліотеки, дублікати, масштаб і відновлення | #262: preflight scan contract; earlier 20,003 files per scope reported, not repeated here | Full publication, real library isolation, restoration and performance |
+| 12 | search/, semantic.py, semantic_cache.py; ui/search_panel.py, advanced_search.py | Дослівний, логічний, тематичний, семантичний і міжмовний пошук | #264: 22 isolated PASS on matching pagination excerpt with real SQLite | Literal/logical and real MiniLM holdout ranking |
+| 13 | research/saved_evidence.py, citations/; ui/research_actions.py, word_citations_dialog.py | Точне джерело/ревізія/сторінка, нотатки, Word/CSL/RIS/Zotero | #264: cursor guards integrated; exact citation route NOT_RUN | Document→library→search→citation→Word/Zotero |
+| 14 | providers.py, assistant/translation_local.py; ui/api_connections.py | Згода, ключі, еgress, бюджет і без подвійних витрат | #266: 26 isolated PASS on matching BudgetLedger/JobApproval blocks with SQLite | Native vault, network isolation, zero-charge integrated route |
+| 15 | library_backup.py, pending_backup.py, audio/backup.py, operations/; ui/save_all.py | Ctrl+S/Save All, збої, черги, відновлення без replay | #268: 10 isolated PASS on matching ZIP backup/restore excerpt; simulated free-space failure | Full graph, checkpoint recovery and physical ENOSPC |
+| 16 | ui/menu_localization.py, command_registry.py, language_matrix.py; audio/daisy.py | UA/EN, усі меню, Alt, фокус, UIA/MSAA/NVDA, DAISY/EPUB/BRF | #265: 26 isolated PASS on exact operations_labels module; native dialog NOT_RUN | All menus, physical keyboard, NVDA, external DAISY/EPUB/Braille |
+| 17 | security/, managed_installation.py, delivery_contract.py; ui/trust_status.py | Підпис, метадані, ключі, оновлення/відкат, SBOM і права | #266 and #268 integrated; signed package and rollback NOT_RUN | SBOM, rights, signature, native rollback |
+| 18 | language_qualification/catalog.py; ui/language_matrix.py | 135 ідентичностей; окремі декларації/виконання для кожної можливості | #247/#269: synthetic declared-language inventory 0/257/646/1024 through typed plan and checkpoint, not acoustic support | 135 catalog entries by independent feature, model, language and actual qualification |
 
 ## Реєстр поточних робіт
 GitHub API підтвердив 14 відкритих draft PR №214–227 до cloud-handoff, кожен
@@ -387,3 +387,100 @@ local_tools 17a1922fb416fd1788faac29c8eeaeaa89b6f059 / test 2288cfd94a9cc467be08
 не працює; Actions runs exact tested SHA = 0. Окремі моделі й дозволи
 не були доступні. Документація і чотири додаткові тести не змінюють
 перевірених runtime blobs. Фінальна збірка й інсталяція не виконувались.
+
+
+## Інтеграційний цикл 30.11.2026 — 55 компонентних PR
+
+Робочий HEAD `355d8f893db21cbb4202af4ca9ed7bdccbc32b90`.
+Попередній інтегрований SHA `0d6c49744a2c0997078eaf0ce17a36721ebec5cc`.
+GitHub GET pulls (state=open, base=resonance/cloud-handoff, per_page=100)
+повернув 56 відкритих draft PR, включно з #251. Новий складений source
+SHA `a8093c73c2102db964de341720e990ea55fbc741`, tree
+`b975413e83ad43db6876543443f606c2b123a75b`. Додано 13 компонентних PR
+#257–269 та точну дельту #239. 14 технічних одиниць складання:
+
+| PR | Head SHA | Файлів у дельті | Результат |
+|---|---|---:|---|
+| [#239](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/239) | `c301aa93a9f6b59a86e705670fd69dd9be7cd7ca` | 3 | OmniVoice delta from b507326b: exact predecessor blobs match |
+| [#257](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/257) | `9d512930ea6381432ded8c3ead5d85cac505ade1` | 2 | production.py: 8 exact hunks; stem labels |
+| [#258](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/258) | `42c63be0b58f23434a2982673383fd2215c6d2b6` | 2 | music.py: 1 exact hunk; cue geometry |
+| [#259](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/259) | `b913d920cb97cd8e5595a2343e8ac3057e903ff7` | 4 | ASR receipt counters |
+| [#260](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/260) | `21a0620ed614f77121ffb48ab1ebe7caee4152f7` | 4 | effect editing and typed models |
+| [#261](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/261) | `aedc616508e5a3c8555647a569274814eb2c0d46` | 3 | player.py: 1 exact hunk; 18 isolated checks |
+| [#262](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/262) | `702f4d3b6fec5407eab68bc56abb78aedd5ac6e4` | 3 | cursor/scan; 27 adapted replay checks |
+| [#263](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/263) | `dfcdd467580a9da7fbc95a431a2cbfa25304d66e` | 2 | translation_structure.py: 4 exact hunks; 39 isolated checks |
+| [#264](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/264) | `e38df0c678e034f8f656e9bef07f24e8647b533e` | 3 | pagination; 22 isolated checks |
+| [#265](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/265) | `01ed6b945a37a25933aeee4d04c43de6fe4cb909` | 4 | operations labels; 26 isolated checks |
+| [#266](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/266) | `0162d5733e980a44e5094e6bd166f05f867081e7` | 2 | budget ledger; 26 isolated checks |
+| [#267](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/267) | `953160899e147a149bed7cbec101b22f2bfd3756` | 2 | narration; 23 isolated checks |
+| [#268](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/268) | `4f0dafb7bb9f416aaab545e775480c8549029428` | 2 | snapshot; 10 isolated checks |
+| [#269](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/269) | `9efab8503917332eb70ac2a5e94bc99c256f8496` | 4 | plan and checkpoints; 46 combined isolated checks incl 8 new |
+
+33 непересічні шляхи нових PR застосовано точними Git blobs; 4 спільні
+шляхи — повний patch від бази відтворює точний файл PR, усі hunks до
+попереднього складеного файлу мають один повний контекст (14 hunks):
+- production.py `ffbc91a494bb059c813085b01e7712e634194023`;
+- music.py `394c862676b96737830764efe9fc819f296989d1`;
+- player.py `b702bb71f57c1976d1aa806d79b1f39728fad06a`;
+- translation_structure.py `e1c0379a549913da0b82b71fa841953fa4ab2b07`.
+
+Три дельти #239 мають exact old blob match і замінені новими. Recursive
+trees: not truncated; 40 змінених шляхів від попереднього кандидата
+(14 added, 26 modified), 142 від cloud-handoff, нуль видалень, змін mode
+і шляхів поза carr-library. TEXT_COMPOSITION_PASS не runtime PASS.
+#99 merged; #152/#173/#199–202 open, mergeable=false до carr-library.
+Не переносити їхні цілі дерева. CI для source SHA: PR Actions runs=0.
+
+### Фактичні повторні та нові перевірки
+
+Linux Python 3.13.5; виконано нові прогінні журнали, не використано старі PASS.
+Від /mnt/data/res15-cycle3, окремі harnesses; повний пакет не збирався.
+| Команда (в зазначеній підпапці) | Результат |
+|---|---|
+| 02: PYTHONPATH=after python -m pytest -q test_narration_empty_and_digest.py test_narration_text.py -k 'not save_roundtrip and not failed_or_cancelled_save' | 23 PASS, 2 deselected |
+| 06: PYTHONPATH=after python -m pytest -q test_res06_plan_admission.py test_res06_checkpoint_admission.py test_res15_combined_voice_checkpoint.py | 46 PASS, з них 8 нових |
+| 08: PYTHONPATH=after python -m pytest -q test_range_completion.py | 18 PASS |
+| 09: PYTHONPATH=harness python -m pytest -q test_page_fences.py test_pr237.py | 39 PASS |
+| 10: RES10_EXACT_INTAKE=1 python -m pytest -q test_scan_integrity.py | 27 PASS (adapted replay only) |
+| 11: PYTHONPATH=after python -m pytest -q test_res11_cursor_bounds.py | 22 PASS |
+| 12: PYTHONPATH=isolated RES12_MODE=after python -m pytest -q test_project_backup_publication.py | 10 PASS |
+| 13: python -m pytest -q test_operations_labels.py | 26 PASS |
+| 14: PYTHONPATH=run python -m pytest -q test_budget_transitions.py | 26 PASS |
+
+237 isolated PASS across these selected cases, including 27 adapted replay
+checks (RES-10), not 237 full-package tests. Earlier 38-case preliminary
+RES-06 run is not added again. Exact full module Git blobs:
+models.py 9d6af281124e2c7ceb84226aea12e0b8e5a10ef3,
+validation.py 2c6c9925fd3832212228462bfc447bc197448bdc,
+local_tools.py 17a1922fb416fd1788faac29c8eeaeaa89b6f059,
+narration_text.py 5219d857bfa495a9fbc66f921e108b6bd088a701,
+operations_labels.py 0b3ddd736fdc967fc8a7434b7a4e95dd22efb2c6.
+Exact excerpt length/FNV-1a matched current source: translation combined
+6468/a227c655, pagination 2253/b88353fe, PCM frame/bounds 685/356d2902,
+play 1615/b4cdddbd, run 4353/02c09d71, player start 2020/f4c2d9c6,
+BudgetLedger 5309/0d3b71dc, JobApproval 1486/4a83f227,
+snapshot backup/manifest/restore 16104/85199560. Helpers and native device
+are mocked where documented; RES-10 scan harness adapts imports/dependencies,
+not exact full source (its entire local live_source fragment differs).
+Do not count that as exact assembled import. All local source checks use
+synthetic data. No full package or model runtime verdict.
+
+15-та одиниця: нова cross-composition regression
+`tests/assistant/test_res15_combined_voice_checkpoint.py`, Git blob
+`9540e02ea9de77a8211d4146d5121e747f5627bf`. 8 PASS: four synthetic
+language list sizes (0, 257, 646, 1024) through typed plan, explicit
+admission, local_tools.execute, checkpoint validation/reopen; three invalid
+registry shapes (1025, string, mapping); changed scope digest rejection.
+No voice enumeration on checkpoint open, no generated audio or files,
+no real registry/model. Scope byte budget preserved. The real service is
+not invoked; its empty artifact inventory is represented explicitly.
+A declaration count is not actual supported/acoustically qualified languages.
+
+Local evidence archive: res15-cycle3-evidence.zip, SHA256
+e638ff8e7d7617b30008ca97c0786f48f7a90c2dca7efb38b17e7893eb98a72a.
+git ls-remote repeated: Could not resolve host: github.com (128).
+Complete checkout, full pytest, both required end-to-end routes, real models,
+native Windows/NVDA, listening, signatures, final build/install/rollback
+NOT_RUN. All 18 release areas OPEN. Next: exact full-source regression,
+two end-to-end routes and native/model/rights qualification. No merge to
+cloud-handoff, carr-library or main. Preserve component PRs for review.
