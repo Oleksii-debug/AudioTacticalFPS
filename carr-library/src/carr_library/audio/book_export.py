@@ -56,6 +56,8 @@ def _provenance(plan, index, receipt):
 
 
 def _existing(path, receipt, provenance, cancelled):
+    if cancelled():
+        raise InterruptedError('Book export verification cancelled.')
     checked_directory(path)
     names = {row['name'] for row in receipt['files']} | {'complete.json', 'book-source.json'}
     actual = set()
@@ -67,11 +69,15 @@ def _existing(path, receipt, provenance, cancelled):
                 raise ValueError('The existing part export contains changed or unrelated files.')
             actual.add(entry.name)
             regular_file(path / entry.name)
-    if (actual != names or read_json(path / 'complete.json', limit=16 * 1024**2) != receipt
-            or read_json(path / 'book-source.json', limit=4 * 1024**2) != provenance
-            or _verified_output(path, receipt['run_key'], cancelled) != receipt):
+    if (actual != names or encode(read_json(path / 'complete.json', limit=16 * 1024**2)) != encode(receipt)
+            or encode(read_json(path / 'book-source.json', limit=4 * 1024**2)) != encode(provenance)
+            or encode(_verified_output(path, receipt['run_key'], cancelled)) != encode(receipt)):
         raise ValueError('The existing part export differs from the accepted completed production.')
+    if cancelled():
+        raise InterruptedError('Book export verification cancelled.')
     _sync_directory(path.parent)
+    if cancelled():
+        raise InterruptedError('Book export verification cancelled.')
 
 
 def export_part(plan, index, result, root, parent, parent_identity, *,
