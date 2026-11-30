@@ -3,6 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import struct
 import sys
 import wave
 
@@ -18,10 +19,10 @@ def _sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def _wav(path, frames=24000, rate=24000, channels=1):
+def _wav(path, frames=24000, rate=24000, channels=1, peak=256):
     with wave.open(str(path), 'wb') as stream:
         stream.setparams((channels, 2, rate, 0, 'NONE', 'not compressed'))
-        stream.writeframes(b'\x00\x01' * frames * channels)
+        stream.writeframes(struct.pack('<h', peak) * frames * channels)
 
 
 @pytest.fixture
@@ -56,7 +57,8 @@ def local_runtime(tmp_path, monkeypatch):
 
 def _prepare(tmp_path, fixture, **kwargs):
     manifest, _, library, ref, transcript = fixture
-    options = dict(library_root=library, name='Synthetic profile', authorized=True)
+    options = dict(library_root=library, name='Synthetic profile', authorized=True,
+                   accepted_warnings=('quiet_reference', 'short_reference'))
     options.update(kwargs)
     return omni.prepare_omnivoice_profile(manifest, ref, transcript,
                                           tmp_path / 'profile', **options)
@@ -191,3 +193,78 @@ class UnifiedVoiceModel:
     else:
         assert result.returncode != 0
         assert not output.exists()
+
+
+@pytest.mark.parametrize('kind', ['silence', 'riff_size', 'duplicate_data', 'duplicate_fmt',
+                                 'odd_frame', 'byte_rate', 'align', 'trailing_bytes'])
+def test_invalid_reference_container(tmp_path, local_runtime, kind):
+    wav = local_runtime[3]
+    _wav(wav, frames=72000, peak=8192)
+    if kind == 'silence':
+        _wav(wav, frames=72000, peak=0)
+    else:
+        data = bytearray(wav.read_bytes())
+        if kind == 'riff_size':
+            struct.pack_into('<I', data, 4, len(data) - 9)
+        elif kind == 'duplicate_data':
+            data.extend(b'data' + struct.pack('<Ih', 2, 1))
+        elif kind == 'duplicate_fmt':
+            data.extend(data[12:36])
+        elif kind == 'odd_frame':
+            struct.pack_into('<I', data, 40, len(data) - 44 + 1)
+            data.extend(b'\0\0')
+        elif kind == 'byte_rate':
+            struct.pack_into('<I', data, 28, 1)
+        elif kind == 'align':
+            struct.pack_into('<H', data, 32, 1)
+        elif kind == 'trailing_bytes':
+            data.extend(b'garbage')
+        if kind in ('duplicate_data', 'duplicate_fmt', 'odd_frame', 'trailing_bytes'):
+            struct.pack_into('<I', data, 4, len(data) - 8)
+        wav.write_bytes(data)
+    with pytest.raises(ValueError):
+        _prepare(tmp_path, local_runtime, accepted_warnings=())
+    assert not (tmp_path / 'profile').exists()
+
+
+@pytest.mark.parametrize('frames,peak,warnings', [
+    (72000, 8192, ()), (24000, 8192, ('short_reference',)),
+    (72000, 1, ('quiet_reference',)), (24000, 1, ('quiet_reference', 'short_reference')),
+    (72000, 32767, ('clipped_reference',)), (72000, -32768, ('clipped_reference',)),
+    (24000, -32768, ('clipped_reference', 'short_reference')), (720000, 8192, ()),
+])
+def test_reviewed_reference_warnings(tmp_path, local_runtime, frames, peak, warnings):
+    wav, transcript = local_runtime[3:]
+    _wav(wav, frames=frames, peak=peak)
+    original = _sha(wav.read_bytes())
+    info = omni.reference_parameters(wav, transcript)
+    assert (info['frames'], info['peak'], info['warnings']) == (frames, abs(peak) / 32768, warnings)
+    if warnings:
+        with pytest.raises(ModelManifestError, match='warnings'):
+            _prepare(tmp_path, local_runtime, accepted_warnings=())
+        assert not (tmp_path / 'profile').exists()
+    manifest = _prepare(tmp_path, local_runtime, accepted_warnings=warnings)
+    assert json.loads(manifest.read_text(encoding='utf-8'))['settings']['accepted_warnings'] == list(warnings)
+    store = EngineProfileStore(local_runtime[2])
+    row = store.register(manifest)
+    assert EngineProfileStore(local_runtime[2]).admit(row.id).manifest.path == manifest
+    assert _sha(wav.read_bytes()) == original
+
+
+@pytest.mark.parametrize('kind', ['revision', 'missing_review', 'false_review', 'wrong_type'])
+def test_modified_reference_review_cannot_be_admitted(tmp_path, local_runtime, kind):
+    manifest = _prepare(tmp_path, local_runtime)
+    value = json.loads(manifest.read_text(encoding='utf-8'))
+    if kind == 'revision':
+        value['revision'] = '0' * 64
+    else:
+        if kind == 'missing_review':
+            del value['settings']['accepted_warnings']
+        elif kind == 'false_review':
+            value['settings']['accepted_warnings'] = []
+        else:
+            value['settings']['accepted_warnings'] = True
+        value['revision'] = omni.digest({'files': value['files'], 'settings': value['settings']})
+    manifest.write_text(json.dumps(value), encoding='utf-8')
+    with pytest.raises(ModelManifestError):
+        EngineProfileStore(local_runtime[2]).register(manifest)
