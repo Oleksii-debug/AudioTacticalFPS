@@ -89,6 +89,13 @@ class ConversionPreset:
         return cls(**value)
 
 
+    def validate_opus_bitrate(self):
+        """Check new encoding, leaving legacy saved preset/receipt reads intact."""
+        if self.format == 'opus' and self.channels == 1 and self.bitrate_kbps > 256:
+            raise ValueError('Mono Opus supports at most 256 kbit/s; choose a lower bitrate or stereo.')
+        return self
+
+
 @dataclass(frozen=True)
 class ConversionAllowance:
     disk_bytes: int = 4 * 1024**3
@@ -184,6 +191,7 @@ class MediaChoice:
     def __post_init__(self):
         if type(self.source) is not MediaInspection or type(self.preset) is not ConversionPreset:
             raise ValueError('Inspect media and choose a typed output preset before preparing it.')
+        self.preset.validate_opus_bitrate()
         integer(self.stream_index, 'Selected audio stream', 0, 65535)
         if self.stream_index not in {stream.index for stream in self.source.streams}:
             raise ValueError('Explicitly choose an inspected audio stream; video/data streams are not audio.')
