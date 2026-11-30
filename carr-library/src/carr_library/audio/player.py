@@ -372,6 +372,8 @@ class WavePlayer:
                 self.pause()
 
     def clear_ab_loop(self):
+        if self._ab is None:
+            return
         if self.path is not None:
             self._check_current_recording()
         state, position = self.state, self.position_seconds
@@ -380,6 +382,9 @@ class WavePlayer:
             self._start(self.path, start_seconds=position)
             if state == 'paused':
                 self.pause()
+        else:
+            # There is no running bounded playback after clearing a stopped loop.
+            self._end_seconds = self.duration_seconds
 
     @property
     def ab_loop(self):
