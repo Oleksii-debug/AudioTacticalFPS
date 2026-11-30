@@ -193,6 +193,7 @@ def run_native(source):
                         done(result)
                 wx.CallAfter(lambda: guarded(apply))
             future.add_done_callback(finished)
+            return future
 
         def timed_out():
             raise AssertionError('Native EPUB smoke exceeded 15 seconds.')
