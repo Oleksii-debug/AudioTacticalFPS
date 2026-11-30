@@ -11,7 +11,6 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from hashlib import sha256
-import math
 import os
 from pathlib import Path
 import re
@@ -63,7 +62,8 @@ def _languages(values, *, output=False):
     maximum, kind = (1024, 'output') if output else (32, 'reference')
     if type(values) not in (list, tuple) or not 1 <= len(values) <= maximum:
         raise ValueError(f'Choose between one and {maximum} explicit {kind} languages.')
-    if any(type(value) is not str for value in values):
+    if any(type(value) is not str or len(value) > 64 or not value.isascii()
+           for value in values):
         raise ValueError('Use explicit language codes such as uk or en-US.')
     result = tuple(value.lower().replace('_', '-') for value in values)
     if (len(set(result)) != len(result)
@@ -121,14 +121,14 @@ def _consent(value):
 def _audio(value):
     fields = {'peak', 'clipped', 'frames', 'sample_rate', 'channels', 'duration_seconds'}
     if (type(value) is not dict or set(value) != fields
-            or type(value['peak']) not in (int, float) or not math.isfinite(value['peak'])
+            or type(value['peak']) not in (int, float)
             or not 0 <= value['peak'] <= 1 or type(value['clipped']) is not bool
             or type(value['frames']) is not int or value['frames'] < 1
             or type(value['sample_rate']) is not int or not 8000 <= value['sample_rate'] <= 192000
             or type(value['channels']) is not int or value['channels'] not in (1, 2)
             or type(value['duration_seconds']) not in (int, float)
-            or not math.isfinite(value['duration_seconds'])
             or not 0 < value['duration_seconds'] <= MAX_REFERENCE_SECONDS
+            or value['frames'] > MAX_REFERENCE_SECONDS * value['sample_rate']
             or value['duration_seconds'] != value['frames'] / value['sample_rate']
             or value['clipped'] != (value['peak'] >= 32767 / 32768)):
         raise ValueError('Invalid measured reference audio.')
@@ -477,6 +477,8 @@ class VoiceProfileStore:
             if profile['state'] == 'deleted':
                 raise ValueError('The managed voice profile was deleted.')
             version = profile['last_version'] if version is None else version
+            if type(version) is not int or not 1 <= version <= 1_000_000:
+                raise ValueError('Choose a retained voice reference version.')
             row = next((item for item in profile['versions'] if item['version'] == version), None)
             if row is None:
                 raise ValueError('Choose a retained voice reference version.')
