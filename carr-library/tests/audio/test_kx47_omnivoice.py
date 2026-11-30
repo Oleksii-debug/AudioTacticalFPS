@@ -268,3 +268,15 @@ def test_modified_reference_review_cannot_be_admitted(tmp_path, local_runtime, k
     manifest.write_text(json.dumps(value), encoding='utf-8')
     with pytest.raises(ModelManifestError):
         EngineProfileStore(local_runtime[2]).register(manifest)
+
+
+def test_cancel_during_reference_peak_measurement(tmp_path, local_runtime, monkeypatch):
+    from carr_library.audio.jobs import RenderCancelled
+
+    def stop(*args, **kwargs):
+        raise RenderCancelled('Synthetic cancellation during peak scan')
+
+    monkeypatch.setattr(omni, 'measure_peak', stop)
+    with pytest.raises(InterruptedError):
+        _prepare(tmp_path, local_runtime)
+    assert not (tmp_path / 'profile').exists()

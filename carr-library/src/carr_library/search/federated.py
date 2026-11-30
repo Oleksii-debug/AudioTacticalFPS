@@ -25,6 +25,25 @@ from ..catalog.membership import _identity, _metadata
 from .literal import MAX_QUERY
 
 
+FEDERATED_MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic', 'advanced')
+
+
+def _validate_query(query, mode, result_mode, check):
+    """Use the same retrieval and grammar boundary for both federated routes."""
+    check()
+    if mode not in FEDERATED_MODES:
+        raise ValueError('Unknown search mode.')
+    if result_mode not in (None, 'short', 'thematic'):
+        raise ValueError('Choose Short quotations or Thematic excerpts.')
+    if (not isinstance(query, str) or not query.strip() or len(query) > MAX_QUERY
+            or any(unicodedata.category(c) in ('Cc', 'Cs') and c not in '\t\n\r'
+                   for c in query)):
+        raise ValueError(f'Enter a nonblank search query of at most {MAX_QUERY} characters.')
+    if mode == 'advanced':
+        from .advanced import compile_query
+        compile_query(query, check=check)
+
+
 @dataclass(frozen=True)
 class FederatedHit:
     session_id: str
@@ -158,18 +177,11 @@ class FederatedSearch:
                 raise ValueError('A search cancellation callback is required.')
             budget = _SearchBudget(timeout, lambda: invalidation.is_set() or cancelled())
             budget.check()
-            if mode not in ('phrase', 'word', 'terms', 'thematic', 'semantic'):
-                raise ValueError('Unknown search mode.')
-            if result_mode not in (None, 'short', 'thematic'):
-                raise ValueError('Choose Short quotations or Thematic excerpts.')
+            _validate_query(query, mode, result_mode, budget.check)
             if type(limit_per_library) is not int or not 1 <= limit_per_library <= 100:
                 raise ValueError('Choose between 1 and 100 results per library.')
             if on_status is not None and not callable(on_status):
                 raise ValueError('Search status callback must be callable.')
-            if (not isinstance(query, str) or not query.strip() or len(query) > MAX_QUERY
-                    or any(unicodedata.category(c) in ('Cc', 'Cs') and c not in '\t\n\r'
-                           for c in query)):
-                raise ValueError(f'Enter a nonblank search query of at most {MAX_QUERY} characters.')
             selected = _workspaces(workspace_ids, budget.check)
             filters = dict(zip(('title', 'author', 'language', 'edition'),
                                map(_metadata, (title, author, language, edition))))

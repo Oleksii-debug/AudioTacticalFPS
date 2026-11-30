@@ -307,3 +307,32 @@ non-mergeable individually. Do not bring entire older trees into this candidate.
 All final acceptance gates remain OPEN; next: compose new exact heads,
 execute both end-to-end routes on a full checkout, qualify native Windows,
 real models and rights. No final compile/install.
+
+
+## Інтеграційний цикл 30.11.2026 — розширення до 42 компонентних PR
+База `355d8f893db21cbb4202af4ca9ed7bdccbc32b90`, попередній кандидат `050a08e7c06e6d60e799e204d002e0385f0bf057`. Повторно звірено відкриті PR: 43 до cloud-handoff разом із #251. Нові точні входи і кількість змінених шляхів у цій дельті:
+
+| PR | Head SHA | Шляхів |
+|---|---|---:|
+| #239 | `b507326bf3be97d48ffe2409da4039097a207ec1` | 3 |
+| #246 | `0a3eaa10d119c2d9590b368d2ba326fb4b6af1bf` | 5 |
+| #247 | `e6dd2afd46d526af0cf7b8dfb1f02e3bc4a6a5c4` | 2 |
+| #248 | `5f7088880d5fdc8d80cd28991ca8d4d6b66011ae` | 2 |
+| #249 | `d4c52709ecae3765e6c408b8021b50f2ece358c9` | 4 |
+| #250 | `ff7b4250173621d69229b612d65e3493e8634d45` | 4 |
+| #252 | `6f8bfa5249576fba464dd4f0d5b5f79d09599b68` | 2 |
+| #253 | `cf4accafd4d7fe792d5d96765773640366c09b5a` | 5 |
+| #254 | `ebdc6bbc97783bd25ae6067578b49827064872ee` | 2 |
+| #255 | `a42a5dd431ef0a530179ad13c654c7c29aa751ee` | 2 |
+| #256 | `e0808683d72cdaa6f79f17a371b9be164586ec19` | 2 |
+
+#239: три змінені шляхи від 10512d75; обидва Python blobs старого входу точно збігаються з попереднім кандидатом. Документ у попередньому кандидатові вже містив проміжний звіт reference review; нова версія його зберігає та додає re-admission. Нові PR #246–250, #252–256 мають 30 файлових змін; перетини тільки music.py і production.py зі старим складеним деревом. Між новими PR точних перетинів немає.
+
+- #248 music.py: повний patch від бази відтворив точний PR-файл; один hunk не застосовувався через заміну старого _atomic_json на штатний atomic_json у попередній композиції. Узгоджено лише контекст вставки перед _render_procedural_chunk, збережено штатний атомарний запис. Решта hunks застосовані з єдиним повним контекстом. Новий blob `6f220eb61b807c618e6c0618ca56b1fdb94a8188`.
+- #254 production.py: повний patch від бази відтворив точний PR-файл; усі hunks застосовані до попередньої композиції з єдиним повним контекстом. Blob `8de80d47d09bb72c6c6fae088a6b2404ccff30ca`.
+- #99 merged; #152/#173/#199–202 open, mergeable=false щодо carr-library; не переносити цілі дерева.
+
+### Дельта доказів по матриці
+#239: 30 ізольованих перевірок reference review за звітом PR; #246: локалізація progress/error; #247: 25 ізольованих перевірок голосового інвентарю/master mix; #248: scratch ownership; #249: 19 timing/DER тестів, не ASR; #250: 23 ізольовані перевірки, 15 інтеграційних NOT_RUN; #252: 21 ізольована перевірка кешу; #253: 34 ізольовані перевірки MP3 та реальні FFmpeg проби, не штатна черга; #254: 24 ізольовані перевірки script boundaries; #255: 18 ізольованих перевірок translation receipts; #256: 19 HTML parser checks і повідомлений локальний OCR. Це докази окремих кандидатів, не результати нового складання.
+
+Пряме git ls-remote повторно повернуло Could not resolve host: github.com (128). Повний source suite та обидва наскрізні маршрути NOT_RUN. Windows/NVDA, реальні моделі, підпис, rollback і фінальна компіляція NOT_RUN. Жоден із 18 напрямів не закритий. Оновлення лише гілки #251 з перевіркою очікуваного HEAD; main, carr-library, cloud-handoff не змінювати.

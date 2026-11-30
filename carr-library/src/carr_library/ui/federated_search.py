@@ -6,12 +6,12 @@ Native wx controls are imported only when the desktop command is opened.
 """
 from dataclasses import dataclass
 
-from ..search.federated import FederatedSearch
+from ..search.federated import FEDERATED_MODES, FederatedSearch
 from .research_actions import NativeDialogs
 from .scope_bindings import scope_labels
 
 
-MODES = ('phrase', 'word', 'terms', 'thematic', 'semantic')
+MODES = FEDERATED_MODES
 PRESENTATIONS = ('short', 'thematic')
 LIMITS = (10, 25, 50, 100)
 
@@ -231,6 +231,33 @@ class SearchCenter:
         except Exception as exc:
             failed(exc)
 
+    def build_query(self, builder=None):
+        """Apply a reviewed expression only to the still-current search form."""
+        try:
+            self._ready()
+            if builder is None:
+                from .advanced_search import show_query_builder
+                builder = show_query_builder
+            epoch, current = self.epoch, self.view.query_value()
+            query = builder(self.view.parent, current_query=current)
+            if query is None:
+                if self._scope_current():
+                    self.view.focus_query()
+                return
+            self._ready()
+            if self.epoch != epoch or self.view.query_value() != current:
+                raise ValueError('Search options changed while the query builder was open. Open it again.')
+            from ..search.advanced import compile_query
+            compile_query(query)
+            # ChangeValue and SetSelection do not emit editing events. Withdraw
+            # old source handles and continuation before the query becomes visible.
+            self.options_changed()
+            self.view.set_advanced_query(query)
+            self.view.report('Advanced query ready. Press Enter in the query field to search the checked libraries.')
+            self.view.focus_query()
+        except Exception as exc:
+            self._report_error(exc)
+
     def search_page(self, options, *, cursor=None):
         return self.search(options, cursor=cursor, paged=True)
 
@@ -243,6 +270,10 @@ class SearchCenter:
     def search(self, options, *, cursor=None, paged=False):
         try:
             self._ready()
+            if cursor is None:
+                self.next_cursor = self.search_options = None
+                if hasattr(self.view, 'set_continuation'):
+                    self.view.set_continuation(False)
             self._clear_rows()
             options.validate(paged=paged)
             epoch = self.epoch
@@ -459,7 +490,8 @@ class NativeSearchCenter:
                            wx.TextCtrl(self.window, style=wx.TE_PROCESS_ENTER))
         self.retrieval = field('Retrieval method', wx.Choice(self.window, choices=[
             'Exact phrase', 'Whole word', 'All words on one page',
-            'Thematic (local keywords)', 'Semantic (local model)']))
+            'Thematic (local keywords)', 'Semantic (local model)',
+            'Advanced (Boolean and proximity)']))
         self.presentation = field('Result presentation', wx.Choice(self.window,
             choices=['Short quotations', 'Thematic excerpts']))
         self.limit = field('Maximum results per library', wx.Choice(self.window,
@@ -476,8 +508,11 @@ class NativeSearchCenter:
         self.next_button = wx.Button(self.window, label='Next source &page')
         self.next_button.SetName('Next source search page')
         self.next_button.Disable()
+        self.builder_button = wx.Button(self.window, label='Build &advanced query')
+        self.builder_button.SetName('Build advanced query')
         self.cancel_button = wx.Button(self.window, label='Cancel &operation')
         commands.Add(self.search_button, 0, wx.ALL, 5)
+        commands.Add(self.builder_button, 0, wx.ALL, 5)
         commands.Add(self.next_button, 0, wx.ALL, 5)
         commands.Add(self.cancel_button, 0, wx.ALL, 5)
         layout.Add(commands, 0, wx.EXPAND)
@@ -517,6 +552,7 @@ class NativeSearchCenter:
     def _bind(self):
         wx, controller = self.wx, self.controller
         self.search_button.Bind(wx.EVT_BUTTON, self._search)
+        self.builder_button.Bind(wx.EVT_BUTTON, lambda event: controller.build_query())
         self.next_button.Bind(wx.EVT_BUTTON, lambda event: controller.next_page())
         self.query.Bind(wx.EVT_TEXT_ENTER, self._search)
         self.cancel_button.Bind(wx.EVT_BUTTON, lambda event: controller.cancel())
@@ -578,7 +614,7 @@ class NativeSearchCenter:
     def set_busy(self, busy):
         for control in (self.libraries_control, self.query, self.retrieval, self.presentation,
                         self.limit, *self.filters.values(), self.search_button, self.results,
-                        self.close_button):
+                        self.builder_button, self.close_button):
             control.Enable(not busy)
         self.cancel_button.Enable(busy)
         self.next_button.Enable(not busy and self.controller.next_cursor is not None)
@@ -587,6 +623,16 @@ class NativeSearchCenter:
                 control.Disable()
         else:
             self.controller.selection_changed()
+
+    def query_value(self):
+        return self.query.GetValue()
+
+    def set_advanced_query(self, query):
+        self.query.ChangeValue(query)
+        self.retrieval.SetSelection(MODES.index('advanced'))
+
+    def focus_query(self):
+        self.query.SetFocus()
 
     def set_continuation(self, available):
         self.next_button.Enable(bool(available) and not self.controller.running)

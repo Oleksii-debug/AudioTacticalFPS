@@ -383,8 +383,16 @@ def _edit_line_directive(script, lineno, existing, directive):
     if directive is None:
         del lines[index]
     else:
+        if directive.splitlines() != [directive]:
+            raise ValueError('A production directive must fit on one script line.')
         line = lines[index]
-        ending = line[len(line.rstrip('\r\n')):] or '\n'
+        # Match the same Unicode line boundaries as parse_script. For an
+        # unterminated final line, inherit its preceding line ending.
+        ending = line[len(line.splitlines()[0]):]
+        if not ending and index:
+            previous = lines[index - 1]
+            ending = previous[len(previous.splitlines()[0]):]
+        ending = ending or '\n'
         new_line = directive + ending
         if existing is not None:
             lines[index] = new_line

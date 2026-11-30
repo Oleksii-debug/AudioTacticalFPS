@@ -557,29 +557,47 @@ class ChunkCache:
     def get(self, key):
         key = self._key(key)
         audio, meta = self.root / (key + '.wav'), self.root / (key + '.json')
-        if not audio.exists() and not meta.exists():
+        paths = (audio, meta, self.root / (key + '.mid'), self.root / (key + '.music.json'))
+        check_cancelled(self.cancelled)
+        if not any(path.exists() or path.is_symlink() for path in paths):
             return None
         try:
             info = read_json(meta, limit=65536)
-            if not isinstance(info, dict) or info.get('schema_version') != 1 or info.get('key') != key:
+            if (not isinstance(info, dict) or type(info.get('schema_version')) is not int
+                    or info['schema_version'] != 1 or info.get('key') != key):
                 raise ValueError('Invalid chunk checkpoint.')
+            if any(type(info.get(field)) is not int or info[field] <= 0
+                   for field in ('size', 'frames', 'sample_rate', 'channels')):
+                raise ValueError('Invalid chunk checkpoint dimensions.')
             if regular_file(audio).st_size != info['size'] or sha256_file(audio, cancelled=self.cancelled) != info['sha256']:
                 raise ValueError('Audio chunk checksum mismatch.')
             from .ffmpeg import wav_info
             current = wav_info(audio)
             if (current.frames, current.rate, current.channels) != (info['frames'], info['sample_rate'], info['channels']):
                 raise ValueError('Audio chunk format mismatch.')
-            for companion in info.get('companions', []):
+            companions = info.get('companions', [])
+            if not isinstance(companions, list):
+                raise ValueError('Invalid audio companion inventory.')
+            seen = set()
+            for companion in companions:
+                if not isinstance(companion, dict):
+                    raise ValueError('Invalid audio companion record.')
                 name = companion['name']
-                if name not in (key + '.mid', key + '.music.json'):
+                if name not in (key + '.mid', key + '.music.json') or name in seen:
                     raise ValueError('Invalid audio companion path.')
+                seen.add(name)
+                if type(companion.get('size')) is not int or companion['size'] < 0:
+                    raise ValueError('Invalid audio companion size.')
                 path = self.root / name
                 if regular_file(path).st_size != companion['size'] or sha256_file(path, cancelled=self.cancelled) != companion['sha256']:
                     raise ValueError('Audio companion checksum mismatch.')
+            if any((path.exists() or path.is_symlink()) and path.name not in seen
+                   for path in paths[2:]):
+                raise ValueError('Uncommitted audio companion.')
             return audio, info
         except (ValueError, OSError, KeyError, TypeError, json.JSONDecodeError):
             quarantine = checked_directory(self.root / 'quarantine', create=True)
-            for path in (audio, meta, self.root / (key + '.mid'), self.root / (key + '.music.json')):
+            for path in paths:
                 if path.exists() or path.is_symlink():
                     # Move a bad link itself; never read or erase its target.
                     path.rename(quarantine / (path.name + '.' + uuid.uuid4().hex))
