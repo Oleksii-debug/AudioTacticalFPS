@@ -88,3 +88,38 @@ def test_unbounded_vector_reads_only_one_extra_element():
     with pytest.raises(ValueError, match='normalized finite MiniLM vector'):
         _vector(entries())
     assert count == 385
+
+
+def test_invalid_first_write_never_creates_cache(tmp_path):
+    cache = EmbeddingCache(tmp_path / 'cache', MODEL)
+    with pytest.raises(ValueError, match='normalized finite MiniLM vector'):
+        cache.put_many({'b' * 64: ('1',) + ('0',) * 383})
+    assert not cache.directory.exists()
+
+
+def test_invalid_mixed_batch_does_not_modify_existing_cache(tmp_path):
+    cache = EmbeddingCache(tmp_path / 'cache', MODEL)
+    assert cache.put_many({'b' * 64: UNIT})
+    original = cache.path.read_bytes()
+    with pytest.raises(ValueError, match='normalized finite MiniLM vector'):
+        cache.put_many({'c' * 64: UNIT, 'd' * 64: (True,) + (0,) * 383})
+    assert cache.path.read_bytes() == original
+    assert cache.get_many(['b' * 64, 'c' * 64, 'd' * 64]) == {'b' * 64: UNIT}
+    assert cache.available
+
+
+def test_valid_multilingual_keys_reopen_with_exact_revision_and_workspace(tmp_path):
+    cache = EmbeddingCache(tmp_path / 'cache', MODEL)
+    text = 'Ґрунт, Straße, čaj, 日本語, 😀'
+    original = content_identity(MODEL, text, LOCATOR)
+    other = content_identity(MODEL, text, ('other', *LOCATOR[1:]))
+    revised = content_identity(MODEL, text, (*LOCATOR[:2], 'revision-2', LOCATOR[3]))
+    query = content_identity(MODEL, text)
+    assert len({original, other, revised, query}) == 4
+    assert cache.put_many({original: UNIT, query: UNIT})
+    reopened = EmbeddingCache(tmp_path / 'cache', MODEL)
+    assert reopened.get_many([original, other, revised, query]) == {original: UNIT, query: UNIT}
+    assert reopened.available
+    raw = reopened.path.read_bytes()
+    assert text.encode() not in raw
+    assert LOCATOR[0].encode() not in raw
