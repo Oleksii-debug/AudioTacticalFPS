@@ -548,11 +548,33 @@ def _render_fluidsynth_chunk(path, *, first_bar, start_frame, frame_count, sampl
                 data=json.dumps(request, ensure_ascii=True).encode('utf-8'),
                 timeout=options.get('timeout_seconds', 3600), cancelled=check,
                 env=offline_environment(), cwd=stage)
-            if json.loads(result) != {'engine': 'fluidsynth', 'runtime_version': options['runtime_version']}:
-                raise ValueError('Invalid FluidSynth worker receipt.')
+            if cancelled():
+                raise InterruptedError('Music generation cancelled before chunk validation.')
+            _validate_fluidsynth_output(result, raw, runtime_version=options['runtime_version'],
+                                        frames=request['frames'], sample_rate=sample_rate)
         check()
         _convert_music_chunk(raw, path, frame_count=frame_count, sample_rate=sample_rate,
                              gain=gain, ffmpeg=ffmpeg, cancelled=cancelled, skip_frames=preroll)
+
+
+def _validate_fluidsynth_output(result, raw, *, runtime_version, frames, sample_rate):
+    """The library worker writes one stereo PCM block of 64 frames per iteration."""
+    from .model_manifest import _unique_object
+    from .ffmpeg import wav_info
+
+    error = 'Invalid FluidSynth worker receipt.'
+    if not isinstance(result, bytes) or len(result) > 1024:
+        raise ValueError(error)
+    try:
+        receipt = json.loads(result, object_pairs_hook=_unique_object)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError(error) from exc
+    if receipt != {'engine': 'fluidsynth', 'runtime_version': runtime_version}:
+        raise ValueError(error)
+    info = wav_info(raw)
+    expected_frames = ((frames + 63) // 64) * 64
+    if (info.frames, info.rate, info.channels) != (expected_frames, sample_rate, 2):
+        raise ValueError('FluidSynth library output does not match the requested PCM block geometry.')
 
 
 _ACESTEP_WORKER = r'''
