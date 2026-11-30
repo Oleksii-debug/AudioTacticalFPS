@@ -6,6 +6,7 @@ network fallback, model download, or language inference from the reference.
 from pathlib import Path
 import hashlib
 import json
+import os
 import re
 from tempfile import TemporaryDirectory
 
@@ -137,14 +138,13 @@ def prepare_omnivoice_profile(runtime_manifest, recording, transcript, destinati
         raise PermissionError('Confirm authorization for the local voice reference.')
     runtime = LocalModelManifest.load(runtime_manifest, engine=ENGINE)
     runtime_parameters(runtime)
-    runtime.verify(require_complete=True, cancelled=cancelled)
     name = text(name, 'local profile name', maximum=128).strip()
     destination = local_path(destination, must_exist=False)
     library_root = Path(library_root).resolve()
     for root in (runtime.root, library_root):
         if destination.is_relative_to(root) or root.is_relative_to(destination):
             raise ModelManifestError('Keep the shared runtime, private reference and library separate.')
-    checked_directory(destination.parent)
+    parent = checked_directory(destination.parent).stat()
     if destination.exists():
         raise FileExistsError('Choose a new private voice profile directory.')
     with TemporaryDirectory(prefix='.kx47-omnivoice-profile-', dir=destination.parent) as folder:
@@ -164,8 +164,16 @@ def prepare_omnivoice_profile(runtime_manifest, recording, transcript, destinati
             license='Authorized local reference; separate runtime, model and reference rights apply',
             license_accepted=True, trusted_weights=True, personal_noncommercial=True,
             files=files, settings=settings))
+        # Verify the actual runtime after reference preparation, not just the
+        # manifest bytes. No native model has run during preparation.
+        runtime.verify(require_complete=True, cancelled=cancelled)
         LocalModelManifest.load(runtime.path, engine=ENGINE, expected_sha256=runtime.manifest_sha256)
-        publish_noreplace(pending, destination, cancelled=cancelled)
+        if not os.path.samestat(parent, checked_directory(destination.parent).stat()):
+            raise ModelManifestError('The selected profile directory changed during preparation.')
+        try:
+            publish_noreplace(pending, destination, cancelled=cancelled)
+        except RenderCancelled as exc:
+            raise InterruptedError('OmniVoice reference preparation cancelled.') from exc
     return destination / 'manifest.json'
 
 
@@ -233,6 +241,7 @@ class NamedOmniVoiceEngine:
         if rate != 0 or pitch != 0:
             raise EngineUnavailable('Rate and pitch are not qualified for this OmniVoice adapter.')
         output = _output(output)
+        parent = checked_directory(output.parent).stat()
         with TemporaryDirectory(prefix='.kx47-omnivoice-', dir=output.parent) as folder:
             stage = Path(folder)
             for source, name, maximum in ((wav, 'reference.wav', MAX_REFERENCE_BYTES),
@@ -259,5 +268,7 @@ class NamedOmniVoiceEngine:
             if (current.manifest_sha256 != manifest.manifest_sha256
                     or current_runtime.manifest_sha256 != runtime.manifest_sha256):
                 raise EngineUnavailable('The OmniVoice profile or runtime changed during synthesis.')
+            if not os.path.samestat(parent, checked_directory(output.parent).stat()):
+                raise ModelManifestError('The selected output directory changed during synthesis.')
             _publish(ready, output, cancelled=cancelled)
         return output
