@@ -116,6 +116,12 @@ _TRANSLATIONS = {
     "Invalid contents title. Open the electronic book again.": "Некоректні дані: назву пункту змісту. Відкрийте електронну книгу знову.",
     "Invalid metadata hint. Open the electronic book again.": "Некоректні дані: відомості метаданих. Відкрийте електронну книгу знову.",
     "Invalid extracted chapter text. Open the electronic book again.": "Некоректні дані: витягнутий текст розділу. Відкрийте електронну книгу знову.",
+    "C&ancel loading": "Скасувати завантаження (&A)",
+    "Loading chapter {ordinal}…": "Завантаження розділу {ordinal}…",
+    "Loading electronic-book chapter": "Завантаження розділу електронної книги",
+    "Cancellation requested. Wait for chapter loading to stop.": "Запитано скасування. Зачекайте, поки завантаження розділу зупиниться.",
+    "Chapter loading was cancelled.": "Завантаження розділу скасовано.",
+    "The chapter loading operation could not start.": "Не вдалося запустити завантаження розділу.",
 }
 
 
