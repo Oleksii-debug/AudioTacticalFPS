@@ -484,3 +484,62 @@ native Windows/NVDA, listening, signatures, final build/install/rollback
 NOT_RUN. All 18 release areas OPEN. Next: exact full-source regression,
 two end-to-end routes and native/model/rights qualification. No merge to
 cloud-handoff, carr-library or main. Preserve component PRs for review.
+
+
+## Додатковий знімок 30.11.2026 — 61 компонентний PR
+
+Повторне читання PR після публікації `ce71f091d02b7270f13d96eab5b57c150dab77b1`
+повернуло 62 відкриті PR до cloud-handoff, включно з #251. Заморожено
+додаткові шість точних входів:
+
+| PR | Head SHA | Шляхів | Результат складання |
+|---|---|---:|---|
+| #270 | `fb584a71e58e88b49e330ef64d6fbc380d323ccd` | 2 | semantic admission, exact blobs |
+| #271 | `e218438b6894085903b0e599877431d003b1cf2b` | 2 | transcription metadata, exact blobs |
+| #272 | `18f29df933f641b564695865aa8208c6827f43cc` | 5 | PCM partition/extension, ffmpeg.py composed |
+| #273 | `6842045128800f08e919df2f44287dc304814f4a` | 3 | ACE-Step receipt/duration, music.py composed |
+| #274 | `1b76e3eccd9153ff491f2fbef3911a695ac74c77` | 2 | offline update stream/cancel, exact blobs |
+| #275 | `d307d5c3c0dd5a3256d26775ed311f8649f0fdb1` | 2 | reader source budgets, exact blobs |
+
+14 незалежних шляхів, два перетини. #272 ffmpeg.py: точне застосування
+patch до бази відтворило PR blob, єдиний старий контекст у складанні.
+Новий blob `4e2895c6c5dcee1300861083554a85a8117088be`.
+#273 music.py: patch від бази відтворив PR blob, але контекст у складанні
+конфліктував з #232: bare check() уже замінено на if check(): raise
+InterruptedError. Узгоджено лише цей контекст, збережено обидві поведінки:
+раннє припинення після скасування та нові strict receipt/PCM/duration guards.
+Новий blob `ee0313e03642884ade552006115875c0c964da8f`.
+
+Source candidate `421e06a87f63ef4796080597dfbacf5d328ab040`, tree
+`d1273f27259a4f31b3e19726df3088311643fa96`. Recursive trees not truncated.
+16 шляхів від ce71 (8 added, 8 modified), 157 від cloud-handoff (69 added,
+88 modified), 0 deleted, 0 mode changes, 0 paths outside carr-library.
+Це шість нових одиниць складання, не шість повних runtime acceptance.
+
+### Нова спільна регресія #232/#272/#273
+
+Фактично виконано у Linux:
+```sh
+cd /mnt/data/res15-cycle3/audio_combined
+python -m pytest -q
+# 9 passed in 0.05s
+```
+Два valid WAVEFORMATEXTENSIBLE cases (cbSize 22 та 24), два invalid extension
+bounds, float geometry, duplicate JSON key, duration floor, дві late-cancel
+перевірки, включно з пошкодженим receipt/WAV і cleanup. Синтетичні WAV
+створено як реальні файли; worker, stage budget, verified_reader і conversion
+є контрольованими заглушками. Це не реальний ACE-Step inference або FFmpeg
+process execution. Звірено довжину/FNV-1a скопійованих фрагментів безпосередньо
+з source SHA 421e06a: WaveInfo+wav_info 4479/c7e9e591,
+_render_acestep_chunk 3734/a8316f63, _unique_object 222/305398d8.
+Локальний архів res15-audio-composition-evidence.zip, SHA256
+6d57d4f4ac0deae4db8ac1deb46416a2ac732af519b4d19aaae5dcfbbdabad31.
+
+Усього за поточний запуск 22 технічні одиниці: 20 точних компонентних
+складань (19 нових PR і одна дельта #239), два нові міжмодульні regression
+suites. 246 distinct isolated PASS у двох source snapshots: 237 на першому,
+9 targeted на другому; серед них 17 нових cases, 27 adapted replay.
+Не переносити 237 PASS на другий SHA без повторного виконання.
+Остаточний пакет, повний pytest, документ→бібліотека→пошук→цитата,
+сценарій→голоси→дублі→сцена→експорт→відновлення, реальні моделі,
+Windows/NVDA, підпис і відкат NOT_RUN. Усі 18 напрямів OPEN.
