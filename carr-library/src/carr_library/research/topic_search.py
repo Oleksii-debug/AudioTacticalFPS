@@ -8,6 +8,8 @@ import unicodedata
 from dataclasses import dataclass
 from time import monotonic
 
+from .topic_tree import _id
+
 MAX_ROWS = 5000
 MAX_BYTES = 16 * 1024 * 1024
 
@@ -29,10 +31,9 @@ def search_topic(store, workspace, topic, query, *, field='quote', limit=50,
     cooperative; an in-flight native read can exceed the deadline, and the
     caller owns any progress handler on the source database connection.
     """
-    if not isinstance(workspace, str) or not workspace.strip() or workspace != store.workspace:
+    if _id(workspace) != store.workspace:
         raise ValueError('workspace mismatch')
-    if not isinstance(topic, str) or not topic.strip() or len(topic) > 256 or '\x00' in topic:
-        raise ValueError('invalid topic')
+    _id(topic)
     if field not in ('quote', 'note') or type(limit) is not int or not 1 <= limit <= 100:
         raise ValueError('invalid search options')
     if (type(timeout) not in (int, float) or not 0 < timeout <= 60
@@ -56,6 +57,7 @@ def search_topic(store, workspace, topic, query, *, field='quote', limit=50,
     check()
     store.tree._ready()
     query = unicodedata.normalize('NFC', query).strip()
+    check()
     if not query:
         return ()
     count, size = store.db.execute('''SELECT count(*), coalesce(sum(length(CAST(payload AS BLOB)) +
