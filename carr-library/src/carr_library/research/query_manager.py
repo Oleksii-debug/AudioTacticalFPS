@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from uuid import uuid4
 
 from .saved_evidence import SavedEvidenceStore
-from .saved_topic_query import SavedQuery, SavedTopicQueries
+from .saved_topic_query import SavedQuery, SavedTopicQueries, _SAVED_QUERY_COLUMNS
 from .topic_tree import _id, _name
 
 
@@ -40,7 +40,7 @@ class QueryManager:
 
     def _get(self, queries, identity):
         row = queries.db.execute(
-            'SELECT id,name,query,field,result_limit,archived FROM research_saved_query '
+            'SELECT ' + _SAVED_QUERY_COLUMNS + ' FROM research_saved_query '
             'WHERE workspace=? AND topic=? AND id=?',
             (self.workspace, self.topic, _id(identity))).fetchone()
         if row is None:
@@ -48,7 +48,10 @@ class QueryManager:
         return queries._row(row)
 
     def _expected(self, queries, expected):
-        if not isinstance(expected, SavedQuery):
+        if (type(expected) is not SavedQuery or type(expected.limit) is not int
+                or type(expected.archived) is not bool
+                or any(type(value) is not str for value in
+                       (expected.id, expected.name, expected.query, expected.field))):
             raise ValueError('Select a saved search before using this command.')
         current = self._get(queries, expected.id)
         if current != expected:
@@ -74,7 +77,7 @@ class QueryManager:
                 where += ' AND (name>? OR (name=? AND id>?))'
                 params += (after[0], after[0], after[1])
             rows = tuple(queries._row(row) for row in db.execute(
-                'SELECT id,name,query,field,result_limit,archived FROM research_saved_query '
+                'SELECT ' + _SAVED_QUERY_COLUMNS + ' FROM research_saved_query '
                 'WHERE ' + where + ' ORDER BY name,id LIMIT ?', (*params, limit + 1)))
             cursor = (rows[limit - 1].name, rows[limit - 1].id) if len(rows) > limit else None
             return QueryPage(rows[:limit], total, cursor)
