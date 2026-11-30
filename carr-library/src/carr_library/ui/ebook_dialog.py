@@ -13,6 +13,8 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
     """Read extracted chapters; the caller restores its own focus on return."""
     import wx
 
+    if run_job is not None and cancel_event is None:
+        raise ValueError('Background chapter loading requires the existing cancellation event.')
     t = ebook_translator(parent)
     session = EbookSession(load_contents, load_chapter, still_current)
     dialog = wx.Dialog(parent, title=t('Electronic book — extracted text'), size=(900, 760),
@@ -20,8 +22,6 @@ def show_ebook(parent, load_contents, load_chapter, *, still_current=lambda: Tru
     alive = True
     available = False
     pending = None
-    if run_job is not None and cancel_event is None:
-        raise ValueError('Background chapter loading requires the existing cancellation event.')
     try:
         layout = wx.BoxSizer(wx.VERTICAL)
 
