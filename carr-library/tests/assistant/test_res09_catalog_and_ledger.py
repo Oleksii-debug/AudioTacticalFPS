@@ -4,14 +4,16 @@ The gateway, source authorization, language inventory and job-store adapter
 are controlled. No model or external endpoint is invoked.
 """
 from contextlib import nullcontext
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from hashlib import sha256
 import json
+import sqlite3
 from threading import Event
 from types import SimpleNamespace
 
 import pytest
 from carr_library.assistant import translation as mod
+from carr_library.assistant.translation_state import split_text
 from carr_library.providers import BudgetLedger, JobApproval, ProviderProfile, ProviderError
 
 IDENTITY = 'a' * 32
@@ -80,17 +82,17 @@ class Request:
         return mod.text_hash(mod.canonical([profile.fingerprint, *self.fields]))
 
 
-def scenario(tmp_path, monkeypatch, provider, source, target):
+def scenario(tmp_path, monkeypatch, provider, source, target, *, parts=PARTS, mask=MASK):
     profile = profile_for(provider)
     rows = catalog(provider)
     state = SimpleNamespace(rows=rows, profile=profile, calls=[], stop=Event(), failure=None)
     ledger_path = tmp_path / 'api-operations.sqlite'
     store_path = tmp_path / 'job.json'
-    request_hashes = tuple(Request(part, source, target).fingerprint(profile) for part, remote in zip(PARTS,MASK) if remote)
+    request_hashes = tuple(Request(part, source, target).fingerprint(profile) for part, remote in zip(parts,mask) if remote)
     estimate = 0 if provider == LOCAL else 7
-    approval = JobApproval(IDENTITY, profile.fingerprint, request_hashes, budget_micros=3*estimate,
-                           max_calls=3, mode='LOCAL_ONLY' if provider == LOCAL else 'APPROVED_REMOTE', allow_loopback=provider == LOCAL)
-    monkeypatch.setattr(mod, 'job_parts', lambda job: (PARTS, MASK))
+    approval = JobApproval(IDENTITY, profile.fingerprint, request_hashes, budget_micros=sum(mask)*estimate,
+                           max_calls=sum(mask), mode='LOCAL_ONLY' if provider == LOCAL else 'APPROVED_REMOTE', allow_loopback=provider == LOCAL)
+    monkeypatch.setattr(mod, 'job_parts', lambda job: (parts, mask))
     monkeypatch.setattr(mod, 'approval_from_dict', lambda data: approval)
     monkeypatch.setattr(mod, 'is_advanced_job', lambda job: provider == ADVANCED)
     monkeypatch.setattr(mod, 'translation_request', lambda p, chunk, source, target, **kw: Request(chunk, source, target))
@@ -130,8 +132,8 @@ def scenario(tmp_path, monkeypatch, provider, source, target):
     obj.jobs.save({'id':IDENTITY,'title':'Synthetic long batch','status':'queued','pending':None,'receipts':[],
         'approval':{},'source_language':source,'target_language':target,'library_root':str(tmp_path),
         'ledger_identity':obj._ledger_identity(),'profile':job_profile(profile),'language_catalog_sha256':digest(rows),
-        'source_text':''.join(PARTS),'source_sha256':mod.text_hash(''.join(PARTS)),
-        'allocations':[estimate if m else None for m in MASK], 'glossary':''})
+        'source_text':''.join(parts),'source_sha256':mod.text_hash(''.join(parts)),
+        'allocations':[estimate if m else None for m in mask], 'glossary':''})
     return state, obj
 
 
@@ -233,3 +235,63 @@ def test_cost_report_distinguishes_zero_reservation_from_unverified_bill(tmp_pat
         assert report['job']['billed_cost']=='unknown; local amounts are reservations only'
         assert report['qualification']=='local reservations and response hashes, not independently verified provider bills'
     assert s.calls==[]
+
+
+@pytest.mark.parametrize('source,target',DIRECTIONS)
+def test_long_local_multidocument_reopens_without_repeating_accepted_chunks(tmp_path,monkeypatch,source,target):
+    sample = 'Олена, 17 — Київ. “Bank”, берег, банк; 2026, €5.\r\n' if source == 'uk' else 'Anna, 17 — Kyiv. “Bank”, river bank, savings bank; 2026, €5.\r\n'
+    documents = tuple((f'Document {n}\n' + sample*800) for n in range(1,4))
+    parts, mask = [], []
+    for i, document in enumerate(documents):
+        if i:
+            parts.append('\n\n'); mask.append(False)
+        chunks = split_text(document)
+        assert ''.join(chunks)==document and max(map(len,chunks))<=4500
+        parts.extend(chunks); mask.extend([True]*len(chunks))
+    parts,mask=tuple(parts),tuple(mask)
+    original='\n\n'.join(documents)
+    assert len(original)>100000 and ''.join(parts)==original
+    s,obj=scenario(tmp_path,monkeypatch,LOCAL,source,target,parts=parts,mask=mask)
+    stop_at=len(parts)//2
+    def progress(done,total,label):
+        if done==stop_at:s.stop.set()
+    assert obj.resume(IDENTITY,cancelled=s.stop.is_set,progress=progress)['status']=='paused'
+    saved=obj.jobs.load(IDENTITY)
+    before_hash=mod.text_hash(mod.canonical(saved['receipts']))
+    first_calls=tuple(s.calls)
+    assert len(saved['receipts'])==stop_at and len(first_calls)==sum(mask[:stop_at])
+    s.stop.clear();obj=s.open()
+    assert obj.resume(IDENTITY)['status']=='complete'
+    final=obj.jobs.load(IDENTITY)
+    assert final['source_text']==original and final['source_sha256']==mod.text_hash(original)
+    assert mod.text_hash(mod.canonical(final['receipts'][:stop_at]))==before_hash
+    assert tuple(s.calls[:len(first_calls)])==first_calls
+    assert s.calls==[IDENTITY+'_'+str(i) for i,remote in enumerate(mask) if remote]
+    assert len(s.calls)==len(set(s.calls))==sum(mask)
+    for index,row in enumerate(final['receipts']):
+        expected='DERIVATIVE: '+parts[index] if mask[index] else parts[index]
+        assert row['text']==expected and row['translation_sha256']==mod.text_hash(expected)
+    report=obj.charge_report(IDENTITY)
+    assert len(report['operations'])==sum(mask) and all(row['estimate_micros']==0 and row['state']=='complete' for row in report['operations'])
+
+
+@pytest.mark.parametrize('failure',['changed_model','damaged_receipt','replaced_ledger'])
+def test_local_reopen_blocks_changed_model_or_ledger_before_another_call(tmp_path,monkeypatch,failure):
+    s,obj=scenario(tmp_path,monkeypatch,LOCAL,'uk','en')
+    def progress(done,total,label):
+        if done==1:s.stop.set()
+    assert obj.resume(IDENTITY,cancelled=s.stop.is_set,progress=progress)['status']=='paused'
+    saved=obj.jobs.load(IDENTITY)
+    assert s.calls==[IDENTITY+'_0']
+    ledger_path=obj.gateway.ledger.path
+    if failure=='changed_model':
+        s.profile=replace(s.profile,model='different-model')
+    elif failure=='damaged_receipt':
+        with sqlite3.connect(ledger_path) as db:
+            db.execute('UPDATE operation SET output_sha256=? WHERE id=?',('f'*64,IDENTITY+'_0'))
+    else:
+        ledger_path.rename(ledger_path.with_suffix('.original.sqlite'))
+    s.stop.clear();obj=s.open()
+    with pytest.raises(PermissionError):
+        obj.resume(IDENTITY)
+    assert s.calls==[IDENTITY+'_0'] and obj.jobs.load(IDENTITY)==saved
