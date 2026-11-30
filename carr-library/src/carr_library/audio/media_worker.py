@@ -224,7 +224,10 @@ def convert_item(job, definition, row, stage, selected=None, *, cancelled, budge
         with verified_reader(source, expected_identity=file_identity(before)) as incoming:
             if stream_hash(incoming, cancelled) != row['sha256']:
                 raise ValueError('A retained media source differs from its reviewed bytes.')
-            common = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-n',
+            # FFmpeg can otherwise return success after reporting corrupt packets,
+            # publishing a shortened output as a verified complete conversion.
+            # Apply fail-fast decoding to both the source and the verification PCM.
+            common = [binary, '-hide_banner', '-nostdin', '-v', 'error', '-n', '-xerror',
                       '-max_alloc', str(budget.max_alloc_bytes), '-threads', str(budget.threads)]
             command = [*common, *input_options(row['container']), '-i', source,
                 '-map', '0:' + str(row['stream_index']), '-vn', '-sn', '-dn',
