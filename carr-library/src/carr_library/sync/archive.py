@@ -76,6 +76,8 @@ def _open_regular(path):
     path = local_path(path, exists=True)
     before = path.lstat()
     flags = os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_BINARY', 0)
+    # A FIFO substituted after path admission must not block opening.
+    flags |= getattr(os, 'O_NONBLOCK', 0)
     fd = os.open(path, flags)
     try:
         actual = os.fstat(fd)
@@ -233,9 +235,9 @@ def pack_directory(source, destination, *, cancelled=lambda: False, on_status=No
             outer.flush()
             os.fsync(outer.fileno())
         cancelled_check(cancelled)
-        if not _owned_output(destination, output_owned):
-            raise ValueError('Snapshot output ownership changed before hashing.')
         published = local_path(destination, exists=True).lstat()
+        if not os.path.samestat(published, output_owned):
+            raise ValueError('Snapshot output ownership changed before hashing.')
         digest = hash_file(destination, cancelled=cancelled)
         cancelled_check(cancelled)
         if _identity(local_path(destination, exists=True).lstat()) != _identity(published):
