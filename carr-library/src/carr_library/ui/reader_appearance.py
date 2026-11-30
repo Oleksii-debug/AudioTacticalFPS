@@ -190,12 +190,12 @@ class ReaderAppearance:
 
     def save(self, preferences, *, expected_token):
         self.check()
+        tr = dialog_translator(self.window, _UK)
         self.snapshot = result = save_appearance(self.root, preferences, expected_token=expected_token)
         try:
             notice = self._apply()
         except (OSError, ValueError, RuntimeError) as exc:
-            notice = dialog_translator(self.window, _UK)(
-                'Appearance was saved; this reader could not apply it: {error}', error=exc)
+            notice = tr('Appearance was saved; this reader could not apply it: {error}', error=exc)
         self.notice = ' '.join(value for value in (result.warning, notice) if value)
         return result, self.notice
 
