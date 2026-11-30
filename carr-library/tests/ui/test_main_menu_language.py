@@ -87,3 +87,55 @@ def test_ukrainian_action_access_keys(english, ukrainian):
     from carr_library.ui.menu_localization import localized_action_caption
 
     assert localized_action_caption(english) == ukrainian
+
+
+def test_localized_menu_roundtrip_keeps_command_identity_and_custom_shortcut():
+    from types import SimpleNamespace
+    from carr_library.ui.menu_localization import apply_menu_language
+
+    class Item:
+        def __init__(self, label):
+            self.label = label
+
+        def GetId(self):
+            return 9
+
+        def GetItemLabel(self):
+            return self.label
+
+        def SetItemLabel(self, label):
+            self.label = label
+
+    class Bar:
+        title = '&File'
+
+        def GetMenuLabel(self, index):
+            return self.title
+
+        def SetMenuLabel(self, index, title):
+            self.title = title
+
+    original = '&Save current changes'
+    item = Item(original + '\tCtrl+Alt+9')
+    bar = Bar()
+    binding = SimpleNamespace(item=item, caption=original)
+    keyboard = SimpleNamespace(bindings={'save': binding})
+    labels = (('&File', ((item, original),)),)
+
+    apply_menu_language(bar, keyboard, labels, 'uk')
+    assert item.GetItemLabel() == 'Зберегти поточні зміни (&S)\tCtrl+Alt+9'
+    assert binding.caption == 'Зберегти поточні зміни (&S)'
+    assert item.GetId() == 9
+    apply_menu_language(bar, keyboard, labels, 'uk')
+    assert item.GetItemLabel() == 'Зберегти поточні зміни (&S)\tCtrl+Alt+9'
+    apply_menu_language(bar, keyboard, labels, 'en')
+    assert item.GetItemLabel() == original + '\tCtrl+Alt+9'
+    assert bar.title == '&File'
+    assert binding.caption == original
+
+
+def test_menu_language_rejects_unsupported_locale():
+    from carr_library.ui.menu_localization import apply_menu_language
+
+    with pytest.raises(ValueError):
+        apply_menu_language(None, None, None, 'xx')
