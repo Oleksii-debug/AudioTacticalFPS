@@ -66,14 +66,18 @@ def test_path_identity_after_final_block(target, change):
     root, path = target
     blocks = _fetch(root)
     assert next(blocks) == b'old'
-    if change == 'replace':
-        replacement = path.with_suffix('.tmp')
-        replacement.write_bytes(b'new')
-        os.replace(replacement, path)
-    elif change == 'unlink':
-        path.unlink()
-    else:
-        os.link(path, path.with_suffix('.alias'))
+    try:
+        if change == 'replace':
+            replacement = path.with_suffix('.tmp')
+            replacement.write_bytes(b'new')
+            os.replace(replacement, path)
+        elif change == 'unlink':
+            path.unlink()
+        else:
+            os.link(path, path.with_suffix('.alias'))
+    except PermissionError:
+        blocks.close()
+        pytest.skip('Native filesystem prevents mutation of an open target.')
     with pytest.raises(TrustError):
         next(blocks)
 
@@ -116,10 +120,12 @@ def fake_client(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize('method,at,forbidden', [
     ('check', 'initial', 'updater'),
+    ('check', 'updater', 'refresh'),
     ('check', 'refresh', 'target'),
     ('check', 'target', 'release'),
     ('check', 'release', None),
     ('download', 'initial', 'updater'),
+    ('download', 'updater', 'refresh'),
     ('download', 'refresh', 'target'),
     ('download', 'target', 'release'),
     ('download', 'cached', 'receipt'),
