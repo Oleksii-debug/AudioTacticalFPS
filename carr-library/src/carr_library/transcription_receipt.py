@@ -253,6 +253,16 @@ def _verify_file(path, size, checksum, label, watched, cancelled):
     return before.st_dev, before.st_ino
 
 
+def admit_output_namespace(path):
+    """Keep result names distinct from the worker's portable control namespace."""
+    if (not path.parts or path.parts[0].startswith('.')
+            or any(part.casefold() in ('.receipts', '.transactions') for part in path.parts)
+            or path.as_posix().casefold() == 'owner.json'
+            or path.suffix.casefold() not in ('.txt', '.srt', '.vtt', '.json')):
+        _reject('A declared output path is outside its text-output namespace.')
+    return path
+
+
 def admit_portable_path(path, aliases, directories):
     """Admit one artifact without portable file/directory or spelling conflicts."""
     alias = tuple(unicodedata.normalize('NFC', part).casefold() for part in path.parts)
@@ -424,13 +434,17 @@ def verify_completion(job_dir, config, status, *, expected_config_sha256,
         _reject('The completion output inventory is invalid.')
     coverage, output_aliases, output_inodes, validated = Counter(), set(), set(), []
     portable_aliases, portable_directories = set(), {}
+    managed_root = result_root.relative_to(job) if result_root.is_relative_to(job) else None
     reserved = {_alias(path) for path in (*source_paths, config_path, receipt_path,
                                          runtime_path, job / 'job_status.json')}
     for index, row in enumerate(outputs):
         check_cancelled()
         label = f'output {index + 1}'
         _fields(row, _OUTPUT_KEYS, label)
-        relative = _relative(row['path'], label + ' relative name')
+        relative = admit_output_namespace(_relative(row['path'], label + ' relative name'))
+        if managed_root is not None:
+            _relative(PurePosixPath(*managed_root.parts, *relative.parts).as_posix(),
+                      label + ' managed name')
         admit_portable_path(relative, portable_aliases, portable_directories)
         format = row['format']
         if (type(format) is not str or format not in ('txt', 'srt', 'vtt', 'json')
