@@ -105,7 +105,7 @@ class TranscriptionSession:
             self.close_dialog()
 
     def _settled(self, generation):
-        if self.closed or generation != self.generation:
+        if self.closed or not self.busy or generation != self.generation:
             return
         self.operation_finished = True
         if self.close_requested or not self.current():
@@ -126,7 +126,7 @@ class TranscriptionSession:
         self.changed()
 
         def arrived(result=None, error=None):
-            if self.closed or generation != self.generation:
+            if self.closed or not self.busy or generation != self.generation:
                 return
             self.busy, self.operation_finished, self.kind = False, True, None
             if self.close_requested or not self.current():
@@ -144,6 +144,8 @@ class TranscriptionSession:
         def perform():
             try:
                 self.guard()
+                if generation != self.generation or not self.busy or self.stopped():
+                    raise InterruptedError('The transcription operation is no longer active.')
                 return operation()
             finally:
                 # This callback also settles a close if the main frame suppresses
@@ -170,17 +172,18 @@ class TranscriptionSession:
         return True
 
     def stop(self):
-        if not self.busy or self.closed:
+        if not self.busy or self.closed or self.operation_finished or self.cancel.is_set():
             return
         self.cancel.set()
+        notice = 'Stopping; waiting for the current worker and file checks to finish.'
         try:
             self.request_stop()
         except Exception as exc:
-            self.report(_error_text(exc))
+            notice += ' Stop command needs review. ' + _error_text(exc)
         progress = getattr(self.frame, 'operation_progress', None)
         if progress is not None:
             progress.request_cancel()
-        self.report('Stopping; waiting for the current worker and file checks to finish.')
+        self.report(notice)
 
     def request_close(self):
         if self.closed:
