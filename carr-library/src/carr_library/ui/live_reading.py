@@ -237,7 +237,7 @@ class LiveReadingDialog:
         if self.closed or self.close_pending:
             return
         if (self.future is not None or self.session is not None or self.playing
-                or self.through_book or self.auto_advance):
+                or self.cleanup_pending):
             self._say('Stop the current speech operation before starting visual paced reading.')
             return
         from .paced_reading import show_paced_reader
@@ -355,6 +355,9 @@ class LiveReadingDialog:
         return True
 
     def reload(self, event=None):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.future is not None or self.session is not None):
+            return
         self.cancelled.clear()
         self._say('Discovering explicitly configured local voices and output devices…')
         def discover():
@@ -366,6 +369,9 @@ class LiveReadingDialog:
             devices = output_devices() if self.player.native is not None else ()
             return voices, devices
         def discovered(result):
+            if (self.closed or self.close_pending or self.cleanup_pending
+                    or self.cancelled.is_set()):
+                return
             self.voice_rows = list(result[0])
             self.voice.SetItems([voice.name + ' — ' + ', '.join(voice.languages) + ' — ' + voice.id
                                 for voice in self.voice_rows])
@@ -469,6 +475,7 @@ class LiveReadingDialog:
                 if self.through_book and ordinal < self.total:
                     self._load_page(ordinal + 1, settings, play)
                 else:
+                    self.through_book = self.auto_advance = False
                     self._say('The selected source location has no text to speak.')
                 return
             self._new_session(settings, SpeechSelection(0, len(self.source)), play)
@@ -501,18 +508,27 @@ class LiveReadingDialog:
             session.close()
         def finished(_):
             self.session = None
-            if self.through_book and following <= self.total and not self.close_pending:
+            if self.cleanup_pending or self.close_pending or self.cancelled.is_set():
+                return
+            if self.through_book and following <= self.total:
                 self._load_page(following, settings, True)
             else:
+                self.through_book = self.auto_advance = False
                 self._say('Selected reading completed. The exact completed text cursor was saved.')
         self._work(finish, finished)
 
     def play(self, event=None):
-        if self.session is None or self.session.current is None or self.future is not None:
+        if (self.session is None or self.session.current is None or self.future is not None
+                or self.closed or self.close_pending or self.cleanup_pending
+                or self.cancelled.is_set() or self.playing):
             return
         session, excerpt = self.session, self.session.current
+        def alive():
+            return (not self.closed and not self.close_pending and not self.cleanup_pending
+                    and not self.cancelled.is_set() and not self.playing
+                    and self.future is None and self.session is session and session.current is excerpt)
         def begin():
-            if self.session is not session or self.cleanup_pending or self.closed:
+            if not alive():
                 return
             try:
                 session.check_playback()
@@ -526,8 +542,7 @@ class LiveReadingDialog:
             except Exception as exc:
                 self._error(exc)
         def pinned(result):
-            if (self.session is not session or result is not excerpt or self.cleanup_pending
-                    or self.close_pending or self.cancelled.is_set()):
+            if result is not excerpt or not alive():
                 return
             if self.media_request is not None:
                 self.media_request.close()
@@ -535,7 +550,7 @@ class LiveReadingDialog:
                 begin()
             else:
                 self.media_request = self.progress.media_action(begin,
-                    alive=lambda: not self.closed and self.session is session and not self.cleanup_pending,
+                    alive=alive,
                     failed=self._error)
         self._say('Verifying the prepared utterance before audio playback…')
         self._work(session.pin_playback, pinned)
@@ -587,6 +602,9 @@ class LiveReadingDialog:
             self._error(exc)
 
     def restore_cursor(self, event=None):
+        if (self.closed or self.close_pending or self.cleanup_pending
+                or self.future is not None or self.session is not None):
+            return
         text, location = self.source, self.location
         self.cancelled.clear()
         def load():
@@ -607,6 +625,7 @@ class LiveReadingDialog:
                 return
             self._select((row['cursor'], row['cursor']))
             self.mode.SetSelection(self.modes.index('cursor'))
+            self.text.SetFocus()
             self._say(f'Saved text cursor {row["cursor"]} restored. Choose a local voice explicitly; '
                       'restoring a cursor does not start speech or activate an old runtime.')
         self._work(load, restored)
@@ -637,7 +656,7 @@ class LiveReadingDialog:
             self._error(exc)
 
     def stop(self, event=None):
-        self.playing = self.through_book = False
+        self.playing = self.through_book = self.auto_advance = False
         self.cancelled.set()
         if self.session is not None:
             self.session.cancel.set()
@@ -662,6 +681,8 @@ class LiveReadingDialog:
         if session is None:
             if self.close_pending:
                 self._close_now()
+            else:
+                self._say('Reading stopped; the current source text is unchanged.')
             return
         def release():
             warning = ''
