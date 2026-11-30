@@ -169,3 +169,48 @@ raise AssertionError('Crash point not reached')
     assert all(p.read_bytes() == data for p, data in kept.items())
     restored = reopened.materialize(receipt.snapshot_id, tmp_path / 'copy', expected_token=receipt.transfer_token)
     assert tree(restored) == tree(source)
+
+
+@pytest.mark.skipif(sys.platform == 'win32', reason='POSIX FIFO test')
+def test_source_replaced_by_fifo_does_not_block_worker(tmp_path):
+    source = tmp_path / 'source'
+    source.mkdir()
+    (source / 'input.txt').write_bytes(b'original input')
+    vault = module.Vault(tmp_path / 'vault', chunk_bytes=1024)
+    script = r'''
+import os, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[3]).resolve().parents[2]))
+from carr_library.sync import vault as module
+assert Path(module.__file__).resolve() == Path(sys.argv[3]).resolve()
+source = Path(sys.argv[2])
+vault = module.Vault.open_existing(Path(sys.argv[1]), chunk_bytes=1024)
+real_open = os.open
+swapped = False
+def opening(path, flags, *args, **kwargs):
+    global swapped
+    if path == source / 'input.txt' and not swapped:
+        swapped = True
+        path.unlink()
+        os.mkfifo(path)
+    return real_open(path, flags, *args, **kwargs)
+os.open = opening
+try:
+    vault.publish(source, expected_head=None)
+except module.VaultError as exc:
+    assert swapped and 'changed' in str(exc)
+    assert vault.head() is None
+else:
+    raise AssertionError('Changed source unexpectedly accepted')
+finally:
+    os.open = real_open
+'''
+    result = subprocess.run([sys.executable, '-I', '-B', '-c', script, str(vault.root), str(source),
+                             str(Path(module.__file__).resolve())], capture_output=True, timeout=3)
+    assert result.returncode == 0, result.stderr.decode(errors='replace')
+    assert vault.head() is None and not retained(vault)
+    (source / 'input.txt').unlink()
+    (source / 'input.txt').write_bytes(b'original input')
+    receipt = vault.publish(source, expected_head=None)
+    restored = vault.materialize(receipt.snapshot_id, tmp_path / 'copy', expected_token=receipt.transfer_token)
+    assert tree(restored) == tree(source)
