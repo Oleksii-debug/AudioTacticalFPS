@@ -11,7 +11,7 @@ from .assistant.models import canonical, local_path
 from .assistant.translation import TranslationService, language_approval, translation_approval
 from .assistant.translation_structure import capture_text, capture_library, source_text, structure_hash
 from .assistant.validation import decode_state_json
-from .audio.jobs import regular_file, verified_reader
+from .audio.jobs import RenderCancelled, check_cancelled, file_identity, regular_file, verified_reader
 from .installation_lease import installed_entrypoint
 
 
@@ -19,36 +19,44 @@ def _json(value):
     print(json.dumps(value, ensure_ascii=True, indent=2))
 
 
-def _read(path, maximum):
+def _read(path, maximum, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
     source = local_path(path)
     info = regular_file(source)
     if not 0 < info.st_size <= maximum:
         raise ValueError('The selected input exceeds its explicit bounded file allowance.')
-    with verified_reader(source) as stream:
-        raw = stream.read(maximum + 1)
-        if len(raw) != info.st_size or len(raw) > maximum or stream.read(1):
+    check_cancelled(cancelled)
+    with verified_reader(source, expected_identity=file_identity(info)) as stream:
+        raw = stream.read(info.st_size + 1)
+        if len(raw) != info.st_size or stream.read(1):
             raise ValueError('The selected input changed while it was read.')
+    check_cancelled(cancelled)
     return raw
 
 
 def _profile(service, identity):
     value = next((row for row in service.available_profiles() if row.id == identity), None)
     if value is None:
-        raise ValueError('Choose an existing connected Basic v2 or Advanced v3 profile.')
+        raise ValueError('Choose an existing connected local or remote translation profile.')
     service._current_profile(value)
     return value
 
 
 def _document(arguments, service, *, cancelled=lambda: False):
+    check_cancelled(cancelled)
     if arguments.input is not None:
-        raw = _read(arguments.input, 8 * 1024**2)
-        return capture_text(raw.decode('utf-8'), title=arguments.title,
-                            markdown=arguments.markdown)
-    from .application import open_existing_library
-    regular_file(service.root / 'library.sqlite')
-    selections = decode_state_json(_read(arguments.selection, 128 * 1024))
-    return capture_library(open_existing_library(service.root, cancelled=cancelled), selections,
-                           markdown=arguments.markdown, cancelled=cancelled)
+        raw = _read(arguments.input, 8 * 1024**2, cancelled=cancelled)
+        document = capture_text(raw.decode('utf-8'), title=arguments.title,
+                                markdown=arguments.markdown, cancelled=cancelled)
+    else:
+        from .application import open_existing_library
+        regular_file(service.root / 'library.sqlite')
+        selections = decode_state_json(_read(arguments.selection, 128 * 1024, cancelled=cancelled))
+        check_cancelled(cancelled)
+        document = capture_library(open_existing_library(service.root, cancelled=cancelled), selections,
+                                   markdown=arguments.markdown, cancelled=cancelled)
+    check_cancelled(cancelled)
+    return document
 
 
 def review(service, profile, document, *, source, target, budget_micros, title, rate='', glossary=''):
@@ -92,7 +100,7 @@ def parser():
         command.add_argument('--source', default='auto')
         command.add_argument('--target', required=True)
         command.add_argument('--budget-micros', type=int, required=True,
-                             help='Total approved integer USD micro-units; use0 for local translation. No provider spending-cap claim.')
+                             help='Total approved integer USD micro-units; use 0 for local translation. No provider spending-cap claim.')
         command.add_argument('--title', default='Translation')
         command.add_argument('--rate', default='')
         command.add_argument('--glossary', default='')
@@ -127,10 +135,18 @@ def main(argv=None, *, service_factory=TranslationService):
             pass  # Non-main callers keep their existing signal owner.
         # The service opens its current typed state/profile/ledger. It does not
         # fetch capabilities or send selected text merely because CLI starts.
+        check_cancelled(cancelled.is_set)
         service = service_factory(arguments.data_dir)
+        check_cancelled(cancelled.is_set)
+
+        def read_result(value):
+            # A read-only command has no committed side effect to report after Stop.
+            check_cancelled(cancelled.is_set)
+            _json(value)
+
         command = arguments.command
         if command == 'profiles':
-            _json([{'id': p.id, 'name': p.name, 'provider': p.provider, 'endpoint': p.endpoint,
+            read_result([{'id': p.id, 'name': p.name, 'provider': p.provider, 'endpoint': p.endpoint,
                     'model': p.model, 'fingerprint': p.fingerprint,
                     'credential_configured': bool(p.credential_ref), 'local': p.local} for p in service.available_profiles()])
         elif command == 'languages':
@@ -140,18 +156,21 @@ def main(argv=None, *, service_factory=TranslationService):
                     raise PermissionError('Approve this exact profile and network language discovery explicitly.')
                 rows = service.refresh_languages(profile, approval=language_approval(profile),
                                                   cancelled=cancelled.is_set)
+                _json({'languages': list(rows), 'refreshed': True})
             else:
                 rows = service.languages(profile)
-            _json({'languages': list(rows), 'refreshed': arguments.refresh})
+                read_result({'languages': list(rows), 'refreshed': False})
         elif command in ('preview', 'queue'):
             profile = _profile(service, arguments.profile)
             document = _document(arguments, service, cancelled=cancelled.is_set)
+            check_cancelled(cancelled.is_set)
             selected = review(service, profile, document, source=arguments.source, target=arguments.target,
                 budget_micros=arguments.budget_micros, title=arguments.title, rate=arguments.rate,
                 glossary=arguments.glossary)
             if command == 'preview':
-                _json(selected)
+                read_result(selected)
             else:
+                check_cancelled(cancelled.is_set)
                 if (not arguments.approve_transfer or arguments.approve_profile != profile.fingerprint
                         or arguments.approve_preview != selected['review_sha256']):
                     raise PermissionError('Preview and approve these exact source bytes, structure, profile and budget.')
@@ -169,10 +188,10 @@ def main(argv=None, *, service_factory=TranslationService):
                     response.update(status='queued_inspection_pending', warning=str(exc))
                 _json(response)
         elif command == 'list':
-            _json(list(service.list()))
+            read_result(list(service.list()))
         elif command == 'inspect':
             job = service.jobs.load(arguments.job)
-            _json({**service._summary(job),
+            read_result({**service._summary(job),
                 'job_sha256': sha256(canonical(job).encode('utf-8')).hexdigest(),
                 'source_sha256': job['source_sha256'],
                 'structure_sha256': None if job.get('structure') is None else structure_hash(job['structure']),
@@ -196,12 +215,12 @@ def main(argv=None, *, service_factory=TranslationService):
                 value = ''.join(row['text'] for row in job['receipts'])
             else:
                 value = job.get('structure')
-            _json({'id': job['id'], 'status': job['status'], 'part': arguments.part,
+            read_result({'id': job['id'], 'status': job['status'], 'part': arguments.part,
                    'quotation_authority': False, 'value': value})
         elif command == 'export':
             _json(service.export(arguments.job, arguments.destination, cancelled=cancelled.is_set))
         return 0
-    except (KeyboardInterrupt, InterruptedError):
+    except (KeyboardInterrupt, InterruptedError, RenderCancelled):
         _json({'status': 'cancelled', 'message': 'Translation stopped; inspect saved jobs before resuming.'})
         return 130
     except SystemExit:
