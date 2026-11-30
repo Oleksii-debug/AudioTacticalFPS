@@ -1,0 +1,169 @@
+# RES-15 — єдина матриця приймання 18 напрямів
+Дата звірення: 2026-11-30. Робочий HEAD: `355d8f893db21cbb4202af4ca9ed7bdccbc32b90`.
+Початкова передача: `dc811ba835e561d624f810a08d80a0cac96d7203`.
+Кожен рядок нижче прив'язаний до цього робочого HEAD як бази огляду; результати
+кандидатів прив'язані до їхніх окремих SHA у реєстрі PR. Джерело вимог —
+[авторське ТЗ](../OWNER_TECHNICAL_BRIEF_UK.txt), [передача](../CLOUD_HANDOFF_UK.md),
+[актуальна специфікація](../UNIVERSAL_SCOPE_V3_FINALIZATION.md),
+[приймання](../acceptance.md). Оновлювати цей файл, а не створювати конкуруючі матриці.
+Статус усіх 18 напрямів для фінального релізу: OPEN; жоден локальний пробний тест,
+PR чи історичний лог не переносить PASS на інший SHA. Докази PR нижче — звірені
+метадані та описи виконаних тестів, не повторне виконання їхніх команд.
+
+| № | Модуль / звичайний вхід (під carr-library/src/carr_library) | Критерій приймання | Доказ і стан | Незакрита дія |
+|---|---|---|---|---|
+| 1 | audio/kx47_voice_profile.py, kx47_named_voice.py; ui/voice_profiles.py | Дозволений WAV, один профіль, дві мови, редагована репліка, стійкість | #226: захист перевірених байтів, ізольовані 5 тестів за описом PR; історичний OmniVoice не є актуальною інтеграцією | OmniVoice GGUF, DLL/ваги SHA, реальний інференс, акустична оцінка, права |
+| 2 | reader/speech_normalization.py; ui/reading_desk.py, speech_preparation.py | Точний оригінал, вимова, SAPI/Piper, багатомовна навігація | #216: 14 регресійних випадків, повний прогін NOT_RUN | Реальні голоси, SAPI4 сумісність, NVDA, змішані уривки |
+| 3 | audio/production.py, book_audio.py; ui/audio_studio.py, book_batch_dialog.py | Ролі, дублі, глави, таймінг, WAV/MP3, вибірковий перерендер | #227: 6 різних синтетичних сигналів, MP3 проба; повний сценарій NOT_RUN | Виконати багатоглавний маршрут, реальні голоси й відновлення |
+| 4 | audio/ffmpeg.py, recording.py; ui/audio_studio.py, audio_effects.py, recording_dialog.py | Фізичний запис, фейди/ефекти, кадри, LUFS/true peak, доріжки | #217: FFmpeg 7.1.5 синтетична DSP-проба; 16 регресійних випадків не запущено у повному дереві | Реальний Windows-пристрій, слухова оцінка, повні ефекти |
+| 5 | audio/music.py; ui/audio_generation.py | Локальні процедурні, MIDI й нейронні маршрути, кеш, відновлення | #222: межі кадрів, скасування; повний pytest NOT_RUN | Точний SoundFont, ACE-Step/інша модель, реальний довгий нейронний вихід, права |
+| 6 | assistant/production.py, llm.py; ui/assistant_dialog.py | Типізований план, ручна згода, спільний сервіс і відновлення | #221: 7/7 ізольованих контрактів за описом PR | Реальна локальна модель, редагування/відмова, наскрізний рендер |
+| 7 | transcription_service.py, transcription_quality.py; ui/transcription_dialog.py | Наданий Whisper, таймкоди, TXT/SRT/VTT/JSON, WER, мови/мовці | #215: 19 ізольованих тестів, 930 пар WER; без реального ASR | Точні ваги, змішана мова, реальні таймкоди, діаризація |
+| 8 | audio/player.py, media_conversion.py; ui/playback_controls.py, media_conversion.py | Навігація точними кадрами, швидкість, закладки, відеопотік | #214: виправлення щільних сегментів; повний pytest NOT_RUN | Пристрої, нативний плеєр, конвертації різних форматів |
+| 9 | assistant/translation_local.py; ui/translation_dialog.py | UA↔EN, оригінал, похідна, терміни, довга черга | #225: 18/18 ізольованих протоколів; модель/якість NOT_RUN | Хеш/ліцензія моделі, реальний переклад, наскрізний resume |
+| 10 | extract/, ingest/; ui/import_center.py, ocr_options.py | Змішані PDF/OCR, формати, точність і незмінні оригінали | #219: 12 реальних ізольованих OCR-кейсів, 3 мови, 2 dpi; не інтегрований маршрут | Відмінності Ґ→Г та ľ→I’, різнорідні формати, точний Windows |
+| 11 | catalog/, storage/, ingest/; ui/catalog_panel.py, import_center.py | Ізольовані бібліотеки, дублікати, масштаб і відновлення | Історичний V3 finite audit: 1k/10k/50k retained-book probes на 431ac087; не цей SHA | Різнорідний імпорт, масштаб та повне відновлення на цьому HEAD |
+| 12 | search/, semantic.py, semantic_cache.py; ui/search_panel.py, advanced_search.py | Дослівний, логічний, тематичний, семантичний і міжмовний пошук | #194/#208 окремі старі кандидати; #220 не тестує MiniLM | Перевірити точні ваги, ізольовані holdout labels, ранжування |
+| 13 | research/saved_evidence.py, citations/; ui/research_actions.py, word_citations_dialog.py | Точне джерело/ревізія/сторінка, нотатки, Word/CSL/RIS/Zotero | #220: 5 SQLite assertions, 8 сценаріїв NOT_RUN | Документ→бібліотека→пошук→цитата→експорт, повторне відкриття |
+| 14 | providers.py, assistant/translation_local.py; ui/api_connections.py | Згода, ключі, еgress, бюджет і без подвійних витрат | #225 синтетичний loopback у патчі, full NOT_RUN; історичний vault не переносити | Нативний vault, нульові витрати й retries, контрольовані зовнішні відповіді |
+| 15 | library_backup.py, pending_backup.py, audio/backup.py, operations/; ui/save_all.py | Ctrl+S/Save All, збої, черги, відновлення без replay | #218: атомарний JSON publisher; full NOT_RUN; #200 старий recovery candidate | Повний граф бібліотеки/аудіо/ASR, диск/підміна/збій та інертні дозволи |
+| 16 | ui/menu_localization.py, command_registry.py, language_matrix.py; audio/daisy.py | UA/EN, усі меню, Alt, фокус, UIA/MSAA/NVDA, DAISY/EPUB/BRF | #223: 17 ізольованих контрактів; історичний EPUBCheck/DTD не нативне приймання | Усі діалоги, фізична клавіатура/NVDA, зовнішній читач, дисплей Брайля |
+| 17 | security/, managed_installation.py, delivery_contract.py; ui/trust_status.py | Підпис, метадані, ключі, оновлення/відкат, SBOM і права | #224: 6/6 ізольованих тестів renewal; історичний відкат на іншому SHA | Підміна/прострочення, точна поставка, права; інсталяція лише після дозволу |
+| 18 | language_qualification/catalog.py; ui/language_matrix.py | 135 ідентичностей; окремі декларації/виконання для кожної можливості | RES-15: два дефекти межі та представлення; синтетичний ізольований доказ нижче | Реальні моделі/мови, незалежне приймання, узгодження з #173/#211/#213 |
+
+## Реєстр поточних робіт
+GitHub API підтвердив 14 відкритих draft PR №214–227 до cloud-handoff, кожен
+mergeable=true окремо відносно своєї цільової гілки. Це не доводить сумісності
+композиції. Для всіх 14 отримано списки змінених файлів: 30 різних шляхів,
+нуль попарних точних перетинів. Для HEAD і кожного кандидата запит
+`GET /repos/Oleksii-debug/AudioTacticalFPS/actions/runs?head_sha=SHA` повернув
+`total_count=0`; не називати це зеленим CI. Check-runs HEAD також 0.
+PR API base_sha для №214–218 був початковим SHA передачі; №219–227 — поточним
+HEAD (окремі описи вказують початковий SHA огляду).
+
+| PR | Напрям | Точний head SHA |
+|---|---|---|
+| [214](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/214) | RES-08 | 8d89ae38dd6558cdb315b66ce090950ababe1ce1 |
+| [215](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/215) | RES-07 | 54f3b20f9a16b498d6c6397c06f12861e2b74c9f |
+| [216](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/216) | RES-02 | abc4e8c0842c4a5183adde0d4d0f61f04f388e39 |
+| [217](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/217) | RES-04 | 7b8ede105265ae0e41b6384edc559e94bb25df04 |
+| [218](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/218) | RES-12 | 5901c4da972157a24578aeca66b4a9dc8da2da39 |
+| [219](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/219) | RES-10 | 8f5067db24c61e0649ae36efce9389bb72e41195 |
+| [220](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/220) | RES-11 | e816d664227b47f9e6e257ae64976dee019c8912 |
+| [221](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/221) | RES-06 | 61934595cae7b8196a072598ab064e418080ee2e |
+| [222](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/222) | RES-05 | 536a0a96588fc38ec6d9ec0585287cee07eb1dc1 |
+| [223](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/223) | RES-13 | 14fa9b64f5b3ca045ad584d597506ad6191047fb |
+| [224](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/224) | RES-14 | ddb24ec1b64e83eaee78f82c5b5b7068049644e3 |
+| [225](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/225) | RES-09 | 0bb399e29a71e3f65c4640668641ae26990ed5f8 |
+| [226](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/226) | RES-01 | c0eacd059999b0a1c9414843f4b3e6720b78a1e4 |
+| [227](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/227) | RES-03 | 01fa0e133067b23f520e8eb362e484b56a9f1d26 |
+
+### Перетини з попередніми кандидатами
+- #99 merged до carr-library. Не повторювати його інтеграцію.
+- #152, #173, #199, #200, #201, #202 відкриті; API mergeable=false щодо їхніх
+  власних цільових гілок. #199–202 не перетинаються точними шляхами з #214–227,
+  але їхні Studio settings, recovery і voice bridge мають спільні контракти.
+- #195/#225 перетин assistant/translation_local.py (новий PR явно узгоджує старий).
+  #204/#221 семантичний перетин voice-free production; перевірити інтеграційний
+  контракт, не переносити весь старий PR. #208/#220 різні файли/завдання.
+- #210 перетинає #214/#215/#217/#218/#222 (player, ASR dialog, FFmpeg, state, music);
+  #211 і #213 — ASR dialog #215; #212 — FFmpeg/music #217/#222.
+- #173/#211/#213 мають інший контракт language qualification (evidence/backup).
+  #211/#213 однаковий catalog blob 4bcab32d9b2539c64a9e7d7045a8767858fa4e7c
+  також містить межу 256; #173 використовує старий однотеговий Voice.
+  Не застосовувати широкі PR цілком і не замінювати поточні RunEvidence без
+  явного перенесення даних. Узгодити декларації/оцінки на спільному HEAD.
+  Точний перетин шляхів — ризик, не доказ конфлікту рядків.
+
+## Мови: роздільні поля доказів
+Не створювати новий список 135 мов; використовувати load_catalog і build_capability_matrix.
+Поточний документ [language_qualification.md](../language_qualification.md)
+пояснює джерело caea8c5a8a5698971d75a565cba9a5a9c00b411f і аудит
+8081b24c7c33eff578e7896052d4221cfff8c684. 125 записів ресурсів, 10 відсутніх,
+124 повні та 1 частковий mapping — інвентар, не мовне приймання.
+| Можливість | Заявлено/відомий контракт | Виконаний тест цього запуску / доказ |
+|---|---|---|
+| Інтерфейс | UA/EN першого релізу; UI і menu/help окремо | Нативні NOT_RUN; #223 лише ізольований контракт |
+| TTS | Реєстр конкретного встановленого Voice.languages | Синтетичний metadata guard; акустика NOT_RUN |
+| Клонування | Один дозволений референс, мова репліки незалежна | Реальний інференс NOT_RUN |
+| Вимова | phonemization/stress/tone/punctuation окремо | Реальна мовна оцінка NOT_RUN |
+| OCR | Вибраний встановлений traineddata | #219 звітує фактичний eng/ukr/slk Linux OCR; не повторено |
+| ASR | Мови конкретного Whisper | #215 WER алгоритм, реальний ASR NOT_RUN |
+| Переклад | Явні пари обраного адаптера | #225 синтетичний UA↔EN, реальна модель NOT_RUN |
+| Пошук | lexical/semantic окремо | Реальний MiniLM і міжмовне ранжування NOT_RUN |
+
+## Відтворені дефекти цього запуску
+1. catalog.py blob 05f69a3345d9870903cbfe686ab4d614b741b1d9,
+   build_capability_matrix: 256-tag guard відхиляє metadata, яку
+   kx47_named_voice.py blob 0f6955f04371677adb6a08e7d1b5d480fa52c92e
+   допускає до 1024 і повертає як Voice.languages. dordiai_discovery.py
+   blob 950cb851039120f4b2051154dfd0a837db74eac3 допускає 512.
+   Розширено тільки межу каталогу, не engine declarations чи реальне покриття.
+   Ізольований Python guard: baseline 4 FAIL/7 PASS, candidate 11 PASS (exit 0).
+   1025 і 4 некоректні metadata controls відхилено. Проби 257/512/646/1024
+   синтетичні, не доказ реальних мов.
+2. Імпорт execution observations перезаписував status/detail декларації.
+   Додано declaration_status/declaration_detail, збережено display/status API,
+   UI окремо виводить декларацію при execution. Ізольована модель переходу
+   OldCapability→Capability: baseline 12 FAIL (відсутні поля), candidate
+   12 PASS (exit 0); candidate/partial/unsupported/untested × 0/1/2 observations.
+   Це не повний catalog parser і не wx native. 8 нових source-test випадків
+   опубліковано; повний прогін NOT_RUN.
+
+Команди ізольованих проб (Linux, локальні файли, вручну перенесені фрагменти):
+```sh
+cd /mnt/data/res15-probe
+RES15_BASELINE=1 python -m pytest -q test_voice_inventory_boundary.py
+python -m pytest -q test_voice_inventory_boundary.py
+RES15_BASELINE=1 python -m pytest -q --tb=no test_declaration_evidence_boundary.py
+python -m pytest -q test_declaration_evidence_boundary.py
+```
+SHA256 проб: 4d60ac9a7809a1c0e6994b7a70c4d92c31ea3c71974a8d7d99a315affeed7f78;
+e370556cc78f3a7f22d1645195f993af2d7f4851fae2b4fe986366ba0ac198e9.
+Повний source-test маршрут після checkout:
+```sh
+cd carr-library
+PYTHONPATH=src python -m pytest -q tests/language_qualification
+```
+DNS github.com у локальному контейнері не працює. Реальний checkout,
+усі source suites, «документ→бібліотека→пошук→цитата», «сценарій→голоси→дублі→сцена→
+експорт→відновлення» NOT_RUN. На наступному складанні обов'язково виконати
+існуючі tests/e2e, tests/research, tests/audio та новий #227 probe на точному SHA.
+Windows/NVDA/фізичні пристрої/акустика/фінальна збірка/інсталяція/підпис/відкат
+NOT_RUN; фінальне встановлення заборонене до приймання.
+
+## Повторне звірення наприкінці запуску
+Робочий HEAD незмінний. На повторному запиті 22 відкриті PR до cloud-handoff
+(21 суміжний #214–234 та #235 цього напряму). Для нових #228–234: draft=true,
+окремо mergeable=true, Actions runs exact SHA = 0. Дані нижче — нові
+свідчення кандидатів, не перенесений PASS.
+
+| PR | Напрям | Head SHA | Доказ за описом PR / незакрита дія |
+|---|---|---|---|
+| [228](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/228) | RES-04 | 0060fb1379ddf244d8d8801a2078b01b337c9bf7 | 441 реальна FFmpeg граф-проба, 260 тихих старих виходів, 0 нових; повний audio suite NOT_RUN |
+| [229](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/229) | RES-12 | 99d713eb4dd6afb9556b4257e330bf05b6867125 | Save All receipt/observers: exact isolated module 12 PASS; Windows/native NOT_RUN |
+| [230](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/230) | RES-10 | 07cb3717f8dbd519c28e7294df02a5a68b9a5c24 | 17 actual isolated DOCX cases, 16 old failures; full import/Word/native NOT_RUN |
+| [231](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/231) | RES-06 | 1381d3cafb2ef4d800e2adcf2b8224db462dad46 | 30 isolated response envelope tests; real local model/Studio NOT_RUN |
+| [232](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/232) | RES-05 | 4a7604f894dcf2f25dfcecbbe5ffbbd3792af8bd | 14 isolated checkpoint safety probes; exact source suite NOT_RUN |
+| [233](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/233) | RES-08 | c0a56dd9b43cc17e8c0866d4d1db6cdd442012c7 | actual FFmpeg truncated input reproduced, strict decode rejects; service/native NOT_RUN |
+| [234](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/234) | RES-13 | ff0833fafbd68abb67f78d0de2d52be865000a85 | 20 isolated keyboard label checks; native Windows dialog NOT_RUN |
+
+Суміжні #214–234 мають 49 входжень шляхів у списках змін, 48 різних шляхів.
+Єдиний точний попарний перетин у цій групі: #222/#232 —
+`carr-library/src/carr_library/audio/music.py`. Це не конфлікт hunks.
+Виконано точне текстове складання через GitHub-вміст (без Git merge):
+базовий blob 8c13b4175a8ef4644e509cd48b605ff14c718db0; #222 blob
+95cafd7a3aa9e87ceb7051772d75b9b6ee58afc9, 2 hunks; #232 blob
+96eb68fff7252018bd1c0fcbe2467ed886073c50, 6 hunks. Кожен hunk знайдено
+за єдиним повним старим контекстом і замінено новим. Окреме застосування
+кожного patch точно дорівнює GitHub-вмісту відповідного кандидата.
+Обидва порядки складання дають ідентичний текст (1017 рядків із фінальним
+порожнім рядком, 59192 символи JS). TEXT_COMPOSITION_PASS, не runtime PASS:
+повний combined music checkpoint/cancellation/render suite залишається NOT_RUN.
+#228 та #227 мають семантичний зв'язок production/render identity;
+#233 та #214 — медіа/відтворення; #229 та #218 — Save All/state publication;
+#234 та #223 — localization; #231 та #221 — local plan/production.
+Потрібні спільні регресії, а не автоматичне злиття. #235 власні 5 файлів
+не мають точного перетину з 21 суміжним PR; #235 draft, GitHub REST
+mergeable=true, mergeable_state=clean на початковому candidate
+81c39ea8c1909f2a91cb408bb0c3b6857976b3ab.
