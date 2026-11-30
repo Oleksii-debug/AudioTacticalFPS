@@ -232,3 +232,76 @@ def test_verified_copy_keeps_unicode_and_empty_directories(tmp_path):
     module._copy_verified_tree(source, destination, lambda: False)
     assert (destination / 'Порожня папка').is_dir()
     assert sha256((destination / 'Оригінал.txt').read_bytes()).digest() == sha256((source / 'Оригінал.txt').read_bytes()).digest()
+
+
+
+@pytest.mark.parametrize('point', ['receipt', 'payload-flush'])
+def test_disk_full_does_not_admit_unconfirmed_cache_and_retry_succeeds(tmp_path, monkeypatch, point):
+    import errno
+
+    job, transient, backup = inputs(tmp_path)
+    original_write = module.write_json
+    original_flush = vault._sync_directory
+
+    def writing(path, value):
+        if point == 'receipt' and path.name == 'ready.json':
+            raise OSError(errno.ENOSPC, 'injected disk full')
+        return original_write(path, value)
+
+    def flushing(path):
+        if point == 'payload-flush' and path.name == 'payload':
+            raise OSError(errno.ENOSPC, 'injected disk full')
+        return original_flush(path)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(module, 'write_json', writing)
+        patch.setattr(vault, '_sync_directory', flushing)
+        with pytest.raises(OSError) as exc:
+            prepare(job, transient, backup)
+        assert exc.value.errno == errno.ENOSPC
+    assert not job.exists()
+    retry = job.parent / 'prepare-retry'
+    retry.mkdir()
+    new_backup = retry / 'backup'
+    new_backup.mkdir()
+    (new_backup / 'Оригінал.txt').write_bytes(b'original')
+    prepare(job, retry, new_backup)
+    assert check_ready(job).is_file()
+
+
+def test_conflicting_destination_is_not_replaced_or_deleted(tmp_path, monkeypatch):
+    job, transient, backup = inputs(tmp_path)
+    original = vault._publish_directory
+
+    def publish(source, destination, *args, **kwargs):
+        assert destination == job
+        job.mkdir()
+        (job / 'foreign').write_bytes(b'other writer')
+        return original(source, destination, *args, **kwargs)
+
+    monkeypatch.setattr(vault, '_publish_directory', publish)
+    with pytest.raises(OSError):
+        prepare(job, transient, backup)
+    assert (job / 'foreign').read_bytes() == b'other writer'
+    assert not (job / 'ready.json').exists()
+
+
+def test_encrypted_cache_is_complete_and_authenticated(tmp_path):
+    pytest.importorskip('cryptography')
+    from carr_library.sync.crypto import decrypt_file
+
+    job, transient, backup = inputs(tmp_path)
+    password = 'synthetic-only-password'
+    module._prepare_pending_transfer(job, transient, backup, TRANSFER,
+                                     IDENTITY, password, lambda: False, None)
+    metadata = archive.read_json(job / 'ready.json')
+    content = job / 'payload' / 'snapshot.carr'
+    assert list((job / 'payload').iterdir()) == [content]
+    assert metadata['encrypted'] is True
+    assert metadata['payload_sha256'] == archive.hash_file(content)
+    assert password not in (job / 'ready.json').read_text(encoding='utf-8')
+    plaintext = tmp_path / 'authenticated.zip'
+    decrypt_file(content, plaintext, password)
+    assert archive.hash_file(plaintext) == metadata['archive_sha256']
+    restored = archive.unpack_archive(plaintext, tmp_path / 'restored')
+    assert (restored / 'backup' / 'Оригінал.txt').read_bytes() == b'original'
