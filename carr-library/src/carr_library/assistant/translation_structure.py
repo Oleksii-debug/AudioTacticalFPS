@@ -346,6 +346,8 @@ def validate_historical_sources(db, document, *, cancelled=lambda: False):
     does not open a runtime, grant source access or rebind remote approval.
     """
     from ..reader.legacy_reading import validate_anchor, validate_anchor_database
+    if cancelled():
+        raise InterruptedError('Translation source snapshot cancelled.')
     validate_structure(document)
     for item in document['documents']:
         if cancelled():
@@ -356,6 +358,8 @@ def validate_historical_sources(db, document, *, cancelled=lambda: False):
         value = ''.join(section['text'] for section in item['sections'])
         anchor = validate_anchor(context['source_anchor'], value)
         validate_anchor_database(db, anchor, cancelled=cancelled)
+        if cancelled():
+            raise InterruptedError('Translation source snapshot cancelled.')
         row = db.execute(
             'SELECT author,title,volume,edition_label FROM source_metadata '
             'WHERE workspace=? AND edition=? AND revision=?',
@@ -373,7 +377,11 @@ def validate_historical_sources(db, document, *, cancelled=lambda: False):
                 (anchor.revision, position.ordinal)).fetchone()
             if size is None or size[1] != 'text' or size[0] != len(expected):
                 raise ValueError('Retained translation page bytes differ from their sealed source.')
+            if cancelled():
+                raise InterruptedError('Translation source snapshot cancelled.')
             row = db.execute('SELECT raw FROM page WHERE revision=? AND ordinal=?',
                              (anchor.revision, position.ordinal)).fetchone()
             if row is None or row[0] != expected:
                 raise ValueError('Retained translation page bytes differ from their sealed source.')
+    if cancelled():
+        raise InterruptedError('Translation source snapshot cancelled.')

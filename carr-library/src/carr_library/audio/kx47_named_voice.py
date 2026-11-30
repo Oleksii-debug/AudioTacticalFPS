@@ -9,7 +9,7 @@ from .kx47_voice_profile import (
     MAX_PROFILE_BYTES, _CONVERTERS, _ENCODER, _check_profile, _copy_input,
     create_voice_profile, openvoice_transfer_identity, transfer_voice_profile,
 )
-from .model_manifest import local_path
+from .model_manifest import digest_file, local_path
 from .models import digest, text
 
 
@@ -102,6 +102,8 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
     """Publish a private profile suitable for the existing local engine manager."""
     if authorized is not True:
         raise PermissionError('Confirm that you are authorized to use this voice profile.')
+    if cancelled():
+        raise InterruptedError('OpenVoice profile preparation cancelled.')
     name = text(name, 'local profile name', maximum=128).strip()
     if carriers is None:
         carriers = {_locale(language): carrier}
@@ -122,6 +124,8 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
         raise FileExistsError('Choose a new folder for this voice profile and revision.')
     reviewed = {}
     for requested_language, carrier_id in carriers.items():
+        if cancelled():
+            raise InterruptedError('OpenVoice profile preparation cancelled.')
         locale = _locale(requested_language)
         if locale in reviewed:
             raise ValueError('Choose one carrier for each distinct language.')
@@ -151,6 +155,20 @@ def prepare_named_voice(embedding, toolkit, destination, *, name, registry, auth
             license='Owner authorized local voice profile; runtime and carrier terms apply',
             license_accepted=True, trusted_weights=True, personal_noncommercial=True,
             files={_PROFILE: checksum}, settings=settings))
+        # The encoder/copy and manifest write can take time. Do not publish a
+        # profile whose reviewed carriers or shared runtime changed meanwhile.
+        for locale, row in reviewed.items():
+            if cancelled():
+                raise InterruptedError('OpenVoice profile preparation cancelled.')
+            _, actual = _carrier(registry, row['voice'], locale, cancelled)
+            if actual != row['sha256']:
+                raise EngineUnavailable('The carrier voice changed during profile preparation.')
+        if openvoice_transfer_identity(toolkit, cancelled=cancelled) != runtime:
+            raise EngineUnavailable('The OpenVoice runtime changed during profile preparation.')
+        if digest_file(pending / _PROFILE, cancelled=cancelled, max_bytes=MAX_PROFILE_BYTES) != checksum:
+            raise EngineUnavailable('The private OpenVoice embedding changed during profile preparation.')
+        if cancelled():
+            raise InterruptedError('OpenVoice profile preparation cancelled.')
         publish_noreplace(pending, destination, cancelled=cancelled)
     return destination / 'manifest.json'
 

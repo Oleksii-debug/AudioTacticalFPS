@@ -29,8 +29,11 @@ def _cancel(cancelled):
         raise UpdateCancelled('Update preparation cancelled. The installed program and library are unchanged.')
 
 
+_METADATA_LIMITS = {'root': 512000, 'timestamp': 16384, 'snapshot': 2_000_000, 'targets': 5_000_000}
+
+
 def relative_path(value):
-    if not isinstance(value, str) or not value or len(value) > 1024 or value.startswith('/'):
+    if not isinstance(value, str) or not value or len(value) > 1024 or value.startswith('/') or any(0xD800 <= ord(c) <= 0xDFFF for c in value):
         raise TrustError('Invalid signed target path.')
     parts = value.split('/')
     for part in parts:
@@ -126,7 +129,8 @@ def _release(info, policy):
     if not isinstance(value['source_commit'], str) or not re.fullmatch('[0-9a-f]{40}', value['source_commit']):
         raise TrustError('Signed release provenance must identify an exact source commit.')
     if (not isinstance(value['notes'], str) or len(value['notes']) > 4096
-            or any(ord(c) < 32 and c not in '\n\t' for c in value['notes'])):
+            or any((ord(c) < 32 and c not in '\n\t') or 0x7F <= ord(c) <= 0x9F
+                   or 0xD800 <= ord(c) <= 0xDFFF for c in value['notes'])):
         raise TrustError('Invalid signed release notes.')
     relative_path(info.path)
     digest = info.hashes.get('sha256')
@@ -157,7 +161,8 @@ def _metadata_cache(root):
         file_info(alias_target)
     elif os.path.lexists(alias):
         info = alias.lstat()
-        if not stat.S_ISREG(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400:
+        if (not stat.S_ISREG(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400
+                or info.st_size > _METADATA_LIMITS['root']):
             raise TrustError('Unsafe TUF root alias.')
     count = 0
     for entry in history.iterdir():
@@ -166,7 +171,7 @@ def _metadata_cache(root):
             raise TrustError('Unexpected or excessive TUF root history.')
         info = entry.lstat()
         if (not stat.S_ISREG(info.st_mode) or getattr(info, 'st_file_attributes', 0) & 0x400
-                or info.st_size > 512000):
+                or info.st_size > _METADATA_LIMITS['root']):
             raise TrustError('Unsafe TUF root history.')
         if info.st_nlink != 1:
             if not (info.st_nlink == 2 and alias.exists() and not alias.is_symlink()
@@ -178,7 +183,7 @@ def _metadata_cache(root):
             continue
         if entry.name not in ('timestamp.json', 'snapshot.json', 'targets.json'):
             raise TrustError('Unexpected TUF metadata cache entry.')
-        if file_info(entry).st_size > 5_000_000:
+        if file_info(entry).st_size > _METADATA_LIMITS[entry.stem]:
             raise TrustError('Oversized TUF metadata cache.')
     if os.path.lexists(alias) and not alias.is_symlink() and alias.lstat().st_nlink != 1 and alias_target is None:
         raise TrustError('Unbound TUF root alias.')
@@ -209,7 +214,7 @@ def _local_fetcher(repository, cancelled, *, max_target_bytes=2 * 1024**3):
                 match = re.fullmatch(r'(?:[1-9][0-9]*\.)?(root|timestamp|snapshot|targets)\.json', parts[-1])
                 if len(parts) != 2 or match is None:
                     raise TrustError('Unsupported offline metadata role.')
-                maximum = {'root': 512000, 'timestamp': 16384, 'snapshot': 2_000_000, 'targets': 5_000_000}[match[1]]
+                maximum = _METADATA_LIMITS[match[1]]
             source = repository.joinpath(*parts)
             try:
                 before = file_info(source)
