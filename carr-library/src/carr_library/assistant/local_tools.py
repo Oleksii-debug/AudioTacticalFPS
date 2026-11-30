@@ -126,7 +126,15 @@ def _conversion(scope):
     return ConversionService(local_path(scope.output_root), input_roots=scope.input_roots, budget=budget)
 
 
-def validate_admission(service, step, scope):
+def plan_production(service, arguments, scope, *, cancelled):
+    """Use the same bounded planner for preview and execution, including older adapters."""
+    from functools import partial
+    from ..audio.engines import _invoke
+    return _invoke(partial(service.production.plan, max_bytes=scope.max_bytes),
+                   arguments, cancelled=cancelled)
+
+
+def validate_admission(service, step, scope, *, cancelled=lambda: False):
     tool, args = step.tool, step.arguments
     if tool in ('document.convert', 'player.inspect'):
         from ..audio.jobs import regular_file
@@ -141,7 +149,7 @@ def validate_admission(service, step, scope):
     if tool in ('voice.list', 'audio.plan') and service.production is None:
         raise RuntimeError('Configure the existing local voice/production service first.')
     if tool == 'audio.plan':
-        service.production.plan(args, max_bytes=scope.max_bytes)
+        plan_production(service, args, scope, cancelled=cancelled)
 
 
 def execute(service, step, scope, *, workspace, cancelled):
@@ -199,7 +207,7 @@ def execute(service, step, scope, *, workspace, cancelled):
         result = dict(voices=rows, truncated=truncated,
                       notice='Availability is descriptive; each render revalidates its selected local runtime.')
     elif tool == 'audio.plan':
-        plan = service.production.plan(args, max_bytes=scope.max_bytes, cancelled=cancelled)
+        plan = plan_production(service, args, scope, cancelled=cancelled)
         result = dict(production_plan=plan.to_dict(), rendered=False)
     elif tool == 'audio.effects':
         result = dict(script=_edit_effects(args), original_sha256=sha256(args['script'].encode('utf-8')).hexdigest(),
