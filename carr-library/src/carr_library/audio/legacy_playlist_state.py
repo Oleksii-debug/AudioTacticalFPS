@@ -165,6 +165,12 @@ def verify_pcm(path, item, *, cancelled=lambda: False):
                 if audio.getcomptype() != 'NONE':
                     raise ValueError('Historical queue inputs must contain ordinary PCM.')
                 start = stream.tell()
+                # wave.getnframes() rounds down an incomplete final frame.
+                # Probe at most two frames, without loading the complete PCM.
+                if dimensions[0] > 0:
+                    audio.setpos(dimensions[0] - 1)
+                    if len(audio.readframes(2)) != dimensions[2] * dimensions[3]:
+                        raise ValueError('Historical PCM contains an incomplete audio frame.')
         except (wave.Error, EOFError) as error:
             raise ValueError('The historical queue input is not complete PCM WAV.') from error
         expected = tuple(item[key] for key in ('frames', 'sample_rate', 'channels', 'sample_width'))
@@ -217,11 +223,17 @@ def verify_pcm(path, item, *, cancelled=lambda: False):
 
 def validate_historical(entries, resolve, *, cancelled=lambda: False):
     """Bind a declared queue to already-scoped archive members and actual PCM."""
+    _cancel(cancelled)
     if type(entries) is not list or len(entries) > 100000:
         raise ValueError('Invalid historical queue inventory.')
-    inventory = {row['filename']: row for row in entries}
-    if len(inventory) != len(entries):
-        raise ValueError('Repeated historical inventory members.')
+    inventory = {}
+    for row in entries:
+        _cancel(cancelled)
+        name = row['filename']
+        if name in inventory:
+            raise ValueError('Repeated historical inventory members.')
+        inventory[name] = row
+    _cancel(cancelled)
     declaration = inventory.get(NAME)
     if declaration is None:
         return frozenset()
@@ -233,6 +245,7 @@ def validate_historical(entries, resolve, *, cancelled=lambda: False):
     queue = decode_queue(raw)
     selected = {}
     for item in queue['items']:
+        _cancel(cancelled)
         entry = inventory.get(item['filename'])
         if entry is None or (entry['size_bytes'], entry['sha256']) != (
                 item['size_bytes'], item['sha256']):
@@ -286,6 +299,7 @@ def validate_provenance(value, project_id):
 
 def provenance_assets(audio, project_id, *, cancelled=lambda: False):
     """Retain original recordings even after later edits remove them from the queue."""
+    _cancel(cancelled)
     path = Path(audio) / PROVENANCE_NAME
     if not optional_present(path):
         return {}
@@ -294,6 +308,7 @@ def provenance_assets(audio, project_id, *, cancelled=lambda: False):
     queue = validate_provenance(value, project_id)
     result = {PROVENANCE_NAME: path}
     for item in queue['items']:
+        _cancel(cancelled)
         name = 'assets/' + item['sha256'] + '.wav'
         if name in result:
             continue
