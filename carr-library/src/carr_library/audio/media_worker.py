@@ -105,6 +105,7 @@ def _integer(value, label):
 
 
 def probe_media(probe, source, *, cancelled, budget):
+    check(cancelled)
     # The MOV options forbid reading an external data reference. Other admitted
     # demuxers contain their audio bytes; playlist/concat/network demuxers and
     # protocols are absent. FFprobe accepts these explicit demuxer options.
@@ -114,7 +115,9 @@ def probe_media(probe, source, *, cancelled, budget):
         '-probesize', str(16 * 1024**2), '-analyzeduration', '10000000',
         '-show_entries', 'format=format_name,duration:stream=index,codec_type,codec_name,sample_rate,channels,duration,bits_per_sample,bits_per_raw_sample:stream_tags=language,title',
         '-of', 'json', source]
-    value = _decode(_run(command, cancelled=cancelled, budget=budget).stdout)
+    raw = _run(command, cancelled=cancelled, budget=budget).stdout
+    check(cancelled)
+    value = _decode(raw)
     if (type(value) is not dict or type(value.get('format')) is not dict
             or type(value.get('streams')) is not list or not 1 <= len(value['streams']) <= 64):
         raise ValueError('Choose a local media file with a bounded stream inventory.')
@@ -127,6 +130,7 @@ def probe_media(probe, source, *, cancelled, budget):
         raise ValueError('This local container is not supported by the media converter.')
     streams, has_video, indexes = [], False, set()
     for row in value['streams']:
+        check(cancelled)
         if type(row) is not dict:
             raise ValueError('Invalid reported media stream.')
         index = _integer(row.get('index'), 'stream index')
@@ -140,13 +144,18 @@ def probe_media(probe, source, *, cancelled, budget):
         tags = row.get('tags', {})
         if type(tags) is not dict:
             raise ValueError('Invalid bounded audio tags.')
+        # Container duration is not stream duration (different track lengths,
+        # offsets, video, or subtitles). Missing per-stream evidence stays unknown.
         duration = row.get('duration')
         if duration is None or duration == 'N/A':
-            duration = value['format'].get('duration')
-        try:
-            duration = None if duration is None or duration == 'N/A' else float(duration)
-        except (ValueError, OverflowError) as error:
-            raise ValueError('Invalid reported audio duration.') from error
+            duration = None
+        else:
+            if type(duration) not in (str, int, float):
+                raise ValueError('Invalid reported audio duration.')
+            try:
+                duration = float(duration)
+            except (ValueError, OverflowError) as error:
+                raise ValueError('Invalid reported audio duration.') from error
         bits = row.get('bits_per_raw_sample', row.get('bits_per_sample', 0))
         if bits in (None, 'N/A'):
             bits = 0
@@ -155,6 +164,7 @@ def probe_media(probe, source, *, cancelled, budget):
             duration, tags.get('language', ''), tags.get('title', ''), _integer(bits, 'bit depth')))
     if not streams:
         raise ValueError('The selected file has no supported audio stream to convert.')
+    check(cancelled)
     return container, has_video, tuple(streams)
 
 
